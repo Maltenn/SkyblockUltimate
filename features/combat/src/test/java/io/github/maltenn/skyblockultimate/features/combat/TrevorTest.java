@@ -98,6 +98,7 @@ class TrevorTest {
 
     @Test
     void startTrackRewardAndReadyOnce() {
+        settings.set(Trevor.BUNDLED, false);
         assertFalse(game.session().mobs().wanted());
         assertNull(value("card"));
         chat(START);
@@ -146,6 +147,35 @@ class TrevorTest {
         assertEquals(List.of("Elusive Horse in sight", "Trevor is ready"), lines);
     }
 
+    private Vec3 beam() {
+        return shapes().stream().filter(Shape.Beam.class::isInstance).map(s -> ((Shape.Beam) s).base())
+                .findFirst().orElse(null);
+    }
+
+    @Test
+    void readyMadeZonePointsFromTheFirstHunt() {
+        game.ticks(41);
+        assertTrue(shapes().isEmpty(), "Nothing before a hunt");
+        chat(START);
+        assertEquals(new Vec3(289, 57, -491), beam());
+        location("mini2B", "hub");
+        assertTrue(shapes().isEmpty());
+        location("mini3C", "farming_1");
+        game.ticks(41);
+        assertTrue(shapes().isEmpty(), "A warp ends the pointer");
+        sidebar("12/22/26 mini3C", "⏣ Oasis");
+        chat(START);
+        assertNotNull(beam());
+        sidebar("12/22/26 mini3C", "⏣ Mushroom Gorge");
+        assertNull(beam());
+        assertEquals(true, value("in_zone"));
+        feet = new Vec3(300, 70, -480);
+        game.ticks(41);
+        sidebar("12/22/26 mini3C", "⏣ Oasis");
+        assertEquals(feet, beam(), "The player's own reading wins");
+        assertTrue(lines.isEmpty());
+    }
+
     @Test
     void learnThenNavigateAndForget() {
         sidebar("12/22/26 mini1A", "⏣ Mushroom Gorge", "Pelts: 1,711");
@@ -171,6 +201,7 @@ class TrevorTest {
 
     @Test
     void blindnessHidesFarAnimals() {
+        settings.set(Trevor.BUNDLED, false);
         blind = true;
         chat(START);
         scan(mob(12, "Elusive Horse"));
@@ -234,6 +265,7 @@ class TrevorTest {
 
     @Test
     void solveAndDisable() {
+        settings.set(Trevor.BUNDLED, false);
         chat(START);
         chat("The target is around 40 blocks above, at a 45 degrees angle!");
         assertEquals(100L, value("height"));

@@ -1,0 +1,57 @@
+# Mines of Divan, from tools/mining/build_places.py. A keeper row leads from that Keeper to the centre,
+# a chest row from the centre to a place where a treasure chest can be.
+# https://github.com/SkyblockerMod/Skyblocker, commit 81d1d9e5020e764a5ace1268fc0979fb117786d7,
+#   src/main/java/de/hysky/skyblocker/skyblock/dwarven/MetalDetector.java
+#   Copyright the Skyblocker contributors, LGPL-3.0-or-later, notice in metal_chests.LICENSE.txt
+# Compared with (rows marked SkyHanni are in both):
+# https://github.com/SkyHanniStudios/SkyHanni-REPO, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9,
+#   constants/MetalDetectorChests.json
+#   MIT, Copyright (c) 2022 hannibal2, text in metal_chests.LICENSE.txt
+# Changed: one row each. Not checked in the game by us yet, and there may be more places.
+what,x,y,z,note
+Diamond,33,0,3,MetalDetector.java line 37
+Lapis,-33,0,-3,MetalDetector.java line 38
+Emerald,-3,0,33,MetalDetector.java line 39
+Gold,3,0,-33,MetalDetector.java line 40
+chest,-38,-22,26,MetalDetector.java line 43 and SkyHanni
+chest,38,-22,-26,MetalDetector.java line 44 and SkyHanni
+chest,-40,-22,18,MetalDetector.java line 45 and SkyHanni
+chest,-41,-20,22,MetalDetector.java line 46
+chest,-5,-21,16,MetalDetector.java line 47 and SkyHanni
+chest,40,-22,-30,MetalDetector.java line 48 and SkyHanni
+chest,-42,-20,-28,MetalDetector.java line 49 and SkyHanni
+chest,-43,-22,-40,MetalDetector.java line 50 and SkyHanni
+chest,42,-19,-41,MetalDetector.java line 51 and SkyHanni
+chest,43,-21,-16,MetalDetector.java line 52 and SkyHanni
+chest,-1,-22,-20,MetalDetector.java line 53 and SkyHanni
+chest,6,-21,28,MetalDetector.java line 54 and SkyHanni
+chest,7,-21,11,MetalDetector.java line 55 and SkyHanni
+chest,7,-21,22,MetalDetector.java line 56 and SkyHanni
+chest,-12,-21,-44,MetalDetector.java line 57 and SkyHanni
+chest,12,-22,31,MetalDetector.java line 58 and SkyHanni
+chest,12,-22,-22,MetalDetector.java line 59 and SkyHanni
+chest,12,-21,7,MetalDetector.java line 60 and SkyHanni
+chest,12,-21,-43,MetalDetector.java line 61 and SkyHanni
+chest,-14,-21,43,MetalDetector.java line 62 and SkyHanni
+chest,-14,-21,22,MetalDetector.java line 63 and SkyHanni
+chest,-17,-21,20,MetalDetector.java line 64 and SkyHanni
+chest,-20,-22,0,MetalDetector.java line 65 and SkyHanni
+chest,1,-21,20,MetalDetector.java line 66 and SkyHanni
+chest,19,-22,29,MetalDetector.java line 67 and SkyHanni
+chest,20,-22,0,MetalDetector.java line 68 and SkyHanni
+chest,20,-21,-26,MetalDetector.java line 69 and SkyHanni
+chest,-23,-22,40,MetalDetector.java line 70 and SkyHanni
+chest,22,-21,-14,MetalDetector.java line 71 and SkyHanni
+chest,-24,-22,12,MetalDetector.java line 72 and SkyHanni
+chest,23,-22,26,MetalDetector.java line 73
+chest,23,-22,-39,MetalDetector.java line 74 and SkyHanni
+chest,24,-22,27,MetalDetector.java line 75 and SkyHanni
+chest,25,-22,17,MetalDetector.java line 76 and SkyHanni
+chest,29,-21,-44,MetalDetector.java line 77 and SkyHanni
+chest,-31,-21,-12,MetalDetector.java line 78 and SkyHanni
+chest,-31,-21,-40,MetalDetector.java line 79 and SkyHanni
+chest,30,-21,-25,MetalDetector.java line 80 and SkyHanni
+chest,-32,-21,-40,MetalDetector.java line 81
+chest,-36,-20,42,MetalDetector.java line 82 and SkyHanni
+chest,-37,-21,-14,MetalDetector.java line 83 and SkyHanni
+chest,-37,-21,-22,MetalDetector.java line 84 and SkyHanni

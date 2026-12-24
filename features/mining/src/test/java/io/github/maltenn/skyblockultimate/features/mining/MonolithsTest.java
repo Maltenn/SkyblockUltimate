@@ -98,10 +98,13 @@ class MonolithsTest {
         enter("mini12B", "mining_3", "Royal Mines");
         game.ticks(10);
         assertEquals(1, notices());
+        assertFalse(values.get(HUNTING).orElseThrow(), "walking past one is no hunt");
+        assertEquals(new Card("Egg", 0, 0, 0, 0, 0, 0), values.get(CARD).orElseThrow());
+        assertEquals(1, shapes().size());
         enter("mini13B", "mining_3", "Royal Mines");
         game.ticks(10);
         assertEquals(2, notices());
-        assertEquals(1L, values.get(SPOTS).orElseThrow());
+        assertEquals(15L, values.get(SPOTS).orElseThrow());
         settings.set(Setting.toggle(ID + ".enabled", true), false);
         game.kernel().features().refresh();
         assertTrue(values.get(VISIBLE).isEmpty());
@@ -130,6 +133,7 @@ class MonolithsTest {
     @Test void hiddenAndBudget() {
         settings.set(LEARNED, "A|1|2|3;B|10|2|3");
         settings.set(SHOW, "always");
+        settings.set(MAX, 2L);
         unavailable = true;
         game.ticks(20);
         assertEquals(0L, values.get(CHECKED).orElseThrow());
@@ -153,7 +157,7 @@ class MonolithsTest {
         settings.set(MAX, 1L);
         settings.set(SHOW, "always");
         assertEquals(2, shapes().size());
-        assertEquals("B", assertInstanceOf(Shape.Label.class, shapes().getLast()).text());
+        assertEquals("Check B", assertInstanceOf(Shape.Label.class, shapes().getLast()).text());
         game.ticks(10);
         assertEquals(1L, values.get(CHECKED).orElseThrow());
         enter("mini13B", "mining_3", "Royal Mines");
@@ -167,6 +171,11 @@ class MonolithsTest {
         assertEquals("Royal Mines|1|2|3", settings.get(LEARNED));
         assertEquals(50000L, values.get(COINS).orElseThrow());
         assertTrue(values.get(POWDER).isEmpty());
+        // Taking one starts the hunt: the nearest places to look at, none of them shown as an egg.
+        assertTrue(values.get(HUNTING).orElseThrow());
+        assertEquals(6, shapes().size());
+        assertTrue(shapes().stream().filter(Shape.Label.class::isInstance)
+                .allMatch(s -> ((Shape.Label) s).text().startsWith("Check ")));
     }
 
     @Test void collectionAndTotals() {

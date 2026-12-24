@@ -111,7 +111,10 @@ final class Budget {
             Map.entry("garden frame", new Limit(100, 1_450)),
             Map.entry("mining tick", new Limit(100, 500)),
             Map.entry("mined block", new Limit(185, 4_200)),
-            Map.entry("mining frame", new Limit(100, 1_900)));
+            Map.entry("mining frame", new Limit(100, 1_900)),
+            Map.entry("souls tick", new Limit(100, 900)),
+            Map.entry("soul found", new Limit(700, 36_000)),
+            Map.entry("souls frame", new Limit(100, 10_500)));
 
     /** Work of one feature that already cost far more than the rest. Make it cheaper and drop its line; add none. */
     record Own(String work, String owner) {

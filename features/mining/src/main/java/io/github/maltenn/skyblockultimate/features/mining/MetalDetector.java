@@ -66,6 +66,7 @@ public final class MetalDetector implements Feature {
     private Mobs mobs;
     private MetalSpots memory;
     private MetalSpots.Anchor anchor;
+    private Vec3 centre;
     private MetalSolver solver;
     private WorldShapes.Handle shapes;
     private Subscription marker;
@@ -119,6 +120,7 @@ public final class MetalDetector implements Feature {
 
     private void reset() {
         anchor = null;
+        centre = null;
         consecutive = 0;
         finds = 0;
         foundSession.clear();
@@ -196,7 +198,10 @@ public final class MetalDetector implements Feature {
             return;
         }
         updateAnchor(feet);
-        boolean restarted = solver.add(feet, meters, anchor == null ? List.of() : memory.targets(anchor));
+        Vec3 seen = MetalSpots.centre(mobs.nameTags());
+        if (seen != null) centre = seen;
+        List<Vec3> own = anchor == null ? List.of() : memory.targets(anchor);
+        boolean restarted = solver.add(feet, meters, MetalSpots.with(own, centre));
         if (restarted && meters > 150) {
             clearSearch();
             distance.set(meters);
@@ -231,7 +236,7 @@ public final class MetalDetector implements Feature {
             if (settings.get(CHAT)) context.service(Alerts.class).chat("Treasure at " + chest.x() + ", "
                     + chest.y() + ", " + chest.z() + " · " + count + (count == 1 ? " read" : " reads"));
             triggers.fire(Id.of("mining.metal_solved"), Map.of("x", (long) chest.x(), "y", (long) chest.y(),
-                    "z", (long) chest.z(), "readings", count, "error", solver.error(), "learned", solver.learned()));
+                    "z", (long) chest.z(), "readings", count, "error", solver.error(), "learned", solver.learned() && own.contains(solver.best())));
         }
     }
 

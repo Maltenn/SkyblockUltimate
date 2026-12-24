@@ -37,6 +37,27 @@ class RescueBookTest {
         assertEquals(RescueBook.Phase.NONE, book.phase());
     }
 
+    @Test void anotherWayNeedsThreeLaterStops() {
+        var stops = new java.util.ArrayList<Vec3>();
+        for (int i = 0; i < 20; i++) stops.add(at(i * 10));
+        book.recruit(1);
+        book.start();
+        book.follow(new RescueRoutes.Path(stops, "bundled"));
+        assertTrue(book.toStart());
+        book.sample(at(100), 3, false);
+        assertEquals(1, book.stop(), "Passing by a later stop is not enough");
+        book.sample(at(100), 3, false);
+        book.sample(at(110), 3, false);
+        assertEquals(1, book.stop());
+        book.sample(at(120), 3, false);
+        assertEquals(14, book.stop());
+        assertFalse(book.toStart());
+        book.capture();
+        assertTrue(book.toStart());
+        book.sample(at(130), 3, false);
+        assertEquals(1, book.stop());
+    }
+
     @Test void cleanRetryOnly() {
         book.recruit(1);
         book.start();

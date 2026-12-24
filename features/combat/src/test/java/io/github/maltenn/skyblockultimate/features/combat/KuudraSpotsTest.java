@@ -178,6 +178,35 @@ class KuudraSpotsTest {
         assertEquals(1L, values.get(Id.of("sbu.alert.line_count")).orElseThrow());
     }
 
+    private List<String> labels() {
+        return shapes().stream().filter(Shape.Label.class::isInstance).map(s -> ((Shape.Label) s).text()).toList();
+    }
+
+    @Test
+    void bundledSpotsAreQuietAndSurviveAWarp() {
+        feet = new Vec3(-100, 78, -110);
+        scan();
+        assertEquals(List.of("Safe?", "Safe?"), labels());
+        held.set(PEARL);
+        assertEquals(List.of("Safe?", "Safe?", "Throw here?"), labels(), "Only the nearest place to throw from");
+        settings.set(STAND_SPOTS, false);
+        assertEquals(List.of("Safe?", "Safe?"), labels());
+        settings.set(STAND_SPOTS, true);
+        settings.set(OWN_SPOTS, "-90 78 -128 Mine");
+        assertEquals(List.of("Mine", "Safe?", "Throw here?"), labels());
+        game.accept(new Facts.Chat(GameText.of("[NPC] Elle: OMG! Great work collecting my supplies!"), false));
+        assertTrue(shapes().isEmpty(), "Nothing after supplies");
+        location("mini2", "hub");
+        assertTrue(shapes().isEmpty());
+        location("mini3", "kuudra");
+        scan();
+        assertEquals(List.of("Mine", "Safe?"), labels().subList(0, 2));
+        settings.set(SAFE_SPOTS, false);
+        settings.set(STAND_SPOTS, false);
+        assertTrue(shapes().isEmpty());
+        assertEquals(List.of(), game.alerts());
+    }
+
     @Test
     void phasesAndPersonalSpots() {
         start();

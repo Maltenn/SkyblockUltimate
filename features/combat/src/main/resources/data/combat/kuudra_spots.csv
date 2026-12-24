@@ -1,2 +1,18 @@
+# Kuudra places to stand. Rows below: Skyblocker, https://github.com/SkyblockerMod/Skyblocker,
+# commit 4cf5ff1a436b1b5ce30990bb67b816a241aae603, LGPL-3.0-or-later, Copyright the Skyblocker contributors
+# (kuudra_spots.LICENSE.txt), folder src/main/resources/assets/skyblocker/crimson/kuudra. Not checked live by us.
+# safe: safe_spot_waypoints.json, every entry. stand (pearl throws): pearl_waypoints.json, the eight entries on the ground.
+# Its ten entries in the air are left out: they are aim marks for those places, and we work out the aim from where you stand.
+# Changed: our own format and labels. No tier is given there. Status: unverified (a question mark) or recorded (by us).
 kind,x,y,z,label,tier,status
-# Add rows only from our own recordings.
+safe,-141,77,-91,Safe,,unverified
+safe,-141,76,-90,Safe,,unverified
+safe,-90,77,-128,Safe,,unverified
+stand,-70,79,-134,Throw here,,unverified
+stand,-134,77,-138,Throw here,,unverified
+stand,-113,77,-68,Throw here,,unverified
+stand,-67,77,-122,Throw here,,unverified
+stand,-85,78,-128,Throw here,,unverified
+stand,-65,76,-87,Throw here,,unverified
+stand,-140,78,-90,Throw here,,unverified
+stand,-130,79,-113,Throw here,,unverified

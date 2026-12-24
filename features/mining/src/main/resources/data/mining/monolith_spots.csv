@@ -1,2 +1,24 @@
-# Data from other mods only when its licence allows it, with project, commit and notice named here (docs/decisions.md, 2026-12-24). RECORDED (our own run) or a permitted source only
+# Places where a Dark Monolith can appear, from tools/mining/build_places.py. Positions:
+# https://github.com/SkyblockerMod/Skyblocker, commit 81d1d9e5020e764a5ace1268fc0979fb117786d7,
+#   src/test/java/de/hysky/skyblocker/utils/waypoint/WaypointsTest.java (DARK_MONOLITHS_WAYPOINTS)
+#   Copyright the Skyblocker contributors, LGPL-3.0-or-later, notice in monolith_spots.LICENSE.txt
+# Area names, from the nearest node:
+# https://github.com/SkyHanniStudios/SkyHanni-REPO, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9,
+#   constants/island_graphs/DWARVEN_MINES.json
+#   MIT, Copyright (c) 2022 hannibal2, text in monolith_spots.LICENSE.txt
+# Changed: one row each, with a name. Not checked in the game by us yet, and there may be more places.
 island,place,x,y,z,source,note
+mining_3,Dwarven Village,-16,236,-93,OPEN_DATA,WaypointsTest.java line 199
+mining_3,Dwarven Village 2,49,202,-162,OPEN_DATA,WaypointsTest.java line 200
+mining_3,Lava Springs,56,214,-25,OPEN_DATA,WaypointsTest.java line 201
+mining_3,Palace Bridge,129,187,59,OPEN_DATA,WaypointsTest.java line 202
+mining_3,Royal Palace,150,196,190,OPEN_DATA,WaypointsTest.java line 203
+mining_3,Barracks of Heroes,61,204,181,OPEN_DATA,WaypointsTest.java line 204
+mining_3,Hanging Court,91,187,131,OPEN_DATA,WaypointsTest.java line 205
+mining_3,Great Ice Wall,77,160,162,OPEN_DATA,WaypointsTest.java line 206
+mining_3,Divan's Gateway,-9,162,109,OPEN_DATA,WaypointsTest.java line 207
+mining_3,Dwarven Mines,1,183,25,OPEN_DATA,WaypointsTest.java line 208
+mining_3,Dwarven Mines 2,1,170,-1,OPEN_DATA,WaypointsTest.java line 209
+mining_3,Dwarven Mines 3,-94,201,-30,OPEN_DATA,WaypointsTest.java line 210
+mining_3,Rampart's Quarry,-91,221,-53,OPEN_DATA,WaypointsTest.java line 211
+mining_3,Rampart's Quarry 2,-65,206,-65,OPEN_DATA,WaypointsTest.java line 212

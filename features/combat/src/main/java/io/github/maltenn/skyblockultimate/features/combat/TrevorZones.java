@@ -22,7 +22,7 @@ final class TrevorZones {
                 var reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
                 for (String line; (line = reader.readLine()) != null;) {
                     String[] row = line.split(",", 6);
-                    if (row.length == 6 && NAMES.contains(row[0]) && row[4].equals("RECORDED")) {
+                    if (row.length == 6 && NAMES.contains(row[0]) && RescuePlaces.OPEN_SOURCES.contains(row[4])) {
                         rows.put(row[0], point(row));
                     }
                 }

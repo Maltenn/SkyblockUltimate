@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -38,6 +40,8 @@ import java.util.stream.Collectors;
 public final class CommissionRoute implements Feature {
     private static final String ID = "mining.commission_route";
     private static final String RETURN = "Hand in";
+    /** Emissaries take commissions from Milestone I on (docs/game/guides/commissions.md). */
+    private static final int EMISSARIES_AFTER = 5;
     public static final ValueKey<String> ROUTE = ValueKey.of(ID, String.class);
     public static final ValueKey<String> NEXT = ValueKey.of(ID + "_next", String.class);
     public static final ValueKey<Long> DISTANCE = ValueKey.of(ID + "_next_distance", Long.class);
@@ -45,6 +49,8 @@ public final class CommissionRoute implements Feature {
     public static final ValueKey<Long> UNKNOWN = ValueKey.of(ID + "_unknown", Long.class);
     public static final ValueKey<Long> PLACELESS = ValueKey.of(ID + "_placeless", Long.class);
     public static final ValueKey<Boolean> RETURNING = ValueKey.of(ID + "_hand_in", Boolean.class);
+    /** The way to the next stop is ours. False at a bundled vein without a walked way: one the player saw is better. */
+    static final ValueKey<Boolean> LEADS = ValueKey.of(ID + "_leads", Boolean.class);
 
     public static final Setting<Boolean> MARKERS = Setting.toggle(ID + ".markers", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
@@ -60,6 +66,7 @@ public final class CommissionRoute implements Feature {
     private Settings settings;
     private Triggers triggers;
     private Waypoints waypoints;
+    private Tracker finished;
     private PlayerPosition player;
     private InstantSource clock;
     private WorldShapes.Handle shapes, path;
@@ -68,7 +75,7 @@ public final class CommissionRoute implements Feature {
     private int wayColor;
     private ValuePublisher<String> route, next;
     private ValuePublisher<Long> distance, stops, unknown, placeless;
-    private ValuePublisher<Boolean> returning;
+    private ValuePublisher<Boolean> returning, leads;
     private final Map<Waypoint, Subscription> markers = new HashMap<>();
     private List<Shape.Label> labels = List.of();
     private String island;
@@ -91,6 +98,7 @@ public final class CommissionRoute implements Feature {
         player = context.service(PlayerPosition.class);
         clock = context.service(InstantSource.class);
         waypoints = context.service(Waypoints.class);
+        finished = context.service(Trackers.class).tracker(Commissions.TRACKER);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         trail = context.service(WalkedPaths.class).trail();
@@ -102,6 +110,7 @@ public final class CommissionRoute implements Feature {
         unknown = context.own(values.publish(UNKNOWN));
         placeless = context.own(values.publish(PLACELESS));
         returning = context.own(values.publish(RETURNING));
+        leads = context.own(values.publish(LEADS));
         context.own((Subscription) this::release);
         enter(values.get(SkyblockValues.ISLAND).orElse(""));
         area = values.get(SkyblockValues.AREA).orElse("");
@@ -187,7 +196,7 @@ public final class CommissionRoute implements Feature {
 
     private boolean spotChanged(String name, List<Spot> before) {
         List<Spot> after = places.spots(name);
-        if (before.isEmpty() && !after.isEmpty()) {
+        if (before.stream().noneMatch(s -> s.source().own()) && after.stream().anyMatch(s -> s.source().own())) {
             triggers.fire(Id.of(ID + "_learned"), Map.of("place", name, "source", after.getFirst().source().name()));
         }
         return !after.equals(before);
@@ -224,6 +233,8 @@ public final class CommissionRoute implements Feature {
     private void lead(Vec3 p) {
         boolean wanted = p != null && !arrived && !plan.isEmpty() && settings.get(MARKERS);
         var next = wanted ? trail.to(p, plan.getFirst().pos()) : WalkedPaths.Route.NONE;
+        leads.set(!plan.isEmpty() && !(next.isEmpty() && plan.getFirst().source() == CommissionPlaces.Source.OPEN_DATA
+                && plan.getFirst().place().startsWith("Glacite ")));
         int color = next.isEmpty() ? 0 : color(plan.getFirst().place().equals(RETURN) ? COLOR_HAND_IN : COLOR);
         if (next == way && color == wayColor) return;
         way = next;
@@ -237,8 +248,12 @@ public final class CommissionRoute implements Feature {
                 || done.stream().anyMatch(name -> CommissionPlaces.gem(name).isPresent())) {
             return places.spots("Lissandra");
         }
+        // Finished here before, without those still to hand in. Until then only the King is sure to take them,
+        // unless the player set an emissary's place.
+        boolean emissaries = finished.total("done") - done.size() >= EMISSARIES_AFTER;
         return places.names().stream().filter(n -> n.equals("King") || n.startsWith("Emissary "))
-                .flatMap(n -> places.spots(n).stream()).min(Comparator.comparingDouble(s -> origin.distanceTo(s.pos())))
+                .flatMap(n -> places.spots(n).stream().filter(s -> emissaries || n.equals("King") || s.source().own()))
+                .min(Comparator.comparingDouble(s -> origin.distanceTo(s.pos())))
                 .stream().toList();
     }
 

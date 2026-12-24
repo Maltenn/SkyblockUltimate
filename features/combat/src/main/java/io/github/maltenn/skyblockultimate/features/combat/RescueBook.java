@@ -6,11 +6,16 @@ import java.util.List;
 
 final class RescueBook {
     static final int LIMIT = 150;
+    /** A later stop this near takes over, if the way to it is no longer than {@link #SHORTCUT}. */
+    private static final double NEAR = 8;
+    private static final double SHORTCUT = 40;
     enum Phase { NONE, AGENT, ROUTE }
 
     private Phase phase = Phase.NONE;
     private RescueRoutes.Path path = RescueRoutes.Path.EMPTY;
     private int index;
+    /** The last stop passed far along the route, and how many were passed in order. */
+    private int far, passed;
     private long caught;
     private long started;
     private Vec3 last;
@@ -22,6 +27,8 @@ final class RescueBook {
     List<Vec3> stops() { return path.stops(); }
     int stop() { return stops().isEmpty() ? 0 : index + 1; }
     String source() { return path.source(); }
+    /** Whether a ready-made route still has to be joined: its first stop is not where the agent stands. */
+    boolean toStart() { return index == 0 && source().equals("bundled"); }
     Vec3 target() { return stops().isEmpty() ? null : stops().get(index); }
 
     void recruit(long now) {
@@ -37,14 +44,18 @@ final class RescueBook {
     void follow(RescueRoutes.Path next) {
         if (phase != Phase.ROUTE || path.equals(next)) return;
         path = next;
-        index = 0;
+        restart();
     }
 
     void capture() {
         if (phase != Phase.ROUTE) return;
         caught++;
-        index = 0;
+        restart();
         discard();
+    }
+
+    private void restart() {
+        index = far = passed = 0;
     }
 
     void discard() {
@@ -55,7 +66,7 @@ final class RescueBook {
     void end() {
         phase = Phase.NONE;
         path = RescueRoutes.Path.EMPTY;
-        index = 0;
+        restart();
         caught = 0;
         discard();
     }
@@ -68,17 +79,44 @@ final class RescueBook {
         }
         if (target() == null) return;
         double nearest = feet.distanceTo(target());
+        // Routes cross themselves and can end beside their start, so a stop far along the way does not count at once.
+        double way = 0, distant = NEAR;
+        int best = index, other = 0;
         for (int i = index + 1; i < stops().size(); i++) {
+            way += stops().get(i).distanceTo(stops().get(i - 1));
             double distance = feet.distanceTo(stops().get(i));
-            if (distance <= 8 && distance < nearest) {
-                nearest = distance;
-                index = i;
+            if (distance > NEAR) continue;
+            if (way <= SHORTCUT) {
+                if (distance < nearest) {
+                    nearest = distance;
+                    best = i;
+                }
+            } else if (distance < distant) {
+                distant = distance;
+                other = i;
             }
+        }
+        if (best == index && nearest > NEAR && other > 0) {
+            // The player took another way: three later stops in order prove it.
+            if (other != far) passed = other > far ? passed + 1 : 1;
+            far = other;
+            if (passed == 3) {
+                best = other;
+                nearest = distant;
+            }
+        }
+        if (best != index) {
+            index = best;
+            far = passed = 0;
         }
         if (nearest <= radius && index + 1 < stops().size()) index++;
     }
 
     boolean save(RescueRoutes routes, String key, boolean record, boolean bundled) {
-        return phase == Phase.ROUTE && routes.save(key, samples, record, bundled);
+        return save(routes, key, record, bundled, "1");
+    }
+
+    boolean save(RescueRoutes routes, String key, boolean record, boolean bundled, String layout) {
+        return phase == Phase.ROUTE && routes.save(key, samples, record, bundled, layout);
     }
 }

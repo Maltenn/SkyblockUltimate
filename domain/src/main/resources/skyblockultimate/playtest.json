@@ -3013,6 +3013,41 @@
       ]
     },
     {
+      "id": "world",
+      "name": "World",
+      "where": "Hub",
+      "minutes": 3,
+      "steps": [
+        {
+          "id": "fairy_souls",
+          "title": "Fairy Souls",
+          "where": "Hub, near any soul you still miss",
+          "todo": [
+            "Record with /sbu record",
+            "Open the SkyBlock Menu Fairy Souls Guide",
+            "Walk to the marked soul and click it",
+            "Click a soul you already have",
+            "Walk to a second mark, leave without a click",
+            "Warp out and back, open the guide again"
+          ],
+          "judge": [
+            "No marks before you opened the guide",
+            "Marks only on souls you miss",
+            "Line leads to the nearest missing soul",
+            "A soul is there, within a block of the mark",
+            "Line moves on after you left the second mark",
+            "Details say 18 are not on our list",
+            "Card counts up by one after the click",
+            "No line or trigger after the warp",
+            "Note the exact chat lines and the menu lore"
+          ],
+          "features": ["nav-fairy"],
+          "enable": ["world.fairy_souls"],
+          "optional": true
+        }
+      ]
+    },
+    {
       "id": "combat",
       "name": "Combat and slayer",
       "where": "Hub Graveyard",
@@ -3847,6 +3882,7 @@
           "judge": [
             "Confirm card shows both keys, one Yes takes the hunt",
             "Card shows rarity and zone",
+            "Zone beam stands inside the named zone",
             "Outline only on your animal, not through walls",
             "Likely spot near the animal",
             "Pelts counted, ready line once",
@@ -4660,12 +4696,14 @@
             "Enter the Crystal Hollows",
             "Mine gemstones for a minute",
             "Use a Wishing Compass",
+            "Find a chest with the Metal Detector near a Keeper",
             "Record a party structure coordinate share",
             "Check a party Jungle Temple share makes one marker"
           ],
           "judge": [
             "Nucleus card tracks crystals",
             "Compass line points right",
+            "Treasure mark sits on the chest",
             "Gem profit card moves",
             "Name-coords and x:, y:, z: shares both mark"
           ],
@@ -5258,11 +5296,12 @@
           "todo": [
             "Record with /sbu record",
             "Set mining.monolith.show to always",
-            "Visit 3 marked spots and look at each",
+            "Visit 3 marks, note any where no egg can stand",
             "Find a dragon egg and right-click it",
             "Warp to the Hub and back"
           ],
           "judge": [
+            "Marks sit where an egg can stand and say Check",
             "A spot ticks off only once you really saw it",
             "Egg outlined only when in view, one notice",
             "Check chat.mining.monolith and the reward",
@@ -7880,7 +7919,9 @@
             "Beam marks the right agent",
             "Card shows the tier and the stop",
             "Capture sends the guide back to stop 1",
-            "Route saved line after the finish",
+            "Beam at the start, stops lead to the hostage",
+            "Barbarian S: note which layout fits",
+            "Mage S: route saved line after the finish",
             "Note the Rescue menu slot and tier symbol",
             "Note every line from recruiter to finish"
           ],
@@ -8018,6 +8059,7 @@
           "judge": [
             "Supply spots are marked",
             "Pearl lands where the card said",
+            "Safe and Throw here marks are on the right block",
             "Learned piles are marked in the next run",
             "Kuudra health and outline are right",
             "Poison warning fires if low",

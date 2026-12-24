@@ -394,7 +394,14 @@ Walk near piles once so their visible tags can be learned within the 48-block sc
 remembers up to 12 places per profile and separates known tiers. It prefers open piles and
 falls back to all when every pile looks filled. Each run reopens them. Three runs within
 40 blocks without confirmation retire a stale spot. Safe markers work without holding a pearl
-within 60 blocks. The target and aim take priority in the 16-shape budget.
+within 60 blocks. While you hold one, the nearest known place to throw from is marked too.
+The target and aim take priority in the 16-shape budget.
+
+`kuudra_spots.csv` ships three safe spots and eight places to throw from, from
+[Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (`crimson/kuudra/safe_spot_waypoints.json` and
+`pearl_waypoints.json`, commit 4cf5ff1a, LGPL-3.0-or-later). Its ten pearl entries in the air are left out: they are
+fixed aim marks, and the guide works out the aim from where you stand. Your own spots come first. A place within two
+blocks of one already marked is not marked again.
 
 #### Values and rules
 
@@ -408,7 +415,8 @@ Under `combat.kuudra_pearl_`, read `distance` (blocks to one decimal), `pitch` (
 
 Enabled by default, rated SAFE. Under `combat.kuudra_spots.` use the following controls.
 
-- `markers`, `aim`, `hud`, `safe_spots` and `supplies_only` start on. Turn off the last one
+- `markers`, `aim`, `hud`, `safe_spots`, `stand_spots` (the nearest place to throw from) and
+  `supplies_only` start on. Turn off the last one
   to keep markers and guidance after supplies. Set `color_target`, `color_aim` and `color_safe`
   as AARRGGBB.
 - `target` defaults to `look` or choose `nearest`. `min_distance` skips close piles (8 blocks,
@@ -431,9 +439,13 @@ ground. The estimate ignores spread, obstacles and server rejection. Check the p
 and whether learned places match across tiers and persist next run. Stand on each safe spot,
 use Add here and send the list with the recording.
 
+No shipped spot was checked live by us, and Skyblocker names no tier for them. Odin (`PearlWaypoints.kt`) has the same
+eight throwing places at the same heights, seven of them one block further north-west (x and z one lower) and the one at
+-113 77 -68 two lower in x. Note which block is the right one. The list does not claim to be complete.
+
 #### Not in this run
 
-Bundled safe and fixed standing places need our own recording. Pile names and party missing-pile
+Pile names and party missing-pile
 calls belong to `kuudra-crate-priority`. A throw-before-pickup hint needs recorded pickup timing.
 There is no flight path, guidance outside Kuudra, party sharing or remote motion tuning.
 
@@ -1390,9 +1402,13 @@ With blindness or darkness, an animal more than five blocks away is not in sight
 line, no outline and no trigger until the view clears, as the fog hides it.
 
 Walking in one of the six hunt zones teaches a mean position from up to 200 samples.
-The zone beacon disappears on arrival or sighting. Until the first visit the card
-still names the destination. No positions ship. The CSV accepts only our own
-`RECORDED` rows, and learned positions take priority over those defaults.
+The zone beacon disappears on arrival or sighting. Before the first visit it stands at a
+ready-made place in `trevor_zones.csv`; learned positions take priority.
+
+The ready-made places are path nodes of `island_graphs/THE_FARMING_ISLANDS.json` in
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (commit cf1cf3a7, MIT). Its area nodes carry exactly
+the six zone names Trevor uses. Each path node belongs to the area node nearest along the paths, and the anchor is the
+most central node of its zone, so it is a place to walk to and not an average (`tools/combat/build_places.py`).
 
 Talbot's Theodolite gives a height from your feet plus the signed height difference.
 The latest range is the absolute difference divided by the tangent of the elevation.
@@ -1409,7 +1425,7 @@ zone anchor breaking ties. The likely spot is an estimate and can be ambiguous.
 | `seen_line`, `ready_line` | on | Sighting and ready reminders |
 | `npc` | on | Outline and label on Trevor within 15 blocks |
 | `cooldown` | 20 | Estimated seconds from start, 0–120 |
-| `learn`, `bundled` | on | Sample positions and use recorded fallbacks |
+| `learn`, `bundled` | on | Sample positions and use ready-made ones until then |
 | `forget` | off | Choose all to erase learned anchors, then resets |
 | `color` | FFC8915A | ARGB for the world guide |
 | `zones` | empty | Hidden whole-block means and sample counts |
@@ -1432,7 +1448,8 @@ Record all start rarities and zones including colours, bare or prefixed tab zone
 the Time Left format, sidebar balance and location pair, animal level/name/health
 tags and other hunters' animals. Capture kill, random death, return and timeout
 ordering, all Theodolite replies including 0° and 90°, actual cooldown, busy and
-abort lines, and Finnegan Pelt-pocalypse species.
+abort lines, and Finnegan Pelt-pocalypse species. The six ready-made zone places were
+not checked live by us: note when the sidebar names another area there.
 
 #### Not done yet
 
@@ -1501,10 +1518,18 @@ Center sends Mages to The Bastion.
 The agent briefing starts the route. A filled block marks the target, with lighter
 stops and connecting lines ahead, all respecting walls. A nearer later stop within
 8 blocks lets you pick up partway. The last target stays until completion.
+Only stops up to 40 blocks further along the route count, as the Mage A route ends beside its
+start. If you take another way, three later stops in order move the guide there.
 A capture returns to stop 1 and drops the failed attempt. Leaving the area, declining
 or timing out ends the guide silently. A world or island change clears it too.
 
-On the first run, find the hostage yourself. Every 10 ticks the guide keeps a point
+Ready-made routes in `rescue_routes.csv` come from `RescueMissionWaypoints.json` in
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (commit cf1cf3a7, MIT): tiers D to A for both factions
+and two layouts for Barbarian S. The source has none for Mage S. Its `barb` and `mage` mean your own faction, as here:
+the `barb` routes run through the Cathedral by the Barbarians' agent. A beam marks the start until you reach it, and
+again after a capture. If the Barbarian S way looks wrong, switch `layout`; the card shows which one is on.
+
+Without a ready-made route (Mage S), find the hostage yourself. Every 10 ticks the guide keeps a point
 if you moved at least 3 blocks. Completion saves 4–149 stops from the latest clean
 attempt with known faction and tier. Hitting 150 discards the attempt. A replacement
 must cut total segment length by at least 10% unless you choose record. A save gives
@@ -1519,7 +1544,8 @@ slot per faction and tier, including Mage S and Barbarian S.
 | `ahead` | 2 | Additional stops, 0–10 |
 | `radius` | 3 | Reach distance, 1–6 blocks |
 | `learn` | on | Save clean runs automatically |
-| `bundled` | on | Fall back to recorded routes in the jar |
+| `bundled` | on | Use ready-made routes until you have your own |
+| `layout` | 1 | Which of the two ready-made Barbarian S routes, 1 or 2 |
 | `record` | off | Replace on the next completed run, then switch off |
 | `forget` | off | Remove a faction and tier or all learned routes, then reset |
 | `color` | FFFF8A94 | ARGB target colour, half opacity ahead |
@@ -1544,11 +1570,13 @@ the guide or settings. Distance labels update in the renderer.
 Record where Rescue opens (Town Board or recruiter), slot and glyph, all chat in order,
 whether completion happens at the hostage or agent, where capture sends you and the
 timeout duration. Check all four wiki positions, both tab marks and both reported
-Barbarian S layouts. A learned route describes the layout you ran.
+Barbarian S layouts. A learned route describes the layout you ran and replaces both.
+No ready-made route was run live by us: check that each tier starts at the beam and ends at the hostage. The straight
+beam to the start ignores walls and guards, so the way there can still get you caught.
 
 #### Not done yet
 
-The bundled CSV awaits our recordings. No hostage name-tag detection, terrain routing,
+No ready-made Mage S route. No hostage name-tag detection, terrain routing,
 timeout guide to the Quest Board, clickable retry, clicks, warps or other faction quests.
 
 
@@ -3946,6 +3974,64 @@ shares, the stand’s visibility, name, hash and offset before and after a repea
 and 15-spot estimate, day parity and reset hours, a Hitman catch and its chat, and the off-season
 rejection. The bundled list starts empty.
 
+
+## Fairy Souls (world.fairy_souls)
+
+On by default, SAFE and local. It works on the 16 islands of the bundled list and stays silent elsewhere.
+
+**The list** is `features/world/src/main/resources/data/world/fairy_souls.json`: 277 places from
+[NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) `constants/fairy_souls.json`, commit
+7d3fcf5b4229e45e03d99d9b9cc6ed8ebadfd3e7 (MIT, notice in `fairy_souls.LICENSE.txt` beside it; allowed by Marc on
+2026-12-24, [decisions.md](decisions.md)). To take a newer one, run
+`python tools/fairysouls/build_fairy_souls.py NEU_CHECKOUT` on a local checkout: it checks the licence and that the file
+equals its commit, sorts the positions, writes one line per island and refuses unknown keys.
+
+**It is not complete.** The same file counts 295 souls in all, so 18 have no place on the list and the card's details
+say "18 not on our list". By [our guide](game/guides/fairy-souls.md) those are 8 in dungeon rooms, 5 from fishing, 2 from Garden
+visitors, and one each in the Rift, a Fairy Mineshaft and a Placeable Fairy Soul.
+
+**Compared on 2026-12-24** with the `fairy_soul` nodes of SkyHanni-REPO's `constants/island_graphs` (MIT, commit cf1cf3a7,
+also 277) and the wiki positions in our guide. Nothing was taken from either:
+
+- Same number on every island, with Glacite Tunnels (3) and Dwarven Mines (12) as one island here. 276 of the 277 lie
+  within 4.3 blocks of each other: the graph's nodes are where you stand, NEU's the soul itself.
+- The Park: NEU has -479 107 -60, the graph a node 9.4 blocks away at -475 101 -66. The wiki agrees with NEU.
+- Our guide's wiki table is older in six places: Hub 25, 31, 40, 41 and 43, and the Moonglade Marsh soul added in 0.28, which it
+  lacks. Both mods agree on the newer places, so the list has those.
+
+**Quiet until you look for souls.** Walking through the Hub draws nothing. A first find shows the card only,
+since it may be chance. Opening the Fairy Souls Guide, importing or a second find within 30 minutes starts the marks and
+the line. They last across warps, until 30 minutes after the last find or look at the guide. Turn `hunting_only`
+off to see them always.
+
+Small outlines and distance labels mark the nearest missing souls. The line starts at your
+feet, visits the closest first and shortens the remaining order in one pass. It runs straight
+through terrain. When you stood at a place (5 blocks) and walked on (15 blocks) without a find, the line leaves it for last, so
+a wrong position never holds you up. Its mark stays. Move 24 blocks from the start or find a soul to get a new order. The card
+hides on a completed island and shares its place with Enigma Souls.
+Hold HUD details for overall progress, the four other islands with the most souls left and how many earlier finds still lack
+a location. Where the Guide counts more souls on an island than the list holds, the card says so ("2 here not on our list"),
+and a new soul more than 10 blocks from every listed place raises that island's count at once. Where the list already has as many
+as the Guide, such a soul came from fishing or a visitor, so only the tab list's overall count moves. A completed Guide entry clears the whole island. A partial count leaves uncertain
+locations visible. A repeat click can confirm a location silently.
+
+Settings start with `world.fairy_souls.`. Defaults are `hunting_only`, `markers` and
+`route` on, `show_found` and `find_line` off, `max_markers` 3 (1–40), `route_length` 1 (1–10) and
+`through_walls_range` 48 blocks (0–200, zero disables it). Paste the contents of
+`config/skyblocker/found_fairy_souls.json` into `import` (empty by default) for the current
+profile. Only exact locations in the bundle count. Use the one-shot switches `found_here`
+or `reset` to mark all or clear this island. The next Guide reading can restore completed
+islands. The tracker stores progress separately on Alpha. Rift Fairy Souls are independent
+of Enigma Souls.
+
+Rules can read `world.fairy_souls_island_found`, `world.fairy_souls_island_total`,
+`world.fairy_souls_island_missing`, `world.fairy_souls_found`, `world.fairy_souls_next` and
+`world.fairy_souls_next_distance`. Only live chat can fire `world.fairy_soul_found` or
+`world.fairy_souls_island_complete`. See [customization](customization.md#fairy-souls).
+
+**Not verified yet.** No position was checked in the game by us. Record both chat lines including glyphs and colours, Guide island names
+(Golemforge or Gold Mine, Moonglade Marsh or Galatea) and first lore lines, orb visibility after a find and whether Glacite Tunnels counts towards
+Dwarven Mines. Use the optional World step of the guided playtest.
 
 ## Enigma Souls (#382)
 

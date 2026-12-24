@@ -1,0 +1,375 @@
+package io.github.maltenn.skyblockultimate.features.world.fairy;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.features.world.fairy.FairySoulData.Pos;
+import java.time.InstantSource;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+
+@RegisterFeature(id = "world.fairy_souls")
+public final class FairySouls implements Feature {
+    private static final String PREFIX = "world.fairy_souls.";
+    public static final Setting<Boolean> HUNTING_ONLY = Setting.toggle(PREFIX + "hunting_only", true);
+    public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
+    public static final Setting<Boolean> ROUTE = Setting.toggle(PREFIX + "route", true);
+    public static final Setting<Long> ROUTE_LENGTH = Setting.wholeNumber(PREFIX + "route_length", 1, 1, 10);
+    public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 40);
+    public static final Setting<Long> THROUGH_WALLS_RANGE = Setting.wholeNumber(PREFIX + "through_walls_range", 48, 0, 200);
+    public static final Setting<Boolean> SHOW_FOUND = Setting.toggle(PREFIX + "show_found", false);
+    public static final Setting<Boolean> FIND_LINE = Setting.toggle(PREFIX + "find_line", false);
+    public static final Setting<String> IMPORT = Setting.text(PREFIX + "import", "");
+    public static final Setting<Boolean> FOUND_HERE = Setting.toggle(PREFIX + "found_here", false);
+    public static final Setting<Boolean> RESET = Setting.toggle(PREFIX + "reset", false);
+
+    static final ValueKey<Long> FOUND = ValueKey.of("world.fairy_souls_island_found", Long.class);
+    static final ValueKey<Long> TOTAL = ValueKey.of("world.fairy_souls_island_total", Long.class);
+    static final ValueKey<Long> MISSING = ValueKey.of("world.fairy_souls_island_missing", Long.class);
+    static final ValueKey<Long> OVERALL = ValueKey.of("world.fairy_souls_found", Long.class);
+    static final ValueKey<Double> DISTANCE = ValueKey.of("world.fairy_souls_next_distance", Double.class);
+    static final ValueKey<String> NEXT = ValueKey.of("world.fairy_souls_next", String.class);
+    static final ValueKey<String> STATUS = ValueKey.of("world.fairy_souls_status", String.class);
+    static final Id FIND = Id.of("world.fairy_soul_found");
+    static final Id COMPLETE = Id.of("world.fairy_souls_island_complete");
+    private static final String LABEL = "fairy_souls";
+    /** A soul hunt goes over many islands, and every warp restarts the feature. */
+    private static final Kept<SoulHunt> HUNT = new Kept<>(SoulHunt::new);
+
+    private final CompletableFuture<FairySoulData> loading;
+    private final ArrayDeque<SoulMatcher> clicks = new ArrayDeque<>();
+    private FeatureContext context;
+    private Settings settings;
+    private Values values;
+    private InstantSource clock;
+    private Tracker tracker;
+    private FairySoulShapes shapes;
+    private FairySoulData data;
+    private String island;
+    private String profile;
+    private List<Pos> points;
+    private SoulBook book;
+    private List<Pos> route = List.of();
+    /** Places the player went to and left without a find. The line leads to the others first. */
+    private final Set<Pos> passed = new HashSet<>();
+    private Pos visited;
+    private Vec3 origin;
+    private Vec3 previousFeet;
+    private Subscription chat, timer;
+    private SoulHunt hunt;
+    private boolean active, draws;
+    private ValuePublisher<Long> found, total, missing, overall;
+    private ValuePublisher<String> next, status;
+    private ValuePublisher<Double> distance;
+    private ValuePublisher<FairySoulCard> card;
+
+    public FairySouls() { this(FairySoulData.bundled()); }
+    FairySouls(CompletableFuture<FairySoulData> loading) { this.loading = loading; }
+
+    @Override public void activate(FeatureContext context) {
+        this.context = context;
+        values = context.service(Values.class);
+        hunt = HUNT.open(context);
+        island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
+        status = context.own(values.publish(STATUS));
+        clock = context.service(InstantSource.class);
+        context.own(this::stop);
+        context.own(values.observe(SkyblockValues.ISLAND, mode -> {
+            stop();
+            island = Islands.id(mode.orElse(""));
+            if (book != null) enter();
+            else if (data == null) listen();
+        }));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            boolean firstId = profile == null && id.isPresent();
+            if (!firstId) clicks.clear();
+            if (book != null) {
+                var provisional = book;
+                loadProfile();
+                if (firstId) {
+                    book.adopt(provisional);
+                    save();
+                }
+                origin = null;
+                shapes.clear();
+                refresh(true);
+            } else profile = id.orElse(null);
+        }));
+        context.on(ProfileChanged.class, change -> {
+            if (change.previous().isPresent() && profile == null) {
+                clicks.clear();
+                if (book != null) {
+                    book = new SoulBook();
+                    HUNT.forget(values);
+                    hunt = HUNT.of(values);
+                    origin = null;
+                    refresh(true);
+                }
+            }
+        });
+        if (!loading.isDone()) listen();
+        awaitData();
+    }
+
+    private void listen() {
+        if (chat != null || island.equals("dungeon") || island.equals("kuudras_hollow")) return;
+        var patterns = context.service(ChatPatterns.class);
+        var fresh = patterns.on(context.featureId(), FairySoulPatterns.NEW, ignored -> click(true));
+        var duplicate = patterns.on(context.featureId(), FairySoulPatterns.ALREADY, ignored -> click(false));
+        chat = () -> {
+            fresh.close();
+            duplicate.close();
+        };
+    }
+
+    private void stop() {
+        clicks.clear();
+        if (chat != null) chat.close();
+        if (timer != null) timer.close();
+        chat = timer = null;
+    }
+
+    private void enter() {
+        points = data.on(island);
+        passed.clear();
+        visited = null;
+        origin = null;
+        shapes.clear();
+        if (points.isEmpty()) {
+            stop();
+            found.clear();
+            total.clear();
+            missing.clear();
+            overall.clear();
+            next.clear();
+            distance.clear();
+            card.clear();
+            return;
+        }
+        listen();
+        refresh(true);
+        resolve();
+        timer = context.scheduler().every(20, () -> refresh(false));
+    }
+
+    private void awaitData() {
+        if (!loading.isDone()) {
+            context.scheduler().after(1, this::awaitData);
+            return;
+        }
+        data = loading.join();
+        points = data.on(island);
+        status.set(data.islands().isEmpty() ? "No soul data" : "NEU " + data.revision() + ", skipped " + data.skipped());
+        if (data.islands().isEmpty()) {
+            stop();
+            return;
+        }
+        settings = context.service(Settings.class);
+        tracker = context.service(Trackers.class).tracker(Id.of("world_fairy_souls"));
+        shapes = context.own(new FairySoulShapes(context));
+        found = context.own(values.publish(FOUND));
+        total = context.own(values.publish(TOTAL));
+        missing = context.own(values.publish(MISSING));
+        overall = context.own(values.publish(OVERALL));
+        next = context.own(values.publish(NEXT));
+        distance = context.own(values.publish(DISTANCE));
+        card = context.own(values.publish(FairySoulCard.CARD));
+        context.own(context.service(Hud.class).add(FairySoulCard.widget()));
+        context.own(values.observe(SkyblockValues.FAIRY_SOULS, value -> value.ifPresent(this::tab)));
+        context.on(MenuChanged.class, change -> {
+            if (change.contentsArrived() || change.opened()) change.menu().ifPresent(this::guide);
+        });
+        for (var setting : List.of(HUNTING_ONLY, MARKERS, ROUTE, ROUTE_LENGTH, MAX_MARKERS,
+                THROUGH_WALLS_RANGE, SHOW_FOUND))
+            context.own(settings.onChange(setting, ignored -> refresh(true)));
+        context.own(settings.onChange(IMPORT, this::applyImport));
+        context.own(settings.onChange(FOUND_HERE, enabled -> { if (enabled) action(FOUND_HERE); }));
+        context.own(settings.onChange(RESET, enabled -> { if (enabled) action(RESET); }));
+        loadProfile();
+        enter();
+        values.get(SkyblockValues.FAIRY_SOULS).ifPresent(this::tab);
+        context.service(SkyblockState.class).menu().ifPresent(this::guide);
+    }
+
+    private void loadProfile() {
+        profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
+        book = profile == null ? new SoulBook() : SoulBook.decode(tracker.label(LABEL).orElse(""), data);
+        hunt = HUNT.of(values);
+        applyImport(settings.get(IMPORT));
+    }
+
+    private void save() {
+        if (profile != null) tracker.setLabel(LABEL, book.encode());
+    }
+
+    private void action(Setting<Boolean> setting) {
+        settings.reset(setting);
+        if (points.isEmpty()) return;
+        clicks.clear();
+        if (setting == RESET) book.reset(island);
+        else book.known(island).addAll(points);
+        changed();
+    }
+
+    private void applyImport(String text) {
+        if (profile == null || text.isBlank()) return;
+        settings.reset(IMPORT);
+        if (book.importProfile(text, profile, data)) {
+            status.set("Imported Fairy Souls for this profile");
+            hunt.note(clock.millis(), true);
+            changed();
+        } else status.set("No matching Fairy Souls for this profile");
+    }
+
+    private void tab(long amount) {
+        book.tab(amount);
+        save();
+        refresh(true);
+    }
+
+    private void guide(Menu menu) {
+        if (!menu.type().equals("fairy_souls") || menu.items().isEmpty()) return;
+        var reading = GuideMenuRead.read(menu);
+        long now = clock.millis();
+        hunt.note(now, true);
+        reading.counts().forEach((id, count) -> book.report(id, count, now, data));
+        status.set("NEU " + data.revision() + ", skipped rows " + data.skipped() + ", guide " + reading.skipped());
+        changed();
+    }
+
+    private void changed() {
+        save();
+        origin = null;
+        refresh(true);
+    }
+
+    private void click(boolean fresh) {
+        if (data != null && points.isEmpty()) return;
+        context.service(PlayerPosition.class).feet().ifPresent(feet -> {
+            clicks.add(new SoulMatcher(feet, fresh, clock.millis()));
+            if (book != null) resolve();
+        });
+    }
+
+    private void resolve() {
+        if (clicks.isEmpty()) return;
+        long now = clock.millis();
+        clicks.removeIf(click -> {
+            if (!click.expired(now)) click.resolve(points, book.known(island), now)
+                    .ifPresentOrElse(hit -> find(hit, click.fresh()), () -> findUnlisted(click.fresh()));
+            return true;
+        });
+    }
+
+    /** A soul far from every place on our list: the island's count still goes up, no place is marked. */
+    private void findUnlisted(boolean fresh) {
+        if (!fresh || !book.markUnlisted(island, data)) return;
+        hunt.note(clock.millis(), false);
+        changed();
+    }
+
+    private void find(Pos point, boolean fresh) {
+        int max = book.total(island, data);
+        boolean wasComplete = book.found(island) >= max;
+        book.mark(island, point, fresh);
+        hunt.note(clock.millis(), false);
+        changed();
+        long count = book.found(island);
+        var triggers = context.service(Triggers.class);
+        triggers.fire(FIND, Map.of("island", island, "found", count, "total", (long) max, "new", fresh));
+        if (!fresh) return;
+        boolean completed = !wasComplete && count >= max;
+        if (completed) triggers.fire(COMPLETE, Map.of("island", island, "total", (long) max));
+        if (settings.get(FIND_LINE)) context.service(Alerts.class).line(completed
+                ? "All Fairy Souls on " + GuideMenuRead.name(island) : "Fairy Soul " + count + "/" + max, 3);
+    }
+
+    /** Whether the player stood at the next soul and walked on: a wrong or hidden place must not hold the line. */
+    private boolean passedBy(Vec3 feet) {
+        if (route.isEmpty()) return false;
+        Pos target = route.getFirst();
+        double away = target.squared(feet);
+        if (away <= 5 * 5) visited = target;
+        else if (target.equals(visited) && away >= 15 * 15) {
+            visited = null;
+            return passed.add(target);
+        }
+        return false;
+    }
+
+    private List<Pos> ahead(Set<Pos> known) {
+        var missing = points.stream().filter(p -> !known.contains(p)).toList();
+        var fresh = missing.stream().filter(p -> !passed.contains(p)).toList();
+        if (!fresh.isEmpty()) return fresh;
+        passed.clear();
+        return missing;
+    }
+
+    private void refresh(boolean force) {
+        if (points.isEmpty()) return;
+        long now = clock.millis();
+        boolean wasActive = active, drew = draws;
+        active = hunt.active(now);
+        draws = !settings.get(HUNTING_ONLY) || hunt.draws(now);
+        force |= active != wasActive || draws != drew;
+        // Nobody looks for souls: nothing to measure.
+        Vec3 feet = active || draws ? context.service(PlayerPosition.class).feet().orElse(null) : null;
+        if (!force && java.util.Objects.equals(previousFeet, feet)) return;
+        previousFeet = feet;
+        int done = book.found(island), max = book.total(island, data);
+        int left = Math.max(0, max - done);
+        found.set((long) done);
+        total.set((long) max);
+        missing.set((long) left);
+        overall.set(book.overall());
+        var known = book.known(island);
+        if (feet == null) {
+            shapes.clear();
+            origin = null;
+            route = List.of();
+        } else {
+            if (passedBy(feet)) origin = null;
+            if (origin == null || origin.distanceTo(feet) >= 24) {
+                origin = feet;
+                route = left == 0 ? List.of() : SoulRoute.plan(feet, ahead(known));
+            }
+            if (!draws) shapes.clear();
+            else shapes.update(island, feet, left == 0 && !settings.get(SHOW_FOUND) ? List.of() : points,
+                    known, route, force);
+        }
+        Long meters = null;
+        if (route.isEmpty()) {
+            distance.clear();
+            next.clear();
+        } else {
+            Pos target = route.getFirst();
+            double blocks = Math.sqrt(target.squared(feet));
+            distance.set(blocks);
+            next.set(target.key().replace(",", ", "));
+            if (draws && settings.get(ROUTE)) meters = Math.round(blocks);
+        }
+        if (left > 0 && active) card.set(FairySoulCard.snapshot(island, book, data, meters));
+        else card.clear();
+    }
+}

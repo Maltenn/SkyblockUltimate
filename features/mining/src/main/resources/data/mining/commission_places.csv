@@ -1,29 +1,144 @@
-# Every row unverified. Correct with /sbu record and later migrate to a waypoints data set (docs/data-repo.md).
+# Dwarven Mines and Glacite Tunnels positions from tools/mining/build_places.py:
+# https://github.com/SkyHanniStudios/SkyHanni-REPO, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9,
+#   constants/island_graphs/DWARVEN_MINES.json and GLACITE_TUNNELS.json
+#   MIT, Copyright (c) 2022 hannibal2, text in commission_places.LICENSE.txt
+# Changed: only the nodes used, one row each. An area has the ore or mob node inside it with the shortest
+# average walk to the rest of the area. No position was checked in the game by us yet.
 island,place,x,y,z,source,note
-mining_3,Cliffside Veins,,,,SEED,needs recording
-mining_3,Lava Springs,,,,SEED,needs recording
-mining_3,Rampart's Quarry,,,,SEED,needs recording
-mining_3,Royal Mines,,,,SEED,needs recording
-mining_3,Upper Mines,,,,SEED,needs recording
-mining_3,Great Ice Wall,,,,SEED,needs recording
-mining_3,Goblin Burrows,,,,SEED,needs recording
-mining_3,Royal Palace,,,,SEED,needs recording
-mining_3,King,,,,SEED,needs recording
-mining_3,Dwarven Base Camp,,,,SEED,needs recording
-mining_3,Lissandra,,,,SEED,needs recording
-mining_3,Emissary Carlton,,,,SEED,needs recording
-mining_3,Emissary Ceanna,,,,SEED,needs recording
-mining_3,Emissary Wilson,,,,SEED,needs recording
-mining_3,Emissary Lilith,,,,SEED,needs recording
-mining_3,Emissary Fraiser,,,,SEED,needs recording
-mining_3,Emissary Eliza,,,,SEED,needs recording
-mining_3,Glacite Aquamarine,,,,SEED,needs recording
-mining_3,Glacite Citrine,,,,SEED,needs recording
-mining_3,Glacite Onyx,,,,SEED,needs recording
-mining_3,Glacite Peridot,,,,SEED,needs recording
-mining_3,Glacite Glacite,,,,SEED,needs recording
-mining_3,Glacite Tungsten,,,,SEED,needs recording
-mining_3,Glacite Umber,,,,SEED,needs recording
+mining_3,Cliffside Veins,12,129,39,OPEN_DATA,DWARVEN_MINES.json node 1372
+mining_3,Lava Springs,55,207,17,OPEN_DATA,DWARVEN_MINES.json node 1989
+mining_3,Rampart's Quarry,-74,171,-60,OPEN_DATA,DWARVEN_MINES.json node 219
+mining_3,Royal Mines,172,151,72,OPEN_DATA,DWARVEN_MINES.json node 1701
+mining_3,Upper Mines,-98,196,-76,OPEN_DATA,DWARVEN_MINES.json node 206
+mining_3,Great Ice Wall,63,144,160,OPEN_DATA,DWARVEN_MINES.json node 185
+mining_3,Goblin Burrows,-134,145,143,OPEN_DATA,DWARVEN_MINES.json node 928
+mining_3,King,129,196,194,OPEN_DATA,DWARVEN_MINES.json node 540
+mining_3,Lissandra,2,122,236,OPEN_DATA,GLACITE_TUNNELS.json node 809
+mining_3,Emissary Carlton,-74,154,-11,OPEN_DATA,DWARVEN_MINES.json node 363
+mining_3,Emissary Ceanna,43,136,22,OPEN_DATA,DWARVEN_MINES.json node 563
+mining_3,Emissary Wilson,171,151,32,OPEN_DATA,DWARVEN_MINES.json node 146
+mining_3,Emissary Lilith,58,199,-10,OPEN_DATA,DWARVEN_MINES.json node 1049
+mining_3,Emissary Fraiser,-132,175,-51,OPEN_DATA,DWARVEN_MINES.json node 192
+mining_3,Emissary Eliza,-38,201,-131,OPEN_DATA,DWARVEN_MINES.json node 875
+mining_3,Glacite Aquamarine,3,137,369,OPEN_DATA,GLACITE_TUNNELS.json node 473
+mining_3,Glacite Aquamarine,8,141,411,OPEN_DATA,GLACITE_TUNNELS.json node 677
+mining_3,Glacite Aquamarine,51,118,302,OPEN_DATA,GLACITE_TUNNELS.json node 704
+mining_3,Glacite Aquamarine,-96,151,355,OPEN_DATA,GLACITE_TUNNELS.json node 736
+mining_3,Glacite Citrine,-95,146,259,OPEN_DATA,GLACITE_TUNNELS.json node 8
+mining_3,Glacite Citrine,38,121,386,OPEN_DATA,GLACITE_TUNNELS.json node 10
+mining_3,Glacite Citrine,101,152,344,OPEN_DATA,GLACITE_TUNNELS.json node 117
+mining_3,Glacite Citrine,-52,144,412,OPEN_DATA,GLACITE_TUNNELS.json node 157
+mining_3,Glacite Onyx,-68,132,407,OPEN_DATA,GLACITE_TUNNELS.json node 0
+mining_3,Glacite Onyx,77,120,410,OPEN_DATA,GLACITE_TUNNELS.json node 1
+mining_3,Glacite Onyx,-2,141,437,OPEN_DATA,GLACITE_TUNNELS.json node 2
+mining_3,Glacite Onyx,5,129,308,OPEN_DATA,GLACITE_TUNNELS.json node 246
+mining_3,Glacite Peridot,91,124,397,OPEN_DATA,GLACITE_TUNNELS.json node 5
+mining_3,Glacite Peridot,-62,149,300,OPEN_DATA,GLACITE_TUNNELS.json node 6
+mining_3,Glacite Peridot,-73,124,458,OPEN_DATA,GLACITE_TUNNELS.json node 7
+mining_3,Glacite Peridot,-58,133,297,OPEN_DATA,GLACITE_TUNNELS.json node 678
+mining_3,Glacite Peridot,81,145,272,OPEN_DATA,GLACITE_TUNNELS.json node 747
+mining_3,Glacite Tungsten,37,155,329,OPEN_DATA,GLACITE_TUNNELS.json node 210
+mining_3,Glacite Tungsten,45,142,261,OPEN_DATA,GLACITE_TUNNELS.json node 510
+mining_3,Glacite Tungsten,50,117,270,OPEN_DATA,GLACITE_TUNNELS.json node 511
+mining_3,Glacite Tungsten,106,125,358,OPEN_DATA,GLACITE_TUNNELS.json node 512
+mining_3,Glacite Tungsten,52,125,436,OPEN_DATA,GLACITE_TUNNELS.json node 514
+mining_3,Glacite Tungsten,4,123,460,OPEN_DATA,GLACITE_TUNNELS.json node 515
+mining_3,Glacite Tungsten,-39,119,465,OPEN_DATA,GLACITE_TUNNELS.json node 516
+mining_3,Glacite Tungsten,-65,123,447,OPEN_DATA,GLACITE_TUNNELS.json node 518
+mining_3,Glacite Tungsten,-45,133,393,OPEN_DATA,GLACITE_TUNNELS.json node 520
+mining_3,Glacite Tungsten,-19,132,366,OPEN_DATA,GLACITE_TUNNELS.json node 522
+mining_3,Glacite Tungsten,9,139,416,OPEN_DATA,GLACITE_TUNNELS.json node 523
+mining_3,Glacite Tungsten,-112,136,379,OPEN_DATA,GLACITE_TUNNELS.json node 524
+mining_3,Glacite Tungsten,-105,135,349,OPEN_DATA,GLACITE_TUNNELS.json node 525
+mining_3,Glacite Tungsten,-84,125,290,OPEN_DATA,GLACITE_TUNNELS.json node 526
+mining_3,Glacite Tungsten,-59,121,243,OPEN_DATA,GLACITE_TUNNELS.json node 528
+mining_3,Glacite Tungsten,-9,126,280,OPEN_DATA,GLACITE_TUNNELS.json node 529
+mining_3,Glacite Tungsten,26,129,297,OPEN_DATA,GLACITE_TUNNELS.json node 531
+mining_3,Glacite Tungsten,52,135,325,OPEN_DATA,GLACITE_TUNNELS.json node 532
+mining_3,Glacite Tungsten,88,129,372,OPEN_DATA,GLACITE_TUNNELS.json node 533
+mining_3,Glacite Tungsten,-6,128,338,OPEN_DATA,GLACITE_TUNNELS.json node 534
+mining_3,Glacite Tungsten,-68,134,367,OPEN_DATA,GLACITE_TUNNELS.json node 535
+mining_3,Glacite Tungsten,-57,127,426,OPEN_DATA,GLACITE_TUNNELS.json node 536
+mining_3,Glacite Tungsten,-60,145,442,OPEN_DATA,GLACITE_TUNNELS.json node 537
+mining_3,Glacite Tungsten,-35,144,433,OPEN_DATA,GLACITE_TUNNELS.json node 538
+mining_3,Glacite Tungsten,62,154,333,OPEN_DATA,GLACITE_TUNNELS.json node 539
+mining_3,Glacite Tungsten,-3,149,349,OPEN_DATA,GLACITE_TUNNELS.json node 540
+mining_3,Glacite Tungsten,-106,147,289,OPEN_DATA,GLACITE_TUNNELS.json node 541
+mining_3,Glacite Tungsten,-66,146,246,OPEN_DATA,GLACITE_TUNNELS.json node 543
+mining_3,Glacite Tungsten,-47,145,243,OPEN_DATA,GLACITE_TUNNELS.json node 544
+mining_3,Glacite Tungsten,-46,148,301,OPEN_DATA,GLACITE_TUNNELS.json node 545
+mining_3,Glacite Tungsten,-51,149,337,OPEN_DATA,GLACITE_TUNNELS.json node 546
+mining_3,Glacite Tungsten,-43,148,272,OPEN_DATA,GLACITE_TUNNELS.json node 547
+mining_3,Glacite Tungsten,107,155,303,OPEN_DATA,GLACITE_TUNNELS.json node 555
+mining_3,Glacite Tungsten,-105,151,348,OPEN_DATA,GLACITE_TUNNELS.json node 561
+mining_3,Glacite Tungsten,-97,152,366,OPEN_DATA,GLACITE_TUNNELS.json node 562
+mining_3,Glacite Tungsten,-59,126,348,OPEN_DATA,GLACITE_TUNNELS.json node 565
+mining_3,Glacite Tungsten,29,126,330,OPEN_DATA,GLACITE_TUNNELS.json node 588
+mining_3,Glacite Tungsten,-53,123,288,OPEN_DATA,GLACITE_TUNNELS.json node 593
+mining_3,Glacite Tungsten,23,125,424,OPEN_DATA,GLACITE_TUNNELS.json node 600
+mining_3,Glacite Tungsten,81,119,300,OPEN_DATA,GLACITE_TUNNELS.json node 601
+mining_3,Glacite Tungsten,85,121,331,OPEN_DATA,GLACITE_TUNNELS.json node 603
+mining_3,Glacite Tungsten,-72,148,314,OPEN_DATA,GLACITE_TUNNELS.json node 617
+mining_3,Glacite Tungsten,-97,151,314,OPEN_DATA,GLACITE_TUNNELS.json node 663
+mining_3,Glacite Umber,22,141,417,OPEN_DATA,GLACITE_TUNNELS.json node 548
+mining_3,Glacite Umber,31,146,404,OPEN_DATA,GLACITE_TUNNELS.json node 549
+mining_3,Glacite Umber,50,150,405,OPEN_DATA,GLACITE_TUNNELS.json node 550
+mining_3,Glacite Umber,94,152,324,OPEN_DATA,GLACITE_TUNNELS.json node 551
+mining_3,Glacite Umber,72,152,322,OPEN_DATA,GLACITE_TUNNELS.json node 552
+mining_3,Glacite Umber,94,150,295,OPEN_DATA,GLACITE_TUNNELS.json node 553
+mining_3,Glacite Umber,105,156,284,OPEN_DATA,GLACITE_TUNNELS.json node 554
+mining_3,Glacite Umber,75,149,310,OPEN_DATA,GLACITE_TUNNELS.json node 556
+mining_3,Glacite Umber,56,144,283,OPEN_DATA,GLACITE_TUNNELS.json node 557
+mining_3,Glacite Umber,-34,147,264,OPEN_DATA,GLACITE_TUNNELS.json node 558
+mining_3,Glacite Umber,-117,146,279,OPEN_DATA,GLACITE_TUNNELS.json node 559
+mining_3,Glacite Umber,-96,149,301,OPEN_DATA,GLACITE_TUNNELS.json node 560
+mining_3,Glacite Umber,-98,133,355,OPEN_DATA,GLACITE_TUNNELS.json node 563
+mining_3,Glacite Umber,-64,127,342,OPEN_DATA,GLACITE_TUNNELS.json node 564
+mining_3,Glacite Umber,-46,124,356,OPEN_DATA,GLACITE_TUNNELS.json node 566
+mining_3,Glacite Umber,-51,127,368,OPEN_DATA,GLACITE_TUNNELS.json node 567
+mining_3,Glacite Umber,-79,132,381,OPEN_DATA,GLACITE_TUNNELS.json node 568
+mining_3,Glacite Umber,-108,135,396,OPEN_DATA,GLACITE_TUNNELS.json node 569
+mining_3,Glacite Umber,-88,127,453,OPEN_DATA,GLACITE_TUNNELS.json node 570
+mining_3,Glacite Umber,-24,119,465,OPEN_DATA,GLACITE_TUNNELS.json node 571
+mining_3,Glacite Umber,-42,125,429,OPEN_DATA,GLACITE_TUNNELS.json node 573
+mining_3,Glacite Umber,-2,121,451,OPEN_DATA,GLACITE_TUNNELS.json node 575
+mining_3,Glacite Umber,32,127,446,OPEN_DATA,GLACITE_TUNNELS.json node 576
+mining_3,Glacite Umber,43,126,442,OPEN_DATA,GLACITE_TUNNELS.json node 578
+mining_3,Glacite Umber,85,125,386,OPEN_DATA,GLACITE_TUNNELS.json node 579
+mining_3,Glacite Umber,99,126,370,OPEN_DATA,GLACITE_TUNNELS.json node 580
+mining_3,Glacite Umber,99,125,347,OPEN_DATA,GLACITE_TUNNELS.json node 581
+mining_3,Glacite Umber,59,121,358,OPEN_DATA,GLACITE_TUNNELS.json node 582
+mining_3,Glacite Umber,38,122,371,OPEN_DATA,GLACITE_TUNNELS.json node 583
+mining_3,Glacite Umber,46,121,380,OPEN_DATA,GLACITE_TUNNELS.json node 584
+mining_3,Glacite Umber,34,123,357,OPEN_DATA,GLACITE_TUNNELS.json node 585
+mining_3,Glacite Umber,23,124,361,OPEN_DATA,GLACITE_TUNNELS.json node 586
+mining_3,Glacite Umber,21,124,352,OPEN_DATA,GLACITE_TUNNELS.json node 587
+mining_3,Glacite Umber,76,119,268,OPEN_DATA,GLACITE_TUNNELS.json node 589
+mining_3,Glacite Umber,50,117,288,OPEN_DATA,GLACITE_TUNNELS.json node 590
+mining_3,Glacite Umber,26,120,268,OPEN_DATA,GLACITE_TUNNELS.json node 591
+mining_3,Glacite Umber,-41,124,283,OPEN_DATA,GLACITE_TUNNELS.json node 592
+mining_3,Glacite Umber,-55,122,274,OPEN_DATA,GLACITE_TUNNELS.json node 595
+mining_3,Glacite Umber,-76,120,262,OPEN_DATA,GLACITE_TUNNELS.json node 596
+mining_3,Glacite Umber,-28,132,367,OPEN_DATA,GLACITE_TUNNELS.json node 597
+mining_3,Glacite Umber,0,129,320,OPEN_DATA,GLACITE_TUNNELS.json node 598
+mining_3,Glacite Umber,37,137,353,OPEN_DATA,GLACITE_TUNNELS.json node 599
+mining_3,Glacite Umber,108,123,307,OPEN_DATA,GLACITE_TUNNELS.json node 602
+mining_3,Glacite Umber,-7,148,367,OPEN_DATA,GLACITE_TUNNELS.json node 604
+mining_3,Glacite Umber,7,149,348,OPEN_DATA,GLACITE_TUNNELS.json node 605
+mining_3,Glacite Umber,10,150,338,OPEN_DATA,GLACITE_TUNNELS.json node 606
+mining_3,Glacite Umber,5,149,324,OPEN_DATA,GLACITE_TUNNELS.json node 607
+mining_3,Glacite Umber,-4,151,296,OPEN_DATA,GLACITE_TUNNELS.json node 608
+mining_3,Glacite Umber,-102,128,475,OPEN_DATA,GLACITE_TUNNELS.json node 656
+mining_3,Glacite Umber,-92,126,454,OPEN_DATA,GLACITE_TUNNELS.json node 657
+mining_3,Glacite Umber,-60,149,328,OPEN_DATA,GLACITE_TUNNELS.json node 662
+mining_3,Glacite Umber,-46,144,444,OPEN_DATA,GLACITE_TUNNELS.json node 665
+mining_3,Glacite Umber,20,146,276,OPEN_DATA,GLACITE_TUNNELS.json node 669
+mining_3,Glacite Umber,-73,145,415,OPEN_DATA,GLACITE_TUNNELS.json node 734
+mining_3,Glacite Umber,103,152,334,OPEN_DATA,GLACITE_TUNNELS.json node 756
+mining_3,Glacite Umber,83,151,349,OPEN_DATA,GLACITE_TUNNELS.json node 757
+mining_3,Royal Palace,,,,SEED,no job leads here
+mining_3,Dwarven Base Camp,,,,SEED,no job leads here
+mining_3,Glacite Glacite,,,,SEED,not in the source
 crystal_hollows,Jungle,358,110,358,DERIVED,XZ round (202+513)/2 west or north and (513+823)/2 east or south. Y round (31+188)/2
 crystal_hollows,Mithril Deposits,668,110,358,DERIVED,XZ round (202+513)/2 west or north and (513+823)/2 east or south. Y round (31+188)/2
 crystal_hollows,Goblin Holdout,358,110,668,DERIVED,XZ round (202+513)/2 west or north and (513+823)/2 east or south. Y round (31+188)/2

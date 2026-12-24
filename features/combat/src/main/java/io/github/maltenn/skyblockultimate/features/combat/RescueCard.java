@@ -5,8 +5,8 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
 
-record RescueCard(String faction, String tier, String place, int stop, int stops, long caught, boolean learning) {
-    static RescueCard preview() { return new RescueCard("barbarian", "C", "", 4, 18, 1, false); }
+record RescueCard(String faction, String tier, String place, int stop, int stops, long caught, boolean learning, String layout) {
+    static RescueCard preview() { return new RescueCard("barbarian", "C", "", 4, 18, 1, false, ""); }
 
     Element render() {
         var rows = new ArrayList<Element>();
@@ -15,6 +15,7 @@ record RescueCard(String faction, String tier, String place, int stop, int stops
         else if (stop > 0) rows.add(Ui.row("Stop", stop + " of " + stops, Tone.ACCENT));
         else if (learning) rows.add(Ui.row("Route", "learning", Tone.NEUTRAL));
         rows.add(Ui.row("Tier", tier.isEmpty() ? "open Rescue menu" : tier, Tone.NEUTRAL));
+        if (!layout.isEmpty()) rows.add(Ui.row("Layout", layout + " of 2", Tone.NEUTRAL));
         if (caught > 0) rows.add(Ui.row("Caught", Long.toString(caught), Tone.WARNING));
         return Ui.card(Ui.header("Rescue mission", Ui.value(faction.isEmpty() ? "" : Character.toUpperCase(faction.charAt(0)) + faction.substring(1), Tone.ACCENT)), rows);
     }

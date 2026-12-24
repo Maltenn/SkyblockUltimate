@@ -959,7 +959,17 @@ The renderer asks for a chunk in few places, and only those get the remembered o
 
 ### Cost
 
-@@COST@@
+Measured on ordinary Minecraft terrain (637 chunks, a cloud machine that was busy with another test):
+
+| What | Where | Per chunk |
+| --- | --- | --- |
+| Copying blocks and light as a chunk leaves | client thread | about 0.05 ms, 0.3 ms at worst |
+| Packing for the file | writer thread | 0.7 ms |
+| Unpacking | writer thread | 0.3 ms |
+| Memory while in view | | 72 KB, so roughly 80 MB at 16 chunks |
+| On disk | | 9 KB |
+
+New chunks come into view for at most about 2 ms in a tick. Nothing runs while the switch is off.
 
 ### Not verified yet
 
