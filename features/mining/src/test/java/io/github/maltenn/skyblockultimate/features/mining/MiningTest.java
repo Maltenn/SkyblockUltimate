@@ -464,6 +464,23 @@ class MiningTest {
     }
 
     @Test
+    void powderGivenBackByAResetIsNoGain() {
+        tab("Powders:\n Mithril: 1,000\n Glacite: 10");
+        later(60);
+        tab("Powders:\n Mithril: 1,500\n Glacite: 10");
+        chat(RESET);
+        tab("Powders:\n Mithril: 5,001,500\n Glacite: 10");
+        later(3);
+        tab("Powders:\n Mithril: 5,001,500\n Glacite: 900,010");
+        assertEquals(Optional.of(500L), values.get(Powder.Type.MITHRIL.session()));
+        assertEquals(Optional.of(0L), values.get(Powder.Type.GLACITE.session()));
+        assertEquals(Optional.of(5_001_500L), values.get(Powder.Type.MITHRIL.amount()));
+        later(60);
+        tab("Powders:\n Mithril: 5,001,600\n Glacite: 900,010");
+        assertEquals(Optional.of(600L), values.get(Powder.Type.MITHRIL.session()));
+    }
+
+    @Test
     void hiddenChestRowDoesNotSubscribeToCounts() {
         List<String> reads = new ArrayList<>();
         ValueReader reader = new ValueReader() {

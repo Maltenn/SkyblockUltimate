@@ -6,11 +6,13 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
@@ -18,7 +20,8 @@ import java.util.Map;
 /**
  * Powder (roadmap area 7, feature 2) from the tab list's {@code Powders} widget: how much Mithril,
  * Gemstone and Glacite Powder you hold, what you gained this session and per hour of mining. Only
- * gains count; spending powder in the Heart of the Mountain does not lower the rate. Kept per
+ * gains count; spending powder in the Heart of the Mountain does not lower the rate, and the powder
+ * a reset gives back is no gain. Kept per
  * profile in the {@code powder} tracker.
  *
  * <p>Publishes {@code mining.powder_<type>}, {@code mining.powder_<type>_session} and
@@ -91,6 +94,7 @@ public final class Powder implements Feature {
 
     private final Map<Type, Long> last = new EnumMap<>(Type.class);
     private boolean identified;
+    private long refundUntil;
 
     @Override
     public void activate(FeatureContext context) {
@@ -104,6 +108,11 @@ public final class Powder implements Feature {
             session.put(type, context.own(values.publish(type.session())));
             perHour.put(type, context.own(values.publish(type.perHour())));
         }
+        InstantSource clock = context.service(InstantSource.class);
+        refundUntil = 0;
+        // The tab list shows the powder a reset gives back a moment after the chat line.
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), Hotm.RESET,
+                ignored -> refundUntil = clock.millis() + 10_000));
         last.clear();
         identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
@@ -126,8 +135,9 @@ public final class Powder implements Feature {
             if (widget.isEmpty()) {
                 return;
             }
+            boolean refund = clock.millis() < refundUntil;
             read(widget.get()).forEach((type, gain) -> {
-                if (gain > 0) {
+                if (gain > 0 && !refund) {
                     tracker.add(type.counter(), gain);
                 }
             });
