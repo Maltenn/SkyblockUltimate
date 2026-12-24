@@ -456,7 +456,7 @@ public final class StudioPage extends Component {
         if (!problem.isEmpty() || clipboard == null) return;
         try {
             clipboard.set(rule != null ? ShareCode.of(rule.build()) : ShareCode.of(widget.build(content.widgets())));
-            say("Copied. Paste it to a friend");
+            say("Copied. Send it to a friend");
         } catch (IllegalArgumentException wrong) {
             say("Not copied: " + wrong.getMessage());
         }

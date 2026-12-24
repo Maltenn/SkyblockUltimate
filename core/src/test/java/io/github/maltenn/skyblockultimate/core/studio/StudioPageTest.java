@@ -937,7 +937,7 @@ class StudioPageTest {
         String before = json();
         click("Copy code");
         assertTrue(clipboard.get().startsWith("SBU-WIDGET1:"));
-        assertEquals("Copied. Paste it to a friend", page.message());
+        assertEquals("Copied. Send it to a friend", page.message());
         click("New");
         click("Paste code");
         assertTrue(page.sharing());

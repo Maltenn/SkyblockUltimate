@@ -1097,7 +1097,7 @@ final class SbuCommands {
                 return 0;
             }
             Minecraft.getInstance().keyboardHandler.setClipboard(code.get());
-            say(ctx, "Copied " + name + " as a code. Paste it to a friend");
+            say(ctx, "Copied " + name + " as a code. Send it to a friend");
             return 1;
         } catch (IllegalArgumentException e) {
             ctx.getSource().sendError(Component.literal("[SBU] Not copied: " + e.getMessage()));
