@@ -152,6 +152,9 @@ Read the last one before picking up anything the other side started.
 - **Places known from the first visit (PR #1311, 2026-12-24):** `/sbu area` leads to 878 named areas, houses, NPCs and shops on 15 islands (`tools/world/build_areas.py`);
   critters, honeyhives, Hideyho (`tools/foraging`) and Glacite gems start with SkyHanni-REPO's places. **Gem to farm** (`mining.tunnel_gems.gem`) takes the line from the commission route.
   Bundled places wait until the player shows interest (a sighting, a loot, a command) and are never saved or counted as the player's own.
+- **Batch #1315 (2026-12-24):** the way to the rescue mission around known guard places (adds the experimental `WalkedPaths.Trail.avoid`: one trail keeps out of
+  places, others do not), hotspot and wormhole places (`tools/fishing`) with a line for the Hotspot Radar, and honeyhive rounds. A graph node can mark where somebody
+  stood, not the thing itself: compare with our recordings before moving a mark onto one.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
