@@ -1242,6 +1242,15 @@ notice. Only a reported body gets an outline or health label. Neither draws
 through walls and there is no glow. Mimic, Prince and bat notices stay with
 `dungeons.special`.
 
+**Sleeping Fels** lie on the floor as a head. One in sight within `range` gets the
+same outline in the Fel colour and the words **Fel · asleep**, under the `fels` switch.
+Walls hide it like every mark here. When the head goes, the mark stays for up to a
+second as **Fel** until the standing Fel is drawn with its own mark. That bridges the
+gap in between, and one Fel does not get two marks. A sleeping Fel is a mark only: no
+star, no kill, no part in **Last ✯**, no alert, trigger or card.
+The head is known by its skin, from [Skyblocker](https://github.com/SkyblockerMod/Skyblocker)'s
+`HeadTextures.java` (LGPL-3.0-or-later, commit `a82a6ab4`, `fel_head.LICENSE.txt`).
+
 ### Values and rules
 
 - `dungeon.starred_near` and `dungeon.starred_last` give the current count and hint
@@ -1257,7 +1266,7 @@ through walls and there is no glow. Mimic, Prince and bat notices stay with
 
 Under `dungeons.starred.`, `outline`, `labels`, `minibosses`, `fels`, `last_hint`,
 `hud` and `alert_miniboss` start on. The optional notice `sound` starts off.
-`range` defaults to 24 blocks (4–64) for counts, the nearest miniboss and notices.
+`range` defaults to 24 blocks (4–64) for counts, the nearest miniboss, notices and sleeping Fels.
 `danger_names` takes comma-separated exact names ignoring case. `danger_health`
 matches known maximum health at or above the threshold (0 disables it, up to
 1,000,000,000). Both start inactive. Set `color_starred`, `color_miniboss`,
@@ -1272,8 +1281,12 @@ each miniboss name and ✯ or ☠ prefix (possible second outline from
 Fel tag after waking, whether dungeon deaths produce `MobDied`, and how well
 24 blocks fits actual rooms.
 
-Dormant Fel heads and untagged bats need a recorded skin hash and an untagged
-body read respectively. Also outside this work are a crosshair line, room counts
+Sleeping Fels are not checked live either. Find one and look whether its stand carries
+the skin as a head item, whether the box sits on the head (it is tall enough for a
+full-size and a small stand, because the read does not say which it is), whether the
+mark reads well in a dark room, and whether one second bridges the waking.
+
+Untagged bats need an untagged body read. Also outside this work are a crosshair line, room counts
 from `dungeon-map`, Livid finder, boss-phase mobs, a sound-based Shadow Assassin
 jump warning and changes to `combat.boss_highlight`.
 

@@ -1,0 +1,11 @@
+The Fel head skin in SleepingFels.java comes from HeadTextures.java of Skyblocker
+(https://github.com/SkyblockerMod/Skyblocker, commit a82a6ab47ce2d773e2fc79404b54d01f7ffc2804).
+Changed: one entry taken, decoded from its base64 text to the hash in the skin's address.
+
+Copyright the Skyblocker contributors
+
+This data is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later
+version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. The full text is in COPYING.LESSER and COPYING of
+Skyblock Ultimate, and at https://www.gnu.org/licenses/lgpl-3.0.html.
