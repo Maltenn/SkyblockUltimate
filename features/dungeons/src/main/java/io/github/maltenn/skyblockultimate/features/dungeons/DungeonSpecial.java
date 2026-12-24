@@ -55,13 +55,13 @@ public final class DungeonSpecial implements Feature {
      */
     static final TextPattern MIMIC_LINE = TextPattern.anchored("chat.dungeon.mimic_hypixel", "Mimic",
             "^Mimic Killed!$", "Mimic Killed!");
-    /** Source: Skyblocker DungeonScore.java and MimicFilter.java, Odin Mimic.kt; OBSERVED */
+    /** Source: Skyblocker DungeonScore.java and MimicFilter.java, Odin Mimic.kt and DungeonListener.kt; OBSERVED */
     static final TextPattern PARTY = TextPattern.anchored("chat.dungeon.party_bonus", "Party > ",
-            "^Party > (?:\\[[^\\]]+\\] )?(?<player>\\w{1,16}): (?i:(?:(?<what>Mimic|Prince|Bat) (?:dead|killed)!?|"
+            "^Party > (?:\\[[^\\]]+\\] )?(?<player>\\w{1,16}): (?i:(?:(?<what>Mimic|Prince|Bat) (?:dead|killed|slain)!?|"
                     + "\\$SKYTILS-DUNGEON-SCORE-MIMIC\\$))$",
             "Party > [MVP+] Player1: Mimic dead!", "Party > Player2: Prince Killed!", "Party > Player3: Bat dead",
             "Party > Alex: $SKYTILS-DUNGEON-SCORE-MIMIC$", "Party > [MVP++] Player4: Mimic Killed!",
-            "Party > Player5: Bat Killed!");
+            "Party > Player5: Bat Killed!", "Party > Player6: mimic slain");
     /**
      * Source: no reference; UNVERIFIED. The references never read a Mimic name tag; they test the entity
      * (Skyblocker DungeonScore.isEntityMimic, Odin Mimic.kt), which our api does not expose yet.

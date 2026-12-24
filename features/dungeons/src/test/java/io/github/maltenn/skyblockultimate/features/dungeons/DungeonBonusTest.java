@@ -207,4 +207,13 @@ class DungeonBonusTest {
     private static Election.Snapshot term(String name, List<Election.Perk> perks, Optional<Election.Minister> minister) {
         return new Election.Snapshot(name, name, perks, minister, 400, Instant.EPOCH, List.of(), false);
     }
+
+    @Test
+    void partyCallsThatSaySlainCount() {
+        sidebar("F7", 10, 50);
+        game.accept(chat("Party > [MVP+] Alex: mimic slain"));
+        game.accept(chat("Party > Alex: Prince slain"));
+        game.accept(chat("Party > Alex: bat slain"));
+        assertEquals(4L, values.get(DungeonSpecial.BONUS_POINTS).orElseThrow());
+    }
 }
