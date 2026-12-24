@@ -44,7 +44,7 @@ final class GuideBook {
     private final Map<String, List<Objective>> pages = new LinkedHashMap<>();
     private long lastSync = -1;
 
-    private static String fold(String text) {
+    static String fold(String text) {
         return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
     }
 

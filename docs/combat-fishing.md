@@ -4037,12 +4037,19 @@ Dwarven Mines. Use the optional World step of the guided playtest.
 
 `world.enigma_souls` is on by default in the Rift. Open each zone's Enigma Souls page in
 the Rift Guide to sync that profile's checklist. Each page replaces the status of the names
-shown, including clearing mistaken finds. The HUD shows the larger of the named finds and
+shown, including clearing mistaken finds. Two zones have a soul called Fleespook, so finds are kept by zone and name. The HUD shows the larger of the named finds and
 the running chat count, the nearest missing destination and progress in the current zone.
 The total starts at 52 and follows the game's count. A new unlock updates the estimate
 immediately, before the count line arrives.
 
-A new or already-found message checks the closest missing block centre within eight blocks.
+**Quiet until you look for souls.** The mod comes with 52 places, but the first visit to the Rift shows no card and
+draws nothing. A first find shows the card. A zone's souls are marked once its Guide page was read. Places you imported or
+learned are marked at once. Without the Guide, marks start at your second find, and only while the game's own count is no higher than what
+the mod saw: if you found 30 before installing it, nobody knows which, so the card asks for the Guide. A name with
+`?` was not checked in the Guide yet. Three marks at once, one beam at the nearest.
+
+A new message checks the closest missing block centre within eight blocks. An already-found message means the closest soul,
+so a second click never ticks its neighbour (Cake House #1 and #2 are six blocks apart).
 With no match, the feature remembers where you stood, including for NPC grants. Without a
 player position only the count can advance. Places within three blocks merge. Reopen the
 Guide after a find to name it. One newly completed name and one unnamed find since the
@@ -4050,7 +4057,7 @@ previous reading must agree on zone (any area if the page gives no zone). Ambigu
 keep their location label. The Guide marks missing entries with `●` for mapped or `?` for
 unmapped. Found entries have no mark.
 
-Skyblocker starts with all 52 positions and infers finds by proximity. SkyHanni tracks
+Skyblocker draws 52 positions at once and infers finds by proximity. SkyHanni tracks
 Guide clicks for the session. SBO has no equivalent. Here the Guide corrects guesses per
 profile, positions carry across profiles, and the nearest named markers appear automatically.
 Temporary markers appear in `/sbu waypoint list` and prevent duplicate chat markers.
@@ -4058,14 +4065,15 @@ All feedback is local. Nothing goes to the server.
 
 ### Data sourcing
 
-`features/world/src/main/resources/data/world/enigma_souls.csv` ships with comments and
-the header `zone,name,x,y,z,source,note` only. A follow-up will transcribe the community
-[Fandom list](https://hypixel-skyblock.fandom.com/wiki/Enigma_Souls/List) by hand
-(`WIKI`, CC BY-SA, retain contributor attribution) or use `/sbu record` captures
-(`RECORDED`). Leave all three coordinates empty for a checklist-only name. Never copy
-another mod's data. The CSV and import syntax are SBU formats. Personal finds take
-precedence over imports, then bundled data. Until the list is filled, the Guide supplies
-names and finds or imports supply destinations.
+`features/world/src/main/resources/data/world/enigma_souls.csv` (`zone,name,x,y,z,source,note`) holds 52 places in 9 zones from
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) `constants/EnigmaSouls.json`, commit cf1cf3a7, MIT,
+Copyright (c) 2022 hannibal2 (`enigma_souls.LICENSE.txt`), built by `tools/world/build_places.py` (`SKYHANNI_REPO`). `WIKI` and
+`RECORDED` rows are accepted too. Leave all three coordinates empty for a checklist-only name. Personal finds take
+precedence over imports, then bundled data. Names join the Guide's without case, accents or a trailing "Soul".
+
+Compared with Skyblocker's `rift/enigma_soul_waypoints.json` (52 positions, no names): 47 are the same block. Four on the
+Mountaintop differ by one block (Rose's End Flower Pot y 98, Ubik's Averages z 16, Ubik's Boxes y 108, Ubik's Tit for Tats half a
+block), and Sun Gecko by four (z 20 there, z 16 here). Eight blocks cover either.
 
 Moving the list into a `waypoints` data set in SkyblockUltimate-Data needs a future core
 DataService change. This release has no route or path, Guide click tracking (no menu click
@@ -4077,7 +4085,7 @@ the Buttons helper and other Rift helpers are separate work.
 
 All keys start with `world.enigma_souls.`.
 
-- `markers` and `beam` default on. `max_markers` defaults to 5 (1–52), nearest first.
+- `markers` and `beam` default on. `max_markers` defaults to 3 (1–52), nearest first, the beam on the first.
   `range` is 0–500 blocks with 0 for unlimited. `zone_only` defaults off and compares
   the sidebar area with the zone. `show_found` defaults off and adds dim outlines within
   30 blocks. `color` accepts `RRGGBB` or `AARRGGBB`. Empty uses the default purple.
@@ -4100,7 +4108,7 @@ All keys start with `world.enigma_souls.`.
 
 ### Not verified yet
 
-Use `/sbu record` for a new orb, an already-found click, an NPC grant and two Guide zones.
+None of the 52 places was checked in the game by us. Use `/sbu record` for a new orb, an already-found click, an NPC grant and two Guide zones.
 Check all three chat lines, titles, zone source, names and status lore. Compare feet with
 the orb to test eight blocks. Check `rift` activation in the Wizard Tower and Mirrorverse,
 sidebar sub-areas against Guide zones for binding, and five labels at 10 and 100 m.

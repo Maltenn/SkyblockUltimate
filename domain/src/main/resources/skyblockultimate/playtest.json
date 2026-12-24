@@ -8264,11 +8264,12 @@
             "Compare chapter names, counts and completion lore",
             "Check the Close button and chapter links",
             "Compare checked and missing Enigma items",
-            "Look for an Enigma Soul",
+            "Follow the marker to an Enigma Soul",
             "Collect a soul and record the chat total"
           ],
           "judge": [
             "Objectives match the guide",
+            "Marker sits on the soul, name fits the guide",
             "Found soul gets ticked off"
           ],
           "features": [

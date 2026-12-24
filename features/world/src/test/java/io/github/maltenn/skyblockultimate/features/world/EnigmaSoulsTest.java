@@ -77,8 +77,8 @@ class EnigmaSoulsTest {
     @Test
     void importFindAndCount() {
         assertEquals("", settings.get(EnigmaSouls.IMPORT));
-        assertEquals(3L, values.get(EnigmaSouls.KNOWN).orElseThrow());
-        assertEquals(6, shapes().size());
+        assertEquals(54L, values.get(EnigmaSouls.KNOWN).orElseThrow());
+        assertEquals(5, shapes().size());
         assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "helpers".equals(group.category())));
         assertInstanceOf(Shape.Outline.class, shapes().getFirst());
         assertInstanceOf(Shape.Beam.class, shapes().get(1));
@@ -96,7 +96,7 @@ class EnigmaSoulsTest {
         assertEquals(21L, values.get(EnigmaSouls.MISSING).orElseThrow());
         assertFalse(store.on("rift").stream().anyMatch(w -> w.x() == 1));
         settings.set(EnigmaSouls.SHOW_FOUND, true);
-        assertEquals(7, shapes().size());
+        assertEquals(6, shapes().size());
         feet = new Vec3(21.5, 70.5, .5);
         now += 1000;
         game.ticks(20);
@@ -115,13 +115,62 @@ class EnigmaSoulsTest {
         game.services().flush();
         clean();
         boot(game.kernel().settings().toJson());
-        assertEquals(4L, values.get(EnigmaSouls.KNOWN).orElseThrow());
+        assertEquals(55L, values.get(EnigmaSouls.KNOWN).orElseThrow());
         assertEquals(1L, values.get(EnigmaSouls.FOUND).orElseThrow());
         profile(2);
         assertEquals(0L, values.get(EnigmaSouls.FOUND).orElseThrow());
         assertEquals("Soul", values.get(EnigmaSouls.NEAREST).orElseThrow());
         profile(1);
         assertEquals(1L, values.get(EnigmaSouls.FOUND).orElseThrow());
+    }
+
+    /** The first day with a bundled list, without an import. */
+    private void newPlayer() {
+        settings.reset(EnigmaSouls.LEARNED);
+        settings.reset(EnigmaSouls.MAX_MARKERS);
+        boot(game.kernel().settings().toJson());
+        feet = new Vec3(-30.5, 71, 90.5);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Wyld Woods"))));
+        game.ticks(40);
+    }
+
+    private String card() { return game.hud().widget(Id.of("world.enigma_souls")).content().apply(values).toString(); }
+
+    @Test
+    void bundledPlacesStayQuiet() {
+        newPlayer();
+        assertEquals(52L, values.get(EnigmaSouls.KNOWN).orElseThrow());
+        assertTrue(shapes().isEmpty());
+        assertTrue(values.get(EnigmaSouls.NEAREST).isEmpty());
+        assertEquals(io.github.maltenn.skyblockultimate.api.ui.Element.EMPTY.toString(), card());
+        assertTrue(game.said().isEmpty(), game.said().toString());
+        // The game counts 31, we saw one: the other places may be found already.
+        chat("SOUL! You unlocked an Enigma Soul!");
+        chat("You have found 31/52 Souls in the Rift Dimension!");
+        assertEquals("Next to Enigma", finds.getLast().get("name"));
+        assertTrue(shapes().isEmpty());
+        assertTrue(card().contains("Open the Rift Guide to sync"), card());
+        game.accept(new Facts.MenuOpened(1, GameText.of("Wyld Woods ➜ Enigma Souls"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(slot(1, "✔ Enigma: Next to Enigma", "Completed!"),
+                slot(2, "Enigma: Fleespook", "✖ Not completed yet!"))));
+        game.accept(new Facts.MenuClosed(1));
+        assertEquals("Fleespook Soul", values.get(EnigmaSouls.NEAREST).orElseThrow());
+        assertEquals(3, shapes().size());
+        assertEquals("Fleespook Soul", ((Shape.Label) shapes().getLast()).text());
+        game.warp("mini2B", "rift", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(3, shapes().size());
+    }
+
+    @Test
+    void uncheckedPlacesHaveAQuestionMark() {
+        newPlayer();
+        chat("SOUL! You unlocked an Enigma Soul!");
+        feet = new Vec3(-15, 91, 92);
+        chat("SOUL! You unlocked an Enigma Soul!");
+        assertEquals(7, shapes().size());
+        assertEquals(1, shapes().stream().filter(Shape.Beam.class::isInstance).count());
+        for (Shape shape : shapes()) if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith("Soul?"), label.text());
+        assertTrue(card().contains("Soul?") && card().contains("Open the Rift Guide to sync"), card());
     }
 
     private static SlotItem slot(int slot, String name, String status) {
