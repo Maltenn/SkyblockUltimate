@@ -49,6 +49,7 @@
 | [Combat, mining and Garden places](../2026-12-24/r24-places.md) | PRs 1282, 1285 |
 | [Far terrain and price age](../2026-12-24/r24-terrain-prices.md) | PRs 1289, 1279 |
 | [Deep Caverns descent, Treasure Hunter](../2026-12-24/r25-1293-descent.md) | PR 1293 |
+| Round 16: bundled places and their heights (#1300), known ways, guides, Safari, minion XP (PRs #1301 to #1323) | [heights](../2026-12-24/r26-heights.md), [core](../2026-12-24/r26-core.md), [world](../2026-12-24/r26-world.md), [combat, fishing, foraging, mining](../2026-12-24/r26-hunt.md) |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
 (`FeatureManager.introduce`, once per game session, behind the loading bar and a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before
