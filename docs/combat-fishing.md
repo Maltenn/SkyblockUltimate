@@ -2612,7 +2612,8 @@ details key for coins per boss, income by source, fees and the best tier by net 
 net, their kills and per-boss results, the total and fight rate. A `~` marks missing prices.
 Reset the shared session with `/sbu tracker reset slayer`. Profile totals survive a reset.
 
-- Rare drops count during a shown quest and for 15 seconds after a kill. Positive sack hover
+- Rare drops count during a shown quest and for 15 seconds after a kill. `You dug out` and
+  `You dropped` lines (Diana, Crop Fever) are left out. Positive sack hover
   rows count during a quest and briefly after a kill or failure, anywhere. No hover means no
   estimate. Both sources use the item's Bazaar sell price, lowest BIN or NPC fallback.
   Unpriced loot adds zero coins but still counts toward token quantities where applicable.

@@ -55,9 +55,13 @@ public final class SlayerProfit implements Feature {
     /** Mayor Aatrox's "Slashed Pricing" halves quest costs. */
     public static final Setting<Boolean> HALF_PRICE = Setting.toggle("combat.slayer_profit.half_price", false);
 
-    /** Source: Skyblocker RareDropSpecialEffects.java and SkyBlockIcons.java, SkyHanni RareDropMessages.kt; OBSERVED */
+    /**
+     * "You dug out a Griffin Feather!" (SkyHanni DianaProfitTracker.kt) and "You dropped 48x Enchanted Melon Slice!"
+     * (CropFeverTracker.kt) share the start but are no mob drops.
+     * Source: Skyblocker RareDropSpecialEffects.java and SkyBlockIcons.java, SkyHanni RareDropMessages.kt; OBSERVED
+     */
     public static final TextPattern DROP = TextPattern.of("chat.combat.slayer_drop",
-            "(?<rarity>RARE|VERY RARE|CRAZY RARE|INSANE|PRAY TO RNGESUS) DROP! +\\(?"
+            "(?<rarity>RARE|VERY RARE|CRAZY RARE|INSANE|PRAY TO RNGESUS) DROP! +(?!You d)\\(?"
                     + "(?:(?<count>[1-9]\\d{0,11}|[1-9]\\d{0,2}(?:,\\d{3}){1,3})x )?"
                     + "(?<item>[^():]+?(?: \\([^()+:]+\\))?)\\)?(?: \\(\\+[\\d,]+%? ?[✯\uE01A] Magic Find\\))?",
             "RARE DROP! Enchanted Book", "RARE DROP! Enchanted Book (+208 ✯ Magic Find)",
