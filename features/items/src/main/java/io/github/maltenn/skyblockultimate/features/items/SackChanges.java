@@ -92,11 +92,13 @@ public final class SackChanges implements Feature {
         top = context.own(values.publish(TOP));
         panel = context.own(values.publish(PANEL));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
-            reset();
-            kept = id.map(profile -> KEPT.of(values, profile)).orElseGet(Kept::new);
+            Kept next = id.map(profile -> KEPT.of(values, profile)).orElseGet(Kept::new);
+            // The first id after a warp is the same profile again: what came before it still counts.
+            if (next != kept) reset();
+            kept = next;
             refresh();
         }));
-        values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> kept = KEPT.of(values, id));
+        kept = values.get(SkyblockValues.PROFILE_ID).map(id -> KEPT.of(values, id)).orElseGet(() -> KEPT.of(values));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUMMARY, m -> summary = m));
         context.on(ChatReceived.class, this::receive);
         var state = context.service(SkyblockState.class);
