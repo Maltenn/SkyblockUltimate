@@ -8503,13 +8503,13 @@
           "where": "Mirrorverse, Rift",
           "optional": true,
           "todo": [
-            "Set Mirrorverse record to lava_maze, finish, then set off",
-            "Do the same for the Upside Down Parkour and the Tubulator",
+            "Run all three parkour rooms with the markers",
             "Fall into the lava once in each room",
-            "Run each room again with the markers"
+            "Take one marked shortcut",
+            "Record the Tubulator once, then turn that off again"
           ],
           "judge": [
-            "Markers sit on the platforms you stood on",
+            "Markers sit on the platforms you stand on, not one block off",
             "A fall restarts the markers at stop 1",
             "Card counts falls and time",
             "Strangers gone during a run, your party stays",

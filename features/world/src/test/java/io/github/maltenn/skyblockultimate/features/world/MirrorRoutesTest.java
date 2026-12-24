@@ -83,6 +83,7 @@ class MirrorRoutesTest {
     }
 
     @Test void learnThenGuideAndRestart() {
+        settings.set(MirrorRoutes.BUNDLED, false);
         var learned = events(MirrorRoutes.LEARNED_EVENT);
         visit(12, 6);
         failLava();
@@ -212,5 +213,90 @@ class MirrorRoutesTest {
         for (int x : List.of(6, 9, 12)) visit(x, 6);
         assertEquals(1L, values.get(MirrorRoutes.DONE_TOTAL).orElseThrow());
         assertEquals(0, game.services().trackers().tracker(Id.of("world_mirror")).total("best_ms.tubulator"));
+    }
+
+    private void stand(Vec3 where) {
+        feet = where;
+        now += 500;
+        game.ticks(6);
+    }
+
+    /** Stands on the middle of every bundled platform of a room, from {@code first} to {@code last}. */
+    private void walk(MirrorRoom room, int first, int last) {
+        double half = MirrorCatalog.BUNDLED.layout(room).size() / 2.0;
+        var stops = MirrorCatalog.BUNDLED.book().route(room).orElseThrow().stops();
+        for (var stop : stops.subList(first - 1, last)) {
+            var p = stop.waypoint();
+            stand(new Vec3(p.x() + half, p.y() + 1, p.z() + half));
+        }
+    }
+
+    @Test void firstVisitGuidesEveryRoomToItsEnd() {
+        assertTrue(shapes().isEmpty());
+        var done = events(MirrorRoutes.DONE);
+        for (var room : MirrorRoom.values()) {
+            int size = MirrorCatalog.BUNDLED.book().size(room);
+            for (int n = 1; n <= size; n++) {
+                walk(room, n, n);
+                assertEquals(Math.min(n + 1, size), values.get(MirrorRoutes.STOP).orElseThrow(), room + " " + n);
+                assertEquals("bundled", values.get(MirrorRoutes.SOURCE).orElseThrow());
+            }
+            assertEquals(room.id(), done.getLast().get("room"));
+            now += 5000;
+        }
+        assertEquals(3, done.size());
+        // A clean run on our way is no reason to keep a second one.
+        stand(new Vec3(-250, 60, -100));
+        assertEquals("", settings.get(MirrorRoutes.LEARNED));
+    }
+
+    @Test void theCraftRoomBesideTheMazeStaysQuiet() {
+        for (double z = -127; z <= -107; z++) {
+            stand(new Vec3(-108.5, 52, z));
+            assertTrue(shapes().isEmpty());
+            assertTrue(values.get(MirrorRoutes.CARD).isEmpty());
+        }
+    }
+
+    @Test void aShortcutCarriesOnWhereItLands() {
+        walk(MirrorRoom.UPSIDE_DOWN, 1, 4);
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label label && label.text().equals("Shortcut")));
+        walk(MirrorRoom.UPSIDE_DOWN, 11, 11);
+        assertEquals(12L, values.get(MirrorRoutes.STOP).orElseThrow());
+    }
+
+    @Test void ownWayWinsAndTheBuiltInOneComesBack() {
+        var tracker = game.services().trackers().tracker(Id.of("world_mirror"));
+        tracker.replace("best_ms.tubulator", 9000);
+        String own = "tubulator:-302,0,-107;-304,2,-107;-306,4,-103;-308,6,-105;-304,8,-109;-300,10,-111";
+        settings.set(MirrorRoutes.LEARNED, own);
+        walk(MirrorRoom.TUBULATOR, 1, 1);
+        assertEquals("learned", values.get(MirrorRoutes.SOURCE).orElseThrow());
+        assertEquals(6L, values.get(MirrorRoutes.STOPS).orElseThrow());
+        assertEquals(9L, values.get(MirrorRoutes.BEST_SECONDS).orElseThrow());
+        settings.set(MirrorRoutes.OWN, false);
+        walk(MirrorRoom.TUBULATOR, 1, 1);
+        assertEquals("bundled", values.get(MirrorRoutes.SOURCE).orElseThrow());
+        assertEquals(33L, values.get(MirrorRoutes.STOPS).orElseThrow());
+        assertEquals(0L, values.get(MirrorRoutes.BEST_SECONDS).orElseThrow());
+        walk(MirrorRoom.TUBULATOR, 2, 33);
+        long bundled = values.get(MirrorRoutes.BEST_SECONDS).orElseThrow();
+        assertTrue(bundled > 0 && bundled != 9);
+        assertEquals(own, settings.get(MirrorRoutes.LEARNED));
+        settings.set(MirrorRoutes.OWN, true);
+        walk(MirrorRoom.TUBULATOR, 1, 1);
+        assertEquals(9L, values.get(MirrorRoutes.BEST_SECONDS).orElseThrow());
+    }
+
+    @Test void recordingAWayPutsItInUse() {
+        settings.set(MirrorRoutes.OWN, false);
+        settings.set(MirrorRoutes.RECORD, "tubulator");
+        visit(1, 6);
+        visit(4, 6);
+        settings.set(MirrorRoutes.RECORD, "off");
+        assertTrue(settings.get(MirrorRoutes.OWN));
+        visit(20, 2);
+        visit(1, 6);
+        assertEquals("learned", values.get(MirrorRoutes.SOURCE).orElseThrow());
     }
 }

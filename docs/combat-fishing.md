@@ -4825,34 +4825,50 @@ a sequence in the data repository or solve other Mirrorverse rooms.
 
 In the Rift's Mirrorverse, follow the blue target and its numbered label through the Lava Maze,
 Upside Down Parkour and Tubulator. Lighter markers and lines show the next few platforms.
-The card shows the room, stop, falls, elapsed time and room best. Joining partway picks up
-near the closest stop. The two lava messages reset the guide to stop 1, and a return to
+The card shows the room, stop, falls, elapsed time and your best on this way. Standing on a
+platform partway picks up from there; walking past a room does not start it. The two lava messages reset the guide to stop 1, and a return to
 the Tubulator start is inferred from position. A finish stays visible for five seconds.
-All markers respect walls. There are no beams, block scans, shortcut guesses or automated inputs.
+All markers respect walls. There are no beams, block scans or automated inputs. On a platform
+with a known shortcut, a lighter `Shortcut` box marks where the jump lands (`shortcuts`).
 
 ### Getting a route
 
-The bundled `data/world/mirrorverse_routes.csv` has no points until the playtest. No download
-is required. Fall once in either lava room to identify it. After the teleport, land on at
-least six platforms and move more than eight blocks horizontally away from all of them
-after five seconds without a reset. A fall discards the failed path. Only a shorter clean
-route can replace an existing one automatically. Walking continuously can also add points,
-so use manual recording if the exit is hard to detect.
+All three rooms are built in: 42 stops in the Lava Maze, 66 in the Upside Down Parkour and 33 in
+the Tubulator, with ten shortcuts, in `data/world/mirrorverse_routes.csv`. Source: SkyHanni-REPO
+(`RiftLavaMazeParkour.json`, `RiftUpsideDownParkour.json`, `RiftTubulator.json`), commit
+`cf1cf3a7`, MIT, notice beside the file. Rebuild with `tools/world/build_places.py`. No download is needed.
 
-For the Tubulator or to replace any route deliberately, set `record` at the start, finish the
-room and switch back to `off` to save at least two landings. The shared `learned` setting holds
-up to 200 blocks per room across profiles and takes priority over bundled points.
+The file holds the lowest corner of the platform you stand on and its width: the Upside Down
+platforms are two by two. A stop counts within `radius` blocks of the middle of its top, half that
+in the Lava Maze, whose lanes are two blocks apart. These are the source's own distances.
+
+**Your own way wins.** To make one, set `record` at the start of a room, finish it and switch back
+to `off` (at least two landings). With `own` off the built-in way is used again and yours stays
+saved. Each way has its own best time, so a time on one is never compared with another. A clean run
+does not replace the built-in way by itself, because a quick touch can miss a platform; an own way
+is still replaced by a shorter clean run with the same start and end. With `bundled` off, rooms are
+learned as before: fall once in a lava room, then land on at least six platforms and move more than
+eight blocks away from all of them after five seconds without a reset. The shared `learned` setting
+holds up to 200 blocks per room across profiles.
+
+Compared with Skyblocker's unordered list (`rift/mirrorverse_waypoints.json`): every maze stop lies
+on its path; in the Upside Down Parkour it lacks stops 1, 42 (-181 40 -120) and 43 (-185 41 -124), puts stop 24
+at z -109 instead of -108 and has two more platforms, (-137 41 -124) and (-133 40 -120); in the
+Tubulator it lacks the first stop and the last five along the top.
+
+**Not verified yet:** no position was checked in the game by us. The Tubulator's height is the least
+certain: both sources give the same numbers but may mean the block or the space above it.
 
 ### Settings and rules
 
-Under `world.mirror_routes.`, `enabled`, `hud`, `line`, `learn`, `bundled` and `hide_players` default on.
+Under `world.mirror_routes.`, `enabled`, `hud`, `line`, `learn`, `bundled`, `own`, `shortcuts` and `hide_players` default on.
 During a run other players around the route are not drawn, or within 20 blocks of you while no route is known.
 Your party stays (see [Clean-up](#clean-up)).
 `ahead` defaults to 3 (0–10), `radius` to 2 blocks (1–4), `color_target` to `FF5B8CFF` and
 `color_ahead` to `FF9AB8FF`. Choose `off` (default), `lava_maze`, `upside_down` or `tubulator` for `record`.
 
 - Live values under `world.mirror_` are `room`, `stop`, `stops`, `falls`, `seconds` and `source`
-  (`learned`, `bundled`, `recording` or `none`). History supplies `best_seconds` for this room
+  (`learned`, `bundled`, `recording` or `none`). History supplies `best_seconds` for this way
   and `done_total` across rooms.
 - Triggers are `world.mirror_start` (room, source), `world.mirror_fall` (room, stop, falls),
   `world.mirror_done` (room, seconds, falls, best) and `world.mirror_learned`
