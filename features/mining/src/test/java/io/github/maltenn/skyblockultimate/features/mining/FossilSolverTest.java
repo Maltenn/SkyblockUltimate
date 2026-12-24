@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -369,5 +370,42 @@ class FossilSolverTest {
         assertEquals("No fossil here", tooltip(53));
         replay.kernel().services().get(Settings.class).set(FossilSolver.TILE_CHANCE, false);
         assertEquals("", tooltip(best()));
+    }
+
+    private void carry(int scrap) {
+        var slots = new java.util.HashMap<Integer, io.github.maltenn.skyblockultimate.api.item.SkyblockItem>();
+        if (scrap > 0) slots.put(3, new io.github.maltenn.skyblockultimate.api.item.SkyblockItem("SUSPICIOUS_SCRAP",
+                Optional.empty(), "Suspicious Scrap", List.of(), scrap, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of()));
+        replay.kernel().events().post(new io.github.maltenn.skyblockultimate.api.item.InventorySnapshot(slots));
+    }
+
+    private String button() {
+        var menu = replay.kernel().services().get(SkyblockState.class).menu();
+        return replay.services().menuButtons().buttons(menu).stream()
+                .filter(b -> b.id().endsWith("fossil_scrap")).map(b -> b.label() + ": " + b.command())
+                .collect(java.util.stream.Collectors.joining());
+    }
+
+    @Test
+    void aButtonBringsScrapOnlyWhenNoneIsCarried() {
+        open("Fossil Excavator");
+        assertEquals("", button(), "the inventory is not read yet");
+        carry(2);
+        assertEquals("", button());
+        carry(0);
+        assertEquals("Take 16 scrap: gfs SUSPICIOUS_SCRAP 16", button());
+        var stock = values.publish(SackStock.STOCK);
+        stock.set(new SackStock(List.of(new SackStock.Entry("Suspicious Scrap", Optional.of("SUSPICIOUS_SCRAP"), 5, true, 0, ""))));
+        assertEquals("Take 5 scrap: gfs SUSPICIOUS_SCRAP 5", button());
+        stock.set(new SackStock(List.of(new SackStock.Entry("Suspicious Scrap", Optional.of("SUSPICIOUS_SCRAP"), 0, true, 0, ""))));
+        assertEquals("Scrap at the Bazaar: bz Suspicious Scrap", button());
+        replay.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        assertEquals("", button());
+        stock.clear();
+        show(0, 18);
+        assertEquals("", button(), "a dig is running");
+        replay.accept(new Facts.MenuClosed(window));
+        assertEquals("", button());
     }
 }

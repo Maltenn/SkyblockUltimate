@@ -43,7 +43,7 @@
   "skyblockultimate.setting.mining.commission_route.max": "Most stops marked",
   "skyblockultimate.setting.mining.commission_route.hand_in": "Show where to hand in",
   "skyblockultimate.setting.mining.commission_route.pigeon": "I have a Royal Pigeon",
-  "skyblockultimate.setting.mining.commission_route.pigeon.desc": "No hand-in marker, because you can claim commissions anywhere.",
+  "skyblockultimate.setting.mining.commission_route.pigeon.desc": "No hand-in marker. One in your inventory is noticed by itself.",
   "skyblockultimate.setting.mining.commission_route.learn": "Learn where places are",
   "skyblockultimate.setting.mining.commission_route.arrive_radius": "Reached within, blocks",
   "skyblockultimate.setting.mining.commission_route.color_hand_in": "Hand in colour",
@@ -399,5 +399,15 @@
   "skyblockultimate.setting.mining.mineshaft.kind_alert": "Tell me about these shafts",
   "skyblockultimate.setting.mining.mineshaft.kind_alert.desc": "Names with commas, such as: vanguard, ruby crystal. /sbu shafts lists the ones you had.",
   "skyblockultimate.setting.mining.mineshaft.kind_alert.words": "type mineshaft littlefoot crystal topaz jasper alert enter",
-  "skyblockultimate.setting.mining.fossil_solver.tile_chance": "Chance on each tile"
+  "skyblockultimate.setting.mining.fossil_solver.tile_chance": "Chance on each tile",
+  "skyblockultimate.setting.mining.fossil_solver.scrap_button": "Button to get scrap",
+  "skyblockultimate.setting.mining.fossil_solver.scrap_button.desc": "Beside the excavator when you carry none: from your sacks, or the Bazaar when they are empty.",
+  "skyblockultimate.setting.mining.fossil_solver.scrap_button.words": "suspicious sack gfs bazaar buy excavator take",
+  "skyblockultimate.setting.mining.fossil_solver.scrap_amount": "Scrap to take at once",
+  "skyblockultimate.setting.mining.commission_target.blocks": "Mark blocks to mine",
+  "skyblockultimate.setting.mining.commission_target.blocks.desc": "Outlines the nearest blocks in sight that an open commission asks for.",
+  "skyblockultimate.setting.mining.commission_target.blocks.words": "titanium gem glacite umber tungsten highlight ore commission",
+  "skyblockultimate.choice.mining.commission_target.blocks.titanium": "Titanium only",
+  "skyblockultimate.choice.mining.commission_target.blocks.all": "Every material",
+  "skyblockultimate.choice.mining.commission_target.blocks.none": "None"
 }

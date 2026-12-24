@@ -7,7 +7,11 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -41,6 +45,9 @@ public final class FossilSolver implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> SHADE = Setting.toggle(PREFIX + "shade", false);
     public static final Setting<Boolean> TILE_CHANCE = Setting.toggle(PREFIX + "tile_chance", true);
+    public static final Setting<Boolean> SCRAP_BUTTON = Setting.toggle(PREFIX + "scrap_button", true);
+    public static final Setting<Long> SCRAP_AMOUNT = Setting.wholeNumber(PREFIX + "scrap_amount", 16, 1, 2048);
+    private static final String SCRAP = "SUSPICIOUS_SCRAP";
     /** Both wait while the card does not show the charges, which only the tooltip tells then. */
     public static final Setting<Boolean> HIDE_DIRT = Setting.toggle(PREFIX + "hide_dirt", false);
     public static final Setting<Boolean> HIDE_TILES = Setting.toggle(PREFIX + "hide_tiles", false);
@@ -64,6 +71,10 @@ public final class FossilSolver implements Feature {
     private Settings settings;
     private Prices prices;
     private Triggers triggers;
+    private Values values;
+    private MenuButtons buttons;
+    /** Scrap in the inventory, or -1 before the first reading. */
+    private long scrap = -1;
     private ValuePublisher<Long> slot;
     private ValuePublisher<Long> chance;
     private ValuePublisher<Long> finish;
@@ -85,7 +96,15 @@ public final class FossilSolver implements Feature {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
+        buttons = context.service(MenuButtons.class);
+        context.own(buttons.add(context.featureId(), new MenuButtons.Provider() {
+            @Override public List<MenuButton> buttons(Optional<Menu> menu) { return scrapButton(menu); }
+            @Override public String layout() { return "side"; }
+        }));
+        context.own(settings.onChange(SCRAP_BUTTON, ignored -> buttons.invalidate()));
+        context.own(settings.onChange(SCRAP_AMOUNT, ignored -> buttons.invalidate()));
+        context.on(InventorySnapshot.class, this::inventory);
         slot = context.own(values.publish(SLOT));
         chance = context.own(values.publish(CHANCE));
         finish = context.own(values.publish(FINISH));
@@ -128,6 +147,34 @@ public final class FossilSolver implements Feature {
             announce();
         }
         show();
+    }
+
+    private void inventory(InventorySnapshot snapshot) {
+        long now = 0;
+        for (int slot = 0; slot < 36; slot++) {
+            var item = snapshot.slots().get(slot);
+            if (item != null && item.id().equals(SCRAP)) now += item.count();
+        }
+        if (now == scrap) return;
+        scrap = now;
+        buttons.invalidate();
+    }
+
+    /** Only where scrap is missing: the excavator is open, no dig runs and the inventory has none. */
+    private List<MenuButton> scrapButton(Optional<Menu> open) {
+        if (scrap != 0 || board != null || !settings.get(SCRAP_BUTTON)
+                || open.filter(m -> FossilPatterns.MENU.compiled().matcher(m.title().strip()).matches()).isEmpty()) {
+            return List.of();
+        }
+        long wanted = settings.get(SCRAP_AMOUNT);
+        var stock = values.get(SackStock.STOCK).flatMap(sacks -> sacks.forItem(SCRAP)).map(SackStock.Entry::amount);
+        if (stock.filter(n -> n == 0).isPresent()) {
+            return CorpseLedger.npcOnly(prices) ? List.of() : List.of(new MenuButton("fossil_scrap", "Scrap at the Bazaar",
+                    SCRAP, "bz Suspicious Scrap", MenuButtons.State.NORMAL, false));
+        }
+        long take = Math.min(wanted, stock.orElse(wanted));
+        return List.of(new MenuButton("fossil_scrap", "Take " + take + " scrap", SCRAP, "gfs " + SCRAP + " " + take,
+                MenuButtons.State.NORMAL, false));
     }
 
     private List<Tooltips.MenuLine> tileChance(Menu at, MenuItem item) {
