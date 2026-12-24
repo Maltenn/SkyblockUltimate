@@ -74,7 +74,6 @@ export async function handle(request, env) {
 /** Every 10 minutes: expired nonces, voice leases, accounts unused for 18 months, the quest catalogue. */
 export async function housekeeping(env, at = Date.now()) {
   const old = at - INACTIVE_MS;
-  // Moderation markers (banned, shadow) stay; they hold no data besides the uuid.
   await env.DB.batch([
     env.DB.prepare('DELETE FROM auth_nonces WHERE expires <= ?1').bind(at),
     env.DB.prepare('DELETE FROM profiles WHERE uuid IN (SELECT uuid FROM accounts WHERE last_seen < ?1)').bind(old),
@@ -82,6 +81,8 @@ export async function housekeeping(env, at = Date.now()) {
     env.DB.prepare('DELETE FROM unlocks WHERE uuid IN (SELECT uuid FROM accounts WHERE last_seen < ?1)').bind(old),
     env.DB.prepare('DELETE FROM equipped WHERE uuid IN (SELECT uuid FROM accounts WHERE last_seen < ?1)').bind(old),
     env.DB.prepare('DELETE FROM accounts WHERE last_seen < ?1 AND (flags & 3) = 0').bind(old),
+    // Moderation markers (banned, shadow) stay; they hold no data besides the uuid.
+    env.DB.prepare("UPDATE accounts SET name = '', flags = flags & 3 WHERE last_seen < ?1 AND name <> ''").bind(old),
     env.DB.prepare('DELETE FROM audit_log WHERE at < ?1').bind(at - 2 * 365 * 24 * 60 * 60 * 1000),
   ]);
   await releaseExpired(env);

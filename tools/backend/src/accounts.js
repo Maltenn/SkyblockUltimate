@@ -126,7 +126,7 @@ export async function deleteAccount(request, env) {
     env.DB.prepare('DELETE FROM equipped WHERE uuid = ?1').bind(account.uuid),
     env.DB.prepare('DELETE FROM quest_done WHERE uuid = ?1').bind(account.uuid),
     keepMarker
-      ? env.DB.prepare("UPDATE accounts SET name = '', session_gen = session_gen + 1 WHERE uuid = ?1").bind(account.uuid)
+      ? env.DB.prepare("UPDATE accounts SET name = '', flags = flags & 3, session_gen = session_gen + 1 WHERE uuid = ?1").bind(account.uuid)
       : env.DB.prepare('DELETE FROM accounts WHERE uuid = ?1').bind(account.uuid),
   ];
   await env.DB.batch(stmts);
