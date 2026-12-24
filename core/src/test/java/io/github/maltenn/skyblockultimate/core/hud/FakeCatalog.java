@@ -43,6 +43,16 @@ final class FakeCatalog implements WidgetCatalog {
         defaults.remove(id);
     }
 
+    /** Cards whose feature is off or sleeps: known, not there. */
+    final Map<Id, Away> away = new HashMap<>();
+
+    @Override
+    public java.util.Optional<Away> away(Id widget) {
+        Away gone = away.get(widget);
+        return java.util.Optional.ofNullable(gone != null || !ids.contains(widget) ? gone
+                : new Away(place(widget), defaults.get(widget)));
+    }
+
     /** Cards that share another card's place. */
     final Map<Id, Id> places = new HashMap<>();
 

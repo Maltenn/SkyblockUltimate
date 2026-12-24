@@ -140,7 +140,12 @@ public final class CardFlow {
                 continue;
             }
             if (!free.contains(id)) {
-                if (solid(r)) {
+                if (follows(id, rects, placements, free, loose, order.size())
+                        && placements.apply(id).target() instanceof Placement.Target.Widget(Id above)) {
+                    // Attached by the player to a card that may move: before the default ones, which make room.
+                    List<Id> beside = under.computeIfAbsent(above, a -> new ArrayList<>());
+                    beside.add((int) beside.stream().filter(other -> !free.contains(other)).count(), id);
+                } else if (solid(r)) {
                     taken.add(PlacementResolver.clamp(r, screen));
                 }
                 continue;
@@ -158,7 +163,7 @@ public final class CardFlow {
             // Two cards that both sit "under the Garden card" take turns first.
             List<Rect> own = new ArrayList<>();
             for (Id id : stack) {
-                own(id, rects, placements, own, stack, screen);
+                own(id, rects, placements, own, stack, free.contains(id), screen);
             }
             if (own.isEmpty()) {
                 continue;
@@ -236,7 +241,7 @@ public final class CardFlow {
 
     /** Puts one card of a stack under its parent's new place and under the stack's earlier cards. */
     private static void own(Id id, Map<Id, Rect> rects, Function<Id, Placement> placements, List<Rect> own,
-                            List<Id> stack, Rect screen) {
+                            List<Id> stack, boolean free, Rect screen) {
         Rect r = rects.get(id);
         Placement p = placements.apply(id);
         if (!id.equals(stack.getFirst()) && p.target() instanceof Placement.Target.Widget(Id above)) {
@@ -245,14 +250,14 @@ public final class CardFlow {
             float gap = !solid(r) && stacked(p) ? 0 : p.offsetY();
             r = r.withPosition(p.at().xIn(parent) + p.offsetX() - p.self().fx() * r.width(),
                     p.at().yIn(parent) + gap - p.self().fy() * r.height());
-            if (stacked(p) && solid(parent) && solid(r) && rightSide(parent, screen)) {
+            if (free && stacked(p) && solid(parent) && solid(r) && rightSide(parent, screen)) {
                 // Cards differ in width (round 11): at the right of the screen they line up on the right.
                 r = r.withPosition(parent.right() - r.width(), r.y());
             }
         }
         if (solid(r)) {
             boolean up = upward(p);
-            for (int i = 0; i < MAX_STEPS; i++) {
+            for (int i = 0; free && i < MAX_STEPS; i++) {
                 Rect hit = firstHit(r, own);
                 if (hit == null) {
                     break;
@@ -324,6 +329,23 @@ public final class CardFlow {
         for (Id child : under.getOrDefault(id, List.of())) {
             collect(child, under, out);
         }
+    }
+
+    /** Whether a card the player placed hangs on a card at its default spot, directly or through others. */
+    private static boolean follows(Id id, Map<Id, Rect> rects, Function<Id, Placement> placements, Set<Id> free,
+                                   Set<Id> loose, int limit) {
+        Id at = id;
+        for (int i = 0; i <= limit; i++) {
+            if (!(placements.apply(at).target() instanceof Placement.Target.Widget(Id next)) || !rects.containsKey(next)
+                    || loose.contains(next)) {
+                return false;
+            }
+            if (free.contains(next)) {
+                return !loops(id, rects, placements, limit);
+            }
+            at = next;
+        }
+        return false;
     }
 
     private static boolean loops(Id id, Map<Id, Rect> rects, Function<Id, Placement> placements, int limit) {
