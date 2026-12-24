@@ -94,6 +94,10 @@ public final class MiningWeight implements Feature {
             context.own(values.observe(type.amount(), value -> value.ifPresent(n -> powder(type, true, n))));
             context.own(values.observe(spent, value -> value.ifPresent(n -> powder(type, false, n))));
         }
+        context.own(triggers.listen(Id.of("mining.hotm_reset"), ignored -> {
+            inputs.forgetSpent();
+            changed(Change.NONE);
+        }));
         follow(context, "scatha", Scatha.SCATHAS_SESSION);
         follow(context, "worm", Scatha.WORMS_SESSION);
         follow(context, "nucleus", CrystalNucleus.RUNS);

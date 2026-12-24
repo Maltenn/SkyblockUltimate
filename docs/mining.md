@@ -715,7 +715,8 @@ Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-re
   allows half a tenth of a million for rounded million targets. A percentage needs
   a menu level and gives an estimate. At max, only a /0 total of at least 111,672,425 counts.
 - **Powder** combines the last Powders tab balance with the HotM planner's spent
-  amount. Open every page of HotM. Held alone contributes nothing. The tier is informational.
+  amount. Open every page of HotM. Held alone contributes nothing. A Heart reset forgets the spent
+  amount until HotM is read again, so refunded powder never counts twice. The tier is informational.
 - **Collections** use SkyBlock ids. A category counter or page total gives the profile amount.
   With co-op contributions, the local player's line gives the own amount. Abbreviations
   are approximate (2.6M has about ±50,000 uncertainty). If everyone else shows zero,
