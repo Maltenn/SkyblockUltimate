@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** One session per open menu. Both colour terminals only draw marks from server snapshots. */
+/** One session per visit to a terminal. Both colour terminals only draw marks from server snapshots. */
 abstract class ColorTerminal<B> implements Feature {
     static final SlotDecoration DIM = SlotDecoration.highlight(0x90000000);
 
@@ -39,10 +39,7 @@ abstract class ColorTerminal<B> implements Feature {
     private Id owner;
     private Subscription overlay;
     private List<ValuePublisher<?>> publishers;
-    private long start;
-    private boolean opened;
-    private boolean cleared;
-    private int lastDone;
+    private final TerminalVisit visit = new TerminalVisit();
 
     ColorTerminal(String terminal, TextPattern title, Setting<Boolean> floorOnly, List<Setting<Boolean>> options) {
         this.terminal = terminal;
@@ -94,12 +91,8 @@ abstract class ColorTerminal<B> implements Feature {
     }
 
     private void update(boolean newMenu) {
-        if (newMenu) {
-            start = clock.millis();
-            opened = false;
-            cleared = false;
-            lastDone = 0;
-        }
+        if (newMenu) visit.opened(clock.millis());
+        else if (game.menu().isEmpty()) visit.closed(clock.millis());
         var board = game.menu().flatMap(this::read);
         marks.clear();
         if (board.isEmpty() || !allowed()) {
@@ -115,19 +108,16 @@ abstract class ColorTerminal<B> implements Feature {
     }
 
     final void progress(int done, int total, boolean lostProgress, Map<String, Object> opening) {
-        int before = lastDone;
-        lastDone = done;
-        if (!opened) {
-            opened = true;
+        if (visit.board(game.menu().orElseThrow().title(), clock.millis()) == TerminalVisit.Step.NEW) {
             triggers.fire(Id.of("dungeon.terminal_opened"), opening);
         }
+        int before = visit.done(done);
         if (before > 0 && lostProgress) {
             triggers.fire(Id.of("dungeon.terminal_reset"), Map.of("terminal", terminal, "done_before", (long) before));
         }
-        if (!cleared && done == total) {
-            cleared = true;
+        if (done == total && visit.clear()) {
             triggers.fire(Id.of("dungeon.terminal_cleared"), Map.of("terminal", terminal,
-                    "total", (long) total, "seconds", Math.max(0, clock.millis() - start) / 1000.0));
+                    "total", (long) total, "seconds", visit.seconds(clock.millis())));
         }
     }
 }

@@ -155,4 +155,43 @@ class TerminalOrderTest {
         assertEquals(1L, values.get(TerminalText.LEFT).orElseThrow());
         assertEquals("starts_with", opened.getLast().get("terminal"));
     }
+
+    /** Hypixel answers each click by closing the screen and opening it again. */
+    private void reopen(int done) {
+        game.accept(new Facts.MenuClosed(1));
+        now = now.plusMillis(50);
+        open();
+        contents(done);
+    }
+
+    @Test
+    void reopeningAfterEachClickIsOneVisit() {
+        open();
+        contents(0);
+        now = now.plusSeconds(1);
+        reopen(1);
+        now = now.plusSeconds(1);
+        reopen(2);
+        reopen(0);
+        assertEquals(List.of(Map.of("terminal", "order", "done_before", 2L)), resets);
+        now = now.plusSeconds(1);
+        reopen(4);
+        assertEquals(1, opened.size());
+        assertEquals(List.of(Map.of("terminal", "order", "seconds", 3.2, "total", 4L)), cleared);
+    }
+
+    @Test
+    void walkingAwayStartsANewVisit() {
+        open();
+        contents(2);
+        game.accept(new Facts.MenuClosed(1));
+        now = now.plusSeconds(5);
+        open();
+        contents(0);
+        assertEquals(2, opened.size());
+        assertTrue(resets.isEmpty());
+        now = now.plusSeconds(1);
+        contents(4);
+        assertEquals(1.0, cleared.getFirst().get("seconds"));
+    }
 }

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.MenuClick;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -19,8 +20,10 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @RegisterFeature(id = "dungeons.terminal_text", islands = {"dungeon"})
 public final class TerminalText implements Feature {
@@ -41,9 +44,15 @@ public final class TerminalText implements Feature {
     private Id owner;
     private Subscription overlay;
     private StartsWith.Board board;
-    private long start;
-    private boolean opened;
-    private boolean cleared;
+    private final TerminalVisit visit = new TerminalVisit();
+    /** Items that always glint look the same after their click, so their answered clicks are kept here. */
+    private final Set<Integer> clicked = new HashSet<>();
+    private Click pending;
+    private int glinting;
+
+    private enum Result { GLINTS, WRONG, OTHER }
+    /** Only the first click on a screen counts: Hypixel closes that screen in answer. */
+    private record Click(int slot, Result result) {}
 
     @Override
     public void activate(FeatureContext context) {
@@ -66,6 +75,7 @@ public final class TerminalText implements Feature {
             }
         }));
         context.on(MenuChanged.class, change -> update(change.opened()));
+        context.on(MenuClick.class, this::click);
         context.own(settings.onChange(FLOOR7_ONLY, ignored -> update(false)));
         context.on(SidebarChanged.class, ignored -> {
             if (game.menu().flatMap(TerminalMenu::kind).isPresent() && allowed() != (board != null)) {
@@ -76,12 +86,10 @@ public final class TerminalText implements Feature {
     }
 
     private void update(boolean newMenu) {
-        if (newMenu) {
-            start = clock.millis();
-            opened = false;
-            cleared = false;
-        }
-        board = game.menu().flatMap(StartsWith::read).orElse(null);
+        if (newMenu) visit.opened(clock.millis());
+        else if (game.menu().isEmpty()) visit.closed(clock.millis());
+        Menu menu = game.menu().orElse(null);
+        board = menu == null ? null : StartsWith.read(menu).orElse(null);
         if (board == null || !allowed()) {
             board = null;
             removeOverlay();
@@ -90,6 +98,9 @@ public final class TerminalText implements Feature {
             left.clear();
             return;
         }
+        var step = visit.board(menu.title(), clock.millis());
+        answer(step, board.done().size());
+        board = StartsWith.read(menu, clicked).orElseThrow();
         if (overlay == null) {
             addOverlay();
         }
@@ -98,16 +109,35 @@ public final class TerminalText implements Feature {
         terminal.set("starts_with");
         letter.set(initial);
         left.set(remaining);
-        if (!opened) {
-            opened = true;
+        if (step == TerminalVisit.Step.NEW) {
             triggers.fire(Id.of("dungeon.terminal_opened"),
                     Map.of("terminal", "starts_with", "letter", initial, "left", remaining));
         }
-        if (!cleared && remaining == 0) {
-            cleared = true;
+        if (remaining == 0 && visit.clear()) {
             triggers.fire(Id.of("dungeon.terminal_cleared"), Map.of("terminal", "starts_with",
-                    "letter", initial, "seconds", Math.max(0, clock.millis() - start) / 1000.0));
+                    "letter", initial, "seconds", visit.seconds(clock.millis())));
         }
+    }
+
+    private void click(MenuClick event) {
+        if (board == null || pending != null) return;
+        int slot = event.slot();
+        boolean glints = board.targets().contains(slot) && game.menu().flatMap(menu -> menu.item(slot))
+                .filter(item -> TerminalMenu.NATIVE_GLINT.contains(item.itemId())).isPresent();
+        pending = new Click(slot, glints ? Result.GLINTS
+                : board.others().contains(slot) ? Result.WRONG : Result.OTHER);
+    }
+
+    /** A reopened screen answers the click. If another item began to glint, the click on that one counted. */
+    private void answer(TerminalVisit.Step step, int glints) {
+        if (step == TerminalVisit.Step.NEW || glints < glinting) {
+            clicked.clear();
+        } else if (step == TerminalVisit.Step.REOPENED && pending != null && glints == glinting) {
+            if (pending.result() == Result.GLINTS) clicked.add(pending.slot());
+            if (pending.result() == Result.WRONG) clicked.clear();
+        }
+        if (step != TerminalVisit.Step.SAME) pending = null;
+        glinting = glints;
     }
 
     private void addOverlay() {

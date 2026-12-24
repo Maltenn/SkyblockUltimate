@@ -741,6 +741,11 @@ F7, M7 and an unknown floor in dungeons. There is no default HUD, chat, title or
 - `dungeon.terminal_opened` fires once when contents arrive with `terminal`, `letter` and `left`.
   `dungeon.terminal_cleared` fires on the first visible zero with `terminal`, `letter` and `seconds`
   since opening. Closing alone does not confirm completion.
+- Hypixel answers each click by closing and reopening the screen. The five click terminals (Starts With,
+  Order, Lights On and both colours) count that as one visit when the same unsolved board is back within
+  half a second (`TerminalVisit`). `seconds`, "once per open" and resets are per visit.
+- An item that always glints, such as a nether star, looks the same after its click. It counts as done
+  when the screen reopens after your click and no other item began to glint.
 
 **Needs a live recording.** Check the title and straight versus curly quotes, six rows and pane
 border, name prefixes and formatting, and whether `skyblock.island` or mode reads `dungeon` in
@@ -767,7 +772,7 @@ partial or reopened board guides from the panes visible now, so the total can ch
   Both fire once per menu with `terminal = order` and `total`. Opened includes `left` on the
   first readable board. Cleared includes `seconds` since opening when zero remain.
 - `dungeon.terminal_reset` carries `terminal = order` and `done_before` when the completed count
-  drops from positive to zero in the same open menu. Closing alone never signals a reset or clear.
+  drops from positive to zero in the same visit. Closing alone never signals a reset or clear.
 
 ### Settings
 
@@ -816,7 +821,7 @@ Every trigger includes `terminal = lights`.
 
 - `dungeon.terminal_opened` gives `left`, `total` and `rule` on the first readable board per open.
 - `dungeon.terminal_cleared` gives `total` and `seconds` since open once all panes appear lit, once per open.
-- `dungeon.terminal_reset` gives `done_before` when the lit count drops from positive to zero in the same menu.
+- `dungeon.terminal_reset` gives `done_before` when the lit count drops from positive to zero in the same visit.
 - `dungeon.terminal_rule_learned` gives `rule = cross` once per session.
 
 Closing alone signals neither a clear nor a reset.
@@ -889,7 +894,7 @@ Each trigger carries `terminal = color` or `terminal = same_color`.
 - `dungeon.terminal_cleared` gives `total` and `seconds` since open the first time
   a readable board has zero left.
 - `dungeon.terminal_reset` gives `done_before` when progress drops from positive to zero
-  in the same menu. Color counts glints. Same Color checks for the loss of every pane
+  in the same visit. Color counts glints. Same Color checks for the loss of every pane
   of the previous target colour before choosing a new target.
 
 Closing alone signals neither a clear nor a reset.
@@ -1028,7 +1033,8 @@ A searched or locked reply cancels the latest waiting chest. A secret gain or ha
 the centre can confirm it immediately. Otherwise it chimes unconfirmed at timeout. Delayed loot within
 1.5 seconds of the click can still be absorbed. Adjacent chest halves share a chime. Heads and levers
 also chime once per position per run. Revive Stones only confirm chests. Other items require a gain in
-your inventory, including a matching name for Healing VIII splash potions.
+your inventory, including a matching name for Healing VIII splash potions. A refill from the sacks
+(`/gfs`) is no find: the named item is ignored for half a second after its chat line, here and in room marks.
 
 Bat deaths must be within eight blocks and have a bat within three blocks of the sound with 100 or
 200 max health. If body tracking is unavailable, volume must be at most 0.2. Duplicate sounds at the
@@ -2397,9 +2403,9 @@ the step count and a meter. After a jump, the same step also shows your highest 
 rise on this profile, in blocks. The card stays for one second after charging ends.
 The feature is on by default, rated SAFE and display only.
 
-The API has no sneak read. While the boots are equipped, each relative pling or pling
-within two blocks of your body centre (one block above your feet) counts once. That
-filters distant teammates, though another sound close enough can still count. The same
+The API has no sneak read. While the boots are equipped, each pling within two blocks
+of your body centre (one block above your feet) counts once. Relative sounds are the
+interface's own, such as another alert's ping, and never count. That filters distant teammates, though another sound close enough can still count. The same
 rule applies to the firework launch and eating sounds. Eating, silence or taking the
 boots off cancels the charge. A launch starts sampling your feet every tick until you
 fall one block from the peak or three seconds pass. Missing feet or a rise below one
