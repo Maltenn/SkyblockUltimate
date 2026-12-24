@@ -3047,6 +3047,13 @@ time. No game text, equipment guesses or server requests are involved.
   12 blocks and 1.5 seconds counts as yours (two for Double Hook). A crowded spot can fool
   this check. Other catches get one nearby title and bell after 1.5 seconds. Your catch
   alerts still come from `fishing.sea_creatures`.
+- `immune 4s` in front of the health, `Immune 4s` on the card: this boss takes no damage yet, so save the big hit. Fourteen species
+  have it for five seconds after they appear: Blue Ringed Octopus, Wiki Tiki, Great White Shark, Yeti, Phantom Fisher,
+  Grim Reaper, Fiery Scuttler, Thunder, Abyssal Miner, Nessie, Loch Emperor, Frog Prince, Silkbreeze and Giant Isopod
+  (Feesh `SeaCreatures.kt`, which calls it not fully exact). It shows only when the spawn was seen: your own catch, or
+  someone else's that turns up at full health within 20 blocks once you have been here two seconds. A hit that takes health
+  ends it early. The Fights card says the same. Nessie's second immunity at half health is left out: nothing readable says
+  when it ends.
 - The clock starts when first seen. The six-minute estimate is unverified, especially for
   creatures already nearby. Set `despawn_minutes` from 1 to 15. Your creatures get one
   warning with a minute left. Timers can continue out of sight, but boxes disappear immediately.
@@ -3177,7 +3184,7 @@ party call wording, whether `MobDied` fires, the actual radius, flat versus 3D m
 feet versus centre, which rare species share and which lower rarities qualify.
 
 Separate work covers a deliberate key to post a call (`fish-share-key` / `nav-share`),
-immunity timers (`fish-health`), roster marks (`hud-party`)
+roster marks (`hud-party`)
 and hiding share lines (`chat-hide`). There is no per-species picker. RareHighlight,
 SeaCreatureFights and RareCreatures remain unchanged.
 
