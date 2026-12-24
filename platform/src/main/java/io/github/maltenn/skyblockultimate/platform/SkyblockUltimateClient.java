@@ -906,9 +906,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     }
 
     private void tickValuation() {
-        valuation.update(kernel.settings().get(ValuationPolicy.SETTING),
-                session.values().get(SkyblockValues.PROFILE_ID), session.values().get(SkyblockValues.PROFILE_MODE),
-                !kernel.services().get(SkyblockState.class).sidebar().title().isBlank()).ifPresent(reason -> {
+        valuation.update(kernel.settings().get(ValuationPolicy.SETTING), session.values()).ifPresent(reason -> {
             String name = valuation.current().name().toLowerCase(java.util.Locale.ROOT);
             valuationValue.set(name);
             services.triggers().fire(Id.of("prices.valuation_changed"),
