@@ -107,6 +107,27 @@ class WalkedWayTest {
         assertEquals(List.of(), lines());
     }
 
+    /** A new player at /warp mines, who never walked here. */
+    @Test
+    void onTheFirstVisitOnlyACommissionBringsALine() {
+        var paths = game.kernel().services().get(WalkedPaths.class);
+        paths.mapped(Id.of("test.paths"));
+        paths.forget();
+        player.teleport(-48.5, 200, -121.5);
+        game.ticks(20);
+        assertEquals(List.of(), lines(), "no job, no line");
+        tab("Lava Springs Mithril: 42%", "Royal Mines Titanium: 10%");
+        game.ticks(10);
+        var lines = lines();
+        assertTrue(lines.size() > 5 && lines.size() <= 48, "one way at most " + lines.size());
+        assertTrue(lines.stream().noneMatch(Shape.Line::throughWalls));
+        assertTrue(lines.get(1).from().distanceTo(lines.get(0).to()) > .3, "dashed " + lines);
+        tab("Lava Springs Mithril: DONE");
+        settings.set(CommissionRoute.HAND_IN, false);
+        game.ticks(10);
+        assertEquals(List.of(), lines());
+    }
+
     @Test
     void gemVeinsLeadOnlyToAWantedOneAndNeverBesideTheRoute() {
         area("Glacite Tunnels");

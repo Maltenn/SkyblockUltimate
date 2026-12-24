@@ -6893,8 +6893,8 @@ It disappears below one block per second of progress or after a jump over 30 blo
 
 For columns, y is −1 and `has_y` is false on set.
 
-With [walked paths](#walked-paths-worldwalked_paths) on, the line follows ground you have walked
-and only its last, unknown part is straight.
+With [walked paths](#walked-paths-worldwalked_paths) on, the line leads around walls: solid over ground you
+have walked, dashed over ready-made paths, and only its last, unknown part is straight.
 
 ### Not verified yet
 
@@ -6903,25 +6903,31 @@ bright sky and in caves with walls enabled, and clearing when leaving and re-ent
 
 ### Not done yet
 
-No routing over ground you have not walked, simultaneous targets, waypoint name
-completion, dedicated HUD card or key bind. Use `/sbu waypoint add` to save a place.
+No simultaneous targets, waypoint name completion, dedicated HUD card or key bind. Use `/sbu waypoint add` to save a place.
 
 ## Walked paths (`world.walked_paths`)
 
-The mod remembers the ground you cover on foot and leads you along it. This is one switch, on by
-default, for every guide that uses it: `/sbu line` (also with a waypoint's name or from `/sbu area`),
+The mod remembers the ground you cover on foot and leads you along it. Where you have not walked yet it leads
+along ready-made paths, so guides go around walls from the first visit. This is one switch, on by default, for every guide that uses it: `/sbu line` (also with a waypoint's name or from `/sbu area`),
 the [commission route](mining.md#commission-route-362) to its first stop and the nearest
 [gem vein](mining.md#glacite-gem-veins-miningtunnel_gems) a commission asks for.
 
 - **Solid** is ground you walked. Blocks in front hide it, unless you set the waypoint look of shared
-  marks to show through walls. **Faint and straight** is a stretch you have not walked: the last part to
-  the target, or the first part when you stand beside a known way. The next 48 places are drawn.
+  marks to show through walls. **Dashed** is a ready-made path: you have not walked it, and the map may have
+  changed since. **Faint and straight** is a stretch nobody knows: the last part to the target, or the first
+  part when you stand beside a known way. A launch or teleport pad is a faint line to where it puts you. The
+  next 48 places are drawn.
 - Nothing useful known means the guide line is straight, as before. The commission route and the gem
   veins then draw no line, as their marks already show the direction.
 - An incomplete way is only used when it saves at least 16 blocks and ends closer than 60% of the straight
   distance. Otherwise it could lead you into a dead end.
 - `/sbu paths` says how many blocks of path you know here. `/sbu paths forget` deletes this island's,
-  on disk too. Off, nothing is learned and every line is straight, but the files stay.
+  on disk too. Off, nothing is learned and every line is straight, but the files stay. Ready-made paths are
+  not yours: they are never counted, saved or forgotten.
+- **Your own ground wins** where both lead there: a ready-made stretch counts as a quarter longer, and changing
+  between the two as two blocks. A way can use both.
+- `world.walked_paths.mapped` ("Ready-made paths") is on by default. Off, only your own ground counts.
+  A line still appears only when you asked for one or a commission needs it.
 
 **What counts as a step.** A place is kept every three blocks and at every bend, and joined only to the
 place you came from. Warps, Etherwarp and every other position set by the server, launch pads, hooks,
@@ -6931,7 +6937,24 @@ unconnected. Jumps count when they rise at most 2.5 blocks and cross at most 20.
 between are free and there is ground below, within two blocks.
 
 **When a map changes.** A step that is closed by a wall within 8 blocks of you is forgotten and the way
-is searched again. New ground is learned as you walk it.
+is searched again. New ground is learned as you walk it. A ready-made step closes until the game ends, and only
+when the wall also stands a block higher, as these steps are straight lines over ground that may rise between.
+
+**Ready-made paths.** From the island graphs of [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO)
+(MIT, commit `cf1cf3a7`, notice beside the files): 27,451 places and 74,189 steps on the fifteen public islands
+below, about 100 KB in `core/src/main/resources/skyblockultimate/ways/`. `python tools/world/build_ways.py <folder> <commit>`
+builds them again, byte for byte. We take positions, neighbours and lengths; a place there is the mapper's eyes, ours the
+feet. Drops stay one-way. Left out by rule, counted per island in `ways.csv`: 45 steps further than 48 blocks sideways
+(portals, flights), 23 up to ledges the source marks as reached with an item, 61 climbs too steep to walk and too
+far sideways for a ladder, and 19 up to ledges joined to all the ground below them. The way down stays. Such
+a ledge can then have no way up: the line ends below it and the rest is faint.
+
+- The Mines and the Glacite Tunnels are one island in two parts that the source does not join. There is no way from one to
+  the other (use `/warp base`), so no line that would end at a wall.
+- Not included: the Crystal Hollows and Mineshafts (differ per lobby), the Alpha network (its maps can be newer), and
+  Lotus Atoll and the Safari. The source has graphs of those two, but we have not confirmed their mode names or that
+  everyone gets the same map, so nothing is learned there either.
+- One island is loaded per visit, on the worker. A file that does not load is one line in the log.
 
 **Where.** Hub, Farming Islands, Park, Galatea, Torrhus Canyon, Gold Mine, Deep Caverns, Dwarven Mines,
 Spider's Den, End, Crimson Isle, Backwater Bayou, Jerry's Workshop, Rift and Dungeon Hub: one file each
@@ -6947,11 +6970,13 @@ way can be read from them. Other features should ask the experimental `api.world
 
 On Hypixel: that launch pads and Etherwarp leave no step, lag corrections do not cut ways too often,
 speeds of 400 and more still learn while jumping, and lines on stairs and slopes read well.
+No ready-made path has been walked by us on the live server. Look for: steps through ground or air, ways up that need an
+item, doors that close a step although you can open them, pads that need a quest, and whether dashes read well.
 
 ### Not done yet
 
-Nothing is known on day one, where SkyHanni ships a graph of every island. Ways are not shared between
-players. Warps and launch pads are not part of a way. Ordered routes keep their own straight lines.
+Ways are not shared between players. Warps are not part of a way, and pads only on ready-made paths. Ordered
+routes keep their own straight lines, and so do the Fairy Soul, relic and Enigma Soul guides.
 
 ## Tia’s 9f relays
 

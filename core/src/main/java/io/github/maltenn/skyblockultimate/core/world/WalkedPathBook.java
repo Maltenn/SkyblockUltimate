@@ -15,9 +15,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.InstantSource;
-import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Executor;
@@ -27,10 +30,11 @@ import java.util.function.Function;
 
 /**
  * The {@link WalkedPaths} service: one file per public island in {@code paths/}, read and written on the
- * background worker. Places whose blocks differ per lobby stay in memory only.
+ * background worker. Places whose blocks differ per lobby stay in memory only. The ways that come with the mod
+ * ({@link MappedWays}) are held beside the player's own while on their island, and never mixed into them.
  */
 public final class WalkedPathBook implements WalkedPaths {
-    /** The same map for everyone, on every server. A new island is left out until it is known to be one. */
+    /** The same map for everyone, on every server. A new island is left out until it is known to be one. All have mapped ways. */
     private static final Set<String> SHARED = Set.of("hub", "farming_islands", "the_park", "galatea", "torrhus_canyon",
             "gold_mine", "deep_caverns", "dwarven_mines", "spiders_den", "the_end", "crimson_isle", "backwater_bayou",
             "jerrys_workshop", "the_rift", "dungeon_hub");
@@ -46,9 +50,14 @@ public final class WalkedPathBook implements WalkedPaths {
     /** Steps looked at ahead of the player: for progress, and for new walls within sight. */
     private static final int AHEAD = 6, CHECKED = 3;
     private static final double SIGHT = 8;
+    /** A mapped way ends this close to its last point, and is looked for again after this many blocks without one. */
+    private static final double ARRIVED = 3, MOVED = 8;
 
-    /** @param file null for a lobby, which is never saved */
-    private record Place(String key, Path file, long since) {}
+    /**
+     * @param file null for a lobby, which is never saved
+     * @param map the island whose mapped ways fit, or null
+     */
+    private record Place(String key, Path file, String map, long since) {}
 
     private static final class Known {
         final WalkGraph graph;
@@ -66,6 +75,12 @@ public final class WalkedPathBook implements WalkedPaths {
     /** @param graph null when the file could not be read */
     private record Loaded(Place place, WalkGraph graph) {}
 
+    /** Where the mapped ways of an island come from. Null when there are none. */
+    interface Maps { MappedWays load(String island) throws IOException; }
+
+    /** @param ground null when there is nothing usable */
+    private record Mapped(long visit, String map, MappedGround ground) {}
+
     private final ClientThread thread;
     private final Values values;
     private final Function<Id, Scheduler> scheduler;
@@ -76,15 +91,22 @@ public final class WalkedPathBook implements WalkedPaths {
     private final SaveSlot saves;
     private final LinkedHashMap<Place, Known> kept = new LinkedHashMap<>(8, 0.75f, true);
     private final AtomicReference<Loaded> loaded = new AtomicReference<>();
+    private final AtomicReference<Mapped> mapped = new AtomicReference<>();
+    /** Mapped steps that a wall closed, by island, until the game ends. */
+    private final Map<String, BitSet> closed = new HashMap<>();
+    /** Islands whose file did not load. It is not tried again. */
+    private final Set<String> unmapped = new HashSet<>();
     private final Footing.Step step = new Footing.Step();
     private final WalkSearch search = new WalkSearch();
     private final Footing footing;
     private final WalkLearner learner;
     private Footing source;
+    private Maps maps = MappedWays::load;
     private Place place;
     private Known known;
-    private int learners;
-    private long ticks, nextSave, epoch;
+    private MappedGround ground;
+    private int learners, mappers;
+    private long ticks, nextSave, epoch, visit;
 
     public WalkedPathBook(ClientThread thread, Values values, Function<Id, Scheduler> scheduler, InstantSource clock,
             Path folder, Executor io, Consumer<String> problems) {
@@ -116,10 +138,18 @@ public final class WalkedPathBook implements WalkedPaths {
         source = Objects.requireNonNull(next);
     }
 
+    /** For tests. */
+    void setMaps(Maps next) {
+        maps = Objects.requireNonNull(next);
+    }
+
     private Place locate() {
         String island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
         String network = values.get(SkyblockValues.ALPHA).orElse(false) ? "alpha-" : "";
-        if (SHARED.contains(island)) return new Place(network + island, folder.resolve(network + island + ".bin"), 0);
+        if (SHARED.contains(island)) {
+            // The test network can have a newer map.
+            return new Place(network + island, folder.resolve(network + island + ".bin"), network.isEmpty() ? island : null, 0);
+        }
         String server = values.get(SkyblockValues.SERVER).orElse("");
         if (!PER_LOBBY.contains(island) || server.isEmpty()) return null;
         String key = network + island + "@" + server;
@@ -127,7 +157,7 @@ public final class WalkedPathBook implements WalkedPaths {
         for (Place old : kept.keySet()) {
             if (old.key.equals(key) && now - old.since <= LOBBY_MILLIS) return old;
         }
-        return new Place(key, null, now);
+        return new Place(key, null, null, now);
     }
 
     private void move() {
@@ -180,6 +210,62 @@ public final class WalkedPathBook implements WalkedPaths {
     private void attach() {
         learner.use(known == null ? null : known.graph);
         epoch++;
+        map();
+    }
+
+    /** Loads the mapped ways of this island for this visit, and drops those of the last. */
+    private void map() {
+        ground = null;
+        long wanted = ++visit;
+        if (mappers == 0 || known == null || place.map == null || unmapped.contains(place.map)) return;
+        String island = place.map;
+        double[][] walked = known.graph.places();
+        int trims = known.graph.trims();
+        BitSet walls = closed.computeIfAbsent(island, ignored -> new BitSet());
+        io.execute(() -> mapped.set(new Mapped(wanted, island, map(island, walls, walked, trims))));
+        collectMapped();
+    }
+
+    private MappedGround map(String island, BitSet walls, double[][] walked, int trims) {
+        try {
+            var ways = maps.load(island);
+            if (ways != null) {
+                var next = new MappedGround(ways, walls);
+                next.join(walked, trims);
+                return next;
+            }
+            problems.accept("Mapped paths for " + island + " are missing");
+        } catch (IOException | RuntimeException e) {
+            problems.accept("Mapped paths for " + island + " could not be read: " + e);
+        }
+        return null;
+    }
+
+    private void collectMapped() {
+        Mapped ready = ground == null ? mapped.getAndSet(null) : null;
+        if (ready == null) return;
+        if (ready.ground == null) unmapped.add(ready.map);
+        if (ready.visit != visit) return;
+        ground = ready.ground;
+        epoch++;
+    }
+
+    @Override
+    public Subscription mapped(Id owner) {
+        thread.check("WalkedPaths.mapped");
+        Objects.requireNonNull(owner);
+        if (mappers++ == 0) map();
+        return new Subscription() {
+            private boolean closed;
+
+            @Override public void close() {
+                if (closed) return;
+                closed = true;
+                if (--mappers > 0) return;
+                map();
+                epoch++;
+            }
+        };
     }
 
     @Override
@@ -209,6 +295,7 @@ public final class WalkedPathBook implements WalkedPaths {
             collect();
             return;
         }
+        collectMapped();
         if (footing.read(step)) learner.step(step);
         else learner.stop();
         if (ticks >= nextSave) save();
@@ -262,29 +349,45 @@ public final class WalkedPathBook implements WalkedPaths {
         return new Following();
     }
 
-    /** Whether a block came up on a known step close by. The step is forgotten then. */
-    private boolean closed(int[] way, int next, Vec3 feet) {
-        var graph = known.graph;
-        for (int i = Math.max(next, 1); i < Math.min(way.length, next + CHECKED); i++) {
-            int a = way[i - 1], b = way[i];
-            if (graph.distance(b, feet.x(), feet.y(), feet.z()) > SIGHT) return false;
-            if (!footing.blocked(graph.x(a), graph.y(a), graph.z(a), graph.x(b), graph.y(b), graph.z(b))) continue;
-            graph.cut(a, b);
-            graph.cut(b, a);
+    /** Whether a block came up on a known step close by. An own step is forgotten then, a mapped one closed for this session. */
+    private boolean closed(WalkWay way, int next, Vec3 feet) {
+        for (int i = Math.max(next, 1); i < Math.min(way.size(), next + CHECKED); i++) {
+            Vec3 a = way.points.get(i - 1), b = way.points.get(i);
+            if (b.distanceTo(feet) > SIGHT) return false;
+            int ref = way.a(i);
+            if (way.kind(i) == WalkWay.OWN) {
+                if (!footing.blocked(a.x(), a.y(), a.z(), b.x(), b.y(), b.z())) continue;
+                known.graph.cut(ref, way.b(i));
+                known.graph.cut(way.b(i), ref);
+            } else {
+                if (!walled(way.kind(i) == WalkWay.STEP ? ref : -1, a, b)) continue;
+                if (way.kind(i) == WalkWay.STEP) ground.close(ref);
+                else ground.cut(ref);
+            }
             epoch++;
             return true;
         }
         return false;
     }
 
+    /**
+     * A mapped step is a straight line over ground nobody measured in between: it may pass below the top of a rise, so
+     * it takes a wall that also stands a block higher. Drops, ladders and leaps are no lines to walk along.
+     */
+    private boolean walled(int step, Vec3 a, Vec3 b) {
+        if (step >= 0 && !ground.ways.level(step)) return false;
+        return footing.blocked(a.x(), a.y(), a.z(), b.x(), b.y(), b.z())
+                && footing.blocked(a.x(), a.y() + 1, a.z(), b.x(), b.y() + 1, b.z());
+    }
+
     private final class Following implements Trail {
         private double x, y, z;
         private long made = -1, rested;
         private int trims;
-        /** The place the last search began at. */
+        /** The walked place the last search began at, and where the player was. */
         private int start = -1;
-        private int[] way;
-        private List<Vec3> points;
+        private Vec3 origin;
+        private WalkWay way;
         private int next;
         private boolean joined;
         private Route route = Route.NONE;
@@ -305,7 +408,7 @@ public final class WalkedPathBook implements WalkedPaths {
                 return route = Route.NONE;
             }
             if (made == epoch && trims == known.graph.trims() && tx == x && tz == z && Double.compare(ty, y) == 0) {
-                if (way == null ? start == from(feet) : advance(feet)) return route;
+                if (way == null ? !moved(feet) : advance(feet)) return route;
                 if (made == epoch && ticks < rested) return route;
             }
             x = tx;
@@ -315,7 +418,11 @@ public final class WalkedPathBook implements WalkedPaths {
             return route;
         }
 
-        /** Where a way can begin: on foot the last place passed, else one close by. */
+        private boolean moved(Vec3 feet) {
+            return start != from(feet) || ground != null && origin.distanceTo(feet) > MOVED;
+        }
+
+        /** Where a way over own ground can begin: on foot the last place passed, else one close by. */
         private int from(Vec3 feet) {
             int here = learner.at();
             return here >= 0 ? here : known.graph.near(feet.x(), feet.y(), feet.z(), APPROACH, APPROACH / 4, -1);
@@ -325,52 +432,75 @@ public final class WalkedPathBook implements WalkedPaths {
             var graph = known.graph;
             rested = ticks + REST;
             route = Route.NONE;
-            // Each try ends at a way that is still open or forgets a step that is not.
+            origin = feet;
+            // Each try ends at a way that is still open or closes a step that is not.
             do {
                 start = from(feet);
-                way = start < 0 ? null : search.find(graph, start, x, y, z);
+                way = start < 0 && ground == null ? null
+                        : search.find(graph, start, learner.at() >= 0, ground, footing, feet, x, y, z);
                 next = 0;
             } while (way != null && closed(way, 0, feet));
             made = epoch;
             trims = graph.trims();
             if (way == null) return;
-            joined = learner.at() >= 0;
-            points = new ArrayList<>(way.length);
-            for (int node : way) points.add(new Vec3(graph.x(node), graph.y(node), graph.z(node)));
+            joined = own(0) ? learner.at() >= 0 : way.gap <= ON;
             show();
             advance(feet);
+        }
+
+        private boolean own(int point) {
+            return way.ground.get(point) == Ground.WALKED;
         }
 
         /** Moves along with the player. False when they left the way or it is closed now. */
         private boolean advance(Vec3 feet) {
             int best = -1;
             double nearest = OFF;
-            for (int i = Math.max(next, 1); i < Math.min(way.length, next + AHEAD); i++) {
-                double d = beside(points.get(i - 1), points.get(i), feet);
+            for (int i = Math.max(next, 1); i < Math.min(way.size(), next + AHEAD); i++) {
+                double d = aside(i, feet);
                 if (d < nearest) {
                     nearest = d;
                     best = i;
                 }
             }
-            if (nearest > ON) return joined ? best >= 0 : start == from(feet);
-            if (best == way.length - 1 && points.getLast().distanceTo(feet) <= ON) {
+            if (nearest > ON) {
+                if (best < 0 || own(best)) {
+                    if (joined) return best >= 0;
+                    return own(0) ? start == from(feet) : way.points.get(next).distanceTo(feet) <= way.gap + OFF;
+                }
+                // Nobody walks exactly where the map says. Beside it, go on step by step, so that no bend is cut through a wall.
+                int here = Math.max(next, 1);
+                if (best > here) {
+                    double on = aside(here, feet), after = aside(here + 1, feet);
+                    if (Math.min(on, after) > OFF) return false;
+                    best = after < on ? here + 1 : here;
+                }
+            } else if (best == next && joined && best < way.size() - 1) return true;
+            else joined = true;
+            if (best == way.size() - 1 && way.points.getLast().distanceTo(feet) <= (own(best) ? ON : ARRIVED)) {
                 way = null;
                 start = from(feet);
+                origin = feet;
                 route = Route.NONE;
                 return true;
             }
-            if (best == next && joined) return true;
+            if (best == next && !route.isEmpty() && route.joined() == joined) return true;
             next = best;
-            joined = true;
             if (closed(way, next, feet)) return false;
             show();
             return true;
         }
 
+        /** Blocks beside the step to this point. A leap has no ground: only its far end counts. */
+        private double aside(int point, Vec3 feet) {
+            Vec3 to = way.points.get(point);
+            return way.ground.get(point) == Ground.LEAP ? to.distanceTo(feet) : beside(way.points.get(point - 1), to, feet);
+        }
+
         private void show() {
             // A column has no height of its own: end at eye level, as the straight line does.
-            route = new Route(points.subList(next, points.size()), joined,
-                    new Vec3(x, Double.isNaN(y) ? points.getLast().y() + 1 : y, z));
+            route = new Route(way.points.subList(next, way.size()), joined,
+                    new Vec3(x, Double.isNaN(y) ? way.points.getLast().y() + 1 : y, z), way.ground.subList(next, way.size()));
         }
     }
 

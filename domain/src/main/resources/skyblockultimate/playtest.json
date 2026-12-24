@@ -1506,6 +1506,7 @@
           "where": "Hub",
           "optional": true,
           "todo": [
+            "First thing: type /sbu line 85 72 -152 and follow it",
             "Walk around a large building, then stop behind it",
             "Type /sbu line to where you started",
             "Take a launch pad or Etherwarp across a gap",
@@ -1513,7 +1514,8 @@
             "Type /sbu paths"
           ],
           "judge": [
-            "The line goes round the building the way you walked",
+            "The first line is dashed, on the ground, around walls",
+            "The line goes round the building the way you walked, solid",
             "It never crosses the gap as a solid line",
             "Parts you have not walked are faint"
           ],
