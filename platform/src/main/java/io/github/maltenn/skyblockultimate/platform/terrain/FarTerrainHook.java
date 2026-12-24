@@ -141,7 +141,10 @@ public final class FarTerrainHook {
     }
 
     private static void follow(Minecraft client, Request request, Facts.Location now) {
-        if (visit != null && !visit.at(now, alpha.getAsBoolean())) end();
+        if (visit != null && !visit.at(now, alpha.getAsBoolean())) {
+            visit.misplaced(now, alpha.getAsBoolean());
+            end();
+        }
         if (now == null && (nowhere || visit != null && visit.lost())) {
             nowhere = true;
             distance = 0;

@@ -95,6 +95,11 @@ final class TerrainVisit {
                 && TerrainPlace.of(String.valueOf(now.mode()), onAlpha).equals(java.util.Optional.of(place));
     }
 
+    /** The sidebar says "Alpha" only after the server said which island this is: then the ground is not this place's. */
+    void misplaced(Facts.Location now, boolean onAlpha) {
+        if (store && onAlpha && !alpha && now != null && now.serverName().equals(location.serverName())) store = false;
+    }
+
     void place(TerrainPlace at, Facts.Location now, boolean onAlpha) {
         place = at;
         location = now;
