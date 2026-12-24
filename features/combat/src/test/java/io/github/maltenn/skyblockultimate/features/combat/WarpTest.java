@@ -334,4 +334,20 @@ class WarpTest {
         quest(BOSS, "Slay the boss!");
         assertEquals(2, spawned.size());
     }
+
+    @Test
+    void theQuestReminderComesWhileTheBossWaitsToBeClaimed() {
+        var reminders = listen("slayer.no_quest");
+        chat("  SLAYER QUEST STARTED!");
+        quest(BOSS, "Slay the boss!");
+        chat(SLAIN);
+        quest(BOSS, "Boss slain!");
+        seconds(10);
+        assertEquals(1, reminders.size());
+        assertEquals(10L, value("slayer.no_quest_seconds"));
+        chat(CLAIMED);
+        seconds(10);
+        assertEquals(1, reminders.size());
+        assertEquals(20L, value("slayer.no_quest_seconds"));
+    }
 }

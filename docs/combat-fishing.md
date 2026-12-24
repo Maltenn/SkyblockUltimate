@@ -2744,7 +2744,8 @@ including zero. A level-up subtracts one if possible. An empty opening frame cha
 
 Returning to the Hub gives one reminder per waiting line per session. Entering the Rift
 also checks Vampire. After a kill, failure or cancellation the card counts seconds without
-a quest. A new quest in chat or fresh sidebar progress cancels the reminder, giving
+a quest. `Boss slain!` in the sidebar (SkyHanni SlayerApi.kt) is no quest, and claiming that boss does not
+remind again. A new quest in chat or fresh sidebar progress cancels the reminder, giving
 Auto-Slayer time to restart. Dungeons and Kuudra suppress the quest reminder.
 
 With a Batphone or Abiphone in your inventory the hint suggests calling Maddox. A call
