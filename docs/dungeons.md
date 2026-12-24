@@ -2166,17 +2166,28 @@ damage pulse, platform break or the precise server tick that sent the line.
 | Purple pillar (row on Storm's card) | Storm's first “ENERGY HEED MY CALL!” or “THUNDER LET ME BE YOUR CATALYST!” | Count down 55 ticks to the crush under the purple pillar, then a **Crush Storm** alert. Later charge lines are ignored. |
 | Terminals in | First of Storm's two death lines received | Count down 64 ticks until terminals and devices work. A second line keeps the original timing. |
 | Goldor tick | Goldor's greeting | Meter repeats every 60 ticks until the core opens. When the countdown ends before his greeting is seen, the cycle runs from that moment with a `~` and re-anchors on the greeting. |
-| Necron in | Necron's “Finally” intro, falling back to “You went further” | Count down 60 ticks and keep zero visible for three seconds. |
+| Necron in | Necron's “I'm afraid, your journey ends now.” | Count down 60 ticks and keep zero visible for three seconds. |
 
 The defaults for Storm, the pillar, the countdown and Goldor's cycle, and the lines they start
 on, are Odin's (`TickTimers.kt`, 0.4.3: 20, 520, 55, 64 and 60 ticks). No other reference mod times
 them. Until 2026-12-22 ours waited 100 ticks after Storm's death and ran Goldor's cycle from the
-end of that wait, which no source backs. Necron's 60 ticks are still a player estimate: Odin
-names Necron and Outbounds in its description, but neither its code nor any other reference
-mod holds a line or a duration for them. **Exact** counts the server's per-tick
+end of that wait, which no source backs. Necron's line and
+60 ticks come from OdinLegacy (`TickTimers.kt`, one source). Until 2026-12-24 ours counted from
+his “Finally” intro or “You went further”, which come earlier, so the call was too soon.
+
+| Constant (ticks) | Ours | Other values found |
+| --- | ---: | --- |
+| Goldor start | 64 (Odin 0.4.3, NoammAddons) | 104 OdinLegacy, 100 devonian |
+| Goldor cycle | 60 (all four) | none |
+| Storm pads | 20 (Odin, OdinLegacy, NoammAddons) | none |
+| Purple pillar | 55 (Odin) | 56 devonian, 62 NoammAddons |
+| Lightning | 520 (Odin only) | A guide (skykings.net, 2026-12-20) has the Giga Lightning last 10 s, 5 s in Master Mode |
+| Necron | 60 (OdinLegacy only) | none |
+
+**Exact** counts the server's per-tick
 [heartbeats](game-state.md#server-heartbeats-503) one by one from the boss line, in packet
 order, so lag never moves the count and it stands still while the server does. A `~` marks
-everything else: a fallback line, or one of the three estimates below, used when no heartbeat
+everything else: a fallback line, or one of the estimates below, used when no heartbeat
 came before the line, one was missed, or heartbeats and world time disagree by more than two
 seconds. **Server** uses interpolated world time (up to two seconds of extrapolation) or fully
 covered heartbeat windows. **Projected** adds up to two seconds at 20 ticks per second
@@ -2238,7 +2249,7 @@ Check the exact Storm death and Necron intro wording and order, whether world ti
 about once a second and whether heartbeats arrive every server tick in the boss room
 (the card should say `exact time` and count without `~`).
 Measure the pad period and offset from Storm's greeting, the lightning and the pillar crush, the delay from Storm's death
-and the Goldor cycle against health drops in a forbidden spot. Confirm the Necron line
+and the Goldor cycle against health drops in a forbidden spot. Confirm Necron's drop line
 and delay to the platform break. Compare M7 and replace the defaults with measured
 durations in a follow-up.
 
@@ -2427,7 +2438,9 @@ commands, API additions, domain catalogue migration or progression changes.
 
 Wear Spring Boots in a dungeon and sneak to charge. The first pling opens a card with
 the step count and a meter. After a jump, the same step also shows your highest measured
-rise on this profile, in blocks. The card stays for one second after charging ends.
+rise on this profile, in blocks. Until then it shows `~` and the height Odin lists for that charge
+(`SpringBoots.kt`, BSD-3-Clause). Only two of the low plings count there. A pling of unknown pitch
+leaves the height blank. The card stays for one second after charging ends.
 The feature is on by default, rated SAFE and display only.
 
 The API has no sneak read. While the boots are equipped, each relative pling or pling
@@ -2808,11 +2821,16 @@ Confirm sections (Lights On believed 2, Target Practice 4). Detection ignores se
 
 ## King relics (`dungeons.relics`)
 
+After Necron's last line on M7, small labels mark the five places where relics appear and count
+down to them. A label goes when its relic is picked up, all go while you carry one, and after 30
+seconds nothing is left. The places and the 42 ticks are OdinLegacy's (BSD-3-Clause, one source for
+the places). devonian counts 45 ticks from the same line. NoammAddons counts 61 from another moment.
+
 In M7 P5 (Wither King), carrying a King relic marks its cauldron and starts a timer.
 The item identifies the phase even before the floor appears. Any inventory slot counts.
-There is no prompt while empty-handed and nothing goes to party chat.
+Nothing goes to party chat.
 
-Cauldron corners from Odin `KingRelics.kt` (BSD-3-Clause), unverified.
+Cauldron corners from Odin `KingRelics.kt` (BSD-3-Clause). OdinLegacy has the same ones. Not checked live.
 
 | Relic item ID | Corner (x, y, z) |
 | --- | --- |
@@ -2832,10 +2850,12 @@ Only complete times from 0.20 to 60 seconds count toward the colour's best and l
 
 Under `dungeons.relics`, `enabled`, `beam`, `outline`, `timer` and `line` (local placement
 message) default on. `guide_line` draws a line from your eye to the block and `best_sound`
-plays on an improvement. Both default off.
+plays on an improvement. Both default off. `spots` (default on) shows the places after Necron and
+`spawn_ticks` (default 42) sets the countdown.
 
 ### Values and triggers
 
+- `dungeon.relic_spawn_ticks` counts down until the relics appear.
 - `dungeon.relic_current` is the lowercase colour and `dungeon.relic_seconds` counts tenths in seconds.
 - `dungeon.relic_last`, `dungeon.relic_last_seconds` and `dungeon.relic_last_ticks` give the last
   colour, real time and server ticks when measurable. `dungeon.relic_best` is that colour's best
@@ -2845,7 +2865,7 @@ plays on an improvement. Both default off.
 
 ### Not verified yet
 
-Record M7 P5 to check all five corners, the cauldron block ID, whether the click fires
+Record M7 P5 to check the five places and their countdown, all five corners, the cauldron block ID, whether the click fires
 `BlockUsed`, the relic slot (expected hotbar index 8), display name and any pickup or placement
 chat. Check whether relics can be dropped or passed, which would count as lost.
 
@@ -2853,7 +2873,9 @@ chat. Check whether relics can be dropped or passed, which would count as lost.
 
 The Dragons card puts your target first. It shows spawn countdowns and live health as a
 share of each dragon's highest observed health. Unknown health stays blank. Spawn boxes,
-labels and alerts are local. Nothing clicks or sends a message.
+labels and alerts are local. Nothing clicks or sends a message. The header counts dragons done
+out of five. The Wither King's line confirms a kill at the statue. A dragon that died elsewhere
+comes back, so its row returns with the next spawn and one line says so.
 
 The M7 sidebar floor and Necron's final line open the phase. A one-second M7 position
 check also catches a missed line or reconnect at y below 45, x 0–115, z 40–140.
@@ -2861,14 +2883,19 @@ The end cue, another floor, island, server or profile clears the phase. Outside 
 there are no body, block or particle watches. Missing packet support leaves health available.
 A dragon already in a box links silently without a start time.
 
-Coordinates from Odin `WitherDragonsEnum.kt` (BSD-3-Clause), unverified.
+Coordinates from Odin `WitherDragonsEnum.kt` (BSD-3-Clause), not checked live. Differences between
+sources: Blue's box starts at y 13 in Odin and at 16 in the three others (ours: 16). Red ends at
+x 37.5 and Orange at z 76 in devonian. Statue heights differ by four blocks (NoammAddons and
+devonian 18 or 19) and Purple's statue is at z 128 in NoammAddons, so ours accepts the statue's
+column within five blocks. All agree on the 100 ticks from flames to spawn. Flames count at y 19
+and at y 27, where only devonian looks too.
 
 | Colour | RGB | Flame x | Flame z | Spawn | Statue | Box min | Box max |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Red | FF5555 | 24–30 | 56–62 | 27,14,59 | 32,22,59 | 14.5,13,45.5 | 39.5,28,70.5 |
 | Orange | FFAA00 | 82–88 | 53–59 | 85,14,56 | 80,23,56 | 72,8,47 | 102,28,77 |
 | Green | 55FF55 | 23–29 | 91–97 | 27,14,94 | 32,23,94 | 7,8,80 | 37,28,110 |
-| Blue | 55FFFF | 82–88 | 91–97 | 84,14,94 | 79,23,94 | 71.5,13,82.5 | 96.5,26,107.5 |
+| Blue | 55FFFF | 82–88 | 91–97 | 84,14,94 | 79,23,94 | 71.5,16,82.5 | 96.5,26,107.5 |
 | Purple | AA00AA | 53–59 | 122–128 | 56,14,125 | 56,22,120 | 45.5,13,113.5 | 68.5,23,136.5 |
 
 ### Settings
@@ -2878,18 +2905,26 @@ Coordinates from Odin `WitherDragonsEnum.kt` (BSD-3-Clause), unverified.
   `sound` and the local `kill_line` default off. `unit` defaults to `seconds` or accepts `ticks`.
 - Spawning dragons take priority over live ones. The earliest spawn wins unless others
   start within `split_ticks` (10 by default, range 0–40). The title waits for that window.
-  `order` ranks a split, defaulting to `red orange blue purple green`. Unknown words
-  are ignored and missing colours follow in default order.
+  `order` ranks a split, defaulting to `orange green red blue purple`: one team takes the
+  first, the other the last. Without a split everyone takes the first of `together`,
+  by default `red orange blue purple green`. Unknown words are ignored and missing colours
+  follow in default order. Both orders match OdinLegacy or posts on hypixel.net
+  (threads 5788844 of 2024-10-19 and 5479620 of 2023-08-31).
 - `side` accepts `first`, `second`, `none` (spawn order) or the default `auto`.
   Berserk and Mage take first, Archer and Tank second. Healer uses `healer_side`
-  (first by default, or second). Unknown class uses spawn order. `split_power`
-  (0–100, default 0) requires at least that Power blessing to use a split.
+  (first by default, or second). Unknown class uses spawn order. A split needs Blessing of
+  Power `split_power` (default 22), or `split_power_purple` (default 19) when Purple is one of
+  the two. A Blessing of Time adds 2.5. These are OdinLegacy's numbers. Paul's bonus is not
+  counted. An unknown blessing does not stop a split.
+- `missed_line` (on) says when a dragon missed its statue, only after one kill at a statue was seen.
+  `spray` (on) marks a dragon that has Ice Spray. `hide_tint` (on) leaves out the red flash
+  of a hit dragon, during this phase only.
 
 ### Values and triggers
 
 During the phase, rules can read `dungeon.dragon_priority`, `dungeon.dragon_priority_ticks`
-while spawning, `dungeon.dragon_priority_health` when known, `dungeon.dragons_alive`
-and `dungeon.dragons_spawning`. A timed kill sets `dungeon.dragon_last`,
+while spawning, `dungeon.dragon_priority_health` when known, `dungeon.dragons_alive`,
+`dungeon.dragons_done` and `dungeon.dragons_spawning`. A timed kill sets `dungeon.dragon_last`,
 `dungeon.dragon_last_seconds` and `dungeon.dragon_best` for that colour.
 Only confirmed deaths with known starts and durations from 1 to 300 seconds update
 the profile's last and best. Statue air and 50 ticks of absence end tracking without a time.
@@ -2899,19 +2934,22 @@ the profile's last and best. Statue air and 50 ticks of absence end tracking wit
 - `dungeon.dragon_killed` supplies dragon, seconds (−1 if unknown), best (0 if none),
   new_best and real. Only an observed death sets real.
 - `dungeon.dragons_danger` supplies alive.
+- `dungeon.dragon_counted`, `dungeon.dragon_missed` and `dungeon.dragon_sprayed` supply dragon.
 
 ### Not verified yet
 
-Needs recording via the optional M7 dragons playtest. Check 20 flames at y 19 with
+Needs recording via the optional M7 dragons playtest. Check 20 flames at y 19 (or 27) with
 integral x/z and spread 2/3/2, the 100-server-tick delay, every range, box, label and
 statue corner, and whether a kill changes the statue to air. Check the billion-scale
 client health, zero or death animation, 128-block coverage and 50-tick loss threshold.
 Confirm earlier rooms stay at negative x/z outside the fallback. The colour order and
-class sides are community conventions for Marc to confirm.
+class sides are community conventions for Marc to confirm. Check that the red flash stays away and
+that packed ice on stands means Ice Spray on that dragon.
 
 ### Not done yet
 
-Ice spray needs vanilla item reads on stands. Hit tint would require a render hook.
+OdinLegacy and NoammAddons also list how long after a spawn a dragon can be killed early (red 50,
+orange 62, green 52, blue 47, purple 38 ticks). The numbers share one origin, so there is no window yet.
 Party calls are excluded by the information-only rule.
 
 ## Kuudra splits (`dungeons.kuudra_splits`)
@@ -3263,7 +3301,8 @@ with the count. Nothing is saved to disk.
 
 Insufficient-charge chat sets the held pickaxe to zero until fresh lore arrives.
 Enable `empty_line` for a quiet "Breaker empty" when charges drop to zero.
-The first reading after changing islands stays quiet.
+The first reading after changing islands stays quiet. `hide_lines` (off) hides the four chat lines
+about blocks it cannot break, the ones Skyblocker filters.
 
 Use `/sbu record` to capture the full lore, glyph, any recharge line, mining at
 zero, the chat response and the timing of lore updates during mining and refill.

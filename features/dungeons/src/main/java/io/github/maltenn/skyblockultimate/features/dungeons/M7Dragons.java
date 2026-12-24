@@ -34,14 +34,14 @@ public final class M7Dragons implements Feature {
     public static final Setting<Boolean> KILL_LINE = Setting.toggle(ID + ".kill_line", false).more();
     public static final Setting<String> UNIT = Setting.choice(ID + ".unit", "seconds", "seconds", "ticks").more();
     public static final Setting<String> ORDER = Setting.text(ID + ".order", DragonKind.SPLIT);
-    public static final Setting<String> TOGETHER = Setting.text(ID + ".together", DragonKind.TOGETHER);
+    public static final Setting<String> TOGETHER = Setting.text(ID + ".together", DragonKind.TOGETHER).more();
     public static final Setting<String> SIDE = Setting.choice(ID + ".side", "auto", "auto", "first", "second", "none");
     public static final Setting<String> HEALER_SIDE = Setting.choice(ID + ".healer_side", "first", "first", "second");
     public static final Setting<Long> SPLIT_TICKS = Setting.wholeNumber(ID + ".split_ticks", 10, 0, 40);
     public static final Setting<Long> SPLIT_POWER = Setting.wholeNumber(ID + ".split_power", 22, 0, 100);
-    public static final Setting<Long> SPLIT_PURPLE = Setting.wholeNumber(ID + ".split_power_purple", 19, 0, 100);
-    public static final Setting<Boolean> MISSED_LINE = Setting.toggle(ID + ".missed_line", true);
-    public static final Setting<Boolean> SPRAY = Setting.toggle(ID + ".spray", true);
+    public static final Setting<Long> SPLIT_PURPLE = Setting.wholeNumber(ID + ".split_power_purple", 19, 0, 100).more();
+    public static final Setting<Boolean> MISSED_LINE = Setting.toggle(ID + ".missed_line", true).more();
+    public static final Setting<Boolean> SPRAY = Setting.toggle(ID + ".spray", true).more();
     public static final Setting<Boolean> HIDE_TINT = Setting.toggle(ID + ".hide_tint", true);
 
     static final ValueKey<String> PRIORITY = ValueKey.of("dungeon.dragon_priority", String.class);

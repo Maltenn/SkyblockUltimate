@@ -53,7 +53,7 @@
   "skyblockultimate.setting.dungeons.breaker.slot_everywhere": "On the item outside dungeons too",
   "skyblockultimate.setting.dungeons.breaker.show_full": "Show the card with full charges too",
   "skyblockultimate.setting.dungeons.breaker.empty_line": "Say when it is empty",
-  "skyblockultimate.setting.dungeons.breaker.hide_lines": "Hide its chat lines about blocks it cannot break",
+  "skyblockultimate.setting.dungeons.breaker.hide_lines": "Hide chat about blocks it cannot break",
   "skyblockultimate.feature.dungeons.breaker_slots": "Dungeonbreaker slot text",
   "skyblockultimate.feature.dungeons.breaker_slots.desc": "Writes the charges left on the Dungeonbreaker in your inventory.",
   "skyblockultimate.feature.dungeons.breaker_slots.words": "dungeon breaker number charges hotbar item stack count",

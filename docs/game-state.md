@@ -2862,6 +2862,9 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `lore.saver.cooldown` | observed | Odin InvincibilityTimer.kt (mask lore line) (audit 2026-12-21) · `Cooldown: 360s` with whole seconds captured as `seconds` |
 | `chat.dungeon.f7.storm_defeated` | observed | Skyblocker GoldorWaypointsManager.java — Storm says he stood no chance or his son died by your hands |
 | `chat.dungeon.f7.storm_charge` | observed | Odin TickTimers.kt — Storm calls ENERGY or THUNDER, 55 ticks before the purple pillar crush |
+| `chat.dungeon.f7.necron_drop` | observed | OdinLegacy TickTimers.kt — `[BOSS] Necron: I'm afraid, your journey ends now.` 60 ticks before the drop |
+| `chat.dungeon.m7.dragon_counted` | observed | OdinLegacy WitherDragons.kt — `[BOSS] Wither King: Oh, this one hurts!`, `I have more of those.` or `My soul is disposable.` |
+| `chat.dungeon.m7.relic_picked` | observed | NoammAddons M7Relics.kt — `Notch picked the Corrupted Green Relic!` with the colour captured |
 | `chat.dungeon.f7.necron_intro` | unverified | no reference — Necron opens with “Finally, I heard so much about you” |
 
 ## Golden Fish (#517)
@@ -4078,6 +4081,7 @@ Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 cha
 | --- | --- | --- |
 | `lore.dungeons.breaker_charges` | OBSERVED | Odin BreakerDisplay.kt chargesRegex · `Charges: 17/20⸕`. Also accepts U+E015, either glyph spaced, or no glyph. |
 | `chat.dungeons.breaker_empty` | OBSERVED | Skyblocker DungeonBreakerFilter.java · `You don't have enough charges to break this block right now!` |
+| `chat.dungeons.breaker_forbidden` | OBSERVED | Skyblocker DungeonBreakerFilter.java · `A mystical force prevents you digging there!`, also `from digging that block` and `digging in this room` |
 | `lore.dungeons.breaker_recharge` | UNVERIFIED | no reference · `Regains 1 charge every 2s` is a recording candidate only. |
 ## Rabbit collection
 
