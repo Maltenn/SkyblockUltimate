@@ -76,6 +76,7 @@ wilted berberis farming > world.rift_berberis
 blobbercyst > world.rift_blobbercysts
 mirrorverse craft room > world.rift_crafting
 rift punchcard > world.rift_crafting
+unpunched players > world.rift_crafting
 rift larva hook > world.rift_creatures
 odonata bottle > world.rift_creatures
 crux kills left > world.rift_crux
