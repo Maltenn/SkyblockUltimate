@@ -22,6 +22,7 @@ class HoppityEggsWarnTest {
     @TempDir Path folder;
     private long now = EggClockTest.START + 700;
     private ReplayHarness game;
+    private Vec3 feet = new Vec3(0, 70, 0);
     private Values values;
     private final List<Map<String, Object>> warnings = new ArrayList<>();
     private final List<Map<String, Object>> learned = new ArrayList<>();
@@ -39,7 +40,7 @@ class HoppityEggsWarnTest {
         triggers.listen(Id.of("world.hoppity_egg_found"), finds::add);
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
-            @Override public Optional<Vec3> feet() { return Optional.of(new Vec3(0, 70, 0)); }
+            @Override public Optional<Vec3> feet() { return Optional.of(feet); }
         });
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         island("hub");
@@ -149,7 +150,7 @@ class HoppityEggsWarnTest {
         assertTrue(values.get(VISITED).isEmpty());
         assertTrue(values.get(FOUND).isEmpty());
         chat(SPAWN);
-        assertEquals(2, shapes().size());
+        assertEquals(4, shapes().size(), "the other profile's find and the bundled place at the Bazaar");
         profile(1);
         assertEquals(1L, values.get(FOUND).orElseThrow());
         assertEquals(1L, values.get(READY).orElseThrow());
@@ -187,7 +188,7 @@ class HoppityEggsWarnTest {
     @Test void spotsFollowTheProfileTheImportAndNewFinds() {
         game.kernel().settings().set(LEARNED, "hub,1,70,1,Stairs\nhub,30,70,1,Roof");
         chat(SPAWN);
-        assertEquals(2L, values.get(KNOWN).orElseThrow());
+        assertEquals(20L, values.get(KNOWN).orElseThrow());
         assertTrue(values.get(VISITED).isEmpty());
         var tracker = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
                 .tracker(Id.of("world_hoppity"));
@@ -197,10 +198,29 @@ class HoppityEggsWarnTest {
         assertEquals(1L, values.get(VISITED).orElseThrow());
         profile(2);
         assertTrue(values.get(VISITED).isEmpty());
-        assertEquals(2L, values.get(KNOWN).orElseThrow());
+        assertEquals(20L, values.get(KNOWN).orElseThrow());
         profile(1);
         assertEquals(1L, values.get(VISITED).orElseThrow());
         game.kernel().settings().set(LEARNED, "hub,1,70,1,Stairs");
-        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        assertEquals(19L, values.get(KNOWN).orElseThrow());
+    }
+
+    @Test void firstVisitMarksPlacesOnlyWhileAnEggIsReady() {
+        feet = new Vec3(-7, 82, 152);
+        advance(1);
+        assertTrue(shapes().isEmpty());
+        assertTrue(values.get(DISPLAY).isEmpty());
+        chat(SPAWN);
+        advance(1);
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label label
+                && label.text().equals("Egg spot · Big useless door") && !label.throughWalls()));
+        assertTrue(values.get(VISITED).isEmpty());
+        assertTrue(values.get(DISPLAY).orElseThrow().rows().contains("Spots 0/18 here"));
+        assertTrue(values.get(DISPLAY).orElseThrow().details().stream().noneMatch(row -> row.endsWith(" found")));
+        chat(HoppityEggPatterns.FOUND.examples().getFirst());
+        game.ticks(41);
+        assertEquals(1L, values.get(VISITED).orElseThrow());
+        assertTrue(shapes().isEmpty());
+        assertTrue(learned.isEmpty());
     }
 }

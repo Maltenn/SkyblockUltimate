@@ -45,6 +45,8 @@ public final class MirrorRoutes implements Feature {
     public static final Setting<Long> RADIUS = Setting.wholeNumber(PREFIX + "radius", 2, 1, 4);
     public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
     public static final Setting<Boolean> BUNDLED = Setting.toggle(PREFIX + "bundled", true).more();
+    public static final Setting<Boolean> OWN = Setting.toggle(PREFIX + "own", true).more();
+    public static final Setting<Boolean> SHORTCUTS = Setting.toggle(PREFIX + "shortcuts", true).more();
     public static final Setting<String> RECORD = Setting.choice(PREFIX + "record", "off", "off",
             "lava_maze", "upside_down", "tubulator").more();
     public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", true);
@@ -93,11 +95,11 @@ public final class MirrorRoutes implements Feature {
     private ValuePublisher<Long> stop, stops, falls, seconds, best, total;
     private ValuePublisher<Card> card;
     private final LandingDetector detector = new LandingDetector();
-    private final EnumMap<MirrorRoom, RouteBook.Route> routes = new EnumMap<>(MirrorRoom.class);
+    private final EnumMap<MirrorRoom, MirrorWay> ways = new EnumMap<>(MirrorRoom.class);
     private MirrorBook learned;
     private MirrorShapes.Style style;
     private MirrorRun run;
-    private RouteBook.Route route;
+    private MirrorWay way;
     private RouteWalker walker;
     private MirrorRoom recording, pending, completed;
     private Vec3 previous;
@@ -138,9 +140,9 @@ public final class MirrorRoutes implements Feature {
         context.own(chat.on(context.featureId(), MirrorPatterns.UPSIDE, ignored -> fail(MirrorRoom.UPSIDE_DOWN)));
         for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.AREA, SkyblockValues.SERVER,
                 SkyblockValues.PROFILE_ID)) context.own(values.observe(key, ignored -> location()));
-        for (var setting : List.of(HUD, AHEAD, LINE, RADIUS, COLOR_TARGET, COLOR_AHEAD, LEARN))
+        for (var setting : List.of(HUD, AHEAD, LINE, RADIUS, COLOR_TARGET, COLOR_AHEAD, LEARN, SHORTCUTS))
             context.own(settings.onChange(setting, ignored -> configure()));
-        for (var setting : List.of(LEARNED, BUNDLED))
+        for (var setting : List.of(LEARNED, BUNDLED, OWN))
             context.own(settings.onChange(setting, ignored -> {
                 if (!saving) reload();
             }));
@@ -177,8 +179,8 @@ public final class MirrorRoutes implements Feature {
             place = null;
             return;
         }
-        if (route != null) {
-            if (place == null) place = MirrorShapes.bounds(route);
+        if (way != null) {
+            if (place == null) place = MirrorShapes.bounds(way.route());
         } else if (place == null || !place.grow(-LEARN_STEP).contains(previous)) {
             place = Box.around(previous, 0, 0).grow(LEARN_REACH);
         }
@@ -190,7 +192,7 @@ public final class MirrorRoutes implements Feature {
         place = null;
         run = null;
         pending = null;
-        route = null;
+        way = null;
         walker = null;
         reachedFrom = null;
         doneUntil = 0;
@@ -201,13 +203,21 @@ public final class MirrorRoutes implements Feature {
 
     private void reload() {
         learned = MirrorBook.parse(settings.get(LEARNED));
-        var book = settings.get(BUNDLED) ? learned.merge(MirrorCatalog.BUNDLED.book()) : learned;
-        routes.clear();
-        for (var key : MirrorRoom.values())
-            book.route(key, style.target()).ifPresent(path -> routes.put(key, path));
+        findWays();
         if (recording == null) {
             completed = null;
             clear();
+        }
+    }
+
+    private void findWays() {
+        var bundled = settings.get(BUNDLED) ? MirrorCatalog.BUNDLED.book() : new MirrorBook();
+        ways.clear();
+        for (var key : MirrorRoom.values()) {
+            boolean own = learned.size(key) > 0 && (settings.get(OWN) || bundled.size(key) == 0);
+            var book = own ? learned : bundled;
+            var layout = own ? MirrorCatalog.Layout.PLAIN : MirrorCatalog.BUNDLED.layout(key);
+            book.route(key, style.target()).ifPresent(path -> ways.put(key, new MirrorWay(path, layout, own, book.key(key))));
         }
     }
 
@@ -226,13 +236,18 @@ public final class MirrorRoutes implements Feature {
         return HexColor.parse(settings.get(key), key.defaultValue());
     }
 
+    /** The maze turns every one or two blocks with its lanes two apart, so there a step counts from half as far. */
+    private double radius(MirrorRoom key) {
+        return key == MirrorRoom.LAVA_MAZE ? settings.get(RADIUS) / 2.0 : settings.get(RADIUS);
+    }
+
     private RouteWalker.Rules rules() {
-        return new RouteWalker.Rules(settings.get(RADIUS), false, 3, true, false, false);
+        return new RouteWalker.Rules(radius(run.room()), false, 3, true, false, false);
     }
 
     private void configure() {
         style = new MirrorShapes.Style(color(COLOR_TARGET), color(COLOR_AHEAD),
-                settings.get(AHEAD).intValue(), settings.get(LINE));
+                settings.get(AHEAD).intValue(), settings.get(LINE), settings.get(SHORTCUTS));
         if (walker != null) walker.configure(rules());
         draw();
         publish();
@@ -262,11 +277,11 @@ public final class MirrorRoutes implements Feature {
         if (doneUntil != 0) {
             // Reaching the final radius may precede actually landing on the last platform.
             // Wait for stable feet and an exit before considering a shorter replacement.
-            if (fullRun && settings.get(LEARN)) {
+            if (fullRun && way.own() && settings.get(LEARN)) {
                 if (run.clean(now, feet)) {
                     save(false);
                     fullRun = false;
-                } else if (distanceSquared(feet, route.stops().getLast()) <= 4) {
+                } else if (way.squared(feet, way.route().stops().getLast()) <= 4) {
                     detector.sample(feet, now).ifPresent(run::landing);
                 }
             }
@@ -287,7 +302,7 @@ public final class MirrorRoutes implements Feature {
 
         run.update(now);
         // Check the exit before a stable sample at the destination becomes another stop.
-        if (recording == null && route == null && run.clean(now, feet)) {
+        if (recording == null && way == null && run.clean(now, feet)) {
             save(false);
             completed = run.room();
             clear();
@@ -298,32 +313,26 @@ public final class MirrorRoutes implements Feature {
         publish();
     }
 
-    private static double distanceSquared(Vec3 feet, RouteBook.Stop stop) {
-        return RouteWalker.squared(feet, stop.waypoint(), false);
-    }
-
-    private static double nearest(Vec3 feet, RouteBook.Route path) {
-        double min = Double.POSITIVE_INFINITY;
-        for (var point : path.stops()) min = Math.min(min, distanceSquared(feet, point));
-        return min;
-    }
-
     private MirrorRoom find(Vec3 feet) {
         MirrorRoom match = null;
-        double closest = 36;
-        for (var entry : routes.entrySet()) {
-            var path = entry.getValue();
-            double start = distanceSquared(feet, path.stops().getFirst());
-            double distance = nearest(feet, path);
-            if (completed == entry.getKey()) {
+        double closest = Double.POSITIVE_INFINITY;
+        for (var entry : ways.entrySet()) {
+            var key = entry.getKey();
+            var stops = entry.getValue().route().stops();
+            double start = entry.getValue().squared(feet, stops.getFirst());
+            double distance = entry.getValue().nearest(feet);
+            if (completed == key) {
                 // Lingering at the finish cannot earn more completions.
                 if (distance <= 36 && (start > 9 || start > distance)) continue;
                 completed = null;
             }
-            if (start <= 9 && start <= distance) return entry.getKey();
-            if (distance <= closest && distanceSquared(feet, path.stops().getLast()) > distance) {
+            if (start <= 9 && start <= distance) return key;
+            // Partway only from a platform itself: the next room starts three blocks from the maze's end.
+            double reach = radius(key);
+            if (distance <= reach * reach && distance < closest
+                    && entry.getValue().squared(feet, stops.getLast()) > distance) {
                 closest = distance;
-                match = entry.getKey();
+                match = key;
             }
         }
         return match;
@@ -332,11 +341,12 @@ public final class MirrorRoutes implements Feature {
     private void begin(MirrorRoom key, MirrorPoint block, long now) {
         run = new MirrorRun();
         run.start(key, block, now);
-        route = recording == null ? routes.get(key) : null;
-        fullRun = route == null || distanceSquared(previous, route.stops().getFirst()) <= 9;
-        if (route != null) {
-            walker = new RouteWalker(route, rules());
-            walker.start(previous, !fullRun);
+        way = recording == null ? ways.get(key) : null;
+        fullRun = way == null || way.squared(previous, way.route().stops().getFirst()) <= 9;
+        if (way != null) {
+            keepOldBest();
+            walker = new RouteWalker(way.route(), rules());
+            walker.start(way.local(previous), !fullRun);
         }
         started();
     }
@@ -355,7 +365,7 @@ public final class MirrorRoutes implements Feature {
             clear();
             run = new MirrorRun();
             run.awaitStart(key, now);
-            route = recording == null ? routes.get(key) : null;
+            way = recording == null ? ways.get(key) : null;
         } else at = index();
         pending = key;
         waitSamples = 5;
@@ -366,7 +376,7 @@ public final class MirrorRoutes implements Feature {
         run.fall(now);
         detector.reset();
         reachedFrom = null;
-        if (route != null) walker = new RouteWalker(route, rules());
+        if (way != null) walker = new RouteWalker(way.route(), rules());
         tracker.add("falls." + run.room().id(), 1);
         draw();
         publish();
@@ -376,14 +386,15 @@ public final class MirrorRoutes implements Feature {
     private void guide(Vec3 feet, MirrorPoint block, long now, boolean jumped) {
         int before = walker.target();
         if (run.room() == MirrorRoom.TUBULATOR && jumped && before > 1
-                && distanceSquared(feet, route.stops().getFirst()) <= 9) {
+                && way.squared(feet, way.route().stops().getFirst()) <= 9) {
             silentReturn(feet, now, before);
             return;
         }
-        var outcome = walker.sample(feet, now);
-        if (outcome == RouteWalker.Outcome.NONE) outcome = walker.resync(feet, now);
+        var at = way.local(feet);
+        var outcome = walker.sample(at, now);
+        if (outcome == RouteWalker.Outcome.NONE) outcome = walker.resync(at, now);
         if (outcome == RouteWalker.Outcome.NONE) {
-            if (nearest(feet, route) > 100) clear();
+            if (way.nearest(feet) > 100) clear();
             return;
         }
         if (outcome == RouteWalker.Outcome.RESYNCED && walker.behind() == 0 && before > 1
@@ -399,7 +410,7 @@ public final class MirrorRoutes implements Feature {
             String id = completed.id();
             tracker.add("done." + id, 1);
             long millis = Math.max(1, run.update(now));
-            if (fullRun && (bestMillis() == 0 || millis < bestMillis())) tracker.replace("best_ms." + id, millis);
+            if (fullRun && (bestMillis() == 0 || millis < bestMillis())) tracker.replace(bestKey(), millis);
             publish();
             triggers.fire(DONE, Map.of("room", id, "seconds", run.seconds(), "falls", run.falls(),
                     "best", bestMillis() / 1000));
@@ -416,45 +427,59 @@ public final class MirrorRoutes implements Feature {
 
     private void save(boolean manual) {
         var key = run.room();
+        keepOldBest();
         if (manual) learned.record(key, run.points());
         else {
             if (!settings.get(LEARN) || !fullRun || run.size() < MirrorRun.MIN
-                    || route != null && run.size() >= route.stops().size()) return;
+                    || way != null && run.size() >= way.route().stops().size()) return;
             var points = run.points();
-            if (route != null && (!points.getFirst().center().equals(route.stops().getFirst().waypoint().center())
-                    || !points.getLast().center().equals(route.stops().getLast().waypoint().center()))) return;
+            if (way != null && (!points.getFirst().center().equals(way.route().stops().getFirst().waypoint().center())
+                    || !points.getLast().center().equals(way.route().stops().getLast().waypoint().center()))) return;
             learned.put(key, points);
         }
         String text = learned.encode();
-        if (!text.equals(settings.get(LEARNED))) {
-            saving = true;
-            try {
-                settings.set(LEARNED, text);
-            } finally {
-                saving = false;
-            }
-            learned.route(key, style.target()).ifPresent(path -> routes.put(key, path));
+        saving = true;
+        try {
+            if (!text.equals(settings.get(LEARNED))) settings.set(LEARNED, text);
+            // Recording a way is asking to use it.
+            if (manual && !settings.get(OWN)) settings.set(OWN, true);
+        } finally {
+            saving = false;
         }
+        findWays();
         triggers.fire(LEARNED_EVENT, Map.of("room", key.id(), "stops", (long) run.size(),
                 "how", manual ? "record" : "run"));
     }
 
     private String sourceName() {
         if (recording != null) return "recording";
-        if (route == null) return "none";
-        return learned.size(run.room()) > 0 ? "learned" : "bundled";
+        if (way == null) return "none";
+        return way.own() ? "learned" : "bundled";
     }
 
-    private long bestMillis() { return (long) tracker.total("best_ms." + run.room().id()); }
+    /** A time belongs to the way it was run on: another way starts without one. */
+    private String bestKey() { return "best_ms." + run.room().id() + "." + way.key(); }
+
+    private long bestMillis() { return way == null ? 0 : (long) tracker.total(bestKey()); }
+
+    /** Bests from before ways had their own were all run on the player's own way. */
+    private void keepOldBest() {
+        String old = "best_ms." + run.room().id();
+        double millis = tracker.total(old);
+        if (millis <= 0 || learned.size(run.room()) == 0) return;
+        String key = old + "." + learned.key(run.room());
+        if (tracker.total(key) == 0) tracker.replace(key, millis);
+        tracker.replace(old, 0);
+    }
 
     private long index() {
         if (walker == null) return run.size();
-        return walker.finished() ? route.stops().size() : walker.target() + 1;
+        return walker.finished() ? way.route().stops().size() : walker.target() + 1;
     }
 
     private void draw() {
         if (walker == null) return;
-        shapes.set(pending == null ? MirrorShapes.active(route, walker, style) : MirrorShapes.start(route, style));
+        shapes.set(pending == null ? MirrorShapes.active(way, walker, style) : MirrorShapes.start(way, style));
     }
 
     private void show(Card view) {
@@ -464,7 +489,7 @@ public final class MirrorRoutes implements Feature {
     private void publish() {
         if (!settings.get(HUD)) card.clear();
         if (run == null) return;
-        long count = route == null ? 0 : route.stops().size();
+        long count = way == null ? 0 : way.route().stops().size();
         long record = bestMillis() / 1000;
         room.set(run.room().id());
         source.set(sourceName());
@@ -477,7 +502,7 @@ public final class MirrorRoutes implements Feature {
         for (var key : MirrorRoom.values()) done += (long) tracker.total("done." + key.id());
         total.set(done);
         String status = doneUntil != 0 ? "Done" : recording != null ? "Recording"
-                : settings.get(LEARN) && route == null ? "Learning" : "";
+                : settings.get(LEARN) && way == null ? "Learning" : "";
         if (settings.get(HUD)) show(new Card(run.room().label(), index(), count, run.falls(),
                 run.seconds(), record, status));
     }

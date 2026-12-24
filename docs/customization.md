@@ -353,7 +353,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Shy](combat-fishing.md#shy-look-away-worldrift_shy) | Look-away warning while you face a Shy, time taken and dodged this session | `world.rift_shy` with `.range`, `.facing_only`, `.facing_degrees`, `.title`, `.sound`, `.outline` and `.track_loss` |
 | [Blood Effigies](combat-fishing.md#blood-effigies-483) | Six last-seen states and respawn countdowns | `world.rift_effigies` with `.hud`, `.markers`, `.alert`, `.sound`, `.soon_seconds`, `.respawn_minutes`, `.beam`, `.hide_broken`, `.color_standing`, `.color_broken`, `.color_due`, `.color_unknown` and `.forget` |
 | [Dance Room](combat-fishing.md#dance-room-548) | Current prompt, beat countdown, next steps | `world.rift_dance.enabled`, `.hud`, `.ahead`, `.countdown`, `.sounds`, `.learn`, `.alert_fail`, `.hide_title`, `.hide_players` |
-| [Mirrorverse parkour](combat-fishing.md#mirrorverse-parkour-561) | Next platforms, falls, time, learned routes | `world.mirror_routes.enabled`, `.hud`, `.ahead`, `.line`, `.radius`, `.learn`, `.bundled`, `.record`, `.hide_players`, `.color_target`, `.color_ahead` |
+| [Mirrorverse parkour](combat-fishing.md#mirrorverse-parkour-561) | Next platforms, falls, time, learned routes | `world.mirror_routes.enabled`, `.hud`, `.ahead`, `.line`, `.radius`, `.learn`, `.bundled`, `.own`, `.shortcuts`, `.record`, `.hide_players`, `.color_target`, `.color_ahead` |
 | [Kloon terminals](combat-fishing.md#kloon-terminals-worldrift_kloon) | Hacking marks, colour hints, profile count and visor markers | `world.rift_kloon.enabled`, `.solver`, `.color_guide`, `.markers`, `.hud`, `.done_alert` |
 | [Agaricus Cap timer](combat-fishing.md#agaricus-cap-timer-worldrift_agaricus) | Mushroom timers and an optional sound on red | `world.rift_agaricus.enabled`, `.ping` |
 | [Wilted Berberis](combat-fishing.md#wilted-berberis-worldrift_berberis) | Bush marks, learned routes, session rate and donkey sounds | `world.rift_berberis.enabled`, `.marker`, `.order`, `.order_alert`, `.mute_sounds`, `.hide_particles`, `.hud`, `.tracker` |
@@ -1865,7 +1865,7 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 | `world.hoppity_wasted_soon_seconds` | Seconds to the earliest uncovered replacement of a ready egg |
 | `world.hoppity_found_hunt` | Finds recorded this Hunt, excluding repeat clicks |
 | `world.hoppity_spots_found_here` | Visited spots here |
-| `world.hoppity_spots_known_here` | Known spots here across profiles |
+| `world.hoppity_spots_known_here` | Known spots here, built in or found on any profile |
 | `world.hoppity_hunt_active` | True during the Hunt |
 
 Zero and unknown values are absent. Counts and seconds are Long.

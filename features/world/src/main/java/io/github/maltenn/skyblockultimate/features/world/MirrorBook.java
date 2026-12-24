@@ -40,12 +40,19 @@ final class MirrorBook {
 
     String encode() {
         var result = new StringJoiner("|");
-        rooms.forEach((room, points) -> {
-            var encoded = new StringJoiner(";");
-            points.forEach(point -> encoded.add(point.encode()));
-            result.add(room.id() + ":" + encoded);
-        });
+        rooms.forEach((room, points) -> result.add(room.id() + ":" + encode(points)));
         return result.toString();
+    }
+
+    private static String encode(List<MirrorPoint> points) {
+        var encoded = new StringJoiner(";");
+        points.forEach(point -> encoded.add(point.encode()));
+        return encoded.toString();
+    }
+
+    /** The same for the same platforms only, so a time belongs to the way it was run on. */
+    String key(MirrorRoom room) {
+        return Integer.toHexString(encode(rooms.getOrDefault(room, List.of())).hashCode());
     }
 
     void put(MirrorRoom room, List<MirrorPoint> points) {

@@ -15,7 +15,8 @@ final class EffigyBook {
     static final class Slot {
         final int index;
         Effigy position;
-        boolean bundled;
+        /** The bundled place, or null. {@link #position} is the player's own when there is one. */
+        Effigy bundled;
         State state = State.UNKNOWN;
         long respawnAt;
         private long fallbackStart = -1;
@@ -56,7 +57,7 @@ final class EffigyBook {
         for (Effigy row : bundled) {
             Slot slot = book.slots.get(row.index() - 1);
             slot.position = row;
-            slot.bundled = true;
+            slot.bundled = row;
         }
         for (String entry : learned.split(";")) {
             String[] xyz = entry.split(",", -1);
@@ -64,7 +65,7 @@ final class EffigyBook {
             try {
                 Vec3 base = new Vec3(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]), Integer.parseInt(xyz[2]));
                 Slot slot = book.locate(base);
-                if (slot != null && slot.position == null) learn(slot, base);
+                if (slot != null && (slot.position == null || slot.position.equals(slot.bundled))) learn(slot, base);
             } catch (NumberFormatException ignored) {
                 // Keep the other discoveries.
             }
@@ -76,7 +77,7 @@ final class EffigyBook {
         var out = new StringJoiner(";");
         for (Slot slot : slots) {
             Effigy p = slot.position;
-            if (p != null && !slot.bundled) out.add(p.x() + "," + p.y() + "," + p.z());
+            if (p != null && !p.equals(slot.bundled)) out.add(p.x() + "," + p.y() + "," + p.z());
         }
         return out.toString();
     }
@@ -181,10 +182,8 @@ final class EffigyBook {
 
     void forget() {
         for (Slot slot : slots) {
-            if (!slot.bundled) {
-                slot.position = null;
-                slot.reset(State.UNKNOWN);
-            }
+            slot.position = slot.bundled;
+            if (slot.bundled == null) slot.reset(State.UNKNOWN);
         }
     }
 }

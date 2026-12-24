@@ -56,8 +56,8 @@ class RiftEffigiesTest {
     }
 
     private void tag(String text) {
-        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
-                new SeenEntity(1, SeenEntity.NAME_TAG, text, 4, 66, 0, .5, 2))));
+        game.accept(new Facts.Entities("Me", 146, 73, 95, List.of(
+                new SeenEntity(1, SeenEntity.NAME_TAG, text, 150.5, 75, 95.5, .5, 2))));
     }
 
     private List<Map<String, Object>> listen(Id id) {
@@ -75,26 +75,39 @@ class RiftEffigiesTest {
     void clean() { assertEquals(List.of(), game.errors()); }
 
     @Test
-    void learnsAndCountsDownOutOfSight() {
+    void firstVisitNamesNothingItHasNotSeen() {
+        assertEquals(6L, values.get(KNOWN).orElseThrow());
+        assertEquals(0L, values.get(STANDING).orElseThrow());
+        var shapes = game.services().worldShapes().shapes();
+        assertEquals(12, shapes.size());
+        for (var shape : shapes) {
+            if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith(" ?") && !label.throughWalls());
+            else assertFalse(((Shape.Outline) shape).throughWalls());
+        }
+        assertTrue(lines.isEmpty());
+        assertEquals("", settings.get(LEARNED));
+    }
+
+    @Test
+    void countsDownOutOfSight() {
         game.kernel().settings().set(RiftEffigies.SOON_SECONDS, 60L);
         var learned = listen(LEARN);
         var broken = listen(BREAK);
         var back = listen(BACK);
         assertTrue(values.get(LINE).orElseThrow());
-        assertEquals(0L, values.get(KNOWN).orElseThrow());
         tag("Respawn 1m 5s (or click!)");
         tag("Respawn 1m 5s (or click!)");
-        assertEquals(List.of(Map.of("index", 1L, "x", 4L, "y", 64L, "z", 0L)), learned);
+        assertEquals(List.of(), learned);
         assertEquals(List.of(Map.of("index", 1L, "respawn_seconds", 65L)), broken);
-        for (var key : List.of(KNOWN, BROKEN, NEXT_INDEX)) assertEquals(1L, values.get(key).orElseThrow());
+        for (var key : List.of(BROKEN, NEXT_INDEX)) assertEquals(1L, values.get(key).orElseThrow());
         assertEquals(65L, values.get(NEXT_SECONDS).orElseThrow());
         var shapes = game.services().worldShapes().shapes();
         assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "helpers".equals(group.category())));
-        assertEquals(2, shapes.size());
+        assertEquals(12, shapes.size());
         assertTrue(shapes.getFirst() instanceof Shape.Outline o && !o.throughWalls() && !o.filled());
-        assertTrue(shapes.getLast() instanceof Shape.Label l && !l.throughWalls() && l.showDistance()
+        assertTrue(shapes.get(1) instanceof Shape.Label l && !l.throughWalls() && l.showDistance()
                 && l.text().equals("Effigy 1 01:05"));
-        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        game.accept(new Facts.Entities("Me", 146, 73, 95, List.of()));
         advance(5);
         advance(1);
         assertEquals(List.of("Effigy 1 in 1m"), lines);
@@ -112,20 +125,18 @@ class RiftEffigiesTest {
     void sidebarOnlySignalsPresenceAndScansStayLocal() {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
                 List.of(GameText.of("⏣ Dreadfarm"), GameText.of("Effigies: ❤❤❤❤❤❤"))));
-        tag("Break it!");
         assertTrue(values.get(LINE).orElseThrow());
-        assertEquals(0L, values.get(KNOWN).orElseThrow());
-        settings.set(LEARNED, "4,64,0");
+        settings.set(LEARNED, "151,74,95");
         game.accept(new Facts.Entities("Me", 80, 64, 0, List.of(
                 new SeenEntity(2, SeenEntity.NAME_TAG, "Break it!", 80, 66, 0, .5, 2))));
-        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        assertEquals(6L, values.get(KNOWN).orElseThrow());
         assertEquals(0L, values.get(STANDING).orElseThrow());
         tag("Break it!");
         assertEquals(1L, values.get(STANDING).orElseThrow());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Stillgore Chateau"))));
         assertFalse(values.get(LINE).orElseThrow());
-        assertEquals(2, game.services().worldShapes().shapes().size());
+        assertEquals(12, game.services().worldShapes().shapes().size());
     }
 
     @Test
@@ -134,20 +145,20 @@ class RiftEffigiesTest {
         settings.set(SOUND, true);
         tag("Respawn 3s (or click!)");
         settings.set(HIDE_BROKEN, true);
-        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        assertEquals(10, game.services().worldShapes().shapes().size());
         tag("Break it!");
         tag("Break it!");
         advance(4);
         assertEquals(List.of(Map.of("index", 1L, "seen", true)), back);
         assertEquals(List.of(Alerts.Sound.PING), sounds);
         settings.set(BEAM, true);
-        assertEquals(3, game.services().worldShapes().shapes().size());
+        assertEquals(13, game.services().worldShapes().shapes().size());
         settings.set(MARKERS, false);
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         settings.set(FORGET, true);
         assertFalse(settings.get(FORGET));
         assertEquals("", settings.get(LEARNED));
-        assertEquals(0L, values.get(KNOWN).orElseThrow());
+        assertEquals(6L, values.get(KNOWN).orElseThrow());
     }
 
     @Test
@@ -157,8 +168,7 @@ class RiftEffigiesTest {
         location("mini2B", RiftTime.ISLAND);
         advance(5);
         assertTrue(back.isEmpty());
-        assertEquals("4,64,0", settings.get(LEARNED));
-        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        assertEquals(6L, values.get(KNOWN).orElseThrow());
         assertEquals(0L, values.get(BROKEN).orElseThrow());
         assertTrue(values.get(NEXT_SECONDS).isEmpty());
         tag("Respawn 3s (or click!)");

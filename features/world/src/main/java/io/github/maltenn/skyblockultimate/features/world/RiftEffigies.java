@@ -329,6 +329,7 @@ public final class RiftEffigies implements Feature {
         if (!active(reader)) return Element.EMPTY;
         long count = reader.get(STANDING).orElse(0L);
         List<Element> rows = new ArrayList<>();
+        boolean seen = reader.get(VIEW).stream().flatMap(v -> v.rows().stream()).anyMatch(row -> row.state() != State.UNKNOWN);
         reader.get(VIEW).ifPresent(snapshot -> {
             int index = 0;
             for (Row row : snapshot.rows()) {
@@ -343,6 +344,7 @@ public final class RiftEffigies implements Feature {
             if (reader.get(KNOWN).orElse(0L) < 6) rows.add(Ui.hint("Walk near the effigies to learn them"));
             if (snapshot.reset()) rows.add(Ui.hint("States reset on a new server"));
         });
-        return Ui.card(Ui.header("Effigies", Ui.value(count + "/6 standing", count > 0 ? Tone.DANGER : Tone.SUCCESS)), rows);
+        return Ui.card(Ui.header("Effigies", Ui.value((seen ? count : "?") + "/6 standing",
+                !seen ? Tone.NEUTRAL : count > 0 ? Tone.DANGER : Tone.SUCCESS)), rows);
     }
 }
