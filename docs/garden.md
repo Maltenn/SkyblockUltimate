@@ -843,7 +843,8 @@ provides `crop` and `tier` on an increase from known progress. Learning the firs
   `mined_crops`. Changing tool UUID, counter source or crop starts a fresh baseline.
   The shared flower hoe uses SkyBlock time to select Moonflower from 18:00 to 06:00.
 - The tracker saves known totals and the last measured 30-second-window rate by profile ID.
-  Before identification they stay in memory. Fastest compares remaining crops divided by
+  Before identification they stay in memory. A pace replaces a measured one only after 10 seconds of
+  farming, and a pause of 20 seconds or more starts a new window. Fastest compares remaining crops divided by
   each crop's own rate. The default is 72,000/h for Wheat scaled by the crop's tier-one
   requirement divided by 30. It is a rough estimate and does not model fortune.
 - [Cumulative thresholds](../features/garden/src/main/resources/data/garden/milestones.csv)
