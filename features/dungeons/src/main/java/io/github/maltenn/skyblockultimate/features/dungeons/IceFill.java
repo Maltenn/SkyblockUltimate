@@ -60,7 +60,7 @@ public final class IceFill implements Feature {
     private ValuePublisher<Card> card;
     private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
-    private boolean finished;
+    private final PuzzleEnd end = new PuzzleEnd();
     private Subscription watching;
     private Subscription blocks;
     private long started;
@@ -109,7 +109,7 @@ public final class IceFill implements Feature {
             boolean running = clock.floor() != null;
             if (clock.update(DungeonText.lines(event.sidebar())) && running) {
                 reset();
-                finished = false;
+                end.clear();
             }
         });
         context.on(TabWidgetChanged.class, event -> refresh());
@@ -120,17 +120,23 @@ public final class IceFill implements Feature {
     }
 
     private void refresh() {
-        if (finished) return;
         var tab = game.tabList();
-        if (previous == tab) return;
+        if (end.over()) {
+            if (!end.reopened(tab, puzzleRows, name)) return;
+            state.clear();
+        } else if (previous == tab) {
+            return;
+        }
         previous = tab;
         for (String statusLine : puzzleRows.read(tab, DungeonText.PUZZLE.compiled(), name)) {
             if (!statusLine.equals("✦")) {
                 boolean active = watching != null;
                 if (active && board != null && remaining == 0 && board.exit().equals(standing)) complete();
-                finishRun();
-                state.set("done");
-                if (active) triggers.fire(Id.of("dungeon.ice_fill_done"), Map.of("seconds", seconds(started)));
+                end.puzzle();
+                end.shown();
+                reset();
+                state.set(statusLine.equals("✔") ? "done" : "failed");
+                if (active && statusLine.equals("✔")) triggers.fire(Id.of("dungeon.ice_fill_done"), Map.of("seconds", seconds(started)));
             } else if (watching == null) {
                 watching = mobs.need();
                 blocks = mobs.watchBlocks(Set.of(IceScan.ICE, IceScan.PACKED));
@@ -156,7 +162,7 @@ public final class IceFill implements Feature {
     }
 
     private void finishRun() {
-        finished = true;
+        end.run();
         reset();
     }
 

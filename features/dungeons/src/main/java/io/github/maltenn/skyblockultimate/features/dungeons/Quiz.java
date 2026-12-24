@@ -78,7 +78,7 @@ public final class Quiz implements Feature {
     private TabList previous;
     private boolean tabSeen;
     private boolean listed;
-    private boolean finished;
+    private final PuzzleEnd end = new PuzzleEnd();
     private int index = 1;
     private QuizRound round = new QuizRound();
     private boolean published;
@@ -118,7 +118,7 @@ public final class Quiz implements Feature {
             if (run.update(DungeonText.lines(event.sidebar())) && hadFloor) {
                 clear();
                 previous = game.tabList();
-                finished = false;
+                end.clear();
                 tabSeen = false;
                 listed = false;
             }
@@ -159,12 +159,13 @@ public final class Quiz implements Feature {
     }
 
     private boolean active() {
-        return !finished && (listed || !tabSeen);
+        return !end.over() && (listed || !tabSeen);
     }
 
     private void tab() {
         var current = game.tabList();
-        if (finished || current == previous) return;
+        if (end.reopened(current, puzzleRows, CluePatterns.QUIZ.compiled())) previous = null;
+        if (end.over() || current == previous) return;
         previous = current;
         tabSeen |= !current.equals(TabList.EMPTY);
         for (String statusLine : puzzleRows.read(current, DungeonText.PUZZLE.compiled(), CluePatterns.QUIZ.compiled())) {
@@ -173,6 +174,7 @@ public final class Quiz implements Feature {
             listed = true;
             if (!"✦".equals(statusLine)) {
                 finish("✔".equals(statusLine) ? "done" : "failed", seen);
+                end.shown();
             } else if (!published) {
                 waiting();
             }
@@ -281,8 +283,8 @@ public final class Quiz implements Feature {
     }
 
     private void finish(String outcome, boolean news) {
-        if (finished) return;
-        finished = true;
+        if (end.over()) return;
+        end.puzzle();
         state.set(outcome);
         if (news) triggers.fire(Id.of("dungeon.quiz_" + outcome), Map.of());
         clear();

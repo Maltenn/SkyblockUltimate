@@ -276,6 +276,25 @@ class QuizTest {
         assertEquals(1L, values.get(ROUND).orElseThrow());
     }
 
+    @Test
+    void aDraftOpensTheFailedRoomAgain() {
+        harness.accept(tab("10", 2, 1, 0, "Quiz: [✦]"));
+        harness.ticks(5);
+        burst(RICK);
+        burst(NPC + "Incorrect answer!");
+        harness.accept(tab("11", 2, 1, 0, "Quiz: [✦]"));
+        harness.ticks(5);
+        burst(RICK);
+        cleared();
+        harness.accept(tab("12", 2, 1, 0, "Quiz: [✖] (Bob)"));
+        harness.ticks(5);
+        harness.accept(tab("13", 2, 1, 0, "Quiz: [✦]"));
+        harness.ticks(5);
+        burst(RICK);
+        assertEquals(2, answers.size());
+        assertEquals(1L, values.get(ROUND).orElseThrow());
+    }
+
     private void sidebar(String time) {
         harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
                 List.of(GameText.of(" ⏣ The Catacombs (F7)"), GameText.of("Time Elapsed: " + time))));
