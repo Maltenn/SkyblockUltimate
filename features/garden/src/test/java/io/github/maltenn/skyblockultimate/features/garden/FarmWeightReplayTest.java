@@ -138,4 +138,27 @@ class FarmWeightReplayTest {
         assertTrue(game.alerts().isEmpty());
         assertEquals(List.of(), game.errors());
     }
+
+    @Test void farmingBeforeTheProfileIdKeepsTheWeight(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        warp("garden");
+        profile(1);
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        String hoe = "THEORETICAL_HOE_WHEAT_3";
+        // Collections never opened: the weight is what the hoe counted.
+        held.set(ToolCheckTest.tool(hoe, 0));
+        held.set(ToolCheckTest.tool(hoe, 5_000_000));
+        assertEquals(50, weight(""));
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        warp("garden");
+        assertTrue(values.get(SkyblockValues.PROFILE_ID).isEmpty());
+        held.set(ToolCheckTest.tool(hoe, 5_000_100));
+        held.set(ToolCheckTest.tool(hoe, 5_010_100));
+        profile(1);
+        assertEquals(50.1, weight(""));
+        assertEquals(List.of(), game.errors());
+    }
 }
