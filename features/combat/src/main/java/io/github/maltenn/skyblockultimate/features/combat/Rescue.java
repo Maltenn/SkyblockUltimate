@@ -355,7 +355,8 @@ public final class Rescue implements Feature {
             trail.avoid(route ? RescuePlaces.guards(side) : List.of());
             next = trail.to(feet, to);
         }
-        if (route && !next.isEmpty()) guarded.lead(true);
+        // A step aside can leave no way around the guards for a moment: the line stays ours for its two seconds.
+        if (route && (!next.isEmpty() || to != null && guarded.leads())) guarded.lead(!next.isEmpty());
         else {
             if (route) mission.lead(true);
             else if (to == null) mission.rest();
