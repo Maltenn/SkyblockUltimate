@@ -107,12 +107,16 @@ class CommissionRouteTest {
 
     @Test
     void unknownAndPlacelessThenPlayerCorrection() {
-        tab("Royal Mines Titanium: 10%", "Star Sentry Puncher: 1%");
-        assertEquals("? Royal Mines: Royal Mines Titanium", values.get(ROUTE).orElseThrow());
+        tab("Glacite Collector: 10%", "Star Sentry Puncher: 1%");
+        assertEquals("? Glacite Glacite: Glacite Collector", values.get(ROUTE).orElseThrow());
         assertEquals(1L, values.get(UNKNOWN).orElseThrow());
         assertEquals(1L, values.get(PLACELESS).orElseThrow());
         assertTrue(markers().isEmpty());
+        tab("Royal Mines Titanium: 10%");
+        assertEquals(172, waypoints.on(MINES).getLast().x(), "the bundled place until the player was there");
+        assertEquals(List.of("changed"), events);
         visit("Royal Mines", 100);
+        assertTrue(events.contains("learned"), "" + events);
         waypoints.put(MINES, new Waypoint("cr royal mines", 35, 100, 0, -1));
         assertEquals(35, waypoints.on(MINES).getLast().x());
         settings.set(LABELS, false);
@@ -123,6 +127,22 @@ class CommissionRouteTest {
         assertEquals("Royal Mines", values.get(NEXT).orElseThrow());
         tab("Royal Mines Titanium: 100%");
         assertTrue(values.get(ROUTE).isEmpty());
+    }
+
+    @Test
+    void emissariesOnlyOnceTheyTakeCommissions() {
+        feet = new Vec3(-74, 154, -20);
+        var finished = harness.services().trackers().tracker(Commissions.TRACKER);
+        tab("Royal Mines Titanium: DONE");
+        assertEquals(129, waypoints.on(MINES).getLast().x(), "the King always does");
+        finished.add("done", 5);
+        tab("Royal Mines Titanium: DONE", "Royal Mines Mithril: DONE");
+        assertEquals(129, waypoints.on(MINES).getLast().x(), "two of the first five still to hand in");
+        finished.add("done", 2);
+        tab("Royal Mines Titanium: DONE");
+        assertEquals(-74, waypoints.on(MINES).getLast().x(), "Carlton is next to the player");
+        tab("Tungsten Collector: DONE");
+        assertEquals(236, waypoints.on(MINES).getLast().z(), "Lissandra");
     }
 
     @Test

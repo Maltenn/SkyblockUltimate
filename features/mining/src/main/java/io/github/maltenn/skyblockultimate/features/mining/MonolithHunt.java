@@ -10,6 +10,7 @@ final class MonolithHunt {
     final Map<Vec3, Spot> eggs = new LinkedHashMap<>();
     final Map<Spot, Long> checked = new LinkedHashMap<>();
     private final Set<Spot> sampled = new HashSet<>();
+    /** When the player last collected one. Walking past an egg is no hunt. */
     private Long active;
     private Vec3 touched;
     private long touchTime;
@@ -29,17 +30,17 @@ final class MonolithHunt {
     void read(Vec3 feet, double eyeY, Spot spot, Optional<BlockCube> cube, List<VisibleBlock> near,
               String area, long now) {
         eggs.clear();
-        for (VisibleBlock b : near) if (EGG.equals(b.block())) see(b.position(), area, now);
+        for (VisibleBlock b : near) if (EGG.equals(b.block())) see(b.position(), area);
         if (cube.isEmpty() || spot == null) return;
         List<TargetBlock> blocks = cube.get().visible();
         boolean present = false;
         for (TargetBlock b : blocks) {
             if (EGG.equals(b.block())) {
-                see(b.position(), area, now);
+                see(b.position(), area);
                 present = true;
             }
         }
-        if (present || eggs.containsValue(spot) || blocks.isEmpty()) return;
+        if (present || eggs.containsValue(spot) || blocks.isEmpty() || !book.spots.contains(spot)) return;
         Vec3 p = spot.cell();
         boolean close = Math.hypot(feet.x() - p.x(), feet.z() - p.z()) <= 4 && Math.abs(feet.y() - p.y()) <= 3;
         if (close || eyeY >= p.y() + 1 && floor(blocks, p)) checked.putIfAbsent(spot, now);
@@ -55,11 +56,12 @@ final class MonolithHunt {
         return false;
     }
 
-    private void see(Vec3 cell, String area, long now) {
+    private void see(Vec3 cell, String area) {
         Spot spot = book.learn(cell, area);
         eggs.put(cell, spot);
+        // A find can take the place of a bundled spot.
+        checked.keySet().retainAll(book.spots);
         checked.remove(spot);
-        active = now;
     }
 
     void touch(Vec3 cell, long now) {

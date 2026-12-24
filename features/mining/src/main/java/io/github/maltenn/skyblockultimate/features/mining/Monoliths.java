@@ -119,11 +119,11 @@ public final class Monoliths implements Feature {
         c.scheduler().every(10, this::sample);
         c.own(c.service(Hud.class).add(HudWidget.builder(ID).name("Dark Monoliths")
                 .show(Show.WHEN_ACTIVE).activity(HUNTING, VISIBLE).rows(2)
-                .happening(r -> r.get(HUNTING).orElse(false))
+                .happening(r -> r.get(HUNTING).orElse(false) || r.get(VISIBLE).orElse(false))
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).takesTurns("mining.tunnel_gems", 10)
                 .content(r -> r.get(CARD).map(v -> v.render(r.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
-                .preview(CARD, new Card("Forge Basin", 25, 2, 5, 1, 0, 100)).build()));
+                .preview(CARD, new Card("Check Lava Springs", 25, 2, 14, 1, 0, 100)).build()));
         refresh();
     }
 
@@ -146,13 +146,12 @@ public final class Monoliths implements Feature {
             refresh();
             return;
         }
-        int before = hunt.book.spots.size();
         Set<Vec3> prior = Set.copyOf(hunt.eggs.keySet());
         Spot scan = hunt.scan(feet);
         var cube = scan == null ? Optional.<BlockCube>empty() : blocks.cube(scan.cell(), 2, 2);
         // Only feet are available. Use a lower bound for eye height rather than assume a standing pose.
         hunt.read(feet, feet.y(), scan, cube, blocks.near(Set.of(MonolithHunt.EGG), 8), area(), time.millis());
-        save(before);
+        save();
         refresh();
         hunt.eggs.forEach((cell, spot) -> {
             if (!prior.contains(cell)) triggers.fire(Id.of(ID + "_seen"), coordinates(cell, spot.place()));
@@ -175,19 +174,19 @@ public final class Monoliths implements Feature {
         return data;
     }
 
-    private void save(int before) {
-        if (before == hunt.book.spots.size()) return;
+    private void save() {
+        List<Spot> fresh = hunt.book.takeFresh();
+        if (fresh.isEmpty()) return;
         saved = hunt.book.save();
         settings.set(LEARNED, saved);
-        for (Spot s : hunt.book.spots.subList(before, hunt.book.spots.size()))
+        for (Spot s : fresh)
             triggers.fire(Id.of(ID + "_learned"), coordinates(s.cell(), null));
     }
 
     private void reward(TextMatch m) {
         if (!here()) return;
-        int before = hunt.book.spots.size();
         Spot spot = hunt.find(player.feet().orElse(null), area(), time.millis());
-        save(before);
+        save();
         long money = m.group("coins") == null ? 0 : m.number("coins");
         long dust = m.group("powder") == null ? 0 : m.number("powder");
         String other = Objects.requireNonNullElse(m.group("other"), "");
@@ -246,15 +245,18 @@ public final class Monoliths implements Feature {
             next.set(target.place());
             distance.set(Math.round(feet.distanceTo(target.cell())));
         }
-        if (active && settings.get(HUD) && (target != null || egg != null || finds > 0)) {
-            String name = egg != null ? "Egg" : target == null ? "" : target.place();
+        if (settings.get(HUD) && (egg != null || active && (target != null || finds > 0))) {
+            String name = egg != null ? "Egg" : target == null ? "" : label(target);
             Vec3 point = egg != null ? egg : target == null ? null : target.cell();
-            card.set(new Card(name, point == null ? 0 : Math.round(feet.distanceTo(point)), done, known,
+            card.set(new Card(name, point == null ? 0 : Math.round(feet.distanceTo(point)), done, active ? known : 0,
                     finds, money, dust));
         } else card.clear();
-        if (!active || !settings.get(MARKERS) || feet == null) draw(List.of());
-        else markers(open);
+        if (!settings.get(MARKERS) || feet == null) draw(List.of());
+        else markers(active ? open : List.of());
     }
+
+    /** A spot is only a place to look at. An egg gets its own mark once it is in view. */
+    private static String label(Spot spot) { return "Check " + spot.place(); }
 
     private void markers(List<Spot> open) {
         List<Shape> marks = new ArrayList<>();
@@ -264,7 +266,7 @@ public final class Monoliths implements Feature {
             Vec3 p = spot.cell();
             if (own.stream().anyMatch(w -> w.center().distanceTo(p.add(.5, .5, .5)) <= 3)) continue;
             marks.add(new Shape.Outline(new Box(p, p.add(1, 1, 1)), 0x885bbaff, false, true));
-            marks.add(new Shape.Label(p.add(.5, 1.2, .5), spot.place(), 0xff5bbaff, true, true));
+            marks.add(new Shape.Label(p.add(.5, 1.2, .5), label(spot), 0xff5bbaff, true, true));
             if (--left == 0) break;
         }
         for (Vec3 p : hunt.eggs.keySet())

@@ -881,7 +881,7 @@ only on change. No per-frame feature scan. FPS not measured.
 
 Outside Glacite in the Dwarven Mines, every ten ticks one sight-tested egg search
 within eight blocks and at most one 5×5×5 visible cube. Rotate among learned or
-bundled spots within 24 blocks, nearest first. No cube without a nearby spot.
+bundled spots (14 since the open data) within 24 blocks, nearest first. No cube without a nearby spot.
 Unavailable reads skip both searches. Only changed shapes reach the renderer.
 
 ## Dungeon map (#954)

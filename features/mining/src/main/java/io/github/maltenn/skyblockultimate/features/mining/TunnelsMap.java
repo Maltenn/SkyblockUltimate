@@ -175,7 +175,7 @@ public final class TunnelsMap implements Feature {
                 continue;
             }
             for (var s : book.spots(name)) {
-                if (s.source() == CommissionPlaces.Source.LEARNED || s.source() == CommissionPlaces.Source.PLAYER) {
+                if (s.source().own()) {
                     places.add(new Pin(name, s.pos(), null));
                 }
             }

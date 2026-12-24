@@ -7,9 +7,11 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class MonolithHuntTest {
-    private final Vec3 p = new Vec3(0, 0, 0);
-    private final MonolithHunt hunt = new MonolithHunt("A|0|0|0");
+    private final Vec3 p = new Vec3(2000, 0, 2000);
+    private final MonolithHunt hunt = new MonolithHunt("A|2000|0|2000");
     private final MonolithSpots.Spot spot = hunt.book.at(p);
+
+    { hunt.book.spots.removeIf(MonolithSpots.Spot::bundled); }
 
     private void read(int count, double eyes, double distance) {
         var blocks = IntStream.range(0, count).mapToObj(i -> new TargetBlock("stone",

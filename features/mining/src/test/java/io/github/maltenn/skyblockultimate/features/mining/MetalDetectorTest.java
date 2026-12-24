@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -95,6 +96,52 @@ class MetalDetectorTest {
         assertEquals(true, solved.getLast().get("learned"));
         assertEquals(1L, solved.getLast().get("readings"));
         assertEquals(30L, solved.getLast().get("y"));
+    }
+
+    private void see(Facts.SeenEntity... tags) {
+        harness.accept(new Facts.Entities("self", feet.x(), feet.y(), feet.z(), List.of(tags)));
+    }
+
+    private static Facts.SeenEntity keeper(int id, String gem, double x, double y, double z) {
+        return new Facts.SeenEntity(id, Facts.SeenEntity.NAME_TAG, "Keeper of " + gem, x, y, z, 0, 0);
+    }
+
+    @Test
+    void bundledChestSolvesInOneReadOnceAKeeperIsSeen() {
+        start(true);
+        // Chest row -38,-22,26 of a centre at 500, 60, 450. The Gold Keeper stands at the centre minus 3,0,-33.
+        Vec3 above = new Vec3(462, 39, 476);
+        feet = above.add(30, 0, 0);
+        see(keeper(1, "Gold", 497.5, 60, 483.5));
+        stand(feet, 30);
+        assertEquals("solved", values.get(MetalDetector.STATE).orElseThrow());
+        assertEquals(462L, values.get(MetalDetector.X).orElseThrow());
+        assertEquals(38L, values.get(MetalDetector.Y).orElseThrow());
+        assertEquals(476L, values.get(MetalDetector.Z).orElseThrow());
+        assertEquals(false, solved.getFirst().get("learned"));
+        // The chest is somewhere else after all: the next read takes the mark away.
+        stand(above.add(0, 0, 20), 23);
+        assertTrue(values.get(MetalDetector.X).isEmpty());
+    }
+
+    @Test
+    void metalPlacesNeedAgreeingKeepersAndGiveWayToOwnFinds() {
+        assertEquals(0, MetalSpots.invalidRows());
+        assertEquals(42, MetalSpots.bundled());
+        assertTrue(MetalSpots.class.getResource("/data/mining/metal_chests.LICENSE.txt") != null);
+        var centre = new Vec3(500, 60, 450);
+        var all = List.of(tag("Diamond", 467, 447), tag("Lapis", 533, 453), tag("Emerald", 503, 417), tag("Gold", 497, 483));
+        for (var one : all) assertEquals(centre, MetalSpots.centre(List.of(one)));
+        assertEquals(centre, MetalSpots.centre(all));
+        assertEquals(null, MetalSpots.centre(List.of()));
+        assertEquals(null, MetalSpots.centre(List.of(all.getFirst(), tag("Gold", 498, 483))));
+        var own = List.of(new Vec3(463, 39, 476));
+        assertEquals(own, MetalSpots.with(own, null));
+        assertEquals(42, MetalSpots.with(own, centre).size());
+    }
+
+    private static NameTag tag(String gem, int x, int z) {
+        return new NameTag(x, "Keeper of " + gem, new Vec3(x + .5, 60, z + .5));
     }
 
     @Test

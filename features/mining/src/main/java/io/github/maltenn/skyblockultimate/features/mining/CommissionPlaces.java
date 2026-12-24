@@ -16,7 +16,13 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 final class CommissionPlaces {
-    enum Source { SEED, DERIVED, LEARNED, PLAYER }
+    /** OPEN_DATA: another project's file, named in the comment on top of the table. */
+    enum Source {
+        SEED, DERIVED, OPEN_DATA, LEARNED, PLAYER;
+
+        /** Found or set by the player, not shipped with the mod. */
+        boolean own() { return this == LEARNED || this == PLAYER; }
+    }
     record Spot(Vec3 pos, Source source) {}
     private record Mean(Vec3 pos, int samples) {}
 

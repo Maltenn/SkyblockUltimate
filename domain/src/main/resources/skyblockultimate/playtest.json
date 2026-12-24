@@ -4676,12 +4676,14 @@
             "Enter the Crystal Hollows",
             "Mine gemstones for a minute",
             "Use a Wishing Compass",
+            "Find a chest with the Metal Detector near a Keeper",
             "Record a party structure coordinate share",
             "Check a party Jungle Temple share makes one marker"
           ],
           "judge": [
             "Nucleus card tracks crystals",
             "Compass line points right",
+            "Treasure mark sits on the chest",
             "Gem profit card moves",
             "Name-coords and x:, y:, z: shares both mark"
           ],
@@ -5274,11 +5276,12 @@
           "todo": [
             "Record with /sbu record",
             "Set mining.monolith.show to always",
-            "Visit 3 marked spots and look at each",
+            "Visit 3 marks, note any where no egg can stand",
             "Find a dragon egg and right-click it",
             "Warp to the Hub and back"
           ],
           "judge": [
+            "Marks sit where an egg can stand and say Check",
             "A spot ticks off only once you really saw it",
             "Egg outlined only when in view, one notice",
             "Check chat.mining.monolith and the reward",
