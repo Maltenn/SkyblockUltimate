@@ -51,6 +51,9 @@ final class AreaReach {
                 : new Reach(point, straight, false, length + rest * UNKNOWN);
     }
 
+    /** With a ~ where no way is known: the straight line, so the walk is probably longer. */
+    static String metres(Reach to) { return (to.walked() ? "" : "~") + Math.round(to.length()) + " m"; }
+
     /** The best of the few nearest points, or null without any. */
     Reach best(Vec3 feet, List<Point> points, int tried) {
         return near(feet, points).stream().limit(tried).map(p -> to(feet, p))

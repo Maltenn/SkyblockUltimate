@@ -42,6 +42,8 @@ public final class GoldorTasks implements Feature {
     public static final ValueKey<String> GATE = ValueKey.of("dungeon.p3_gate", String.class);
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.p3_state", String.class);
     public static final ValueKey<String> NEAREST = ValueKey.of("dungeon.p3_nearest", String.class);
+    /** With the terminal's number where it is known. */
+    public static final ValueKey<String> NEAREST_NAME = ValueKey.of("dungeon.p3_nearest_name", String.class);
     public static final ValueKey<Double> NEAREST_DISTANCE = ValueKey.of("dungeon.p3_nearest_distance", Double.class);
     private static final ValueKey<GoldorCard> CARD = ValueKey.of("dungeon.p3_card", GoldorCard.class);
 
@@ -53,6 +55,7 @@ public final class GoldorTasks implements Feature {
     private InstantSource time;
     private WorldShapes.Handle shapes;
     private Set<GoldorSpots.Mark> shown = Set.of();
+    private int shownSection;
     private Subscription demand, hide;
     private GoldorBoard board;
     private GoldorSpots spots;
@@ -69,6 +72,7 @@ public final class GoldorTasks implements Feature {
     private Output<String> gate;
     private Output<String> state;
     private Output<String> nearest;
+    private Output<String> nearestName;
     private Output<Double> nearestDistance;
 
     private final class Output<T> {
@@ -106,6 +110,7 @@ public final class GoldorTasks implements Feature {
         gate = new Output<>(GATE);
         state = new Output<>(STATE);
         nearest = new Output<>(NEAREST);
+        nearestName = new Output<>(NEAREST_NAME);
         nearestDistance = new Output<>(NEAREST_DISTANCE);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Goldor tasks")
                 .placement(Placement.below(Id.of("dungeons.term_times"), 4)).show(Show.WHEN_ACTIVE)
@@ -203,15 +208,24 @@ public final class GoldorTasks implements Feature {
                 "done", (long) s.done(), "total", (long) s.total()));
         if (change.last()) {
             String what = s.remaining();
-            triggers.fire(Id.of("dungeon.p3_last_task"), Map.of("section", (long) s.number(), "kind", what));
+            triggers.fire(Id.of("dungeon.p3_last_task"), Map.of("section", (long) s.number(), "kind", what,
+                    "task", last(s.number(), what)));
             if (settings.get(ALERT_LAST)) {
                 var alerts = context.service(Alerts.class);
-                alerts.line("Last: " + (what.equals("unknown") ? "1 task" : what), 2);
+                String task = last(s.number(), what);
+                alerts.line("Last: " + (what.equals("unknown") ? "1 task" : task.isEmpty() ? what
+                        : task.toLowerCase(Locale.ROOT)), 2);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }
         }
         completed(change);
         refresh();
+    }
+
+    /** Its name when exactly one tag of this section is left and is of that kind, else empty. */
+    private String last(int section, String kind) {
+        var open = spots.open(section);
+        return open.size() == 1 && open.getFirst().kind().id().equals(kind) ? open.getFirst().name(section) : "";
     }
 
     private void gateDestroyed() {
@@ -243,13 +257,17 @@ public final class GoldorTasks implements Feature {
         gate.update(s == null ? null : s.gateState());
         state.update(s == null ? null : s.state());
         marks();
-        var closest = spots == null ? null : spots.nearest(EnumSet.allOf(Kind.class), 1).stream().findFirst().orElse(null);
+        int number = s == null ? 0 : s.number();
+        var closest = spots == null ? null : spots.next(number);
+        String name = closest == null ? null : closest.mark().name(number);
+        nearestName.update(name);
         nearest.update(closest == null ? null : closest.mark().kind().id());
         nearestDistance.update(closest == null ? null : spots.distance(closest));
         String label = closest == null || !settings.get(SHOW_NEAREST) ? null
-                : closest.mark().kind().label + " " + Math.round(spots.distance(closest)) + " m";
+                : name + " " + Math.round(spots.distance(closest)) + " m";
         card.update(board == null || !settings.get(HUD) ? null : new GoldorCard(s, settings.get(COMPACT),
-                label, settings.get(TALLY) ? board.players(self) : List.of(), self));
+                label, spots == null ? List.of() : spots.open(number).stream().map(m -> m.place().number()).filter(n -> n > 0).toList(),
+                settings.get(TALLY) ? board.players(self) : List.of(), self));
     }
 
     private void marks() {
@@ -260,8 +278,10 @@ public final class GoldorTasks implements Feature {
         List<GoldorSpots.Spot> visible = spots == null || !settings.get(MARKS)
                 ? List.of() : spots.nearest(kinds, settings.get(MAX_MARKS));
         var next = visible.stream().map(GoldorSpots.Spot::mark).collect(Collectors.toSet());
-        if (shown.equals(next)) return;
+        int number = board == null ? 0 : board.section().number();
+        if (shown.equals(next) && (next.isEmpty() || shownSection == number)) return;
         shown = next;
-        shapes.set(GoldorSpots.shapes(visible));
+        shownSection = number;
+        shapes.set(GoldorSpots.shapes(visible, number));
     }
 }

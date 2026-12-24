@@ -395,6 +395,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new ListsGameTest(context, mod, this::check).run();
             new StudioGameTest(context, mod, this::check).run();
             new OnlineGameTest(context, mod, this::check).run();
+            new AreaListGameTest(context, mod, this::check).run();
             new WalkedPathGameTest(context, world, mod, this::check).run();
             new EtherwarpGameTest(context, world, mod, this::check).run();
             new WorldMarksGameTest(context, world, mod, this::check).run();
@@ -792,6 +793,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new OnlineGameTest(context, mod, this::check).run();
             pestWarpKey(context, mod);
             new WorldMarksGameTest(context, world, mod, this::check).run();
+            new AreaListGameTest(context, mod, this::check).run();
             new WalkedPathGameTest(context, world, mod, this::check).run();
             new EtherwarpGameTest(context, world, mod, this::check).run();
         }

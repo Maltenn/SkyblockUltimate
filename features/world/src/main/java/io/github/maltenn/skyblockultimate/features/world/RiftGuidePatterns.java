@@ -49,5 +49,9 @@ public final class RiftGuidePatterns {
     /** Source: no reference; UNVERIFIED */
     static final TextPattern ZONE = TextPattern.of("menu.rift.guide_zone",
             String.join("|", GuideBook.FOLDED_ZONES), GuideBook.FOLDED_ZONES.toArray(String[]::new));
+    /** What an objective tells the player to do somewhere; the name of the place follows. Source: no reference; UNVERIFIED */
+    static final TextPattern GO = TextPattern.of("menu.rift.guide_go",
+            "(?i)\\b(?:(?:talk|speak|trade) (?:to|with)|(?:go|travel|return|climb) to|meet|visit|find|help|enter|explore|reach"
+                    + "|discover|defeat)\\s+(?:the )?", "Talk to ", "Visit the ", "Defeat ");
     public static final List<TextPattern> ALL = List.of(TITLE, NAV, DONE, MISSING, TICK, PROGRESS, LABEL);
 }

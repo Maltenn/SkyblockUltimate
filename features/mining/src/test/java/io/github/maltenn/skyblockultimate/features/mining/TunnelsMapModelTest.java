@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 class TunnelsMapModelTest {
     private final TunnelsFootprint map = new TunnelsFootprint();
     private final List<Pin> veins = new ArrayList<>(), places = new ArrayList<>(), landmarks = new ArrayList<>();
+    private final List<TunnelsGround.Cell> ground = new ArrayList<>();
 
     private Pin pin(int x, Gem.Type type) {
         return new Pin(type == null ? "Place" : type.label(), new Vec3(6 * x, 100, 0), type);
@@ -22,7 +23,7 @@ class TunnelsMapModelTest {
 
     private TunnelsMapModel model(boolean cold) {
         return build(map, new Vec3(0, 100, 0), Area.TUNNELS, "↑", "normal", 3, cold,
-                new Layers(veins, places, landmarks, List.of("Onyx"), pin(1, null)));
+                new Layers(veins, places, landmarks, List.of("Onyx"), pin(1, null), ground));
     }
 
     @Test void prioritiesAndLevelBoundary() {
@@ -40,6 +41,17 @@ class TunnelsMapModelTest {
                 Tone.ACCENT.color(), ColorRef.argb(0x8c8fe6ff), ColorRef.argb(0x308fe6ff), ColorRef.argb(0)),
                 m.local().colors().subList(336, 345));
         assertEquals(7, LANDMARKS.size());
+    }
+
+    @Test void groundOfTheModIsFaintAndUnderEverything() {
+        for (int i = 2; i < 6; i++) ground.add(new TunnelsGround.Cell(i, 0, 100, 100));
+        ground.add(new TunnelsGround.Cell(6, 0, 130, 130));
+        map.mark(2, 0, Area.TUNNELS, 100);
+        map.mark(3, 0, Area.TUNNELS, 130);
+        places.add(pin(4, null));
+        assertEquals(List.of(ColorRef.argb(0x8c8fe6ff), ColorRef.argb(0x308fe6ff), Tone.ACCENT.color(), GROUND, GROUND_FAR,
+                UNKNOWN), model(false).local().colors().subList(338, 344));
+        assertEquals(2, model(false).count(), "walked cells only");
     }
 
     @Test void aBundledPlaceIsFainterAndGivesWay() {

@@ -52,8 +52,8 @@ class CommissionPlacesTest {
         }
         assertEquals(new Vec3(129.5, 195, 194.5), places.spots("King").getFirst().pos());
         assertEquals(new Vec3(12.5, 128, 39.5), places.spots("Cliffside Veins").getFirst().pos());
-        assertEquals(4, places.spots("Glacite Aquamarine").size());
-        assertEquals(5, places.spots("Glacite Peridot").size());
+        assertEquals(6, places.spots("Glacite Aquamarine").size());
+        assertEquals(8, places.spots("Glacite Peridot").size());
         Vec3 own = new Vec3(1, 130, 2);
         assertTrue(places.learn("Cliffside Veins", own, 3000));
         assertEquals(List.of(new CommissionPlaces.Spot(own, Source.LEARNED)), places.spots("Cliffside Veins"));

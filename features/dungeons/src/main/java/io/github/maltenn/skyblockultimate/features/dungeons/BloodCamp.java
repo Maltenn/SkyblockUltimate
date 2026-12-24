@@ -99,6 +99,8 @@ public final class BloodCamp implements Feature {
     private String floor = "";
     private long previousSeconds;
     private Long landing;
+    /** The landing is a starting value, not learned on this floor. */
+    private boolean estimated;
     private boolean called;
     private long count;
     private double first, later, typical;
@@ -130,7 +132,7 @@ public final class BloodCamp implements Feature {
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 180)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent() && visible(clock.millis()))
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
-                .preview(CARD, new Card("spawning", 22, 7, 12, 21.4, true, .4, 2.1, 3, 52)).build()));
+                .preview(CARD, new Card("spawning", 22, 7, 12, 21.4, true, .4, 2.1, false, 3, 52)).build()));
 
         var id = context.featureId();
         ChatPatterns chat = context.service(ChatPatterns.class);
@@ -217,7 +219,7 @@ public final class BloodCamp implements Feature {
         motion = new BloodMotion();
         anchor = null;
         landing = null;
-        called = false;
+        estimated = called = false;
         count = 0;
         players.clear();
         draw(List.of());
@@ -239,8 +241,10 @@ public final class BloodCamp implements Feature {
             tracker.removeLabel(target + ".history");
             book.reset(target);
             if (target.equals(floor)) {
-                cancel();
-                landing = null;
+                if (!estimated) {
+                    cancel();
+                    landing = null;
+                }
                 estimates();
                 refresh();
             }
@@ -269,6 +273,12 @@ public final class BloodCamp implements Feature {
             roster();
             TeamSidebar.read(DungeonText.lines(game.sidebar())).forEach(row -> players.add(row.name()));
         }
+        // Until a room was measured here, the known time from the greeting is better than nothing.
+        if (greeting && !estimated && room.start() == now && !book.measured(floor)) {
+            estimated = true;
+            cancel();
+            pending = scheduler.every(2, this::refresh);
+        }
         refresh();
     }
 
@@ -276,16 +286,30 @@ public final class BloodCamp implements Feature {
         long now = clock.millis();
         if (!room.move(now, ticks.ticksBetween(room.start(), now))) return;
         var estimate = book.prediction(floor, room.delay() * 1000);
-        double predicted = estimate.orElse(0) / 1000;
+        double predicted = estimate.isPresent() ? estimate.getAsDouble() / 1000
+                : estimated ? Math.max(0, landing - now) / 1000.0 : 0;
         if (estimate.isPresent()) {
+            estimated = false;
+            cancel();
             landing = now + Math.round(estimate.getAsDouble());
             if (settings.get(ANNOUNCE)) alerts.line("Blood moves in " + shortTime(predicted), 2);
             pending = scheduler.every(2, this::refresh);
         }
         refresh();
         triggers.fire(Id.of("dungeon.blood_move"), Map.of("delay", room.delay(), "lag", room.lag(),
-                "predicted", predicted, "source", landing == null ? "none" : "learned",
+                "predicted", predicted, "source", source(),
                 "timing", room.server() ? "server" : "client"));
+    }
+
+    private String source() {
+        return landing == null ? "none" : estimated ? "default" : "learned";
+    }
+
+    /** Where the Watcher's time runs slower than ours, the estimate moves along until it is over. */
+    private void estimate(long now) {
+        if (!estimated || called) return;
+        double passed = ticks.ticksBetween(room.start(), now).orElse((now - room.start()) / 50.0);
+        landing = now + Math.round(Math.max(0, BloodTimes.WATCHER - passed) * 50);
     }
 
     private void finish(boolean success) {
@@ -340,6 +364,7 @@ public final class BloodCamp implements Feature {
     private void refresh() {
         if (room.state() == BloodPhase.State.IDLE) return;
         long now = clock.millis();
+        if (room.active()) estimate(now);
         String status = room.state().name().toLowerCase(Locale.ROOT);
         double elapsed = room.elapsed(now) / 1000.0;
         double remaining = landing == null ? -1 : Math.max(0, (landing - now) / 1000.0);
@@ -357,7 +382,7 @@ public final class BloodCamp implements Feature {
         else doneIn.clear();
         if (visible(now) && settings.get(HUD)) {
             card.set(new Card(status, (long) elapsed, room.summons(), usualCount, room.delay(), room.server(),
-                    room.lag(), remaining, count, typical));
+                    room.lag(), remaining, estimated, count, typical));
         } else card.clear();
         marks(remaining);
         if (room.active() && landing != null) {
@@ -367,24 +392,29 @@ public final class BloodCamp implements Feature {
                     alerts.title("Kill blood", 1);
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
                 }
-                triggers.fire(Id.of("dungeon.blood_kill_now"), Map.of("wave", 1L, "source", "learned"));
+                triggers.fire(Id.of("dungeon.blood_kill_now"), Map.of("wave", 1L, "source", source()));
             }
             if (now >= landing) cancel();
         }
     }
 
     private void marks(double remaining) {
-        if (!room.active() || !settings.get(MARKS) || first == 0 && later == 0) {
+        if (!room.active() || !settings.get(MARKS)) {
             draw(List.of());
             return;
         }
         var next = new ArrayList<Shape>();
         for (var track : motion.tracks()) {
             if (!track.moving()) continue;
-            double distance = track.wave == 1 ? first : later;
-            if (distance <= 0) continue;
-            Vec3 stop = track.predictedStop(distance);
-            String label = track.wave != 1 || remaining < 0 ? "Stop" : remaining == 0 ? "Now" : shortTime(remaining);
+            double learned = track.wave == 1 ? first : later;
+            boolean early = room.delay() < 0 || track.launched < room.moved();
+            Vec3 stop = track.predictedStop(learned > 0 ? learned : BloodTimes.distance(early));
+            String label;
+            if (track.wave == 1 && !estimated && remaining >= 0) label = remaining == 0 ? "Now" : shortTime(remaining);
+            else {
+                double left = BloodTimes.ticks(early) / 20.0 - (clock.millis() - track.launched) / 1000.0;
+                label = left <= 0 ? "Now" : "~" + shortTime(left);
+            }
             next.add(new Shape.Outline(Box.around(stop, 1, 2), color(settings.get(COLOR_STOP)), false, false));
             next.add(new Shape.Line(track.current, stop, 0x997AA2F7, false));
             next.add(new Shape.Label(stop.add(0, 2.3, 0), label, 0xFFE0AF68, false, false));
@@ -414,14 +444,15 @@ public final class BloodCamp implements Feature {
     }
 
     record Card(String status, long elapsed, long summons, long usual, double delay, boolean server,
-                double lag, double remaining, long left, double typical) {
+                double lag, double remaining, boolean estimated, long left, double typical) {
         private static String duration(long value) {
             return value / 60 + (value % 60 < 10 ? ":0" : ":") + value % 60;
         }
 
         String chip() {
             if (remaining < 0) return "Learning";
-            return remaining == 0 ? "Now" : "Kill in " + shortTime(remaining);
+            if (remaining == 0) return "Now";
+            return estimated ? "Kill in about " + (long) Math.ceil(remaining) + "s" : "Kill in " + shortTime(remaining);
         }
 
         Element render() {

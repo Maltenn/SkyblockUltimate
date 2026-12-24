@@ -94,6 +94,23 @@ class MappedWaysTest {
         island.set("hub");
     }
 
+    @Test
+    void theGroundForAMapIsThereWhileMappedIsOn() {
+        var hub = book.mappedGround();
+        assertTrue(hub.size() > 500, "stretches: " + hub.size());
+        assertSame(hub, book.mappedGround());
+        for (var s : hub) assertTrue(Math.abs(s.to().y() - s.from().y()) <= 1.2 * s.from().distanceTo(s.to()) + 1);
+        server.set("mini2B");
+        assertSame(hub, book.mappedGround(), "the same map on another server");
+        island.set("dwarven_mines");
+        kernel.tick();
+        assertTrue(book.mappedGround().stream().anyMatch(s -> s.from().distanceTo(new Vec3(5.5, 128, 308.5)) < 4));
+        mapped.close();
+        assertEquals(List.of(), book.mappedGround());
+        island.set("crystal_hollows");
+        assertEquals(List.of(), book.mappedGround());
+    }
+
     private void teleport(Vec3 to) {
         placed = true;
         feet = to;

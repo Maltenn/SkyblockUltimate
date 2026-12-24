@@ -32,7 +32,7 @@ class TunnelSpotsTest {
                 if (a != b && a.gem() == b.gem()) least = Math.min(least, a.distance(b.anchor()));
             }
         }
-        assertEquals(Map.of(ONYX, 4, PERIDOT, 5, CITRINE, 4, TOPAZ, 2, RUBY, 2, AQUAMARINE, 4, SAPPHIRE, 7,
+        assertEquals(Map.of(ONYX, 4, PERIDOT, 8, CITRINE, 8, TOPAZ, 2, RUBY, 2, AQUAMARINE, 6, SAPPHIRE, 7,
                 AMETHYST, 6, JADE, 6, AMBER, 6), count);
         assertTrue(least > 2 * TunnelSpots.NEAR, "a block cannot be near two places of one gem: " + least);
     }

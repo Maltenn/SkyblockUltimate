@@ -1,0 +1,17 @@
+# SKYHANNI_REPO rows: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/Enchants.json,
+# commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2 (diana_blade_enchants.LICENSE.txt).
+# Built by tools/world/build_places.py. Not checked live by us.
+# Changed: only enchantments we chose by effect: Looting, more damage, and Chimera, which copies the pet's stats.
+# A group holds alternatives: with one of them on the blade the others are not missing.
+id,name,top,group,source,note
+looting,Looting,7,looting,SKYHANNI_REPO,
+ultimate_chimera,Chimera,5,pet,SKYHANNI_REPO,
+sharpness,Sharpness,7,base,SKYHANNI_REPO,
+smite,Smite,7,base,SKYHANNI_REPO,
+critical,Critical,7,crit,SKYHANNI_REPO,
+giant_killer,Giant Killer,7,health,SKYHANNI_REPO,
+titan_killer,Titan Killer,7,health,SKYHANNI_REPO,
+first_strike,First Strike,5,first,SKYHANNI_REPO,
+triple_strike,Triple-Strike,5,first,SKYHANNI_REPO,
+execute,Execute,6,last,SKYHANNI_REPO,
+prosecute,Prosecute,6,last,SKYHANNI_REPO,

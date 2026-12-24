@@ -2,7 +2,15 @@
 # https://github.com/SkyHanniStudios/SkyHanni-REPO, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9,
 #   constants/island_graphs/DWARVEN_MINES.json and GLACITE_TUNNELS.json
 #   MIT, Copyright (c) 2022 hannibal2, text in commission_places.LICENSE.txt
-# Changed: only the nodes used, one row each. An area has the ore or mob node inside it with the shortest
+# More gem veins, the rows that name MiningLocationLabel.java:
+# https://github.com/SkyblockerMod/Skyblocker, commit a82a6ab47ce2d773e2fc79404b54d01f7ffc2804,
+#   src/main/java/de/hysky/skyblocker/skyblock/dwarven/MiningLocationLabel.java
+#   Copyright the Skyblocker contributors, LGPL-3.0-or-later, notice in commission_places.LICENSE.txt
+# Compared with (rows marked Coleweight are in both):
+# https://github.com/Ninjune/coleweight, commit c5ed23d0bb555ba87d0ea367cc7caaa85739e0f6,
+#   data/glaciteTunnels.json
+#   MIT, Copyright (c) 2022 Ninjune, text in commission_places.LICENSE.txt
+# Changed: only the nodes used and the veins they lack, one row each. An area has the ore or mob node inside it with the shortest
 # average walk to the rest of the area. y - 1: the feet, not the mapper's eyes. No position was checked in the game by us yet.
 island,place,x,y,z,source,note
 mining_3,Cliffside Veins,12,128,39,OPEN_DATA,DWARVEN_MINES.json node 1372
@@ -165,6 +173,15 @@ mining_3,Glacite Umber,20,145,276,OPEN_DATA,GLACITE_TUNNELS.json node 669
 mining_3,Glacite Umber,-73,144,415,OPEN_DATA,GLACITE_TUNNELS.json node 734
 mining_3,Glacite Umber,103,151,334,OPEN_DATA,GLACITE_TUNNELS.json node 756
 mining_3,Glacite Umber,83,150,349,OPEN_DATA,GLACITE_TUNNELS.json node 757
+mining_3,Glacite Aquamarine,20,136,370,OPEN_DATA,MiningLocationLabel.java line 130
+mining_3,Glacite Aquamarine,-14,132,386,OPEN_DATA,MiningLocationLabel.java line 130
+mining_3,Glacite Peridot,66,144,284,OPEN_DATA,MiningLocationLabel.java line 132
+mining_3,Glacite Peridot,94,154,284,OPEN_DATA,MiningLocationLabel.java line 132
+mining_3,Glacite Peridot,-77,119,283,OPEN_DATA,MiningLocationLabel.java line 132 and Coleweight
+mining_3,Glacite Citrine,74,150,327,OPEN_DATA,MiningLocationLabel.java line 133
+mining_3,Glacite Citrine,63,137,343,OPEN_DATA,MiningLocationLabel.java line 133
+mining_3,Glacite Citrine,55,150,400,OPEN_DATA,MiningLocationLabel.java line 133
+mining_3,Glacite Citrine,-45,127,415,OPEN_DATA,MiningLocationLabel.java line 133
 mining_3,Royal Palace,,,,SEED,no job leads here
 mining_3,Dwarven Base Camp,,,,SEED,no job leads here
 mining_3,Glacite Glacite,,,,SEED,not in the source

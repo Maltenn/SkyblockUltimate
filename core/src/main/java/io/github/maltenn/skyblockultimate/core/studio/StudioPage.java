@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent.CustomWidget;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent.Rule;
+import io.github.maltenn.skyblockultimate.core.custom.ShareCode;
 import io.github.maltenn.skyblockultimate.core.custom.Template;
 import io.github.maltenn.skyblockultimate.core.studio.Form.Cell;
 import io.github.maltenn.skyblockultimate.core.studio.Names.Entry;
@@ -85,7 +86,7 @@ public final class StudioPage extends Component {
         private final Map<String, RuleDraft> ruleDrafts = new HashMap<>();
     }
 
-    private enum View { EDIT, EXAMPLES, PICK }
+    private enum View { EDIT, EXAMPLES, PICK, SHARED }
 
     private final CustomContent content;
     private final Values values;
@@ -100,10 +101,13 @@ public final class StudioPage extends Component {
     private final Rows starts = adopt(new Rows("Start from an example", 27, ignored -> { }, this::start, true));
     private final Form form = adopt(new Form());
     private final Button extra = adopt(new Button("Move", this::extra));
+    /** Copies the chosen entry as a code, or reads one while the examples show. */
+    private final Button code = adopt(new Button("Copy code", this::code));
     private final Button delete = adopt(new Button("Delete", this::delete));
 
     private View view = View.EDIT;
     private Picker picker;
+    private SharePreview shared;
     private Runnable afterPick = () -> { };
     private WidgetDraft widget;
     private RuleDraft rule;
@@ -113,6 +117,8 @@ public final class StudioPage extends Component {
     private List<String> shownKeys = List.of();
     private int seen;
     private boolean sure;
+    /** From the screen, once it has laid the page out. */
+    private io.github.maltenn.skyblockultimate.core.ui.input.Clipboard clipboard;
     private Rect sheet = Rect.EMPTY;
     private Rect right = Rect.EMPTY;
     private Rect well = Rect.EMPTY;
@@ -186,6 +192,8 @@ public final class StudioPage extends Component {
     private void catchUp() {
         if (seen == content.revision()) return;
         meanwhile();
+        // Nothing of the entries shows. They are read again when the code is added or not.
+        if (view == View.SHARED) return;
         if (rule == null && widget == null) {
             refresh();
             return;
@@ -270,6 +278,7 @@ public final class StudioPage extends Component {
         }
         shownKeys = keys;
         list.set(items, view == View.EXAMPLES ? -1 : keys.indexOf(key()));
+        code.setText(view == View.EXAMPLES ? "Paste code" : "Copy code");
         relayout();
     }
 
@@ -286,7 +295,7 @@ public final class StudioPage extends Component {
     /** Saves what was changed, if it can be. What cannot stays here and is marked in the list. */
     public void commit() {
         catchUp();
-        if (rule == null && widget == null) return;
+        if (view == View.SHARED || rule == null && widget == null) return;
         String before = key();
         boolean waited = rule != null ? memory.ruleDrafts.containsKey(before) : memory.widgets.containsKey(before);
         // First: what nobody touched is never in the way, however it was written.
@@ -435,12 +444,115 @@ public final class StudioPage extends Component {
         focus(index > 0 ? control("name") : control(memory.rules ? "chat" : "line0"));
     }
 
+    // ---- codes ----------------------------------------------------------------------------------
+
+    private void code() {
+        if (view == View.EXAMPLES) {
+            if (clipboard != null) paste(clipboard.get());
+            return;
+        }
+        commit();
+        String problem = problem();
+        if (!problem.isEmpty() || clipboard == null) return;
+        try {
+            clipboard.set(rule != null ? ShareCode.of(rule.build()) : ShareCode.of(widget.build(content.widgets())));
+            say("Copied. Send it to a friend");
+        } catch (IllegalArgumentException wrong) {
+            say("Not copied: " + wrong.getMessage());
+        }
+    }
+
+    /** Shows what a code holds and asks. Says why when it holds nothing that can be added. */
+    public void paste(String text) {
+        commit();
+        var read = ShareCode.read(text);
+        if (read instanceof ShareCode.Read.Failed failed) {
+            say(failed.why());
+            return;
+        }
+        boolean rules = read instanceof ShareCode.Read.OneRule;
+        int most = rules ? CustomContent.MAX_RULES : CustomContent.MAX_WIDGETS;
+        if ((rules ? content.rules().size() : content.widgets().size()) >= most) {
+            say(most + " is the most. Delete one first");
+            return;
+        }
+        names.learn(values.published(), id -> values.get(id).orElse(null));
+        shared = adopt(switch (read) {
+            case ShareCode.Read.OneRule(Rule one) -> new SharePreview("Add rule \"" + one.name() + "\"?", ShareFacts.of(one, names), null,
+                    ShareFacts.twin(one, content.rules()).map(mine -> "You have the same: " + mine).orElse("It sends nothing to the server"),
+                    () -> add(one), this::unshare);
+            case ShareCode.Read.Widget(CustomWidget one) -> new SharePreview("Add widget \"" + one.title() + "\"?", ShareFacts.of(one, names),
+                    (out, ctx, at) -> paintPreview(out, ctx, at, preview(one), false),
+                    ShareFacts.twin(one, content.widgets()).map(mine -> "You have the same: " + mine).orElse(""),
+                    () -> add(one), this::unshare);
+            case ShareCode.Read.Failed failed -> throw new IllegalStateException(failed.why());
+        });
+        view = View.SHARED;
+        relayout();
+        focus(shared.first());
+    }
+
+    private void unshare() {
+        view = View.EDIT;
+        shared = null;
+        open();
+        focus(first());
+    }
+
+    /** Beside what is there: the new one gets a name and an id that nothing else has. */
+    private void add(CustomWidget one) {
+        memory.rules = false;
+        String name = free(one.title(), CustomWidget.MAX_NAME);
+        String id = WidgetDraft.id(name, content.widgets());
+        if (put(() -> content.putWidget(new CustomWidget(id, one.lines(), one.showIf(), id.equals(name) ? Optional.empty() : Optional.of(name))))) {
+            memory.widget = id;
+        }
+        added("Added. Move puts it in its place");
+    }
+
+    private void add(Rule one) {
+        memory.rules = true;
+        String name = free(one.name(), RuleDraft.LONGEST_NAME);
+        if (put(() -> content.putRule(new Rule(name, true, one.when(), one.condition(), one.title(), one.chat(), one.sound(),
+                one.cooldownSeconds(), one.hide(), one.replace(), one.line(), one.toast(), one.soundChoice())))) {
+            memory.rule = name;
+        }
+        added("Added and on");
+    }
+
+    private String refused = "";
+
+    private boolean put(Runnable change) {
+        try {
+            refused = "";
+            change.run();
+            return true;
+        } catch (IllegalArgumentException full) {
+            refused = "Not added: " + full.getMessage();
+            return false;
+        }
+    }
+
+    private void added(String done) {
+        seen = content.revision();
+        tabs.show(memory.rules ? "rules" : "widgets");
+        unshare();
+        say(refused.isEmpty() ? done : refused);
+    }
+
     private String free(String name) {
+        return free(name, memory.rules ? RuleDraft.LONGEST_NAME : CustomWidget.MAX_NAME);
+    }
+
+    private String free(String name, int most) {
         var taken = new LinkedHashSet<String>();
         content.rules().forEach(r -> { if (memory.rules) taken.add(r.name().toLowerCase(java.util.Locale.ROOT)); });
         content.widgets().forEach(w -> { if (!memory.rules) taken.add(w.title().toLowerCase(java.util.Locale.ROOT)); });
         String free = name;
-        for (int i = 2; taken.contains(free.toLowerCase(java.util.Locale.ROOT)); i++) free = name + " " + i;
+        for (int i = 2; taken.contains(free.toLowerCase(java.util.Locale.ROOT)); i++) {
+            String end = " " + i;
+            free = name.substring(0, Math.min(name.length(), most - end.length())).strip() + end;
+        }
         return free;
     }
 
@@ -745,7 +857,7 @@ public final class StudioPage extends Component {
         rows.add(row(label, new Cell(field, 0), new Cell(value("text" + action, field, false), -1)));
     }
 
-    private static String words(SoundChoice sound) {
+    static String words(SoundChoice sound) {
         return switch (sound.kind()) {
             case CUE -> sound.cue().map(Examples::sound).orElse(sound.name());
             case NONE -> "Silent";
@@ -815,15 +927,14 @@ public final class StudioPage extends Component {
         pick(page, control("event"));
     }
 
+    /** By area and feature. What only says how the mod works comes last and is found by searching. */
     private static List<Picker.Group> grouped(List<Entry> all) {
-        var out = new ArrayList<Picker.Group>();
-        int from = 0;
-        for (int i = 1; i <= all.size(); i++) {
-            if (i < all.size() && all.get(i).group().equals(all.get(from).group())) continue;
-            if (from < all.size()) out.add(new Picker.Group(all.get(from).group(), all.subList(from, i)));
-            from = i;
-        }
-        return out;
+        var out = new java.util.LinkedHashMap<String, List<Entry>>();
+        all.stream().filter(e -> !e.inner()).forEach(e -> out.computeIfAbsent(e.heading(), ignored -> new ArrayList<>()).add(e));
+        var groups = new ArrayList<Picker.Group>();
+        out.forEach((name, entries) -> groups.add(new Picker.Group(name, entries)));
+        groups.add(new Picker.Group("", all.stream().filter(Entry::inner).toList()));
+        return groups;
     }
 
     // ---- the preview ----------------------------------------------------------------------------
@@ -903,7 +1014,7 @@ public final class StudioPage extends Component {
 
     /** What the keyboard is on when the page opens. */
     public Component first() {
-        return view == View.EXAMPLES ? starts : list;
+        return view == View.SHARED ? shared.first() : view == View.EXAMPLES ? starts : list;
     }
 
     public boolean rules() {
@@ -917,6 +1028,15 @@ public final class StudioPage extends Component {
 
     public boolean picking() {
         return view == View.PICK;
+    }
+
+    /** Whether it asks if what a code holds should be added. */
+    public boolean sharing() {
+        return view == View.SHARED;
+    }
+
+    SharePreview shared() {
+        return shared;
     }
 
     Picker picker() {
@@ -933,8 +1053,8 @@ public final class StudioPage extends Component {
 
     /** What the foot says, or empty. */
     public String message() {
-        if (view != View.EDIT) return "";
-        if (!message.isEmpty()) return message;
+        if (view == View.PICK || view == View.SHARED) return "";
+        if (!message.isEmpty() || view == View.EXAMPLES) return message;
         String problem = problem();
         if (!problem.isEmpty()) return problem;
         String empty = rule == null ? "" : rule.unknown(names);
@@ -947,7 +1067,7 @@ public final class StudioPage extends Component {
     /** Values move on while the page is open. Called a few times a second. */
     public void tick() {
         catchUp();
-        if (view != View.EDIT || widget != null) repaint();
+        if (view != View.EDIT || widget != null || shared != null) repaint();
     }
 
     @Override
@@ -959,6 +1079,7 @@ public final class StudioPage extends Component {
     @Override
     public String label() {
         if (view == View.PICK) return picker.label();
+        if (view == View.SHARED) return shared.label();
         var out = new ArrayList<String>();
         out.add(memory.rules ? "Rules" : "Widgets");
         if (view == View.EDIT) out.add(rule != null ? rule.name : widget.name);
@@ -976,10 +1097,12 @@ public final class StudioPage extends Component {
     @Override
     public List<Component> children() {
         if (view == View.PICK) return List.of(picker);
+        if (view == View.SHARED) return List.of(shared);
         var all = new ArrayList<Component>(List.of(tabs));
         if (view != View.EXAMPLES || !keys().isEmpty()) all.addAll(List.of(list, create));
         if (view == View.EXAMPLES) all.add(starts);
         else all.addAll(List.of(form, extra, delete));
+        all.add(code);
         all.add(done);
         return all;
     }
@@ -999,10 +1122,16 @@ public final class StudioPage extends Component {
             picker.setBounds(Form.rect(x, top, end - x, bottom - top), ctx);
             return;
         }
+        if (view == View.SHARED) {
+            shared.setBounds(Form.rect(x, top, end - x, bottom - top), ctx);
+            return;
+        }
         // At the smallest windows the fields need the room more than the names.
         float side = Math.clamp(Math.round(w * 0.302f), 90, (int) LIST_W);
         tabs.setBounds(Form.rect(x, top, side, 18), ctx);
         done.setBounds(Form.rect(end - 44, top, 44, FOOT), ctx);
+        code.setBounds(Form.rect(end - 44 - 4 - 62, top, 62, FOOT), ctx);
+        clipboard = ctx.clipboard();
         float body = top + 26;
         boolean alone = view == View.EXAMPLES && keys().isEmpty();
         list.setBounds(Form.rect(x, body, side, bottom - FOOT - 6 - body), ctx);
@@ -1029,6 +1158,7 @@ public final class StudioPage extends Component {
         if (view == View.PICK && uiRoot() != null && uiRoot().focused() == null && picker.onKey(event)) return true;
         if (event.key() == Key.ESCAPE) {
             if (view == View.PICK) unpick();
+            else if (view == View.SHARED) unshare();
             else if (view == View.EXAMPLES && !keys().isEmpty()) {
                 open();
                 focus(create);
@@ -1056,15 +1186,17 @@ public final class StudioPage extends Component {
         Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
                 Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
         extra.setEnabled(widget != null ? widget.saved != null : problem().isEmpty());
+        code.setEnabled(view == View.EXAMPLES || problem().isEmpty());
         for (Component child : children()) child.paint(out, ctx);
-        if (view == View.PICK) return;
+        if (view == View.PICK || view == View.SHARED) return;
         if (view == View.EXAMPLES) {
-            Picker.text(out, ctx, "Start from an example", tabs.bounds().right() + 10, done.bounds().y() + 5,
-                    done.bounds().x() - tabs.bounds().right() - 18,
-                    TextStyle.TITLE, ThemeTokens.ACCENT_TEXT);
+            boolean say = !message.isEmpty();
+            Picker.text(out, ctx, say ? message : "Start from an example", tabs.bounds().right() + 10, done.bounds().y() + 5,
+                    code.bounds().x() - tabs.bounds().right() - 18,
+                    say ? TextStyle.CAPTION : TextStyle.TITLE, say ? ThemeTokens.WARNING : ThemeTokens.ACCENT_TEXT);
             return;
         }
-        if (widget != null) paintPreview(out, ctx);
+        if (widget != null) paintPreview(out, ctx, well, preview(), hidden());
         String say = message();
         if (!say.isEmpty()) {
             ColorRef color = !problem().isEmpty() ? ThemeTokens.WARNING : ThemeTokens.TEXT_MUTED;
@@ -1072,18 +1204,17 @@ public final class StudioPage extends Component {
         }
     }
 
-    private void paintPreview(DrawList out, UiContext ctx) {
+    private void paintPreview(DrawList out, UiContext ctx, Rect well, Preview preview, boolean hidden) {
         var theme = ctx.theme();
         Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, well.x(), well.y(), well.width(), well.height(), Surfaces.round(theme, 2),
                 theme.color(ThemeTokens.SURFACE_SUNKEN));
-        var preview = preview();
         if (preview == null) {
             Picker.text(out, ctx, "Your widget shows here", well.x() + 8, well.y() + 8, well.width() - 16, TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
             return;
         }
         var drawn = new DrawList();
         Size size = host.card(preview.card(), drawn);
-        String note = hidden() ? "Hidden right now" : preview.made().isEmpty() ? "" : "Example values: " + String.join(", ", preview.made());
+        String note = hidden ? "Hidden right now" : preview.made().isEmpty() ? "" : "Example values: " + String.join(", ", preview.made());
         float foot = note.isEmpty() ? 0 : 11;
         float roomW = well.width() - 12, roomH = well.height() - 8 - foot;
         float scale = Math.min(1, Math.min(roomW / Math.max(1, size.width()), roomH / Math.max(1, size.height())));
@@ -1095,7 +1226,7 @@ public final class StudioPage extends Component {
         out.popClip();
         if (!note.isEmpty()) {
             Picker.text(out, ctx, note, well.x() + 6, well.bottom() - 12, well.width() - 12, TextStyle.CAPTION,
-                    hidden() ? ThemeTokens.WARNING : ThemeTokens.TEXT_MUTED);
+                    hidden ? ThemeTokens.WARNING : ThemeTokens.TEXT_MUTED);
         }
     }
 

@@ -1012,6 +1012,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         openPage = () -> Minecraft.getInstance().gui.setScreen(studio(rules, () -> null));
     }
 
+    /** Opens it on the next tick with what a code holds, asking whether to add it. */
+    void requestShared(boolean rules, String code) {
+        openPage = () -> Minecraft.getInstance().gui.setScreen(studio(rules, () -> null).with(code));
+    }
+
     /** Opens the editor for one of the player's own lists on the next tick. */
     void requestList(io.github.maltenn.skyblockultimate.api.ui.EditList list) {
         openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));

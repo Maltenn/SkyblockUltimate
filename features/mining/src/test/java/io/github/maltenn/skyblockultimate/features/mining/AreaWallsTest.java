@@ -177,6 +177,22 @@ class AreaWallsTest {
         assertTrue(values.get(CARD).isEmpty());
     }
 
+    @Test void theNucleusBeforeTheFirstVisit() {
+        walk(466, 100, 500, 1);
+        assertEquals("Crystal Nucleus", next());
+        assertEquals("~7 m ←", card().rows().getFirst().detail());
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Crystal Nucleus, about here")));
+        game.warp("mini12B", "crystal_hollows", "Apple", "00000000-0000-0000-0000-000000000001");
+        area("Jungle");
+        walk(472, 100, 500, 12);
+        area("Crystal Nucleus");
+        walk(475, 100, 500, 12);
+        area("Jungle");
+        walk(472, 100, 500, 1);
+        assertTrue(hasCore());
+        assertEquals("1 m ←", card().rows().getFirst().detail());
+    }
+
     private boolean hasCore() {
         return shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Crystal Nucleus"));
     }

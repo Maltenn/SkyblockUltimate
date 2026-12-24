@@ -18,13 +18,13 @@ record DianaGearCard(String name, String detail) {
 
     Element render() { return Ui.card("Diana gear", Ui.row(name, detail, Tone.ACCENT)); }
 
-    static Element panel(DianaGearPlan plan, DianaGearMath math, int limit, String age, String note) {
+    static Element panel(DianaGearPlan plan, DianaGearMath math, int limit, String age, List<String> notes) {
         var rows = new ArrayList<Element>();
         for (var row : plan.rows().stream().limit(limit).toList()) {
             var card = of(row);
             rows.add(Ui.row(card.name(), card.detail(), Tone.ACCENT));
         }
-        if (!note.isEmpty()) rows.add(Ui.hint(note));
+        for (String note : notes) if (!note.isEmpty()) rows.add(Ui.hint(note));
         rows.add(Ui.hint("MF " + number(math.mf()) + " · Tracking " + number(math.tracking())
                 + (plan.hint().isEmpty() ? age : " · " + plan.hint())));
         rows.add(Ui.hint(plan.order() + " · (100+M2)/(100+M1) × p(T2)/p(T1) − 1"));
@@ -39,7 +39,7 @@ record DianaGearCard(String name, String detail) {
     }
 
     static Element hover(Piece p, String slot, DianaGearPlan plan, String state, Long power,
-                         Double menuM, Double menuT, Double crown) {
+                         Double menuM, Double menuT, Double crown, List<Element> more) {
         var rows = new ArrayList<Element>();
         if (!state.isEmpty()) rows.add(Ui.hint(state));
         if (p.mf() == null && crown != null && crown > 0) rows.add(Ui.row("Magic Find", "+" + number(crown) + " · crown"));
@@ -86,6 +86,7 @@ record DianaGearCard(String name, String detail) {
             rows.add(Ui.hint(row.source()));
             if (Double.isFinite(row.value())) rows.add(Ui.hint(DianaCrownCard.compact(Math.round(row.value())) + " coins per +1%"));
         }
+        rows.addAll(more);
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Diana gear"), rows);
     }
 }

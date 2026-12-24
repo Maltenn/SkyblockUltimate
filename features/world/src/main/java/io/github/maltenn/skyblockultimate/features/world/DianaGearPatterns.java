@@ -43,10 +43,28 @@ final class DianaGearPatterns {
     static final TextPattern STORAGE = TextPattern.of("menu.diana.storage",
             "(?:Ender Chest(?: \\(\\d+/\\d+\\))?|.+ Backpack \\(Slot #\\d+\\)|Personal Vault)",
             "Ender Chest", "Ender Chest (1/9)", "Jumbo Backpack (Slot #2)", "Personal Vault");
-    static final List<TextPattern> ALL = List.of(STORAGE, TITLE, FLAT, PART, PERK, FIND, BURROW, TIERS, CHAIN, SET);
+    // SBO PetRulesReader.kt reads this menu, its lines and the words of a rule.
+    static final TextPattern AUTOPET = TextPattern.anchored("menu.diana.autopet", "Autopet",
+            "(?:\\(\\d+/\\d+\\) )?Autopet.*", "Autopet");
+    static final TextPattern RULE = TextPattern.anchored("menu.diana.autopet_rule", "Autopet Rule #",
+            "\\s*Autopet Rule #.*", "Autopet Rule #3");
+    static final TextPattern RULE_WHEN = TextPattern.anchored("menu.diana.autopet_when", "When:", "\\s*When:\\s*", "When:");
+    static final TextPattern RULE_GRIFFIN = TextPattern.anchored("menu.diana.autopet_griffin", "Equip:",
+            "\\s*Equip: (?:\\[Lvl \\d+\\] )?Griffin(?: ✦)?\\s*", "Equip: [Lvl 100] Griffin", "Equip: [Lvl 100] Griffin ✦");
+    static final TextPattern RULE_FISH = TextPattern.anchored("menu.diana.autopet_fish", "Held Item:",
+            "\\s*Held Item: Four-Eyed Fish\\s*", "Held Item: Four-Eyed Fish");
+    static final TextPattern RULE_OFF = TextPattern.anchored("menu.diana.autopet_off", "RULE IS DISABLED",
+            ".*RULE IS DISABLED.*", "RULE IS DISABLED");
+    static final TextPattern RULE_BURROW = TextPattern.of("menu.diana.autopet_burrow", "(?i).*Griffin Burrow.*",
+            "Griffin Burrow");
+    static final TextPattern RULE_KILL = TextPattern.of("menu.diana.autopet_kill", "(?i).*Mythological Mob.*",
+            "Mythological Mob");
+    static final List<TextPattern> ALL = List.of(AUTOPET, RULE, RULE_WHEN, RULE_GRIFFIN, RULE_FISH, RULE_OFF, RULE_BURROW,
+            RULE_KILL, STORAGE, TITLE, FLAT, PART, PERK, FIND, BURROW, TIERS, CHAIN, SET);
 
     static String source(TextPattern key) {
         if (key == STORAGE) return "SkyHanni StorageApi.kt and ChestValue.kt";
+        if (key.key().toString().contains("menu.diana.autopet")) return "SBO PetRulesReader.kt";
         if (key == PERK) return "SBO EventTasksReader.LINE";
         if (key == TITLE || key == FLAT || key == PART) return "SBO StatsMenuReader.kt";
         return "Skysoft item_list/items.json";

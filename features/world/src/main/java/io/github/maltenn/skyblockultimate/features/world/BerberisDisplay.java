@@ -21,13 +21,13 @@ final class BerberisDisplay {
 
     private final WorldShapes.Handle shapes;
     private final ValuePublisher<Boolean> active, show;
-    private final ValuePublisher<Long> gathered, target, spots;
+    private final ValuePublisher<Long> gathered, target, spots, bushes;
     private final ValuePublisher<Double> rate, distance;
     private List<Shape> drawn = List.of();
     private BerberisFields.Field field;
     private Vec3 current, broken;
     private int index, length;
-    private long count;
+    private long count, listed;
     private double hourly, metres = -1;
     private boolean visible;
 
@@ -40,6 +40,7 @@ final class BerberisDisplay {
         distance = context.own(values.publish(DISTANCE));
         target = context.own(values.publish(TARGET));
         spots = context.own(values.publish(SPOTS));
+        bushes = context.own(values.publish(FIELD));
         context.own(context.service(Hud.class).add(widget()));
         active.set(false);
     }
@@ -47,7 +48,7 @@ final class BerberisDisplay {
     void active(boolean takingPart) {
         active.set(takingPart);
         if (!takingPart) {
-            update(null, null, null, false);
+            update(null, null, null, 0, false);
             totals(0, 0);
         }
     }
@@ -65,7 +66,8 @@ final class BerberisDisplay {
         }
     }
 
-    void update(Vec3 feet, BerberisFields.Field guide, BerberisMarker markers, boolean hud) {
+    /** @param known how many bushes the field here is listed with, 0 when none is or the player learned it */
+    void update(Vec3 feet, BerberisFields.Field guide, BerberisMarker markers, long known, boolean hud) {
         int next = guide == null ? 0 : guide.index() + 1;
         int size = guide == null ? 0 : guide.size();
         Vec3 spot = guide == null ? null : guide.target(0);
@@ -87,6 +89,11 @@ final class BerberisDisplay {
             if (size == 0) spots.clear();
             else spots.set((long) size);
         }
+        if (known != listed) {
+            listed = known;
+            if (known == 0) bushes.clear();
+            else bushes.set(known);
+        }
         double nearest = spot == null ? -1 : distance(feet, spot);
         if (feet != null && guide == null) {
             for (int i = 0; i < BerberisMarker.LIMIT; i++) {
@@ -103,7 +110,7 @@ final class BerberisDisplay {
             metres = nearest;
             distance.set(nearest);
         }
-        boolean wanted = hud && (count > 0 || nearest >= 0);
+        boolean wanted = hud && (count > 0 || nearest >= 0 || known > 0);
         if (visible != wanted) {
             visible = wanted;
             if (wanted) show.set(true);
@@ -164,6 +171,7 @@ final class BerberisDisplay {
             rows.add(Ui.row("Gathered", n + Ui.perHour(r, Long.toString(r))));
         });
         v.get(TARGET).ifPresent(i -> v.get(SPOTS).ifPresent(n -> rows.add(Ui.row("Target", i + "/" + n, Tone.ACCENT))));
+        v.get(FIELD).ifPresent(n -> rows.add(Ui.row("Field", "~" + n + " bushes")));
         v.get(DISTANCE).map(Math::round).filter(m -> m > 0).ifPresent(m -> rows.add(Ui.row("Next", m + " m")));
         return rows.isEmpty() ? Element.EMPTY : Ui.card("Wilted Berberis", rows.toArray(Element[]::new));
     }

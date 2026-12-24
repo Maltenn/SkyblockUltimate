@@ -11,6 +11,12 @@ import java.util.StringJoiner;
 
 final class ZoneMap {
     static final double LOW = 202, HIGH = 824, CENTER = 513;
+    /**
+     * From the middle to a side of the Nucleus until the player has crossed it. Area points of SkyHanni-REPO's island
+     * graph (MIT, CRYSTAL_HOLLOWS.json, commit cf1cf3a7) lie inside at 476 and 550 and outside at 469 and 556, on all
+     * four corners. With equal sides that puts a side 37 to 43 blocks from the middle.
+     */
+    static final double NUCLEUS_SIDE = 40, NUCLEUS_ERROR = 3;
     private static final double UNKNOWN = Double.NaN;
     private final Seam x = new Seam("x", CENTER), z = new Seam("z", CENTER), floor = new Seam("floor", 64);
     private final Edge west = new Edge("west", -1), east = new Edge("east", 1);
@@ -96,16 +102,28 @@ final class ZoneMap {
         }
 
         @Override boolean valid(double in, double out) {
-            return !(Math.abs(in - CENTER) > 100 || sign * (out - in) <= 0)
-                    && (!Double.isNaN(in) || Double.isNaN(out));
+            return !(Math.abs(in - CENTER) > 100 || sign * (out - in) <= 0
+                    || sign * (out - CENTER) <= 0);
         }
 
         @Override double line() {
-            return Math.abs(b - a) <= 4 ? (a + b) / 2 : UNKNOWN;
+            if (pinned()) return (a + b) / 2;
+            double line = CENTER + sign * NUCLEUS_SIDE;
+            // Where the player was inside or outside counts more.
+            if (sign * (line - b) >= 0) line = b - sign * .5;
+            if (sign * (line - a) <= 0) line = a + sign * .5;
+            return line;
         }
 
-        boolean known() {
-            return !Double.isNaN(line());
+        /** The player crossed it. Otherwise the line is an estimate. */
+        boolean pinned() {
+            return Math.abs(b - a) <= 4;
+        }
+
+        /** Two blocks clear of this side, seen from the middle. */
+        boolean clear(double value) {
+            double sure = Double.isNaN(a) ? CENTER + sign * (NUCLEUS_SIDE - NUCLEUS_ERROR) : a;
+            return sign * (sure - value) >= 2;
         }
 
         void extend(double value) {
@@ -115,13 +133,9 @@ final class ZoneMap {
         }
 
         void outside(double value) {
-            if (Double.isNaN(a) || sign * (value - b) >= 0) return;
+            if (sign * (value - b) >= 0) return;
             if (sign * (value - a) <= 0) set(UNKNOWN, UNKNOWN);
             else set(a, value);
-        }
-
-        double limit(double fallback) {
-            return known() ? line() : fallback;
         }
     }
 
@@ -141,13 +155,13 @@ final class ZoneMap {
         boolean top = zone == JUNGLE || zone == MITHRIL;
         x.observe(p.x(), left, time);
         z.observe(p.z(), top, time);
-        if (p.z() >= north.a + 2 && p.z() <= south.a - 2) (left ? west : east).outside(p.x());
-        if (p.x() >= west.a + 2 && p.x() <= east.a - 2) (top ? north : south).outside(p.z());
+        if (north.clear(p.z()) && south.clear(p.z())) (left ? west : east).outside(p.x());
+        if (west.clear(p.x()) && east.clear(p.x())) (top ? north : south).outside(p.z());
     }
 
     int sides() {
         int count = 0;
-        for (Edge edge : edges) if (edge.known()) count++;
+        for (Edge edge : edges) if (edge.pinned()) count++;
         return count;
     }
 
@@ -217,14 +231,14 @@ final class ZoneMap {
         boolean horizontal() { return rect.horizontal(); }
     }
 
-    // A quadrant's floor is L-shaped once both adjoining Nucleus sides are known.
+    // A quadrant's floor is L-shaped: the Nucleus has its corner.
     record Corner(double x, double z, boolean west, boolean north) {
         boolean cutsX(double u) { return west ? u > x : u < x; }
         boolean cutsZ(double v) { return north ? v > z : v < z; }
     }
 
     record Rect(HollowsZone zone, String side, double plane, double minU, double maxU,
-                double minV, double maxV, Corner corner) {
+                double minV, double maxV, Corner corner, boolean estimate) {
         Vec3 nearest(double u, double v) {
             u = Math.clamp(u, minU, maxU);
             v = Math.clamp(v, minV, maxV);
@@ -250,9 +264,9 @@ final class ZoneMap {
     }
 
     private static void add(List<Border> list, Vec3 p, HollowsZone zone, String side, double plane,
-                            double u0, double u1, double v0, double v1) {
+                            double u0, double u1, double v0, double v1, boolean estimate) {
         if (!(u0 < u1 && v0 < v1)) return;
-        add(list, p, new Rect(zone, side, plane, u0, u1, v0, v1, null));
+        add(list, p, new Rect(zone, side, plane, u0, u1, v0, v1, null, estimate));
     }
 
     private static void add(List<Border> list, Vec3 p, Rect rect) {
@@ -264,21 +278,20 @@ final class ZoneMap {
         List<Border> list = new ArrayList<>();
         double f = floor.line(), cx = x.line(), cz = z.line();
         if (here == MAGMA) {
-            add(list, p, topZone(p.x(), p.z()), "up", f, LOW, HIGH, LOW, HIGH);
+            add(list, p, topZone(p.x(), p.z()), "up", f, LOW, HIGH, LOW, HIGH, false);
         } else if (here == NUCLEUS) {
             for (Edge edge : edges) {
-                if (!edge.known()) continue;
                 boolean acrossX = edge == west || edge == east;
-                double start = acrossX ? north.limit(north.a) : west.limit(west.a);
-                double end = acrossX ? south.limit(south.a) : east.limit(east.a);
+                double start = acrossX ? north.line() : west.line();
+                double end = acrossX ? south.line() : east.line();
                 double split = acrossX ? cz : cx;
                 for (boolean low : List.of(true, false)) {
                     var zone = acrossX ? quadrant(edge == west, low) : quadrant(low, edge == north);
                     add(list, p, zone, edge.name, edge.line(), low ? start : Math.max(start, split),
-                            low ? Math.min(end, split) : end, f, 189);
+                            low ? Math.min(end, split) : end, f, 189, !edge.pinned());
                 }
             }
-            add(list, p, MAGMA, "down", f, west.limit(LOW), east.limit(HIGH), north.limit(LOW), south.limit(HIGH));
+            add(list, p, MAGMA, "down", f, west.line(), east.line(), north.line(), south.line(), false);
         } else {
             boolean left = here == JUNGLE || here == GOBLIN;
             boolean top = here == JUNGLE || here == MITHRIL;
@@ -286,19 +299,12 @@ final class ZoneMap {
             String dx = left ? "east" : "west", dz = top ? "south" : "north";
             double x0 = left ? LOW : cx, x1 = left ? cx : HIGH;
             double z0 = top ? LOW : cz, z1 = top ? cz : HIGH;
-            double endX = Math.clamp(ex.limit(cx), x0, x1), endZ = Math.clamp(ez.limit(cz), z0, z1);
-            add(list, p, quadrant(!left, top), dx, cx, top ? z0 : endZ, top ? endZ : z1, f, 189);
-            add(list, p, quadrant(left, !top), dz, cz, left ? x0 : endX, left ? endX : x1, f, 189);
-            if (ex.known()) {
-                add(list, p, NUCLEUS, dx, ex.line(), Math.max(z0, north.limit(north.a)),
-                        Math.min(z1, south.limit(south.a)), f, 189);
-            }
-            if (ez.known()) {
-                add(list, p, NUCLEUS, dz, ez.line(), Math.max(x0, west.limit(west.a)),
-                        Math.min(x1, east.limit(east.a)), f, 189);
-            }
-            Corner cut = ex.known() && ez.known() ? new Corner(endX, endZ, left, top) : null;
-            add(list, p, new Rect(MAGMA, "down", f, x0, x1, z0, z1, cut));
+            double endX = Math.clamp(ex.line(), x0, x1), endZ = Math.clamp(ez.line(), z0, z1);
+            add(list, p, quadrant(!left, top), dx, cx, top ? z0 : endZ, top ? endZ : z1, f, 189, false);
+            add(list, p, quadrant(left, !top), dz, cz, left ? x0 : endX, left ? endX : x1, f, 189, false);
+            add(list, p, NUCLEUS, dx, ex.line(), Math.max(z0, north.line()), Math.min(z1, south.line()), f, 189, !ex.pinned());
+            add(list, p, NUCLEUS, dz, ez.line(), Math.max(x0, west.line()), Math.min(x1, east.line()), f, 189, !ez.pinned());
+            add(list, p, new Rect(MAGMA, "down", f, x0, x1, z0, z1, new Corner(endX, endZ, left, top), false));
         }
         list.sort(Comparator.comparingDouble(Border::distance));
         return list;

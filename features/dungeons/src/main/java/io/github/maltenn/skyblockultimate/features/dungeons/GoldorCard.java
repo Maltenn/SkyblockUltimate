@@ -3,10 +3,11 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.features.dungeons.GoldorBoard.*;
 import java.util.*;
+import java.util.stream.Collectors;
 
-record GoldorCard(Section section, boolean compact, String nearest, List<Player> players, String self) {
+record GoldorCard(Section section, boolean compact, String nearest, List<Integer> open, List<Player> players, String self) {
     static GoldorCard preview() {
-        return new GoldorCard(new Section(2, 5, 8, 3, 1, true, false), false, "Terminal 14 m",
+        return new GoldorCard(new Section(2, 5, 8, 3, 1, true, false), false, "Terminal 3 14 m", List.of(3, 5),
                 List.of(new Player("Alex", 2, 0, 1, 0), new Player("Sam", 1, 0, 0, 0),
                         new Player("Jo", 0, 1, 0, 0)), "Alex");
     }
@@ -38,7 +39,10 @@ record GoldorCard(Section section, boolean compact, String nearest, List<Player>
             rows.add(Ui.value("T " + terminals + " · L " + levers + " · D " + check(s.device())
                     + (s.number() == 4 ? "" : " · G " + check(s.gate()))));
         } else {
-            rows.add(Ui.row("Terminals", terminals, tone(s.terminals() == s.total() - 3)));
+            // Numbers of the open ones whose tags we see. Others may be too far away.
+            String which = open.isEmpty() || s.terminals() == s.total() - 3 ? ""
+                    : " · open " + open.stream().map(String::valueOf).collect(Collectors.joining(" "));
+            rows.add(Ui.row("Terminals", terminals + which, tone(s.terminals() == s.total() - 3)));
             rows.add(Ui.row("Levers", levers, tone(s.levers() == 2)));
             rows.add(Ui.row("Device", s.device() ? "Done" : "Open", tone(s.device())));
             if (s.number() != 4) rows.add(Ui.row("Gate", s.gate() ? "Destroyed" :

@@ -46,7 +46,7 @@ class ZoneMapTest {
     @Test void independentSidesAndClipping() {
         var wall = map.borders(p, JUNGLE).getFirst();
         assertEquals(64, wall.minV());
-        assertEquals(513, wall.maxU());
+        assertEquals(473, wall.maxU(), "up to the estimated Nucleus");
         map.learn(NUCLEUS, new Vec3(500, 100, 500), 0);
         map.learn(NUCLEUS, new Vec3(525, 100, 525), 1);
         assertEquals(0, map.sides());
@@ -59,6 +59,36 @@ class ZoneMapTest {
         assertEquals(499, borders.stream().filter(b -> b.zone() == GOBLIN).findFirst().orElseThrow().maxU());
         map.learn(NUCLEUS, new Vec3(497, 100, 507), 4);
         assertEquals(0, map.sides());
+    }
+
+    @Test void theNucleusIsAnEstimateUntilCrossed() {
+        assertEquals(0, map.sides());
+        // Area points of the island graph, inside and outside, and those of the other side of each corner.
+        for (int x : new int[]{476, 550}) for (int z : new int[]{476, 550}) {
+            assertSame(NUCLEUS, map.zoneAt(new Vec3(x, 117, z)));
+        }
+        assertSame(JUNGLE, map.zoneAt(new Vec3(469, 117, 469)));
+        assertSame(GOBLIN, map.zoneAt(new Vec3(468, 118, 558)));
+        assertSame(MITHRIL, map.zoneAt(new Vec3(556, 117, 470)));
+        assertSame(PRECURSOR, map.zoneAt(new Vec3(556, 117, 555)));
+        assertSame(MAGMA, map.zoneAt(new Vec3(547, 61, 546)));
+        Vec3 before = new Vec3(465, 100, 500);
+        var side = map.borders(before, JUNGLE).getFirst();
+        assertSame(NUCLEUS, side.zone());
+        assertEquals(8, side.distance());
+        assertTrue(side.rect().estimate());
+        // Still the Jungle behind it: the line steps back.
+        map.learn(JUNGLE, new Vec3(474, 100, 500), 0);
+        assertEquals(474.5, map.borders(before, JUNGLE).getFirst().plane());
+        String text = map.save();
+        assertTrue(text.contains("west||474.00"));
+        map.load(text);
+        assertSame(JUNGLE, map.zoneAt(new Vec3(474, 100, 500)));
+        map.learn(NUCLEUS, new Vec3(476, 100, 500), 1);
+        side = map.borders(before, JUNGLE).getFirst();
+        assertEquals(475, side.plane());
+        assertFalse(side.rect().estimate());
+        assertEquals(1, map.sides());
     }
 
     @Test void roundTripAndSkipDamagedEntries() {

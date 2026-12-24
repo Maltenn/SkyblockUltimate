@@ -45,6 +45,7 @@ public final class RiftGuide implements Feature {
     private static final String PREFIX = "world.rift_guide.";
     public static final Setting<Boolean> MENU_MARKS = Setting.toggle(PREFIX + "menu_marks", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+    public static final Setting<Boolean> PLACES = Setting.toggle(PREFIX + "places", true);
     public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 3, 1, 8);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
@@ -68,6 +69,7 @@ public final class RiftGuide implements Feature {
     private ValuePublisher<Long> done, total, left, here, categories;
     private ValuePublisher<String> next;
     private Subscription widget, marks;
+    private RiftGuidePlaces places;
     private int detailPage;
     private final Map<Integer, String> annotations = new HashMap<>();
 
@@ -85,14 +87,16 @@ public final class RiftGuide implements Feature {
         categories = context.own(values.publish(CATEGORIES_LEFT));
         next = context.own(values.publish(NEXT));
         context.own(this::close);
+        places = new RiftGuidePlaces(context);
         load();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         context.own(values.observe(SkyblockValues.AREA, ignored -> publish()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
-        for (var setting : List.of(MENU_MARKS, HUD, HUD_ROWS, ALERT, SOUND, COLOR))
+        for (var setting : List.of(MENU_MARKS, HUD, PLACES, HUD_ROWS, ALERT, SOUND, COLOR))
             context.own(settings.onChange(setting, ignored -> refresh()));
         context.on(MenuChanged.class, event -> {
             annotations.clear();
+            places.clear();
             event.menu().ifPresent(this::read);
         });
         context.service(SkyblockState.class).menu().ifPresent(this::read);
@@ -120,7 +124,7 @@ public final class RiftGuide implements Feature {
         return match.matches() ? match.group("label").strip() : "";
     }
 
-    private record Entry(int slot, String name, boolean done, Optional<String> zone) {}
+    private record Entry(int slot, String name, boolean done, Optional<String> zone, List<String> lore) {}
 
     private void read(Menu menu) {
         if (EnigmaPatterns.TITLE.compiled().matcher(menu.title()).matches() || menu.items().isEmpty()) return;
@@ -170,7 +174,7 @@ public final class RiftGuide implements Feature {
                 overview.put(name, count);
                 categorySlots.put(item.slot(), name);
             } else if (status != null) {
-                entries.add(new Entry(item.slot(), name, status, GuideBook.zone(name + "\n" + String.join("\n", item.lore()))));
+                entries.add(new Entry(item.slot(), name, status, GuideBook.zone(name + "\n" + String.join("\n", item.lore())), item.lore()));
             }
         }
         if ((!guide && !back) || (overview.isEmpty() && entries.isEmpty())) return;
@@ -192,6 +196,7 @@ public final class RiftGuide implements Feature {
             if (chapter.isBlank()) chapter = "Rift Guide";
             List<Objective> items = new ArrayList<>();
             for (Entry entry : entries) {
+                if (!entry.done()) places.open(entry.name(), entry.lore());
                 items.add(new Objective(chapter, entry.name(), entry.done(), entry.zone()));
                 if (!entry.done()) annotations.put(entry.slot(), "!");
             }
