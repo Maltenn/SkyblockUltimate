@@ -103,9 +103,9 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 78 | safari-ways | Known ways on the Safari and Lotus Atoll, Hideyho search in walking order | #1320 | done: PR #1323 |
 | 79 | head-skins | Nukekubi, live flares and Summoning Souls known by their skin (SkyHanni-REPO `Skulls.json`, MIT) | #1321 | done: PR #1323 |
 | 80 | minion-xp | Minion XP before the first collection (`MinionXP.json`, MIT) and Menu focus lists (`HideNotClickableItems.json`, MIT) | #1322 | done: PR #1323 |
-| 81 | isle-areas | `/sbu area` names for the Safari and Lotus Atoll from SkyHanni-REPO's graphs (`LATER` in `tools/world/build_areas.py`), and Fairy Souls yields to a running Hideyho search. features/world |  | next |
-| 82 | flare-range | Flares: range circle in the world and the mana bonus (SkyHanni has both), no red row for another player's orb out of range, no second `placed` after a warp. features/combat |  | next |
-| 83 | item-flags | Menu focus and auction checks read `can_auction`, `can_trade` and the salvage fields of Hypixel's own item list in core instead of the bundled lists |  | next |
+| 81 | isle-areas | `/sbu area` names for the Safari and Lotus Atoll from SkyHanni-REPO's graphs (`LATER` in `tools/world/build_areas.py`), and Fairy Souls yields to a running Hideyho search. features/world | #1328 | claude |
+| 82 | flare-range | Flares: range circle in the world and the mana bonus (SkyHanni has both), no red row for another player's orb out of range, no second `placed` after a warp. features/combat | #1329 | claude |
+| 83 | item-flags | Menu focus and auction checks read `can_auction`, `can_trade` and the salvage fields of Hypixel's own item list in core instead of the bundled lists | #1330 | claude |
 
 ## Milestones
 
