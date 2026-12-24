@@ -114,7 +114,15 @@ public final class ActionBarState {
             "(?<race>[A-Z][A-Z' ]*?[A-Z]) RACE (?<time>(?:\\d+:)?\\d{1,2}:\\d{2}\\.\\d{3})",
             "PRECURSOR RUINS RACE 00:05.443");
 
+    /**
+     * The secrets of the dungeon room you are in.
+     * Source: Skyblocker Room.java (SECRETS, read from the action bar by DungeonManager.java); OBSERVED
+     */
+    public static final TextPattern ROOM_SECRETS = TextPattern.of("actionbar.room_secrets",
+            "(?<found>\\d{1,2})/(?<total>\\d{1,2}) Secrets", "0/1 Secrets", "3/7 Secrets", "6/10 Secrets");
+
     private final PublishedValues values;
+    private int missingSecrets = 3;
     private String lastRace = "";
     private int missingRace = 3;
     private long lastRift = -1;
@@ -160,6 +168,7 @@ public final class ActionBarState {
         }
         catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", RIFT_TIME);
         catalog.observed("SkyHanni DungeonsRaceGuide.kt", RACE);
+        catalog.observed("Skyblocker Room.java", ROOM_SECRETS);
     }
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
@@ -176,6 +185,7 @@ public final class ActionBarState {
         boolean sawAbility = false;
         String ragnarock = "";
         boolean sawRace = false;
+        boolean sawSecrets = false;
         long rift = -1;
         for (String segment : segments(plain)) {
             Matcher m;
@@ -193,6 +203,10 @@ public final class ActionBarState {
                 setNumber(SkyblockValues.MAX_MANA, m.group("max"));
                 String overflow = m.group("overflow");
                 setNumber(SkyblockValues.OVERFLOW_MANA, overflow == null ? "0" : overflow);
+            } else if (segment.endsWith(" Secrets") && (m = match(ROOM_SECRETS, segment)) != null) {
+                sawSecrets = true;
+                setNumber(SkyblockValues.ROOM_SECRETS_FOUND, m.group("found"));
+                setNumber(SkyblockValues.ROOM_SECRETS_TOTAL, m.group("total"));
             } else if ((m = match(ARMOR_STACK, segment)) != null) {
                 sawStacks = true;
                 values.set(SkyblockValues.ARMOR_STACK_SYMBOL, m.group("symbol"));
@@ -271,6 +285,11 @@ public final class ActionBarState {
             values.withdraw(SkyblockValues.ARMOR_STACKS);
             values.withdraw(SkyblockValues.ARMOR_STACK_SYMBOL);
         }
+        if (sawSecrets) missingSecrets = 0;
+        else if (missingSecrets < 3 && ++missingSecrets == 3) {
+            values.withdraw(SkyblockValues.ROOM_SECRETS_FOUND);
+            values.withdraw(SkyblockValues.ROOM_SECRETS_TOTAL);
+        }
         if (sawRace) missingRace = 0;
         else if (missingRace < 3 && ++missingRace == 3) {
             lastRace = "";
@@ -329,6 +348,7 @@ public final class ActionBarState {
         lastRagnarock = "";
         lastRace = "";
         missingRace = 3;
+        missingSecrets = 3;
         values.withdrawAll();
         missingVitality = 3;
         missingStacks = 3;
