@@ -9,7 +9,9 @@ import io.github.maltenn.skyblockultimate.features.world.collect.LeadLine;
 import io.github.maltenn.skyblockultimate.features.world.fairy.FairySoulData.Pos;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 final class FairySoulShapes implements AutoCloseable {
@@ -18,7 +20,10 @@ final class FairySoulShapes implements AutoCloseable {
     private final WorldShapes.Handle line;
     private final Waypoints waypoints;
     private final Settings settings;
-    private final List<Subscription> targets = new ArrayList<>();
+    private final Map<Pos, Subscription> targets = new HashMap<>();
+    /** The live name of the island the targets are on, and the soul added last. */
+    private String targetIsland;
+    private Pos newest;
     private record Mark(Pos point, boolean done, boolean visible) {}
     private List<Mark> last = List.of();
     private List<Shape> segments = List.of();
@@ -54,7 +59,6 @@ final class FairySoulShapes implements AutoCloseable {
                     .toList();
         }
         if (!next.equals(last)) {
-            close();
             last = next;
             var shapes = new ArrayList<Shape>();
             for (Mark mark : next) {
@@ -65,12 +69,30 @@ final class FairySoulShapes implements AutoCloseable {
                         color, false, mark.visible));
                 shapes.add(new Shape.Label(p.center().add(0, .8, 0), name, color, mark.visible, true));
             }
-            // Warp suggestions follow the newest target: the nearest soul comes last.
-            for (Mark mark : next.reversed()) {
-                Pos p = mark.point;
-                if (!mark.done) targets.add(waypoints.temporary(island, new Waypoint("Fairy Soul", p.x(), p.y(), p.z(), COLOR)));
-            }
+            target(island, next.stream().filter(mark -> !mark.done).map(Mark::point).toList());
             marks.set(List.copyOf(shapes));
+        }
+    }
+
+    /**
+     * Those that stay are left alone. Warp suggestions follow the newest target, so the first soul is added last.
+     *
+     * @param souls the first one first
+     */
+    private void target(String island, List<Pos> souls) {
+        if (!island.equals(targetIsland)) close();
+        targetIsland = island;
+        targets.entrySet().removeIf(entry -> {
+            boolean gone = !souls.contains(entry.getKey());
+            if (gone) entry.getValue().close();
+            return gone;
+        });
+        for (Pos p : souls.reversed()) {
+            boolean first = p.equals(souls.getFirst());
+            if (first && !p.equals(newest) && targets.containsKey(p)) targets.remove(p).close();
+            if (targets.containsKey(p)) continue;
+            targets.put(p, waypoints.temporary(island, new Waypoint("Fairy Soul", p.x(), p.y(), p.z(), COLOR)));
+            newest = p;
         }
     }
 
@@ -108,7 +130,8 @@ final class FairySoulShapes implements AutoCloseable {
     }
 
     @Override public void close() {
-        targets.forEach(Subscription::close);
+        targets.values().forEach(Subscription::close);
         targets.clear();
+        newest = null;
     }
 }

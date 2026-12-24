@@ -141,9 +141,27 @@ class EverydayTest {
         seconds(60);
         assertEquals(Optional.of(true), values.get(EventTimers.activeKey(SkyblockEvent.DARK_AUCTION)));
         assertEquals(Optional.of(SkyblockCalendar.at(now).clock()), values.get(EventTimers.TIME));
-        String widget = plain(EventTimers.content(values, 3));
+        String widget = plain(EventTimers.content(values, 3, event -> false));
         assertTrue(widget.contains("Dark Auction Now"), widget);
         assertEquals(List.of(), harness.errors());
+    }
+
+    /** Harvest Feast runs for 31 hours: its row must not hide the Dark Auction all that time. */
+    @Test
+    void aLongEventGivesWayToTheNextShortOne() {
+        now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.EARLY_AUTUMN, 1)).plusSeconds(60);
+        start();
+        assertEquals(Optional.of(true), values.get(EventTimers.activeKey(SkyblockEvent.HARVEST_FEAST)));
+        assertTrue(card().startsWith("Dark Auction Now\nHarvest Feast Now\nJacob's Contest in "), card());
+        now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.AUTUMN, 9)).minusSeconds(120);
+        seconds(1);
+        assertTrue(card().startsWith("Dark Auction in 1m 5"), card());
+        assertTrue(card().contains("Harvest Feast Now"), card());
+        assertEquals(List.of(), harness.errors());
+    }
+
+    private String card() {
+        return plain(harness.hud().widget(Id.of("everyday.event_timers")).content().apply(values));
     }
 
     @Test
@@ -156,7 +174,7 @@ class EverydayTest {
         assertEquals(Optional.of("2:00pm"), values.get(EventTimers.TIME), "the sidebar wins (#508)");
         assertTrue(values.get(EventTimers.DATE).orElseThrow().startsWith("Late Winter 31st, Year "),
                 values.get(EventTimers.DATE).toString());
-        String widget = plain(EventTimers.content(values, 1));
+        String widget = plain(EventTimers.content(values, 1, event -> false));
         assertTrue(widget.endsWith("Late Winter 31st 2:00pm"), widget);
 
         seconds(30); // the sidebar stopped moving: left SkyBlock or no time line

@@ -122,6 +122,8 @@ Read the last one before picking up anything the other side started.
   Round 11 (#1324, #1325, 2026-12-24) used open data with its licence beside it: `/sbu area` opens a list of places, doors from the
   held dungeon map, named Goldor terminals, first Blood room defaults, more Glacite veins, Rift Guide places, Diana enchantments.
   Skyblocker's dungeon secret places stay out: they come from a GPL project (its `dungeons/catacombs/attribution.md`).
+  Game changes caught up in #1341: no special mayor is predicted for Scorpius' years, a Mining Fiesta lasts the whole term and
+  doubles nothing, and `SkyblockEvent` knows Harvest Feast and the Year of the Seal, Witch and Pig.
   Lines of this work stand here, not in the long list above, which conflicts on every merge.
 
 - **Batch #1205 (2026-12-23):** City Project (`items.city_project`), Fruit Bowl (`everyday.fruit_bowl`), clear shortbows

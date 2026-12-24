@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.Strictness;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.features.world.fairy.FairySoulData.Pos;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,8 @@ final class SoulBook {
 
     private static final class Progress {
         final Set<Pos> known = new HashSet<>();
+        /** Their keys, written out once: every find saves them all. */
+        final Map<Pos, String> keys = new HashMap<>();
         Report reported;
         int sinceReport;
 
@@ -123,7 +126,7 @@ final class SoulBook {
         Map<String, Saved> saved = new TreeMap<>();
         islands.forEach((id, p) -> {
             if (p.reported != null || !p.known.isEmpty())
-                saved.put(id, new Saved(p.known.stream().map(Pos::key).sorted().toList(), p.reported, p.sinceReport));
+                saved.put(id, new Saved(p.known.stream().map(pos -> p.keys.computeIfAbsent(pos, Pos::key)).sorted().toList(), p.reported, p.sinceReport));
         });
         return JSON.toJson(new Snapshot(tab, saved));
     }

@@ -233,45 +233,18 @@ class GemProfitTest {
         assertEquals(List.of(22), heard(16, 22));
     }
 
+    /** Patch 0.27.2 took the double drops away: a Fiesta lasts the whole term and gives Fortune instead. */
     @Test
-    void sizesDoubleOnlyInAMiningFiesta() {
+    void aMiningFiestaLeavesTheSizesAlone() {
         settings.set(GemProfit.PRISTINE_ALERT, true);
         settings.set(GemProfit.PRISTINE_SIZES, "20");
-        date(SkyblockDate.Season.SUMMER, 3);
-        assertEquals(List.of(20), heard(20, 40), "mayor unknown");
-        mayor("Molten Forge", false);
-        assertEquals(List.of(20), heard(20, 40), "no Fiesta this year");
         for (boolean minister : List.of(false, true)) {
-            date(minister ? SkyblockDate.Season.LATE_AUTUMN : SkyblockDate.Season.SUMMER, 7);
+            date(SkyblockDate.Season.SUMMER, minister ? 5 : 3);
             mayor("Mining Fiesta", minister);
-            assertEquals(List.of(40), heard(20, 40, 41));
+            assertEquals(List.of(20), heard(20, 40));
         }
-        date(SkyblockDate.Season.LATE_AUTUMN, 8);
-        assertEquals(List.of(20), heard(20, 40), "over");
-        date(SkyblockDate.Season.EARLY_WINTER, 1);
-        assertEquals(List.of(20), heard(20, 40), "the last one was in Late Autumn");
-    }
-
-    @Test
-    void announcedFiestaDoublesUntilItEnds() {
-        settings.set(GemProfit.PRISTINE_ALERT, true);
-        settings.set(GemProfit.PRISTINE_SIZES, "20");
+        advance(60);
         chat("MINING FIESTA STARTED!");
-        assertEquals(List.of(40), heard(20, 40));
-        advance(600);
-        assertEquals(List.of(40), heard(20, 40), "still running ten minutes later");
-        chat("2X POWDER STARTED!");
-        chat("2X POWDER ENDED!");
-        assertEquals(List.of(40), heard(20, 40), "a short event does not end it");
-        game.accept(new Facts.Connection(true));
-        location(MiningTab.CRYSTAL_HOLLOWS);
-        assertEquals(List.of(40), heard(20, 40), "nor does a warp");
-        advance(140 * 60);
-        assertEquals(List.of(20), heard(20, 40), "over although the end was missed");
-        chat("MINING FIESTA STARTED!");
-        advance(1);
-        assertEquals(Optional.of("Mining Fiesta"), values.get(MiningEvents.EVENT));
-        chat("MINING FIESTA ENDED!");
         assertEquals(List.of(20), heard(20, 40));
     }
 

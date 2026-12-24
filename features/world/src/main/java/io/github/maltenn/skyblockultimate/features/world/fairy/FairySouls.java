@@ -85,6 +85,7 @@ public final class FairySouls implements Feature {
     private Subscription chat, timer;
     private SoulHunt hunt;
     private boolean active, draws;
+    private FairySoulCard shown;
     private ValuePublisher<Long> found, total, missing, overall;
     private ValuePublisher<String> next, status;
     private ValuePublisher<Double> distance;
@@ -390,7 +391,13 @@ public final class FairySouls implements Feature {
             next.set(target.key().replace(",", ", "));
             if (draws && settings.get(ROUTE)) meters = Math.round(blocks);
         }
-        if (left > 0 && active) card.set(FairySoulCard.snapshot(island, book, data, meters));
-        else card.clear();
+        if (left > 0 && active) {
+            // Whatever changes the book refreshes by force.
+            shown = force || shown == null ? FairySoulCard.snapshot(island, book, data, meters) : shown.at(meters);
+            card.set(shown);
+        } else {
+            shown = null;
+            card.clear();
+        }
     }
 }

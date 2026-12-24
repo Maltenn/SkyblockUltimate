@@ -246,10 +246,8 @@ Each game costs 5 tickets and pays 1 token per 100 points. Tickets also come fro
 
 ## For the mod
 
-- **Wrong now, found while writing:**
-  - `MayorPanel.special` still predicts **Scorpius** every 24 years (next in Year 552). He can no longer run. Who takes his place is not known: show nothing for those years.
-  - `PristineSizes.scheduled` takes the **Fiesta** as days 1 to 7 of five months, and doubles the sizes. Since 0.27.2 it lasts the whole term and gives Fortune instead of double drops, so the doubling should probably go. Check with a recording.
-- **`SkyblockEvent`** lacks **Harvest Feast** (Early Autumn 1, 93 days) and the **Year of the Seal, Witch and Pig** (years 534, 536 and 539, every 12). All follow the clock.
+- **Done in #1341 (2026-12-24):** no special candidate is shown for Scorpius' years, a Mining Fiesta no longer
+  doubles the Pristine sizes, and Harvest Feast and the Year of the Seal, Witch and Pig have their own countdowns.
 - **End-of-year reminder:** Season of Jerry, cake and new Hunt lie within three hours. One notice before the first says more than three.
 - **Cake reminder** only while this year's cake is not claimed. `everyday.cakes` knows the bag.
 - **Zoo:** name the Legendary pet in the countdown ("Lion, 15M"), with the Auction House price beside it.
@@ -260,7 +258,7 @@ Each game costs 5 tickets and pays 1 token per 100 points. Tickets also come fro
 
 ## Open questions
 
-1. **Seal, Witch and Pig dates** are worked out from one anchor year each. Look at the calendar menu after 2026-12-25 13:55 UTC to confirm Seal.
+1. **Seal, Witch and Pig dates** are worked out from one anchor year each. [skyblockprogress.com](https://skyblockprogress.com/events) shows the same three years. Look at the calendar menu after 2026-12-25 13:55 UTC to confirm Seal.
 2. **Shop prices that disagree:** Sugar Rush I 25,000 coins (wiki) or 250,000 (item data); Life Steal IV 32 or 64 Purple Candy; Griffin Pet 5,000 (Diana's shop table) or 25,000 (same page's text and the area file).
 3. **Zoo Commons:** 64 or 128 Raw Beef for the Lion; Dark Oak or Acacia Logs for the Elephant.
 4. **Do cannons hurt Magma Cubes?** One wiki page says no, but also recommends better cannons to defend.

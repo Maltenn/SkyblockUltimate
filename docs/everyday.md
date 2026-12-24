@@ -204,7 +204,7 @@ minute until `lastUpdated` passes the boundary.
 | `mayor.perk.<perk_id>.active` | Includes minister and identified Jerry perks. For example, `mayor.perk.mining_fiesta.active`. Check `mayor.known` before treating false as confirmed |
 | `election.open`, `election.seconds` | Voting status and seconds until the booth closes or reopens |
 | `election.leader`, `election.leader_percent` | Leading candidate and percentage from 0 to 100 while known |
-| `election.year`, `election.special_candidate` | Current or upcoming ballot year and predicted name, empty in regular years |
+| `election.year`, `election.special_candidate` | Current or upcoming ballot year and predicted name, empty in regular years and in those that were Scorpius' (gone since 2026-12-07; his successor is not known) |
 
 Rules can listen for `mayor.changed` and `minister.changed` (fields `previous`, `name`),
 `election.opened` and `election.closed` (`year`), `election.closing_soon` (`seconds`, five
@@ -708,6 +708,19 @@ Only the balance counts. A payout hidden until the next warp baseline gets no an
 Add **Local time** in `/sbu hud` to see your PC clock in SkyBlock, even between events.
 Under `everyday.event_timers`, choose `local_format` (24h by default or 12h) and turn on
 `local_seconds` for seconds. The clock follows system time zone changes on its next tick.
+
+## Event timers and long events (#1341)
+
+`SkyblockEvent` holds the events that follow the clock. Since 2026-12-24 that includes **Harvest Feast**
+(Early Autumn 1 to Late Autumn 31, or all year while Finnegan's Grand Feast is active) and the **Year of the
+Seal, Witch and Pig** (years 534, 536 and 539, then every twelfth, all year). Their reminders start off. Values:
+`event.harvest_feast.seconds`, `event.year_of_the_seal.active` and so on.
+
+An event that runs for hours (`isLong()`) leads the card only for the first `soon_minutes`; after that it
+stands behind whatever starts within the hour, so the Hunt or the Feast never hides the next Dark Auction.
+
+Checked against [the events guide](game/guides/events-calendar.md), the wiki's Event page and
+skyblockprogress.com/events; the other timers agreed. Not seen live yet: the calendar menu in Year 534.
 
 ## Time Tower (#301)
 
