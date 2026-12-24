@@ -3464,6 +3464,13 @@ the item. Odger may consume the entire inventory of trophies. Keep Obfuscated 1 
 the next fish in that chain still needs the target rank's tier or better. Otherwise compare
 lowest BIN with Magmafish instant sell, before fees. Only fish recommended for filleting
 contribute to the Magmafish and coin totals. A missing Bazaar quote leaves coins absent.
+
+Where only NPC prices count ([`prices.valuation`](prices.md#item-values-pricesvaluation): Ironman,
+Stranded and Bingo by default) no fish is marked or listed for sale, and Magmafish count at their
+NPC price. Without an NPC price the coins are left out. A price setting switch changes marks,
+tooltip and panel within a second, a profile switch at the next inventory reading. Bait advice
+never depends on prices. Not checked live yet.
+
 Hover anywhere for one fish, or hold Shift for the stack. Inventory marks distinguish bait
 and sales near Odger. The panel uses the latest inventory snapshot, which refreshes outside menus.
 
@@ -3495,6 +3502,8 @@ The original tracker owns first-tier and Diamond titles.
 
 - Record both possible Trophy Fish titles, Odger's main menu, marks and tier lore, hidden fish,
   reward items and Caught lines. Check Diamond of all 18 against the snapshot's all-tiers Master rule.
+- On an Ironman profile, check that no fish is marked for sale and that the coins match what an NPC
+  pays for the Magmafish.
 - Check inventory names and IDs, `MAGMA_FISH`, each tier's yield, and whether bulk filleting
   includes Obfuscated bait. Check the Obfuscated and Steaming-Hot Flounder chat spellings.
   Spaced and hyphenated Flounder and Obfuscated names share counters, as do Lava Horse and Lavahorse.

@@ -5,11 +5,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
@@ -269,5 +277,140 @@ class TrophyCollectionFeatureTest {
         game.kernel().settings().set(HUD, true);
         game.accept(new Facts.Location("mini1B", "SKYBLOCK", null, "hub", null));
         assertEquals(Element.EMPTY, content(values));
+    }
+
+    private static final Optional<Menu> ODGER =
+            Optional.of(new Menu("unknown", "Trophy Fishing", Optional.empty(), 54, List.of()));
+    // 48 Magmafish each, so its lowest BIN of 577 is just over the 20% margin at 10 coins a Magmafish.
+    private final SkyblockItem dear = stack("MOLDFIN_SILVER", "Moldfin", 4);
+    // 4 Magmafish each: 48 is exactly the margin, which is not enough.
+    private final SkyblockItem cheap = stack("BLOBFISH_BRONZE", "Blobfish", 3);
+    private final SkyblockItem unlisted = stack("GUSHER_BRONZE", "Gusher", 2);
+    private final SkyblockItem bait = stack("OBFUSCATED_FISH_1_BRONZE", "Obfuscated 1", 2);
+
+    private void hold() {
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, bait, 1, dear, 2, cheap, 3, unlisted)));
+    }
+
+    private void marketPrices() {
+        game.prices().bazaar("MAGMA_FISH", 11, 10).lowestBin("MOLDFIN_SILVER", 577).lowestBin("BLOBFISH_BRONZE", 48);
+    }
+
+    private void valuation(Valuation next) {
+        game.prices().valuation(next);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        // Slot marks are asked again once a second.
+        for (int i = 0; i < 20; i++) game.services().slotOverlays().tick();
+    }
+
+    private boolean marked(SkyblockItem item) {
+        return game.services().slotOverlays().decoration(item, ODGER).isPresent();
+    }
+
+    private List<String> tips(SkyblockItem item) {
+        return game.services().tooltips().lines(item).stream().map(TooltipLine::text).toList();
+    }
+
+    /** The text of the panel beside Odger's menu, asked again as the game does each second. */
+    private String panel() {
+        var panels = game.services().menuPanels();
+        panels.refresh();
+        panels.update(new MenuContents(ODGER, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(200, 100);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    /** Odger ranks and bait: the same whatever anything is worth. */
+    private void baitIsKept() {
+        assertTrue(marked(bait));
+        assertEquals(2L, values.get(KEEP_HELD).orElseThrow());
+        assertTrue(tips(bait).getLast().contains("bait for Obfuscated 2"));
+    }
+
+    private void marketAdvice() {
+        assertEquals(List.of("Fillet: 48 Magmafish (~480)", "Sells for more on AH (~577)"), tips(dear));
+        assertEquals(List.of("Fillet: 4 Magmafish (~40)", "Duplicate \u00B7 fillet"), tips(cheap));
+        assertTrue(marked(dear));
+        assertFalse(marked(cheap));
+        assertFalse(marked(unlisted));
+        assertEquals("Duplicate \u00B7 fillet", tips(unlisted).getLast());
+        assertTrue(tips(unlisted).getFirst().contains("(~"));
+        assertEquals(4L, values.get(SELL_HELD).orElseThrow());
+        assertEquals(5L, values.get(DUPLICATES_HELD).orElseThrow());
+        assertEquals(values.get(FILLET_MAGMAFISH).orElseThrow() * 10, values.get(FILLET_COINS).orElseThrow());
+        assertTrue(panel().contains("4 to sell on AH"));
+        baitIsKept();
+    }
+
+    /** Nothing to sell; one Magmafish is worth {@code npc}, or an unknown amount when that is 0. */
+    private void npcAdvice(int npc) {
+        assertEquals(List.of("Fillet: 48 Magmafish" + (npc == 0 ? "" : " (~" + 48 * npc + ")"),
+                "Duplicate \u00B7 fillet"), tips(dear));
+        for (var fish : List.of(dear, cheap, unlisted)) {
+            assertFalse(marked(fish), fish.name());
+            assertEquals("Duplicate \u00B7 fillet", tips(fish).getLast());
+            assertEquals(npc != 0, tips(fish).getFirst().contains("(~"), fish.name());
+        }
+        assertEquals(0L, values.get(SELL_HELD).orElseThrow());
+        assertEquals(9L, values.get(DUPLICATES_HELD).orElseThrow());
+        assertEquals(npc == 0 ? Optional.empty() : Optional.of(values.get(FILLET_MAGMAFISH).orElseThrow() * npc),
+                values.get(FILLET_COINS));
+        String panel = panel();
+        assertTrue(panel.contains("9 fish"), panel);
+        assertFalse(panel.contains("to sell on AH"), panel);
+        assertEquals(npc != 0, panel.contains("(~"), panel);
+        baitIsKept();
+    }
+
+    @Test
+    void marketAdviceComparesTheAuctionHouseWithTheBazaar() {
+        marketPrices();
+        game.prices().npc("MAGMA_FISH", 2);
+        hold();
+        marketAdvice();
+    }
+
+    @Test
+    void npcAdviceNeverSellsAndUsesTheNpcPrice() {
+        marketPrices();
+        game.prices().npc("MAGMA_FISH", 2);
+        valuation(Valuation.NPC);
+        hold();
+        npcAdvice(2);
+    }
+
+    @Test
+    void aMissingNpcPriceIsUnknownNotZeroAndNotTheMarket() {
+        marketPrices();
+        valuation(Valuation.NPC);
+        hold();
+        npcAdvice(0);
+        game.prices().npc("MAGMA_FISH", 0);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.NPC));
+        npcAdvice(0);
+    }
+
+    @Test
+    void aSwitchDuringPlayChangesHeldFishWithoutANewReading() {
+        marketPrices();
+        game.prices().npc("MAGMA_FISH", 2);
+        hold();
+        marketAdvice();
+        valuation(Valuation.NPC);
+        npcAdvice(2);
+        valuation(Valuation.MARKET);
+        marketAdvice();
+    }
+
+    @Test
+    void aWarpKeepsNpcAdvice() {
+        marketPrices();
+        game.prices().npc("MAGMA_FISH", 2);
+        valuation(Valuation.NPC);
+        hold();
+        game.warp("mini2", "crimson_isle", "Apple", "00000000-0000-0000-0000-000000000001");
+        hold();
+        npcAdvice(2);
     }
 }
