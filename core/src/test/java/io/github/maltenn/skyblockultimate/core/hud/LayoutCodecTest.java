@@ -73,6 +73,11 @@ class LayoutCodecTest {
     }
 
     @Test
+    void aSizeThatIsNoNumberIsTheUsualOne() {
+        assertEquals(1, LayoutCodec.read("{\"format\":1,\"hud_scale\":\"NaN\"}").layout().hudScale());
+    }
+
+    @Test
     void oneBrokenEntryDoesNotLoseTheRest() {
         String json = """
                 {"format":1,"base":{
