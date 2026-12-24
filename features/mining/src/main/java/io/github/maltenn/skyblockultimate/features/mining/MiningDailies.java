@@ -274,8 +274,8 @@ public final class MiningDailies implements Feature {
                 && settings.get(KING_REMIND) && !met && collecting() && state.lastKingDay() != day) {
             save(new DailyState(state.met(), false, day, state.lastCultStart()));
             long left = seconds(now, SkyblockCalendar.startOfDay(day + 1));
-            alerts.chat("Today's King: " + king + " · not met yet · " + countdown(left)
-                    + " left · " + state.met().size() + "/7");
+            alerts.chat("Today's King: " + king + " · you have not met him · " + countdown(left)
+                    + " left · " + state.met().size() + " of 7 Kings met");
         }
 
         var meeting = CultSchedule.current(now);

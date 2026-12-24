@@ -281,6 +281,7 @@ public final class Hotm implements Feature {
         OptionalInt tint = OptionalInt.empty();
         if (highlight && perk.state() == HotmPerk.State.DISABLED) {
             tint = OptionalInt.of(0x66FF5555);
+            text = Optional.of("off");
         } else if (perk.maxed()) {
             tint = OptionalInt.of(0x6655FF55);
         }

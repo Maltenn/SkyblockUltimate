@@ -94,8 +94,8 @@ final class GemPrices {
     String advice(Type type, Choice choice) {
         var last = advised[type.ordinal()];
         if (last == null || !last.choice.equals(choice)) {
-            last = new Advice(choice, type.label() + " → " + choice.tier().label() + " · "
-                    + format.format(choice.perRough()) + "/rough");
+            last = new Advice(choice, type.label() + " → " + choice.tier().label() + " · pays "
+                    + format.format(choice.perRough()) + " per rough gem");
             advised[type.ordinal()] = last;
         }
         return last.text;

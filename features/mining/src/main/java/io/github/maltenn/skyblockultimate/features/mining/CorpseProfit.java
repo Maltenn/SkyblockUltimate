@@ -201,7 +201,7 @@ public final class CorpseProfit implements Feature {
             if (all == 0) bucket.average().clear();
             else bucket.average().set(Math.round((tracker.total("loot." + id) - tracker.total("key_cost." + id)) / all));
         }
-        String charge = missing == 0 ? signed(-cost) : cost == 0 ? "?" : signed(-cost) + " + ?";
+        String charge = missing == 0 ? signed(-cost) : cost == 0 ? CorpseLedger.UNKNOWN : signed(-cost) + ", some unknown";
         partial.set(new Partial(Set.copyOf(session), Set.copyOf(profile)));
         // Keys nobody could buy have no cost to show, only a count.
         boolean uncharged = used > 0 && cost == 0 && missing == 0;

@@ -99,7 +99,7 @@ class MonolithsTest {
         game.ticks(10);
         assertEquals(1, notices());
         assertFalse(values.get(HUNTING).orElseThrow(), "walking past one is no hunt");
-        assertEquals(new Card("Egg", 0, 0, 0, 0, 0, 0), values.get(CARD).orElseThrow());
+        assertEquals(new Card("Dark Monolith", 0, 0, 0, 0, 0, 0), values.get(CARD).orElseThrow());
         assertEquals(1, shapes().size());
         enter("mini13B", "mining_3", "Royal Mines");
         game.ticks(10);

@@ -108,7 +108,7 @@ class MiningWeightReplayTest {
         warp("mining_3");
         powder();
         var card = values.get(WeightCard.KEY).orElseThrow();
-        assertTrue(card.score().startsWith("~"));
+        assertTrue(card.score().startsWith("at least "));
         assertTrue(MiningTest.plain(card.render(true)).contains("Open your HotM menu"));
         assertFalse(MiningTest.plain(card.render(false)).contains("Open your HotM menu"));
         var icons = new ArrayList<SlotItem>();

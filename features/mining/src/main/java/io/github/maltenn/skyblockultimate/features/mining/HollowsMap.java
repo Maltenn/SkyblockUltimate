@@ -96,7 +96,7 @@ public final class HollowsMap implements Feature {
         }
         context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> clear()));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Hollows map")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud." + ID)
                 .show(Show.WHEN_ACTIVE).activity(CELL_VALUE, HollowsLocations.KNOWN).rows(2)
                 .placement(Placement.below(Id.of("mining.area_walls"), 4))
                 .content(r -> {

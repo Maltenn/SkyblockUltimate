@@ -21,10 +21,10 @@ class HollowsShareTest {
                 null, spots, p, "").orElseThrow().hint().replacement().orElseThrow());
         assertEquals("/cc x: 512, y: 70, z: 512 | Fairy Grotto", HollowsShare.hint("/cc !ch grotto", "!ch",
                 "patcher", area, spots, p, "").orElseThrow().hint().replacement().orElseThrow());
-        assertEquals("Unknown place 'xyz'", HollowsShare.hint("!ch xyz", "!ch", "patcher",
+        assertEquals("No place called \"xyz\"", HollowsShare.hint("!ch xyz", "!ch", "patcher",
                 area, spots, p, "").orElseThrow().hint().label());
         var far = HollowsShare.hint("!ch", "!ch", "patcher", null, spots, p.add(-101, 0, 0), "").orElseThrow();
-        assertEquals("No Hollows place known here", far.hint().label());
+        assertEquals("No place found near you yet", far.hint().label());
         assertTrue(far.hint().replacement().isEmpty());
     }
 }

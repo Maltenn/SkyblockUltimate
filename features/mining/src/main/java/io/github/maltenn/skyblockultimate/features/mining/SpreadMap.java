@@ -100,7 +100,7 @@ public final class SpreadMap implements Feature {
         metal = context.own(values.publish(METAL));
         card = context.own(values.publish(CARD));
         context.own((Subscription) this::stop);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Spread map")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("hud." + ID)
                 .show(Show.WHEN_ACTIVE).activity(CARD).rows(2)
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 264))
                 .content(r -> r.get(CARD).map(SpreadMapCard::render).orElse(Element.EMPTY))

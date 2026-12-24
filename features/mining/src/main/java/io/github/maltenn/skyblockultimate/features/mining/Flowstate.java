@@ -267,7 +267,7 @@ public final class Flowstate implements Feature {
         save();
         boolean record = ended.blocks() > previous;
         if (record && previous > 0 && settings.get(BEST_ALERT) && ended.blocks() >= settings.get(BEST_FROM)) {
-            alerts.line("Best streak · " + ended.blocks(), 3);
+            alerts.line("Best Flowstate streak · " + ended.blocks() + " blocks", 3);
         }
         streak.update(null);
         left.update(null);

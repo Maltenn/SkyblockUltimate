@@ -150,7 +150,7 @@ class WishingCompassTest {
         assertEquals(1, watches);
         waitMillis(1);
         assertEquals(0, watches);
-        assertEquals("Trail lost", values.get(WishingCompass.HINT).orElseThrow());
+        assertEquals("Trail lost, use it again", values.get(WishingCompass.HINT).orElseThrow());
         use(ITEM, A, SOUTH);
         trail(A, EAST, 10);
         waitMillis(1500);
