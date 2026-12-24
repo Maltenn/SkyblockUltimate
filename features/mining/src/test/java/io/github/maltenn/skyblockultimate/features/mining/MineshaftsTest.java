@@ -127,6 +127,18 @@ class MineshaftsTest {
     }
 
     @Test
+    void aSpawnTheModDidNotSeeArmsTheStepsAgain() {
+        var steps = listen("mineshaft_pity");
+        tab(1900);
+        assertEquals(1, steps.size());
+        // Found a mineshaft while the mod was off: progress is low again without the portal line.
+        tab(100);
+        tab(1850);
+        assertEquals(2, steps.size());
+        assertEquals(List.of("title Pity 90%", "sound PING", "title Pity 90%", "sound PING"), harness.alerts());
+    }
+
+    @Test
     void profileStorageAndLore() {
         tab(600);
         later(10);

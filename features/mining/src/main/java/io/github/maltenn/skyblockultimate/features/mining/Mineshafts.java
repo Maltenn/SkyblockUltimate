@@ -273,6 +273,8 @@ public final class Mineshafts implements Feature {
             var s = model.snapshot(now);
             save(s);
             update();
+            // Lower than before: a mineshaft was found while the mod did not look.
+            highest = Math.min(highest, (long) s.percent());
             long crossed = 0;
             for (long step : steps) {
                 if (highest < step && s.percent() >= step) crossed = step;

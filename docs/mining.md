@@ -460,7 +460,7 @@ Settings under `mining.mineshaft` include `pity` (card), `pity_alert`, `pity_ste
 
 | Trigger under `mining.` | When and fields |
 | --- | --- |
-| `mineshaft_pity` | Highest new step per jump, rearmed on spawn (`progress`, `max`, `percent`) |
+| `mineshaft_pity` | Highest new step per jump, rearmed on spawn or when the progress falls (`progress`, `max`, `percent`) |
 | `mineshaft_spawned` | Portal chat in the Dwarven Mines (`progress`, `known`, `session`, `total`). Ignore progress when known is false |
 | `mineshaft_portal_closing` | Ten seconds left (`seconds`) |
 | `mineshaft_cave_in` | Entrance warning or closure (`state` of warn or closed, `seconds`) |
