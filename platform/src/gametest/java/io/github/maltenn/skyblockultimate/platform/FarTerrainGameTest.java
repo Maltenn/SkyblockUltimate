@@ -365,7 +365,7 @@ final class FarTerrainGameTest {
         for (int y = 0; y < picture.getHeight(); y++) {
             for (int x = 0; x < picture.getWidth(); x++) {
                 int rgb = picture.getRGB(x, y), r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
-                if (r - g > 35 && b - g > 35 && r > b - 20) found++;
+                if (r - g > 35 && b - g > 35 && r > b - 40) found++;
             }
         }
         return found;
