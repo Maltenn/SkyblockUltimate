@@ -600,7 +600,8 @@ What you made with commands opens as it is. Only what you change is written, and
 that the mod cannot read stay in the file. A `custom.json` that is damaged, or that was changed outside the game while it
 ran, is kept beside the new one as `custom.damaged.json` or `custom.changed.json` (then `-2`, `-3` ...), and the last good
 version comes back from `custom.json.bak`. A save that fails is tried again every 30 seconds and when the game closes.
-A condition with more than one comparison is shown as text. A widget has up
+A condition has up to four comparisons. **Add another** adds one, and you choose whether all of them or any one
+must be true. What mixes `and` with `or`, or uses `not` or brackets, is shown as text. A widget has up
 to 20 lines, and there is room for 100 widgets and 200 rules. Rules only show things to you and never send anything.
 
 The names come from the features: the build lists every value and event with its feature

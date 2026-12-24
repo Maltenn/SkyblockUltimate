@@ -593,7 +593,7 @@
   "skyblockultimate.setting.everyday.skyblock_xp.next_unlock": "Show what I unlock next",
   "skyblockultimate.feature.everyday.sounds": "Alert sounds",
   "skyblockultimate.feature.everyday.sounds.desc": "Choose, change or mute the sounds of alerts. Try them with /sbu sound.",
-  "skyblockultimate.feature.everyday.sounds.words": "custom mute volume loud quiet ding silence own file ogg annoying change",
+  "skyblockultimate.feature.everyday.sounds.words": "custom mute volume loud quiet ding silence own file mp3 ogg wav annoying change",
   "skyblockultimate.setting.everyday.sounds.mode": "Which sounds to play",
   "skyblockultimate.choice.everyday.sounds.mode.normal": "My choices",
   "skyblockultimate.choice.everyday.sounds.mode.built_in": "The mod's own",

@@ -39,11 +39,11 @@ final class RuleDraft {
     String event = "";
     /** Null while it always runs. */
     String condition;
-    /** The comparison being picked, or null while nobody changed the condition here. */
-    Condition picked;
+    /** The comparisons being picked, or null while nobody changed the condition here. */
+    Conditions picked;
     /** The condition before it was set to always, for when that was a slip. */
     String before;
-    Condition beforePicked;
+    Conditions beforePicked;
     /** By {@link #TEXTS}; empty is not used. */
     final Map<String, String> texts = new HashMap<>();
     SoundChoice sound;

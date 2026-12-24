@@ -2389,7 +2389,7 @@ rule use `routes` below.
 
 ### Files and commands
 
-Put short Ogg Vorbis or WAV clips in `.minecraft/config/skyblockultimate/sounds/`.
+Put short MP3, Ogg Vorbis or WAV clips in `.minecraft/config/skyblockultimate/sounds/`.
 Run `/sbu sound list` to rescan and see files, skips and active routes. The library accepts up to
 200 regular files of at most 4 MiB each. Links and subfolders are skipped. Use 1–64 characters
 including the extension, with ASCII letters, digits, spaces, underscores, dots, parentheses or
@@ -2417,6 +2417,10 @@ per name per session. A device failure disables file playback until restart. Sca
 changes and on misses (at most once every 30 seconds for misses). The client decodes clips in the
 background, caches up to 16 MiB and drops excess requests when busy. Nothing is sent to the server.
 
+MP3 is read by our own small decoder, a Java version of the public-domain minimp3 (Layer III, every rate
+from 8 to 48 kHz, mono and stereo). It drops the silence an encoder puts in front, so an alert starts at once.
+It matches FFmpeg to within one step on 25 test clips.
+
 ### Values and rules
 
 Use `sounds.mode`, `sounds.files`, `sounds.routes`, `sounds.route_errors` and `sounds.last`
@@ -2438,7 +2442,7 @@ Search for sounds in `/sbu settings`. All keys start with `everyday.sounds.`.
 
 ### Not verified yet
 
-On Marc's PC check Ogg and WAV loudness against both Minecraft sliders, pitch for both formats,
+On Marc's PC check MP3, Ogg and WAV loudness against both Minecraft sliders, pitch for all three formats,
 and stutter during bursts. Click through the sound picker with game sounds and files, and check that each preview stops the last.
 Confirm `entity.experience_orb.pickup` plays, an unknown id falls back
 with one chat line, and no output device disables file playback without crashing. Check the
@@ -2446,7 +2450,7 @@ readability of `/sbu sound list` and `/sbu sound play`.
 
 ### Not in this run
 
-MP3: neither Java nor Minecraft can decode it, and we add no library for it. Convert to Ogg. Game sound muting
+Game sound muting
 and replacement belong to fish-mute and performance. No repeats, positional sounds, pack sharing,
 bundled audio or audio downloads.
 

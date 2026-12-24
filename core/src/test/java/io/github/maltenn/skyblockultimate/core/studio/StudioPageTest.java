@@ -353,6 +353,35 @@ class StudioPageTest {
     }
 
     @Test
+    void twoComparisonsNeedNoTyping() {
+        content.putWidget(widget("one", "a").withShowIf(Optional.of(
+                io.github.maltenn.skyblockultimate.core.custom.Expression.parse("skyblock.purse > 5"))));
+        open(false);
+        click(page.control("another"));
+        assertEquals("compare1", focusedId());
+        assertEquals("Pick a value to compare", page.message());
+        key(Key.ENTER);
+        type("purse");
+        key(Key.ENTER);
+        assertEquals("to1", focusedId());
+        type("2m");
+        key(Key.TAB);
+        click(page.control("op1"));
+        key(Key.DOWN);
+        key(Key.DOWN);
+        key(Key.ENTER);
+        assertEquals("skyblock.purse > 5 and skyblock.purse < 2000000", content.widgets().getFirst().showIf().orElseThrow().source());
+        choose("join", 1);
+        assertEquals("skyblock.purse > 5 or skyblock.purse < 2000000", content.widgets().getFirst().showIf().orElseThrow().source());
+
+        open(false);
+        assertNull(page.control("raw"));
+        click(page.control("drop0"));
+        assertEquals("skyblock.purse < 2000000", content.widgets().getFirst().showIf().orElseThrow().source());
+        assertNull(page.control("join"));
+    }
+
+    @Test
     void lookingAroundWritesNothingAndAnEditOnlyItsOwnField() throws Exception {
         String file = """
                 {
@@ -913,7 +942,7 @@ class StudioPageTest {
     }
 
     private String focusedId() {
-        for (String id : List.of("name", "on", "when", "chat", "pattern", "event", "only", "compare", "op", "to", "yes", "raw", "texttitle", "valuetexttitle",
+        for (String id : List.of("name", "on", "when", "chat", "pattern", "event", "only", "compare", "op", "to", "yes", "compare1", "to1", "raw", "texttitle", "valuetexttitle",
                 "textline", "texttoast", "textchat", "sound", "hide", "wait", "line0", "line1", "add")) {
             if (page.control(id) != null && page.control(id) == root.focused()) return id;
         }

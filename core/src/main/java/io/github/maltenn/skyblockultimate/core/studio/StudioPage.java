@@ -673,7 +673,7 @@ public final class StudioPage extends Component {
         return rule != null ? rule.before : widget.before;
     }
 
-    private void keepCondition(String source, Condition picked) {
+    private void keepCondition(String source, Conditions picked) {
         if (rule != null) {
             rule.before = source;
             rule.beforePicked = picked;
@@ -683,11 +683,11 @@ public final class StudioPage extends Component {
         }
     }
 
-    private Condition picked() {
+    private Conditions picked() {
         return rule != null ? rule.picked : widget.picked;
     }
 
-    private void condition(String source, Condition picked) {
+    private void condition(String source, Conditions picked) {
         if (rule != null) {
             rule.condition = source;
             rule.picked = picked;
@@ -697,7 +697,7 @@ public final class StudioPage extends Component {
         }
     }
 
-    private void condition(Condition next) {
+    private void condition(Conditions next) {
         condition(next.problem().isEmpty() ? next.source() : "", next);
     }
 
@@ -705,9 +705,9 @@ public final class StudioPage extends Component {
         return fields().contains(id) ? Samples.fieldKind(id) : names.value(id).map(Entry::kind).orElse(Kind.TEXT);
     }
 
-    /** The comparison the builder shows, or empty when the condition says more than one. */
-    private Optional<Condition> simple() {
-        return picked() != null ? Optional.of(picked()) : Condition.read(condition(), this::kind);
+    /** The comparisons the builder shows, or empty when the condition says more than it can. */
+    private Optional<Conditions> simple() {
+        return picked() != null ? Optional.of(picked()) : Conditions.read(condition(), this::kind);
     }
 
     private List<Form.Row> conditionRows(String label, String source) {
@@ -721,7 +721,7 @@ public final class StudioPage extends Component {
             } else if (keptCondition() != null) {
                 condition(keptCondition(), rule != null ? rule.beforePicked : widget.beforePicked);
             } else {
-                condition(Condition.blank());
+                condition(Conditions.blank());
             }
             rebuilt();
         })), -1)));
@@ -734,40 +734,84 @@ public final class StudioPage extends Component {
             }, this::commit)), 0)));
             return rows;
         }
-        var now = simple.get();
+        for (int i = 0; i < simple.get().parts().size(); i++) rows.add(new Form.Row("", comparison(i, simple.get().parts())));
+        var more = new ArrayList<Cell>();
+        if (simple.get().parts().size() > 1) {
+            more.add(new Cell(keep("join", () -> new Segmented("Needs", List.of("all", "any"), v -> v.equals("any") ? "Any of these" : "All of these",
+                    simple.get().any() ? "any" : "all", v -> {
+                condition(simple().orElseThrow().any(v.equals("any")));
+                changed();
+                commit();
+            })), -1));
+        }
+        if (simple.get().parts().size() < Conditions.MOST) {
+            more.add(new Cell(keep("another", () -> new Button("Add another", () -> {
+                condition(simple().orElseThrow().add());
+                dropCondition();
+                build();
+                changed();
+                focus(control(part("compare", simple().orElseThrow().parts().size() - 1)));
+            })), -1));
+        }
+        if (!more.isEmpty()) rows.add(new Form.Row("", more));
+        return rows;
+    }
+
+    private static String part(String control, int at) {
+        return at == 0 ? control : control + at;
+    }
+
+    private Condition part(int at) {
+        return simple().orElseThrow().parts().get(at);
+    }
+
+    private void part(int at, Condition next) {
+        condition(simple().orElseThrow().with(at, next));
+    }
+
+    private List<Cell> comparison(int at, List<Condition> parts) {
+        var now = parts.get(at);
         var cells = new ArrayList<Cell>();
-        cells.add(new Cell(keep("compare", () -> new PickButton("Value to compare",
-                () -> simple().filter(c -> !c.value().isEmpty()).map(c -> valueName(c.value())).orElse(""), "Pick a value",
-                () -> pickValue("Compare", "Use", false, simple().map(Condition::value).orElse(""), (entry, format) -> compare(entry), null))), 0));
+        String compare = part("compare", at);
+        cells.add(new Cell(keep(compare, () -> new PickButton("Value to compare",
+                () -> simple().map(c -> c.parts().get(at)).filter(c -> !c.value().isEmpty()).map(c -> valueName(c.value())).orElse(""), "Pick a value",
+                () -> pickValue("Compare", "Use", false, part(at).value(), (entry, format) -> compare(at, entry), control(compare)))), 0));
         if (now.kind() == Kind.YESNO) {
-            cells.add(new Cell(keep("yes", () -> new Segmented("Is", List.of("true", "false"), v -> v.equals("true") ? "Yes" : "No",
+            cells.add(new Cell(keep(part("yes", at), () -> new Segmented("Is", List.of("true", "false"), v -> v.equals("true") ? "Yes" : "No",
                     now.to().equals("false") ? "false" : "true", v -> {
-                condition(simple().orElseThrow().to(v));
+                part(at, part(at).to(v));
                 changed();
                 commit();
             })), -1));
         } else {
-            cells.add(new Cell(keep("op", () -> new Dropdown("How to compare", Condition.ops(now.kind()), Condition::words, now.op(), v -> {
-                condition(simple().orElseThrow().op(v));
+            cells.add(new Cell(keep(part("op", at), () -> new Dropdown("How to compare", Condition.ops(now.kind()), Condition::words, now.op(), v -> {
+                part(at, part(at).op(v));
                 changed();
                 commit();
             }, true)), 74));
-            cells.add(new Cell(keep("to", () -> new PlainField("Compare with", now.kind() == Kind.TEXT ? "Text" : now.kind() == Kind.TIME ? "Such as 5m" : "Number", now.to(), 200, text -> {
-                condition(simple().orElseThrow().to(text));
+            cells.add(new Cell(keep(part("to", at), () -> new PlainField("Compare with", now.kind() == Kind.TEXT ? "Text" : now.kind() == Kind.TIME ? "Such as 5m" : "Number", now.to(), 200, text -> {
+                part(at, part(at).to(text));
                 changed();
             }, this::commit)), 72));
         }
-        rows.add(new Form.Row("", cells));
-        return rows;
+        if (parts.size() > 1) {
+            cells.add(new Cell(keep("drop" + at, () -> new CrossButton("Remove this comparison", () -> {
+                condition(simple().orElseThrow().without(at));
+                dropCondition();
+                rebuilt();
+                focus(control(part("compare", Math.min(at, simple().orElseThrow().parts().size() - 1))));
+            })), 14));
+        }
+        return cells;
     }
 
     private void dropCondition() {
-        List.of("compare", "op", "to", "yes", "raw").forEach(controls::remove);
+        controls.keySet().removeIf(k -> k.matches("(compare|op|to|yes|drop)\\d*|raw|join|another"));
     }
 
-    private void compare(Entry entry) {
+    private void compare(int at, Entry entry) {
         // Taken again: what it is compared with stays.
-        if (simple().filter(c -> c.value().equals(entry.id()) && c.kind() == entry.kind()).isPresent()) return;
+        if (part(at).value().equals(entry.id()) && part(at).kind() == entry.kind()) return;
         Object now = now(entry);
         String to = switch (entry.kind()) {
             case YESNO -> "true";
@@ -776,9 +820,9 @@ public final class StudioPage extends Component {
             case NUMBER, TIME -> "";
         };
         dropCondition();
-        condition(new Condition(entry.id(), entry.kind(), Condition.ops(entry.kind()).getFirst(), to));
+        part(at, new Condition(entry.id(), entry.kind(), Condition.ops(entry.kind()).getFirst(), to));
         rebuilt();
-        focus(control(entry.kind() == Kind.YESNO ? "yes" : "to"));
+        focus(control(part(entry.kind() == Kind.YESNO ? "yes" : "to", at)));
     }
 
     private List<Form.Row> ruleRows() {
