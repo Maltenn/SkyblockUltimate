@@ -149,6 +149,9 @@ Read the last one before picking up anything the other side started.
   10 ticks, also while the player stands still: ways load in the background. Rebuild the data with `tools/world/build_ways.py`.
   A guide with several places to choose from uses `collect/Lead` in `features/world`, which holds one place on a detour (Fairy Souls, relics and Enigma Souls, PR #1303).
   It visits them in a round by walking distance (experimental `WalkedPaths.round()`, PR #1307). Ways do not avoid guards or other dangers: never call one safe.
+- **Places known from the first visit (PR #1311, 2026-12-24):** `/sbu area` leads to 878 named areas, houses, NPCs and shops on 15 islands (`tools/world/build_areas.py`);
+  critters, honeyhives, Hideyho (`tools/foraging`) and Glacite gems start with SkyHanni-REPO's places. **Gem to farm** (`mining.tunnel_gems.gem`) takes the line from the commission route.
+  Bundled places wait until the player shows interest (a sighting, a loot, a command) and are never saved or counted as the player's own.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
