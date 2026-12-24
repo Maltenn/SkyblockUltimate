@@ -101,7 +101,7 @@ The preference covers pickups, rare drops, Ghosts, Slayer drops and RNG, sack me
 and pins, storage previews, item and menu values, experiment rewards, Croesus lore estimates and
 visitor rewards including Brass exchange proceeds. Farming income, Crop Fever, pest profit and
 minion coins per hour follow it while their own price setting is `auto` (the default). So do Gemstone
-profit, Wood rates with Tree gifts, the Hunting Box and the Shard tracker. Fishing and treasure catches
+profit, the Wood tracker with Tree gifts, the Hunting Box and the Shard tracker. Fishing and treasure catches
 and corpse, Nucleus and excavation loot have no price setting and always follow it. Neither has the trophy fish
 advice: with NPC prices it never says to sell a fish on the Auction House. NPC values use the sell price times quantity
 without upgrade parts. Missing prices show as unknown or are omitted from totals. Recorded drops

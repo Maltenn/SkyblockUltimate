@@ -3064,7 +3064,7 @@ time. No game text, equipment guesses or server requests are involved.
 **Fights** starts hidden: add it in the HUD editor, below Rare. It covers every rarity across SkyBlock except
 Dungeons and Kuudra. It shows health, percent when the maximum is known, and seconds since first damage.
 Your most recently damaged creature gets the meter. Before any hit, the nearest of yours gets
-it. Other players' creatures appear last with an “other” label if enabled. The card hides when
+it. Other players' creatures appear last with an “other player” label if enabled. The card hides when
 there are no rows and no kills this session. All feedback is local. Nothing is sent or clicked.
 
 Your catch line claims the nearest new matching body within 12 blocks of you and 1.5 seconds,
@@ -3307,7 +3307,7 @@ fishing nearby. Confirm the personal cap and notice wording, lobby cap and wheth
 times vary by species. Check whether every kill shows zero health or a `MobDied` event before
 disappearing and whether area weapons end every track within the three-second grace period.
 
-### Fishing panel (`features/fishing`, feature `fishing.tracker`, #119)
+### Fishing card (`features/fishing`, feature `fishing.tracker`, #119)
 
 - HUD widget **Fishing** (shows while you fish, hides 3 minutes after the last catch; no title
   and no bobber timer, which the game shows over the bobber): `Caught 148  412/h` and
@@ -3383,7 +3383,7 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
   compare NPC with median lowest BIN over one day, falling back to the three-day median.
   Missing prices contribute nothing. Direct coin catches count at face value.
 - On Ironman, Stranded and Bingo ([Item values](prices.md#item-values-pricesvaluation)) a catch counts at its
-  NPC price. `~` marks a total that misses catches without one, also per fishing area, and
+  NPC price. `+` marks a total that misses catches without one, also per fishing area, and
   `fishing.profit_unpriced` counts them. Earlier catches keep their value.
 - The `fishing_profit` tracker keeps lifetime totals per profile and session amounts until
   restart, profile switch or `/sbu tracker reset fishing_profit`. Reset preserves lifetime
@@ -3463,7 +3463,7 @@ The profile tracker seeds known counters from `trophy_fish` once (`seeded=v1`), 
 shared catch messages independently. Odger replaces each complete four-tier row, even downward.
 Incomplete rows and grey dye leave history intact. A successful read records `synced_at` in
 epoch milliseconds. A conflicting reward count takes precedence on the card for that rank
-and shows **Check Odger**. Opening rewards alone does not refresh the collection timestamp.
+and shows **Odger counts differently**. Opening rewards alone does not refresh the collection timestamp.
 
 **Move bait and AH sales to storage before filleting.** Collection credit survives removing
 the item. Odger may consume the entire inventory of trophies. Keep Obfuscated 1 or 2 while
@@ -3549,7 +3549,7 @@ records the sync time, and the first change fires a sync event.
 
 Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `item_fallback` and
 `menu_panel` default on, `new_tier_alert` off. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
-`(#1 · new)` or `(#3 · dup)`. `compact` also hides duplicate Bronze lines from display while
+`(#1 · new)` or `(#3 · duplicate)`. `compact` also hides duplicate Bronze lines from display while
 readers still count them. `off` keeps the original line.
 
 #### Values and triggers
@@ -8010,12 +8010,12 @@ swapping lobbies or restarting does not end a run. All messages stay on your cli
 | --- | --- | --- |
 | Double Hook | Consecutive Double Hooks among your sea creature catches. A single ends it. Puddle Jumper is ignored because it cannot double. | `fishing.double_hook_streak`, `fishing.double_hook_best` |
 | Treasure | Consecutive treasure, junk or MUSICAL catches. Plain fish, sea creatures and trophy fish break the run. | `fishing.treasure_catch_streak`, `fishing.treasure_catch_best` |
-| Great+ | GREAT or OUTSTANDING, including junk. GOOD or MUSICAL ends it. | `fishing.great_streak`, `fishing.great_best` |
+| Great or better | GREAT or OUTSTANDING, including junk. GOOD or MUSICAL ends it. | `fishing.great_streak`, `fishing.great_best` |
 | Outstanding | OUTSTANDING, including junk. GREAT, GOOD or MUSICAL ends it. | `fishing.outstanding_streak`, `fishing.outstanding_best` |
 | Sharks | All sharks in one festival. A Double Hook adds two regardless of the species card setting. | `fishing.festival_sharks`, `fishing.festival_sharks_best` |
 | Great White | Great White Sharks in one festival, also counting doubles as two. | `fishing.festival_great_whites`, `fishing.festival_great_whites_best` |
 
-Great+ and Outstanding compare only treasures, junk and MUSICAL catches. Other catches
+Great or better and Outstanding compare only treasures, junk and MUSICAL catches. Other catches
 leave both alone. The Treasure card's `fishing.treasure_streak` and
 `fishing.treasure_best_streak` still count reels, so an empty reel breaks that streak.
 Records counts catches. It combines lines and reels within one second of the first signal,
@@ -8188,7 +8188,7 @@ interval. Check whether servers share a volcano. We assume each has its own.
 Eruption forecasts, levels or danger colours,
 particles, sharing and Trophy Fish Chance.
 
-## Trophy spots (`fishing.trophy_spots`)
+## Trophy Fish spots (`fishing.trophy_spots`)
 
 On the Crimson Isle, hold a lava rod or land your bobber in lava. The markers
 stay for ten seconds after both signals stop so you can switch weapons.
