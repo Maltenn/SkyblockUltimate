@@ -57,7 +57,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
 | `mining.commission_target` | Dwarven Mines, Crystal Hollows, mineshafts | Outlines matching mobs with progress labels and names the next mob or block on the Mining card |
 | `mining.powder` | same | Reads `Powders`. Counts only gains, so spending powder in the Heart of the Mountain does not drop the rate. Tracker `powder` |
-| `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell). Slots are saved per profile, so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor |
+| `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell), also when the same short item starts again right away. Slots are saved per profile, so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor |
 | `mining.hotm` | every island | Perk levels, states and available tokens in `/hotm` |
 | `mining.hotm_cost` | every island | Powder spent, planned upgrades, affordability and reset preview |
 | `mining.sky_mall` | every island | Today's Sky Mall buff, rotation countdown and alerts for selected rolls |
@@ -602,7 +602,8 @@ Each type uses Rough equivalents (1 Rough, 80 per Flawed, 6,400 per Fine, 512,00
 so moving stacks or crafting leaves income unchanged. A sack withdrawal offsets inventory income
 in either order within 60 seconds. Deposits cancel against recent inventory losses. Selling alone
 never reduces earnings. Matching uses quantities by gem, so unrelated movements of the same gem
-inside that minute can look like transfers. Travel keeps session counts and clears local history.
+inside that minute can look like transfers. Gems that come out of a menu (Bazaar, Ender Chest, backpack, sack)
+are never counted: what is new in the first inventory reading after one was bought or taken out, not mined. Travel keeps session counts and clears local history.
 
 Under `mining.gem_profit`, `price_source` defaults to `auto`: Bazaar instant sell, or NPC where only
 [NPC prices count](prices.md#item-values-pricesvaluation). Choose `insta_sell`, `sell_order` (instant buy
