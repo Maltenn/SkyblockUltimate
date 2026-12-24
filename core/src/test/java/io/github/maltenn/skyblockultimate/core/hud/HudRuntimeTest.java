@@ -752,4 +752,42 @@ class HudRuntimeTest {
         run(moving, clock, space, 300);
         assertTrue(moving.onScreen(tracker.id()), "a real gain wakes it");
     }
+
+    /** Defaults hang on other cards, also on ones of an island the player is not on or that are switched off. */
+    @Test
+    void aCardUnderOneThatIsAwayStaysInItsColumn() {
+        Id top = Id.of("test.top");
+        Id gone = Id.of("test.gone");
+        Id under = Id.of("test.under");
+        hud.add(text(top, Placement.screen(Anchor.TOP_LEFT, 8, 8)).build());
+        var handle = hud.add(text(gone, Placement.below(top, 4)).build());
+        hud.add(text(under, Placement.below(gone, 4)).build());
+        frame(null);
+        io.github.maltenn.skyblockultimate.api.ui.Rect first = hud.drawnRects().get(top);
+        assertEquals(first.bottom() + 2 * 4 + first.height(), hud.drawnRects().get(under).y());
+        handle.close();
+        frame(null);
+        assertEquals(8, hud.drawnRects().get(under).x());
+        assertEquals(first.bottom() + 4, hud.drawnRects().get(under).y());
+        layout.put(null, gone, WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 90, 40)));
+        frame(null);
+        assertEquals(90, hud.drawnRects().get(under).x(), "it hangs on where the player put that card");
+    }
+
+    @Test
+    void aCardUnderOneThatTakesTurnsHangsUnderTheSharedPlace() {
+        Id place = Id.of("test.run");
+        Id under = Id.of("test.under");
+        hud.add(text(place, Placement.screen(Anchor.TOP_LEFT, 8, 8)).build());
+        hud.add(text(Id.of("test.boss"), Placement.screen(Anchor.TOP_LEFT, 8, 8)).takesTurns("test.run", 9).build());
+        hud.add(text(under, Placement.below(Id.of("test.boss"), 4)).build());
+        frame(null);
+        assertEquals(8 + hud.drawnRects().get(under).height() + 4, hud.drawnRects().get(under).y());
+        assertEquals(8, hud.drawnRects().get(under).x());
+    }
+
+    private static HudWidget.Builder text(Id id, Placement at) {
+        return HudWidget.builder(id.value()).placement(at).show(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS)
+                .content(v -> Element.text("Card"));
+    }
 }

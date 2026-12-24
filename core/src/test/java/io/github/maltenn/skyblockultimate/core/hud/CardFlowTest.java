@@ -63,6 +63,14 @@ class CardFlowTest {
     }
 
     @Test
+    void aHiddenCardInBetweenDoesNotChangeTheSide() {
+        card(A, 60, 20, Placement.screen(Anchor.TOP_RIGHT, -4, 4));
+        card(B, 0, 0, Placement.below(A, 4));
+        card(C, 40, 20, Placement.below(B, 4));
+        assertEquals(396, settle(Set.of(A, B, C), Set.of()).get(C).right());
+    }
+
+    @Test
     void aStackThatFitsNowhereInOnePieceIsPlacedCardByCard() {
         card(C, 400, 40, Placement.screen(Anchor.TOP_LEFT, 0, 0));
         card(A, 190, 40, Placement.screen(Anchor.TOP_LEFT, 4, 4));

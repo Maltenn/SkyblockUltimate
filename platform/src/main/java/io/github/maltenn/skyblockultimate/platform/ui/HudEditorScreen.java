@@ -318,7 +318,13 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                 }
             }
             case SCALE -> chrome.editScale(button);
-            case LOCK -> editor.toggleShow();
+            case LOCK -> {
+                if (button.target() != null) {
+                    editor.toggleShow(button.target());
+                } else {
+                    editor.toggleShow();
+                }
+            }
             case POSITION -> editor.toggleLocked();
             case BACK -> chrome.closeCard();
             case FEATURE -> toggleFeature(button.target());

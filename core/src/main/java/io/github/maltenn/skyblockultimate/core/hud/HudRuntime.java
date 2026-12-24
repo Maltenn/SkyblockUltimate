@@ -193,7 +193,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         slot.visibility = visibility;
         slots.put(widget.id(), slot);
         if (!widget.system()) {
-            known.put(widget.id(), new Known(widget.id(), widget.settings(), widget.shownByDefault(),
+            known.put(widget.id(), new Known(widget.id(), widget.place(), widget.settings(), widget.shownByDefault(),
                     defaultLayout(widget)));
         }
         order.add(slot);
@@ -788,6 +788,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 hidden.add(place);
             }
         }
+        StandIns away = StandIns.of(sizes, id -> entries.get(id).placement(), this, id -> placed(id, context));
+        away.placements().forEach((id, placement) -> {
+            entries.put(id, WidgetLayout.of(placement));
+            sizes.put(id, Size.ZERO);
+            hidden.add(id);
+        });
         stretchStacks(at, entries, hidden, sizes);
         // An idle card keeps its fade but takes no space, so the cards under it move up (round 4).
         Set<Id> asleep = new HashSet<>(hidden);
@@ -811,7 +817,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     free.add(id);
                 }
             });
-            CardFlow.settle(rects, List.copyOf(sizes.keySet()), id -> entries.get(id).placement(), free, loose,
+            free.addAll(away.untouched());
+            CardFlow.settle(rects, away.order(), id -> entries.get(id).placement(), free, loose,
                     keepClear.stream().map(vanilla::get).filter(Objects::nonNull).toList(), screen);
         }
         if (focus != null) {
@@ -956,6 +963,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         });
     }
 
+    /** Where the player put a card that is not here now, if anywhere. */
+    private Optional<WidgetLayout> placed(Id id, Id context) {
+        return held ? layout.effectiveHeld(id, context, replaceHeld) : layout.effective(id, context);
+    }
+
     /** Applies the user's style changes on top of the widget's own element tree. */
     static Element styled(Element content, WidgetStyle style) {
         if (style.isEmpty() || content instanceof Element.Empty) {
@@ -985,7 +997,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     /** A card that was added this session: who owns it and how it starts. */
-    record Known(Id id, Id feature, boolean shownByDefault, WidgetLayout layout) {
+    record Known(Id id, Id place, Id feature, boolean shownByDefault, WidgetLayout layout) {
     }
 
     /** The one card of a feature: the one with its id, else its only one. */
@@ -1031,12 +1043,20 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     @Override
     public Placement defaultPlacement(Id widget) {
-        return slot(widget).widget.defaultPlacement();
+        return defaultLayout(widget).placement();
+    }
+
+    @Override
+    public Optional<Away> away(Id widget) {
+        return Optional.ofNullable(known.get(widget)).map(card -> new Away(card.place(), card.layout().placement()));
     }
 
     @Override
     public WidgetLayout defaultLayout(Id widget) {
-        return defaultLayout(slot(widget).widget);
+        WidgetLayout own = defaultLayout(slot(widget).widget);
+        // A place whose own card is away: where that card starts, not where the one with the turn would.
+        return slots.containsKey(widget) || !known.containsKey(widget) ? own
+                : own.withPlacement(known.get(widget).layout().placement());
     }
 
     private WidgetLayout defaultLayout(HudWidget widget) {

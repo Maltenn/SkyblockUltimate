@@ -48,6 +48,21 @@ public final class Snapper {
         }
     }
 
+    /** How another candidate meets the moving rectangle after the same movement, or {@code null}. */
+    private static Match same(Rect moving, Candidate c, float by, boolean onX) {
+        if (c.target() instanceof Placement.Target.Screen) {
+            return null;
+        }
+        for (float[] pair : PAIRS) {
+            float d = onX ? c.rect().x() + pair[1] * c.rect().width() - (moving.x() + pair[0] * moving.width())
+                    : c.rect().y() + pair[1] * c.rect().height() - (moving.y() + pair[0] * moving.height());
+            if (Math.abs(d - by) < 0.01f) {
+                return new Match(c, pair[0], pair[1]);
+            }
+        }
+        return null;
+    }
+
     public static Result snap(Rect moving, List<Candidate> candidates, float threshold) {
         Match bestX = null;
         float bestDx = 0;
@@ -66,6 +81,13 @@ public final class Snapper {
                     bestDy = dy;
                 }
             }
+        }
+        if (bestX != null && bestY != null && bestX.candidate() != bestY.candidate()) {
+            // Cards of one column share their edges: the one the card lands under counts, not the first of them.
+            Match x = same(moving, bestY.candidate(), bestDx, true);
+            Match y = x == null ? same(moving, bestX.candidate(), bestDy, false) : null;
+            bestX = x != null ? x : bestX;
+            bestY = y != null ? y : bestY;
         }
         Rect moved = moving.translate(bestDx, bestDy);
         List<Guide> guides = new ArrayList<>(2);
