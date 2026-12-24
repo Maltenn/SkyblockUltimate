@@ -150,6 +150,47 @@ class GoldorTasksTest {
         assertSame(Element.EMPTY, content(values));
     }
 
+    private Facts.SeenEntity tag(int id, String text, int x, int y, int z) {
+        return new Facts.SeenEntity(id, Facts.SeenEntity.NAME_TAG, text, x, y, z, .5, 1);
+    }
+
+    private void see(Facts.SeenEntity... tags) {
+        game.accept(new Facts.Entities("Me", 100, 113, 80, List.of(tags)));
+    }
+
+    @Test
+    void namesTheOpenTasksOfTheSection(@TempDir Path dir) {
+        setup(dir, false);
+        chat(START);
+        var first = tag(1, "Inactive Terminal", 110, 115, 73);
+        var third = tag(2, "Inactive Terminal", 90, 114, 92);
+        // Section 2's first terminal and a device nobody listed.
+        var later = tag(3, "Inactive Terminal", 68, 110, 121);
+        see(later);
+        assertTrue(values.get(NEAREST).isEmpty(), "not to be done yet");
+        assertEquals("S2 Terminal 1", ((Shape.Label) game.services().worldShapes().shapes().getLast()).text());
+        see(first, third, later);
+        assertEquals("Terminal 1", values.get(NEAREST_NAME).orElseThrow());
+        assertEquals("terminal", values.get(NEAREST).orElseThrow());
+        assertTrue(card().contains("0/4 · open 1 3"), card());
+        for (int i = 1; i <= 3; i++) chat("Bob activated a terminal! (" + i + "/7)");
+        chat("Bob activated a lever! (4/7)");
+        chat("Bob activated a lever! (5/7)");
+        see(third, later);
+        chat("Bob completed a device! (6/7)");
+        assertEquals("Terminal 3", events.get("last_task").getFirst().get("task"));
+        assertEquals("Last: terminal 3", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        see(later);
+        chat("Bob activated a terminal! (7/7)");
+        chat("The gate has been destroyed!");
+        assertEquals("Terminal 1", values.get(NEAREST_NAME).orElseThrow());
+        assertEquals("Terminal 1", ((Shape.Label) game.services().worldShapes().shapes().getLast()).text());
+        assertFalse(((Shape.Label) game.services().worldShapes().shapes().getLast()).throughWalls());
+        chat(CORE);
+        clear();
+        assertTrue(values.get(NEAREST_NAME).isEmpty());
+    }
+
     @Test
     void scopeAndResets(@TempDir Path dir) {
         setup(dir, false);

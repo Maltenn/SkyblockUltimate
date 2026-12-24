@@ -53,7 +53,7 @@ Inputs under `dungeon.` are `stage`, `seconds`, `floor`, `blood_done`, `key_step
 `wither_keys`, `blood_key`, `nearest_door`, `nearest_door_distance`, `blood_phase`,
 `blood_left`, `puzzles_open`, `puzzles_open_names`, `score`, `rank`, `secrets_needed`,
 `crypts`, `mimic`, `prince_killed`, `team_my_class`, `team_dead`, `map_roster`,
-`p3_state`, `p3_nearest`, `p3_nearest_distance`, `p3_gate`, `dragon_priority`,
+`p3_state`, `p3_nearest`, `p3_nearest_name`, `p3_nearest_distance`, `p3_gate`, `dragon_priority`,
 `relic_current`, `livid_color`, `chest_best` and `chest_best_profit`. The snapshot also
 includes optional `map_unopened`, `map_blood_open`, `map_room` and `map_room_state`.
 No routing or per-secret hints yet.
@@ -2563,6 +2563,14 @@ floating names. The nearest row shows the closest one and its distance, even if
 that kind's marks are off. A missing name within 40 blocks drops immediately.
 Farther away it expires after 30 seconds without a sighting.
 
+Terminals have the numbers of [Skyblocker](https://github.com/SkyblockerMod/Skyblocker)'s list (LGPL-3.0-or-later, commit
+`a82a6ab4`, `goldor_tasks.csv`, built by `tools/dungeons/build_places.py`): 29 places by section. A place only
+names a task whose own floating name we see within five blocks of it. Nothing is marked or listed from the table alone. So the card says
+**Terminals 2/4 · open 1 3** and **Nearest: Terminal 3 14 m**, the last call says “Last: terminal 3”, and a mark of another section
+reads “S2 Terminal 1” and is never the nearest. Levers and devices have no number. A name at an unknown place keeps
+its plain kind. The list was added by a Skyblocker contributor in their pull request 934 with no other source named.
+The places were not checked in the game by us.
+
 Joining late shows `?` until a total of eight identifies section 2. A full
 counter waits for the gate, unless it broke early or this is section 4.
 A falling counter or a repeated non-device count suggests a missed boundary.
@@ -2575,11 +2583,11 @@ line. At the Core, marks disappear and the tally stays for eight seconds.
 
 Under `dungeon.p3_`, use `section` (absent if unknown), `done`, `total`, `left`,
 `terminals_left`, `levers_left`, `device_done`, `gate` (closed, destroyed, none),
-`state` (working, waiting_gate, done), and optional `nearest` and `nearest_distance`.
+`state` (working, waiting_gate, done), and optional `nearest` (the kind), `nearest_name` (such as `Terminal 3`) and `nearest_distance`.
 All withdraw at the Core. Triggers use the same prefix and section zero means unknown.
 
 - `task_done` carries kind, player, by_you, early, section, done and total.
-- `last_task` carries section and kind (possibly unknown).
+- `last_task` carries section, kind (possibly unknown) and task (`Terminal 3`, or empty when we cannot tell).
 - `gate_destroyed` carries section and early.
 - `section_done` carries section, terminals, levers, device, unassigned and mine.
 - `phase_done` carries tasks and mine for the whole phase.
@@ -2594,12 +2602,12 @@ Enabled by default. Under `dungeons.terminal_hud`, `hud`, `tally`, `nearest`, `m
 
 Record the three open names, their finished text, range and whether later names
 exist from the start. Check both gate lines (automatic and player break), the
-wiki's five-second delay, early-device and next-section counters, totals of
+wiki's five-second delay, that every name is within five blocks of its place, early-device and next-section counters, totals of
 7, 8, 7, 7 and the local name when nicked.
 
 ### Not in this run
 
-No through-wall marks, beams, fixed places, numbered terminals, player positions,
+No through-wall marks, beams, marks from the table without a name seen, player positions,
 Melody tracking, party messages, hidden names, changed titles or sounds, gate
 countdown or API changes. Times and the separate early-device issue in
 `TermSections` stay with `dungeons.term_times`.
