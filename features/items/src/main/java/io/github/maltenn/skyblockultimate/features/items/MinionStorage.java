@@ -54,6 +54,8 @@ public final class MinionStorage implements Feature {
     public static final Setting<Boolean> FULL_ALERT = Setting.toggle(PREFIX + "full_alert", false);
 
     static final ValueKey<Double> XP = ValueKey.of("items.minion_storage_xp", Double.class);
+    /** With the table's share, so apart from what was learned: a rule on the learned XP never fires on a guess. */
+    static final ValueKey<Double> ESTIMATE = ValueKey.of("items.minion_storage_xp_estimate", Double.class);
     static final ValueKey<String> SKILL = ValueKey.of("items.minion_storage_skill", String.class);
     static final ValueKey<Boolean> KNOWN = ValueKey.of("items.minion_storage_known", Boolean.class);
     static final ValueKey<Double> ACTIONS = ValueKey.of("items.minion_actions_per_hour", Double.class);
@@ -62,6 +64,9 @@ public final class MinionStorage implements Feature {
     static final ValueKey<Long> MINUTES = ValueKey.of("items.minion_full_in_minutes", Long.class);
     static final ValueKey<Long> LEARNED = ValueKey.of("items.minion_xp_rates_learned", Long.class);
     static final ValueKey<Boolean> TURBO = ValueKey.of("mayor.perk.turbo_minions.active", Boolean.class);
+    static final ValueKey<Boolean> MOAR_SKILLZ = ValueKey.of("mayor.perk.moar_skillz.active", Boolean.class);
+    /** Derpy's perk gives 50% more skill XP (docs/game/islands-events-mayors.md). */
+    private static final double SKILLZ = 1.5;
     private static final Id LEARN_EVENT = Id.of("items.minion_xp_learned");
     private static final Id FULL_EVENT = Id.of("items.minion_storage_full");
 
@@ -71,7 +76,7 @@ public final class MinionStorage implements Feature {
     private final XpRates rates = new XpRates();
     private static final AcrossWarps<Set<String>> ANNOUNCED = new AcrossWarps<>(HashSet::new);
     private Set<String> announced = new HashSet<>();
-    private ValuePublisher<Double> xp, actions, items, coins;
+    private ValuePublisher<Double> xp, estimated, actions, items, coins;
     private ValuePublisher<Long> minutes, learned;
     private ValuePublisher<String> skill;
     private ValuePublisher<Boolean> known;
@@ -109,6 +114,7 @@ public final class MinionStorage implements Feature {
         clock = context.service(InstantSource.class);
         panels = context.service(MenuPanels.class);
         xp = context.own(values.publish(XP));
+        estimated = context.own(values.publish(ESTIMATE));
         skill = context.own(values.publish(SKILL));
         known = context.own(values.publish(KNOWN));
         actions = context.own(values.publish(ACTIONS));
@@ -126,9 +132,11 @@ public final class MinionStorage implements Feature {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
-        context.own(values.observe(TURBO, ignored -> {
-            if (menu != null) refresh();
-        }));
+        for (var perk : List.of(TURBO, MOAR_SKILLZ)) {
+            context.own(values.observe(perk, ignored -> {
+                if (menu != null) refresh();
+            }));
+        }
         context.on(PricesUpdated.class, ignored -> {
             if (menu != null) refresh();
         });
@@ -173,6 +181,17 @@ public final class MinionStorage implements Feature {
             forms.clear();
         }
         return forms.computeIfAbsent(id, item -> RawForm.of(recipes, item));
+    }
+
+    /** From the player's own collections, and 0 for what gives no XP. */
+    private Optional<XpRates.Rate> learnedRate(String id) {
+        return rates.rate(id, this::form).or(() -> MinionXpTable.find(id).filter(r -> r.xpPerItem() == 0));
+    }
+
+    /** The player's own rate, else the table's. */
+    private Optional<XpRates.Rate> rate(String id) {
+        return learnedRate(id).or(() -> MinionXpTable.find(id).map(r -> values.get(MOAR_SKILLZ).orElse(false)
+                ? new XpRates.Rate(r.skill(), r.xpPerItem() * SKILLZ, r.samples()) : r));
     }
 
     private boolean home() {
@@ -232,7 +251,7 @@ public final class MinionStorage implements Feature {
 
     private void refreshChest() {
         if (settings.get(PANEL)) {
-            show(MinionStorageCard.chest(chest, rates.estimate(chest.stored(), this::form)));
+            show(MinionStorageCard.chest(chest, XpRates.estimateWith(chest.stored(), this::rate)));
         }
         hover(item -> item.skyblockId().filter(id -> !id.isBlank()));
     }
@@ -244,7 +263,7 @@ public final class MinionStorage implements Feature {
     private void hover(Function<MenuItem, Optional<String>> stack) {
         if (!settings.get(HOVER)) return;
         hover = panels.addHover(owner, (view, item, shift) -> view.equals(menu)
-                ? stack.apply(item).map(id -> MinionStorageCard.hover(item, rates.rate(id, this::form)))
+                ? stack.apply(item).map(id -> MinionStorageCard.hover(item, rate(id)))
                         .orElse(Element.EMPTY) : Element.EMPTY);
     }
 
@@ -254,10 +273,21 @@ public final class MinionStorage implements Feature {
         panel = hover = null;
     }
 
+    private static void publish(ValuePublisher<Double> value, XpRates.Estimate xp) {
+        if (xp.totals().isEmpty()) value.clear();
+        else value.set(xp.total());
+    }
+
+    /** One item cannot stand for what an Inferno Minion makes, so only a learned rate shows there. */
+    private boolean hourly(XpRates.Rate rate) {
+        return settings.get(XP_RATE) && rate.xpPerItem() > 0
+                && !(rate.base() && reading.name().equals("Inferno Minion"));
+    }
+
     private void refresh() {
         closeCards();
         if (reading == null) {
-            for (var publisher : List.of(xp, skill, known, actions, items, coins, minutes)) publisher.clear();
+            for (var publisher : List.of(xp, estimated, skill, known, actions, items, coins, minutes)) publisher.clear();
             if (chest != null) refreshChest();
             return;
         }
@@ -280,12 +310,14 @@ public final class MinionStorage implements Feature {
         var beside = chests.own(now);
         var stored = new HashMap<>(reading.stored());
         beside.ifPresent(c -> c.stored().forEach((id, count) -> stored.merge(id, count, Long::sum)));
-        var estimate = rates.estimate(stored, this::form);
-        var mainRate = main.flatMap(id -> rates.rate(id, this::form));
-        known.set(!stored.isEmpty() && estimate.exact() && !chests.unread(now));
-        if (estimate.totals().isEmpty()) xp.clear();
-        else xp.set(estimate.total());
-        mainRate.map(XpRates.Rate::skill).or(() -> MinionSkills.skillOf(reading.name()))
+        var estimate = XpRates.estimateWith(stored, this::rate);
+        var own = XpRates.estimateWith(stored, this::learnedRate);
+        var mainRate = main.flatMap(this::rate);
+        known.set(!own.totals().isEmpty() && own.exact() && !chests.unread(now));
+        publish(xp, own);
+        publish(estimated, estimate);
+        mainRate.filter(r -> !r.base()).map(XpRates.Rate::skill).or(() -> MinionSkills.skillOf(reading.name()))
+                .or(() -> mainRate.map(XpRates.Rate::skill))
                 .or(() -> estimate.totals().keySet().stream().sorted().findFirst())
                 .ifPresentOrElse(skill::set, skill::clear);
         if (output.actionsPerHour() > 0) {
@@ -301,9 +333,10 @@ public final class MinionStorage implements Feature {
         else minutes.clear();
 
         if (settings.get(PANEL)) {
-            show(MinionStorageCard.panel(shown, estimate, output, mainRate.filter(r -> settings.get(XP_RATE)), units,
+            show(MinionStorageCard.panel(shown, estimate, output, mainRate.filter(this::hourly), units,
                     turbo, new MinionStorageCard.Around(product.filter(id -> stored.isEmpty())
-                            .map(id -> ShoppingListBook.name(prices, id)), plain, beside, chests.unread(now))));
+                            .map(id -> ShoppingListBook.name(prices, id)), plain, beside, chests.unread(now),
+                            mainRate.isEmpty())));
         }
         hover(MinionStorageReading::storageId);
         if (reading.full()) {

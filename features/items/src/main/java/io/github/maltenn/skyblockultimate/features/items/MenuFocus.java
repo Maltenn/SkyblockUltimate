@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -70,7 +71,8 @@ public final class MenuFocus implements Feature {
         this.prices = prices;
     }
 
-    record Market(Prices prices) implements PriceFacts {
+    /** @param upgrades null without an item list */
+    record Market(Prices prices, ItemUpgrades upgrades) implements PriceFacts {
         @Override public boolean loaded() {
             return prices.bazaarUpdated().isPresent();
         }
@@ -96,6 +98,10 @@ public final class MenuFocus implements Feature {
             return prices.npcSell(id);
         }
 
+        @Override public boolean salvages(String id) {
+            return upgrades != null && !upgrades.salvages(id).isEmpty();
+        }
+
         @Override public OptionalDouble motes(String id) {
             return prices.motesSell(id);
         }
@@ -110,7 +116,7 @@ public final class MenuFocus implements Feature {
         settings = context.service(Settings.class);
         state = context.service(SkyblockState.class);
         values = context.service(Values.class);
-        if (prices == null) prices = new Market(context.service(Prices.class));
+        if (prices == null) prices = new Market(context.service(Prices.class), ItemValue.upgrades(context));
         for (var setting : List.of(AUCTION, BAZAAR, TRADE, ACCESSORY_BAG, SACK_OF_SACKS, NPC_SHOP, SALVAGE,
                 STORAGE, BAGS, EQUIPMENT, RIFT, STATIONS, REASON)) {
             context.own(settings.onChange(setting, ignored -> refresh()));

@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.features.combat.SummonRoster.Summon;
 import java.time.InstantSource;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
 /** Your summons' health, warnings before valuable ones die, death notices and soul labels. Read-only. */
@@ -50,8 +51,11 @@ public final class Summons implements Feature {
     private static final ValueKey<Card> CARD = ValueKey.of("summons.card", Card.class);
     private final SummonRoster roster = new SummonRoster();
     private final Set<Integer> warned = new HashSet<>();
-    private final Map<Integer, Mob> previous = new HashMap<>();
-    private SoulWatch watch = new SoulWatch();
+    /** The mobs of the read before this one. */
+    private List<Mob> previous = List.of();
+    private static final AcrossWarps<AtomicBoolean> SKIN_SEEN = new AcrossWarps<>(AtomicBoolean::new);
+    private AtomicBoolean skinSeen;
+    private SoulWatch watch;
     private Set<String> textures;
     private Map<Integer, String> own = Map.of();
     private List<Summon> live = List.of();
@@ -81,6 +85,7 @@ public final class Summons implements Feature {
         context.own(mobs.need());
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         Values values = context.service(Values.class);
+        skinSeen = SKIN_SEEN.of(values);
         publish = publishers(context, values);
         deaths = DEATHS_KEPT.open(context, fresh -> {
             deaths = fresh;
@@ -88,24 +93,20 @@ public final class Summons implements Feature {
         });
         reset();
         criteria();
-        textures = entries(settings.get(SOUL_TEXTURES));
-        context.own(settings.onChange(SOUL_TEXTURES, value -> textures = entries(value)));
+        textures = AshfangTextures.with(HeadSkins.SOUL, settings.get(SOUL_TEXTURES));
+        context.own(settings.onChange(SOUL_TEXTURES, value -> textures = AshfangTextures.with(HeadSkins.SOUL, value)));
         context.own(settings.onChange(VALUABLE_HEALTH, ignored -> criteria()));
         context.own(settings.onChange(VALUABLE_NAMES, ignored -> criteria()));
         context.own(settings.onChange(HUD, ignored -> publish.run()));
         context.on(GameContextChanged.class, ignored -> reset());
         context.on(MobsUpdated.class, this::read);
         context.on(MobDied.class, event -> {
-            Mob mob = previous.remove(event.id());
-            if (mob != null) remember(mob, clock.millis());
+            for (Mob mob : previous) if (mob.id() == event.id()) remember(mob, clock.millis());
         });
 
         ChatPatterns chat = context.service(ChatPatterns.class);
         var mana = context.own(values.publish(MANA));
         context.own(chat.on(context.featureId(), SummonPatterns.SPAWNED, match -> {
-            if (!summonerSeen && settings.get(SOUL_LABELS) && settings.get(SOUL_GUESS)) {
-                for (Mob mob : mobs.nearby()) previous.put(mob.id(), mob);
-            }
             summonerSeen = true;
             long cost = match.number("mana");
             mana.set(cost);
@@ -138,8 +139,8 @@ public final class Summons implements Feature {
     private void reset() {
         roster.clear();
         warned.clear();
-        previous.clear();
-        watch = new SoulWatch();
+        previous = List.of();
+        watch = new SoulWatch(skinSeen);
         despawn = recall = -1;
         live = List.of();
         labels = List.of();
@@ -157,9 +158,9 @@ public final class Summons implements Feature {
         long now = clock.millis();
         Vec3 player = mobs.player().orElseThrow();
         var read = roster.update(mobs.nameTags(), event.self(), player, now);
-        boolean trackSouls = settings.get(SOUL_LABELS) && (!textures.isEmpty() || summonerSeen && settings.get(SOUL_GUESS));
-        if (!trackSouls && previous.isEmpty() && labels.isEmpty() && live.isEmpty()
-                && read.live().isEmpty() && read.gone().isEmpty()) return;
+        boolean idle = labels.isEmpty() && live.isEmpty() && read.live().isEmpty() && read.gone().isEmpty();
+        souls(event.mobs(), player, now);
+        if (idle && labels.isEmpty()) return;
         live = read.live();
         Map<Integer, String> names = new HashMap<>();
         for (Summon summon : live) names.put(summon.tagId(), event.self());
@@ -180,25 +181,37 @@ public final class Summons implements Feature {
                 }, false, false)));
             }
         }
-        if (trackSouls) {
-            for (Mob mob : event.mobs()) previous.remove(mob.id());
-            for (Mob mob : previous.values()) {
-                if (player.distanceTo(mob.position()) <= 16) remember(mob, now);
-            }
-            previous.clear();
-            for (Mob mob : event.mobs()) previous.put(mob.id(), mob);
-            labels = watch.update(mobs.heads(), textures, settings.get(SOUL_GUESS), summonerSeen, now);
-            for (var soul : labels) draw.add(new Shape.Label(soul.position().add(0, 2.5, 0),
-                    soul.label(), 0xff55ffff, false, false));
-        } else if (!previous.isEmpty() || !labels.isEmpty()) {
-            previous.clear();
-            watch = new SoulWatch();
-            labels = List.of();
-        }
+        for (var soul : labels) draw.add(new Shape.Label(soul.position().add(0, 2.5, 0),
+                soul.label(), 0xff55ffff, false, false));
         shapes.set(draw);
         for (var gone : read.gone()) departed(gone, now);
         publish.run();
         for (Summon summon : live) check(summon);
+    }
+
+    /** Follows deaths nearby, which name a soul, and the souls themselves. */
+    private void souls(List<Mob> nearby, Vec3 player, long now) {
+        if (!settings.get(SOUL_LABELS)) {
+            if (previous.isEmpty() && labels.isEmpty()) return;
+            previous = List.of();
+            watch = new SoulWatch(skinSeen);
+            labels = List.of();
+            return;
+        }
+        // Runs on every read, for everybody: compare the two lists in place and keep nothing else.
+        for (int i = 0; i < previous.size(); i++) {
+            Mob mob = previous.get(i);
+            if (!present(mob.id(), i, nearby) && player.distanceTo(mob.position()) <= 16) remember(mob, now);
+        }
+        previous = nearby;
+        labels = watch.update(mobs.heads(), textures, settings.get(SOUL_GUESS), summonerSeen, now);
+    }
+
+    /** Whether the mob is still there, most likely at the same place in the list. */
+    private static boolean present(int id, int hint, List<Mob> nearby) {
+        if (hint < nearby.size() && nearby.get(hint).id() == id) return true;
+        for (int i = 0; i < nearby.size(); i++) if (nearby.get(i).id() == id) return true;
+        return false;
     }
 
     private void remember(Mob mob, long now) {

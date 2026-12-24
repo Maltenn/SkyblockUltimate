@@ -319,13 +319,13 @@ assertTrue(nearer > 0, "the Den has detours past other relics");
         switchOff("world.fairy_souls", FAIRY);
     }
 
-        /** Ways are kept where souls are, under Hypixel's own names, except on the two islands we have no map of. */
+        /** Ways are kept where souls are, under Hypixel's own names. */
     @Test
     void whereWaysAreKept() {
         for (String mode : List.of("hub", "farming_1", "mining_1", "mining_2", "mining_3", "combat_1", "combat_3", "crimson_isle",
                 "foraging_1", "foraging_2", "foraging_3", "fishing_1", "winter", "dungeon_hub", "rift", "safari", "lotus_atoll")) {
             game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, mode, null));
-            assertEquals(!List.of("safari", "lotus_atoll").contains(mode), game.kernel().services().get(WalkedPaths.class).here(), mode);
+            assertTrue(game.kernel().services().get(WalkedPaths.class).here(), mode);
         }
     }
 }

@@ -56,6 +56,17 @@ class CollectWatchTest {
     }
 
     @Test
+    void itemsOfAnotherSkillOrWithoutXpLeaveTheGainToTheRest() {
+        watch.onReading(new MinionStorageReading("Sugar Cane Minion", 1, Map.of("SUGAR_CANE", 50L, "ENCHANTED_SUGAR", 2L,
+                "GLASS", 1L), 53, OptionalLong.empty(), OptionalDouble.empty()), 0);
+        watch.onReading(new MinionStorageReading("Sugar Cane Minion", 1, Map.of(), 0,
+                OptionalLong.empty(), OptionalDouble.empty()), 100);
+        watch.onXp("Alchemy", 40, 150);
+        watch.onXp("Farming", 10, 200);
+        assertEquals(new CollectWatch.Sample("SUGAR_CANE", "Farming", 50, 10), watch.settle(3000).orElseThrow());
+    }
+
+    @Test
     void changingNameTierOrClosingDropsPending() {
         for (var next : new MinionStorageReading[]{null, reading("Fishing Minion", 1, 0, 0),
                 reading("Clay Minion", 2, 0, 0)}) {

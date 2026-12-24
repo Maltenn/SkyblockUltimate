@@ -25,6 +25,8 @@ final class SafariSearch {
     }
 
     long seconds(long now) { return Math.max(0, now - start) / 1000; }
+    /** Not empty while a place is marked. */
+    List<Vec3> remaining() { return List.copyOf(remaining); }
     long left() { return remaining.size(); }
 
     /** What is left, the next place first: the nearest one, then a short round over the others. */
@@ -45,6 +47,13 @@ final class SafariSearch {
         }
         least = Math.min(least, away);
         return List.copyOf(remaining);
+    }
+
+    /** The player stands where the way to this place ends, and he is not there. */
+    void check(Vec3 place) {
+        if (!remaining.remove(place)) return;
+        checked++;
+        least = Double.POSITIVE_INFINITY;
     }
 
     private void plan(Vec3 from) {

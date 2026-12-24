@@ -2,7 +2,8 @@
 
 python tools/world/build_areas.py <SkyHanni-REPO folder> <its commit>
 
-Same input, same bytes. The islands and their files are those of build_ways.py, so there is a known way to nearly every place.
+Same input, same bytes. The islands and their files are those of build_ways.py, so there is a known way to nearly every place,
+without those in LATER.
 """
 import heapq
 import json
@@ -14,6 +15,8 @@ from pathlib import Path
 from build_ways import GRAPHS, ISLANDS, REPO
 
 OUT = Path(__file__).resolve().parents[2] / "features/world/src/main/resources/data/world/area_places.csv"
+# They have ways, but their names were not looked through yet.
+LATER = ("lotus_atoll", "safari")
 # Two places of one name this close together count as one: borders are marked every few blocks, a counter twice.
 SAME = {"area": 48, "inside": 24, "npc": 16, "place": 24}
 # Marked as an NPC, but no one to talk to. None: a note of the mapper, or a name that belongs to an area.
@@ -127,6 +130,8 @@ def convert(file, nodes):
 def main(folder, commit):
     rows = []
     for island, files in ISLANDS.items():
+        if island in LATER:
+            continue
         here = {}
         for file in files:
             nodes = json.loads((Path(folder) / GRAPHS / f"{file}.json").read_text(encoding="utf-8"))
@@ -143,7 +148,7 @@ def main(folder, commit):
             "Changed: only names and positions of areas, insides (houses, caves), NPCs and chosen places, one row for each name.",
             "Signs of one border are one entrance; notes, colour codes and one typing error are gone. Where the mapper stood, at",
             "foot height: beside an NPC, just inside an area.",
-            "Left out: Crystal Hollows (differs per lobby), Lotus Atoll and the Safari (not confirmed that everyone gets the same map)."]
+            "Left out: Crystal Hollows (differs per lobby), Lotus Atoll and the Safari (names not looked through yet)."]
     OUT.write_text("\n".join([*(f"# {line}" for line in head), "island,kind,name,places", *rows]) + "\n",
                    encoding="utf-8", newline="\n")
     print(len(rows), OUT.stat().st_size)

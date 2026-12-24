@@ -96,8 +96,13 @@ class MinionStorageTest {
         assertEquals(values.get(ACTIONS), values.get(ITEMS));
         assertEquals(30L, values.get(MINUTES).orElseThrow());
         assertFalse(values.get(KNOWN).orElseThrow());
-        assertTrue(text(-1).contains("Collect once to learn the XP"), text(-1));
-        assertTrue(text(21).contains("XP not learned yet"));
+        // The table tells the XP before anything was collected, marked and apart from the learned value.
+        assertTrue(text(-1).contains("~19.2 Mining XP base"), text(-1));
+        assertTrue(text(-1).contains("~12.9 Mining XP/h base"), text(-1));
+        assertFalse(text(-1).contains("Collect once"));
+        assertTrue(text(21).contains("~6.4 base"), text(21));
+        assertEquals(19.2, values.get(ESTIMATE).orElseThrow(), 1e-9);
+        assertTrue(values.get(XP).isEmpty());
         assertFalse(text(1).contains("XP not learned yet"));
         contents(2);
         now += 250;
@@ -110,6 +115,8 @@ class MinionStorageTest {
         assertTrue(values.get(KNOWN).orElseThrow());
         assertEquals("Mining", values.get(SKILL).orElseThrow());
         assertTrue(text(-1).contains("32 Mining XP"), text(-1));
+        assertFalse(text(-1).contains("base"), text(-1));
+        assertEquals(32, values.get(ESTIMATE).orElseThrow());
         assertTrue(text(21).contains("16"), text(21));
         game.kernel().settings().set(XP_RATE, false);
         assertFalse(text(-1).contains("XP rate"));
@@ -150,12 +157,12 @@ class MinionStorageTest {
         }
         settings.set(HOVER, false);
         settings.set(PANEL, false);
-        assertFalse(text(21).contains("XP not learned yet"));
-        assertFalse(text(-1).contains("Collect once"));
+        assertFalse(text(21).contains("Mining XP"));
+        assertFalse(text(-1).contains("Mining XP"));
         var enabled = Setting.toggle("items.minion_storage.enabled", true);
         settings.set(enabled, false);
         game.kernel().features().refresh();
-        for (var key : List.of(XP, SKILL, KNOWN, ACTIONS, ITEMS, COINS, MINUTES, LEARNED)) {
+        for (var key : List.of(XP, ESTIMATE, SKILL, KNOWN, ACTIONS, ITEMS, COINS, MINUTES, LEARNED)) {
             assertTrue(values.get(key).isEmpty());
         }
         settings.set(enabled, true);
@@ -173,10 +180,12 @@ class MinionStorageTest {
         assertEquals(1L, values.get(LEARNED).orElseThrow());
         game.accept(new Facts.MenuContents(1, List.of(
                 new SlotItem(21, "minecraft:cobblestone", "COBBLESTONE", 64, GameText.of("Cobblestone"), List.of()),
-                new SlotItem(22, "minecraft:stone", "STONE", 1, GameText.of("Stone"), List.of()))));
+                new SlotItem(22, "minecraft:stone", "LOG_2", 1, GameText.of("Acacia Log"), List.of()))));
         assertFalse(values.get(KNOWN).orElseThrow());
         assertEquals(16, values.get(XP).orElseThrow());
         assertTrue(text(-1).contains("16 Mining XP+"), text(-1));
+        assertFalse(text(-1).contains("base"), text(-1));
+        assertTrue(text(22).contains("XP not learned yet"), "the table has no Acacia Log");
         // Without the menu's own line the tier's table speed stands in.
         assertEquals(3600 / (2 * MinionTable.find("Cobblestone Minion").orElseThrow().seconds()[4]),
                 values.get(ACTIONS).orElseThrow());
@@ -238,6 +247,124 @@ class MinionStorageTest {
         assertTrue(card.contains("Makes") && card.contains("Snowball") && card.contains("without fuel"), card);
         assertFalse(values.get(KNOWN).orElseThrow());
         assertTrue(values.get(XP).isEmpty());
+        assertTrue(card.contains("Mining XP/h base"), card);
+        assertFalse(card.contains("Collect once"), card);
+        game.kernel().settings().set(XP_RATE, false);
+        assertFalse(text(-1).contains("Collect once"), text(-1));
+    }
+
+    private void collect(int xp) {
+        game.accept(new Facts.MenuContents(1, List.of(stack(1, "", 1))));
+        game.accept(new Facts.Chat(GameText.of("+" + xp + " Mining (1,234/5,000)"), true));
+        now += 3000;
+        game.ticks(20);
+    }
+
+    @Test
+    void tableAndLearnedSharesAddUpAndSayBase() {
+        // Never seen: raw and compacted, at the table's 0.1, 16 and 0.4.
+        minion("Cobblestone Minion V", stack(21, "COBBLESTONE", 10), stack(22, "ENCHANTED_COBBLESTONE", 2),
+                stack(23, "DIAMOND", 5));
+        assertEquals(35, values.get(ESTIMATE).orElseThrow(), 1e-9);
+        assertTrue(text(-1).contains("~35 Mining XP base"), text(-1));
+        assertTrue(text(22).contains("~32 base"), text(22));
+        assertFalse(values.get(KNOWN).orElseThrow());
+        assertTrue(values.get(XP).isEmpty());
+        assertTrue(values.get(LEARNED).filter(n -> n > 0).isEmpty());
+
+        game.accept(new Facts.MenuClosed(1));
+        minion("Cobblestone Minion V", stack(21, "COBBLESTONE", 64));
+        collect(16);
+        minion("Cobblestone Minion V", stack(21, "COBBLESTONE", 10), stack(22, "ENCHANTED_COBBLESTONE", 2),
+                stack(23, "DIAMOND", 5));
+        // The player's 0.25 replaces the table for both cobblestones, the diamonds keep its 0.4.
+        assertEquals(82.5, values.get(XP).orElseThrow(), 1e-9);
+        assertEquals(84.5, values.get(ESTIMATE).orElseThrow(), 1e-9);
+        assertTrue(text(-1).contains("~84.5 Mining XP base"), text(-1));
+        assertFalse(text(21).contains("base"), text(21));
+        assertFalse(values.get(KNOWN).orElseThrow());
+
+        minion("Cobblestone Minion V", stack(21, "COBBLESTONE", 10), stack(22, "LOG_2", 5), stack(23, "DIAMOND", 5));
+        assertTrue(text(-1).contains("~4.5 Mining XP+ base"), text(-1));
+        assertTrue(text(-1).contains("1 item type not learned yet"), text(-1));
+    }
+
+    @Test
+    void anItemWithoutXpIsNotUnknown() {
+        minion("Creeper Minion V", stack(21, "SULPHUR_ORE", 64));
+        assertTrue(values.get(ESTIMATE).isEmpty());
+        assertFalse(values.get(KNOWN).orElseThrow());
+        assertFalse(text(-1).contains("learn"), text(-1));
+        assertFalse(text(-1).contains(" XP"), text(-1));
+        assertFalse(text(21).contains("XP"), text(21));
+
+        minion("Cobblestone Minion V", stack(21, "COBBLESTONE", 64), stack(22, "GLASS", 3));
+        // Glass gives nothing, so the whole gain teaches the cobblestone.
+        collect(16);
+        minion("Cobblestone Minion V", stack(21, "COBBLESTONE", 64), stack(22, "GLASS", 3));
+        assertEquals(16, values.get(XP).orElseThrow());
+        assertTrue(values.get(KNOWN).orElseThrow());
+        assertEquals(1L, values.get(LEARNED).orElseThrow());
+    }
+
+    @Test
+    void mayorPerkRaisesTheTableOnly() {
+        open();
+        try (var perk = values.publish(MOAR_SKILLZ)) {
+            perk.set(true);
+            assertEquals(28.8, values.get(ESTIMATE).orElseThrow(), 1e-9);
+            assertTrue(text(-1).contains("~28.8 Mining XP base"), text(-1));
+            collect(48);
+            open();
+            assertEquals(48, values.get(ESTIMATE).orElseThrow());
+        }
+        assertEquals(48, values.get(ESTIMATE).orElseThrow());
+    }
+
+    @Test
+    void collectAllWithAChestStartsFromTheTable() {
+        chest("Minion Chest", stack(0, "COBBLESTONE", 64), stack(1, "COBBLESTONE", 64));
+        assertTrue(text(-1).contains("~12.8 Mining XP base"), text(-1));
+        assertTrue(text(0).contains("~6.4 base"), text(0));
+        game.accept(new Facts.MenuClosed(1));
+        clickMinion("minecraft:chest");
+        open();
+        assertEquals(32, values.get(ESTIMATE).orElseThrow(), 1e-9);
+        assertTrue(values.get(XP).isEmpty());
+        collect(80);
+        contents(3);
+        assertEquals(48, values.get(XP).orElseThrow());
+        assertEquals(48, values.get(ESTIMATE).orElseThrow());
+    }
+
+    @Test
+    void ironmanSeesTheSameXp() {
+        game.prices().bazaar("COBBLESTONE", 5, 4).npc("COBBLESTONE", 1)
+                .valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        open();
+        assertEquals(19.2, values.get(ESTIMATE).orElseThrow(), 1e-9);
+        assertTrue(text(-1).contains("~19.2 Mining XP base"), text(-1));
+    }
+
+    @Test
+    void aWarpKeepsTheLearnedRateAndADamagedSaveFallsBackToTheTable() {
+        open();
+        collect(48);
+        game.accept(new Facts.MenuClosed(1));
+        game.warp("mini2", "dynamic", "Profile1", "00000000-0000-0000-0000-000000000001");
+        open();
+        assertEquals(48, values.get(XP).orElseThrow());
+        assertFalse(text(-1).contains("base"), text(-1));
+        var damaged = new XpRates();
+        damaged.restore("COBBLESTONE=Mining:oops:1");
+        assertTrue(damaged.rate("COBBLESTONE").isEmpty());
+        game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(Id.of("items.minion_storage")).setLabel("rates", "COBBLESTONE=Mining:oops:1");
+        game.accept(new Facts.MenuClosed(1));
+        game.warp("mini3", "dynamic", "Profile1", "00000000-0000-0000-0000-000000000001");
+        open();
+        assertTrue(values.get(XP).isEmpty());
+        assertEquals(19.2, values.get(ESTIMATE).orElseThrow(), 1e-9);
     }
 
     @Test

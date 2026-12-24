@@ -22,6 +22,8 @@ public final class SafariHelper implements Feature {
     private static final int GOLD = 0xFFFFCF50;
     private static final int NEW = 0xFF9ECE6A;
     private static final int HIDE = 0xFF75CFFF;
+    /** A way ends up to this far from its place. */
+    private static final double ENDS = 9;
 
     public static final Setting<String> MARK = Setting.choice(PREFIX + "mark", "uncaught", "uncaught", "all", "off");
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 24, 8, 48);
@@ -75,7 +77,13 @@ public final class SafariHelper implements Feature {
     private Triggers triggers;
     private Mobs mobs;
     private PlayerPosition player;
-    private WorldShapes.Handle shapes;
+    private Values values;
+    private WorldShapes.Handle shapes, path;
+    /** The walking round over the places left. Where no known way leads to any, their own order stays. */
+    private RoundLead<Vec3> lead;
+    private WalkedPaths.Route way = WalkedPaths.Route.NONE;
+    /** The place marked first, the one the line leads to. */
+    private Vec3 next;
     private final SafariSpots spots = new SafariSpots();
     private final Set<Integer> announced = new HashSet<>();
     private SafariRun run = new SafariRun();
@@ -100,7 +108,11 @@ public final class SafariHelper implements Feature {
         player = context.service(PlayerPosition.class);
         context.own(mobs.need());
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
-        var values = context.service(Values.class);
+        path = context.own(context.service(WorldShapes.class).add(List.of()));
+        path.category(MarkerLook.ROUTE);
+        // Places are checked off by SafariSearch.
+        lead = new RoundLead<>(context.service(WalkedPaths.class), place -> place, place -> place, 0);
+        values = context.service(Values.class);
         captured = context.own(values.publish(CAPTURED));
         capturesRun = context.own(values.publish(CAPTURES_RUN));
         kindsRun = context.own(values.publish(KINDS_RUN));
@@ -249,8 +261,45 @@ public final class SafariHelper implements Feature {
         if (search != null && search.seconds(now) >= settings.get(SEARCH_MINUTES) * 60) {
             end("timeout");
             redraw();
-        } else if (sight.expire(now)) redraw();
+        } else if (sight.expire(now) || turned()) redraw();
         else if (search != null && displayedSecond != search.seconds(now)) refresh();
+    }
+
+    /**
+     * Follows the way, also for a player who stands still: ways load in the background.
+     *
+     * @return whether another place is next
+     */
+    private boolean turned() {
+        Vec3 here = search == null || next == null ? null : feet();
+        if (here == null) return false;
+        var remaining = search.remaining();
+        Vec3 target = lead.next(here, remaining);
+        if (target != null && target.distanceTo(here) <= ENDS && lead.follow(here).isEmpty()) {
+            // Led as near as it gets. He is not in sight, or no place would be marked.
+            search.check(target);
+            return true;
+        }
+        if (!(target == null ? remaining.getFirst() : target).equals(next)) return true;
+        line(here);
+        return false;
+    }
+
+    /** From here to the place marked first. Followed without a line too: that tells when the player goes somewhere else. */
+    private void line(Vec3 here) {
+        var route = here == null || next == null ? WalkedPaths.Route.NONE : lead.follow(here);
+        if (OtherLines.drawn(values, settings)) route = WalkedPaths.Route.NONE;
+        if (route == way) return;
+        way = route;
+        path.set(ParkQuests.line(route, HIDE));
+    }
+
+    /** The places left, in walking order as far as known ways lead to them, else as the search has them. */
+    private List<Vec3> inOrder(List<Vec3> remaining) {
+        if (remaining.isEmpty() || lead.next(drawnAt, remaining) == null) return remaining;
+        var order = new LinkedHashSet<>(lead.round());
+        order.addAll(remaining);
+        return List.copyOf(order);
     }
 
     private void redraw() {
@@ -281,9 +330,13 @@ public final class SafariHelper implements Feature {
             marks.add(new Shape.Outline(Box.around(tag.position().add(0, -1, 0), .8, 1), color, false, false));
             marks.add(new Shape.Label(tag.position(), tag.name(), color, false, true));
         }
-        if (search != null && drawnAt != null) {
-            var remaining = search.visit(drawnAt, visible);
-            if (liveDistance == null) remaining.stream().limit(settings.get(SPOT_MARKERS)).forEach(p -> {
+        next = null;
+        if (search == null) lead.rest();
+        else if (drawnAt != null) {
+            var places = search.visit(drawnAt, visible);
+            var remaining = liveDistance == null && settings.get(SPOT_MARKERS) > 0 ? inOrder(places) : List.<Vec3>of();
+            if (!remaining.isEmpty()) next = remaining.getFirst();
+            remaining.stream().limit(settings.get(SPOT_MARKERS)).forEach(p -> {
                 boolean walls = settings.get(SPOTS_THROUGH_WALLS), first = p == remaining.getFirst();
                 marks.add(new Shape.Outline(Box.around(p, 1, 1), HIDE, false, walls));
                 if (walls && first) marks.add(new Shape.Beam(p, HIDE));
@@ -291,6 +344,7 @@ public final class SafariHelper implements Feature {
             });
         }
         shapes.set(marks);
+        line(drawnAt);
         publish(nearestNew, nearest == null ? null : nearest.name());
         publish(nearestNewDistance, nearest == null ? null : nearest.position().distanceTo(drawnAt));
         publish(sparkling, rare == null ? null : rare.name());

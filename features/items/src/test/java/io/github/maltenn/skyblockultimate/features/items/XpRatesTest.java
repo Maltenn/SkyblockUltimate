@@ -42,6 +42,35 @@ class XpRatesTest {
     }
 
     @Test
+    void theTableTellsHowFormsCompare() {
+        var forms = Map.of("ENDER_PEARL", new RawForm("ENDER_PEARL", 1),
+                "ENCHANTED_ENDER_PEARL", new RawForm("ENDER_PEARL", 20),
+                "SUGAR_CANE", new RawForm("SUGAR_CANE", 1), "ENCHANTED_SUGAR", new RawForm("SUGAR_CANE", 160),
+                "NEW_PEARL", new RawForm("ENDER_PEARL", 5));
+        rates.learn("ENDER_PEARL", "Combat", 10, 6);
+        // 48 against 0.3 in the table, though the recipe takes 20.
+        assertEquals(96, rates.rate("ENCHANTED_ENDER_PEARL", forms::get).orElseThrow().xpPerItem(), 1e-9);
+        assertEquals(3, rates.rate("NEW_PEARL", forms::get).orElseThrow().xpPerItem(), 1e-9);
+        rates.learn("SUGAR_CANE", "Farming", 10, 2);
+        assertTrue(rates.rate("ENCHANTED_SUGAR", forms::get).isEmpty(), "that one gives Alchemy XP");
+    }
+
+    @Test
+    void tableUsesTheIdsTheGameSends() {
+        assertEquals(225, MinionXpTable.size());
+        Map<String, Double> expected = Map.ofEntries(Map.entry("LOG:1", 0.1), Map.entry("RAW_FISH:3", 1.0),
+                Map.entry("INK_SACK:4", 0.1), Map.entry("DOUBLE_PLANT:5", 0.2), Map.entry("INK_SACK:3", 0.2),
+                Map.entry("ENCHANTED_COCOA", 32.0), Map.entry("CLAY_BALL", 0.1), Map.entry("CLAY", 0.4),
+                Map.entry("CARROT_ITEM", 0.1), Map.entry("ENCHANTED_BROWN_MUSHROOM", 48.0), Map.entry("GLASS", 0.0));
+        expected.forEach((id, xp) -> assertEquals(xp, MinionXpTable.find(id).orElseThrow().xpPerItem(), id));
+        assertTrue(MinionXpTable.find("CARROT").isEmpty());
+        // What a minion makes and the table lacks stays for the first collection.
+        assertEquals(List.of("COPPER_INGOT", "DERELICT_ASHE", "INK_SACK", "LOG_2", "NULL_SPHERE", "REVENANT_FLESH",
+                "TARANTULA_WEB", "WOLF_TOOTH"), MinionTable.names().stream().map(MinionTable.Minion::product)
+                .filter(id -> MinionXpTable.find(id).isEmpty()).sorted().toList());
+    }
+
+    @Test
     void boundedOnLoadAndLearning() {
         rates.restore(IntStream.range(0, 257).mapToObj(i -> i + "=Mining:1:" + (i == 42 ? 1 : 2))
                 .collect(Collectors.joining(";")));

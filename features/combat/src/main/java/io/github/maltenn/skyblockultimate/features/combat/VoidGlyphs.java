@@ -3,9 +3,11 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -22,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,11 +32,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @RegisterFeature(id = "combat.void_glyph", islands = {"the_end", "combat_3"})
 public final class VoidGlyphs implements Feature {
-    // Unverified. Await a recording of the skin hash and helmet height.
-    static final Set<String> SKULL_TEXTURES = Set.of();
+    /** Whether a head with a known skin was seen since the game started; shared with {@link VoidHeads}. */
+    static final AcrossWarps<AtomicBoolean> SKIN_SEEN = new AcrossWarps<>(AtomicBoolean::new);
+    private static final Told TOLD = new Told(Duration.ofMinutes(2));
+    // Unverified. Await a recording of the helmet height.
     private static final double SKULL_OFFSET = 1.4;
 
     public static final Setting<Boolean> WARN_CARRIED = Setting.toggle("combat.void_glyph.warn_carried", true);
@@ -87,6 +93,8 @@ public final class VoidGlyphs implements Feature {
     private ValuePublisher<Long> skulls;
     private ValuePublisher<Double> skullDistance;
     private Session session;
+    private Values values;
+    private Told.News news;
     private Mobs mobs;
     private Settings settings;
     private Alerts alerts;
@@ -111,7 +119,8 @@ public final class VoidGlyphs implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
+        news = TOLD.open(context);
         state = context.own(values.publish(STATE));
         seconds = context.own(values.publish(SECONDS));
         distance = context.own(values.publish(DISTANCE));
@@ -192,18 +201,22 @@ public final class VoidGlyphs implements Feature {
         if (boss != null && (boss.id() != own.get().id() || missingSince >= 0 && now - missingSince > 2000)) reset();
         boss = own.get();
         missingSince = -1;
-        if (heads == null) heads = new SkullWatch();
-        var result = heads.update(mobs.heads(), own, mobs.player(), SKULL_TEXTURES,
+        if (heads == null) heads = new SkullWatch(SKIN_SEEN.of(values));
+        var result = heads.update(mobs.heads(), own, mobs.player(), rivals(mobs), HeadSkins.NUKEKUBI,
                 settings.get(EXTRA_TEXTURES), settings.get(SKULL_GUESS));
         live = result.skulls();
         skulls.set((long) live.size());
         if (live.isEmpty()) skullDistance.clear();
         else skullDistance.set(round(live.getFirst().distance()));
-        if (result.spawned()) {
+        String fight = values.get(SkyblockValues.SERVER).orElse("") + " " + boss.id();
+        if (result.spawned() && !news.again(fight)) {
             fire("skulls", Map.of("count", (long) live.size()));
             if (settings.get(SKULL_ALERT)) alerts.sound(Alerts.Sound.PING);
         }
-        if (result.cleared()) fire("skulls_clear", Map.of());
+        if (result.cleared()) {
+            news.over(fight);
+            fire("skulls_clear", Map.of());
+        }
 
         boolean starting = watch == null;
         if (starting) watch = mobs.watchBlocks(Set.of(GlyphTracker.BEACON));
@@ -220,6 +233,12 @@ public final class VoidGlyphs implements Feature {
         if (sampled) {
             for (var event : snapshot.events()) handle(event, now);
         }
+    }
+
+    /** Other players' Voidglooms, whose heads are not yours to clear. */
+    static List<Vec3> rivals(Mobs mobs) {
+        return mobs.nearby().stream().filter(m -> m.spawnedBy().isPresent() && !m.ownedByPlayer()
+                && m.name().equalsIgnoreCase("Voidgloom Seraph")).map(Mob::position).toList();
     }
 
     private static double round(double value) {
