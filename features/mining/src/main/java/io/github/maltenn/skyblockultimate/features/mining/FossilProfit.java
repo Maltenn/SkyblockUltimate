@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.features.mining.CorpseLedger.si
 import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compact;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -85,6 +86,7 @@ public final class FossilProfit implements Feature {
     private Optional<ChargeTrace.Usage> pending = Optional.empty();
     private FossilLoot reader = new FossilLoot();
     private Tracker tracker;
+    private LootLog log;
     private Settings settings;
     private Prices prices;
     private Alerts alerts;
@@ -121,6 +123,9 @@ public final class FossilProfit implements Feature {
     @Override
     public void activate(FeatureContext context) {
         tracker = context.service(Trackers.class).tracker(Id.of("mining_fossil_profit"));
+        log = new LootLog(tracker, "log");
+        context.own(context.service(ModCommands.class).add(context.featureId(), "fossils",
+                new LootCommand("fossils", "excavation", log, Map.of())));
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);
@@ -252,6 +257,8 @@ public final class FossilProfit implements Feature {
                 settings.get(SCRAP_PRICE), settings.get(DUST_VALUE), settings.get(POWDER_COINS)));
         pending = Optional.empty();
         entry.recordTo(tracker);
+        log.add("Dig", entry.rewards().stream().map(r -> new CorpseLoot.Item(r.name(), r.count())).toList(),
+                entry.profit(), !entry.partial(), entry.rewards().isEmpty() ? "" : entry.rewards().getFirst().name());
         long used = entry.usage().map(ChargeTrace.Usage::used).orElse(-1L);
         charges.set(entry.usage().map(u -> u.used() + " of " + u.max()).orElse("?"));
         String summary = entry.net() + " · " + (used < 0 ? "?" : used) + (used == 1 ? " charge" : " charges");

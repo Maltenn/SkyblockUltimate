@@ -392,5 +392,8 @@
   "skyblockultimate.setting.mining.weight.costs": "Own points per item",
   "skyblockultimate.feature.mining.hollows_veins.words": "crystal hollows ruby sapphire jade amber topaz amethyst gems remember route map",
   "skyblockultimate.setting.mining.treasure_chests.quiet_discovery": "Mute the chime of a new chest",
-  "skyblockultimate.setting.mining.treasure_chests.quiet_opening": "Mute the notes while opening a chest"
+  "skyblockultimate.setting.mining.treasure_chests.quiet_opening": "Mute the notes while opening a chest",
+  "skyblockultimate.setting.mining.gem_profit.loot_gems": "Count gems from chests",
+  "skyblockultimate.setting.mining.gem_profit.loot_gems.desc": "Also counts gems from treasure chests, corpses, fossils and the Nucleus as mined.",
+  "skyblockultimate.setting.mining.gem_profit.loot_gems.words": "treasure corpse nucleus bundle fossil given loot"
 }

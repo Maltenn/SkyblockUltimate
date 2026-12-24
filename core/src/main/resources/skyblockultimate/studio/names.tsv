@@ -2045,6 +2045,11 @@ mining.break_power_missing	Breaking Power missing
 mining.break_softcap	You are at the soft cap
 mining.break_speed	Your Mining Speed
 mining.break_ticks	Ticks to break it
+mining.chests_coins	Coins from chests this session
+mining.chests_coins_partial	Some chest loot has no price
+mining.chests_coins_per_chest	Coins per chest
+mining.chests_coins_per_hour	Coins from chests per hour
+mining.chests_coins_total	Coins from chests in total
 mining.chests_ending	Seconds until the next chest is gone
 mining.chests_expired_session	Chests missed this session
 mining.chests_found_session	Chests found this session
@@ -2054,6 +2059,7 @@ mining.chests_nearest	Blocks to the nearest chest
 mining.chests_next	Next chest
 mining.chests_open	Chests open now
 mining.chests_session	Chests looted this session
+mining.chests_top	What the chests earned most with
 mining.cold	Your Cold
 mining.cold_seconds_left	Time until you freeze
 mining.commission_route	Stops as text
