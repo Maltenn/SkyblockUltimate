@@ -46,8 +46,8 @@ Written so far: [Abiphone contacts](guides/abiphone-contacts.md), [SkyBlock Leve
 [accessories](guides/accessories.md), [making money](guides/making-money.md), [collections](guides/collections.md),
 [Heart of the Mountain](guides/heart-of-the-mountain.md), [commissions](guides/commissions.md), [Crystal Hollows](guides/crystal-hollows.md), [Glacite Tunnels](guides/glacite-tunnels.md),
 [Jacob's contests](guides/jacobs-contests.md), [fishing](guides/fishing.md), [Fishing Outpost chapters](guides/fishing-outpost-chapters.md),
-[Crimson Isle](guides/crimson-isle.md), [the Rift](guides/rift.md), [the Museum](guides/museum.md), [pets](guides/pets.md), [minions](guides/minions.md)
-and [Hoppity's Hunt with the Chocolate Factory](guides/hoppity.md). The
+[Crimson Isle](guides/crimson-isle.md), [the Rift](guides/rift.md), [the Museum](guides/museum.md), [pets](guides/pets.md), [minions](guides/minions.md),
+[Hoppity's Hunt with the Chocolate Factory](guides/hoppity.md) and [the events calendar](guides/events-calendar.md). The
 [coverage list](guides/README.md#coverage) shows what is still to come. Sources there include the second community wiki,
 <https://hypixelskyblock.minecraft.wiki/>.
 
