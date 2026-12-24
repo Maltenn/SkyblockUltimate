@@ -141,6 +141,7 @@ public final class ShardTracker implements Feature {
             tracker.resetSession();
             restore();
         }));
+        context.scheduler().every(20, this::followReset);
         restore();
         context.own(context.service(Hud.class).add(ShardCard.widget()));
     }
@@ -152,6 +153,7 @@ public final class ShardTracker implements Feature {
     private void accept(Gain gain) {
         if (Arrays.stream(settings.get(IGNORE).split(",")).anyMatch(s -> s.strip().equalsIgnoreCase(gain.name()))) return;
         long now = clock.millis();
+        followReset();
         if (!book.add(gain, now)) return;
         String id = ShardIds.productId(gain.name());
         String suffix = key(id);
@@ -187,6 +189,12 @@ public final class ShardTracker implements Feature {
             alerts.line(ShardCard.alert(gain, value), 3);
             if (settings.get(ALERT_SOUND)) alerts.sound(Alerts.Sound.PING);
         }
+    }
+
+    /** {@code /sbu tracker reset} clears the counters without a word: the list follows. */
+    private void followReset() {
+        if (!book.entries().isEmpty() && tracker.session("all") == 0
+                || book.count(Source.SENT) > 0 && tracker.session("sent") == 0) restore();
     }
 
     private void restore() {

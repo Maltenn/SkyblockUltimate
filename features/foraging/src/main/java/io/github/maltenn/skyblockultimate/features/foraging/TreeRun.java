@@ -16,6 +16,8 @@ final class TreeRun {
     private TreeScan.Seen last;
     private State state = State.ACTIVE;
     private boolean warned;
+    /** The tree ever named the player, or a number of cutters. */
+    private boolean own;
     private long changed;
 
     TreeRun(TreeScan.Seen first, long now) {
@@ -28,6 +30,7 @@ final class TreeRun {
         if (last == null || last.percent() != seen.percent()) changed = now;
         if (last != null && last.percent() > seen.percent()) history.clear();
         last = seen;
+        own |= seen.own();
         history.addLast(new Sample(now, seen.percent()));
         while (history.getFirst().time() < now - 10_000) history.removeFirst();
     }
@@ -56,7 +59,8 @@ final class TreeRun {
 
     boolean gone(Vec3 player) {
         if (!active()) return false;
-        state = last.percent() >= 90 && player.distanceTo(last.position()) <= 12 ? State.FELLED : State.LOST;
+        // Another player's tree that falls is not a felled one. Chat still confirms the player's own.
+        state = own && last.percent() >= 90 && player.distanceTo(last.position()) <= 12 ? State.FELLED : State.LOST;
         return state == State.FELLED;
     }
 
