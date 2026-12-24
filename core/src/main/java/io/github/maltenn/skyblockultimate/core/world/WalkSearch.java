@@ -25,6 +25,8 @@ final class WalkSearch {
     private double[] cost = new double[0];
     private int[] from = new int[0], via = new int[0], heap = new int[0], slot = new int[0];
     private int queued;
+    /** For tests: visits everything, also past the target. */
+    boolean whole;
     private final MappedWays.Near near = new MappedWays.Near(), goal = new MappedWays.Near();
     private final double[] price = new double[4];
 
@@ -40,11 +42,11 @@ final class WalkSearch {
         int walked = graph.size(), size = clear(graph, mapped);
         double ownGap = own < 0 || joined ? 0 : graph.distance(own, feet.x(), feet.y(), feet.z());
         begin(graph, own, ownGap, mapped, footing, feet);
-        double nearest = spread(graph, mapped, walked, x, y, z);
-
         // The target may lie beside a long mapped step, far from both its ends.
         goal.count = 0;
         if (mapped != null) mapped.ways.near(x, y, z, THERE, THERE, goal);
+        double nearest = spread(graph, mapped, walked, x, y, z, whole ? Double.NEGATIVE_INFINITY : closest(graph, mapped, size, x, y, z));
+
         for (int i = 0; i < goal.count; i++) {
             if (arrival(mapped, i, walked) < Double.POSITIVE_INFINITY) nearest = Math.min(nearest, left(mapped, i, y));
         }
@@ -69,6 +71,16 @@ final class WalkSearch {
         }
         if (end < 0 && onto < 0) return null;
         return build(graph, mapped, walked, feet, own, ownGap, end, onto, x, y, z);
+    }
+
+    /** Known ground nearest to the target, whether a way leads there or not. */
+    private double closest(WalkGraph graph, MappedGround mapped, int size, double x, double y, double z) {
+        double closest = Double.POSITIVE_INFINITY;
+        for (int n = 0; n < size; n++) closest = Math.min(closest, distance(graph, mapped, graph.size(), n, x, y, z));
+        for (int i = 0; i < goal.count; i++) {
+            if (mapped.open(goal.step[i]) || mapped.open(mapped.ways.twin(goal.step[i]))) closest = Math.min(closest, left(mapped, i, y));
+        }
+        return closest;
     }
 
     /** Makes room and forgets the last search. Returns how many places there are. */
@@ -126,7 +138,7 @@ final class WalkSearch {
     }
 
     private double[] spread(WalkGraph graph, MappedGround mapped, WalkSpot[] spots) {
-        spread(graph, mapped, graph.size(), 0, Double.NaN, 0);
+        spread(graph, mapped, graph.size(), 0, Double.NaN, 0, Double.NEGATIVE_INFINITY);
         double[] costs = new double[spots.length];
         for (int i = 0; i < costs.length; i++) costs[i] = cost(spots[i], mapped, graph.size());
         return costs;
@@ -184,13 +196,37 @@ final class WalkSearch {
         if (mapped.open(twin)) reach(walked + ways.from(step), price[seed] + length * t, -1, seed);
     }
 
-    /** Visits everything that can be reached. Returns the shortest distance left to the target. */
-    private double spread(WalkGraph graph, MappedGround mapped, int walked, double x, double y, double z) {
-        double nearest = Double.POSITIVE_INFINITY;
+    /**
+     * Visits what can be reached. Returns the shortest distance left to the target, but for the steps beside it.
+     *
+     * @param closest the least there can be left. Once the way comes that near, it ends where nothing further on can be
+     *     shorter, with the same answer. Negative to visit everything
+     */
+    private double spread(WalkGraph graph, MappedGround mapped, int walked, double x, double y, double z, double closest) {
+        double nearest = Double.POSITIVE_INFINITY, best = Double.POSITIVE_INFINITY;
+        boolean there = false, first = true;
         while (queued > 0) {
             int node = pop();
-            double here = cost[node];
-            nearest = Math.min(nearest, distance(graph, mapped, walked, node, x, y, z));
+            double here = cost[node], left = distance(graph, mapped, walked, node, x, y, z);
+            nearest = Math.min(nearest, left);
+            if (closest >= 0) {
+                if (left <= closest + BAND) {
+                    best = Math.min(best, here + left);
+                    there |= left <= closest;
+                }
+                // A step beside the target counts from when one of its ends was reached, or at once beside the player.
+                for (int i = 0; i < goal.count; i++) {
+                    int step = goal.step[i], end = node - walked;
+                    if (!first && end != mapped.ways.from(step) && end != mapped.ways.to(step)) continue;
+                    double rest = left(mapped, i, y);
+                    if (rest > closest + BAND) continue;
+                    double total = arrival(mapped, i, walked) + rest;
+                    best = Math.min(best, total);
+                    there |= rest <= closest && total < Double.POSITIVE_INFINITY;
+                }
+                first = false;
+                if (there && here > best) break;
+            }
             if (node < walked) {
                 for (int s = 0; s < WalkGraph.DEGREE; s++) {
                     int next = graph.link(node, s);

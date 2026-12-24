@@ -563,4 +563,41 @@ class MappedWaysTest {
         System.out.println("way over the Crimson Isle and 6000 walked places: " + each + " ms");
         assertTrue(each < 25, each + " ms");
     }
+
+    /** A search ends early once its answer is settled: always the way that a search of the whole island finds. */
+    @Test
+    void endsEarlyWithTheSameWay() throws IOException {
+        var open = new Footing() {
+            @Override public boolean read(Step into) { return false; }
+            @Override public boolean walkable(double ax, double ay, double az, double bx, double by, double bz) { return false; }
+            @Override public boolean blocked(double ax, double ay, double az, double bx, double by, double bz) { return false; }
+        };
+        var random = new java.util.Random(1304);
+        int found = 0, none = 0;
+        for (String map : List.of("hub", "the_rift", "spiders_den", "crimson_isle")) {
+            var ways = MappedWays.load(map);
+            var closed = new BitSet();
+            for (int i = 0; i < 60; i++) closed.set(random.nextInt(ways.steps()));
+            var graph = new WalkGraph(8000);
+            var ground = new MappedGround(ways, closed);
+            var early = new WalkSearch();
+            var whole = new WalkSearch();
+            whole.whole = true;
+            for (int i = 0; i < 500; i++) {
+                Vec3 from = beside(ways, random), to = beside(ways, random);
+                double y = i % 5 == 0 ? Double.NaN : to.y();
+                WalkWay a = early.find(graph, -1, false, ground, open, from, to.x(), y, to.z());
+                WalkWay b = whole.find(graph, -1, false, ground, open, from, to.x(), y, to.z());
+                if (b == null) none++;
+                else found++;
+                assertEquals(b == null ? null : b.points, a == null ? null : a.points, map + " " + from + " to " + to);
+            }
+        }
+        assertTrue(found > 1000 && none > 20, found + " ways, " + none + " without");
+    }
+
+    private static Vec3 beside(MappedWays ways, java.util.Random random) {
+        int place = random.nextInt(ways.size());
+        return new Vec3(ways.x(place) + random.nextDouble(-5, 5), ways.y(place) + random.nextInt(-3, 4), ways.z(place) + random.nextDouble(-5, 5));
+    }
 }
