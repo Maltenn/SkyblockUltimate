@@ -4259,7 +4259,13 @@ to sync a new profile or refresh a reading more than a day old. Hold the HUD det
 key for more rows. If a page number appears, open chat and click the HUD card to
 cycle through the remaining rows locally.
 
-World waypoints need a position list. This version uses zone names only. Mirrorverse,
+**The way to an objective** (`places`, on by default). While a page of the Guide is open, **Open here** beside it lists up to five open
+objectives that name a place, nearest first. A click starts the line of [`/sbu area`](#areas), so that feature has to be on. A place counts
+only when the lore says what to do there ("Talk to", "Visit", "Find", "Defeat" and the like) directly before the name of exactly one
+bundled Rift place. Everything else shows nothing: we do not guess. An NPC with several known points is left out. The lore of the
+objectives was not recorded yet, so how many match is not known.
+
+Hand-written waypoints per objective need a position list, which nobody publishes under a usable licence. Mirrorverse,
 Shen, Wizardman, Montezuma and Timecharms solvers are separate work. Enigma Soul pages
 belong to `world.enigma_souls`. Progression and mod-level rewards remain Lucas's area.
 
@@ -5101,10 +5107,10 @@ Check the server sends dead bush to air and the item reaches inventory as
 
 **Not done yet**
 
-First visits rely on sparks until a burst is seen. No shipped field data: SkyHanni-REPO (MIT) has
-`rift/WiltedBerberisLocations.json`, but only the middle and the number of bushes of six fields. The order
-is what guides you, and the first burst gives that with the exact size. A size without an order would only
-add a number to the card. No wooden button helper.
+First visits rely on sparks for the order until a burst is seen. The card shows how many bushes the field has, such as
+"Field ~21 bushes" (value `world.berberis_field`), from the six fields in `berberis_fields.csv`: SkyHanni-REPO's
+`rift/WiltedBerberisLocations.json` (MIT), built by `tools/world/build_places.py` and not checked live. What you see grow in the field replaces it.
+The file has no order, so it draws nothing. No wooden button helper.
 
 ## Timite mining (world.rift_timite)
 
@@ -6234,6 +6240,17 @@ The age and “stale” cover worn pieces, Griffin, blade and attributes, not ch
 Equipment Sets never establishes the worn slots. No server account, command,
 purchase, pet action, title, sound or chat message is involved.
 
+**Enchantments.** Hold the blade once. Its hover then lists what it still takes: enchantments below their top level and kinds with none
+on it, cheapest first, with the price of a book at the top level. The panel only says how many. The list is our own choice by effect: Looting,
+Chimera (copies the pet's stats), Sharpness or Smite, Critical, Giant or Titan Killer, First Strike or Triple-Strike, Execute or Prosecute.
+Top levels come from SkyHanni-REPO's `Enchants.json` (MIT, `diana_blade_enchants.csv`). Only Looting VI to VII has a gain we can work out;
+damage is not estimated.
+
+**Pet rules.** Open the Autopet menu. A card beside it shows whether two rules equip a Griffin with a Four-Eyed Fish: digging a burrow
+(+2,000 coins) and a Mythological kill (+5 Magic Find on the drop, with the gain at your current value when another pet or pet item was out).
+Later the upgrade panel names a rule that is off or missing. "Missing" needs a one-page menu with at least two rules. The mod
+reads the menu and never changes a rule. Menu words from SBO's `PetRulesReader.kt`; that a rule swaps before the drop is rolled is not checked.
+
 **Reading the estimate.** M and T come directly from Diana odds, including
 its overrides and fallback assumptions. A drop's MF might include Mythological
 bonuses that the general menu omits. A live 17.5 Tracking is consistent with
@@ -6277,7 +6294,7 @@ of comma- or space-separated IDs and `stale_hours` to 72 (1–720).
 at cap, both set bonuses, Legendary Griffin, Archaic and Erudite spades and
 Tracking Flat Bonuses. Compare Tracking before and after Fleece, Sphinx
 and Elusive Hunter and check Mythological MF on the drop line. Separate
-work covers autopet rules, damage and hit counts, enchantments beyond Looting,
+work covers damage and hit counts, enchantments on armor,
 reforges, a full window, a command, Bazaar controls and technique tips.
 
 ## Diana loot (`world.diana_loot`)
@@ -7155,12 +7172,17 @@ also when you have never been there. The line follows [known ways](#walked-paths
 
 | Command | What it does |
 | --- | --- |
-| `/sbu area` | The five nearest areas and three nearest NPCs, with metres on foot and a direction. `~` is a straight line: no way is known there, so the walk is probably longer. An active line comes first. |
+| `/sbu area` | Opens the list below. The key "Find a place" does the same (unbound; set it under Controls). |
+| `/sbu area near` | In chat: the five nearest areas and three nearest NPCs, with metres on foot and a direction. `~` is a straight line: no way is known there, so the walk is probably longer. An active line comes first. |
 | `/sbu area forest` | A line to the entrance that is closest on foot, of the five nearest in a straight line. |
 | `/sbu area blacksmith (npc)` | The NPC, where an area has the same name. Without it the area wins, and the answer says how to get the NPC. |
 | `/sbu area bank (gold mine)` | The one on that island. Without it this island comes first. |
 | `/sbu area off` or `stop` | Ends the line. |
 | `/sbu area forget forest` | Drops what you learned about it: your own entrances, and the bundled ones you found wrong count again. What comes with the mod is not deleted. |
+
+**The list.** Pages for areas, houses and caves, NPCs, and shops and other places of this island, nearest first: on foot where a way is
+known, else in a straight line with `~`. Six per page, then "+N more". Type to search; a search also finds places on other islands and names
+the warp. One click starts the line and closes the list. "End line" stops an active one.
 
 **Which name is meant.** Exact names win, then beginnings, then parts of a name. Among equals: areas you visited, then
 bundled areas, then NPCs, then other places. Case and accents do not matter. Several equal matches are listed, up to four.
@@ -7182,7 +7204,7 @@ of the bundled list is read, shown or counted.
 
 ### Places that come with the mod
 
-`area_places.csv` has 878 names on fifteen islands (areas, 135 houses and caves, NPCs and chosen places), from the island graphs of
+`area_places.csv` has 891 names on fifteen islands (areas, 135 houses and caves, NPCs and chosen places), from the island graphs of
 [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, commit `cf1cf3a7`, notice beside the file).
 `python tools/world/build_areas.py <folder> <commit>` builds it again. Signs of one border within 48 blocks (24 for houses) are
 one entrance; mapper notes, landmarks, souls, eggs, mobs and ores are left out.
@@ -7212,7 +7234,7 @@ the entrances you found wrong are remembered. Nothing is downloaded.
 Check sidebar lag at high Speed, launch pads crossing the jump threshold, unexpected sidebar
 names and vertically stacked areas in the Dwarven Mines. Try the Hub “Find an area” step. Bundled places: whether NPCs still stand
 there, whether area names match the sidebar, and whether three seconds are enough before an entrance is set aside.
-Not done: names in the list cannot be clicked (features have no chat line that runs a local command), an inventory
+Not done: an inventory
 list or HUD card, world border labels and sharing.
 
 ## Not done yet

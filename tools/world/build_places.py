@@ -47,6 +47,10 @@ RACES = "constants/DungeonHubRaces.json"
 CATEGORY = "nothing:no_return"  # The only one with stops in the file.
 
 HUNTER = "src/main/java/de/hysky/skyblocker/skyblock/barn/TreasureHunter.java"
+ENCHANTS = "constants/Enchants.json"
+BLADE = {"looting": ["Looting"], "pet": ["Chimera"], "base": ["Sharpness", "Smite"], "crit": ["Critical"],
+         "health": ["Giant Killer", "Titan Killer"], "first": ["First Strike", "Triple-Strike"],
+         "last": ["Execute", "Prosecute"]}
 
 
 def point(text):
@@ -94,6 +98,16 @@ def effigies(source):
 def berberis(source):
     for index, field in enumerate(source["field_centers"], 1):
         yield ",".join(map(str, (index, *point(field["position"]), field["count"], "SKYHANNI_REPO", "")))
+
+
+def blade(source):
+    """Our own choice of enchantments, by what they do. The file only gives the name and the top level."""
+    for group, names in BLADE.items():
+        for name in names:
+            entry = {**source["NORMAL"], **source["ULTIMATE"]}[name.lower()]
+            # The file spells some ids its own way (looting_new, PROSECUTE); the item has the name in small letters.
+            own = entry["nbtName"] if name == "Chimera" else re.sub(r"[ -]", "_", name.lower())
+            yield ",".join((own, entry["loreName"], str(entry["maxLevel"]), group, "SKYHANNI_REPO", ""))
 
 
 def shortest(nodes, start, end):
@@ -228,6 +242,10 @@ def main(folder, commit):
         "Changed: numbered in the file's order. The middle of each field and how many bushes it has; the order is not in the file.",
         "What the player sees in the field replaces it."],
         "index,x,y,z,bushes,source,note", berberis(read(BERBERIS)))
+    write("diana_blade_enchants", ENCHANTS, commit, [
+        "Changed: only enchantments we chose by effect: Looting, more damage, and Chimera, which copies the pet's stats.",
+        "A group holds alternatives: with one of them on the blade the others are not missing."],
+        "id,name,top,group,source,note", blade(read(ENCHANTS)))
     write("deep_caverns_route", CAVERNS, commit, [
         "Changed: computed. The shortest way through the file's graph, one-way drops respected, from the /warp deep arrival and",
         "from two lifts to Rhys, thinned to turns and height changes. The block you stand on, two below the file's numbers.",
