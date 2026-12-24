@@ -803,6 +803,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     /** {@code -PsbuTerrain}: only ground that stays in view after the server drops it (docs/performance.md). */
     private void terrainOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        FarTerrainGameTest.wakeBobby(context);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new FarTerrainGameTest(context, world, mod, this::check, report::add).run();

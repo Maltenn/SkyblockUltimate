@@ -109,7 +109,7 @@ final class FarTerrainGameTest {
         fill(10, -60, 44, 40, -48, 52, "deepslate_bricks");
         fill(16, -60, 46, 34, -50, 52, "air");
         fill(-60, -60, 62, 60, -60, 62, "short_grass");
-        command("fillbiome " + (X - 60) + " -64 " + (Z + 50) + " " + (X - 1) + " -40 " + (Z + 110) + " minecraft:swamp");
+        command("fillbiome " + (X - 60) + " -64 " + (Z + 66) + " " + (X - 1) + " -60 " + (Z + 126) + " minecraft:swamp");
     }
 
     private void fill(int x, int y, int z, int x2, int y2, int z2, String block) {
@@ -235,12 +235,26 @@ final class FarTerrainGameTest {
         check.accept("forgotten means gone " + status(), !Files.exists(file) && magenta(shot("sbu-far-forgotten")) < 50);
     }
 
+    /** Bobby sleeps in a single player world unless its settings name a view distance for the server. */
+    static void wakeBobby(ClientGameTestContext context) {
+        if (!FabricLoader.getInstance().isModLoaded("bobby")) return;
+        try {
+            Files.writeString(FabricLoader.getInstance().getConfigDir().resolve("bobby.conf"),
+                    "enabled=true\nview-distance-overwrite=" + FAR + "\n");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        context.waitTicks(100); // it watches the file
+    }
+
     private void besideBobby() {
         command(LOOKOUT);
         sent(FAR);
         settle(20);
         enable(true);
+        // Bobby keeps what the client's own distance covers, so only the server sends less.
         distance(NEAR);
+        context.runOnClient(c -> c.options.renderDistance().set(FAR));
         settle(80);
         var wall = new BlockPos(X, -50, Z);
         check.accept("ours steps aside for Bobby " + status(), status().state() == State.OTHER_MOD);

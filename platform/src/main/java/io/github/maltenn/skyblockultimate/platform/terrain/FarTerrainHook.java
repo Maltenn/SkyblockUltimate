@@ -260,6 +260,11 @@ public final class FarTerrainHook {
         guarded(in, v -> v.lit(x, z));
     }
 
+    /** The server dropped a chunk, whether or not the game still held it. */
+    public static void dropped(ClientLevel in, int x, int z) {
+        guarded(in, v -> v.dropped(x, z));
+    }
+
     /** The window moves or shrinks: chunks left outside can no longer be reached afterwards. */
     public static void window(ClientLevel in, int x, int z, int radius) {
         guarded(in, v -> v.window(x, z, radius));

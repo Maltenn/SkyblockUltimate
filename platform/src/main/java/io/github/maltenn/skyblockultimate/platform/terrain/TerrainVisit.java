@@ -184,7 +184,7 @@ final class TerrainVisit {
     private void look() {
         for (var chunk : book.around(wantedX, wantedZ, wantedRadius)) {
             long key = ChunkPos.pack(chunk.x(), chunk.z());
-            if (columns.at(chunk.x(), chunk.z()) != null || loading.contains(key) || real(chunk.x(), chunk.z()) != null) continue;
+            if (columns.at(chunk.x(), chunk.z()) != null || loading.contains(key) || shown(chunk.x(), chunk.z())) continue;
             loading.add(key);
             worker.execute(() -> {
                 FarColumn column = null;
@@ -208,7 +208,7 @@ final class TerrainVisit {
             int x = next.from.x(), z = next.from.z();
             long key = ChunkPos.pack(x, z);
             loading.remove(key);
-            if (next.column == null || !near(x, z) || columns.at(x, z) != null || real(x, z) != null
+            if (next.column == null || !near(x, z) || columns.at(x, z) != null || shown(x, z)
                     || book.get(x, z) != next.from) continue;
             columns.put(next.column);
             if (next.from.seen() < began) old.add(key);
@@ -257,6 +257,14 @@ final class TerrainVisit {
         return chunk;
     }
 
+    /**
+     * The server shows this chunk itself. A chunk that left the game's window and came back into it is
+     * still in the store without its light, dropped by the server: that one needs its stand-in.
+     */
+    private boolean shown(int x, int z) {
+        return real(x, z) != null && bright(x, z);
+    }
+
     private List<LevelChunk> loaded() {
         var window = (Window) level.getChunkSource();
         List<LevelChunk> chunks = new ArrayList<>();
@@ -288,6 +296,10 @@ final class TerrainVisit {
         if (columns.at(x, z) == null || real(x, z) == null) return;
         columns.remove(x, z);
         old.remove(ChunkPos.pack(x, z));
+    }
+
+    void dropped(int x, int z) {
+        if (columns.at(x, z) != null) touched.add(ChunkPos.pack(x, z));
     }
 
     private boolean bright(int x, int z) {
@@ -357,15 +369,15 @@ final class TerrainVisit {
             settle = false;
             // A chunk that left the window and came back with its light still on needs no stand-in.
             for (var column : columns.all()) {
-                if (real(column.x(), column.z()) != null && bright(column.x(), column.z())) lit(column.x(), column.z());
+                if (shown(column.x(), column.z())) lit(column.x(), column.z());
             }
         }
         if (touched.isEmpty()) return;
         var chunks = level.getChunkSource();
         for (long key : touched) {
             int x = ChunkPos.getX(key), z = ChunkPos.getZ(key);
-            if (real(x, z) != null) continue;
             var chunk = columns.chunk(x, z);
+            if (chunk == null ? real(x, z) != null : shown(x, z)) continue;
             if (chunk == null) {
                 chunks.addedLoadedChunks().remove(key);
                 chunks.removedLoadedChunks().add(key);
