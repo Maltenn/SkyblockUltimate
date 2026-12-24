@@ -114,7 +114,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 89 | value-gather | The same for mining (GemPrices, CorpseLedger), fishing (FishingProfit) and foraging (WoodRate, HuntingBox, ShardTracker), after row 88. | #1345 | done: PR #1346 |
 | 90 | one-lead | One guide line at a time across all modules: guides already give way to the player's own line, but not yet to each other (a Critter round and Honeyhives, a soul hunt beside a rescue or commission). One service in `api` instead of four `OtherLines` copies. Touches world, combat, mining, foraging and fishing, so nothing runs beside it there. Brief: one-lead.md | #1347 | done: PR #1348 |
 | 91 | trophy-npc | Trophy fish advice says `sell` by lowest BIN and values fillets at the Bazaar, also on Ironman (`TrophyInventory`): follow `prices.valuation`. features/fishing, after row 90. Brief: trophy-npc.md | #1350 | done: PR #1348 |
-| 92 | dungeon-fel-heads | Mark sleeping Fels: docs/dungeons.md waits for a recorded head skin, but Skyblocker (LGPL-3.0-or-later) publishes it. In sight only, under the existing Fel switch. features/dungeons. Brief ready: dungeon-fel-heads.md |  | next |
+| 92 | dungeon-fel-heads | Mark sleeping Fels: docs/dungeons.md waits for a recorded head skin, but Skyblocker (LGPL-3.0-or-later) publishes it. In sight only, under the existing Fel switch. features/dungeons. Brief: dungeon-fel-heads.md | #1354 | claude |
 
 ## Milestones
 
