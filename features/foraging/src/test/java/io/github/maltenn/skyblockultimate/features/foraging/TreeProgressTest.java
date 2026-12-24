@@ -225,4 +225,23 @@ class TreeProgressTest {
         location("foraging_2");
         assertEquals(0L, values.get(TreeProgress.SESSION).orElseThrow());
     }
+
+    @Test
+    void anotherPlayersTreeIsNotYours() {
+        settings.set(TreeProgress.ANY_TREE, true);
+        var fells = listen("felled");
+        for (int progress : new int[] {50, 94}) {
+            game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                    new SeenEntity(1, "name_tag", "FIG TREE " + progress + "%", 2, 65, 0, 1, 2),
+                    new SeenEntity(2, "name_tag", "Finch", 2, 64, 0, 1, 2))));
+        }
+        assertEquals(94L, values.get(TreeProgress.PERCENT).orElseThrow());
+        gone();
+        assertEquals(List.of(), fells);
+        assertEquals(List.of(), game.alerts());
+        assertEquals(0L, values.get(TreeProgress.SESSION).orElseThrow());
+        // The game says when it was yours after all.
+        chat("TREE GIFT");
+        assertEquals(1L, values.get(TreeProgress.SESSION).orElseThrow());
+    }
 }

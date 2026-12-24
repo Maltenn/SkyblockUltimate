@@ -46,7 +46,8 @@ items. Turn on `compact` to keep just progress and the meter while cutting.
 
 The bar turns green at `almost_percent` (90 by default, adjustable from 50 to 99).
 Enable `almost_sound` for one ping per tree. A Tree Gift or TIMBER message confirms a fell.
-A tag disappearing at 90% or higher within 12 blocks also counts. Below that, walking away
+A tag disappearing at 90% or higher within 12 blocks also counts, but not on a tree that never named you or a
+player count (`any_tree`). Below that, walking away
 clears the card silently. Chat can still confirm that cut within five seconds of its last
 reading. The disappearance threshold stays at 90 even if you adjust the ping.
 
