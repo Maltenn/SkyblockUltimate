@@ -290,6 +290,7 @@ nav.links a[aria-current]{color:var(--accent-text)}
 .get ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15.5px}
 .get ul li::before{content:"+ ";color:var(--teal);font-weight:700}
 .get .cta{margin-top:6px}
+.get .cta .bt{flex:0 1 auto;white-space:normal}
 .bt[aria-disabled=true]{cursor:default;--hi:#3a3f6a;--lo:#0d0e24;--fill:linear-gradient(#262a50,#1d2042 45%,#181a38);color:var(--muted);translate:none}
 .bt[aria-disabled=true] em{font-style:normal;font-size:12px;font-weight:700;padding:2px 7px;background:#0b0c20;color:var(--gold);box-shadow:0 0 0 2px var(--key)}
 .steps{margin:0;padding-left:22px;display:grid;gap:6px;font-size:15px}
