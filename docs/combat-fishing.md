@@ -3979,7 +3979,7 @@ spawns, finds, replacement warnings and new locations.
 **Not verified yet.** Record the plain chat lines and prefixes, both Déjeune spellings, Skyblocker
 shares, the stand’s visibility, name, hash and offset before and after a repeat, the island list
 and place counts, day parity and reset hours, a Hitman catch and its chat, and the off-season
-rejection. No built-in place was checked by us. 224 of the 228 lie at a `hoppity` node of the same project's
+rejection. No built-in place was checked by us. 223 of the 228 lie within five blocks of a `hoppity` node of the same project's
 island graphs; the Park's Race and Nyko, the Farming Islands' Oasis (on top of the Desert Mountain) and
 the Crimson Isle's Forgotten skull have no node, and its Colosseum is 13 blocks from one.
 
@@ -6633,6 +6633,14 @@ Gunpowder Mines through Lapis Quarry, Pigmen's Den, Slimehill and Diamond Reserv
 to Obsidian Sanctuary. The bottom gives one line and can save the route under
 the same learning rules. Other areas retain the last layer. Returning to the top
 or spending 30 minutes without a layer change stops the guide quietly.
+
+**No built-in way down, and the layers above are out of date (found 2026-12-24, #1287).** Patch 0.28 (2026-12-08)
+rebuilt the Deep Caverns: four layers from Lapis Quarry to Diamond Reserve ([guide](game/guides/mining-chapters.md)),
+no Gunpowder Mines and no Obsidian Sanctuary. SkyHanni-REPO's `DeepCavernsParkour.json` (commit `cf1cf3a7`) is still
+the way through the old map: its 92 points lie at z -21 to 66, while the same commit's `island_graphs/DEEP_CAVERNS.json` and
+NotEnoughUpdates-REPO's fairy souls put the island at z -524 to -380. It would lead through rock, so it is
+not shipped. Because `auto` and `always` both wait for the Gunpowder Mines, the descent should no longer start at all.
+A new way could come from that island graph (MIT), from the `/warp deep` arrival (-28 110 -387) to Rhys (-40 13 -411).
 
 ### Settings and cost
 
