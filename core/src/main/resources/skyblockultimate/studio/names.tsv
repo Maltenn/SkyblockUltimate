@@ -2816,6 +2816,8 @@ world.hoppity_call_ping	The call plays a sound
 world.hoppity_call_seconds	Time left to pick up
 world.hoppity_eggs_ready	Eggs to find now
 world.hoppity_found_hunt	Eggs found in this hunt
+world.hoppity_guess_distance	Distance to the Egglocator's egg
+world.hoppity_guess_place	Where the Egglocator points
 world.hoppity_hunt_active	Hoppity's Hunt is on
 world.hoppity_next_egg_seconds	Time to the next egg
 world.hoppity_next_meal	Next egg
@@ -3961,6 +3963,7 @@ zealots.since_eye	Zealots since the last eye
 !world.hiker_wants	The Hungry Hiker wants food
 !world.hoppity_call	Hoppity calls you
 !world.hoppity_egg_found	You find a Hoppity egg
+!world.hoppity_egg_guessed	The Egglocator points at a place
 !world.hoppity_egg_spawned	A Hoppity egg spawns
 !world.hoppity_egg_wasting	A Hoppity egg you missed is replaced soon
 !world.hoppity_fish_left	Rabbit the Fish is gone

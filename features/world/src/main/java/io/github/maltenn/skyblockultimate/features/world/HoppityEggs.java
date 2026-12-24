@@ -41,6 +41,8 @@ public final class HoppityEggs implements Feature {
     public static final Setting<Long> SPOTS_PER_ISLAND = Setting.wholeNumber(PREFIX + "spots_per_island", 15, 1, 100);
     public static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
 
+    public static final Setting<Boolean> LOCATOR = EggGuess.LOCATOR;
+
     static final ValueKey<Long> SLOTS = ValueKey.of("items.hitman_open_slots", Long.class);
     static final ValueKey<Long> READY = ValueKey.of("world.hoppity_eggs_ready", Long.class);
     static final ValueKey<Long> NEXT = ValueKey.of("world.hoppity_next_egg_seconds", Long.class);
@@ -74,6 +76,7 @@ public final class HoppityEggs implements Feature {
     /** What {@link #spots} was read from, or null once a find changed it. */
     private String readLearned, readMarks;
     private EggMarkers markers;
+    private EggGuess guess;
     private String island;
     private List<EggSpots.Spot> here;
     private Map<String, String> counts;
@@ -101,10 +104,8 @@ public final class HoppityEggs implements Feature {
         triggers = context.service(Triggers.class);
         mobs = context.service(Mobs.class);
         position = context.service(PlayerPosition.class);
-        new EggExtras(context, () -> {
-            EggClock clock = EggClock.at(time.instant());
-            return clock != null && !disabled(clock);
-        });
+        new EggExtras(context, this::hunting);
+        guess = new EggGuess(context, () -> eggIsland && hunting(), () -> here, place -> spots.found(place));
         markers = new EggMarkers(context.own(context.service(WorldShapes.class).add(List.of())));
         ready = context.own(values.publish(READY));
         next = context.own(values.publish(NEXT));
@@ -146,9 +147,15 @@ public final class HoppityEggs implements Feature {
         context.own(context.scheduler().every(20, this::refresh));
     }
 
+    private boolean hunting() {
+        EggClock clock = EggClock.at(time.instant());
+        return clock != null && !disabled(clock);
+    }
+
     private void reset() {
         cancelSearch();
         clearShare();
+        guess.reset();
     }
 
     private void load() {
@@ -206,6 +213,7 @@ public final class HoppityEggs implements Feature {
         else if (key.equals(HoppityEggPatterns.NONE.key())) {
             for (var m : EggMeal.values()) book.collect(m, clock, false);
             clearShare();
+            guess.reset();
             save();
         } else {
             EggMeal m = EggMeal.parse(match.group("meal"));
@@ -223,6 +231,7 @@ public final class HoppityEggs implements Feature {
                 book.collect(m, clock, real);
                 save();
                 if (share != null && share.meal == m) clearShare();
+                guess.reset();
                 search(new Search(m, real ? match.group("note") : "", position.feet().orElse(null), fresh));
             }
         }
