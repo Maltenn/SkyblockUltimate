@@ -2692,7 +2692,8 @@ Only `NICE! SLAYER BOSS SLAIN!` confirms a kill. A death of the latest body up t
 seconds before that message supplies the finish time. A replacement body keeps the original
 start and discards the earlier death. Failure, a missing quest for over five seconds, a
 different tier or boss, a server or profile change, or switching the feature off cancels timing.
-Auto-Slayer can arm the next fight immediately. Comparisons use milliseconds.
+Auto-Slayer can arm the next fight immediately. Comparisons use milliseconds. After the kill message the
+falling body and a sidebar that still says `Slay the boss!` start no new fight.
 
 ##### Settings
 
