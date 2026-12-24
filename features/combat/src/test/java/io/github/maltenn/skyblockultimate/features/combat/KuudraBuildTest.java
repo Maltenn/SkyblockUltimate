@@ -237,4 +237,16 @@ class KuudraBuildTest {
         cleared();
         assertTrue(edit(PROMPT).isEmpty());
     }
+
+    @Test
+    void basicNeedsNoStunnerWithKuudraHealthOffEither() {
+        settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("combat.kuudra_health.enabled", true), false);
+        game.kernel().features().refresh();
+        build();
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of(" ⏣ Kuudra's Hollow (T1)"))));
+        settings.set(STUN_PERCENT, 60L);
+        progress(60);
+        assertFalse(game.alerts().contains("title Go stun"), game.alerts()::toString);
+    }
 }

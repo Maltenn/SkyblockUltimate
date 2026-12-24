@@ -59,7 +59,7 @@ details key to see the full breakdown.
 - Adjust `poison_min` (0–2048) and `arrow_min` (0–2880) independently. Zero still warns
   for missing poison. The arrow threshold applies only in Kuudra and leaves Quiver's own alert alone.
 - The default `scope` is `kuudra`. Choose `bow_held` to also see the card and poison
-  warnings elsewhere with a bow held. Switching back to the bow won't repeat a warning.
+  warnings elsewhere with a bow held. Switching back to the bow or warping won't repeat a warning.
   Restocking to the threshold re-arms the low warning. Running out gives a separate warning.
 - Turn off `prerun_check` to skip the arrival check, or enable `prerun_summary` to get
   the chat breakdown even when stocked. Toggle `title`, `sound` and `hud` separately.
@@ -165,7 +165,8 @@ Widgets and rules can read these values. All clear on exit.
 - `combat.kuudra_boss_max_exact` indicates whether the client maximum covers the run peak.
   `combat.kuudra_boss_percent` and `combat.kuudra_boss_distance` (metres to the box centre)
   have one decimal place. `combat.kuudra_boss_seen` reports the current scan and
-  `combat.kuudra_tier` is 1–5 when known.
+  `combat.kuudra_tier` is 1–5 when known. With this feature off, the other Kuudra features
+  and the daily quests read the tier from the sidebar themselves.
 - `combat.kuudra_boss_spotted` fires once per run with `distance` and `tier`.
   `combat.kuudra_boss_step` fires once each at 75, 50, 25 and 10 percent, including
   skipped steps, with `percent` (the step), `health` and `tier`. Both use -1 for unknown tier.
@@ -602,7 +603,8 @@ A complete Paid view arms a ten-second window for one matching key to leave inve
 The first inventory after travel sets the baseline. An affordability failure cancels
 the pending key check. A later “Already opened!” also confirms a previously offered
 chest and is required for Free. Opening old history alone counts nothing. Each kind
-counts once per run. The session survives travel. Expand the card for the tier's
+counts once per run. The session survives travel, and `/sbu tracker reset combat.kuudra_profit`
+starts a new one. Expand the card for the tier's
 lifetime total and best on this profile.
 
 `card`, `panel`, `slot_marks`, `essence` and `pet_bonus` start on. The card itself waits hidden
