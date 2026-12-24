@@ -1,0 +1,53 @@
+# Temporary, on this branch only: runs the client game test on GitHub's runner so no PC opens Minecraft.
+name: overhaul-shots
+on:
+  push:
+    branches: [claude/overhaul-shots-2]
+permissions:
+  contents: read
+concurrency:
+  group: overhaul-shots
+  cancel-in-progress: true
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: small, args: "-PsbuCritique=2 -PsbuSmallWindow" }
+          - { name: s4, args: "-PsbuCritique=4" }
+          - { name: s3, args: "-PsbuCritique=3" }
+          - { name: s2, args: "-PsbuCritique=2" }
+          - { name: full, args: "" }
+          - { name: setup, args: "-PsbuSetup" }
+          - { name: first, args: "-PsbuFirst" }
+          - { name: slots, args: "-PsbuSlots" }
+          - { name: first-small, args: "-PsbuFirst -PsbuSmallWindow" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libopenal1 libglfw3
+      - name: Client game test
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" \
+            ./gradlew :platform:runClientGameTest ${{ matrix.args }} --no-daemon 2>&1 | tee gametest.log
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.name }}
+          path: |
+            gametest.log
+            platform/run/**/screenshots/**
+            platform/build/run/**/screenshots/**
+            platform/run/**/logs/latest.log
+            platform/build/run/**/logs/latest.log
+            platform/build/run/**/crash-reports/**
+            platform/run/**/crash-reports/**
