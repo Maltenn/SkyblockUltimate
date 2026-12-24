@@ -30,7 +30,6 @@ import java.time.InstantSource;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -299,17 +298,28 @@ public final class EventTimers implements Feature {
         List<Element> lines = new ArrayList<>();
         String date = shortDate(reader.get(DATE).orElse(""));
         String time = reader.get(TIME).orElse("");
-        List<SkyblockEvent> events = new ArrayList<>();
-        for (SkyblockEvent event : SkyblockEvent.values()) {
-            if (reader.get(SECONDS.get(event)).isPresent()) {
-                events.add(event);
-            }
+        // Each value is read once: this runs every second the card is up (docs/own-cost.md).
+        long[] left = new long[EVENTS.size()];
+        long[] order = new long[EVENTS.size()];
+        for (int i = 0; i < left.length; i++) {
+            SkyblockEvent event = EVENTS.get(i);
+            left[i] = reader.get(SECONDS.get(event)).orElse(-1L);
+            // A season that has run for a while gives way to whatever starts within the hour.
+            order[i] = left[i] < 0 ? Long.MAX_VALUE
+                    : left[i] == 0 && event.isLong() && settled.test(event) ? 3_600 : left[i];
         }
-        // A season that has run for a while gives way to whatever starts within the hour.
-        events.sort(Comparator.comparingLong(e -> reader.get(ACTIVE.get(e)).orElse(false) && settled.test(e) ? 3_600
-                : reader.get(SECONDS.get(e)).orElse(Long.MAX_VALUE)));
-        for (SkyblockEvent event : events.subList(0, Math.min(shown, events.size()))) {
-            lines.add(describe(event, reader));
+        for (int row = 0; row < shown; row++) {
+            int next = -1;
+            for (int i = 0; i < order.length; i++) {
+                if (order[i] < (next < 0 ? Long.MAX_VALUE : order[next])) {
+                    next = i;
+                }
+            }
+            if (next < 0) {
+                break;
+            }
+            order[next] = Long.MAX_VALUE;
+            lines.add(describe(EVENTS.get(next), reader));
         }
         if (!date.isEmpty() || !time.isEmpty()) {
             lines.add(Ui.row(date, time));
