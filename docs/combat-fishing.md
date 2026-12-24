@@ -6041,7 +6041,9 @@ above it cannot change the reading. Both patterns use SBO `CrownOfAvarice.kt` an
 The first update after activation, an island, server or profile change, the Ritual
 starting or a helmet swap sets a baseline. A different UUID or lower count starts
 a new baseline too. Missing UUIDs share one key. A missing counter on a crown
-leaves the previous baseline alone. Only increases up to 1B count.
+leaves the previous baseline alone. Only increases up to 1B count. The crown this profile
+wore last is remembered by its UUID: its count as you land is the baseline at once, so the
+first gain after a warp counts and the card is there from the start.
 
 The card appears after the first session gain. It shows the current crown, active
 hourly rate, next digit and time to 1B when known. After ten quiet minutes use
