@@ -125,6 +125,7 @@ class TerminalOrderTest {
         assertEquals(List.of(Map.of("terminal", "order", "seconds", 2.25, "total", 4L)), cleared);
         game.accept(new Facts.MenuClosed(1));
         inactive();
+        now = now.plusSeconds(1);
         open();
         contents(0);
         assertEquals(2, opened.size());

@@ -14,6 +14,7 @@ final class PracticeBoard {
     private final List<MenuItem> slots;
     private final int best;
     private Map<Integer, Integer> moves;
+    private int target = -1;
     private int clicks;
     private int misses;
 
@@ -42,6 +43,10 @@ final class PracticeBoard {
                 Optional.ofNullable(letter), slots.size(), items());
     }
 
+    private Map<Integer, Integer> steps() {
+        return SameColorBoard.read(asMenu()).orElseThrow().steps();
+    }
+
     // Signed clicks remaining. Order exposes just the next number.
     private int read() {
         moves = new HashMap<>();
@@ -67,7 +72,8 @@ final class PracticeBoard {
                 yield moves.size();
             }
             case SAME_COLOR -> {
-                var plan = ColorCycle.plan(SameColorBoard.read(menu).orElseThrow().steps(), true);
+                var plan = ColorCycle.plan(steps(), true, target);
+                target = plan.target();
                 plan.clicks().forEach((slot, n) -> { if (n != 0) moves.put(slot, n); });
                 yield plan.total();
             }
@@ -98,8 +104,9 @@ final class PracticeBoard {
             case SAME_COLOR -> {
                 int step = ColorCycle.step(item.itemId()).orElseThrow();
                 int direction = button == 0 ? 1 : -1;
-                hit = Integer.signum(move) == direction;
+                var before = steps();
                 slots.set(slot, PracticeBoards.cycle(slot, step + direction));
+                hit = ColorCycle.closer(before, steps());
             }
             case COLOR, STARTS_WITH -> {
                 if (hit) {
