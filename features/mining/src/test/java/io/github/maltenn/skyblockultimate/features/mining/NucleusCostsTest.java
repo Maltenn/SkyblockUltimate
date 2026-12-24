@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.mining.NucleusProfitPa
 import static io.github.maltenn.skyblockultimate.features.mining.NucleusProfitPatternsTest.match;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -42,5 +43,11 @@ class NucleusCostsTest {
         assertEquals(new NucleusCosts.Cost("Goblin Egg", 1, 0, false), buy.getLast());
         var sell = costs.charge(new NucleusCosts.Config(true, false, "none", false), prices);
         assertEquals(8, sell.getFirst().value());
+    }
+
+    @Test
+    void nothingIsChargedWhereNobodyTrades() {
+        prices.valuation(Valuation.NPC);
+        assertEquals(List.of(), costs.charge(new NucleusCosts.Config(true, true, "parts", true), prices));
     }
 }

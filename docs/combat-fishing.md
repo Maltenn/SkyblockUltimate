@@ -3376,6 +3376,9 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
   better of NPC and Bazaar **instant sell**, as in the Garden. Without a Bazaar quote we
   compare NPC with median lowest BIN over one day, falling back to the three-day median.
   Missing prices contribute nothing. Direct coin catches count at face value.
+- On Ironman, Stranded and Bingo ([Item values](prices.md#item-values-pricesvaluation)) a catch counts at its
+  NPC price. `~` marks a total that misses catches without one, also per fishing area, and
+  `fishing.profit_unpriced` counts them. Earlier catches keep their value.
 - The `fishing_profit` tracker keeps lifetime totals per profile and session amounts until
   restart, profile switch or `/sbu tracker reset fishing_profit`. Reset preserves lifetime
   totals. Rates start after one active minute and exclude gaps over three minutes. The panel
@@ -7633,7 +7636,8 @@ catch lines. Only `fishing.profit` gives the overall profit. The separate
 `fishing_treasure` tracker never writes to `fishing_profit`. Coins use face value,
 and items use the fishing profit price for their name times quantity. Dye uses the
 lowest BIN, falling back to the one-day average. Missing prices add zero and increment
-`unpriced`. Prices stay fixed at catch time.
+`unpriced`. Prices stay fixed at catch time. Where only NPC prices count both use those, and `~` marks
+a value that misses something without one.
 
 ### Settings
 

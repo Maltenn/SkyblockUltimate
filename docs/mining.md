@@ -208,7 +208,8 @@ Items use the higher of NPC and market value. For a book without an enchantment 
 the next matching inventory gain supplies the price key and freezes that book's value.
 The summary waits up to 15 seconds. Leaving the island or switching profiles ends the wait.
 Unresolved books stay visible at `?`. History keeps per-item quantities and the number of
-runs containing each drop. Powder counts by kind and can contribute coins. HotM XP counts
+runs containing each drop. On Ironman, Stranded and Bingo rewards use NPC prices and the run has no costs.
+`~` marks totals that miss loot without an NPC price. Powder counts by kind and can contribute coins. HotM XP counts
 separately without a coin value.
 
 **Costs.** By default each run pays for one Jungle Key and one basic Goblin Egg. Sapphire
@@ -555,6 +556,10 @@ to one-day median, three-day median and lowest BIN. Books use their enchantment 
 Missing quotes show `?` and leave the other rewards intact. An unknown corpse type gets
 its own bucket without a key charge.
 
+Where only NPC prices count (Ironman, Stranded, Bingo, or [Item values](prices.md#item-values-pricesvaluation)
+set to NPC) rewards use the NPC price and keys cost nothing, whatever `key_price` says. `~` marks a session,
+type or average that misses loot without an NPC price, and `?` one where nothing has a price.
+
 Lapis is free. Umber and Tungsten use their own keys and Vanguard uses a Skeleton Key.
 Resourceful saves the next key within ten seconds on the same island and profile.
 Under `mining.corpse_profit`, set `key_price` to `buy` (default replacement cost) or
@@ -599,8 +604,10 @@ in either order within 60 seconds. Deposits cancel against recent inventory loss
 never reduces earnings. Matching uses quantities by gem, so unrelated movements of the same gem
 inside that minute can look like transfers. Travel keeps session counts and clears local history.
 
-Under `mining.gem_profit`, `price_source` selects Bazaar instant sell (default), `sell_order`
-(instant buy quote), `npc` or `best` (higher of NPC and instant sell). With `sell_tier=auto` each
+Under `mining.gem_profit`, `price_source` defaults to `auto`: Bazaar instant sell, or NPC where only
+[NPC prices count](prices.md#item-values-pricesvaluation). Choose `insta_sell`, `sell_order` (instant buy
+quote), `npc` or `best` (higher of NPC and instant sell) to fix it. `mining.gem_price_source` holds the one
+in use. With `sell_tier=auto` each
 gem uses the highest coins per Rough, preferring the lower tier on ties. A fixed tier falls back
 through lower tiers. These are unit estimates even for incomplete crafts. Price updates and settings
 revalue session and profile counts. Optional `powder_coins` adds value from the powder tracker to
@@ -1456,6 +1463,7 @@ The bar, another header or a three-second timeout ends collection.
 - `chat` shows one local line per dig. `hover_min` hides priced rewards below 20,000 coins by default.
   Fossils use market prices. Typed books use enchant prices. Missing prices show `?` and the
   net shows `+?`. Only known amounts enter the ledger, with no later repricing.
+  On Ironman, Stranded and Bingo rewards use NPC prices, and scrap and dust count on neither side.
 - `fossil_alert` and `valuable_alert` give titles and sounds. A reward must exceed `valuable`
   (1,000,000 coins by default). `valuable_alert`, chat and `hud` start on, `fossil_alert` off (#1118). `only_center` starts off
   and restricts the card to the Fossil Research Center.

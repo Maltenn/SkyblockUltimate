@@ -6,6 +6,7 @@ import static io.github.maltenn.skyblockultimate.features.fishing.TreasureTracke
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -190,5 +191,19 @@ class TreasureTrackerTest {
         chat(COINS);
         chat(FISH);
         assertEquals(2 * profit, values.get(FishingTracker.PROFIT).orElseThrow());
+    }
+
+    @Test
+    void npcPricesWhereNobodyTrades() {
+        replay.prices().bazaar("ENCHANTED_RAW_FISH", 90, 50).lowestBin("DYE_TREASURE", 700);
+        chat(FISH);
+        assertEquals(200, values.get(VALUE).orElseThrow());
+        replay.prices().valuation(Valuation.NPC);
+        chat(FISH);
+        assertEquals(240, values.get(VALUE).orElseThrow());
+        assertTrue(content(values).toString().contains("240") && !content(values).toString().contains("~"));
+        pickup(1);
+        assertEquals(240, values.get(VALUE).orElseThrow());
+        assertTrue(content(values).toString().contains("~240"));
     }
 }

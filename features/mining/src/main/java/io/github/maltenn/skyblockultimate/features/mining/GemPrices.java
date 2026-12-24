@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.features.mining.Gem.Tier;
 import io.github.maltenn.skyblockultimate.features.mining.Gem.Type;
 import java.util.EnumMap;
@@ -31,6 +32,12 @@ final class GemPrices {
 
     GemPrices(Prices prices) {
         this.prices = prices;
+    }
+
+    /** The source that counts now, never {@code auto}: the player's choice, else NPC where only that counts. */
+    String source(String chosen) {
+        if (!chosen.equals("auto")) return chosen;
+        return prices.valuation() == Valuation.NPC ? "npc" : "insta_sell";
     }
 
     record Choice(Tier tier, double perRough, String id) {}

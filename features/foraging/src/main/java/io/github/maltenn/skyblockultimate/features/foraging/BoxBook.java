@@ -54,7 +54,7 @@ final class BoxBook {
             Comparator<Row> name = Comparator.comparing(r -> r.shard.name(), String.CASE_INSENSITIVE_ORDER);
             Comparator<Row> order = switch (sort) {
                 case "name" -> name;
-                case "value" -> Comparator.comparingDouble(Row::value).reversed();
+                case "value" -> Comparator.comparingDouble(Row::value).thenComparingLong(Row::amount).reversed();
                 case "count" -> Comparator.comparingLong(Row::amount).reversed();
                 default -> Comparator.comparingDouble(Row::sell).thenComparingLong(Row::surplus).reversed();
             };

@@ -31,7 +31,9 @@ final class NucleusCosts {
         named = completed = false;
     }
 
+    /** What the run used up, at market prices. Where only NPC prices count nobody bought it: no cost. */
     List<Cost> charge(Config config, Prices prices) {
+        if (CorpseLedger.npcOnly(prices)) return List.of();
         var names = new ArrayList<String>();
         if (config.jungleKey()) names.add("Jungle Key");
         // A completion without any named parts suggests the apparatus. Confirm with a recording.

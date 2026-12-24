@@ -93,3 +93,5 @@ mute mining sounds > mining.quiet
 wolf panting > mining.quiet
 mute metal detector > mining.quiet
 organ donor pings > mining.quiet
+ironman gemstone profit > mining.gem_profit
+ironman corpse profit > mining.corpse_profit

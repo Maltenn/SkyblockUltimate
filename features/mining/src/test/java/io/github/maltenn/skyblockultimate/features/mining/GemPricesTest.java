@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static io.github.maltenn.skyblockultimate.features.mining.Gem.Type.RUBY;
 
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.features.mining.Gem.Tier;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import org.junit.jupiter.api.Test;
@@ -45,5 +46,18 @@ class GemPricesTest {
         market.npc("ROUGH_JADE_GEM", 5);
         prices.forget();
         assertEquals(5, prices.current(Gem.Type.JADE, "npc", "rough").orElseThrow().perRough());
+    }
+
+    @Test
+    void automaticFollowsTheProfileAndAChoiceWins() {
+        assertEquals("insta_sell", prices.source("auto"));
+        market.valuation(Valuation.NPC);
+        assertEquals("npc", prices.source("auto"));
+        for (String chosen : new String[] {"insta_sell", "sell_order", "npc", "best"}) {
+            assertEquals(chosen, prices.source(chosen));
+        }
+        // Every size pays an NPC the same per Rough: crafting gains nothing, so advise none.
+        market.npc("FLAWED_RUBY_GEM", 240).npc("FINE_RUBY_GEM", 19_200);
+        assertEquals("Ruby → Rough · 3/rough", prices.advice(RUBY, prices.best(RUBY, "npc").orElseThrow()));
     }
 }

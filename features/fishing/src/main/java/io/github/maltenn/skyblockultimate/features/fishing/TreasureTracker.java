@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -35,6 +36,7 @@ import java.util.Map;
 @RegisterFeature(id = "fishing.treasure")
 public final class TreasureTracker implements Feature {
     private static final String PREFIX = "fishing.treasure.";
+    private static final String UNPRICED = "npc_unpriced";
     private static final String DYE_ID = "DYE_TREASURE";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "session", "session", "profile");
@@ -171,6 +173,7 @@ public final class TreasureTracker implements Feature {
                 .map(key -> Math.round(count * FishingProfit.price(prices, key))).orElse(0L);
         TreasureGrade grade = TreasureGrade.of(match.group("grade"));
         checkReset();
+        if (!coins && FishingProfit.unknown(prices, amount)) tracker.add(UNPRICED, 1);
         long before = log.streak();
         var result = log.treasure(grade, amount, clock.instant());
         String quantity = coins ? String.format(Locale.US, "%,d ", count) : count == 1 ? "" : count + "x ";
@@ -188,7 +191,9 @@ public final class TreasureTracker implements Feature {
     private void dye(TreasureLog.Source source) {
         checkReset();
         log.dye(clock.instant(), source).ifPresent(drop -> {
-            long amount = Math.round(prices.lowestBin(DYE_ID).orElseGet(() -> prices.averageBin(DYE_ID, 1).orElse(0)));
+            long amount = Math.round(prices.valuation() == Valuation.NPC ? prices.worthOf(DYE_ID).orElse(0)
+                    : prices.lowestBin(DYE_ID).orElseGet(() -> prices.averageBin(DYE_ID, 1).orElse(0)));
+            if (FishingProfit.unknown(prices, amount)) tracker.add(UNPRICED, 1);
             log.credit(amount);
             publish();
             triggers.fire(Id.of("fishing.treasure_dye"), Map.of("treasures", drop.treasuresSince(),
@@ -259,7 +264,8 @@ public final class TreasureTracker implements Feature {
         String percent = reels < 20 ? "—" : String.format(Locale.ROOT, "%.1f%% of reels",
                 100.0 * amount("matched", profile) / reels);
         long hourly = Math.round(tracker.perHour("value"));
-        String money = settings.get(SHOW_VALUE) ? FishingProfit.compact(amount("value", profile))
+        String money = settings.get(SHOW_VALUE) ? FishingProfit.amount(amount("value", profile),
+                amount(UNPRICED, profile) > 0)
                 + Ui.perHour(hourly, FishingProfit.compact(hourly)) : null;
         card.set(new Card(percent, amount("good", profile) + " good · " + amount("great", profile)
                 + " great · " + amount("outstanding", profile) + " outstanding", money,

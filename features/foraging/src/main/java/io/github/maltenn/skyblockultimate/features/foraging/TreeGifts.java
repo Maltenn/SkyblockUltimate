@@ -41,6 +41,7 @@ public final class TreeGifts implements Feature {
     private Triggers triggers;
     private Alerts alerts;
     private GiftLoot loot;
+    private Prices prices;
     private boolean hasSession;
 
     @Override public void activate(FeatureContext context) {
@@ -50,7 +51,8 @@ public final class TreeGifts implements Feature {
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
-        loot = new GiftLoot(tracker, context.service(Prices.class));
+        prices = context.service(Prices.class);
+        loot = new GiftLoot(tracker, prices);
         gifts = context.own(values.publish(SESSION));
         whispers = context.own(values.publish(WHISPERS));
         hotf = context.own(values.publish(HOTF));
@@ -118,7 +120,7 @@ public final class TreeGifts implements Feature {
         tracker.add("gifts:" + type, 1);
         tracker.add("share", gift.share);
         tracker.add("share:" + type, gift.share);
-        double value = loot.record(gift, clock.millis(), settings.get(WoodRate.PRICE_SOURCE));
+        double value = loot.record(gift, clock.millis(), SellSource.of(settings, WoodRate.PRICE_SOURCE, prices));
         String names = gift.bonusText();
         if (names.isEmpty()) bonus.clear();
         else bonus.set(names);
@@ -178,7 +180,7 @@ public final class TreeGifts implements Feature {
 
     private void reprice() {
         if (tracker.session("gifts") == 0) return;
-        String source = settings.get(WoodRate.PRICE_SOURCE);
+        String source = SellSource.of(settings, WoodRate.PRICE_SOURCE, prices);
         var missing = new TreeSet<String>();
         double rate = 0;
         for (String key : tracker.sessionCounters()) {

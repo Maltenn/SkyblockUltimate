@@ -83,3 +83,4 @@ chumcap bucket pickup > fishing.notices
 day and night bait > fishing.notices
 fishing notice sound > fishing.notices
 banshee scream > fishing.mute
+ironman fishing profit > fishing.tracker

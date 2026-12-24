@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.mining;
 import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -189,5 +191,38 @@ class NucleusProfitTest {
         assertEquals(2L, values.get(NucleusProfit.RUNS_TOTAL).orElseThrow());
         assertEquals(190000L, values.get(NucleusProfit.AVERAGE).orElseThrow());
         assertEquals(0L, values.get(NucleusProfit.RUNS).orElseThrow());
+    }
+
+    private void valuation(Valuation next) {
+        replay.prices().valuation(next);
+        replay.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+    }
+
+    @Test
+    void npcPricesAndAWaitingBookFollowALateProfile() {
+        loot("Pickonimbus 2000", "Enchanted Book");
+        assertEquals(400000L, tracker.session("coins"));
+        valuation(Valuation.NPC);
+        replay.kernel().events().post(new ItemGained("BOOK", "ENCHANTMENT_FORTUNE_4", "Enchanted Book", 1));
+        assertEquals(400000L, values.get(NucleusProfit.PROFIT).orElseThrow(), "the rest keeps its market value");
+        assertEquals("~+400k", values.get(NucleusProfit.LAST).orElseThrow());
+        replay.prices().npc("PICK", 5000);
+        loot("Pickonimbus 2000");
+        assertEquals(405000L, values.get(NucleusProfit.PROFIT).orElseThrow());
+        assertEquals("+5k", values.get(NucleusProfit.LAST).orElseThrow());
+        String card = MiningTest.plain(NucleusProfit.content(values));
+        assertTrue(card.contains("Profit ~+405k") && card.contains("Avg all time ~+"), card);
+    }
+
+    @Test
+    void aRunWithoutNpcPricesIsUnknownNotZero() {
+        valuation(Valuation.NPC);
+        loot("Pickonimbus 2000");
+        assertTrue(replay.alerts().contains("chat [SBU] Nucleus run ?"), replay.alerts().toString());
+        assertTrue(replay.hovers().getLast().endsWith("Net ?\nAverage ? over 1 run"), replay.hovers().toString());
+        String card = MiningTest.plain(NucleusProfit.content(values));
+        assertTrue(card.contains("Profit ?") && !card.contains("Cost") && !card.contains("Best run"), card);
+        replay.warp("mini2", "crystal_hollows", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
+        assertEquals(0, tracker.total("cost"));
     }
 }

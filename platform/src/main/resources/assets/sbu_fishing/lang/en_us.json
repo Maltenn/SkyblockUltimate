@@ -318,7 +318,7 @@
   "skyblockultimate.setting.fishing.totem.warn_seconds": "Warn before it ends, sec (0 = off)",
   "skyblockultimate.setting.fishing.totem.warn_sound": "Sound with that warning",
   "skyblockultimate.setting.fishing.totem.range_warning": "Tell me when I step out of it",
-  "skyblockultimate.feature.fishing.tracker.words": "fishing profit, catches per hour, money from fishing, fishing overlay, fishing stats",
+  "skyblockultimate.feature.fishing.tracker.words": "fishing profit, catches per hour, money from fishing, ironman npc prices, fishing overlay, fishing stats",
   "skyblockultimate.feature.fishing.treasure": "Treasure catches",
   "skyblockultimate.feature.fishing.treasure.desc": "Counts Good, Great and Outstanding catches and Treasure Dyes.",
   "skyblockultimate.feature.fishing.treasure.words": "good catch, great catch, outstanding, treasure chance, dye, treasure hook",

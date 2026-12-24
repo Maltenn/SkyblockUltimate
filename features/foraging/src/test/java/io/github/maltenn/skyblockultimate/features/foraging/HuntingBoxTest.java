@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -219,5 +220,52 @@ class HuntingBoxTest {
         second();
         assertTrue(draw(10, false).contains("Owned"));
         assertEquals("4", mark(10).orElseThrow().text().orElseThrow());
+    }
+
+    private void valuation(Valuation next) {
+        game.prices().valuation(next);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+    }
+
+    @Test void countsOnlyWhereShardsHaveNoNpcPrice() {
+        first();
+        second();
+        assertEquals(120L, values.get(VALUE).orElseThrow());
+        valuation(Valuation.NPC);
+        assertTrue(values.get(VALUE).isEmpty() && values.get(SURPLUS_VALUE).isEmpty() && values.get(UNPRICED).isEmpty());
+        assertTrue(values.get(TOP_SELL).isEmpty(), "nothing to sell");
+        settings.set(SORT, "value");
+        String panel = draw(-1, false);
+        assertFalse(panel.contains("coins") || panel.contains("?") || panel.contains("unpriced"), panel);
+        assertTrue(panel.indexOf("Birries") < panel.indexOf(".Bat.") && panel.indexOf(".Bat.") < panel.indexOf("Cinderbat"),
+                "most owned first: " + panel);
+        assertFalse(draw(10, false).contains("Unit price"));
+        assertTrue(mark(10).isPresent());
+        game.prices().npc("SHARD_BIRRIES", 3);
+        valuation(Valuation.NPC);
+        assertEquals(12L, values.get(VALUE).orElseThrow());
+        assertEquals(5L, values.get(UNPRICED).orElseThrow());
+        assertEquals("Birries", values.get(TOP_SELL).orElseThrow());
+        assertTrue(draw(-1, false).contains("12+"));
+        settings.set(PRICE_SOURCE, "sell_order");
+        assertEquals(160L, values.get(VALUE).orElseThrow());
+        settings.reset(PRICE_SOURCE);
+        valuation(Valuation.MARKET);
+        assertEquals(120L, values.get(VALUE).orElseThrow());
+    }
+
+    @Test void aSavedSourceAndAWarpWithALateProfile() {
+        first();
+        valuation(Valuation.NPC);
+        // The warp as the server sends it: a new connection first, the profile lines later.
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        profile(1);
+        assertEquals(2L, values.get(SHARDS).orElseThrow());
+        assertTrue(values.get(VALUE).isEmpty());
+        game.kernel().settings().loadJson("{\"_version\":1,\"foraging.hunting_box.price_source\":\"insta_sell\"}");
+        valuation(Valuation.NPC);
+        assertEquals(20L, values.get(VALUE).orElseThrow());
     }
 }
