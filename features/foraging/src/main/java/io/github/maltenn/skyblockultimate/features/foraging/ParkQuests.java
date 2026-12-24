@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
@@ -27,6 +28,10 @@ import java.util.*;
 public final class ParkQuests implements Feature {
     private static final String ID = "foraging.quests";
     private static final String PREFIX = "foraging.quest_";
+    private static final int ACCENT = 0xFF7AA2F7;
+    /** Reads of the name tags, five a second, before a place counts as empty. */
+    private static final int LOOKS = 10;
+    private static final Kept<Set<String>> EMPTY = new Kept<>(HashSet::new);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".card", true);
     public static final Setting<Boolean> MARKER = Setting.toggle(ID + ".marker", true);
     public static final Setting<Boolean> READY_LINE = Setting.toggle(ID + ".ready_line", true);
@@ -73,7 +78,17 @@ public final class ParkQuests implements Feature {
     private final Map<Integer, Long> lastReady = new HashMap<>();
     private Map<Integer, String> gates = Map.of();
     private final Map<String, ParkQuestBook> pendingSpots = new HashMap<>();
-    private Marker shown;
+    /** What the player saw of a giver, live or before: all that is marked while no way is known. */
+    private Marker seen;
+    private Goal goal;
+    private Marker shown, beside;
+    private PlayerPosition position;
+    private WalkedPaths.Trail trail;
+    private WalkedPaths.Route way = WalkedPaths.Route.NONE;
+    private WorldShapes.Handle path;
+    /** Givers who were not at their bundled place, and the reads so far at the one looked at now. */
+    private Set<String> empty = Set.of();
+    private int looks;
     private NameTag sighting;
 
     @Override
@@ -88,6 +103,11 @@ public final class ParkQuests implements Feature {
         mobs = context.service(Mobs.class);
         context.own(() -> { if (demand != null) demand.close(); });
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        path = context.own(context.service(WorldShapes.class).add(List.of()));
+        path.category(MarkerLook.ROUTE);
+        position = context.service(PlayerPosition.class);
+        trail = context.service(WalkedPaths.class).trail();
+        EMPTY.open(context);
         name = context.own(values.publish(NAME));
         index = context.own(values.publish(INDEX));
         npc = context.own(values.publish(NPC));
@@ -140,6 +160,7 @@ public final class ParkQuests implements Feature {
                 .content(v -> v.get(CARD).map(c -> c.render(v.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
                 .preview(CARD, ParkQuestCard.preview()).build()));
+        context.scheduler().every(10, this::lead);
     }
 
     private void reload() {
@@ -155,6 +176,8 @@ public final class ParkQuests implements Feature {
         if (!profile.equals(next) || !island.equals(location)) loadBook(next, location);
         inventory = null;
         gates = Map.of();
+        empty = EMPTY.of(values);
+        looks = 0;
         sighting = null;
         tags = List.of();
         refresh();
@@ -282,6 +305,7 @@ public final class ParkQuests implements Feature {
         guidance = next;
         guidance.map(ParkQuestRead::text).ifPresentOrElse(objective::set, objective::clear);
         display();
+        mark();
     }
 
     private long held(ParkQuestChain q) {
@@ -356,51 +380,141 @@ public final class ParkQuests implements Feature {
             if (match.matches()) ParkQuestChain.lookup(match.group("quest")).ifPresent(q -> gate(q, "tag"));
         }
         gates = nearby == null ? Map.of() : nearby;
-        if (book.open() != null) mark();
+        if (book.open() == null) return;
+        mark();
+        if (foundEmpty(player)) mark();
     }
 
-    private record Marker(Vec3 point, String text, boolean learned) {}
+    /** @param beam also a beam: the NPC itself is not in view */
+    private record Marker(Vec3 point, String text, boolean beam) {}
+
+    /**
+     * Whose turn it is, and where.
+     *
+     * @param marker drawn once a way is known
+     * @param end where the way leads
+     * @param bundled a place that comes with the mod, not seen by the player
+     */
+    private record Goal(String giver, Marker marker, Vec3 end, boolean bundled) {}
 
     private void mark() {
         var q = book.open();
         if (q == null || !settings.get(MARKER) || !island.equals(q.index() == 1 ? "hub" : "the_park")) {
-            replace(null);
+            seen = null;
+            goal = null;
+            lead();
             return;
         }
         var player = mobs.player().orElse(null);
+        if (!q.first().equals(q.last()) && !book.met() && close(tagOf(q.first(), player), player)) {
+            book.meet();
+            save();
+        }
+        NameTag nearest = tagOf(null, player);
+        if (nearest != null) {
+            if (!nearest.equals(sighting)) {
+                book.learn(nearest.text().strip(), nearest.position());
+                saveSpots();
+                sighting = nearest;
+            }
+            seen = close(nearest, player) ? null : live(nearest);
+        } else {
+            sighting = null;
+            seen = book.nearest(q, player).map(ParkQuests::remembered).orElse(null);
+        }
+        goal = goal(turn(q), player);
+        lead();
+    }
+
+    private static boolean close(NameTag tag, Vec3 player) {
+        return tag != null && player != null && tag.position().distanceTo(player) <= 6;
+    }
+
+    /** The nearest tag of this giver of the open quest, or of any with null. */
+    private NameTag tagOf(String giver, Vec3 player) {
         NameTag nearest = null;
         for (var tag : tags) {
             String text = tag.text().strip();
-            if (text.contains("[") || text.contains("Lv") || text.contains("❤") || !q.givers().contains(text)) continue;
+            if (!book.open().givers().contains(text) || giver != null && !ParkQuestChain.giver(text).equals(giver)) continue;
             if (nearest == null || player != null && tag.position().distanceTo(player) < nearest.position().distanceTo(player)) {
                 nearest = tag;
             }
         }
-        if (nearest != null) {
-            String giver = nearest.text().strip();
-            if (!nearest.equals(sighting)) {
-                book.learn(giver, nearest.position());
-                saveSpots();
-                sighting = nearest;
-            }
-            replace(player != null && nearest.position().distanceTo(player) <= 6 ? null :
-                    new Marker(nearest.position(), giver + " · " + q.name(), false));
-        } else {
-            sighting = null;
-            replace(book.nearest(q, player).map(s -> new Marker(s.position(), s.npc() + " (seen here)", true))
-                    .orElse(null));
-        }
+        return nearest;
     }
 
-    private void replace(Marker target) {
-        if (Objects.equals(shown, target)) return;
-        shown = target;
-        if (target == null) {
-            shapes.set(List.of());
-            return;
+    private Marker live(NameTag tag) {
+        return new Marker(tag.position(), tag.text().strip() + " · " + book.open().name(), false);
+    }
+
+    private static Marker remembered(ParkQuestBook.Spot spot) {
+        return new Marker(spot.position(), spot.npc() + " (seen here)", true);
+    }
+
+    /** The one the objective names, else the first until the player has been there or found the place empty. */
+    private String turn(ParkQuestChain q) {
+        if (q.first().equals(q.last())) return q.first();
+        if (guidance.isPresent()) {
+            String text = guidance.get().text().toLowerCase(Locale.ROOT);
+            for (String name : q.givers()) {
+                if (text.contains(name.toLowerCase(Locale.ROOT))) return ParkQuestChain.giver(name);
+            }
         }
-        int accent = 0xFF7AA2F7;
-        var label = new Shape.Label(target.point.add(0, .6, 0), target.text, accent, true, true);
-        shapes.set(target.learned ? List.of(new Shape.Beam(target.point, accent), label) : List.of(label));
+        boolean gone = empty.contains(q.first()) && book.nearest(q.first(), null).isEmpty();
+        return book.met() || gone ? q.last() : q.first();
+    }
+
+    /** What the player saw comes before the place that comes with the mod. Null when there or when nobody knows. */
+    private Goal goal(String giver, Vec3 player) {
+        NameTag tag = tagOf(giver, player);
+        if (tag != null) return close(tag, player) ? null : new Goal(giver, live(tag), tag.position(), false);
+        var spot = book.nearest(giver, player);
+        if (spot.isPresent()) return new Goal(giver, remembered(spot.get()), spot.get().position(), false);
+        if (empty.contains(giver)) return null;
+        return ParkGivers.find(giver, island).map(place -> new Goal(giver,
+                new Marker(place.feet().add(0, 2, 0), giver + "?", true), place.feet(), true)).orElse(null);
+    }
+
+    /** Whether the player has now stood at a bundled place long enough to know that the NPC is not there. */
+    private boolean foundEmpty(Vec3 player) {
+        if (goal == null || !goal.bundled || player == null || goal.end.distanceTo(player) > 5) {
+            looks = 0;
+            return false;
+        }
+        if (++looks < LOOKS) return false;
+        looks = 0;
+        return empty.add(goal.giver);
+    }
+
+    /** Also while the player stands still: ways load in the background. Without a way, only what was seen is marked. */
+    private void lead() {
+        Vec3 feet = goal != null && position.available() ? position.feet().orElse(null) : null;
+        var next = feet == null ? WalkedPaths.Route.NONE : trail.to(feet, goal.end);
+        if (next != way) {
+            way = next;
+            path.set(line(next));
+        }
+        if (next.isEmpty()) draw(seen, null);
+        else draw(goal.marker, seen != null && !seen.beam && !seen.equals(goal.marker) ? seen : null);
+    }
+
+    private static List<Shape> line(WalkedPaths.Route way) {
+        if (way.isEmpty()) return List.of();
+        List<Shape> lines = new ArrayList<>(way.lines(ACCENT, false));
+        lines.addFirst(new Shape.Guide(way.first(), false, way.firm() ? ACCENT : WalkedPaths.Route.faint(ACCENT), false));
+        return lines;
+    }
+
+    private void draw(Marker first, Marker second) {
+        if (Objects.equals(shown, first) && Objects.equals(beside, second)) return;
+        shown = first;
+        beside = second;
+        List<Shape> marks = new ArrayList<>();
+        for (Marker marker : Arrays.asList(first, second)) {
+            if (marker == null) continue;
+            if (marker.beam) marks.add(new Shape.Beam(marker.point, ACCENT));
+            marks.add(new Shape.Label(marker.point.add(0, .6, 0), marker.text, ACCENT, true, true));
+        }
+        shapes.set(marks);
     }
 }

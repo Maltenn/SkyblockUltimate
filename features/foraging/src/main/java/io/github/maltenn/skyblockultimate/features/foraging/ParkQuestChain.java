@@ -32,6 +32,20 @@ record ParkQuestChain(int index, String name, List<String> aliases, List<String>
         return index == 5 ? "Worker Xavier then Melody" : givers.getFirst();
     }
 
+    /** One name for an NPC whose tag has two. */
+    static String giver(String name) {
+        return name.equals("Xavier") ? "Worker Xavier" : name;
+    }
+
+    /** Whom to talk to first. The same as {@link #last} where one NPC does it all. */
+    String first() {
+        return givers.getFirst();
+    }
+
+    String last() {
+        return index == 5 ? "Melody" : first();
+    }
+
     String wood() {
         return Woods.byId(woodId).orElseThrow().wood().name();
     }

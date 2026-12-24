@@ -13,6 +13,8 @@ final class ParkQuestBook {
     private int done;
     // Mask of explicit observations while waiting for a profile id, including undone tasks.
     private int observed;
+    /** The player has been with the first of two givers of the open quest. */
+    private boolean met;
     private final List<Spot> spots = new ArrayList<>();
 
     ParkQuestChain open() {
@@ -37,8 +39,20 @@ final class ParkQuestBook {
         observed |= prior;
         boolean changed = open != q || (done & prior) != prior;
         done |= prior;
+        if (open != q) met = false;
         open = q;
         return changed;
+    }
+
+    boolean met() {
+        return met;
+    }
+
+    /** False when that was known. */
+    boolean meet() {
+        if (met) return false;
+        met = true;
+        return true;
     }
 
     boolean task(ParkQuestChain q, boolean finished) {
@@ -52,7 +66,10 @@ final class ParkQuestBook {
     void applyPending(ParkQuestBook pending) {
         observed |= pending.observed;
         done = (done & ~pending.observed) | pending.done;
-        if (pending.open != null && !done(pending.open)) open = pending.open;
+        if (pending.open != null && !done(pending.open)) {
+            met = pending.met || met && open == pending.open;
+            open = pending.open;
+        }
         if (open != null && done(open)) open = null;
     }
 
@@ -65,13 +82,13 @@ final class ParkQuestBook {
     }
 
     String encode() {
-        return "1:" + (open == null ? 0 : open.index()) + ":" + done;
+        return "1:" + (open == null ? 0 : open.index()) + ":" + done + (open != null && met ? ":met" : "");
     }
 
     static ParkQuestBook decode(String state, String sightings) {
         var book = new ParkQuestBook();
         String[] fields = state.split(":");
-        if (fields.length == 3 && fields[0].equals("1")) {
+        if ((fields.length == 3 || fields.length == 4) && fields[0].equals("1")) {
             try {
                 int index = Integer.parseInt(fields[1]);
                 int mask = Integer.parseInt(fields[2]);
@@ -79,7 +96,10 @@ final class ParkQuestBook {
                 if (mask >= 0 && mask < (1 << size)) book.done = mask;
                 if (index > 0 && index <= size) {
                     var q = ParkQuestChain.ALL.get(index - 1);
-                    if (!book.done(q)) book.open = q;
+                    if (!book.done(q)) {
+                        book.open = q;
+                        book.met = fields.length == 4 && fields[3].equals("met");
+                    }
                 }
             } catch (NumberFormatException ignored) {
                 // An invalid state never discards valid sightings.
@@ -142,6 +162,11 @@ final class ParkQuestBook {
 
     Optional<Spot> nearest(ParkQuestChain quest, Vec3 player) {
         return spots.stream().filter(s -> quest.givers().contains(s.npc))
+                .min(java.util.Comparator.comparingDouble(s -> player == null ? 0 : s.mean.distanceTo(player)));
+    }
+
+    Optional<Spot> nearest(String giver, Vec3 player) {
+        return spots.stream().filter(s -> ParkQuestChain.giver(s.npc).equals(giver))
                 .min(java.util.Comparator.comparingDouble(s -> player == null ? 0 : s.mean.distanceTo(player)));
     }
 

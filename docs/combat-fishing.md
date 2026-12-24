@@ -6924,7 +6924,7 @@ No simultaneous targets, waypoint name completion, dedicated HUD card or key bin
 
 The mod remembers the ground you cover on foot and leads you along it. Where you have not walked yet it leads
 along ready-made paths, so guides go around walls from the first visit. This is one switch, on by default, for every guide that uses it: `/sbu line` (also with a waypoint's name or from `/sbu area`),
-the [commission route](mining.md#commission-route-362) to its first stop, the next [Fairy Soul](#fairy-souls-worldfairy_souls),
+the [commission route](mining.md#commission-route-362) to its first stop, the giver of a [Park quest](foraging.md#park-access-quests-foragingquests), the next [Fairy Soul](#fairy-souls-worldfairy_souls),
 [relic](#spiders-den-relics-worldrelics) and [Enigma Soul](#enigma-souls-382), and the nearest
 [gem vein](mining.md#glacite-gem-veins-miningtunnel_gems) a commission asks for.
 

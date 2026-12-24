@@ -1414,8 +1414,22 @@ entries leave the inventory count alone and ~ marks estimates. `ready_line`
 shows one small line on crossing the target, at most once a minute per quest.
 Initial inventory and sack reads are silent. No input or chat is sent.
 
-Each profile stores its open quest and done flags in `profile.<id>` and its own
-NPC sightings in `spots.<island>`. There are no copied coordinates. The live
+**The way there.** Once a gate has named a quest, a line leads along
+[known ground](combat-fishing.md#walked-paths-worldwalked_paths) to its giver, also one you have never met. A live
+tag comes first, then your own sighting, then a place that comes with the mod, marked “Charlie?” until you have seen
+the NPC. The line shows whenever the giver is marked, also while you gather, and ends at the NPC.
+Where no way is known, or with `world.walked_paths` off, only live tags and your own sightings are marked.
+If the NPC is not at the ready-made place after two seconds within five blocks of it, that place is dropped for this
+profile until the game closes. For The Rebuild the line goes to Worker Xavier, and to Melody once you have been within
+six blocks of him, found his place empty, or the sidebar objective names her. An objective that names Xavier leads back to him.
+On the other island nothing is marked and the card names the area.
+
+The seven places in `data/foraging/park_givers.csv` are named nodes of SkyHanni-REPO's island graphs (MIT, commit in the
+file), one block lower: where to stand, beside the NPC. Not checked live: record each giver's name tag, and
+whether Worker Xavier stays after the hand-in.
+
+Each profile stores its open quest, done flags and whether it met Xavier in `profile.<id>`, and its own
+NPC sightings in `spots.<island>`. The live
 label hides within six blocks. A beam and “seen here” label point to an earlier
 sighting on this island when the NPC is out of view. Nearby sightings within
 four blocks merge, with half-block precision and at most 16 spots per island.
