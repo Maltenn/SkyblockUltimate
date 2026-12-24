@@ -4037,12 +4037,19 @@ Dwarven Mines. Use the optional World step of the guided playtest.
 
 `world.enigma_souls` is on by default in the Rift. Open each zone's Enigma Souls page in
 the Rift Guide to sync that profile's checklist. Each page replaces the status of the names
-shown, including clearing mistaken finds. The HUD shows the larger of the named finds and
+shown, including clearing mistaken finds. Two zones have a soul called Fleespook, so finds are kept by zone and name. The HUD shows the larger of the named finds and
 the running chat count, the nearest missing destination and progress in the current zone.
 The total starts at 52 and follows the game's count. A new unlock updates the estimate
 immediately, before the count line arrives.
 
-A new or already-found message checks the closest missing block centre within eight blocks.
+**Quiet until you look for souls.** The mod comes with 52 places, but the first visit to the Rift shows no card and
+draws nothing. A first find shows the card. A zone's souls are marked once its Guide page was read. Places you imported or
+learned are marked at once. Without the Guide, marks start at your second find, and only while the game's own count is no higher than what
+the mod saw: if you found 30 before installing it, nobody knows which, so the card asks for the Guide. A name with
+`?` was not checked in the Guide yet. Three marks at once, one beam at the nearest.
+
+A new message checks the closest missing block centre within eight blocks. An already-found message means the closest soul,
+so a second click never ticks its neighbour (Cake House #1 and #2 are six blocks apart).
 With no match, the feature remembers where you stood, including for NPC grants. Without a
 player position only the count can advance. Places within three blocks merge. Reopen the
 Guide after a find to name it. One newly completed name and one unnamed find since the
@@ -4050,7 +4057,7 @@ previous reading must agree on zone (any area if the page gives no zone). Ambigu
 keep their location label. The Guide marks missing entries with `●` for mapped or `?` for
 unmapped. Found entries have no mark.
 
-Skyblocker starts with all 52 positions and infers finds by proximity. SkyHanni tracks
+Skyblocker draws 52 positions at once and infers finds by proximity. SkyHanni tracks
 Guide clicks for the session. SBO has no equivalent. Here the Guide corrects guesses per
 profile, positions carry across profiles, and the nearest named markers appear automatically.
 Temporary markers appear in `/sbu waypoint list` and prevent duplicate chat markers.
@@ -4058,14 +4065,15 @@ All feedback is local. Nothing goes to the server.
 
 ### Data sourcing
 
-`features/world/src/main/resources/data/world/enigma_souls.csv` ships with comments and
-the header `zone,name,x,y,z,source,note` only. A follow-up will transcribe the community
-[Fandom list](https://hypixel-skyblock.fandom.com/wiki/Enigma_Souls/List) by hand
-(`WIKI`, CC BY-SA, retain contributor attribution) or use `/sbu record` captures
-(`RECORDED`). Leave all three coordinates empty for a checklist-only name. Never copy
-another mod's data. The CSV and import syntax are SBU formats. Personal finds take
-precedence over imports, then bundled data. Until the list is filled, the Guide supplies
-names and finds or imports supply destinations.
+`features/world/src/main/resources/data/world/enigma_souls.csv` (`zone,name,x,y,z,source,note`) holds 52 places in 9 zones from
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) `constants/EnigmaSouls.json`, commit cf1cf3a7, MIT,
+Copyright (c) 2022 hannibal2 (`enigma_souls.LICENSE.txt`), built by `tools/world/build_places.py` (`SKYHANNI_REPO`). `WIKI` and
+`RECORDED` rows are accepted too. Leave all three coordinates empty for a checklist-only name. Personal finds take
+precedence over imports, then bundled data. Names join the Guide's without case, accents or a trailing "Soul".
+
+Compared with Skyblocker's `rift/enigma_soul_waypoints.json` (52 positions, no names): 47 are the same block. Four on the
+Mountaintop differ by one block (Rose's End Flower Pot y 98, Ubik's Averages z 16, Ubik's Boxes y 108, Ubik's Tit for Tats half a
+block), and Sun Gecko by four (z 20 there, z 16 here). Eight blocks cover either.
 
 Moving the list into a `waypoints` data set in SkyblockUltimate-Data needs a future core
 DataService change. This release has no route or path, Guide click tracking (no menu click
@@ -4077,7 +4085,7 @@ the Buttons helper and other Rift helpers are separate work.
 
 All keys start with `world.enigma_souls.`.
 
-- `markers` and `beam` default on. `max_markers` defaults to 5 (1–52), nearest first.
+- `markers` and `beam` default on. `max_markers` defaults to 3 (1–52), nearest first, the beam on the first.
   `range` is 0–500 blocks with 0 for unlimited. `zone_only` defaults off and compares
   the sidebar area with the zone. `show_found` defaults off and adds dim outlines within
   30 blocks. `color` accepts `RRGGBB` or `AARRGGBB`. Empty uses the default purple.
@@ -4100,10 +4108,44 @@ All keys start with `world.enigma_souls.`.
 
 ### Not verified yet
 
-Use `/sbu record` for a new orb, an already-found click, an NPC grant and two Guide zones.
+None of the 52 places was checked in the game by us. Use `/sbu record` for a new orb, an already-found click, an NPC grant and two Guide zones.
 Check all three chat lines, titles, zone source, names and status lore. Compare feet with
 the orb to test eight blocks. Check `rift` activation in the Wizard Tower and Mirrorverse,
 sidebar sub-areas against Guide zones for binding, and five labels at 10 and 100 m.
+
+## Spider's Den relics (world.relics)
+
+Ticks off the 28 relics per profile and leads to the nearest one you miss. On by default in the Spider's Den.
+
+**Quiet until you click a relic.** Before that, a relic within 24 blocks gets a small outline and name when it is in plain
+sight. No card, no beam, nothing through walls. The first relic line on a profile starts the card (found, nearest, finds
+without a place) and marks for the three nearest missing relics, with a beam at the first. They shine through walls within
+48 blocks. Card and marks leave 30 minutes after the last relic line, so a slayer trip to the Den stays quiet; `/sbu relics` or
+another click brings them back. After the last relic everything goes away.
+
+**How a find is matched.** `+10,000 Coins! (2/28 Relics)` ticks the closest place within eight blocks of your feet and
+takes over the game's count. "You've already found this relic!" ticks it silently, so clicking an old relic again repairs the
+list. A place that is ticked already never passes the tick on to its neighbour. "You've already found all the relics!" ticks
+everything. When the game counts more than we saw, the card says how many are not ticked: their marks stay until you click them again.
+
+**Places.** `data/world/spider_relics.csv`, 28 nodes tagged `SPIDER_RELIC` in
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) `constants/island_graphs/SPIDER_DEN.json`, commit cf1cf3a7, MIT,
+Copyright (c) 2022 hannibal2 (`spider_relics.LICENSE.txt`), built by `tools/world/build_places.py`. They are blocks to stand on, so a mark is a
+step beside its relic. Compared with Skyblocker's `spidersden/relics.json`: the same 28 relics, each 1 to 3.2 blocks from our place and one 4.1
+(-300, 50, -218 there, -297, 52, -220 here). We do not use that file: it names a wiki under CC BY-NC-SA as its origin.
+
+Settings under `world.relics.`: `markers` (on), `max_markers` (3, 1–28), `beam` (on), `show_found` (off, dim outlines),
+`find_line` (off, a line per find and at the end) and `sound` (off). `/sbu relics` shows the count, `/sbu relics all` and
+`/sbu relics none` correct the list. The command works in the Spider's Den.
+
+Values: `world.relics_found`, `world.relics_total`, `world.relics_left`, `world.relics_unknown` (finds without a place),
+`world.relics_done` and `world.relic_nearest_distance` (one decimal, absent when done). Triggers: `world.relic_found`
+(`index`, 0 without a place, `found`, `total`, `left`, and `x`, `y`, `z` when matched) and `world.relics_all_found` (`total`), once.
+
+**Not verified yet.** No place was checked in the game by us. Record a new relic, a second click and the line after the
+last one, and whether the first or last find adds other lines. Check that eight blocks cover a click from below or above.
+
+**Not done yet.** No walking path between relics.
 
 ## Rift Guide (#401)
 
