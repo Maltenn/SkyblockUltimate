@@ -24,7 +24,7 @@ record ZoneCard(HollowsZone here, List<Row> rows, int sides, boolean near) {
             Tone tone = wanted.contains(name) ? Tone.ACCENT
                     : b.zone() == HollowsZone.MAGMA ? Tone.WARNING : Tone.NEUTRAL;
             String arrow = look.map(l -> " " + arrow(b, feet, l)).orElse("");
-            rows.add(new Row(name, (long) b.distance() + " m" + arrow, tone));
+            rows.add(new Row(name, (b.rect().estimate() ? "~" : "") + (long) b.distance() + " m" + arrow, tone));
         }
         return new ZoneCard(here, List.copyOf(rows), sides, near);
     }
@@ -48,7 +48,7 @@ record ZoneCard(HollowsZone here, List<Row> rows, int sides, boolean near) {
         }
         if (expanded) {
             lines.add(Ui.row("Here", here.label, Tone.NEUTRAL));
-            if (sides < 4) lines.add(Ui.hint("Nucleus sides " + sides + "/4"));
+            if (sides < 4) lines.add(Ui.hint("Nucleus sides crossed " + sides + "/4"));
         }
         return Ui.card(Element.EMPTY, lines);
     }

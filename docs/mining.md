@@ -1911,11 +1911,15 @@ alone. Three contradictory samples a second apart can shift a seam, starting
 with the least extreme reading. Errors over eight blocks are ignored. Close
 bounds give their midpoint and crossed bounds reset the seam.
 
-We know only the Nucleus centre. Walk across each side and pause on both sides.
+Until you have crossed a side of the Nucleus its border is an estimate, 40 blocks from the middle. The label says
+“about here” and the card puts a ~ before the distance. The number comes from the area points in the Crystal Hollows graph of
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, commit `cf1cf3a7`): inside at 476 and 550, outside at
+469 and 556, on all four corners. If the Nucleus has equal sides around the middle, the true border is at most three blocks away.
+Standing in a named zone inside the estimate pushes the line back at once.
+Walk across each side and pause on both sides to replace it.
 The map pairs the furthest inside point with a quadrant observation within four
 blocks, at least two blocks clear of a corner along the other axis. Each side
-appears independently. All four are needed for geometry alone to identify the
-interior. Learned coordinates carry across lobbies because only rooms move.
+is corrected independently. Learned coordinates carry across lobbies because only rooms move.
 
 The feature defaults on. Under `mining.area_walls.`, `lines` controls the grid,
 `fill` (off) adds a soft plane in the zone's colour behind it, seen from both sides and hidden by stone,
@@ -1943,7 +1947,7 @@ readability at four-block spacing in narrow tunnels. Keep the session's
 
 ### Not in this run
 
-No shipped Nucleus dimensions, through-wall rendering, special
+No exact Nucleus dimensions, through-wall rendering, special
 room borders, Heat meter or alert, Dwarven
 Mines or Glacite borders. Reconcile the one-block disagreement between
 `CompassSolver` and `commission_places.csv` separately after recording.
