@@ -88,6 +88,11 @@ public final class SackPins implements Feature {
     private PinBoard board = new PinBoard();
     /** Rates cover up to an hour of changes. */
     private static final AcrossWarps<PinBoard> BOARDS = new AcrossWarps<>(PinBoard::new);
+    /** The counts go on here while Sack contents is off and saves none. */
+    private static final class Mirror { private SackBook book; }
+    private static final AcrossWarps<Mirror> MIRRORS = new AcrossWarps<>(Mirror::new);
+    private final List<SackMessage.Early> early = new ArrayList<>();
+    private SkyblockState state;
     private Values values;
 
     public SackPins() {}
@@ -99,6 +104,7 @@ public final class SackPins implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
+        state = context.service(SkyblockState.class);
         saved = context.service(Trackers.class).tracker(Id.of("items.sack_contents"));
         values = context.service(Values.class);
         value = context.own(values.publish(VALUE));
@@ -127,12 +133,13 @@ public final class SackPins implements Feature {
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.own(triggers.listen(Id.of("items.sacks_forget"), ignored -> {
             if (board != null) board.forget();
+            MIRRORS.of(values).book = null;
             reset(profile);
         }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUMMARY, m -> summary = m));
         context.on(ChatReceived.class, this::receive);
         context.on(MenuChanged.class, e -> e.menu().ifPresent(this::menu));
-        context.service(SkyblockState.class).menu().ifPresent(this::menu);
+        state.menu().ifPresent(this::menu);
         context.on(PricesUpdated.class, ignored -> {
             if (shown != null) refresh(Map.of());
         });
@@ -145,6 +152,7 @@ public final class SackPins implements Feature {
     private void reset(String id) {
         profile = id;
         summary = null;
+        early.clear();
         shown = null;
         book = new SackBook();
         board = new PinBoard();
@@ -153,8 +161,19 @@ public final class SackPins implements Feature {
 
     private void identify(String id) {
         if (id.equals(profile)) return;
+        var waiting = List.copyOf(early);
         reset(id);
         board = BOARDS.of(values, id);
+        var mirror = MIRRORS.of(values, id);
+        if (mirror.book != null && !settings.get(SackBook.SAVED)) book = mirror.book;
+        else restore();
+        mirror.book = book;
+        refresh(Map.of());
+        for (var one : waiting) apply(one.summary(), one.hover(), one.millis());
+        state.menu().ifPresent(this::menu);
+    }
+
+    private void restore() {
         SackCodec.decodeMeta(saved.label("sacks").orElse(""), saved.label("meta").orElse("0")).ifPresent(meta -> {
             for (String slug : meta.slugs()) {
                 saved.label("sack." + slug).flatMap(s -> SackCodec.decode(slug, s))
@@ -162,7 +181,6 @@ public final class SackPins implements Feature {
             }
             book.lastUnaccountedMillis = meta.lastUnaccountedMillis();
         });
-        refresh(Map.of());
     }
 
     private void menu(Menu menu) {
@@ -176,10 +194,14 @@ public final class SackPins implements Feature {
     private void receive(ChatReceived event) {
         TextMatch match = summary;
         summary = null;
-        if (profile == null || match == null || !match.text().equals(event.text())) return;
-        var hover = SackMessage.readable(event.hover()) ? event.hover() : List.<String>of();
+        if (match == null || !match.text().equals(event.text())) return;
+        if (profile == null) early.add(new SackMessage.Early(match, event.hover(), clock.millis()));
+        else apply(match, event.hover(), clock.millis());
+    }
+
+    private void apply(TextMatch match, List<String> rows, long now) {
+        var hover = SackMessage.readable(rows) ? rows : List.<String>of();
         var message = SackMessage.parse(match, hover, prices, "market");
-        long now = clock.millis();
         Map<String, Long> before = new HashMap<>();
         for (var row : message.rows()) {
             // A newly recognised id can replace a name-only key in the same update.

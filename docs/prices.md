@@ -2175,6 +2175,7 @@ cancel out. A one-way withdrawal is negative. These are sack flows, not wallet p
 
 Values are `sacks.last_net`, `sacks.last_change`, `sacks.window_net`, `sacks.session_net`,
 `sacks.net_per_hour` and `sacks.top_items`. Profile changes clear the window and pending batch.
+A warp does not: a summary that comes before the profile is known again counts for the last profile.
 The per-profile tracker counts messages and saves added, removed and net values from priced rows.
 
 **Unverified** until a minute of farming or mining with `/sbu record` confirms 26.4 ShowText,
@@ -2204,6 +2205,9 @@ is unknown the menu reading stays, as at least (+) or in doubt (~). Summaries wi
 sack read before such a gap stays in doubt until reopened, even after a restart. The unknown
 count is for this session. Age measures time since the last menu reading, never since a chat
 change. HUD age updates with the snapshot and hover age when the card is built.
+
+A summary or an opened sack in the seconds after a warp, before the profile is known, waits and is
+counted once the profile is known. Pinned sacks and Sack watch do the same.
 
 Fill uses only entries with known capacity. Compact capacities within 1% of one, two or three
 identical [sack tiers](game/economy-minions.md#sacks) snap to the exact capacity. **≈** marks
@@ -2262,6 +2266,7 @@ Add **Pinned sacks** in `/sbu hud`. The feature is on by default and the card st
 It reads the current profile's saved Sack contents labels into a private copy. Sack menus
 and the hover rows of `[Sacks]` summaries update that copy. Forgetting sacks clears it.
 The feature never writes those labels, opens a sack, clicks or sends anything to the server.
+With Sack contents switched off, the private copy (also Sack watch's) lasts across warps until the game closes.
 
 ### Picking pins
 
