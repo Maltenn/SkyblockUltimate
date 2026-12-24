@@ -4,6 +4,7 @@
 import { FLAG_BANNED, FLAG_SHADOW } from './auth.js';
 import { cosmetic } from './catalogue.js';
 import { HttpError, json, normalizeUuid, now, readJson, safeEqual } from './http.js';
+import { forgetEverywhere } from './party.js';
 
 function requireAdmin(request, env) {
   const header = request.headers.get('authorization') ?? '';
@@ -65,7 +66,7 @@ export async function revoke(request, env) {
   return new Response(null, { status: 204 });
 }
 
-/** POST /v1/admin/flags {uuid, banned?, shadow?}. A ban also ends every session at once. */
+/** POST /v1/admin/flags {uuid, banned?, shadow?}. A ban also ends every session and takes down party listings at once. */
 export async function setFlags(request, env) {
   const actor = requireAdmin(request, env);
   const body = await readJson(request);
@@ -84,6 +85,7 @@ export async function setFlags(request, env) {
   if (body.banned === true) stmts.push(env.DB.prepare('UPDATE accounts SET session_gen = session_gen + 1 WHERE uuid = ?1').bind(uuid));
   stmts.push(audit(env, actor, 'flags', uuid, { banned: body.banned, shadow: body.shadow }));
   await env.DB.batch(stmts);
+  if (body.banned === true) await forgetEverywhere(env, uuid);
   const row = await env.DB.prepare('SELECT flags FROM accounts WHERE uuid = ?1').bind(uuid).first();
   return json({ uuid, banned: (row.flags & FLAG_BANNED) !== 0, shadow: (row.flags & FLAG_SHADOW) !== 0 });
 }

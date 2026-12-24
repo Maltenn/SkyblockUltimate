@@ -4,7 +4,7 @@
 
 const DISCORD_API = 'https://discord.com/api/v10';
 
-/** Leases a free channel to a listing. Returns {channelId, name, invite} or null when the pool is empty. */
+/** Leases a free channel to a listing. Returns {channelId, name, invite, until} or null when the pool is empty. */
 export async function lease(env, listingId, maxUses, until) {
   const t = Date.now();
   const row = await env.DB.prepare(
@@ -18,7 +18,7 @@ export async function lease(env, listingId, maxUses, until) {
     .first();
   if (!row) return null;
   const invite = await createInvite(env, row.channel_id, maxUses, Math.ceil((until - t) / 1000));
-  return { channelId: row.channel_id, name: row.name, invite };
+  return { channelId: row.channel_id, name: row.name, invite, until };
 }
 
 export async function renew(env, listingId, until) {
@@ -41,7 +41,7 @@ export async function releaseExpired(env) {
  * A unique, short-lived invite (max_uses = party size). Without DISCORD_BOT_TOKEN, or when Discord
  * fails, there is no invite and the mod shows the channel name only.
  */
-async function createInvite(env, channelId, maxUses, maxAgeSeconds) {
+export async function createInvite(env, channelId, maxUses, maxAgeSeconds) {
   if (!env.DISCORD_BOT_TOKEN) return null;
   try {
     const res = await fetch(`${DISCORD_API}/channels/${channelId}/invites`, {

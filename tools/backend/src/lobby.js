@@ -36,6 +36,12 @@ export class PartyLobby extends DurableObject {
     return { status: 200, body: { listings: this.#rows('SELECT * FROM listings ORDER BY created') } };
   }
 
+  /** Whether the player has an open listing here. */
+  async leads(uuid) {
+    this.#expire();
+    return this.#one('SELECT id FROM listings WHERE leader_uuid = ?', uuid) !== undefined;
+  }
+
   /** @param {{id, leader: {uuid, name}, tier, slotsMax, slotsFilled, tags, requirements, note, voice}} l */
   async create(l) {
     this.#expire();
@@ -74,6 +80,16 @@ export class PartyLobby extends DurableObject {
     const listing = this.#listing(row.id);
     this.#broadcast({ type: 'listing.upsert', listing });
     await this.#schedule();
+    return { status: 200, body: { listing }, inviteUntil: this.#inviteUntil(row.id) };
+  }
+
+  /** A fresh voice invite for a renewed listing; `until` is when Discord ends it. */
+  async setInvite(id, invite, until) {
+    const row = this.#one('SELECT voice FROM listings WHERE id = ?', id);
+    if (!row?.voice) return { status: 404, body: { error: 'no_listing' } };
+    this.sql.exec('UPDATE listings SET voice = ? WHERE id = ?', JSON.stringify({ ...JSON.parse(row.voice), invite, until }), id);
+    const listing = this.#listing(id);
+    this.#broadcast({ type: 'listing.upsert', listing });
     return { status: 200, body: { listing } };
   }
 
@@ -110,11 +126,18 @@ export class PartyLobby extends DurableObject {
     return { status: 200, body: { requests: [...this.sql.exec('SELECT uuid, name, at FROM requests WHERE listing_id = ? ORDER BY at', row.id)] } };
   }
 
-  /** Drops everything a player left here (privacy delete). */
+  /** Drops everything a player left here and closes their open screens (privacy delete, ban). */
   async forget(uuid) {
     const row = this.#one('SELECT id FROM listings WHERE leader_uuid = ?', uuid);
     if (row) this.#delete(row.id);
     this.sql.exec('DELETE FROM requests WHERE uuid = ?', uuid);
+    for (const ws of this.ctx.getWebSockets(uuid)) {
+      try {
+        ws.close(4001, 'signed out');
+      } catch {
+        // already closed
+      }
+    }
     return { status: 200, body: { removed: row?.id ?? null } };
   }
 
@@ -164,6 +187,11 @@ export class PartyLobby extends DurableObject {
     return this.#rows('SELECT * FROM listings WHERE id = ?', id)[0];
   }
 
+  #inviteUntil(id) {
+    const { voice } = this.#one('SELECT voice FROM listings WHERE id = ?', id);
+    return (voice && JSON.parse(voice).until) || 0;
+  }
+
   #delete(id) {
     this.sql.exec('DELETE FROM listings WHERE id = ?', id);
     this.sql.exec('DELETE FROM requests WHERE listing_id = ?', id);
@@ -205,6 +233,7 @@ export class PartyLobby extends DurableObject {
 }
 
 function toListing(r) {
+  const { until: _, ...voice } = r.voice ? JSON.parse(r.voice) : {};
   return {
     id: r.id,
     leaderUuid: r.leader_uuid,
@@ -214,7 +243,7 @@ function toListing(r) {
     tags: JSON.parse(r.tags),
     requirements: JSON.parse(r.requirements),
     note: r.note,
-    voice: r.voice ? JSON.parse(r.voice) : null,
+    voice: r.voice ? voice : null,
     created: r.created,
     expires: r.expires,
   };
