@@ -96,7 +96,9 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 71 | fish-spot-data | Fishing hotspot (107) and wormhole (39) places from SkyHanni-REPO's graphs for `fishing.hotspots` and `fishing.wormholes`. | #1313 | done: PR #1315 |
 | 72 | hive-ways | Honeyhives leads along known ways to the next hive, in walking order | #1314 | done: PR #1315 |
 | 73 | lotus-ways | Known ways on Lotus Atoll from SkyHanni-REPO's graph (`WalkedPathBook.SHARED` leaves the island out), so the hotspot line works there. |  | blocked: not confirmed that every lobby has the same map (docs/combat-fishing.md); needs a live visit |
-| 74 | critter-ways | Critters picks the next listed place in walking order instead of a straight line (SkyHanni is ahead there); share `HiveLead` (features/foraging). Brief to write |  | next |
+| 74 | critter-ways | Critters picks the next place in walking order instead of a straight line; shares `HiveLead` | #1316 | claude: 2026-12-24 08:20 |
+| 75 | race-routes | Ready-made routes for the three Dungeon Hub races (SkyHanni-REPO, MIT) | #1317 | claude: 2026-12-24 08:20 |
+| 76 | crimson-quest-ways | Way to the next open faction quest and the Town Board (SkyHanni-REPO places, MIT) | #1318 | claude: 2026-12-24 08:20 |
 
 ## Milestones
 
