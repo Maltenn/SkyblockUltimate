@@ -211,6 +211,23 @@ class MenuFocusTest {
     }
 
     @Test
+    void refusedItemsFollowTheirMenusSwitch() {
+        start(false);
+        Map<String, Setting<Boolean>> menus = Map.of("Ender Chest (2/9)", MenuFocus.STORAGE,
+                "Trading with Player", MenuFocus.TRADE, "Create Auction", MenuFocus.AUCTION, "Salvage Items", MenuFocus.SALVAGE);
+        Map<String, String> refused = Map.of("Ender Chest (2/9)", "BUILDERS_WAND", "Trading with Player", "CAT_TALISMAN",
+                "Create Auction", "INFINIDIRT_WAND", "Salvage Items", "SKYBLOCK_MENU");
+        menus.forEach((title, toggle) -> {
+            var item = item(refused.get(title), "");
+            var menu = open(title);
+            assertTrue(tint(item, menu).isPresent(), title);
+            settings.set(toggle, false);
+            assertTrue(tint(item, menu).isEmpty(), title);
+            assertTrue(lines(item).isEmpty(), title);
+        });
+    }
+
+    @Test
     void shopsAndChestsNeedTheirContentsOrIsland() {
         start(false);
         var donated = new SkyblockItem("X", Optional.empty(), "X", List.of(), 1, Optional.empty(), "SWORD", false,

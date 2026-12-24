@@ -25,6 +25,8 @@ final class MenuFocusRules {
         default OptionalDouble npc(String id) { return OptionalDouble.empty(); }
         /** Changes when Hypixel's item list or the kind of profile does: both come without an event. */
         default long version() { return 0; }
+        /** Whether Hypixel's item list says what salvaging this gives. */
+        default boolean salvages(String id) { return false; }
         default OptionalDouble motes(String id) { return OptionalDouble.empty(); }
         /** Coins for one at the Bazaar, empty on profiles that cannot sell there. */
         default OptionalDouble market(SkyblockItem item) { return OptionalDouble.empty(); }
@@ -36,6 +38,9 @@ final class MenuFocusRules {
         AUCTION_PRODUCT("Bazaar items can't be auctioned"),
         AUCTION_SACK("Sacks can't be auctioned"),
         TRADE_SACK("Sacks can't be traded"),
+        AUCTION_REFUSED("Can't be auctioned"),
+        TRADE_REFUSED("Can't be traded"),
+        STORAGE_REFUSED("Can't go in storage"),
         NON_PRODUCT("Not sold at the Bazaar"),
         NON_ACCESSORY("Not an accessory"),
         NON_SACK("Not a sack"),
@@ -155,6 +160,9 @@ final class MenuFocusRules {
                     }
                 }
                 if (sack) return Optional.of(auction ? Reason.AUCTION_SACK : Reason.TRADE_SACK);
+                if ((auction ? MenuFocusItems.NOT_AUCTIONED : MenuFocusItems.NOT_TRADED).contains(id)) {
+                    return Optional.of(auction ? Reason.AUCTION_REFUSED : Reason.TRADE_REFUSED);
+                }
                 if (auction && prices.loaded() && prices.product(id)) return Optional.of(Reason.AUCTION_PRODUCT);
             }
             case BAZAAR -> {
@@ -187,7 +195,10 @@ final class MenuFocusRules {
             case SALVAGE -> {
                 if (MuseumTooltip.donated(item)) return Optional.of(Reason.DONATED_SALVAGE);
                 if (item.recombobulated()) return Optional.of(Reason.RECOMBOBULATED);
-                if (material(item)) return Optional.of(Reason.NON_GEAR);
+                // Gear on neither list stays bright: both lack some that can be salvaged, such as Kuudra armor.
+                if (material(item) && !MenuFocusItems.SALVAGED.contains(id) && !prices.salvages(id)) {
+                    return Optional.of(Reason.NON_GEAR);
+                }
             }
             case ISLAND_CHEST -> {
                 if (any(MenuFocusPatterns.OWN_SOULBOUND, item.lore())) return Optional.of(Reason.CHEST_BOUND);
@@ -231,7 +242,10 @@ final class MenuFocusRules {
             case BIRDFEEDER -> {
                 if (!BIRD_FOOD.contains(id)) return Optional.of(Reason.NON_BIRD_FOOD);
             }
-            case STORAGE, OTHER -> { }
+            case STORAGE -> {
+                if (MenuFocusItems.NOT_STORED.contains(id)) return Optional.of(Reason.STORAGE_REFUSED);
+            }
+            case OTHER -> { }
         }
         return Optional.empty();
     }

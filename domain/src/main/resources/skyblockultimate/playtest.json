@@ -1187,6 +1187,7 @@
             "Open the Sack of Sacks with more than one page of sacks",
             "Note the exact title of page 2",
             "Open an NPC shop, Salvage, a bag, Stats & Equipment",
+            "Open the Ender Chest with a Builder's Wand or a bag",
             "If you can: Attribute Fusion, Rift shops, Research Center",
             "Hover a dimmed item"
           ],
@@ -1727,13 +1728,15 @@
             "Check the Minions widget in Tab",
             "Open a minion and hover its next upgrade",
             "Hover a locked storage slot and open Crafted Minions",
-            "Open a storage chest beside a minion, then the minion again"
+            "Open a storage chest beside a minion, then the minion again",
+            "Open a minion you never collected, note its XP, collect it"
           ],
           "judge": [
             "Counts, status and tiers match",
             "Action time and storage match lore",
             "The minion's Chest row matches the chest",
-            "Slot cost and cheapest upgrades look right"
+            "Slot cost and cheapest upgrades look right",
+            "XP marked base is near what you got without boosts"
           ],
           "features": [
             "qol-minion",

@@ -2780,14 +2780,33 @@ the materials of the [shopping list](#shopping-list).
 ## Minion storage XP and production (#514, `items.minion_storage`)
 
 Open a minion to see the skill XP waiting in its visible storage. Hover a stack for its share.
+A minion you never collected shows it too, from a table of base XP (below).
 The first collection teaches the feature how much XP **you** get per item. That includes any
 Wisdom, potion, cookie, pet, mayor and co-op effects in the observed gain. Changes in boosts
 take further collections to show up. A green total covers every stored type. An approximate
 total ending in `+` covers only the learned types. The panel lists how many are missing.
 One learned form tells the others: after collecting cobblestone, enchanted cobblestone counts
-as 160 of them. A total with such a share starts with `~` until that form was collected itself.
-No XP table with a licence we may use exists, so the very first collection of a material still
-has to happen once.
+as 160 of them, or as many as the table below says where that differs. A total with such a share starts
+with `~` until that form was collected itself.
+
+**Base XP before the first collection.** `features/items/src/main/resources/data/items/minion_xp.tsv`
+holds skill and XP for 225 items, built by
+`python -I tools/recipes/build_minion_xp.py <SkyHanni-REPO checkout> <commit>` from SkyHanni-REPO
+`constants/MinionXP.json` (MIT, notice beside the file). The word **base** after a number means that
+at least a part of it comes from this table: `~19.2 Mining XP base`. Learned and table shares are
+simply added, each at its own rate, and your own rate replaces the table's as soon as there is one.
+
+- Base XP has no Wisdom, potion, cookie or pet in it, so you usually get more. Derpy's MOAR SKILLZ (+50%)
+  is counted while the mayor data says it is active. We do not know your Wisdom, so we do not guess it.
+- The source names 26 items by their display name (`CARROT`, `CLAY` for the ball). The script
+  gives them the ids the game sends (`CARROT_ITEM`, `CLAY_BALL`), and `LOG-1` becomes `LOG:1`.
+- An item listed with 0 gives no XP: it shows nothing and does not count as missing.
+- Items it lacks, such as Acacia Logs, ink sacs and slayer drops, still need one collection.
+- The script prints where a compacted item is not its material times the recipe: Enchanted Ender Pearl
+  (48, recipe 6), Absolute Ender Pearl, Enchanted Bread, Cactus Green, Egg, Ghast Tear, Glowstone, Leather,
+  Nether Wart, Rabbit Hide, Sponge, Wet Sponge and String, and both mushroom blocks. The table's number is used.
+  Enchanted Sugar gives Alchemy XP there, so sugar cane's Farming rate is not carried over to it.
+- An Inferno Minion shows no XP per hour from the table, because one item cannot stand for its mix.
 
 **From the first look.** A new, empty minion already shows what it makes, items and coins per hour
 and when it is full. Product, tier speed and storage come from
@@ -2807,7 +2826,8 @@ The feature is SAFE and on by default. It never clicks, collects or sends comman
 When a stack shrinks, the feature adds up matching action-bar XP until the window after the
 last decrease expires. Increases are ignored. An unfamiliar minion must give just one skill.
 For Collect All, it subtracts known contributions for that skill only if exactly one item
-remains to learn. It skips ambiguous splits, nonpositive gains and, after two samples, rates
+remains to learn. Items that the table lists with 0 XP or for another skill are left out of the split,
+so the rest can still be learned. It skips ambiguous splits, nonpositive gains and, after two samples, rates
 more than tenfold above or below the mean. Each new sample gets equal weight through five,
 then one fifth. The profile's `rates` label holds up to 256 IDs, dropping the least sampled
 first. Closing early or switching minions discards a pending collection.
@@ -2834,8 +2854,9 @@ All settings use the `items.minion_storage.` prefix and apply immediately.
 
 ### Values and triggers
 
-While a minion is open, rules can read `items.minion_storage_xp` (learned subtotal),
-`items.minion_storage_skill`, `items.minion_storage_known` (all visible types learned),
+While a minion is open, rules can read `items.minion_storage_xp` (learned subtotal, never from the
+table), `items.minion_storage_xp_estimate` (the total on the card, with the table's share),
+`items.minion_storage_skill`, `items.minion_storage_known` (every visible type that gives XP learned),
 `items.minion_actions_per_hour`, `items.minion_items_per_hour`, `items.minion_coins_per_hour`
 and `items.minion_full_in_minutes`. Unknown numbers are absent.
 `items.minion_xp_rates_learned` remains available while the profile ID is known.
@@ -2857,7 +2878,10 @@ crystals and pets.
 Check the chest's title (SkyHanni recognises `Minion …` without a Collect All button), that Collect All
 empties it, and the usual drops above.
 
-Outside #514 are XP before the first collection, second drops of mob minions, daily hopper or shipping coins, in-world markers and an island-wide
+Check the base XP: collect one raw and one compacted stack without boosts and compare, first of all the
+items listed above as odd. Check Enchanted Sugar's skill, and whether MOAR SKILLZ counts for minions.
+
+Outside #514 are second drops of mob minions, daily hopper or shipping coins, in-world markers and an island-wide
 income overview, which would need readings from every minion.
 
 ## Inferno minion
@@ -3884,13 +3908,13 @@ In every group the SkyBlock Menu star (`SKYBLOCK_MENU`, SkyHanni `ItemUtils.kt`)
 
 | Menu | Other items dimmed | Evidence |
 | --- | --- | --- |
-| Auction House, Co-op Auction House, Create Auction and Create BIN Auction | Soulbound and co-op soulbound items, Bazaar products and sacks | SkyHanni `ItemUtils.kt` and `HideNotClickableItemsFeature.kt`, existing `items.soulbound` lore check |
+| Auction House, Co-op Auction House, Create Auction and Create BIN Auction | Soulbound and co-op soulbound items, Bazaar products, sacks, and listed items (InfiniDirt Wand, Prismapump, Personal Deletors) | SkyHanni `ItemUtils.kt` and `HideNotClickableItemsFeature.kt`, existing `items.soulbound` lore check, list below |
 | Bazaar categories and products | Items with neither a buy nor a sell price after Bazaar prices load | Verified `bazaar_category` and `bazaar_item` menus, `Prices.bazaarUpdated()` |
-| Player trade | Soulbound and co-op soulbound items and sacks | SkyHanni `TradeValue.kt` and `ItemUtils.kt` |
+| Player trade | Soulbound and co-op soulbound items, sacks, and listed items (Builder's Wand, Personal Deletors, the Cat Talisman family) | SkyHanni `TradeValue.kt` and `ItemUtils.kt`, list below |
 | Accessory Bag | Known types ending in neither `ACCESSORY` nor `HATCESSORY` | Rarity line from `ItemReader`, SkyHanni `UtilsPatterns.kt` |
 | NPC shops (a sell slot: "them to this Shop!" or "Click to buyback!") | What the NPC does not buy, Museum donations, recombobulated items, and stacks that gain 10,000 coins and at least double at the Bazaar (not on Ironman, Stranded or Bingo) | SkyHanni `ShiftClickNpcSell.kt`, `HideNotClickableItemsFeature.kt`, Hypixel's item list |
-| Salvage Item(s) | Museum donations, recombobulated items and items that are not gear | SkyHanni `HideNotClickableItemsFeature.kt` |
-| Storage, Ender Chest, backpacks | Only the Menu star | SkyHanni `HideNotClickableItemsFeature.kt`. Its list of bags is not public in a form we can use. |
+| Salvage Item(s) | Museum donations, recombobulated items and materials, unless the list below or Hypixel's item list says they can be salvaged (fossils, Suspicious Scrap) | SkyHanni `HideNotClickableItemsFeature.kt`, list below, `ItemUpgrades.salvages` |
+| Storage, Ender Chest, backpacks | Listed items: Basket of Seeds, Nether Wart Pouch, Trick or Treat Bag, New Year Cake Bag, Builder's Wand and Ruler | SkyHanni `HideNotClickableItemsFeature.kt`, list below |
 | Chest and Large Chest on the private island | Soulbound items, not co-op soulbound | SkyHanni `InventoryUtils.kt`, `ItemUtils.kt` |
 | Potion Bag, Basket of Seeds, Nether Wart Pouch, Trick or Treat Bag | Anything but potions, seeds and crops, Nether Wart, and Spooky candy | SkyHanni `HideNotClickableItemsFeature.kt` |
 | Stats & Equipment, Equipment Sets | Known types that cannot be worn | SkyHanni `CurrentEquipmentApi.kt`, `HideNotClickableItemsFeature.kt` |
@@ -3900,6 +3924,15 @@ In every group the SkyBlock Menu star (`SKYBLOCK_MENU`, SkyHanni `ItemUtils.kt`)
 | Rift Transfer Chest | Items without a Rift-Transferable, Rift-Exportable or Rift-Exported line | SkyHanni `UtilsPatterns.kt` |
 | Fossil Excavator, Research Center, Birdfeeder | Anything but chisels and scrap, fossils, and bird food | SkyHanni `FossilExcavatorApi.kt`, `HideNotClickableItemsFeature.kt` |
 | Sack of Sacks | IDs without the `_SACK` suffix | SkyHanni `ItemUtils.kt` and `HideNotClickableItemsFeature.kt`. Only the exact title within menu type `sack` qualifies. |
+
+**Listed items.** `features/items/src/main/resources/data/items/menu_focus.tsv` is built by
+`python -I tools/recipes/build_menu_focus.py <SkyHanni-REPO checkout> <commit>` from SkyHanni-REPO
+`constants/HideNotClickableItems.json` (MIT, notice beside the file). The source has display names. We
+match SkyBlock ids, so reforges, stars, a Recombobulator, the trademark sign and a renamed item (the
+pouch is a Nether Wart Basket today) change nothing, and an item with a similar name stays bright.
+Its `hide_npc_sell` names items that are fine to sell to an NPC. It is left out: our rule already
+knows what an NPC buys and what is worth more at the Bazaar.
+Gear that nothing lists for salvage stays bright, because the lists lack some that works, such as Kuudra armor.
 
 **Unknown never dims.** Items without a SkyBlock ID stay bright. Missing Bazaar data or a
 missing type line skips that check. Independent evidence such as soulbound lore still applies.
@@ -3923,6 +3956,7 @@ None. This is a display aid.
 Record each menu in the table, including Create Auction, Create BIN Auction and the exact Sack of Sacks
 title on page 2 if it exists. Check co-op soulbound items in a co-op trade, the type suffix on
 dungeon and enriched accessories, and whether the Bazaar accepts clicks on any non-product.
+Check that storage, trade and Create Auction really refuse the listed items, and that the salvage menu takes fossils.
 
 ## Tidy inventory (`items.inventory_tidy`)
 
