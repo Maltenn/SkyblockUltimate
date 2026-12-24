@@ -1236,6 +1236,7 @@ read Hypixel’s instructions. A × marks a lower tier owned alongside a higher 
 shows their combined sale value when all prices are known. Outside the bag, tooltips flag
 ownership and higher tiers, or show the gain and purchase rate for a new item or upgrade.
 Partial scans can miss ownership. Changing the sort or page count starts a fresh scan.
+An accessory seen on two pages (it moved since the older page was read) is ranked once, where it was seen last.
 
 Skyblocker’s AccessoriesHelper.java confirms the grey dye rule. Hypixel supplies the missing
 names (including transferable Rift items), upgrade hints after the long spacer, per-item
