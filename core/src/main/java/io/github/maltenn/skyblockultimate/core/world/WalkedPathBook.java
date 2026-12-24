@@ -358,10 +358,15 @@ public final class WalkedPathBook implements WalkedPaths {
         return new Touring();
     }
 
+    /** The place last passed on foot, or -1 when the way does not begin where the player is. */
+    private int at(Vec3 feet) {
+        return learner.at(feet.x(), feet.y(), feet.z());
+    }
+
     /** Where a way over own ground can begin: on foot the last place passed, else one close by. */
     private int from(Vec3 feet) {
         var graph = known.graph;
-        int here = learner.at();
+        int here = at(feet);
         if (here >= 0 && graph.link(here, 0) >= 0) return here;
         // A place that leads nowhere yet, such as a pillar: a way beside it helps more, unless the player just came from there.
         int beside = graph.near(feet.x(), feet.y(), feet.z(), APPROACH, APPROACH / 4, here);
@@ -493,13 +498,13 @@ public final class WalkedPathBook implements WalkedPaths {
             do {
                 start = from(feet);
                 way = start < 0 && ground == null ? null
-                        : search.find(graph, start, start == learner.at(), ground, footing, feet, x, y, z, avoid);
+                        : search.find(graph, start, start == at(feet), ground, footing, feet, x, y, z, avoid);
                 next = 0;
             } while (way != null && closed(way, 0, feet));
             made = epoch;
             trims = graph.trims();
             if (way == null) return;
-            joined = own(0) ? start == learner.at() : way.gap <= ON;
+            joined = own(0) ? start == at(feet) : way.gap <= ON;
             show();
             advance(feet);
         }
@@ -636,7 +641,7 @@ public final class WalkedPathBook implements WalkedPaths {
                 else {
                     origin = feet;
                     int own = WalkedPathBook.this.from(feet);
-                    double[] starts = search.reach(known.graph, own, own == learner.at(), ground, footing, feet, legs.spots(places));
+                    double[] starts = search.reach(known.graph, own, own == at(feet), ground, footing, feet, legs.spots(places));
                     if (Arrays.stream(starts).allMatch(Double::isInfinite)) return found(List.of());
                     arrange(starts);
                 }
