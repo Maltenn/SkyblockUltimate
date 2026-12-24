@@ -19,15 +19,18 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.features.world.AreaAtlas.Point;
+import io.github.maltenn.skyblockultimate.features.world.AreaPlaces.Kind;
+import io.github.maltenn.skyblockultimate.features.world.AreaReach.Reach;
+import io.github.maltenn.skyblockultimate.features.world.AreaSearch.Goal;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.StringJoiner;
 
 @RegisterFeature(id = "world.areas")
 public final class AreaGuide implements Feature, ModCommands.Command {
@@ -42,10 +45,12 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     static final Id NEW_POINT = Id.of("world.area_learned");
     static final Id GUIDE = Id.of("world.area_guide");
 
-    private record Wish(String island, String area, long expires) {}
+    private record Wish(Goal goal, long expires) {}
     private static final class Memory { Wish wish; }
     private static final AcrossWarps<Memory> MEMORY = new AcrossWarps<>(Memory::new);
-    private record Check(String area, Point point, long due) {}
+    private record Check(Goal goal, Point point, long due) {}
+    /** Entrances compared by the way to them, and the names in a list. */
+    private static final int DOORS = 5, SHOWN = 5, NPCS = 3;
     private final List<Check> checks = new ArrayList<>();
     private final AreaSampler sampler = new AreaSampler();
     private Memory memory;
@@ -55,6 +60,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private Waypoints waypoints;
     private InstantSource clock;
     private PlayerPosition player;
+    private WalkedPaths paths;
     private Alerts alerts;
     private AreaAtlas atlas;
     private ValuePublisher<Long> known, distance;
@@ -62,7 +68,9 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private Subscription marker;
     private Subscription sampling;
     private FeatureContext context;
-    private String island, mode, saved, guiding, closest;
+    private String island, mode, saved, closest;
+    private Goal goal;
+    private AreaReach reach;
     private Point destination;
     private long metres = -1, nextSave;
     private boolean dirty, forgotten;
@@ -76,6 +84,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         triggers = context.service(Triggers.class);
         player = context.service(PlayerPosition.class);
         waypoints = context.service(Waypoints.class);
+        paths = context.service(WalkedPaths.class);
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
         known = context.own(values.publish(KNOWN));
@@ -99,8 +108,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         context.own(values.observe(SkyblockValues.ALPHA, ignored -> sampler.reset(clock.millis())));
         context.on(AreaChanged.class, this::entered);
         context.own(triggers.listen(GuideLine.CLEARED, data -> {
-            if (guiding != null && "arrived".equals(data.get("reason")) && !guiding.equals(current()))
-                checks.add(new Check(guiding, destination, clock.millis() + 3000));
+            if (goal != null && goal.named() && "arrived".equals(data.get("reason")) && !goal.is(current()))
+                checks.add(new Check(goal, destination, clock.millis() + 3000));
             release();
         }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "area", this));
@@ -125,7 +134,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private void release() {
         if (marker != null) marker.close();
         marker = null;
-        guiding = null;
+        goal = null;
+        reach = null;
         destination = null;
         target.clear();
     }
@@ -149,8 +159,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private void entered(AreaChanged event) {
         String name = event.current();
         forgotten = false;
-        checks.removeIf(check -> check.area.equals(name));
-        if (name.equals(guiding)) triggers.fire(GuideLine.GUIDED_ARRIVAL, Map.of());
+        checks.removeIf(check -> check.goal.is(name));
+        if (goal != null && goal.is(name)) triggers.fire(GuideLine.GUIDED_ARRIVAL, Map.of());
         if (alpha()) return;
         Vec3 feet = player.feet().orElse(null);
         long now = clock.millis();
@@ -173,7 +183,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         long now = clock.millis();
         String here = current();
         // No sidebar yet and no local destinations: there is nothing to measure.
-        Vec3 feet = here.isEmpty() && atlas.names(island).isEmpty() ? null : player.feet().orElse(null);
+        Vec3 feet = goal == null && here.isEmpty() && atlas.names(island).isEmpty() ? null : player.feet().orElse(null);
         if (!alpha()) {
             Point point = sampler.sample(island, here, feet, now, forgotten || atlas.names(island).contains(here));
             if (point != null) learn(here, point);
@@ -181,7 +191,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
                 Check check = checks.get(i);
                 if (now < check.due) continue;
                 checks.remove(i);
-                if (!check.area.equals(here) && atlas.remove(island, check.area, check.point)) changed();
+                if (!check.goal.is(here) && (check.goal.own() ? atlas.remove(island, check.goal.name(), check.point)
+                        : atlas.setAside(island, check.goal.name(), check.point))) changed();
             }
             resume(here, feet, now);
         }
@@ -193,8 +204,6 @@ public final class AreaGuide implements Feature, ModCommands.Command {
                 if (other.equals(here)) continue;
                 Point p = atlas.nearest(island, other, feet);
                 double d = p.distance(feet);
-                if (other.equals(guiding) && d + 15 <= destination.distance(feet))
-                    guide(other, p, feet, true, null);
                 if (d < best) {
                     name = other;
                     best = d;
@@ -202,6 +211,24 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             }
         }
         publish(name, name == null ? -1 : Math.round(best));
+        if (goal != null && feet != null) closer(feet);
+    }
+
+    /** Another entrance can become the closer one on the way, and after a warp the ways load late. */
+    private void closer(Vec3 feet) {
+        var points = search().points(goal);
+        if (points.size() < 2) return;
+        var now = reach.to(feet, destination);
+        var best = now;
+        int tried = 0;
+        for (Point point : AreaReach.near(feet, points)) {
+            if (point.distance(feet) + 15 > best.cost()) break;
+            if (point.equals(destination)) continue;
+            if (++tried > 3) break;
+            var other = reach.to(feet, point);
+            if (other.beats(now) && other.cost() < best.cost()) best = other;
+        }
+        if (best != now) guide(goal, best, feet, true, null);
     }
 
     private void publish(String name, long blocks) {
@@ -224,85 +251,149 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             memory.wish = null;
             return;
         }
-        if (!wish.island.equals(island) || here.isEmpty() || here.equalsIgnoreCase("None") || feet == null) return;
+        if (!wish.goal.island().equals(island) || here.isEmpty() || here.equalsIgnoreCase("None") || feet == null) return;
         memory.wish = null;
-        Point p = atlas.nearest(island, wish.area, feet);
-        if (p != null && !here.equals(wish.area) && settings.get(LINE))
-            guide(wish.area, p, feet, false, "arrived_by_warp");
+        if (wish.goal.is(here) || !settings.get(LINE)) return;
+        var best = new AreaReach(paths).best(feet, search().points(wish.goal), DOORS);
+        if (best != null) guide(wish.goal, best, feet, false, "arrived_by_warp");
     }
 
-    private void guide(String name, Point p, Vec3 feet, boolean quiet, String source) {
+    private void guide(Goal next, Reach to, Vec3 feet, boolean quiet, String source) {
+        Point p = to.point();
+        String name = next.name();
         // Replacing a line synchronously clears its old marker and target.
-        triggers.fire(GuideLine.GUIDE, Map.of("x", p.x(), "y", p.y(), "z", p.z(), "name", name, "quiet", quiet));
+        triggers.fire(GuideLine.GUIDE, Map.of("x", p.x(), "y", p.y(), "z", p.z(), "name", name, "quiet", quiet,
+                "silent", !next.kind().area()));
         if (!values.get(GuideLine.ACTIVE).orElse(false)) return;
-        guiding = name;
+        goal = next;
+        reach = new AreaReach(paths);
         destination = p;
         target.set(name);
         marker = waypoints.temporary(mode, new Waypoint(name, p.x(), p.y(), p.z(), 0xFF7AA2F7));
         if (!quiet) triggers.fire(GUIDE, Map.of("area", name, "distance", Math.round(p.distance(feet)), "source", source));
     }
 
-    private List<String> sorted(Vec3 feet) {
-        var names = new ArrayList<>(atlas.names(island));
-        if (feet != null) names.sort(Comparator.comparingDouble(n -> atlas.nearest(island, n, feet).distance(feet)));
-        return names;
-    }
+    private AreaSearch search() { return new AreaSearch(atlas, !alpha()); }
 
+    /** Own areas and the next few others while nothing is typed, then every name that begins with it. */
     @Override
     public List<String> suggest(String typed) {
-        var names = sorted(player.feet().orElse(null));
+        Vec3 feet = player.feet().orElse(null);
+        var names = new ArrayList<>(atlas.names(island));
+        if (feet != null) names.sort(Comparator.comparingDouble(n -> atlas.nearest(island, n, feet).distance(feet)));
+        var search = search();
+        String key = AreaAtlas.fold(typed.strip());
+        var others = search.on(island).stream().filter(g -> !g.own() && AreaAtlas.fold(g.name()).startsWith(key)).toList();
+        if (key.isEmpty())
+            others = feet == null ? List.of() : near(search, others, feet, true).stream().limit(SHOWN).map(Near::goal).toList();
+        for (Goal other : others) {
+            boolean twin = other.kind() == Kind.NPC && names.stream().anyMatch(other::same);
+            names.add(twin ? other.name() + " (npc)" : other.name());
+        }
         names.add("off");
         names.add("forget ");
         return names;
     }
 
-    private String list(Vec3 feet) {
-        var reply = new StringJoiner(" · ");
-        if (guiding != null) reply.add("To " + guiding + " · " + Math.round(destination.distance(feet)) + " m");
-        int shown = 0;
-        for (String name : sorted(feet)) {
-            if (name.equals(current())) continue;
-            Point p = atlas.nearest(island, name, feet);
-            reply.add(name + " " + Math.round(p.distance(feet)) + " m "
-                    + IncomingShares.compass(p.x() + .5 - feet.x(), p.z() + .5 - feet.z()));
-            if (++shown == 5) break;
-        }
-        return reply.length() == 0 ? "No areas known here yet. Walk through them once." : reply.toString();
+    private record Near(Goal goal, List<Point> points, double straight) {}
+    private record Row(Goal goal, Reach to) {}
+
+    private static List<Near> near(AreaSearch search, List<Goal> goals, Vec3 feet, boolean areas) {
+        return goals.stream().filter(g -> areas ? g.kind().area() : g.kind() == Kind.NPC).map(g -> {
+            var points = AreaReach.near(feet, search.points(g));
+            return new Near(g, points, points.getFirst().distance(feet));
+        }).sorted(Comparator.comparingDouble(Near::straight)).toList();
     }
+
+    private String list(Vec3 feet) {
+        var search = search();
+        var goals = search.on(island).stream().filter(g -> !g.is(current())).toList();
+        var parts = new ArrayList<String>();
+        if (goal != null) {
+            var to = reach.to(feet, destination);
+            parts.add("To " + goal.name() + " · " + metres(to));
+        }
+        parts.addAll(nearest(near(search, goals, feet, true), feet, SHOWN));
+        var npcs = nearest(near(search, goals, feet, false), feet, NPCS);
+        if (!npcs.isEmpty()) parts.add("NPCs: " + String.join(", ", npcs));
+        return parts.isEmpty() ? "No areas known here yet. Walk through them once." : String.join(" · ", parts);
+    }
+
+    /** The nearest by the way there. A way is hardly ever shorter than the straight line, so most places need no search. */
+    private List<String> nearest(List<Near> places, Vec3 feet, int shown) {
+        var measure = new AreaReach(paths);
+        var rows = new ArrayList<Row>();
+        for (Near place : places.subList(0, Math.min(places.size(), 2 * shown))) {
+            if (rows.size() >= shown && rows.get(shown - 1).to.length() <= place.straight) break;
+            rows.add(new Row(place.goal, measure.best(feet, place.points, 2)));
+            rows.sort(Comparator.comparingDouble(row -> row.to.length()));
+        }
+        return rows.stream().limit(shown).map(row -> {
+            Point p = row.to.point();
+            return row.goal.name() + " " + metres(row.to) + " "
+                    + IncomingShares.compass(p.x() + .5 - feet.x(), p.z() + .5 - feet.z());
+        }).toList();
+    }
+
+    /** With a ~ where no way is known: the straight line, so the walk is probably longer. */
+    private static String metres(Reach to) { return (to.walked() ? "" : "~") + Math.round(to.length()) + " m"; }
 
     @Override
     public String run(String input) {
         memory.wish = null;
         if (input.equalsIgnoreCase("off") || input.equalsIgnoreCase("stop")) {
-            if (guiding == null) return "No area line";
+            if (goal == null) return "No area line";
             triggers.fire(GuideLine.COMMAND, Map.of("text", "off"));
             return "";
         }
         if (input.isEmpty()) return list(position());
-        boolean forget = input.regionMatches(true, 0, "forget ", 0, 7);
-        String query = forget ? input.substring(7).strip() : input;
+        if (input.regionMatches(true, 0, "forget ", 0, 7)) return forget(input.substring(7).strip());
         String here = current();
-        if (!forget && AreaSampler.allowed(island, here) && AreaAtlas.fold(here).equals(AreaAtlas.fold(query)))
+        if (AreaSampler.allowed(island, here) && AreaAtlas.fold(here).equals(AreaAtlas.fold(input)))
             return "You are in " + here;
-        List<String> matches = atlas.find(island, query);
-        if (matches.size() > 1) throw ambiguous(matches);
-        if (matches.isEmpty()) {
-            if (forget) throw unknown(query);
-            return elsewhere(query);
-        }
-        String name = matches.getFirst();
-        if (forget) {
-            if (name.equals(guiding)) triggers.fire(GuideLine.COMMAND, Map.of("text", "off"));
-            if (name.equals(here)) forgotten = true;
-            atlas.forget(island, name);
-            changed();
-            return "Forgot " + name;
-        }
-        if (name.equals(here)) return "You are in " + name;
+        var search = search();
+        // Some names have brackets of their own, so the whole text comes first.
+        var found = look(search, new AreaSearch.Query(input, "", false));
+        if (found.isEmpty()) found = look(search, AreaSearch.Query.of(input));
+        if (found.isEmpty()) throw unknown(search, input);
+        if (found.size() > 1) throw ambiguous(found);
+        Goal next = found.getFirst();
+        if (!next.island().equals(island)) return elsewhere(search, next);
+        if (next.is(here)) return "You are in " + next.name();
         requireLine();
         Vec3 feet = position();
-        guide(name, atlas.nearest(island, name, feet), feet, false, "command");
-        return "";
+        guide(next, new AreaReach(paths).best(feet, search.points(next), DOORS), feet, false, "command");
+        return search.twin(next) ? "This is the area. For the NPC: /sbu area " + next.name() + " (npc)" : "";
+    }
+
+    /** This island first, then all others together. */
+    private List<Goal> look(AreaSearch search, AreaSearch.Query query) {
+        if (query.text().isEmpty()) return List.of();
+        if (!query.island().isEmpty()) return search.find(List.of(query.island()), query.text(), query.npc());
+        var here = search.find(List.of(island), query.text(), query.npc());
+        if (!here.isEmpty()) return here;
+        return search.find(search.islands().stream().filter(id -> !id.equals(island)).toList(), query.text(), query.npc());
+    }
+
+    /** Drops what the player taught about a place. What comes with the mod stays, and is trusted again. */
+    private String forget(String query) {
+        List<String> matches = atlas.find(island, query);
+        if (matches.size() > 1) throw which(matches);
+        if (matches.isEmpty()) {
+            var place = search().area(island, query);
+            if (place == null) throw new IllegalArgumentException("Not been to \"" + query + "\" yet");
+            if (!atlas.restore(island, place.name())) return place.name() + " comes with the mod, nothing of yours to forget";
+            changed();
+            return "All entrances of " + place.name() + " count again";
+        }
+        String name = matches.getFirst();
+        if (goal != null && goal.is(name)) triggers.fire(GuideLine.COMMAND, Map.of("text", "off"));
+        if (name.equals(current())) forgotten = true;
+        atlas.forget(island, name);
+        var place = search().area(island, name);
+        if (place != null) atlas.restore(island, place.name());
+        changed();
+        return "Forgot " + name;
     }
 
     private Vec3 position() {
@@ -313,40 +404,40 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         if (!settings.get(LINE)) throw new IllegalArgumentException("Guide line is off. /sbu settings guide line");
     }
 
-    private static IllegalArgumentException ambiguous(List<String> matches) {
-        return new IllegalArgumentException("Which one? " + String.join(", ", matches.subList(0, Math.min(4, matches.size()))));
+    private IllegalArgumentException ambiguous(List<Goal> found) {
+        return which(found.stream().map(g -> g.island().equals(island) ? g.name() : g.name() + " (" + g.island() + ")").toList());
     }
 
-    private static IllegalArgumentException unknown(String query) {
-        return new IllegalArgumentException("Not been to \"" + query + "\" yet");
+    private static IllegalArgumentException which(List<String> names) {
+        return new IllegalArgumentException("Which one? " + String.join(", ", names.subList(0, Math.min(4, names.size()))));
     }
 
-    private String elsewhere(String query) {
-        var matches = new ArrayList<String>();
-        String id = "", name = "";
-        for (String other : atlas.islands()) {
-            if (other.equals(island)) continue;
-            for (String match : atlas.find(other, query)) {
-                id = other;
-                name = match;
-                matches.add(match + " (" + other + ")");
-            }
-        }
-        if (matches.isEmpty()) throw unknown(query);
-        if (matches.size() > 1) throw ambiguous(matches);
+    private IllegalArgumentException unknown(AreaSearch search, String query) {
+        var place = search.area(island, query);
+        return new IllegalArgumentException(place == null ? "No place called \"" + query + "\" known"
+                : "Every known entrance of " + place.name() + " was wrong. Try again: /sbu area forget " + place.name());
+    }
+
+    private String elsewhere(AreaSearch search, Goal next) {
         requireLine();
-        memory.wish = new Wish(id, name, clock.millis() + 120000);
-        return name + " is on another island" + warp(id, name);
+        memory.wish = new Wish(next, clock.millis() + 120000);
+        String warp = warp(search, next);
+        return next.name() + (warp.isEmpty() || search.elsewhere(next) ? " (" + next.island() + ")" : "")
+                + " is on another island" + warp;
     }
 
-    private String warp(String id, String name) {
+    private String warp(AreaSearch search, Goal next) {
         LandingBook book = LandingBook.decode(settings.get(WarpSuggest.LEARNED));
         book.manual(settings.get(WarpSuggest.LANDINGS));
-        return book.usable(id).stream().min(Comparator.comparingDouble(landing ->
-                atlas.nearest(id, name, landing.center()).distance(landing.center())))
-                .map(LandingBook.Landing::id)
-                .or(() -> WarpList.BUNDLED.on(id).stream().map(WarpList.Warp::id)
-                        .filter(key -> book.access(key) != LandingBook.Access.LOCKED).findFirst())
+        var warps = WarpList.BUNDLED.on(next.island()).stream()
+                .filter(warp -> book.access(warp.id()) != LandingBook.Access.LOCKED).toList();
+        var points = search.points(next);
+        // A warp named like the place first, unless it may need a scroll the player does not have.
+        return warps.stream().filter(warp -> !next.own() && next.same(warp.name())
+                        && (!warp.epic() || book.access(warp.id()) == LandingBook.Access.UNLOCKED)).map(WarpList.Warp::id).findFirst()
+                .or(() -> book.usable(next.island()).stream().min(Comparator.comparingDouble(landing ->
+                        points.stream().mapToDouble(p -> p.distance(landing.center())).min().orElse(0))).map(LandingBook.Landing::id))
+                .or(() -> warps.stream().map(WarpList.Warp::id).findFirst())
                 .map(key -> " · /warp " + key).orElse("");
     }
 }

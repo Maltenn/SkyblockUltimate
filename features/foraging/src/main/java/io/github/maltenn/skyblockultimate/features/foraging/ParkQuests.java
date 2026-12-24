@@ -492,16 +492,17 @@ public final class ParkQuests implements Feature {
         var next = feet == null ? WalkedPaths.Route.NONE : trail.to(feet, goal.end);
         if (next != way) {
             way = next;
-            path.set(line(next));
+            path.set(line(next, ACCENT));
         }
         if (next.isEmpty()) draw(seen, null);
         else draw(goal.marker, seen != null && !seen.beam && !seen.equals(goal.marker) ? seen : null);
     }
 
-    private static List<Shape> line(WalkedPaths.Route way) {
+    /** From the player to a known way, faint where that stretch is unknown, and along it. */
+    static List<Shape> line(WalkedPaths.Route way, int argb) {
         if (way.isEmpty()) return List.of();
-        List<Shape> lines = new ArrayList<>(way.lines(ACCENT, false));
-        lines.addFirst(new Shape.Guide(way.first(), false, way.firm() ? ACCENT : WalkedPaths.Route.faint(ACCENT), false));
+        List<Shape> lines = new ArrayList<>(way.lines(argb, false));
+        lines.addFirst(new Shape.Guide(way.first(), false, way.firm() ? argb : WalkedPaths.Route.faint(argb), false));
         return lines;
     }
 

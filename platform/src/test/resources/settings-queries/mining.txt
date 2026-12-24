@@ -84,6 +84,7 @@ powder chest timer > mining.treasure_chests
 treasure chest highlight > mining.treasure_chests
 glacite gemstone veins > mining.tunnel_gems
 where is aquamarine > mining.tunnel_gems
+farm jade in glacite tunnels > mining.tunnel_gems
 glacite tunnels map > mining.tunnels_map
 way back to base camp > mining.tunnels_map
 wishing compass solver > mining.compass

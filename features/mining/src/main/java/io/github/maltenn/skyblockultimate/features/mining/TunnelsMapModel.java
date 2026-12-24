@@ -24,9 +24,14 @@ record TunnelsMapModel(Grid local, Grid fitted, int size, String here, String he
     static final List<Pin> LANDMARKS = landmarks();
     static final TunnelsMapModel PREVIEW = preview();
 
-    record Pin(String name, Vec3 pos, Gem.Type gem, int x, int z) {
+    /** @param spot a bundled place for a vein the player has not seen */
+    record Pin(String name, Vec3 pos, Gem.Type gem, boolean spot, int x, int z) {
         Pin(String name, Vec3 pos, Gem.Type gem) {
-            this(name, pos, gem, cell(pos.x()), cell(pos.z()));
+            this(name, pos, gem, false);
+        }
+
+        Pin(String name, Vec3 pos, Gem.Type gem, boolean spot) {
+            this(name, pos, gem, spot, cell(pos.x()), cell(pos.z()));
         }
     }
 
@@ -122,8 +127,9 @@ record TunnelsMapModel(Grid local, Grid fitted, int size, String here, String he
             for (Pin p : layers.places) w.paint(p.x, p.z, 3, Tone.ACCENT.color());
             for (Pin p : layers.veins) {
                 boolean wanted = layers.wanted.contains(p.name);
-                w.paint(p.x, p.z, wanted ? 5 : 4,
-                        ColorRef.argb((wanted ? 0xff000000 : 0x66000000) | TunnelGems.rgb(p.gem)));
+                // Half as strong as a vein the player saw, and never over one or over a known commission place.
+                int alpha = (wanted ? 0xff : 0x66) / (p.spot ? 2 : 1);
+                w.paint(p.x, p.z, (wanted ? 5 : 4) - (p.spot ? 1 : 0), ColorRef.argb(alpha << 24 | TunnelGems.rgb(p.gem)));
             }
             for (Pin p : layers.landmarks) w.paint(p.x, p.z, 6, LANDMARK);
             if (layers.portal != null) w.paint(layers.portal.x, layers.portal.z, 7, Tone.WARNING.color());

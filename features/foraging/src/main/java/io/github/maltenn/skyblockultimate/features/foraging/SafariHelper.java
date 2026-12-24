@@ -284,10 +284,10 @@ public final class SafariHelper implements Feature {
         if (search != null && drawnAt != null) {
             var remaining = search.visit(drawnAt, visible);
             if (liveDistance == null) remaining.stream().limit(settings.get(SPOT_MARKERS)).forEach(p -> {
-                boolean walls = settings.get(SPOTS_THROUGH_WALLS);
+                boolean walls = settings.get(SPOTS_THROUGH_WALLS), first = p == remaining.getFirst();
                 marks.add(new Shape.Outline(Box.around(p, 1, 1), HIDE, false, walls));
-                if (walls) marks.add(new Shape.Beam(p, HIDE));
-                marks.add(new Shape.Label(p.add(0, 1, 0), "Hideyho spot", HIDE, walls, true));
+                if (walls && first) marks.add(new Shape.Beam(p, HIDE));
+                marks.add(new Shape.Label(p.add(0, 1, 0), first ? "Next Hideyho spot" : "Hideyho spot", HIDE, walls, true));
             });
         }
         shapes.set(marks);

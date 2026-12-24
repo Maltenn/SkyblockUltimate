@@ -30,8 +30,9 @@ AREAS = {"Cliffside Veins": "Mithril", "Lava Springs": "Mithril", "Rampart's Qua
          "Goblin Burrows": "Goblin"}
 NPCS = {"King": "King", "Lissandra": "Emissary Lissandra",
         **{n: n for n in ("Emissary " + e for e in ("Carlton", "Ceanna", "Wilson", "Lilith", "Fraiser", "Eliza"))}}
-GEMS = {"Aquamarine": "Aquamarine Gemstone", "Citrine": "Citrine Gemstone", "Onyx": "Onyx Gemstone",
-        "Peridot": "Peridot Gemstone", "Tungsten": "Tungsten", "Umber": "Umber"}
+# Commissions ask for the first four gems and the metals. Gem veins (TunnelSpots.java) uses all ten gems.
+GEMS = {**{g: g + " Gemstone" for g in ("Aquamarine", "Citrine", "Onyx", "Peridot", "Amber", "Amethyst", "Jade", "Ruby",
+                                        "Sapphire", "Topaz")}, "Tungsten": "Tungsten", "Umber": "Umber"}
 EMPTY = {"Royal Palace": "no job leads here", "Dwarven Base Camp": "no job leads here",
          "Glacite Glacite": "not in the source"}
 

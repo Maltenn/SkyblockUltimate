@@ -6,13 +6,28 @@ import java.util.*;
 final class SafariSpots {
     record Spot(Vec3 position, long seen, long last) {}
 
+    /** Finds this close are the same place. */
+    static final double MERGE = 4;
+    /** A listed place is where somebody stood, up to five blocks beside him, and his tag is above his head. */
+    private static final double BESIDE = 6;
+
     private final List<Spot> places = new ArrayList<>();
 
     List<Spot> places() { return List.copyOf(places); }
     long size() { return places.size(); }
 
+    /** Own finds, and the places that come with the mod where there is none. Only own finds are counted and saved. */
+    List<Vec3> toSearch() {
+        var search = new ArrayList<Vec3>();
+        for (var spot : places) search.add(spot.position);
+        for (var place : HuntPlaces.without(HuntPlaces.of("hideyho"), List.copyOf(search), BESIDE)) {
+            search.add(place.add(.5, 0, .5));
+        }
+        return search;
+    }
+
     void learn(Vec3 position, long now) {
-        var previous = places.stream().filter(s -> s.position.distanceTo(position) <= 4)
+        var previous = places.stream().filter(s -> s.position.distanceTo(position) <= MERGE)
                 .min(Comparator.comparingDouble(s -> s.position.distanceTo(position)));
         previous.ifPresent(places::remove);
         places.add(new Spot(position, previous.map(s -> s.seen + 1).orElse(1L), now));

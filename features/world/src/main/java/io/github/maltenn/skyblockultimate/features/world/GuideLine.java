@@ -75,6 +75,8 @@ public final class GuideLine implements Feature {
     private long metres = -1;
     private long seconds = -1;
     private int ticks;
+    /** Whether arrival needs no line: the player sees the NPC they were led to. */
+    private boolean silent;
 
     @Override
     public void activate(FeatureContext context) {
@@ -105,6 +107,7 @@ public final class GuideLine implements Feature {
             set(new Target((int) data.get("x"), OptionalInt.of((int) data.get("y")), (int) data.get("z"),
                     label.substring(0, Math.min(24, label.length()))), "area", player.feet().orElse(null),
                     Boolean.TRUE.equals(data.get("quiet")));
+            silent = track != null && Boolean.TRUE.equals(data.get("silent"));
         }));
         context.own(triggers.listen(GUIDED_ARRIVAL, ignored -> {
             if (track != null) {
@@ -234,7 +237,7 @@ public final class GuideLine implements Feature {
 
     private void checkArrival(Target target, double d, long radius) {
         if (track.reached(d, radius)) {
-            if (settings.get(NOTIFY)) alerts.line("Arrived · " + target.label(), 2);
+            if (settings.get(NOTIFY) && !silent) alerts.line("Arrived · " + target.label(), 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             triggers.fire(REACHED, Map.of("x", target.x(), "y", target.y().orElse(-1), "z", target.z(),
                     "name", target.name(), "seconds", Math.max(0, clock.millis() - track.started) / 1000));
@@ -285,6 +288,7 @@ public final class GuideLine implements Feature {
         direction = null;
         metres = seconds = -1;
         track = null;
+        silent = false;
         active.set(false);
         coordinates.clear();
         name.clear();

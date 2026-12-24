@@ -5,9 +5,11 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.StringJoiner;
 
 /** A bounded map of visited places. An inside sample remains a fallback if entrances go stale. */
@@ -64,6 +66,8 @@ final class AreaAtlas {
     }
 
     private final Map<String, Map<String, Place>> islands = new LinkedHashMap<>();
+    /** Bundled entrances this player found wrong, by island and name. */
+    private final Map<String, Set<Point>> aside = new LinkedHashMap<>();
     private int count;
 
     Collection<String> islands() { return islands.keySet(); }
@@ -93,6 +97,25 @@ final class AreaAtlas {
         else if (!place.doors.remove(point)) return false;
         if (place.inside == null && place.doors.isEmpty()) forget(island, name);
         return true;
+    }
+
+    Set<Point> aside(String island, String name) { return aside.getOrDefault(island + "|" + name, Set.of()); }
+
+    boolean setAside(String island, String name, Point point) {
+        String key = island + "|" + name;
+        if (name.isEmpty() || name.length() > 48 || !point.valid(island)) return false;
+        if (!aside.containsKey(key) && aside.size() >= 200) return false;
+        var points = aside.computeIfAbsent(key, ignored -> new LinkedHashSet<>());
+        return points.size() < 20 && points.add(point);
+    }
+
+    /** Trusts the bundled entrances again. */
+    boolean restore(String island, String name) { return aside.remove(island + "|" + name) != null; }
+
+    /** The entrances, else the place inside. */
+    List<Point> points(String island, String name) {
+        Place place = islands.getOrDefault(island, Map.of()).get(name);
+        return place == null ? List.of() : place.doors.isEmpty() ? List.of(place.inside) : List.copyOf(place.doors);
     }
 
     Point nearest(String island, String name, Vec3 feet) {
@@ -138,6 +161,11 @@ final class AreaAtlas {
             for (Point p : place.doors) doors.add(p.encode());
             lines.add(id + "|" + name + "|" + doors + "|" + (place.inside == null ? "" : place.inside.encode()));
         }));
+        aside.forEach((key, points) -> {
+            var places = new StringJoiner(";");
+            for (Point p : points) places.add(p.encode());
+            lines.add(key + "|" + places);
+        });
         return lines.toString();
     }
 
@@ -145,11 +173,15 @@ final class AreaAtlas {
         var atlas = new AreaAtlas();
         text.lines().forEach(line -> {
             String[] fields = line.split("\\|", -1);
-            if (fields.length != 4 || !fields[0].matches("[a-z0-9_]+")) return;
+            if (fields.length < 3 || fields.length > 4 || !fields[0].matches("[a-z0-9_]+")) return;
             var points = new ArrayList<Point>();
             try {
                 if (!fields[2].isEmpty()) {
                     for (String door : fields[2].split(";", -1)) points.add(parse(door, true));
+                }
+                if (fields.length == 3) {
+                    for (Point p : points) atlas.setAside(fields[0], fields[1], p);
+                    return;
                 }
                 if (!fields[3].isEmpty()) points.add(parse(fields[3], false));
             } catch (IllegalArgumentException damaged) {

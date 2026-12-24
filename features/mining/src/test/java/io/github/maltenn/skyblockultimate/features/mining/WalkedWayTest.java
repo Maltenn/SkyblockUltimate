@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
@@ -33,10 +34,11 @@ class WalkedWayTest {
     private Settings settings;
     private Walker player;
     private Subscription learning;
+    private long now;
 
     @BeforeEach
     void start(@TempDir Path folder) {
-        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().settings();
         player = new Walker(game, new Vec3(.5, 100, .5));
@@ -126,6 +128,135 @@ class WalkedWayTest {
         settings.set(CommissionRoute.HAND_IN, false);
         game.ticks(10);
         assertEquals(List.of(), lines());
+    }
+
+    /** At a bundled Onyx place, 125 blocks from the next, on a first visit. */
+    @Test
+    void bundledGemsHaveOneLine() {
+        var paths = game.kernel().services().get(WalkedPaths.class);
+        var mapped = paths.mapped(Id.of("test.paths"));
+        paths.forget();
+        area("Glacite Tunnels");
+        player.teleport(5.5, 128, 308.5);
+        game.ticks(20);
+        assertEquals(List.of(), lines(), "nobody asked for it");
+        tab("Peridot Gemstone Collector: 10%");
+        game.ticks(20);
+        assertLine(ROUTE, "the commission route");
+        // No way is known any more: the bundled place does not count, a vein the player saw does.
+        mapped.close();
+        game.ticks(20);
+        assertEquals(List.of(), lines());
+        player.walk(45.5, 308.5);
+        game.kernel().events().post(new BlockBroken("minecraft:green_stained_glass", new Vec3(48, 128, 308), 0));
+        player.teleport(5.5, 128, 308.5);
+        game.ticks(20);
+        assertFalse(lines().isEmpty());
+        assertEquals(TunnelGems.rgb(Gem.Type.PERIDOT), lines().getFirst().argb() & 0xffffff);
+    }
+
+    private static final int ROUTE = 0x7fb2ff;
+    private static final int AMBER = TunnelGems.rgb(Gem.Type.AMBER);
+
+    private void assertLine(int color, String why) {
+        assertEquals(1, ends(), why);
+        for (var line : lines()) assertEquals(color, line.argb() & 0xffffff, why);
+    }
+
+    /** Tick by tick, as the player sees it. */
+    private void onlyAmber(int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            now += 50;
+            game.ticks(1);
+            for (var line : lines()) assertEquals(AMBER, line.argb() & 0xffffff);
+            assertTrue(ends() <= 1);
+        }
+    }
+
+    @Test
+    void theChosenGemHasTheLineBeforeTheCommissionRoute() {
+        var paths = game.kernel().services().get(WalkedPaths.class);
+        var mapped = paths.mapped(Id.of("test.paths"));
+        paths.forget();
+        area("Glacite Tunnels");
+        player.teleport(5.5, 128, 308.5);
+        tab("Peridot Gemstone Collector: 10%", "Royal Mines Titanium: 10%");
+        game.ticks(20);
+        assertLine(ROUTE, "no gem chosen");
+        var before = lines();
+        var marks = game.services().waypoints().on(MINES);
+        settings.set(TunnelGems.GEM, "amber");
+        assertLine(AMBER, "at once");
+        assertEquals(marks, game.services().waypoints().on(MINES), "the route keeps its marks");
+        assertEquals("Amber", game.session().values().get(TunnelGems.CARD).orElseThrow().rows().getFirst().name());
+        onlyAmber(20);
+        settings.set(TunnelGems.GEM, "none");
+        assertEquals(before, lines(), "as before, at once");
+        settings.set(TunnelGems.GEM, "amber");
+        // To the place along the line, and a stay there: the route does not come in between.
+        for (int i = 0; i < 80 && !lines().isEmpty(); i++) {
+            var step = lines().getFirst().to();
+            player.teleport(step.x(), step.y() - .6, step.z());
+            onlyAmber(10);
+        }
+        assertEquals(List.of(), lines(), "arrived");
+        onlyAmber(100);
+        for (int i = 0; i < 5; i++) {
+            Vec3 feet = player.feet();
+            game.kernel().events().post(new BlockBroken("minecraft:orange_stained_glass",
+                    new Vec3(Math.floor(feet.x()), Math.floor(feet.y()) + i, Math.floor(feet.z())), now));
+        }
+        onlyAmber(20);
+        player.teleport(5.5, 128, 308.5);
+        onlyAmber(20);
+        assertLine(AMBER, "on to the next");
+        settings.set(TunnelGems.MARKERS, false);
+        assertLine(ROUTE, "marks off");
+        settings.set(TunnelGems.MARKERS, true);
+        assertLine(AMBER, "marks on");
+        area("Dwarven Base Camp");
+        assertLine(ROUTE, "outside the Tunnels");
+        area("Glacite Tunnels");
+        assertLine(AMBER, "back");
+        var enabled = Setting.toggle("mining.tunnel_gems.enabled", true);
+        settings.set(enabled, false);
+        game.kernel().features().refresh();
+        game.ticks(1);
+        assertLine(ROUTE, "Gem veins off");
+        settings.set(enabled, true);
+        game.kernel().features().refresh();
+        game.ticks(20);
+        assertLine(AMBER, "on");
+        game.warp("mini77C", MINES, "Apple", "11111111-2222-3333-4444-555555555555");
+        area("Glacite Tunnels");
+        tab("Peridot Gemstone Collector: 10%", "Royal Mines Titanium: 10%");
+        game.ticks(20);
+        assertLine(AMBER, "after a warp");
+        settings.set(TunnelGems.GEM, "none");
+        assertLine(ROUTE, "reset");
+        mapped.close();
+    }
+
+    @Test
+    void withoutAWayToTheChosenGemTheRouteLeads() {
+        area("Glacite Tunnels");
+        game.services().waypoints().put(MINES, new Waypoint("Lava Springs", 40, 100, 45, -1));
+        player.teleport(.5, 100, .5);
+        tab("Lava Springs Mithril: 42%");
+        game.ticks(10);
+        assertWay();
+        var before = lines();
+        settings.set(TunnelGems.GEM, "amber");
+        for (int i = 0; i < 60; i++) {
+            now += 50;
+            game.ticks(1);
+            assertEquals(before, lines());
+        }
+    }
+
+    /** Every line ends in one faint stretch to its target. */
+    private long ends() {
+        return lines().stream().filter(l -> l.argb() >>> 24 == 0x55).count();
     }
 
     @Test

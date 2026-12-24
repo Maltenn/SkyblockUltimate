@@ -163,8 +163,9 @@ class TunnelGemsTest {
             assertEquals("", values.get(WANTED).orElseThrow());
         }
         commission("Onyx Gemstone Collector: 40%");
-        assertEquals("Onyx", values.get(MISSING).orElseThrow());
-        assertEquals(new VeinCard.Row("Onyx", "not seen yet", Tone.WARNING), card().rows().getFirst());
+        assertEquals("", values.get(MISSING).orElseThrow());
+        assertEquals(new VeinCard.Row("Onyx", "310 m ↑ · not seen yet", Tone.ACCENT), card().rows().getFirst());
+        assertTrue(shapes().isEmpty(), "out of range");
         mine(BLACK, 25);
         game.ticks(10);
         assertEquals("", values.get(MISSING).orElseThrow());
@@ -187,7 +188,7 @@ class TunnelGemsTest {
         target = null;
         commission("Onyx Gemstone Collector: 40%");
         assertEquals(0, card().known());
-        assertEquals("not seen yet", card().rows().getFirst().detail());
+        assertTrue(card().rows().getFirst().detail().endsWith("↑ · not seen yet"));
         assertTrue(shapes().isEmpty());
         mine(BLACK, 25);
         game.ticks(10);
@@ -198,6 +199,126 @@ class TunnelGemsTest {
         settings.set(RANGE, 16L);
         assertTrue(shapes().isEmpty());
         assertEquals("", values.get(MISSING).orElseThrow());
+    }
+
+    private static final Vec3 ONYX_PLACE = new Vec3(5.5, 128, 308.5);
+
+    private void mineAt(Vec3 block) {
+        for (int i = 0; i < 5; i++) {
+            game.kernel().events().post(new BlockBroken(BLACK, block.add(0, i, 0), now));
+        }
+    }
+
+    private void go(Vec3 to) {
+        feet = to;
+        game.ticks(10);
+    }
+
+    @Test
+    void anEmptyListStaysQuietWithoutACommission() {
+        settings.set(SHOW, "commission");
+        go(ONYX_PLACE.add(20, 0, 0));
+        assertTrue(shapes().isEmpty());
+        for (var key : List.of(CARD, NEXT, DISTANCE)) assertTrue(values.get(key).isEmpty(), key.id().value());
+        assertEquals(0L, values.get(KNOWN).orElseThrow());
+        enter("mini12B", MINES, "Royal Mines");
+        commission("Onyx Gemstone Collector: 40%");
+        assertTrue(shapes().isEmpty());
+        assertTrue(values.get(CARD).isEmpty(), "the Dwarven Mines proper");
+    }
+
+    @Test
+    void aCommissionKnowsAPlaceOnTheFirstVisit() {
+        settings.set(SHOW, "commission");
+        feet = ONYX_PLACE.add(20, 0, 0);
+        commission("Onyx Gemstone Collector: 40%");
+        assertEquals("Onyx", first());
+        assertEquals(20L, values.get(DISTANCE).orElseThrow());
+        assertEquals("20 m → · not seen yet", card().rows().getFirst().detail());
+        assertEquals(1, card().rows().size());
+        assertEquals(0, card().known());
+        assertEquals(2, shapes().size());
+        assertInstanceOf(Shape.Round.class, shapes().getFirst());
+        assertEquals("Onyx spot", assertInstanceOf(Shape.Label.class, shapes().getLast()).text());
+        // The player's own vein takes its place, and only that is saved.
+        go(ONYX_PLACE.add(3, 0, 0));
+        mineAt(ONYX_PLACE.add(-4, 0, 0));
+        game.ticks(10);
+        assertInstanceOf(Shape.Outline.class, shapes().getFirst());
+        assertEquals(2, shapes().size());
+        assertEquals(1, card().known());
+        enter("mini12B", MiningTab.CRYSTAL_HOLLOWS, "Jungle");
+        assertEquals(1, settings.get(LEARNED).split(";").length);
+        assertTrue(settings.get(LEARNED).startsWith("onyx|1|128|308|1|132|308|"), settings.get(LEARNED));
+    }
+
+    @Test
+    void aChosenGemLeadsFromVeinToVein() {
+        settings.set(SHOW, "commission");
+        go(ONYX_PLACE.add(20, 0, 0));
+        settings.set(GEM, "onyx");
+        assertEquals("Onyx", values.get(WANTED).orElseThrow());
+        assertEquals(20L, values.get(DISTANCE).orElseThrow());
+        go(ONYX_PLACE);
+        mineAt(ONYX_PLACE.add(-4, 0, 0));
+        go(ONYX_PLACE.add(10, 0, 0));
+        // 125 blocks to the next one, beyond the range for marks.
+        long next = values.get(DISTANCE).orElseThrow();
+        assertTrue(next > 100, "" + next);
+        assertEquals(2, shapes().stream().filter(s -> !(s instanceof Shape.Outline)).count() - 1, "disc and label");
+        now = 200_000;
+        game.ticks(10);
+        assertEquals(next, values.get(DISTANCE).orElseThrow(), "no turning round when the first vein is back");
+        // Nothing there: the way goes on, back to the vein that is there again.
+        Vec3 other = new Vec3(77.5, 119, 410.5);
+        go(other);
+        assertEquals(0L, values.get(DISTANCE).orElseThrow());
+        go(other.add(0, 0, -10));
+        long back = values.get(DISTANCE).orElseThrow();
+        assertTrue(back > 80, "not to the place that had none: " + back);
+        settings.set(GEM, "none");
+        assertTrue(shapes().isEmpty());
+        assertEquals("", values.get(WANTED).orElseThrow());
+    }
+
+    @Test
+    void withoutLearningAMinedPlaceComesLast() {
+        settings.set(SHOW, "commission");
+        settings.set(LEARN, false);
+        settings.set(GEM, "onyx");
+        go(ONYX_PLACE);
+        mineAt(ONYX_PLACE.add(-4, 0, 0));
+        go(ONYX_PLACE.add(10, 0, 0));
+        assertTrue(values.get(DISTANCE).orElseThrow() > 100);
+        assertEquals(0L, values.get(KNOWN).orElseThrow());
+        assertEquals("", settings.get(LEARNED));
+    }
+
+    @Test
+    void aFullListStillKnowsThePlaces() {
+        var rows = new StringBuilder();
+        for (int i = 0; i < VeinBook.LIMIT; i++) {
+            int x = 1000 + 30 * i;
+            rows.append("onyx|").append(x).append("|100|0|").append(x).append("|100|0|").append(x).append(".0|100.0|0.0|3;");
+        }
+        settings.set(LEARNED, rows.toString());
+        go(ONYX_PLACE.add(20, 0, 0));
+        commission("Onyx Gemstone Collector: 40%");
+        assertEquals(20L, values.get(DISTANCE).orElseThrow());
+        assertEquals(VeinBook.LIMIT, card().known());
+        assertEquals(rows.toString(), settings.get(LEARNED));
+    }
+
+    @Test
+    void placesAreThereAgainAfterAWarp() {
+        settings.set(SHOW, "commission");
+        settings.set(GEM, "onyx");
+        feet = ONYX_PLACE.add(20, 0, 0);
+        game.warp("mini77C", MINES, "Apple", "11111111-2222-3333-4444-555555555555");
+        enter("mini77C", MINES, AREA);
+        game.ticks(10);
+        assertEquals(20L, values.get(DISTANCE).orElseThrow());
+        assertEquals("", settings.get(LEARNED));
     }
 
     @Test

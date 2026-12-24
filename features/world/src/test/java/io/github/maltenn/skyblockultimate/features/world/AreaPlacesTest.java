@@ -1,0 +1,358 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import static io.github.maltenn.skyblockultimate.features.world.AreaGuide.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.features.world.AreaAtlas.Point;
+import io.github.maltenn.skyblockultimate.features.world.AreaPlaces.Kind;
+import io.github.maltenn.skyblockultimate.features.world.AreaPlaces.Place;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** The places that come with the mod, for a player who has been nowhere. */
+class AreaPlacesTest {
+    private ReplayHarness game;
+    private Settings settings;
+    private Values values;
+    private Vec3 feet;
+    private long now;
+    private final List<String> lines = new ArrayList<>();
+
+    @BeforeEach
+    void setup(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        settings = game.kernel().settings();
+        values = game.kernel().services().get(Values.class);
+        values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
+        game.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.ofNullable(feet); }
+        });
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        arrive("hub", "Village", at("hub", "Village", 0));
+    }
+
+    @AfterEach
+    void clean() { assertTrue(game.errors().isEmpty(), game.errors().toString()); }
+
+    private static Place place(String island, String name, Kind... kinds) {
+        return AreaPlaces.on(island).stream().filter(p -> p.name().equals(name) && (kinds.length == 0 || p.kind() == kinds[0]))
+                .findFirst().orElseThrow(() -> new AssertionError(name));
+    }
+
+    private static Vec3 at(String island, String name, int number, Kind... kinds) {
+        Point p = place(island, name, kinds).points().get(number);
+        return new Vec3(p.x() + .5, p.y(), p.z() + .5);
+    }
+
+    private void arrive(String mode, String area, Vec3 where) {
+        game.warp("mini2B", mode, "Apple", "00000000-0000-0000-0000-000000000001");
+        feet = where;
+        area(area);
+        tick(4000);
+    }
+
+    private void area(String name) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ " + name))));
+    }
+
+    private void tick(long ms) {
+        now += ms;
+        game.ticks(20);
+    }
+
+    private String run(String input) {
+        var reply = game.services().modCommands().run("area " + input);
+        assertTrue(reply.done(), reply.text());
+        return reply.text();
+    }
+
+    private String error(String input) {
+        var reply = game.services().modCommands().run("area " + input);
+        assertFalse(reply.done(), reply.text());
+        return reply.text();
+    }
+
+    private String target() { return values.get(TARGET).orElse(""); }
+
+    @Test
+    void theFileHoldsWhatItSays() {
+        var seen = new HashSet<String>();
+        for (String island : AreaPlaces.islands()) {
+            for (Place place : AreaPlaces.on(island)) {
+                String text = island + " " + place.name();
+                assertTrue(seen.add(text + place.kind()), text);
+                assertFalse(place.name().contains("§") || place.name().equals("no_area") || place.name().isBlank(), text);
+                assertFalse(place.points().isEmpty(), text);
+                for (Point point : place.points()) assertTrue(point.valid(island), text);
+            }
+        }
+        assertFalse(AreaPlaces.islands().contains("crystal_hollows"));
+        assertTrue(AreaPlaces.on("private_island").isEmpty() && AreaPlaces.on("garden").isEmpty());
+        // The Tunnels are a part of the Mines.
+        assertEquals(Kind.AREA, place("dwarven_mines", "Glacite Tunnels").kind());
+    }
+
+    @Test
+    void leadsFromTheFirstDayOnThreeIslands() {
+        run("forest");
+        assertEquals("Forest", target());
+        assertTrue(run("").startsWith("To Forest · "), run(""));
+        // A known way has a real length, everything else a ~.
+        assertFalse(run("").contains("~"), run(""));
+        arrive("mining_3", "Dwarven Village", at("dwarven_mines", "Dwarven Village", 0));
+        assertEquals("", target());
+        run("royal mines");
+        assertEquals("Royal Mines", target());
+        arrive("combat_3", "The End", at("the_end", "Pearl Dealer", 0));
+        run("dragon's");
+        assertEquals("Dragon's Nest", target());
+        assertEquals("", run("off"));
+        assertEquals("No area line", run("off"));
+        assertFalse(settings.get(LEARNED).contains("Dragon"));
+    }
+
+    @Test
+    void nothingIsLouderBeforeACommand() {
+        int alerts = game.alerts().size();
+        for (int i = 0; i < 30; i++) {
+            feet = feet.add(3, 0, 0);
+            tick(1000);
+        }
+        assertEquals(alerts, game.alerts().size());
+        assertTrue(lines.isEmpty());
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        assertTrue(values.get(NEAREST).isEmpty());
+        assertTrue(game.services().waypoints().on("hub").isEmpty());
+    }
+
+    @Test
+    void anNpcIsReachedByDistanceAndQuietly() {
+        run("jacob");
+        assertEquals("Jacob", target());
+        feet = at("hub", "Jacob", 0);
+        game.ticks(20);
+        assertEquals("", target());
+        assertTrue(lines.isEmpty());
+        for (int i = 0; i < 5; i++) tick(1000);
+        // The sidebar never says Jacob, and that proves nothing.
+        assertFalse(settings.get(LEARNED).contains("Jacob"));
+        feet = feet.add(30, 0, 0);
+        run("jacob");
+        assertEquals("Jacob", target());
+        run("off");
+    }
+
+    @Test
+    void aHouseEndsAtItsDoorAndIsKept() {
+        run("hexatorum");
+        feet = at("hub", "Hexatorum", 0);
+        game.ticks(1);
+        assertEquals(List.of("Arrived · Hexatorum"), lines);
+        for (int i = 0; i < 40; i++) tick(1000);
+        assertFalse(settings.get(LEARNED).contains("Hexatorum"));
+    }
+
+    @Test
+    void exactThenPrefixThenPart() {
+        assertEquals("", run("farm"));
+        assertEquals("Farm", target());
+        run("off");
+        // Areas before NPCs with the same beginning, NPCs before places.
+        run("wizard");
+        assertEquals("Wizard", target());
+        run("wizard t");
+        assertEquals("Wizard Tower", target());
+        run("exatoru");
+        assertEquals("Hexatorum", target());
+        run("off");
+        assertTrue(error("merchant").startsWith("Which one? "));
+        assertEquals("No place called \"qqq\" known", error("qqq"));
+    }
+
+    @Test
+    void anAreaAndAnNpcOfOneName() {
+        assertEquals("This is the area. For the NPC: /sbu area Blacksmith (npc)", run("blacksmith"));
+        var area = game.services().waypoints().on("hub").getFirst();
+        assertEquals(place("hub", "Blacksmith", Kind.INSIDE).points().getFirst().x(), area.x());
+        assertEquals("", run("blacksmith (npc)"));
+        var npc = game.services().waypoints().on("hub").getFirst();
+        assertEquals(place("hub", "Blacksmith", Kind.NPC).points().getFirst().x(), npc.x());
+        run("off");
+        assertEquals(List.of("area Blacksmith", "area Blacksmith (npc)"), game.services().modCommands().suggest("area blacksmith"));
+    }
+
+    @Test
+    void oneNameOnSeveralIslands() {
+        run("bank");
+        assertEquals("Bank", target());
+        assertEquals(place("hub", "Bank").points().getFirst().x(), game.services().waypoints().on("hub").getFirst().x());
+        assertEquals("Bank (gold_mine) is on another island · /warp gold", run("bank (Gold Mine)"));
+        arrive("combat_3", "The End", at("the_end", "Pearl Dealer", 0));
+        assertEquals("Which one? Bank (hub), Bank (gold_mine), Bank (deep_caverns)", error("bank"));
+        assertEquals("Bank (hub) is on another island · /warp hub", run("bank (hub)"));
+        // A name with brackets of its own.
+        assertEquals("Bank (Mage) is on another island · /warp isle", run("bank (mage)"));
+    }
+
+    @Test
+    void elsewhereSuggestsAWarpAndStartsOnLanding() {
+        assertEquals("Vanessa is on another island · /warp park", run("vanessa"));
+        assertEquals("", target());
+        arrive("foraging_1", "Birch Park", at("the_park", "Birch Park", 0));
+        assertEquals("Vanessa", target());
+        // A warp ends the line, and it does not come back by itself.
+        arrive("hub", "Village", at("hub", "Village", 0));
+        assertEquals("", target());
+
+        arrive("foraging_1", "Birch Park", at("the_park", "Birch Park", 0));
+        assertEquals("Wizard Tower (hub) is on another island · /warp wizard_tower", run("wizard tower (hub)"));
+        settings.set(WarpSuggest.LEARNED, "wizard_tower LOCKED");
+        assertEquals("Wizard Tower (hub) is on another island · /warp hub", run("wizard tower (hub)"));
+        settings.set(WarpSuggest.LEARNED, "wizard_tower LOCKED;hub LOCKED;museum -40 70 -80 1;castle -250 130 45 1");
+        assertEquals("Trade Center is on another island · /warp stonks", run("trade center"));
+        assertEquals("Alda is on another island · /warp " + nearer("Alda"), run("alda"));
+        // No warp known to us: at least where it is.
+        assertEquals("Torrhus Springs (torrhus_canyon) is on another island", run("torrhus springs"));
+    }
+
+    private static String nearer(String name) {
+        Point p = place("hub", name).points().getFirst();
+        return p.distance(new Vec3(-39.5, 70.5, -79.5)) < p.distance(new Vec3(-249.5, 130.5, 45.5)) ? "museum" : "castle";
+    }
+
+    @Test
+    void ownPointsWinOverBundledOnes() {
+        settings.set(LEARNED, "hub|Forest|e -200 74 -20 Village|");
+        run("forest");
+        assertEquals(-200, game.services().waypoints().on("hub").getFirst().x());
+        // No bundled entrance on the way takes over.
+        feet = at("hub", "Forest", 5);
+        feet = feet.add(6, 0, 0);
+        tick(1000);
+        assertEquals(-200, game.services().waypoints().on("hub").getFirst().x());
+        assertEquals("Forgot Forest", run("forget forest"));
+        assertEquals("", target());
+        run("forest");
+        assertNotEquals(-200, game.services().waypoints().on("hub").getFirst().x());
+        assertEquals("Forest comes with the mod, nothing of yours to forget", run("forget forest"));
+        assertEquals("Forest", target());
+        assertEquals("Not been to \"jacob\" yet", error("forget jacob"));
+    }
+
+    @Test
+    void aWrongEntranceIsSetAsideForThisPlayer() {
+        var points = place("hub", "Combat Settlement").points();
+        assertEquals(1, points.size());
+        run("combat settlement");
+        feet = at("hub", "Combat Settlement", 0);
+        game.ticks(1);
+        assertEquals("", target());
+        tick(3000);
+        assertEquals("Every known entrance of Combat Settlement was wrong. Try again: /sbu area forget Combat Settlement",
+                error("combat settlement"));
+        for (int i = 0; i < 31; i++) tick(1000);
+        String saved = settings.get(LEARNED);
+        assertTrue(saved.contains("hub|Combat Settlement|e " + points.getFirst().x()), saved);
+        assertEquals(saved, AreaAtlas.decode(saved).encode());
+        arrive("hub", "Village", at("hub", "Village", 0));
+        assertTrue(error("combat settlement").startsWith("Every known entrance"));
+        assertEquals("All entrances of Combat Settlement count again", run("forget combat settlement"));
+        run("combat settlement");
+        assertEquals("Combat Settlement", target());
+        assertEquals(1, place("hub", "Combat Settlement").points().size());
+    }
+
+    @Test
+    void entryFromAnySideEndsTheLineAndTeachesIt() {
+        run("graveyard");
+        feet = feet.add(20, 0, 0);
+        tick(1000);
+        area("Graveyard");
+        assertEquals(List.of("Arrived · Graveyard"), lines);
+        assertEquals("", target());
+        assertEquals("You are in Graveyard", run("graveyard"));
+        for (int i = 0; i < 31; i++) tick(1000);
+        assertTrue(settings.get(LEARNED).contains("hub|Graveyard|e " + (int) Math.floor(feet.x())), settings.get(LEARNED));
+    }
+
+    @Test
+    void quietlySwitchesToTheEntranceThatIsCloserOnFoot() {
+        run("mountain");
+        int first = game.services().waypoints().on("hub").getFirst().x(), alerts = game.alerts().size();
+        for (Point door : place("hub", "Mountain").points()) {
+            if (door.x() == first) continue;
+            feet = new Vec3(door.x() + 4.5, door.y(), door.z() + .5);
+            tick(1000);
+            assertEquals("Mountain", target());
+        }
+        assertNotEquals(first, game.services().waypoints().on("hub").getFirst().x());
+        assertEquals(alerts, game.alerts().size());
+    }
+
+    @Test
+    void withoutKnownWaysTheStraightLineCounts() {
+        settings.set(Setting.toggle("world.walked_paths.enabled", true), false);
+        game.kernel().features().refresh();
+        assertTrue(run("").matches("[^~]+ ~\\d+ m .*"), run(""));
+        run("jacob");
+        assertEquals("Jacob", target());
+        assertTrue(run("").matches("To Jacob · ~\\d+ m · .*"), run(""));
+    }
+
+    @Test
+    void ownIslandAndGardenKnowNothing() {
+        for (String mode : List.of("dynamic", "garden")) {
+            arrive(mode, "None", new Vec3(0, 70, 0));
+            assertEquals("No areas known here yet. Walk through them once.", run(""));
+            assertEquals(List.of("area off", "area forget "), game.services().modCommands().suggest("area "));
+            assertEquals("Jacob is on another island · /warp hub", run("jacob"));
+        }
+    }
+
+    @Test
+    void theAlphaNetworkHasOwnPlacesOnly() {
+        game.accept(new Facts.HypixelHello("ALPHA"));
+        assertEquals("No place called \"jacob\" known", error("jacob"));
+    }
+
+    @Test
+    void suggestionsStayShort() {
+        var none = game.services().modCommands().suggest("area ");
+        assertTrue(none.size() <= 8, none.toString());
+        assertEquals("area Village", none.getFirst());
+        var some = game.services().modCommands().suggest("area ja");
+        assertTrue(some.contains("area Jacob"), some.toString());
+        assertTrue(some.stream().allMatch(line -> line.startsWith("area Ja")), some.toString());
+    }
+
+    @Test
+    void anotherLineTakesOver() {
+        run("jacob");
+        game.services().triggers().fire(GuideLine.COMMAND, Map.of("text", "50 60 0 Test"));
+        assertEquals("", target());
+        feet = new Vec3(50.5, 60.5, .5);
+        game.ticks(1);
+        assertEquals(List.of("Arrived · Test"), lines);
+    }
+}

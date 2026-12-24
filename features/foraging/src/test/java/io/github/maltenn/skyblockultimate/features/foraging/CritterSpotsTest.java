@@ -48,6 +48,52 @@ class CritterSpotsTest {
         assertEquals(1, spots.next(WORLD, HERE, Set.of(BIRRIES), 5, 9, 100, 203).size());
     }
 
+    private static final Vec3 LEAF = HuntPlaces.of("hideonleaf").getFirst();
+
+    private List<CritterSpots.Spot> leaves(int limit, long now) {
+        return spots.next(WORLD, LEAF, Set.of(HIDEONLEAF), limit, 500, 100, now);
+    }
+
+    @Test void listedPlacesOnlyForAPlayerWhoMeetsThem() {
+        assertEquals(List.of(), leaves(100, 0));
+        spots.learn(WORLD, BIRRIES, LEAF, 0);
+        assertEquals(List.of(), leaves(100, 0), "another critter says nothing");
+        spots.learn(WORLD, HIDEONLEAF, LEAF.add(100, 0, 0), 0);
+        assertEquals(52, leaves(100, 1).size());
+        assertEquals(LEAF, leaves(1, 1).getFirst().position());
+        assertEquals(1, leaves(100, CritterSpots.HUNTING_MS + 1).size(), "rests half an hour after the last one");
+        assertEquals(2, spots.count(WORLD));
+        assertEquals(2, spots.encode().lines().count(), "never saved");
+    }
+
+    @Test void ownFindsStandForTheListedPlaceBesideThem() {
+        var find = LEAF.add(3, 1, 0);
+        spots.learn(WORLD, HIDEONLEAF, find, 0);
+        var next = leaves(100, 1);
+        assertEquals(51, next.size());
+        assertEquals(find, next.getFirst().position());
+        assertTrue(next.stream().noneMatch(s -> s.position().equals(LEAF)));
+        // Two listed places 5.5 blocks apart, and a find between them.
+        var pair = HuntPlaces.of("hideonleaf").stream().filter(p -> p.x() == -672 || p.equals(new Vec3(-670, 114, -77))).toList();
+        assertEquals(2, pair.size());
+        spots.learn(WORLD, HIDEONLEAF, pair.getFirst().add(-1, 0, 2), 1);
+        assertEquals(51, leaves(100, 2).size(), "one find, one place");
+    }
+
+    @Test void listedPlacesAreCheckedAndStayInsideTheCap() {
+        spots.learn(WORLD, HIDEONLEAF, LEAF.add(0, 0, 300), 0);
+        spots.check(WORLD, LEAF, s -> false, 10);
+        assertNotEquals(LEAF, leaves(1, 11).getFirst().position());
+        assertEquals(LEAF, leaves(1, 110).getFirst().position());
+        spots.caught(WORLD, HIDEONLEAF, LEAF.add(6, 0, 0), 120);
+        assertNotEquals(LEAF, leaves(1, 121).getFirst().position());
+        for (int i = 0; i < 189; i++) spots.learn(WORLD, HIDEONLEAF, new Vec3(5 * i, 64, 900), 200);
+        assertEquals(200, spots.next(WORLD, LEAF, Set.of(HIDEONLEAF), 500, 5000, 0, 300).size());
+        for (int i = 189; i < 220; i++) spots.learn(WORLD, HIDEONLEAF, new Vec3(5 * i, 64, 900), 201);
+        assertEquals(200, spots.count(WORLD));
+        assertTrue(spots.next(WORLD, LEAF, Set.of(HIDEONLEAF), 500, 5000, 0, 300).stream().allMatch(s -> s.seen() > 0));
+    }
+
     @Test void checkedPlacesAreTemporaryAndOccupiedOnesStayAvailable() {
         spots.learn(WORLD, BIRRIES, HERE, 0);
         spots.learn(WORLD, HIDEONLEAF, HERE, 0);

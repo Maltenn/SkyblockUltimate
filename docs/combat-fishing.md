@@ -6945,7 +6945,7 @@ The mod remembers the ground you cover on foot and leads you along it. Where you
 along ready-made paths, so guides go around walls from the first visit. This is one switch, on by default, for every guide that uses it: `/sbu line` (also with a waypoint's name or from `/sbu area`),
 the [commission route](mining.md#commission-route-362) to its first stop, the giver of a [Park quest](foraging.md#park-access-quests-foragingquests), the next [Fairy Soul](#fairy-souls-worldfairy_souls),
 [relic](#spiders-den-relics-worldrelics) and [Enigma Soul](#enigma-souls-382), and the nearest
-[gem vein](mining.md#glacite-gem-veins-miningtunnel_gems) a commission asks for.
+[gem vein](mining.md#glacite-gem-veins-miningtunnel_gems) a commission or your chosen gem asks for.
 
 - **Solid** is ground you walked. Blocks in front hide it, unless you set the waypoint look of shared
   marks to show through walls. **Dashed** is a ready-made path: you have not walked it, and the map may have
@@ -7075,20 +7075,47 @@ Check sound timing, equal pitches and the live menu in the optional Hub playtest
 
 ## Areas
 
-Use `/sbu area` to see the five nearest other places you have visited here, in straight-line
-metres with compass bearings. While guiding, the destination and remaining distance come first.
-Type `/sbu area forest` to draw a line to the nearest known entrance. Exact names win,
-then prefixes, then partial names. Case and accents do not matter. Use `off` or `stop` to
-end an area line and `forget Forest` to remove that place on this island.
+`/sbu area <name>` leads to an area, a house or cave, an NPC or a place such as a shop or a forge, on the public islands
+also when you have never been there. The line follows [known ways](#walked-paths-worldwalked_paths) where there are any.
 
-One match elsewhere gives you a warp to type yourself when available. It prefers the closest
-usable landing, then the first warp without a known lock. Arrive within two minutes and the
-line starts once the sidebar and position are ready. Another area command cancels this request.
+| Command | What it does |
+| --- | --- |
+| `/sbu area` | The five nearest areas and three nearest NPCs, with metres on foot and a direction. `~` is a straight line: no way is known there, so the walk is probably longer. An active line comes first. |
+| `/sbu area forest` | A line to the entrance that is closest on foot, of the five nearest in a straight line. |
+| `/sbu area blacksmith (npc)` | The NPC, where an area has the same name. Without it the area wins, and the answer says how to get the NPC. |
+| `/sbu area bank (gold mine)` | The one on that island. Without it this island comes first. |
+| `/sbu area off` or `stop` | Ends the line. |
+| `/sbu area forget forest` | Drops what you learned about it: your own entrances, and the bundled ones you found wrong count again. What comes with the mod is not deleted. |
+
+**Which name is meant.** Exact names win, then beginnings, then parts of a name. Among equals: areas you visited, then
+bundled areas, then NPCs, then other places. Case and accents do not matter. Several equal matches are listed, up to four.
+Command completion offers your areas and the five nearest others; once you type, every name that begins with it.
+
+**Another island.** You get a warp to type yourself: the one named like the place, else the closest usable landing, else the
+first warp without a known lock. Where we know no warp, the answer names the island. Arrive within two minutes and the line
+starts once the sidebar and position are ready. Another area command cancels this request.
 Leaving the island clears an active line. The mod never sends commands or moves you.
 
-Every 20 ticks the guide checks for an entrance at least 15 blocks closer. It switches quietly.
-Entering the named area ends the line immediately. If radius arrival clears the line but the
-sidebar still disagrees three seconds later, the atlas discards that point.
+**On the way.** Every 20 ticks the guide checks for an entrance at least 15 blocks closer, on foot where a way is known. It
+switches quietly. Entering the named area from any side ends the line immediately. At an NPC or another place the line ends by
+distance, without a message. If radius arrival clears the line of an area but the sidebar still disagrees three seconds later,
+your own point is discarded and a bundled entrance is set aside for you. Houses and caves are never set aside: not every one
+has a sidebar name.
+
+**Your own ground wins.** Once you have visited an area only your own points for it count. Before a command nothing
+of the bundled list is read, shown or counted.
+
+### Places that come with the mod
+
+`area_places.csv` has 878 names on fifteen islands (areas, 135 houses and caves, NPCs and chosen places), from the island graphs of
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, commit `cf1cf3a7`, notice beside the file).
+`python tools/world/build_areas.py <folder> <commit>` builds it again. Signs of one border within 48 blocks (24 for houses) are
+one entrance; mapper notes, landmarks, souls, eggs, mobs and ores are left out.
+
+- **No position was checked live by us**, and there are more places than these. A point is where the mapper stood: beside an NPC, just inside an area.
+  Seasonal NPCs are in the list all year.
+- Not included: the Crystal Hollows (differ per lobby), Lotus Atoll and the Safari (not confirmed that everyone gets the same map),
+  private islands, the Garden, and the Alpha network, whose map can be newer.
 
 ### What gets saved
 
@@ -7102,14 +7129,16 @@ dungeons, Kuudra and Alpha are excluded.
 
 The local atlas is shared across profiles. It holds 400 places, up to 60 per island. Entrances
 within 12 blocks merge. Above six, the older of the closest pair retires. Changed data saves
-at most once every 30 seconds and on shutdown or feature restart. No map download or bundled points.
+at most once every 30 seconds and on shutdown or feature restart. Bundled places are never saved as yours; only
+the entrances you found wrong are remembered. Nothing is downloaded.
 
 ### Needs recording
 
 Check sidebar lag at high Speed, launch pads crossing the jump threshold, unexpected sidebar
-names and vertically stacked areas in the Dwarven Mines. Try the Hub “Find an area” step.
-Deferred work includes routing via the saved previous area, NPC and shop names, an inventory
-list or HUD card, world border labels, sharing and a starter set from our own recordings.
+names and vertically stacked areas in the Dwarven Mines. Try the Hub “Find an area” step. Bundled places: whether NPCs still stand
+there, whether area names match the sidebar, and whether three seconds are enough before an entrance is set aside.
+Not done: names in the list cannot be clicked (features have no chat line that runs a local command), an inventory
+list or HUD card, world border labels and sharing.
 
 ## Not done yet
 

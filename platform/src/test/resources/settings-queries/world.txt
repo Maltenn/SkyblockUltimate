@@ -1,6 +1,7 @@
 # words a player types > feature id
 farm area guide > world.areas
 where is the graveyard > world.areas
+navigate to npc > world.areas
 barn treasure hunter > world.barn_clues
 hungry hiker food > world.barn_clues
 change block highlight color > world.block_outline

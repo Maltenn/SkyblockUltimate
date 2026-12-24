@@ -1,7 +1,7 @@
 {
   "skyblockultimate.feature.world.areas": "Area guide",
-  "skyblockultimate.feature.world.areas.desc": "Remembers the places you walk through. /sbu area <name> leads you to one.",
-  "skyblockultimate.feature.world.areas.words": "find place location where is farm graveyard forest village zone",
+  "skyblockultimate.feature.world.areas.desc": "/sbu area <name> leads you to an area, NPC or shop. Remembers the places you walk through.",
+  "skyblockultimate.feature.world.areas.words": "find place location where is farm graveyard forest village zone npc shop navigate",
   "skyblockultimate.setting.world.areas.learn": "Remember places you visit",
   "skyblockultimate.setting.world.areas.enter_line": "Line when you enter an area",
   "skyblockultimate.feature.world.barn_clues": "Barn clues",

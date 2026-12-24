@@ -34,6 +34,9 @@ public final class Honeyhives implements Feature {
     private static final int SIGHT = 96;
     /** A state older than this many ticks may have changed since. */
     private static final int FRESH = 100;
+    /** Leads to listed places for this long after a loot: most visits are for something else. */
+    private static final long ROUND_MS = 30 * 60_000;
+    private static final Kept<Set<Vec3>> PASSED = new Kept<>(HashSet::new);
     private static final String PREFIX = "foraging.honeyhive.";
 
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
@@ -90,6 +93,8 @@ public final class Honeyhives implements Feature {
     /** Set when a hive that was never timed turned out full: news about the past needs no alert. */
     private boolean silent;
     private final HiveBook book = new HiveBook();
+    /** Where to look for more. Never counted as hives: nothing is known about them. */
+    private final HivePlaces places = new HivePlaces();
     private final List<Vec3> nests = new ArrayList<>();
     private String island = "";
     private BlockUsed pending;
@@ -100,6 +105,7 @@ public final class Honeyhives implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        PASSED.open(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         mobs = context.service(Mobs.class);
@@ -161,6 +167,7 @@ public final class Honeyhives implements Feature {
         dirty = hadReady = hadAll = false;
         pending = null;
         nests.clear();
+        places.open(PASSED.of(values));
         lastSave = -10_000;
         percent = 0;
         book.decode(waiting ? "" : tracker.label("hives").orElse(""));
@@ -237,6 +244,7 @@ public final class Honeyhives implements Feature {
                 }
             }
         }
+        feet().ifPresent(here -> places.visit(here, book));
         update();
     }
 
@@ -372,6 +380,7 @@ public final class Honeyhives implements Feature {
         var timers = new ArrayList<Countdown>();
         long count = 0, unseen = 0, first = Long.MAX_VALUE, last = 0;
         Countdown closest = null;
+        boolean collecting = false;
         long range = settings.get(RANGE);
         boolean showUnknown = settings.get(SHOW_UNKNOWN);
         for (var hive : book.hives()) {
@@ -381,6 +390,7 @@ public final class Honeyhives implements Feature {
             long seconds = Math.max(bare ? 60 : 0, Math.ceilDiv(remaining, 1000L));
             double distance = here == null ? Double.MAX_VALUE : hive.distanceTo(here);
             var timer = new Countdown(hive, seconds, distance, bare);
+            collecting |= hive.lastLoot() >= 0 && now - hive.lastLoot() <= ROUND_MS;
             if (!hive.confirmed()) unseen++;
             else {
                 first = Math.min(first, seconds);
@@ -394,7 +404,11 @@ public final class Honeyhives implements Feature {
                 timers.add(timer);
             }
         }
-        draw(timers);
+        // What is ready comes first. Without a loot lately nobody asked, so there is nothing to show.
+        var listed = here == null || detached || !showUnknown && !collecting ? List.<Vec3>of() : places.left(book);
+        Vec3 look = collecting && closest == null ? places.next(here, listed) : null;
+        draw(timers, look, showUnknown ? listed.stream()
+                .filter(p -> !p.equals(look) && p.distanceTo(here) <= range).toList() : List.of());
         long size = book.hives().size();
         long session = detached ? 0 : (long) tracker.session("looted");
         long procs = detached ? 0 : (long) tracker.session("queen_bee");
@@ -422,7 +436,8 @@ public final class Honeyhives implements Feature {
             int percent = dailyHint ? 0 : this.percent;
             if (percent > 0) hint.add("Beekeeper +" + percent + "%");
             String direction = closest == null ? "" : CritterCard.direction(here, closest.hive.position(), player.look());
-            card.set(new HiveCard(count, size, direction, first == Long.MAX_VALUE ? 0 : first,
+            card.set(new HiveCard(count, size, direction,
+                    look == null ? "" : CritterCard.direction(here, look, player.look()), first == Long.MAX_VALUE ? 0 : first,
                     unseen == size ? -1 : last, hint.toString()));
         } else card.clear();
         remind(now, count, size, count > 0 && count == size - unseen, elsewhere);
@@ -450,7 +465,8 @@ public final class Honeyhives implements Feature {
         }
     }
 
-    private void draw(List<Countdown> timers) {
+    /** @param look the listed place to go to next, or null; {@code listed} are more of them, with nothing known */
+    private void draw(List<Countdown> timers, Vec3 look, List<Vec3> listed) {
         var marks = new ArrayList<Shape>();
         timers.sort(Comparator.comparingDouble(Countdown::distance));
         boolean beam = settings.get(BEAM);
@@ -472,7 +488,21 @@ public final class Honeyhives implements Feature {
                 beam = false;
             }
         }
+        for (var place : listed) {
+            marks.add(new Shape.Outline(at(place), grey, false, false));
+            if (settings.get(LABELS)) marks.add(new Shape.Label(at(place).center().add(0, 1, 0), "?", grey, false, true));
+        }
+        if (look != null) {
+            Box box = at(look);
+            marks.add(new Shape.Outline(box, grey, false, false));
+            if (settings.get(LABELS)) marks.add(new Shape.Label(box.center().add(0, 1, 0), "Honeyhive?", grey, true, true));
+            if (beam) marks.add(new Shape.Beam(box.center(), grey));
+        }
         shapes.set(marks);
+    }
+
+    private static Box at(Vec3 place) {
+        return Box.block((int) place.x(), (int) place.y(), (int) place.z());
     }
 
     private static int color(String text, int fallback) {

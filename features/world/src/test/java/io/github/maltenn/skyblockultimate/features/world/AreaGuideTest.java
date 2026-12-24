@@ -81,17 +81,19 @@ class AreaGuideTest {
 
     @Test
     void commands() {
+        // Only the player's own areas count on the Alpha network: its map can be newer.
+        game.accept(new Facts.HypixelHello("ALPHA"));
         area("Village");
         assertEquals("No areas known here yet. Walk through them once.", run(""));
         assertEquals("You are in Village", run("village"));
         settings.set(LEARNED, FOREST + "\nhub|Farm||i 100 60 0\nhub|Village||i 1 60 0");
-        assertEquals("Farm 100 m E · Forest 200 m E", run(""));
+        assertEquals("Farm ~100 m E · Forest ~200 m E", run(""));
         assertEquals(List.of("area Village", "area Farm", "area Forest", "area off", "area forget "),
                 game.services().modCommands().suggest("area "));
         assertEquals("Which one? Forest, Farm", error("f"));
-        assertEquals("Not been to \"x\" yet", error("x"));
+        assertEquals("No place called \"x\" known", error("x"));
         assertEquals("", run("for"));
-        assertTrue(run("").startsWith("To Forest · 200 m"));
+        assertTrue(run("").startsWith("To Forest · ~200 m"));
         assertEquals("command", guides.getFirst().get("source"));
         assertEquals("", run("stop"));
         assertEquals("No area line", run("off"));
@@ -190,9 +192,9 @@ class AreaGuideTest {
         game.ticks(1);
         empty();
         tick(2999);
-        assertTrue(run("").contains("Forest 1 m"));
+        assertTrue(run("").contains("Forest ~1 m"));
         tick(1);
-        assertTrue(run("").contains("Forest 101 m"));
+        assertTrue(run("").contains("Forest ~101 m"));
     }
 
     @Test
@@ -286,17 +288,18 @@ class AreaGuideTest {
 
     @Test
     void listAndAmbiguityLimits() {
+        game.accept(new Facts.HypixelHello("ALPHA"));
         settings.set(LEARNED, "hub|Hill A||i 60 60 0\nhub|Hill B||i 30 60 0\nhub|Hill C||i 20 60 0\n"
                 + "hub|Hill D||i 10 60 0\nhub|Hill E||i 40 60 0\nhub|Hill F||i 50 60 0");
         assertEquals("Which one? Hill A, Hill B, Hill C, Hill D", error("hill"));
-        assertEquals("Hill D 10 m E · Hill C 20 m E · Hill B 30 m E · Hill E 40 m E · Hill F 50 m E", run(""));
+        assertEquals("Hill D ~10 m E · Hill C ~20 m E · Hill B ~30 m E · Hill E ~40 m E · Hill F ~50 m E", run(""));
     }
 
     @Test
     void otherIslands() {
         settings.set(LEARNED, "the_park|Jungle||i 0 50 0\nthe_end|Jungle||i 50 50 0\nother|Hill||i 30 60 0");
         assertEquals("Which one? Jungle (the_park), Jungle (the_end)", error("jungle"));
-        assertEquals("Hill is on another island", run("hill"));
+        assertEquals("Hill (other) is on another island", run("hill"));
         empty();
     }
 }

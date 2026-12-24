@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import static io.github.maltenn.skyblockultimate.features.mining.TunnelsMap.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
@@ -126,13 +127,37 @@ class TunnelsMapTest {
         assertEquals("Onyx", hint.name());
         assertEquals(12, hint.meters());
         settings.set(TunnelGems.LEARNED, "");
-        assertNull(sample().caption());
+        assertEquals(249, sample().caption().meters(), "the nearest bundled place");
         settings.set(CommissionRoute.LEARNED, "mining_3|Glacite Onyx|312|100|300|2");
         assertEquals(Tone.ACCENT.color(), sample().local().colors().get(338));
         game.services().waypoints().put("mining_3", new Waypoint("cr Glacite Onyx", 324, 100, 300, -1));
         var colors = sample().local().colors();
         assertEquals(TunnelsMapModel.UNKNOWN, colors.get(338));
         assertEquals(Tone.ACCENT.color(), colors.get(340));
+    }
+
+    @Test void bundledPlacesWithoutADouble() {
+        feet = new Vec3(5.5, 128, 308.5);
+        long all = sapphires("33");
+        assertTrue(all > 1);
+        assertEquals(0, sapphires("66"));
+        assertSame(Element.EMPTY, TunnelsMapCard.render(new TunnelsMapModel(null, null, 3, "", "", "", null,
+                List.of(), null, 0, false, false), false), "nothing before the first step");
+        settings.set(TunnelGems.LEARNED, "sapphire|-9|129|325|-8|130|326|-7.0|129.0|325.0|4");
+        assertEquals(1, sapphires("66"));
+        assertEquals(all - 1, sapphires("33"));
+        settings.set(TunnelGems.LEARNED, "");
+        assertEquals(all, sapphires("33"));
+        settings.set(CommissionRoute.LEARNED, "mining_3|Glacite Sapphire|-5|128|322|2");
+        assertEquals(all - 1, sapphires("33"), "the commission mark is there");
+        settings.set(VEINS, false);
+        settings.set(CommissionRoute.LEARNED, "");
+        assertEquals(0, sapphires("33"));
+    }
+
+    private long sapphires(String alpha) {
+        var color = ColorRef.argb(Integer.parseInt(alpha, 16) << 24 | TunnelGems.rgb(Gem.Type.SAPPHIRE));
+        return sample().local().colors().stream().filter(color::equals).count();
     }
 
     @Test void frozenFootprintAndLevels() {
