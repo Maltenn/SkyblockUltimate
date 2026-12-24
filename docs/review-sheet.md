@@ -2,7 +2,7 @@
 
 Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
 
-29 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).*
+27 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).* *Both price additions merged and Bobby approved, 2026-12-24.*
 
 ## Answer now
 
@@ -45,16 +45,6 @@ Links: [marc-steps §0](https://github.com/Maltenn/SkyblockUltimate/blob/main/do
 **First:** may players share dungeon secrets they learned themselves (#1042), or import Odin packs? Until you answer, a share code holds placed marks only. (A dungeon room browser stays on hold without a question for you: the only room layouts found come from a GPL project, which our licence cannot take in.)
 
 **Also:** may the feature runs make small wiring edits in `platform/ui` (no styling), so the HUD editor can move the hotbar, XP bar, action bar, health and mana (`hud-vanilla-position`)? The brief is ready. The same kind of edit (one line in `ContainerStyle`) would let `items.inventory_tidy` hide the 2x2 crafting grid (#1073).
-
-### 8. Publish two price additions
-
-*Marc · 1 min*
-
-Two pull requests in the data repository are ready. Merging starts publishing the new prices to every player, so they wait for you. Level prices: pet leveling profit and Fann's resale show no money without them (#585). Clean copies: the item value's base price then ignores copies that already have upgrades.
-
-**Recommended:** Merge both. They change the same loop, so whichever goes second needs a small conflict fix; tell an assistant.
-
-Links: [level 100 and 200 pets](https://github.com/Maltenn/SkyblockUltimate-Data/pull/4), [copies without upgrades](https://github.com/Maltenn/SkyblockUltimate-Data/pull/3)
 
 ### 7. Four Hypixel rule calls
 
@@ -141,16 +131,6 @@ One choice to confirm: in Classic, extra tooltip lines (craft cost, pet leveling
 **Recommended:** Yes to 1, 2, 3 and the Classic tooltips; leave 4 to 6 as they are until you have played with them.
 
 ---
-
-### 7. May a manager run download Bobby for one test?
-
-*Marc · 1 min*
-
-Bobby keeps far terrain loaded. The test (`diana-bobby`) checks that Diana guesses still work beside it, on a local test server, never Hypixel. It needs a file that is not on your PC.
-
-**The file:** `bobby-5.2.18+mc26.4.jar`, 0.9 MB, from [its Modrinth page](https://modrinth.com/mod/bobby). It stays in `G:\sbu-manager\compat-bobby`, out of the repo, the launcher and your own game.
-
-**Recommended:** Yes. Or put the file in that folder yourself. The next manager run then does the test.
 
 ## Before the closed beta
 

@@ -60,6 +60,9 @@ The suspicion about Smart skip was wrong: shadows are the same with it on and of
 fixed: marks through walls were hidden while a pack was on, and our slot lock key K also switched Iris's shaders. Details and
 what was not tested: [performance.md](../performance.md#shader-packs-iris-1272). Run with Iris 1.12.4, not 1.12.5.
 
+**Update 2026-12-24:** Marc wants Bobby's far terrain built into our mod, so the terrain cache is on again, in its own
+thread, together with the Bobby test. The risks above still apply.
+
 ## Recommendation
 
 1. **Iris: yes, as a test first.** It protects something we already offer, and is cheap.
