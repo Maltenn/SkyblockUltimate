@@ -304,7 +304,7 @@ moderate: D1 is SQLite, only the Durable Object code would need rewriting.
 ## 15. Built so far (2026-12-14, issue #90)
 
 Code: [tools/backend](../tools/backend/README.md), with the API reference and Marc's go-live steps.
-68 tests run inside the Workers runtime with `npm test` (CI: `.github/workflows/backend.yml`).
+76 tests run inside the Workers runtime with `npm test` (CI: `.github/workflows/backend.yml`).
 
 - **Sign-in** as in section 3: server-issued 40-hex nonce, single use, 60 s, bound to the name, at
   most 5 a minute per name; UUID from Mojang's `hasJoined`; HMAC session tokens for 12 h, ended at
@@ -326,7 +326,7 @@ Code: [tools/backend](../tools/backend/README.md), with the API reference and Ma
   listings renewed by edits, alarm expiry, hibernating WebSockets (`snapshot`, `listing.upsert`,
   `listing.remove`, `join.request` to the leader only), "Ask to join" requests, preset tags,
   filtered notes. Fixed voice pool (decision 6.4) leased per listing with a unique Discord invite
-  (`max_uses` = party size) when a bot token is set; the cron frees leases that ran out.
+  (`max_uses` = party size, renewed with the listing) when a bot token is set; the cron frees leases that ran out.
 - **Privacy:** export, delete (including open listings), leaderboard opt-in off by default;
   accounts unused for 18 months are deleted by the cron; banned or shadow-flagged accounts keep a
   bare uuid marker so deleting cannot undo moderation.

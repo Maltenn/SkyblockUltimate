@@ -47,7 +47,7 @@ async function gunzip(bytes) {
 
 /** Only what the server needs to check a completion. */
 function slim(q) {
-  return { id: q.id, kind: q.kind, chain: q.chain, step: q.step, proof: q.proof, requires: q.requires ?? [] };
+  return { id: q.id, kind: q.kind, chain: q.chain, step: q.step, proof: q.proof, requires: q.requires ?? [], skipOn: q.skipOn ?? [] };
 }
 
 /**

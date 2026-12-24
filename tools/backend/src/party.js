@@ -13,6 +13,9 @@ import * as voice from './voice.js';
 
 const lobby = (env, activity) => env.LOBBIES.get(env.LOBBIES.idFromName(activity));
 
+/** A renewed listing gets a new voice invite when the old one would end this long before it. */
+const INVITE_SLACK_MS = 5 * 60 * 1000;
+
 const answer = ({ status, body }) => json(body, status);
 
 export function activities() {
@@ -40,6 +43,8 @@ function checkRequirements(req) {
     if (!/^[a-z0-9_.]{1,32}$/.test(k) || !Number.isFinite(v) || v < 0 || v > 1e12) {
       throw new HttpError(400, 'bad_requirements', 'keys like "skill.combat", values non-negative numbers');
     }
+    const unfit = cleanNote(k).error ?? cleanNote(k.replace(/[._]/g, ' ')).error;
+    if (unfit) throw new HttpError(400, 'bad_requirements', unfit.replace('notes', 'requirements'));
   }
   return Object.fromEntries(entries);
 }
@@ -66,6 +71,9 @@ export async function create(request, env, activity) {
   const body = await readJson(request);
   const tier = typeof body.tier === 'string' ? body.tier.trim() : '';
   if (!/^[A-Za-z0-9_ .-]{1,24}$/.test(tier)) throw new HttpError(400, 'bad_tier');
+  // Others read this text too, so it must not carry what a note may not.
+  const unfit = cleanNote(tier).error;
+  if (unfit) throw new HttpError(400, 'bad_tier', unfit.replace('notes', 'tiers'));
   const slotsMax = body.slotsMax;
   const slotsFilled = body.slotsFilled ?? 1;
   if (!Number.isInteger(slotsMax) || slotsMax < 2 || slotsMax > 24) throw new HttpError(400, 'bad_slots');
@@ -82,6 +90,10 @@ export async function create(request, env, activity) {
     voice: null,
   };
   if (body.voice === true) {
+    // Before the lease: a refused listing must not hold a channel or cost a Discord invite.
+    if (await lobby(env, activity).leads(me.uuid)) {
+      throw new HttpError(409, 'already_listed', 'you already have a listing here');
+    }
     listing.voice = await voice.lease(env, listing.id, slotsMax, Date.now() + LISTING_TTL_MS);
     if (!listing.voice) listing.voice = { unavailable: true };
   }
@@ -102,8 +114,14 @@ export async function update(request, env, activity) {
   }
   if (body.note !== undefined) changes.note = checkNote(body.note);
   if (body.tags !== undefined) changes.tags = checkTags(body.tags);
-  const result = await lobby(env, activity).update(me.uuid, changes);
-  if (result.body.listing) await voice.renew(env, result.body.listing.id, result.body.listing.expires);
+  let result = await lobby(env, activity).update(me.uuid, changes);
+  const listing = result.body.listing;
+  if (listing) await voice.renew(env, listing.id, listing.expires);
+  if (listing?.voice?.channelId && result.inviteUntil < listing.expires - INVITE_SLACK_MS) {
+    const seconds = Math.ceil((listing.expires - Date.now()) / 1000);
+    const invite = await voice.createInvite(env, listing.voice.channelId, listing.slots.max, seconds);
+    if (invite) result = await lobby(env, activity).setInvite(listing.id, invite, listing.expires);
+  }
   if (result.body.removed) await voice.release(env, result.body.removed);
   return answer(result);
 }
@@ -138,7 +156,7 @@ export async function socket(request, env, activity) {
   return lobby(env, activity).fetch(new Request('https://lobby/ws', { headers }));
 }
 
-/** Removes a player's listing and join requests from every lobby (privacy delete). */
+/** Removes a player's listing and join requests from every lobby and closes their sockets (privacy delete, ban). */
 export async function forgetEverywhere(env, uuid) {
   for (const activity of Object.keys(ACTIVITIES)) {
     const { body } = await lobby(env, activity).forget(uuid);

@@ -76,7 +76,7 @@ Errors are `{error, message}` with a fitting status.
 | Call | What |
 | --- | --- |
 | `GET /v1/profiles/:profileId/progress` | Session. `{catalogue, quests, achievements, xp, level, xpIntoLevel, xpPerLevel, done: [{questId, via, at}]}` |
-| `PUT /v1/profiles/:profileId/quests/:questId {via}` | Session. `via` is `live` (seen as it happened) or `sync` (read from game state, only for `proof: state` quests). Refuses `proof: self` quests (422), missing prerequisites (409, with `missing`), more than 60 live completions an hour (429). 503 until a quests dataset is published |
+| `PUT /v1/profiles/:profileId/quests/:questId {via}` | Session. `via` is `live` (seen as it happened) or `sync` (read from game state, only for `proof: state` quests). Refuses `proof: self` quests (422), missing prerequisites (409, with `missing`; a `proof: self` quest or one hidden in the profile's game mode is passed over, and what it needs counts instead), more than 60 live completions an hour (429). 503 until a quests dataset is published |
 
 Flat XP (decision 2.2): `QUEST_XP` per quest, a level every `QUESTS_PER_LEVEL` quests (100 and 10,
 in `wrangler.toml`). Achievements are stored without XP, and progress made before install is
@@ -97,8 +97,8 @@ not treated specially, until #93 decides both; `via` is kept so either answer ca
 | --- | --- |
 | `GET /v1/party/activities` | Public. Activities and preset tags |
 | `GET /v1/party/:activity/listings` | Session. Open listings |
-| `POST /v1/party/:activity/listings {tier, slotsMax, slotsFilled?, tags?, requirements?, note?, voice?}` | Session. One per player per activity; lasts 30 min |
-| `PATCH /v1/party/:activity/listings/mine {slotsFilled?, note?, tags?}` | Session. Renews it; a full party closes it |
+| `POST /v1/party/:activity/listings {tier, slotsMax, slotsFilled?, tags?, requirements?, note?, voice?}` | Session. One per player per activity; lasts 30 min. Tier and requirement names pass the same filter as the note |
+| `PATCH /v1/party/:activity/listings/mine {slotsFilled?, note?, tags?}` | Session. Renews it, with a new voice invite when the old one would end more than 5 minutes before it; a full party closes it |
 | `DELETE /v1/party/:activity/listings/mine` | Session |
 | `POST /v1/party/:activity/listings/:id/join` | Session. "Ask to join"; the leader then clicks Invite in game (`/party invite <name>`) |
 | `GET /v1/party/:activity/listings/mine/requests` | Session. Pending requests (fallback without a socket) |
@@ -109,7 +109,7 @@ not treated specially, until #93 decides both; `via` is kept so either answer ca
 | Call | What |
 | --- | --- |
 | `POST /v1/admin/unlocks {uuid, cosmeticId, source}` / `DELETE` | Grant or take back an item (only for players who signed in) |
-| `POST /v1/admin/flags {uuid, banned?, shadow?}` | A ban ends sessions at once; shadow hides cosmetics from others |
+| `POST /v1/admin/flags {uuid, banned?, shadow?}` | A ban ends sessions, closes finder screens and takes down party listings at once; shadow hides cosmetics from others |
 | `PUT /v1/admin/voice-channels {channels: [{id, name}]}` | Sets the voice channel pool |
 | `GET /v1/admin/audit?limit=50` | Latest admin actions |
 
