@@ -56,7 +56,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.compass` | Crystal Hollows | Wishing Compass trail solver, distance, fit error and a temporary waypoint |
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
 | `mining.commission_target` | Dwarven Mines, Crystal Hollows, mineshafts | Outlines matching mobs with progress labels and names the next mob or block on the Mining card |
-| `mining.powder` | same | Reads `Powders`. Counts only gains, so spending powder in the Heart of the Mountain does not drop the rate. Tracker `powder` |
+| `mining.powder` | same | Reads `Powders`. Counts only gains, so spending powder in the Heart of the Mountain does not drop the rate and the ten seconds after a reset (refunded powder) add nothing. Tracker `powder` |
 | `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell), also when the same short item starts again right away. Slots are saved per profile, so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor |
 | `mining.hotm` | every island | Perk levels, states and available tokens in `/hotm` |
 | `mining.hotm_cost` | every island | Powder spent, planned upgrades, affordability and reset preview |
@@ -460,7 +460,7 @@ Settings under `mining.mineshaft` include `pity` (card), `pity_alert`, `pity_ste
 
 | Trigger under `mining.` | When and fields |
 | --- | --- |
-| `mineshaft_pity` | Highest new step per jump, rearmed on spawn (`progress`, `max`, `percent`) |
+| `mineshaft_pity` | Highest new step per jump, rearmed on spawn or when the progress falls (`progress`, `max`, `percent`) |
 | `mineshaft_spawned` | Portal chat in the Dwarven Mines (`progress`, `known`, `session`, `total`). Ignore progress when known is false |
 | `mineshaft_portal_closing` | Ten seconds left (`seconds`) |
 | `mineshaft_cave_in` | Entrance warning or closure (`state` of warn or closed, `seconds`) |
@@ -716,7 +716,8 @@ Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-re
   allows half a tenth of a million for rounded million targets. A percentage needs
   a menu level and gives an estimate. At max, only a /0 total of at least 111,672,425 counts.
 - **Powder** combines the last Powders tab balance with the HotM planner's spent
-  amount. Open every page of HotM. Held alone contributes nothing. The tier is informational.
+  amount. Open every page of HotM. Held alone contributes nothing. A Heart reset forgets the spent
+  amount until HotM is read again, so refunded powder never counts twice. The tier is informational.
 - **Collections** use SkyBlock ids. A category counter or page total gives the profile amount.
   With co-op contributions, the local player's line gives the own amount. Abbreviations
   are approximate (2.6M has about ±50,000 uncertainty). If everyone else shows zero,

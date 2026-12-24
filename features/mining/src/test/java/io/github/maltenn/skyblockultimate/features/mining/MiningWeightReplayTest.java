@@ -146,6 +146,31 @@ class MiningWeightReplayTest {
     }
 
     @Test
+    void aHeartResetDoesNotDoubleThePowder(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        game.warp("mini12B", "mining_3", "Apple", "00000000-0000-0000-0000-000000000001");
+        var icons = new ArrayList<SlotItem>();
+        HotmCosts.RULES.forEach((name, rule) -> icons.add(icon(icons.size(), null, name, "Level " + rule.cap())));
+        open("Heart of the Mountain", icons);
+        powder();
+        double before = values.get(Id.of("mining.weight_powder")).map(Double.class::cast).orElseThrow();
+        long spent = values.get(ValueKey.of("mining.hotm_spent_gemstone", Long.class)).orElseThrow();
+        now = now.plusSeconds(5);
+        game.accept(new Facts.Chat(GameText.of(
+                "Reset your Heart of the Mountain! Your Perks and Abilities have been reset."), false));
+        now = now.plusSeconds(2);
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("               Info",
+                "Area: Dwarven Mines", " Server: mini12B", "Powders:", " Mithril: 6,011",
+                " Gemstone: " + (308_777 + spent), " Glacite: 3,766").stream().map(GameText::of).toList()));
+        assertEquals(before, values.get(Id.of("mining.weight_powder")).orElseThrow());
+        // The same after the next warp, from the saved inputs.
+        game.warp("mini13B", "mining_3", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(before, values.get(Id.of("mining.weight_powder")).orElseThrow());
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    @Test
     void experienceSavedOnItsOwnSurvivesAWarp(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
