@@ -394,39 +394,165 @@ class RacesTest {
         assertTrue(values.get(STOPS).isEmpty());
     }
 
-    @Test
-    void layersAndBottom() {
-        area("Gunpowder Mines");
-        lift();
-        quiet();
+    private static final DescentWay TOP = DescentWay.BUNDLED.getFirst();
+
+    private void stand(DescentWay way, int stop) {
+        var block = way.route().stops().get(stop).waypoint();
+        feet = new Vec3(block.x() + .5, block.y() + 1, block.z() + .5);
+        now += 2000;
+        game.ticks(10);
+    }
+
+    /** From one stop to another, with the sidebar's area changing on the way. */
+    private void descend(DescentWay way, int from, int to) {
+        for (int i = from; i <= to; i++) {
+            stand(way, i);
+            if (i < to) area(DescentLayers.NAMES.get(way.layer(i) - 1));
+        }
+    }
+
+    private void top() {
         location("mining_2");
+        area("Lapis Quarry");
+        stand(TOP, 2);
+    }
+
+    @Test
+    void theWayDownWaitsForALockedLiftAndEndsAtRhys() {
         area("Lapis Quarry");
         lift();
         quiet();
-        area("Gunpowder Mines");
+        top();
         quiet();
         lift();
         assertEquals(1, card().layer());
-        area("Lapis Quarry");
+        assertEquals("Redstone Caverns", card().next());
+        assertEquals("built in", card().source());
+        assertEquals(3, card().stop());
+        assertEquals(52, card().count());
+        assertFalse(card().recording());
+        assertFalse(game.services().worldShapes().shapes().isEmpty());
+        assertTrue(lines.isEmpty());
+        descend(TOP, 2, 24);
+        area("Piglin's Den");
         assertEquals(2, card().layer());
-        assertEquals("Pigmen's Den", card().next());
-        for (int i = 1; i <= 5; i++) move(i * 8, 3);
-        area("Obsidian Sanctuary");
-        assertEquals(15L, done.getFirst().get("seconds"));
-        assertEquals(1, lines.size());
-        assertEquals("Deep Caverns", learned.getFirst().get("race"));
-        assertEquals(6, points.savedOn("deep_caverns").size());
+        descend(TOP, 24, 50);
+        assertEquals(4, card().layer());
+        assertTrue(done.isEmpty(), "the Diamond Reserve is not Rhys yet");
+        stand(TOP, 51);
+        assertEquals(1, done.size());
+        assertEquals(true, done.getFirst().get("best"));
+        assertEquals(List.of("Deep Caverns · bottom reached"), lines);
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        assertTrue(learned.isEmpty() && points.savedOn("deep_caverns").isEmpty(), "a stroll does not replace the way");
         game.ticks(101);
         quiet();
-        settings.set(DESCENT, "always");
-        area("Gunpowder Mines");
-        assertEquals(6, card().count());
-        area("Slimehill");
-        area("Gunpowder Mines");
-        quiet();
-        settings.set(DESCENT, "off");
+    }
+
+    @Test
+    void aFallGoesOnFromBelowAndNeverBackUp() {
+        top();
+        lift();
+        descend(TOP, 2, 7);
+        // Off the edge beside stop 8, far from every other stop.
+        feet = new Vec3(-73, 99, -440);
+        game.ticks(20);
+        int next = card().stop() - 1;
+        assertTrue(next > 7 && TOP.route().stops().get(next).waypoint().y() <= 100, "stop " + next);
+        // Down a shaft into the next layer.
+        for (int i = 1; i <= 10; i++) {
+            feet = new Vec3(-73 + 4.2 * i, 99 - 2.5 * i, -440 - 3 * i);
+            game.ticks(2);
+        }
+        game.ticks(20);
+        area("Redstone Caverns");
+        assertEquals(2, card().layer());
+        assertTrue(TOP.layer(card().stop() - 1) == 2);
+        assertTrue(TOP.route().stops().get(card().stop() - 1).waypoint().y() <= 75);
+        int below = card().stop();
+        // Two steps back over a border keep the guide.
+        area("Lapis Quarry");
+        area("Redstone Caverns");
+        game.ticks(20);
+        assertTrue(card().stop() >= below - 1);
+        assertTrue(lines.isEmpty());
+    }
+
+    @Test
+    void aLiftHalfwayDownHasItsOwnWayAndNoRecord() {
+        var way = DescentWay.BUNDLED.getLast();
+        location("mining_2");
+        area("Slimehold");
+        stand(way, 0);
+        lift();
+        assertEquals(3, card().layer());
+        assertEquals(25, card().count());
+        descend(way, 0, 24);
+        assertEquals(1, done.size());
+        assertEquals(false, done.getFirst().get("best"));
+        assertTrue(values.get(BEST).isEmpty());
+        game.ticks(101);
+        // At the bottom nothing is left to show.
         lift();
         quiet();
+    }
+
+    @Test
+    void goingBackUpByLiftOrDoingOtherThingsEndsIt() {
+        top();
+        lift();
+        descend(TOP, 2, 20);
+        assertEquals(2, card().layer());
+        stand(TOP, 3);
+        area("Lapis Quarry");
+        quiet();
+        lift();
+        assertEquals(1, card().layer());
+        game.ticks(10);
+        now += 299_000;
+        game.ticks(5);
+        assertTrue(values.get(RaceCard.KEY).isPresent());
+        now += 2_000;
+        game.ticks(5);
+        quiet();
+        assertTrue(lines.isEmpty());
+    }
+
+    @Test
+    void alwaysStartsAtTheTopAndOffStops() {
+        settings.set(DESCENT, "always");
+        top();
+        assertEquals(1, card().layer());
+        settings.set(DESCENT, "off");
+        quiet();
+        lift();
+        quiet();
+    }
+
+    @Test
+    void theOwnWayWinsAndRemovingItBringsTheBuiltInBack() {
+        points.put("deep_caverns", new Waypoint("Deep Caverns Descent 1", -28, 108, -387, -1));
+        points.put("deep_caverns", new Waypoint("Deep Caverns Descent 2", -40, 11, -411, -1));
+        top();
+        lift();
+        assertEquals("imported", card().source());
+        assertEquals(2, card().count());
+        points.remove("deep_caverns", "Deep Caverns Descent 2");
+        assertEquals("built in", card().source());
+        assertEquals(52, card().count());
+        // Recorded on request only.
+        settings.set(RECORD, "next_run");
+        assertTrue(card().recording());
+        descend(TOP, 2, 51);
+        assertEquals("Deep Caverns", learned.getFirst().get("race"));
+        assertEquals("record", learned.getFirst().get("how"));
+        assertEquals("off", settings.get(RECORD));
+        assertTrue(points.savedOn("deep_caverns").size() > 20);
+        game.ticks(101);
+        stand(TOP, 2);
+        area("Lapis Quarry");
+        lift();
+        assertEquals("learned", card().source());
     }
 
     private void menu(String item) {
@@ -437,16 +563,15 @@ class RacesTest {
     }
 
     @Test
-    void waitForContentsAndCheckAnySlot() {
-        location("mining_2");
-        area("Gunpowder Mines");
-        menu("Obsidian Sanctuary");
+    void theLiftMenuMustShowLayersAndMissTheLast() {
+        top();
+        menu("Diamond Reserve");
+        quiet();
+        // Not the destinations: a chapter menu, say.
+        menu("Chapter I");
         quiet();
         menu("Lapis Quarry");
         assertEquals(1, card().layer());
-        now += 1800000;
-        game.ticks(5);
-        quiet();
         assertTrue(lines.isEmpty());
     }
 

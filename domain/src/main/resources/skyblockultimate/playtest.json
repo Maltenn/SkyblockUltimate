@@ -5424,17 +5424,20 @@
         {
           "id": "deep_caverns",
           "title": "Deep Caverns descent",
-          "where": "Deep Caverns, Gunpowder Mines",
+          "where": "Deep Caverns, /warp deep",
           "todo": [
             "Start /sbu record, talk to the Lift Operator",
-            "Open the Lift menu",
-            "Walk down to the bottom layer"
+            "Open the Lift menu, hover a locked layer",
+            "If no way shows, set descent to always and warp back",
+            "Follow the marks down to Rhys, fall once on purpose"
           ],
           "judge": [
-            "Descent starts without a chat line",
-            "Layer and next layer are right",
-            "Bottom reached line shows once",
-            "Note where Rhys stands"
+            "Nothing shows with every layer unlocked",
+            "Marks lie on floors, none in rock",
+            "Layer and next layer match the sidebar",
+            "After the fall it leads on, not back up",
+            "Bottom reached line shows once, at Rhys",
+            "Note the locked layer's name and the locked line"
           ],
           "features": [
             "nav-races"
