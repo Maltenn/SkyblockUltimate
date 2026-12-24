@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 
@@ -87,17 +88,22 @@ public final class Pests implements Feature {
             String noBait = trapList(w.value("No Bait").orElse(""));
             Told told = KEPT.of(values);
             if (settings.get(TRAP_ALERTS)) {
-                if (!full.isEmpty() && !full.equals(told.full)) {
+                if (news(full, told.full)) {
                     alerts.chat("Pest trap full: " + full);
                     alerts.sound(Alerts.Sound.PING);
                 }
-                if (!noBait.isEmpty() && !noBait.equals(told.noBait)) {
+                if (news(noBait, told.noBait)) {
                     alerts.chat("Pest trap needs bait: " + noBait);
                 }
             }
             told.full = full;
             told.noBait = noBait;
         });
+    }
+
+    /** Whether a trap is on the list that was not on the last one. Dealing with one of two is no news. */
+    static boolean news(String list, String before) {
+        return !list.isEmpty() && !Arrays.asList(before.split(", *")).containsAll(Arrays.asList(list.split(", *")));
     }
 
     static String trapList(String value) {

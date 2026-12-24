@@ -231,4 +231,20 @@ class GardenWarpTest {
         hubAndBack(tab);
         assertEquals(1, low.size());
     }
+
+    @Test void emptyingOneOfTwoTrapsIsNoNews() {
+        tab("Pest Traps: 2/3", " Full Traps: #1, #2", " No Bait: #1, #3");
+        assertEquals(1, trapAlerts("full"));
+        assertEquals(1, trapAlerts("needs bait"));
+        tab("Pest Traps: 1/3", " Full Traps: #2", " No Bait: #3");
+        assertEquals(1, trapAlerts("full"), game.alerts().toString());
+        assertEquals(1, trapAlerts("needs bait"), game.alerts().toString());
+        tab("Pest Traps: 2/3", " Full Traps: #1, #2", " No Bait: #1, #3");
+        assertEquals(2, trapAlerts("full"));
+        assertEquals(2, trapAlerts("needs bait"));
+    }
+
+    private long trapAlerts(String what) {
+        return game.alerts().stream().filter(a -> a.contains("Pest trap " + what)).count();
+    }
 }
