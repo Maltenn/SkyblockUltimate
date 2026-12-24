@@ -912,15 +912,23 @@ recent hive looted within five seconds and excludes its next loot interval from 
 **Listed places.** Eight places where a hive should be come with the mod, from
 [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, `hunt_places.csv`, built by `tools/foraging/build_places.py`).
 Nothing is known about their state, so they are never ready, timed, saved or counted, and no reminder uses them.
+**The next hive.** For half an hour after your last loot a line along known ground (`world.walked_paths`) leads to the next
+hive: green to a ready one, grey to a listed place when none is ready. Dashed parts are mapped ground you have not walked
+yet. The hives are visited in a round by walking distance, which only changes when a hive comes or goes out of turn, when you
+leave one behind after a visit, or when you go another way. So two hives about as far away do not take turns. Line, beam,
+“Next hive” on the card and `honeyhive_nearest_ready` always mean the same hive, also beyond `range`. The line may end below
+the hive, since it hangs on a tree. It says nothing about dangers on the way. Outside a round, where no known way leads or
+with `beam` off, there is no line and the nearest hive counts, as the crow flies.
+
 For half an hour after a loot, while no known hive is ready, “Honeyhive?” marks the next listed place and the card shows
 “Look at” with distance and direction. `labels` and `beam` apply. `show_unknown` marks those within `range` with “?” at any time.
 A nest seen or looted within 10 blocks replaces the place: a hand reaches about six blocks, and the listed places are
 at least 24 apart. A place where you stood for two seconds without a nest is left out until the game restarts.
 
 Up to 24 nearby hives get depth-tested outlines and minute labels. Only Ready labels and
-one beam over the nearest ready hive can show through walls. The locations are fixed public
-places, and readiness comes from your own history or from what you saw. The card shows ready versus known, nearest
-direction, next and all-ready times, session counts and the current speed bonus.
+one beam over the next ready hive (outside a round the nearest, within `range`) can show through walls. The locations are fixed public
+places, and readiness comes from your own history or from what you saw. The card shows ready versus known, nearest or
+next hive with its direction, next and all-ready times, session counts and the current speed bonus.
 
 The first ready hive prompts a line and ping. When all looted hives are ready and at least
 two positions are known, a title appears. A shared five-minute throttle survives travel and
@@ -942,7 +950,7 @@ All names below use the `foraging.` prefix.
 | --- | --- |
 | `honeyhives_known`, `honeyhives_ready`, `honeyhives_unknown` | Profile positions, ready confirmed hives and unlooted sightings |
 | `honeyhive_next_ready`, `honeyhive_all_ready` | Seconds remaining. Next disappears when any are ready or none have been looted. All reaches zero when none are waiting. |
-| `honeyhive_nearest_ready` | Distance in metres to one decimal place in the canyon |
+| `honeyhive_nearest_ready` | Straight distance in metres, to one decimal place, to the ready hive you are led to in the canyon: the next one of the round after a loot, else the nearest |
 | `honeyhive_refill`, `beekeeper_refill_fast` | Current refill in seconds and whether the speed perk is active |
 | `honeyhives_looted`, `queen_bee_procs` | Session counts |
 | `honeyhive_scan` | `ok`, `scan_limited` or `off_island` |
@@ -957,6 +965,7 @@ elsewhere) on first and all-ready transitions even when the reminder is throttle
 
 Use `/sbu record` in Torrhus Canyon to check the following.
 
+- Follow the line for a whole round: whether it can be walked everywhere and ends within reach of each hive.
 - Capture the loot line on a full hive and any response or silence on an empty one.
 - Measure the refill time with and without the Beekeeper buff.
 - Check that a hive's honey level reads 5 when full and drops after your own loot, and whether it differs per player.
@@ -967,7 +976,7 @@ Use `/sbu record` in Torrhus Canyon to check the following.
 
 ### Not done yet
 
-This feature has no line along known ways to a hive, click-to-warp or command execution. Honeycomb quantities, loot breakdowns
+This feature has no click-to-warp or command execution. Honeycomb quantities, loot breakdowns
 and profit are outside this tracker. Other perk reminders belong to “Lottery and Beekeeper reminders”.
 Critter Safari Honeybug hives belong to `hunt-safari`.
 

@@ -4522,6 +4522,7 @@
             "Ring matches the pink particles",
             "Card says In only with the bobber inside",
             "Radar beam points at a real hotspot",
+            "The radar's line leads to a shore near the beam",
             "One small line when your hotspot is gone",
             "No line after the island change",
             "Note the HOTSPOT and bonus tag text"
@@ -4573,6 +4574,7 @@
             "Find a wormhole by its particles",
             "Cast into it, then just outside it",
             "Fish until it closes",
+            "Turn on Mark places I saw before and look around",
             "Warp to the Hub and back"
           ],
           "judge": [
@@ -4580,6 +4582,7 @@
             "Card says In only with the bobber inside",
             "The ring goes away when yours closes",
             "No ring where there is no wormhole",
+            "Wormhole may open labels sit where wormholes open",
             "Nothing is announced after the warp"
           ],
           "features": [
@@ -5814,7 +5817,7 @@
           "todo": [
             "Walk past 3 Honeyhives and one beehive under a birch fence",
             "Loot one Honeyhive, then right-click it again",
-            "Go to the next hive marked Honeyhive?",
+            "Follow the line to the next hive, Ready or Honeyhive?",
             "Note the refill time; wait for or check the ready reminder",
             "Check the Beekeeper buff line in chat if it rotates"
           ],
@@ -5825,7 +5828,9 @@
             "Second click on an empty hive gives no loot count",
             "Ready reminder once",
             "Queen Bee title if it procs",
-            "A hive stands near the Honeyhive? mark, or the mark moves on"
+            "A hive stands near the Honeyhive? mark, or the mark moves on",
+            "No line before a loot; then line, beam and card agree",
+            "Line can be walked, ends in reach, moves on after a loot"
           ],
           "features": [
             "forage-honey"
@@ -7967,6 +7972,7 @@
             "Open the Rescue menu for your rescue quest",
             "Talk to the Rescue Recruiter",
             "Follow the beam to the Undercover Agent",
+            "Follow the line to the start",
             "Do the rescue, get caught once",
             "Finish the rescue"
           ],
@@ -7975,6 +7981,8 @@
             "Card shows the tier and the stop",
             "Capture sends the guide back to stop 1",
             "Beam at the start, stops lead to the hostage",
+            "Line to the start: did a guard catch you on it?",
+            "Line comes back after the capture",
             "Barbarian S: note which layout fits",
             "Mage S: route saved line after the finish",
             "Note the Rescue menu slot and tier symbol",

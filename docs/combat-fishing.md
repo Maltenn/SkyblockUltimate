@@ -1522,11 +1522,32 @@ Missing information gets a short tab or menu hint.
 With [walked paths](#walked-paths-worldwalked_paths) on, a line along known ground leads to the agent too, until the briefing.
 It belongs to `agent` and uses `color`. Without a known way the beam stands alone, as before.
 
-**It is not a safe way.** Barbarians are led through Scarleton, the Mages' town (Community Center and Plaza); Mages end inside
-The Bastion. We do not know where guards walk, and the line cannot avoid places. From both recruiters and quest boards it stays
-more than 15 blocks away from the four places by the Cathedral that SkyHanni closes in its own graph. SkyHanni closes them only
-after the briefing, for the way to the start of the mission, which we do not lead along. From elsewhere, such as from inside the
-Cathedral, our way can pass them.
+**After the briefing a line leads on to the first stop** (`route`), and again after a capture. It ends once you are on the route,
+where the stops take over. The first stop is that of the route in use, ready-made or learned; without a route there is no line.
+For Barbarians it keeps three blocks away from four guard places in and outside the Cathedral, on your own ground too. Only this line avoids them:
+`/sbu line` and every other guide go on as before. Where nothing leads around them there is no line, only the beam. If you stand in
+such a place, the line leads out and not back in.
+
+Ways over the ready-made paths from the agent, measured in a test (2026-12-24), not walked live:
+
+| Route | Blocks | Shortest way, places not avoided | The stops take over at |
+| --- | --- | --- | --- |
+| Barbarian D | 84 | 84, clear of them | 2 |
+| Barbarian C | 133 | 121, through one | 2 |
+| Barbarian B | 166 | 159, through one | 4 |
+| Barbarian A | 151 | 151, clear of them | 2 |
+| Barbarian S, layout 1 | 166 | 159, through one | 7 |
+| Barbarian S, layout 2 | 234 | 212, through one | 5 |
+| Mage D / C / B / A | 31 / 152 / 57 / 57 | the same, no guard place known | 2 |
+
+Where the stops take over after 2, the way meets the route further on and the guide continues from there.
+
+**Neither line is a safe way.** Barbarians are led to the agent through Scarleton, the Mages' town (Community Center and Plaza);
+Mages end inside The Bastion. We do not know where guards walk. **For the Mages' mission no guard place is known**, so their line
+is simply the shortest known way through The Bastion. The Barbarians' four places are only those SkyHanni closes for the same
+stretch; ours are the nodes of SkyHanni-REPO's graph (MIT) that this closes. The line to the agent avoids nothing: from both recruiters
+and quest boards it stays more than 15 blocks away from them, but from elsewhere, such as from inside the Cathedral, it can pass them.
+The mission routes are drawn as recorded, and some pass within three blocks of a guard place themselves.
 
 The [Crimson Isle NPC table](https://hypixel-skyblock.fandom.com/wiki/Crimson_Isle)
 by Hypixel SkyBlock Wiki contributors (CC BY-SA) supplies all four positions in
@@ -1559,7 +1580,7 @@ slot per faction and tier, including Mage S and Barbarian S.
 
 | Under `combat.rescue` | Default | Effect |
 | --- | --- | --- |
-| `enabled`, `hud`, `agent`, `route` | on | Guide, card, agent marker and route display |
+| `enabled`, `hud`, `agent`, `route` | on | Guide, card, agent marker with its line, and the way from the agent to the start and along the route |
 | `ahead` | 2 | Additional stops, 0–10 |
 | `radius` | 3 | Reach distance, 1–6 blocks |
 | `learn` | on | Save clean runs automatically |
@@ -1591,8 +1612,8 @@ whether completion happens at the hostage or agent, where capture sends you and 
 timeout duration. Check all four wiki positions, both tab marks and both reported
 Barbarian S layouts. A learned route describes the layout you ran and replaces both. Without `record` it has to
 be shorter than both.
-No ready-made route was run live by us: check that each tier starts at the beam and ends at the hostage. The straight
-beam to the start ignores walls and guards, so the way there can still get you caught.
+No ready-made route was run live by us: check that each tier starts at the beam and ends at the hostage. Check too that the
+line to the start gets you there uncaught, whether the four guard places are right and wide enough, and where a capture puts you.
 
 #### Not done yet
 
@@ -6963,6 +6984,9 @@ the [commission route](mining.md#commission-route-362) to its first stop, the gi
   between the two as two blocks. A way can use both.
 - `world.walked_paths.mapped` ("Ready-made paths") is on by default. Off, only your own ground counts.
   A line still appears only when you asked for one or a commission needs it.
+- A guide can keep its own line out of a few places (`Trail.avoid`), such as [Rescue missions](#rescue-missions-combatrescue) around guards.
+  No step passes through one, nor does the straight stretch to the line or from its end; where that is not possible there is no line.
+  Other guides are not affected. It avoids only the places it is given and does not make a way safe.
 
 ### Which place a guide leads to
 
@@ -8038,10 +8062,29 @@ Radar guesses, labels alone and fallback radii hide nothing. Radar flames stay v
 
 Using a Hotspot Radar starts a one-second flame sample. A cubic fit estimates the
 destination. Within 15 blocks a live tag wins, then a location you have seen on this
-island. Otherwise the beam carries ≈. Approach within 10 blocks, find the live spot,
-use the radar again or wait 90 seconds to clear it. No click changes or chat output.
+island. Otherwise the beam stays at the estimate and says it is a guess.
+Approach within 10 blocks, find the live spot, use the radar again or wait 90 seconds
+to clear it. No click changes or chat output.
 The local tracker stores up to 64 positions per island, merging sightings within
 6 blocks. It uses only your own sightings.
+
+**Places from the first visit.** `data/fishing/fishing_places.csv` holds 107 hotspot
+places on eight islands and 39 wormhole places on two, from SkyHanni-REPO (MIT), built
+by `tools/fishing/build_places.py`. There may be more. They are never saved, never
+counted as seen and take none of the 64 places. A place marks where somebody stood, not
+the middle of the spot: the four live hotspots in our Hub recordings of 2026-12-17 were
+each 6 to 8 blocks from one place and 14 or more from the next. So a hotspot place never
+moves the beam, its label or the distance; it only tells the line where to go. `learn`
+off leaves out your own spots, not these places: they were never learned.
+
+**The way there.** With `world.walked_paths` on, a line in the hotspot colour follows
+known ground, dashed where you have not walked yet. For a guess it leads to the nearest
+bundled place within 15 blocks of it, where one can stand, else towards the guess itself.
+Its faint, straight last stretch always points at the beam. It has the same `radar`
+switch, ends with the beam or once you reach the end of known ground, and blocks hide it.
+Where the mapped way ends in a steep fall of more than 4 blocks (some places in the
+Crimson lava), the solid part stops at the ledge above it. Lotus Atoll has no mapped
+ways, so there is only the beam. A line does not mean that the way is free of danger.
 
 Under `fishing.hotspots.`, `enabled`, `markers`, `ring`, `card`, `radar`, `learn`
 and `gone_line` start on. A spot fished within 30 seconds gets one quiet line after
@@ -8067,11 +8110,12 @@ are a fallback without packet counts or spread. Unchanged markers reuse their sh
 - Check dust count 0 and x spread 1, smoke counts 2 and 5, island radii and pet dust.
 - Measure flame count, spacing, duration and landing error against real hotspots.
 - Check lifetime and simultaneous hotspot counts per island. Wiki estimates disagree.
+- The bundled places outside the Hub, and whether the line ends where you can fish.
 
 ### Not in this run
 
 Sharing by key or click through `fishing.share_key` and `{hotspot}`, reading party
-shares, pathfinding, dust colour on ParticleSent
+shares, dust colour on ParticleSent
 and using `fishing.hotspot_in` in FishingAreas remain follow-ups.
 
 ## Fishing wormholes (`fishing.wormholes`)
@@ -8111,7 +8155,11 @@ Under `fishing.wormholes.`, `enabled`, `ring`, `label`, `card` and
 `learn` start on, `closed_line` off. Learning saves each confirmed centre once on this PC per profile,
 network and island, merging nearby sightings and keeping up to 64 places.
 `seen_spots` starts off. Enable it for grey history labels within 64 blocks,
-omitted within 15 blocks of a live wormhole.
+omitted within 15 blocks of a live wormhole. The places that come with the mod (see
+Fishing hotspots) then show as **Wormhole may open**, without the one nearest to each of
+your own places within 10 blocks. They are not learned, whatever `learn` says.
+Following the arrows that Froggles show needs text display entities with their
+rotation, which the api does not offer.
 
 Values under `fishing.wormhole_` are `count`, `distance` (nearest whole metres),
 `in` (absent without body capture) and `card`. Triggers use the same prefix.
@@ -8124,7 +8172,8 @@ and still fires with `closed_line` off.
 Check both islands for disc versus edge particles, range, packet cadence, actual
 radius, confirmation and expiry timing. Check for other Crimson Isle portal packets
 with the same signature, whether bystanders receive the closing line and whether
-spots recur. `/sbu record` can establish chat wording, location, warp timing and
+spots recur. The bundled places are unchecked too: on the Crimson Isle they mark where
+somebody stood, on Lotus Atoll the water's surface. `/sbu record` can establish chat wording, location, warp timing and
 captured bobber positions. FactRecorder uses FactCodec, which has no particle
 packet fact. Compare the overlay with live footage for alignment and use live
 packet observations to validate signatures and timing.

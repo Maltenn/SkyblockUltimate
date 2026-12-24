@@ -66,6 +66,7 @@ public final class Hotspots implements Feature {
     private Particles particles;
     private WorldShapes.Handle shapes;
     private MarkParticles cleanup;
+    private HotspotWay way;
     private boolean hiding;
     private ValuePublisher<Long> count, distance, guessDistance;
     private ValuePublisher<String> bonus, stat, nearest, source;
@@ -76,6 +77,8 @@ public final class Hotspots implements Feature {
     private HotspotSpots learned;
     private HotspotTrail trail;
     private HotspotTrail.Guess guess;
+    /** Where one can stand near a raw guess, or null. Only the line leads there; the beam stays at the guess. */
+    private Vec3 shore;
     private long expires;
     private String island;
     private int cap;
@@ -104,6 +107,7 @@ public final class Hotspots implements Feature {
         clock = ctx.service(InstantSource.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
         cleanup = new MarkParticles(ctx);
+        way = new HotspotWay(ctx, ACCENT);
         ctx.own(ctx.service(Hud.class).add(HotspotCards.widget()));
         count = ctx.own(values.publish(COUNT));
         in = ctx.own(values.publish(IN));
@@ -138,6 +142,7 @@ public final class Hotspots implements Feature {
         });
         ctx.scheduler().every(2, () -> {
             if (trail != null || guess != null) radar(clock.millis());
+            if (beam != null) way.lead(player, shore, beam.position());
             if (demand != null && !rod) demand(clock.millis());
             if (demand == null && player != null && mobs.player().isEmpty()) reset();
         });
@@ -261,6 +266,8 @@ public final class Hotspots implements Feature {
                 Vec3 point = trail.finish();
                 if (point != null) {
                     guess = HotspotTrail.snap(point, read.live, settings.get(LEARN) ? learned : null);
+                    shore = guess.source().equals("guess")
+                            ? FishingPlaces.nearest(FishingPlaces.of(FishingPlaces.HOTSPOT, island), point, 15) : null;
                     expires = now + 90_000;
                 }
             }
@@ -415,6 +422,7 @@ public final class Hotspots implements Feature {
             }
         }
         var target = visible ? guess : null;
+        way.lead(player, shore, target == null ? null : target.position());
         boolean hide = !next.isEmpty() && settings.get(HIDE_PARTICLES);
         if (markers.equals(next) && Objects.equals(beam, target) && hiding == hide) return;
         hiding = hide;

@@ -34,7 +34,7 @@ public final class Honeyhives implements Feature {
     private static final int SIGHT = 96;
     /** A state older than this many ticks may have changed since. */
     private static final int FRESH = 100;
-    /** Leads to listed places for this long after a loot: most visits are for something else. */
+    /** Leads around for this long after a loot: most visits are for something else. */
     private static final long ROUND_MS = 30 * 60_000;
     private static final Kept<Set<Vec3>> PASSED = new Kept<>(HashSet::new);
     private static final String PREFIX = "foraging.honeyhive.";
@@ -79,6 +79,12 @@ public final class Honeyhives implements Feature {
     private Mobs mobs;
     private PlayerPosition player;
     private WorldShapes.Handle shapes;
+    /** The line to the next hive while the player collects, under the same switch as the beam. */
+    private WorldShapes.Handle path;
+    private HiveLead lead;
+    private WalkedPaths.Route way = WalkedPaths.Route.NONE;
+    private int wayColor;
+    private boolean wayReady;
     private Alerts alerts;
     private Triggers triggers;
     private Tracker tracker;
@@ -116,6 +122,9 @@ public final class Honeyhives implements Feature {
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("foraging_honeyhive"));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        path = context.own(context.service(WorldShapes.class).add(List.of()));
+        path.category(MarkerLook.ROUTE);
+        lead = new HiveLead(context.service(WalkedPaths.class));
         known = context.own(values.publish(KNOWN));
         ready = context.own(values.publish(READY));
         unknown = context.own(values.publish(UNKNOWN));
@@ -158,6 +167,7 @@ public final class Honeyhives implements Feature {
             context.scheduler().after(60, () -> expire(click));
         });
         context.scheduler().every(20, this::update);
+        context.scheduler().every(10, this::follow);
         profile(false);
         changeIsland();
     }
@@ -168,6 +178,7 @@ public final class Honeyhives implements Feature {
         pending = null;
         nests.clear();
         places.open(PASSED.of(values));
+        lead.rest();
         lastSave = -10_000;
         percent = 0;
         book.decode(waiting ? "" : tracker.label("hives").orElse(""));
@@ -378,6 +389,7 @@ public final class Honeyhives implements Feature {
         long base = base();
         Vec3 here = watch == null ? null : feet().orElse(null);
         var timers = new ArrayList<Countdown>();
+        var open = new ArrayList<Countdown>();
         long count = 0, unseen = 0, first = Long.MAX_VALUE, last = 0;
         Countdown closest = null;
         boolean collecting = false;
@@ -397,7 +409,10 @@ public final class Honeyhives implements Feature {
                 last = Math.max(last, seconds);
                 if (timer.ready()) {
                     count++;
-                    if (here != null && (closest == null || distance < closest.distance)) closest = timer;
+                    if (here != null) {
+                        open.add(timer);
+                        if (closest == null || distance < closest.distance) closest = timer;
+                    }
                 }
             }
             if (distance <= range && (hive.confirmed() || showUnknown)) {
@@ -406,8 +421,17 @@ public final class Honeyhives implements Feature {
         }
         // What is ready comes first. Without a loot lately nobody asked, so there is nothing to show.
         var listed = here == null || detached || !showUnknown && !collecting ? List.<Vec3>of() : places.left(book);
-        Vec3 look = collecting && closest == null ? places.next(here, listed) : null;
-        draw(timers, look, showUnknown ? listed.stream()
+        // Beam, line, card and value all follow this one choice. Without a known way it is the nearest.
+        Vec3 goal = null;
+        if (here == null || !collecting || !settings.get(BEAM)) lead.rest();
+        else goal = lead.next(here, open.isEmpty() ? listed : open.stream().map(t -> t.hive.position()).toList());
+        if (goal != null && closest != null) {
+            for (var timer : open) if (timer.hive.position().equals(goal)) closest = timer;
+            if (!timers.contains(closest)) timers.add(closest);
+        }
+        Vec3 look = !collecting || closest != null ? null : goal != null ? goal : places.next(here, listed);
+        follow(closest != null);
+        draw(timers, closest, look, showUnknown ? listed.stream()
                 .filter(p -> !p.equals(look) && p.distanceTo(here) <= range).toList() : List.of());
         long size = book.hives().size();
         long session = detached ? 0 : (long) tracker.session("looted");
@@ -436,7 +460,7 @@ public final class Honeyhives implements Feature {
             int percent = dailyHint ? 0 : this.percent;
             if (percent > 0) hint.add("Beekeeper +" + percent + "%");
             String direction = closest == null ? "" : CritterCard.direction(here, closest.hive.position(), player.look());
-            card.set(new HiveCard(count, size, direction,
+            card.set(new HiveCard(count, size, direction, goal != null,
                     look == null ? "" : CritterCard.direction(here, look, player.look()), first == Long.MAX_VALUE ? 0 : first,
                     unseen == size ? -1 : last, hint.toString()));
         } else card.clear();
@@ -465,10 +489,28 @@ public final class Honeyhives implements Feature {
         }
     }
 
-    /** @param look the listed place to go to next, or null; {@code listed} are more of them, with nothing known */
-    private void draw(List<Countdown> timers, Vec3 look, List<Vec3> listed) {
+    private void follow() { follow(wayReady); }
+
+    /** Also while the player stands still: ways load in the background. */
+    private void follow(boolean ready) {
+        wayReady = ready;
+        Vec3 feet = lead.target() == null ? null : feet().orElse(null);
+        var next = feet == null ? WalkedPaths.Route.NONE : lead.follow(feet);
+        if (next.isEmpty() && way.isEmpty()) return;
+        int argb = ready ? color(settings.get(READY_COLOR), 0xFF55FF55) : color(settings.get(WAITING_COLOR), 0xFFAAAAAA);
+        if (next == way && argb == wayColor) return;
+        way = next;
+        wayColor = argb;
+        path.set(ParkQuests.line(next, argb));
+    }
+
+    /**
+     * @param first the ready hive to go to, or null. It has a beam if it is one of the timers
+     * @param look the listed place to go to next, or null; {@code listed} are more of them, with nothing known
+     */
+    private void draw(List<Countdown> timers, Countdown first, Vec3 look, List<Vec3> listed) {
         var marks = new ArrayList<Shape>();
-        timers.sort(Comparator.comparingDouble(Countdown::distance));
+        timers.sort(Comparator.comparing((Countdown t) -> t != first).thenComparingDouble(Countdown::distance));
         boolean beam = settings.get(BEAM);
         int green = color(settings.get(READY_COLOR), 0xFF55FF55);
         int grey = color(settings.get(WAITING_COLOR), 0xFFAAAAAA);
@@ -483,10 +525,7 @@ public final class Honeyhives implements Feature {
                 String text = !hive.confirmed() ? timer.empty() ? "Empty" : "?" : timer.ready() ? "Ready" : HiveCard.minutes(timer.seconds);
                 marks.add(new Shape.Label(box.center().add(0, 1, 0), text, argb, timer.ready(), true));
             }
-            if (beam && timer.ready()) {
-                marks.add(new Shape.Beam(box.center(), argb));
-                beam = false;
-            }
+            if (beam && timer == first) marks.add(new Shape.Beam(box.center(), argb));
         }
         for (var place : listed) {
             marks.add(new Shape.Outline(at(place), grey, false, false));

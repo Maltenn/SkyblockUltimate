@@ -319,11 +319,26 @@ public final class Rescue implements Feature {
         update(DISTANCE, distance, target == null ? null : Math.round(feet.distanceTo(target)));
     }
 
-    /** Known ground to the agent. Not a safe way: we do not know where the other faction's guards walk. */
+    /**
+     * Known ground to the agent, and after the briefing to the first stop, around the places where that is known to go
+     * wrong. Not a safe way: we do not know where guards walk.
+     */
     private void lead(Vec3 feet) {
         var place = agentPlace();
-        if (feet == null || place == null || !settings.get(AGENT)) way.hide();
-        else way.show(trail.to(feet, place.point()), null, color());
+        Vec3 to = null;
+        if (place != null) {
+            if (settings.get(AGENT)) to = place.point();
+        } else if (book.approaching() && settings.get(ROUTE)) {
+            to = book.target().add(.5, 0, .5);
+            // Close enough to be on the route at the next look.
+            if (feet != null && feet.distanceTo(book.target()) <= settings.get(RADIUS)) to = null;
+        }
+        if (feet == null || to == null) {
+            way.hide();
+            return;
+        }
+        trail.avoid(place != null ? List.of() : RescuePlaces.guards(side));
+        way.show(trail.to(feet, to), null, color());
     }
 
     private String sourceName() {

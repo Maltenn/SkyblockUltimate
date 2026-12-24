@@ -583,6 +583,8 @@
   "skyblockultimate.feature.combat.rescue.words": "undercover agent mage barbarian faction quest escort hostage path route",
   "skyblockultimate.setting.combat.rescue.agent": "Marker at the agent",
   "skyblockultimate.setting.combat.rescue.route": "Show the way",
+  "skyblockultimate.setting.combat.rescue.route.desc": "From the agent to the start around known guard places, then along the route.",
+  "skyblockultimate.setting.combat.rescue.route.words": "line start guards avoid cathedral bastion stops caught",
   "skyblockultimate.setting.combat.rescue.learn": "Learn the way from your runs",
   "skyblockultimate.setting.combat.rescue.bundled": "Use ready-made ways",
   "skyblockultimate.setting.combat.rescue.layout": "Barbarian S layout",

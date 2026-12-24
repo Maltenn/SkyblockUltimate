@@ -29,6 +29,8 @@ final class RescueBook {
     String source() { return path.source(); }
     /** Whether a ready-made route still has to be joined: its first stop is not where the agent stands. */
     boolean toStart() { return index == 0 && source().equals("bundled"); }
+    /** The first stop is still ahead: after the briefing, and again after a capture. */
+    boolean approaching() { return phase == Phase.ROUTE && index == 0 && target() != null; }
     Vec3 target() { return stops().isEmpty() ? null : stops().get(index); }
 
     void recruit(long now) {

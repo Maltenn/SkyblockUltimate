@@ -97,6 +97,7 @@ rag axe strength > combat.ragnarock
 rescue mission undercover agent > combat.rescue
 crimson isle rescue quest path > combat.rescue
 rescue path variant > combat.rescue
+rescue avoid guards > combat.rescue
 revenant boom explosion > combat.revenant
 t5 rev tnt boom > combat.revenant
 dragon altar sacrifice essence > combat.sacrifice
