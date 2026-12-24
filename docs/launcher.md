@@ -308,3 +308,22 @@ after sign-in.
 - **Installer:** Tauri's NSIS bundle, per-user install (no admin prompt), WebView2 bootstrapper if
   missing, Start menu entry, desktop shortcut on the finish page. Built by the Windows CI job with
   `npx @tauri-apps/cli@2 build`. Unsigned until #144.
+- **When things go wrong (2026-12-24):** the line under the panel says a failure in one plain sentence
+  (no internet, timed out, server busy, file missing on the server, damaged download, failed safety check,
+  disk full, file locked, Java didn't start, sign-in cancelled or expired) with the button that fits:
+  Try again (repeats what failed), Repair, Settings, Sign in or Game log. The raw error stays one click
+  away under **Details** (a small dialog with Copy). A crash shows the diagnosis with Game log (or Settings
+  for memory) and the suspects and report path under Details. Mapping: `FAILURES` in `ui/main.js`.
+- **Offline:** the last signed mod list is kept with its signature and checked again on every use
+  (`ContentManifest::fetch_or_saved`); nothing unsigned is trusted. When it could not be fetched the
+  launcher notes it (`Watched` in `app/src/main.rs`), prepares the game from the saved Mojang and Fabric
+  lists without asking again (`own::prepare(.., offline, ..)`), and the page says "Offline: playing your
+  installed version". Not installed and offline: "Offline. Connect to install."
+- **Installs:** speed and time left follow the step ("Downloading game · 4.2 MB/s · 2 min left"): the
+  app counts the bytes every answer brings (`Progress.bytes`), the page averages the last 5 seconds.
+  The big button says what it does (Sign in to play, Install with "First run", Play) and "Installing…"
+  or "Starting…" while it works, disabled, so a second click starts nothing.
+- **Accessibility:** Tab reaches Play first (the title bar comes last in the page, CSS puts it on top),
+  every field shows its focus, icon-only buttons have labels, dialogs close with Esc and give focus back
+  to what opened them, the status line is a live region (only new steps are announced), the progress
+  blocks are a progressbar, muted text is at least 4.5:1, reduced motion stops the backdrop and animations.
