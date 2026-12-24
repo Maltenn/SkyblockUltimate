@@ -141,7 +141,8 @@ Read the last one before picking up anything the other side started.
 - **Batch #1285 (2026-12-24):** farming tool level (`garden.tool_level`), Spider's Den relics (`world.relics`, `/sbu relics`) and bundled
   Enigma Soul places, rebuilt with `tools/world`. Guides to collectibles rest 30 minutes after the last find: most visits are for something else.
 - **Batch #1290 (2026-12-24):** built-in Mirrorverse routes, Hoppity egg places and Blood Effigies. Patch 0.28 rebuilt the Deep Caverns:
-  our descent guide (`world.races.descent`) cannot start until #1287, and other mods' lists for that island may be for the old map.
+  our descent guide (`world.races.descent`) follows the new map since PR #1293, but other mods' lists for that island may be for the old one.
+  Nodes in SkyHanni-REPO's `island_graphs` are at eye height: the block to stand on is two lower.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
