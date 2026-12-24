@@ -299,8 +299,16 @@ public final class AuctionSearch implements Feature {
                     layout.queryLines() == 2 ? List.of(parts.first(), parts.rest()) : List.of(parts.first())));
         }
         // The one row that is already on the sign has nothing to offer.
-        return rows.size() == 1 && rows.getFirst().lines().equals(input.lines().subList(0, layout.queryLines()))
-                ? List.of() : rows;
+        if (rows.size() == 1 && rows.getFirst().lines().equals(input.lines().subList(0, layout.queryLines()))) rows.clear();
+        if (place == SearchPlace.AUCTION && settings.get(SHORTHAND)) {
+            for (String closer : SearchRefine.of(query, prices, upgrades)) {
+                var parts = layout.split(closer, LINE_CHARS);
+                if (parts.first().isEmpty() || parts.shortened()) continue;
+                rows.add(new Choice(cut(closer, 80), "", Tone.SUCCESS,
+                        layout.queryLines() == 2 ? List.of(parts.first(), parts.rest()) : List.of(parts.first())));
+            }
+        }
+        return rows;
     }
 
     private Optional<Hint> suggest(SignLayout layout, Input input) {
