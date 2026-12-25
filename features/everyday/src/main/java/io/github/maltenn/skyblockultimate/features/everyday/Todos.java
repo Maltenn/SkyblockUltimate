@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -202,7 +203,7 @@ public final class Todos implements Feature {
         sidebar = listen(sidebar, reads(TodoWords.Where.SIDEBAR), SidebarChanged.class,
                 event -> seen(TodoWords.Where.SIDEBAR, "", event.sidebar().lines()));
         tab = listen(tab, reads(TodoWords.Where.TAB), TabWidgetChanged.class, event -> seen(TodoWords.Where.TAB,
-                event.name(), event.widget().map(w -> w.lines()).orElse(List.of())));
+                event.name(), event.widget().map(Todos::lines).orElse(List.of())));
         bar = listen(bar, reads(TodoWords.Where.BAR), ActionBarReceived.class,
                 event -> seen(TodoWords.Where.BAR, "", List.of(event.text())));
         if (listen && listening == null) listening = triggers.listenAll(this::trigger);
@@ -260,8 +261,16 @@ public final class Todos implements Feature {
         looked = true;
         if (reads(TodoWords.Where.SIDEBAR)) note(TodoWords.Where.SIDEBAR, "", state.sidebar().lines());
         if (reads(TodoWords.Where.TAB)) {
-            for (var widget : state.tabList().widgets()) note(TodoWords.Where.TAB, widget.name(), widget.lines());
+            for (var widget : state.tabList().widgets()) note(TodoWords.Where.TAB, widget.name(), lines(widget));
         }
+    }
+
+    /** With the header, which is all there is of a section like {@code Event: Harvest Feast}. */
+    private static List<String> lines(TabWidget widget) {
+        var lines = new ArrayList<String>(widget.lines().size() + 1);
+        lines.add(widget.header());
+        lines.addAll(widget.lines());
+        return lines;
     }
 
     private void note(TodoWords.Where where, String part, List<String> lines) {
