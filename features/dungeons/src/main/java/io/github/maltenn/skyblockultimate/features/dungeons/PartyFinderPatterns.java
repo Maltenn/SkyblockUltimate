@@ -32,6 +32,9 @@ final class PartyFinderPatterns {
     static final TextPattern BLOCKED = TextPattern.of("lore.dungeon.pf_blocked",
             "^(?:Requires .+|You don't meet the requirement!|Complete previous floor first!)$",
             "Requires a Class at Level 25!", "You don't meet the requirement!", "Complete previous floor first!");
+    /** Source: SkyHanni DungeonFinderFeatures.kt ineligible; OBSERVED */
+    static final TextPattern PREVIOUS = TextPattern.of("lore.dungeon.pf_previous",
+            "^Complete previous floor first!$", "Complete previous floor first!");
     /** Source: SkyHanni DungeonFinderFeatures.kt carry; OBSERVED */
     static final TextPattern CARRY = TextPattern.of("lore.dungeon.pf_carry",
             "(?i)^.*\\b(?:carr?(?:y|ies)|comp|to cata \\d{2})\\b.*$",

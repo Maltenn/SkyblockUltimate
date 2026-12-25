@@ -3378,7 +3378,7 @@ Other parties stay neutral. Hover to see the roster, missing classes, how many o
 class there would be with you, requirements, lock reason and note. A tick or cross
 compares the class minimum with your last observed level. Unknowns have no check.
 Your own Catacombs level comes from the Dungeoneering menu (Skills), with all class levels.
-Open it once. Until then a Cata minimum prevents green.
+Open it once, or join a dungeon: its tab list names your Catacombs level. Until then a Cata minimum prevents green.
 
 The tracker saves the selection and each observed class level per profile. Only your
 own named listing, dungeon tab lines and the Dungeoneering menu teach levels. No name or level is inferred from
@@ -3551,6 +3551,34 @@ about blocks it cannot break, the ones Skyblocker filters.
 
 The recorded lore says two charges come back each second. Use `/sbu record` to capture mining at
 zero, the chat response and the timing of lore updates during mining and refill.
+
+## Next floor (`dungeons.next_floor`)
+
+On by default, without a card of its own. It speaks at three moments:
+
+| When | What |
+| --- | --- |
+| The summary card after a won run | **F6 needs · Cata 19 · ~9 F5 clears**, or **F6 · open now** once; **+40% clears today · up to 4 left** |
+| The Catacombs Gate | The same two lines beside the menu |
+| Hover a locked party in the Party Finder | **Needs F5 clear**, or the level and the clears to it |
+
+- **Level and XP:** the dungeon tab list's `Skills: Catacombs 42: 12.3%` and each run's `+… Catacombs Experience`. The Dungeoneering menu gives
+  the level alone, then no clears are counted. The tab rounds to 0.1%, so every count is an estimate.
+- **Your XP per clear** is the average of your last five won runs on the floor you cleared last, bonuses included. Without the +40% it takes a few more.
+- **Clears of the floor before** are known from runs with the mod: a win proves its floor, standing in a floor proves the one before. Until then the
+  line names the clear instead of a count, because the floor needs both. Someone far above a floor's level gets no "open now".
+- **Bonus clears:** five a day per profile, a day in UTC as Skyblocker reads it from Hypixel's own profile data. Clears without the mod are not seen, so
+  it says "up to". Lost runs do not count.
+- **Malik** (`convert`): while an item lies in *Convert to Dungeon Item*, a small card says when it would need a higher level than yours. The level comes
+  from Hypixel's item list (`catacombs_requirements`), not from text.
+- **M4 and M5** (`gear`): Spiritual on a bow you carry, Thorns or Reflection on armor you wear. Shown when you hover such a party, and as one line per
+  session in the start room. It is the advice of one player guide ([master-mode.md](game/guides/master-mode.md)), not a rule of the game.
+
+Mort's Combat 15 is left out: the reference mods read no line for it at the gate, and Mort says it himself.
+Switches: `summary`, `gate`, `convert`, `gear`.
+
+**Not verified yet, needs recording:** the XP line itself (Odin gives an expression, no example), whether a run's bonus stands in a second line, Malik's
+menu with an item in it, and whether the Entrance uses up a bonus clear.
 
 ## Next dungeon
 

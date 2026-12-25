@@ -7050,6 +7050,25 @@
           "enable": ["dungeons.next_run"]
         },
         {
+          "id": "next_floor",
+          "title": "Next floor and bonus clears",
+          "where": "Dungeon Hub",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record",
+            "Finish any floor, read the summary card",
+            "Open the Catacombs Gate and the Party Finder",
+            "Put an item you cannot use yet in Malik's menu"
+          ],
+          "judge": [
+            "Level and clears left fit your Skills menu",
+            "The bonus count fits the clears you did today",
+            "Hover a locked party: it names what is missing",
+            "Malik's level fits the item. Do not convert it"
+          ],
+          "enable": ["dungeons.next_floor"]
+        },
+        {
           "id": "dungeon_meter",
           "title": "Catacombs RNG meter",
           "where": "Dungeon Hub",

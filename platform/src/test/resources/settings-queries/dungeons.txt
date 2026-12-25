@@ -64,6 +64,9 @@ dungeon map > dungeons.map
 minimap dungeon > dungeons.map
 hide map in boss > dungeons.map
 secrets on the map > dungeons.map
+how many runs until the next floor > dungeons.next_floor
+daily bonus clears left > dungeons.next_floor
+level to convert an item at malik > dungeons.next_floor
 when can i join the next dungeon > dungeons.next_run
 dungeon queue cooldown > dungeons.next_run
 party finder > dungeons.party_finder
