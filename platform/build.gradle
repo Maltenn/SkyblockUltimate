@@ -149,6 +149,12 @@ fabricApi {
         eula = true
     }
 }
+// `-PsbuCritique` opens the menus of the live recordings (CritiquePanels).
+tasks.named('processGametestResources') {
+    from(rootProject.file('testkit/src/test/resources/recordings/live/2026-12-14-menus.jsonl.gz')) {
+        into 'critique/recordings'
+    }
+}
 // The game test needs a display, so CI cannot run it, but it does compile it.
 tasks.named('build') {
     dependsOn 'compileGametestJava'
