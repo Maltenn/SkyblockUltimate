@@ -2068,6 +2068,10 @@ mining.break_power_missing	Breaking Power missing
 mining.break_softcap	You are at the soft cap
 mining.break_speed	Your Mining Speed
 mining.break_ticks	Ticks to break it
+mining.call	Who is worth a call now
+mining.call_forge	~Fred can be called for the Forge
+mining.call_hand_in	~Queen Mismyla can take the commission
+mining.call_why	Why that call is worth it
 mining.chests_ending	Seconds until the next chest is gone
 mining.chests_expired_session	Chests missed this session
 mining.chests_found_session	Chests found this session
@@ -2081,6 +2085,7 @@ mining.cold	Your Cold
 mining.cold_seconds_left	Time until you freeze
 mining.commission_route	Stops as text
 mining.commission_route_hand_in	You can hand in a commission
+mining.commission_route_hand_in_distance	Blocks to the nearest hand in
 mining.commission_route_leads	A line shows the way
 mining.commission_route_next	Next stop
 mining.commission_route_next_distance	Distance to the next stop in blocks
@@ -2115,6 +2120,10 @@ mining.cult_seconds	Time to or left of the Star Cult meeting
 mining.event	Mining event
 mining.event_elapsed	Seconds the event runs
 mining.event_soon	Event that starts soon
+mining.daily_commissions	Daily bonus commissions done
+mining.daily_commissions_left	Daily bonus commissions left
+mining.daily_commissions_partial	Counting began in the middle of today
+mining.daily_commissions_reset	Seconds until the daily bonus resets
 mining.fetchur_amount	How many Fetchur wants
 mining.fetchur_cost	Price of the item
 mining.fetchur_done	You gave the item today
@@ -2133,6 +2142,7 @@ mining.flowstate_maxed	Flowstate is at its highest
 mining.flowstate_streak	Blocks in a row
 mining.forge	Forge slots as text
 mining.forge_next	Seconds until the next item is ready
+mining.forge_warp	Warp name while the Forge has something ready
 mining.fossil_best	Best excavation
 mining.fossil_charges	Charges left and all
 mining.fossil_charges_avg	Average charges used
@@ -3730,6 +3740,7 @@ zealots.since_eye	Zealots since the last eye
 !mining.cult_attended	You meet the Star Cult
 !mining.cult_soon	The Star Cult meets soon
 !mining.cult_started	The Star Cult meets
+!mining.daily_commissions_full	You finish the last daily bonus commission
 !mining.don_full	You carry all the food Don needs
 !mining.event	A mining event starts, ends or is near
 !mining.fetchur_done	You give Fetchur his item

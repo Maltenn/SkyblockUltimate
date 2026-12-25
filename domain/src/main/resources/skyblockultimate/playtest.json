@@ -5401,6 +5401,44 @@
           "optional": true
         },
         {
+          "id": "commission_calls",
+          "title": "Commission calls and the daily bonus",
+          "where": "Dwarven Mines, with an Abiphone",
+          "todo": [
+            "Open your Abiphone where Queen Mismyla and Fred are listed",
+            "Run /sbu key set 1 call {mining.call} and bind key 1",
+            "Finish a commission away from the King",
+            "Press the key once, then look at the menu",
+            "Claim it, then finish one near the King",
+            "Call Fred deep in the mines until the signal is bad",
+            "Press the key again",
+            "Warp to the Hub with something ready in the Forge"
+          ],
+          "judge": [
+            "Check chat.mining.commission_complete",
+            "The notice names /call mismyla only away from the King",
+            "One press makes one call and opens Commissions",
+            "Claimable books have a green border, others a percent",
+            "The daily bonus counts once per commission",
+            "Note if the bonus is paid at the hand-in",
+            "Bad signal shows a line and the key calls Fred",
+            "The Forge alert comes once"
+          ],
+          "features": [
+            "mine-commissions",
+            "mine-commission-route",
+            "mine-forge"
+          ],
+          "enable": [
+            "mining.call",
+            "mining.commission_menu",
+            "mining.daily_commissions",
+            "mining.forge",
+            "mining.hud"
+          ],
+          "optional": true
+        },
+        {
           "id": "dailies",
           "title": "King, Star Cult and Don",
           "where": "Dwarven Mines: Royal Palace, cult room, Don Expresso",
