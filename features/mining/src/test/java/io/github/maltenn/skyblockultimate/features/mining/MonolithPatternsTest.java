@@ -14,7 +14,7 @@ class MonolithPatternsTest {
         String[] powder = {null, "1,000", "100", "3,000"};
         for (int i = 0; i < 4; i++) {
             String line = pattern.examples().get(i);
-            for (String glyph : new String[]{"᠅ ", ""}) {
+            for (String glyph : new String[]{"᠅ ", "\uE012 ", ""}) {
                 var m = pattern.compiled().matcher(line.replace("᠅ ", glyph));
                 assertTrue(m.matches());
                 assertEquals(coins[i], m.group("coins"));

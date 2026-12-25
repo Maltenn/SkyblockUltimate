@@ -111,8 +111,7 @@ public final class SidebarPatterns {
         catalog.observed("SkyHanni RiftApi.kt inWestVillage",
                 io.github.maltenn.skyblockultimate.api.skyblock.RiftRacePatterns.AREA);
         catalog.observed("SkyHanni ScoreboardPattern.kt footer; Feesh WorldUtils.kt readIsOnAlpha", FOOTER_ALPHA);
-        catalog.add(GUEST_TITLE, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
-                "SkyHanni HypixelLocationApi.kt onScoreboardTitle (suffix only)");
+        catalog.observed("SkyHanni HypixelLocationApi.kt onScoreboardTitle, Skyblocker Utils.java (suffix)", GUEST_TITLE);
         catalog.observed("SBO World.kt", PLAIN_TITLE);
         catalog.observed(REFERENCE, SERVER, DATE, TIME, AREA, AREA_AFTER_TIME, PROFILE_MODE,
                 PURSE, BITS, COPPER, MOTES, NORTH_STARS, OBJECTIVE, FOOTER);

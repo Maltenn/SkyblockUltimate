@@ -31,6 +31,7 @@ class RoomMarksTest {
     private Settings settings;
     private final List<Map<String, Object>> learned = new ArrayList<>(), taken = new ArrayList<>();
     private long now = 1000000;
+    private Vec3 feet = P.add(.4, 0, .7);
     private String clipboard = "";
     private int watches;
     private Vec3 target, aimed;
@@ -57,7 +58,7 @@ class RoomMarksTest {
         settings = game.kernel().services().get(Settings.class);
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
-            public Optional<Vec3> feet() { return Optional.of(P.add(.4, 0, .7)); }
+            public Optional<Vec3> feet() { return Optional.of(feet); }
             public Optional<TargetBlock> target() {
                 return Optional.ofNullable(target).map(p -> new TargetBlock("minecraft:stone", p));
             }
@@ -80,6 +81,8 @@ class RoomMarksTest {
         });
         game.services().triggers().listen(Id.of("dungeons.room_secret_learned"), learned::add);
         game.services().triggers().listen(Id.of("dungeons.room_secret_taken"), taken::add);
+        settings.set(RoomMarks.ROUTE, false);
+        settings.set(RoomMarks.BUILT_IN, false);
         join("1A", 100);
     }
 
@@ -257,6 +260,122 @@ class RoomMarksTest {
         assertTrue(command("clear imported all").startsWith("Repeat"));
         assertEquals("Removed 1 marks", command("clear imported all"));
         assertTrue(learned.isEmpty() && taken.isEmpty());
+    }
+
+    private void walk(double x, double z) {
+        Vec3 to = P.add(x, 0, z);
+        for (int i = 0; i < 40 && feet.distanceTo(to) > .5; i++) {
+            double left = Math.max(1, feet.distanceTo(to));
+            feet = feet.add((to.x() - feet.x()) / left, 0, (to.z() - feet.z()) / left);
+            now += 100;
+            game.ticks(2);
+        }
+    }
+
+    private long lines() { return shapes().stream().filter(Shape.Line.class::isInstance).count(); }
+
+    private Shape.Label lead() {
+        return shapes().stream().filter(s -> s instanceof Shape.Label l && l.throughWalls()).map(Shape.Label.class::cast)
+                .findFirst().orElse(null);
+    }
+
+    @Test void secretsFromTheFirstVisitUntilTheyAreTaken() {
+        settings.set(RoomMarks.ROUTE, true);
+        settings.set(RoomMarks.BUILT_IN, true);
+        visit(0);
+        assertNull(lead());
+        rotate(0, 0);
+        assertEquals(2L, values.get(RoomMarks.LEFT).orElseThrow());
+        assertEquals(0L, values.get(RoomMarks.KNOWN).orElseThrow(), "not the player's own finds");
+        // Andesite has a Wither Essence at 6 69 22 and an item at 1 69 28.
+        assertEquals("Essence", lead().text());
+        assertEquals(new Vec3(-193.5, 70.6, -177.5), lead().position());
+        feet = new Vec3(-193.5, 69, -178.5);
+        click("player_head", new Vec3(-194, 69, -178));
+        now += 400;
+        game.ticks(10);
+        assertEquals("Item", lead().text());
+        feet = new Vec3(-198.5, 69, -171.5);
+        game.kernel().events().post(new ItemGained("SPIRIT_LEAP", "", "Spirit Leap", 1));
+        now += 400;
+        game.ticks(10);
+        assertNull(lead());
+        assertTrue(shapes().isEmpty());
+        assertEquals(0L, values.get(RoomMarks.LEFT).orElseThrow());
+        assertEquals("", settings.get(RoomMarks.SAVED).replaceAll("Andesite\\|(item|essence)\\|[^;]*;?", ""), "only finds are saved");
+        settings.set(RoomMarks.BUILT_IN, false);
+        join("2B", 5);
+        feet = P;
+        visit(0);
+        rotate(0, 0);
+        assertTrue(shapes().stream().anyMatch(Shape.Line.class::isInstance), "the way walked before leads now");
+    }
+
+    @Test void everyBuiltInPlaceIsInsideARoomWeKnow() {
+        var rooms = new HashMap<String, RoomCatalog.Room>();
+        RoomCatalog.CORES.values().forEach(r -> rooms.put(r.name(), r));
+        RoomSecrets.ROOMS.forEach((name, places) -> {
+            var room = rooms.get(name);
+            assertNotNull(room, name);
+            assertTrue(places.size() <= 24, name);
+            for (var p : places) {
+                assertTrue(RoomMark.KINDS.contains(p.kind()), name);
+                assertTrue(p.x() >= 0 && p.z() >= 0 && p.x() < 128 && p.z() < 64, name + p);
+            }
+            long secrets = places.stream().filter(p -> !p.kind().equals("lever")).count();
+            assertTrue(Math.abs(secrets - room.secrets()) <= 1, name + " " + secrets);
+        });
+        assertEquals(119, RoomSecrets.ROOMS.size());
+    }
+
+    @Test void theRoundDoesNotGoBackAndForth() {
+        var marks = java.util.stream.IntStream.of(-3, 4, 12, 20).mapToObj(x -> new RoomMark("Andesite", "chest", x, -20, 1, "", 2, "learned")).toList();
+        assertEquals(List.of(-3, 4, 12, 20), RoomSecrets.round(marks, new Vec3(0, -20, 1)).stream().map(RoomMark::x).toList());
+        assertEquals(List.of(20, 12, 4, -3), RoomSecrets.round(marks, new Vec3(16, -20, 1)).stream().map(RoomMark::x).toList());
+    }
+
+    @Test void theWayOfOneRunLeadsOnTheNextInAnyRotation() {
+        settings.set(RoomMarks.ROUTE, true);
+        visit(0);
+        rotate(0, 0);
+        walk(8, .5);
+        chest(P.add(9, 0, 0));
+        walk(8, 9);
+        chest(P.add(8, 0, 10));
+        assertTrue(shapes().isEmpty(), "all taken");
+        assertEquals(2L, values.get(RoomMarks.ON_ROUTE).orElseThrow());
+        assertTrue(command("route").startsWith("Andesite: your route, 2 secrets"));
+        String own = settings.get(RoomMarks.ROUTES);
+
+        feet = P.add(.4, 0, .7);
+        join("2B", 5);
+        visit(0);
+        rotate(0, 90);
+        assertTrue(lines() > 0);
+        assertEquals(1, shapes().stream().filter(s -> s instanceof Shape.Label l && l.text().equals("1/2 Chest")).count());
+        assertEquals(0, shapes().stream().filter(s -> s instanceof Shape.Label l && l.text().equals("Chest")).count() - 1,
+                "the first secret is marked once, the second keeps its own mark");
+        try (var role = values.publish(SpeedrunRoles.LINE_SHOWN)) {
+            role.set(true);
+            game.ticks(2);
+            assertEquals(0, lines(), "the way to another room goes first");
+        }
+        game.ticks(2);
+        assertTrue(lines() > 0);
+        assertEquals("Copied 1 routes", command("route copy"));
+        assertTrue(command("route remove all").startsWith("Repeat"));
+        assertEquals("Removed 1 routes", command("route remove all"));
+        assertEquals(1, lines(), "only the direction is left");
+        assertTrue(command("route").startsWith("No route for Andesite"));
+        assertTrue(command("route import").startsWith("1 routes, 0 replace yours"));
+        assertEquals("", settings.get(RoomMarks.ROUTES), "only shown until confirmed");
+        assertEquals("Imported 1 routes", command("route import confirm"));
+        assertEquals(own.replace("|own|", "|imported|"), settings.get(RoomMarks.ROUTES));
+        assertTrue(lines() > 0);
+        clipboard = "SBU-RT1:zzz";
+        assertTrue(command("route import").startsWith("Damaged"));
+        settings.set(RoomMarks.ROUTE, false);
+        assertEquals(0, lines());
     }
 
     @Test void releasesWatchesAndWorksWithoutRooms() {

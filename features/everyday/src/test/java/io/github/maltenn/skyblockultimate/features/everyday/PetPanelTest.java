@@ -74,6 +74,16 @@ class PetPanelTest {
     }
 
     @Test
+    void aFavouritePetHasAStarInTheMenu() {
+        game.accept(new Facts.MenuOpened(4, GameText.of("(1/3) Pets"), 54));
+        game.accept(new Facts.MenuContents(4, List.of(slot(10, "⭐ [Lvl 95] Black Cat",
+                "Held Item: Green Bandana", "Click to despawn!"))));
+        assertEquals("Black Cat", values.get(PetPanel.NAME).orElseThrow());
+        assertEquals(95L, values.get(PetPanel.LEVEL).orElseThrow());
+        assertEquals("Green Bandana", values.get(PetPanel.ITEM).orElseThrow());
+    }
+
+    @Test
     void unrelatedMenuRefreshCannotReequipAPreviousPet() {
         game.accept(new Facts.MenuOpened(3, GameText.of("Pets"), 54));
         SlotItem rabbit = slot(10, "[Lvl 20] Rabbit", "Held Item: Green Bandana", "Click to despawn!", "EPIC PET");

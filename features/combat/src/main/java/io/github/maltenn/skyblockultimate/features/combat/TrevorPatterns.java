@@ -44,11 +44,11 @@ final class TrevorPatterns {
     static final TextPattern TIME = TextPattern.of("tab.combat.trevor_time_left",
             "Time Left: (?<time>.+)", "Time Left: 4m 12s");
 
-    /** Source: SkyHanni ScoreboardPattern.kt pelts; OBSERVED */
+    /** Source: SkyHanni CurrencyApi.kt; OBSERVED */
     static final TextPattern PELTS = TextPattern.of("sidebar.combat.trevor_pelts",
             "Pelts: (?<pelts>[\\d,]+)", "Pelts: 160", "Pelts: 1,711");
 
-    /** Source: SkyHanni ScoreboardPattern.kt moblocation and ScoreboardEventTrapper.kt; OBSERVED */
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern LOCATION = TextPattern.of("sidebar.combat.trevor_location",
             "Tracker Mob Location:", "Tracker Mob Location:");
 

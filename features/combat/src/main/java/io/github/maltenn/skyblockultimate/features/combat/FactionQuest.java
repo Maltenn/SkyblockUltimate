@@ -10,7 +10,7 @@ record FactionQuest(Category category, String name, int amount, int progress, St
     static final Set<String> TESTS = io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns.TESTS;
     private static final Set<String> FISH = Set.of("Blobfish", "Flyfish", "Golden Fish", "Gusher", "Karate Fish",
             "Lavahorse", "Mana Ray", "Moldfin", "Skeleton Fish", "Slugfish", "Soul Fish", "Steaming-Hot Flounder",
-            "Sulphur Skitter", "Vanille", "Volcanic Stonefish", "Obfuscated 1", "Obfuscated 2", "Obfuscated 3");
+            "Sulphur Skitter", "Vanille", "Volcanic Stonefish", "Obfuscated-1", "Obfuscated-2", "Obfuscated-3");
 
     FactionQuest {
         if (amount < 1 || name.isBlank()) throw new IllegalArgumentException();

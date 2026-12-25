@@ -99,7 +99,7 @@ public final class ChestReveal implements Feature {
                 open = item.slot();
             } else if (matches(REROLL_BUTTON, name)) {
                 reroll = item.slot();
-            } else if (!item.itemId().endsWith("glass_pane") && !name.equals("Reroll Shard")
+            } else if (!item.itemId().endsWith("glass_pane") && !matches(REROLL_SHARD, name)
                     && (item.skyblockId().isPresent() || display(name))) {
                 drops.add(item);
             }

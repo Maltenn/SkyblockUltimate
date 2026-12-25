@@ -28,16 +28,9 @@ final class BackendException extends Exception {
     }
 
     final Kind kind;
-    /** Seconds the server asked us to wait; 0 when it did not say. */
-    final long retryAfter;
 
     BackendException(Kind kind) {
-        this(kind, 0);
-    }
-
-    BackendException(Kind kind, long retryAfter) {
         super(kind.text);
         this.kind = kind;
-        this.retryAfter = retryAfter;
     }
 }

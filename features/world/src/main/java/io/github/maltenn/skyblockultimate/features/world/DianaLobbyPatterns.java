@@ -5,7 +5,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 final class DianaLobbyPatterns {
     private DianaLobbyPatterns() {}
 
-    /** OBSERVED, SkyHanni AdvancedPlayerList.kt and TabListReader.kt. */
+    /** VERIFIED in our recordings of 2026-12-14 and 2026-12-17; also SkyHanni AdvancedPlayerList.kt and TabListReader.kt. */
     static final TextPattern PLAYER = TextPattern.of("tab.diana_lobby.player",
             "\\[(?:§.|[0-9,])*[0-9](?:§.)*] +(?:\\[\\w+\\+*] +)?(?<name>\\w{1,16})(?: +.*)?",
             "[290] Skirtwearer ꀾ♲", "[14] ColombianoGood Ⓑ", "[441] Throwpo ♲", "[164] CalMWolfs ᛝ♲",

@@ -41,10 +41,10 @@ public final class ItemReader {
      * Source: SkyHanni UtilsPatterns.kt; OBSERVED
      */
     public static final TextPattern RARITY_LINE = MenuItemPatterns.RARITY_LINE;
-    /** The level in a pet's name. Source: SkyHanni PetStoragePatterns.kt; OBSERVED */
+    /** The level in a pet's name; a favourite has a star in front. Source: SkyHanni PetStoragePatterns.kt, live recording 2026-12-17; OBSERVED */
     public static final TextPattern PET_LEVEL = TextPattern.of("item.pet_level",
-            "^\\[Lvl (?<level>\\d{1,3}(?:,\\d{3}){0,2})].*", "[Lvl 200] [122✦] Golden Dragon", "[Lvl 100] Wither Skeleton",
-            "[Lvl 67] T-Rex", "[Lvl 100] Chicken ✦");
+            "^(?:⭐ ?)?\\[Lvl (?<level>\\d{1,3}(?:,\\d{3}){0,2})].*", "[Lvl 200] [122✦] Golden Dragon", "[Lvl 100] Wither Skeleton",
+            "[Lvl 67] T-Rex", "[Lvl 100] Chicken ✦", "⭐ [Lvl 100] Ender Dragon");
     /** The rarity line is one of the last lines; only the menu's own lines (seller, price, clicks) follow it. */
     static final int RARITY_SEARCH = 14;
 

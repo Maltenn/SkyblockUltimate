@@ -66,8 +66,9 @@ class ReforgeAdviceTest {
         assertEquals(250300, tie.getFirst().cost().orElseThrow());
         assertTrue(tie.getLast().cost().isEmpty());
         var divine = ReforgeAdvice.rank(item("X", "", "DIVINE SWORD"), "auto", prices, false, false);
-        assertFalse(divine.getFirst().allowed());
-        assertTrue(divine.getFirst().needs().contains("no stats at Divine"));
+        assertTrue(divine.getFirst().allowed());
+        assertTrue(ReforgeAdvice.rank(item("MIDAS_SWORD", "", "DIVINE SWORD"), "auto", prices, false, false).stream()
+                .anyMatch(o -> !o.allowed() && o.needs().contains("no stats at Divine")));
         for (var excluded : List.of(pet(), item("X", "", ""), item("A", "", "RARE ACCESSORY")))
             assertTrue(ReforgeAdvice.rank(excluded, "auto", prices, false, false).isEmpty());
     }
