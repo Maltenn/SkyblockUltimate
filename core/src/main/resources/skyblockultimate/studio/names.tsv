@@ -249,6 +249,8 @@ combat.healing_pool_distance	Distance to the healing pool in blocks
 combat.healing_pool_inside	You stand in a healing pool
 combat.healing_pools	Healing pools near you
 combat.health_bars	Health bars shown
+combat.ichor_pool_inside	You stand in an Ichor Pool
+combat.ichor_pool_seconds	Seconds your Ichor Pool has left
 combat.kuudra_boss_distance	Distance to Kuudra in blocks
 combat.kuudra_boss_dps	Damage per second on Kuudra
 combat.kuudra_boss_gap	Distance to Kuudra's body in blocks

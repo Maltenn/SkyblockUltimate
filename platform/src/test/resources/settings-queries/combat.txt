@@ -1,6 +1,7 @@
 # words a player types > feature id
 fire veil range > combat.ability_areas
 gyro wand radius > combat.ability_areas
+ichor pool range > combat.ability_areas
 wisp pet pool heal > combat.ability_areas
 arachne crystal boss > combat.arachne
 hide brood name tags > combat.arachne

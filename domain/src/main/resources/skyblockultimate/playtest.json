@@ -8514,6 +8514,24 @@
           ]
         },
         {
+          "id": "ichor_pool",
+          "title": "Ichor Pool",
+          "where": "Kuudra, with a Hollow Wand",
+          "optional": true,
+          "todo": [
+            "Cast Ichor Pool, then walk out of it and back in",
+            "Press the Share key while the line is offered"
+          ],
+          "judge": [
+            "Ring sits on the edge of the pool",
+            "Time reaches 0 as the pool goes",
+            "Note whether it lies at your feet or your aim",
+            "The party line goes out once, on your press"
+          ],
+          "features": ["combat-ichor-pool"],
+          "enable": ["combat.ability_areas", "everyday.share"]
+        },
+        {
           "id": "healing_pool",
           "title": "Wisp healing pool",
           "where": "Crimson Isle",

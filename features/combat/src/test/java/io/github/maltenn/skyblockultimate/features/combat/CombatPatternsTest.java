@@ -144,6 +144,8 @@ class CombatPatternsTest {
                 KuudraPatterns.PICKED,
                 KuudraPatterns.OPEN,
                 KuudraPatterns.CANNONBALL,
+                IchorPools.CAST,
+                IchorPools.PARTY,
                 KuudraPatterns.FUEL,
                 KuudraPatterns.DEATH,
                 KuudraPatterns.CANNON_COUNT,
