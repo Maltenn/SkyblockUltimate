@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.value.*;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.StringJoiner;
 
 @RegisterFeature(id = "everyday.connection", where = RegisterFeature.Where.HYPIXEL)
 public final class ConnectionMonitor implements Feature {
@@ -107,7 +108,8 @@ public final class ConnectionMonitor implements Feature {
                 .rows(2).show(Show.WHEN_ACTIVE).activity(STATE, STALL_MS)
                 .happening(ConnectionMonitor::happening).content(ConnectionMonitor::content)
                 .preview(STATE, "network").preview(TPS, 19.8).preview(PING, 48L).preview(JITTER, 6L)
-                .preview(LAST_CAUSE, "network").preview(STALL_MS, 1300L).build()));
+                .preview(LAST_CAUSE, "network").preview(STALL_MS, 1300L)
+                .preview(SINCE_STALL, 40L).preview(NETWORK_STALLS, 2L).build()));
     }
 
     private static <T> void publish(ValuePublisher<T> publisher, T value) {
@@ -216,36 +218,40 @@ public final class ConnectionMonitor implements Feature {
         Double speed = v.get(TPS).orElse(null);
         Long latency = v.get(PING).orElse(null);
         long warn = v.get(PING_LIMIT).orElse(250L);
-        Tone serverTone = speed == null ? Tone.NEUTRAL : speed >= 19.5 ? Tone.SUCCESS
-                : speed < 10 ? Tone.DANGER : speed < v.get(LAG_LIMIT).orElse(15L) ? Tone.WARNING : Tone.NEUTRAL;
+        Tone serverTone = speed == null ? Tone.NEUTRAL : speed < 10 ? Tone.DANGER : speed < v.get(LAG_LIMIT).orElse(15L) ? Tone.WARNING : Tone.NEUTRAL;
         Tone pingTone = latency == null ? Tone.NEUTRAL : latency > 2 * warn ? Tone.DANGER
                 : latency > warn ? Tone.WARNING : Tone.NEUTRAL;
         long length = v.get(STALL_MS).orElse(0L);
-        String pingText = latency == null ? "?" : latency + " ms" + v.get(JITTER).map(j -> " ± " + j).orElse("")
+        String pingText = latency == null ? "?" : latency + " ms ping"
                 + ("listed".equals(v.get(PING_SOURCE).orElse("")) ? " listed" : "");
         Element cause = switch (v.get(LAST_CAUSE).orElse("")) {
             case "network" -> Ui.chip("Network", Tone.WARNING);
-            case "server" -> Ui.chip("Server", Tone.DANGER);
-            case "client" -> Ui.chip("Your game", Tone.INFO);
+            case "server" -> Ui.chip("Server", Tone.WARNING);
+            case "client" -> Ui.chip("Your game", Tone.WARNING);
             case "unclear" -> Ui.chip("Unclear", Tone.NEUTRAL);
             default -> Element.EMPTY;
         };
-        // The shared two-line layout counts the header as a line. Keep both readings visible. Round 7
-        // (Marc: titles "went too far"): the title is back, since "Server" and "Ping" alone do not say
-        // the card is about the connection.
+        // The shared two-line layout counts the header as a line, so the title carries the ping: both
+        // readings stay visible, each with one label.
         Element server = "waiting".equals(v.get(STATE).orElse(""))
                 ? Ui.row("Server", "No ticks · " + seconds(length), Tone.WARNING)
                 : Ui.row("Server", speed == null ? "?" : decimal(speed) + " TPS", serverTone);
-        return Ui.card(Ui.header("Connection", server), List.of(
-                Ui.row("Ping", pingText, pingTone),
+        long network = v.get(NETWORK_STALLS).orElse(0L), lag = v.get(SERVER_STALLS).orElse(0L);
+        long game = v.get(CLIENT_STALLS).orElse(0L);
+        var freezes = new StringJoiner(" · ");
+        if (network > 0) freezes.add(network + " network");
+        if (lag > 0) freezes.add(lag + " server");
+        if (game > 0) freezes.add(game + " game");
+        return Ui.card(Ui.header("Connection", Ui.value(pingText, pingTone)), List.of(
+                server,
+                speed == null ? Element.EMPTY : Ui.meter(speed.floatValue() / 20, serverTone == Tone.NEUTRAL ? Tone.SUCCESS : serverTone),
                 v.get(MISSING).orElse(false) ? Ui.hint("Timing hook missing · /sbu status") : Element.EMPTY,
                 latency == null ? Ui.hint("Open F3 network chart for exact ping") : Element.EMPTY,
                 cause == Element.EMPTY ? Element.EMPTY : Ui.header("Froze " + seconds(v.get(LAST_LENGTH).orElse(length))
                         + " · " + v.get(SINCE_STALL).orElse(0L) + "s ago", cause),
-                speed == null ? Element.EMPTY : Ui.meter(speed.floatValue() / 20, serverTone),
+                v.get(JITTER).filter(j -> latency != null).map(j -> Ui.row("Ping varies", "± " + j + " ms")).orElse(Element.EMPTY),
                 v.get(SESSION_TPS).map(a -> Ui.row("Avg here", decimal(a) + " TPS")).orElse(Element.EMPTY),
                 v.get(DisplayMasks.STREAMER).isPresent() ? Element.EMPTY : v.get(SkyblockValues.SERVER).map(id -> Ui.row("Server name", id)).orElse(Element.EMPTY),
-                Ui.row("Freezes", "network " + v.get(NETWORK_STALLS).orElse(0L) + " · server "
-                        + v.get(SERVER_STALLS).orElse(0L) + " · game " + v.get(CLIENT_STALLS).orElse(0L))));
+                freezes.length() == 0 ? Element.EMPTY : Ui.row("Freezes", freezes.toString())));
     }
 }

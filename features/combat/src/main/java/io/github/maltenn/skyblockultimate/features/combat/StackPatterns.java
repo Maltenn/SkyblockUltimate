@@ -32,9 +32,9 @@ final class StackPatterns {
             "(?<symbol>[ᝐ⁑҉Ѫ⚶]) (?<name>[A-Z][A-Za-z' ]{1,29}?)\\.(?:\\s.*)?",
             "ᝐ Dominus. Lose 1 stack after 10s of not", "ᝐ Dominus.");
 
-    /** Source: Skyblocker ItemUtilsTest.java; OBSERVED */
+    /** Source: live recording 2026-12-17 (Crimson lore), Skyblocker ItemUtilsTest.java (Terror, Aurora); VERIFIED */
     static final TextPattern MAX = TextPattern.of("item.combat.stack_max", "At (?<max>[0-9]{1,3}) stacks?\\b.*",
-            "At 10 stacks also swipe in a random", "At 10 stacks your bow fires 2 extra arrows.",
+            "At 10 stacks swipe in a random direction", "At 10 stacks also swipe in a random", "At 10 stacks your bow fires 2 extra arrows.",
             "At 10 stacks, the spells also explode on hit.");
 
     /** Source: Skyblocker ItemUtilsTest.java; OBSERVED. The live lore wraps the sentence and puts the stack

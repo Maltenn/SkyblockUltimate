@@ -17,7 +17,6 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -334,34 +333,37 @@ public final class DistanceEnchants implements Feature {
 
     static Element content(ValueReader reader) {
         var rows = new ArrayList<Element>();
-        if (reader.get(UNAVAILABLE).orElse(false)) rows.add(Ui.value("Unavailable", Tone.NEUTRAL));
+        if (reader.get(UNAVAILABLE).orElse(false)) rows.add(Ui.row("Nearby", "Unavailable"));
         row(reader, rows, PLAYERS, DistanceEnchant.LEGION);
         // HudWidget permits two top-level rows. Keep both fishing readings together when all three apply.
         boolean groupFishing = !rows.isEmpty() && reader.get(HOOKS.count).isPresent() && reader.get(BUCKETS).isPresent();
         var fishing = groupFishing ? new ArrayList<Element>() : rows;
         row(reader, fishing, HOOKS, DistanceEnchant.BOBBIN);
         reader.get(BUCKETS).ifPresent(n -> {
-            Tone tone = n == ChumcapCount.CAP ? Tone.SUCCESS : Tone.ACCENT;
+            Tone tone = n == ChumcapCount.CAP ? Tone.SUCCESS : Tone.NEUTRAL;
             fishing.add(Ui.row("Chumcap", n + "/" + ChumcapCount.CAP + " \u00b7 +"
                     + reader.get(SPEED).orElseThrow() + " speed", tone));
-            if (reader.get(METERS).orElse(true)) fishing.add(Ui.meter((float) n / ChumcapCount.CAP, tone));
+            if (reader.get(METERS).orElse(true)) fishing.add(Ui.meter((float) n / ChumcapCount.CAP, bar(tone)));
         });
         if (groupFishing) rows.add(new Element.Flow(false, fishing, Ui.ROW_GAP, Align.STRETCH));
-        return Ui.card(reader.get(BUCKETS).isPresent() || rows.isEmpty() ? Element.EMPTY : Ui.header("Nearby"), rows);
+        return Ui.card(Element.EMPTY, rows);
     }
 
     private static void row(ValueReader reader, List<Element> rows, Keys keys, DistanceEnchant kind) {
         var count = reader.get(keys.count);
         if (count.isEmpty()) return;
         long n = count.get();
-        Tone tone = n >= kind.cap() ? Tone.SUCCESS : n > 0 ? Tone.ACCENT : Tone.NEUTRAL;
+        Tone tone = n >= kind.cap() ? Tone.SUCCESS : Tone.NEUTRAL;
         String noun = keys == PLAYERS ? "player" : "bobber";
         String text = n + " " + noun + (n == 1 ? "" : "s");
         if (reader.get(keys.levels).orElse(0L) > 0) {
-            text = String.format(Locale.ROOT, "%d/%d \u00b7 +%.2f%%", n, kind.cap(), reader.get(keys.bonus).orElse(0.0));
-            if (keys == PLAYERS && n < kind.cap()) text += " (" + (kind.cap() - n) + " to cap)";
+            text = n + "/" + kind.cap() + " \u00b7 +" + Format.shortNumber(reader.get(keys.bonus).orElse(0.0)) + "%";
         }
         rows.add(Ui.row(kind.label(), text, tone));
-        if (reader.get(METERS).orElse(true)) rows.add(Ui.meter((float) n / kind.cap(), tone));
+        if (reader.get(METERS).orElse(true)) rows.add(Ui.meter((float) n / kind.cap(), bar(tone)));
+    }
+
+    private static Tone bar(Tone text) {
+        return text == Tone.NEUTRAL ? Tone.ACCENT : text;
     }
 }

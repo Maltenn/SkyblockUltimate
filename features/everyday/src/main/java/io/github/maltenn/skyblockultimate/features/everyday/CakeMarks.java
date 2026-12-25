@@ -36,7 +36,7 @@ record CakeMarks(Map<Integer, SlotDecoration> marks, Set<Integer> missing, boole
             if (detail) rows.add(Ui.row("Year " + missing.iterator().next(), "Missing", Tone.SUCCESS));
             else rows.add(Ui.row("Missing here", Integer.toString(missing.size()), Tone.SUCCESS));
         }
-        if (stale) rows.add(Ui.row("Open your Cake Bag to update", "", Tone.WARNING));
+        if (stale) rows.add(Ui.hint("Open your Cake Bag to update"));
         return Ui.card(Ui.header("New Year Cakes"), rows);
     }
 
@@ -45,9 +45,9 @@ record CakeMarks(Map<Integer, SlotDecoration> marks, Set<Integer> missing, boole
         int elsewhere = book.owned().size() - book.bag().size();
         if (missing.size() == 0 && elsewhere == 0) return Element.EMPTY;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Owned", book.owned().size() + " of " + newest, Tone.ACCENT));
-        if (missing.size() > 0) rows.add(Ui.row("Missing", missing.ranges(4), Tone.WARNING));
-        if (elsewhere > 0) rows.add(Ui.row("Elsewhere", Integer.toString(elsewhere), Tone.INFO));
+        rows.add(Ui.row("Owned", book.owned().size() + "/" + newest));
+        if (missing.size() > 0) rows.add(Ui.row("Missing", missing.ranges(4)));
+        if (elsewhere > 0) rows.add(Ui.row("Elsewhere", Integer.toString(elsewhere)));
         return Ui.card(Ui.header("New Year Cakes"), rows);
     }
 }

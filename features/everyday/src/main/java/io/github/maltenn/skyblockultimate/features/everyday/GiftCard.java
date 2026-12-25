@@ -19,31 +19,29 @@ final class GiftCard {
         var rows = new ArrayList<Element>();
         if (unique > 0) {
             long goal = values.get(Gifts.UNIQUE_GOAL).orElse(600L);
-            rows.add(Ui.row("Unique", unique + "/" + goal));
-            rows.add(Ui.meter(Math.min(1f, (float) unique / goal), Tone.INFO));
+            rows.add(Ui.row("Unique players", unique + "/" + goal));
+            rows.add(Ui.meter(Math.min(1f, (float) unique / goal)));
         }
         long cost = values.get(Gifts.COST).orElse(0L);
         if (used > 0) {
-            rows.add(Ui.row("Used", used + (cost == 0 ? "" : " · −" + compact(cost))));
-            var types = new ArrayList<Element>();
-            values.get(Gifts.USED_WHITE).filter(n -> n > 0).ifPresent(n -> types.add(Ui.hint(n + " White")));
-            values.get(Gifts.USED_GREEN).filter(n -> n > 0).ifPresent(n -> types.add(Ui.hint(n + " Green")));
-            values.get(Gifts.USED_RED).filter(n -> n > 0).ifPresent(n -> types.add(Ui.hint(n + " Red")));
-            values.get(Gifts.USED_PARTY).filter(n -> n > 0).ifPresent(n -> types.add(Ui.hint(n + " Party")));
-            if (types.size() > 1) rows.addAll(types);
+            rows.add(Ui.row("Given", used + (cost == 0 ? "" : " · −" + compact(cost) + " coins")));
+            var types = new ArrayList<String>();
+            values.get(Gifts.USED_WHITE).filter(n -> n > 0).ifPresent(n -> types.add(n + " White"));
+            values.get(Gifts.USED_GREEN).filter(n -> n > 0).ifPresent(n -> types.add(n + " Green"));
+            values.get(Gifts.USED_RED).filter(n -> n > 0).ifPresent(n -> types.add(n + " Red"));
+            values.get(Gifts.USED_PARTY).filter(n -> n > 0).ifPresent(n -> types.add(n + " Party"));
+            if (types.size() > 1) rows.add(Ui.hint(String.join(" · ", types)));
         }
         long gross = values.get(Gifts.COINS).orElse(0L) + values.get(Gifts.ITEM_VALUE).orElse(0L);
-        if (rewards > 0) rows.add(Ui.row("Rewards", rewards + (gross == 0 ? "" : " · +" + compact(gross))));
+        if (rewards > 0) rows.add(Ui.row("Rewards", rewards + (gross == 0 ? "" : " · +" + compact(gross) + " coins")));
+        values.get(Gifts.REWARDS_SANTA).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Santa rewards", Long.toString(n))));
         values.get(Gifts.UNPRICED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.hint(n + " unpriced")));
         values.get(Gifts.XP).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.hint("+" + compact(n) + " XP")));
-        if (gross > 0 || cost > 0) {
-            long net = values.get(Gifts.NET).orElse(0L);
-            rows.add(Ui.row("Net", (net < 0 ? "−" : "+") + compact(Math.abs(net)), net < 0 ? Tone.DANGER : Tone.SUCCESS));
-        }
         values.get(Gifts.NORTH_STARS).filter(n -> n > 0).ifPresent(n ->
                 rows.add(Ui.hint("+" + n + (n == 1 ? " North Star" : " North Stars"))));
-        long santa = values.get(Gifts.REWARDS_SANTA).orElse(0L);
-        return Ui.card(Ui.header("Gifts", santa > 0 ? Ui.chip(santa + " Santa", Tone.WARNING) : Element.EMPTY), rows);
+        long net = values.get(Gifts.NET).orElse(0L);
+        return Ui.card(Ui.header("Gifts", gross == 0 && cost == 0 ? Element.EMPTY
+                : Ui.value((net < 0 ? "−" : "+") + compact(Math.abs(net)) + " coins", net < 0 ? Tone.DANGER : Tone.SUCCESS)), rows);
     }
 
     private static String compact(long n) {

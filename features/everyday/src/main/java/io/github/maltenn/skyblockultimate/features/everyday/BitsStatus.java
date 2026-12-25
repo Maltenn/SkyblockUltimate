@@ -200,6 +200,8 @@ public final class BitsStatus implements Feature {
         if (reading.seconds() != null) pool.until = clock.millis() + reading.seconds() * 1000;
         if (reading.purse() != null && purse != null) purse = reading.purse();
         if (reading.available() != null) pool.read(reading.available(), clock.millis());
+        // The table of ranks is a fallback: the menu's own number has the profile's bonuses in it.
+        if (reading.perCookie() != null && reading.perCookie() > 0) pool.perCookie = reading.perCookie();
         publish();
         if (before >= 0 && pool.available > before) gained(pool.available - before, "menu");
     }
@@ -325,12 +327,12 @@ public final class BitsStatus implements Feature {
     static Element content(ValueReader values) {
         long count = values.get(AVAILABLE).orElse(-1L);
         if (count < 0) return Element.EMPTY;
-        if (count == 0) return Ui.card(Ui.itemRow("diamond", "Bits Available", "0", Tone.NEUTRAL));
+        if (count == 0) return Ui.card(Ui.itemRow("diamond", "Bits available", "0", Tone.NEUTRAL));
         boolean off = values.get(WAITING).orElse(false);
         String number = (values.get(EXACT).orElse(false) ? "" : "~") + Format.shortNumber(count);
         String suffix = off ? " · cookie off" : values.get(HOURS)
                 .map(h -> " · " + (h < 1 ? "<1" : Math.round(h)) + "h to claim").orElse("");
         Tone tone = off || count <= values.get(LIMIT).orElse(500L) ? Tone.WARNING : Tone.NEUTRAL;
-        return Ui.card(Ui.itemRow("diamond", "Bits Available", number + suffix, tone));
+        return Ui.card(Ui.itemRow("diamond", "Bits available", number + suffix, tone));
     }
 }

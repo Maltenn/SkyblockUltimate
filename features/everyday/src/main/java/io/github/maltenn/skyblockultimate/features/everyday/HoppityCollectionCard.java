@@ -52,9 +52,9 @@ record HoppityCollectionCard(Element compact, Element details) {
         Element header = Ui.header("Rabbits", book.summary == null ? Element.EMPTY
                 : Ui.value(book.summary.found() + "/" + book.summary.total()
                 + (book.added > 0 ? " +" + book.added : "")));
-        rows.add(Ui.hint(totals(year) + (year.duplicateChocolate > 0
-                ? " · +" + amount(year.duplicateChocolate) + " from dupes" : "")));
-        rows.add(Ui.hint("Last: " + year.latest));
+        rows.add(Ui.row("This hunt", totals(year)));
+        rows.add(Ui.row("Last", year.latest));
+        if (year.duplicateChocolate > 0) rows.add(Ui.row("Dupe chocolate", "+" + amount(year.duplicateChocolate)));
         Element compact = Ui.card(header, List.copyOf(rows));
 
         for (Rarity rarity : Rarity.values()) {
@@ -65,7 +65,7 @@ record HoppityCollectionCard(Element compact, Element details) {
         year.sources.forEach((source, count) -> rows.add(Ui.row(RabbitFind.title(source), count.toString())));
         year.eggs.forEach((meal, count) -> rows.add(Ui.row(RabbitFind.title(meal) + " eggs", count.toString())));
         if (year.crushedChocolate > 0) rows.add(Ui.row("Crushed", amount(year.crushedChocolate)));
-        if (year.multiplier > 0) rows.add(Ui.row("Multiplier", String.format(Locale.ROOT, "+%.3fx", year.multiplier)));
+        if (year.multiplier > 0) rows.add(Ui.row("Multiplier", String.format(Locale.ROOT, "+%.3f", year.multiplier)));
         long capped = book.capped(cap);
         if (book.counted() > 0) rows.add(Ui.hint(capped + " at cap · " + (book.counted() - capped) + " still gain"));
         var seen = new java.util.EnumMap<Rarity, Integer>(Rarity.class);

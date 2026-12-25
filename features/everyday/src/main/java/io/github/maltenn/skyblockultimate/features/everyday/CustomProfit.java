@@ -32,16 +32,16 @@ public final class CustomProfit implements Feature {
         Element draw(boolean details) {
             var lines = new ArrayList<Element>();
             String amount = coins > 0 ? Format.shortNumber(coins) + " coins" : "?";
-            lines.add(Ui.hint("Before tax" + Ui.perHour(rate, Format.shortNumber(rate))
-                    + (missing > 0 ? " · " + missing + " unpriced" : "")));
+            if (rate > 0) lines.add(Ui.row("Profit/h", Format.shortNumber(rate)));
+            lines.add(Ui.hint("Before tax" + (missing > 0 ? " · " + missing + " unpriced" : "")));
             if (details) {
                 int top = 0;
                 for (Row row : rows) {
                     if (row.value > 0 && ++top > 5) continue;
-                    String value = row.value > 0 ? (row.fallback ? "~" : "") + Format.shortNumber(row.value) : "?";
+                    String value = row.value > 0 ? (row.fallback ? "~" : "") + Format.shortNumber(row.value) + " coins" : "?";
                     lines.add(Ui.row(row.name + " ×" + row.count, value));
                 }
-                if (seconds > 0) lines.add(Ui.row("Active", seconds / 60 + "m " + seconds % 60 + "s"));
+                if (seconds > 0) lines.add(Ui.row("Active time", seconds / 60 + "m " + seconds % 60 + "s"));
             }
             return Ui.card(Ui.header(name, Ui.value((partial ? "at least " : "") + amount, Tone.SUCCESS)), lines);
         }

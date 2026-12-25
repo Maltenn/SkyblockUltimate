@@ -272,7 +272,7 @@ The mob's name stays intact. The nearest four matching Jerries fit on the board.
 
 Under `everyday.jerry_marker`, `enabled`, `outline`, `line`, `label`, `golden_beam` and `hud`
 default on. Each body gets its colour outline and Golden gets a beam. The line and label guide
-you to your nearest Jerry. The card shows e.g. **Green Jerry** 12 m ↖ ahead left, plus up or
+you to your nearest Jerry. The card shows e.g. **Green Jerry** 12 m ahead left, plus up or
 down at four blocks of height difference, positive Hits and a count of additional Jerries.
 It uses compass words without a view angle. Turn on `others` for other players' outlines only.
 
@@ -301,7 +301,7 @@ while after a roll. Reset with `/sbu tracker reset everyday.dice_ledger`.
 - Roll cost and payout come from the lore of the dice in your inventory. Before it was seen, the amounts
   in `DiceTier` count: 666,666 and 6,666,666 a roll, 15M and 100M for a 6. The lore shows 666.7k and 6.7M.
 - A missing dye price makes the result "at least", a missing dice price "at most", both "about".
-- "A 6 covers" is how many rolls one six pays for, after the lost dice. It is no chance or advice.
+- "A six pays for" is how many rolls one six pays for, after the lost dice. It is no chance or advice.
 
 Values: `dice.rolls`, `sixes`, `sevens`, `coins_in`, `coins_out`, `net`, `net_text`, `total_rolls`,
 `total_net`, `total_text`, `break_even`, and `normal` and `high` per dice. Trigger `dice.rolled`: dice
@@ -379,7 +379,7 @@ Nothing is typed, copied, clicked or sent. Unsupported expressions leave chat un
 
 The timer starts at the summon and estimates `max(0, 360 − 3 × Fear)` seconds using live
 Fear. SkyHanni TheGreatSpook.kt is the only source. Without the stat the timer uses the full
-base and shows **Fear ?**. Add Fear to the tab Stats widget for exact timing. Changing
+base and marks the time with "~". Add Fear to the tab Stats widget for exact timing. Changing
 islands keeps the timer. Ready gives one two-second notice per spawn, never on initial load.
 
 Under `everyday.great_spook`, `hud`, `math`, `speaking_hint` and `ready_notice` start on.
@@ -1702,8 +1702,8 @@ conversion. The feature sends nothing to chat or Discord.
 
 On Hypixel, including lobbies and Limbo, **Connection** appears under the boss bar during
 trouble. Choose Always in the HUD editor to pin it. The card shows server ticks per second
-(TPS) and ping in milliseconds. Hold details for the last cause and age, meter, average here,
-server id when known and counts. The shared HUD folds long cards after four lines in details,
+(TPS) and ping in milliseconds. The title line carries the ping. Hold details for the last cause and age, meter, how far the ping
+varies, average here, server id when known and the freezes there were. The shared HUD folds long cards after four lines in details,
 so later rows may be hidden. A missing tick hook adds a hint to check `/sbu status`.
 
 ### Values and rules
@@ -2302,8 +2302,8 @@ local line together. Rules still receive every drop.
   Hover for lifetime quantity, lootshared quantity, first date, shortest and average
   intervals, best and average personal Magic Find and known coins.
 - Add **Rare drops** in the HUD editor. It starts hidden. `card_rows` shows 1–10 recent
-  drops (default 5) with quantities, values when available, LS marks and ages.
-  The footer totals this session's drop lines and known value.
+  drops (default 5) with quantities, values when available, a Shared mark for loot share and ages.
+  The title line totals this session's drops and known value.
 
 ### History and placeholders
 
@@ -2740,7 +2740,7 @@ current chat wording and whether the line precedes or follows the move.
 
 On Hypixel or Alpha, `everyday.queue` watches for “You are #12 in the queue!” in a title
 or subtitle. After two changes and at least 20 seconds, the Queue card shows the estimated
-wait under the title. Hold the details key for places per minute and time already spent
+wait beside the title. Hold the details key for places per minute and time already spent
 waiting. The card stays hidden without net progress or when the estimate exceeds three hours.
 
 Speed uses the last five minutes, up to 40 changes, keeping at least three when movement
@@ -2867,6 +2867,7 @@ in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server respons
 | Galatea | `galatea`, `moonglade`, `murkwater`, `murk`, `loch` |
 | Torrhus Canyon | `torrhus`, `torrhus_canyon`, `canyon`, `spring`, `springs` |
 | Lotus Atoll | `atoll`, `lotus` |
+| Safari | `safari` |
 | Gold Mine | `gold`, `golem`, `golemforge` |
 | Deep Caverns | `deep`, `deeper` |
 | Dwarven Mines | `dwarves`, `mines`, `dmines`, `forge`, `basecamp`, `base`, `camp`, `glacite`, `tunnel`, `tunnels`, `gt` |
@@ -2898,7 +2899,7 @@ to clear personal entries and the off list. With chat autocomplete active, Tab o
 up to eight matching names, shortest first, with the command each sends.
 
 Under `everyday.warp_alias`, `enabled`, `built_in` and `hint` default on. The first use
-of each name per game session shows a three-second line like `/crypt → /warp crypt`.
+of each name per game session shows a three-second line like `/crypt runs /warp crypt`.
 The editor stores personal entries in `custom` and space-separated disabled names in `off`.
 Changes apply immediately.
 

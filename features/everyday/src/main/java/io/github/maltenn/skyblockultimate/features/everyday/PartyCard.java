@@ -24,9 +24,9 @@ final class PartyCard {
             if (!lootshare) return Ui.row(name, roleText, Tone.NEUTRAL);
             String label = roleText.isEmpty() ? name : name + " · " + roleText;
             return switch (mark) {
-                case IN -> Ui.row(label, "✔ " + distance + " m", Tone.SUCCESS);
-                case EDGE -> Ui.row(label, "✔ " + distance + " m", Tone.WARNING);
-                case OUT -> Ui.row(label, "✖ " + distance + " m", Tone.DANGER);
+                case IN -> Ui.row(label, distance + " m");
+                case EDGE -> Ui.row(label, distance + " m · edge", Tone.WARNING);
+                case OUT -> Ui.row(label, distance + " m · too far", Tone.DANGER);
                 case UNSEEN -> Ui.row(label, "here", Tone.NEUTRAL);
                 case AWAY -> Ui.row(label, "away", Tone.NEUTRAL);
             };
@@ -44,7 +44,7 @@ final class PartyCard {
                     .thenComparing(Row::mark).thenComparing(Row::name, String.CASE_INSENSITIVE_ORDER))
                     .limit(max).forEach(row -> lines.add(row.element(lootshare)));
             if (rows.size() > max) lines.add(Ui.hint("+" + (rows.size() - max) + " more"));
-            return Ui.card(Ui.header("Party · " + size + (size == 1 ? " player" : " players")), lines);
+            return Ui.card(Ui.header("Party", Ui.value(size + (size == 1 ? " player" : " players"))), lines);
         }
     }
 

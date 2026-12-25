@@ -17,7 +17,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -254,7 +253,7 @@ public final class IslandBeacon implements Feature {
             case "empty" -> Ui.card(Ui.row("Beacon", "Empty", Tone.DANGER));
             case "low" -> Ui.card(Ui.row("Beacon", time + " left", Tone.WARNING));
             case "active" -> Ui.card(Ui.row("Beacon", time + " left" + (values.get(INCLUDE_STAT).orElse(true)
-                    ? values.get(STAT).map(text -> " · " + text).orElse("") : ""), Tone.NEUTRAL));
+                    ? values.get(STAT).map(text -> " · " + text.replaceAll("[\\p{So}\\p{Co}] ?", "")).orElse("") : ""), Tone.NEUTRAL));
             default -> Element.EMPTY;
         };
     }

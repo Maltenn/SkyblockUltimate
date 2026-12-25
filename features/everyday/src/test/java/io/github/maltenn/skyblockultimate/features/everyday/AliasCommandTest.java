@@ -10,8 +10,8 @@ class AliasCommandTest {
         var off = AliasCommand.run(row.custom(), "", "off zz");
         assertEquals("zz", off.off());
         assertTrue(AliasCommand.run(row.custom(), off.off(), "list", "crypt"::equals).message()
-                .contains("/crypt → /warp crypt (not used here: server command)"));
-        assertTrue(AliasCommand.run(row.custom(), off.off(), "").message().startsWith("Own /zz → /warp garden (off)"));
+                .contains("/crypt runs /warp crypt (not used here: server command)"));
+        assertTrue(AliasCommand.run(row.custom(), off.off(), "").message().startsWith("Own /zz runs /warp garden (off)"));
         assertEquals("", AliasCommand.run(row.custom(), off.off(), "on zz").off());
         assertEquals("", AliasCommand.run(row.custom(), "", "remove zz").custom());
         var reset = AliasCommand.run(row.custom(), off.off(), "reset");

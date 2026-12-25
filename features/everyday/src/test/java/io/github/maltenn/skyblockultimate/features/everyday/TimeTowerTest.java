@@ -85,9 +85,9 @@ class TimeTowerTest {
         assertTrue(game.alerts().isEmpty());
         game.kernel().settings().set(TimeTower.CHARGE_ALERT, true);
         advance(28800);
-        assertEquals(List.of("chat [SBU] Time Tower charge ready (2/3)"), game.alerts());
+        assertEquals(List.of("chat [SBU] Time Tower charge ready · 2/3"), game.alerts());
         advance(10080);
-        row("2/3 charges · next in 5h 12m", Tone.INFO);
+        row("2/3 charges · next in 5h 12m", Tone.SUCCESS);
         advance(18720);
         row("3/3 charges · full", Tone.WARNING);
         assertEquals(0L, values.get(TimeTower.FULL_IN).orElseThrow());

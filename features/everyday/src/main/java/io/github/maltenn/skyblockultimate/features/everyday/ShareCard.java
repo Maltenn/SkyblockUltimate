@@ -56,10 +56,10 @@ public final class ShareCard implements Feature {
     static Element card(Next next) {
         return Ui.card(Ui.header("Share to " + next.channel().place(),
                 Ui.chip(next.key(), next.channel() == Channel.ALL ? Tone.WARNING : Tone.ACCENT)),
-                lines(next.text()).stream().map(Ui::line).toList());
+                List.of(Element.column(Ui.ROW_GAP, lines(next.text()).stream().map(Ui::line).toList())));
     }
 
-    /** Nothing is cut: a long line wraps, and lines the card folds away still count in its "+n more". */
+    /** Nothing is cut: a long line wraps, and its parts are one block, so the two-row HUD never drops the end. */
     static List<String> lines(String text) {
         var lines = new ArrayList<String>();
         String rest = text;

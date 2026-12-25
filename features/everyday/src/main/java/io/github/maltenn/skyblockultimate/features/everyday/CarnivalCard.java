@@ -12,13 +12,13 @@ record CarnivalCard(CarnivalRun run, CarnivalBook book, FruitBoard board, FruitS
         if (run.score > 0) rows.add(Ui.row("Score",format(run.score)
                 + (run.earned() > 0 ? " · " + format(run.earned()) + " tokens" : "")));
         if (run.playing()) {
-            if (run.time > 0) rows.add(Ui.row("Time",run.time + "s"));
+            if (run.time > 0) rows.add(Ui.row("Time left",run.time + "s"));
             switch (run.game) {
                 case FRUIT -> {
                     if (board.digs > 0) rows.add(Ui.row("Digs",board.digs + "/15 · next ×" + board.multiplier()
                             + (board.previous() == FruitBoard.Fruit.Coconut ? " protected" : "")));
                     if (advice != null && advice.pick() >= 0) {
-                        rows.add(Ui.row(advice.mode(),"~" + advice.expected() + " pts"
+                        rows.add(Ui.row(advice.mode(),"~" + advice.expected() + " points"
                                 + (advice.low() ? " · low confidence" : "")));
                     }
                     if (!run.fruits.isEmpty()) {
@@ -90,8 +90,8 @@ record CarnivalCard(CarnivalRun run, CarnivalBook book, FruitBoard board, FruitS
                 default -> false;
             };
             boolean reached = current >= g.target && !estimate;
-            rows.add(Ui.row("Goal: " + g.measure.name().toLowerCase(Locale.ROOT),
-                    (estimate ? "~" : "") + format(current) + " / " + format(g.target) + (reached ? " ✓" : ""),
+            rows.add(Ui.row("Goal " + g.measure.name().toLowerCase(Locale.ROOT),
+                    (estimate ? "~" : "") + format(current) + "/" + format(g.target) + (reached ? " done" : ""),
                     reached ? Tone.SUCCESS : Tone.NEUTRAL));
             if (++count == 3) break;
         }

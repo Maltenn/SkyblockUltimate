@@ -33,9 +33,12 @@ class RecipeBookSearchTest {
 
     @Test void kindsUsesAndSpecialNames() {
         assertEquals("Frog (Common)", index.name("FROG;0"));
+        assertEquals("Phoenix (Very Special)", index.name("PHOENIX;8"));
         assertEquals("Bogged Shard", index.name("SHARD_SEA_ARCHER"));
         assertEquals("Looting VII Book", index.name("ENCHANTMENT_LOOTING_NEW_7"));
         assertEquals("Growth VII Book", index.name("ENCHANTMENT_GROWTH_7"));
+        assertEquals("Speed V Potion", index.name("POTION_SPEED;5"));
+        for (String key : find("")) assertFalse(RecipeBook.name(prices, key).matches(".*[_;].*"), key);
         assertTrue(find("@npc frog common").contains("FROG;0"));
         assertTrue(find("@kat uses:FROG;0").contains("FROG;0"));
         assertTrue(find("@forge amber material").contains("AMBER_MATERIAL"));

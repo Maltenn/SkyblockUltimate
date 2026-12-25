@@ -50,7 +50,7 @@ final class KuudraPatterns {
     private static final String PLAYER = RANK + "(?<player>\\w{1,16})";
     /** Source: Skyblocker Kuudra.java; OBSERVED */
     static final TextPattern ELLE = TextPattern.anchored("chat.combat.kuudra_elle", "[NPC] Elle:",
-            "\\s*\\[NPC] Elle: (?<text>.+)", "[NPC] Elle: My supplies fell into the lava!");
+            "\\s*\\[NPC] Elle: (?<text>.+)", "[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!");
     /** Source: Skyblocker Kuudra.java, Odin KuudraUtils.kt and SplitsManager.kt; OBSERVED */
     static final TextPattern CLEARED = TextPattern.of("chat.combat.kuudra_cleared",
             "POW! SURELY THAT'S IT! I don't think he has any more in him!",

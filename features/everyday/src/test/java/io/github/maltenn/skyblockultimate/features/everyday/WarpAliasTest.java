@@ -42,15 +42,15 @@ class WarpAliasTest {
         settings.set(WarpAlias.OFF, "end");
         assertFalse(registry.names().containsKey("end"));
         registry.used(new Use("crypt", "warp crypt"));
-        assertEquals("/crypt → /warp crypt", values.get(line).orElseThrow());
+        assertEquals("/crypt runs /warp crypt", values.get(line).orElseThrow());
         registry.used(new Use("zz", "warp garden"));
         registry.used(new Use("CRYPT", "warp crypt"));
-        assertEquals("/zz → /warp garden", values.get(line).orElseThrow());
+        assertEquals("/zz runs /warp garden", values.get(line).orElseThrow());
         assertEquals("crypt", values.get(last).orElseThrow());
         assertEquals(List.of("crypt:warp crypt", "zz:warp garden", "crypt:warp crypt"), used);
         settings.set(WarpAlias.HINT, false);
         registry.used(new Use("museum", "warp museum"));
-        assertEquals("/zz → /warp garden", values.get(line).orElseThrow());
+        assertEquals("/zz runs /warp garden", values.get(line).orElseThrow());
         settings.set(WarpAlias.BUILT_IN, false);
         assertEquals(1L, values.get(count).orElseThrow());
         settings.set(Setting.toggle("everyday.warp_alias.enabled", true), false);

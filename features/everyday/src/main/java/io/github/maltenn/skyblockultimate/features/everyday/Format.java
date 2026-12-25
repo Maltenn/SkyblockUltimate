@@ -15,11 +15,11 @@ final class Format {
         return ShortNumber.of(value);
     }
 
-    /** {@code +1,234} or {@code -12}. */
+    /** {@code +1,234} or {@code −12}, with the minus sign losses have on every card. */
     static String signed(long value) {
         String digits = Long.toString(value);
         int start = value < 0 ? 1 : 0;
-        var text = new StringBuilder(digits.length() + 8).append(value < 0 ? '-' : '+');
+        var text = new StringBuilder(digits.length() + 8).append(value < 0 ? '−' : '+');
         for (int i = start; i < digits.length(); i++) {
             if (i > start && (digits.length() - i) % 3 == 0) text.append(',');
             text.append(digits.charAt(i));

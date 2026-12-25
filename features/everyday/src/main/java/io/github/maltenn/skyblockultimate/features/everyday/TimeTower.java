@@ -206,7 +206,7 @@ public final class TimeTower implements Feature {
         if (charge) {
             triggers.fire(Id.of(ID + "_charge"), Map.of("charges", count, "max", (long) tower.max));
             if (!inMenu && settings.get(CHARGE_ALERT)) {
-                String message = "Time Tower charge ready (" + count + "/" + tower.max + ")";
+                String message = "Time Tower charge ready · " + count + "/" + tower.max;
                 if (settings.get(CHAT)) alerts.chat(message);
                 else alerts.line(message, 3);
             }
@@ -258,7 +258,7 @@ public final class TimeTower implements Feature {
         return switch (values.get(STATE).orElse("")) {
             case "active" -> Ui.card(Ui.row("Time Tower", duration(values.get(ACTIVE).orElseThrow()) + " left", Tone.SUCCESS));
             case "full" -> Ui.card(Ui.row("Time Tower", count + " charges · full", Tone.WARNING));
-            case "ready" -> Ui.card(Ui.row("Time Tower", count + " charges" + time.map(t -> " · next in " + t).orElse(""), Tone.INFO));
+            case "ready" -> Ui.card(Ui.row("Time Tower", count + " charges" + time.map(t -> " · next in " + t).orElse(""), Tone.SUCCESS));
             case "charging" -> Ui.card(Ui.row("Time Tower", count + " charges" + time.map(t -> " · next in " + t).orElse(""), Tone.NEUTRAL));
             default -> Element.EMPTY;
         };

@@ -106,7 +106,7 @@ class ChatFilterCountsTest {
         assertEquals("guild_exp", values.get(ChatFilters.LAST_CATEGORY).orElseThrow());
         assertEquals(line, values.get(ChatFilters.LAST_LINE).orElseThrow());
         assertEquals(2L, values.get(ChatFilters.ACTIVE).orElseThrow());
-        assertEquals(Ui.card(Ui.row("Hidden", "3", Tone.NEUTRAL), Ui.line("last: guild exp")),
+        assertEquals(Ui.card(Ui.row("Hidden", "3 lines"), Ui.row("Last", "guild exp")),
                 ChatFilters.content(values));
 
         settings.set(ChatFilters.PRESET, "quiet");

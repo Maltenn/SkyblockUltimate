@@ -337,7 +337,7 @@ public final class ActiveEffects implements Feature {
             default -> WARN_OTHER;
         })) return;
         String time = shortTime(e.seconds());
-        if (settings.get(TITLE)) alerts.notice("minecraft:potion", e.name() + " " + time, 2);
+        if (settings.get(TITLE)) alerts.notice("minecraft:potion", e.name() + (change.ended() ? " ended" : " · " + time + " left"), 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
         if (settings.get(CHAT)) alerts.chat(e.name() + (change.ended() ? " ended" : " ends in " + time));
     }
@@ -352,7 +352,7 @@ public final class ActiveEffects implements Feature {
     private record Card(long god, boolean off, boolean incomplete, long threshold, List<EffectBook.Effect> rows) {
         Element draw() {
             List<Element> elements = new ArrayList<>();
-            if (off) elements.add(Ui.itemRow("potion", "God Potion", "Off", Tone.DANGER));
+            if (off) elements.add(Ui.itemRow("potion", "God Potion", "Off", Tone.WARNING));
             else if (god > 0) elements.add(Ui.itemRow("potion", "God Potion", shortTime(god) + " left",
                     god < 86400 ? Tone.WARNING : Tone.NEUTRAL));
             for (var row : rows) elements.add(Ui.row(row.name(), row.seconds() == 0 ? "Ends soon" : shortTime(row.seconds()) + " left",

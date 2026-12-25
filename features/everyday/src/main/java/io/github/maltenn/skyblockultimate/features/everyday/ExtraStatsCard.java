@@ -32,10 +32,10 @@ final class ExtraStatsCard {
         View v = view.get();
         List<Element> rows = new ArrayList<>();
         v.speed.ifPresent(speed -> row(rows, "Speed", speed + "/" + v.cap, speed, v.cap,
-                speed >= v.cap ? Tone.SUCCESS : Tone.ACCENT));
+                speed >= v.cap ? Tone.SUCCESS : Tone.NEUTRAL));
         if (v.air.isPresent() && (v.underwater || v.air.getAsInt() < v.maxAir)) {
             int air = v.air.getAsInt();
-            Tone tone = air * 2L > v.maxAir ? Tone.SUCCESS : air * 5L < v.maxAir ? Tone.DANGER : Tone.WARNING;
+            Tone tone = air * 2L > v.maxAir ? Tone.NEUTRAL : air * 5L < v.maxAir ? Tone.DANGER : Tone.WARNING;
             String time = v.measured && v.underwater
                     ? values.get(SkyblockValues.AIR_SECONDS).map(s -> s + "s").orElseGet(() -> seconds(StatMath.airTenths(air)))
                     : seconds(StatMath.airTenths(air));
@@ -44,9 +44,9 @@ final class ExtraStatsCard {
         v.vitality.ifPresent(value -> row(rows, "Vitality", value + "/" + v.maxVitality, value, v.maxVitality,
                 value < v.maxVitality * .5 ? Tone.DANGER : value < v.maxVitality ? Tone.WARNING : Tone.NEUTRAL));
         if (v.absorption > 0) {
-            row(rows, "Absorption", "+" + v.absorption + " HP", v.absorption, v.maxHealth, Tone.WARNING);
+            row(rows, "Absorption", "+" + v.absorption + " HP", v.absorption, v.maxHealth, Tone.NEUTRAL);
         }
-        return Ui.card(Ui.header("Stats"), rows);
+        return Ui.card(Element.EMPTY, rows); // the rows name themselves
     }
 
     static String seconds(long tenths) {
@@ -55,6 +55,6 @@ final class ExtraStatsCard {
 
     private static void row(List<Element> rows, String label, String value, long current, long max, Tone tone) {
         rows.add(Ui.row(label, value, tone));
-        rows.add(Ui.meter(Math.min(1f, (float) current / max), tone));
+        rows.add(Ui.meter(Math.min(1f, (float) current / max), tone == Tone.NEUTRAL ? Tone.ACCENT : tone));
     }
 }

@@ -11,9 +11,9 @@ final class NavPatterns {
     /** Source: SkyHanni StorageApi.kt; OBSERVED */
     static final TextPattern ENDER = TextPattern.anchored("menu.quicknav.ender_chest", "Ender Chest",
             "Ender Chest(?: \\(\\d+/\\d+\\))?", "Ender Chest", "Ender Chest (1/9)", "Ender Chest (2/9)");
-    /** Source: SkyHanni StorageApi.kt; OBSERVED */
+    /** Source: SkyHanni StorageApi.kt, ChestValue.kt (the star); OBSERVED */
     static final TextPattern BACKPACK = TextPattern.anchored("menu.quicknav.backpack", "Backpack",
-            "\\S.* Backpack \\(Slot #\\d+\\)", "Jumbo Backpack (Slot #2)");
+            "\\S.* Backpack(?: ✦)? \\(Slot #\\d+\\)", "Jumbo Backpack (Slot #2)", "Small Backpack ✦ (Slot #9)");
     /** Source: Skyblocker NewYearCakesHelper.java, QuickNavigationConfig.java; OBSERVED */
     static final TextPattern SEARCH = TextPattern.anchored("menu.quicknav.auction_search", "Auctions: ",
             "Auctions: \"(?<query>.+)\"", "Auctions: \"New Year Cake\"");
