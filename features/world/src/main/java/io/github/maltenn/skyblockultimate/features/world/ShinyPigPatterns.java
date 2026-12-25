@@ -37,7 +37,7 @@ final class ShinyPigPatterns {
 
     /** Source: SkyHanni PigFeaturesApi.kt chat.orb.looted; OBSERVED */
     static final TextPattern ITEM = TextPattern.of("chat.shiny_pig.reward_item",
-            "^(?:(?<count>[0-9][0-9,]*)x )?(?<name>[^+].*)$", "16x Enchanted Potato", "Harvesting VI", "Blood God Crest");
+            "^(?:(?<count>[0-9][0-9,]*)x )?(?<name>[^+:][^:]*)$", "16x Enchanted Potato", "Harvesting VI", "Blood God Crest");
 
     static final List<TextPattern> ALL = List.of(CHARGED, EXPIRED, LOOTED, COINS, XP, ITEM);
 }
