@@ -26,6 +26,8 @@ final class ChestClaims {
     private final RewardWindow window = new RewardWindow();
     private final Map<String, Result> closed = new HashMap<>();
     private final Set<String> claimed = new HashSet<>();
+    /** After one reroll every chest of the run says so, but only one Kismet Feather was used. */
+    private boolean featherPaid;
     /** Any indented line can be a reward, so chat is only read around an open chest. */
     private Subscription chat;
 
@@ -42,6 +44,7 @@ final class ChestClaims {
     void reset() {
         closed.clear();
         claimed.clear();
+        featherPaid = false;
         window.reset();
         quiet();
     }
@@ -83,6 +86,9 @@ final class ChestClaims {
 
     private void claim(Result result) {
         if (!claimed.add(result.tier())) return;
-        if (tracker.count("profit", result.profit())) tracker.count("opened", 1);
+        long profit = result.profit() + (featherPaid ? Math.round(result.feather()) : 0);
+        if (!tracker.count("profit", profit)) return;
+        tracker.count("opened", 1);
+        featherPaid |= result.feather() > 0;
     }
 }
