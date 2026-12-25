@@ -91,6 +91,10 @@ burrow, Maxor's crystals are announced in a subtitle and not in chat, and `tab:`
 Not compared again, because the mods are not in `sources/`: the Kuudra and Ichor Pool texts from Athen and IQ, and
 `contacts.tsv`.
 
+The looks branch (PR 1479) and the fixes in PRs 1480 and 1483 had no wrong game text. The new rule that tells a Bazaar page
+from other "X ➜ Y" menus was replayed over our recordings: each Bazaar page there keeps its type, and none of the Stats,
+Tasks and Bestiary pages takes it. Two playtest checks still quoted old words of our own cards (Fossil, Rare crops); corrected.
+
 ## Lessons
 
 - A menu can arrive over two ticks. Ask `MenuChanged.contentsArrived()`, which capture now holds back until it is whole.
