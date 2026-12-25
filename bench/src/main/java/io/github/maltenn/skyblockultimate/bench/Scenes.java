@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
@@ -72,6 +73,8 @@ final class Scenes {
     private final SkyblockItem[] slots = new SkyblockItem[SLOTS];
     private final ValuePublisher<SkyblockItem> held;
     Vec3 feet = new Vec3(.5, 70, .5);
+    /** The block under the crosshair, or {@code null}. */
+    TargetBlock target;
     boolean counted;
 
     private Scenes(ReplayHarness game, long[] millis, Painter painter, Map<String, Bench.Cost> table) {
@@ -92,6 +95,14 @@ final class Scenes {
 
             @Override public Optional<Look> look() {
                 return Optional.of(new Look(0, 0));
+            }
+
+            @Override public boolean targetAvailable() {
+                return target != null;
+            }
+
+            @Override public Optional<TargetBlock> target() {
+                return Optional.ofNullable(target);
             }
         });
         game.services().setParticles(new Particles() {
@@ -129,7 +140,7 @@ final class Scenes {
 
     /**
      * Plays what holds for whole groups of features: every guide along the ground, what a player adds
-     * himself, every island and every line of chat.
+     * himself, moments of one room or season, every island and every line of chat.
      */
     static void tour(ReplayHarness game, long[] millis, Painter painter, Map<String, Bench.Cost> table) {
         var scenes = new Scenes(game, millis, painter, table);
@@ -139,6 +150,7 @@ final class Scenes {
         // The chat of the tour ends hunts for good, so the guides come first.
         new GuideScenes(scenes).play();
         new PlayScenes(scenes).play();
+        new MomentScenes(scenes).play();
         new TourScenes(scenes).play();
     }
 
