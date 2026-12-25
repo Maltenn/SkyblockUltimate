@@ -273,6 +273,21 @@ class CollectionLogTest {
     }
 
     @Test
+    void aDamagedPinDoesNotCostTheLog() {
+        var book = new CollectionBook();
+        book.record("f7/NECRON_HANDLE", 1, 1000, 1);
+        book.pin("f7/NECRON_HANDLE");
+        String saved = book.save();
+        for (String pins : new String[] {"[null, {}, \"f7/NECRON_HANDLE\"]", "\"f7/NECRON_HANDLE\"", "null"}) {
+            String damaged = saved.replace("[\"f7/NECRON_HANDLE\"]", pins);
+            assertFalse(damaged.equals(saved));
+            var copy = CollectionBook.load(damaged).orElseThrow();
+            assertEquals(1, copy.filled());
+            assertEquals(pins.startsWith("[") ? 1 : 0, copy.pins().size());
+        }
+    }
+
+    @Test
     void namesMatchAcrossTheirSpellings() {
         var catalog = CollectionCatalog.bundled();
         assertFalse(catalog.find("Enchanted Book (Smite VI)", "").isEmpty());

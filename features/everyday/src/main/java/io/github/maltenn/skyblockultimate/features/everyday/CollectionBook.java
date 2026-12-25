@@ -153,7 +153,14 @@ final class CollectionBook {
                             o.get("f").getAsLong(), o.get("l").getAsLong(), o.get("w").getAsString()));
                 }
             }
-            if (root.has("pins")) root.getAsJsonArray("pins").forEach(e -> book.pins.add(e.getAsString()));
+            // A pin is only a wish. A damaged one must not cost the drops above.
+            if (root.get("pins") instanceof com.google.gson.JsonArray saved) {
+                for (var e : saved) {
+                    if (book.pins.size() < MAX_PINS && e instanceof com.google.gson.JsonPrimitive pin && pin.isString()) {
+                        book.pins.add(pin.getAsString());
+                    }
+                }
+            }
             return Optional.of(book);
         } catch (RuntimeException e) {
             return Optional.empty();
