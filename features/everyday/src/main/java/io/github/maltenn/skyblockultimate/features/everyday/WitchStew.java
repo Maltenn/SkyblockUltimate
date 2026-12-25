@@ -37,7 +37,7 @@ public final class WitchStew implements Feature {
     private static final String ID = "everyday.witch_stew";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> MARKS = Setting.toggle(ID + ".marks", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 8, 1, 30);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 8, 1, 30).onlyIf(PANEL);
     /** The sack feature's own setting: how long a sack reading counts as exact. */
     private static final Setting<Long> STALE_HOURS = Setting.wholeNumber("items.sack_contents.stale_hours", 24, 1, 720);
 

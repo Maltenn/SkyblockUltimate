@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -17,9 +19,6 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
 record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
-    private static final int LEVEL = 0x80FFAC42;
-    private static final int SHORT = 0x805397FF;
-    private static final int READY = 0x8056DF94;
 
     Element hover(Entry entry) {
         String title = "Plot " + entry.name();
@@ -92,9 +91,9 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
 
     Optional<SlotDecoration> mark(Entry entry) {
         OptionalInt tint = !settings.get(PlotCosts.TINT) ? OptionalInt.empty() : switch (entry.status()) {
-            case LOCKED_LEVEL -> color(settings.get(PlotCosts.COLOR_LEVEL), LEVEL);
-            case LOCKED_COMPOST -> color(settings.get(PlotCosts.COLOR_COMPOST), SHORT);
-            case READY -> color(settings.get(PlotCosts.COLOR_READY), READY);
+            case LOCKED_LEVEL -> color(PlotCosts.COLOR_LEVEL);
+            case LOCKED_COMPOST -> color(PlotCosts.COLOR_COMPOST);
+            case READY -> color(PlotCosts.COLOR_READY);
             default -> OptionalInt.empty();
         };
         Optional<String> text = entry.cost().flatMap(cost -> switch (settings.get(PlotCosts.SLOT_TEXT)) {
@@ -106,13 +105,8 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
                 : Optional.of(new SlotDecoration(text, 0xFFFFFF, tint));
     }
 
-    private static OptionalInt color(String raw, int fallback) {
-        String hex = raw.strip();
-        if (hex.length() == 6) hex = "80" + hex;
-        if (hex.length() != 8 || !hex.chars().allMatch(c -> Character.digit(c, 16) >= 0)) {
-            return OptionalInt.of(fallback);
-        }
-        return OptionalInt.of(Integer.parseUnsignedInt(hex, 16));
+    private OptionalInt color(Setting<String> key) {
+        return OptionalInt.of(ColorCode.of(settings.get(key), key, 0x80));
     }
 
     record Tips(List<TooltipLine> normal, List<TooltipLine> shift) {}

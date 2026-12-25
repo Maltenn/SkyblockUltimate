@@ -33,8 +33,8 @@ public final class Summons implements Feature {
     public static final Setting<Boolean> DEATH_ALERT = Setting.toggle(PREFIX + "death_alert", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 16, 4, 64);
     public static final Setting<Boolean> SOUL_LABELS = Setting.toggle(PREFIX + "soul_labels", true);
-    public static final Setting<String> SOUL_TEXTURES = Setting.text(PREFIX + "soul_textures", "");
-    public static final Setting<Boolean> SOUL_GUESS = Setting.toggle(PREFIX + "soul_guess", true).more();
+    public static final Setting<String> SOUL_TEXTURES = Setting.text(PREFIX + "soul_textures", "").onlyIf(SOUL_LABELS);
+    public static final Setting<Boolean> SOUL_GUESS = Setting.toggle(PREFIX + "soul_guess", true).more().onlyIf(SOUL_LABELS);
     public static final Setting<Boolean> COMPACT_CHAT = Setting.toggle(PREFIX + "compact_chat", false);
     public static final Setting<Boolean> HIDE_TAGS = Setting.toggle(PREFIX + "hide_tags", false).more();
     public static final Setting<Boolean> SHORT_TAGS = Setting.toggle(PREFIX + "short_tags", false).more();
@@ -85,6 +85,9 @@ public final class Summons implements Feature {
         mobs = context.service(Mobs.class);
         context.own(mobs.need());
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0x55FF55, Tone.SUCCESS);
+        shapes.meaning(0xFFAA00, Tone.WARNING);
+        shapes.meaning(0xFF5555, Tone.DANGER);
         Values values = context.service(Values.class);
         skinSeen = SKIN_SEEN.of(values);
         publish = publishers(context, values);
@@ -171,24 +174,35 @@ public final class Summons implements Feature {
             if (tags != null) tags.refresh();
         }
         List<Shape> draw = new ArrayList<>();
+        List<Shape.Label> words = new ArrayList<>();
         if (!live.isEmpty() && settings.get(OUTLINE)) {
             for (NameTag tag : mobs.nameTags()) {
                 if (draw.size() >= 16) break;
                 if (!own.containsKey(tag.id())) continue;
                 Summon s = live.stream().filter(it -> it.tagId() == tag.id()).findFirst().orElseThrow();
-                body(tag, event.mobs()).ifPresent(box -> draw.add(new Shape.Outline(box, switch (s.tone()) {
-                    case SUCCESS -> 0xff55ff55;
-                    case WARNING -> 0xffffaa00;
-                    default -> 0xffff5555;
-                }, false, false)));
+                int color = color(s.tone());
+                body(tag, event.mobs()).ifPresent(box -> {
+                    draw.add(new Shape.Outline(box, color, false, false));
+                    if (s.tone() != Tone.SUCCESS) {
+                        words.add(Shape.Label.over(box, s.tone() == Tone.WARNING ? "Hurt" : "Nearly dead", color));
+                    }
+                });
             }
         }
         for (var soul : labels) draw.add(new Shape.Label(soul.position().add(0, 2.5, 0),
                 soul.label(), 0xff55ffff, false, false));
-        shapes.set(draw);
+        shapes.set(draw, words);
         for (var gone : read.gone()) departed(gone, now);
         publish.run();
         for (Summon summon : live) check(summon);
+    }
+
+    static int color(Tone tone) {
+        return switch (tone) {
+            case SUCCESS -> 0xff55ff55;
+            case WARNING -> 0xffffaa00;
+            default -> 0xffff5555;
+        };
     }
 
     /** Follows deaths nearby, which name a soul, and the souls themselves. */

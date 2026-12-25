@@ -465,6 +465,11 @@ public final class ShardGoals implements Feature, ModCommands.Command {
             }
             case "clear" -> {
                 int count = book.goals().size();
+                if (!rest.isEmpty() && !rest.equalsIgnoreCase("confirm")) {
+                    throw new IllegalArgumentException("That removes every goal. For one: /sbu shard remove " + rest);
+                }
+                if (count > 0 && rest.isEmpty()) return "This deletes " + (count == 1 ? "your 1 goal" : "all " + count + " goals")
+                        + ". To do it: /sbu shard clear confirm";
                 book.clear();
                 save();
                 refresh(false);

@@ -18,7 +18,7 @@ import java.util.*;
 public final class MineshaftMarks implements Feature {
     private static final String PREFIX = "mining.mineshaft_marks.";
     public static final Setting<Boolean> CORPSES = Setting.toggle(PREFIX + "corpses", true);
-    public static final Setting<String> LOOTED = Setting.choice(PREFIX + "looted", "dim", "dim", "show", "hide");
+    public static final Setting<String> LOOTED = Setting.choice(PREFIX + "looted", "dim", "dim", "show", "hide").onlyIf(CORPSES);
     public static final Setting<Boolean> WALLS = Setting.toggle(PREFIX + "through_walls", true);
     public static final Setting<Boolean> EXIT = Setting.toggle(PREFIX + "exit", true);
     public static final Setting<Boolean> LADDER = Setting.toggle(PREFIX + "ladder", true);

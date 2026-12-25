@@ -1081,7 +1081,7 @@ All keys start with `everyday.weather.`.
 | `types` | `thunderstorm,tropical_rain,blizzard` | Comma-separated wanted ids. Can include `rain` and `clear`. |
 | `start_alert`, `start_minutes` | off, 2 | Warn before a forecast start on any island (0–30 minutes). |
 | `alert_learned` | off | Include learned starts in warnings. |
-| `started_alert`, `title` | on, off | Local start line and optional title. |
+| `started_alert`, `title` | on, off | Local start line, or a small notice instead with `title`. |
 | `end_alert`, `end_minutes` | off, 1 | Warn before local weather ends (0–10 minutes). |
 | `ended_alert` | off | Line on an observed end. |
 | `sound`, `chat` | off, off | Ping for upcoming and observed starts, optionally repeat lines in local chat. |
@@ -1702,7 +1702,7 @@ ago and how often. For each: **Volume** (muted, 10, 25, 50% or normal), **Pitch*
 heard, since Hypixel uses one sound for many things) and **Where** (everywhere, or the island you heard it on).
 Delete puts a sound back. New takes a sound's name, such as `entity.bat.ambient`.
 
-`/sbu mute list` names what is turned down, `/sbu mute reset` restores everything. **Edit** at **Sounds turned down**
+`/sbu mute list` names what is turned down, `/sbu mute reset confirm` restores everything. **Edit** at **Sounds turned down**
 in the settings opens the same list without the sounds just heard. Up to 60 are kept.
 
 Our own features still hear a muted sound, so muting never breaks an alert, a timer or a puzzle helper. Menu clicks
@@ -2864,7 +2864,8 @@ empty. A name on both lists stays silent. These settings gate the title, sound a
 local line together. Rules still receive every drop.
 
 - `title_text` defaults to `{name}{doubled_text}`. The title lasts three seconds. Pets and CRAZY RARE
-  or higher ring a bell. Other announced drops ping.
+  or higher ring a bell. Other announced drops ping. If the collection log shows its banner for the same
+  drop, the banner stands alone. Items on `always` and your own `title_text` still get the title.
 - Turn on `line` (off by default) for a local message. Its `line_text` starts as
   `{name}{count_text}{doubled_text} · #{total}{ls_text}{value_text} · {gap_text}`.
   Hover for lifetime quantity, lootshared quantity, first date, shortest and average
@@ -3236,7 +3237,7 @@ Use `/sbu nav list` to see the order. Until the list is your own, commands start
 An empty island list clears that filter. Try `/sbu nav add equipment minecraft:iron_chestplate equipment Equipment`
 and raise `max_buttons` to 15. Use a SkyBlock item ID or `minecraft:` ID. Commands take one word
 or `warp <destination>` here. For other arguments use the editor.
-`/sbu nav share` gives a clickable copy link. Use `/sbu nav import clipboard` or
+`/sbu nav share` gives a clickable copy link. Use `/sbu nav import` or
 `/sbu nav import <string>` to replace the list. Commands that give items away, write in chat or change a party, guild or
 co-op are left out and named, as with command keys. Still review the commands
 with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact JSON.
@@ -3386,11 +3387,8 @@ default on. `speed_always` (default off) keeps the card up for speed alone, so t
 empty. Hiding a row leaves values and alerts available. Set `speed_cap` to 0 for automatic
 or 1–1000 to override.
 
-- With [Low air](combat-fishing.md#low-air) enabled, it handles warnings instead of the
-  fixed alert below. `measured_air` defaults on and uses its estimate in the oxygen row
+- [Low air](combat-fishing.md#low-air) is the one warning for air. `measured_air` defaults on and uses its estimate in the oxygen row
   when available. The percentage and tenths values still report vanilla supply.
-- `air_alert` and `air_sound` default on. At `air_alert_seconds` (1–15, default 3) or less underwater,
-  a 1.5-second title and optional ping fire once. Refill completely to re-arm.
 - `vitality_alert_percent` defaults to 0 (off). Set 1–99 for a title at or below that percentage.
   It re-arms after recovery to ten percentage points above the threshold or withdrawal of the reading.
 
@@ -3400,7 +3398,7 @@ All keys use `extra_stats.` and clear off SkyBlock. Use `speed` when available a
 the limit. `air_percent` includes full air while `air_tenths` disappears at full air above water.
 `vitality_percent` requires a reading. `absorption` is zero without a bonus and absent in the Rift.
 
-The warnings fire `low_air` (`tenths`) and `vitality_low` (`percent`, `vitality`, `max`).
+While Low air is off, `low_air` (`tenths`) still fires once at 3 seconds left, for own rules. The warning fires `vitality_low` (`percent`, `vitality`, `max`).
 `absorption_gained` (`amount`) fires on a transition from zero to a positive estimate.
 
 ### Not verified yet
@@ -3990,7 +3988,7 @@ Use `/sbu radial list` to see ids and skipped entries. With eight slots full, fr
 
 Quote multiword commands. Omit the island list to clear a filter. `/sbu radial reset` restores
 defaults. Click the reply to `/sbu radial share` to copy an `sbu-radial1:` code (Base64 JSON).
-`/sbu radial import clipboard` or `/sbu radial import <code>` replaces the wheel after validation.
+`/sbu radial import` or `/sbu radial import <code>` replaces the wheel after validation.
 Invalid codes leave it alone. Invalid entries and commands flagged by Command keys are named and skipped.
 
 `everyday.radial_count` counts slices offered here, even when closed. `everyday.radial_used` fires

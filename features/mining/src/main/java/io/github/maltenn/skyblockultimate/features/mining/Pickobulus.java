@@ -22,9 +22,9 @@ public final class Pickobulus implements Feature {
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<String> ON_COOLDOWN = Setting.choice(ID + ".on_cooldown", "dim", "dim", "hide", "show");
-    public static final Setting<Long> OPACITY = Setting.wholeNumber(ID + ".opacity", 80, 20, 100);
-    public static final Setting<Long> MAX_BOXES = Setting.wholeNumber(ID + ".max_boxes", 120, 20, 216);
-    public static final Setting<Boolean> MATERIALS = Setting.toggle(ID + ".materials", true);
+    public static final Setting<Long> OPACITY = Setting.wholeNumber(ID + ".opacity", 80, 20, 100).onlyIf(OUTLINE);
+    public static final Setting<Long> MAX_BOXES = Setting.wholeNumber(ID + ".max_boxes", 120, 20, 216).onlyIf(OUTLINE);
+    public static final Setting<Boolean> MATERIALS = Setting.toggle(ID + ".materials", true).onlyIf(HUD);
 
     public static final ValueKey<Long> BLOCKS = ValueKey.of(ID + "_blocks", Long.class);
     public static final ValueKey<Boolean> READY = ValueKey.of(ID + "_ready", Boolean.class);

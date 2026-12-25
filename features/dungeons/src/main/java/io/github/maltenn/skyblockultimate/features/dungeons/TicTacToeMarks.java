@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.TicTacToeSolv
 
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
@@ -21,6 +22,7 @@ final class TicTacToeMarks {
 
     TicTacToeMarks(FeatureContext context, Settings settings) {
         handle = context.own(context.service(WorldShapes.class).add(List.of()));
+        handle.meaning(0x55FF55, Tone.SUCCESS);
         this.settings = settings;
     }
 

@@ -64,7 +64,7 @@ public final class HollowsShare {
                 ? "x: " + x + ", y: " + y + ", z: " + z + " | " + place.name
                 : place.name + ": " + x + ", " + y + ", " + z);
         boolean repeat = line.equals(last);
-        String label = repeat ? "Same as last share: Hypixel may refuse it" : place.name + " · Enter writes the coordinates · " + channel;
+        String label = repeat ? "Same as last share: Hypixel may refuse it" : place.name + " · Enter fills it in · " + channel;
         return Optional.of(new Offer(new Hint(label, repeat ? Tone.WARNING : Tone.SUCCESS, Optional.of(line)),
                 place.name, channel));
     }

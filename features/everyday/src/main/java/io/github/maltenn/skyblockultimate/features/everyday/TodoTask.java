@@ -12,7 +12,7 @@ record TodoTask(String id, String label, String reset, int hour, int hours, int 
 
     TodoTask {
         id = lower(id);
-        if (!id.matches("[a-z0-9_]{1,24}")) throw new IllegalArgumentException("The short name takes 1 to 24 small letters, digits or _");
+        if (!id.matches("[a-z0-9_]{1,24}")) throw new IllegalArgumentException("The short name takes 1 to 24 letters, digits or _");
         label = clean(label).replaceAll("§.?","").strip();
         if (label.isEmpty() || label.length() > 40 || label.chars().anyMatch(Character::isISOControl))
             throw new IllegalArgumentException("The text takes 1 to 40 characters");

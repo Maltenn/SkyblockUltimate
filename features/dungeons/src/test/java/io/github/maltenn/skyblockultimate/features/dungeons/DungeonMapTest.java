@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import static io.github.maltenn.skyblockultimate.features.dungeons.MapColors.*;
 
 import static org.junit.jupiter.api.Assertions.*;
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.*;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -81,6 +82,21 @@ class DungeonMapTest {
         assertTrue(values.get(DungeonMap.CARD).isPresent());
         assertEquals(1L, values.get(DungeonMap.CLEARED).orElseThrow());
         assertEquals(1, events.size());
+    }
+
+    @Test void roomSignsFollowSafeColorsAtOnce() {
+        picture = f.tile(2, 66).picture(1);
+        game.ticks(100);
+        int decodes = feature.decodes;
+        assertFalse(values.get(DungeonMap.CARD).orElseThrow().toString().contains("#"));
+        var safe = values.publish(Comfort.SAFE_COLORS);
+        safe.set(true);
+        game.ticks(5);
+        assertTrue(values.get(DungeonMap.CARD).orElseThrow().toString().contains("#"));
+        assertEquals(decodes, feature.decodes, "the map is not read again");
+        safe.set(false);
+        game.ticks(5);
+        assertFalse(values.get(DungeonMap.CARD).orElseThrow().toString().contains("#"));
     }
 
     @Test void discoveredNamesRefreshWithoutDecodingOrRevealingUnopenedTiles() {

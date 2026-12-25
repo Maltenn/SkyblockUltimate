@@ -22,9 +22,9 @@ import java.time.InstantSource;
 public final class FeverEffects implements Feature {
     private static final String PREFIX = "garden.fever_fx.";
     public static final Setting<Boolean> GLOW = Setting.toggle(PREFIX + "glow", true);
-    public static final Setting<Long> STRENGTH = Setting.wholeNumber(PREFIX + "strength", 25, 5, 60);
+    public static final Setting<Long> STRENGTH = Setting.wholeNumber(PREFIX + "strength", 25, 5, 60).onlyIf(GLOW);
     public static final Setting<Boolean> CROPS = Setting.toggle(PREFIX + "crops", true);
-    public static final Setting<Long> AMOUNT = Setting.wholeNumber(PREFIX + "amount", 12, 4, 24);
+    public static final Setting<Long> AMOUNT = Setting.wholeNumber(PREFIX + "amount", 12, 4, 24).onlyIf(CROPS);
     public static final Setting<String> SOUND = Setting.text(PREFIX + "sound", "game:minecraft:block.amethyst_block.chime 50%");
     static final ValueKey<Boolean> ACTIVE = ValueKey.of("garden.fever_fx_active", Boolean.class);
     static final ValueKey<Boolean> AVAILABLE = ValueKey.of("garden.fever_fx_available", Boolean.class);

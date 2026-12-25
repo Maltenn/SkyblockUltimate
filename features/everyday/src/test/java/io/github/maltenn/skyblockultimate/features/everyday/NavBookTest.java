@@ -70,7 +70,10 @@ class NavBookTest {
             String said = assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", wrong, KeyShare::risk), wrong).getMessage();
             assertTrue(said.contains("/sbu nav "), said);
         }
-        assertEquals("", NavCommand.run(saved, "reset", KeyShare::risk).saved());
+        String kept = saved;
+        assertThrows(IllegalArgumentException.class, () -> NavCommand.run(kept, "reset pets", KeyShare::risk));
+        assertNull(NavCommand.run(saved, "reset", KeyShare::risk).saved(), "asks first");
+        assertEquals("", NavCommand.run(saved, "Reset confirm", KeyShare::risk).saved());
     }
 
     @Test

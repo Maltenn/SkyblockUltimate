@@ -66,6 +66,8 @@ final class FarTerrainCostTest {
             // For the frames a second: as fast as the graphics card goes.
             c.options.enableVsync().set(false);
             c.options.framerateLimit().set(net.minecraft.client.Options.UNLIMITED_FRAMERATE_CUTOFF);
+            // After a minute without a key the game draws 30 frames a second, and in this test nobody presses one.
+            c.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
         });
         command("gamemode spectator @a");
         command("time set noon");
@@ -152,7 +154,15 @@ final class FarTerrainCostTest {
         say("distance %d: drawn looking at four sides: %s, without %s, again %s", distance, Arrays.toString(draw), Arrays.toString(offDraw),
                 Arrays.toString(again));
         // Says something only on a real graphics card: here the picture is drawn by the processor.
-        say("distance %d: %d frames a second looking north, %d without remembered ground", distance, frames, offFrames);
+        enable(false);
+        context.waitTicks(60);
+        int offAgain = frames();
+        enable(true);
+        context.waitTicks(60);
+        int onAgain = frames();
+        // When "without it again" is far from "without", something else slowed the game: the numbers say nothing then.
+        say("distance %d: %d frames a second, %d without remembered ground, %d without it again, %d with it again; window in front: %s",
+                distance, frames, offFrames, offAgain, onAgain, client(Minecraft::isWindowActive));
         for (String line : sodium()) say("distance %d: %s", distance, line);
         check.accept("ground is in view at " + distance + ", " + shown, shown > 4 * distance * distance * 3 / 4);
     }
@@ -350,11 +360,19 @@ final class FarTerrainCostTest {
         return new long[] {visible, sections, vertices};
     }
 
-    /** The game counts its frames once a second. */
+    /** The mean of three seconds to each side. */
     private int frames() {
+        int sum = 0;
+        for (int side = 0; side < 4; side++) {
+            look(180 + 90 * side);
+            context.waitTicks(30);
+            for (int i = 0; i < 3; i++) {
+                context.waitTicks(22);
+                sum += client(Minecraft::getFps);
+            }
+        }
         look(180);
-        context.waitTicks(50);
-        return client(Minecraft::getFps);
+        return sum / 12;
     }
 
     /** Nothing with Sodium, which has its own lists: see {@link #sodium}. */

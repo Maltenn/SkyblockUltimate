@@ -133,8 +133,11 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
                 return history();
             }
             case "clear" -> {
-                if (!rest.isEmpty()) throw new IllegalArgumentException("That removes every alert. For one: /sbu alert remove " + rest);
+                boolean sure = rest.equalsIgnoreCase("confirm");
+                if (!rest.isEmpty() && !sure) throw new IllegalArgumentException("That removes every alert. For one: /sbu alert remove " + rest);
                 int count = list.size();
+                if (count > 0 && !sure) return "This deletes " + (count == 1 ? "your 1 alert" : "all " + count + " alerts")
+                        + ". To do it: /sbu alert clear confirm";
                 settings.set(LIST, "");
                 return count == 0 ? HELP : "Removed " + count + (count == 1 ? " alert" : " alerts");
             }

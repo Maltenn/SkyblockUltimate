@@ -43,6 +43,25 @@ I would give it a title and use `×`. In `#numbers`: facts in a row as columns o
 | `#hotbar` Hotbar (extra) | Should the hotbar match? | Today, Slab, Blocks, Rail, Corners, Fade | **Slab** (Classic: Today) | Same block as the cards, one bright slot | Small to medium |
 | `#warp` Warping (extra) | Something better than the black screen? | Today, Block wipe, Doors, Big name, Postcard | **Block wipe** | One motion in the colour of where you go | Medium; it must never make a warp longer |
 
+## Small questions from the pass over every card (2026-12-25)
+
+These came up while every card, menu and panel was checked in all three looks (PR #1479). They are not on the page.
+"Now" is what the mod does today; nothing changes until Marc picks.
+
+| Question | Now | Other choice | I would take |
+| --- | --- | --- | --- |
+| Whole minutes and hours | `6m 0s`, `1h 0m` | `6m`, `1h` | **Other**: shorter, and nothing is lost |
+| Fight timers | `1m 23s` | `1:23` | **Now**: one form everywhere |
+| Crop milestones panel | XP per hour and time on each line | Only the time; XP per hour while hovering | **Other**: half the numbers |
+| Heart of the Mountain and Forest panels | Next cost and the way to max | Only the next cost; the rest while hovering | **Other** |
+| A panel with more lines than room | `+4 more · scroll` | Fewer lines, no scrolling | **Now** |
+| Event reminder card | One line | Name and time on two lines | **Now** |
+| Lite: chest and pause menu | Indigo, beside grey game screens | Grey like the game | See `#lite2` above |
+| Death screen | Hotbar and crosshair stay | Both hidden | **Other** |
+| Names in the world | The game's font | Our font | **Other**, in Overhaul only |
+| Beams | As bright as the game's | Softer | **Other** |
+| You on our maps | A dot | A dot that shows where you look | **Other** |
+
 ## What was checked
 
 - Every button and slider on the page was pressed by a script in Overhaul, Lite and Classic, with no page errors.

@@ -24,11 +24,27 @@ public interface WorldShapes {
         default void visibleTarget(Tone tone) {}
 
         /**
+         * Says what a fixed colour of this group means. It is drawn as it is; only with the player's colour-blind
+         * safe colours does the tone's colour take its place, with the same alpha. For good, soon and bad, not for a
+         * colour that names a thing. A colour the player picked in a setting is another one and stays.
+         * @param rgb the colour, {@code RRGGBB}; an alpha is ignored
+         */
+        default void meaning(int rgb, Tone tone) {}
+
+        /**
          * For a group that follows mobs or players: no waypoint look the player picks shows it through walls.
          */
         default void living() {}
 
         /** Replaces the group's shapes; an empty list hides it. */
         void set(List<? extends Shape> shapes);
+
+        /**
+         * As {@link #set(List)}, with words that are drawn only with the player's colour-blind safe colours. For
+         * marks that nothing but their colour tells apart.
+         */
+        default void set(List<? extends Shape> shapes, List<Shape.Label> words) {
+            set(shapes);
+        }
     }
 }

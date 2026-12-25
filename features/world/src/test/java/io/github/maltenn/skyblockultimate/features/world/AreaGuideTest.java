@@ -104,7 +104,7 @@ class AreaGuideTest {
         feet = null;
         assertEquals("Position unknown, try again", error("forest"));
         settings.set(Setting.toggle("world.guide_line.enabled", true), false);
-        assertEquals("Turn on Guide line first: /sbu settings guide line", error("forest"));
+        assertEquals("Turn on My own guide line first: /sbu settings my own guide line", error("forest"));
     }
 
     @Test

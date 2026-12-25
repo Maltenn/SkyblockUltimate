@@ -105,7 +105,9 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         page.onClose(this::onClose);
         page.setHudEditor(() -> {
             memory = page.memory();
-            Minecraft.getInstance().gui.setScreen(new HudEditorScreen(host));
+            String asked = page.query();
+            Minecraft.getInstance().gui.setScreen(new HudEditorScreen(host,
+                    () -> new SettingsScreen(kernel, host, asked, extra)));
         });
         page.setTour(() -> Minecraft.getInstance().gui.setScreen(new WelcomeScreen(host, this)));
         if (sounds != null) page.setSounds(() -> {

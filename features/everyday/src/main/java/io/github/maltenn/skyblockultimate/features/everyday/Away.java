@@ -17,7 +17,7 @@ public final class Away implements Feature {
     private static final AcrossWarps<AwayBook> BOOKS = new AcrossWarps<>(AwayBook::new);
     static final Setting<Boolean> ENABLED = Setting.toggle("everyday.away.enabled", true);
     public static final Setting<Boolean> LINE = Setting.toggle("everyday.away.line", true);
-    public static final Setting<Long> MINIMUM = Setting.wholeNumber("everyday.away.min_seconds", 30, 5, 600);
+    public static final Setting<Long> MINIMUM = Setting.wholeNumber("everyday.away.min_seconds", 30, 5, 600).onlyIf(LINE);
     public static final Setting<Boolean> RETRY = Setting.toggle("everyday.away.retry_line", false);
 
     static final ValueKey<String> KIND = ValueKey.of("away.kind", String.class);

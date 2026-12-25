@@ -55,7 +55,7 @@ public final class FireFreeze implements Feature {
     public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    public static final Setting<Boolean> HUB_LABELS = Setting.toggle(PREFIX + "hub_labels", false).more();
+    public static final Setting<Boolean> HUB_LABELS = Setting.toggle(PREFIX + "hub_labels", false).more().onlyIf(LABELS);
     public static final Setting<Double> DELAY_SECONDS = Setting.number(PREFIX + "delay_seconds", 5, 1, 10);
     public static final Setting<Double> FREEZE_SECONDS = Setting.number(PREFIX + "freeze_seconds", 10, 1, 30);
     public static final Setting<Double> RADIUS = Setting.number(PREFIX + "radius", 5, 2, 10);
@@ -66,8 +66,8 @@ public final class FireFreeze implements Feature {
     public static final Setting<Boolean> AGAIN_ALERT = Setting.toggle(PREFIX + "again_alert", true).more();
     public static final Setting<String> IMMUNE = Setting.text(PREFIX + "immune", "Manticore");
     public static final Setting<Boolean> PROFESSOR = Setting.toggle(PREFIX + "professor", true);
-    public static final Setting<Double> PROFESSOR_SECONDS = Setting.number(PREFIX + "professor_seconds", 3, 0, 15);
-    public static final Setting<Boolean> PROFESSOR_ALERT = Setting.toggle(PREFIX + "professor_alert", true);
+    public static final Setting<Double> PROFESSOR_SECONDS = Setting.number(PREFIX + "professor_seconds", 3, 0, 15).onlyIf(PROFESSOR);
+    public static final Setting<Boolean> PROFESSOR_ALERT = Setting.toggle(PREFIX + "professor_alert", true).onlyIf(PROFESSOR);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
 

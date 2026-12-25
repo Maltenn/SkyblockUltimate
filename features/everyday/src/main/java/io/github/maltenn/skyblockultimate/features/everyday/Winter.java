@@ -33,11 +33,11 @@ public final class Winter implements Feature {
     private static final String ID = "everyday.winter";
     private static final String LABEL = "Island closes in";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    public static final Setting<Long> CLOSE_CARD_MINUTES = Setting.wholeNumber(ID + ".close_card_minutes", 30, 0, 120);
+    public static final Setting<Long> CLOSE_CARD_MINUTES = Setting.wholeNumber(ID + ".close_card_minutes", 30, 0, 120).onlyIf(HUD);
     public static final Setting<Boolean> CLOSE_ALERT = Setting.toggle(ID + ".close_alert", true);
     public static final Setting<Long> CLOSE_ALERT_MINUTES = Setting.wholeNumber(ID + ".close_alert_minutes", 5, 1, 60);
     public static final Setting<Boolean> REINDRAKE_ALERT = Setting.toggle(ID + ".reindrake_alert", true);
-    public static final Setting<Boolean> OWN_ALERT = Setting.toggle(ID + ".reindrake_own", false);
+    public static final Setting<Boolean> OWN_ALERT = Setting.toggle(ID + ".reindrake_own", false).onlyIf(REINDRAKE_ALERT);
     public static final Setting<Long> REINDRAKE_SECONDS = Setting.wholeNumber(ID + ".reindrake_seconds", 90, 15, 600);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
     public static final Setting<Boolean> DEFENSE_CARD = Setting.toggle(ID + ".defense_card", true);

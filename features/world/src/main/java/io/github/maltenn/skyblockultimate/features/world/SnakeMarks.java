@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,11 +8,15 @@ import java.util.List;
 final class SnakeMarks {
     private record Mark(SnakeChain snake, int revision, SnakeChain.State state, boolean enclosed,
                         boolean aim, boolean mine, boolean soon) {}
+    private static final int SOON = 0xFFFFA040;
     static final int HEAD_MILLIS = 200, TAIL_MILLIS = 300;
     private final WorldShapes.Handle handle;
     private List<Mark> drawn = List.of();
 
-    SnakeMarks(WorldShapes.Handle handle) { this.handle = handle; }
+    SnakeMarks(WorldShapes.Handle handle) {
+        this.handle = handle;
+        handle.meaning(SOON, Tone.WARNING);
+    }
 
     void update(List<SnakeChain> nearby, long limit, boolean aim, boolean mine, long now, long median) {
         var next = new ArrayList<Mark>();
@@ -24,6 +29,8 @@ final class SnakeMarks {
         if (next.equals(drawn)) return;
         drawn = next;
         var shapes = new ArrayList<Shape>();
+        // Only the first snake has its words beside it. The colour alone says how the others are.
+        var words = new ArrayList<Shape.Label>();
         for (Mark m : drawn) {
             var s = m.snake;
             boolean calm = s.calm();
@@ -33,15 +40,18 @@ final class SnakeMarks {
                 if (i == 0) head(shapes, s, color, aimed);
                 else if (!tail || i < s.size() - 1) outline(shapes, s.cells.get(i).point(), color);
             }
-            if (tail) tail(shapes, s, m.soon ? 0xFFFFA040 : color);
-            if (m != drawn.getFirst()) continue;
+            if (tail) tail(shapes, s, m.soon ? SOON : color);
+            if (m != drawn.getFirst()) {
+                label(words, s.head(), s.label());
+                continue;
+            }
             if (tail) label(shapes, s.tail(), m.soon ? "Break · switch soon" : "Break · " + s.size() + " left");
             if (!tail || (m.aim && s.size() > 1)) {
                 String text = s.seenOnly ? "Snake head" : s.enclosed ? s.label() : calm ? "Calm" : m.aim ? "Aim pungi" : s.label();
                 label(shapes, s.head(), text);
             }
         }
-        handle.set(shapes);
+        handle.set(shapes, words);
     }
 
     /** The new head slides out of the block behind it. */
@@ -67,7 +77,7 @@ final class SnakeMarks {
         out.add(new Shape.Outline(cube(p), color, false, false));
     }
 
-    private static void label(List<Shape> out, Vec3 p, String text) {
+    private static void label(List<? super Shape.Label> out, Vec3 p, String text) {
         out.add(new Shape.Label(p.add(.5, 1.3, .5), text, 0xFFFFFFFF, false, false));
     }
 }

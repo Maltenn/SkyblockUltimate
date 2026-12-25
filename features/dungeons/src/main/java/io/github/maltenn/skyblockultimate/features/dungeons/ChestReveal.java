@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.InstantSource;
@@ -28,7 +29,7 @@ public final class ChestReveal implements Feature {
     public static final Setting<Boolean> BEDROCK = Setting.toggle(PREFIX + "bedrock", true);
     public static final Setting<Boolean> CROESUS = Setting.toggle(PREFIX + "croesus", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
-    public static final Setting<Long> SOUND_VALUE = Setting.wholeNumber(PREFIX + "sound_value", 5_000_000, 0, 10_000_000_000L);
+    public static final Setting<Long> SOUND_VALUE = Setting.wholeNumber(PREFIX + "sound_value", 5_000_000, 0, 10_000_000_000L).onlyIf(SOUND);
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("dungeon.chest_reveal_active", Boolean.class);
 
     private record Reward(String id, String name, int count) {}
@@ -43,6 +44,7 @@ public final class ChestReveal implements Feature {
     private Settings settings;
     private InstantSource clock;
     private SlotOverlays overlays;
+    private Values values;
     private ValuePublisher<Boolean> active;
     private LinkedHashSet<ChestKey> seen;
     private Menu shown;
@@ -61,7 +63,7 @@ public final class ChestReveal implements Feature {
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         overlays = context.service(SlotOverlays.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         active = context.own(values.publish(ACTIVE));
         seen = HISTORY.of(values);
         context.own(() -> {
@@ -244,7 +246,8 @@ public final class ChestReveal implements Feature {
         if (picture == null) return Optional.empty();
         return switch (picture.turn().phase(Math.max(now, clock.millis()))) {
             case COVER -> cover;
-            case FLASH -> picture.flash();
+            // Without flashes the cover stays until the item itself is shown.
+            case FLASH -> Comfort.noFlashes(values) ? cover : picture.flash();
             case REAL -> Optional.empty();
         };
     }

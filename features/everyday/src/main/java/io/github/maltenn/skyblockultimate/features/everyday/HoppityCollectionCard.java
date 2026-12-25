@@ -67,7 +67,7 @@ record HoppityCollectionCard(Element compact, Element details) {
         if (year.crushedChocolate > 0) rows.add(Ui.row("Crushed", amount(year.crushedChocolate)));
         if (year.multiplier > 0) rows.add(Ui.row("Multiplier", String.format(Locale.ROOT, "+%.3f", year.multiplier)));
         long capped = book.capped(cap);
-        if (book.counted() > 0) rows.add(Ui.hint(capped + " found " + cap + " times · " + (book.counted() - capped) + " to go"));
+        if (book.counted() > 0) rows.add(Ui.hint(capped + " with all " + cap + " copies · " + (book.counted() - capped) + " still gain"));
         var seen = new java.util.EnumMap<Rarity, Integer>(Rarity.class);
         long unknown = 0;
         for (var rabbit : book.rabbits.values()) {

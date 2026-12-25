@@ -275,7 +275,7 @@ public final class CustomLook implements Feature, ModCommands.Command {
     static List<Span> parse(String text) {
         if (text.contains("&k") || text.contains("&K")) throw new IllegalArgumentException("&k is not allowed in a name");
         var spans = ColorCodes.parse(text);
-        if (spans.isEmpty()) throw new IllegalArgumentException("Write a name after name, for example name &bBlade");
+        if (spans.isEmpty()) throw new IllegalArgumentException("Write the name, for example /sbu look name &bBlade");
         return spans.stream().map(s -> new Span(s.text(), s.rgb(), s.bold(), s.italic(), s.underline(), s.strike())).toList();
     }
 }

@@ -24,7 +24,7 @@ record ShardGoalGameTest(ClientGameTestContext context, TestSingleplayerContext 
                 chat("Profile ID: 00000000-0000-0000-0000-000000000001");
             });
             context.waitTicks(5);
-            context.runOnClient(c -> mod.services().modCommands().run("shard clear"));
+            context.runOnClient(c -> mod.services().modCommands().run("shard clear confirm"));
             var chest = new SimpleContainer(54);
             chest.setItem(13, SbuClientGameTest.skyblockItem(Items.PLAYER_HEAD, "ATTRIBUTE_SHARD", "Cinderbat Shard"));
             SbuClientGameTest.open(context, world, chest, 6, "Hunting Box");
@@ -47,7 +47,7 @@ record ShardGoalGameTest(ClientGameTestContext context, TestSingleplayerContext 
             check.accept("goal key takes the goal away", list().startsWith("No shard goals"));
         } finally {
             context.runOnClient(c -> {
-                mod.services().modCommands().run("shard clear");
+                mod.services().modCommands().run("shard clear confirm");
                 mod.session().accept(previous);
             });
             world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());

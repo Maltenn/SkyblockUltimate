@@ -283,6 +283,13 @@ Read the last one before picking up anything the other side started.
   `public static final` settings, and defaults that follow the quiet rules: [docs/settings-search.md](docs/settings-search.md).
   `SettingsWordsTest` and `FirstHoursTest` check it; `:bench:firstHours` and `-PsbuFirst` show what a new player meets.
 
+- **Easy to use (#1375, 2026-12-25):** every name, description, command, card and alert was read as a player would, twice.
+  The words to use are the list in [settings-search.md](docs/settings-search.md): American spelling, the same word for the same thing,
+  units after a comma, an error says what to type. A new `/sbu` word also goes into `core/command/CommandTable`, or `CommandTableTest` stops
+  the build. A setting that needs another one says so with `onlyIf`, a color is `Setting.color`, a merged setting moves in `SettingMoves`.
+  Two features that hear of one event speak once through the experimental `OneVoice`. Marks that mean something by color use
+  `shapes.meaning(...)`: one switch makes them color-blind safe. Rules: [accessibility.md](docs/accessibility.md).
+
 - **Feature commands (#502, 2026-12-22):** a feature adds its own `/sbu <word>` through the experimental `api.command.ModCommands`
   (`/sbu timer`, `/sbu route`); do not add new feature words to `SbuCommands`. `/sbu pause [minutes|off]` is built in. Slot marks and
   these commands have a one-minute game test: `:platform:runClientGameTest -PsbuSlots`.

@@ -28,7 +28,7 @@ import java.util.Set;
 public final class PetItemFit implements Feature {
     private static final String ID = "items.pet_item_fit";
     public static final Setting<Boolean> MARKS = Setting.toggle(ID + ".marks", true);
-    public static final Setting<Boolean> EVERY = Setting.toggle(ID + ".every", false);
+    public static final Setting<Boolean> EVERY = Setting.toggle(ID + ".every", false).onlyIf(MARKS);
     public static final Setting<Boolean> MISSING = Setting.toggle(ID + ".missing", true);
 
     private static final Optional<SlotDecoration> MARK = Optional.of(SlotDecoration.corner("!", TooltipLine.YELLOW));

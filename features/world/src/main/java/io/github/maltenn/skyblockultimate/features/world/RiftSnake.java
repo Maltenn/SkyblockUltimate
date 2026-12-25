@@ -23,7 +23,7 @@ public final class RiftSnake implements Feature {
     public static final Setting<Boolean> CLEARED_LINE = Setting.toggle(PREFIX + "cleared_line", true);
     public static final Setting<Boolean> MOVING_LINE = Setting.toggle(PREFIX + "moving_line", false);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 24, 8, 32);
-    public static final Setting<Long> MAX_SNAKES = Setting.wholeNumber(PREFIX + "max_snakes", 3, 1, 6);
+    public static final Setting<Long> MAX_SNAKES = Setting.wholeNumber(PREFIX + "max_snakes", 3, 1, 6).onlyIf(MARKS);
 
     static final ValueKey<Long> COUNT = ValueKey.of("world.snake_count", Long.class);
     static final ValueKey<Long> BLOCKS = ValueKey.of("world.snake_blocks", Long.class);

@@ -237,7 +237,7 @@ on “Safe”, which means no threat detected by the active readers.
 Server block changes update the warning immediately using the last known feet position.
 All four corners of the player's footprint count, one to five blocks down. The **unverified**
 terracotta order is green (1), lime (2), yellow (3), orange (4), pink (5), red (6).
-The title repeats at most once a second unless the level rises. Levels 5 and 6 say “Move!”.
+The title repeats at most once a second unless the level rises. Levels 5 and 6 say “Move!”, 3 and 4 “Floor breaks soon”.
 Outlines mark the tops of up to 64 nearby tiles within six blocks vertically so you can see
 where to step. They never show through walls. Tiles expire after 60 seconds or beyond 48 blocks.
 
@@ -887,7 +887,8 @@ Four sources update the Protector values. The latest signal wins during the buil
 
 At imminent, chat shows **End Stone Protector rising · North-east · 74 blocks** with coordinates
 on hover. Distance is horizontal. Missing distance is omitted. With an unknown spot nothing is
-said, since the game already announces the rise. The temporary waypoint lasts from imminent through the fight.
+said, since the game already announces the rise. With this line on, Area bosses leaves out its own
+"End Stone Protector soon". The temporary waypoint lasts from imminent through the fight.
 
 Your Zealot kills since joining this lobby or the last DOWN estimate your contribution.
 The card caps the count at 100, uses sidebar HP with the body as fallback and shows your
@@ -1237,7 +1238,7 @@ and platform change. All alerts are local and nothing is sent to the server.
 On the Crimson Isle, a spawn line opens a ten-second claim at your feet. A wither spawn sound
 within three seconds and 24 blocks can refine the spot. Sound alone never announces a spawn.
 Each new Vanquisher within 12 blocks takes the closest open claim, so two lines can account for
-two mobs. Yours gets a title, sound and local chat tip. If the mob never appears, the tip and
+two mobs. Yours gets a title and a sound. If the mob never appears, both and the
 count still apply and the spot is approximate. Other Vanquishers get a nearby alert and a ping.
 
 Only bodies in the current read get an outline and a short health label, both hidden by walls.
@@ -1271,8 +1272,9 @@ Turning it off also turns off received-share alerts here.
 
 #### Settings
 
-Under `combat.vanquisher`, the feature and `title`, `sound`, `chat`, `nearby_alert`, `party_alert`,
-`outline`, `labels`, `share`, `share_others`, `kills_since` and `hud` default on. Empty `color`
+Under `combat.vanquisher`, the feature and `title`, `sound`, `nearby_alert`, `party_alert`,
+`outline`, `labels`, `share`, `share_others`, `kills_since` and `hud` default on. `chat` (off)
+adds a chat message for yours with the way to share it, which the Share card shows anyway. Empty `color`
 keeps the default pink for yours. Use RRGGBB or AARRGGBB to change it. The case-insensitive
 `token` takes 2–8 characters without spaces and falls back to `!vq`. Enable `share_server`
 to append the server ID when known. It defaults off. `share_channel` is where the Share key sends:
@@ -3275,13 +3277,13 @@ Belt and reforge checks and a per-species editor remain open. Diana hatch links 
 second of samples it estimates time from air lost over up to six seconds, including ticks
 when Respiration saved a breath. The estimate rounds up to whole seconds. A title, a short bell and
 one line in the fishing tracker’s place warn at four seconds by default. The title is there because
-drowning starts within seconds and Extra Stats, which had one, steps back for this warning. The line clears on
+drowning starts within seconds. `fishing.air.sound` (on) rings the bell. This is the only warning for air:
+the one of Extra Stats is gone and its saved settings move here. The line clears on
 surfacing, recovery or loss of the reading. A refill restarts measurement and reaching 80%
 rearms the bell. Water Breathing, Conduit Power, creative and spectator silence the warning.
 
 Joining, warping or respawning low gives a fresh baseline without a bell. The dive latch
-survives warps. Extra Stats yields its fixed warning to Low air and can show the measured
-time. No game text, equipment guesses or server requests are involved.
+survives warps. Extra Stats can show the measured time. No game text, equipment guesses or server requests are involved.
 
 ### Rare sea creatures (`features/fishing`, feature `fishing.sea_creatures`)
 
@@ -3632,8 +3634,8 @@ disappearing and whether area weapons end every track within the three-second gr
 - The session and species panels recognize the same 89 species. The session tracker uses
   ten groups of common messages and one key per rare. Double Hook counts twice.
 - Trophy fish (`TROPHY FISH! You caught Lavahorse SILVER!`): counted per fish and tier, per profile
-  (tracker `trophy_fish`); a title for the first catch of any fish in any tier ("New: Moldfin GOLD")
-  and for every Diamond (setting `fishing.tracker.trophy_alerts`).
+  (tracker `trophy_fish`). The notice for a new fish or tier belongs to Trophy Fish
+  (`fishing.trophy_collection.catch_alert`).
 - Values `fishing.caught_session`, `fishing.caught_per_hour`, `fishing.since_rare`,
   `fishing.last_rare`, `fishing.trophy_total`, `fishing.trophy_last`, `fishing.active`; trigger
   `fishing.trophy` (`fish`, `tier`, `first`).
@@ -3842,7 +3844,7 @@ Never synced also prompts a visit. `catch_line` defaults to `count` for running 
 `compact` hides duplicate Bronze lines without losing catches, `silver` Silver ones too, and `off` leaves chat alone.
 The line keeps its own colours. Hold the mouse over the count for all four tiers, the fillet and how to catch it.
 
-`fishing.tracker.gold_alerts` (off) announces every Gold, not only a new tier or a Diamond.
+`fishing.trophy_collection.gold_alert` (off) announces every Gold, not only a new tier or a Diamond.
 
 `odger` (on) marks Odger with a beam and the distance while you carry fish to fillet and have had no bobber out and no
 lava rod in hand for 30 seconds. His place is from SkyHanni-REPO, not checked live.
@@ -6505,7 +6507,8 @@ Under `world.diana_mobs.`, `hud` is on while holding a spade or for ten minutes 
 `hud_always` (off) keeps the card visible throughout the ritual in the Hub. `scope` defaults to
 `term` and also accepts `session` or `profile`. `rows` defaults to 5 (1–12). `percent`, `since_time`
 and `gate_by_griffin` are on. Turning the gate off counts all digs for every rare.
-`warn_factor` defaults to 2 (0–10, zero disables warnings). `streak_line` (on) shows a local
+`warn_factor` defaults to 2 (0–10, zero disables warnings). `streak_line` (off, because Diana rare
+mobs announces the find) shows a local
 result for three seconds. `sound` (off) pings only for back-to-back finds.
 
 ### Values and triggers
@@ -7894,7 +7897,7 @@ the [commission route](mining.md#commission-route-362) to its first stop, the gi
   veins, relics and Enigma Souls then draw no line, as their marks already show the direction.
 - An incomplete way is only used when it saves at least 16 blocks and ends closer than 60% of the straight
   distance. Otherwise it could lead you into a dead end.
-- `/sbu paths` says how many blocks of path you know here. `/sbu paths forget` deletes this island's,
+- `/sbu paths` says how many blocks of path you know here. `/sbu paths clear` deletes this island's,
   on disk too. Off, nothing is learned and every line is straight, but the files stay. Ready-made paths are
   not yours: they are never counted, saved or forgotten.
 - **Your own ground wins** where both lead there: a ready-made stretch counts as a quarter longer, and changing
@@ -8587,7 +8590,7 @@ The check runs on known islands including Private Island, except `dungeon`, `dun
 ### Settings and rules
 
 Under `fishing.ready_check.`, `enabled`, `bait_sack`, `rod_liquid`, `trophy`, `wasted_speed`,
-`wrong_tool` and `chat` default on, `bait` and `armor` off. Set `armor_pieces` to 1–4 (default 3).
+`wrong_tool` default on, `bait`, `armor` and `chat` (the notice again as a chat message) off. Set `armor_pieces` to 1–4 (default 3).
 `armor_extra` accepts comma-separated id prefixes (default `FROZEN_BLAZE_,EMBER_`,
 blank for none). `tool_tenths` defaults to 20 (5–100), `idle_minutes` to 10 (1–120).
 `sound` accepts warning, ping, bell or none (default).

@@ -26,7 +26,7 @@ public final class DianaGear implements Feature {
     public static final Setting<Boolean> SOURCES = Setting.toggle(PREFIX + "sources", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", false);
     public static final Setting<Boolean> ALWAYS = Setting.toggle(PREFIX + "always", false);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 9);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 9).onlyIf(PANEL);
     public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "value", "value", "gain", "price");
     public static final Setting<Long> MAX = Setting.wholeNumber(PREFIX + "max_price", 0, 0, 1000000);
     public static final Setting<String> HIDE = Setting.text(PREFIX + "hide", "");
@@ -424,6 +424,7 @@ public final class DianaGear implements Feature {
         if (note.isEmpty() && helmet != null && !helmet.id().equals("EMPTY") && !book.owns("CROWN_OF_GREED")
                 && !helmet.id().equals("UNKNOWN") && !hide.contains("CROWN_OF_GREED") && (helmet.mf() == null || helmet.tracking() == null))
             note = "Crown of Greed not ranked: your helmet's bonus is unknown";
+        boolean npc = ctx.service(Prices.class).valuation() == Valuation.NPC;
         var steps = blade.steps(plan.rows().stream().noneMatch(r -> r.id().equals("ENCHANTMENT_LOOTING_7")),
                 this::price);
         panel = DianaGearCard.panel(plan, math, settings.get(ROWS).intValue(), age, List.of(note, rules.hint(),

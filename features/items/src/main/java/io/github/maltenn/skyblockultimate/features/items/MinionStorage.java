@@ -57,8 +57,8 @@ public final class MinionStorage implements Feature {
     public static final Setting<Boolean> FULL_ALERT = Setting.toggle(PREFIX + "full_alert", false);
 
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", false);
-    public static final Setting<Boolean> LABEL_NAME = Setting.toggle(PREFIX + "label_name", false).more();
-    public static final Setting<Long> LABEL_RANGE = Setting.wholeNumber(PREFIX + "label_range", 24, 4, 48).more();
+    public static final Setting<Boolean> LABEL_NAME = Setting.toggle(PREFIX + "label_name", false).more().onlyIf(LABELS);
+    public static final Setting<Long> LABEL_RANGE = Setting.wholeNumber(PREFIX + "label_range", 24, 4, 48).more().onlyIf(LABELS);
 
     static final ValueKey<Double> XP = ValueKey.of("items.minion_storage_xp", Double.class);
     /** With the table's share, so apart from what was learned: a rule on the learned XP never fires on a guess. */

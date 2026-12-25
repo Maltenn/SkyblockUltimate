@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import static io.github.maltenn.skyblockultimate.features.dungeons.TerminalColor.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import java.util.List;
@@ -27,6 +28,11 @@ class TerminalColorTest extends ColorReplay {
         assertEquals(GREEN, overlay(10));
         assertEquals(DARK, overlay(12));
         assertTrue(overlay(13).isEmpty());
+        var safe = values.publish(Comfort.SAFE_COLORS);
+        safe.set(true);
+        assertEquals("▶", overlay(10).orElseThrow().text().orElseThrow());
+        assertEquals("✖", overlay(12).orElseThrow().text().orElseThrow());
+        safe.set(false);
         assertEquals("light_blue", values.get(TARGET).orElseThrow());
         assertEquals(2L, values.get(LEFT).orElseThrow());
         assertEquals(2L, values.get(TOTAL).orElseThrow());

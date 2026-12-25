@@ -39,7 +39,7 @@ public final class GeorgeSale implements Feature {
     private static final String PREFIX = "items.george.";
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 6, 1, 12);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 6, 1, 12).onlyIf(PANEL);
     public static final Setting<Long> MIN_GAIN_PERCENT = Setting.wholeNumber(PREFIX + "min_gain_percent", 5, 0, 50);
     public static final Setting<Boolean> SHOW_UNKNOWN = Setting.toggle(PREFIX + "show_unknown", false);
     public static final Setting<Boolean> EXTRAS = Setting.toggle(PREFIX + "extras", true);

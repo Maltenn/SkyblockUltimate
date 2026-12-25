@@ -26,11 +26,11 @@ public final class HoppityEggs implements Feature {
     public static final Setting<Boolean> LOCATOR = Setting.toggle(PREFIX + "locator", true);
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Boolean> WARN = Setting.toggle(PREFIX + "warn", true);
-    public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 3, 1, 15).main();
-    public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", false).more();
+    public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 3, 1, 15).main().onlyIf(WARN);
+    public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", false).more().onlyIf(WARN);
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
-    public static final Setting<Long> MARKER_RANGE = Setting.wholeNumber(PREFIX + "marker_range", 48, 16, 128);
+    public static final Setting<Long> MARKER_RANGE = Setting.wholeNumber(PREFIX + "marker_range", 48, 16, 128).onlyIf(MARKERS);
     public static final Setting<Boolean> SHARED = Setting.toggle(PREFIX + "shared", true);
     public static final Setting<Boolean> ALL_OUT = Setting.toggle(PREFIX + "all_out", false).more();
     public static final Setting<String> ISLANDS = Setting.text(PREFIX + "islands",

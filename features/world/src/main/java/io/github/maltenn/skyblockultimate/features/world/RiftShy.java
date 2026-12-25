@@ -36,7 +36,7 @@ public final class RiftShy implements Feature {
     private static final String PREFIX = "world.rift_shy.";
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 8, 3, 16);
     public static final Setting<Boolean> FACING_ONLY = Setting.toggle(PREFIX + "facing_only", true);
-    public static final Setting<Long> FACING_DEGREES = Setting.wholeNumber(PREFIX + "facing_degrees", 40, 10, 90);
+    public static final Setting<Long> FACING_DEGREES = Setting.wholeNumber(PREFIX + "facing_degrees", 40, 10, 90).onlyIf(FACING_ONLY);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
@@ -151,7 +151,8 @@ public final class RiftShy implements Feature {
         var next = cues.stream().map(c -> new Mark(c.id(), c.box(), c.facing())).toList();
         if (next.equals(marked)) return;
         marked = next;
-        shapes.set(marked.stream().map(m -> new Shape.Outline(m.box(), m.facing() ? RED : AMBER, false, false)).toList());
+        shapes.set(marked.stream().map(m -> new Shape.Outline(m.box(), m.facing() ? RED : AMBER, false, false)).toList(),
+                marked.stream().filter(Mark::facing).map(m -> Shape.Label.over(m.box(), "Sees you", RED | 0xFF000000)).toList());
     }
 
     private void change(Map<String, Object> fields) {

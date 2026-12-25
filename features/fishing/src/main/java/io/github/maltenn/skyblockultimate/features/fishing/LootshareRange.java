@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -52,8 +53,8 @@ public final class LootshareRange implements Feature {
     public static final Setting<String> CREATURES = Setting.text(PREFIX + "creatures", "").more();
     public static final Setting<Boolean> HELPER = Setting.toggle(PREFIX + "helper", false);
     public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
-    public static final Setting<Long> RINGS = Setting.wholeNumber(PREFIX + "rings", 1, 1, 3);
-    public static final Setting<Boolean> EDGE_LABEL = Setting.toggle(PREFIX + "edge_label", true).more();
+    public static final Setting<Long> RINGS = Setting.wholeNumber(PREFIX + "rings", 1, 1, 3).onlyIf(RING);
+    public static final Setting<Boolean> EDGE_LABEL = Setting.toggle(PREFIX + "edge_label", true).more().onlyIf(RING);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> LEFT_ALERT = Setting.toggle(PREFIX + "left_alert", true);
     public static final Setting<Boolean> MISSED_ALERT = Setting.toggle(PREFIX + "missed_alert", false).more();
@@ -61,9 +62,9 @@ public final class LootshareRange implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Long> CONFIRM_SECONDS = Setting.wholeNumber(PREFIX + "confirm_seconds", 5, 1, 15);
     public static final Setting<Long> FORGET_MINUTES = Setting.wholeNumber(PREFIX + "forget_minutes", 6, 1, 15);
-    public static final Setting<String> COLOR_INSIDE = Setting.text(PREFIX + "color_inside", "");
-    public static final Setting<String> COLOR_EDGE = Setting.text(PREFIX + "color_edge", "");
-    public static final Setting<String> COLOR_OUTSIDE = Setting.text(PREFIX + "color_outside", "");
+    public static final Setting<String> COLOR_INSIDE = Setting.color(PREFIX + "color_inside", "FF9ECE6A");
+    public static final Setting<String> COLOR_EDGE = Setting.color(PREFIX + "color_edge", "FFE0AF68");
+    public static final Setting<String> COLOR_OUTSIDE = Setting.color(PREFIX + "color_outside", "99C0CAF5");
 
     public static final ValueKey<String> TARGET = ValueKey.of("fishing.lootshare_target", String.class);
     public static final ValueKey<Double> DISTANCE = ValueKey.of("fishing.lootshare_distance", Double.class);
@@ -230,9 +231,9 @@ public final class LootshareRange implements Feature {
 
     private void refresh() {
         radius = settings.get(RADIUS);
-        green = color(settings.get(COLOR_INSIDE), 0xFF9ECE6A);
-        amber = color(settings.get(COLOR_EDGE), 0xFFE0AF68);
-        outside = color(settings.get(COLOR_OUTSIDE), 0x99C0CAF5);
+        green = ColorCode.of(settings.get(COLOR_INSIDE), COLOR_INSIDE);
+        amber = ColorCode.of(settings.get(COLOR_EDGE), COLOR_EDGE);
+        outside = ColorCode.of(settings.get(COLOR_OUTSIDE), COLOR_OUTSIDE);
         book.confirmSeconds(settings.get(CONFIRM_SECONDS));
         Instant now = clock.instant();
         if (lastRead == null || !now.isBefore(lastRead.plusSeconds(10))) {
@@ -325,13 +326,6 @@ public final class LootshareRange implements Feature {
         }
         triggers.fire(Id.of("fishing.lootshare_called"), Map.of("in_range", covered,
                 "distance", s == null ? -1.0 : s.distance(), "name", name));
-    }
-
-    private static int color(String value, int fallback) {
-        String hex = value.strip();
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        if (!hex.matches("(?:[a-fA-F0-9]{6}|[a-fA-F0-9]{8})")) return fallback;
-        return Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
     }
 
     private record Circle(int id, Vec3 centre, double radius, boolean inside, int argb, List<Shape.Line> lines) {}

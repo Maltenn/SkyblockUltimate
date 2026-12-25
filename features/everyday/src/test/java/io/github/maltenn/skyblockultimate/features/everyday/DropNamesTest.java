@@ -42,6 +42,8 @@ class DropNamesTest {
         chat("You are playing on profile: Apple");
         chat("Profile ID: 00000000-0000-0000-0000-000000000001");
         game.kernel().settings().set(CollectionLog.SOUND, "none");
+        // Its banner would stand for the notice that is tested here.
+        game.kernel().settings().set(CollectionLog.BANNER, "off");
     }
 
     @AfterEach
@@ -242,6 +244,7 @@ class DropNamesTest {
         chat("WOW! [MVP+] River_7 found a Necron Dye #7!");
         assertTrue(drops.isEmpty(), "nobody knows yet who you are");
         game.kernel().events().post(new MobsUpdated(List.of(), "River_7"));
+        game.ticks(1);
         assertEquals(List.of("Necron Dye"), drops.stream().map(d -> d.get("item")).toList());
         assertTrue(game.alerts().contains("title Necron Dye"));
         chat("SUPER WOW! [MVP+] River_7 lootshared an Iceberg Dye!");

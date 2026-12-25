@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -24,9 +25,9 @@ public final class LavaView implements Feature {
     private static final String PREFIX = "fishing.lava_view.";
     public static final Setting<String> WHEN = Setting.choice(PREFIX + "when", "rod", "island", "rod");
     public static final Setting<Boolean> SEE = Setting.toggle(PREFIX + "see", true);
-    public static final Setting<Long> OPACITY = Setting.wholeNumber(PREFIX + "opacity", 45, 10, 100);
-    public static final Setting<String> TINT = Setting.choice(PREFIX + "tint", "ember", "ember", "red", "blue", "water");
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
+    public static final Setting<Long> OPACITY = Setting.wholeNumber(PREFIX + "opacity", 45, 10, 100).onlyIf(SEE);
+    public static final Setting<String> TINT = Setting.choice(PREFIX + "tint", "ember", "ember", "red", "blue", "water").onlyIf(SEE);
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "");
     public static final Setting<Boolean> FOG = Setting.toggle(PREFIX + "fog", true);
 
     static final ValueKey<Boolean> ACTIVE = ValueKey.of("fishing.lava_view_active", Boolean.class);
@@ -85,10 +86,8 @@ public final class LavaView implements Feature {
 
     /** The own colour, or the choice while that is empty or half typed. */
     private String tint() {
-        String hex = settings.get(COLOR).strip().toLowerCase(Locale.ROOT);
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        if (hex.matches("[0-9a-f]{8}")) hex = hex.substring(2);
-        return hex.matches("[0-9a-f]{6}") ? "#" + hex : settings.get(TINT);
+        var own = ColorCode.parse(settings.get(COLOR));
+        return own.isPresent() ? String.format(Locale.ROOT, "#%06x", own.getAsInt() & 0xFFFFFF) : settings.get(TINT);
     }
 
     private void publishStatus() {
