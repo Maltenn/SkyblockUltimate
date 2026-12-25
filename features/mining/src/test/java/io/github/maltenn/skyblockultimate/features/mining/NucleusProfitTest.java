@@ -228,7 +228,7 @@ class NucleusProfitTest {
 
     @Test
     void whatBalDropsCountsWithTheRuns() {
-        replay.prices().bazaar("ATTRIBUTE_SHARD_DEEP_TECHNIQUE;1", 90_000, 80_000).lowestBin("BAL;4", 9_000_000);
+        replay.prices().bazaar("SHARD_BAL", 90_000, 80_000).lowestBin("BAL;4", 9_000_000);
         loot("Pickonimbus 2000");
         long run = values.get(NucleusProfit.PROFIT).orElseThrow();
         chat("You caught x2 Bal Shards!");
