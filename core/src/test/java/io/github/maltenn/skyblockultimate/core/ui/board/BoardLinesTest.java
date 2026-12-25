@@ -137,6 +137,11 @@ class BoardLinesTest {
         assertTrue(store.get(LINES).contains("+Vault;-Bank"), store.get(LINES));
         list.remove("Vault");
         assertEquals("Bank={skyblock.bank:short}", store.get(ADDED));
-        assertFalse(store.get(LINES).contains("Vault"));
+        assertEquals("-Bank", store.get(LINES), "no line is moved any more: the server's order counts again");
+        assertThrows(IllegalArgumentException.class, () -> list.add(java.util.Map.of("pick", "Bank", "name", "", "text", "hi")),
+                "the line that is there stays");
+        assertThrows(IllegalArgumentException.class, () -> list.set("Bank", "text", "{My Bank}"));
+        assertEquals("Bank={skyblock.bank:short}", store.get(ADDED));
+        assertEquals("Ok={skyblock.bank}", BoardExtras.parse("Bad={My Bank};Ok={skyblock.bank}").save());
     }
 }

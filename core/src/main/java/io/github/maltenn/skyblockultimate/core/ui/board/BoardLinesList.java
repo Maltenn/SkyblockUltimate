@@ -89,7 +89,9 @@ public final class BoardLinesList implements EditList {
         String pick = values.getOrDefault("pick", "");
         String name = values.getOrDefault("name", "").strip();
         String text = values.getOrDefault("text", "");
-        var next = extras().with(name.isEmpty() ? pick : name, text.isBlank() ? BoardExtras.READY.getOrDefault(pick, "") : text);
+        var before = extras();
+        var next = before.with(name.isEmpty() ? pick : name, text.isBlank() ? BoardExtras.READY.getOrDefault(pick, "") : text);
+        if (next.lines().size() == before.lines().size()) throw new IllegalArgumentException("There is a line of that name already");
         settings.set(added, next.save());
         return next.lines().keySet().stream().reduce((first, last) -> last).orElseThrow();
     }
@@ -152,6 +154,9 @@ public final class BoardLinesList implements EditList {
         shown.remove(id);
         var moved = new java.util.HashSet<>(now.moved());
         moved.remove(id);
-        settings.set(setting, new BoardLines(shown, now.ordered(), moved).save());
+        // Without a line the player moved the server's order counts again, and only what is hidden needs keeping.
+        boolean ordered = now.ordered() && (now.moved().isEmpty() || !moved.isEmpty());
+        if (!ordered) shown.values().removeIf(on -> on);
+        settings.set(setting, new BoardLines(shown, ordered, moved).save());
     }
 }

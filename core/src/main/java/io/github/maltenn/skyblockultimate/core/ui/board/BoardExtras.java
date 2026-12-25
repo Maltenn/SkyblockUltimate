@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.ui.board;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.ui.EditList.Option;
 import io.github.maltenn.skyblockultimate.core.custom.Template;
 import java.util.ArrayList;
@@ -61,12 +62,25 @@ public record BoardExtras(Map<String, Template> lines) {
             int at = entry.indexOf('=');
             if (at < 1 || lines.size() >= MOST) continue;
             try {
-                lines.put(entry.substring(0, at).strip(), Template.parse(entry.substring(at + 1)));
+                lines.put(entry.substring(0, at).strip(), template(entry.substring(at + 1)));
             } catch (IllegalArgumentException unreadable) {
                 // The rest still shows.
             }
         }
         return lines.isEmpty() ? NONE : new BoardExtras(lines);
+    }
+
+    /** A text whose values can exist: a name no value can have would be an error with every look at the scoreboard. */
+    private static Template template(String text) {
+        var template = Template.parse(text);
+        for (String name : template.names()) {
+            try {
+                Id.of(name);
+            } catch (IllegalArgumentException wrong) {
+                throw new IllegalArgumentException("There is no value " + name + ", names look like skyblock.bank");
+            }
+        }
+        return template;
     }
 
     public String save() {
@@ -86,7 +100,7 @@ public record BoardExtras(Map<String, Template> lines) {
             throw new IllegalArgumentException("At most " + MOST + " lines of your own");
         }
         var next = new LinkedHashMap<>(lines);
-        next.put(word, Template.parse(text.replace(';', ',').strip()));
+        next.put(word, template(text.replace(';', ',').strip()));
         return new BoardExtras(next);
     }
 
