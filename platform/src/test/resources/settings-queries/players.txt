@@ -1,0 +1,212 @@
+# what players of other mods call it, over all areas
+croesus overlay > dungeons.croesus
+croesus chest highlight > dungeons.croesus
+better leap overlay > dungeons.leap
+spirit leap overlay > dungeons.leap
+door highlight wither > dungeons.door_keys
+blood camp helper > dungeons.blood
+blood camp > dungeons.blood
+watcher timer > dungeons.blood
+mimic message > dungeons.special
+prince killed > dungeons.special
+dungeon waypoints > dungeons.room_marks
+bonzo mask timer > dungeons.invincibility
+invincibility timer > dungeons.invincibility
+dragon priority > dungeons.m7_dragons
+term sim > dungeons.term_practice
+starred mob esp > dungeons.starred
+livid solver > dungeons.livid
+trivia solver > dungeons.quiz
+three wierdos > dungeons.weirdos
+teleport maze solver > dungeons.teleport_maze
+water solver > dungeons.water_board
+ice path solver > dungeons.silverfish
+score calculator > dungeons.score
+270 score message > dungeons.score
+dungon map > dungeons.map
+catacomb map > dungeons.map
+party finder stats > dungeons.party_finder
+dungeon profit > dungeons.chest_profit
+slayer boss timer > combat.slayer_best
+eman laser timer > combat.void_laser
+eman heads > combat.void_heads
+inferno demonlord dagger > combat.blaze_daggers
+attunement > combat.blaze_daggers
+vampire slayer helper > combat.vampire
+twinclaws > combat.vampire
+steak at vampire > combat.vampire
+dmg numbers > combat.damage
+damage splash > combat.damage
+kuudra waypoints > combat.kuudra_spots
+pearl waypoints > combat.kuudra_spots
+kuudra chest value > combat.kuudra_profit
+fresh tools timer > combat.kuudra_fresh
+zealot counter > combat.zealots
+special zealot > combat.zealots
+ghost counter > combat.ghosts
+vanq alert > combat.vanquisher
+golem alert > combat.end_protector
+etherwarp overlay > combat.etherwarp
+flare timer > combat.deployables
+power orb timer > combat.deployables
+summoning souls > combat.summons
+rag axe > combat.ragnarock
+trevor solver > combat.trevor
+pelt > combat.trevor
+pest esp > garden.pest_finder
+pest cooldown > garden.pests
+pest timer > garden.pests
+jacob contest > garden.contest
+jacobs contest timer > garden.contest
+best crop time > garden.best_crop
+crop speed > garden.bps
+money per hour farming > garden.farming
+lock mouse > garden.mouse_lock
+sensitivity farming > garden.mouse_lock
+yaw pitch display > garden.look
+spray timer > garden.sprays
+farming fortune display > garden.fortune
+elite farming weight > garden.weight
+plot borders > garden.plots
+commision tracker > mining.commissions
+gemstone tracker > mining.gem_profit
+cold overlay > mining.cold
+corpse waypoints > mining.mineshaft_marks
+drill fuel > items.fuel_bar
+mineshaft pity counter > mining.mineshaft
+pickaxe cooldown > mining.ability
+pickobulus cooldown > mining.ability
+crystal hollows waypoints > mining.hollows_locations
+king yolkar > mining.dailies
+trophy fish counter > fishing.trophy_collection
+sea creature tracker > fishing.species
+sea creature warning > fishing.sea_creatures
+thunder alert > fishing.sea_creatures
+hide other bobbers > performance.fishing
+fishing timer > fishing.barn_timer
+hook alert > fishing.bite
+!!! when fish > fishing.bite
+chat hider > everyday.chat_filter
+spam filter > everyday.chat_filter
+custom scoreboard > appearance.game_ui
+hide scoreboard numbers > appearance.game_ui
+custom tab list > appearance.game_ui
+mana bar > appearance.chat
+item rarity > items.rarity_background
+lowest bin > items.price_tooltips
+bin price in lore > items.price_tooltips
+neu inventory buttons > everyday.quicknav
+inventory buttons > everyday.quicknav
+slot binding > items.slot_lock
+lock items > items.slot_lock
+storage overlay > items.storage
+sell protection > items.protection
+salvage protect > items.protection
+missing talismans > items.accessories
+talisman > items.accessories
+/pv > everyday.profile
+profile veiwer > everyday.profile
+enchant parsing > items.enchant_lore
+experimentation table solver > items.superpairs
+pet display > everyday.pet
+pet overlay > everyday.pet
+cookie timer > items.cookie_bits
+booster cookie > items.cookie_bits
+god pot timer > everyday.effects
+bz flip > items.bazaar_flip
+outbid > everyday.auctions
+warp shortcuts > everyday.warp_alias
+full bright > performance.night_vision
+hide fire overlay > performance.fire
+hide lightning > performance.clutter
+boost fps > performance.limits
+small items in hand > performance.held_item
+viewmodel > performance.held_item
+hide potion effects > performance.status_icons
+zoom key > everyday.zoom
+f5 > everyday.camera_views
+burrow helper > world.diana_burrows
+inq sharing > world.diana_share
+griffin pet warning > everyday.griffin_check
+egg waypoints > world.hoppity_eggs
+chocolate egg timer > world.hoppity_eggs
+hoppity calls > world.hoppity_call
+fairy souls waypoints > world.fairy_souls
+enigma > world.enigma_souls
+montezuma > world.rift_guide
+effigy waypoints > world.rift_effigies
+tab list widgets > everyday.tab_widgets
+event timer > everyday.event_timers
+dark auction timer > everyday.event_timers
+ping display > everyday.connection
+fishing bobber particles > fishing.clutter
+tree cooldown > foraging.throwing_axe
+galatea mobs > foraging.critters
+hunting tracker > foraging.shards
+discord rpc > social.discord
+change hud position > appearance.style
+move hud > appearance.style
+edit gui locations > appearance.style
+dark mode > appearance.style
+crit chat > combat.damage
+skill level display > everyday.skill_tracker
+farming xp > everyday.skill_tracker
+purse > everyday.coin_tracker
+coins hour > everyday.coin_tracker
+item pickup log > everyday.pickup_log
+quiver > everyday.quiver
+arrow count > everyday.quiver
+coop chat > everyday.chat_channel
+rare drop title > everyday.chat_alerts
+rng meter > dungeons.rng_meter
+compact chat > everyday.chat_compact
+slayer timer > combat.slayer_best
+comm tracker > mining.commissions
+inq > world.diana_rare
+pets xp > items.pet_xp
+hide chat > everyday.chat_filter
+where are my minions full > items.minion_storage
+make chat bigger > appearance.chat
+chat bigger > appearance.chat
+make tooltips smaller > items.gui_scale
+cant see fishing rod other people > fishing.clutter
+hide scoreboard > appearance.game_ui
+turn off pause menu > appearance.style
+inventory looks weird > appearance.style
+old inventory > appearance.style
+vanilla look > appearance.style
+default minecraft font > appearance.style
+glass panes in menus > appearance.style
+dark mode gui > appearance.style
+remove realms button > appearance.style
+tablist > appearance.game_ui
+hide ads > appearance.game_ui
+npc chat box > appearance.npc_dialogue
+mana number > appearance.chat
+healthbar > appearance.chat
+slayer drops > combat.slayer_profit
+glaciate > mining.cold
+# found once the search words of docs/audits/2026-12-24/ux-settings-names.tsv are in; then take the "#" away
+#f7 terminal solver > dungeons.terminal_order
+#terminal solvers > dungeons.terminal_order
+#kick low cata > dungeons.party_finder
+#maddox call > combat.slayer_rewards
+#reaper scythe cooldown > everyday.cooldowns
+#great explorer chest > mining.treasure_chests
+#shark counter > fishing.species
+#hide boop > everyday.chat_filter
+#item list > items.recipe_book
+#ah underbid > items.ah_undercut
+#copy underbid price > items.ah_undercut
+#hide players hub > performance.limits
+#low fps > performance.limits
+#animations 1.7 > performance.held_item
+#hide front camera > everyday.camera_views
+#chocolate factory > items.chocolate_factory
+#helmet cooldown > everyday.cooldowns
+#wand of atonement > everyday.cooldowns
+#drop alert > everyday.chat_alerts
+#stop watch > everyday.timers
+#term helper > dungeons.terminal_order
+#stop chat spam > everyday.chat_filter
+#dungeon timer > dungeons.splits

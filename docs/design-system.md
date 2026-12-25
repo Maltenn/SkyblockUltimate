@@ -195,7 +195,7 @@ glow, the hero halo and the aurora (later steps).
   white squares. Instant, no glow.
 - **Rarity tint** for items with a known tier: the tier colour rising from 0 at 40 % of the well to
   `rarity_floor` 16 % at its foot, plus a 1 px line at `rarity_floor_line` 45 %, inset 4 px with
-  fading ends. Setting **Rarity tint**, on by default.
+  fading ends. Setting **Rarity color in slots**, on by default.
 - **Titles**: a SkyBlock menu title in Title style `accent_text` (SemiBold 12, 14 on screens 640 px
   wide and up; the game font at its own size when Inter is off), a trailing `(2/5)` becomes a
   `text_muted` page indicator at the right, and a title too long for the row ends in "…"; a vanilla
@@ -208,8 +208,8 @@ glow, the hero halo and the aurora (later steps).
 - **Filler** is hidden only when the data repository's `menus` data set lists the menu type and the
   slot, and the slot really holds a blank-named glass pane: no well, no item, no highlight, no
   tooltip; the click still goes to the server. Without that data (today) filler stays visible.
-- Settings (Appearance): **Menu look** (off = "Use pack menus", the vanilla or resource-pack
-  textures), **Filler panes**, **Rarity tint**. The look is off with the `vanilla` theme.
+- Settings (Appearance): **Our look in SkyBlock menus** (off = "Use pack menus", the vanilla or resource-pack
+  textures), **Glass panes in menus**, **Rarity color in slots**. The look is off with the `vanilla` theme.
 - Nothing in a container animates, and nothing moves: slot positions, clicks, keys, tooltips,
   counts, durability, glint and the carried stack are vanilla's.
 
@@ -218,11 +218,11 @@ glow, the hero halo and the aurora (later steps).
 
 `/sbu settings appearance` (module "Appearance", feature "Custom look", `platform/ui/Appearance.java`)
 changes the HUD live, without a restart: **Look** (Overhaul, Lite or Classic, below), **Theme**
-(`modern`, `lite` or `vanilla`), **Accent**
+(`modern`, `lite` or `vanilla`), **Main color**
 (`indigo` `#7C74FF`, the default; `blue` `#6E8BFF`; `violet` `#9472FF`; each sets `accent`,
 `accent_hover`, `accent_pressed`, its lighting stops `accent_top`/`accent_bottom` (tuned per choice
 so the white knob keeps 3 : 1 and the ink 4.5 : 1), `glow` and `key_light`; list in
-`Themes.ACCENTS`), **Card opacity %** (80 to 100, default 92; 80 is the floor the contrast test
+`Themes.ACCENTS`), **Card opacity, %** (80 to 100, default 92; 80 is the floor the contrast test
 measures), **Text only** (no card or edge, HUD text straight over the world with a shadow; harder
 to read over snow), **Font** (*smooth* Inter or the *game* font), **Ambient motion** (the colour
 loops of section 7.1; on by default) and **Reduce motion** (every duration 0 and the loops frozen
@@ -292,20 +292,20 @@ own drawing for the session and `/sbu status` and the game test report it.
   wrapped last line never holds a single word. Item tooltips attach 12 gp right of the hovered
   slot (left when there is no room); keyboard-focus tooltips keep the game's positioner. Very
   tall lore drops the tray first, then closes lines up to 10 gp.
-- **Chat backing** (on): one `hud_background` rect, radius 3, lit only, behind the visible lines
+- **Panel behind chat** (on): one `hud_background` rect, radius 3, lit only, behind the visible lines
   and as wide as the longest of them, at the player's chat background opacity, instead of a black
   bar per line. The plain grey "System" tag bar that every Hypixel line carries is not drawn (it
   cut the backing's edge); the not-secure, modified and error tags still are. Chat text stays in the game font; its colours go through the table.
-- **Tab list** (on): the tab list becomes a HUD sheet 8 gp from the top, `radius_large`, nearly
+- **Our player list** (on): the tab list becomes a HUD sheet 8 gp from the top, `radius_large`, nearly
   opaque (97 %, so boss bars never show through), 11 gp rows (9 gp when a full column would not
   fit the screen), with
   Hypixel's columns kept (headings such as "Players (4)" in Medium `text_muted`, player rows with
   their face, name and level right-aligned, `Label: value` rows split into label and value). The
-  ads above and below are hidden unless **Tab ads** is on. Our HUD layer draws under the tab list.
+  ads above and below are hidden unless **Ads in the player list** is on. Our HUD layer draws under the tab list.
   A list objective, a list without Hypixel's layout (a plain server list keeps its pings), or a
   list too large for the screen falls back to the game's drawing.
-- **Scoreboard card** (on): the sidebar becomes a HUD card at the vanilla place: blank lines,
-  the website and the date and lobby id line are dropped (**Server lines** shows them again;
+- **Our scoreboard** (on): the sidebar becomes a HUD card at the vanilla place: blank lines,
+  the website and the date and lobby id line are dropped (**Date and server on it** shows them again;
   Density first: the real date is nothing a player reads there), the SkyBlock date and time lines
   are dropped while our clock card is live on the HUD, the title only with **Scoreboard title**,
   `Label: value` lines and the location become rows. *Round 5 (Marc: "clean up a lot, far
