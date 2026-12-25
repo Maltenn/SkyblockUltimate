@@ -283,7 +283,8 @@ public final class Bench {
     private static void memory(List<Recording> recordings, Path folder) {
         ReplayHarness harness = harness(folder, 0);
         Counter painter = new Counter();
-        StringBuilder line = new StringBuilder("Memory kept after each round, MB:");
+        StringBuilder line = new StringBuilder("Memory kept after each round, MB (the recordings and games before"
+                + " this one are most of it, `:bench:longSession` has the mod alone):");
         for (int round = 1; round <= MEMORY_ROUNDS; round++) {
             strangers = round;
             for (Recording recording : recordings) {

@@ -114,7 +114,7 @@ final class PlaytestHost {
         } catch (IOException | RuntimeException e) {
             LOG.warn("Skyblock Ultimate could not read {}; playtest progress starts over", progressFile, e);
         }
-        this.playtest = new Playtest(route(configDir.resolve("playtest-route.json")), done);
+        this.playtest = new Playtest(() -> route(configDir.resolve("playtest-route.json")), done);
     }
 
     /**
