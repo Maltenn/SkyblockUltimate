@@ -107,14 +107,14 @@ public final class EnderNodes implements Feature {
         tracker = context.service(Trackers.class).tracker(Id.of("ender_nodes"));
         state = context.service(SkyblockState.class);
         context.on(ItemGained.class, gain -> {
-            if (gain.id().equals(GEL)) gel(put.arrived(gain.count()));
+            if (gain.id().equals(GEL)) gel(put.arrived(gain.count(), clock.millis()));
         });
         context.on(ItemLost.class, loss -> {
-            if (loss.id().equals(GEL)) put.away(loss.count());
+            if (loss.id().equals(GEL)) put.away(loss.count(), clock.millis());
         });
         context.on(InventoryShifted.class, shift -> {
             int net = shift.net().getOrDefault(GEL, 0);
-            if (net < 0) put.away(-net);
+            if (net < 0) put.away(-net, clock.millis());
         });
         context.on(ChatReceived.class, this::sacks);
         publish = publishers(context);
@@ -295,7 +295,8 @@ public final class EnderNodes implements Feature {
         for (String part : event.hover()) for (String line : part.lines().toList()) {
             var row = pattern.matcher(line);
             if (row.matches() && row.group("delta").startsWith("+") && row.group("item").strip().equals("Mite Gel")) {
-                gel(put.arrived(Long.parseLong(row.group("delta").replace(",", "").replace("+", ""))));
+                long count = Long.parseLong(row.group("delta").replace(",", "").replace("+", ""));
+                gel(put.arrived(count, clock.millis()));
             }
         }
     }

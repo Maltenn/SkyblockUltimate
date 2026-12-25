@@ -765,7 +765,8 @@ public final class EditorChrome {
 
     private List<Group> groups(HudEditor editor) {
         Map<String, List<Id>> areas = new LinkedHashMap<>();
-        for (Id id : editor.widgets()) {
+        // By id: a card whose feature was switched off and on again keeps its row.
+        for (Id id : editor.widgets().stream().sorted(Comparator.comparing(Id::toString)).toList()) {
             Id place = editor.catalog().place(id);
             if (place.equals(id)) {
                 // Cards that take turns stand together, the one the place is named after first.

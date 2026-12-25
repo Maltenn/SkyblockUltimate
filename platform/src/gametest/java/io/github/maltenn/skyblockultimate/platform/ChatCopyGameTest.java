@@ -64,8 +64,10 @@ record ChatCopyGameTest(ClientGameTestContext context, TestSingleplayerContext w
 
         check.accept("a right click copies the message", clicked("Copper kettle", 0, false).equals("Copper kettle"));
         check.accept("Shift copies it with colours", clicked("Copper kettle", InputConstants.MOD_SHIFT, false).equals("§6Copper kettle"));
-        check.accept("Alt adds the hover text", clicked("Copper kettle", InputConstants.MOD_ALT, false)
-                .equals("Copper kettle\n\nBoils water"));
+        String hover = clicked("Copper kettle", InputConstants.MOD_ALT, false);
+        // Windows keeps its own line ends on the clipboard.
+        check.accept("Alt adds the hover text \"" + hover.replace("\r", "\\r").replace("\n", "\\n") + "\"",
+                hover.replace("\r\n", "\n").equals("Copper kettle\n\nBoils water"));
         check.accept("a wrapped message is copied whole", clicked("the quick", 0, false).equals(words));
         String line = clicked("the quick", InputConstants.MOD_CONTROL, false);
         check.accept("Ctrl copies the one line under the pointer \"" + line + "\"", !line.isEmpty() && line.length() < words.length()
@@ -102,6 +104,10 @@ record ChatCopyGameTest(ClientGameTestContext context, TestSingleplayerContext w
 
     /** Clicks the first shown line that has this text, and gives what is on the clipboard then. */
     private String clicked(String text, int modifier, boolean left) {
+        return clicked(text, modifier, left, true);
+    }
+
+    private String clicked(String text, int modifier, boolean left, boolean again) {
         context.runOnClient(c -> c.keyboardHandler.setClipboard("untouched"));
         double[] at = place(text);
         check.accept("\"" + text + "\" is on screen", at != null);
@@ -114,7 +120,13 @@ record ChatCopyGameTest(ClientGameTestContext context, TestSingleplayerContext w
                     at[1] / c.getWindow().getGuiScale(), new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT, modifier)), false));
         }
         context.waitTick();
-        return clipboard();
+        String copied = clipboard();
+        // Windows shares one clipboard: while another program holds it, a copy is lost. Then the click is made again.
+        if (copied.equals("untouched") && !left && again) {
+            context.waitTicks(10);
+            return clicked(text, modifier, false, false);
+        }
+        return copied;
     }
 
     private void press(double x, double y, int button) {
