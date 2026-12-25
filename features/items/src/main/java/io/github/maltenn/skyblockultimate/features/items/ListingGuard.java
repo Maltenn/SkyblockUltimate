@@ -23,10 +23,10 @@ final class ListingGuard {
     /** A price this many times the market is an extra digit. */
     static final long FAR_ABOVE = 10;
 
-    /** Source: MarketGuard AuctionSlots.java (name of the button in slot 29), noammaddons AuctionPriceInput.kt; OBSERVED */
+    /** Source: live recording 2026-12-17 (slot 29, red without an item, then green); VERIFIED */
     static final TextPattern BUTTON = TextPattern.of("menu.items.create_bin_button",
             "Create BIN Auction", "Create BIN Auction");
-    /** Source: MarketGuard SkyBlockItemUtil.java (name of the price icon in slot 31, read live); OBSERVED */
+    /** Source: live recording 2026-12-17 (lore of the button, name of the price icon in slot 31); VERIFIED */
     static final TextPattern PRICE = TextPattern.of("menu.items.create_bin_price",
             "Item price: (?<coins>[0-9]{1,3}(?:,[0-9]{3}){1,5}|[0-9]{1,18}) coins?",
             "Item price: 1,200,000 coins", "Item price: 500 coins");

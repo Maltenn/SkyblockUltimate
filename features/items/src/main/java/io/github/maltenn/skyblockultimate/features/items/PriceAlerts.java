@@ -150,8 +150,7 @@ public final class PriceAlerts implements Feature, ModCommands.Command {
 
     /** The product of the open Bazaar page. */
     private String open() {
-        return state.menu().filter(menu -> BazaarMenus.view(menu).page() == BazaarMenus.Page.PRODUCT)
-                .flatMap(menu -> BazaarMenus.productId(menu, prices))
+        return state.menu().flatMap(menu -> BazaarMenus.openProduct(menu, prices))
                 .orElseThrow(() -> new IllegalArgumentException("Say which item: /sbu alert booster cookie below 9m"));
     }
 

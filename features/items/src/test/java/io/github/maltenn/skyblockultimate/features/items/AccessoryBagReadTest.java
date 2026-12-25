@@ -53,7 +53,7 @@ class AccessoryBagReadTest {
                     stack("CHEETAH_TALISMAN", Rarity.LEGENDARY, true, "Accessory Power: +16",
                             "This has been " + glyph + " Enriched and will", "grant an additional Tuning Point.",
                             "* Soulbound *", "a LEGENDARY ACCESSORY a"),
-                    stack("BEASTMASTER_CREST", Rarity.RARE, false, "Kills to next upgrade: 1,512/2,500",
+                    stack("BEASTMASTER_CREST", Rarity.RARE, false, "Kills to next upgrade: 1,200/2,500",
                             spacer, "Upgraded using items obtained during Mythological Rituals.", "Left-click to remove!"),
                     stack("PULSE_RING", Rarity.RARE, false, "", "Reach 1M Charge total for the next", "rarity upgrade!"),
                     stack("FARMING_TALISMAN", Rarity.RARE, true, "Accessory Power: +8"));

@@ -2609,7 +2609,7 @@ domain catalogue and are not remotely correctable yet.
 | `menu.slot_label.bingo_done` | observed | `GOAL REACHED` · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `menu.slot_label.bingo_rank` | observed | `You were the 3rd to` (rank made up) · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `item.slot_label.toolkit` | observed | `Part of a Toolkit!` · Skyblocker HuntingToolkitIndicatorAdder.java |
-| `item.slot_label.accessory_counter` | verified | live recording 2026-12-14 (Accessory Bag) · `Counter: 184,726`, `Charge: 150,000 Thunder`, `Relics Found: 11/28` |
+| `item.slot_label.accessory_counter` | verified | live recording 2026-12-14 (Accessory Bag) · `Counter: 123,456`, `Charge: 200,000 Thunder`, `Relics Found: 7/28` |
 | `menu.slot_label.brew_idle` | observed | any name with ` or ` (the examples are made up) · SkyHanni BrewingStandOverlay.kt |
 | `menu.slot_label.brew_time` | unverified | no reference · `12s`, `Brewing... 12s`, `Time Left: 1m 5s`. Playtest `brewing`. |
 | `chat.prompt.options` | observed | SkyHanni TrevorFeatures.kt, CarnivalQuickStart.kt · Click or select an option followed by two or more bracketed `choices`, separated by spaces or dashes or one a line behind an arrow. |

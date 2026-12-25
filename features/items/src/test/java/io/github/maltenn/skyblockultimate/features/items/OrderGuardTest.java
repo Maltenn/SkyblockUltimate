@@ -117,6 +117,27 @@ class OrderGuardTest {
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 
+    /** The page as recorded live on 2026-12-17, with made-up numbers: the button is the product's own item. */
+    @Test
+    void theRecordedPage() {
+        game.prices().name("FLAWED_TOPAZ_GEM", "\uE01C Flawed Topaz Gemstone").bazaar("FLAWED_TOPAZ_GEM", 500, 400);
+        for (String icon : List.of("\uE01C ", "")) {
+            var lore = List.of("Bazaar", "", "Price per unit: 5,000.1 coins", "", "Order: 1,000x " + icon + "Flawed Topaz Gemstone",
+                    "Total price: 5,000,100 coins", "", "Orders are shared by co-op!", "", "Click to submit order!");
+            game.accept(new Facts.MenuOpened(1, GameText.of("Confirm Buy Order"), 36));
+            game.accept(new Facts.MenuContents(1, List.of(new SlotItem(13, "minecraft:player_head", "FLAWED_TOPAZ_GEM", 1,
+                    GameText.of("Buy Order"), lore.stream().map(GameText::of).toList()))));
+            assertEquals(List.of("4 Costs 4.5M more than buying now"), hover());
+        }
+        // Another item's id, as a book has it, or none at all: by name.
+        for (String id : List.of("FLAWED_TOPAZ_GEM", "ENCHANTED_BOOK", ItemGuard.MENU_ICON_ID)) {
+            var button = ItemReader.read(Map.of("id", id), "Buy Order", List.of("Price per unit: 5,000.1 coins",
+                    "Order: 1,00" + id.length() % 7 + "x \uE01C Flawed Topaz Gemstone"), 1).orElseThrow();
+            var guard = game.services().itemGuard().check(button, Action.MENU);
+            assertTrue(guard.orElse("").endsWith("more than buying now"), id + guard);
+        }
+    }
+
     @Test
     void booksAreFoundByTheirShownName() {
         game.prices().bazaar("ENCHANTMENT_ULTIMATE_BANK_3", 90, 80);
