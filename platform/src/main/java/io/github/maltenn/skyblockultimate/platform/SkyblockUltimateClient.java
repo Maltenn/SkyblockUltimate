@@ -534,6 +534,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     OnlineFeatures.forget(kernel.settings());
                     kernel.features().refresh();
                 }));
+        // After every part of /sbu above.
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> CommandTree.complete(dispatcher,
+                id -> kernel.features().state(Id.of(id)) == FeatureState.DISABLED));
         SelfTest.registerIfRequested(this);
         LOG.info("Skyblock Ultimate started with {} module(s)", kernel.modules().size());
     }
