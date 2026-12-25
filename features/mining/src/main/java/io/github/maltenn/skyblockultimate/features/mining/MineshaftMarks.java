@@ -82,6 +82,7 @@ public final class MineshaftMarks implements Feature {
             if (!on) offers.clear();
         }));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         found = context.own(values.publish(FOUND));
         looted = context.own(values.publish(LOOT_COUNT));
         size = context.own(values.publish(TOTAL));

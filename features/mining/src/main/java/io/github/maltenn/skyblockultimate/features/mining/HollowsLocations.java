@@ -28,6 +28,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.mining.HollowsBook.Evidence;
 import io.github.maltenn.skyblockultimate.features.mining.HollowsBook.Spot;
@@ -95,6 +96,7 @@ public final class HollowsLocations implements Feature {
         alerts = ctx.service(Alerts.class);
         waypoints = ctx.service(Waypoints.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         known = ctx.own(values.publish(KNOWN));
         names = ctx.own(values.publish(NAMES));
         nearest = ctx.own(values.publish(NEAREST));

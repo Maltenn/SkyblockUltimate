@@ -91,6 +91,7 @@ public final class Plants implements Feature {
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         context.own(this::release);
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));
         context.on(MobsUpdated.class, ignored -> scan());

@@ -405,4 +405,16 @@ class DianaRareTest {
         receipt();
         assertEquals(500000L, results.getFirst().get("damage"));
     }
+
+    @Test
+    void playersAroundTheMobGoOnlyWhenAsked() {
+        var limits = game.services().renderLimits();
+        scan(body(), tag("Manticore"));
+        assertTrue(limits.current().local().players().isEmpty());
+        settings.set(HIDE_PLAYERS, true);
+        game.ticks(50);
+        assertTrue(limits.current().local().players().iterator().next().contains(new Vec3(3, 64, 0)));
+        location("mini2B", "garden");
+        assertTrue(limits.current().local().players().isEmpty());
+    }
 }

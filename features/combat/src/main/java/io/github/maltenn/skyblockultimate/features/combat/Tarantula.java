@@ -63,6 +63,7 @@ public final class Tarantula implements Feature {
         triggers = context.service(Triggers.class);
         mobs = context.service(Mobs.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         var values = context.service(Values.class);
         tier = context.own(values.publish(TIER));
         phase = context.own(values.publish(PHASE));

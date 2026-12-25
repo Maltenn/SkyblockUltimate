@@ -25,6 +25,10 @@ final class WaypointWriter {
                 var point = xyz(p);
                 point.addProperty("name", p.name());
                 point.addProperty("color", String.format(Locale.ROOT, "%08X", p.argb()));
+                if (p.mark() != null) {
+                    point.addProperty("mark", p.mark().name().toLowerCase(Locale.ROOT));
+                }
+                if (!p.shown()) point.addProperty("hidden", true);
                 points.add(point);
             }
             entry.add("points", points);
@@ -51,8 +55,8 @@ final class WaypointWriter {
                 var color = new JsonArray();
                 for (int shift = 16; shift >= 0; shift -= 8) color.add(channel(p, shift));
                 point.add("colorComponents", color);
-                point.addProperty("alpha", 1);
-                point.addProperty("shouldRender", true);
+                point.addProperty("alpha", (p.argb() >>> 24) / 255f);
+                point.addProperty("shouldRender", p.shown());
                 points.add(point);
             }
             entry.add("waypoints", points);
@@ -70,7 +74,7 @@ final class WaypointWriter {
             for (Point p : group.points()) {
                 var point = xyz(p);
                 point.addProperty("name", group.ordered() ? Integer.toString(points.size() + 1) : p.name());
-                point.addProperty("enabled", true);
+                point.addProperty("enabled", p.shown());
                 point.addProperty("color", p.argb());
                 points.add(point);
             }

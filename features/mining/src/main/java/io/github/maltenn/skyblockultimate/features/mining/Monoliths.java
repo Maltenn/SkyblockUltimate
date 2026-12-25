@@ -84,6 +84,7 @@ public final class Monoliths implements Feature {
         tracker = c.service(Trackers.class).tracker(Id.of("mining_monolith"));
         time = c.service(InstantSource.class);
         shapes = c.own(c.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         distance = publish(c, DISTANCE);
         checked = publish(c, CHECKED);
         spots = publish(c, SPOTS);

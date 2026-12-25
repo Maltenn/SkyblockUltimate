@@ -35,7 +35,7 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             the_park|The Park|howl howling_cave|!Soul of the Alpha or Howling Spirit
             the_park|The Park|spirit|!Spirit Cave scroll
             the_park|The Park|soul|!Soul Cave scroll
-            galatea|Galatea|galatea moonglade|Visit once
+            galatea|Galatea|moonglade galatea|Visit once
             galatea|Galatea|murkwater murk loch|Mangrove Log 1
             galatea|Galatea|restless|!Restless Spirit scroll
             gold_mine|Golemforge|golem gold golemforge|Coal 6

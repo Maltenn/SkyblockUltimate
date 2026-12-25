@@ -53,6 +53,7 @@ public final class DianaShare implements Feature {
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
     public static final Setting<Long> SECONDS = Setting.wholeNumber(PREFIX + "seconds", 60, 15, 180);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
 
@@ -123,7 +124,7 @@ public final class DianaShare implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> configure()));
         context.own(values.observe(RITUAL, ignored -> configure()));
         for (var setting : List.of(SHARE, TOKEN, CHANNEL, SHARE_OTHERS, NOTIFY, RECEIVE, TITLE, SOUND,
-                LABELS, SECONDS, HUD, DianaRare.EXTRA_NAMES))
+                LABELS, LINE, SECONDS, HUD, DianaRare.EXTRA_NAMES))
             context.own(settings.onChange(setting, ignored -> configure()));
         configure();
     }
@@ -365,6 +366,10 @@ public final class DianaShare implements Feature {
             }
             if (rows.size() < 3) rows.add(new Row(entry.names(), shortName(r.kind()),
                     p == null ? -1 : Math.round(p.distanceTo(r.point())), remaining));
+        }
+        if (settings.get(LINE) && p != null && !entries.isEmpty()) {
+            Vec3 to = entries.getFirst().latest().point().add(.5, 1, .5);
+            if (p.distanceTo(to) > 8) labels.add(new Shape.Guide(to, false, Channel.PARTY.color, false));
         }
         if (!drawn.equals(labels)) {
             drawn = List.copyOf(labels);

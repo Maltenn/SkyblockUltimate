@@ -41,6 +41,20 @@ class WaypointImportTest {
     }
 
     @Test
+    void anImportKeepsTheLookItSaysNothingAbout() {
+        var saved = List.of(new Waypoint("rock", 0, 0, 0, 0x80FF0000, Waypoint.Mark.OUTLINE));
+        var plain = new Group("Mine", Optional.of("hub"), false,
+                List.of(new Point("rock", 1, 2, 3, 0xFF7AA2F7), new Point("new", 1, 2, 3, 0xFF00FF00)));
+        var puts = WaypointImport.plan(List.of(plain), Optional.empty(), id -> saved).changes().getFirst().puts();
+        assertEquals(new Waypoint("rock", 1, 2, 3, 0x80FF0000, Waypoint.Mark.OUTLINE), puts.getFirst());
+        assertEquals(new Waypoint("new", 1, 2, 3, 0xFF00FF00), puts.getLast());
+        var ours = new Group("Mine", Optional.of("hub"), false,
+                List.of(new Point("rock", 1, 2, 3, 0xFF00FF00, Waypoint.Mark.BEAM, false)));
+        assertEquals(new Waypoint("rock", 1, 2, 3, 0xFF00FF00, Waypoint.Mark.BEAM, false),
+                WaypointImport.plan(List.of(ours), Optional.empty(), id -> saved).changes().getFirst().puts().getFirst());
+    }
+
+    @Test
     void skipsOnlyMissingDestinationsAndLimitsRoutes() {
         var plan = WaypointImport.plan(List.of(PLAIN, route(999)), Optional.empty(), id -> List.of());
         assertEquals(1, plan.changes().size());

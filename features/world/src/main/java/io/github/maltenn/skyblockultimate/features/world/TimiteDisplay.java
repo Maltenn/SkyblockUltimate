@@ -40,6 +40,7 @@ final class TimiteDisplay {
 
     TimiteDisplay(FeatureContext context, Values values) {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         active = context.own(values.publish(ACTIVE));
         youngite = context.own(values.publish(YOUNGITE));
         timite = context.own(values.publish(TIMITE));
