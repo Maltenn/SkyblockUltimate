@@ -931,7 +931,7 @@ public final class MobState implements Mobs {
         for (var entity : seen.entities()) {
             if ("lit".equals(entity.kind()) || "armor".equals(entity.kind())) continue;
             if (Facts.SeenEntity.RIDE.equals(entity.kind()) || Facts.SeenEntity.LEASH.equals(entity.kind())) continue;
-            if (Facts.SeenEntity.BODY.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.BODY.equals(entity.kind()) || Facts.SeenEntity.HURT.equals(entity.kind())) continue;
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(entity.kind())) continue;
             if (Facts.SeenEntity.NPC_NAME.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ITEM_FRAME.equals(entity.kind())) continue;
