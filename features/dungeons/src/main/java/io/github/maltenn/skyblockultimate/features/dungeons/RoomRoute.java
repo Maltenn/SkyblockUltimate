@@ -3,10 +3,10 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 /**
- * One way through a room from secret to secret, in the room's own blocks, so that it fits every rotation.
+ * One way to a secret, from another secret or from anywhere, in the room's own blocks, so that it fits every rotation.
+ * A saved row may hold several in a chain: {@link #split}.
  *
  * @param imported it came from another player's code
  */
@@ -16,7 +16,9 @@ record RoomRoute(String room, boolean imported, List<Step> steps) {
     private static final List<String> KINDS = List.of(WALK, WARP, PEARL, "chest", "essence", "lever", "item", "bat");
     private static final String LETTERS = ".wpcelib";
     /** What one warp or pearl weighs against walking, in blocks. */
-    private static final int THROW = 4;
+    static final int THROW = 4;
+    /** Ways that begin this close to each other come from the same door. */
+    private static final int DOOR = 6;
     private static final int BIAS = 140, WIDTH = 7;
 
     /** A block to stand in on the way, a block to land on, or the block of a secret. */
@@ -50,37 +52,38 @@ record RoomRoute(String room, boolean imported, List<Step> steps) {
         return cost;
     }
 
-    /** More secrets first, then clearly less walking. */
-    boolean beats(RoomRoute old) {
-        if (old == null || secrets() != old.secrets()) return old == null || secrets() > old.secrets();
-        return cost() < old.cost() - 3;
+    Step to() { return steps.getLast(); }
+
+    /** The secret it begins at, null for a way from a door or from somewhere in the room. */
+    Step from() { return steps.getFirst().secret() && steps.size() > 1 ? steps.getFirst() : null; }
+
+    /** What lies between: blocks to walk through and to land on. */
+    List<Step> between() { return steps.subList(from() == null ? 0 : 1, steps.size() - 1); }
+
+    /** The same way with one secret at each end at most. */
+    List<RoomRoute> split() {
+        var out = new ArrayList<RoomRoute>();
+        int begin = 0;
+        for (int i = 0; i < steps.size(); i++) {
+            if (!steps.get(i).secret() || i == 0 && steps.size() > 1) continue;
+            out.add(new RoomRoute(room, imported, steps.subList(begin, i + 1)));
+            begin = i;
+        }
+        return out;
     }
 
-    /** The secret of this route at that place, -1 for none. */
-    int secret(String kind, Vec3 local, Set<Integer> taken) {
-        int best = -1;
-        double limit = RoomMarkBook.reach(kind);
-        for (int i = 0; i < steps.size(); i++) {
-            var step = steps.get(i);
-            if (!step.kind.equals(kind) || taken.contains(i)) continue;
-            double distance = step.position().distanceTo(local);
-            if (distance > limit) continue;
-            best = i;
-            limit = distance;
-        }
-        return best;
+    static boolean same(Step a, Step b) {
+        return a.kind.equals(b.kind) && a.distance(b) <= Math.max(2, RoomMarkBook.reach(a.kind));
     }
 
-    /** The first one open after the last one taken, or else the first one open. */
-    int next(Set<Integer> taken, int last) {
-        int first = -1;
-        for (int i = 0; i < steps.size(); i++) {
-            if (!steps.get(i).secret() || taken.contains(i)) continue;
-            if (i > last) return i;
-            if (first < 0) first = i;
-        }
-        return first;
+    /** Between the same two secrets, or from the same door to the same secret. */
+    boolean joins(RoomRoute other) {
+        if (!same(to(), other.to()) || (from() == null) != (other.from() == null)) return false;
+        return from() == null ? steps.getFirst().distance(other.steps.getFirst()) <= DOOR : same(from(), other.from());
     }
+
+    /** Clearly shorter. */
+    boolean beats(RoomRoute old) { return cost() < old.cost() - Math.max(1.5, old.cost() / 10); }
 
     String write() {
         var row = new StringBuilder(room).append('|').append(imported ? "imported" : "own").append('|');

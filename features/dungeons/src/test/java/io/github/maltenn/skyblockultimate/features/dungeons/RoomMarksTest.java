@@ -403,12 +403,6 @@ class RoomMarksTest {
         assertEquals(2L, values.get(RoomMarks.LEFT).orElseThrow());
     }
 
-    @Test void theRoundDoesNotGoBackAndForth() {
-        var marks = java.util.stream.IntStream.of(-3, 4, 12, 20).mapToObj(x -> new RoomMark("Andesite", "chest", x, -20, 1, "", 2, "learned")).toList();
-        assertEquals(List.of(-3, 4, 12, 20), RoomSecrets.round(marks, new Vec3(0, -20, 1)).stream().map(RoomMark::x).toList());
-        assertEquals(List.of(20, 12, 4, -3), RoomSecrets.round(marks, new Vec3(16, -20, 1)).stream().map(RoomMark::x).toList());
-    }
-
     @Test void theWayOfOneRunLeadsOnTheNextInAnyRotation() {
         settings.set(RoomMarks.ROUTE, true);
         visit(0);
@@ -451,6 +445,180 @@ class RoomMarksTest {
         assertTrue(command("route import").startsWith("Damaged"));
         settings.set(RoomMarks.ROUTE, false);
         assertEquals(0, lines());
+    }
+
+    private RoomBlocks blocks(int cell) {
+        var blocks = new RoomBlocks(Set.of(cell), 90);
+        blocks.reader = game.services().ground();
+        blocks.reader.setSource(blocks);
+        return blocks;
+    }
+
+    private void think(int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            game.services().ground().tick();
+            game.ticks(1);
+        }
+    }
+
+    private Shape.Label numbered() {
+        return shapes().stream().filter(s -> s instanceof Shape.Label l && l.text().contains("/")).map(Shape.Label.class::cast)
+                .findFirst().orElse(null);
+    }
+
+    @Test void theFirstVisitAlreadyGoesAroundWalls() {
+        // Andesite has a Wither Essence at 6 69 22 and an item at 1 69 28.
+        var blocks = blocks(0).fill(1, 70, 18, 24, 89, 18, RoomBlocks.WALL);
+        settings.set(RoomMarks.ROUTE, true);
+        settings.set(RoomMarks.BUILT_IN, true);
+        feet = RoomBlocks.at(5.5, 70, 5.5);
+        visit(0);
+        rotate(0, 0);
+        assertEquals("Essence", lead().text(), "only the direction at first");
+        think(100);
+        assertNull(lead());
+        assertEquals("1/2 Essence", numbered().text());
+        assertTrue(lines() > 10, "dashes");
+        for (var shape : shapes()) if (shape instanceof Shape.Line l) assertFalse(l.throughWalls());
+        // A line to another room goes first, and the way is there again at once.
+        try (var role = values.publish(SpeedrunRoles.LINE_SHOWN)) {
+            role.set(true);
+            think(2);
+            assertEquals(0, lines());
+        }
+        think(2);
+        assertTrue(lines() > 10);
+        blocks.fill(5, 70, 18, 6, 72, 18, 0);
+        think(60);
+        assertTrue(lines() < 10, "the shorter way through the new hole");
+        settings.set(RoomMarks.ROUTE, false);
+        assertFalse(blocks.reader.reading());
+    }
+
+    @Test void aSecretATeammateTookIsNotWaitedFor() {
+        blocks(0);
+        settings.set(RoomMarks.ROUTE, true);
+        settings.set(RoomMarks.BUILT_IN, true);
+        feet = RoomBlocks.at(6.5, 70, 20.5);
+        visit(0);
+        rotate(0, 0);
+        think(60);
+        assertEquals("1/2 Essence", numbered().text());
+        now += 2000;
+        bar("2484/2484❤     0/2 Secrets");
+        think(260);
+        assertEquals("1/2 Essence", numbered().text(), "nobody found one: a fight beside it is no reason to go on");
+        bar("2484/2484❤     1/2 Secrets");
+        think(20);
+        assertEquals("1/2 Essence", numbered().text());
+        think(80);
+        assertEquals("1/2 Item", numbered().text(), "nothing to take here");
+        assertEquals(1L, values.get(RoomMarks.LEFT).orElseThrow(), "as many as the action bar leaves");
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Essence")), "its mark stays");
+        game.warp("mini9A", "dungeon_hub", "Apple", PROFILE);
+        now += 5000;
+        join("1A", 130);
+        visit(0);
+        rotate(0, 0);
+        think(60);
+        assertEquals("1/2 Item", numbered().text(), "nor after a rejoin");
+    }
+
+    @Test void withoutTheActionBarTheWaitIsLonger() {
+        blocks(0);
+        settings.set(RoomMarks.ROUTE, true);
+        settings.set(RoomMarks.BUILT_IN, true);
+        feet = RoomBlocks.at(6.5, 70, 20.5);
+        visit(0);
+        rotate(0, 0);
+        think(150);
+        assertEquals("1/2 Essence", numbered().text());
+        think(100);
+        assertEquals("1/2 Item", numbered().text());
+    }
+
+    @Test void aRoomWithNothingToLeadToIsNotRead() {
+        var blocks = blocks(0);
+        settings.set(RoomMarks.ROUTE, true);
+        visit(0);
+        rotate(0, 0);
+        think(20);
+        assertFalse(blocks.reader.reading(), "no secret known here");
+        settings.set(RoomMarks.BUILT_IN, true);
+        think(4);
+        assertTrue(blocks.reader.reading());
+        now += 2000;
+        bar("2484/2484❤     2/2 Secrets");
+        think(4);
+        assertFalse(blocks.reader.reading(), "all found");
+    }
+
+    @Test void theirOwnWarpIsKeptAndNamedOnTheNextVisit() {
+        settings.set(RoomMarks.ROUTE, true);
+        visit(0);
+        rotate(0, 0);
+        walk(8, .5);
+        // As the game reports a right-click: the item, the eyes, the look, the time and the sneak key.
+        game.kernel().events().post(new ItemUsed(item("ASPECT_OF_THE_VOID", Map.of("ethermerge", 1)), feet.add(0, 1.62, 0), new Vec3(0, 0, 1), now, true));
+        feet = P.add(-12, 0, 10);
+        now += 100;
+        game.ticks(2);
+        walk(-12, 12);
+        chest(P.add(-12, 0, 13));
+        var steps = RoomRoute.read(settings.get(RoomMarks.ROUTES)).steps();
+        assertEquals(1, steps.stream().filter(s -> s.kind().equals(RoomRoute.WARP)).count(), steps.toString());
+        // A lag jump without an item is no way to follow.
+        feet = P.add(-9, 0, -9);
+        game.ticks(2);
+        walk(-9, -4);
+        chest(P.add(-9, 0, -3));
+        var gap = RoomRoute.read(settings.get(RoomMarks.ROUTES).split(";")[1]);
+        assertNull(gap.from(), "not from the last secret, which lies across the jump");
+        assertEquals(8, gap.steps().getFirst().x(), "but from where the jump ended");
+
+        feet = P.add(7, 0, .5);
+        join("2B", 5);
+        visit(0);
+        rotate(0, 0);
+        assertEquals(1, shapes().stream().filter(s -> s instanceof Shape.Label l && l.text().equals("Etherwarp")).count());
+    }
+
+    @Test void deathAndLeavingBreakTheWay() {
+        visit(0);
+        rotate(0, 0);
+        walk(8, .5);
+        game.accept(DungeonsTest.chat(" \u2620 You were killed by Zombie Grunt and became a ghost."));
+        walk(8, 9);
+        chest(P.add(8, 0, 10));
+        assertEquals("", settings.get(RoomMarks.ROUTES), "flown there");
+        game.accept(DungeonsTest.chat(" \u2620 Player1 was killed by Crypt Lurker and became a ghost."));
+        walk(2, 9);
+        chest(P.add(1, 0, 9));
+        assertEquals(1L, values.get(RoomMarks.ON_ROUTE).orElseThrow());
+        // Out, and in again by another door.
+        feet = RoomBlocks.at(33.5, 70, 10.5);
+        read(1);
+        assertTrue(values.get(DungeonRooms.INFO).isEmpty());
+        feet = RoomBlocks.at(28.5, 70, 27.5);
+        read(0);
+        walk(8, 8);
+        chest(P.add(9, 0, 7));
+        var legs = settings.get(RoomMarks.ROUTES).split(";");
+        assertEquals(2, legs.length);
+        assertNull(RoomRoute.read(legs[1]).from(), "nothing leads through the wall from the last secret");
+        assertEquals(28, RoomRoute.read(legs[1]).steps().getFirst().x());
+    }
+
+    @Test void theWayIsKeptWhenTheRotationComesLate() {
+        visit(0);
+        walk(8, .5);
+        chest(P.add(9, 0, 0));
+        walk(8, 9);
+        chest(P.add(8, 0, 10));
+        assertEquals("", settings.get(RoomMarks.ROUTES));
+        rotate(0, 90);
+        assertEquals(2L, values.get(RoomMarks.ON_ROUTE).orElseThrow());
+        assertEquals("chest", RoomRoute.read(settings.get(RoomMarks.ROUTES).split(";")[1]).from().kind());
     }
 
     @Test void releasesWatchesAndWorksWithoutRooms() {

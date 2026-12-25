@@ -41,9 +41,8 @@ public final class RoomMarks implements Feature {
 
     private static final class Run {
         final Set<RoomMark.Spot> taken = new HashSet<>();
-        /** Secrets of the room's route by step, and the one taken last. */
-        final Map<String, Set<Integer>> visited = new HashMap<>();
-        final Map<String, Integer> last = new HashMap<>();
+        /** Where the player stood and took nothing: a teammate was there before. The way leads past these. */
+        final Set<RoomMark.Spot> passed = new HashSet<>();
         /** Secrets found by the whole team, as the action bar shows them for the room. */
         final Map<String, Integer> found = new HashMap<>();
         boolean ended;
@@ -68,15 +67,19 @@ public final class RoomMarks implements Feature {
     private RoomRoutes routes;
     private final RouteRecorder recorder = new RouteRecorder();
     private final RouteGuide guide = new RouteGuide();
+    private RoomWays ways;
     private GuideLines lines;
     private List<Shape> drawn = List.of();
     /** The secret that the way leads to has its own mark. */
     private RoomRoute.Step lead;
     /** What we know of this room beyond the player's own book. */
     private List<RoomMark> builtIn = List.of();
-    /** Where no way was walked yet: the open secrets in a short order. */
-    private List<RoomMark> round = List.of();
-    private RoomRoute straight;
+    /** The secrets the way leads to, null after a change. */
+    private Map<RoomGoal, RoomMark> goals;
+    private List<RoomGoal> open = List.of();
+    private String count = "";
+    private RoomGoal near;
+    private int waited;
     private String savedRoutes;
     private ValuePublisher<Places> places;
     private ValuePublisher<Long> onRoute;
@@ -109,6 +112,8 @@ public final class RoomMarks implements Feature {
         drawn = List.of();
         lead = null;
         lines = context.service(GuideLines.class);
+        ways = new RoomWays(context.service(GroundBlocks.class));
+        context.own(ways::leave);
         places = context.own(values.publish(PLACES));
         onRoute = context.own(values.publish(ON_ROUTE));
         routes = new RoomRoutes(context.service(ClipboardText.class), time, () -> room, this::saveRoutes);
@@ -118,10 +123,10 @@ public final class RoomMarks implements Feature {
             if (savedRoutes.equals(text)) return;
             savedRoutes = text;
             routes.load(text);
-            newRoute();
+            refresh();
         }));
         context.on(ItemUsed.class, e -> {
-            if (listening && e.item() != null) recorder.used(e.item().id(), e.atMillis());
+            if (listening && e.item() != null) recorder.used(e.item().id(), e.sneaking(), e.atMillis());
         });
         saved = settings.get(SAVED);
         book.load(saved);
@@ -156,6 +161,9 @@ public final class RoomMarks implements Feature {
                 .forEach((pattern, kind) -> context.own(chat.on(context.featureId(), pattern, _ -> {
                     if (listening) accept(signals.line(kind, time.millis()));
                 })));
+        context.own(chat.on(context.featureId(), DungeonCallouts.DEATH, m -> {
+            if (m.group("text").startsWith("You ")) recorder.died();
+        }));
         context.own(chat.on(context.featureId(), SplitCues.ENTRY, _ -> end()));
         context.own(chat.on(context.featureId(), SplitCues.OPEN, _ -> {
             if ("E".equals(clock.floor())) end();
@@ -166,6 +174,7 @@ public final class RoomMarks implements Feature {
             if (listening) accept(signals.tick(time.millis()));
             follow();
         });
+        context.scheduler().every(1, ways::think);
         context.own(values.observe(SkyblockValues.HELD_ITEM, _ -> hold()));
         hold();
         // Sneaking is only read with an Etherwarp item in hand and a spot to land on in this room.
@@ -229,7 +238,8 @@ public final class RoomMarks implements Feature {
             clicked = null;
             signals.discardPending();
         }
-        if (next == null || room == null || !room.name().equals(next.name())) {
+        if (next == null || room == null || !room.name().equals(next.name())
+                || Collections.disjoint(room.cells(), next.cells())) {
             recorder.reset();
             enteredAt = time.millis();
         }
@@ -267,7 +277,7 @@ public final class RoomMarks implements Feature {
                 watches.add(sounds.watch(Set.of(SecretChime.DEATH, SecretChime.HARP)));
             }
         }
-        round = List.of();
+        goals = null;
         builtIn = List.of();
         long open = room == null ? 0 : open();
         green = room != null && (open == 0 || values.get(DungeonMap.ROOM_STATE).filter("green"::equals).isPresent());
@@ -296,8 +306,7 @@ public final class RoomMarks implements Feature {
             marks.set(placed);
             known.set(knownCount);
             left.set(leftCount);
-            var route = routes.get(room.name());
-            onRoute.set(route == null ? 0 : route.secrets());
+            onRoute.set(routes.secrets(room.name()));
         }
         publishPlaces();
         draw(true);
@@ -326,7 +335,10 @@ public final class RoomMarks implements Feature {
         if (room == null || time.millis() - enteredAt < SETTLE_MS || shown.found() > shown.total()
                 || values.get(DungeonRooms.SECRETS).orElse(-1L) != shown.total()) return;
         Integer before = run.found.put(room.name(), shown.found());
-        if (before == null || before != shown.found()) refresh();
+        if (before != null && before == shown.found()) return;
+        // Which secret it was is not known: the wait beside one begins anew.
+        waited = 0;
+        refresh();
     }
 
     private void publishPlaces() {
@@ -345,60 +357,88 @@ public final class RoomMarks implements Feature {
     /** Remembers the steps, and leads along the way kept for this room. */
     private void follow() {
         Vec3 feet = room == null || !listening ? null : player.feet().orElse(null);
-        boolean inside = feet != null && room.cells().contains(RoomGrid.cell(feet));
+        boolean inside = feet != null && RoomWalk.belongs((int) Math.floor(feet.x()), (int) Math.floor(feet.z()), room.cells());
         if (inside && settings.get(LEARN)) recorder.feet(feet, time.millis());
         List<Shape> next = List.of();
-        // The way to another room, or a line the player asked for, goes first.
-        if (inside && room.frame() != null && !green && settings.get(ROUTE) && !values.get(SpeedrunRoles.LINE_SHOWN).orElse(false) && !lines.outranked(GuideLines.Rank.CHOSEN)) {
-            var route = routes.get(room.name());
-            if (route != null) next = guide.draw(route, room.frame(), feet, run.visited.getOrDefault(room.name(), Set.of()),
-                    run.last.getOrDefault(room.name(), -1));
-            if (next.isEmpty() && order(feet)) next = guide.draw(straight, room.frame(), feet, Set.of(), -1);
+        RoomRoute.Step target = null;
+        if (room == null || !listening || room.frame() == null || green || !settings.get(ROUTE)) ways.leave();
+        else if (inside) {
+            if (goals == null) open = List.copyOf((goals = goals()).keySet());
+            pass(feet);
+            // Nothing to lead to: the blocks of the room are not read.
+            if (open.stream().allMatch(RoomGoal::lever)) ways.leave();
+            else ways.enter(room, feet, open, routes.in(room.name()));
+            // The way to another room, or a line the player asked for, goes first.
+            var way = values.get(SpeedrunRoles.LINE_SHOWN).orElse(false) || lines.outranked(GuideLines.Rank.CHOSEN)
+                    ? null : ways.lead(feet);
+            if (way != null) {
+                next = guide.draw(way, count, feet);
+                target = way.goal().step();
+            }
         }
         if (next.equals(drawn)) return;
         drawn = next;
         way.set(next);
-        var target = next.isEmpty() ? null : guide.target();
         if (Objects.equals(target, lead)) return;
         lead = target;
         draw(true);
     }
 
-    /** The rest of the room, for a way that nobody walked yet. Levers only open things, so they are no goal. */
-    private boolean order(Vec3 feet) {
-        if (round.isEmpty()) {
-            var open = all().stream().filter(m -> m.secret() && !m.kind().equals("lever") && !run.taken.contains(m.spot())
-                    && (m.known() || !m.learned() && settings.get(PLACED) && book.shown(m))).toList();
-            if (open.isEmpty()) return false;
-            round = RoomSecrets.round(open, room.frame().toRelative(feet));
-            var first = round.getFirst();
-            straight = new RoomRoute(room.name(), false, List.of(new RoomRoute.Step(first.kind(), first.x(), first.y(), first.z())));
+    /** What is open in this room, each secret once. */
+    private Map<RoomGoal, RoomMark> goals() {
+        var open = new LinkedHashMap<RoomGoal, RoomMark>();
+        var seen = new ArrayList<RoomRoute.Step>();
+        int secrets = 0, left = 0;
+        for (var m : all()) {
+            if (!m.secret() || !m.known() && (m.learned() || !settings.get(PLACED) || !book.shown(m))) continue;
+            var step = new RoomRoute.Step(m.kind(), m.x(), m.y(), m.z());
+            if (seen.stream().anyMatch(o -> RoomRoute.same(o, step))) continue;
+            seen.add(step);
+            boolean taken = run.taken.contains(m.spot());
+            if (!step.kind().equals("lever")) {
+                secrets++;
+                if (!taken) left++;
+            }
+            if (!taken && !run.passed.contains(m.spot())) open.put(new RoomGoal(step, room.frame().toWorld(m.position())), m);
         }
-        return true;
+        count = secrets - left + 1 + "/" + secrets;
+        return open;
+    }
+
+    /**
+     * Four seconds beside a secret without taking it, while the action bar counts more finds than the player's own. Ten
+     * while it was not read. Never while it says that nobody else found one: a fight beside a chest is no reason.
+     */
+    private void pass(Vec3 feet) {
+        RoomGoal here = null;
+        for (var goal : open) {
+            if (goal.lever() || goal.centre().distanceTo(feet.add(0, 1, 0)) > 3) continue;
+            here = goal;
+            break;
+        }
+        waited = here != null && here.equals(near) ? waited + 1 : 0;
+        near = here;
+        if (waited < 40) return;
+        Integer found = run.found.get(room.name());
+        if (found == null ? waited < 100 : found - own(run.taken) <= own(run.passed)) return;
+        waited = 0;
+        run.passed.add(goals.get(here).spot());
+        open = List.copyOf((goals = goals()).keySet());
+    }
+
+    /** Secrets of this room among these, as the game counts them. */
+    private long own(Set<RoomMark.Spot> spots) {
+        long count = 0;
+        for (var spot : spots) if (spot.room().equals(room.name()) && !spot.kind().equals("lever") && !spot.kind().equals(RoomMark.KEY)) count++;
+        return count;
     }
 
     private static String kind(String type) { return type.equals("trapped_chest") ? "chest" : type; }
 
-    private void visited(String type, Vec3 local) {
-        var route = routes.get(room.name());
-        if (route == null) return;
-        var taken = run.visited.computeIfAbsent(room.name(), _ -> new HashSet<>());
-        int hit = route.secret(kind(type), local, taken);
-        if (hit < 0) return;
-        taken.add(hit);
-        run.last.put(room.name(), hit);
-    }
-
     /** Only for a secret seen often enough not to be loot. */
-    private void remember(String type, Vec3 block) {
-        String kind = kind(type);
-        var found = recorder.secret(room.name(), room.frame(), kind, block);
-        if (found == null || !routes.offer(found)) return;
-        // All of the new way was walked just now.
-        var taken = run.visited.computeIfAbsent(room.name(), _ -> new HashSet<>());
-        taken.clear();
-        for (int i = 0; i < found.steps().size(); i++) if (found.steps().get(i).secret()) taken.add(i);
-        run.last.put(room.name(), found.steps().size() - 1);
+    private void remember(String kind, Vec3 block) {
+        var found = recorder.take(room.name(), room.frame(), kind, block);
+        if (found == null || !routes.offer(found.route(), found.whole())) return;
         savedRoutes = routes.save();
         settings.set(ROUTES, savedRoutes);
     }
@@ -406,20 +446,6 @@ public final class RoomMarks implements Feature {
     private void saveRoutes() {
         savedRoutes = routes.save();
         settings.set(ROUTES, savedRoutes);
-        newRoute();
-    }
-
-    /** The steps have other numbers now, so what was taken is looked up again by place. */
-    private void newRoute() {
-        run.visited.clear();
-        run.last.clear();
-        for (var spot : run.taken) {
-            var route = routes.get(spot.room());
-            if (route == null) continue;
-            var taken = run.visited.computeIfAbsent(spot.room(), _ -> new HashSet<>());
-            int hit = route.secret(spot.kind(), new Vec3(spot.x(), spot.y(), spot.z()), taken);
-            if (hit >= 0) taken.add(hit);
-        }
         refresh();
     }
 
@@ -469,30 +495,33 @@ public final class RoomMarks implements Feature {
             Vec3 block = RoomMark.block(p);
             if (find.kind().equals("item") && clicked != null && time.millis() - clickedAt <= SecretSignals.CONFIRM_MS
                     && block.distanceTo(clicked) <= 3) continue;
+            boolean learning = settings.get(LEARN);
+            String kind = kind(find.kind());
+            if (learning) recorder.reach(kind, block);
             if (room.frame() == null) {
-                recorder.reset();
                 if (waiting.size() < 8) waiting.add(new SecretSignals.Chime(find.kind(), find.confirmed(), block));
                 continue;
             }
-            boolean learning = settings.get(LEARN);
             Vec3 local = room.frame().toRelative(block);
             if (RoomSecrets.isKey(room.name(), room.frame(), find.kind(), local)) {
+                recorder.drop(kind, block);
                 for (var m : RoomSecrets.open(room.name(), room.frame(), List.of())) if (m.kind().equals(RoomMark.KEY)) run.taken.add(m.spot());
                 refresh();
                 continue;
             }
-            visited(find.kind(), local);
-            var ours = ours(kind(find.kind()), local);
+            var ours = ours(kind, local);
             var result = book.learn(room.name(), find.kind(), local, run.taken, learning);
             // After learning, which counts a find only once.
             boolean placed = book.take(room.name(), find.kind(), local, run.taken) || ours != null;
             if (ours != null) run.taken.add(ours.spot());
             if (result.isEmpty()) {
+                recorder.drop(kind, block);
                 if (placed) refresh();
                 continue;
             }
             var hit = result.get();
-            if (learning && (ours != null || hit.mark().known())) remember(find.kind(), block);
+            if (ours != null || hit.mark().known()) remember(kind, block);
+            else recorder.drop(kind, block);
             if (learning) save();
             else refresh();
             if (hit.fresh()) triggers.fire(Id.of("dungeons.room_secret_learned"),

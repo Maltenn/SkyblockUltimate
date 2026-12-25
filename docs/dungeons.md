@@ -1202,25 +1202,53 @@ may still be the last room's. Which chest a teammate opened is not known, so whi
 
 ### The way from secret to secret
 
-`route` (on) leads to one secret at a time:
+`route` (on) leads to one secret at a time. The line is solid where you walked it before and dashed where it was worked out:
 
-- **Your own best way.** While `learn` is on, the mod remembers how you went through a room. Coming back to a place cuts
-  everything since, so fights and wrong turns drop out. A warp or pearl is kept with the block to land on; a leap to a
-  teammate or a lag jump starts over. The way with more secrets wins, then the clearly shorter one. It fits every rotation.
-- **No way yet, or secrets left over.** The open ones are put in a short order, and a faint line gives the direction to the
-  next. Levers are marked but are no goal. This is a direction, not a path: it does not know the walls.
+- **Around walls from the first visit.** The mod reads the blocks of the room you stand in, and of no other: where one can
+  stand, steps and jumps up one block, drops of any height, jumps over gaps of up to three blocks, ladders, water and doors that stand open.
+  A closed door or gate is a wall: Hypixel's maps let no hand open them (assumed for dungeons, not played).
+  From that it works out the way to every open secret, about one to two seconds after the room and its rotation are known, up to
+  five in a crowded 2x2. Until then a faint line gives the direction. A wall that opens is noticed and the ways are worked out again.
+- **No way there** (a hidden wall, a closed gate, a ledge): the dashed line ends at the closest place you can reach, and a faint
+  one points on from there. It does not know which wall breaks or which lever opens it.
+- **Your own ways.** While `learn` is on, the mod remembers how you went from a door to a secret and from secret to secret, and
+  keeps the best of each, up to four ways per secret and 24 per room. So a room gets a complete way over many visits, also when a teammate took
+  half of it. Coming back to a place cuts everything since, so fights and wrong turns drop out, also at 500 speed. Your way is
+  followed when it passes by and is about as short as the worked out one (15 % and four blocks more at most), or when there is no other.
+- **Warps and pearls** in your own ways show the block to land on as a small tile, from where you clicked. Only the next one has a name:
+  `Etherwarp` (more than 13 blocks), `Warp` (Aspect or Wither Impact) or `Pearl`. A chain counts hop by hop. The worked out way never
+  suggests them.
+- **Order.** The shortest round over the open secrets by blocks to walk, for up to ten secrets exactly. Before the ways are known it
+  is a guess from the distance. A secret nobody can reach now comes last. The goal only changes for a clearly better one.
+- **Levers** are marked but are no goal, as nobody knows what they open. One exception: no way leads to a secret, and each time
+  you went there you came from a lever that is still up. Then the line leads to that lever first.
+- **Taken by a teammate.** When the action bar counts more finds in the room than your own, four seconds beside a secret without
+  taking it lead on to the next; the wait begins anew with every find. Its mark stays. While the action bar says that nobody else
+  found one the line stays, so a fight beside a chest skips nothing. Without a count it takes ten seconds. Which secret the teammate
+  took is a guess: the one you stood beside may still be there.
+- **Nothing to lead to** (no secret known, all taken, a green room): the blocks of the room are not read.
+
+What breaks a way: a leap to a teammate or a lag jump (the next one begins in the middle of the room and only fills a gap), your
+death (nothing counts until your next secret) and leaving the room.
+
+Not covered: diagonal jumps over gaps, jump boost, trapdoors, and gaps that only high speed can cross. Ways do not avoid traps or mobs.
+An item counts as reached from two and a half blocks away, the others from where they can be seen and clicked.
+Everything was tested with made-up rooms, nothing was played live: 120 random rooms where every way found is held against a plain
+search over the blocks and a body pushed along each line (`RoomWalkFuzzTest`), 40 visits where walls, secrets, rooms and loaded
+ground change in the middle of a search (`RoomWaysFuzzTest`), and 1,000 random visits for the ways you walk (`RoomRouteTest`).
 
 The line waits while the [speedrun role](#speedrun-roles-dungeonsroles) leads to another room, and while a line you asked for
-leads. It ends in a green room and in the boss fight. A secret that a teammate took stays until the action bar shows all as found or the room turns green.
+leads. It ends in a green room and in the boss fight. The mark of a secret that a teammate took stays until the action bar shows all as found or the room turns green.
 
 | After `/sbu room route` | Result |
 | --- | --- |
-| Nothing | Secrets and length of the way kept here |
-| `copy [all]` | A code (`SBU-RT1:`) with this way, or with all |
-| `import`, `import confirm`, `import cancel` | Look at a code, then take or leave it. A taken one replaces yours for that room |
+| Nothing | Secrets your own ways lead to here, and the length of the shortest to each together |
+| `copy [all]` | A code (`SBU-RT1:`) with the ways of this room, or with all |
+| `import`, `import confirm`, `import cancel` | Look at a code, then take or leave it. Taken ones replace yours for that room |
 | `remove [all]` | Forget it; `all` needs a repeat within ten seconds |
 
-A row is `room|own or imported|steps`, each step one letter and three numbers in base 36, at most 72 steps.
+A row is `room|own or imported|steps`, each step one letter and three numbers in base 36, at most 72 steps. A room has one row per
+way, beginning with the secret it starts at, if any. A longer chain from an older version is split when it is read.
 
 ### Settings and learning
 
@@ -1243,7 +1271,7 @@ Golden Oasis shows two more than the table counts, and Stone Window may have an 
 
 ### Not in this run
 
-Odin or Skyblocker imports, an edit mode with mouse and keys, sizes as numbers, a path around walls before the first walk,
+Odin or Skyblocker imports, an edit mode with mouse and keys, sizes as numbers,
 superboom and stonk spots, places where a Prince may stand (nothing tells whether one is there), room preview, boss room marks and party sync.
 
 ## Secret Tracker (`dungeons.secret_tracker`, #1369)
