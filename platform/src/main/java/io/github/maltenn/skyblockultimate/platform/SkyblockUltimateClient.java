@@ -59,6 +59,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Raffle;
 import io.github.maltenn.skyblockultimate.features.items.BazaarKey;
+import io.github.maltenn.skyblockultimate.features.items.CompactRecipe;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
@@ -460,7 +461,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 && kernel.features().state(SLOT_LOCK_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 kernel.events()::post, () -> session.context().onSkyblock()
                 && kernel.features().state(BazaarKey.ID) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
-                this::openBazaar);
+                this::openBazaar,
+                () -> session.context().onSkyblock()
+                && kernel.features().state(CompactRecipe.ID) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
+                this::openCompactRecipe);
         itemKeys.emptyRecipe(() -> {
             if (kernel.features().state(Id.of("items.crafting_helper")) != FeatureState.ACTIVE
                     || kernel.services().get(SkyblockState.class).menu()
@@ -927,6 +931,18 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             case NONE -> {
                 return false;
             }
+        }
+        return true;
+    }
+
+    /** The compact recipe key over an item: one press, at most one command. Whether the key was used up. */
+    private boolean openCompactRecipe(ItemKeyPressed event) {
+        var command = CompactRecipe.resolve(event, prices, services.recipes());
+        if (command.isEmpty()) return false;
+        if (command.get().isEmpty()) services.alerts().chat(
+                prices.bazaarUpdated().isEmpty() ? "Prices are still loading" : "No compact form known");
+        else if (!commandKeys.sender.send(command.get(), "Compact recipe key", "")) {
+            services.alerts().chat("Too fast, press again");
         }
         return true;
     }

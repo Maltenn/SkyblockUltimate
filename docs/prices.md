@@ -192,6 +192,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
 | [Bazaar market panel](#bazaar-market-panel-itemsbazaar_graph) | Product prices, download age and refresh, history, depth, weekly volume and a Shift summary | `bazaar_graph.*` |
 | [`items.bazaar_key`](#bazaar-key-itemsbazaar_key) | F8 over an item opens its Bazaar page, or searches the auctions | `bazaar_key.auction` |
+| [`items.compact_recipe`](#compact-recipe-key-itemscompact_recipe) | A key over a material opens the recipe of its enchanted or compact form | (key in Controls) |
 | `items.price_history` | Hover shortcut (bind in Controls), `/sbu history` or `/sbu history <name>` | `price_history.open` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds, Tab in the sign, what you keep of a typed price and `/sbu fee` | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
@@ -3914,6 +3915,17 @@ more, also when the next menu opens under the pointer. There are no menu clicks,
 
 What was there before: quick navigation opens `/bz` itself, F4 the wiki, and the price history key Coflnet.
 Not verified live: `/bz` with each kind of name (book, shard, essence) and `/auctionsearch`.
+
+## Compact recipe key (items.compact_recipe)
+
+Bind **Compact recipe of hovered item** in Controls; it starts unbound. Hover Cobblestone in your inventory, a sack or
+any menu and press it: Enchanted Cobblestone's recipe opens with `/viewrecipe ENCHANTED_COBBLESTONE`, ready for Supercraft. Press
+again over the result for the next step. One physical press sends at most one command, as with the Bazaar key.
+
+The form comes from the recipes the mod ships, not from the word "Enchanted", so gems, blocks and Lotus work too. It is a
+crafting recipe of this item alone, that gives fewer than it takes and that the Bazaar sells (armor, hats and talismans are not sold
+there). With several, the one from 160 wins, then the one that takes most: Carrot leads to Enchanted Carrot, not to the candy.
+On 2026-12-24 that gave 217 materials a form. Forge recipes are left out. Not verified live: the command over a sack row.
 
 ## Price history link (items.price_history)
 

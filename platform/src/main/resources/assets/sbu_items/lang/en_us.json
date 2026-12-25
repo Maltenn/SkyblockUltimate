@@ -164,6 +164,7 @@
   "skyblockultimate.setting.items.bazaar_graph.own_orders": "Mark your own orders",
   "skyblockultimate.setting.items.bazaar_graph.volume": "Trades per day",
   "skyblockultimate.setting.items.bazaar_graph.tooltip": "24-hour change on Shift",
+  "skyblockultimate.feature.items.compact_recipe.words": "enchanted form supercraft hotkey shortcut sack compactor next tier",
   "skyblockultimate.feature.items.bazaar_key.words": "bz hotkey shortcut f8 open item page",
   "skyblockultimate.feature.items.bazaar_limit": "Bazaar daily limit",
   "skyblockultimate.feature.items.bazaar_limit.desc": "Counts the coins you trade per day and warns before the Bazaar's daily limit.",

@@ -44,19 +44,17 @@ public final class ItemKeys {
     }
     private final BooleanSupplier recipeEnabled;
     private final BooleanSupplier historyEnabled;
-    private KeyMapping bazaar;
-    private final BooleanSupplier bazaarEnabled;
-    private final Predicate<ItemKeyPressed> jump;
-    /** Set by a press until the key is let go, so a held key never opens a second page. */
-    private boolean bazaarHeld;
+    private final Jump bazaar;
+    private final Jump compact;
     private boolean available;
 
     public ItemKeys(ItemBridge bridge, BooleanSupplier wikiEnabled, BooleanSupplier historyEnabled,
                     BooleanSupplier recipeEnabled, Consumer<ItemKeyPressed> post,
                     BooleanSupplier slotsEnabled, Consumer<SlotKeyPressed> postSlot,
-                    BooleanSupplier bazaarEnabled, Predicate<ItemKeyPressed> jump) {
-        this.bazaarEnabled = bazaarEnabled;
-        this.jump = jump;
+                    BooleanSupplier bazaarEnabled, Predicate<ItemKeyPressed> openBazaar,
+                    BooleanSupplier compactEnabled, Predicate<ItemKeyPressed> openCompact) {
+        bazaar = new Jump("bazaar", bazaarEnabled, openBazaar);
+        compact = new Jump("compact", compactEnabled, openCompact);
         this.slotsEnabled = slotsEnabled;
         this.postSlot = postSlot;
         this.bridge = bridge;
@@ -86,7 +84,9 @@ public final class ItemKeys {
             });
             available = true;
             registerSlot(category);
-            registerBazaar(category);
+            // Vanilla 26.4 binds F1 to F6 and F11.
+            bazaar.register("key.skyblockultimate.item_bazaar", InputConstants.KEY_F8, category);
+            compact.register("key.skyblockultimate.item_compact", InputConstants.UNKNOWN.getValue(), category);
             recipe = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_recipe",
                     InputConstants.UNKNOWN.getValue(), category));
             try {
@@ -131,35 +131,58 @@ public final class ItemKeys {
     }
 
     public boolean bazaarAvailable() {
-        return available && bazaar != null;
+        return available && bazaar.key != null;
     }
 
-    private void registerBazaar(KeyMapping.Category category) {
-        try {
-            // Vanilla 26.4 binds F1 to F6 and F11.
-            bazaar = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_bazaar",
-                    InputConstants.KEY_F8, category));
-            ClientTickEvents.END_CLIENT_TICK.register(client -> {
-                if (!bazaarHeld || bazaar == null) return;
-                // A screen clears the mapping, so ask the keyboard itself.
-                var bound = KeyMappingHelper.getBoundKeyOf(bazaar);
-                bazaarHeld = bound.getType() == InputConstants.Type.KEYBOARD && InputConstants.isKeyDown(bound.getValue());
-            });
-        } catch (RuntimeException | LinkageError missing) {
-            bazaar = null;
+    /** A key over an item that sends one command. */
+    private final class Jump {
+        private final String action;
+        private final BooleanSupplier enabled;
+        private final Predicate<ItemKeyPressed> open;
+        private KeyMapping key;
+        /** Set by a press until the key is let go, so a held key never opens a second page. */
+        private boolean held;
+
+        Jump(String action, BooleanSupplier enabled, Predicate<ItemKeyPressed> open) {
+            this.action = action;
+            this.enabled = enabled;
+            this.open = open;
         }
-    }
 
-    /** One physical press asks for at most one jump, also when the command opens the next menu below the pointer. */
-    private boolean openBazaar(Screen screen) {
-        if (bazaarHeld) return false;
-        bazaarHeld = true;
-        var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
-        if (hovered == null || !hovered.slot().hasItem()) return true;
-        var stack = hovered.slot().getItem();
-        var plain = ItemBridge.plain(stack);
-        return !jump.test(new ItemKeyPressed("bazaar", bridge.read(stack), plain.name(), plain.lore(),
-                Optional.of(GameTexts.title(screen.getTitle()))));
+        void register(String name, int standard, KeyMapping.Category category) {
+            try {
+                key = KeyMappingHelper.registerKeyMapping(new KeyMapping(name, standard, category));
+                ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                    if (!held || key == null) return;
+                    // A screen clears the mapping, so ask the keyboard itself.
+                    var bound = KeyMappingHelper.getBoundKeyOf(key);
+                    held = bound.getType() == InputConstants.Type.KEYBOARD && InputConstants.isKeyDown(bound.getValue());
+                });
+            } catch (RuntimeException | LinkageError missing) {
+                key = null;
+            }
+        }
+
+        boolean matches(KeyEvent event) {
+            return key != null && key.matches(event) && enabled.getAsBoolean();
+        }
+
+        /** One physical press asks for at most one jump, also when the command opens the next menu below the pointer. */
+        boolean allow(Screen screen) {
+            try {
+                if (held) return false;
+                held = true;
+                var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
+                if (hovered == null || !hovered.slot().hasItem()) return true;
+                var stack = hovered.slot().getItem();
+                var plain = ItemBridge.plain(stack);
+                return !open.test(new ItemKeyPressed(action, bridge.read(stack), plain.name(), plain.lore(),
+                        Optional.of(GameTexts.title(screen.getTitle()))));
+            } catch (RuntimeException | LinkageError missing) {
+                key = null;
+                return true;
+            }
+        }
     }
 
     /** A held key repeats: each repeat would lock the slot or unlock it again. */
@@ -186,12 +209,8 @@ public final class ItemKeys {
             available = false;
             return true;
         }
-        try {
-            if (bazaar != null && bazaar.matches(key) && bazaarEnabled.getAsBoolean()) return openBazaar(screen);
-        } catch (RuntimeException | LinkageError missing) {
-            bazaar = null;
-            return true;
-        }
+        if (bazaar.matches(key)) return bazaar.allow(screen);
+        if (compact.matches(key)) return compact.allow(screen);
         try {
             if (history == null || !history.matches(key) || !historyEnabled.getAsBoolean()) return true;
             return lookup(screen, "history");

@@ -30,6 +30,7 @@ order book > items.bazaar_graph
 bz chart > items.bazaar_graph
 open item in bazaar hotkey > items.bazaar_key
 f8 > items.bazaar_key
+open enchanted form recipe hotkey > items.compact_recipe
 bazaar daily limit > items.bazaar_limit
 15 billion limit > items.bazaar_limit
 highlight outbid orders > items.bazaar_orders

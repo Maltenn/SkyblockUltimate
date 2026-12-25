@@ -1273,6 +1273,7 @@
             "Try wiki lookup on a name with a progress suffix",
             "Hover a Bazaar item, a book and a shard, press F8 on each",
             "Hover an auction item and press F8",
+            "Bind Compact recipe in Controls, press it over Cobblestone in a sack",
             "Open Craft Item with a dear quick craft result"
           ],
           "judge": [
@@ -1280,6 +1281,7 @@
             "F4 opens that item's wiki page",
             "F6 asks, then opens that item's price history",
             "F8 opens that item's Bazaar page or auction search, once",
+            "The compact key opens Enchanted Cobblestone's recipe, once",
             "Dear quick crafts are dark until the first click"
           ],
           "features": [
@@ -1293,6 +1295,7 @@
             "items.wiki",
             "items.price_history",
             "items.bazaar_key",
+            "items.compact_recipe",
             "items.quick_craft"
           ]
         },
