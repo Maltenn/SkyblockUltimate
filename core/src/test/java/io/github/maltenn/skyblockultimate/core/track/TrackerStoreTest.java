@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.track;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -207,5 +208,15 @@ class TrackerStoreTest {
             store.flush();
         }
         assertEquals(damaged, Files.readString(folder.resolve("apple.json.broken")));
+    }
+
+    @Test
+    void aMistypedNameResetsNothingAndSaysSo() {
+        TrackerStore store = store();
+        store.tracker(Id.of("coins")).add("gained", 5);
+        assertFalse(store.resetSession(Id.of("coin")));
+        assertFalse(store.resetSession(Id.of("coin")), "asking does not make it exist");
+        assertTrue(store.resetSession(Id.of("coins")));
+        assertEquals(0, store.tracker(Id.of("coins")).session("gained"));
     }
 }
