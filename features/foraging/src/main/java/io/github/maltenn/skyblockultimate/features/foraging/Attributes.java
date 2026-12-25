@@ -58,7 +58,7 @@ public final class Attributes implements Feature {
     static final ValueKey<Boolean> STALE = ValueKey.of("foraging.attr_stale", Boolean.class);
     static final ValueKey<String> CHEAPEST = ValueKey.of("foraging.attr_cheapest", String.class);
 
-    private static final ValueKey<Long> HUNTING = ValueKey.of("skill.hunting.level", Long.class);
+    static final ValueKey<Long> HUNTING = ValueKey.of("skill.hunting.level", Long.class);
 
     private final Map<ValueKey<Long>, ValuePublisher<Long>> numbers = new HashMap<>();
     private ValuePublisher<Boolean> open, stale;

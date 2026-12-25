@@ -67,7 +67,7 @@ final class FusionPlan {
 
     static Map<String, BoxBook.Row> rows(BoxBook box) {
         var rows = new HashMap<String, BoxBook.Row>();
-        box.totals(id -> OptionalDouble.empty(), new BoxBook.Rules(0, "", false, true))
+        box.totals(id -> OptionalDouble.empty(), new BoxBook.Rules(0, "", false, true, -1))
                 .rows().forEach(row -> rows.put(row.shard().id(), row));
         return rows;
     }

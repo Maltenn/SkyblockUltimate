@@ -29,10 +29,17 @@ final class BoxBook {
         boolean complete() { return pages > 0 && unread() == 0 && !searching && skipped == 0; }
     }
 
-    record Rules(long extra, Set<String> keep, boolean sellMaxed, boolean includeSent) {
-        Rules(long extra, String names, boolean sellMaxed, boolean includeSent) {
+    /** @param hunting the player's Hunting level, or -1 while it is not known: then nothing counts as out of reach */
+    record Rules(long extra, Set<String> keep, boolean sellMaxed, boolean includeSent, long hunting) {
+        Rules(long extra, String names, boolean sellMaxed, boolean includeSent, long hunting) {
             this(extra, Arrays.stream(names.toLowerCase(Locale.ROOT).split(",")).map(String::strip)
-                    .filter(name -> !name.isEmpty()).collect(Collectors.toUnmodifiableSet()), sellMaxed, includeSent);
+                    .filter(name -> !name.isEmpty()).collect(Collectors.toUnmodifiableSet()), sellMaxed, includeSent, hunting);
+        }
+
+        /** The Hunting level still missing before this shard can be syphoned, 0 when nothing is in the way. */
+        int needs(String id) {
+            int level = hunting < 0 ? 0 : ShardCatalog.byId(id).map(ShardCatalog.Shard::hunting).orElse(0);
+            return level > hunting ? level : 0;
         }
 
         long surplus(BoxShard shard, long amount) {
@@ -43,8 +50,9 @@ final class BoxBook {
         }
     }
 
-    record Row(BoxShard shard, long amount, long pending, long surplus, OptionalDouble price) {
-        boolean ready() { return shard.ready(amount); }
+    /** @param hunting the Hunting level it still needs, 0 when nothing is in the way */
+    record Row(BoxShard shard, long amount, long pending, long surplus, OptionalDouble price, int hunting) {
+        boolean ready() { return hunting == 0 && shard.ready(amount); }
         double value() { return amount * price.orElse(0); }
         double sell() { return surplus * price.orElse(0); }
     }
@@ -160,7 +168,8 @@ final class BoxBook {
             var shard = entry.shard;
             pending += entry.pending;
             long amount = shard.owned() + (rules.includeSent ? entry.pending : 0);
-            var row = new Row(shard, amount, entry.pending, rules.surplus(shard, amount), prices.apply(shard.id()));
+            var row = new Row(shard, amount, entry.pending, rules.surplus(shard, amount), prices.apply(shard.id()),
+                    rules.needs(shard.id()));
             rows.add(row);
             if (amount > 0) kinds++;
             shards += amount;
