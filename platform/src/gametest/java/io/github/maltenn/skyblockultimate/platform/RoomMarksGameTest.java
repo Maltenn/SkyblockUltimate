@@ -59,6 +59,8 @@ final class RoomMarksGameTest {
             context.runOnClient(c -> {
                 var settings = mod.kernel().settings();
                 settings.set(rooms, false);
+                settings.set(RoomMarks.BUILT_IN, false); // only the marks below are counted
+                settings.set(RoomMarks.ROUTE, false);
                 settings.set(RoomMarks.SAVED, "Andesite|chest|13|-10|18|0|own|Behind the wall|Route|||;"
                         + "Andesite|mark|16|-11|18|0|own|Look here|Route|FF5555|box|normal;"
                         + "Andesite|mark|18|-11|18|0|own|Small|Mine|FFFF55|edges|small;"
@@ -98,6 +100,8 @@ final class RoomMarksGameTest {
             context.runOnClient(c -> {
                 if (info.get() != null) info.get().close();
                 mod.kernel().settings().reset(RoomMarks.SAVED);
+                mod.kernel().settings().reset(RoomMarks.BUILT_IN);
+                mod.kernel().settings().reset(RoomMarks.ROUTE);
                 mod.kernel().settings().set(rooms, true);
                 mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
                 mod.session().accept(previous.orElse(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub")));

@@ -54,21 +54,18 @@ class CombatPatternsTest {
     @Test
     void arachneCatalogueEvidence() {
         var catalog = new PatternCatalog();
-        catalog.observed("SkyHanni MobHighlight.kt and ArachneMinisNametagHider.kt", ArachnePatterns.FAMILY);
-        catalog.observed("SkyHanni ArachneKillTimer.kt", ArachnePatterns.START);
-        catalog.observed("SkyHanni ArachneChatMessageHider.kt", ArachnePatterns.AWAKENING, ArachnePatterns.VENOM,
-                ArachnePatterns.BAR);
-        catalog.unverified(ArachnePatterns.BORED, ArachnePatterns.FINAL_BLOW);
-        assertEquals(ArachnePatterns.ALL.size(), catalog.entries().size());
-        for (var entry : catalog.entries()) {
-            assertEquals(entry.declared() == ArachnePatterns.BORED
-                    || entry.declared() == ArachnePatterns.FINAL_BLOW ? Confidence.UNVERIFIED : Confidence.OBSERVED,
-                    entry.confidence());
+        for (var pattern : java.util.List.of(ArachnePatterns.FAMILY, ArachnePatterns.AWAKENING,
+                ArachnePatterns.DEFEATED, ArachnePatterns.BAR, ArachnePatterns.FINAL_BLOW)) {
+            catalog.add(pattern, Confidence.VERIFIED, "recording 2026-12-17");
         }
+        catalog.observed("SkyHanni ArachneKillTimer.kt", ArachnePatterns.START);
+        catalog.observed("SkyHanni ArachneChatMessageHider.kt", ArachnePatterns.VENOM);
+        catalog.unverified(ArachnePatterns.BORED);
+        assertEquals(ArachnePatterns.ALL.size(), catalog.entries().size());
         for (String name : new String[]{"Broodmother", "Tarantula Broodfather", "Conjoined Brood", "Arachne Keeper"}) {
             assertFalse(ArachnePatterns.FAMILY.compiled().matcher(name).matches());
         }
-        assertFalse(ArachnePatterns.START.compiled().matcher("[BOSS] Arachne: Welcome!").matches());
+        assertFalse(ArachnePatterns.START.compiled().matcher("[BOSS] Arachne: Stop resisting.").matches());
         assertFalse(ArachnePatterns.VENOM.compiled().matcher("Arachne used Venom Shot on you hitting you for damage").matches());
     }
 
@@ -102,7 +99,7 @@ class CombatPatternsTest {
                 AreaBosses.CALLING,
                 ArachnePatterns.FAMILY, ArachnePatterns.START, ArachnePatterns.AWAKENING,
                 ArachnePatterns.VENOM, ArachnePatterns.BORED,
-                ArachnePatterns.BAR, ArachnePatterns.FINAL_BLOW,
+                ArachnePatterns.BAR, ArachnePatterns.FINAL_BLOW, ArachnePatterns.DEFEATED,
                 AreaBosses.CRYSTAL,
                 AreaBosses.BOSS,
                 AreaBosses.DEAD,
@@ -170,6 +167,9 @@ class CombatPatternsTest {
                 SlayerLevel.UP,
                 SlayerLevelMenus.TITLE,
                 SlayerLevelMenus.PROGRESS,
+                SlayerLevelMenus.BAR,
+                SlayerLevelMenus.CURRENT,
+                SlayerRng.FILLED,
                 SlayerLevelMenus.MAX,
                 SlayerLevelMenus.REWARD,
                 SlayerLevelMenus.LEVEL,

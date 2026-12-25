@@ -60,6 +60,35 @@ event calendar constants, packs (architecture §8.1).
 - **Per entry**, `modVersions` (`since` inclusive, `until` exclusive) targets mod releases, for
   example a kill switch for one broken release.
 
+### Which mods an entry is for
+
+`modVersions` in the kill switch, the notices and the pattern overrides (`VersionRange`, `ModVersionTest`):
+
+- **An end without suffix** stands before all pre-releases of its number, as it always did. `since 0.1.0` starts with the
+  first `0.1.0-alpha`; `until 0.1.0` leaves every `0.1.0-alpha` out.
+- **An end with suffix** is compared in SemVer order: `alpha.2`, `alpha.10`, `beta.1`, then `0.1.0` itself.
+  Development builds (`0.1.0-SNAPSHOT`) come before `alpha`. A suffix that is not SemVer (`alpha.05`, `my_build`)
+  or an empty range (`since 0.1.0-alpha.3 until 0.1.0`) makes the mod refuse the data set. What follows a `+` is ignored.
+
+| To reach | Write |
+| --- | --- |
+| every mod below the fixed alpha 7 | `until 0.1.0-alpha.7` |
+| alpha 7 and all later ones | `since 0.1.0-alpha.7` |
+| all of 0.1.0, alphas included | `since 0.1.0`, `until 0.1.1` |
+
+**Alphas from before this rule** ignore the suffix: each takes itself for `0.1.0`, and each end of a range too. So for them
+
+- `until 0.1.0-alpha.7` alone reaches none of them; `since 0.1.0-alpha.7` alone reaches all of them.
+- A range whose two ends have the same number (`since 0.1.0-alpha.3 until 0.1.0-alpha.5`, `since 0.1.0 until
+  0.1.0-alpha.5`) counts as broken. They then refuse the **whole data set** and keep the copy they had; after a restart
+  that is the one in their jar, so every other kill, notice or override in that file is gone for them too. The data
+  repository must not publish such a range while those alphas are in use.
+- `since 0.1.0-zzz`, `until 0.1.1` reaches all of them and no newer alpha, beta or rc (they sort below `zzz`).
+  It also reaches the final 0.1.0, so remove it before that comes out. Together with `until 0.1.0-alpha.7`
+  as a second entry, every broken alpha is covered.
+
+Two overrides of one key must not overlap by either reading: with suffixes, and by the numbers alone.
+
 ## Publishing
 
 On every push to `main` that touches data, the publish workflow validates, then builds:
@@ -203,8 +232,8 @@ also check normalized version uniqueness and the total entry limit across files.
 
 - The update check reads the verified release and adds no request or network host.
 - **HTTPS** to GitHub only. `HttpDataFetcher` allows `github.com`,
-  `objects.githubusercontent.com` and `release-assets.githubusercontent.com`, checked on the final
-  host after redirects, with timeouts and size limits.
+  `objects.githubusercontent.com` and `release-assets.githubusercontent.com`, checked before every
+  request, redirects included, with timeouts and size limits.
 - **Signature**: Ed25519 (in the JDK, no library). The public key is built into the mod
   (`core/src/main/resources/skyblockultimate/data-keys.txt`); several keys may be listed so a
   key can be rotated without breaking older releases. The private key lives only in the data
@@ -215,7 +244,12 @@ also check normalized version uniqueness and the total entry limit across files.
   (`Config.allowUnsigned`) exists for testing against a local build.
 - **Rollback protection**: an index with a lower sequence than the data in use is ignored.
 - **Bounded input**: sizes, entry counts, string lengths and regex length are capped; text shown
-  to players cannot contain colour codes or control characters.
+  to players cannot contain colour codes or control characters. Entries per data set, all files
+  together: 500 islands, 5000 pattern overrides, 2000 kill switch entries, 50 notices, 500 menus, 100 releases.
+  One more and the data set keeps its previous copy.
+- **Slow expressions**: an override that reads millions of characters on its own examples, with one character repeated 60 times,
+  is refused (`SlowExpressions`): a match runs on the client thread and cannot be stopped. All the mod's own
+  patterns pass (`SlowPatternsTest`), so a fix written from one of them does too.
 
 ## Signing key (done 2026-12-14; for a new key)
 

@@ -105,6 +105,7 @@ final class CleanupPlan {
         var drops = new HashSet<String>();
         if (options.props) {
             drops.add("REVIVE_STONE");
+            // UNVERIFIED id: SkyHanni DungeonHideItems.kt knows this item by its name "Journal Entry" only.
             drops.add("JOURNAL_ENTRY");
         }
         if (options.archer) drops.add("minecraft:bone_meal");

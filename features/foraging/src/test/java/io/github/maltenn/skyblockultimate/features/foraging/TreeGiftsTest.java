@@ -258,4 +258,16 @@ class TreeGiftsTest {
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         assertTrue(values.get(UNPRICED).isEmpty());
     }
+
+    @Test void shardsArePricedUnderTheirBazaarProduct() {
+        game.prices().bazaar("SHARD_CHAMELEON", 700, 600).bazaar("SHARD_HUMMINGBIRD", 90, 80);
+        var loot = new GiftLoot(tracker, game.prices());
+        assertEquals(600, loot.price("Chameleon", "instant"));
+        assertEquals(700, loot.price("Chameleon", "sell_order"));
+        assertEquals(80, loot.price("Hummingbird", "instant"));
+        for (String tree : List.of("fig", "mangrove", "helix")) {
+            assertTrue(loot.rare(tree, "Chameleon"), tree);
+            assertTrue(loot.rare(tree, "Hummingbird"), tree);
+        }
+    }
 }
