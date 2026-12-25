@@ -107,7 +107,7 @@ class BankInterestTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         live.kernel().events().subscribe(Id.of("test"), MenuChanged.class, EventPriority.NORMAL, e -> e.menu().filter(m -> m.type().startsWith("bank")
                 && !m.items().isEmpty()).ifPresent(menus::add));
-        live.warp("mini1", "hub", "Apple", "00000000-0000-0000-0000-000000000000");
+        live.warp("mini1", "hub", "Blueberry", "00000000-0000-0000-0000-000000000000");
         live.play(Recording.read(LIVE));
         live.ticks(140);
         assertEquals(List.of(), live.errors());

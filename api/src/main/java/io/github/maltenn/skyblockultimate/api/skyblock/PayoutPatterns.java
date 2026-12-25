@@ -140,7 +140,7 @@ public final class PayoutPatterns {
 
     /** Source: SkyHanni CompactBingoChat.kt; OBSERVED. New places and enchantments: what a level-up is read for. */
     public static final TextPattern UNLOCK = TextPattern.of("chat.level_up.unlock",
-            "\\s*(?:Access to (?<place>\\S.*?)|(?<enchantment>\\S.* Enchantment))\\s*",
+            "\\s*(?:Access to (?<place>\\S.*?)|(?<enchantment>[^\\s:][^:]* Enchantment))\\s*",
             "   Access to Bazaar", "   Access to Community Shop", "   Sharpness Enchantment");
 
     /** Source: SkyHanni CompactBingoChat.kt; OBSERVED. The line before it says of what. */

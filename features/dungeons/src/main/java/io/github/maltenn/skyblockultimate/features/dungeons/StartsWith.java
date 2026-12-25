@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
 final class StartsWith {
     record Board(char letter, List<Integer> targets, List<Integer> done, List<Integer> others) {
@@ -14,6 +15,11 @@ final class StartsWith {
     }
 
     static Optional<Board> read(Menu menu) {
+        return read(menu, Set.of());
+    }
+
+    /** {@code clicked} are slots known to be done although their glint cannot show it. */
+    static Optional<Board> read(Menu menu, Set<Integer> clicked) {
         String letter = menu.titleDetail().orElse("").toUpperCase(Locale.ROOT);
         if (TerminalMenu.kind(menu).orElse(null) != TerminalMenu.Kind.STARTS_WITH || letter.length() != 1) {
             return Optional.empty();
@@ -26,7 +32,7 @@ final class StartsWith {
             if (item.itemId().endsWith("glass_pane")) {
                 continue;
             }
-            if (TerminalMenu.clicked(item)) {
+            if (TerminalMenu.clicked(item) || clicked.contains(item.slot())) {
                 done.add(item.slot());
             } else if (TerminalMenu.clean(item.name(), prefix).toUpperCase(Locale.ROOT).startsWith(letter)) {
                 targets.add(item.slot());

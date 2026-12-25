@@ -123,6 +123,7 @@ public final class SpecialMobs implements Feature {
         };
         refresh.run();
         reset();
+        context.own(tracker.onReset(refresh));
         context.own((Subscription) this::release);
         for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND, SkyblockValues.PROFILE_ID)) {
             context.own(values.observe(key, ignored -> {

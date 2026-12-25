@@ -163,4 +163,14 @@ class WinterTest {
         assertTrue(values.get(Winter.CUBE_DAMAGE).isEmpty());
         assertTrue(values.get(Winter.MAGMA_LEFT).isEmpty());
     }
+
+    /** Turning the built-in alert off is what a player with an own rule for it does. */
+    @Test
+    void closingStillFiresForOwnRulesWithTheLineOff() {
+        game.kernel().settings().set(Winter.CLOSE_ALERT, false);
+        tab("6m");
+        tab("4m");
+        assertEquals(List.of("winter.closing"), events);
+        assertTrue(values.get(LINE).isEmpty());
+    }
 }

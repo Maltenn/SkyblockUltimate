@@ -7,19 +7,22 @@ import java.util.List;
 import java.util.Locale;
 
 record BlazeDirection(Direction direction, Source source, boolean conflict) {
+    static final String HIGHER = "Higher Blaze";
+    static final String LOWER = "Lower Blaze";
+
     enum Direction { LOWEST_FIRST, HIGHEST_FIRST, UNKNOWN }
-    enum Source { SETTING, KILL, CHEST, HEIGHT, NONE }
+    enum Source { SETTING, ROOM, KILL, CHEST, HEIGHT, NONE }
 
     String order() { return direction.name().toLowerCase(Locale.ROOT); }
     String evidence() { return source.name().toLowerCase(Locale.ROOT) + (conflict ? "_conflict" : ""); }
 
-    static BlazeDirection decide(String setting, Direction kill, Direction chest, Direction height) {
+    static BlazeDirection decide(String setting, Direction room, Direction kill, Direction chest, Direction height) {
         Direction manual = switch (setting) {
             case "lowest_first" -> LOWEST_FIRST;
             case "highest_first" -> HIGHEST_FIRST;
             default -> UNKNOWN;
         };
-        Direction[] votes = {manual, kill, chest, height};
+        Direction[] votes = {manual, room, kill, chest, height};
         Direction winner = UNKNOWN;
         Source source = Source.NONE;
         for (int i = 0; i < votes.length; i++) {
@@ -32,6 +35,15 @@ record BlazeDirection(Direction direction, Source source, boolean conflict) {
             }
         }
         return new BlazeDirection(winner, source, false);
+    }
+
+    /** The way up starts with the lowest health, the way down with the highest. Source: Skyblocker, Odin. */
+    static Direction room(String name) {
+        return switch (name) {
+            case HIGHER -> LOWEST_FIRST;
+            case LOWER -> HIGHEST_FIRST;
+            default -> UNKNOWN;
+        };
     }
 
     static Direction height(List<BlazeRoster.Entry> entries, double door) {

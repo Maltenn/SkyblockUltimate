@@ -10,8 +10,9 @@ final class RoomGrid {
         return x / 32 + 6 * (z / 32);
     }
 
+    /** Some secrets lie three blocks under the roof. */
     static boolean inside(Vec3 p, int top) {
-        return Math.floor(p.y()) <= top - 10;
+        return p.y() < top;
     }
 
     static Vec3 centre(int cell, int y) {

@@ -49,6 +49,23 @@ class ChatFilterTest {
     }
 
     @Test
+    void theLastFilterStaysLastWhoeverComesLater() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var filters = new ChatFilterRegistry(thread, (owner, where, error) -> fail(error));
+        var hides = filters.addLast(Id.of("a"), line -> Decision.HIDE);
+        var folds = filters.add(Id.of("b"), line -> line.equals("edge") ? Decision.replace("folded") : Decision.KEEP);
+        assertEquals("folded", filters.decide("edge").replacement().orElseThrow());
+        assertTrue(filters.decide("other").hide());
+        hides.close();
+        hides.close();
+        filters.addLast(Id.of("a"), line -> Decision.HIDE);
+        folds.close();
+        filters.add(Id.of("b"), line -> Decision.replace("again"));
+        assertEquals("again", filters.decide("edge").replacement().orElseThrow());
+    }
+
+    @Test
     void firstValidLayoutWinsAndInsertsSurviveUntilHide() {
         var thread = new ClientThread();
         thread.bindToCurrentThread();

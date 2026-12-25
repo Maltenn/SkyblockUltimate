@@ -39,7 +39,7 @@ function backend(given) {
   const commands = {
     overview: () => ({ version: "0.1.0", devBuild: b.dev, detected: { official: null, prism: null }, settings: b.settings,
       microsoft: b.dev ? { status: "not-approved", reason: "" } : { status: "ready" }, ownAvailable: true, installed: b.installed, running: b.running, account: b.account }),
-    load_manifest: () => ({ channel: "stable", serial: 1, minecraft: "26.4", fabricLoader: "0.20.1",
+    load_manifest: () => ({ channel: "stable", serial: 1, minecraft: "26.4", fabricLoader: "0.20.1", offline: !!b.offline,
       files: b.files.map(([id, kind, on = true]) => ({ id, kind, version: "1.0", license: "MIT", optional: kind === "performance", enabled: b.settings.choices.enabled[id] ?? on, needs: id === "iris" ? ["sodium"] : [] })) }),
     player_skin: () => null,
     set_target: ({ target }) => { b.settings.target = target; return null; },
@@ -57,7 +57,7 @@ function backend(given) {
       if (b.running) throw "The game is already running.";
       if (!b.account) throw "Sign in first.";
       b.running = true;
-      return { pid: 42, offline: !!b.offline };
+      return { pid: 42, offline: !!b.offline, notUpdated: b.notUpdated ?? null };
     },
     stop_game: () => null, open_log: () => null, open_folder: () => null,
     styles: () => structuredClone(b.styles),
@@ -240,6 +240,30 @@ ui("an older answer does not undo a newer one", {}, async ({ page, text, emit, s
   assert.equal(await text("#account-name"), "Not signed in");
 });
 
+ui("an update that did not arrive is told, and the game runs", { notUpdated: "sodium: Can't reach cdn.modrinth.com. Check your internet connection and try again. (dns)" }, async ({ page, text, settle }) => {
+  await page.click("#play");
+  await settle();
+  assert.equal(await text("#play-label"), "Stop");
+  assert.equal(await text("#result"), "Playing without the update. No internet. Check your connection.");
+  assert.match(await page.textContent("#details"), /^sodium: Can't reach cdn\.modrinth\.com/);
+});
+
+ui("an update during Play or Repair reaches the Mods page", {}, async ({ page, text, set, settle }) => {
+  assert.equal(await text("#mods-count"), "3 on");
+  await set({ files: [["skyblockultimate", "mod"], ["fabric-api", "dependency"], ["sodium", "performance"], ["krypton", "performance"], ["iris", "performance", false]] });
+  await page.click("#play");
+  await settle();
+  assert.equal(await text("#mods-count"), "4 on");
+  // A server that is down afterwards does not take the list away.
+  await set({ running: false, fail: { load_manifest: "Can't reach github.com." } });
+  await page.evaluate(() => window.backend.emit("game-exit", { code: 0, diagnosis: null }));
+  await settle();
+  await page.click("#play");
+  await settle();
+  await page.click("#mods");
+  assert.match(await text("#files"), /Krypton/);
+});
+
 ui("a second click while the browser is open asks for the same page again", { account: null, hold: { sign_in_microsoft: true } }, async ({ page, text, count, go, settle }) => {
   await page.dblclick(PLAY);
   await settle();
@@ -308,6 +332,24 @@ ui("offline: the installed version starts and the page says so", { offline: true
   await page.click(PLAY);
   await settle();
   assert.equal(await text(RESULT), "Offline: playing your installed version");
+});
+
+ui("offline without the saved sign-in is not called ready, and it all comes back", { offline: true, account: null }, async ({ page, text, set, emit, settle }) => {
+  assert.equal(await text(LABEL), "Sign in to play");
+  assert.equal(await text(RESULT), "Offline. Connect to sign in.");
+  assert.match(await page.textContent("#content-hint"), /^Offline/);
+  await set({ offline: false, account: { name: "Marc", kind: "microsoft" } });
+  await emit("account-changed");
+  await settle();
+  assert.equal(await page.textContent(RESULT), "");
+  assert.equal(await page.textContent("#content-hint"), "Minecraft 26.4");
+  assert.equal(await text(LABEL), "Play");
+});
+
+ui("a taken sign-in port is named", { account: null, fail: { sign_in_microsoft: "Sign-in needs port 28562, and another program uses it. Close that program or restart the PC, then try again." } }, async ({ page, text, settle }) => {
+  await page.click(PLAY);
+  await settle();
+  assert.equal(await text(RESULT), "Another program blocks the sign-in. Restart the PC, then try again.");
 });
 
 ui("an install shows its speed and time left, and says what the button does", { installed: false, hold: { install: true } }, async ({ page, text, emit, settle, go }) => {

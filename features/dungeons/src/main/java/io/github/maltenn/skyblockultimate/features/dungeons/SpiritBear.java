@@ -27,6 +27,8 @@ public final class SpiritBear implements Feature {
     public static final ValueKey<Long> KILLS = ValueKey.of("dungeon.bear_kills", Long.class);
     public static final ValueKey<Long> NEEDED = ValueKey.of("dungeon.bear_needed", Long.class);
     public static final ValueKey<Double> SECONDS = ValueKey.of("dungeon.bear_seconds", Double.class);
+    /** Animals still to kill, only while every lamp of this round is known. */
+    static final ValueKey<Long> REST = ValueKey.of("dungeons.bear_rest", Long.class);
     static final ValueKey<String> CARD = ValueKey.of("dungeon.bear_card", String.class);
 
     private FeatureContext context;
@@ -34,7 +36,7 @@ public final class SpiritBear implements Feature {
     private InstantSource time;
     private BlockChanges blocks;
     private ValuePublisher<String> state, card;
-    private ValuePublisher<Long> kills, needed;
+    private ValuePublisher<Long> kills, needed, rest;
     private ValuePublisher<Double> seconds;
     private Subscription watch, task;
     private RunClock run = new RunClock();
@@ -53,6 +55,7 @@ public final class SpiritBear implements Feature {
         state = context.own(values.publish(STATE));
         kills = context.own(values.publish(KILLS));
         needed = context.own(values.publish(NEEDED));
+        rest = context.own(values.publish(REST));
         seconds = context.own(values.publish(SECONDS));
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Spirit Bear")
@@ -142,6 +145,8 @@ public final class SpiritBear implements Feature {
         }
         kills.set((long) lamps.kills());
         if (lamps.needed() > 0) needed.set((long) lamps.needed());
+        if (lamps.rest() > 0) rest.set((long) lamps.rest());
+        else rest.clear();
         if (!lamps.called()) {
             state.set("kills");
             show(lamps.kills() == 0 ? null : lamps.progress());
@@ -190,6 +195,7 @@ public final class SpiritBear implements Feature {
         state.clear();
         kills.clear();
         needed.clear();
+        rest.clear();
         card.clear();
     }
 

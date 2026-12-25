@@ -387,7 +387,7 @@
   "skyblockultimate.feature.dungeons.splits": "Run splits",
   "skyblockultimate.feature.dungeons.splits.desc": "Compare each dungeon phase with your best time on this floor.",
   "skyblockultimate.feature.dungeons.callouts": "Dungeon messages",
-  "skyblockultimate.feature.dungeons.callouts.desc": "Small lines for keys, Blood and failed puzzles, so you need not read chat.",
+  "skyblockultimate.feature.dungeons.callouts.desc": "A small line when a puzzle fails, and for keys and Blood if you want them.",
   "skyblockultimate.feature.dungeons.stats": "Run stats",
   "skyblockultimate.feature.dungeons.stats.desc": "Tracks runs, scores and your best time on each floor.",
   "skyblockultimate.feature.performance.limits": "Hide players and clutter",

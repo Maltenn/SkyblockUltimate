@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -33,6 +34,9 @@ public final class PartyCatches implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     /** Two mods of one friend can both write a line. */
     private static final Duration REPEAT = Duration.ofSeconds(5);
+    /** No sea creature, but Feesh writes it to the party like one, unless its user turns that off. Source: Feesh
+     * SeaCreatures.kt and AlertableSeaCreatureTypes.kt. */
+    private static final Species VANQUISHER = new Species("vanquisher", "Vanquisher", "crimson", "epic", true, List.of());
 
     private final Map<String, Instant> last = new HashMap<>();
     private Values values;
@@ -100,6 +104,7 @@ public final class PartyCatches implements Feature {
     static Optional<Species> species(String name, boolean plural) {
         String wanted = name.strip();
         if (wanted.equalsIgnoreCase("The Sea Emperor")) wanted = "The Loch Emperor";
+        if (wanted.equalsIgnoreCase(VANQUISHER.name())) return Optional.of(VANQUISHER);
         var found = SeaCreatureCatalog.rareByName(wanted);
         return found.isPresent() || !plural || !wanted.endsWith("s") ? found
                 : species(wanted.substring(0, wanted.length() - 1), false);

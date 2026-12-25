@@ -6,6 +6,8 @@ import java.util.*;
  * event snapshot and resume in one scratch simulator. */
 final class WaterPlanner {
     static final int BUDGET = 512;
+    /** What a lever before the water costs, so a slightly later end can still be the quicker room. */
+    private static final int PULL = 10;
     record Move(int type, int tick) {}
     record Plan(List<Move> moves, int finish) {}
     private record Branch(int mask, Branch parent, int type, int tick, int depth, WaterSim before) {}
@@ -13,11 +15,18 @@ final class WaterPlanner {
     private final ArrayDeque<Branch> queue = new ArrayDeque<>();
     private final WaterSim initial, sim;
     private final int target;
-    private int nodes, steps;
+    private final int[] lead;
+    private int nodes, steps, bestCost = Integer.MAX_VALUE;
     private Branch current;
     private Plan best;
 
     WaterPlanner(WaterBoard board, int elapsed) {
+        this(board, elapsed, new int[6]);
+    }
+
+    /** The lead is how long the player needs to reach each lever while the water runs. */
+    WaterPlanner(WaterBoard board, int elapsed, int[] lead) {
+        this.lead = lead;
         initial = new WaterSim(board, elapsed);
         sim = new WaterSim(board, elapsed);
         target = board.closed | initial.outlets;
@@ -33,13 +42,18 @@ final class WaterPlanner {
 
     private void branch(int choices, Branch parent, WaterSim state) {
         int tick = state.tick;
-        if (parent.depth >= 5 || parent.depth > 0 && tick - parent.tick < 4) return;
+        if (parent.depth >= 5) return;
         if (choices == 0 || queue.size() + nodes >= BUDGET) return;
         var snapshot = state.snapshot();
         while (choices != 0 && queue.size() + nodes < BUDGET) {
             int type = Integer.numberOfTrailingZeros(choices);
-            queue.add(new Branch(parent.mask, parent, type, tick, parent.depth + 1, snapshot));
             choices &= choices - 1;
+            boolean first = parent.depth == 0 && initial.source;
+            int reached = first ? initial.tick + lead[type]
+                    : parent.tick + WaterFrame.walk(parent.depth == 0 ? WaterFrame.SOURCE : parent.type, type);
+            // Waiting in the middle of the flow would only repeat what a later moment offers.
+            if (reached > tick && !first && !state.settled()) continue;
+            queue.add(new Branch(parent.mask, parent, type, Math.max(tick, reached), parent.depth + 1, snapshot));
         }
     }
 
@@ -48,6 +62,8 @@ final class WaterPlanner {
         nodes++;
         sim.copyFrom(current.before);
         if (current.parent != null) {
+            steps += Math.max(0, current.tick - sim.tick);
+            sim.run(current.tick);
             sim.flip(current.type);
         } else {
             for (int i = 0; i < 6; i++) if ((current.mask & (1 << i)) != 0) sim.flip(i);
@@ -62,8 +78,9 @@ final class WaterPlanner {
         if (!initial.source) moves.add(new Move(WaterFrame.SOURCE, 0));
         int prefix = moves.size();
         for (Branch b = current; b.parent != null; b = b.parent) moves.add(prefix, new Move(b.type, b.tick));
-        if (best == null || sim.lastToggle < best.finish
-                || sim.lastToggle == best.finish && moves.size() < best.moves.size()) {
+        int cost = sim.lastToggle + PULL * Integer.bitCount(current.mask);
+        if (cost < bestCost || cost == bestCost && moves.size() < best.moves.size()) {
+            bestCost = cost;
             best = new Plan(List.copyOf(moves), sim.lastToggle);
         }
     }
@@ -81,7 +98,8 @@ final class WaterPlanner {
             sim.pulse();
             steps++;
             if ((sim.closed & ~initial.closed) != 0 || sim.tick - initial.tick > 480
-                    || best != null && sim.closed != 0 && sim.tick >= best.finish) {
+                    || best != null && sim.closed != 0
+                    && sim.tick + PULL * Integer.bitCount(current.mask) >= bestCost) {
                 current = null;
             } else if (sim.settled()) {
                 consider();

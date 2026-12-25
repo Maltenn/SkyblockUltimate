@@ -40,7 +40,7 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
 
-@RegisterFeature(id = "garden.plot_cost", islands = {"garden"})
+@RegisterFeature(id = "garden.plot_cost", islands = {"garden"}, ownOnly = true)
 public final class PlotCosts implements Feature, Tooltips.ShiftProvider {
     private static final String PREFIX = "garden.plot_cost.";
     public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "buy", "buy", "order");

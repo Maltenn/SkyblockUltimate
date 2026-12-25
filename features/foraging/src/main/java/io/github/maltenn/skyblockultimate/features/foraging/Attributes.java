@@ -76,6 +76,8 @@ public final class Attributes implements Feature {
     private BoxBook box;
     private Map<String, Long> amounts = Map.of();
     private Menu menu;
+    /** The menu opened before the profile was known, read once it is. */
+    private Menu early;
     private AttributeRead.Page page;
 
     @Override
@@ -121,6 +123,12 @@ public final class Attributes implements Feature {
             if (event.previous().isPresent()) reset();
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::load, this::reset)));
+        // The box saves a shard sent to it without a page being read.
+        context.own(values.observe(HuntingBox.SENT_PENDING, sent -> {
+            if (profile == null || sent.isEmpty()) return;
+            loadBox();
+            refresh();
+        }));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
         context.on(PricesUpdated.class, ignored -> refresh());
         var chat = context.service(ChatPatterns.class);
@@ -132,9 +140,12 @@ public final class Attributes implements Feature {
         context.own(chat.on(owner, AttributePatterns.CHAT_ENABLED, m -> toggle(m, true)));
         context.own(chat.on(owner, AttributePatterns.CHAT_DISABLED, m -> toggle(m, false)));
         context.on(MenuChanged.class, event -> {
-            if (profile == null) return;
-            // Equal menus compare every lore line: only worth it for a menu this feature shows something in.
             var next = event.menu().orElse(null);
+            if (profile == null) {
+                early = next;
+                return;
+            }
+            // Equal menus compare every lore line: only worth it for a menu this feature shows something in.
             if (next == null || !reader.reads(next) && !bazaar.get(next.title())
                     || !event.menu().equals(event.previous())) read(next);
         });
@@ -145,6 +156,7 @@ public final class Attributes implements Feature {
         table.clear();
         lastTable = null;
         profile = null;
+        early = null;
         menu = null;
         page = null;
         saved.clear();
@@ -157,6 +169,7 @@ public final class Attributes implements Feature {
 
     private void load(String id) {
         if (id.equals(profile)) return;
+        var waiting = early;
         reset();
         profile = id;
         book = AttributeBook.decode(key -> {
@@ -165,6 +178,7 @@ public final class Attributes implements Feature {
         });
         loadBox();
         refresh();
+        if (waiting != null) read(waiting);
     }
 
     private void loadBox() {

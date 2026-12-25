@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Advice;
 import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Attunement;
 import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Dagger;
 import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Tier;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -68,6 +69,7 @@ public final class BlazeDaggers implements Feature {
     static final TextPattern REDUCED = TextPattern.anchored("chat.combat.hellion_reduced", "Hellion Shield",
             "Your hit was reduced by Hellion Shield!", "Your hit was reduced by Hellion Shield!");
 
+
     private record Shield(Attunement need, Long hits) {
         String key() {
             return need == null ? "immune" : need.key();
@@ -81,23 +83,26 @@ public final class BlazeDaggers implements Feature {
     private Triggers triggers;
     private ValuePublisher<String> attunement, dagger, mode, action, advice;
     private ValuePublisher<Long> hits, wrongHits;
+    private Values values;
     private Shield visible, fallback;
     private WorldShapes.Handle boxes;
     private SpawnOwners owners;
     private List<Mob> demons = List.of();
     private Instant expires;
+    private Instant heldAt;
     private Dagger held;
     private String previous;
     private long mistakes;
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         clock = context.service(InstantSource.class);
         inventory = context.service(InventoryQuery.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         attunement = context.own(values.publish(ATTUNEMENT));
         hits = context.own(values.publish(HITS_LEFT));
         dagger = context.own(values.publish(DAGGER));
@@ -110,6 +115,7 @@ public final class BlazeDaggers implements Feature {
         visible = fallback = null;
         owners = new SpawnOwners(8);
         demons = List.of();
+        heldAt = null;
         boxes = context.own(context.service(WorldShapes.class).add(List.of()));
         held = DaggerAdvice.held(values.get(SkyblockValues.HELD_ITEM).orElse(null));
         context.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
@@ -135,9 +141,7 @@ public final class BlazeDaggers implements Feature {
         context.scheduler().every(2, () -> {
             if (fallback != null && !clock.instant().isBefore(expires)) {
                 fallback = null;
-                if (visible == null) {
-                    update();
-                }
+                update();
             }
         });
         context.own(chat.on(context.featureId(), REDUCED, match -> {
@@ -153,10 +157,16 @@ public final class BlazeDaggers implements Feature {
                         ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP)));
     }
 
+    /** A helper who swaps to a wand and back keeps the card. */
+    private static final Duration SWAP = Duration.ofSeconds(10);
+
     /** What one line of a tag says; no need means immune. */
     private final TextMemo<Shield> lines = new TextMemo<>(BlazeDaggers::line);
 
-    /** Your boss, else the nearest demon of yours: never the fight of another player next to you. */
+    /**
+     * Your boss, else the nearest demon of yours. The fight of another player next to you counts only while you
+     * help with it: without a boss of your own in sight and with a dagger in hand, or in hand a moment ago.
+     */
     private Shield select(List<Mob> mobs, List<Mob> own) {
         for (Mob mob : mobs) {
             Shield shield = mob.boss() && mob.ownedByPlayer() ? read(mob.lines()) : null;
@@ -164,7 +174,27 @@ public final class BlazeDaggers implements Feature {
                 return shield;
             }
         }
-        return own.isEmpty() ? null : read(own.getFirst().lines());
+        if (!own.isEmpty()) {
+            return read(own.getFirst().lines());
+        }
+        if (!helping() || mobs.stream().anyMatch(mob -> mob.boss() && mob.ownedByPlayer())) {
+            return null;
+        }
+        for (Mob mob : mobs) {
+            Shield shield = mob.spawnedBy().isEmpty() ? read(mob.lines()) : null;
+            if (shield != null) {
+                return shield;
+            }
+        }
+        return null;
+    }
+
+    private boolean helping() {
+        Instant now = clock.instant();
+        if (held != null) {
+            heldAt = now;
+        }
+        return heldAt != null && now.isBefore(heldAt.plus(SWAP));
     }
 
     private List<Mob> demons(List<Mob> mobs) {

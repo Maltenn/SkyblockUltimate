@@ -74,7 +74,7 @@ record MapDecoder(List<MapRoom> rooms, Map<Integer, MapRoom> tiles, Map<Integer,
     }
 
     private static State check(MapPicture p, MapLayout l, int tile, Kind kind) {
-        if (kind == Kind.ENTRANCE || kind == Kind.BLOOD || kind == Kind.UNOPENED) return State.DISCOVERED;
+        if (kind == Kind.ENTRANCE || kind == Kind.UNOPENED) return State.DISCOVERED;
         int x = l.left(tile) + l.size() / 2, y = l.top(tile) + l.size() / 2;
         int white = 0, green = 0, red = 0;
         // Opposite arms at y ±2, x ±2, and the centre.
@@ -82,7 +82,8 @@ record MapDecoder(List<MapRoom> rooms, Map<Integer, MapRoom> tiles, Map<Integer,
             switch (p.color(x + n % 2 * 2, y + n / 2 * 2)) {
                 case WHITE -> white++;
                 case GREEN -> green++;
-                case RED -> red++;
+                // The room itself is red.
+                case RED -> { if (kind != Kind.BLOOD) red++; }
                 default -> { }
             }
         }

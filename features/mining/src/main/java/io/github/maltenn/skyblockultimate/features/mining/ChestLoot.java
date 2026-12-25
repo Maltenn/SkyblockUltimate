@@ -125,6 +125,8 @@ public final class ChestLoot implements Feature {
         }));
         context.own(context.service(Triggers.class).listen(Id.of("mining.chests_reset"), ignored -> {
             tracker.resetSession();
+        }));
+        context.own(tracker.onReset(() -> {
             until = 0;
             publish();
         }));

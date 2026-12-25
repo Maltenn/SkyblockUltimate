@@ -203,7 +203,7 @@ Experimental `VisibleBlocks.facePlane(max)` walks the vanilla crosshair face's p
 Experimental `VisibleBlocks.survey(ids, range)` searches the loaded chunks up to 160 blocks out for a few block ids, two chunks and eight rays per tick, and returns only blocks the player has had a clear line to, with their last seen state (id, block above, pickle count or honey level) and `age` in ticks. Close it to stop. `VisibleBlocks.pathHit(points)` returns the first block collision along a path. `Mobs.watchShown(ids)` reads item displays by vanilla or SkyBlock item id within 48 blocks. `PlayerPosition.biome()` is the game's biome id at the player's feet. `Shape.Arc` and `Shape.Lead` are depth-tested lines that follow the view every frame. `RenderLimits.ItemDisplays` hides item displays by SkyBlock id, always or only near the camera.
 Experimental `VisibleBlocks.line(max)` walks a level line of up to 96 cells from the crosshair for the Builder's Ruler: free cells the way the player looks, or while sneaking blocks of the aimed kind. It ends at the first cell without a clear line from the eyes. Experimental `FeatureKeyPressed` tells a feature that its own key in Controls was pressed (`platform/FeatureKeys` lists the keys), to show or hide something of ours only.
 Experimental `Mobs.watchArea` and `areas()` provide replayable, complete loaded boxes including air within 40 blocks while holding `need()` (1024 cells each, 2048 total).
-Experimental `Mobs.watchColumn` validates up to 32 candidate burrow surfaces separately as replayable 1×2×1 areas in loaded chunks at any distance while holding `need()`, without revealing block contents to players.
+Experimental `Mobs.watchColumn` validates up to 32 candidate burrow surfaces separately as replayable 1×2×1 areas in loaded chunks at any distance while holding `need()`, without revealing block contents to players. `Mobs.watchBlock` shares its limit for one fixed block of the room the player is in.
 
 The experimental `Mobs.watchBodies`, `bodies()` and `bodiesAvailable()` cover visible living entities only.
 Experimental `BodyDeath` reports the entity id, vanilla type and client capture tick for watched
@@ -277,7 +277,10 @@ After equal-length `DisplayMasks`, experimental `ChatDisplay` applies layouts an
 - State snapshots are immutable, so background jobs can read one they were given safely.
 - Dev builds assert the thread at every API entry point and fail loudly.
 - Config and storage writes are debounced, done on a worker, atomic (temp file, sync, rename,
-  with a backup copy).
+  with a backup copy). A file that could not be used (damaged, from a newer version, held by another program) is
+  kept as `<name>.broken` at the next save, and the last good `.bak` stays. Stores that write through `SaveSlot`
+  keep each such copy (`.broken-2` and so on); plain `AtomicFiles.write` keeps the newest one. Downloads and saved chat leave no such
+  copy: read them with `AtomicFiles.readExpendable`.
 - The online backend has its own client and thread in `platform/net` ([backend.md](backend.md) section 15), so a
   server that is away never holds up saves or data downloads.
 - One HTTP service for the whole mod: shared client, per-host rate limits, caching, timeouts, and
@@ -334,6 +337,8 @@ Three registries in the kernel, filled by domain and features, are the basis of 
 - **Values**: every useful piece of state is published as a named, typed, observable value with a
   display format (`skyblock.purse`, `dungeon.secrets.found`, `garden.visitors.count`,
   `player.held_item.id`). Declared by annotation on domain state, so publishing is nearly free.
+  A value that other features read must not go away with one feature's switch: put its reading in a
+  `SharedReading` (`api.feature`) and let everyone who needs it `join` when it activates.
 - **Triggers**: events exposed with named fields (`slayer.boss.spawned`, `chat.matched:<key>`).
 - **Actions**: a fixed, reviewed list of things the mod can do in response: show a title, play a
   sound, send a local chat line, add a waypoint, highlight a mob or slot, show or hide a widget,

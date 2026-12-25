@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -272,6 +273,7 @@ public final class ChatFilters implements Feature {
         });
         context.scheduler().every(5, desk::flush);
         FilterCounts counts = new FilterCounts();
+        Party party = context.service(Party.class);
         RadioSignal radio = new RadioSignal();
         FilterMemory memory = new FilterMemory(REMINDED.of(values));
         memory.waiting(values.get(VISITOR_NAMES).orElse(""), clock.millis());
@@ -289,8 +291,9 @@ public final class ChatFilters implements Feature {
                 long now = clock.millis();
                 var follows = memory.match(line, settings, island, settings.get(PRESET).equals("quiet"), now);
                 var hit = pickup ? Optional.of(METAL) : follows.or(() -> match(line, settings, island));
-                if (hit.isEmpty()) return ChatFilter.Decision.KEEP;
+                if (hit.isEmpty() || hit.get() == BLANK_LINES && follows.isEmpty()) return ChatFilter.Decision.KEEP;
                 Category category = hit.get();
+                if (category == ADS && wroteIt(line, party.localName().orElse(""))) return ChatFilter.Decision.KEEP;
                 if (category == RADIO && radioDropped || memory.news(category, line, now)) return ChatFilter.Decision.KEEP;
                 if (category == METAL && !pickup) pickupUntil = now + 1000;
                 counts.hide(category.id(), line);
@@ -308,6 +311,15 @@ public final class ChatFilters implements Feature {
             }
         }
         context.own(context.service(ChatFilter.class).add(context.featureId(), new Session()));
+        // Last, so that every feature that folds a block still sees where it begins and ends.
+        context.own(context.service(ChatFilter.class).addLast(context.featureId(), ChatFilter.Filter.named(
+                new ChatFilter.Kind(label(BLANK_LINES.id()), () -> showAgain(BLANK_LINES, settings)), line -> {
+            if (match(line, settings, island).filter(BLANK_LINES::equals).isEmpty()) return ChatFilter.Decision.KEEP;
+            counts.hide(BLANK_LINES.id(), line);
+            String destination = settings.get(BLANK_LINES.route());
+            if (!destination.equals("hide")) desk.route(BLANK_LINES.id(), destination, line);
+            return ChatFilter.Decision.HIDE;
+        })));
 
         var routed = context.own(values.publish(ROUTED));
         var lastRoute = context.own(values.publish(LAST_ROUTE));
@@ -359,6 +371,12 @@ public final class ChatFilters implements Feature {
             settings.set(PRESET, "off");
         }
         settings.set(category.setting(), false);
+    }
+
+    /** Hiding the player's own message would look as if it had never been sent. */
+    static boolean wroteIt(String line, String self) {
+        String sender = line.substring(0, line.indexOf(": ")).replaceFirst(" ♲$", "");
+        return !self.isEmpty() && sender.substring(sender.lastIndexOf(' ') + 1).equalsIgnoreCase(self);
     }
 
     static Optional<Category> match(String line, Settings settings, String island) {

@@ -77,7 +77,10 @@ public final class NpcShopProfit implements Feature {
         affordable = context.own(values.publish(AFFORDABLE));
         stock = new ShopStock(values);
         context.on(InventorySnapshot.class, stock::snapshot);
-        context.on(ProfileChanged.class, ignored -> stock.reset());
+        // The first profile line of a connection comes after its inventory: only a switch makes that one wrong.
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isPresent()) stock.reset();
+        });
         for (var key : List.of(SackStock.STOCK, SkyblockValues.PURSE, SkyblockValues.BRASS, Essence.BALANCES)) {
             context.own(values.observe(key, ignored -> stock.invalidate()));
         }

@@ -205,6 +205,7 @@ final class FishingProfit {
             costs.moved();
         });
         context.on(ChatReceived.class, this::sacks);
+        context.own(tracker.onReset(this::publish));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             if (id.isPresent()) kept = KEPT.of(values, id.get());
             costs.reset();

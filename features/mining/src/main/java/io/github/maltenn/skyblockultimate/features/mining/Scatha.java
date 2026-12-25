@@ -86,6 +86,7 @@ public final class Scatha implements Feature {
     public void activate(FeatureContext context) {
         time = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
+        context.own(tracker.onReset(this::counts));
         mobs = context.service(Mobs.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);

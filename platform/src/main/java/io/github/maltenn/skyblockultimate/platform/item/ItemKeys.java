@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.platform.RecipeAccess;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
+import io.github.maltenn.skyblockultimate.platform.chat.PressOnce;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.api.item.SlotKeyPressed;
 import io.github.maltenn.skyblockultimate.features.items.AuctionComparePatterns;
@@ -34,6 +35,7 @@ public final class ItemKeys {
     private final BooleanSupplier slotsEnabled;
     private final Consumer<SlotKeyPressed> postSlot;
     private KeyMapping lock;
+    private final PressOnce lockOnce = new PressOnce();
     private KeyMapping wiki;
     private KeyMapping history;
     private KeyMapping recipe;
@@ -198,12 +200,14 @@ public final class ItemKeys {
                     InputConstants.KEY_H, category));
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 try {
-                    while (slotAvailable() && lock.consumeClick()) {
-                        if (client.gui.screen() == null && client.player != null && slotsEnabled.getAsBoolean()) {
-                            var inventory = client.player.getInventory();
-                            int slot = inventory.getSelectedSlot();
-                            postSlot.accept(new SlotKeyPressed(slot, bridge.read(inventory.getItem(slot)), false));
-                        }
+                    if (!slotAvailable()) return;
+                    boolean clicked = false;
+                    while (lock.consumeClick()) clicked = true;
+                    if (lockOnce.fresh(clicked, client.gui.screen() != null, () -> PressOnce.down(lock))
+                            && client.player != null && slotsEnabled.getAsBoolean()) {
+                        var inventory = client.player.getInventory();
+                        int slot = inventory.getSelectedSlot();
+                        postSlot.accept(new SlotKeyPressed(slot, bridge.read(inventory.getItem(slot)), false));
                     }
                 } catch (RuntimeException | LinkageError missing) {
                     lock = null;
@@ -282,7 +286,13 @@ public final class ItemKeys {
                 Optional.of(GameTexts.title(screen.getTitle()))));
     }
 
+    /** A held key repeats: each repeat would lock the slot or unlock it again. */
+    static boolean newPress(KeyEvent key) {
+        return !key.repeat();
+    }
+
     private boolean allowKey(Screen screen, KeyEvent key) {
+        if (screen.getFocused() instanceof EditBox) return true; // typing a name, as in an anvil
         try {
             if (slotAvailable() && lock.matches(key) && slotsEnabled.getAsBoolean()) {
                 var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
@@ -290,7 +300,7 @@ public final class ItemKeys {
                 if (hovered == null || player == null || hovered.slot().container != player.getInventory()) return true;
                 int slot = hovered.slot().getContainerSlot();
                 if (slot < 0 || slot >= 36) return true;
-                postSlot.accept(new SlotKeyPressed(slot, bridge.read(hovered.slot().getItem()), true));
+                if (newPress(key)) postSlot.accept(new SlotKeyPressed(slot, bridge.read(hovered.slot().getItem()), true));
                 return false;
             }
             if (!available) return true;

@@ -49,7 +49,7 @@ public final class CompletionMemory {
     public void load(Executor client) {
         io.execute(() -> {
             try {
-                var bytes = AtomicFiles.read(file, data -> decode(data) != null);
+                var bytes = AtomicFiles.readExpendable(file, data -> decode(data) != null);
                 if (bytes.isEmpty()) return;
                 Entry[] entries = decode(bytes.get());
                 client.execute(() -> {

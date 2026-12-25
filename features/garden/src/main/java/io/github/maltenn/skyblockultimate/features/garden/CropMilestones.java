@@ -21,6 +21,8 @@ final class CropMilestones {
     private final Triggers triggers;
     private final Map<String, Long> counts = new HashMap<>();
     private final Map<String, Long> rates = new HashMap<>();
+    /** Crops whose rate comes from the first seconds of farming: any measured one is better. */
+    private final Set<String> rough = new HashSet<>();
     private final Map<String, String> lastTab = new HashMap<>();
     private final Set<String> menuTotals = new HashSet<>();
     private final Map<String, Known> progress = new HashMap<>();
@@ -61,13 +63,17 @@ final class CropMilestones {
         if (!attach) {
             counts.clear();
             rates.clear();
+            rough.clear();
             lastTab.clear();
             menuTotals.clear();
         }
         identified = known;
         if (known) {
             Saved saved = read(tracker);
-            saved.rates().forEach(rates::putIfAbsent);
+            saved.rates().forEach((crop, rate) -> {
+                if (rough.remove(crop)) rates.put(crop, rate);
+                else rates.putIfAbsent(crop, rate);
+            });
             for (String crop : MilestoneTable.CROPS.keySet()) {
                 if (saved.counts().containsKey(crop) && !menuTotals.contains(crop)) {
                     counts.merge(crop, saved.counts().get(crop), Math::max);
@@ -103,7 +109,14 @@ final class CropMilestones {
     }
 
     void harvest(String crop, long delta, long perHour) {
-        if (perHour > 0) {
+        harvest(crop, delta, perHour, true);
+    }
+
+    /** {@code steady}: farmed long enough for a pace. Before that it only fills in for a crop without one. */
+    void harvest(String crop, long delta, long perHour, boolean steady) {
+        if (perHour > 0 && (steady || rough.contains(crop) || !rates.containsKey(crop))) {
+            if (steady) rough.remove(crop);
+            else rough.add(crop);
             rates.put(crop, perHour);
             save(crop + ".rate", perHour);
         }

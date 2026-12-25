@@ -84,6 +84,13 @@ public final class ScrapTracker implements Feature {
         time = context.service(InstantSource.class);
         settings = context.service(Settings.class);
         tracker = context.service(Trackers.class).tracker(Id.of("mining_scrap"));
+        context.own(tracker.onReset(() -> {
+            // The part of a visit before the reset counts for the profile, not for the new session.
+            long elapsed = clock.elapsed(time.millis());
+            tracker.replace("shaft_seconds", tracker.total("shaft_seconds") + elapsed - bankedSeconds);
+            bankedSeconds = elapsed;
+            stats();
+        }));
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         Values values = context.service(Values.class);
@@ -134,14 +141,7 @@ public final class ScrapTracker implements Feature {
             if (clock.inShaft()) startVisit();
             stats();
         }));
-        context.own(triggers.listen(Id.of("mining.scrap_reset"), ignored -> {
-            // Bank the elapsed part before resetting so only the remainder enters the new session.
-            long elapsed = clock.elapsed(time.millis());
-            tracker.add("shaft_seconds", elapsed - bankedSeconds);
-            bankedSeconds = elapsed;
-            tracker.resetSession();
-            stats();
-        }));
+        context.own(triggers.listen(Id.of("mining.scrap_reset"), ignored -> tracker.resetSession()));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), ScrapPatterns.FOUND, ignored -> found()));
         context.own(chat.on(context.featureId(), ScrapPatterns.MAYHEM, ignored -> {

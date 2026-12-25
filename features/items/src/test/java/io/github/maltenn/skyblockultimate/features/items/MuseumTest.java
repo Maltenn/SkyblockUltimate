@@ -32,9 +32,8 @@ class MuseumTest {
     }
 
     private boolean page(boolean donated) {
-        game.accept(new Facts.MenuOpened(1, GameText.of("Museum ➜ Weapons"), 54));
-        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(10, donated ? "minecraft:stick" : "minecraft:gray_dye",
-                donated ? "X" : null, 1, GameText.of("Sword"), List.of()))));
+        game.menuInTwoParts(1, "Museum ➜ Weapons", List.of(new SlotItem(10, donated ? "minecraft:stick" : "minecraft:gray_dye",
+                donated ? "X" : null, 1, GameText.of("Sword"), List.of())));
         var panels = game.services().menuPanels();
         for (int i = 0; i < 20; i++) panels.tick();
         panels.update(new MenuContents(game.kernel().services().get(SkyblockState.class).menu(), List.of()),
@@ -45,16 +44,18 @@ class MuseumTest {
     }
 
     private void home(String percent) {
-        game.accept(new Facts.MenuOpened(2, GameText.of("Your Museum"), 54));
-        game.accept(new Facts.MenuContents(2, List.of(new SlotItem(10, "minecraft:stick", null, 1,
-                GameText.of("Weapons"), List.of(GameText.of("Items Donated: " + percent + "%"))))));
+        game.menuInTwoParts(2, "Your Museum", List.of(new SlotItem(10, "minecraft:stick", null, 1,
+                GameText.of("Weapons"), List.of(GameText.of("Items Donated: " + percent + "%")))));
     }
 
     private boolean tip(boolean flagged) {
-        var item = new SkyblockItem("X", Optional.empty(), "Sword", List.of(), 1, Optional.empty(), "", false,
+        return game.services().tooltips().lines(sword(flagged)).stream().anyMatch(line -> line.text().startsWith("Museum:"));
+    }
+
+    private static SkyblockItem sword(boolean flagged) {
+        return new SkyblockItem("X", Optional.empty(), "Sword", List.of(), 1, Optional.empty(), "", false,
                 Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(),
                 flagged ? Map.of("donated_museum", true) : Map.of());
-        return game.services().tooltips().lines(item).stream().anyMatch(line -> line.text().startsWith("Museum:"));
     }
 
     /** A page read less than a minute before a warp was lost with the restarted feature. */
@@ -80,6 +81,20 @@ class MuseumTest {
         game.prices().name("X", "Sword").lowestBin("X", 120);
         warp("hub");
         game.services().triggers().listen(Id.of("items.museum_donated"), events::add);
+    }
+
+    /** The inventory arrives before the profile id, and no new snapshot follows it. */
+    @Test void inventoryReadBeforeTheProfileIdCounts(@TempDir Path folder) {
+        start(folder);
+        assertTrue(page(false));
+        assertEquals(1L, game.session().values().get(MISSING).orElseThrow());
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.Location("mini9", "SKYBLOCK", null, "garden", null));
+        game.kernel().events().post(new InventorySnapshot(Map.of(3, sword(true))));
+        profile(1);
+        assertEquals(0L, game.session().values().get(MISSING).orElseThrow());
+        assertTrue(events.isEmpty());
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 
     @Test void profilesWarpsAndFlags(@TempDir Path folder) {

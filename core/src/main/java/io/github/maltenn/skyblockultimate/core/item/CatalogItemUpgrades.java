@@ -41,6 +41,12 @@ public record CatalogItemUpgrades(Supplier<ItemCatalog> catalog) implements Item
     }
 
     @Override
+    public OptionalInt catacombsLevel(String id) {
+        Integer level = catalog.get().catacombs.get(id.toUpperCase(Locale.ROOT));
+        return level == null ? OptionalInt.empty() : OptionalInt.of(level);
+    }
+
+    @Override
     public OptionalInt defaultColor(String id) {
         return catalog.get().appearance(id).map(ItemAppearance::dyeColor).orElseGet(OptionalInt::empty);
     }

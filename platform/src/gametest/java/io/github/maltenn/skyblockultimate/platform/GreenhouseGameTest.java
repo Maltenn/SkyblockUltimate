@@ -12,10 +12,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 /** A Greenhouse layout pasted from the clipboard, shown in the beds of plot 3, and {@code /sbu greenhouse edit}. */
 final class GreenhouseGameTest {
-    /** Two Wheat Seeds, an Ashwreath, a Snoozling, and a place where a Dustgrain should grow. */
     /** Some skin the crop list does not hold: every head on Hypixel has one. */
     private static final String SKIN = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNW"
             + "I1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YiJ9fX0=";
+    /** Two Wheat Seeds, an Ashwreath, a Snoozling, and a place where a Dustgrain should grow. */
     private static final String LAYOUT = "https://greenhouse.skyshards.com/?layout=M9DJ0DE0rsmqSUzUS9IjEiTrkQUcAQ";
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;

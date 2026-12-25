@@ -127,6 +127,7 @@ worst case matters more than its average.
 | Rounds over collectibles | New | Off the client thread | The walking distances between all places are measured once on the worker (81 Hub souls: about 15 ms) and serve every later order (up to about 40 ms for the first, a few for the next). The client thread does one search per order, as for a way, and copies the known ground when distances are measured. The next order comes only when the player finds out of turn, skips, strays or loses the way, so a find in turn costs nothing. The scenes run that work inline, and `souls tick` and `soul found` still hold (2026-12-24). |
 | Search for a known way | Visited the whole island | Ends once its answer is settled | It stops when it stands at the known ground nearest to the target and nothing still open can be shorter, with the same way as before (2,000 random trips on four islands in `MappedWaysTest`). A soul found in the Hub costs about 118 instead of 284 us. A target no way leads to still takes the whole island (2026-12-24). |
 | A way around places to avoid | New | Only for the trail that asks | It has its own loop, which tries every step against the places and visits the whole island: about 0.5 ms on the Crimson Isle, at most twice a second and only when a way is searched. An ordinary search has no check or allocation for it and took the same time as before, measured side by side (2026-12-24). |
+| Ways through a dungeon room | New | Spread over ticks | One room at a time, and only while a secret is open there. Reading takes at most four sections of 16 x 16 x 16 blocks per tick, then the search looks at 2,000 places per tick, on the client thread. Counted instead of timed: no tick reads more than 40,000 blocks (`RoomWaysFuzzTest.READS`; 27,000 in the worst room). The highest 2x2 room there can be, crowded and with ten secrets: 14 ms in all, 0.45 ms in the longest tick, the first way after 98 ticks (`RoomWaysTest`, a Linux build machine, 2026-12-25); a 1x1 room takes about a second. Afterwards nothing runs and nothing is allocated until a block changes, at most one new search per second. |
 | Inferno minion | New | No polling | Read storage and fuel on Inferno menu changes. Reprice on relevant updates while open. One delayed task hides the collection card after 200 ticks. Non-menu guard checks return immediately. |
 | Wardrobe overview | — | 1 parse for 100 identical snapshots (replay) | At most 36 pieces on a changed page. Cache panel, buttons and piece stats. Pair full items on contents or price changes. Worn changes scan stored armor only. |
 | HUD frame with nothing changed | 1.2 µs, 0 bytes | same | already cached |
@@ -899,10 +900,12 @@ Unavailable reads skip both searches. Only changed shapes reach the renderer.
 | --- | --- | --- |
 | Dungeon rooms | One 129-block column per segment plus adjacent candidates, one hash after two equal reads. Four one-block probes per complete round (up to eight rounds). At most three columns and four probes held, ≤391 blocks. | Check cell every five ticks. One new request per ten ticks, retry missing reads after twenty. Settled rooms use cached cells. Release on exit or boss. |
 | Watched inventory | Slot 8 and one 16 KiB CRC32 every five ticks | No watch outside dungeons or while hidden in boss |
-| Picture | 36 tiles and up to 60 connections | Decode on new snapshot, retry a missing layout when the floor arrives |
-| HUD | 11×11 grid with equal fills joined into bars | Layout, labels, tile occupancy, heading octant or settings changes |
+| Picture | 36 tiles and up to 60 connections | Decode when the pixels change, retry a missing layout when the floor arrives |
+| HUD rooms | At most 11×11 grid with equal fills joined into bars, kept until rooms, labels, counts or settings change | Layout, labels, counts, target or settings changes |
+| HUD people | One arrow and up to four faces over the kept rooms | A step of half a map pixel or a new heading |
 
-The budget replay includes all registered features. Recordings lack pixels, so DungeonMapTest
+The budget has a scene with a full map, three people walking all the time and a new room every five seconds: 5.0 µs and
+2.4 KB a tick (2026-12-25). Drawing the rooms again with every step took 16.9 µs and 10.3 KB. Recordings lack pixels, so DungeonMapTest
 also checks one decode over 100 ticks with a fixed picture.
 
 ### Mantid and Garden tool sounds

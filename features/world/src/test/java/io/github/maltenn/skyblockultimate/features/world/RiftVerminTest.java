@@ -96,6 +96,52 @@ class RiftVerminTest extends VerminReplay {
         assertTrue(harness.session().values().get(RiftVermin.TOTAL).isEmpty());
     }
 
+    @Test
+    void aReachedGoalIsAnnouncedOnce() {
+        String id = "00000000-0000-0000-0000-000000000001";
+        var goals = listen("world.vermin_goal_reached");
+        var enabled = Setting.toggle("world.rift_vermin.enabled", true);
+        settings.set(RiftVermin.GOAL, 7L);
+        harness.warp("mini1A", "rift", "Apple", id);
+        vacuum(1);
+        chat("You vacuumed a Silverfish!");
+        vacuum(2);
+        assertEquals(1, goals.size());
+        harness.warp("mini2B", "hub", "Apple", id);
+        harness.warp("mini3C", "rift", "Apple", id);
+        vacuum(2);
+        chat("You vacuumed a Fly!");
+        assertEquals(1, goals.size());
+        settings.set(enabled, false);
+        harness.kernel().features().refresh();
+        settings.set(enabled, true);
+        harness.kernel().features().refresh();
+        chat("You vacuumed a Fly!");
+        assertEquals(1, goals.size());
+    }
+
+    @Test
+    void aVacuumReadBeforeTheProfileIdIsNoReachedGoal() {
+        var goals = listen("world.vermin_goal_reached");
+        settings.set(RiftVermin.GOAL, 10L);
+        harness.accept(new Facts.Location("mini4D", "SKYBLOCK", null, "rift", null));
+        vacuum(20);
+        profile(1);
+        vacuum(20);
+        assertEquals(0, goals.size());
+    }
+
+    @Test
+    void theKillThatReachesTheGoalStillSpeaks() {
+        var goals = listen("world.vermin_goal_reached");
+        settings.set(RiftVermin.GOAL, 7L);
+        profile(1);
+        vacuum(1);
+        assertEquals(0, goals.size());
+        chat("You vacuumed a Fly!");
+        assertEquals(1, goals.size());
+    }
+
     private void vacuum(int n) {
         var item = RiftMotesTest.stack("TURBOMAX_VACUUM", 1, Map.of(
                 "vacuumed_silverfish", n, "vacuumed_spider", 3, "vacuumed_mosquito", 2));

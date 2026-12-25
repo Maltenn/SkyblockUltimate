@@ -30,6 +30,11 @@ public interface ChatFilter {
         return () -> {};
     }
 
+    /** Asked after every other filter, for a line that others still read before it goes, such as the edge of a block. */
+    default Subscription addLast(Id owner, Filter filter) {
+        return add(owner, filter);
+    }
+
     /** Inspect consecutive game messages before single-line filtering. Never buffer their display. */
     default Subscription addFold(Id owner, Folder folder) {
         return () -> {};

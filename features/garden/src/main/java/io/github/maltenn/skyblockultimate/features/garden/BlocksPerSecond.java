@@ -127,6 +127,7 @@ public final class BlocksPerSecond implements Feature {
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
+        context.own(tracker.onReset(() -> blocksSession.update(0L)));
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         bps = new Output<>(context, BPS);

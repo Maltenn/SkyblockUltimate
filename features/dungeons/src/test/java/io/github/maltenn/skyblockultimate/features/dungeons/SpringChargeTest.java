@@ -44,4 +44,24 @@ class SpringChargeTest {
         assertEquals(ABORTED, charge.abort()); // world change
         assertEquals(0, charge.steps());
     }
+
+    @Test
+    void levelCountsOnlyPlingsThatRaiseTheJump() {
+        var charge = new SpringCharge();
+        var feet = java.util.Optional.of(new io.github.maltenn.skyblockultimate.api.world.Vec3(0, 64, 0));
+        assertEquals(-1, charge.level());
+        for (float pitch : new float[] {0.6984127f, 0.6984127f, 0.6984127f, 0.82539684f, 0.8888889f}) {
+            charge.hear(new io.github.maltenn.skyblockultimate.api.world.SoundHeard(SpringCharge.PLING, pitch, 1,
+                    feet.get(), true, 0), feet, true);
+        }
+        assertEquals(5, charge.steps());
+        assertEquals(4, charge.level());
+        assertEquals(11.5, SpringHeights.known(charge.level()));
+        assertEquals(45, SpringHeights.known(28));
+        assertEquals(61, SpringHeights.known(44));
+        assertEquals(61, SpringHeights.known(60));
+        assertNull(SpringHeights.known(-1));
+        charge.abort();
+        assertEquals(-1, charge.level());
+    }
 }

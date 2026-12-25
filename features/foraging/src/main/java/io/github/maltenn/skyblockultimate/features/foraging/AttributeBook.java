@@ -263,7 +263,9 @@ final class AttributeBook {
             for (int i = 0; i < LIMIT && f.hasNext(); i++) {
                 String id = f.next();
                 try {
-                    book.entries.put(id, restore(id, fields(labels.apply(id).orElseThrow())));
+                    var saved = restore(id, fields(labels.apply(id).orElseThrow()));
+                    if (saved.entry.id().equals(id)) book.entries.put(id, saved);
+                    else book.entries.putIfAbsent(saved.entry.id(), saved);
                 } catch (RuntimeException damaged) {
                     book.missed();
                 }
@@ -277,11 +279,13 @@ final class AttributeBook {
     }
 
     private static Saved restore(String id, Iterator<String> f) {
-        var e = new AttributeEntry(f.next(), f.next(), id, ShardLevels.Rarity.fromWord(f.next()), integer(f),
+        String name = f.next();
+        String shard = f.next();
+        var e = new AttributeEntry(name, shard, ShardIds.productId(shard), ShardLevels.Rarity.fromWord(f.next()), integer(f),
                 Optional.of(f.next()).filter(s -> !s.isEmpty()), integer(f), integer(f), integer(f),
                 Optional.of(f.next()).filter(s -> !s.isEmpty()).map(Boolean::valueOf),
                 Boolean.parseBoolean(f.next()), integer(f));
-        if (!id.equals(ShardIds.productId(e.shard())) || e.level() > 10 || e.level() < (e.syphonable() ? 0 : -1))
+        if (!ShardIds.saved(id, shard) || e.level() > 10 || e.level() < (e.syphonable() ? 0 : -1))
             throw new IllegalArgumentException("Invalid attribute");
         return new Saved(e, number(f), Boolean.parseBoolean(f.next()), number(f));
     }

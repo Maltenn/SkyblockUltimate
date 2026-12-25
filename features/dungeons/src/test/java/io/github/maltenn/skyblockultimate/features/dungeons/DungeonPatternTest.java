@@ -20,7 +20,9 @@ class DungeonPatternTest {
                 BloodPatterns.FAILED, BloodPatterns.WATCHER, BoulderPatterns.PUZZLE, CluePatterns.ALSO,
                 CluePatterns.NAME, CluePatterns.CLUE, CluePatterns.WEIRDOS, CluePatterns.TIC, CluePatterns.QUIZ,
                 CluePatterns.LOST, CluePatterns.BLAZE, CluePatterns.PET, CluePatterns.PAGE,
-                ColorPatterns.SELECT, ColorPatterns.SAME, CroesusLore.MASTER, CroesusLore.UNOPENED,
+                ColorPatterns.SELECT, ColorPatterns.SAME, CroesusLore.MASTER, CroesusLore.UNOPENED, CroesusLore.KISMET,
+                PartyFinderPatterns.LEVELS, PartyFinderPatterns.OWN_LEVEL, PartyFinderPatterns.PREVIOUS,
+                ProgressPatterns.SKILL, ProgressPatterns.MASTERY, ProgressPatterns.XP, ProgressPatterns.CONVERT,
                 CroesusLore.OPENED, CroesusLore.DONE, CroesusLore.FLOOR, CroesusLore.TIER, CroesusLore.EXPIRY,
                 CroesusLore.UNIT, CroesusLore.CONTENTS, CroesusLore.COST, CroesusLore.FREE, CroesusLore.DROP,
                 CroesusLore.ESSENCE, DoorPatterns.WITHER_DOOR_OPEN, DungeonCallouts.KEY_OBTAINED,
@@ -37,11 +39,12 @@ class DungeonPatternTest {
                 PersonalSecrets.SEARCHED, PersonalSecrets.BAT, QuizYear.YEAR, SaverPatterns.BONZO,
                 SaverPatterns.SPIRIT, SaverPatterns.PHOENIX, SaverPatterns.COOLDOWN, SimonPatterns.PROGRESS,
                 BossDeathCues.DEATH, SplitCues.START, SplitCues.OPEN, SplitCues.ENTRY, SplitCues.END, SplitCues.BONZO.cue(),
-                SplitCues.SCARF.cue(), SplitCues.GUARDIANS.cue(), SplitCues.PROFESSOR.cue(),
+                KuudraCues.STUN, SplitCues.SCARF.cue(), SplitCues.GUARDIANS.cue(), SplitCues.PROFESSOR.cue(),
                 SplitCues.TERRACOTTAS.cue(), SplitCues.GIANTS.cue(), SplitCues.MAXOR.cue(),
                 SplitCues.STORM.cue(), SplitCues.TERMS.cue(), SplitCues.GOLDOR.cue(), SplitCues.NECRON.cue(),
                 TeamPatterns.TEAMMATE, TeamPatterns.REVIVED, TeamPatterns.ULT, TeamPatterns.STONES,
-                TerminalMenu.PREFIX, TickPatterns.STORM_DEFEATED, TickPatterns.STORM_CHARGE, TickPatterns.NECRON_INTRO, WeirdoLines.JOIN,
+                TerminalMenu.PREFIX, TickPatterns.STORM_DEFEATED, TickPatterns.STORM_CHARGE, TickPatterns.STORM_CRUSHED, TickPatterns.NECRON_INTRO, TickPatterns.NECRON_DROP,
+                DragonPatterns.ADMITTED, RelicSpots.PICKED, WeirdoLines.JOIN,
                 WeirdoPatterns.NPC, WeirdoPatterns.SOLVED, WeirdoPatterns.FAILED));
         for (var clause : WeirdoPatterns.values()) patterns.add(clause.pattern());
         patterns.addAll(QuizData.ALL);
@@ -49,6 +52,7 @@ class DungeonPatternTest {
         patterns.addAll(GoldorPatterns.ALL);
         patterns.addAll(DevicePatterns.ALL);
         patterns.addAll(MilestonePatterns.ALL);
+        patterns.addAll(BossGuidePatterns.ALL);
         return patterns.stream().map(p -> DynamicTest.dynamicTest(p.key().value(), () -> {
             for (String example : p.examples()) {
                 assertTrue(p.compiled().matcher(example).matches(), example);

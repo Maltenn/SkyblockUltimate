@@ -240,6 +240,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ClientVisibleBlocks visibleBlocks;
     private ReeledItemWatch reeledItems;
     private GroundItemWatch groundItems;
+    private ClientGround ground;
     private boolean openHudEditor;
     private String hollowsDraft;
     private boolean openTour;
@@ -331,6 +332,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         session = new GameSession(kernel, chat);
         ChatStyle.setCatalog(session.patterns());
         ChatStyle.setContext(session::context);
+        net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents.COMMAND.register(ChatStyle::commandSent);
         ChatCopy.watchHook();
         CursorKeeper.register();
         ChatHistory.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io, session.patterns(), session.values());
@@ -498,6 +500,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services.setParticles(signals);
         services.setSounds(signals.sounds());
         services.setBlockChanges(signals.blockChanges());
+        ground = new ClientGround(services.ground(), signals::changesHeard);
+        signals.setGround(ground);
         kernel.features().refresh();
 
         captureHooksApplied = CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);
@@ -570,6 +574,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     OnlineFeatures.forget(kernel.settings());
                     kernel.features().refresh();
                 }));
+        // After every part of /sbu above.
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> CommandTree.complete(dispatcher,
+                id -> kernel.features().state(Id.of(id)) == FeatureState.DISABLED));
         SelfTest.registerIfRequested(this);
         LOG.info("Skyblock Ultimate started with {} module(s)", kernel.modules().size());
     }
@@ -828,6 +835,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             BlockLookHook.tick(services.blockLooks(),
                     client.level != null && client.player != null && session.context().onSkyblock());
             if (visibleBlocks != null) visibleBlocks.tick(client);
+            if (ground != null) ground.tick(client);
             SteadyBlockHook.tick(services.steadyBlocks(), session.context().onSkyblock());
             RenderLimitHook.tick(client);
             UnseenWork.tick(client);
@@ -968,9 +976,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     }
 
     private void tickValuation() {
-        valuation.update(kernel.settings().get(ValuationPolicy.SETTING),
-                session.values().get(SkyblockValues.PROFILE_ID), session.values().get(SkyblockValues.PROFILE_MODE),
-                !kernel.services().get(SkyblockState.class).sidebar().title().isBlank()).ifPresent(reason -> {
+        valuation.update(kernel.settings().get(ValuationPolicy.SETTING), session.values()).ifPresent(reason -> {
             String name = valuation.current().name().toLowerCase(java.util.Locale.ROOT);
             valuationValue.set(name);
             services.triggers().fire(Id.of("prices.valuation_changed"),

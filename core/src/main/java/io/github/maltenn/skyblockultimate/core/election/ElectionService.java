@@ -112,7 +112,7 @@ public final class ElectionService implements Election {
 
     private Copy load() {
         try {
-            return AtomicFiles.read(cache, bytes -> {
+            return AtomicFiles.readExpendable(cache, bytes -> {
                 try {
                     ElectionJson.parse(bytes);
                     return true;

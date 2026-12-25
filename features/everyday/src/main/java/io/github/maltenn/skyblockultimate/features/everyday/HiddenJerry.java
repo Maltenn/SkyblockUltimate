@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
@@ -81,7 +82,9 @@ public final class HiddenJerry implements Feature {
     private Triggers triggers;
     private JerryClock clock = new JerryClock();
     private boolean identified;
-    private boolean seen;
+    /** Proof that Jerry is around. It counts on the next island too, until another mayor is named. */
+    private static final AcrossWarps<boolean[]> SEEN = new AcrossWarps<>(() -> new boolean[1]);
+    private boolean[] seen;
     private boolean armed;
     private record Spawn(String colour, long millis) {}
     private final List<Spawn> pending = new ArrayList<>();
@@ -91,6 +94,7 @@ public final class HiddenJerry implements Feature {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
+        seen = SEEN.of(values);
         time = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
@@ -123,7 +127,7 @@ public final class HiddenJerry implements Feature {
         context.own(values.observe(KNOWN, ignore -> publish()));
         context.own(values.observe(PERK, ignore -> publish()));
         context.own(values.observe(MAYOR, name -> {
-            name.filter(n -> !n.isBlank() && !"Jerry".equalsIgnoreCase(n)).ifPresent(n -> seen = false);
+            name.filter(n -> !n.isBlank() && !"Jerry".equalsIgnoreCase(n)).ifPresent(n -> seen[0] = false);
             publish();
         }));
         if (values.get(SkyblockValues.PROFILE_ID).isPresent()) load();
@@ -179,7 +183,7 @@ public final class HiddenJerry implements Feature {
     }
 
     private void found(String colour) {
-        seen = true;
+        seen[0] = true;
         long now = time.millis();
         if (duplicate(now)) {
             publish();
@@ -205,7 +209,7 @@ public final class HiddenJerry implements Feature {
         long age = clock.since(now);
         long seconds = duration();
         long left = clock.remaining(now, seconds);
-        boolean active = seen || values.get(PERK).orElse(false);
+        boolean active = seen[0] || values.get(PERK).orElse(false);
         boolean off = !active && values.get(KNOWN).orElse(false);
         boolean visible = active || !off && age >= 0 && age < 1800;
         state.set(off ? "off" : !visible ? "unknown" : left > 0 ? "cooldown" : "ready");

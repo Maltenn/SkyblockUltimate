@@ -33,6 +33,7 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 @RegisterFeature(id = "everyday.effects")
 public final class ActiveEffects implements Feature {
@@ -73,6 +74,8 @@ public final class ActiveEffects implements Feature {
     private boolean known;
     private boolean suppressed;
     private String profile;
+    /** What this connection showed before the profile was known, to repeat on the saved timers. */
+    private final List<Consumer<EffectBook>> early = new ArrayList<>();
     private String server;
 
     @Override
@@ -133,13 +136,14 @@ public final class ActiveEffects implements Feature {
                 m -> drink(EffectBook.MOBY_DUCK, m.group("time"))));
         context.own(chat.on(owner, EffectPatterns.MOBY_DUCK_EXPIRING, m -> {
             if (quiet()) return;
-            book.sync(EffectBook.MOBY_DUCK, Long.parseLong(m.group("seconds")), clock.millis());
+            long now = clock.millis();
+            change(b -> b.sync(EffectBook.MOBY_DUCK, Long.parseLong(m.group("seconds")), now));
             known = true;
             refresh();
         }));
         context.own(chat.on(owner, EffectPatterns.MOBY_DUCK_EXPIRED, m -> {
             if (quiet()) return;
-            book.remove(EffectBook.MOBY_DUCK);
+            change(b -> b.remove(EffectBook.MOBY_DUCK));
             refresh();
         }));
         context.own(chat.on(owner, EffectPatterns.SALT_EXPIRED, m -> saltExpired(m.group("name"))));
@@ -148,18 +152,19 @@ public final class ActiveEffects implements Feature {
         context.own(chat.on(owner, EffectPatterns.MIXIN, m -> drink(EffectPatterns.name(m.group("name")), m.group("time"))));
         context.own(chat.on(owner, EffectPatterns.EXPIRED, m -> {
             if (quiet()) return;
-            book.remove(EffectPatterns.name(m.group("name")));
+            change(b -> b.remove(EffectPatterns.name(m.group("name"))));
             refresh();
         }));
         context.own(chat.on(owner, EffectPatterns.GUMMY, m -> {
             if (quiet()) return;
-            book.add(EffectBook.SMOLDERING, 3600, clock.millis());
+            long now = clock.millis();
+            change(b -> b.add(EffectBook.SMOLDERING, 3600, now));
             known = true;
             refresh();
         }));
         context.own(chat.on(owner, EffectPatterns.CLEARED, m -> {
             if (quiet()) return;
-            book.clear();
+            change(EffectBook::clear);
             known = true;
             expected = -1;
             refresh();
@@ -180,19 +185,28 @@ public final class ActiveEffects implements Feature {
         expected = -1;
         footer = sky.tabList().footer();
         book = new EffectBook();
+        early.clear();
         refresh();
+    }
+
+    private void change(Consumer<EffectBook> step) {
+        if (profile == null) early.add(step);
+        step.accept(book);
     }
 
     private void identify(String id) {
         if (profile != null && !profile.equals(id)) reset();
-        profile = id;
-        if (!known) {
+        if (profile == null) {
+            // The tab list and menus often come first. They must not replace the saved timers.
             String saved = tracker.label("timers").orElse(null);
             if (saved != null) {
                 book.load(saved, clock.millis());
+                early.forEach(step -> step.accept(book));
                 known = true;
             }
+            early.clear();
         }
+        profile = id;
         refresh();
     }
 
@@ -206,8 +220,9 @@ public final class ActiveEffects implements Feature {
     private void drink(String name, String time) {
         if (quiet() || time == null) return;
         long seconds = EffectPatterns.seconds(time);
-        if (EffectBook.group(name).equals("mixin")) book.add(name, seconds, clock.millis());
-        else book.set(name, seconds, "chat", clock.millis());
+        long now = clock.millis();
+        if (EffectBook.group(name).equals("mixin")) change(b -> b.add(name, seconds, now));
+        else change(b -> b.set(name, seconds, "chat", now));
         known = true;
         refresh();
     }
@@ -215,13 +230,15 @@ public final class ActiveEffects implements Feature {
     private void salts(TabWidget widget) {
         if (quiet()) return;
         var times = EffectPatterns.readTab(widget.lines()).times();
-        book.salts(times, clock.millis());
+        long now = clock.millis();
+        change(b -> b.salts(times, now));
         known |= !times.isEmpty();
         refresh();
     }
 
     private void pests(TabWidget widget) {
-        if (quiet()) return;
+        // On another player's Garden the widget is about that Garden.
+        if (quiet() || values.get(SkyblockValues.GUEST).orElse(false)) return;
         var reading = EffectPatterns.readRepellent(widget.lines());
         if (!reading.times().isEmpty()) observe(reading, "tab");
     }
@@ -231,8 +248,11 @@ public final class ActiveEffects implements Feature {
         String raw = EffectPatterns.name(name);
         String tracked = book.match(raw);
         boolean fallback = tracked == null || !book.warned(tracked);
-        if (tracked != null) book.remove(tracked);
-        else triggers.fire(Id.of("effects.ended"), Map.of("name", raw, "group", "other"));
+        change(b -> {
+            String match = b.match(raw);
+            if (match != null) b.remove(match);
+        });
+        if (tracked == null) triggers.fire(Id.of("effects.ended"), Map.of("name", raw, "group", "other"));
         if (fallback && settings.get(WARN_OTHER)) {
             String message = (tracked == null ? raw : tracked) + " expired";
             if (settings.get(TITLE)) alerts.notice("minecraft:potion", message, 2);
@@ -256,7 +276,8 @@ public final class ActiveEffects implements Feature {
     }
 
     private void observe(EffectPatterns.Reading reading, String source) {
-        book.read(reading, source, clock.millis());
+        long now = clock.millis();
+        change(b -> b.read(reading, source, now));
         known |= reading.full() || !reading.times().isEmpty() || reading.count() >= 0;
         refresh();
     }
@@ -284,7 +305,8 @@ public final class ActiveEffects implements Feature {
         }
         long now = clock.millis();
         book.warnSeconds = settings.get(WARN_SECONDS);
-        var changes = book.tick(now);
+        // Before the profile is known the book lacks what was already announced.
+        var changes = profile == null ? List.<EffectBook.Change>of() : book.tick(now);
         var active = book.active(now);
         boolean mixins = settings.get(SHOW_MIXINS);
         boolean other = settings.get(SHOW_OTHER);
@@ -338,7 +360,7 @@ public final class ActiveEffects implements Feature {
             default -> WARN_OTHER;
         })) return;
         String time = shortTime(e.seconds());
-        if (settings.get(TITLE)) alerts.notice("minecraft:potion", e.name() + " " + time, 2);
+        if (settings.get(TITLE)) alerts.notice("minecraft:potion", e.name() + " " + (change.ended() ? "ended" : time), 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
         if (settings.get(CHAT)) alerts.chat(e.name() + (change.ended() ? " ended" : " ends in " + time));
     }

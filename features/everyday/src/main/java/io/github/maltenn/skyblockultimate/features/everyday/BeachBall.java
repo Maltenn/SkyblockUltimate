@@ -136,6 +136,7 @@ public final class BeachBall implements Feature {
             if (!on) shapes.set(List.of());
         }));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> totals()));
+        context.own(tracker.onReset(this::totals));
         context.scheduler().every(20, this::second);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Beach Ball")
                 .takesTurns("everyday.mayor", 30).rows(2).show(Show.WHEN_ACTIVE).activity(BOUNCES, LAST_TREATS)

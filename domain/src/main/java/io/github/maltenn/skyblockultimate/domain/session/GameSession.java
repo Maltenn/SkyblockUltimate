@@ -26,11 +26,13 @@ import io.github.maltenn.skyblockultimate.api.world.BorderWarning;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.HollowsPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.PickobulusPatterns;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextLeaving;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.HubPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ClockPatterns;
@@ -128,6 +130,14 @@ public final class GameSession {
     private boolean onHypixel;
     private Facts.Location location;
     private GameContext context = GameContext.NOWHERE;
+    /** Another player's island or Garden, from the sidebar title. */
+    private boolean visiting;
+    /** This connection's sidebar has shown a title: whose island this is, is known. */
+    private boolean titleSeen;
+    /** The sidebar of this connection arrived without its title, which follows in a moment. */
+    private boolean titleAwaited;
+    /** Ends the wait of a tab list held back until the title. */
+    private Subscription tabHeld;
     private Facts.Scoreboard scoreboard = new Facts.Scoreboard(GameText.EMPTY, List.of());
     private Facts.TabList tabList = new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of());
     private Optional<String> profileName = Optional.empty();
@@ -368,6 +378,8 @@ public final class GameSession {
                 footerChecked = false;
                 sidebarAlpha = false;
                 scoreboard = new Facts.Scoreboard(GameText.EMPTY, List.of());
+                titleSeen = titleAwaited = false;
+                dropHeldTab();
             }
             case Facts.PartyInfo info -> {
                 if (onHypixel) {
@@ -453,15 +465,19 @@ public final class GameSession {
             }
             case Facts.Scoreboard board -> {
                 scoreboard = board;
+                titleSeen |= !board.title().plain().isBlank();
+                titleAwaited = !titleSeen;
                 if (context.onSkyblock()) {
                     checkFooter(board);
                     guard(SIDEBAR, "sidebar", () -> sidebar.accept(board));
+                    updateVisiting();
+                    if (titleSeen) releaseTab();
                 }
             }
             case Facts.TabList list -> {
                 tabList = list;
                 if (context.onSkyblock()) {
-                    guard(TAB, "tab list", () -> tab.accept(list));
+                    readTab();
                 }
             }
             case Facts.MenuOpened opened -> {
@@ -499,6 +515,44 @@ public final class GameSession {
     private static String lobbyKind(Facts.Location location) {
         if (location.lobbyName() == null || "SKYBLOCK".equalsIgnoreCase(location.serverType())) return "";
         return location.lobbyName().strip().toLowerCase(Locale.ROOT).replaceFirst("\\d+$", "");
+    }
+
+    /**
+     * On a private island or Garden the tab list comes about two ticks before the sidebar title that says
+     * whose it is (live recording 2026-12-14). Wait for it, or the owner's pests, visitors and minions would
+     * count as the player's own for that moment. Two seconds at most.
+     */
+    private void readTab() {
+        String island = context.island().map(Islands::id).orElse("");
+        if (titleAwaited && (island.equals("garden") || island.equals("private_island"))) {
+            if (tabHeld == null) {
+                tabHeld = kernel.scheduler().scopedTo(TAB).after(40, () -> {
+                    titleAwaited = false;
+                    releaseTab();
+                });
+            }
+            return;
+        }
+        dropHeldTab();
+        Facts.TabList list = tabList;
+        guard(TAB, "tab list", () -> tab.accept(list));
+    }
+
+    private void releaseTab() {
+        if (tabHeld != null) readTab();
+    }
+
+    private void dropHeldTab() {
+        if (tabHeld != null) tabHeld.close();
+        tabHeld = null;
+    }
+
+    /** A title that is blank for a moment keeps the last answer. */
+    private void updateVisiting() {
+        boolean next = values.get(SkyblockValues.GUEST).orElse(visiting);
+        if (next == visiting) return;
+        visiting = next;
+        kernel.features().setContext(context());
     }
 
     private void setNetwork(boolean onAlpha) {
@@ -545,6 +599,8 @@ public final class GameSession {
         GameContext previous = context;
         kernel.events().post(new GameContextLeaving(previous));
         context = next;
+        visiting = false;
+        dropHeldTab();
         if (next.island().isPresent()) {
             contextValues.set(SkyblockValues.ISLAND, next.island().get());
         } else {
@@ -574,9 +630,9 @@ public final class GameSession {
             // Sidebar and tab list can arrive before the location does: read what is already
             // showing. Not on an island change, where the snapshots still show the island just left.
             Facts.Scoreboard board = scoreboard;
-            Facts.TabList list = tabList;
             guard(SIDEBAR, "sidebar", () -> sidebar.accept(board));
-            guard(TAB, "tab list", () -> tab.accept(list));
+            updateVisiting();
+            readTab();
         }
     }
 
@@ -630,7 +686,7 @@ public final class GameSession {
     }
 
     public GameContext context() {
-        return context;
+        return context.visiting(visiting);
     }
 
     /** The last Hypixel Mod API location, if any. */

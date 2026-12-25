@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.core.ui.*;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
@@ -228,6 +229,10 @@ class NpcShopProfitTest {
         game.prices().npc("A", 5000);
         var stack = item("{\"id\":\"A\"}", "Stack", 8, "1,000 Coins");
         assertTrue(panel(menu(Menu.UNKNOWN, "Shop", stack)).contains("Stack ×8"));
+        // Live recording 2026-12-14, Anita: the name already carries the count.
+        var pumps = item("{\"id\":\"A\"}", "Prismapump x4", 4, "Bronze medal", "Jacob's Ticket x2");
+        String shown = panel(menu(Menu.UNKNOWN, "Anita", pumps));
+        assertTrue(shown.contains("Prismapump ×4") && !shown.contains("x4"), shown);
         assertTrue(lines(stack, false).contains("Resale 40k · profit +39k"));
     }
 
@@ -326,6 +331,28 @@ class NpcShopProfitTest {
 
     private SkyblockItem candy(int count) {
         return ItemReader.read(Map.of("id", "GREEN_CANDY"), "Green Candy", List.of(), count).orElseThrow();
+    }
+
+    @Test
+    void profileLineAfterAWarpKeepsTheStock() {
+        settings.set(Setting.toggle("items.sack_contents.enabled", true), false);
+        game.warp("mini2B", "hub", "Apple", "11111111-1111-1111-1111-111111111111");
+        // The inventory of the new connection is read before the server names the profile.
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("hub");
+        game.kernel().events().post(new InventorySnapshot(Map.of(3, candy(160))));
+        profile("Apple", "11111111-1111-1111-1111-111111111111");
+        assertTrue(lines(ring, false).contains("You can buy 2"), lines(ring, false).toString());
+
+        // Another profile without a new connection has another inventory.
+        profile("Pear", "22222222-2222-2222-2222-222222222222");
+        assertFalse(lines(ring, false).contains("You can buy 2"));
+    }
+
+    private void profile(String name, String id) {
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: " + name), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + id), false));
     }
 
     @Test

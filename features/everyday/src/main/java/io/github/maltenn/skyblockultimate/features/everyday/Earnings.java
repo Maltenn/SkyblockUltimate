@@ -111,6 +111,8 @@ public final class Earnings implements Feature {
         card = context.own(values.publish(CARD));
         context.scheduler().every(40, this::publish);
         context.own(settings.onChange(PERIOD, ignored -> publish()));
+        for (Tracker tracker : trackers) context.own(tracker.onReset(this::publish));
+        context.own(purse.onReset(this::publish));
         publish();
         context.own(context.service(ModCommands.class).add(context.featureId(), "earned", new ModCommands.Command() {
             @Override

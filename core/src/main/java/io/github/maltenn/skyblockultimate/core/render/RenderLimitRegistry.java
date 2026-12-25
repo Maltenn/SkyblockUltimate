@@ -89,6 +89,26 @@ public final class RenderLimitRegistry implements RenderLimits {
 
     public void reportFrost(boolean available) { frostAvailable = available; }
 
+    private int dragonTints;
+
+    @Override
+    public Subscription hideDragonTint() {
+        thread.check("RenderLimits.hideDragonTint");
+        dragonTints++;
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                dragonTints--;
+            }
+        };
+    }
+
+    public boolean dragonTintHidden() { return dragonTints > 0; }
+
     private final List<Unridden> unriddenRules = new ArrayList<>();
     private List<Unridden> unridden = List.of();
 

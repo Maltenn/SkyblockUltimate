@@ -126,6 +126,7 @@ The standalone item decoder uses the declared expressions because it has no sess
 | `chat.profile.id` | SkyHanni ChatFilter.kt | matched | Kept wording |
 | `actionbar.skyblock_xp` | SkyHanni ActionBarStatsData.kt / Skyblocker SkyblockXpMessages.java | fixed | Broader reasons and numeric targets |
 | `actionbar.ability_used` | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java | matched | Kept wording |
+| `actionbar.room_secrets` | Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt | new | Found anywhere in the bar |
 | `actionbar.treasure_distance` | SkyHanni MetalDetectorSolver.kt | fixed | Trailing decimal point |
 | `actionbar.health` | Skyblocker StatusBarTrackerTest.java | fixed | Heart and healing suffix |
 | `actionbar.defense` | Skyblocker StatusBarTrackerTest.java | fixed | Legacy symbol and Defense label |
@@ -161,6 +162,7 @@ The standalone item decoder uses the declared expressions because it has no sess
 | `chat.channel.private_to` | SkyHanni PlayerChatManager.kt | fixed | Shared rank and emblem handling |
 | `chat.channel.public` | SkyHanni PlayerChatManager.kt | fixed | Allow emblems without a level |
 | `chat.channel.officer` | SkyHanni VanquisherWaypointShare.kt | fixed | Shared rank and emblem handling |
+| `chat.channel.speaker` | SkyHanni DungeonChatFilter.kt, PhantomleafSolver.kt, HideyhoFinder.kt, Skyblocker Trivia.java | matched | Kept wording |
 | `chat.channel.npc` | SkyHanni CrystalNucleusChatFilter.kt | matched | Kept wording |
 | `chat.keep.party_invite` | SkyHanni AcceptLastPartyInvite.kt | fixed | Shared rank and emblem handling |
 | `chat.keep.rare_drop` | SkyHanni RareDropMessages.kt | matched | Kept wording |
