@@ -27,7 +27,7 @@ public final class HoppityEggs implements Feature {
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Boolean> WARN = Setting.toggle(PREFIX + "warn", true);
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 3, 1, 15).main();
-    public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", false);
+    public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", false).more();
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
     public static final Setting<Long> MARKER_RANGE = Setting.wholeNumber(PREFIX + "marker_range", 48, 16, 128);
