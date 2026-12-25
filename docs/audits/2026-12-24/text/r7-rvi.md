@@ -5,10 +5,10 @@ pages replayed with every feature on, without an error.
 
 | | |
 | --- | --- |
-| New, moved or newly used texts checked | 19 |
-| Confirmed | 16 |
+| New, moved or newly used texts checked (one row each below) | 17 |
+| Confirmed | 15 |
 | Fixed | 2 |
-| Still unproven | 3 (rows below) |
+| Parts of them still unproven | 3 (rows below) |
 
 ## Fixed
 
@@ -21,8 +21,8 @@ pages replayed with every feature on, without an error.
 
 | Text | Proof |
 | --- | --- |
-| Names in Bazaar orders (`OrderPatterns.PARTNERS`, `OWNER`, `OrderNames`) | Every recorded order replayed, as owner and as somebody else: all partner lines and ` + 4 others` go, the owner line goes only for the owner's own list, amount, price, `You have 397 items to claim!` and the click lines stay. Test added with a scrubbed order. `Vendors:` is recorded, the other three headings come from SkyHanni `BazaarOrderTooltip.kt` |
-| `EXP_LEVELS` in its new place | Same pattern; SkyHanni `XPInInventories.kt`. `Apply Cost` of 22 recorded books gives no line, as meant |
+| Names in Bazaar orders (`OrderPatterns.PARTNERS`, `OWNER`, `OrderNames`) | Every recorded order replayed, as owner and as somebody else: all partner lines and ` + 4 others` go, the owner line goes only for the owner's own list, amount, price, `You have N items to claim!` and the click lines stay. Test added with a scrubbed order. `Vendors:` is recorded, the other three headings come from SkyHanni `BazaarOrderTooltip.kt` |
+| `EXP_LEVELS` in its new place | Same pattern; SkyHanni `XPInInventories.kt`. `Apply Cost` on the recorded books gives no line, as meant |
 | `ShownEnchants` | 2,391 recorded item texts read as if shown in chat: 122 with enchantments, every name known, no ability or attribute line taken for one. The hover is text (SkyHanni `EnchantParser.kt`) |
 | Auction marks | Recorded `Status: Expired!` in Manage Auctions gets its red mark; `Status: Sold!` from SkyHanni `AuctionsHighlighter.kt` |
 | Museum mark | `Items Donated: 100%`, SkyHanni `MuseumCategoryHighlighter.kt` |
@@ -42,7 +42,7 @@ pages replayed with every feature on, without an error.
 ## Unproven
 
 Rows for `unproven.tsv`: `menu.auction.status` in Your Bids, `Click to enable!` in a tab widget's settings, and a level price in the
-Enchanting Table or Anvil. The recordings hold neither menu's prices. No row to drop or replace.
+Enchanting Table or Anvil. The recordings hold none of these. No row to drop or replace.
 
 ## For others
 
