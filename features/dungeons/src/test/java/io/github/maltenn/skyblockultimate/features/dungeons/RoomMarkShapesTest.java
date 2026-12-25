@@ -18,7 +18,7 @@ class RoomMarkShapesTest {
         for (int i = 0; i < 4; i++) {
             var frame = new RoomFrame(0, 0, 0, i * 90);
             var p = blocks.get(i);
-            var shapes = RoomMarkShapes.draw(book.all(), frame, p, ALL, Set.of(), false, m -> true);
+            var shapes = RoomMarkShapes.draw(book.all(), frame, p, ALL, Set.of(), false, m -> true, null);
             assertEquals(2, shapes.size());
             var box = assertInstanceOf(Shape.Outline.class, shapes.getFirst());
             assertEquals(p, box.box().min());
@@ -38,20 +38,20 @@ class RoomMarkShapesTest {
         var list = List.of(bat, new RoomMark("Altar", "mark", 2, 0, 0, "", 0, "own"),
                 new RoomMark("Altar", "item", 3, 0, 0, "", 1, "learned"),
                 new RoomMark("Altar", "mark", 33, 0, 0, "far", 0, "own"));
-        assertEquals(3, RoomMarkShapes.draw(list, frame, feet, ALL, Set.of(), false, m -> true).size());
-        assertEquals(1, RoomMarkShapes.draw(list, frame, feet, ALL, Set.of(bat.spot()), false, m -> true).size());
-        assertEquals(1, RoomMarkShapes.draw(list, frame, feet, ALL, Set.of(), true, m -> true).size());
+        assertEquals(3, RoomMarkShapes.draw(list, frame, feet, ALL, Set.of(), false, m -> true, null).size());
+        assertEquals(1, RoomMarkShapes.draw(list, frame, feet, ALL, Set.of(bat.spot()), false, m -> true, null).size());
+        assertEquals(1, RoomMarkShapes.draw(list, frame, feet, ALL, Set.of(), true, m -> true, null).size());
         var options = new RoomMarkShapes.Options(false, true, false, true, 32, false);
-        var result = RoomMarkShapes.draw(list, frame, feet, options, Set.of(), false, m -> true);
+        var result = RoomMarkShapes.draw(list, frame, feet, options, Set.of(), false, m -> true, null);
         assertEquals(1, result.size());
         assertEquals(1.2, ((Shape.Outline) result.getFirst()).box().min().x());
         assertTrue(RoomMarkShapes.draw(list, frame, feet,
-                new RoomMarkShapes.Options(false, false, true, true, 32, false), Set.of(), false, m -> true).isEmpty());
+                new RoomMarkShapes.Options(false, false, true, true, 32, false), Set.of(), false, m -> true, null).isEmpty());
     }
 
     private static List<Shape> one(RoomMark m, boolean warping, Vec3 feet) {
         return RoomMarkShapes.draw(List.of(m), new RoomFrame(0, 0, 0, 0), feet,
-                new RoomMarkShapes.Options(true, true, true, true, 32, warping), Set.of(), false, x -> true);
+                new RoomMarkShapes.Options(true, true, true, true, 32, warping), Set.of(), false, x -> true, null);
     }
 
     @Test void warpSpotsStandOutOnlyWhileUsable() {
@@ -81,11 +81,11 @@ class RoomMarkShapesTest {
         var name = one(mark.looking(new RoomMarkLook(-1, "name", "")), false, new Vec3(0, 0, 0));
         assertEquals("Note", ((Shape.Label) name.getFirst()).text());
         assertTrue(RoomMarkShapes.draw(List.of(mark), new RoomFrame(0, 0, 0, 0), new Vec3(0, 0, 0), ALL, Set.of(), false,
-                x -> false).isEmpty());
+                x -> false, null).isEmpty());
         // A placed chest hides once taken and stands in for the learned one.
         var chest = mark.as("chest");
         var both = List.of(chest, new RoomMark("Altar", "chest", 0, 0, 0, "", 3, "learned"));
-        assertEquals(2, RoomMarkShapes.draw(both, new RoomFrame(0, 0, 0, 0), new Vec3(0, 0, 0), ALL, Set.of(), false, x -> true).size());
-        assertTrue(RoomMarkShapes.draw(both, new RoomFrame(0, 0, 0, 0), new Vec3(0, 0, 0), ALL, Set.of(chest.spot()), false, x -> true).isEmpty());
+        assertEquals(2, RoomMarkShapes.draw(both, new RoomFrame(0, 0, 0, 0), new Vec3(0, 0, 0), ALL, Set.of(), false, x -> true, null).size());
+        assertTrue(RoomMarkShapes.draw(both, new RoomFrame(0, 0, 0, 0), new Vec3(0, 0, 0), ALL, Set.of(chest.spot()), false, x -> true, null).isEmpty());
     }
 }

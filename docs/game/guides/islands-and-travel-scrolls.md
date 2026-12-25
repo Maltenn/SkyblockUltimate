@@ -1,202 +1,223 @@
 # How to unlock every island and Fast Travel scroll
 
-> **Topic:** Unlocking every island, warp and Travel Scroll · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (sections 5 and 6, Islands and Travel)
-> **Checked:** 2026-12-17 · **Current as of:** patch 0.28 (2026-12-08): mining islands now unlock by chapters (Golemforge, then Deep Caverns, then Dwarven Mines, no Mining level gate), the Ship needs the Fishing Outpost chapters, new Park cave scrolls, Howling Cave scroll lowered to Rare.
+> **Topic:** what opens each island, the first way in, every Travel Scroll with its cost, and Private Island portals · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (sections 5 and 6) · Related guides: [first-day.md](first-day.md), [mining-chapters.md](mining-chapters.md), [fishing-outpost-chapters.md](fishing-outpost-chapters.md), [foraging.md](foraging.md), [private-island.md](private-island.md), [skyblock-level.md](skyblock-level.md)
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). The 2026-12-15 fixes do not touch travel. Before that, 0.27.3 (2026-11-17) changed how the Spider Mound scroll drops.
+> **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
-> - Minecraft Wiki (read 2026-12-17 with WebFetch):
->   [Travel Scrolls](https://hypixelskyblock.minecraft.wiki/w/Warp_Scroll) (table of every scroll and its History; revision id not readable),
->   [Fast Travel](https://hypixelskyblock.minecraft.wiki/w/Fast_Travel) (oldid 898862, edited 2026-12-12),
->   [Fast Travel/UI](https://hypixelskyblock.minecraft.wiki/w/Fast_Travel/UI) (oldid 898162, edited 2026-12-12; icons only, no text),
->   [Islands](https://hypixelskyblock.minecraft.wiki/w/Islands), [Golemforge](https://hypixelskyblock.minecraft.wiki/w/Golemforge),
->   [Deep Caverns](https://hypixelskyblock.minecraft.wiki/w/Deep_Caverns), [Dwarven Mines](https://hypixelskyblock.minecraft.wiki/w/Dwarven_Mines) (still pre-0.28),
->   [The Park](https://hypixelskyblock.minecraft.wiki/w/The_Park), [Galatea](https://hypixelskyblock.minecraft.wiki/w/Galatea),
->   [Spider's Den](https://hypixelskyblock.minecraft.wiki/w/Spider%27s_Den), [Crimson Isle](https://hypixelskyblock.minecraft.wiki/w/Crimson_Isle),
->   [Backwater Bayou](https://hypixelskyblock.minecraft.wiki/w/Backwater_Bayou) (pre-0.28), [Lotus Atoll](https://hypixelskyblock.minecraft.wiki/w/Lotus_Atoll).
->   Island pages over 100k characters were cut off by the fetch tool, so their footers (revision ids) were not readable.
-> - Patch notes: [0.28, 2026-12-08](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (Mining Remastered, Ship, Park caves); older changes from the History tables of the Travel Scrolls and Fast Travel pages.
-> - Fandom wiki: not reached this run (cloud fetch blocked, no browser on Marc's PC). The area file's Fandom snapshot (2026-12-14) was used for comparison only.
-> - Video: none reached (YouTube blocked from the cloud; searches found only 2024-2025 mining guides, all before Mining Remastered). Route advice below is ours.
+> - **The game itself:** our recordings of 2026-12-14 in `testkit/.../recordings/live` hold the Fast Travel menu, the Hub warp menu, the Fast Travel task list and the recipe pages with nine of the scrolls. They win over any wiki here.
+> - Minecraft Wiki (MCW), whole pages with History: [Travel Scrolls](https://hypixelskyblock.minecraft.wiki/w/Warp_Scroll) (rev 902004), [Fast Travel](https://hypixelskyblock.minecraft.wiki/w/Fast_Travel) (898862), [Islands](https://hypixelskyblock.minecraft.wiki/w/Islands) (901878), [Portals](https://hypixelskyblock.minecraft.wiki/w/Portals) (903058), [Portalizer](https://hypixelskyblock.minecraft.wiki/w/Portalizer) (898920), [Chapters](https://hypixelskyblock.minecraft.wiki/w/Chapters) (904236), [Ship](https://hypixelskyblock.minecraft.wiki/w/Ship) (899833), [Rusty](https://hypixelskyblock.minecraft.wiki/w/Rusty) (897162).
+> - MCW, one place or person each: The Barn 902341, Mushroom Desert 902288, The Park 902311, Moonglade Marsh 903688, Restless Cave 898007, Torrhus Canyon 902316, Critter Safari 903377, Spider's Den 866765, The End 902300, Crimson Isle 904612, Dwarven Mines 902256, Crystal Hollows 902259, Backwater Bayou 902284, Lotus Atoll 903665, Dungeon Hub 902324, The Garden 893226, Rift Dimension 902258, Jerry's Workshop 902338, Dark Auction 904657; Smelter Sienna 899130, Rhys 898034, Captain Baha 897487, Researcher Gilbert 897489, Junker Joel 893770, Lonely Philosopher 892979, Melancholic Viking 896734, Talbot 893895, Grumblefoot 892967, Moby 893999, Roger 893967, Inverted Sirius 889808, Spider Tamer 895879, Broodmother 891629, Dasher Spider 891690, Soul of the Alpha 899371, Unstable Dragon 904346, Kuudra 888602; the scroll pages of the Golemforge 899994, Deep Caverns 898347, Dwarven Mines 898350, Nucleus 898362, Bayou 898360, Critter Safari 898342, Park 898358, Museum 898355, Forge 833919, Base Camp 833918, Kuudra 833200.
+> - Patch notes on MCW: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593).
+> - Fandom, to compare: [Travel Scrolls](https://hypixel-skyblock.fandom.com/wiki/Travel_Scrolls) (622221, 2026-04-05), Fast Travel 501838, The Barn 492704, Mushroom Desert 596679, The Park 617540, The End 615542, Spider's Den 619371, Portalizer 478452. All older than 0.25.
+> - Recipes and item texts: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT). Launch pad places and warp names: [SkyHanni-REPO](https://github.com/hannibal002/SkyHanni-REPO) (MIT).
+> - Video: one search found no guide on this topic newer than three years. Advice and sums marked *(ours)* are our own.
 
 ## The short version
 
-1. **Islands open by progress, warps open by scrolls.** Reaching an island the first time (by
-   portal, launch pad, lift or ship) is one thing; warping there with `/warp` from anywhere needs
-   its **Travel Scroll**, used once. Exceptions with free warps: Private Island, Hub, Dungeon Hub
-   (after the first visit), Garden (SkyBlock Level 5), Jerry's Workshop (winter only), Crystal
-   Hollows (automatic after the first visit), Moonglade Marsh (Galatea entry).
-2. **Rare** scrolls work for everyone; **Epic** scrolls need **MVP+**. Bingo profiles get every
-   warp. `/travel` is the same as `/warp`.
-3. **Order for a new profile** (0.28): Hub, then Farming Islands (The Barn, Mushroom Desert),
-   Golemforge (from the Coal Mine, Mining I) chapter by chapter, Spider's Den (Combat I), The Park
-   (Foraging I), Garden (SkyBlock Level 5), Deep Caverns (Golemforge Chapter III), Dwarven Mines
-   (Deep Caverns Chapter IV), The End (Combat XII), Backwater Bayou (Fishing Outpost chapters,
-   then the Ship), Galatea (Foraging XII), Lotus Atoll (Fishing X), Crimson Isle (Combat XXII),
-   Crystal Hollows (Heart of the Mountain IV), Dwarven Base Camp (HotM VII and Dulin's quest).
-4. **Cheap scrolls first:** the crafted ones (collection recipes) and chapter rewards cost little
-   and save the most walking. The Golemforge, Deep Caverns, Bayou, Lotus Atoll and Critter Safari
-   scrolls are chapter rewards. Spend coins later on Hub Castle (150k, Epic), Jungle Island (70k,
-   Epic) and the Base Camp scroll (500k plus Onyx).
+1. **Two different things:** an *island* opens by progress (a skill level, a quest, chapters). Its *warp* opens by a **Travel Scroll** you use once. You can visit an island for months without owning its warp.
+2. **Free warps, no scroll:** Private Island, Hub, Elizabeth, Taylor and Trade Center in the Hub, Dungeon Hub (after you walk through its portal once), Garden, Crystal Hollows entrance (after the first visit), Moonglade Marsh, the Carnival and Jerry's Workshop while they are open.
+3. **27 scrolls are Rare:** everybody can use them. **10 are Epic:** they need the **MVP+** rank, and they give no SkyBlock XP. Never buy an Epic one without the rank. The Lonely Philosopher will not even open his shop for you.
+4. **Each Rare scroll gives 15 SkyBlock XP**, 405 in all. Eight come free from quests, chapters and milestones. See [the order](#which-scrolls-first).
+5. **Every crafted scroll for a big island needs 16 Enchanted Ender Pearls** (320 Ender Pearls). Pearls are the bottleneck, not the farm goods.
+6. **No scroll yet? Build the portal.** For nine places a [portal](#portals-the-cheap-way) on your Private Island costs 16 plain pearls and 128 pieces of cheap material, much earlier in the same collection.
+7. **Bingo profiles have every warp**, whatever your rank.
 
-## Islands and how to reach them
+## Opening the islands, in a sensible order
 
-"Gate" is what lets you in the first time; the scroll row below says how to get the warp.
+The order follows what a new Classic profile reaches first *(ours)*. How to earn the levels is in [skills.md](skills.md). Places marked "pad" are launch pads: step on them.
 
-| Island or area | Gate (0.28) | First way in |
+| Island | What opens it | How you get in |
 | --- | --- | --- |
-| Private Island | none | spawn, `/is` |
-| Hub | none | portal on the Private Island |
-| Dungeon Hub | none | 0.28 sealed the Coal Mine entrance; still reachable through the Hub Crypts |
-| The Barn, Mushroom Desert | none (Farming I / V on older pages) | walk from the Hub's farm lane |
-| Golemforge (Copper, Iron, Gold Mine) | Mining I; Smelter Sienna in the Coal Mine wants you to hold a Smelting Talisman before you go | Coal Mine in the Hub; Rusty's Minecart (free once, 500 coins after) rides its rails |
-| Deep Caverns | Golemforge Chapter III done | from the Gold Mine; the Lift Operator moves you between layers |
-| Dwarven Mines | Deep Caverns Chapter IV (Diamond Reserve) done; no Mining level or quest any more | Deep Caverns lift; Rhys starts Heart of the Mountain |
-| Crystal Hollows | Heart of the Mountain IV and a 6-hour pass from Gwendolyn; Dulin's quest (HotM VII) makes it free for good | Dwarven Mines |
-| Dwarven Base Camp, Glacite Tunnels | HotM VII and Dulin's "Beyond the Wall" | Dwarven Mines |
-| Spider's Den | Combat I | from the Hub |
-| Crimson Isle | Combat XXII | launch pad at the back of the Spider's Den |
-| The End | Combat XII (Void Sepulture Combat XXV) | see Open questions |
-| The Park | Foraging I, Lumber Jack's quest | Hub's foraging lane |
-| Park areas | Spruce Woods, Dark Thicket, Savanna Woodland, Jungle Island: one quest each (the wiki's table also lists Foraging II to V) | walk on through the Park |
-| Park caves | Howling Cave behind a weak wall in Dark Thicket, Soul Cave behind one in Savanna Woodland, Spirit Cave by Jungle Island; Restless Cave in Moonglade Marsh (0.28) | walk |
-| Galatea: Moonglade Marsh | Foraging XII | from The Park; `/warp moonglade` free after |
-| Galatea: Torrhus Canyon, Critter Safari | Torrhus Canyon through a portal at Moonglade's Edge; Critter Safari after Torrhus Canyon Chapter III | walk |
-| The Garden | SkyBlock Level 5, talk to Sam | `/warp garden` |
-| Backwater Bayou | 0.28: Fisherman Gerald's three Fishing Outpost chapter sets, then his Rusty Ship Engine for Captain Baha's Ship (the Bayou page still says Fishing V and Baha) | Ship Navigator at the Hub's Fishing Outpost |
-| Lotus Atoll | Fishing X, talk to Researcher Gilbert on the Bayou | Ship Navigator (second stop) |
-| The Rift | none | Wizard Portal in the Wizard Tower |
-| Jerry's Workshop | Late Winter only | `/warp jerry` |
-| Dark Auction | 400,000 coins in purse | Sirius's shack in the Hub, on Dark Auction days |
+| Hub | nothing | portal on your Private Island, `/hub` |
+| The Barn | Farming I | pad past the Farm, 85 73 -152 |
+| Golemforge | craft a **Smelting Talisman** (Coal I) for Smelter Sienna, -3.5 64 -188.5 | pad beside her at the back of the Coal Mine, -1 65 -190 |
+| Spider's Den | Combat I | pad behind the Graveyard, -144 76 -186 |
+| The Park | Foraging I and the Lumber Jack's quest (20 Oak Logs, -123.5 73 -29.5) | pad at the end of the Forest path, -223 74 -16 |
+| The Garden | SkyBlock Level 5 | talk to Sam on your Private Island, then `/warp garden` |
+| Mushroom Desert | Farming V | pad on top of the Barn's terraces, 142 93 -312 |
+| Backwater Bayou | three [Fishing Outpost chapters](fishing-outpost-chapters.md) for the Rusty Ship Engine; Fishing V, which they give you | Captain Baha, 112.5 68 -31.5, then the Ship Navigator beside him |
+| Deep Caverns | [Golemforge Chapter III](mining-chapters.md) | pad in the Golemforge, -12 92 -317 |
+| Dwarven Mines | [Deep Caverns Chapter IV](mining-chapters.md) | talk to Rhys in the Diamond Reserve, -39.5 12 -409.5 |
+| Dungeon Hub | nothing | portal in the Village, -34 72 23; more in [dungeons.md](dungeons.md) |
+| Lotus Atoll | **Fishing X and one Busted Belt Buckle**, see below | Ship Navigator |
+| The Rift | **SkyBlock Level 12** and an infusion | Wizard Portal at the top of the Wizard Tower, about 43 121 96; [rift.md](rift.md) |
+| The End | Combat XII | pad on the west side of the Spider's Den, about -384 z -262 |
+| Moonglade Marsh | Foraging XII | from Jungle Island in the Park |
+| Torrhus Canyon | **Heart of the Forest 4** | pad at Moonglade's Edge, -728 100 87 |
+| Critter Safari | **Hunting XV and a Safari Ticket** (Miria's contests) | Safari Manager in Torrhus Canyon, -732.5 99 185.5; [hunting.md](hunting.md) |
+| Crystal Hollows | Heart of the Mountain 4 and a pass: 10,000 coins for 6 hours | Gwendolyn in the Dwarven Mines, 88.5 198 -98.5; [crystal-hollows.md](crystal-hollows.md) |
+| Crimson Isle | Combat XXII | pad at the back of the Spider's Den, -356 88 -353; [crimson-isle.md](crimson-isle.md) |
+| Dwarven Base Camp, Glacite Tunnels | Heart of the Mountain 7 and Dulin's quest | Ticket Master with a Secret Railroad Pass; [glacite-tunnels.md](glacite-tunnels.md) |
+| Jerry's Workshop | the calendar | Late Winter every SkyBlock year, and **all of real December** |
 
-### Golemforge chapters (the new mining start)
+**Areas with a door of their own**
 
-Talk to Golemsmith Gabriel. Each chapter's tasks give Mining XP (100 / 250 / 500 each).
+| Area | What opens it |
+| --- | --- |
+| Iron Mine, Gold Mine | Golemforge Chapter I, Chapter II |
+| Spruce Woods, Dark Thicket, Savanna Woodland, Jungle Island | one log quest each; the list is in [foraging.md](foraging.md). Portals there still name Foraging II to V |
+| Howling Cave, Soul Cave | cracked walls in the Dark Thicket and the Savanna Woodland. Bring Superboom TNT |
+| Restless Cave (wolves with 125,000 to 500,000 health) | three cracked walls in the Marsh: -629.5 90 46.5, -694.5 87 7.5 and -725.5 93 20.5 |
+| Zealot Bruiser Hideout, Void Sepulture | Combat XX, Combat XXV |
+| Catacombs | [dungeons.md](dungeons.md) |
+| Dark Auction | 400,000 coins in the purse, every hour at minute 55 |
 
-| Chapter | Tasks | Reward |
-| --- | --- | --- |
-| I, Copper Mine | enter; Copper Ingot I; buy the Better Pickaxe; hold a Golemheart Ripper (Copper Ingot II recipe); extract a Golemheart; forge and summon a Copper Golem pet | **Travel Scroll to the Golemforge**, Iron Mine, +5 SkyBlock XP |
-| II, Iron Mine | enter; Iron Ingot I; wear full Prospector Armor (Iron Ingot II recipe); reforge a pickaxe with Blacksmith William; forge an Iron Golem pet | Beginner Mining Sack, Gold Mine, +10 SkyBlock XP |
-| III, Gold Mine | enter; Gold Ingot III; hold a Fancy Sword; hold a Golemheart Extractor; forge a Golemheart Lantern; talk to Banker John and Rusty | **Deep Caverns access**, Diamond Pickaxe, +15 SkyBlock XP |
+### Lotus Atoll, step by step
 
-Deep Caverns has four chapters from the Lift Operator, one per layer (Lapis Quarry, Redstone
-Caverns, Slimehill, Diamond Reserve). Chapter IV opens the Dwarven Mines. The task lists were
-cut off on the wiki page this run; see Open questions.
+1. Reach Fishing X and talk to **Captain Baha** on your Ship. He opens the Ship Crew.
+2. Get a **Busted Belt Buckle**: a rarer junk catch on the Bayou. Bayou Chapter IV gives one too.
+3. Bring it to **Researcher Gilbert** on the Bayou, 27 59 -26. He joins the crew and the Atoll appears in the Navigator.
+
+Until 0.27.1 he took the Bayou Travel Scroll instead. **Do not hand him that**, and do not wait for the Bronze ship parts: the Ship page asks for none of them. The wiki's task list hints that the Bronze Engine matters for later islands.
+
+## Which scrolls first
+
+*(ours, by cost and by how often you walk the way)*
+
+1. **Play the quests that pay one.** They cost nothing extra:
+
+| Scroll | Comes from |
+| --- | --- |
+| The Park | Charlie in Birch Park, -277.5 80 -17.5, for 64 Birch Logs |
+| Golemforge | Golemforge Chapter I |
+| Deep Caverns | Deep Caverns Chapter I |
+| Backwater Bayou | Bayou Chapter II |
+| Lotus Atoll | Atoll Chapter II |
+| Critter Safari Entrance | Torrhus Canyon Chapter III |
+| Dwarven Mines, Crystal Nucleus | Commission Milestones IV and VI (250 and 750 [commissions](commissions.md)) |
+
+2. **Buy the Wizard Tower**, 11,111 coins. It saves a seven-floor climb on every Rift trip.
+3. **Murkwater Loch, Torrhus Canyon and Torrhus Springs.** The first tier of a collection opens each, and the material is raw logs or mushrooms.
+4. **Forge the [Dwarven Forge](forge.md) scroll** as soon as you have Heart of the Mountain 2.
+5. **Spider's Den, The End, Crimson Isle, Barn, Desert.** They need big collections. Use a portal until then.
+6. **Museum** at Milestone 5, **Trapper's Den** with 100 Pelts, **Rift** with 5,000 Motes: along the way.
+7. **Base Camp** (500,000 coins and a Flawless Onyx) once you live in the Glacite Tunnels.
+8. **The cave scrolls last.** At 1 in 4,000 you need 4,000 kills on average and about 12,000 to be 95% sure. Pick them up while you do [Wolf Slayer](slayers.md).
+
+With MVP+, start with the **Spider Mound** (a 25% drop), then Hub Crypts for Revenants and Smoldering Tomb for Blaze Slayer.
 
 ## Every Travel Scroll
 
-Rare = anyone, Epic = MVP+. "Portalizer" marks scrolls that can also be put on a Private Island
-portal (wiki column; two marked unconfirmed).
+Aliases do the same as the first name. `/travel` works like `/warp`.
 
-| Warp | `/warp` ids | Rarity | How to get it |
-| --- | --- | --- | --- |
-| Museum | museum | Rare | Museum Milestone 5 |
-| Hub Castle (Ruins) | castle | Epic | Lonely Philosopher, 150,000 coins |
-| Wizard Tower | wizard_tower, wizard, wiz, tower | Rare | Grumblefoot, 11,111 coins |
-| Dark Auction | da | Epic | Sirius, auctioned in the Dark Auction |
-| Hub Crypts | crypt, crypts | Epic | crafted, Zombie Slayer IV recipe |
-| The Rift | rift | Rare | Roger, 5,000 Motes |
-| Elizabeth, Taylor, Trade Center | elizabeth, taylor, stonks | free | none needed |
-| Carnival | carnival | free | only while the Carnival runs |
-| The Barn | barn | Rare | crafted, Potato VI |
-| Mushroom Desert | desert | Rare | crafted, Cocoa Beans V (scroll is "to Mushroom Island") |
-| Trapper's Den | trapper, trap | Rare | Talbot, 100 Pelts |
-| Glowing Mushroom Cave | glowing, moby | Rare | Moby: a Travel Scroll, Full Chum Buckets and Glowing Mushrooms (area file: 64 and 32) |
-| The Park (Birch Park) | park | Rare | Charlie's quest, 64 Birch Logs |
-| Jungle Island | jungle | Epic | Joyful Viking, 70,000 coins |
-| Howling Cave | howl, howling_cave | Rare since 0.28 | Pack Spirit drop, 0.025% |
-| Soul Cave | soul, soul_cave | Rare | Howling Spirit drop, 0.025% (0.28) |
-| Spirit Cave | spirit, spirit_cave | Rare | Wild Spirit drop, 0.025% (0.28) |
-| Restless Cave | restless, restless_cave | Rare | Poochtergeist 0.05% or Restless Spirit 0.025% (0.28) |
-| Golemforge | golemforge, golem, gold | Rare | Golemforge Chapter I |
-| Deep Caverns | deep | Rare | Deep Caverns Chapter I (wiki marks it unconfirmed) |
-| Dwarven Mines | dwarves, mines, dmines | Rare | Commission Milestone IV (250 commissions) |
-| The Forge | forge (also `/warpforge`) | Rare | forged: Titanium 80, Mithril 48, 16 Enchanted Ender Pearls, 320 Ender Pearls, 25,000 coins |
-| Dwarven Base Camp | basecamp, base, camp, glacite, tunnel, tunnels, gt | Rare | forged: 500,000 coins, Onyx gemstones, 16 Enchanted Ender Pearls, 320 Ender Pearls |
-| Crystal Hollows | crystals, hollows, ch | none | automatic after the first visit (no scroll since 0.17.3) |
-| Crystal Nucleus | nucleus, cn | Rare | Commission Milestone VI (750 commissions) |
-| Spider's Den | spider, spiders | Rare | crafted, Gravel VIII |
-| Spider Mound | top, nest, mound | Epic | Broodmother 0.03%; some spiders 0.02% |
-| Arachne's Sanctuary | arachne, sanctuary | Epic | Spider Tamer, 5,000 Spider Essence |
-| The End | end | Rare | crafted, End Stone VIII |
-| Dragon's Nest | drag, dragons | Epic | Unstable Dragon 35% with 250+ Dragon Weight |
-| Void Sepulture | void, sepulture | Epic | crafted, Enderman Slayer IV |
-| Crimson Isle | isle, crimson, nether, ci | Rare | crafted, Glowstone Dust IV |
-| Smoldering Tomb | smold, smoldering | Epic | crafted, Blaze Slayer IV |
-| Forgotten Skull (Kuudra) | kuudra, skull | Epic | drops from Kuudra |
-| Wasteland, Scarleton, Dragontail | wasteland, scarleton, dragontail | Epic | unobtainable (Bingo only) |
-| Backwater Bayou | bayou, backwater | Rare | Backwater Bayou Chapter II (with a Rusty Coin, 8 Treasure Bait, +10 SkyBlock XP) |
-| Lotus Atoll | lotus, atoll | Rare | Lotus Atoll Chapter II |
-| Galatea / Moonglade Marsh | galatea, moonglade | Rare / free | first visit (area file); Fast Travel lists no requirement for `moonglade` |
-| Murkwater Loch | murkwater, murk, loch | Rare | crafted, Mangrove Log I |
-| Torrhus Canyon | torrhus, canyon | Rare | crafted, Helix Log I |
-| Torrhus Springs | spring, springs | Rare | crafted, Ruby Veilshroom I |
-| Critter Safari Entrance | safari, crittersafari | Rare | Torrhus Canyon Chapter III |
-| The Garden | garden | free | SkyBlock Level 5 |
-| Jerry's Workshop | jerry | free | Late Winter only |
+### Rare: everybody, 15 SkyBlock XP each
 
-Each scroll used gives SkyBlock XP (see [skyblock-level.md](skyblock-level.md)), so a full set is
-also a level task.
+| Warp | `/warp` | How to get it |
+| --- | --- | --- |
+| Museum | museum | Museum Milestone 5. The recipe book also shows a recipe: 128 Enchanted Bones and 16 Enchanted Ender Pearls, after 20 donations *(NEU, Fandom)* |
+| Wizard Tower | wizard_tower, wizard, wiz, tower | Grumblefoot, one floor below the Wizard (44 113 99.6), 11,111 coins |
+| The Rift | rift, the_rift | Roger, Village Plaza **in the Rift**, 5,000 Motes. See the trap below |
+| The Barn | barn, farming | Potato VI (10,000): 80 Enchanted Potatoes, 48 Enchanted Carrots, 16 pearls |
+| Mushroom Desert | desert | Cocoa Beans V (5,000): 80 Enchanted Cactus Green, 48 Enchanted Cocoa Beans, 16 pearls. The item says "to Mushroom Island" |
+| Trapper's Den | trapper, trap | Talbot (285.5 104 -548.5), 100 Pelts |
+| Glowing Mushroom Cave | glowing, moby | Moby (206 43 -500), 64 Full Chum Buckets and 32 Glowing Mushrooms |
+| The Park | park, trees, foraging | Charlie's quest |
+| Howling Cave | howl, howling_cave | Pack Spirit, 0.025% |
+| Soul Cave | soul, soul_cave | Howling Spirit, 0.025% |
+| Spirit Cave | spirit, spirit_cave | Wild Spirit, 0.025% |
+| Restless Cave | restless, restless_cave | Poochtergeist 0.05%, Restless Spirit 0.025% |
+| Golemforge | golemforge, golem, gold | Golemforge Chapter I |
+| Deep Caverns | deep | Deep Caverns Chapter I |
+| Dwarven Mines | mines, dmines, dwarves, deeper | Commission Milestone IV |
+| The Forge | forge, or `/warpforge` | Forge, HotM 2, 5 hours: 80 Titanium, 48 Mithril, 16 pearls, 25,000 coins. The warp itself asks for Mining XV |
+| Dwarven Base Camp | basecamp, base, camp, glacite, tunnel, tunnels, gt | Forge, HotM 7, 10 hours: 1 Flawless Onyx, 16 pearls, 500,000 coins |
+| Crystal Nucleus | nucleus, cn, nuc | Commission Milestone VI |
+| Spider's Den | spider, spiders | Gravel VIII (15,000): 128 Enchanted Flint, 16 pearls |
+| The End | end | End Stone VIII (15,000): 80 Enchanted End Stone, 48 Enchanted Obsidian, 16 pearls |
+| Crimson Isle | isle, crimson, nether, ci | Glowstone Dust IV (2,500): 128 Enchanted Glowstone Dust, 16 pearls |
+| Backwater Bayou | bayou, backwater | Bayou Chapter II |
+| Lotus Atoll | lotus, atoll | Atoll Chapter II |
+| Murkwater Loch | murkwater, murk, loch | Mangrove Log I (500): 512 Mangrove Logs, 16 pearls |
+| Torrhus Canyon | torrhus, canyon, torrhus_canyon | Helix Log I (500): 512 Helix Logs, 16 pearls |
+| Torrhus Springs | springs, spring | Ruby Veilshroom I (25): 128 Ruby Veilshrooms, 16 pearls |
+| Critter Safari Entrance | safari | Torrhus Canyon Chapter III |
 
-## What changed when (keep this current)
+"Pearls" are Enchanted Ender Pearls. The number after a collection tier is how many you must have collected.
 
-- **0.28, 2026-12-08:** Mining Remastered. Gold Mine became the Golemforge (Copper, Iron, Gold
-  mines by chapter); its old scroll moved to Golemforge Chapter I. Deep Caverns opens after
-  Golemforge Chapter III, the Dwarven Mines after Deep Caverns Chapter IV, with no Mining level
-  or Rhys quest. Ship needs Fisherman Gerald's Fishing Outpost chapters. Spirit, Soul and
-  Restless Cave scrolls added (each Park wolf drops its own area's scroll); Howling Cave scroll
-  Epic to Rare, cave warps no longer need MVP+. Coal Mine entrance to the Dungeon Hub sealed.
-  Rusty gives Rusty's Minecart; Lazy Miner moved to the Hub.
-- **0.27, 2026-08-04:** Torrhus Canyon, Torrhus Springs, Critter Safari (renamed from Safari Zone
-  on 2026-07-29) scrolls.
-- **0.25, 2026-05-26:** Lotus Atoll scroll. **0.24.4, 2026-04-28:** `/warp stew` added, removed
-  again 2026-05-14.
-- **0.24.3, 2026-03-31:** Glowing Mushroom Cave scroll.
-- **0.23.5, 2025-10-15:** Crystal Nucleus scroll Epic to Rare (no MVP+).
-- **0.23, 2025-06-23:** Kuudra skull scroll obtainable from Kuudra; Murkwater Loch scroll; Museum
-  scroll Epic to Rare.
-- **0.22, 2025-03-18:** Bayou scroll. **0.21, 2024-12-10:** Wizard Tower scroll Rare and sold
-  by Grumblefoot; Rift scroll from Roger.
-- **0.20, 2024-04-09:** Dwarven Base Camp scroll; Crystal Hollows free after Dulin (0.20.1: no
-  renewal).
-- **0.19, 2023-06-20:** Wizard Tower scroll. **0.17.3, 2023-02-02:** Crystal Hollows warp
-  unlocks on first visit, its scroll removed.
-- **0.16.1, 2022-11-09:** Trapper's Den scroll. **0.13, 2022-04-20:** Blazing Fortress became the
-  Crimson Isle; Dragontail, Forgotten Skull, Scarleton, Smoldering Tomb, Wasteland scrolls.
-  Dwarven Mines (2022-04-25) and Crystal Nucleus (2022-05-11) scrolls sold by Rusty then.
-- **2021:** Dwarven Mines (0.11), Void Sepulture, Museum, Crystal Hollows and Forge scrolls.
-- **0.7.11, 2020-07-01:** Dungeon Hub warp. **2020-05-13:** Fast Travel and Travel Scrolls added.
+One doubt about the XP: the wiki says the Golemforge scroll is the only Rare one without it. The game's own list shows 27 tasks and 405 XP, which fits all 27. You get the scroll for free anyway.
+
+### Epic: only MVP+, no SkyBlock XP
+
+| Warp | `/warp` | How to get it |
+| --- | --- | --- |
+| Hub Castle | castle (not `ruins`) | Lonely Philosopher, Ruins, -250.75 130 41, 150,000 coins |
+| Hub Crypts | crypt, crypts | Zombie Slayer IV: 3 Revenant Viscera, 80 Enchanted Obsidian, 16 pearls |
+| Dark Auction | da | win it in the Dark Auction |
+| Jungle Island | jungle | Melancholic Viking, Spruce Woods, -335.5 92.5 73.5, 70,000 coins after his quest |
+| Spider Mound | top, nest, mound | **Broodmother, 25%** |
+| Arachne's Sanctuary | arachne, sanctuary | Spider Tamer, -298.5 62 -194.5, 5,000 Spider Essence, after you killed Arachne once |
+| Dragon's Nest | drag, dragon, dragons | Unstable Dragon, 35% with 250 Loot Quality; [dragons-and-the-end.md](dragons-and-the-end.md) |
+| Void Sepulture | void, sepulture | Enderman Slayer IV: 3 Null Ovoid, 80 Raw Soulflow, 16 Absolute Ender Pearls |
+| Smoldering Tomb | smold, smoldering, smoldering_tomb | Blaze Slayer IV: 12 Molten Powder, 8 Enchanted Blaze Rods, 4 Gold Magmafish, 1 Inferno Vertex |
+| Forgotten Skull | kuudra, skull | paid Kuudra chest; the wiki lists 0.7% but marks its table as unsure |
+
+Wasteland, Scarleton and Dragontail have scrolls nobody can get. Only Bingo profiles use those warps.
+
+**The Viking's quest** must be done in one go, within two minutes and without leaving the Park. Bring a Magical Water Bucket, a Raw Cod, a Fish Hat and 150 Mana. Pour the bucket on the fire, right-click a furnace with the cod, then use the hat 15 times.
+
+## Portals, the cheap way
+
+A portal stands on your Private Island, works for every rank, and only starts from there.
+
+| Portal | Opens at | Materials |
+| --- | --- | --- |
+| The Barn | Potato II (200) | 80 Potatoes, 48 Carrots, 16 Ender Pearls |
+| Mushroom Desert | Cocoa Beans III (500) | 80 Cactus, 48 Cocoa Beans, 16 Ender Pearls |
+| Spider's Den | Gravel III (250) | 80 Gravel, 48 Web, 16 Ender Pearls |
+| Crimson Isle | Glowstone Dust II (100) | 80 Netherrack, 48 Glowstone, 16 Ender Pearls |
+| The End | End Stone III (250) | 80 End Stone, 48 Obsidian, 16 **Enchanted** Ender Pearls |
+| Birch Park, Spruce Woods, Dark Thicket, Savanna Woodland, Jungle Island | tier III of that log | 128 logs, 16 Ender Pearls each |
+| Torrhus Canyon | Helix Log IV | 8 Enchanted Helix Logs, 16 Ender Pearls |
+
+- **Portalizer** (Elizabeth, 4,800 Bits) turns any other scroll into a portal in an anvil. The item text of an Epic scroll asks for MVP+ only to *consume* it, and every portal is open to all ranks, so this is the way to the Crypts or the Dragon's Nest without the rank *(ours)*. It uses up the scroll. Use it only for places that have no recipe above.
+- The skill gate of the island stays. A portal to The End still needs Combat XII.
+- **Someone else's portals:** `/visit portalhub` leads to a player island with a collection of them *(MCW only)*.
+- Space, deleting and the Hub portal are in [private-island.md](private-island.md#getting-around).
+
+## Traps
+
+- **The Rift scroll must leave the Rift first.** You cannot use it there. Give Inverted Sirius in the Wyld Woods (-96.5 75 190.5) a Stability Elixir. He opens an Ender Chest that sends it home. The same scroll does not replace the infusion you pay to enter.
+- **Used a scroll wrongly or lost it?** Rusty (-3.5 76 -272.5, Golemforge) sells back the ones you earned once, 10,000 coins each: Park, Golemforge, Deep Caverns, Dwarven Mines, Nucleus, Museum, Bayou, Atoll and Critter Safari.
+- **Epic warps are hidden** until you switch on **Advanced Mode** in the Fast Travel menu. It also turns on right-click to warp.
+- **The first trip to The End should use the pad.** A portal or a scroll does not finish the "Travel to the End" objective.
+- **Fast Travel to the Dungeon Hub stays shut** until you walk through the portal once. The old way in through the Coal Mine is sealed since 0.28.
+- **Jumping over with an Aspect of the End** to a locked island does not work: you are sent back when you go too far.
+- **Without a pass, the Crystal Hollows throw you out**, even if you own the Nucleus scroll. Dulin's quest makes the pass free for good.
+- **Old guides are wrong on mining.** They still say Mining V for the Deep Caverns, Mining XII with 15 enchanted ores for Rhys, Coal VI and Redstone VII for the two scrolls. All of that went away in 0.28. Several wiki pages (Islands, Dwarven Mines, Portals) still print it.
+- **Old guides are wrong on the Spider Mound too.** 0.03% from the Broodmother and 0.02% from other spiders ended with 0.27.3, although the wiki's scroll table still shows it. She returns 2.5 minutes after her death since 0.27.2. Four kills are enough on average.
+
+## What changed when
+
+| Date | Patch | Change |
+| --- | --- | --- |
+| 2026-12-08 | 0.28 | Golemforge replaces the Gold Mine; Deep Caverns and Dwarven Mines open by chapters; Ship behind the Outpost chapters. Golemforge and Deep Caverns scrolls move from recipes to chapters. Soul, Spirit and Restless Cave scrolls. Howling Cave scroll Epic to Rare; each wolf drops only its own cave's scroll, the Soul of the Alpha none. Coal Mine door to the Dungeon Hub sealed |
+| 2026-11-17 | 0.27.3 | Spider Mound scroll 0.03% to **25%** from the Broodmother, removed from other spiders, sells to an NPC for 5,000 coins. `/warp dragon` |
+| 2026-10-06 | 0.27.2 | Broodmother every 2.5 minutes, 10 before |
+| 2026-09-01 | 0.27.1 | Bayou scroll from Chapter II, no longer from Junker Joel, and Co-op Soulbound. Gilbert asks for a Buckle |
+| 2026-08-04 | 0.27 | Torrhus Canyon, Torrhus Springs and Critter Safari scrolls |
+| 2026-05-26 | 0.25 | Lotus Atoll and its scroll |
+| 2026-03-31 | 0.24.3 | Glowing Mushroom Cave scroll |
+| 2025-10-15 | 0.23.5 | Crystal Nucleus scroll Epic to Rare |
+| 2025-06-23 | 0.23 | Galatea; Murkwater Loch scroll; Kuudra scroll obtainable; Museum scroll Epic to Rare; Park areas by quest, not by level |
+| 2025-03-18 | 0.22 | Backwater Bayou and its scroll |
+| 2024-12-10 | 0.21 | Wizard Tower scroll Rare and from Grumblefoot; Rift scroll from Roger |
+| 2024-09-17 | 0.20.6 | Crystal Hollows from Heart of the Mountain 3 to 4 |
+| 2024-04-09 | 0.20 | Base Camp scroll; Hollows free after Dulin |
+| 2023-10-04 | 0.19.5 | Crimson Isle from Combat XXIV to XXII |
+| 2023-02-02 | 0.17.3 | Crystal Hollows warp opens on the first visit, its scroll removed |
 
 ## For the mod
 
-- **Warp planner** (area file idea 7): read the Fast Travel menu once (`Warp not unlocked!` lore)
-  to learn which warps a profile has, then list the missing ones with the cheapest source from
-  the table above, sorted by what the player can already do (collection level, slayer tier,
-  commissions). Ship the table in the data repo so a patch like 0.28 is a data update.
-- **Island unlock tracker**: a progression quest per island gate (Golemforge chapters, Deep
-  Caverns chapters, Fishing Outpost chapters, Combat XII and XXII, Foraging XII, Fishing X). The
-  chapter steps are provable from collection, item-held and menu facts.
-- **Warp keybinds and search**: a searchable `/warp` list with every alias above; one command per
-  key press only (Hypixel rules, see the area file).
-- **MVP+ hint**: grey out Epic scroll warps for players without MVP+ instead of letting them buy
-  a scroll they cannot use.
-- **Better than others:** SkyHanni and Skyblocker offer warp shortcuts; none plan the unlock path
-  or know the 0.28 chapter gates.
+- **Our warp list is behind the game.** `features/world/.../data/world/warps.csv` has no `lotus`, `torrhus`, `springs`, `safari`, `soul`, `spirit`, `restless` or `moonglade`, still names the Gold Mine, and marks Howling Cave Epic. Dragon's Nest, Void Sepulture, Smoldering Tomb, Forgotten Skull and the three Bingo warps are marked as not Epic. The tables above can replace it. The first name in the live menu is `moonglade`, `golem` and `nether`.
+- **Warp planner:** the menu tells you what is missing. Live text of a locked warp: the command (`/warp rift`), a source line (`Scroll bought from NPC!`), where to get it, then `Warp not unlocked!`. An open one ends with `Click to warp!` or `Right-Click to warp!`. List missing warps by cheapest source, sorted by what the player can already do.
+- **The recording is proof** for `world.warp.menu_command` and `world.warp.menu_locked`, which [game-state.md](../../game-state.md) still lists without a reference.
+- **Say "portal" before "scroll"** when the collection only reaches the portal tier, and never suggest an Epic scroll to a player without MVP+, unless a Portalizer is meant.
+- **Island tracker (Lucas):** the gates in the first table are natural quest steps. Chapters, collection tiers and skill levels can all be proven from menus.
+- One command per key press, never timed or looped ([Hypixel rules](../../research/hypixel-rules.md)).
 
 ## Open questions
 
-- **Deep Caverns chapter tasks** were cut off on the wiki page this run; read them (Fandom, or
-  the Lift Operator page) and add a table.
-- **Dwarven Mines and Backwater Bayou pages are still pre-0.28** (Mining XII plus Rhys; Fishing V
-  plus Captain Baha). The 0.28 patch notes win here; check in game.
-- **Deep Caverns and Golemforge scrolls**: the wiki marks their Portalizer use and the Deep
-  Caverns scroll source as unconfirmed.
-- **The End's first entrance** is not stated on the pages read.
-- **Galatea scroll**: the area file gives `/warp galatea` (unlocked on first visit, Rare); the
-  Fast Travel page lists `/warp moonglade` with no requirement. Likely the same warp; confirm.
-- **Farming Islands gate**: the area file says The Barn needs Farming I and the Desert Farming V;
-  the Minecraft Wiki pages read this run did not confirm either.
-- **Park area gates**: the Park page lists both a Foraging level and a quest for each area.
-- **Area file is out of date** (for the organizer): islands-events-mayors.md still lists the Gold
-  Mine (Mining I, Coal 6 scroll), Deep Caverns (Mining V, Redstone 7 scroll), Dwarven Mines
-  (Mining 12 plus Rhys), MVP+ on the Howling Cave scroll, and none of Lotus Atoll, Torrhus Canyon,
-  Torrhus Springs, Critter Safari or the three new cave scrolls.
-- **Fandom and video** not read this run.
+1. **Does the Golemforge scroll give 15 SkyBlock XP?** The wiki says no, the task total fits yes. Use one on a new profile and watch the chat.
+2. **The pad to The End:** both wikis put it at -382 89 -268, SkyHanni's path data at -384 120 -262. Same spot from above, different height.
+3. **Forge warp:** does it still ask for Mining XV after 0.28 dropped the level for the Mines? No patch note says so.
+4. **Kuudra scroll chance** is not known for sure, and neither is the tier it needs.

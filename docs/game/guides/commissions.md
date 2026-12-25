@@ -1,249 +1,325 @@
 # Commissions and Dwarven Mines progression
 
-> **Topic:** commissions on all three mining islands (slots, rewards, daily bonus, every task), commission milestones, emissaries and the King, and the daily Dwarven Mines routine (Fetchur, Puzzler, events) · **Area file:** [mining.md](../mining.md) (Commissions and Dwarven Mines sections)
-> **Checked:** 2026-12-20 · **Current as of:** patch 0.28 (2026-12-08) for access; the last change to commissions themselves was 0.23.5 (2025-10-10 alpha, 2025-10-15 live: powder per commission, Fetchur, Puzzler and event powder).
+> **Topic:** commissions on all three mining islands (slots, groups, rewards, daily bonus, every task), commission milestones, emissaries and the King, and the daily Dwarven Mines routine (Fetchur, Puzzler, events, weather) · **Area file:** [mining.md](../mining.md) (Commissions and Dwarven Mines sections)
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and its fixes of 2026-12-15, which name no commission. The last changes that touch commissions: the goblin rename in 0.24.3 (2026-03-31) and the dye chance in 0.27.3 (2026-11-17).
+> **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
-> - Minecraft Wiki: [Commissions](https://hypixelskyblock.minecraft.wiki/w/Commissions) (oldid 901274, stored copy of 2026-12-20; History ends at 0.20.1, 2024-04-24), [Emissaries](https://hypixelskyblock.minecraft.wiki/w/Emissaries) (coordinates, History to 0.20.6; read to character 100,000), [King](https://hypixelskyblock.minecraft.wiki/w/King) (rotation; read to 100,000), [Royal Pigeon](https://hypixelskyblock.minecraft.wiki/w/Royal_Pigeon) (History to 2026-01-30), [Fetchur](https://hypixelskyblock.minecraft.wiki/w/Fetchur), [Puzzler](https://hypixelskyblock.minecraft.wiki/w/Puzzler) (History to 0.23.5), [Mining Events](https://hypixelskyblock.minecraft.wiki/w/Mining_Events) (event table; History past the 100k cut), [Dwarven Mines](https://hypixelskyblock.minecraft.wiki/w/Dwarven_Mines) (zones, weather, NPC table; still says Mining XII and Rhys, so pre-0.28; History past the cut), [Gates to the Mines](https://hypixelskyblock.minecraft.wiki/w/Gates_to_the_Mines) (oldid 831141).
-> - Patch notes: [0.28, 2026-12-08](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (Deep Caverns Chapter IV opens the Mines, no Mining level or quest; no commission changes), [0.23.5 RC, 2025-10-10](https://hypixelskyblock.minecraft.wiki/w/Changelog/2025/October_10) (commission powder, Fetchur and Puzzler 2,500, event powder raised), [0.20.1, 2024-04-24](https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/April_24) (commissions no longer tied to slot), [0.19.3 forum thread](https://hypixel.net/threads/5465058) (2023-08-22: Bits, HotM XP 200/400).
-> - Written guide: [SkyKings mining guide](https://skykings.net/guides/mining) (updated 2026-12-15, before 0.28 reached its text: still says Mining XII and Rhys).
-> - Not reached: Fandom wiki and YouTube (cloud blocked, no built-in browser on Marc's PC this run). Search found only the 2024 and 2025 "fully comprehensive mining" videos as summary-site listings, nothing about commissions after 0.28.
+> - Minecraft Wiki, whole pages: [Commissions](https://hypixelskyblock.minecraft.wiki/w/Commissions) (rev 901274), [Emissaries](https://hypixelskyblock.minecraft.wiki/w/Emissaries) (899324), [King](https://hypixelskyblock.minecraft.wiki/w/King) (887226), [King Talisman](https://hypixelskyblock.minecraft.wiki/w/King_Talisman) (898228), [Royal Pigeon](https://hypixelskyblock.minecraft.wiki/w/Royal_Pigeon) (898293), [Royal Compass](https://hypixelskyblock.minecraft.wiki/w/Royal_Compass) (898292), [Queen Mismyla](https://hypixelskyblock.minecraft.wiki/w/Queen_Mismyla) (883133), [Fetchur](https://hypixelskyblock.minecraft.wiki/w/Fetchur) (881193), [Puzzler](https://hypixelskyblock.minecraft.wiki/w/Puzzler) (890680), [Goblin Raid](https://hypixelskyblock.minecraft.wiki/w/Goblin_Raid) (869460), [Raffle](https://hypixelskyblock.minecraft.wiki/w/Raffle) (869310), [Mithril Gourmand](https://hypixelskyblock.minecraft.wiki/w/Mithril_Gourmand) (831442), [Better Together](https://hypixelskyblock.minecraft.wiki/w/Better_Together) (860361), [Fallen Star](https://hypixelskyblock.minecraft.wiki/w/Fallen_Star) (869446), [Troglobyte Shard](https://hypixelskyblock.minecraft.wiki/w/Troglobyte_Shard) (884268), [Nyanza Dye](https://hypixelskyblock.minecraft.wiki/w/Nyanza_Dye) (904716). Parts read: [Dwarven Mines](https://hypixelskyblock.minecraft.wiki/w/Dwarven_Mines) (902256; still says Mining XII and Rhys's quest, which 0.28 removed), [Heart of the Mountain](https://hypixelskyblock.minecraft.wiki/w/Heart_of_the_Mountain) (900431), [Powder Ghast](https://hypixelskyblock.minecraft.wiki/w/Powder_Ghast) (883009), [Star Sentry](https://hypixelskyblock.minecraft.wiki/w/Star_Sentry) (899289), [Treasure Hoarder](https://hypixelskyblock.minecraft.wiki/w/Treasure_Hoarder) (886497), [Glacite Walker](https://hypixelskyblock.minecraft.wiki/w/Glacite_Walker) (899230), [Weather](https://hypixelskyblock.minecraft.wiki/w/Weather) (898252), [Gwendolyn](https://hypixelskyblock.minecraft.wiki/w/Gwendolyn) (881680), [Rusty](https://hypixelskyblock.minecraft.wiki/w/Rusty) (897162), [Rhys](https://hypixelskyblock.minecraft.wiki/w/Rhys) (898034).
+> - Patch notes: [0.23.5 RC](https://hypixelskyblock.minecraft.wiki/w/Changelog/2025/October_10) (803637), [2026-03-04](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/March_4), [0.24.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/March_31/Main) (803312), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593).
+> - Fandom (older, for detail): Commissions (607042), Emissaries/UI (620002, the milestone menu), 2x Powder (490402), Gone with the Wind (496231).
+> - Guides: [v] [Xentyl, mining progression](https://www.youtube.com/watch?v=RXNDRqi3MoA) (2026-07-21, before 0.28), [SkyKings mining guide](https://skykings.net/guides/mining) (updated 2026-12-21).
 
 ## The short version
 
-1. **Get in:** finish Deep Caverns **Chapter IV** (0.28); the Mines open at once, with no Mining
-   level or Rhys quest. See [mining-chapters.md](mining-chapters.md).
-2. **Talk to the King** in the Royal Palace (129.5, 196, 196.5). The first talk unlocks
-   commissions. You start with **2 slots**.
-3. **Do 5 commissions** for Milestone I: every emissary unlocks (since 0.20.6), so you can claim
-   near where you mine, plus a Royal Compass and 100,000 Mining XP. The first ones are easy
-   starters (any event, 50 then 150 Mithril, 2 Titanium, 50 kills).
-4. **Every day, do the first 4 commissions.** Each gives **+900 HotM XP** on top of the normal
-   reward; that bonus is most of your Heart of the Mountain progress
-   ([heart-of-the-mountain.md](heart-of-the-mountain.md)). Resets at midnight Hypixel time (ET).
-5. **Slots grow:** 3rd at **100 commissions** (Milestone III), 4th from **Core of the Mountain 3**
-   at HotM 5 (150,000 Mithril Powder in total). Buy Core 3 the day you can.
-6. **Move islands as you unlock them:** at HotM 4 the Crystal Hollows (10,000 coins to Gwendolyn
-   for 6 hours, per SkyKings), at HotM 7 the Glacite Tunnels. Their commissions give the same or
-   more HotM XP and more Mining XP and powder, so SkyKings stops doing Dwarven ones once in the
-   Hollows.
-7. **Daily extras** in the Mines: Fetchur (20,000 coins, 2,500 Mithril Powder, 10 Bits), the
-   Puzzler (2,500 Mithril Powder, 10 Bits, every 24 h from your last solve), and with HotM 5 the
-   Daily Grind perk on the first commission of each island.
-8. **Milestone V (500 commissions)** gives the Royal Pigeon: open commissions from anywhere on a
-   mining island. Give it to Queen Mismyla for her Abiphone contact: commissions from anywhere at
-   all ([abiphone-contacts.md](abiphone-contacts.md)).
+1. **Get in:** finish the four Deep Caverns chapters and talk to Rhys in the Diamond Reserve. Since
+   0.28 there is no Mining level or item quest. See [mining-chapters.md](mining-chapters.md).
+2. **Buy a pickaxe first.** Bubu (Dwarven Village, -10.5 201 -103.5) sells the Fractured Mithril
+   Pickaxe for 10,000 coins. Its Breaking Power 5 is enough for Mithril (4) and Titanium (5).
+3. **Talk to the King** in the Royal Palace (129.5 196 196.5). This unlocks commissions, with
+   **2 slots**.
+4. **Do 5 commissions** for Milestone I. All emissaries open, so you no longer walk back to the
+   King, and you get the Royal Compass, which points to the nearest one.
+5. **Do 4 commissions every day.** Each of the first four gives **+900 HotM XP** on top of its
+   normal reward. This is the bulk of early Heart of the Mountain progress
+   ([heart-of-the-mountain.md](heart-of-the-mountain.md)). The day changes at midnight New York time
+   (04:00 or 05:00 UTC). There is a third slot at 100 commissions and a fourth at HotM 5.
+6. **Visit the King on seven different reigns** for the King Talisman: +10 HotM XP per commission.
+7. **Choose your island.** Dwarven Mines until HotM 7 for speed, or the Crystal Hollows from HotM 4
+   if you want Gemstone Powder. At **HotM 7 move to the Glacite Tunnels**, which pay 750.
+8. **At 500 commissions** you get the Royal Pigeon, which opens the menu wherever you mine.
+
+## Slots and groups: the rule most players miss
+
+| Slots | How |
+| --- | --- |
+| 2 | from the first talk with the King |
+| +1 | Milestone III, 100 commissions |
+| +1 | Core of the Mountain level 3: needs HotM 5 and 50,000 + 100,000 Mithril Powder, never refunded |
+
+- Each island has its own set of commissions. In the menu, **Switch Type** shows the other islands.
+- Each island's tasks form **two groups, and you always hold at least one of each**, however many
+  slots you have. With only 2 slots, one is therefore always an event task in the Mines, a crystal
+  task in the Hollows, or a mineshaft task in the Tunnels. This is why a third slot helps so much.
+- You never hold the same commission twice. The same task for two different areas or gems is allowed.
+- We found no way to reroll or cancel a commission. A slot you dislike stays until you finish it.
+- The old rule that slots 1 and 3 and slots 2 and 4 share a pool ended in 0.20.1 (2024-04-24).
 
 ## Rewards per commission
 
 | | Dwarven Mines | Crystal Hollows | Glacite Tunnels |
 | --- | --- | --- | --- |
-| Opens at | 0.28: Deep Caverns IV | HotM 4 | HotM 7 |
-| Claimed from | King, 8 emissaries | Braum (Mines side), Sisko (Nucleus) | Lissandra (Dwarven Base Camp) |
+| Opens at | Deep Caverns Chapter IV | HotM 4 | HotM 7 and Dulin's quest |
+| Claim from | King, emissaries | Braum (Mines side), Sisko (Nucleus) | Lissandra (Base Camp) |
 | Mining XP | 5,000-10,000 | 10,000-20,000 | 12,500-25,000 |
-| HotM XP | 100 (HotM 1), 200 (HotM 2), 400 (HotM 3-9) | 400 | 750 |
-| Powder (since 0.23.5) | 500 Mithril | 1,000 Gemstone | 1,500 Glacite |
-| At HotM 10 | 0 HotM XP, 1,000 Mithril | 0 HotM XP, 2,000 Gemstone | 0 HotM XP, 3,000 Glacite |
-| First 4 a day (any island) | +900 HotM XP | +900 HotM XP | +900 HotM XP |
+| HotM XP | 100 at HotM 1, 200 at 2, 400 at 3-9 | 400 | 750 |
+| Powder | 500 Mithril | 1,000 Gemstone | 1,500 Glacite |
+| Powder at HotM 10 | 1,000 | 2,000 | 3,000 |
+| First 4 a day | +900 HotM XP | +900 HotM XP | +900 HotM XP |
 | First 4 a day at HotM 10 | +1,600 Mithril | +3,200 Gemstone | +4,000 Glacite |
 
-Every commission also gives **5 Bits** (since 0.19.3). Mining XP from a commission is multiplied
-by Mining Wisdom; milestone XP is not (area file). The Royal Pigeon tip from the wiki: right-click
-it, then switch to a tool with Compact or more Wisdom before the menu opens.
+The four daily bonuses are shared by all islands. At HotM 10 no commission gives HotM XP. Each one
+also gives 5 Bits (needs Bits available, see
+[cookies-bits-potions.md](cookies-bits-potions.md)), and a 1 in 100,000 chance of **Nyanza Dye**
+(1 in 250,000 before 0.27.3). The dye is rolled when the task is handed out and shows in its rewards.
+
+**Get more out of each one**
+
+- **King Talisman:** +10 HotM XP per commission (since 0.20.6; before that it gave powder).
+- **Mountain Climber attribute** (Troglobyte Shard, Hunting V): +1% to +10% HotM XP from commissions.
+  The maximum takes 64 shards in total. The video says it only raises the base part, not the +900
+  `[v 3:45]` (one source).
+- **Mining Wisdom** raises the Mining XP of a commission, but not that of a milestone. Click the
+  pigeon or call Mismyla, then switch to your tool with Compact before the menu opens. This also
+  trains your pet, although the general 1.5x pet XP from Mining was removed on 2026-07-26.
+- **2x Powder** doubles commission powder too. If a finished one is waiting, claim it in that event.
+
+**How long it takes** *(our sums, with only 4 commissions a day and no other source)*
+
+| Reach | Total HotM XP | Day | Commissions done |
+| --- | --- | --- | --- |
+| HotM 3 | 12,000 | 3 | 12 |
+| HotM 4 | 37,000 | 8 | 31 |
+| HotM 5 | 97,000 | 20 | 77 |
+| HotM 7 | 347,000 | 68 | 269 |
+| HotM 10 (Tunnels from 7) | 1,247,000 | 204 | 815 |
+
+At 10 a day HotM 7 takes 47 days, at 20 a day 31 days. Beyond the first four, each extra Dwarven
+commission gives less than a third as much, so many short days beat a few long ones. From HotM 7, corpses,
+mineshaft exits and fossils add a lot more ([glacite-tunnels.md](glacite-tunnels.md)).
 
 ## Every commission
 
 ### Dwarven Mines
 
-The area for "[Area]" tasks is one of Cliffside Veins, Lava Springs, Rampart's Quarry, Royal
-Mines, Upper Mines.
+[Area] is Cliffside Veins, Lava Springs, Rampart's Quarry, Royal Mines or Upper Mines.
 
-| Commission | Task | Kind |
+| Commission | Task | Group |
 | --- | --- | --- |
-| Mithril Miner | mine 350 Mithril | normal |
-| [Area] Mithril | mine 250 Mithril in the area | normal |
-| Titanium Miner | mine 15 Titanium | normal |
-| [Area] Titanium | mine 10 Titanium in the area | normal |
-| Goblin Slayer | kill 100 Goblins | normal |
+| Mithril Miner / [Area] Mithril | mine 350 anywhere / 250 in the area | normal |
+| Titanium Miner / [Area] Titanium | mine 15 anywhere / 10 in the area | normal |
+| Goblin Slayer | kill 100 Goblins (Goblin Burrows) | normal |
 | Glacite Walker Slayer | kill 50 Glacite Walkers (Great Ice Wall) | normal |
-| Star Sentry Puncher | hit Star Sentries 10 times (Fallen Star) | normal |
-| Treasure Hoarder Puncher | hit Treasure Hoarders 10 times | normal |
-| Goblin Raid | take part in a Goblin Raid | event |
+| Star Sentry Puncher | hit Star Sentries 10 times | normal |
+| Treasure Hoarder Puncher | hit Treasure Hoarders 10 times (Upper Mines) | normal |
+| Goblin Raid / Raffle | take part in the event | event |
 | Goblin Raid Slayer | kill 20 Goblins during a raid | event |
-| Elusive Goblin Slayer | kill 1 Golden or Diamond Goblin | event |
-| Raffle | take part in a Raffle | event |
 | Lucky Raffle | hand in 20 Raffle Tickets | event |
+| Elusive Goblin Slayer | kill 1 Golden or Diamond Goblin | event |
 | 2x Mithril Powder Collector | gain 500 Mithril Powder during 2x Powder | event |
 
-**Starter commissions** (your first ones): First Event (any mining event, passive ones count),
-Mithril Miner at 50 for the first and 150 for the second, Titanium Miner at 2, Mines Slayer (50
-creatures in the Mines). Removed: Powder Ghast Puncher.
+**The first ones are easier:** First Event (any mining event, passive ones count), Mithril Miner at
+50 and then 150, Titanium Miner at 2, and Mines Slayer (50 creatures in the Mines).
 
-Since 0.20.1 the pool no longer depends on the slot, and no area gives the same commission twice
-at once (the area file still says slots 1 and 3, 2 and 4 share pools: older rule).
+**Traps and tips**
+
+- **Glacite Walkers are immune to normal weapons.** Hit them with a pickaxe or drill (anything with
+  Breaking Power) or a huntaxe; more Breaking Power does more damage. 16 respawn every 11 seconds,
+  and they drop Glacite Armor.
+- **Star Sentry Puncher counts as normal but needs a Fallen Star**, which falls at a random time and
+  lasts about 5 min 40 s. Every hit does 1 damage and a sentry has 10 health, so one is enough.
+  Sentries hit for 400.
+- **Treasure Hoarders** throw their pickaxe for 1,000 damage. You need ten hits, not kills.
+- **Titanium** replaces a Mithril block with a 0.5% base chance when Mithril is mined. It looks
+  like polished diorite and stays until somebody mines it, so walk the area and look for it.
+- **2x Powder Collector** completes at once if you already gained 500 in the running event (Fandom).
+- During a raid, ordinary Goblins count for the Goblin Raid Slayer task, but not for the raid itself.
+- Since 2026-03-04, items that go to your stash count as progress.
 
 ### Crystal Hollows
 
-| Commission | Task | Kind |
+| Commission | Task | Group |
 | --- | --- | --- |
-| [Gemstone] Gemstone Collector | collect 1,000 of one gemstone (Amber, Amethyst, Jade, Ruby, Sapphire, Topaz) | normal |
+| [Gem] Gemstone Collector | collect 1,000 (Amber, Amethyst, Jade, Ruby, Sapphire or Topaz) | normal |
 | Hard Stone Miner | mine 1,000 Hard Stone | normal |
 | Chest Looter | open 3 treasure chests | normal |
-| Automaton Slayer | kill 13 Automatons in the Precursor Remnants | normal |
-| Sludge Slayer | kill 25 Sludges in the Jungle | normal |
-| Thyst Slayer | kill 5 Thysts in the Jungle | normal |
+| Automaton Slayer | kill 13 in the Precursor Remnants | normal |
+| Sludge Slayer | kill 25 in the Jungle (a big one and the small ones it splits into all count) | normal |
+| Thyst Slayer | kill 5 in the Jungle | normal |
 | Team Treasurite Member Slayer | kill 13 in the Mithril Deposits | normal |
-| Goblin Slayer | kill 13 Goblins in the Goblin Holdout | normal |
-| Yog Slayer | kill 13 Yogs in the Magma Fields | normal |
-| [Gemstone] Crystal Hunter | find that zone's crystal (Amber, Amethyst, Jade, Sapphire, Topaz) | crystal |
+| Goblin Slayer | kill 13 in the Goblin Holdout | normal |
+| Yog Slayer | kill 13 in the Magma Fields | normal |
+| [Gem] Crystal Hunter | find that crystal (Amber, Amethyst, Jade, Sapphire or Topaz) | crystal |
 | Boss Corleone Slayer | kill Boss Corleone in the Mithril Deposits | crystal |
+
+How to get each crystal: [crystal-hollows.md](crystal-hollows.md).
 
 ### Glacite Tunnels
 
-| Commission | Task | Kind |
+| Commission | Task | Group |
 | --- | --- | --- |
-| [Material] Collector | collect 1,500 of Aquamarine, Citrine, Glacite, Onyx, Peridot, Tungsten or Umber | normal |
+| [Material] Collector | collect 1,500 Aquamarine, Citrine, Glacite, Onyx, Peridot, Tungsten or Umber | normal |
 | Mineshaft Explorer | find 1 Glacite Mineshaft | mineshaft |
 | Corpse Looter | loot 2 Frozen Corpses | mineshaft |
 | Scrap Collector | get 1 Suspicious Scrap | mineshaft |
 | Maniac Slayer | kill 10 Glacite Maniacs in mineshafts | mineshaft |
 
-### Which to take (our pick, from the task sizes above)
+One mineshaft can finish the first two mineshaft tasks: every shaft but the Fairy one has at least 2
+corpses, and every shaft has at least 10 mobs ([glacite-tunnels.md](glacite-tunnels.md)).
 
-You cannot reroll a commission, so the choice is where you stand while you mine. Fast ones:
-Titanium in an area (10), Treasure Hoarder Puncher and Star Sentry Puncher when a star is up, the
-event ones when an event is running (events start about every 20 minutes and are announced 20 s
-ahead), Chest Looter (3) and the 13-kill slayers in the Hollows, Corpse Looter and Mineshaft
-Explorer in one mineshaft. Slow ones: 100 Goblins, 1,000 gemstones or Hard Stone, 1,500 material.
-Mining a collection commission with Compact or Efficient Miner counts every extra block; Pristine
-counts a Flawed gem as one.
+**Counting rules on all islands:** extra blocks from Efficient Miner count, and Compact counts the raw
+amount. A Flawed gem from Pristine counts as one, not as 80.
+
+### Mines or Hollows at HotM 4 to 6?
+
+Two guides disagree. SkyKings says to stop Dwarven commissions once you reach
+the Hollows: the same 400 HotM XP, twice the Mining XP and 1,000 Gemstone Powder. Xentyl
+`[v 5:57]` says to stay in the Mines until HotM 7: tasks are quicker, seven emissaries are spread
+over them, and in the Hollows the only one inside is at the Nucleus. *Our reading:* for pure HotM XP the Mines
+win, because the XP is equal and time decides. Go to the Hollows on days when you mine
+gems, open chests or do a Nucleus run anyway, and take their commissions along the way. Entry
+costs 10,000 coins for 6 hours at Gwendolyn and is free for good after Dulin's quest at HotM 7.
 
 ## Milestones
 
-| Milestone | Commissions | Rewards (Minecraft Wiki) |
-| --- | --- | --- |
-| I | 5 | all emissaries, 1 Royal Compass, +100,000 Mining XP, +20 SkyBlock XP |
-| II | 25 | +200,000 Mining XP, +30 SkyBlock XP |
-| III | 100 | +1 commission slot, +400,000 Mining XP, +30 SkyBlock XP |
-| IV | 250 | Travel Scroll to the Dwarven Mines, +800,000 Mining XP, +50 SkyBlock XP |
-| V | 500 | Royal Pigeon, +1,200,000 Mining XP, +50 SkyBlock XP |
-| VI | 750 | Travel Scroll to the Crystal Nucleus, +1,600,000 Mining XP, +75 SkyBlock XP |
+Commissions from all three islands count. You claim milestones in the Commissions menu.
 
-In total 4.3M Mining XP and 255 SkyBlock XP (matches [skyblock-level.md](skyblock-level.md)).
-Commissions from all three islands count. The area file has 1.6M and 2.4M for V and VI (open
-questions). The Royal Pigeon can also be bought from Rusty for 10,000 coins (unlimited stock),
-presumably after you first earn it.
+| Milestone | Commissions | Rewards | Mining XP | SkyBlock XP |
+| --- | --- | --- | --- | --- |
+| I | 5 | emissaries, Royal Compass | 100,000 | 20 |
+| II | 25 | | 200,000 | 30 |
+| III | 100 | +1 commission slot | 400,000 | 30 |
+| IV | 250 | Travel Scroll to Dwarven Mines | 800,000 | 50 |
+| V | 500 | Royal Pigeon | 1,200,000 | 50 |
+| VI | 750 | Travel Scroll to the Crystal Nucleus | 1,600,000 | 75 |
+
+Together 4,300,000 Mining XP and 255 SkyBlock XP. At 4 a day, 100 commissions take 25 days, 500 take
+125 and 750 take 188 *(ours)*. Some Fandom tables list 1.6M and 2.4M for V and VI; Fandom's own copy
+of the menu, the Minecraft Wiki and SkyKings all have the numbers above.
+
+**Lost something?** Rusty (Golemforge, -3.5 76 -272.5) sells the compass, the pigeon and both scrolls
+for 10,000 coins each, but only what you have already earned. The King Talisman costs 500,000 there.
 
 ## Where to claim
 
-The King and emissaries all open the same Commissions menu.
+All of them open the same menu. Emissaries only appear from Milestone I.
 
-| NPC | Where | Coordinates (wiki infobox) |
+| NPC | Where | Coordinates |
 | --- | --- | --- |
-| King (one of 7, rotates) | Royal Palace | 129.5, 196, 196.5 |
-| Eliza | Dwarven Village | -37.5, 200, -131.5 |
-| Lilith | Lava Springs | 58.5, 198, -8.5 |
-| Carlton | Rampart's Quarry | -72.5, 153, -10.5 |
-| Ceanna | Cliffside Veins | 42.5, 134.5, 22.5 |
-| Wilson | Royal Mines | 171.5, 150, 31.5 |
-| Fraiser | Upper Mines | -132.5, 174, -50.5 |
-| Braum | by the Crystal Hollows entrance (Dwarven Mines) | 89.5, 198, -92.5 |
-| Sisko | Crystal Nucleus | 495.5, 106, 556.5 |
-| Lissandra | Dwarven Base Camp | 2.5, 121.125, 237.5 |
-| Royal Pigeon | any mining island, 5 s cooldown | (item, Milestone V) |
-| Queen Mismyla on the Abiphone | anywhere | (contact, given a Royal Pigeon) |
+| King | Royal Palace | 129.5 196 196.5 |
+| Eliza | Dwarven Village | -37.5 200 -131.5 |
+| Lilith | Lava Springs | 58.5 198 -8.5 |
+| Carlton | Rampart's Quarry | -72.5 153 -10.5 |
+| Ceanna | Cliffside Veins | 42.5 134.5 22.5 |
+| Wilson | Royal Mines | 171.5 150 31.5 |
+| Fraiser | Upper Mines | -132.5 174 -50.5 |
+| Braum | Crystal Hollows entrance, in the Mines | 89.5 198 -92.5 |
+| Sisko | Crystal Nucleus | 495.5 106 556.5 |
+| Lissandra | Dwarven Base Camp | 2.5 121 237.5 |
+| Queen Mismyla | Royal Palace, beside the King | 126.5 195 195.5 |
 
-**The Kings:** one of Brammor, Emkam, Redros, Erren, Thormyr, Emmor and Grandan sits on the
-throne; the next takes over each SkyBlock day (20 minutes). Talking to all seven during their
-reigns gives the King Talisman and the "A Royal Meeting" achievement; chat counts how many you have
-met, not which.
+- **Royal Pigeon:** opens the menu in the Mines, Hollows, Tunnels and mineshafts, every 5 seconds.
+- **Queen Mismyla on the Abiphone:** give her a pigeon, then `/call mismyla` opens the menu from
+  almost anywhere. There is **no reception in the Glacite Tunnels and mineshafts**, so buy a new
+  pigeon from Rusty for those ([abiphone-contacts.md](abiphone-contacts.md)).
+
+**The seven Kings** reign in this order: Brammor, Emkam, Redros, Erren, Thormyr, Emmor, Grandan. Each
+reigns one SkyBlock day (20 minutes). The order jumps at the end of a SkyBlock month: day 31 is Emkam
+and day 1 is Grandan (SkyHanni's formula, used by our mod). Talk to each one while he is King, for
+the King Talisman and the "A Royal Meeting" achievement. Chat says how many you have met, but not
+which. A full round takes at least about two hours; you can also catch them over several days.
 
 ## The daily Mines routine
 
-| Task | Reward | Reset |
+| Task | Reward | Resets |
 | --- | --- | --- |
-| First 4 commissions | +900 HotM XP each | midnight Hypixel time (ET) |
-| First commission on each island (Daily Grind, HotM 5 perk) | +500 x HotM tier powder of that island | daily |
-| First ore of each powder type (Daily Powder, HotM 5 perk) | +500 x HotM tier powder | daily |
-| Fetchur (84, 224, -118) | 20,000 coins, 2,500 Mithril Powder, 10 Bits | midnight Hypixel time |
-| Puzzler (181.5, 196, 135.5, by the Grand Library) | 2,500 Mithril Powder, 10 Bits | 24 h after your last solve |
+| First 4 commissions | +900 HotM XP each | midnight New York time |
+| First commission on each island, with Daily Grind (HotM 5) | 500 x HotM tier of that island's powder | daily |
+| First ore of each powder type, with Daily Powder (HotM 5) | 500 x HotM tier | daily |
+| Fetchur (84 224 -118) | 20,000 coins, 2,500 Mithril Powder, 10 Bits | midnight New York time |
+| Puzzler (181.5 196 135.5, beside the Grand Library) | 2,500 Mithril Powder, 10 Bits | 24 hours after your last solve |
 
-**Fetchur's 12-step cycle** (same for everyone, starts over each month with the first item):
-20 Yellow Stained Glass, 1 Compass, 20 Mithril, 1 Firework Rocket, 1 coffee (Cheap, Decent or
-Black), 1 Iron or Wood Door, 3 Rabbit's Feet, 1 Superboom TNT, 1 Pumpkin, 1 Flint and Steel, 50
-Emeralds, 50 Red Wool. Hand it over by right-clicking him.
+At HotM 7 with Daily Grind, one commission on each island brings 3,500 extra powder three times
+*(ours)*. Powder Buff and 2x Powder also raise Fetchur's and the Puzzler's powder.
 
-**Puzzler:** stand on the Glowstone facing the room's entrance, follow the arrows one block each,
-mine the block you end on.
+**Fetchur** asks everyone for the same thing. The list runs once through its 12 days, then again, and
+restarts on the 1st of each real month. Bring **exactly** the amount, more is refused.
 
-**Mining events** (Dwarven Mines, about every 20 minutes; Mithril Powder from 0.23.5):
-
-| Event | Type | Length | Reward |
+| Day | Item | Day | Item |
 | --- | --- | --- | --- |
-| 2x Powder | passive | 15 min | all three powders doubled |
-| Better Together | passive | 18 min | Mining Speed and Fortune with up to 5 players in the zone |
-| Goblin Raid | active | 5 min | 10,000 + 50 per goblin |
-| Raffle | active | 3 min | 10,000 + 25 per ticket (more tickets, better prize odds) |
-| Mithril Gourmand | active | 10 min | 10,000 (give Don Expresso at least 10 of the 200 Tasty Mithril; no cap since 0.23.5) |
-| Fallen Star | random | | more Mithril, Titanium and powder, Starfall, Star Sentries |
-| Powder Ghast | random | | 100-250 per hit |
+| 1 | 20 Yellow Stained Glass | 7 | 3 Rabbit's Feet |
+| 2 | 1 Compass | 8 | 1 Superboom TNT |
+| 3 | 20 Mithril | 9 | 1 Pumpkin |
+| 4 | 1 Firework Rocket | 10 | 1 Flint and Steel |
+| 5 | 1 Cheap, Decent or Black Coffee | 11 | 50 Emerald |
+| 6 | 1 Iron or Wood Door | 12 | 50 Red Wool |
 
-Golden Goblins give 500 and Diamond Goblins 1,000 Mithril Powder (0.23.5). **Weather:** a Breeze
-every 60 minutes for 20 (between :35 and :55 UTC), every third one a Mist (+250 Mining Speed, +50
-Fortune, +10% Mithril Powder).
+Day 13 and day 25 start the list again.
 
-## Early gear for commissions
+**Puzzler:** stand on the Glowstone and face the room's entrance. Follow the arrows, one block each,
+and mine the block where you end.
 
-SkyKings' order: tool first, then pet, then armor. Rookie Pickaxe from the Gold Mine to start,
-then drills from Jotraeline Greatforge in the Forge Basin (Mithril-Plated engine +75 speed, +5
-Fortune; Titanium-Plated +150, +15). Pet: Silverfish (cheap, Mining Wisdom) or Mithril Golem (+20%
-Mithril Powder). SX-R226 drill: +20% powder held. 0.28 adds Speckled Equipment as the early
-mining equipment that upgrades into Mithril Equipment ([mining-chapters.md](mining-chapters.md)).
+### Mining events
+
+About every 20 minutes, announced 20 seconds ahead. The chat line for an active event teleports you to
+Garry, who takes you there. Rewards in the table are for taking part properly.
+
+| Event | Length | What to do | Reward |
+| --- | --- | --- | --- |
+| Goblin Raid | 5 min | kill 25 or more raiders yourself; a Superprotectron (12 hits) counts as 10 | 10,000 powder + 50 per kill, **doubled if the lobby reaches its goal** (500-1,000); 200-250 HotM XP |
+| Raffle | 3 min | hand in **at least 10** tickets or you get nothing; needs 10 players | 10,000 + 25 per ticket, tripled for three winners; 200 HotM XP |
+| Mithril Gourmand | 10 min | mine Mithril in the named area (30% for a Tasty Mithril), bring 10 or more to Don Expresso | about 10,000 + 50 each, **doubled if the lobby fills him** (100-200); 200-220 HotM XP |
+| 2x Powder | 15 min | mine and claim | all three powders doubled |
+| Better Together | 18-20 min | mine in a zone with others | +250 Mining Speed and +20 Mining Fortune per player, up to 5 |
+| Gone with the Wind | 15 min | mine facing the wind | up to +600 Mining Speed |
+| Fallen Star | about 5:40 | mine around the star | +2 ore and Mithril Powder per block, Starfall |
+| Powder Ghast | until it dies | shoot it with a bow, melee and magic do nothing | 100-250 powder per hit, about 17,500 in all |
+
+With fewer than 25 kills or 10 Tasty Mithril you get almost only the per-item part. Don leaves one
+minute after he is full, so keep your Tasty Mithril until then and hand it in for the double rate
+(`/tptodonexpresso`). The active events also give 1 or 2 mining items. Golden Goblins give 500
+Mithril Powder; Diamond Goblins give 1,000 Mithril and 1,000 Gemstone (0.27.3 table).
+
+**Weather:** from :35 to :55 every hour. A Breeze gives +100 Mining Speed and +25 Mining Fortune.
+Every third one is a Mist: +250, +50 and +10% Mithril Powder, at 02:35 UTC and every 3 hours after.
+
+## What to bring early
+
+- **Tool:** Fractured Mithril Pickaxe (10,000 coins), then Bandaged at HotM 2 (that pickaxe plus 2
+  Enchanted Mithril at Bubu), then the Mithril Drill SX-R226, which adds +20% Mithril Powder. The
+  Golemheart Ripper, once the Rookie Pickaxe, has only Breaking Power 2 and cannot mine Mithril.
+- **Equipment:** Speckled Equipment (new in 0.28, Diamond II, 416 Diamond and 416 Emerald for the
+  set): +80 Mining Speed, +20 Mining Fortune. It upgrades into Mithril Equipment.
+- **Armor:** Glacite Armor, which drops while you do Glacite Walker commissions.
+- **Pet:** Silverfish for Mining Wisdom, or Mithril Golem for up to +20% Mithril Powder.
+- **Perks:** Precision Mining and Pickobulus help most with commissions `[v 7:59]`. Order and costs:
+  [heart-of-the-mountain.md](heart-of-the-mountain.md); drills: [forge.md](forge.md).
 
 ## What changed when
 
 | Date (patch) | Change |
 | --- | --- |
-| 2021-01-15 (0.11) | Dwarven Mines, commissions, King, six emissaries, Fetchur, Puzzler, Royal Pigeon |
-| 2021-01-20 | Milestones set to 5/25/100/250/500; Golden Goblin Slayer to 1; Pigeon needs 500, not 1,000 |
-| 2021-07-14 (0.12) | Crystal Hollows commissions, Braum and Sisko |
-| 2021-07-15 / 16 | slayer counts halved; Gemstone Collector 100 to 1,000; Chest Looter 10 to 3 |
-| 2023-08-22 (0.19.3) | commissions give Bits; less Mithril needed; HotM XP 200 (HotM 2) and 400 (HotM 3+) |
-| 2024-01-16 (0.19.10) | Treasure Hoarder Puncher |
-| 2024-02-06 (0.19.11) | Mines Slayer; Mithril Miner 50 to 350 for starters |
-| 2024-04-09 (0.20) | Glacite Tunnels commissions and Lissandra |
-| 2024-04-24 (0.20.1) | pools no longer tied to the slot |
-| 2024-09-17 (0.20.6) | all emissaries open at Milestone I |
-| 2025-10-15 (0.23.5) | flat powder per commission (500 / 1,000 / 1,500, doubled at HotM 10); Fetchur and Puzzler 1,000 to 2,500; event, goblin and ghast powder raised (table above) |
-| 2026-02-24 (0.24.2) | Royal Pigeon can go in the Museum (on the Alpha network from 2026-01-30) |
-| 2026-12-08 (0.28) | Mines open after Deep Caverns Chapter IV; no Mining XII or Rhys quest |
+| 2021-01-15 (0.11) | commissions, King, first emissaries, Fetchur, Puzzler, Royal Pigeon |
+| 2021-07-14 (0.12) | Crystal Hollows commissions, Braum, Sisko |
+| 2021-07-15 / 16 | kill counts halved; Gemstone Collector 100 to 1,000; Chest Looter 10 to 3 |
+| 2023-08-22 (0.19.3) | Bits; less Mithril needed; 200 HotM XP at HotM 2 and 400 from HotM 3 |
+| 2024-01-16 / 02-06 | Treasure Hoarder Puncher; Mines Slayer and the 150 Mithril step |
+| 2024-04 (0.20, 0.20.1) | Glacite commissions; pools no longer tied to the slot |
+| 2024-09-17 (0.20.6) | all emissaries at Milestone I; Royal Compass; King Talisman gives HotM XP |
+| 2025-10-15 (0.23.5) | flat powder 500 / 1,000 / 1,500, doubled at HotM 10; Fetchur, Puzzler and events raised |
+| 2026-01-27 | Diamond Goblins count for Goblin commissions |
+| 2026-03-04 | items sent to the stash count |
+| 2026-03-31 (0.24.3) | Golden Goblin Slayer becomes Elusive Goblin Slayer, Diamond Goblins count; only raiders count for a raid |
+| 2026-07-26 | general 1.5x pet XP from Mining removed |
+| 2026-10-06 (0.27.2) | powder boosts now work on Golden and Diamond Goblins and Mithril Grubbers |
+| 2026-11-17 (0.27.3) | Nyanza Dye 1 in 250,000 to 1 in 100,000 |
+| 2026-12-08 (0.28) | Mines open after Deep Caverns Chapter IV; Rhys has no quest any more |
 
 ## For the mod
 
-- **Commission HUD** (already a parity row): the four commissions with percent, the daily "first
-  four" counter with time to reset, Daily Grind per island, and a "claim" hint naming the nearest
-  emissary from the table above (coordinates ship in the data repo).
-- **Fetchur card**: today's item from the 12-step cycle (date math, no game text needed) and
-  whether you have it; the Puzzler 24-hour timer from the last solve.
-- **King tracker** for the talisman: which of the seven you have met (we can log names when you
-  talk), and who reigns next, from the 20-minute rotation.
-- **Progression quests**: "Reach Milestone I" (unlock emissaries), "Buy Core of the Mountain 3",
-  "Do your 4 dailies 7 days in a row", "Earn the Royal Pigeon, then give it to Queen Mismyla".
-- **Commission choice helper**: highlight the fast commission types (table above) and point to
-  their area; pair event commissions with the event timer.
+Already built: the commission card, targets and route, Fetchur, the King and Don Expresso rows
+([docs/mining.md](../../mining.md)). Ideas this guide adds:
+
+- **Bonus counter:** how many of today's four +900 bonuses are left, and Daily Grind per island.
+- **Claim hint:** a finished commission waits while 2x Powder is about to start.
+- **Raffle and raid minimum:** "7 of 10 tickets", "18 of 25 kills", because the reward jumps there.
+- **Group hint:** with two slots, say that the event task cannot be avoided and which event it needs.
+- **Wrong weapon:** a quiet line when the player hits a Glacite Walker with a sword.
+- **Quests:** reach Milestone I, meet all seven Kings, buy Core 3, seven days of four commissions.
 
 ## Open questions
 
-- Milestone V and VI Mining XP: Minecraft Wiki and SkyKings say 1.2M and 1.6M, the area file
-  (Fandom, 2026-12-14) says 1.6M and 2.4M. Needs Fandom or the in-game menu.
-- The area file says emissaries unlock per milestone (Carlton and Ceanna at I, Wilson and Lilith
-  at II, Fraiser and Eliza at III) and that slots 1/3 and 2/4 share pools. Both are older rules
-  (0.20.6 and 0.20.1 per the Minecraft Wiki), for the organizer.
-- The area file names "Golden Goblin Slayer"; the Minecraft Wiki now lists "Elusive Goblin Slayer"
-  (Golden or Diamond Goblin). The rename's date is not in the History.
-- The area file and the Minecraft Wiki Dwarven Mines page still give Mining XII and Rhys's quest
-  as the way in; 0.28 removed both. Does Rhys's quest still exist for anything?
-- Can the Royal Pigeon be bought from Rusty before Milestone V?
-- Crystal Hollows pass price (10,000 coins for 6 hours) comes only from SkyKings; the wiki page
-  says "a Coins fee".
-- Does the Commissions menu or any NPC text change after 0.28 for players who never did Rhys's
-  quest? Needs a live `/sbu record`.
+- Does the Mountain Climber attribute also raise the +900 daily bonus? The video says no; a before and
+  after reading in `/hotm` would prove it.
+- What decides whether a raid needs 500 or 1,000 kills and Don Expresso 100 or 200 Tasty Mithril? The
+  wiki gives only the range; the event's chat line shows the number.
+- Better Together is listed at 18 minutes in the wiki's event table and 20 in its own chat text.

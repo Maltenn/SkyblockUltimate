@@ -12,13 +12,15 @@ final class RoomMarkShapes {
     record Options(boolean placed, boolean secrets, boolean labels, boolean hideTaken, int range, boolean warping) {}
 
     static List<Shape> draw(List<RoomMark> marks, RoomFrame frame, Vec3 feet, Options options,
-                            Set<RoomMark.Spot> taken, boolean green, Predicate<RoomMark> packOn) {
+                            Set<RoomMark.Spot> taken, boolean green, Predicate<RoomMark> packOn, RoomRoute.Step lead) {
         var result = new ArrayList<Shape>();
         var placed = new HashSet<RoomMark.Spot>();
         if (options.placed) for (var m : marks) if (!m.learned() && packOn.test(m)) placed.add(m.spot());
         for (var m : marks) {
             boolean done = green || taken.contains(m.spot());
             if (m.learned()) {
+                if (lead != null && lead.kind().equals(m.kind())
+                        && lead.position().distanceTo(m.position()) <= RoomMarkBook.reach(m.kind())) continue;
                 // A placed mark of the same secret already shows it.
                 if (!options.secrets || !m.known() || green || options.hideTaken && done || placed.contains(m.spot())) continue;
             } else if (!placed.contains(m.spot()) || m.secret() && options.hideTaken && done) continue;

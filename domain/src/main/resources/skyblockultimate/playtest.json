@@ -7455,17 +7455,20 @@
             "Open a chest and click an essence head",
             "Type /sbu room copy, then /sbu room import",
             "Play more runs until the same room comes back",
-            "Walk behind a wall near a mark"
+            "Follow the line there; then type /sbu room route",
+            "Use a Secret Tracker if you have one"
           ],
           "judge": [
             "Mark sits on the same block after rotation",
             "The warp spot is small, and stands out only while sneaking",
             "Known secrets show, and go away once taken",
-            "Nothing shows through walls",
+            "First visits: each marked secret is where it says",
+            "The line follows your last way, without its detours",
+            "The Secret Tracker mark sits on the secret",
             "Import shows a preview and changes nothing yet"
           ],
           "features": ["dungeon-room-waypoints"],
-          "enable": ["dungeons.room_marks", "dungeons.rooms"],
+          "enable": ["dungeons.room_marks", "dungeons.rooms", "dungeons.secret_tracker"],
           "optional": true
         },
         {

@@ -1,200 +1,254 @@
 # First day: from a new profile to your first minion upgrades
 
-> **Topic:** the first session on a new profile · **Area files:** [economy-minions.md](../economy-minions.md) (Minions), [skills-collections-progression.md](../skills-collections-progression.md), [mining.md](../mining.md) (0.28 early mining)
-> **Checked:** 2026-12-16, organizer pass 2026-12-24 (minion unlocks) · **Current as of:** patch 0.28 (2026-12-08): Lazy Miner moved to the Hub, Golemforge, Deep Caverns chapters, 10% coin loss on death. Hub layout as of the 0.24.2 Hub redesign (2026-02-24).
+> **Topic:** the first long session on a new Classic profile, step by step, and what comes right after · **Area files:** [economy-minions.md](../economy-minions.md), [skills-collections-progression.md](../skills-collections-progression.md), [mining.md](../mining.md) · Related guides: [npc-quests.md](npc-quests.md), [mining-chapters.md](mining-chapters.md), [fishing-outpost-chapters.md](fishing-outpost-chapters.md), [minions.md](minions.md), [skyblock-level.md](skyblock-level.md), [profile-types.md](profile-types.md)
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) with the fixes of 2026-12-15. Hub places are from after the 0.24.2 redesign (2026-02-24).
+> **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
-> - Minecraft Wiki (read 2026-12-16; revision ids could not be read: pages are over the fetch limit and the API and raw view are closed to robots): [Private Island](https://hypixelskyblock.minecraft.wiki/w/Player%27s_Island) (start islands, starter chest), [Cobblestone Minion](https://hypixelskyblock.minecraft.wiki/w/Cobblestone_Minion) (recipes, speeds, storage), [Minion](https://hypixelskyblock.minecraft.wiki/w/Minion) (slots, offline work), [Minion Upgrade](https://hypixelskyblock.minecraft.wiki/w/Minion_Upgrade), [Minion Fuel](https://hypixelskyblock.minecraft.wiki/w/Minion_Fuel), [Quests](https://hypixelskyblock.minecraft.wiki/w/Quests) (early Hub quests and rewards), [Weaponsmith](https://hypixelskyblock.minecraft.wiki/w/Weaponsmith) (prices, changelog), [Elizabeth](https://hypixelskyblock.minecraft.wiki/w/Elizabeth).
-> - Patch notes (wiki mirror): [0.28, 2026-12-08](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (oldid 897066, read for everything a new player meets); 0.24.2, 2026-02-24 (Hub redesign, Rogue Sword added, per the Weaponsmith page); 0.27.1, 2026-09-01 (Flint Arrow 3 to 5 coins).
-> - Fandom wiki: **not read** in this run (cloud fetch blocked, no browser on Marc's PC). Our area file's Fandom snapshot (2026-12-14) was used for minion upgrades and hoppers.
-> - Written guides, used only for the order of steps and checked against the above: Skyblockopedia, ["Hypixel SkyBlock Beginner Guide — What to Do First (2026)"](https://skyblockopedia.com/guides/skyblock-beginner-guide.html) ("updated December 2026", but still says death halves your purse, which 0.28 changed); an AI summary on opentools.ai of the video ["The ULTIMATE Beginner's Guide to Hypixel Skyblock! (2025)"](https://www.youtube.com/watch?v=AUXuK_mJMuU) (pre-0.28; timestamps from that summary are marked `[s mm:ss]` and are approximate).
-> - Videos found but **not watched** (YouTube blocks cloud fetches): ["Hypixel SkyBlock Beginner Guide 2026"](https://www.youtube.com/watch?v=mlTOh26ipbI), ["NEW* ULTIMATE Minions Guide"](https://www.youtube.com/watch?v=r8eSW3NbI0E), ["Top 10 Easiest Minions To get When Starting Skyblock"](https://www.youtube.com/watch?v=ufc-GKqrzkU). A browser run should watch the first one and check the route below.
+> - Patch notes on the Minecraft Wiki: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593). [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636) and [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524) were searched for early-game changes, not read line by line.
+> - Minecraft Wiki, by page name (revision): Player's Island (903807), Quests (898035, its Mining part is outdated and says so), Lazy Miner (899959), Mining Merchant (897881), Smelter Sienna (899130), Bartender (900460), Weaponsmith (891366), Lumber Jack (882293), Fisherwoman Enid (895323), Farmer Rigby (881148), Farmhand (898074), Elizabeth (898893), SkyBlock Gems (885917), Booster Cookie (880088), Account & Profile Upgrades (896810), Bank (899341), Cracked Piggy Bank (904279), Death (904540, still has the old 50%), Skills (901947), SkyBlock Levels (889516) and its Tasks page (891108), SkyBlock Guide (900760), Collections (897910), Minions (901212), Cobblestone Minion (903846), Wheat Minion (904102), Minion Storage (860077), Minion Fuel (816104), Minion Upgrades (863685), Compactor (903078), Golden Hopper (897629), Golemforge (900276), Chapters (904236), The Barn (902341), Fast Travel (898862), Accessory Bag (898940).
+> - Fandom (older, for detail): [Private Island](https://hypixel-skyblock.fandom.com/wiki/Private_Island) (612893), [Quests](https://hypixel-skyblock.fandom.com/wiki/Quests) (620445), [Elizabeth](https://hypixel-skyblock.fandom.com/wiki/Elizabeth) (621451), [Cobblestone Minion](https://hypixel-skyblock.fandom.com/wiki/Cobblestone_Minion) (410075), [Starter tasks](https://hypixel-skyblock.fandom.com/wiki/SkyBlock_Guide/Tasks/Starter) (598178).
+> - Recipes and shop prices: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT), commit `d4765041`, 2026-12-24.
+> - Video: none used. One search found no beginner video from after 0.28, and the best match (February 2026) is older than the new Hub. Lines marked *(ours)* are our own sums or advice.
 
 ## The short version
 
-1. **Private Island.** You spawn on a small island with a tree. Do Jerry's first objective
-   ("Getting Started": break an oak log, craft a crafting table, craft a wooden pickaxe), bridge to
-   the second island, and open the cave chest (lava and water bucket, 3 bone meal, dirt, grass,
-   8 cobblestone). A **Cobblestone Minion I** already stands there with 20 cobblestone in it.
-2. **Craft more Cobblestone Minions right away.** Tier I is 80 cobblestone around a wooden pickaxe.
-   You have **5 minion slots**; fill them. Collect the minion now and then: Tier I makes one
-   cobblestone every 28 seconds and holds only 64.
-3. **Go to the Hub** through the portal. Free and cheap first items: the **Lazy Miner** (moved to the
-   Hub in 0.28) gives a Stone Pickaxe and, for 16 cobblestone, a Common **Silverfish pet**; the
-   Mining Merchant gives a free Spare Wooden Pickaxe and sells a Stone Pickaxe for 15 coins; the
-   Weaponsmith sells an **Undead Sword or Rogue Sword for 100 coins**.
-4. **Do the cheap Hub quests** for skill XP and +5 SkyBlock XP each: Farmer Rigby (First Harvest:
-   a Rookie Hoe), the Farmhand in the Barn (a Chicken pet), the Banker (deposit anything), the
-   Librarian (enchant one item), Hub Explorer (visit 13 places). These and new skill levels carry
-   you toward **SkyBlock Level 7**, which opens the Bazaar ([skyblock-level.md](skyblock-level.md)).
-5. **Bank your coins.** Since 0.28 a death costs **10% of the purse** (it was 50%); the bank costs
-   nothing.
-6. **Grow minion slots by crafting unique minions.** Each new type or new tier counts; 5 unique
-   crafts give the first extra slot. Craft a Tier I of every cheap minion you can (wheat, carrot,
-   potato, oak, cobblestone II/III...), and take the free profile upgrade for Minion Slots at
-   Elizabeth (SkyBlock Level 3).
-7. **First upgrades, in order:** a storage chest beside each minion (Small, Oak Log IV) so it stops
-   filling up; **Golden Hopper** (Gold Ingot IV, the Budget Hopper before 0.28) so a full minion sells to NPC at 50%; **Enchanted
-   Bread** fuel (Wheat V, +5% for 12 h, the cheapest fuel per hour); **Compactor** (Cobblestone V)
-   once you mine more than you sell. Leave the Super Compactor 3000 (Cobblestone IX) for later.
+1. **On your island:** do the three small starter tasks, empty the cave chest, take the cobblestone from the minion, walk through the portal.
+2. **Lazy Miner first.** The game sends you to him since 0.28. He gives a Stone Pickaxe, then a Silverfish Pet for 16 Cobblestone.
+3. **Coal Mine:** mine 50 Coal, craft the **Smelting Talisman**, show it to Smelter Sienna. This opens the Golemforge.
+4. **Bartender:** a free Undead Sword, then ten zombies.
+5. **Lumber Jack and Enid:** 20 logs and one fish pay 1,000 coins each. That is most of your first money.
+6. **Bank the coins,** then talk to the Master Librarian.
+7. **Rigby and The Barn:** wheat, a Wheat Minion, a Chicken Pet.
+8. **Go home and fill all five minion slots.** Then craft 15 different minion tiers for two more slots.
+9. **Chapters next:** Fishing Outpost for coins and Fishing VI, Golemforge Chapter I for Mining V.
+10. **At SkyBlock Level 3,** see Elizabeth: 75 free Gems, a free Booster Cookie and the first free minion slot upgrade.
 
-## The full detail
+**Do not expect the Bazaar on day one.** It needs SkyBlock Level 7, which is 700 SkyBlock XP. The route below gives roughly 450 *(ours)*.
 
-### The start islands
+## The route, step by step
 
-| Thing | What you get | Notes |
-| --- | --- | --- |
-| First island | grass, dirt, stone, an oak tree | Jerry's "Getting Started" objective is done here |
-| Second island | Hub portal, Jerry, Cobblestone Minion I, small cave | the minion starts with 20 cobblestone |
-| Cave chest | 1 lava bucket, 1 water bucket, 3 bone meal, 5 dirt, 7 grass, 8 cobblestone | the buckets make a cobblestone generator (matters most on Stranded) |
-| Island rules | no Combat XP from mobs here; Farming, Mining and every other Fortune stat are off on the Private Island (since 0.23.3, 2025-08-05; Hunting Fortune later exempt) | so grind skills on public islands |
+Coordinates are x y z. `/is` takes you home and `/hub` to the Hub, also when you are already in the Hub. Both work from the start.
 
-Stranded profiles never leave the Private Island and the Garden; the rest of this guide is for
-normal profiles.
+### 1. Your island
 
-### Hub: free and cheap first items
+- Break an Oak Log, craft a Crafting Table, craft a Wooden Pickaxe. This finishes "Getting Started". It pays nothing.
+- Cross to the second island. It has Jerry, the portal, a small cave and a **Cobblestone Minion I** with 20 Cobblestone inside.
+- Empty the cave chest: Lava Bucket, Water Bucket, 3 Bone Meal, 5 Dirt, 7 Grass, 8 Cobblestone.
+- You now hold 28 Cobblestone *(ours)*. Keep 16 for the Lazy Miner, so his quest needs no mining at all.
+- Take some oak along for sticks and wooden tools. Every Tier I minion needs one tool.
+- Do not grind here. Mobs on the island give no Combat XP, and Farming, Mining and Foraging Fortune are off.
 
-| Item | From | Cost | Notes |
+### 2. The Hub, in walking order *(order is ours)*
+
+| Stop | Who and where | Do | You get |
 | --- | --- | --- | --- |
-| Spare Wooden Pickaxe | Mining Merchant | free | 0.28 |
-| Stone Pickaxe | Lazy Miner (Hub) or Mining Merchant | quest / 15 coins | 0.28 moved the Lazy Miner from the Gold Mine to the Hub; new players are sent to him first |
-| Silverfish pet (Common) | Lazy Miner, "Cobblestone Quota" | 16 cobblestone | 0.28; the old Iron Pickaxe quest reward is gone (open question) |
-| Beginner Mining Sack | Mining Merchant | 250 coins | 0.28 |
-| Undead Sword / Rogue Sword | Weaponsmith | 100 coins each | Rogue Sword added 2026-02-24 |
-| Bow, Flint Arrow | Weaponsmith | 25 / 5 coins | arrows rose from 3 to 5 in 0.27.1 |
-| Artisanal Shortbow | Weaponsmith | 600 coins | needs Combat IV |
-| Rookie Hoe | Farmer Rigby, "First Harvest" | quest | +110 Farming XP, +5 SkyBlock XP |
-| Chicken pet | Farmhand, "Back at the Barnyard" | quest | +120 Farming XP, +5 SkyBlock XP |
-| XP Bottle, Enchantment Table | Cultist Callum (Deep Caverns) | 30 / 256 coins | 0.28; the Hub Librarian also sells XP bottles (30 coins in the pre-0.28 video `[s 5:00]`) |
+| 1 | **Lazy Miner** 3.5 62 -119.5 | Take his Stone Pickaxe, hand over 16 Cobblestone | Common Silverfish Pet, 150 Mining XP, +5 SkyBlock XP |
+| 2 | **Smelter Sienna** -3.5 64 -188.5, in the Coal Mine | Mine 50 Coal (Coal I), craft the Smelting Talisman from 32 Coal, put it in the Accessory Bag | 50 Mining XP, +5 SkyBlock XP, the way to the Golemforge |
+| 3 | **Bartender** -40.5 69 -72.5 | Take his Undead Sword, kill 10 zombies in the Graveyard, talk again | 100 coins, 100 Combat XP, +5 SkyBlock XP |
+| 4 | **Lumber Jack** -123.5 73 -29.5 | 20 Oak Logs, by hand | Promising Axe, 1,000 coins, Foraging XP, +5 SkyBlock XP |
+| 5 | **Banker** -29.5 72 -38 | Talk, then deposit your coins | 10 coins, +5 SkyBlock XP |
+| 6 | **Fisherwoman Enid** 41.5 70 -22.25 | Take her rod, catch one fish, talk again | 1,000 coins, 10 Fishing XP, +5 SkyBlock XP |
+| 7 | **Farmer Rigby** 61.5 72 -147.5 | 10 Wheat from his field | Rookie Hoe, 100 Farming XP, +5 SkyBlock XP |
+| 8 | **Farmhand** 144.5 73 -240.5, in The Barn (launch pad behind the farm, needs Farming I) | Show him a Wheat Minion, then collect each crop and each kind of meat | Chicken Pet, 120 Farming XP, +5 SkyBlock XP |
 
-### Early Hub quests (Minecraft Wiki "Quests")
+Do these on the way:
 
-| Quest | NPC | Do | Reward |
+- **Master Librarian** (-68.5 70 -79.5), near the Bartender. Talking to him pays 100 Enchanting XP and +5 SkyBlock XP. Enchanting any item later pays 10 more.
+- **Hub Explorer.** Step into 13 Hub areas for 50 coins and +5 SkyBlock XP. The route passes most of them. The Colosseum, Wilderness, Mountain and Ruins are the detours.
+- **Fairy Souls.** The Hub has 81. Every five are worth 10 SkyBlock XP at Tia. Take the ones you pass, or follow [the route](fairy-souls.md).
+
+**Mine more coal than Sienna needs.** 80 Coal make a Coal Minion. Coal pays 5 Mining XP and Cobblestone 1.
+
+**For the Wheat Minion** you need 80 Wheat and a Wooden Hoe. Harvest it at Rigby's farm before you leave. You keep the minion after showing it.
+
+**Put pets away properly.** Hold the pet and right-click, then summon it from the Pets menu. Use the Silverfish for mining and the Chicken for farming.
+
+The Bartender's quest goes on in the Spider's Den (Combat I). All other quests are in [npc-quests.md](npc-quests.md).
+
+### 3. Back home: fill the five slots
+
+Place what gives you the materials you need next *(ours)*: **Wheat, Oak, Coal and two Cobblestone Minions.**
+
+- A minion works on the 5x5 area around it, so leave room between them. A Wheat Minion needs dirt.
+- They keep working while you are offline. They stop when they are full.
+- **A Tier I minion fills fast.** Cobblestone holds 64 and is full after 30 minutes. Tier II holds 192, so the second tier matters more than speed.
+- Taking the items out gives collection progress and skill XP.
+- At NPC prices a Wheat Minion I makes 11,520 coins a day and a Cobblestone Minion I 3,086. Both only if you empty them in time.
+
+### 4. The two chapter sets
+
+| Set | Where | What you gain on day one | Guide |
 | --- | --- | --- | --- |
-| Getting Started | Jerry (island) | log, crafting table, wooden pickaxe | (none listed) |
-| Saving Up | Banker | talk, then deposit coins | 10 coins, +5 SkyBlock XP |
-| Library Card | Librarian | enchant any item | +110 Enchanting XP, +5 SkyBlock XP |
-| Hub Explorer | (anywhere in Hub) | visit 13 places | 50 coins, +5 SkyBlock XP |
-| First Harvest | Farmer Rigby | farm wheat | Rookie Hoe, +110 Farming XP, +5 SkyBlock XP |
-| Back at the Barnyard | Farmhand | barn task | Chicken pet, +120 Farming XP, +5 SkyBlock XP |
-| Marco the Artist | Marco (Flower House) | 5 Rose Red | Spray Can and recipe, Canvas Room |
-| Carpentry | Carpenter | 64 White Wool | Carpentry skill, Carpentry Table recipe |
-| Cobblestone Quota | Lazy Miner | 16 cobblestone | Common Silverfish pet (0.28) |
-| Safety First | Brigette | account security (needs SkyBlock Level 10) | Safety Badge and a free Booster Cookie from Elizabeth |
+| **Fishing Outpost** | Fisherman Gerald, 71.5 67 -32.5, after Enid | 9 tasks, 1,950 Fishing XP (Fishing VI), 2,500 coins after costs, 30 SkyBlock XP, a Dolphin Pet, the ship to the Backwater Bayou | [fishing-outpost-chapters.md](fishing-outpost-chapters.md) |
+| **Golemforge, Chapter I** | Golemsmith Gabriel, -10.5 71 -244.5, through the Coal Mine | 7 tasks, 700 Mining XP, a Copper Golem Pet, the Golemforge travel scroll (+15 SkyBlock XP), the Iron Mine | [mining-chapters.md](mining-chapters.md) |
 
-0.28 removed the Blacksmith's quest ("Time to Mine") and all "Mine <resource>" objectives on the
-mining islands.
+- **Fishing first** *(ours)*. It needs almost nothing and it pays coins. You must wear the full Angler set for its last chapter: eight pieces, 100 coins each, at the Fishing Merchant. It also asks for Taming I at Kat, so keep a pet summoned while you play.
+- **Golemforge second.** With the two Hub quests you reach 900 Mining XP. Mining V needs 1,175, and the copper you mine covers the rest. Mining V opens reforging.
+- **A bank is there too:** Banker John at 17.5 70 -257.5.
+- Iron comes after Chapter I and gold after Chapter II. The Deep Caverns open after Chapter III, the Dwarven Mines after four more chapters there. **No Mining level or enchanted items are needed for that any more.**
 
-### Cobblestone Minion, tier by tier
+### 5. Elizabeth, from SkyBlock Level 3
 
-Speeds are "seconds between actions"; a minion acts then waits, so one item every **2x** that.
+She stands in the Community Center (-6.25 79 19.25), right behind the Hub spawn. Below Level 3 she sends you away.
 
-| Tier | Recipe (8 around + centre) | Seconds | Storage |
+| Take | Why |
+| --- | --- |
+| **75 free SkyBlock Gems** on the first talk | The only free Gems. Save them. Skipping waiting time costs 6 Gems per hour |
+| **One free Booster Cookie,** once per account | Lasts 4 days and saves all coins on death. Eat it when you have time to play, not on the first evening. See [cookies-bits-potions.md](cookies-bits-potions.md) |
+| **Minion Slots I** (profile upgrade) | Free, 1 day, one slot. Start the next as soon as it is done: 4, 8, 16 and 24 days |
+| **Bazaar Flipper I** (account upgrade) | Free, 5 days, more orders and less tax by the time you reach Level 7. Magic Find I is also free and takes 1 day |
+
+A second cookie comes with the Safety First quest at Level 10, once per profile.
+
+## What to buy, and what not
+
+| Buy | From | Coins | Notes |
 | --- | --- | --- | --- |
-| I | 10 cobblestone each + Wooden Pickaxe (80 total) | 14 | 64 |
-| II | 20 each + Tier I | 14 | 192 |
-| III | 40 each + Tier II | 12 | 192 |
-| IV | 64 each + Tier III | 12 | 384 |
-| V | 1 Enchanted Cobblestone each + Tier IV | 10 | 384 |
-| VI | 2 each | 10 | 576 |
-| VII | 4 each | 9 | 576 |
-| VIII | 8 each | 9 | 768 |
-| IX | 16 each | 8 | 768 |
-| X | 32 each | 8 | 960 |
-| XI | 64 each | 7 | 960 |
-| XII | Bulvar: Tier XI + 1,024 Enchanted Cobblestone + 2,000,000 coins | 6 | 960 |
+| Wooden tools for minions | Lumber Merchant, by the Lumber Jack | 5 each | Or craft them |
+| Angler set and Diamond Sword | Fishing Merchant, 95.5 68 -46.5 | 800 and 50 | Both are chapter tasks |
+| Beginner sacks (Agronomy, Foraging, Combat, Fishing) | The merchant of each skill | 250 each | Only for the skill you do now. **Skip the Mining one:** Golemforge Chapter II gives it |
+| Bow and Flint Arrows | Weaponsmith, -50.5 69 -85.5 | 25, and 5 each | Not needed yet |
+| Artisanal Shortbow | Weaponsmith | 600 | Needs Combat IV |
 
-Tiers II to IV cost only cobblestone, and every new tier is a unique craft (a slot step and, from
-Tier II, SkyBlock XP; Tier I gives no XP). Minions keep working while you are offline and the
-island is not loaded; the skill XP for what they made is paid on your next visit.
+**Do not buy** what a quest gives you: Undead Sword (100 coins), Stone Pickaxe (15), Rookie Hoe (10), Promising Axe (35), Fishing Rod (50). The Mining Merchant (14.5 63 -114) also hands out a free Spare Wooden Pickaxe.
 
-### Minion slots
+**Free armor:** Leaflet Armor (Oak Log II) and Farmhand Armor (Wheat II) cost only logs or wheat. The first real set is in [gear-progression.md](gear-progression.md).
 
-You start with **5** (shared by a co-op). Unique crafts add slots:
+**Your first money** *(ours)*:
 
-| Unique crafts | 5 | 15 | 30 | 50 | 75 | 100 | 125 | 150 | 175 | 200 | 225 | 250 | 275 | 300 | 350 | 400 | 450 | 500 | 550 | 600 | 650 | 700 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bonus slots | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 |
+| Source | Coins |
+| --- | --- |
+| Hub quests in the route | 2,160 |
+| Fishing Outpost chapters, after costs | 2,500 |
+| Skill levels: Fishing VI, Mining, Farming, Foraging and Combat V, Enchanting II | 15,350 |
 
-Plus the Minion Slots profile upgrade at Elizabeth (free, up to +5, takes days per level), and a
-temporary slot from the Community Shop `[s 38:00]`. 15 unique crafts on day one is realistic:
-Cobblestone I to IV, then Tier I and II of wheat, carrot, potato, oak, sugar cane and similar.
+## Dying
 
-### First upgrades, fuels and storage
+- Since 0.28 a death costs **10% of your purse** (it was 50%). You keep all items. Coins in the bank are safe.
+- Falling into the void on your own island costs nothing, unless you are in combat.
+- A Booster Cookie saves everything. A Piggy Bank does too, but only for losses above 20,000 coins, so it does nothing for you yet.
+- The Graveyard is harder at night. Go by day.
 
-| Item | Unlock | Effect | When |
-| --- | --- | --- | --- |
-| Small Storage | Oak Log IV | +3 slots, placed next to the minion | first; a full minion stops |
-| Medium / Large Storage | Oak Log VI / IX | +9 / +15 slots | when you are away longer |
-| Golden Hopper (was Budget Hopper) | Gold Ingot IV | sells overflow at 50% of NPC price | once you reach Gold IV, if you log off for long |
-| Enchanted Golden Hopper (was Enchanted Hopper) | Gold Ingot VIII | sells overflow at 70% | later |
-| Auto Smelter | Cobblestone II | ores to ingots | iron and gold minions |
-| Compactor | Cobblestone V | to block form | once stacks pile up |
-| Super Compactor 3000 | Cobblestone IX | to enchanted form | mid game; what minion profit tables assume |
-| Minion Expander | Nether Quartz V | +1 range, +5% speed | later |
-| Coal | (mine it) | +5%, 30 min | only while playing |
-| Block of Coal | craft | +5%, 5 h | |
-| Enchanted Bread | Wheat V | +5%, 12 h | cheapest per hour; best first fuel |
-| Enchanted Coal / Charcoal | Coal IV / V | +10% 1 day / +20% 1.5 days | |
-| Enchanted Lava Bucket | Coal VII | +25%, never runs out | the first lasting fuel |
-| Solar Panel | Nether Quartz IX | +25%, never runs out | daytime only, island loaded only |
+## Minion slots and unique crafts
 
-On Lapis and Glowstone minions, check first that the compacted form is worth what goes into it (area file; prices move). What each
-upgrade pays back is in [minions.md](minions.md).
+You start with 5 slots. Every new minion **type** and every new **tier** counts as one unique craft, and a co-op counts together.
+
+| Unique crafts | 5 | 15 | 30 | 50 | 75 | 100 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Extra slots | 1 | 2 | 3 | 4 | 5 | 6 |
+
+Each craft of Tier I to VI is also 1 SkyBlock XP. Only Cobblestone I gives none. See your count with `/craftedminions`.
+
+**Fifteen easy crafts for a first day** *(ours)*:
+
+| Minion | Tiers | Crafts | Material | Recipe opens at |
+| --- | --- | --- | --- | --- |
+| Cobblestone | I to IV | 4 | 1,072 Cobblestone | 50 collected |
+| Wheat | I to III | 3 | 560 Wheat | 50 |
+| Oak | I and II | 2 | 240 Oak Logs | 50 |
+| Coal | I and II | 2 | 240 Coal | 50 |
+| Zombie | I | 1 | 80 Rotten Flesh | 50 |
+| Pumpkin | I | 1 | 80 Pumpkins | 40 |
+| Carrot | I | 1 | 128 Carrots | 100 |
+| Potato | I | 1 | 128 Potatoes | 100 |
+
+Bought items do not count for a collection, so gather the first ones yourself. A craft counts once, so make a second Cobblestone Minion only to fill a slot.
+The full list to 700 crafts is in [minions.md](minions.md#minion-slots).
+
+### Cobblestone Minion, first five tiers
+
+One item takes two actions. Every tier needs the one before it in the middle, and Tier I a Wooden Pickaxe.
+
+| Tier | Material | Seconds per action | Holds | Full after *(ours)* |
+| --- | --- | --- | --- | --- |
+| I | 80 Cobblestone | 14 | 64 | 30 minutes |
+| II | 160 | 14 | 192 | 1.5 hours |
+| III | 320 | 12 | 192 | 1.3 hours |
+| IV | 512 | 12 | 384 | 2.6 hours |
+| V | 8 Enchanted Cobblestone (1,280) | 10 | 384 | 2.1 hours |
+
+**Stop at Tier IV for now.** Tier V needs Cobblestone III and more material than the first four tiers together. Craft other minions instead.
+
+## First upgrades, in the order you can get them
+
+| Order | Item | Unlock (items collected) | Material | What it does | Worth it? *(ours)* |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Small Storage** | Oak Log IV (500) | 64 Oak Logs | 3 more slots, 192 items | Yes, one beside every minion. A Tier II Cobblestone Minion then runs 3 hours |
+| 2 | Enchanted Bread | Wheat V (1,000) | 60 Wheat | +5% speed, 12 hours | Only in a Wheat Minion you keep emptying |
+| 3 | Medium Storage | Oak Log VI (2,000) | 1,280 Oak Logs and the Small one | 9 more slots | For minions you leave overnight |
+| 4 | **Golden Hopper** (was Budget Hopper) | Gold Ingot IV (1,000) | 800 Gold Ingots, a Chest | A full minion sells the overflow at half the NPC price | Yes, but gold needs Golemforge Chapter II. Not a first-day item |
+| 5 | Compactor | Cobblestone V (2,500) | 1,120 Cobblestone, 160 Redstone | Turns items into vanilla blocks | Coal, ore, Melon and Slime Minions. **Not** Cobblestone or Wheat |
+| 6 | Enchanted Lava Bucket | Coal VII (10,000) | Enchanted Iron and coal blocks | +25% speed for good | The first fuel that pays in every minion |
+| 7 | Super Compactor 3000 | Cobblestone IX (50,000) | 224 Enchanted Cobblestone, 32 Enchanted Redstone, a Compactor | Turns items into enchanted ones | The goal for every minion |
+
+- **Why not bread everywhere?** One loaf uses Wheat worth 150 coins at the NPC. In 12 hours it adds about 77 coins in a Cobblestone Minion I and about 288 in a Wheat Minion I *(ours)*.
+- **Skip Enchanted Charcoal.** Since 0.28 it takes 160 Charcoal, and Hypixel says it is no longer meant for serious use.
+- **A hopper gives no collection and no skill XP** for what it sells. Early on you want both, so empty by hand while you play.
+- The storage chest goes beside the minion, not above or below it.
+
+## How far one day gets you
+
+| Source | SkyBlock XP *(ours)* |
+| --- | --- |
+| Ten Hub quests | 50 |
+| Fishing Outpost chapters | 30 |
+| Golemforge Chapter I and its scroll | 20 |
+| Skills: Fishing VI, four skills at V, Enchanting II | 140 |
+| 30 collection tiers (4 each) | 120 |
+| 40 Fairy Souls | 80 |
+| 14 minion crafts | 14 |
+| Smelting Talisman | 3 |
+| **Total** | **457, SkyBlock Level 4** |
+
+This is a full day. A short evening ends near Level 2 or 3. For **Level 7**, add about 40 more souls, 30 more collection tiers, Golemforge Chapters II and III, three Common pets and two skill levels *(ours)*.
+
+| Level | Opens |
+| --- | --- |
+| 3 | Elizabeth's shop |
+| 5 | The Garden (`/warp garden`) and the Wardrobe |
+| 6 | Block and mob drops go to you by themselves |
+| 7 | The Bazaar |
+| 10 | Safety First |
+
+The **SkyBlock Guide** in your menu lists the next tasks for your stage. Half of the Starter tasks open the next list.
+
+**The next days:** finish the Golemforge, get to Level 7, then follow [skyblock-level.md](skyblock-level.md), [gear-progression.md](gear-progression.md) and [making-money.md](making-money.md).
+
+## Traps
+
+- **Old guides are wrong about mining.** Sand gives 1 Mining XP instead of 3, Smelting Touch is gone, the Blacksmith's quest is gone, and nobody asks for 15 enchanted items at the Dwarven Mines.
+- **Old guides are wrong about the Hub.** Everything before 2026-02-24 shows the old map.
+- **Ores drop raw metal.** Keep the Smelting Talisman on, or you smelt by hand.
+- **Do not sell your first stacks.** You need them for minions and storage.
+- **Nobody gives coins or items away for a "test".** Never type a password or a login code anywhere. A normal Compactor looks like a Super Compactor 3000, so read the name in a trade.
+- **Co-op members can take everything** on the island. Only invite people you know.
+- **Ironman and Stranded** are other games. Stranded never leaves the island and the Garden. See [profile-types.md](profile-types.md).
 
 ## What changed when
 
-- **0.23.3, 2025-08-05:** every Fortune stat disabled on Private Islands (Hunting Fortune later
-  exempt). Farming your own island gives no Fortune bonus.
-- **0.24.2, 2026-02-24** (alpha 2026-01-30): Hub redesign; the Weaponsmith moved and added the Rogue
-  Sword. Guides and maps of the Hub older than this point the wrong way.
-- **0.27.1, 2026-09-01:** Flint Arrows 3 to 5 coins.
-- **0.28, 2026-12-08:**
-  - Lazy Miner moved to the Hub ("Cobblestone Quota", Silverfish pet); Blacksmith renamed Blacksmith
-    Bill and his quest removed; Mining Merchant sells a 15-coin Stone Pickaxe and a 250-coin
-    Beginner Mining Sack, and gives a free Spare Wooden Pickaxe.
-  - Gold Mine rebuilt as the **Golemforge** (Copper, Iron, Gold, then Deep Caverns, chapters from
-    Golemsmith Gabriel); travelling there needs a Smelting Talisman from Smelter Sienna (Coal Mine).
-  - **Dwarven Mines open on finishing Deep Caverns Chapter IV**, with no Mining skill gate and no
-    quest. Guides that say "Mining 12 and 15 enchanted gold for the NPC" are out of date (both
-    written guides we read still say it).
-  - **Death costs 10% of purse coins** instead of 50%; a Cracked Piggy Bank saves 95%.
-  - Iron and Gold ore drop Raw Iron and Raw Gold; Sand gives 1 Mining XP instead of 3 (the old
-    "mine sand to Mining 12" route `[s 6:00]` is much slower now); reforging needs Mining V; most
-    early mining collection tiers rebalanced. Minion unlocks moved with them: Auto Smelter to
-    Cobblestone II, Super Compactor to Cobblestone IX, Lava Bucket to Coal VII, both hoppers from
-    Iron to Gold (IV and VIII) under new names. The table above has the new tiers.
-  - NPC sell prices: Iron Ingot 2 to 3, Emerald 4 to 6, Lapis 1 to 0.5.
-  - The Fishing Minion became the Cod Minion; Salmon, Tropical Fish, Pufferfish, Squid, Sponge,
-    Copper and Sven Minions are new; Lily Pad I now gives a Lily Pad Minion (more cheap
-    unique crafts for slots).
-  - Fishing Outpost: new players do Fisherman Gerald's three chapter sets before the ship engine;
-    base Fishing Speed on the starter rod 5 to 20; Common Dolphin pet 10,000 to 5,000 coins.
+| Date | Patch | Change |
+| --- | --- | --- |
+| 2026-12-15 | fixes | A softlock in Golemforge Chapter I is gone |
+| 2026-12-08 | 0.28 | Lazy Miner in the Hub and first in line, before the Bartender. Smelter Sienna and the Smelting Talisman. Golemforge and Deep Caverns chapters. Fishing Outpost chapters. Death costs 10%. Reforging from Mining V. Free wooden pickaxe |
+| | | Minion items moved: Auto Smelter to Cobblestone II, Super Compactor to Cobblestone IX, Lava Bucket to Coal VII, both hoppers to Gold with gold recipes. Copper Minion and six new or renamed fishing minions |
+| 2026-11-17 | 0.27.3 | Wheat sells for 2.5 coins instead of 6, Carrot and Potato for 1.5 instead of 3. 18 Accessory Bag slots from the start |
+| 2026-09-01 | 0.27.1 | Flint Arrows 5 coins instead of 3 |
+| 2026-07-22 | 0.26.1 | The Bartender gives the Undead Sword, Rigby the Rookie Hoe, the Farmhand the Chicken Pet |
+| 2026-07-08 | 0.26 | Security quest with the second free cookie |
+| 2026-02-24 | 0.24.2 | New Hub, every NPC moved |
+| 2025-11-21 | | 75 free Gems on the first talk with Elizabeth |
+| 2025-08-05 | 0.23.3 | Fortune off on Private Islands |
 
 ## For the mod
 
-- **First-day quest line** (Lucas's call): the steps above map cleanly onto provable goals: minion
-  placed (island menu), 5 unique crafts (Crafted Minions menu), Hub quests (chat completion lines),
-  coins in bank (bank menu), Level 7 (SkyBlock Leveling menu).
-- **Minion helper:** "full in N minutes" per minion from tier speed and storage; nudge "add a Small
-  Storage" when one fills; show unique crafts toward the next slot (5, 15, 30...).
-- **Cheapest next unique craft:** from the Crafted Minions menu and collection unlocks, list the
-  minion tiers the player can craft right now from what is in their inventory and sacks.
-- **Death warning** with the 0.28 rule (10% of purse) and a "bank it" reminder over a threshold.
-- **Stale-guide guard:** when our tips mention the Dwarven Mines unlock or the Lazy Miner, use the
-  0.28 rules; flag old advice in tooltips if we ever link external guides.
+- **First-day quest line** (Lucas's call). Steps the game shows clearly: quest lines in chat, minion placed, unique crafts in the Crafted Minions menu, coins in the bank, chapter tasks, SkyBlock Level 3, 5 and 7.
+- **"Full in N minutes"** for each minion from tier and storage, and one hint when a Small Storage would help.
+- **Next cheapest unique craft** from inventory, sacks and collections, with the count to the next slot.
+- **Bank reminder** that uses the 10% rule and says the amount at risk.
+- **Elizabeth reminder** once at Level 3: Gems, cookie, slot upgrade. Later one when an upgrade is done.
+- **Old-guide guard:** our tips use only the 0.28 unlock tiers from the table above.
 
 ## Open questions
 
-- **Minion slot maximum:** 5 + 22 from crafts + 5 from the profile upgrade is 32. The Minecraft Wiki
-  now says 33, and no source explains the last one. Check in game (see [minions.md](minions.md)).
-- **Elizabeth's first talk:** the area file (Fandom) says 75 free SkyBlock Gems on first talk; the
-  Minecraft Wiki page mentions no first-talk gift, only the Booster Cookie after Safety First
-  (Level 10). Skyblockopedia says a free cookie on first talk, which looks wrong.
-- **Lazy Miner rewards:** before 0.28 his "Lost and Found" quest gave an Iron Pickaxe; the Quests page
-  still lists it. Confirm the 0.28 Hub version only gives the Stone Pickaxe and the Silverfish pet.
-- **Collection thresholds after 0.28:** settled 2026-12-24 from Hypixel's game data (see
-  [collections.md](collections.md)); the unlock table above is corrected.
-- **Starting chest and objectives:** read from the Private Island page, whose last edit date we could
-  not see. Confirm on a fresh profile with `/sbu record`.
-- **No video checked:** the route is ours from the wikis and the 0.28 notes. A run with the browser
-  should watch a post-0.28 beginner video and note any step we lack.
+- **Does the starter Cobblestone Minion count as a unique craft?** No source says so. Our list has you craft one anyway, so the total of 15 is safe.
+- **Lumber Jack's Foraging XP:** Fandom says 100, [npc-quests.md](npc-quests.md) has 150. It changes nothing you do.
