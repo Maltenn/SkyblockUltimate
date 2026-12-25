@@ -4,11 +4,13 @@ import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 final class SpookyBook {
     static final long DUPLICATE_MS = 2000;
     private static final long TAIL_MS = 300_000;
     private final Map<String, Long> appearances = new HashMap<>();
+    private final Function<Instant, SkyblockEvent.Window> festivals;
     private String kind;
     private long sidebarEnd = Long.MIN_VALUE;
     private long resultEnd = Long.MIN_VALUE;
@@ -20,6 +22,11 @@ final class SpookyBook {
     private SpookyPatterns.Candy candy;
     private long score;
     private long position;
+
+    SpookyBook() { this(SkyblockEvent.SPOOKY_FESTIVAL::current); }
+
+    /** @param festivals the festival that runs or comes next: Foxy can add one */
+    SpookyBook(Function<Instant, SkyblockEvent.Window> festivals) { this.festivals = festivals; }
 
     boolean chest(String next, long now) {
         Long last = appearances.get(next);
@@ -50,7 +57,7 @@ final class SpookyBook {
         long end = sidebarEnd;
         if (end <= now) {
             var instant = Instant.ofEpochMilli(now);
-            var festival = SkyblockEvent.SPOOKY_FESTIVAL.current(instant);
+            var festival = festivals.apply(instant);
             if (festival.isActive(instant)) end = festival.end().toEpochMilli();
         }
         activeUntil = end > now || kind == null ? end : appearances.get(kind) + TAIL_MS;

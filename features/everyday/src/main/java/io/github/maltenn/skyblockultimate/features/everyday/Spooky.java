@@ -11,10 +11,12 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -60,6 +62,7 @@ public final class Spooky implements Feature {
     private Settings settings;
     private Tracker tracker;
     private InstantSource clock;
+    private Election election;
     private SkyblockState sky;
     private Alerts alerts;
     private Triggers triggers;
@@ -108,6 +111,7 @@ public final class Spooky implements Feature {
         settings = context.service(Settings.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         clock = context.service(InstantSource.class);
+        election = context.service(Election.class);
         sky = context.service(SkyblockState.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
@@ -163,7 +167,7 @@ public final class Spooky implements Feature {
     private void reset() {
         identified = false;
         pending = pendingParty = 0;
-        book = new SpookyBook();
+        book = new SpookyBook(now -> election.window(SkyblockEvent.SPOOKY_FESTIVAL, now).orElseThrow());
         footer = null;
         chestsTotal.update(null);
         refresh();

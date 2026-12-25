@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
@@ -34,6 +35,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -75,12 +77,13 @@ public final class EventTimers implements Feature {
     private static final Set<SkyblockEvent> REMINDED = Set.of(SkyblockEvent.DARK_AUCTION,
             SkyblockEvent.JERRYS_WORKSHOP,
             SkyblockEvent.JACOBS_CONTEST, SkyblockEvent.SPOOKY_FESTIVAL, SkyblockEvent.SEASON_OF_JERRY,
-            SkyblockEvent.NEW_YEAR, SkyblockEvent.TRAVELING_ZOO);
+            SkyblockEvent.NEW_YEAR, SkyblockEvent.TRAVELING_ZOO, SkyblockEvent.FISHING_FESTIVAL);
     /** One switch per event. Each is its own public field, because only those are listed on the settings screen. */
     public static final Setting<Boolean> REMIND_DARK_AUCTION = remind(SkyblockEvent.DARK_AUCTION).main();
     public static final Setting<Boolean> REMIND_JACOBS_CONTEST = remind(SkyblockEvent.JACOBS_CONTEST).main();
     public static final Setting<Boolean> REMIND_SPOOKY_FESTIVAL = remind(SkyblockEvent.SPOOKY_FESTIVAL).main();
     public static final Setting<Boolean> REMIND_HOPPITYS_HUNT = remind(SkyblockEvent.HOPPITYS_HUNT).main();
+    public static final Setting<Boolean> REMIND_FISHING_FESTIVAL = remind(SkyblockEvent.FISHING_FESTIVAL).more();
     public static final Setting<Boolean> REMIND_TRAVELING_ZOO = remind(SkyblockEvent.TRAVELING_ZOO).more();
     public static final Setting<Boolean> REMIND_JERRYS_WORKSHOP = remind(SkyblockEvent.JERRYS_WORKSHOP).more();
     public static final Setting<Boolean> REMIND_SEASON_OF_JERRY = remind(SkyblockEvent.SEASON_OF_JERRY).more();
@@ -119,6 +122,8 @@ public final class EventTimers implements Feature {
     /** The window each event is in or waits for. It holds until it ends, so it is worked out only then. */
     private final Map<SkyblockEvent, SkyblockEvent.Window> windows = new EnumMap<>(SkyblockEvent.class);
     private Instant windowsAt = Instant.MAX;
+    /** What {@link #windows} was worked out from: festivals depend on who is in office. */
+    private Optional<Election.Snapshot> office = Optional.empty();
     private boolean primed;
     /** The sidebar time last seen and when it last changed, to tell a live sidebar from a stale value. */
     private String sidebarTime;
@@ -153,11 +158,14 @@ public final class EventTimers implements Feature {
         sidebarTimeSince = Instant.MIN;
         remindedFor.clear();
         startedFor.clear();
+        windows.clear();
         InstantSource clock = context.service(InstantSource.class);
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
+        Election election = context.service(Election.class);
+        office = election.snapshot();
 
         var local = context.own(values.publish(LOCAL));
         var localHour = context.own(values.publish(LOCAL_HOUR));
@@ -189,11 +197,24 @@ public final class EventTimers implements Feature {
                 windows.clear(); // the PC clock was set back
             }
             windowsAt = now;
+            boolean learned = !office.equals(election.snapshot());
+            if (learned) {
+                office = election.snapshot();
+            }
             for (SkyblockEvent event : EVENTS) {
                 SkyblockEvent.Window window = windows.get(event);
-                if (window == null || !now.isBefore(window.end())) {
-                    window = event.current(now);
+                boolean fresh = false;
+                if (window == null || learned || !now.isBefore(window.end())) {
+                    SkyblockEvent.Window before = window;
+                    window = election.window(event, now).orElse(null);
+                    // News about the mayor is no news about an event that already runs.
+                    fresh = learned && !Objects.equals(before, window);
                     windows.put(event, window);
+                }
+                if (window == null) {
+                    seconds.get(event).clear();
+                    active.get(event).set(false);
+                    continue;
                 }
                 if (event == SkyblockEvent.HARVEST_FEAST && values.get(GRAND_FEAST).orElse(false)) {
                     seconds.get(event).set(0L);
@@ -204,7 +225,7 @@ public final class EventTimers implements Feature {
                 long left = running ? 0 : Math.floorDiv(window.start().toEpochMilli() - now.toEpochMilli(), 1_000L);
                 seconds.get(event).set(left);
                 active.get(event).set(running);
-                remind(event, window, left, running, settings, alerts, triggers);
+                remind(event, window, left, running, primed && !fresh, settings, alerts, triggers);
             }
             primed = true;
         };
@@ -223,7 +244,7 @@ public final class EventTimers implements Feature {
                 .placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
                 // Round 4: When active like every card; it shows around a reminded event, or pinned.
                 .show(Show.WHEN_ACTIVE)
-                .happening(reader -> soon(clock.instant(), settings))
+                .happening(reader -> soon(clock.instant(), settings, windows))
                 .rows(1) // the next event; the rest wait for the details key (round 3)
                 .content(reader -> content(reader, (int) (long) settings.get(SHOWN),
                         event -> settled(event, clock.instant(), settings)))
@@ -242,7 +263,7 @@ public final class EventTimers implements Feature {
      * True from {@link #SOON_MINUTES} before a reminded event starts until as long after (round 4).
      * The card's countdowns change every second, so the HUD asks again every second.
      */
-    static boolean soon(Instant now, Settings settings) {
+    static boolean soon(Instant now, Settings settings, Map<SkyblockEvent, SkyblockEvent.Window> windows) {
         long window = settings.get(SOON_MINUTES) * 60;
         if (window <= 0 || !settings.get(REMIND)) {
             return false;
@@ -251,7 +272,10 @@ public final class EventTimers implements Feature {
             if (!settings.get(REMIND_EVENT.get(event))) {
                 continue;
             }
-            SkyblockEvent.Window w = event.current(now);
+            SkyblockEvent.Window w = windows.get(event);
+            if (w == null) {
+                continue;
+            }
             long toStart = Duration.between(now, w.start()).getSeconds();
             if (toStart >= 0 ? toStart <= window : -toStart <= window && w.isActive(now)) {
                 return true;
@@ -261,7 +285,7 @@ public final class EventTimers implements Feature {
     }
 
     private void remind(SkyblockEvent event, SkyblockEvent.Window window, long left, boolean running,
-                        Settings settings, Alerts alerts, Triggers triggers) {
+                        boolean primed, Settings settings, Alerts alerts, Triggers triggers) {
         if (running) {
             Instant previous = startedFor.put(event, window.start());
             if (primed && !window.start().equals(previous)) {

@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
@@ -90,6 +91,7 @@ public final class FishingBait implements Feature {
     private Alerts alerts;
     private SkyblockState state;
     private InstantSource clock;
+    private Election election;
     private ValuePublisher<String> type;
     private ValuePublisher<Long> left;
     private ValuePublisher<Long> bag;
@@ -105,6 +107,7 @@ public final class FishingBait implements Feature {
         alerts = context.service(Alerts.class);
         state = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
+        election = context.service(Election.class);
         type = context.own(values.publish(TYPE));
         left = context.own(values.publish(LEFT));
         bag = context.own(values.publish(BAG));
@@ -263,8 +266,18 @@ public final class FishingBait implements Feature {
             "LAVA_BAIT", "lava", "HOT_BAIT", "lava", "MAGMA_BAIT", "lava",
             "WATER_BAIT", "water", "FISH_BAIT", "water", "ICE_BAIT", "water", "SHARK_BAIT", "water");
 
-    /** Live, an active Fishing Festival shows in the tab Event widget with an "Ends In" line. */
+    /** By the calendar and who is in office: Foxy can add a Spooky or a Fishing Festival. */
+    private boolean running(SkyblockEvent event) {
+        var now = clock.instant();
+        return election.window(event, now).filter(window -> window.isActive(now)).isPresent();
+    }
+
+    /**
+     * Live, an active Fishing Festival shows in the tab Event widget with an "Ends In" line. A player can
+     * have that widget switched off, so the calendar counts too.
+     */
     private boolean festival() {
+        if (running(SkyblockEvent.FISHING_FESTIVAL)) return true;
         if (state.sidebar().lines().stream()
                 .anyMatch(line -> BaitReadings.FESTIVAL.compiled().matcher(line).matches())) return true;
         return state.tabList().widgets().stream()
@@ -287,8 +300,7 @@ public final class FishingBait implements Feature {
         if (selected.equals("SHARK_BAIT") && !festival()) {
             place = "Outside Fishing Festival";
         }
-        if (selected.equals("SPOOKY_BAIT") && !SkyblockEvent.SPOOKY_FESTIVAL.current(clock.instant())
-                .isActive(clock.instant())) place = "Outside Spooky Festival";
+        if (selected.equals("SPOOKY_BAIT") && !running(SkyblockEvent.SPOOKY_FESTIVAL)) place = "Outside Spooky Festival";
         String key = place.isEmpty() ? "" : selected + place;
         if (!key.equals(profile.mismatch) && !place.isEmpty()) {
             String name = BaitReadings.name(selected);
