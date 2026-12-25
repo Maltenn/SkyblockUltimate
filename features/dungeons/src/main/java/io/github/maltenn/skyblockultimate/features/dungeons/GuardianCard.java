@@ -27,7 +27,9 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
         boolean hp = numbers.equals("health");
         boolean both = numbers.equals("both");
         String total = board.rows.isEmpty() ? "–" : amount(board.total, numbers);
-        String detail = Math.round(board.spread()) + "% apart · " + board.revives + " revived";
+        String detail = Math.round(board.spread()) + "% apart · " + board.revives + " revived"
+                + (board.falling == null || board.pace < 0.5 ? "" : " · " + board.falling.display + " −"
+                + Math.round(board.pace) + "%/s");
         long sidebar = board.rows.values().stream().filter(GuardianBoard.Reading::sidebar).count();
         String hint = board.tags.size() == 4 ? null : sidebar + " read from the sidebar";
         var rows = new Rows(row(board, hp), detail,

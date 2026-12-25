@@ -9,7 +9,7 @@ import java.util.stream.IntStream;
 
 /** The to-do list for the editor ({@code /sbu todo edit}). */
 public final class TodoList implements EditList {
-    private static final List<Option> RESETS = List.of(new Option("daily", "Daily"), new Option("hours", "Timed"),
+    private static final List<Option> RESETS = List.of(new Option("daily", "Daily"), new Option("days", "Weekly"), new Option("hours", "Timed"),
             new Option("once", "Never"));
     private static final List<Option> HOURS = IntStream.range(0, 24)
             .mapToObj(h -> new Option("" + h, h + ":00")).toList();
@@ -29,10 +29,14 @@ public final class TodoList implements EditList {
     private Entry entry(TodoTask t) {
         var fields = new ArrayList<Field>();
         fields.add(new Field("label", "Task", Type.TEXT, t.label()));
-        fields.add(new Field("reset", "Resets", Type.CHOICE, t.timed() ? "hours" : t.reset(), RESETS));
+        fields.add(new Field("reset", "Resets", Type.CHOICE, t.timed() ? "hours" : t.weekly() ? "days" : t.reset(), RESETS));
         String when = "Stays done";
         if (t.reset().equals("daily")) {
             when = "Every day at " + t.hour() + ":00";
+            fields.add(new Field("hour", "At", Type.CHOICE, "" + t.hour(), HOURS));
+        } else if (t.weekly()) {
+            when = "On " + t.reset().replace(",", ", ") + " at " + t.hour() + ":00";
+            fields.add(new Field("days", "Days", Type.LINE, t.reset().replace(",", ", "), "mon, fri"));
             fields.add(new Field("hour", "At", Type.CHOICE, "" + t.hour(), HOURS));
         } else if (t.timed()) {
             boolean hours = t.reset().equals("hours");
@@ -54,8 +58,10 @@ public final class TodoList implements EditList {
         String text = value.strip();
         String op = field;
         switch (field) {
-            case "reset" -> { if (text.equals("hours")) text = "hours 24"; }
-            case "hour" -> { op = "reset"; text = "daily " + text; }
+            case "reset" -> { if (text.equals("hours")) text = "hours 24";
+                else if (text.equals("days")) text = "mon " + task.hour(); }
+            case "days" -> { op = "reset"; text += " " + task.hour(); }
+            case "hour" -> { op = "reset"; text = (task.weekly() ? task.reset() : "daily") + " " + text; }
             case "hours" -> {
                 op = "reset";
                 text = text.replace(" ", "").toLowerCase(java.util.Locale.ROOT);

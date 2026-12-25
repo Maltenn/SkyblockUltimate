@@ -8,11 +8,15 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.world.GroundItems;
 import io.github.maltenn.skyblockultimate.api.world.ReeledItem;
 import io.github.maltenn.skyblockultimate.api.world.ReeledItems;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -25,6 +29,9 @@ public final class CatchName implements Feature {
     public static final Setting<Long> VALUE_FROM =
             Setting.wholeNumber(PREFIX + "value_from", 10_000, 0, 1_000_000_000).main();
     public static final Setting<Long> SHOW_FROM = Setting.wholeNumber(PREFIX + "show_from", 0, 0, 1_000_000_000);
+    private static final int GOLD = 0xFFFFAA00;
+    /** The head says "coins", the chat line right before or after it says how many. */
+    private static final long SAME_CATCH = 3_000;
     private static final double UP = 0.7;
     private static final double LINE = 0.3;
 
@@ -34,13 +41,19 @@ public final class CatchName implements Feature {
     private WorldShapes.Handle shapes;
     private GroundItems.Labels labels;
     private List<ReeledItem> shown = List.of();
+    private InstantSource clock;
+    private long coins;
+    private long coinsAt;
 
     @Override
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         reeled = context.service(ReeledItems.class);
+        clock = context.service(InstantSource.class);
         shown = List.of();
+        coins = 0;
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), FishingPatterns.CATCH, this::caught));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         context.own(reeled.need());
         labels = context.own(context.service(GroundItems.class).label());
@@ -56,11 +69,27 @@ public final class CatchName implements Feature {
         });
     }
 
+    private void caught(TextMatch match) {
+        if (!match.group("item").strip().equalsIgnoreCase("Coins")) return;
+        coins = match.group("count") == null ? 0 : match.number("count");
+        coinsAt = clock.millis();
+        if (!shown.isEmpty()) draw();
+    }
+
     private void draw() {
         List<Shape> tags = new ArrayList<>();
         var named = new HashSet<Integer>();
         for (ReeledItem each : shown) {
             SkyblockItem item = each.item();
+            if (item.id().equals(ReeledItem.COINS)) {
+                long amount = clock.millis() - coinsAt <= SAME_CATCH ? coins : 0;
+                // Without the chat line they are small change.
+                if (amount < settings.get(SHOW_FROM)) continue;
+                named.add(each.id());
+                tags.add(new Shape.Tag(each.id(), UP + LINE * tags.size(),
+                        amount > 0 ? "Coins · " + FishingProfit.compact(amount) : "Coins", GOLD));
+                continue;
+            }
             // One bait on its own is the bait you used, not a catch.
             if (item.count() == 1 && BaitReadings.bait(item)) continue;
             OptionalDouble one = prices.worth(item);

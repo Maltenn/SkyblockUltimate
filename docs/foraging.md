@@ -548,7 +548,7 @@ each product and source. Published values use the `foraging.` prefix.
 | `shard_last`, `shard_last_count`, `shard_last_source`, `shard_last_value` | Latest gain's name, quantity, source ID and whole coins when known |
 | `shard_last_gap_seconds`, `shard_top` | Mean elapsed seconds between that shard's gain events after two or more, and the first ranked name |
 
-`foraging.shard_gained` supplies `name`, `id`, `count`, `source`, `value` (−1 if unknown),
+`foraging.shard_gained` supplies `name`, `id`, `count`, `source`, `by` (who caught it, for loot share), `value` (−1 if unknown),
 `session_count`, `total` and `first_ever` for that shard. `foraging.shard_sent` supplies
 `name`, `id` and `count`. Fire `foraging.shards_reset` without fields, or use
 `/sbu tracker reset foraging_shards`, to clear the session and keep profile totals.
@@ -1542,8 +1542,9 @@ worth 340k"). `/sbu safari` lists the last five visits, how many kinds you get o
 the visits kept (30 per profile, on this computer only). The hidden "Safari visit" card counts along, with one row per biome.
 
 - A kind counts once for everybody in the group, because each different critter gives the whole group its Hunting XP.
-- The group's part is what the game shares with you ("LOOT SHARE!"). A catch that gives you no shard is unknown to us, and
-  who caught it is not kept.
+- The group's part is what the game shares with you ("LOOT SHARE!"). A catch that gives you no shard is unknown to us.
+- **Who caught what:** those lines name the player ("from Finch catching an Areita", "for assisting Finch"). The card has a row per
+  player, and `/sbu safari` says what each of them caught on the last visit. The names stay on this computer.
 - The catches and their worth come from [Shards](#shards-384), so its price source, your profile's
   prices and its ignored shards count here too. With Shards off there is nothing to count.
 - A reconnect to the same server goes on with the visit. A game closed in the middle ends it at the last catch, without a line.

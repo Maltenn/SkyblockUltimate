@@ -927,10 +927,13 @@
           "todo": [
             "Add Earnings in /sbu hud",
             "Do one slayer, a few catches or a visitor",
-            "Click the card with chat open, then try /sbu earned week"
+            "Click the card with chat open, then try /sbu earned week",
+            "Farm a minute, or open one dungeon chest",
+            "The next day, try /sbu earned days"
           ],
           "judge": [
-            "Each activity adds the same amount as its own card"
+            "Each activity adds the same amount as its own card",
+            "A dungeon chest counts once, and only when you open it"
           ],
           "features": [
             "hud-tracker-periods"
@@ -4788,6 +4791,7 @@
           ],
           "judge": [
             "Twinclaws countdown matches the tag and the hit",
+            "Second Twinclaws message set to 1: Holy Ice still works",
             "Mania hits 0 at landing and ring status matches your feet",
             "Steak! shows exactly when the stake works",
             "Spring row and label match the spring",
@@ -5611,7 +5615,8 @@
             "Whole bodies fade, armor and mounts too",
             "The one fighting you turns solid, names stay",
             "Rare creatures stay solid",
-            "The name follows your catch, never theirs"
+            "The name follows your catch, never theirs",
+            "Coins say Coins, with the amount from chat"
           ],
           "features": [
             "fish-quiet-common",
@@ -6368,6 +6373,7 @@
           "judge": [
             "Chests counts each treasure chest once",
             "Item counts match the chat",
+            "COMPACT! lines count as Enchanted Hard Stone",
             "Structure chest is not counted",
             "Robot parts match your bag and sacks"
           ],
@@ -7795,6 +7801,7 @@
             "Each nest goes once searched; none marked unseen",
             "No frost around the screen in the Icy Biome",
             "Captured Mobs on the card matches the sidebar",
+            "In a group: /sbu safari names who caught what",
             "The Hideyho timer starts on No peeking",
             "Marked places are where he could hide; note where he was",
             "The line to the next place can be walked",
@@ -7984,13 +7991,14 @@
           "id": "farm_alerts",
           "title": "Pest cooldown and farming goals",
           "todo": [
-            "Turn on the pest cooldown warning, set a milestone goal",
+            "Turn on the pest warning, then /sbu cropgoal wheat 30",
             "Open every page of your Accessory Bag",
             "Farm until pests spawn twice, look at Tab near the end",
             "Hold Left Alt while farming, then pause for a minute"
           ],
           "judge": [
             "Countdown matches Tab, one warning per spawn",
+            "With Say it again on, it stops at the Wardrobe",
             "Goal time looks right",
             "Filter perk matches your item, no line without one"
           ],
@@ -9091,6 +9099,7 @@
             "K on a rerolled run still to open",
             "+1 leaves a run whose chests are not worth a key",
             "Reroll turns red only on a chest worth keeping",
+            "Number on Reroll is your count of Kismet Feathers",
             "Rare reward notice once, with chest and value"
           ],
           "features": [
@@ -9956,6 +9965,7 @@
             "Card shows all four and the total",
             "Numbers match the tags and the sidebar",
             "Lowest and Hold name the right Guardian",
+            "Details name the Guardian being hit",
             "Window time matches the revive",
             "A revive is noticed",
             "No label shows through a wall",
@@ -10437,7 +10447,8 @@
             "Swallowed in ends as you are inside",
             "Boxes sit on the pods and go after one breaks",
             "Note the purchase line and the 3, 2, 1",
-            "Supplies, fuel, pods and deaths match the chat"
+            "Supplies, fuel, FRESH calls, pods and deaths match the chat",
+            "Your arrows match what left the quiver"
           ],
           "features": [
             "kuudra-stun",
@@ -11081,18 +11092,22 @@
           "todo": [
             "Walk past all six effigy marks",
             "Look at the card before you walk near one",
-            "Break one that stands"
+            "Break one that stands",
+            "Kill a Splatter and look at its hearts"
           ],
           "judge": [
             "Each mark sits at the foot of its effigy",
             "Numbers match the order of the sidebar symbols",
-            "Card tells all six; red sidebar symbols are broken ones"
+            "Card tells all six; red sidebar symbols are broken ones",
+            "Each heart in sight has a red box that goes with it"
           ],
           "features": [
-            "rift-effigy"
+            "rift-effigy",
+            "rift-splatter"
           ],
           "enable": [
-            "world.rift_effigies"
+            "world.rift_effigies",
+            "world.rift_hearts"
           ]
         },
         {
@@ -11182,6 +11197,7 @@
           "judge": [
             "Countdown matches the change, Stop on time",
             "Expiry label only in the last seconds",
+            "An ore aged before you came: gone before <5s ends",
             "Card counts ores and Motes, no card on arrival",
             "Note the Obsolite block id",
             "Note the Highlite recipe amounts",

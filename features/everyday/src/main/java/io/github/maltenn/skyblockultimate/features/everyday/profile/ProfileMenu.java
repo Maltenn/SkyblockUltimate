@@ -67,8 +67,9 @@ final class ProfileMenu implements ClientMenus.Model {
             return;
         }
         View next;
-        if (slot >= 0 && slot < Page.values().length) {
-            Page tab = Page.values()[slot];
+        var chosen = Page.at(slot);
+        if (chosen.isPresent()) {
+            Page tab = chosen.get();
             if (!available(tab)) return;
             next = new View(view.key, tab);
         } else if (view.page == Page.PROFILES && slot >= 9 && slot < 9 + book.profiles().size()) {

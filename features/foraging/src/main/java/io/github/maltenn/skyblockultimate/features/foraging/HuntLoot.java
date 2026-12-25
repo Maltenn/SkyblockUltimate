@@ -127,8 +127,7 @@ final class HuntLoot {
         if (count <= 0 || tool(id) || id.equals("ATTRIBUTE_SHARD") || priceKey.startsWith("SHARD_")) return false;
         String suffix = priceKey.toLowerCase(Locale.ROOT);
         tracker.setLabel(NAME + suffix, name);
-        tracker.add(COUNT + suffix, count);
-        return true;
+        return tracker.count(COUNT + suffix, count);
     }
 
     private boolean take(String priceKey, long count) {

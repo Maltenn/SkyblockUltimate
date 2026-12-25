@@ -11,6 +11,9 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -19,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotKeyPressed;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -29,6 +33,7 @@ import java.util.Optional;
 @RegisterFeature(id = "items.slot_lock")
 public final class SlotLock implements Feature, ItemGuard.Guard {
     public static final Setting<String> SLOTS = Setting.text("items.slot_lock.slots", "");
+    public static final Setting<Boolean> PER_PROFILE = Setting.toggle("items.slot_lock.per_profile", false).more();
     public static final Setting<Boolean> DROP = Setting.toggle("items.slot_lock.drop", true);
     public static final Setting<Boolean> MOVE = Setting.toggle("items.slot_lock.move", true);
     public static final Setting<Boolean> SELL = Setting.toggle("items.slot_lock.sell", true);
@@ -47,6 +52,14 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
 
     private final Map<SkyblockItem, Integer> stopped = new IdentityHashMap<>();
     private SlotSet slots;
+    private Settings settings;
+    private Values values;
+    private Tracker own;
+    private ValuePublisher<Long> count;
+    /** The set in use, so locks hold in the seconds after a warp when the profile is not known yet. */
+    private static final AcrossWarps<String[]> LAST = new AcrossWarps<>(() -> new String[1]);
+    /** Slots switched in those seconds and whether they are locked now, for the profile that arrives. */
+    private static final AcrossWarps<Map<Integer, Boolean>> WAITING = new AcrossWarps<>(HashMap::new);
     private PlayerPosition player;
     private boolean drop;
     private boolean move;
@@ -60,21 +73,20 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
 
     @Override
     public void activate(FeatureContext context) {
-        Settings settings = context.service(Settings.class);
+        settings = context.service(Settings.class);
         player = context.service(PlayerPosition.class);
         Alerts alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
-        Values values = context.service(Values.class);
-        var count = context.own(values.publish(COUNT));
+        values = context.service(Values.class);
+        own = context.service(Trackers.class).tracker(Id.of("items.slot_lock"));
+        count = context.own(values.publish(COUNT));
         blocked = context.own(values.publish(BLOCKED));
         session = COUNTS.of(values);
         blocked.set(session.count);
-        slots = SlotSet.parse(settings.get(SLOTS));
-        count.set((long) slots.size());
-        context.own(settings.onChange(SLOTS, text -> {
-            slots = SlotSet.parse(text);
-            count.set((long) slots.size());
-        }));
+        choose();
+        context.own(settings.onChange(SLOTS, ignored -> choose()));
+        context.own(settings.onChange(PER_PROFILE, ignored -> choose()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> choose()));
         refresh(settings);
         for (var option : List.of(DROP, MOVE, SELL, MARKS, TINT, FEEDBACK)) {
             context.own(settings.onChange(option, ignored -> refresh(settings)));
@@ -86,11 +98,45 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
             int slot = key.slot();
             if (slot < 0 || slot >= 36) return;
             boolean locked = slots.toggle(slot);
-            settings.set(SLOTS, slots.format());
+            store(slot, locked);
             if (feedback) alerts.line((locked ? "Locked " : "Unlocked ") + SlotNames.describe(slot), 1.5);
             triggers.fire(TOGGLED, Map.of("slot", (long) slot, "locked", locked,
                     "item", key.item().map(SkyblockItem::name).orElse("")));
         });
+    }
+
+    /** A profile without a set of its own starts with the shared one. */
+    private void choose() {
+        String[] last = LAST.of(values);
+        String text = settings.get(SLOTS);
+        var waiting = WAITING.of(values);
+        boolean known = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        if (!settings.get(PER_PROFILE)) {
+            last[0] = null;
+            waiting.clear();
+        } else if (known) text = own.label("slots").orElse(text);
+        else if (last[0] != null) text = last[0];
+        slots = SlotSet.parse(text);
+        waiting.forEach((slot, locked) -> {
+            if (slots.contains(slot) != locked) slots.toggle(slot);
+        });
+        if (known && settings.get(PER_PROFILE)) {
+            if (!waiting.isEmpty()) own.setLabel("slots", slots.format());
+            waiting.clear();
+            last[0] = slots.format();
+        }
+        count.set((long) slots.size());
+    }
+
+    private void store(int slot, boolean locked) {
+        if (!settings.get(PER_PROFILE)) {
+            settings.set(SLOTS, slots.format());
+            return;
+        }
+        // Just after a warp the profile's own set comes back in a moment, and the shared one is not meant.
+        if (values.get(SkyblockValues.PROFILE_ID).isPresent()) own.setLabel("slots", slots.format());
+        else WAITING.of(values).put(slot, locked);
+        choose();
     }
 
     private void refresh(Settings settings) {

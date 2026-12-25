@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.function.Predicate;
 
 final class ChestProfitCard {
@@ -48,8 +49,8 @@ final class ChestProfitCard {
     }
 
     /** What the panel knows besides prices: NPC prices in use, a chest not to reroll, and drops the player waits for. */
-    record Notes(boolean npc, boolean keep, Predicate<Line> favorite) {
-        static final Notes NONE = new Notes(false, false, line -> false);
+    record Notes(boolean npc, boolean keep, Predicate<Line> favorite, OptionalLong feathers) {
+        static final Notes NONE = new Notes(false, false, line -> false, OptionalLong.empty());
     }
 
     private static Element line(Line line, Notes notes) {
@@ -100,6 +101,10 @@ final class ChestProfitCard {
             detail(rows, open, breakdown, notes);
             if (notes.keep()) rows.add(Ui.row("Reroll", "Keep this chest", Tone.SUCCESS));
             else if (hint) rows.add(Ui.row("Better reroll for", quote(ranking.featherPrice())));
+            if (hint && !notes.keep() && notes.feathers().isPresent()) {
+                long left = notes.feathers().getAsLong();
+                rows.add(Ui.row("Kismet Feathers", Long.toString(left), left == 0 ? Tone.WARNING : Tone.NEUTRAL));
+            }
         }
         for (var r : ranking.rows()) {
             if (r == open) continue;

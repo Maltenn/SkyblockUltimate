@@ -57,6 +57,9 @@ public final class RiftTimite implements Feature {
     static final Id MINED = Id.of("world.timite_mined");
     static final Id CRAFTABLE = Id.of("world.timite_highlite");
 
+    /** As far as {@link VisibleBlocks#near} looks. */
+    private static final int SIGHT = 8;
+
     private final TimiteOres ores = new TimiteOres();
     private FeatureContext context;
     private Settings settings;
@@ -71,7 +74,7 @@ public final class RiftTimite implements Feature {
     private int period;
     private BlockMined broken;
     private boolean gun, tool, chrono;
-    private long until;
+    private long until, nextLook;
 
     @Override
     public void activate(FeatureContext context) {
@@ -123,7 +126,7 @@ public final class RiftTimite implements Feature {
         watch = widget = task = null;
         period = 0;
         broken = null;
-        until = 0;
+        until = nextLook = 0;
         ores.clear();
         clock.end();
     }
@@ -174,7 +177,7 @@ public final class RiftTimite implements Feature {
     private void change(BlockChanged event) {
         if (watch == null || !BLOCKS.contains(event.from()) && !BLOCKS.contains(event.to())) return;
         var evolution = clock.change(event);
-        long age = ores.change(event, player.feet().orElse(null), settings.get(RANGE));
+        long age = ores.change(event, player.feet().orElse(null));
         if (age > 0) clock.expired(age);
         if (age >= 10000 && age <= 60000 || evolution != null && evolution.ms() >= 500 && evolution.ms() <= 6000) {
             String saved = clock.encode();
@@ -190,10 +193,10 @@ public final class RiftTimite implements Feature {
         if (watch == null || !TimiteBook.accepts(broken, item, time.millis())) return;
         String counter = ORES.get(item.id()).counter;
         long before = TimiteBook.session(tracker).highlite();
-        tracker.add(counter, item.count());
+        if (!tracker.count(counter, item.count())) return;
         double value = TimiteBook.value(item.count(), context.service(Prices.class).motesSell(item.id()),
                 values.get(RiftMotes.BONUS).orElse(0.0));
-        if (value > 0) tracker.add("motes", value);
+        if (value > 0) tracker.count("motes", value);
         until = time.millis() + 120000;
         display.totals(tracker);
         update();
@@ -205,9 +208,17 @@ public final class RiftTimite implements Feature {
         }
     }
 
+    /** Ores that were aged before we came, by you or somebody else. Only what the player can see. */
+    private void look(long now) {
+        if (!tool || !settings.get(EXPIRY) || now < nextLook) return;
+        nextLook = now + 1000;
+        ores.seen(context.service(VisibleBlocks.class).near(AGED, SIGHT), now);
+    }
+
     private void update() {
         if (watch == null) return;
         long now = time.millis();
+        look(now);
         clock.tick(now);
         boolean visible = tool || now < until;
         var marks = ores.size() == 0 ? List.<TimiteOres.Warning>of() : ores.warnings(now, clock.expiry(),
@@ -215,7 +226,7 @@ public final class RiftTimite implements Feature {
                 chrono || !settings.get(OWN_TOOL));
         display.update(visible, clock, TimiteClock.target(settings.get(TARGET), chrono), now,
                 settings.get(COUNTDOWN), marks);
-        int next = clock.position() != null ? 2 : ores.size() > 0 ? 20 : 0;
+        int next = clock.position() != null ? 2 : ores.size() > 0 || tool && settings.get(EXPIRY) ? 20 : 0;
         if (next == period && (next != 0 || (task != null) == (visible && !tool))) return;
         if (task != null) task.close();
         period = next;

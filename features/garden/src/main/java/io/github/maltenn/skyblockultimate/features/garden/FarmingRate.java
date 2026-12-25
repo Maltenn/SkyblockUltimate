@@ -123,6 +123,8 @@ public final class FarmingRate implements Feature {
     private final Deque<Sample> samples = new ArrayDeque<>();
     private Optional<Crop> crop = Optional.empty();
     private Instant lastChange;
+    /** Crops harvested since the last time their coins were counted. */
+    private long uncounted;
     /** First harvest since the last pause: one stray crop says nothing about a crop's pace. */
     private Instant runStart;
     private String tool;
@@ -135,6 +137,7 @@ public final class FarmingRate implements Feature {
         crop = Optional.empty();
         lastChange = runStart = null;
         tool = null;
+        uncounted = 0;
     }
 
     @Override
@@ -171,8 +174,10 @@ public final class FarmingRate implements Feature {
         COWS.open(context);
         milestones.profile(values.get(SkyblockValues.PROFILE_ID).isPresent());
         var readings = new IncomeReadings(context);
+        var earned = context.service(Trackers.class).tracker(Id.of("garden.income"));
         income = readings.open();
 
+        Instant[] counted = {Instant.EPOCH};
         Runnable publish = () -> {
             Instant now = clock.instant();
             String hint = milestones.best();
@@ -219,6 +224,12 @@ public final class FarmingRate implements Feature {
             OptionalDouble price = price(prices, crop.get().itemId(), chosen);
             var result = readings.publish(now.toEpochMilli(), samples.getFirst().at().toEpochMilli(), rate * 3600,
                     price.orElse(-1), crop.get().name(), chosen, Duration.between(lastChange, now).toMillis() < 1000 && tool != null);
+            // Once a second at most, at what a crop brings now with everything that comes beside it.
+            if (hourly > 0 && uncounted > 0 && Duration.between(counted[0], now).toMillis() >= 1000) {
+                if (result.total() > 0) earned.count("coins", (double) result.total() * uncounted / (rate * 3600));
+                uncounted = 0;
+                counted[0] = now;
+            }
             var beside = COWS.of(values).read(milestones.count("Mushroom"), readings.cowPerHour(), now.toEpochMilli());
             if (beside == null) {
                 mushroomTier.clear();
@@ -259,6 +270,7 @@ public final class FarmingRate implements Feature {
             Instant now = clock.instant();
             long delta = onHeld(held, now);
             if (delta > 0) {
+                uncounted += delta;
                 milestones.harvest(crop.orElseThrow().name(), delta, Math.round(rate(now) * 3600), steady(now));
             }
             publish.run();

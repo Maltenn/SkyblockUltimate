@@ -254,6 +254,7 @@ public final class CardIcons {
             Map.entry("items.hoppity_rabbits", new Icon("minecraft:rabbit_foot", 0xF0C541)),
             Map.entry("items.loadouts", new Icon("minecraft:armor_stand", 0xC98D4E)),
             Map.entry("items.minion_helper", new Icon("minecraft:dispenser", 0xC9CDEA)),
+            Map.entry("items.evolving", new Icon("minecraft:cocoa_beans", 0xC98A5B)),
             Map.entry("items.power_stones", new Icon("minecraft:amethyst_cluster", 0xB58CFF)),
             Map.entry("items.sack_changes", new Icon("minecraft:bundle", 0xC98D4E)),
             Map.entry("items.sack_contents", new Icon("minecraft:brown_bundle", 0xC98D4E)),

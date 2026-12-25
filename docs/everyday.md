@@ -101,6 +101,12 @@ classes. Items and pets show their own SkyBlock pictures, slayers and classes th
 profiles your own head. Gear shows armor, equipment, held item and active pet. Wardrobe shares a page with
 accessories. Inventory keeps the hotbar at the bottom.
 
+**Museum, Bestiary, Garden and Minions** have their tabs along the bottom. They show what those features saved for the profile
+from menus and the tab list, read when you open the viewer: donations by category, maxed mobs by area with the kills left
+of the closest ones, garden level, plots, visitors and crop milestones, unique crafts and the tiers still missing. Counts
+cover the pages you have opened, and the entries say so. Another profile shows these pages as of the last time you opened
+the viewer on it, with one line per entry.
+
 Use `/sbu pv list` or select Profiles, then pick a profile. You can also type its name, for
 example `/sbu pv alpha-Apple`. The current profile keeps a tracker sheet. Other profiles
 retain overview, skills, combat and gear names in the hidden `everyday.profile.sheets`
@@ -355,7 +361,7 @@ goes on. A small card says "Trackers Paused" for as long as it lasts. It survive
 Lists of what you own or found (critters, Safari runs, collections) go on, also while hunting coins and shards stand still.
 
 - **It stops:** coins, skill XP, my profit lists, slayer kills and profit, Zealots, Ghosts, powder, commissions, gemstones,
-  wood, pest profit, Rift Motes, and fishing profit with its costs. Neither the session, the day nor the total moves.
+  wood, shards and other hunting loot, treasure chest loot, Timite, pest profit, Rift Motes, and fishing profit with its costs. Neither the session, the day nor the total moves.
 - **It does not stop** what is no gain per hour: kills since the last rare drop, collections, records, levels and goals,
   sea creature and trophy counts, and profit counted per run (Kuudra, corpses, Nucleus, fossils) or per trade (Bazaar).
 - `/sbu pause` is something else: it switches the whole mod off for a while.
@@ -919,6 +925,10 @@ the total with the items at Bazaar prices, and the cheapest Legendary in the Auc
 cheaper. On Ironman and similar profiles only his price shows. The month pages name the pet on the zoo's days.
 Value: `event.traveling_zoo.pet`. The order comes from the wiki and agrees with SkyHanni; it was not checked at
 Oringo's shop yet.
+
+**More reminder times** (`everyday.event_timers.remind_earlier`, empty): `30m 10m` reminds at both before every event that is
+switched on, besides the usual reminder. An event can have its own: `30m; dark auction 10m 5m; zoo 1h`. Part of a name is
+enough. Joining after a time has passed says nothing, a warp loses and repeats none. The `event.starting_soon` trigger still fires once, at the usual time.
 
 Checked against [the events guide](game/guides/events-calendar.md), the wiki's Event page and
 skyblockprogress.com/events; the other timers agreed. Not seen live yet: the calendar menu in Year 534.
@@ -2344,11 +2354,23 @@ today, this week (from Monday), this month, this mayor, this session or all time
 (`everyday.earnings.period`), hold the details key for every row. `/sbu earned week` says the same in chat.
 
 Counted: slayer, dragons, Kuudra, Ghosts, Ender Nodes, fishing, pests, visitors, gemstones, corpses, fossils, Crystal Nucleus,
-Dark Monoliths, Bazaar flips, experiments and gifts, each with the prices and rules of its own feature, at the price of the
+Dark Monoliths, Bazaar flips, experiments, crops, Diana, dungeon chests and gifts, each with the prices and rules of its own feature, at the price of the
 moment. A counter whose feature is off adds nothing. **Purse change** stands apart and is not in the sum, as sold loot would
-count twice. My profit lists are left out for the same reason. Crops, Diana and dungeon chests keep no coin total yet.
+count twice. My profit lists are left out for the same reason.
 
-Values: `earned.session`, `earned.today`, `earned.week`, `earned.month`, `earned.mayor`, `earned.total`.
+- **Crops** are the farming tool's own counter times what one crop brings at that moment, with the parts of
+  [Farming income](garden.md#farming-income) that are switched on. Pest loot is not in it.
+- **Diana** takes each drop and each coin line when it comes. The Diana card prices its loot anew, so the two can differ later.
+- **Dungeon chests** count once each: when a reward line in chat names something that was in the chest you just had open, or when
+  the chest shows as opened after it was seen closed. Coins, key and Kismet Feather are taken off as in
+  [Chest profit](dungeons.md#chest-profit-dungeonschest_profit). A chest with an item that has no price is left out.
+
+**Past days:** the last 60 days with earnings are kept per profile, from the version that brought them. The details key adds the
+last seven to the card for today or the week, `/sbu earned days` lists the last fourteen with what earned the most and the average. Days follow the PC's
+clock. A day only counts while Earnings is on.
+
+Values: `earned.session`, `earned.today`, `earned.week`, `earned.month`, `earned.mayor`, `earned.total`, `earned.yesterday`,
+`earned.day_average` (days with earnings, without today) and `earned.best_day`.
 
 ### Periods for every tracker
 
@@ -3259,6 +3281,7 @@ After `/sbu todo`, use these commands.
 - `reset <id> minutes <n>` waits 1–1440 minutes, for short ones such as a 25 minute cooldown.
 - `reset <id> once` keeps progress indefinitely. `reset <id> daily [hour]` starts a fresh
   day at local hour 0–23 (default midnight), including daylight saving changes.
+  `reset <id> mon,fri [hour]` does that on some weekdays only, such as `reset boss sat 19`.
   `reset <id> hours <n>` waits 1–168 hours from the final completion.
 - `only <id> [islands...]` limits display and totals to Mod API island IDs. Omit them to clear.
 - `on <id> <trigger> [field=value]` listens for a typed event from an active feature.
@@ -3311,6 +3334,10 @@ ahead. The answer names both, such as "in 1h 30m · 20:00". Unlike `/sbu timer`,
 Reminders are saved for all profiles and work anywhere on Hypixel. One that came due while the game was closed is told
 when you join, several of them in one notice. A warp repeats nothing. When the PC clock is set back while you play, a length
 still lasts as long and a time of day keeps its hour. Set ahead, a length ends early: that looks the same as a PC that slept.
+
+**Repeating:** `/sbu remind every 1h Drink water` or `every 20:00 Dailies`. `done` waits for the next time, `remove` ends it.
+Left undone, it tells you again at its next time. Several missed ones are told as one. `snooze` adds one extra reminder and
+leaves the repeating one at its times. The shortest repeat is a minute.
 
 - `list` (also without a word) numbers them, `remove <n>` deletes one, `edit` or **Edit** in the settings opens the
   [editor](ui-toolkit.md#editor-for-the-players-own-lists). At most 30.

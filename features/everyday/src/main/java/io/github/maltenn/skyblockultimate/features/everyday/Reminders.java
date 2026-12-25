@@ -91,6 +91,7 @@ public final class Reminders implements Feature, ModCommands.Command {
     private void check() {
         Instant now = clock.instant();
         keepLengths(now);
+        if (book.again(now, ZoneId.systemDefault())) save();
         var fresh = book.due(now).stream().filter(r -> !r.told()).toList();
         if (!fresh.isEmpty()) {
             fresh.forEach(r -> book.told(r.id()));
@@ -137,7 +138,7 @@ public final class Reminders implements Feature, ModCommands.Command {
     }
 
     @Override public List<String> suggest(String typed) {
-        return List.of("30m ", "1h ", "20:00 ", "tomorrow 8am ", "list", "done", "snooze", "remove ", "edit");
+        return List.of("30m ", "1h ", "20:00 ", "tomorrow 8am ", "every 30m ", "every 20:00 ", "list", "done", "snooze", "remove ", "edit");
     }
 
     @Override public String run(String input) {
@@ -165,10 +166,11 @@ public final class Reminders implements Feature, ModCommands.Command {
 
     private String add(String input) {
         Instant now = clock.instant();
-        var time = ReminderTime.parse(input, now, ZoneId.systemDefault());
-        var added = book.add(time, time.text());
+        String repeated = ReminderTime.repeated(input);
+        var time = ReminderTime.parse(repeated == null ? input : repeated, now, ZoneId.systemDefault());
+        var added = book.add(time, time.text(), repeated == null ? 0 : time.every(now));
         save();
-        return added.text() + " · " + ReminderWords.when(added.due(), now, ZoneId.systemDefault());
+        return added.text() + " · " + ReminderWords.when(added, now, ZoneId.systemDefault());
     }
 
     private String list() {
@@ -185,7 +187,7 @@ public final class Reminders implements Feature, ModCommands.Command {
 
     private String done(String which) {
         var gone = which.isEmpty() ? waiting() : List.of(pick(which));
-        gone.forEach(r -> book.remove(r.id()));
+        gone.forEach(r -> book.done(r.id(), clock.instant(), ZoneId.systemDefault()));
         save();
         return gone.size() == 1 ? "Done: " + gone.getFirst().text() : gone.size() + " reminders done";
     }
@@ -199,7 +201,15 @@ public final class Reminders implements Feature, ModCommands.Command {
         }
         Instant now = clock.instant();
         var until = ReminderTime.in(by, now, "");
-        waiting.forEach(r -> book.move(r.id(), until));
+        for (var r : waiting) {
+            if (r.every() == 0) {
+                book.move(r.id(), until);
+            } else {
+                // The extra one comes once. The repeating one keeps its times.
+                book.add(until, r.text());
+                book.done(r.id(), now, ZoneId.systemDefault());
+            }
+        }
         save();
         return (waiting.size() == 1 ? waiting.getFirst().text() : waiting.size() + " reminders") + " again "
                 + ReminderWords.when(until.due(), now, ZoneId.systemDefault());

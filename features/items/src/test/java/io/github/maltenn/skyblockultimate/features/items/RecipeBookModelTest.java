@@ -347,4 +347,23 @@ class RecipeBookModelTest {
         assertNull(menu);
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
+
+    @Test void missingPartsAreCraftedFirstWhenAsked() {
+        var more = new RecipeRegistry(Runnable::run);
+        more.load(() -> List.of(
+                row("BLADE", RecipeKind.CRAFTING, 0, new RecipeStack("GEM_BLOCK", 2, 0), new RecipeStack("GEM", 1, 0)),
+                row("GEM_BLOCK", RecipeKind.CRAFTING, 0, new RecipeStack("GEM", 9, 0)),
+                row("GEM", RecipeKind.CRAFTING, 0, new RecipeStack("GEM_BLOCK", 1, 0))));
+        details = new RecipeBookDetails(more, game.prices(), details.costs(), settings, game.session().values(),
+                match -> false);
+        var sacks = game.session().values().publish(SackStock.STOCK);
+        sacks.set(new SackStock(List.of(new SackStock.Entry("Gem", Optional.of("GEM"), 59, true, 0))));
+        var keys = List.of("BLADE");
+        assertTrue(RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT).isEmpty());
+        var row = RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT, true).get("BLADE");
+        assertEquals(3, row.times(), "19 gems each");
+        assertEquals("First 6\u00D7 " + ShoppingListBook.name(game.prices(), "GEM_BLOCK"), row.lore().getLast());
+        sacks.set(new SackStock(List.of(new SackStock.Entry("Gem", Optional.of("GEM"), 18, true, 0))));
+        assertTrue(RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT, true).isEmpty(), "the last gem is missing");
+    }
 }

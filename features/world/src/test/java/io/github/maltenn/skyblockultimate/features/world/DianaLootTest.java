@@ -471,4 +471,14 @@ class DianaLootTest {
         game.warp("mini2", "mining_3", "Apple", "00000000-0000-0000-0000-000000000001");
         assertEquals(1, drops.size());
     }
+
+    @Test
+    void theSumOverAllActivitiesGetsCoinsAtTheirPrice() {
+        dig();
+        pickup();
+        game.ticks(20);
+        var tracker = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class).tracker(DianaLoot.TRACKER);
+        assertEquals(500, tracker.total("value"));
+        assertEquals(value("profit"), Math.round(tracker.total("value")));
+    }
 }

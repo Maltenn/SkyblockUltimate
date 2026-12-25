@@ -6,7 +6,13 @@ import io.github.maltenn.skyblockultimate.features.everyday.profile.SkillReaders
 
 record ProfileSheet(int v, String key, String name, String mode, long seen, Map<String, Row> rows,
                     Map<String, Skill> skills, long worth, long sackTotal) {
-    enum Page { OVERVIEW, SKILLS, COMBAT, GEAR, WARDROBE, INVENTORY, SACKS, PROFILES, NETWORTH }
+    enum Page { OVERVIEW, SKILLS, COMBAT, GEAR, WARDROBE, INVENTORY, SACKS, PROFILES, NETWORTH, MUSEUM, BESTIARY, GARDEN, MINIONS;
+
+        /** Its tab: the first nine along the top, the rest beside Close. */
+        int slot() { return ordinal() < 9 ? ordinal() : List.of(46, 47, 51, 52).get(ordinal() - 9); }
+
+        static Optional<Page> at(int slot) { return Arrays.stream(values()).filter(p -> p.slot() == slot).findFirst(); }
+    }
 
     record Row(Page page, String name, String icon, int count, List<String> lore, long worth,
                long seen, String source) {
@@ -23,6 +29,7 @@ record ProfileSheet(int v, String key, String name, String mode, long seen, Map<
         private boolean small() {
             return switch (page) {
                 case OVERVIEW, COMBAT, SKILLS -> true;
+                case MUSEUM, BESTIARY, GARDEN, MINIONS -> lore.size() < 2;
                 case GEAR -> count == 1 && lore.isEmpty() && worth == 0;
                 default -> false;
             };
@@ -58,6 +65,8 @@ record ProfileSheet(int v, String key, String name, String mode, long seen, Map<
         rows.forEach((id, row) -> {
             switch (row.page) {
                 case OVERVIEW, COMBAT, SKILLS -> small.put(id, row);
+                case MUSEUM, BESTIARY, GARDEN, MINIONS -> small.put(id, row.small() ? row : new Row(row.page, row.name, row.icon, 1,
+                        row.lore.subList(0, 1), 0, row.seen, row.source));
                 case GEAR -> small.put(id, new Row(row.page, row.name, row.icon, 1, List.of(), 0, row.seen, row.source));
                 default -> { }
             }

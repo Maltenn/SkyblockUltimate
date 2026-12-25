@@ -418,6 +418,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Wilted Berberis](combat-fishing.md#wilted-berberis-worldrift_berberis) | Bush marks, learned routes, session rate and donkey sounds | `world.rift_berberis.enabled`, `.marker`, `.order`, `.order_alert`, `.mute_sounds`, `.hide_particles`, `.hud`, `.tracker` |
 | [Timite mining](combat-fishing.md#timite-mining-worldrift_timite) | Time Gun cues, expiry and mining totals | `world.rift_timite.enabled`, `.hud`, `.countdown`, `.target`, `.expiry`, `.warn`, `.range`, `.own_tool`, `.highlite_line`, `.forget` |
 | [Punchcard and Craft Room](combat-fishing.md#punchcard-and-craft-room-worldrift_crafting) | Punches, time gained, names left and mirrored hit spots | `world.rift_crafting.enabled`, `.card`, `.left_here`, `.full_line`, `.craft_room`, `.craft_names`, `.craft_health`, `.hide_players` |
+| [Splatter hearts](combat-fishing.md#splatter-hearts-worldrift_hearts) | Hearts in Stillgore Château, in clear sight | `world.rift_hearts.enabled` (on), `.range` (24 blocks, 8–32) |
 | [Motes orbs](combat-fishing.md#motes-orbs-worldrift_orbs) | Flying orbs in clear sight | `world.rift_orbs.enabled` (on), `.range` (32 blocks, 8–48), `.size` (1 block, 0.5–2), `.label` (on), `.filled` (off), `.hide_particles` (off, marked orbs only) |
 | [Motes](combat-fishing.md#rift-motes-474) | Balance, visit earnings and rate, spending, sources, inventory and sell bonus | `world.rift_motes` with `.tooltip`, `.stack_total`, `.menu_panel`, `.menu_rows`, `.hud`, `.summary`, `.learn_bonus` and `.bonus_percent` |
 | [Beacon](everyday.md#island-beacon-408) | Island power remaining, boosted stat and empty status | `everyday.beacon` with `hud`, `show_stat`, `warn_hours`, `low_alert`, `empty_alert`, `empty_remind`, `title`, `sound`, `chat` |
@@ -553,7 +554,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Moby-Duck and Salts](combat-fishing.md#moby-duck-and-salts-573-fishingmoby_duck) | Moby-Duck evolution in the slot, bar and tooltip, plus an evolved alert | `fishing.moby_duck.enabled`, `.slot`, `.bar`, `.tooltip`, `.evolved_alert` |
 | [Charge bottles](combat-fishing.md#charge-bottles-600-fishingcharge_bottle) | Thunder, Storm and Hurricane charge, full alert and fishing reminder | `fishing.charge_bottle.enabled`, `.slot`, `.bar`, `.tooltip`, `.full_alert`, `.reminder`, `.reminder_minutes` |
 | [Rod parts](combat-fishing.md#rod-parts-612-fishingrod_parts) | Rod labels, compact part lore and Expertise kills | `fishing.rod_parts.enabled`, `.slot`, `.compact`, `.expertise` |
-| [Junk books](combat-fishing.md#junk-books-616-fishingjunk_books) | Mark listed or cheap books and explain the price | `fishing.junk_books.enabled`, `.names`, `.keep`, `.max_value`, `.menus`, `.inventory`, `.hotbar`, `.level`, `.tooltip` |
+| [Junk books](combat-fishing.md#junk-books-616-fishingjunk_books) | Mark listed or cheap books and explain the price | `fishing.junk_books.enabled`, `.while_fishing` (off), `.names`, `.keep`, `.max_value`, `.menus`, `.inventory`, `.hotbar`, `.level`, `.tooltip` |
 | [Thunder Sparks](combat-fishing.md#thunder-sparks-633-fishingthunder_sparks) | Highlight sparks and estimate pickups on Crimson Isle | `fishing.thunder_sparks.enabled`, `.color`, `.labels`, `.label_range`, `.pickup_range`, `.alert`, `.sound`, `.textures` |
 | [Short catch lines with Double Hook merged](combat-fishing.md#short-catch-lines-578-fishingcompact_catch) | Rarity colours, optional rare sentences and originals on hover | `fishing.compact_catch.enabled`, `.double_hook`, `.shorten`, `.keep_rare`, `.hover` |
 | [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) | Double Hook, treasure, Great+ and Outstanding streaks, sharks per Fishing Festival | `fishing.records.enabled`, `.hud`, `.alert`, `.sound`, `.chat`, `.min_alert`, `.festival_summary` |
@@ -1600,6 +1601,8 @@ Wilted Berberis supplies `world.berberis_active` (Boolean), `world.berberis_gath
 (positive Long), `world.berberis_per_hour` (measured Double), `world.berberis_target`
 (one-based Long), `world.berberis_spots` (Long) and `world.berberis_distance`
 (Double, metres, updates on changes of at least 0.5 m).
+
+Splatter hearts supplies `world.rift_hearts_visible`, cleared when none is in sight.
 
 The Motes orbs feature supplies `world.rift_orbs_visible` (whole count) and
 `world.rift_orb_nearest` (decimal blocks). Both clear when none are in sight.

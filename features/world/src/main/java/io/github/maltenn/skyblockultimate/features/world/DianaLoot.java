@@ -279,9 +279,19 @@ public final class DianaLoot implements Feature {
         if (amount <= 0) return;
         activity(true);
         for (var book : books()) book.coins(amount, kind.equals("crown"));
+        if (!kind.equals("crown") || settings.get(CROWN)) earned(amount);
         save();
         triggers.fire(Id.of(OUTPUT + "coins"), Map.of("coins", amount, "kind", kind));
         goal();
+    }
+
+    /** At the price of the moment, for the sum over all activities. The books are priced anew every time. */
+    private void earned(String id, long count) {
+        price(id).ifPresent(each -> earned(Math.round(each * count)));
+    }
+
+    private void earned(long coins) {
+        if (coins != 0) tracker.count("value", coins);
     }
 
     private void drop(String id, long count, boolean shared, String source) { drop(id, count, shared, source, false); }
@@ -299,6 +309,7 @@ public final class DianaLoot implements Feature {
         if (shared && !settings.get(LOOT_SHARE)) return;
         activity(true);
         for (var book : books()) book.add(id, count, shared);
+        earned(id, count);
         if (source.equals("chat") && !doubled) window.booked(id, count, shared, now);
         lastId = id;
         lastCount = count;
@@ -328,6 +339,7 @@ public final class DianaLoot implements Feature {
             if (doubled) book.add(id, count, drop.shared());
             else book.remove(id, count, drop.shared());
         }
+        earned(id, doubled ? count : -count);
         save();
         gambled(id, count, doubled ? "doubled" : "deleted");
         if (doubled) goal();

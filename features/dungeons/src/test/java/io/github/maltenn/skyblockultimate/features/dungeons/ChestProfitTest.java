@@ -4,7 +4,9 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.ChestProfit.*
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -267,5 +269,92 @@ class ChestProfitTest {
         settings.set(PRICE, "sell");
         assertFalse(panel().contains("NPC"));
         assertEquals(140L, values.get(BEST_PROFIT).orElseThrow());
+    }
+
+    private double claimed(String counter) {
+        return game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(ChestClaims.TRACKER).total(counter);
+    }
+
+    private void gold() {
+        page("Gold Chest", item(1, "Wither Essence x8"), item(2, "Open Reward Chest", "FREE"), item(3, "Reroll Chest"));
+        panel();
+    }
+
+    @Test
+    void aBookInChatNamesItsEnchantment() {
+        game.prices().bazaar("ENCHANTMENT_GIANT_KILLER_7", 1000, 900);
+        run("");
+        page("Gold Chest", new SlotItem(1, "minecraft:enchanted_book",
+                "{\"id\":\"ENCHANTED_BOOK\",\"enchantments\":{\"giant_killer\":7}}", 1, GameText.of("Enchanted Book"),
+                List.of(GameText.of("Giant Killer VII"))), item(2, "Open Reward Chest", "FREE"), item(3, "Reroll Chest"));
+        var book = io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.parseJson(
+                        "{\"id\":\"ENCHANTED_BOOK\",\"enchantments\":{\"giant_killer\":7}}"), "Enchanted Book", List.of(), 1).orElseThrow();
+        game.services().menuPanels().update(new MenuContents(state.menu(), List.of(book)), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()));
+        game.accept(new Facts.Chat(GameText.of("    Enchanted Book (Giant Killer VII)"), false));
+        assertEquals(1, claimed("opened"));
+    }
+
+    @Test
+    void anOpenedChestCountsOnce() {
+        game.prices().lowestBin("A", 100);
+        run("");
+        gold();
+        assertEquals(0, claimed("opened"), "looking is not opening");
+        game.accept(new Facts.Chat(GameText.of("    Oak Log"), false));
+        assertEquals(0, claimed("opened"));
+        game.accept(new Facts.Chat(GameText.of("    Wither Essence x8"), false));
+        assertEquals(1, claimed("opened"));
+        assertEquals(40, claimed("profit"));
+        run("Already opened!");
+        assertEquals(1, claimed("opened"), "the list says the same once more");
+    }
+
+    @Test
+    void oneFeatherIsPaidOncePerRun() {
+        game.prices().lowestBin("A", 100).bazaar("KISMET_FEATHER", 20, 20);
+        run("");
+        // The game says so on every chest of the run.
+        for (String tier : List.of("Gold", "Wood")) {
+            page(tier + " Chest", item(1, "Wither Essence x8"), item(2, "Open Reward Chest", "FREE"),
+                    item(3, "Reroll Chest", "You already rerolled a chest!"));
+            panel();
+            game.accept(new Facts.Chat(GameText.of("    Wither Essence x8"), false));
+        }
+        assertEquals(2, claimed("opened"));
+        assertEquals(60, claimed("profit"), "40 for each chest, 20 for the one feather");
+    }
+
+    @Test
+    void aChestOpenedBeforeWeLookedIsNotCounted() {
+        game.prices().lowestBin("A", 100);
+        run("Already opened!");
+        assertEquals(0, claimed("opened"));
+        page("Croesus", item(11, "The Catacombs", "Floor V"));
+        run("");
+        run("Already opened!");
+        assertEquals(1, claimed("opened"));
+        assertEquals(140, claimed("profit"));
+    }
+
+    @Test
+    void countsYourFeathers() {
+        Runnable open = () -> page("Gold Chest", item(1, "Wither Essence x8"), item(31, "Open Reward Chest", "FREE"),
+                item(32, "Reroll Chest"));
+        run("");
+        settings.set(REROLL_BELOW, 100L);
+        open.run();
+        assertFalse(panel().contains("Kismet"), "the inventory was not read yet");
+        game.kernel().events().post(new InventorySnapshot(Map.of()));
+        assertTrue(panel().contains("Kismet Feathers0"), panel());
+        assertEquals("0", decoration(state.menu().orElseThrow(), 32).orElseThrow().text().orElseThrow());
+        var sacks = values.publish(SackStock.STOCK);
+        sacks.set(new SackStock(List.of(new SackStock.Entry("Kismet Feather", Optional.of("KISMET_FEATHER"), 3, true, 0))));
+        assertTrue(panel().contains("Kismet Feathers3"), panel());
+        settings.set(FEATHERS, false);
+        assertTrue(decoration(state.menu().orElseThrow(), 32).isEmpty());
+        assertFalse(panel().contains("Feathers"));
     }
 }

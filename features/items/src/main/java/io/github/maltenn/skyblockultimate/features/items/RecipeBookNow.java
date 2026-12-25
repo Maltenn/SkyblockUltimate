@@ -16,7 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** What the inventory and the sacks allow to craft right now, without crafting anything else first. */
+/** What the inventory and the sacks allow to craft right now, with the parts to craft first when asked for. */
 final class RecipeBookNow {
     enum Sort {
         PROFIT("Profit"), MINIONS("New minions"), NAME("Name");
@@ -29,13 +29,15 @@ final class RecipeBookNow {
     }
 
     /** @param profit over selling the materials, for all of them; NaN without a price */
-    record Row(Recipe recipe, long times, double profit, boolean newMinion, boolean npc) {
+    record Row(Recipe recipe, long times, double profit, boolean newMinion, boolean npc,
+               List<String> first) {
         List<String> lore() {
             var lore = new ArrayList<String>();
             if (newMinion) lore.add("New minion tier");
             lore.add(times + (times == 1 ? " craft" : " crafts"));
             if (Double.isNaN(profit)) lore.add("No price");
             else lore.add((profit < 0 ? "Loses " : "Profit ") + Format.coins(Math.abs(profit)) + (npc ? ", NPC prices" : ""));
+            lore.addAll(first);
             return lore;
         }
     }
@@ -44,6 +46,11 @@ final class RecipeBookNow {
 
     /** One row per item, its best recipe, in the order of the sort and then of the search. */
     static Map<String, Row> list(List<String> keys, RecipeBookDetails details, Sort sort) {
+        return list(keys, details, sort, false);
+    }
+
+    /** @param steps whether missing parts may be crafted first */
+    static Map<String, Row> list(List<String> keys, RecipeBookDetails details, Sort sort, boolean steps) {
         var prices = details.prices();
         boolean npc = prices.valuation() == Valuation.NPC;
         long tax = BazaarTax.points(details.values());
@@ -55,24 +62,34 @@ final class RecipeBookNow {
             locked = CraftPlanBook.decode(details.trackers().tracker(Id.of("items.supercraft_presets"))::label).locked();
             crafted = tiers(new MinionBook(details.trackers().tracker(Id.of("items.minion_helper"))).crafted());
         }
+        var search = steps ? new RecipeSteps(details.recipes(), stock::get, locked) : null;
         var rows = new ArrayList<Map.Entry<String, Row>>();
         for (String key : keys) {
             Row best = null;
             for (var recipe : details.recipes().producing(key)) {
                 if (recipe.kind() != RecipeKind.CRAFTING || recipe.inputs().isEmpty()) continue;
-                var parts = new LinkedHashMap<String, Long>();
-                for (var input : recipe.inputs()) parts.merge(input.key(), input.count(), Long::sum);
-                long times = recipe.coins() == 0 ? Long.MAX_VALUE : purse / recipe.coins();
+                var parts = RecipeSteps.parts(recipe);
+                long paid = recipe.coins() == 0 ? Long.MAX_VALUE : purse / recipe.coins();
+                long times = paid;
                 for (var part : parts.entrySet()) {
                     if (times == 0) break;
                     times = Math.min(times, stock.get(part.getKey()) / part.getValue());
+                }
+                long worth = times;
+                List<String> first = List.of();
+                var plan = search == null ? null : search.most(recipe, paid);
+                if (plan != null && plan.times() > times) {
+                    times = plan.times();
+                    parts = new LinkedHashMap<>(plan.used());
+                    worth = 1;
+                    first = RecipeSteps.lines(plan, part -> ShoppingListBook.name(prices, part));
                 }
                 if (times == 0) continue;
                 var out = recipe.outputs().getFirst();
                 double sale = CraftValue.best(prices, tax, key, (double) times * out.count());
                 double profit = sale <= 0 ? Double.NaN
-                        : sale - CraftValue.materials(prices, tax, parts, times) - (double) recipe.coins() * times;
-                var row = new Row(recipe, times, profit, crafted != null && fresh(key, crafted), npc);
+                        : sale - CraftValue.materials(prices, tax, parts, worth) - (double) recipe.coins() * times;
+                var row = new Row(recipe, times, profit, crafted != null && fresh(key, crafted), npc, first);
                 if (best == null || worth(row) > worth(best)) best = row;
             }
             if (best != null && !locked.contains(key.toUpperCase(Locale.ROOT))) rows.add(Map.entry(key, best));

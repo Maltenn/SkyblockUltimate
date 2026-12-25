@@ -215,7 +215,7 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
         }
     }
 
-    private static ColorRef tint(DungeonClass cls) {
+    static ColorRef tint(DungeonClass cls) {
         return cls == null ? Tone.NEUTRAL.text() : ColorRef.rgb(cls.tint & 0xffffff);
     }
 

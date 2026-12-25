@@ -224,4 +224,18 @@ class CropMilestonesTest {
         profile(1);
         assertEquals(36_655, tracker.total("Wheat.rate"), 1);
     }
+
+    @Test
+    void aCountFromBeforeTheTierWasSavedGetsItsTier() {
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini70CE", "SKYBLOCK", null, "garden", null));
+        profile(2);
+        var tracker = harness.kernel().services().get(Trackers.class).tracker(Id.of("garden.milestones"));
+        tracker.add("Wheat", MilestoneTable.CROPS.get("Wheat").total(12) + 1);
+        harness.accept(new Facts.Connection(true));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini71CE", "SKYBLOCK", null, "garden", null));
+        profile(2);
+        assertEquals(13, tracker.total("Wheat.tier"), 0);
+    }
 }
