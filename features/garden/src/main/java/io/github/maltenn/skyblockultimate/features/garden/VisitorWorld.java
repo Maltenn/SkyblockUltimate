@@ -85,6 +85,7 @@ public final class VisitorWorld implements Feature {
         rare = context.own(values.publish(RARE));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
+        shapes.living();
         var id = context.featureId();
         hider = context.own(context.service(NameTagText.class).add(id, tag -> clickIds.contains(tag.entityId())
                 ? Optional.of(NameTagText.Edit.hide()) : Optional.empty()));

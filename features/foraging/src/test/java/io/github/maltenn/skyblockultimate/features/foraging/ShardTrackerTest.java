@@ -367,4 +367,24 @@ class ShardTrackerTest {
         tracker.resetSession();
         assertEquals(0L, get(ITEM_COUNT));
     }
+
+    @Test void aPauseOfTheTrackersStopsTheCountButNotTheNews() {
+        var trackers = game.kernel().services().get(Trackers.class);
+        chat(HUNT);
+        long coins = get(COINS);
+        trackers.setPaused(true);
+        now = now.plusSeconds(5);
+        chat(HUNT);
+        chat(FISH);
+        assertEquals(2, get(SESSION));
+        assertEquals(coins, get(COINS));
+        assertEquals(2, tracker.total("all"));
+        assertEquals(3, gains.size(), "the lists that follow a hunt still hear of it");
+        assertEquals(10_000L, gains.getLast().get("value"));
+        trackers.setPaused(false);
+        now = now.plusSeconds(5);
+        chat(HUNT);
+        assertEquals(4, get(SESSION));
+        assertEquals(4, tracker.total("all"));
+    }
 }

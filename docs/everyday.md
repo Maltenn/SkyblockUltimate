@@ -352,6 +352,7 @@ by a few ticks. No aiming, attacks, clicks, box pricing or profit tracking.
 
 One key (Controls, unbound) or `/sbu tracker pause` stops every tracker that counts time and gains, and the same again
 goes on. A small card says "Trackers Paused" for as long as it lasts. It survives a warp, not a restart of the game.
+Lists of what you own or found (critters, Safari runs, collections) go on, also while hunting coins and shards stand still.
 
 - **It stops:** coins, skill XP, my profit lists, slayer kills and profit, Zealots, Ghosts, powder, commissions, gemstones,
   wood, pest profit, Rift Motes, and fishing profit with its costs. Neither the session, the day nor the total moves.
