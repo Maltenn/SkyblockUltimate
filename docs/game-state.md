@@ -3090,7 +3090,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `chat.combat.arachne_down` | SkyHanni ArachneChatMessageHider.kt | OBSERVED | matched | Retained and tested |
 | `sidebar.combat.slayer_fight` | SkyHanni SlayerApi.kt | OBSERVED | fixed | Use one keyed pattern for the text check |
 | `sidebar.combat.slayer_quest` | SkyHanni SlayerApi.kt | OBSERVED | fixed | Use one keyed pattern for the text check |
-| `sidebar.combat.slayer_boss` | SkyHanni SlayerType.kt, Skyblocker SlayerType.java | OBSERVED | fixed | Map Atoned Horror, Conjoined Brood and Bloodfiend to existing quests |
+| `sidebar.combat.slayer_boss` | SkyHanni SlayerType.kt, Skyblocker SlayerType.java | OBSERVED | fixed | Map Atoned Horror, Conjoined Brood, Packmaster Soul and Bloodfiend to existing quests (the sidebar name of the tier V wolf is not recorded) |
 | `mob.combat.slayer_hits` | SkyHanni DamageIndicatorManager.kt | OBSERVED | fixed | Use one keyed pattern for the text check |
 | `mob.combat.player_candidate` | no reference | UNVERIFIED | no reference | Record `slayer_fight` |
 | `mob.combat.single_word` | no reference | UNVERIFIED | no reference | Record `slayer_fight` |
@@ -3107,7 +3107,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `menu.combat.slayer_level_button` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `chat.combat.slayer_level` | Skyblocker SlayerManager.java | OBSERVED | matched | Retained and tested |
 | `chat.combat.slayer_level_up` | Skyblocker SlayerManager.java | OBSERVED | fixed | Require levels 1 to 9 |
-| `menu.combat.slayer_boss` | SkyHanni SlayerType.kt, Skyblocker SlayerType.java | OBSERVED | fixed | Map Atoned Horror, Conjoined Brood and Bloodfiend to existing quests |
+| `menu.combat.slayer_boss` | SkyHanni SlayerType.kt, Skyblocker SlayerType.java | OBSERVED | fixed | Map Atoned Horror, Conjoined Brood, Packmaster Soul and Bloodfiend to existing quests |
 | `menu.combat.slayer_level_progress` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `menu.combat.slayer_level_maxed` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `menu.combat.slayer_tier_reward` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
@@ -3118,8 +3118,11 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `chat.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Scale fractional k/M values |
 | `menu.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | matched | Retained and tested |
 | `menu.combat.slayer_rng_selected` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Allow decoration while excluding NOT SELECTED |
-| `menu.combat.slayer_rng_progress` | SkyHanni TestCopyRngMeterValues.kt | OBSERVED | fixed | Scale fractional k/M values |
+| `menu.combat.slayer_rng_progress` | SkyHanni TestCopyRngMeterValues.kt | OBSERVED | fixed | Scale fractional k/M values. The selected drop has its amounts under `Progress: 10.5%` (`menu.combat.slayer_rng_percent`) |
 | `menu.combat.slayer_rng_none` | SkyHanni RngMeterInventory.kt | OBSERVED | fixed 2026-12-21 | Contains-style match on the no-drop-selected line |
+| `chat.combat.slayer_rng_changed` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | added | `You set your Revenant Horror RNG Meter to drop Matcha Dye!` ends the reminder for an empty meter |
+| `menu.combat.slayer_rng_chosen` | Our 2026-12-17 recording | OBSERVED | added | `Selected Drop`, the line above the drop on that button |
+| `menu.combat.slayer_rng_nothing` | no reference | UNVERIFIED | no reference | `None` in place of the drop. Record `slayer_start` |
 | `chat.combat.slayer_started` | SkyHanni SlayerApi.kt | OBSERVED | matched | Retained and tested |
 | `chat.combat.slayer_boss_slain` | Skyblocker SlayerManager.java | OBSERVED | matched | Retained and tested |
 | `chat.combat.slayer_failed` | SkyHanni SlayerApi.kt | OBSERVED | matched | Retained and tested |
@@ -3453,6 +3456,7 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | --- | --- | --- |
 | `mob.combat.slayer_line_mob` | observed | SkyHanni HideMobNames.kt (slayer.hidemobname) · `Crypt Ghoul` |
 | `mob.combat.sven_pup` | observed | Skyblocker EntityRenderDispatcherMixin.java (hideSvenPupNametag) · `Sven Pup` |
+| `mob.combat.sven_pups` | unverified | `Sven Pup`, `Alpha Chief Pup`, `Alpha Pup` · no reference for the tags since 0.28, the names follow the boss menu · Record `sven` |
 | `sidebar.combat.slayer_area` | observed | SkyHanni SlayerApi.kt (checkTypeForCurrentArea) · `Graveyard` (sidebar spellings on the `slayer_wrong` playtest step) |
 | `menu.combat.slayer_not_spawnable` | observed | SkyHanni BlockNotSpawnable.kt (slayer.notspawnable) · `Doesn't exist here!` |
 

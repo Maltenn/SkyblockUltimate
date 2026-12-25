@@ -17,7 +17,7 @@ final class FightPatterns {
     /** Source: SkyHanni SlayerType.kt, Skyblocker SlayerType.java; OBSERVED */
     static final TextPattern BOSS_LINE = TextPattern.of("sidebar.combat.slayer_boss",
             "(?<boss>[A-Za-z' ]+?) (?<tier>[IVX]+)", "Revenant Horror V", "Voidgloom Seraph II",
-            "Atoned Horror V", "Conjoined Brood V", "Bloodfiend IV", "Riftstalker Bloodfiend V",
+            "Atoned Horror V", "Conjoined Brood V", "Packmaster Soul V", "Sven Packmaster V", "Bloodfiend IV", "Riftstalker Bloodfiend V",
             "Tarantula Broodfather IV", "Inferno Demonlord IV");
     /** Source: SkyHanni DamageIndicatorManager.kt; OBSERVED */
     static final TextPattern HITS = TextPattern.of("mob.combat.slayer_hits",

@@ -2314,6 +2314,10 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
   shows while the HUD details key (Left Alt) is held and in the editor. It fades after 10 s
   without quest progress, a kill, a new quest, a boss hit or a drop (design-system.md, "When active").
 - A title and a warning sound when the boss spawns (setting `combat.slayer.spawn_alert`).
+- **Tier V wolf** (Hypixel 0.28): the Packmaster Soul counts as Sven tier V everywhere: quest,
+  minibosses (Follower Soul, Primal Soul), 100,000 coins, 1,500 XP, kill records and the collection
+  log. The menu suggests a tier V only from that line's level 7. Which name the sidebar shows is not
+  recorded, so both are read.
 - Values for your own widgets and rules: `slayer.boss`, `slayer.progress`, `slayer.bosses_session`,
   `slayer.bosses_per_hour`, `slayer.average_seconds`. Triggers: `slayer.boss_spawned` (field `boss`)
   and `slayer.boss_slain` (fields `boss`, `seconds`). Kill counts are kept per profile (tracker
@@ -2593,6 +2597,20 @@ reads early enough to warn.
 
 **Not done yet.** Advance predictions, TNT circles (no TNT entity read), a TNT-safe spot,
 tier III/IV Enrage, other players’ bosses and party messages.
+
+#### Sven's pups (`combat.sven_pups`)
+
+On a tier I to IV Wolf quest in the Hub or The Park, the Slayer card shows **Pups 3 · boss resists 75%**
+while your boss's pups live. Since Hypixel 0.28 the boss can be hurt during the call: its menu says each
+pup gives it 25% damage resistance, so this is no "invulnerable" warning. When the last pup has been gone
+for a second and your boss is still there, one small line says **Pups dead · hit the boss** (`alert`, on).
+Tier V has no pups. Other players' pups never count: the owner line decides, else the nearest Sven within
+12 blocks at first sight.
+
+Values `slayer.sven_pups` and `slayer.sven_resistance`, trigger `slayer.sven_pups_dead`.
+
+**Not verified yet.** The pups' name tag since 0.28: we read Sven Pup, Alpha Chief Pup and Alpha Pup, and
+show nothing for any other. Also open: whether they carry an owner line, and how far from the boss they appear.
 
 #### Tarantula Broodfather (`combat.tarantula`)
 
@@ -3733,6 +3751,12 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
     `slayer.rng.drop` and `slayer.rng.xp`. A small line and a trigger fire once
     on reaching 90% (`slayer.rng.near`) and full (`slayer.rng.full`, with a soft bell), with fields `type`, `drop`, `percent`.
     Jumping straight to full gives only the full alert.
+  - The selected drop is also read from the RNG Meter button in Maddox's menus, so opening the meter itself
+    is not needed. Other bosses' meters are remembered without bringing their rows up.
+  - **No drop selected** (`rng_empty`, on): after a boss, one line such as "No RNG drop selected · Zombie",
+    once a day per boss type, and only when a menu has shown that nothing is selected. An unknown selection
+    stays silent. The memory survives warps and restarts, and a selection ends it. Trigger `slayer.rng.empty`
+    (`type`). `rng_hide_chat` (off) hides the stored XP line while the card shows that meter.
 - **Miniboss alert and highlight (#293, `combat.slayer_minibosses`)** checks your current slayer
   and tier. Tiers I and II and all Riftstalker quests stay quiet. Your spawn message gives a
   small line and ping even without a visible mob (`title` makes it a banner, off). The nearest matching body first seen within three
@@ -3762,6 +3786,14 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
   `action`) and `slayer.blaze_wrong_hit` (`attunement`, `dagger`). A change that needs
   attention pings once (`sound` on, `title` off). Optional `hide_chat` hides both warnings
   without losing events. All readings await a live capture.
+  - `box` (on) colours the box around your Demonlord by the attunement it needs (Ashen light grey, Auric
+    yellow, Spirit white, Crystal aqua) and boxes your own demons the same way. A light fill means the
+    dagger in your hand already matches. Immunity goes back to the normal boss box, and an immune demon
+    has none. It is the same single box as `combat.boss_highlight`, whose switch still turns the boss's
+    box off. Never through walls.
+  - A demon is yours when its `Spawned by` line says so. Without that line, the nearest Demonlord within
+    8 blocks at first sight decides, remembered for the fight. A demon no Demonlord of yours was near
+    stays unmarked, and the card and its alerts do not follow it either. Whether demons carry an owner line is not recorded.
 - **Time to kill**: your damage per second on the boss over the last 5 s (from its shown health;
   healing or a new phase starts over) and the seconds left at that rate, shown as `~8s` after the
   health. Values `slayer.boss_dps`, `slayer.boss_time_to_kill`.
@@ -7734,7 +7766,8 @@ Signs to new areas: whether they stand well on Galatea (28 areas close together)
   warnings and `Attuned:` lore before and after a flip. Check when `HELD_ITEM` refreshes.
   Verify the Firedust line (`FIREDUST_DAGGER`, `BURSTFIRE_DAGGER`, `HEARTFIRE_DAGGER`)
   and Twilight line (`MAWDUST_DAGGER`, `BURSTMAW_DAGGER`, `HEARTMAW_DAGGER`) IDs.
-- **RNG recording.** Record a boss menu with and without a selected drop, then a kill
+- **RNG recording.** The menus with a selected drop are recorded (2026-12-17). Still open is the RNG Meter
+  button with nothing selected: without words that say so we treat it as unknown and stay silent. Record that, a kill
   and a reset. Check `menu.combat.slayer_rng` (boss title), its `_selected`, `_progress` and
   `_none` lore keys (`SELECTED`, `Slayer XP: 0/7,977`, explicit no-selection message) and
   `chat.combat.slayer_rng` (`RNG Meter - 500 Stored XP`). Chat uses the sidebar boss, including

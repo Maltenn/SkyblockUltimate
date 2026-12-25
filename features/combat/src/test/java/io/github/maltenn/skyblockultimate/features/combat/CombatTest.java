@@ -518,6 +518,12 @@ class CombatTest {
         assertEquals(Optional.of("1,500/2,000,000 XP"), values.get(SlayerRng.XP));
         harness.accept(sidebar("Slayer Quest", "Conjoined Brood V"));
         assertEquals(Optional.of("Tarantula Broodfather V"), values.get(SlayerTracker.BOSS));
+        // The sidebar's name for the tier V wolf has not been recorded: both spellings are one quest.
+        for (String name : List.of("Packmaster Soul V", "Sven Packmaster V")) {
+            harness.accept(sidebar("Slayer Quest", name));
+            assertEquals(Optional.of("Sven Packmaster V"), values.get(SlayerTracker.BOSS));
+        }
+        assertEquals(java.util.OptionalLong.of(100_000), SlayerProfit.questCost("Sven Packmaster V"));
         harness.accept(sidebar("Slayer Quest", "Bloodfiend IV"));
         assertEquals(Optional.of("Riftstalker Bloodfiend IV"), values.get(SlayerTracker.BOSS));
     }

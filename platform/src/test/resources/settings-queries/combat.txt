@@ -14,8 +14,10 @@ exe wai zee > combat.atoms
 combine exes with charminizer > combat.atoms
 bestiary next tier > combat.bestiary
 how many kills until bestiary maxed > combat.bestiary
+no rng meter drop selected > combat.slayer
 which dagger for blaze slayer > combat.blaze_daggers
 hellion shield > combat.blaze_daggers
+box around blaze slayer demons > combat.blaze_daggers
 blaze slayer pillar > combat.blaze_fire
 fire pits demonlord > combat.blaze_fire
 box around my slayer boss > combat.boss_highlight
@@ -141,6 +143,7 @@ necromancer summons health > combat.summons
 souls on the ground reaper scythe > combat.summons
 superior dragon alert > combat.superior_dragon
 which dragon spawned > combat.superior_dragon
+wolf slayer pups > combat.sven_pups
 spider slayer egg sacs > combat.tarantula
 tara boss invulnerable > combat.tarantula
 trevor trapper animal > combat.trevor

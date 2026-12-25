@@ -37,7 +37,8 @@ class MinibossRosterTest {
                 "Atoned Champion", "Atoned Revenant");
         check(all, SlayerKind.TARANTULA, "Tarantula Vermin", "Tarantula Beast", "Mutant Tarantula",
                 "Primordial Jockey", "Primordial Viscount");
-        check(all, SlayerKind.SVEN, "Pack Enforcer", "Sven Follower", "Sven Alpha");
+        check(all, SlayerKind.SVEN, "Pack Enforcer", "Sven Follower", "Sven Alpha",
+                "Follower Soul", "Primal Soul");
         check(all, SlayerKind.VOIDGLOOM, "Voidling Devotee", "Voidling Radical", "Voidcrazed Maniac");
         check(all, SlayerKind.INFERNO, "Flare Demon", "Kindleheart Demon", "Burningsoul Demon");
         check(all, SlayerKind.RIFTSTALKER);

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,6 +34,14 @@ class SlayerLevelsTest {
         assertEquals(SlayerLevels.WOLF, SlayerLevels.fromWord("Wolf"));
         assertEquals(SlayerLevels.BLAZE, SlayerLevels.fromBoss("Inferno Demonlord"));
         assertNull(SlayerLevels.Tier.parse("Inferno Demonlord V"));
+        var soul = SlayerLevels.Tier.parse("Sven Packmaster V");
+        assertEquals(soul, SlayerLevels.Tier.parse("Packmaster Soul V"));
+        assertEquals(SlayerLevels.WOLF, soul.line());
+        assertEquals(1500, soul.base());
+        assertEquals(100_000, soul.cost());
+        assertFalse(SlayerLevels.WOLF.opens(5, 6));
+        assertTrue(SlayerLevels.WOLF.opens(5, 7));
+        assertTrue(SlayerLevels.VAMPIRE.opens(5, 1));
         assertEquals(1500, SlayerLevels.Tier.parse("Sven Packmaster V").base());
         assertEquals(SlayerLevels.WOLF, SlayerLevels.fromBoss("Packmaster Soul"));
         assertNull(SlayerLevels.Tier.parse("Voidgloom Seraph V"));

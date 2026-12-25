@@ -2679,6 +2679,8 @@ slayer.rng.percent	RNG meter in %
 slayer.rng.xp	XP on the RNG meter
 slayer.spawn_eta_seconds	Time until the boss spawns
 slayer.spawn_percent	Quest progress in %
+slayer.sven_pups	Living pups of your Sven
+slayer.sven_resistance	Damage your Sven resists, in %
 slayer.tarantula_egg_sac_seconds	Time until an egg sac hatches
 slayer.tarantula_egg_sacs	Egg sacs near you
 slayer.tarantula_invulnerable	The Tarantula cannot be hurt
@@ -3963,10 +3965,12 @@ zealots.since_eye	Zealots since the last eye
 !slayer.revenant_boom_end	The Revenant's explosion ends
 !slayer.rewards_claimed	You claim your slayer rewards
 !slayer.rewards_unclaimed	Slayer rewards wait for you
+!slayer.rng.empty	A slayer RNG meter has no drop selected
 !slayer.rng.full	A slayer RNG meter is full
 !slayer.rng.near	A slayer RNG meter is almost full
 !slayer.sack_loot	Slayer loot goes into your sacks
 !slayer.spawn_soon	The slayer boss appears soon
+!slayer.sven_pups_dead	The pups of your Sven are dead
 !slayer.tarantula_conjoined	The Conjoined Brood spawns
 !slayer.tarantula_egg_sac	The Tarantula lays an egg sac
 !slayer.tarantula_invulnerable	The Tarantula cannot be hurt

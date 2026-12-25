@@ -57,13 +57,13 @@ public final class MobReader {
             "(?!﴾ +Livid +7M[❤\\x{e010}] *﴿$)(?<bracket>﴾ )?(?:\\[Lv(?<level>\\d{1,9})] +)?"
                     + "(?<icons>(?<skull>(?=[^\\p{L}\\p{N}]*☠))?(?:[^\\p{L}\\p{N}\\[\\s]+ )*)"
                     + "(?:a(?=Mage Outlawa ))?(?<name>[\\p{L}][^❤]*?)(?:(?<=Mage Outlaw)a)?"
-                    + "(?: ᛤ)?(?:(?:(?<=Horror|Broodfather|Packmaster|Seraph|Demonlord|Bloodfiend) (?<tier>[IV]+))?"
+                    + "(?: ᛤ)?(?:(?:(?<=Horror|Broodfather|Packmaster|Packmaster Soul|Seraph|Demonlord|Bloodfiend) (?<tier>[IV]+))?"
                     + " (?:[0-9]+ Hits?" + STATUS + "|█+|(?<health>[\\d.,]+[kKmMbB]?)(?:/(?<max>[\\d.,]+[kKmMbB]?))?"
                     + "[❤\\x{e000}-\\x{f8ff}]" + STATUS + "))?(?: ﴿)?",
             "[Lv90] Zombie 2,000/2,000❤", "☠ Voidgloom Seraph 15M❤", "[Lv1] Yeti 1.5M/2M❤", "Revenant Horror",
             "[Lv655] ☠ Voidgloom Seraph IV 94 Hits", "[Lv655] ☠ Voidgloom Seraph IV 143.2M/210M❤",
             "[Lv396] ☠ Tarantula Broodfather V 6.3M/10M❤", "[Lv377] ☠ Atoned Horror 4.1M/10M❤",
-            "[Lv396] ☠ Conjoined Brood 12.4M/20M❤", "Bloodfiend III 312/1,800❤ ҉",
+            "[Lv396] ☠ Conjoined Brood 12.4M/20M❤", "☠ Packmaster Soul 41.2M/60M❤", "Bloodfiend III 312/1,800❤ ҉",
             "Wither Husk 500M", "[Lv10] ⚓♃ Sea Guardian 4,250/5,000", "﴾ Storm ﴿",
             "﴾ [Lv200] aMage Outlawa 70M/70M ﴿", "﴾ [Lv500] Magma Boss █████████████████████████ ﴿",
             "﴾ [Lv200] Bladesoul 50M/50M ﴿", "﴾ [Lv300] Arachne 20,000/20,000 ﴿",

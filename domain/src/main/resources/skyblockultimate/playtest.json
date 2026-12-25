@@ -3766,13 +3766,14 @@
             "Go to Maddox (Hub tavern)",
             "Click Maddox, open RNG Meter",
             "Inspect locked tiers and level rewards",
-            "Check RNG lore with and without a drop selected",
+            "Reset the RNG drop and close Maddox, then pick one",
             "Call Maddox: answered, unanswered, poor reception",
             "Back, start any slayer quest"
           ],
           "judge": [
             "Slayer level/XP = Maddox menu",
             "RNG card = RNG Meter %",
+            "Meter says no drop is picked: one line after a boss",
             "Slayer card shows kills left on a Combat XP quest",
             "Check XP, tier cost and reward hints",
             "Check answer, failed call and reception text"
@@ -4392,6 +4393,9 @@
           ],
           "judge": [
             "Dagger advice matches attunement",
+            "Boss and demon boxes match the tag's colour",
+            "Box fills lightly once the dagger matches",
+            "Other players' demons stay unmarked",
             "Fire pillars warned in time",
             "Pillar hit count runs below 8, down to 1 hit"
           ],
@@ -4481,6 +4485,37 @@
           "enable": [
             "combat.tarantula",
             "combat.slayer"
+          ],
+          "optional": true
+        },
+        {
+          "id": "sven",
+          "title": "Sven Packmaster, tier V",
+          "where": "The Park, Wolf quest tier III to V",
+          "todo": [
+            "Fight a tier III or IV boss through its pups",
+            "Start a tier V quest, kill Follower and Primal Soul",
+            "Kill the boss, then open the Wolf boss menu"
+          ],
+          "judge": [
+            "Pups row counts your pups; note their name tag",
+            "A line says when the last pup is dead",
+            "Follower and Primal Soul are outlined as yours",
+            "The card names the tier V boss and its health",
+            "Profit takes off 100,000 coins for tier V",
+            "Kill time and level count under Sven"
+          ],
+          "features": [
+            "slayer-miniboss",
+            "slayer-profit",
+            "slayer-boss"
+          ],
+          "enable": [
+            "combat.slayer",
+            "combat.sven_pups",
+            "combat.slayer_minibosses",
+            "combat.slayer_profit",
+            "combat.slayer_best"
           ],
           "optional": true
         },

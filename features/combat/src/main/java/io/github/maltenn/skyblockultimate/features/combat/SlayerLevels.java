@@ -70,6 +70,11 @@ enum SlayerLevels {
         };
     }
 
+    /** Whether this Slayer level opens a tier: the fifth asks for level 7, except in the Rift. */
+    boolean opens(int tier, int level) {
+        return tier < 5 || this == VAMPIRE || level >= 7;
+    }
+
     int levelFor(long xp) {
         int level = 0;
         while (level < maxLevel() && xp >= thresholds[level + 1]) level++;
