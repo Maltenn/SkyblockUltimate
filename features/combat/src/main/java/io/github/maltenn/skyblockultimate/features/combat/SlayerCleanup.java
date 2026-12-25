@@ -61,6 +61,7 @@ public final class SlayerCleanup implements Feature {
     private SlayerCleanupTags selection;
     private Set<Integer> hidden = Set.of();
     private Set<String> filtered = Set.of();
+    private Vec3 around;
     private Map<String, Integer> gaps = Map.of();
     private Subscription quiet;
     private long last, count;
@@ -135,7 +136,7 @@ public final class SlayerCleanup implements Feature {
             selection = new SlayerCleanupTags(settings.get(OTHER_BOSSES), settings.get(SVEN_PUPS),
                     SlayerCleanupTags.names(settings.get(KEEP_NAMES)));
         }
-        if (force || !next.equals(scope)) {
+        if (force || next.near() || !next.equals(scope)) {
             filter(next.near() ? SlayerCleanupRules.particles(current, settings.get(ENDERMAN_PARTICLES),
                     settings.get(BLAZE_PARTICLES)) : Set.of());
         }
@@ -168,9 +169,13 @@ public final class SlayerCleanup implements Feature {
     }
 
     private void filter(Set<String> ids) {
-        if (filtered.equals(ids)) return;
+        var at = ids.isEmpty() ? null : state.position();
+        if (filtered.equals(ids) && (at == null || around != null && around.distanceTo(at) < 1)) return;
         filtered = ids;
-        limits.set(ids.isEmpty() ? Limits.NONE : new Limits(false, 0, 0, List.of(), 0, 0, false, ids, 100));
+        around = at;
+        // Only around your own boss: what burns at somebody else's stays.
+        limits.set(at == null ? Limits.NONE : Limits.of(RenderLimits.Local.particles(Set.of(
+                new RenderLimits.Spot(at, Math.min(32, settings.get(RADIUS) + 1), ids)))));
     }
 
     private void hide(Set<Integer> ids) {

@@ -29,6 +29,11 @@ final class SlayerCleanupState {
         }
     }
 
+    /** Where your boss was last seen, null without a fight. */
+    Vec3 position() {
+        return fight == null ? null : position;
+    }
+
     record Scope(SlayerLevels line, boolean near) {}
 
     Scope scope(String when, SlayerLevels quest, long now, long linger, Vec3 player, long radius) {

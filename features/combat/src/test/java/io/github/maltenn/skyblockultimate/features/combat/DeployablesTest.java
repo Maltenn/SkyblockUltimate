@@ -301,6 +301,12 @@ class DeployablesTest {
         advance(1);
         read(0, flare(7, SOS, 6, 0));
         assertEquals("SOS Flare 3m 0s", active());
+        var limits = game.services().renderLimits();
+        assertTrue(limits.current().local().particles().isEmpty());
+        game.kernel().settings().set(Deployables.HIDE_FLAMES, true);
+        assertEquals(java.util.Set.of("minecraft:flame"), limits.current().local().particles().iterator().next().types());
+        game.kernel().settings().set(Deployables.HIDE_FLAMES, false);
+        assertTrue(limits.current().local().particles().isEmpty());
         assertEquals("SOS Flare", values.get(Deployables.FLARE).orElseThrow());
         assertEquals(180L, values.get(Deployables.FLARE_SECONDS).orElseThrow());
         assertEquals(180L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
