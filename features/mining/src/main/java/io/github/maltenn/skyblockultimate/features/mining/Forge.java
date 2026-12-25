@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -43,6 +44,10 @@ import java.util.regex.Matcher;
  * {@code Refined Mithril: Ready}), {@code mining.forge_ready} (slots ready) and
  * {@code mining.forge_next} (seconds until the next one); fires {@code mining.forge_ready}
  * (field {@code item}). See MiningPatterns for tab syntax.
+ *
+ * <p>{@code mining.forge_warp} is {@code forge} while something is ready and the player is elsewhere, for a
+ * command key ({@code /sbu key set 1 warp {mining.forge_warp}}). In dungeons and Kuudra it is empty,
+ * so the key cannot end a run, and the alert waits.
  */
 @RegisterFeature(id = "mining.forge")
 public final class Forge implements Feature {
@@ -50,11 +55,15 @@ public final class Forge implements Feature {
     public static final ValueKey<Long> READY = ValueKey.of("mining.forge_ready", Long.class);
     public static final ValueKey<Long> NEXT = ValueKey.of("mining.forge_next", Long.class);
     public static final Setting<Boolean> READY_ALERT = Setting.toggle("mining.forge.ready_alert", true);
-    /** Saved slots, {@code slot|item|ready epoch second|alerted} joined by {@code ;}. Not shown in settings. */
+    /** The command named in the alert: Fred when he is a contact, the warp, or nothing. */
+    public static final Setting<String> GO = Setting.choice("mining.forge.go", "auto", "auto", "warp", "none");
+    public static final Setting<Long> REMIND = Setting.wholeNumber("mining.forge.remind_minutes", 0, 0, 240);
+    public static final ValueKey<String> WARP = ValueKey.of("mining.forge_warp", String.class);
+    /** Saved slots, {@code slot|item|ready epoch second|0, 1 alerted, 2 reminded too} joined by {@code ;}. Not shown in settings. */
     static final Setting<String> SAVED = Setting.text("mining.forge.saved", "");
 
     /** One busy slot. */
-    record Slot(String item, long readyAt, boolean alerted) {
+    record Slot(String item, long readyAt, boolean alerted, boolean reminded) {
     }
 
     /** After a warp the tab list can be read before the profile, whose saved slots say what was announced. */
@@ -75,6 +84,7 @@ public final class Forge implements Feature {
         ValuePublisher<String> text = context.own(values.publish(SLOTS));
         ValuePublisher<Long> ready = context.own(values.publish(READY));
         ValuePublisher<Long> next = context.own(values.publish(NEXT));
+        ValuePublisher<String> warp = context.own(values.publish(WARP));
         // Every profile has its own Forge. The setting only holds slots seen before the profile is known.
         Tracker tracker = context.service(Trackers.class).tracker(Id.of("mining.forge"));
         slots.clear();
@@ -104,12 +114,19 @@ public final class Forge implements Feature {
                 text.set("");
                 ready.set(0L);
                 next.clear();
+                warp.clear();
                 return;
             }
             long now = clock.instant().getEpochSecond();
             boolean changed = false;
             long finished = 0;
             long earliest = Long.MAX_VALUE;
+            boolean busy = CallKey.busy(values);
+            boolean there = values.get(SkyblockValues.AREA)
+                    .filter(area -> CallPatterns.FORGE.compiled().matcher(area.strip()).matches()).isPresent();
+            long remind = settings.get(REMIND) * 60;
+            List<String> news = new ArrayList<>();
+            List<String> left = new ArrayList<>();
             for (Map.Entry<Integer, Slot> e : slots.entrySet()) {
                 Slot slot = e.getValue();
                 if (slot.readyAt() > now) {
@@ -117,21 +134,35 @@ public final class Forge implements Feature {
                     continue;
                 }
                 finished++;
-                if (!slot.alerted() && (known || now >= quietUntil)) {
-                    e.setValue(new Slot(slot.item(), slot.readyAt(), true));
+                if (busy || !known && now < quietUntil) {
+                    continue;
+                }
+                if (!slot.alerted()) {
+                    // From now on, not from when it finished: the reminder must not follow right behind a late alert.
+                    e.setValue(new Slot(slot.item(), now, true, false));
                     changed = true;
                     triggers.fire(Id.of("mining.forge_ready"), Map.of("item", slot.item()));
-                    if (settings.get(READY_ALERT)) {
-                        alerts.notice("minecraft:furnace", slot.item() + " ready", 3);
-                        alerts.sound(Alerts.Sound.BELL);
-                    }
+                    news.add(slot.item());
+                } else if (remind > 0 && !slot.reminded() && !there && now - slot.readyAt() >= remind) {
+                    e.setValue(new Slot(slot.item(), slot.readyAt(), true, true));
+                    changed = true;
+                    left.add(slot.item());
                 }
+            }
+            String go = there ? "" : go(values, settings.get(GO));
+            if (!news.isEmpty() && settings.get(READY_ALERT)) {
+                alerts.notice("minecraft:furnace", items(news) + " ready" + go, go.isEmpty() ? 3 : 5);
+                alerts.sound(Alerts.Sound.BELL);
+            } else if (!left.isEmpty()) {
+                alerts.notice("minecraft:furnace", "Still in the Forge: " + items(left) + go, 5);
             }
             if (changed) {
                 save.run();
             }
             text.set(text(now));
             ready.set(finished);
+            if (finished > 0 && !there && !busy) warp.set("forge");
+            else warp.clear();
             if (finished == slots.size()) next.clear();
             else next.set(earliest - now);
         };
@@ -150,6 +181,7 @@ public final class Forge implements Feature {
             }
             tick.run();
         }));
+        context.own(values.observe(SkyblockValues.AREA, ignored -> tick.run()));
         // watch publishes the initial snapshot, including an empty forge.
         context.scheduler().every(20, () -> {
             if (!slots.isEmpty()) tick.run();
@@ -164,6 +196,25 @@ public final class Forge implements Feature {
                 .preview(SLOTS, "Refined Diamond: 2h 5m\nRefined Mithril: Ready\nDivan's Drill: 14h 2m")
                 .preview(READY, 1L)
                 .build()));
+    }
+
+    /** The second line of an alert: what the player can do about it from here. */
+    private static String go(Values values, String choice) {
+        if (choice.equals("warp")) return " · /warp forge";
+        return choice.equals("auto") && values.get(CallKey.FORGE).orElse(false) ? " · /call " + CallKey.FRED : "";
+    }
+
+    /** {@code 2x Refined Diamond, Titanium Drill +1 more}: two kinds by name, then how many items more. */
+    static String items(List<String> names) {
+        Map<String, Integer> kinds = new LinkedHashMap<>();
+        names.forEach(name -> kinds.merge(name, 1, Integer::sum));
+        List<String> shown = new ArrayList<>();
+        int more = 0;
+        for (var kind : kinds.entrySet()) {
+            if (shown.size() == 2) more += kind.getValue();
+            else shown.add((kind.getValue() > 1 ? kind.getValue() + "x " : "") + kind.getKey());
+        }
+        return String.join(", ", shown) + (more > 0 ? " +" + more + " more" : "");
     }
 
     /** Reads the widget into the slots; true when anything changed. */
@@ -192,7 +243,8 @@ public final class Forge implements Feature {
                     : Math.abs(old.readyAt() - readyAt) < 90)) {
                 continue; // same process; keep the finer countdown and the alerted flag
             }
-            slots.put(index, new Slot(item, readyAt, left == 0 && old != null && old.item().equals(item) && old.alerted()));
+            boolean same = left == 0 && old != null && old.item().equals(item);
+            slots.put(index, new Slot(item, readyAt, same && old.alerted(), same && old.reminded()));
             changed = true;
         }
         return changed;
@@ -209,7 +261,7 @@ public final class Forge implements Feature {
     static String encode(Map<Integer, Slot> slots) {
         List<String> parts = new ArrayList<>();
         slots.forEach((i, s) -> parts.add(i + "|" + s.item().replace("|", "").replace(";", "") + "|" + s.readyAt()
-                + "|" + (s.alerted() ? 1 : 0)));
+                + "|" + (s.reminded() ? 2 : s.alerted() ? 1 : 0)));
         return String.join(";", parts);
     }
 
@@ -219,7 +271,8 @@ public final class Forge implements Feature {
             String[] f = part.split("\\|");
             if (f.length == 4) {
                 try {
-                    out.put(Integer.parseInt(f[0]), new Slot(f[1], Long.parseLong(f[2]), f[3].equals("1")));
+                    out.put(Integer.parseInt(f[0]), new Slot(f[1], Long.parseLong(f[2]),
+                            f[3].equals("1") || f[3].equals("2"), f[3].equals("2")));
                 } catch (NumberFormatException ignored) {
                     // a hand-edited or damaged entry: skip it
                 }

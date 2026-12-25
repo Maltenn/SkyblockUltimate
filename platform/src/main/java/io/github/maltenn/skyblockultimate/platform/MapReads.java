@@ -19,6 +19,14 @@ final class MapReads {
         return slot == SLOT && filled && hasId;
     }
 
+    /**
+     * The map to read. With a bow in hand the server puts the arrows in slot nine, and the map is still yours: its
+     * last id stays, as in Skyblocker's DungeonMap. An empty slot means that there is none.
+     */
+    static <T> T held(T now, T last, boolean empty) {
+        return now != null ? now : empty ? null : last;
+    }
+
     MapPicture update(int id, byte[] colors, List<MapMarker> markers) {
         crc.reset();
         crc.update(colors);

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.domain.actionbar;
 import io.github.maltenn.skyblockultimate.api.skyblock.AbilityUsed;
 import io.github.maltenn.skyblockultimate.api.skyblock.RagnarockCast;
 import io.github.maltenn.skyblockultimate.api.skyblock.RiftTimeRepeated;
+import io.github.maltenn.skyblockultimate.api.skyblock.SecretsShown;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockXpGained;
@@ -41,6 +42,13 @@ public final class ActionBarState {
             "\\[[⬛⬜]{5} x(?<combo>\\d+) [⬛⬜]{5}\\]",
             "[⬛⬛⬛⬜⬜ x2 ⬜⬜⬜⬜⬜]", "[⬜⬜⬜⬜⬜ x1 ⬜⬜⬜⬜⬜]", "[⬛⬛⬛⬛⬛ x1 ⬛⬜⬜⬜⬜]",
             "[⬛⬛⬛⬛⬛ x1 ⬛⬛⬛⬜⬜]", "[⬛⬛⬛⬛⬛ x1 ⬛⬛⬜⬜⬜]", "[⬛⬛⬛⬛⬛ x2 ⬛⬛⬛⬜⬜]");
+
+    /**
+     * Found anywhere in the bar, because all three look for it so.
+     * Source: Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt; OBSERVED
+     */
+    public static final TextPattern ROOM_SECRETS = TextPattern.of("actionbar.room_secrets",
+            "(?<![\\d,./])(?<found>\\d{1,2})/(?<total>\\d{1,2}) Secrets", "0/1 Secrets", "3/7 Secrets", "6/10 Secrets");
 
     /** Source: SkyHanni MetalDetectorSolver.kt; OBSERVED */
     public static final TextPattern TREASURE = TextPattern.of(
@@ -115,6 +123,7 @@ public final class ActionBarState {
             "PRECURSOR RUINS RACE 00:05.443");
 
     private final PublishedValues values;
+    private int missingSecrets = 3;
     private String lastRace = "";
     private int missingRace = 3;
     private long lastRift = -1;
@@ -155,6 +164,7 @@ public final class ActionBarState {
         catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", ABILITY_USED);
         catalog.observed("SkyHanni SunGeckoHelper.kt", RIFT_COMBO);
         catalog.observed("SkyHanni MetalDetectorSolver.kt", TREASURE);
+        catalog.observed("Skyblocker Room.java, Odin ActionBarListener.kt, NoammAddons ActionBarParser.kt", ROOM_SECRETS);
         for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);
         }
@@ -176,7 +186,18 @@ public final class ActionBarState {
         boolean sawAbility = false;
         String ragnarock = "";
         boolean sawRace = false;
+        boolean sawSecrets = false;
         long rift = -1;
+        if (plain.contains(" Secrets")) {
+            Matcher count = patterns.compiled(ROOM_SECRETS).matcher(plain);
+            if (count.find()) {
+                sawSecrets = true;
+                setNumber(SkyblockValues.ROOM_SECRETS_FOUND, count.group("found"));
+                setNumber(SkyblockValues.ROOM_SECRETS_TOTAL, count.group("total"));
+                events.post(new SecretsShown(Integer.parseInt(count.group("found")), Integer.parseInt(count.group("total"))));
+                plain = blank(plain, count);
+            }
+        }
         for (String segment : segments(plain)) {
             Matcher m;
             if ((m = match(HEALTH, segment)) != null) {
@@ -271,6 +292,11 @@ public final class ActionBarState {
             values.withdraw(SkyblockValues.ARMOR_STACKS);
             values.withdraw(SkyblockValues.ARMOR_STACK_SYMBOL);
         }
+        if (sawSecrets) missingSecrets = 0;
+        else if (missingSecrets < 3 && ++missingSecrets == 3) {
+            values.withdraw(SkyblockValues.ROOM_SECRETS_FOUND);
+            values.withdraw(SkyblockValues.ROOM_SECRETS_TOTAL);
+        }
         if (sawRace) missingRace = 0;
         else if (missingRace < 3 && ++missingRace == 3) {
             lastRace = "";
@@ -329,6 +355,7 @@ public final class ActionBarState {
         lastRagnarock = "";
         lastRace = "";
         missingRace = 3;
+        missingSecrets = 3;
         values.withdrawAll();
         missingVitality = 3;
         missingStacks = 3;
@@ -372,6 +399,10 @@ public final class ActionBarState {
         long overflow = -1;
         long defense = -1;
         List<Span> spans = new java.util.ArrayList<>();
+        if (plain.contains(" Secrets")) {
+            Matcher count = patterns.compiled(ROOM_SECRETS).matcher(plain);
+            if (count.find()) plain = blank(plain, count);
+        }
         int i = 0;
         int n = plain.length();
         while (i < n) {
@@ -412,6 +443,11 @@ public final class ActionBarState {
             return Stats.NONE;
         }
         return new Stats(health, maxHealth, mana, maxMana, overflow, defense, List.copyOf(spans));
+    }
+
+    /** How far the count stands from the stat beside it is not known: with one space only, that stat would not be read. */
+    private static String blank(String plain, Matcher count) {
+        return plain.substring(0, count.start()) + " ".repeat(count.end() - count.start()) + plain.substring(count.end());
     }
 
     private static Matcher matchIn(PatternCatalog patterns, TextPattern pattern, String text) {

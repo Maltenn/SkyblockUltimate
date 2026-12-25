@@ -81,11 +81,16 @@ public final class MobState implements Mobs {
     }
 
     @Override
-    public Subscription watchColumn(Vec3 corner) {
+    public Subscription watchColumn(Vec3 corner) { return far(corner, 2); }
+
+    @Override
+    public Subscription watchBlock(Vec3 corner) { return far(corner, 1); }
+
+    private Subscription far(Vec3 corner, int height) {
         if (corner.x() != (int) corner.x() || corner.y() != (int) corner.y()
                 || corner.z() != (int) corner.z() || corner.y() == Integer.MAX_VALUE
                 || requests.stream().filter(AreaRequest::far).count() >= 32) return () -> {};
-        return request(new AreaRequest(corner, 1, 2, 1, true));
+        return request(new AreaRequest(corner, 1, height, 1, true));
     }
 
     private Subscription request(AreaRequest box) {

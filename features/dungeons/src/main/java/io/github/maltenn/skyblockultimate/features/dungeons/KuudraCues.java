@@ -30,9 +30,10 @@ final class KuudraCues {
     static final TextPattern SUPPLIES = TextPattern.of("chat.dungeon.kuudra_supplies_done",
             "^\\[NPC] Elle: OMG! Great work collecting my supplies!.*$",
             "[NPC] Elle: OMG! Great work collecting my supplies!");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Odin SplitsManager.kt (the pods), Elle's line has no reference; OBSERVED */
     static final TextPattern STUN = TextPattern.of("chat.dungeon.kuudra_stunned",
-            "^(?:\\[NPC] Elle: )?That looks like it hurt!.*$",
+            "^(?:(?:\\[NPC] Elle: )?That looks like it hurt!.*|(?:\\[[^\\]]+] )?\\w{1,16} destroyed one of Kuudra's pods!)$",
+            "Player1 destroyed one of Kuudra's pods!",
             "[NPC] Elle: That looks like it hurt! Quickly, while Kuudra is distracted shoot him with the Ballista!",
             "That looks like it hurt! Quickly, while Kuudra is distracted shoot him with the Ballista!");
 

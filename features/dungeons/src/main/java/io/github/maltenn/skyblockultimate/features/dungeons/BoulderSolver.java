@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 final class BoulderSolver {
     enum Push {
@@ -23,11 +24,55 @@ final class BoulderSolver {
     }
 
     enum Status { PLAN, OPEN, NO_ROUTE, LIMIT }
-    record Result(Status status, List<Press> presses, List<Integer> path) {
+    /** @param known a recorded way for exactly this board, which may push a box into a filled place */
+    record Result(Status status, List<Press> presses, List<Integer> path, boolean known) {
+        Result(Status status, List<Press> presses, List<Integer> path) {
+            this(status, presses, path, false);
+        }
+
+        /** The plan after its next press was seen, or null when something else moved. */
+        Result follow(BoulderBoard before, BoulderBoard now) {
+            if (presses.isEmpty()) return null;
+            Press p = presses.getFirst();
+            if (!known) return p.apply(before.boxes()) == now.boxes() ? advance() : null;
+            // Nobody has recorded what the filled place looks like afterwards, only that the way is free.
+            if (now.has(p.row, p.col)) return null;
+            var rest = presses.subList(1, presses.size());
+            return rest.isEmpty() || !now.has(rest.getFirst().row, rest.getFirst().col) ? solve(now)
+                    : new Result(status, rest, path, true);
+        }
+
         Result advance() {
             return new Result(presses.size() == 1 ? Status.OPEN : Status.PLAN,
                     presses.subList(1, presses.size()), path);
         }
+    }
+
+    private static final Map<Long, List<Press>> KNOWN = PuzzleData.rows("boulder").stream()
+            .collect(Collectors.toUnmodifiableMap(f -> board(f[0]), f -> Arrays.stream(f).skip(1)
+                    .map(BoulderSolver::press).toList()));
+
+    private static long board(String cells) {
+        long mask = 0;
+        for (int i = 0; i < cells.length(); i++) if (cells.charAt(i) == '1') mask |= 1L << i;
+        return mask;
+    }
+
+    private static Press press(String text) {
+        return new Press(text.charAt(0) - '0', text.charAt(1) - '0', switch (text.charAt(2)) {
+            case 'f' -> Push.FORWARD;
+            case 'b' -> Push.BACK;
+            case 'l' -> Push.LEFT;
+            default -> Push.RIGHT;
+        });
+    }
+
+    /** The recorded way when it is shorter than what the plain rules allow. */
+    static Result solve(BoulderBoard board) {
+        var plain = search(board);
+        var known = KNOWN.get(board.boxes());
+        return known == null || plain.status == Status.OPEN || !plain.presses.isEmpty()
+                && plain.presses.size() <= known.size() ? plain : new Result(Status.PLAN, known, List.of(), true);
     }
 
     private record Node(long mask, Node parent, Press press) {}
@@ -52,7 +97,7 @@ final class BoulderSolver {
         return r >= 0 && r < 7 && c >= 0 && c < 7;
     }
 
-    static Result solve(BoulderBoard board) {
+    static Result search(BoulderBoard board) {
         var queue = new ArrayDeque<Node>();
         var seen = new HashSet<Long>();
         queue.add(new Node(board.boxes(), null, null));

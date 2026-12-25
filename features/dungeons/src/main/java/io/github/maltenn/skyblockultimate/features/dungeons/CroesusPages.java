@@ -149,6 +149,35 @@ final class CroesusPages {
         return new Counts(Math.min(LIMIT, stored), Math.min(LIMIT, unclaimed), next, refreshAt);
     }
 
+    /**
+     * Unopened runs that are lost within this time. The next call waits until the runs of the last one are gone or
+     * opened, or an evening of runs would bring a line at every visit.
+     */
+    long expiring(Counts counts, long now, long seconds) {
+        if (counts.unclaimed == 0 || counts.next - now > seconds) return 0;
+        long told = tracker.label("warned_expiry").map(CroesusPages::parseLong).orElse(0L);
+        if (counts.next - told < 3600) return 0;
+        long count = 0;
+        long last = 0;
+        for (int i = 0; i <= 3; i++) {
+            for (Entry entry : read(i, now)) {
+                if (!entry.unopened || entry.expires - now > seconds) continue;
+                count++;
+                last = Math.max(last, entry.expires);
+            }
+        }
+        tracker.setLabel("warned_expiry", Long.toString(last));
+        return count;
+    }
+
+    private static long parseLong(String text) {
+        try {
+            return Long.parseLong(text);
+        } catch (NumberFormatException damaged) {
+            return 0;
+        }
+    }
+
     boolean warn(long stored, long threshold, boolean checkpoint) {
         if (stored < threshold) {
             tracker.setLabel("warned", "0");
