@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -203,6 +204,12 @@ public final class ChatDispatcher implements ChatPatterns {
     /** Number of distinct patterns currently being matched, for diagnostics. */
     public int activePatterns() {
         return snapshot().length;
+    }
+
+    /** What the features that are active now listen for, in the order of their keys. For the benchmark. */
+    public List<TextPattern> listening() {
+        return groups.values().stream().map(group -> group.declared)
+                .sorted(Comparator.comparing(pattern -> pattern.key().value())).toList();
     }
 
     private TextPattern effective(TextPattern declared) {

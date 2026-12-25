@@ -200,16 +200,16 @@ public final class SeaCreatureSpecies implements Feature {
         boolean first = tracker.total(species.counter()) == 0;
         // A position for ordinary species avoids updating every common counter on every catch.
         String position = "position." + species.key();
-        long since = first ? -1 : Math.round(species.rare() ? tracker.total("since." + species.key())
+        long since = first ? -1 : Math.round(species.rare() ? tracker.total(species.since())
                 : tracker.total("total") - tracker.total(position));
         tracker.add(species.counter(), count);
         tracker.add("category." + species.category(), count);
         tracker.add("total", count);
         if (count == 2) tracker.add("double_hooks", 1);
         for (Species other : SeaCreatureCatalog.all()) {
-            if (other.rare()) tracker.add("since." + other.key(), count);
+            if (other.rare()) tracker.add(other.since(), count);
         }
-        if (species.rare()) tracker.replace("since." + species.key(), 0);
+        if (species.rare()) tracker.replace(species.since(), 0);
         else tracker.replace(position, tracker.total("total"));
         tracker.setLabel("last", species.key());
         publish();
@@ -235,7 +235,11 @@ public final class SeaCreatureSpecies implements Feature {
         long session = Math.round(tracker.session("total"));
         total.set(session);
         doubleHooks.set(Math.round(tracker.session("double_hooks")));
-        seen.set(SeaCreatureCatalog.all().stream().filter(s -> tracker.total(s.counter()) > 0).count());
+        long caught = 0;
+        for (Species species : SeaCreatureCatalog.all()) {
+            if (tracker.total(species.counter()) > 0) caught++;
+        }
+        seen.set(caught);
         recent = session == 0 ? null : tracker.label("last").flatMap(SeaCreatureCatalog::byKey).orElse(null);
         String category = "";
         if (recent == null) {
@@ -284,7 +288,7 @@ public final class SeaCreatureSpecies implements Feature {
             long count = Math.round(tracker.session(species.counter()));
             if (count > 0) leaders.add(new Entry(species.name(), count));
             if (species.rare() && tracker.total(species.counter()) > 0) {
-                long gap = Math.round(tracker.total("since." + species.key()));
+                long gap = Math.round(tracker.total(species.since()));
                 if (longest == null || gap > longest.count()) longest = new Entry(species.name(), gap);
             }
         }

@@ -126,6 +126,15 @@ final class Scenes {
         new AreaScenes(scenes).play();
     }
 
+    /** Plays what holds for whole groups of features: every guide along the ground, every island and every line of chat. */
+    static void tour(ReplayHarness game, long[] millis, Painter painter, Map<String, Bench.Cost> table) {
+        var scenes = new Scenes(game, millis, painter, table);
+        AreaScenes.nameObservers(game);
+        // The chat of the tour ends hunts for good, so the guides come first.
+        new GuideScenes(scenes).play();
+        new TourScenes(scenes).play();
+    }
+
     private void inventory() {
         join("mini1A", "hub", "Village");
         fill();
