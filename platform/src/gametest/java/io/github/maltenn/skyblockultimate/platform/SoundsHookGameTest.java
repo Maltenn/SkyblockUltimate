@@ -73,7 +73,7 @@ final class SoundsHookGameTest {
     }
 
     void run() {
-        context.runOnClient(c -> mod.kernel().settings().set(MUTE_LIST, false));
+        muteList(false);
         context.waitTicks(2);
         SoundEventListener engine = (sound, events, range, _) -> played.add(sound.getIdentifier().toString());
         context.runOnClient(c -> c.getSoundManager().addListener(engine));
@@ -93,8 +93,16 @@ final class SoundsHookGameTest {
         } finally {
             context.setScreen(() -> null);
             context.runOnClient(c -> c.getSoundManager().removeListener(engine));
-            context.runOnClient(c -> mod.kernel().settings().set(MUTE_LIST, true));
+            muteList(true);
         }
+    }
+
+    /** A switch counts from the next refresh on, which may be a while after it was set. */
+    private void muteList(boolean on) {
+        context.runOnClient(c -> {
+            mod.kernel().settings().set(MUTE_LIST, on);
+            mod.kernel().features().refresh();
+        });
     }
 
     /** Whether the engine got the sound. */
