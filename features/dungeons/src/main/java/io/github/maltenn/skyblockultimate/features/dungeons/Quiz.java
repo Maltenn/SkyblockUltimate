@@ -56,14 +56,10 @@ public final class Quiz implements Feature {
     static final ValueKey<Card> CARD = ValueKey.of("dungeon.quiz_card", Card.class);
     private static final System.Logger LOG = System.getLogger(Quiz.class.getName());
 
+    /** @param label the line as the player reads it; empty while there is nothing to say */
     record Card(int number, String slug, String label, Tone tone) {
         Element render() {
-            return DungeonCard.step("Quiz", "Question " + number + "/3", switch (label) {
-                case "waiting" -> "";
-                case "unknown" -> "Answer not known";
-                case "unsure" -> "Not sure";
-                default -> label.startsWith("in ") ? "Next " + label : label;
-            }, tone);
+            return DungeonCard.step("Quiz", "Question " + number + "/3", label, tone);
         }
     }
 
@@ -324,10 +320,10 @@ public final class Quiz implements Feature {
             card.clear();
         } else if (!published) {
             card.set(new Card(index, round.entry() == null ? "" : round.slug(),
-                    values.get(NEXT_IN).map(s -> "in " + s + "s").orElse("Waiting"), Tone.NEUTRAL));
+                    values.get(NEXT_IN).map(s -> "Next in " + s + "s").orElse(""), Tone.NEUTRAL));
         } else {
             card.set(new Card(index, round.slug(), round.answer().map(QuizRound.Option::label)
-                    .orElse(round.entry() == null ? "Not known" : "Not sure"),
+                    .orElse(round.entry() == null ? "Answer not known" : "Not sure"),
                     round.answer().isPresent() ? Tone.ACCENT : Tone.WARNING));
         }
     }
