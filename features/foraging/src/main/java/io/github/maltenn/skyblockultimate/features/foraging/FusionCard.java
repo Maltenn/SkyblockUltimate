@@ -122,7 +122,7 @@ final class FusionCard {
         var lines = new ArrayList<Element>();
         String progress = progress(s, 0);
         lines.add(Ui.row(s.icon().name(), (s.owned().isEmpty() ? "made" : amount(s.owned()) + " owned")
-                + (progress.isEmpty() || progress.equals("new") ? "" : " · " + progress), status(s, 0)));
+                + (progress.isEmpty() || progress.equals("New") ? "" : " · " + progress), status(s, 0)));
         if (doubled > 0) lines.add(Ui.row("Pure Reptile", "×" + number(doubled), Tone.NEUTRAL));
         return lines;
     }
