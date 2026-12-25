@@ -234,7 +234,7 @@ public final class RoomMarks implements Feature {
         if (listening && room.frame() != null && !waiting.isEmpty()) {
             var ready = List.copyOf(waiting);
             waiting.clear();
-            accept(ready);
+            accept(ready, false);
         }
     }
 
@@ -367,7 +367,7 @@ public final class RoomMarks implements Feature {
     /** Only for a secret seen often enough not to be loot. */
     private void remember(String type, Vec3 block) {
         String kind = kind(type);
-        var found = recorder.secret(room.name(), room.frame(), kind, block);
+        var found = recorder.secret(room.name(), room.frame(), kind, block, time.millis());
         if (found == null || !routes.offer(found)) return;
         // All of the new way was walked just now.
         var taken = run.visited.computeIfAbsent(room.name(), _ -> new HashSet<>());
@@ -428,7 +428,10 @@ public final class RoomMarks implements Feature {
                         mobs.bodiesAvailable() ? Optional.of(mobs.bodies()) : Optional.empty(), time.millis())));
     }
 
-    private void accept(List<SecretSignals.Chime> finds) {
+    private void accept(List<SecretSignals.Chime> finds) { accept(finds, true); }
+
+    /** @param now false for finds from before the rotation was known: the steps since do not lead to them */
+    private void accept(List<SecretSignals.Chime> finds, boolean now) {
         if (finds.isEmpty()) return;
         for (var find : finds) {
             Vec3 p = find.position() == null ? player.feet().orElse(null) : find.position();
@@ -454,7 +457,7 @@ public final class RoomMarks implements Feature {
                 continue;
             }
             var hit = result.get();
-            if (learning && (ours != null || hit.mark().known())) remember(find.kind(), block);
+            if (now && learning && (ours != null || hit.mark().known())) remember(find.kind(), block);
             if (learning) save();
             else refresh();
             if (hit.fresh()) triggers.fire(Id.of("dungeons.room_secret_learned"),
