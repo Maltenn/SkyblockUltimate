@@ -316,7 +316,7 @@ public final class Packs {
             if (beside.isEmpty()) return;
             at = new Placement(new Placement.Target.Widget(beside.get()), at.at(), at.self(), at.offsetX(), at.offsetY(), at.scale());
         }
-        out.put(context, here.get(), new WidgetLayout(at, entry.hidden(), entry.locked(), entry.style(), entry.show()));
+        out.put(context, here.get(), new WidgetLayout(at, entry.hidden(), entry.locked(), entry.style(), entry.show(), entry.atDefault()));
     }
 
     private static void keep(HudLayout out, Id context, Id id, WidgetLayout entry, Set<String> given) {
