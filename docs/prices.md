@@ -2136,8 +2136,9 @@ strictly less than `sell_ratio` (default 0.5) of the estimated value and the sta
 `sell_min_loss` (default 100,000 coins). Both quotes must be known for this check. For example,
 selling 25 gems worth 5,000 each at 1,000 each loses exactly 100,000 coins and triggers a warning.
 
-The optional input hook checks drops, shift-clicks from inventory and cursor placements in
-recognised menus. Sell Inventory scans player stacks. The salvage button checks staged items.
+The optional input hook checks drops, clicks and shift-clicks on your own items and cursor placements in
+recognised menus: a shop, a salvage menu and a trade take an item on a plain click too. A click that would also
+take the item out of a locked slot asks once, about the more costly of the two. Sell Inventory scans player stacks. The salvage button checks staged items.
 A bulk warning names the first protected item and counts the rest. Repeat the same action within
 3 seconds to proceed. Bulk confirmation requires the same ordered stack identities and counts.
 Rift and visitor menus are excluded. Errors allow input. Check hook availability with `/sbu status`.
