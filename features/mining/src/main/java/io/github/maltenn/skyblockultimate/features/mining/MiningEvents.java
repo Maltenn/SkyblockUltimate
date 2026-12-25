@@ -105,6 +105,8 @@ public final class MiningEvents implements Feature {
 
     private String event;
     private String ended = "";
+    /** The {@code Ends in} row the times come from. Other widgets refresh while it still says the same. */
+    private String endsRow = "";
     private long startedAt;
     private long endsAt;
     private long endedAt;
@@ -195,6 +197,7 @@ public final class MiningEvents implements Feature {
 
     private void run(String name, long start, long end, long now) {
         event = name;
+        endsRow = "";
         startedAt = start;
         endsAt = end;
         current.set(name);
@@ -231,15 +234,20 @@ public final class MiningEvents implements Feature {
             String name = MiningTab.titleCase(running.group("event").strip().toUpperCase(Locale.ROOT));
             if (name.equals(FIESTA)) continue;
             long seconds = 0;
+            String row = "";
             for (int j = i + 1; j < Math.min(rows.size(), i + 3) && seconds == 0; j++) {
                 var end = GoblinPatterns.EVENT_ENDS.compiled().matcher(rows.get(j));
-                if (end.matches()) seconds = MiningTab.seconds(end.group("duration")).orElse(0);
+                if (!end.matches()) continue;
+                row = rows.get(j);
+                seconds = MiningTab.seconds(end.group("duration")).orElse(0);
             }
             boolean same = name.equals(event);
+            if (same && row.equals(endsRow)) return;
             if (event != null && !same) forget();
             boolean late = name.equals(ended) && now - endedAt < 10;
             if (seconds > 0 && MINUTES.containsKey(name) && (same || !late)) {
                 run(name, now + seconds - MINUTES.get(name) * 60, now + seconds, now);
+                endsRow = row;
             }
             return;
         }

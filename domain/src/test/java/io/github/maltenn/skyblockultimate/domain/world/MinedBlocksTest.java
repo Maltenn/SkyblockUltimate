@@ -125,4 +125,15 @@ class MinedBlocksTest {
         blocks.predicted(STONE, new Vec3(9, 9, 9), 1_030);
         assertEquals(2, mined.size());
     }
+
+    @Test
+    void aSnakeBlockShowsTheWallAgain() {
+        blocks.digging(A, 1_000);
+        blocks.changed("minecraft:lapis_block", "minecraft:blue_stained_glass", A, 1_010);
+        assertEquals(0, mined.size());
+        blocks.changed("minecraft:blue_stained_glass", STONE, A, 1_020);
+        assertEquals(1, mined.size());
+        blocks.changed("minecraft:blue_stained_glass", STONE, B, 1_030);
+        assertEquals(1, mined.size());
+    }
 }

@@ -99,7 +99,8 @@ Mining islands break blocks on the server ([game/mining.md](game/mining.md)), so
 `api.world.BlockMined`, which works either way and tells each block once (`MinedBlocks` in `domain`):
 
 - **Predicted:** the client breaks the block itself. If the server refuses and breaks it later, or confirms it, it stays one block.
-- **By the server:** the server turns a block into air or bedrock, Mithril into Titanium or stone into a treasure chest, and you were
+- **By the server:** the server turns a block into air or bedrock, Mithril into Titanium, stone into a treasure chest or a Living Metal
+  Snake's block back into the wall (SkyHanni `LivingCaveSnakeFeatures.kt`), and you were
   digging that very block within the last 750 ms. Digging is the first hit and every tick the button is held on the block, so
   the answer still counts when a slow connection brings it after you moved on to the next block.
 
@@ -112,7 +113,8 @@ arrive, so there the second way is the expected one. SkyHanni also waits for the
 may not arrive; we need none. It also shows that the spread blocks go before the player's own, which Flowstate and the spread map allow for.
 
 Used by gemstone profit, Flowstate, the spread map, Mineshafts (`count_breaks`), Dark Monoliths, treasure chests, Glacite gem veins,
-the Puzzler and Hollows veins. **Not checked live by us:** step 9 of `/sbu playtest start quick` (mine one gem vein) shows it at once.
+the Puzzler and Hollows veins, and outside mining by Yang Glyphs, the Frog Mask, Galatea plants, Floor Drops, Rift Timite and the
+Living Metal Snake: there too the reference mods act on clicks, item gains or the server's change, never on a predicted break. **Not checked live by us:** step 9 of `/sbu playtest start quick` (mine one gem vein) shows it at once.
 
 ## Crystal Nucleus (314)
 

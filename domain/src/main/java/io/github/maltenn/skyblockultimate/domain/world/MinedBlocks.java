@@ -27,6 +27,9 @@ public final class MinedBlocks {
     /** Mined Mithril can turn into Titanium (SkyHanni MiningApi.kt), mined stone into a treasure chest (PowderChestTimer.kt). */
     private static final Set<String> TURNED = Set.of("minecraft:polished_diorite", "minecraft:chest");
 
+    /** A broken block of a Living Metal Snake in the Rift shows the wall again (SkyHanni LivingCaveSnakeFeatures.kt). */
+    private static final Set<String> SNAKE = Set.of("minecraft:lapis_block", "minecraft:blue_stained_glass");
+
     private record Counted(long at, boolean predicted) {}
 
     private final Consumer<BlockMined> mined;
@@ -77,7 +80,7 @@ public final class MinedBlocks {
                     && (!before.predicted || stale(before.at, now, REGROWN_MILLIS))) counted.remove(at);
             return;
         }
-        if (from.equals("minecraft:chest") || !GONE.contains(to) && !TURNED.contains(to)) return;
+        if (from.equals("minecraft:chest") || !GONE.contains(to) && !TURNED.contains(to) && !brokenSnake(from, to)) return;
         if (before != null && before.predicted && !stale(before.at, now, PREDICTED_MILLIS)) {
             counted.put(at, new Counted(now, false));
             return;
@@ -86,6 +89,11 @@ public final class MinedBlocks {
         Long last = dug.get(at);
         if (last == null || stale(last, now, DIG_MILLIS)) return;
         count(from, at, now, false);
+    }
+
+    /** Head to body is only the snake moving on. */
+    private static boolean brokenSnake(String from, String to) {
+        return SNAKE.contains(from) && !SNAKE.contains(to) && !to.contains("stained_glass");
     }
 
     private void count(String block, Vec3 at, long now, boolean predicted) {
