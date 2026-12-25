@@ -3178,9 +3178,14 @@ limited to 2–15 seconds. Lifetimes outside 1–30 seconds are discarded, and s
 read more than 20 ticks after it appeared: its timer starts from its real age. A disappearance counts
 as a hatch only when a same-name mob appears within three blocks within one second.
 
+While a rare mob of yours (rare sea creatures, Diana's rare mobs) or your slayer boss is in a cocoon, our own
+command keys, the wheel and quick navigation ask before a warp: press the same one again within five
+seconds. Commands you type always go, and so do buttons that already asked. The hold ends when the mob hatches, a second after it
+should have, or when you leave. A warp behind your own `/sbu alias` word is not recognized.
+
 #### Settings
 
-`hud`, `labels`, `others` and `guess` default on, `own_title`, `own_sound`, `slayer_title` and
+`hud`, `labels`, `others`, `guess` and `warp_guard` (the question before a warp) default on, `own_title`, `own_sound`, `slayer_title` and
 `slayer_sound` off. `warn_names` filters own warnings by comma-separated, case-insensitive parts of
 names. Empty allows all. Paste confirmed textures into `cocoon_textures` separated by commas.
 `default_hatch` sets the initial estimate in tenths of a second (64 by default, 20–150).
@@ -3188,7 +3193,8 @@ names. Empty allows all. Paste confirmed textures into `cocoon_textures` separat
 #### Values and triggers
 
 Read `cocoon.count`, `cocoon.last_name`, `cocoon.session` (own catches), `cocoon.hatch_seconds`,
-`cocoon.texture` (first learned candidate) and `cocoon.slayer` (true for six seconds).
+`cocoon.texture` (first learned candidate), `cocoon.slayer` (true for six seconds) and `cocoon.rare` (the mob that
+holds your warp keys).
 Rules receive `cocoon.caught` (`name`), `cocoon.slayer` and `cocoon.hatched` (`name`, `seconds`).
 
 #### Not verified yet

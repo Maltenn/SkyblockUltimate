@@ -56,6 +56,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
+import io.github.maltenn.skyblockultimate.features.combat.Cocoons;
 import io.github.maltenn.skyblockultimate.features.everyday.CakeCounter;
 import io.github.maltenn.skyblockultimate.features.everyday.Advent;
 import io.github.maltenn.skyblockultimate.features.everyday.Cakes;
@@ -431,7 +432,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             hudLayerKey = null;
         }
         commandKeys = new CommandKeys(kernel.settings(), keyCategory, session.values(), services.alerts(),
-                new CommandSend(kernel.settings(), () -> session.context().onHypixel(), LOG));
+                new CommandSend(kernel.settings(), () -> session.context().onHypixel(),
+                        () -> session.values().get(Cocoons.RARE), line -> services.alerts().line(line, 2), LOG));
         ComboHook.install(commandKeys);
         SettingsScreen.installKeys(back -> Minecraft.getInstance().gui.setScreen(
                 new KeysScreen(hud, commandKeys.book, commandKeys.game(), back)));

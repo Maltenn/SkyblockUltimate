@@ -169,6 +169,7 @@ chumcap.speed	Fishing Speed from Chum Cap
 cocoon.count	Cocoons near you
 cocoon.hatch_seconds	Time until a cocoon hatches
 cocoon.last_name	Last mob you cocooned
+cocoon.rare	Your rare mob in a cocoon
 cocoon.session	Mobs cocooned this session
 cocoon.slayer	Your slayer boss is cocooned
 collecting.have	Amount in the collection you fill

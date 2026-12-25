@@ -3154,6 +3154,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(3);
             press.run();
             check("conditional pest key", sent.equals(List.of("plottp 14", "warp garden", "plottp 14")));
+            sent.clear();
+            context.runOnClient(client -> {
+                island.accept("hub");
+                keys.book.put(1, new io.github.maltenn.skyblockultimate.core.keys.KeyPlan(List.of(), "warp garden"));
+            });
+            context.waitTicks(3);
+            context.runOnClient(client -> mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Chat(
+                    io.github.maltenn.skyblockultimate.domain.fact.GameText.of("CAUGHT! You cocooned a Yeti!"), false)));
+            press.run();
+            check("a warp key asks while a rare mob is cocooned", sent.isEmpty());
+            press.run();
+            check("the second press warps", sent.equals(List.of("warp garden")));
         } finally {
             context.getInput().releaseKey(key);
             context.runOnClient(client -> {

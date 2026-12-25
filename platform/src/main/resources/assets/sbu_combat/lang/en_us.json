@@ -221,6 +221,8 @@
   "skyblockultimate.setting.combat.cocoon.slayer_title.desc": "Off: a small line above the action bar.",
   "skyblockultimate.setting.combat.cocoon.slayer_sound": "Sound when your boss is cocooned",
   "skyblockultimate.setting.combat.cocoon.others": "Other players' cocoons too",
+  "skyblockultimate.setting.combat.cocoon.warp_guard": "Ask before a warp key",
+  "skyblockultimate.setting.combat.cocoon.warp_guard.desc": "While your rare mob is in a cocoon. Press again to warp. Typed commands always go.",
   "skyblockultimate.setting.combat.cocoon.guess": "Guess cocoons with an unknown skin",
   "skyblockultimate.setting.combat.cocoon.warn_names": "Message and sound only for",
   "skyblockultimate.setting.combat.cocoon.warn_names.desc": "Part of a name, separated by commas. Empty: all mobs you cocoon.",

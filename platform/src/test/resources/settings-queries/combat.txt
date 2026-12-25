@@ -32,6 +32,7 @@ cells alignment timer > combat.cells_alignment
 gyrokinetic right click cooldown > combat.cells_alignment
 cocooned mob > combat.cocoon
 primordial cocoon > combat.cocoon
+warp key while cocooned > combat.cocoon
 bladesoul respawn > combat.crimson_minibosses
 magma boss timer > combat.crimson_minibosses
 magma damage soaked > combat.magma_boss
