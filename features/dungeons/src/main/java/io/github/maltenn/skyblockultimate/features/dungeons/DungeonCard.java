@@ -63,7 +63,8 @@ final class DungeonCard {
     static Element facts(ValueReader values, boolean boss) {
         List<Element> out = new ArrayList<>();
         if (!boss) {
-            values.get(DungeonRun.CRYPTS).filter(n -> n < 5).ifPresent(n -> out.add(fact("Crypts ", n + "/5", Tone.NEUTRAL)));
+            values.get(DungeonRun.CRYPTS).filter(n -> n < 5).ifPresent(n -> out.add(fact("Crypts ",
+                    n + "/5" + values.get(Crypts.HINT).map(h -> " · " + h).orElse(""), Tone.NEUTRAL)));
             values.get(DungeonRun.PUZZLES).filter(DungeonCard::open).ifPresent(p -> out.add(fact("Puzzles ", p, Tone.NEUTRAL)));
             if (values.get(DungeonSpecial.MIMIC_STATE).orElse("").equals("open")) {
                 out.add(fact("Mimic ", "alive", values.get(DungeonSpecial.MISSING).orElse(false) ? Tone.WARNING : Tone.NEUTRAL));

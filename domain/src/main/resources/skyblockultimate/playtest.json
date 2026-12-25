@@ -7184,6 +7184,40 @@
           ]
         },
         {
+          "id": "blood_camp",
+          "title": "Blood room and crypts",
+          "where": "The same floor twice, F5 or above",
+          "todo": [
+            "Stand in Blood from the opening to the end",
+            "Let the first mobs live until Kill blood shows",
+            "Look at each mark until its mob stands there",
+            "Do the next run on the same floor",
+            "Walk into a room with crypts and open one",
+            "Look at a bat from close by"
+          ],
+          "judge": [
+            "Each mark: right place, right time, right order",
+            "Kill blood comes as the Watcher sets off",
+            "Which line he says before that, and when",
+            "Mobs out: is the total 9 plus the floor?",
+            "Second run counts down from the greeting",
+            "Crypts here goes down as you open them",
+            "Secret bats get a mark, Spirit Sceptre bats do not"
+          ],
+          "features": [
+            "dungeon-blood",
+            "dungeon-starred"
+          ],
+          "enable": [
+            "dungeons.score",
+            "dungeons.rooms",
+            "dungeons.crypts",
+            "dungeons.blood",
+            "dungeons.starred"
+          ],
+          "optional": true
+        },
+        {
           "id": "save_animation",
           "title": "Save animation",
           "where": "Any fight with a Bonzo or Spirit Mask on",
