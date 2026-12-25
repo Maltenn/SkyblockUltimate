@@ -867,8 +867,8 @@ chat, otherwise at first sight. Last fill means the last observed increase.
 Between readings, Bazaar chat covers setup, fill, claim, cancellation and flip. A fill
 goes to the highest matching buy or lowest matching sell, oldest first on ties. A buy
 refund has to match one remaining cost within 1%. A sell refund matches product and
-remaining amount. **Check Manage Orders** means the book needs confirmation. An unknown
-price (including a new flip) shows as `?` and contributes no coins until the next reading.
+remaining amount. **Open Manage Orders to update** means the book needs confirmation. An unknown
+price (including a new flip) shows as **No price** and contributes no coins until the next reading.
 Before profile identification, chat waits up to two minutes.
 
 Even outside menus, each Bazaar refresh compares buys with the top buy (`bazaarSell`)
@@ -3786,7 +3786,7 @@ Expected profit shows profit on the stock covering open offers, after estimated 
 we prorate the game's estimate. Neither enters booked profit. Stock value uses instant-sell prices
 after tax and compares only priced lots with their cost. Missing prices are counted separately.
 Kept items shows cost retired from investment after the age limit, with no effect on profit.
-Equal item and price lots share the oldest date. Check Manage Orders flags uncertain cancellations,
+Equal item and price lots share the oldest date. **Open Manage Orders to update** flags uncertain cancellations,
 unknown flip costs or overflow beyond 40 orders or 200 lots. The ledger retains 40 item totals,
 combining smaller absolute results in Other.
 

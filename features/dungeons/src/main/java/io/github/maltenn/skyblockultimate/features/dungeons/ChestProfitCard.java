@@ -99,7 +99,7 @@ final class ChestProfitCard {
         if (open != null) {
             detail(rows, open, breakdown, notes);
             if (notes.keep()) rows.add(Ui.row("Reroll", "Keep this chest", Tone.SUCCESS));
-            else if (hint) rows.add(Ui.row("Reroll costs", quote(ranking.featherPrice())));
+            else if (hint) rows.add(Ui.row("Better reroll for", quote(ranking.featherPrice())));
         }
         for (var r : ranking.rows()) {
             if (r == open) continue;

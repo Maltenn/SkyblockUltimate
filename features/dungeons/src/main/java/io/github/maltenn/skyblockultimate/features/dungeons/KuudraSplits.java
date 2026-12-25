@@ -254,7 +254,7 @@ public final class KuudraSplits implements Feature {
                 "delta", pb > 0 ? (run.last() - pb) / 1000.0 : 0.0, "new_best", result.improved(),
                 "phase_bests", result.phaseBests()));
         if (settings.get(SUMMARY)) {
-            alerts.line("T" + run.tier + " " + clock(run.last()) + " · " + (pb == 0 ? "first"
+            alerts.line("Kuudra T" + run.tier + " " + clock(run.last()) + " · " + (pb == 0 ? "first"
                     : difference(run.last(), pb, false) + (result.improved() ? "s, new best" : "s vs best")), 6);
         }
         if (result.improved() && settings.get(BEST_SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);

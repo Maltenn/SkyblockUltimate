@@ -76,21 +76,21 @@ final class KeyCard {
         var rows = new ArrayList<Element>();
         for (var p : plans) {
             String status;
-            if (p.repShort() != null && p.repShort() > 0) status = "Rep " + rep(p);
+            if (p.repShort() != null && p.repShort() > 0) status = "Reputation " + rep(p);
             else if (p.missingMaterial() > 0) status = "Needs " + estimate(p)
                     + SlayerTracker.grouped(p.missingMaterial()) + " " + material(p);
             else if (p.missingStars() > 0) status = "Needs " + estimate(p) + p.missingStars()
                     + (p.missingStars() == 1 ? " star" : " stars");
-            else if (p.missingCoins() == null) status = "Purse unknown";
+            else if (p.missingCoins() == null) status = "Purse not seen yet";
             else if (p.missingCoins() > 0) status = "Needs " + compact(p.missingCoins()) + " coins";
-            else if (!p.eligible()) status = "Rep unknown";
+            else if (!p.eligible()) status = "Reputation not seen yet";
             else status = "Can buy " + estimate(p) + p.affordable();
             Tone tone = p.tier().number == best ? Tone.SUCCESS : Tone.NEUTRAL;
             rows.add(Ui.row(p.tier().label, status + (p.held() > 0 ? " · " + p.held() + " held" : ""), tone));
         }
         if (cost && target.buyCost() != null && target.buyCost() > 0) rows.add(rest(target));
-        if (plans.stream().anyMatch(KeyCard::sacksUnknown)) rows.add(Ui.hint("Sacks not read"));
-        if (plans.stream().noneMatch(p -> p.offer().materialsRead())) rows.add(Ui.hint("Usual prices, yours not read"));
+        if (plans.stream().anyMatch(KeyCard::sacksUnknown)) rows.add(Ui.hint("Open your sacks once to count them"));
+        if (plans.stream().noneMatch(p -> p.offer().materialsRead())) rows.add(Ui.hint("Usual prices until you open your Emissary"));
         return Ui.card(Ui.header("Kuudra keys"), rows);
     }
 

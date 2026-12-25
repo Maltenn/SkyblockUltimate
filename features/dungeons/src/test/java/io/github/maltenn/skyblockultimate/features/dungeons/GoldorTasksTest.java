@@ -227,7 +227,7 @@ class GoldorTasksTest {
     void scopeAndResets(@TempDir Path dir) {
         setup(dir, false);
         chat("Bob activated a lever! (3/7)");
-        assertTrue(card().contains("Section ?"));
+        assertTrue(card().contains("Section not known"));
         assertTrue(values.get(SECTION).isEmpty());
         assertEquals(false, events.get("task_done").getFirst().get("by_you"));
         tags(true);

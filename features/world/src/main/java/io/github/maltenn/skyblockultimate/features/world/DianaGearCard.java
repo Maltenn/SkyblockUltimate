@@ -27,19 +27,11 @@ record DianaGearCard(String name, String detail) {
         for (String note : notes) if (!note.isEmpty()) rows.add(Ui.hint(note));
         String stats = (math.mf() == null ? "" : " · Magic Find " + number(math.mf()))
                 + (math.tracking() == null ? "" : " · Tracking " + number(math.tracking()))
-                + (plan.hint().isEmpty() ? age : " · " + plan.hint());
+                + (plan.hint().isEmpty() ? age : "");
         if (stats.startsWith(" · ")) rows.add(Ui.hint(stats.substring(3)));
+        if (!plan.hint().isEmpty()) rows.add(Ui.hint(plan.hint()));
         if (!plan.rows().isEmpty()) rows.add(Ui.hint("Estimated gain in rare drops"));
         return Ui.card(Ui.header("Diana gear", Ui.value("Upgrades")), rows);
-    }
-
-    private static String label(String stat) {
-        return switch (stat) {
-            case "mf" -> "Magic Find";
-            case "damage taken x" -> "Damage taken ×";
-            case "burrow coins x" -> "Burrow coins ×";
-            default -> Character.toUpperCase(stat.charAt(0)) + stat.substring(1);
-        };
     }
 
     /** Hypixel's word for a column of the table. */
@@ -73,7 +65,7 @@ record DianaGearCard(String name, String detail) {
     static Element perk(String name, String id, int level) {
         var fact = DianaGearTable.DATA.get(id).getFirst();
         double amount = fact.amount() * level / Character.digit(fact.per().charAt(0), 10);
-        return Ui.card("Diana gear", Ui.row(name + " " + level, "~+" + number(amount) + " " + label(fact.stat())));
+        return Ui.card("Diana gear", Ui.row(name + " " + level, "~+" + amount(fact.stat(), amount) + " " + stat(fact.stat())));
     }
 
     static Element hover(Piece p, String slot, DianaGearPlan plan, String state, Long power,
@@ -101,9 +93,8 @@ record DianaGearCard(String name, String detail) {
                 case "level" -> p.level();
                 default -> -1;
             };
-            String per = f.per().isEmpty() || multiplier > 0 ? ""
-                    : f.per().equals("mythological") ? " on Mythological mobs" : " per " + f.per();
-            rows.add(Ui.row(label(f.stat()), "~" + number(f.amount() * Math.max(1, multiplier)) + per));
+            String per = multiplier > 0 ? "" : per(f.per());
+            rows.add(Ui.row(stat(f.stat()), "~" + amount(f.stat(), f.amount() * Math.max(1, multiplier)) + per));
         }
         if (p.chain() < -1) rows.add(Ui.hint("About " + -p.chain() + " burrows with Erudite"));
         if (p.held().equals("FOUR_EYED_FISH")) rows.add(Ui.hint("Four-Eyed Fish: +5 Magic Find, +2,000 coins per burrow"));
@@ -116,6 +107,7 @@ record DianaGearCard(String name, String detail) {
         for (var row : plan.rows()) if (row.slot().equals(slot) || row.id().equals(p.id())) {
             var card = of(row);
             rows.add(Ui.row(card.name(), card.detail()));
+            if (row.source().endsWith(DianaGearPlan.CRAFTED)) rows.add(Ui.hint("Price to craft it"));
             if (Double.isFinite(row.value())) rows.add(Ui.hint(DianaCrownCard.compact(Math.round(row.value())) + " coins per +1%"));
         }
         rows.addAll(more);

@@ -22,7 +22,7 @@ record GoldorCard(Section section, boolean compact, String nearest, List<Integer
             }
         }
         if (section == null) return Ui.card(Ui.value("Terminals done", Tone.SUCCESS), rows);
-        String number = section.number() == 0 ? "?" : section.number() + "/4";
+        String number = section.number() == 0 ? "not known" : section.number() + "/4";
         return Ui.card(Ui.header("Section " + number, Ui.value(section.done() + "/" + section.total() + " done")), rows);
     }
 

@@ -116,7 +116,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         var spans = new ArrayList<Span>();
         // The badge in front already names the class.
         boolean badge = chips && m.cls().isPresent();
-        String role = badge ? "" : m.cls().map(c -> c.display).orElse("?");
+        String role = badge ? "" : m.cls().map(c -> c.display).orElse("Class unknown");
         if (levels && m.level().isPresent()) role += (badge ? "Lv " : " ") + m.level().getAsInt();
         if (!role.isEmpty()) spans.add(Span.of(" · " + role, Tone.NEUTRAL.text()));
         if (m.state() == State.DEAD) {

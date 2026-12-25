@@ -101,7 +101,7 @@ class BlazeOrderTest {
         chest = false;
         scan(54, 0, 1, 2, 3);
         assertEquals("chest", values.get(SOURCE).orElseThrow());
-        assertEquals(List.of("chat [SBU] Blaze: highest first"), game.alerts());
+        assertEquals(List.of("chat [SBU] Blaze: shoot the highest health first"), game.alerts());
         scan(54, 0);
         assertTrue(shapes().isEmpty());
         assertEquals(0L, values.get(KILLED).orElseThrow());

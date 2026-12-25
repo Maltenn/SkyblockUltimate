@@ -62,7 +62,7 @@ final class DragonCards {
             DragonWeight.GATES.stream().filter(g -> g.allows(f.kind) && g.cost() > min).findFirst()
                     .ifPresent(g -> rows.add(Ui.row("To " + g.name(), (g.cost() - min) + " weight")));
             if (f.cost() > 0) rows.add(Ui.row("Eye cost", compact(f.cost())));
-            if (f.unpriced()) rows.add(Ui.hint("Unpriced"));
+            if (f.unpriced()) rows.add(Ui.hint("No price for the eyes"));
             return new Card(Ui.card(header, rows), true);
         }
         var header = Ui.header(title(f) + flags(f), Ui.chip(rank(f), Tone.NEUTRAL));

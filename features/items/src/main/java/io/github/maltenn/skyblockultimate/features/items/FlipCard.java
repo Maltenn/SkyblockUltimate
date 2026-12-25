@@ -37,7 +37,7 @@ record FlipCard(double locked, double stock, double profit, double total, Double
 
     private String taxPaid() {
         String rate = (read ? "" : "~") + taxRate();
-        return unknownTax ? "? · " + rate : tax > 0 ? Format.coins(tax) + " · " + rate : rate;
+        return unknownTax ? "Unknown · " + rate : tax > 0 ? Format.coins(tax) + " · " + rate : rate;
     }
 
     Element draw() {
@@ -55,13 +55,14 @@ record FlipCard(double locked, double stock, double profit, double total, Double
         if (total != 0) rows.add(Ui.row("All time", Format.coins(total), tone(total)));
         rows.add(Ui.row("Tax", taxPaid()));
         double gain = quote.now() - quote.basis();
-        if (stock > 0) rows.add(Ui.row("Stock value", quote.missing() > 0 && quote.basis() == 0 ? "?"
+        if (stock > 0) rows.add(Ui.row("Stock value", quote.missing() > 0 && quote.basis() == 0 ? "No price"
                 : Format.coins(quote.now()) + " · " + signed(gain), tone(gain)));
-        if (quote.missing() > 0) rows.add(Ui.hint(Format.shortNumber(quote.missing()) + " items without price"));
+        if (quote.missing() > 0) rows.add(Ui.hint(Format.shortNumber(quote.missing())
+                + (quote.missing() == 1 ? " item" : " items") + " without a price"));
         for (var item : items) rows.add(Ui.row(item.item(), signed(item.profit()), tone(item.profit())));
         if (kept > 0) rows.add(Ui.row("Kept items", Format.coins(kept)));
         if (noCost > 0) rows.add(Ui.row("Cost unknown", Format.shortNumber(noCost) + (noCost == 1 ? " sale" : " sales")));
-        if (unsure) rows.add(Ui.hint("Check Manage Orders"));
+        if (unsure) rows.add(Ui.hint("Open Manage Orders to update"));
         return Ui.card(Ui.header("Bazaar flips"), rows);
     }
 }

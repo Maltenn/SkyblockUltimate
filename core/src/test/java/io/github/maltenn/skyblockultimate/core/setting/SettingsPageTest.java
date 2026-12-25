@@ -813,6 +813,54 @@ class SettingsPageTest {
         }
     }
 
+    @Test
+    void theBarNeverSqueezesTheSearchAndKeepsWhatFits() {
+        // Letters as wide as in the Overhaul look (5) and in the game's font (6), at 854 x 480 and larger.
+        for (float letter : new float[] {5, 6}) {
+            for (float width : new float[] {427, 480, 960}) {
+                String at = letter + " at " + width + ": ";
+                SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+                page.setSounds(() -> { });
+                page.setKeys(() -> { });
+                page.setStudio(() -> { });
+                page.setTour(() -> { });
+                page.setHudEditor(() -> { });
+                UiRoot root = new UiRoot(page.root(), new UiContext(new FixedWidthMeasurer(letter, 9), Themes.MODERN,
+                        new AnimationClock(), new Clipboard.Memory()));
+                root.resize(new Rect(0, 0, width, 270));
+                barFits(root, page, at + "areas");
+                assertTrue(root.focusOrder().contains(page.hudButton()), at);
+                store.set(PEST_AT, 6L);
+                page.root().relayout();
+                barFits(root, page, at + "areas, changed");
+                assertTrue(root.focusOrder().contains(page.changedButton()), at);
+                assertTrue(root.focusOrder().contains(page.hudButton()), at);
+                store.reset(PEST_AT);
+                page.selectArea("garden");
+                barFits(root, page, at + "an area");
+                page.search("hud");
+                barFits(root, page, at + "a search");
+                assertTrue(root.focusOrder().contains(page.hudButton()), at);
+            }
+        }
+    }
+
+    private static void barFits(UiRoot root, SettingsPage page, String when) {
+        root.layout();
+        Component search = root.focusOrder().stream()
+                .filter(c -> c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.TextField).findFirst().orElseThrow();
+        List<Rect> buttons = java.util.stream.Stream.of(page.soundsButton(), page.keysButton(), page.studioButton(),
+                page.hudButton(), page.tourButton(), page.changedButton(), page.undoButton())
+                .filter(root.focusOrder()::contains).map(Component::bounds).toList();
+        assertTrue(search.bounds().width() >= SettingsPage.LEAST_SEARCH, when + " " + search.bounds());
+        for (int i = 0; i < buttons.size(); i++) {
+            assertTrue(search.bounds().right() <= buttons.get(i).x(), when + " " + buttons);
+            for (int j = 0; j < i; j++) {
+                assertFalse(buttons.get(i).intersects(buttons.get(j)), when + " " + buttons);
+            }
+        }
+    }
+
     private static List<String> painted(UiRoot root) {
         RecordingPainter painter = new RecordingPainter();
         root.render(painter);

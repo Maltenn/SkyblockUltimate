@@ -211,7 +211,7 @@ class RiftEffigiesTest {
     @Test
     void theCardNamesEachEffigyOnlyAsFarAsSeen() {
         String rest = " | Not seen  #2 #3 #4 #5 #6";
-        assertEquals("Effigies  ?/6 standing | Walk near the effigies", card());
+        assertEquals("Effigies  None seen yet | Walk near the effigies", card());
         tag("Break it!");
         assertEquals("Effigies  1/6 standing | #1  Break" + rest, card());
         tag("Respawn 1m 5s (or click!)");
@@ -223,7 +223,7 @@ class RiftEffigiesTest {
         assertEquals("", card(), "elsewhere in the Rift nothing is left to count");
         location("mini2B", RiftTime.ISLAND);
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Stillgore Château"))));
-        assertEquals("Effigies  ?/6 standing | Walk near the effigies | States reset on a new server", card());
+        assertEquals("Effigies  None seen yet | Walk near the effigies | New server: look at them again", card());
         settings.set(HUD, false);
         assertFalse(offered());
         settings.set(HUD, true);

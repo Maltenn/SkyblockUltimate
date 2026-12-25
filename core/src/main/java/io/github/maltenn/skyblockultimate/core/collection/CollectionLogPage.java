@@ -235,7 +235,7 @@ public final class CollectionLogPage extends Component implements CloseButton.Ho
 
     @Override
     public Role role() {
-        return Role.GROUP;
+        return Role.LIST; // the arrows choose in it; the search field and the close button are its own stops
     }
 
     @Override

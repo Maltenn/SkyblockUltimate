@@ -20,7 +20,7 @@ final class DojoMenuCard {
         var rows = new ArrayList<Element>();
         for (var test : DojoTest.values()) {
             Long score = scores.get(test);
-            rows.add(Ui.row(test.name(), score == null ? "–"
+            rows.add(Ui.row(test.name(), score == null ? "Not done"
                     : SlayerTracker.grouped(score) + " · rank " + ranks.getOrDefault(test, DojoRanks.rank(score).name())));
         }
         return Element.column(Ui.ROW_GAP, rows);

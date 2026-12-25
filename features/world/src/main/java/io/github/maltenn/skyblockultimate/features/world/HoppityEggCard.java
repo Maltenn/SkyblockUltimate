@@ -22,7 +22,7 @@ record HoppityEggCard(List<String> rows, List<String> details) {
             long spawn = book.next(meal, clock);
             String left = time((spawn == 0 ? clock.end() : spawn) - clock.now());
             if (state == EggBook.State.READY) rows.add(meal.label + " · Ready · " + left + " left");
-            String status = state == EggBook.State.UNKNOWN ? "not known" : state.name().toLowerCase(Locale.ROOT);
+            String status = state == EggBook.State.UNKNOWN ? "not seen" : state.name().toLowerCase(Locale.ROOT);
             details.add(meal.label + " · " + status + (spawn == 0 ? " · last one" : " · next " + left));
         }
         if (next != null) rows.add(next.label + " · in " + time(book.next(next, clock) - clock.now()));

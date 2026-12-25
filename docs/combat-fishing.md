@@ -2737,7 +2737,7 @@ records, highest tier first within each line.
 
 Quest progress arms the clock. Timing starts at the earlier of your own boss appearing and
 the sidebar changing to `Slay the boss!`. Joining an active fight gives an estimate marked
-`Not from spawn`. A body seen up to two seconds before that first active sidebar can improve
+`Start of the fight not seen`. A body seen up to two seconds before that first active sidebar can improve
 the estimate. The first countdown also disqualifies a fight if more than five seconds are
 missing from the expected three minutes for Revenant or Tarantula, or four for Sven or
 Voidgloom. The other two lines have no assumed countdown. Estimates never enter the records,
@@ -4210,7 +4210,7 @@ days. Each meal returns after 40 real minutes. Its final egg lasts until the Hun
 The card appears anywhere on SkyBlock once a meal is known ready. A spawn announcement confirms
 one meal. A find or repeat click confirms collection, and an empty Egglocator reply clears all six.
 After that first collection evidence, later scheduled spawns count as ready. The profile remembers
-finds and warnings across warps and restarts. Details show unknown meals as `?`, the next spawns,
+finds and warnings across warps and restarts. Details show unknown meals as **not seen**, the next spawns,
 Hunt end, Hitman coverage and found places per island (`hub · 3/18 found`). A server rejection suspends the clock for this session.
 
 A ready egg about to be replaced gets one small line per cycle after the first ten seconds.
@@ -5083,7 +5083,7 @@ No heart chat reader.
 
 `world.rift_effigies` is SAFE and on by default in the Rift. In Stillgore Château, the card
 shows how many of the six effigies were last seen standing. Each row shows **Break**,
-a countdown, **Back?** when the timer expires, or **Not seen**. The count is `?` until one was seen. The card also appears
+a countdown, **May be back** when the timer expires, or **Not seen**. The title says **None seen yet** until one was seen. The card also appears
 when the Effigies sidebar line is present or a timer is running elsewhere in the Rift.
 Leaving sight keeps the countdown running. Changing island or server clears observations
 and timers but keeps positions. Everything is local. The feature never clicks or sends anything.

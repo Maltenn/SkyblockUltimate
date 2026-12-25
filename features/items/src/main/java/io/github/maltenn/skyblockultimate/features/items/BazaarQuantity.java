@@ -305,7 +305,11 @@ public final class BazaarQuantity implements Feature {
             rows.add(Ui.row("Max", AmountPlan.number(p.max())));
             rows.add(Ui.row("Cost", Format.coins(p.costAtMax())));
             rows.add(Ui.row("Purse left", Format.coins(p.purseAfter())));
-            rows.add(Ui.row("Limited by", p.limit()));
+            rows.add(Ui.row("Limited by", switch (p.limit()) {
+                case "purse" -> "your coins";
+                case "space" -> "your space";
+                default -> "order limit";
+            }));
             for (var choice : choices) {
                 if (choice.amount() != p.max()) {
                     rows.add(Ui.row(choice.label(), Format.coins(choice.cost())));

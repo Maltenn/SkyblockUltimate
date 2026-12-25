@@ -373,7 +373,7 @@ public final class Invincibility implements Feature {
         }
         var body = new ArrayList<Element>();
         if (!savers.isEmpty()) body.add(new Element.Flow(false, savers, Ui.ROW_GAP, Align.STRETCH));
-        if (expanded && card.learned) body.add(Ui.hint("Cooldown learned"));
+        if (expanded && card.learned) body.add(Ui.hint("Cooldown learned from your saves"));
         if (expanded && card.reduction > 0) body.add(Ui.hint("Cooldown reduction " + card.reduction + "%"));
         return Ui.card(header, body);
     }

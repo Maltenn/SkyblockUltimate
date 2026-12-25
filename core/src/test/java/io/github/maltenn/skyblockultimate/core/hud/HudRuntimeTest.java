@@ -946,8 +946,9 @@ class HudRuntimeTest {
                 .content(v -> Element.text("Turn")).build());
         hud.add(HudWidget.builder(other.value()).placement(corner).content(v -> Element.text("Other")).build());
         frame(null);
-        assertEquals(4, hud.drawnRects().get(other).y());
-        assertTrue(hud.drawnRects().get(Id.of("test.turn")).y() > 4);
+        Rect first = hud.drawnRects().get(other);
+        assertEquals(CardFlow.MARGIN, first.y(), "at the HUD's margin");
+        assertEquals(first.bottom() + CardFlow.GAP, hud.drawnRects().get(Id.of("test.turn")).y());
     }
 
     /** A card that is off is not built until the held layer asks, and its warning decides which entry counts. */

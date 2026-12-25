@@ -205,6 +205,6 @@ public final class Zealots implements Feature {
                 Ui.row("Eyes found", values.get(EYES).orElse(0L)
                         + Ui.perHour(eyes, String.format(Locale.ROOT, "%.1f", eyes))),
                 Ui.row("Expected since last", String.format(Locale.ROOT, "%.2f eyes", streak / 420.0)),
-                Ui.row("Avg kills/eye", values.get(AVERAGE).map(n -> Long.toString(Math.round(n))).orElse("–")));
+                values.get(AVERAGE).map(n -> Ui.row("Avg kills/eye", Long.toString(Math.round(n)))).orElse(Element.EMPTY));
     }
 }
