@@ -131,6 +131,10 @@ Read the last one before picking up anything the other side started.
   camouflage and hives, warp landings, crafting plans through the Forge, one buy list (`/sbu buy`). What each beats: better-than.md.
   A warp word stands in three lists (`WarpCatalog`, `warps.csv`, `warp_aliases.csv`); `WarpCatalogTest` compares them.
   In a game test, `pressKey` carries no Ctrl: send a `KeyEvent` with `MOD_CONTROL` to test a shortcut.
+  Round 14 (#1444, 2026-12-25) compared about 2,700 settings of SkyHanni, Skyblocker, Skysoft and Feesh with ours, one by one: what was
+  built, what stays open and why is in [docs/audits/options/](docs/audits/options/). Read the page of your area before adding a setting.
+  New experimental api: `ActionBarReceived`, `GroundDrops`, `VisibleBlocks.landing`, `SlotLabelKey`. Every marker of a feature has a
+  category in Waypoint look (`world.waypoint_style`).
   Lines of this work stand here, not in the long list above, which conflicts on every merge.
 
 - **Batch #1205 (2026-12-23):** City Project (`items.city_project`), Fruit Bowl (`everyday.fruit_bowl`), clear shortbows
