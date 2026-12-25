@@ -995,21 +995,6 @@ public final class HudEditor {
         moveTo(to, "Distribute");
     }
 
-    /** Centres the selection horizontally on the screen, keeping the widgets' spacing. */
-    public void centerHorizontally() {
-        List<Id> ids = rootsOf(unlockedSelection());
-        if (ids.isEmpty()) {
-            return;
-        }
-        Map<Id, Rect> r = rects();
-        float dx = screen().centerX() - boundsOf(selection, r).centerX();
-        Map<Id, Rect> to = new LinkedHashMap<>();
-        for (Id id : ids) {
-            to.put(id, r.get(id).translate(dx, 0));
-        }
-        moveTo(to, "Center");
-    }
-
     /** Hides the selection, or shows it when every selected widget is hidden. */
     public void toggleHidden() {
         if (selection.isEmpty()) {
@@ -1119,26 +1104,6 @@ public final class HudEditor {
                 Anchor.BOTTOM_LEFT, Anchor.TOP_LEFT, 0, 0, p.scale())));
         commit("Attach");
         return true;
-    }
-
-    /** Places the selected widgets against the screen again, where they are now. */
-    public void detachSelected() {
-        List<Id> ids = new ArrayList<>();
-        for (Id id : selection) {
-            if (!(entry(id).placement().target() instanceof Placement.Target.Screen)) {
-                ids.add(id);
-            }
-        }
-        if (ids.isEmpty()) {
-            return;
-        }
-        Map<Id, Rect> r = rects();
-        remember(ids);
-        for (Id id : ids) {
-            layout.put(scope, id, entry(id).withPlacement(
-                    AutoAnchor.placementFor(r.get(id), screen(), entry(id).placement().scale())));
-        }
-        commit("Detach");
     }
 
     // ---- Helpers --------------------------------------------------------------------------------
