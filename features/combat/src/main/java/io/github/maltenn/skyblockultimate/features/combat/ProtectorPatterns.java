@@ -33,12 +33,5 @@ final class ProtectorPatterns {
             "\\s*Zealots Contributed: (?<zealots>\\d{1,5})/100\\s*",
             "                       Zealots Contributed: 27/100");
 
-    /** Source: wiki phase words (docs/game/combat-slayers.md); SkyHanni TabWidget.kt reads the widget as any text; UNVERIFIED */
-    static final TextPattern PHASE = TextPattern.of("tab.combat.protector_phase",
-            "(?:Protector: *)?(?<phase>Resting|Dormant|Agitated|Disturbed)!?",
-            "Protector: Resting",
-            "Dormant",
-            "Protector: Disturbed");
-
-    static final List<TextPattern> ALL = List.of(TREMOR, RISING, RISEN, DOWN, ZEALOTS, PHASE);
+    static final List<TextPattern> ALL = List.of(TREMOR, RISING, RISEN, DOWN, ZEALOTS);
 }

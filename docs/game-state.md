@@ -3050,7 +3050,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | Key | Reference | Confidence | Result | Change or playtest step |
 | --- | --- | --- | --- | --- |
 | `tab.combat.broodmother` | SkyHanni SpidersDenApi.kt | OBSERVED | matched | Retained and tested |
-| `tab.combat.protector` | SkyHanni TabWidget.kt | OBSERVED | matched | Retained and tested |
+| `tab.combat.protector` | SkyHanni TabWidget.kt | widget line OBSERVED, stage words UNVERIFIED | matched | Record the widget through every stage (words from the wiki) |
 | `tab.combat.dragon_state` | SkyHanni TabWidget.kt | OBSERVED | fixed | Recognize standalone spawn and egg headers |
 | `tab.combat.dragon_eyes` | SkyHanni TabWidget.kt | OBSERVED | fixed | Accept the count without /8 |
 | `tab.combat.dragon` | SkyHanni TabWidget.kt | OBSERVED | fixed | Read the type in parentheses |
@@ -3102,6 +3102,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `chat.combat.summoning_eye` | no reference | UNVERIFIED | no reference | Record `zealots` |
 | `menu.combat.zealots` | Skyblocker EndStatsBestiaryUpdater.java | OBSERVED | matched | Retained and tested |
 | `menu.combat.zealot_kills` | Skyblocker EndStatsBestiaryUpdater.java | OBSERVED | matched | Retained and tested |
+| `mob.combat.special_zealot` | no reference | UNVERIFIED | no reference | Record `zealots` |
 | `mob.combat.zealot_bruiser` | no reference | UNVERIFIED | no reference | Record `zealots` |
 | `mob.combat.zealot` | Skyblocker TheEnd.java | OBSERVED | matched | Retained and tested |
 
@@ -3302,7 +3303,6 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `chat.combat.protector_risen` | observed | Skyblocker TheEnd.java · `BEWARE - An Endstone Protector has risen!` |
 | `chat.combat.protector_down` | observed | SkyHanni DragonFeatures.kt (protector chat.end.boss) · `ENDSTONE PROTECTOR DOWN!` |
 | `chat.combat.protector_zealots` | observed | SkyHanni DragonFeatures.kt (chat.end.zealot) · `Zealots Contributed: 27/100` |
-| `tab.combat.protector_phase` | unverified (wiki words, no reference reads them) | wiki phase words (docs/game/combat-slayers.md) · SkyHanni TabWidget.kt reads the widget as any text · `Protector: Resting` |
 | `chat.combat.end_your_damage` | observed | SkyHanni DragonFeatures.kt (chat.end.position) · `Your Damage: 88,966 (Position #5)` |
 | `chat.combat.end_damager` | observed | SkyHanni DragonFeatures.kt (chat.end.place) · `1st Damager - [VIP] Jarre07 - 9,659,033` |
 | `sidebar.combat.end_boss_hp` | observed | SkyHanni ScoreboardPattern.kt (bosshp) · `Protector HP: 4,600,000 ❤` |

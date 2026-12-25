@@ -61,6 +61,21 @@ class DianaLootTest {
     private void kill() {
         game.kernel().events().post(new MobDied(1, "Minos Hunter", OptionalLong.empty(), List.of(), true));
     }
+    /** Every creature's kill opens the window for its loot, not only the ones with a rare drop. */
+    @Test
+    void aHarpyKillCountsItsLoot() {
+        dig();
+        now += 120_000;
+        game.ticks(20);
+        pickup();
+        game.ticks(20);
+        long before = value("profit");
+        game.kernel().events().post(new MobDied(1, "Exalted Harpy", OptionalLong.empty(), List.of(), true));
+        pickup();
+        game.ticks(20);
+        assertEquals(before + 500, value("profit"));
+    }
+
     private void pickup() {
         game.kernel().events().post(new ItemGained("GRIFFIN_FEATHER", "GRIFFIN_FEATHER", "Griffin Feather", 1));
     }

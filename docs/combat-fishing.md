@@ -665,7 +665,8 @@ See [Arachne](#arachne-639-combatarachne) for the altar countdown, fight phases 
   about 20 or 40 seconds and stays until one minute after defeat. At zero the card assumes
   she's alive. Only her first boss message confirms the spawn for alerts. Her two awakening
   lines come with the summoning and do not count.
-- In The End, the Protector shows progress out of five stages. Zealot kills set the pace.
+- In The End, the Protector shows progress out of five stages, as a number or by its word (Dormant, Agitated,
+  Disturbed); nothing while it rests. Zealot kills set the pace.
   The Dragon appears in the Dragon's Nest or once eyes are placed. Check the count out of
   eight, then the kind of dragon when it spawns.
 - Each boss has a switch (`broodmother`, `protector`, `dragon`, `arachne`) for its row and alerts.
@@ -833,7 +834,8 @@ Weight is the place base plus up to 100 Zealots plus 50 times your share of firs
 damage, rounded down. The [game notes](game/combat-slayers.md) stop at eighth, so later
 places use the Dragon table and show ~. Missing first-place damage also gets ~ and
 contributes no bonus. Hover lists thresholds reached for Tier Boost Core (250),
-legendary Golem Pet (235) and epic Golem Pet (220), plus fights and best place.
+Protection VII and the End Stone Protector Shard (240), plus fights and best place.
+The Golem pets are gone from its drops ([guide](game/guides/dragons-and-the-end.md)).
 Only summaries with both personal damage and Zealots count toward profile history,
 which also tracks top-three finishes, best weight, average capped Zealots and last fight time.
 
@@ -879,8 +881,8 @@ in the same second with the Top of the Nest sidebar. Otherwise the newest stage 
 The boss body can also establish Alive with an unknown start. Unknown words leave the last
 reading intact. Imminent within ten seconds of Alive is ignored.
 
-The [wiki snapshot](game/combat-slayers.md) gives ten minutes after a kill. SkyHanni
-counts down from 2.5 minutes. Neither has a live timing check here. Until there is enough
+She returns 2.5 minutes after her death since 0.27.2 ([guide](game/guides/bestiary.md); SkyHanni counts the
+same); how that splits into stages has no live timing check here. Until there is enough
 evidence, the row keeps the existing BossClock estimates. A consecutive change gives the
 new stage a known start. Seeing both ends of a stage gives one sample. For each stage
 we keep the last ten durations between 5 and 900 seconds. After two samples for **each**
@@ -1662,19 +1664,21 @@ timeout guide to the Quest Board, clickable retry, clicks, warps or other factio
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
-your Zealot kills since the last Summoning Eye, expected eyes at 1 per 420 kills, kills and
-eyes per active hour, profile eyes and average kills per eye. The expectation is a baseline,
-not a prediction of the next drop. The average stays blank until the first eye.
+your Zealot kills since the last Summoning Eye, how many kills at most until a Special Zealot, kills and
+eyes per active hour, profile eyes and average kills per eye. After 400
+Zealots and Bruisers without a Special Zealot the next kill brings one, so an eye takes about 259
+kills on average, not 420 ([guide](game/guides/dragons-and-the-end.md)). The game keeps its own count in
+`/pity`: kills we did not see only bring it closer. The average stays blank until the first eye.
 
 - Zealot Bruisers count by default (#510); turn off `combat.zealots.count_bruisers` to skip them. Special Zealots count as kills.
 - A special spawn gets a title and rare bell by default (`combat.zealots.spawn_alert`).
   Only a Summoning Eye rare drop in chat increments eyes and resets the streak.
-- The `zealots` tracker keeps session and profile counts for `kills`, `eyes`, `since_eye` and
+- The `zealots` tracker keeps session and profile counts for `kills`, `eyes`, `since_eye`, `since_special` and
   `specials_spawned`. Rates need a minute of activity and exclude gaps over three minutes.
   `/sbu tracker reset zealots` clears the session and rates. Profile totals and streak survive.
   Opening the Zealot Bestiary in The End saves its summary as `bestiary_kills` without
   changing live counts or active time.
-- Widgets can read profile `zealots.kills`, `zealots.since_eye`, `zealots.eyes`,
+- Widgets can read profile `zealots.kills`, `zealots.since_eye`, `zealots.special_left`, `zealots.eyes`,
   `zealots.kills_per_eye` and session `zealots.kills_per_hour`, `zealots.eyes_per_hour`.
   Rules can use `zealots.special_spawned` and `zealots.eye_dropped` (field `kills_since_previous`).
 
@@ -4176,25 +4180,29 @@ the Crimson Isle's Forgotten skull have no node, and its Colosseum is 13 blocks 
 
 ## Fairy Souls (world.fairy_souls)
 
-On by default, SAFE and local. It works on the 16 islands of the bundled list and stays silent elsewhere.
+On by default, SAFE and local. It works on the 17 islands of the bundled list and stays silent elsewhere.
 
-**The list** is `features/world/src/main/resources/data/world/fairy_souls.json`: 277 places from
+**The list** is `features/world/src/main/resources/data/world/fairy_souls.json`: 278 places, 276 as they are in
 [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) `constants/fairy_souls.json`, commit
-7d3fcf5b4229e45e03d99d9b9cc6ed8ebadfd3e7 (MIT, notice in `fairy_souls.LICENSE.txt` beside it; allowed by Marc on
+d4765041f8a1c2bc9b0e817265a3ba722a6cd00b (MIT, notice in `fairy_souls.LICENSE.txt` beside it; allowed by Marc on
 2026-12-24, [decisions.md](decisions.md)). To take a newer one, run
 `python tools/fairysouls/build_fairy_souls.py NEU_CHECKOUT` on a local checkout: it checks the licence and that the file
 equals its commit, sorts the positions, writes one line per island and refuses unknown keys.
+**Two places are ours**, from [our guide](game/guides/fairy-souls.md): the last soul of The Park (-475 100 -65, moved on the wiki
+on 2026-12-18; NEU still has -479 107 -60) and the one in the Rift (253 123 90, there only after [YEET FAIRY] in the
+Fairylosophy Tower). `OURS` in the script holds them, and it stops when NEU takes one over. Neither is checked live.
 
-**It is not complete.** The same file counts 295 souls in all, so 18 have no place on the list and the card's details
-say "18 not on our list". By [our guide](game/guides/fairy-souls.md) those are 8 in dungeon rooms, 5 from fishing, 2 from Garden
-visitors, and one each in the Rift, a Fairy Mineshaft and a Placeable Fairy Soul.
+**It is not complete.** The same file counts 295 souls in all, so 17 have no place on the list and the card's details
+say "17 not on our list". By [our guide](game/guides/fairy-souls.md) those are 8 in dungeon rooms, 5 from fishing, 2 from Garden
+visitors, and one each in a Fairy Mineshaft and a Placeable Fairy Soul.
 
 **Compared on 2026-12-24** with the `fairy_soul` nodes of SkyHanni-REPO's `constants/island_graphs` (MIT, commit cf1cf3a7,
 also 277) and the wiki positions in our guide. Nothing was taken from either:
 
 - Same number on every island, with Glacite Tunnels (3) and Dwarven Mines (12) as one island here. 276 of the 277 lie
   within 4.3 blocks of each other: the graph's nodes are where you stand, NEU's the soul itself.
-- The Park: NEU has -479 107 -60, the graph a node 9.4 blocks away at -475 101 -66. The wiki agrees with NEU.
+- The Park: NEU has -479 107 -60, the graph a node 9.4 blocks away at -475 101 -66. The wiki agreed with NEU until
+  2026-12-18 and has the graph's place since, so ours does too.
 - Our guide's wiki table is older in six places: Hub 25, 31, 40, 41 and 43, and the Moonglade Marsh soul added in 0.28, which it
   lacks. Both mods agree on the newer places, so the list has those.
 
@@ -6448,8 +6456,9 @@ multipliers are outside the base per-level estimate.
 marked ~ in `data/world/diana_gear.csv`. The table cites live lore from
 December 14 and 17, SBO's Diana data and Fandom revisions. Four-Eyed Fish
 uses live +5 MF over Fandom's +10. King of Greed uses live +25% over SBO's
-+10%. Skysoft's item data also shows SBO's +5 MF and +15 Tracking on Fleece. Crown of Avarice has no fallback
-amount because Fandom 622562 implies 25 and SBO suggests 9–10. The Mythos
++10%. Skysoft's item data also shows SBO's +5 MF and +15 Tracking on Fleece. Crown of Avarice gives
++1 MF per digit of the coins it ate, up to +10 (its lore in NotEnoughUpdates-REPO), and a Legendary Griffin the same
++0.1 MF per level as a Mythic one. The Mythos
 piece count covers four armor and four equipment slots. Replacing the cloak
 loses a set step. No number is assigned to Unearthed or Familiarity. Damage,
 survival, chain length and coin effects stay outside the ranking. Magical

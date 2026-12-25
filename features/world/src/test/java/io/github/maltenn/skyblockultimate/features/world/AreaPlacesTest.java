@@ -322,7 +322,7 @@ class AreaPlacesTest {
         assertEquals("Trade Center is on another island · /warp stonks", run("trade center"));
         assertEquals("Alda is on another island · /warp " + nearer("Alda"), run("alda"));
         // No warp known to us: at least where it is.
-        assertEquals("Torrhus Springs (torrhus_canyon) is on another island", run("torrhus springs"));
+        assertEquals("Torrhus Springs is on another island · /warp springs", run("torrhus springs"));
     }
 
     private static String nearer(String name) {

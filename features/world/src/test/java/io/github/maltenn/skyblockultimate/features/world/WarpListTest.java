@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
@@ -12,7 +11,7 @@ class WarpListTest {
     @Test
     void namesAreUniqueAndResolveOnTheirOwnIsland() {
         var list = WarpList.BUNDLED;
-        assertEquals(44, list.all().size());
+        assertEquals(51, list.all().size());
         var names = new HashSet<String>();
         for (var row : list.all()) {
             assertTrue(names.add(row.id()));
@@ -24,8 +23,10 @@ class WarpListTest {
             }
         }
         assertEquals(list.on("dwarven_mines"), list.on("mining_3"));
-        assertTrue(list.resolve("Castle").orElseThrow().epic());
-        assertFalse(list.resolve("cn").orElseThrow().epic());
+        assertTrue(list.resolve("cn").orElseThrow().common());
+        assertEquals("the_park", list.resolve("soul_cave").orElseThrow().island());
+        assertEquals("lotus", list.on("lotus_atoll").getFirst().id());
+        assertEquals("torrhus", list.on("foraging_3").getFirst().id());
         Map.of("hub", "hub", "castle", "hub", "forge", "dwarven_mines", "nucleus", "crystal_hollows",
                 "smold", "crimson_isle", "garden", "garden").forEach((id, island) ->
                 assertEquals(island, list.resolve(id).orElseThrow().island()));
@@ -33,5 +34,19 @@ class WarpListTest {
         assertEquals(list.resolve("golem"), list.resolve("gold"));
         assertEquals("golem", list.on("mining_1").getFirst().id());
         assertEquals(list.resolve("moonglade"), list.resolve("galatea"));
+    }
+
+    /** Guide islands-and-travel-scrolls.md: ten Epic scrolls, three Bingo warps, four cave drops. */
+    @Test
+    void scrollsMostPlayersDoNotHave() {
+        var kinds = new java.util.TreeMap<String, java.util.Set<String>>();
+        for (var row : WarpList.BUNDLED.all())
+            if (!row.common()) kinds.computeIfAbsent(row.scroll(), k -> new java.util.TreeSet<>()).add(row.id());
+        assertEquals(Map.of(
+                "epic", java.util.Set.of("castle", "crypt", "da", "jungle", "top", "arachne", "drag", "void", "smold", "kuudra"),
+                "bingo", java.util.Set.of("wasteland", "scarleton", "dragontail"),
+                "drop", java.util.Set.of("howl", "soul", "spirit", "restless")), kinds);
+        // The first warp of an island is the fallback when no landing is known: never one of these.
+        for (var row : WarpList.BUNDLED.all()) assertTrue(WarpList.BUNDLED.on(row.island()).getFirst().common());
     }
 }

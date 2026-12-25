@@ -580,9 +580,9 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         var warps = WarpList.BUNDLED.on(next.island()).stream()
                 .filter(warp -> book.access(warp.id()) != LandingBook.Access.LOCKED).toList();
         var points = search.points(next);
-        // A warp named like the place first, unless it may need a scroll the player does not have.
+        // A warp named like the place first, unless it needs a scroll most players do not have.
         return warps.stream().filter(warp -> !next.own() && next.same(warp.name())
-                        && (!warp.epic() || book.access(warp.id()) == LandingBook.Access.UNLOCKED)).map(WarpList.Warp::id).findFirst()
+                        && (warp.common() || book.access(warp.id()) == LandingBook.Access.UNLOCKED)).map(WarpList.Warp::id).findFirst()
                 .or(() -> book.usable(next.island()).stream().min(Comparator.comparingDouble(landing ->
                         points.stream().mapToDouble(p -> p.distance(landing.center())).min().orElse(0))).map(LandingBook.Landing::id))
                 .or(() -> warps.stream().map(WarpList.Warp::id).findFirst())

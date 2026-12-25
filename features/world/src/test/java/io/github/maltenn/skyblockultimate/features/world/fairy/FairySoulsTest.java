@@ -332,10 +332,10 @@ class FairySoulsTest {
         guide(Map.of("Hub", "12/81", "The Park", "0/12", "The End", "12/12"));
         assertEquals("12/81", card().progress());
         assertEquals(0, card().unlisted());
-        assertEquals(18, card().unlistedOverall());
+        assertEquals(17, card().unlistedOverall());
         assertEquals("24/295", card().overall());
         assertEquals(List.of("12 found, place unknown", "Crimson Isle 0/29", "Deep Caverns 0/22",
-                "The Farming Islands 0/20", "Spider's Den 0/19", "+10 more islands"), card().details());
+                "The Farming Islands 0/20", "Spider's Den 0/19", "+11 more islands"), card().details());
         assertEquals(7, shapes().size());
         realWarp("foraging_1");
         assertEquals("0/12", card().progress());
