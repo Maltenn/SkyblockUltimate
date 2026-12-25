@@ -15,6 +15,13 @@ class DianaGearMathTest {
         assertTrue(math.gain(null, 0d, 5d, 0d, .001).isEmpty());
     }
 
+    /** Its lore, in NotEnoughUpdates-REPO: +1 Magic Find per digit of the coins it ate. */
+    @Test void avariceGivesMagicFindPerDigit() {
+        var fact = DianaGearTable.DATA.get("CROWN_OF_AVARICE").getFirst();
+        assertEquals(1, fact.amount());
+        assertEquals("digit", fact.per());
+    }
+
     @Test void sourcedTable() {
         var keys = new HashSet<String>();
         for (var rows : DianaGearTable.DATA.values()) for (var row : rows) {

@@ -2,7 +2,7 @@ slot,id,stat,amount,per,source
 helmet,CROWN_OF_GREED,mf,5,mythological,Live 2026-12-14
 helmet,CROWN_OF_GREED,burrow coins x,2,,Live 2026-12-14
 helmet,CROWN_OF_GREED,damage taken x,1.25,,Live 2026-12-14
-helmet,CROWN_OF_AVARICE,mf,,,Fandom 622562 and SBO disagree
+helmet,CROWN_OF_AVARICE,mf,1,digit,NEU item lore; up to +10 (wiki)
 cloak,GOLDEN_FLEECE,tracking,15,burrow,Fandom 625004 and SBO
 cloak,GOLDEN_FLEECE,mf,5,mythological,SBO and Skysoft item data
 weapon,DAEDALUS_AXE,mf,0.1,tier,Live 2026-12-17
