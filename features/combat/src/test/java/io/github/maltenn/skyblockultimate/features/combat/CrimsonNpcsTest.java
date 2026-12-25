@@ -222,4 +222,14 @@ class CrimsonNpcsTest {
         game.kernel().features().refresh();
         clear();
     }
+
+    @Test
+    void factionBeforeTheProfileIdStillTurnsTheOtherSideAway() {
+        visit("crimson_isle");
+        faction("Mage");
+        chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
+        chat(PIG);
+        chat(CALL);
+        assertEquals(1, asked.size(), asked.toString());
+    }
 }
