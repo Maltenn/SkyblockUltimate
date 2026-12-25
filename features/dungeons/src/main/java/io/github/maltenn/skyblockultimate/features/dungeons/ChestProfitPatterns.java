@@ -60,7 +60,7 @@ final class ChestProfitPatterns {
             "Enchanted Book (Thunderlord VII)");
     /** Source: Skyblocker ChestValue.java; OBSERVED */
     static final TextPattern SHARD = TextPattern.of("menu.chest_profit.shard",
-            "(?<name>(?!Reroll )[A-Za-z ]+) Shard(?: x(?<amount>[0-9,]+))?",
+            "(?<name>(?!Reroll )[A-Za-z' -]+) Shard(?: x(?<amount>[0-9,]+))?",
             "Apex Dragon Shard x1",
             "Kraken Shard x1",
             "Wither Shard",

@@ -76,8 +76,9 @@ runes, trophy fish and enchanted books.
 | --- | --- | --- |
 | `menu.dungeon.meter`, `meter_title`, `meter_icon`, `meter_floor`, `meter_empty`, `meter_selected` (same prefix) | OBSERVED SkyHanni RngMeterInventory.kt | Plain title and lore. The shared RNG Meter suffix alone cannot identify a dungeon. |
 | `menu.dungeon.meter_score` | OBSERVED SkyHanni TestCopyRngMeterValues.kt | Dungeon Score pair, including comma groups, k/M and scores above goal |
-| `sidebar.dungeon.meter_queue`, `sidebar.dungeon.meter_tier` | OBSERVED SkyHanni ScoreboardPattern.kt, Odin DungeonQueue.kt | Catacombs queue and Roman floor, combined with the existing entry and run cues |
+| `sidebar.dungeon.meter_queue`, `sidebar.dungeon.meter_tier` | UNVERIFIED, no reference | Catacombs queue and Roman floor, combined with the existing entry and run cues |
 | `chat.dungeon.meter_reselect` | OBSERVED SkyHanni DungeonsAchievements.kt | Reselection names a reward and normal floor. Clear the old progress until another reading. |
+| `menu.dungeon.meter_header`, `menu.dungeon.meter_progress` | UNVERIFIED for the Catacombs | Our recording of a slayer meter: the selected drop shows `Progress: 10.0%` and a padded `1,234/12,340`, an icon names the drop below `Selected Drop`. |
 | `menu.dungeon.meter_detail`, `menu.dungeon.meter_stored` | UNVERIFIED, no reference | Exact individual title prefix and standalone score wording need a recording. |
 
 The tracker stores each floor separately. A malformed reading becomes unknown. No reference
@@ -2934,6 +2935,7 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `menu.croesus.cost` | observed | Skyblocker CroesusProfit.java |
 | `menu.croesus.done` | observed | SkyHanni CroesusChestTracker.kt |
 | `menu.croesus.drop` | observed | Skyblocker ChestValue.java |
+| `menu.croesus.empty` | observed | SkyHanni CroesusChestTracker.kt |
 | `menu.croesus.essence` | observed | Skyblocker ChestValue.java |
 | `menu.croesus.expiry` | unverified | no reference |
 | `menu.croesus.floor` | observed | SkyHanni CroesusChestTracker.kt |
@@ -4076,9 +4078,9 @@ Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 cha
 
 | Key | Confidence | Source and examples |
 | --- | --- | --- |
-| `lore.dungeons.breaker_charges` | OBSERVED | Odin BreakerDisplay.kt chargesRegex · `Charges: 17/20⸕`. Also accepts U+E015, either glyph spaced, or no glyph. |
+| `lore.dungeons.breaker_charges` | VERIFIED | our recording (Auctions Browser), Odin BreakerDisplay.kt chargesRegex · `Charges: 17/20⸕`. Also accepts U+E015, either glyph spaced, or no glyph. |
 | `chat.dungeons.breaker_empty` | OBSERVED | Skyblocker DungeonBreakerFilter.java · `You don't have enough charges to break this block right now!` |
-| `lore.dungeons.breaker_recharge` | UNVERIFIED | no reference · `Regains 1 charge every 2s` is a recording candidate only. |
+| `lore.dungeons.breaker_recharge` | VERIFIED | our recording (Auctions Browser) · `10s. 2⸕ charges are regenerated each`, not used for the estimate. |
 ## Rabbit collection
 
 | Key | Confidence | Source and plain example |
