@@ -171,3 +171,4 @@ volt ring > world.rift_volt
 beginner tutorial > world.guides
 how to start skyblock > world.guides
 new player guide > world.guides
+which islands have missing fairy souls > world.fairy_souls

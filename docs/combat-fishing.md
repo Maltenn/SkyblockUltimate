@@ -4538,6 +4538,9 @@ and a new soul more than 10 blocks from every listed place raises that island's 
 as the Guide, such a soul came from fishing or a visitor, so only the tab list's overall count moves. A completed Guide entry clears the whole island. A partial count leaves uncertain
 locations visible. A repeat click can confirm a location silently.
 
+In the Fairy Souls Guide menu each place with missing souls carries their number (`guide_marks`, on), Miscellaneous too; a finished
+one stays plain.
+
 Settings start with `world.fairy_souls.`. Defaults are `hunting_only`, `markers` and
 `route` on, `show_found` and `find_line` off, `max_markers` 3 (1–40), `route_length` 1 (1–10) and
 `through_walls_range` 48 blocks (0–200, zero disables it). Paste the contents of

@@ -1702,6 +1702,7 @@
             "Open the Auction House, then the Bazaar",
             "At Create Auction, click a dimmed arrow, then a book",
             "Open your Accessory Bag and Sack of Sacks",
+            "Left-click a sack once, then right-click it",
             "Open the Sack of Sacks with more than one page of sacks",
             "Note the exact title of page 2",
             "Open an NPC shop, Salvage, a bag, Stats & Equipment",
@@ -1712,13 +1713,15 @@
           "judge": [
             "Only items the menu can't take are dimmed",
             "Hover shows one short reason",
+            "A left click on a sack only warns, a right click opens it",
             "Clicks still work, other slot marks still show"
           ],
           "features": [
             "item-menu-focus"
           ],
           "enable": [
-            "items.menu_focus"
+            "items.menu_focus",
+            "items.sack_guard"
           ]
         },
         {
@@ -4006,6 +4009,7 @@
           ],
           "judge": [
             "No marks before you opened the guide",
+            "Numbers in the guide are the souls each island lacks",
             "Marks only on souls you miss",
             "Line leads to the nearest missing soul",
             "A soul is there, within a block of the mark",
