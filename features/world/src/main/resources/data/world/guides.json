@@ -382,8 +382,8 @@
         {
           "id": "sword",
           "title": "Get the Undead Sword",
-          "text": ["Free from the Bartender", "It deals double damage to undead"],
-          "at": {"island": "hub", "kind": "npc", "name": "Bartender"},
+          "text": ["Free from the Bartender, for a new player", "It deals double damage to undead", "Have a sword? /sbu guides next"],
+          "at": {"island": "hub", "name": "Bartender", "spot": [-41, 69, -73]},
           "done": {"type": "npc", "name": "Bartender"},
           "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
         },

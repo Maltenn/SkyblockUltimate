@@ -55,5 +55,6 @@ places, goals and that every source heading exists.
 ## Not checked live
 
 Every place and text. The names NPCs speak under come from SkyHanni-REPO's map and may differ in chat; then the step waits for `next`.
+The Bartender stands at -40.5 69 -72.5 until his quests are done, then in the Tavern: the Slayer guide leads to the first place.
 The Living and Globulate charms are ticked off by hand: the sidebar may say "Colosseum" outside its gate, and the Château also needs the Rift Boat.
 Whether a second dig after a creature counts as a burrow in chat is not known either, so that step waits for the end of the chain.
