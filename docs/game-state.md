@@ -968,18 +968,18 @@ from the cached stack reader outside the chat and menu replay stream.
 | `menu.quicknav.backpack` | observed | SkyHanni StorageApi.kt |
 | `menu.quicknav.auction_search` | observed | Skyblocker NewYearCakesHelper.java, QuickNavigationConfig.java |
 
-### Magical Power
+### Accessory Power
 
-These keys live in Everyday's `MagicalPowerPatterns`. Record the Your Bags, Accessory Bag
+Called Magical Power before patch 0.26.1. The game mixes both names (0.28), so every pattern reads both. These keys live in Everyday's `MagicalPowerPatterns`. Record the Your Bags, Accessory Bag
 Thaumaturgy and Stats Tuning titles and contents, plus all three chat lines. Check which
 power wording appears and whether dungeon accessories count double in these menus.
 
 | Key | Expected text |
 | --- | --- |
-| `menu.magical_power.total` | observed · `Magical Power: 1,263` or `Accessory Power: 419` on Accessory Bag · SkyHanni MaxwellApi.kt |
+| `menu.magical_power.total` | verified · `Accessory Power: 1,290` on Accessory Bag · live recording 2026-12-14, SkyHanni MaxwellApi.kt (`Accessory Power: 419`) · old name `Magical Power: 1,263` |
 | `menu.magical_power.selected` | observed · `Selected Power: Bloody` · SkyHanni MaxwellApi.kt |
 | `menu.magical_power.locked` | observed · `Requires 250 Redstone Collection!` · SkyHanni MaxwellApi.kt |
-| `menu.magical_power.breakdown_total` | observed · `Total: 419 Magical Power` or `Total: 419 Accessory Power` on Accessories Breakdown · SkyHanni MaxwellApi.kt |
+| `menu.magical_power.breakdown_total` | observed · `Total: 419 Accessory Power`, old name `Total: 419 Magical Power`, on Accessories Breakdown · SkyHanni MaxwellApi.kt |
 | `menu.magical_power.power_selected` | observed · `Power is selected!` as the final lore line · SkyHanni MaxwellApi.kt |
 | `menu.magical_power.tuning_points` | unverified · `Tuning Points: 126` on Stats Tuning |
 | `menu.magical_power.unassigned` | observed · `Unassigned Points: 3!!` on a separate line · Skyblocker StatsTuningAdder.java |
@@ -2552,7 +2552,7 @@ Stat points and the unassigned count reuse `menu.slot_label.tuning_stat` and `me
 | `menu.tuning.template_selected` | observed | SkyHanni StatsTuning.kt: `Currently selected!` |
 | `menu.tuning.load_button` | observed | SkyHanni StatsTuning.kt: `Load` |
 | `menu.tuning.button` | observed | SkyHanni StatsTuning.kt, Skyblocker StatsTuningAdder.java: `Stats Tuning` |
-| `menu.accessory_bag.item_power` | unverified | no reference, recording 2026-12-14, `Accessory Power: +19`. Playtest `accessories`. |
+| `menu.accessory_bag.item_power` | verified | live recording 2026-12-14, `Accessory Power: +19`. Playtest `accessories`. |
 | `menu.accessory_bag.slots` | unverified | no reference, recording 2026-12-14, `Current Accessory Bag Slots: 129/142`. Playtest `accessories`. |
 | `menu.accessory_bag.stage` | unverified | no reference, recording 2026-12-14, `Master Game Stage`. Playtest `accessories`. |
 | `menu.accessory_bag.spacer` | unverified | no reference, recording 2026-12-14, 34 spaces in item lore. Playtest `accessories`. |
@@ -2572,7 +2572,7 @@ The selected power comes from `accessory.power`.
 | `menu.power_stones.stat_line` | verified | live recording 2026-12-14 (Select Power Stone) — `+743.93 Crit Damage`; a stat can be negative, `-324 Health` (NotEnoughUpdates-REPO items/VITAMIN_LIFE.json) |
 | `menu.power_stones.tier` | verified | live recording 2026-12-14 (Select Power Stone) — `Master Stone Power`; `Starter Power` has no reference |
 | `menu.power_stones.select_hint` | unverified | No reference — `Click to select power!`. Playtest `power_stones`. |
-| `menu.power_stones.read_mp` | observed | SkyHanni MaxwellApi.kt gui.thaumaturgy.magicalpower (`Total: 419 Accessory Power`) · live recording 2026-12-14 (`You have: 1,263 Magical Power`, Select Power Stone) |
+| `menu.power_stones.read_mp` | observed | SkyHanni MaxwellApi.kt gui.thaumaturgy.magicalpower (`Total: 419 Accessory Power`) · live recording 2026-12-14 (`You have: 1,290 Magical Power`, Select Power Stone) |
 | `menu.power_stones.combat_required` | unverified | No reference — `Combat level required: XXV`, `Combat level required: 15`. Playtest `power_stones`. |
 
 ## Reforge advice (#631)

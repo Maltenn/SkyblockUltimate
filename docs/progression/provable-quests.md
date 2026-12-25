@@ -24,7 +24,7 @@ each quest (`proof` in the data):
 | --- | --- | --- |
 | `skyblock_level` | state | Tab list `SB Level` (always shown, verified) |
 | `fairy_souls` | state | Tab list `Fairy Souls: n/267` (always shown, verified) |
-| `value_at_least` | state | Sidebar or tab list (purse, bits, copper, motes, North Stars, gems, bank, reputation); Magical Power from the Accessory Bag menu. Current value only |
+| `value_at_least` | state | Sidebar or tab list (purse, bits, copper, motes, North Stars, gems, bank, reputation); Accessory Power from the Accessory Bag menu. Current value only |
 | `skill_level` | state | Your Skills menu (open once), or the tab Skills widget if the player shows it |
 | `collection_tier` | state | Collections menus (open each category once) |
 | `catacombs_level` | state | Your Skills menu (Dungeoneering) or Mort's menus |
@@ -113,7 +113,7 @@ own page holds the rest. The mod reads all of it as `skyblock.xp_tasks`: see
 | Economy | First Bazaar order, first auction | live | Chat when the order or auction is created |
 | Economy | Booster Cookie active | state | Tab list footer shows the cookie buff (unverified) |
 | Pets | Own pet X, pet level N, pet score | state | Pets menu (sync); pet score in SkyBlock Leveling |
-| Accessories | Magical Power N, accessory X | state | Accessory Bag menu; item while owned |
+| Accessories | Accessory Power N, accessory X | state | Accessory Bag menu; item while owned |
 | Gear | Reforge, enchant, recombobulate, star an item | state while owned | Item custom data |
 | Crimson Isle | Faction chosen, reputation N, title | state | Tab list reputation widget (verified on the isle), faction icon |
 | Crimson Isle | Elle's main questline steps | live | NPC chat; the later steps (reaching Kuudra) imply the earlier ones |

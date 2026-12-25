@@ -136,7 +136,7 @@ public final class MagicalPower implements Feature {
         }));
         context.own(context.service(Tooltips.class).add(owner, this::tooltip));
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.magical_power").hiddenByDefault()
-                .name("Magical Power").placement(Placement.below(Id.of("everyday.quiver"), 4))
+                .name("Accessory Power").placement(Placement.below(Id.of("everyday.quiver"), 4))
                 .show(Show.WHEN_ACTIVE).rows(2).activity(MP, POWER, UNASSIGNED).content(MagicalPower::content)
                 .preview(MP, 1263L).preview(POWER, "Bloody").preview(MULTIPLIER, 52.3)
                 .preview(TUNING, "34 Strength, 20 Crit Damage, 7 Crit Chance")
@@ -331,7 +331,7 @@ public final class MagicalPower implements Feature {
         if (values.get(STALE).orElse(false)) rows.add(Ui.hint("Open Stats Tuning to refresh"));
         else values.get(TUNING).filter(s -> !s.isEmpty()).ifPresent(s -> rows.add(Ui.row("Tuning", compact(s))));
         rows.add(Ui.hint(old ? "Open Your Bags to refresh"
-                : values.get(NEXT).orElse(PowerMath.toNextPoint(mp)) + " MP to next point"));
-        return Ui.card(Ui.header("Magical Power", Ui.value(number, Tone.ACCENT)), rows);
+                : values.get(NEXT).orElse(PowerMath.toNextPoint(mp)) + " AP to next point"));
+        return Ui.card(Ui.header("Accessory Power", Ui.value(number, Tone.ACCENT)), rows);
     }
 }

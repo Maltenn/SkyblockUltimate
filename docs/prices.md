@@ -1223,7 +1223,7 @@ changes promised XP. The card stays hidden without an XP offer on slot 22.
 
 Talk to Maxwell in the Hub. The card beside Thaumaturgy and Stats Tuning shows the largest
 allocations first, with points and the bonus each gives. The spent meter and one hint show
-whether to spend points, reopen the menu after auto-assignment or earn more MP. The Stats Tuning
+whether to spend points, reopen the menu after auto-assignment or earn more AP. The Stats Tuning
 button shows unspent points in gold, otherwise assigned points in white, capped at `999+`.
 
 Stats Tuning supplies the points, bonuses and Load buttons saved for each profile. The reader
@@ -1234,10 +1234,10 @@ slot. Rounded bonuses carry a `~` and never replace a fresh, precise bonus.
 The selected template is highlighted green. Hover Load to compare the template with your
 current points, for example `Strength 34 → 0`. Unchanged entries share one row. When the lore
 has names alone the card lists them with “Amounts unknown”. The hover uses the menu panel
-beside the tooltip. An optional HUD card below Magical Power shows up to four bonuses and
+beside the tooltip. An optional HUD card below Accessory Power shows up to four bonuses and
 the unspent count. It starts hidden and stays out of the Rift.
 
-[Magical Power](everyday.md#magical-power) supplies totals, the next MP threshold, the only
+[Accessory Power](everyday.md#accessory-power) supplies totals, the next AP threshold, the only
 unassigned alert and the auto-assign flag. A menu count takes priority. A `~` on the chip
 means an estimate and `?` means unknown. Without Magical Power the overview still sums the
 stat slots and uses the menu's unassigned count, but cannot detect auto-assignment.
@@ -1251,7 +1251,7 @@ stat slots and uses the menu's unassigned count, but cannot detect auto-assignme
 ### Values and triggers
 
 `items.tuning_assigned` sums the last split. `items.tuning_unspent` uses the menu count,
-then Magical Power's count, then total minus assigned while fresh. `items.tuning_unspent_exact`
+then Accessory Power's count, then total minus assigned while fresh. `items.tuning_unspent_exact`
 distinguishes measured counts from estimates. `items.tuning_bonus` lists bonuses by allocation
 and `items.tuning_top_stat` names the largest. `items.tuning_templates` counts Load buttons,
 `items.tuning_selected_template` gives the selected slot when known and `items.tuning_stale`
@@ -1274,11 +1274,11 @@ Use the optional Hub step `tuning` and `/sbu record` at Maxwell to check:
 
 Loadouts' `Your tuning:` block, an optimiser based on player goals and API profile-viewer
 tuning are outside this feature. It uses a HUD card in place of scoreboard lines. It is
-display only and will never click or spend points. Magical Power and Slot Text are unchanged.
+display only and will never click or spend points. Accessory Power and Slot Text are unchanged.
 
 ## Accessory helper (#926, `items.accessories`)
 
-Open `/accessorybag` and visit each page. The side card ranks ways to add Magical Power (MP).
+Open `/accessorybag` and visit each page. The side card ranks ways to add Accessory Power (AP, called Magical Power until patch 0.26.1).
 Numbers on slots match the ranking. Hover a grey dye or an upgrade to compare tiers and
 read Hypixel’s instructions. A × marks a lower tier owned alongside a higher one. The card
 shows their combined sale value when all prices are known. Outside the bag, tooltips flag
@@ -1304,8 +1304,8 @@ accessory gains by its raised rarity only on the crafting route.
 Buy at Bazaar instant buy, then lowest BIN. Sell after Bazaar tax (`items.sell_method.tax_percent`) or auction fees. Craft costs include coins
 and every other input. The generated `extraCopies` map prices additional copies of the starting
 item for 20 recipes, including Master Skulls. Eligible recombs compete per item at the Recombobulator 3000 price.
-The cheapest coins per MP wins. Unpriced gains follow by descending MP. NPC profiles
-(Ironman, Stranded and Bingo) see MP and how-to text without market prices.
+The cheapest coins per AP wins. Unpriced gains follow by descending AP. NPC profiles
+(Ironman, Stranded and Bingo) see AP and how-to text without market prices.
 The plan takes affordable steps in order, reserving a free slot per missing family.
 Without a slot reading it only plans upgrades and recombs. This greedy estimate assumes
 the old item sells at its quoted value.
@@ -1319,7 +1319,7 @@ the old item sells at its quoted value.
 | rows | 6 | Candidate rows, 3–12 |
 | budget | 0 | Coins up to 100 billion, zero uses the purse |
 | include_recomb | on | Compare recombobulation |
-| alert_per_mp | 0 | Whole coins per MP, zero disables alerts |
+| alert_per_mp | 0 | Whole coins per AP, zero disables alerts |
 
 | Value under `accessory.` | Meaning |
 | --- | --- |
@@ -1348,7 +1348,7 @@ the old item sells at its quoted value.
 
 No full-screen search, filters, wiki actions, milestone pricing, contact forecasts,
 enrichment or reforge advice. Power Stones belong to `items.power_stones`.
-Follow up by sharing the MP table through the API and letting everyday read the bag header total.
+Follow up by sharing the AP table through the API and letting everyday read the bag header total.
 
 ## Power Stones (#626, `items.power_stones`)
 
@@ -1361,9 +1361,9 @@ plus favourites and their focus values. Auto uses your largest scaled stat befor
 Visit each page to fill in the book for this profile. The mod reads selection from
 `everyday.magical_power` and uses the guide and selectable powers to identify learned powers.
 
-When Magical Power changes, the mod multiplies scaled stats by the new multiplier divided by
+When Accessory Power changes, the mod multiplies scaled stats by the new multiplier divided by
 the recorded one. It keeps unique bonuses fixed and marks estimates with `~`. Reopen Maxwell
-for fresh numbers if MP was zero or unknown when the page was read.
+for fresh numbers if AP was zero or unknown when the page was read.
 
 In the Power Stones Guide, hover a missing power for the stone, price for nine, Combat
 requirement if shown and focus comparison if known. The panel counts learned and missing
