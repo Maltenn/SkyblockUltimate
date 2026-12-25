@@ -98,7 +98,7 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
     private boolean allowed(Recipe recipe) {
         long tier = values.get(HOTM).orElse(Long.MAX_VALUE);
         return recipe.requirement().filter(need -> need.startsWith(NEEDS_HOTM))
-                .map(need -> Long.parseLong(need.substring(NEEDS_HOTM.length())) <= tier).orElse(true);
+                .map(need -> Long.parseLong(need.substring(NEEDS_HOTM.length()).replaceFirst("\\D.*", "")) <= tier).orElse(true);
     }
 
     /** What a drop is worth per kill before Magic Find, negative if unknown. */

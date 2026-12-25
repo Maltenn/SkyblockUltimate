@@ -242,9 +242,9 @@ class KatUpgradeTest {
         // Epic 4, Common 1 and a second Lion that does not count; a Legendary at its top level 5 + 1.
         var fish = pet("FLYING_FISH", "EPIC", 0);
         var lions = new SkyblockItem[] {pet("LION", "COMMON", 0), pet("LION", "COMMON", 0), pet("BEE", "LEGENDARY", 30_000_000)};
-        assertEquals(List.of("14 more for +2 Magic Find", "Turn every page for a cheap way"), pets("(1/2) Pets", 11, fish));
+        assertEquals(List.of("14 more to reach +2 Magic Find", "Turn every page for a cheap way"), pets("(1/2) Pets", 11, fish));
         assertEquals(List.of(), score(fish), "not before the pets add up");
-        assertEquals(List.of("14 more for +2 Magic Find", "Cheap way: Lion to Uncommon at Kat · 15k · +1 score"),
+        assertEquals(List.of("14 more to reach +2 Magic Find", "Cheap way: Lion to Uncommon at Kat · 15k · +1 score"),
                 pets("(2/2) Pets", 11, lions));
         assertEquals(List.of("+1 Pet Score"), score(fish));
         game.prices().lowestBin("LION;2", 20_000);

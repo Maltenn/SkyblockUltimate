@@ -196,7 +196,7 @@ public final class KatUpgrade implements Feature {
         var reward = PetScore.reward(item);
         if (reward == null || reward.next() == 0) return iconLines;
         var found = new ArrayList<MenuLine>();
-        found.add(new MenuLine(reward.after(), new TooltipLine((reward.next() - reward.score()) + " more for +"
+        found.add(new MenuLine(reward.after(), new TooltipLine((reward.next() - reward.score()) + " more to reach +"
                 + reward.find() + " Magic Find", TooltipLine.YELLOW)));
         var score = SCORES.of(values);
         if (score.known()) {

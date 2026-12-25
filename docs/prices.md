@@ -1298,7 +1298,7 @@ Upgrade, then sell: +1.2M (170k a day)
 
 - **+1 Pet Score** when the step makes the best copy of that kind better. Only once your pets are known, see below.
 
-**Next Pet Score reward** (`score`, on). Under "Your Pet Score" on the icon in the Pets menu: "45 more for +11 Magic
+**Next Pet Score reward** (`score`, on). Under "Your Pet Score" on the icon in the Pets menu: "45 more to reach +11 Magic
 Find" and "Cheap way: Bee to Epic at Kat · 50k · +1 score", the fewest coins for a point. It compares the Kat steps of
 your pets with the lowest BIN of the kinds Kat raises (no buying on Ironman, Stranded and Bingo). Each kind counts once:
 Common 1 up to Mythic 6 for the best copy, and 1 more at its top level (200 for the dragons that go there). The rule adds up
