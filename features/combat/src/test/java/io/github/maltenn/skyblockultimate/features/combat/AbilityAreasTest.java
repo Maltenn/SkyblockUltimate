@@ -86,7 +86,8 @@ class AbilityAreasTest {
 
     private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
     private Shape.Line first() { return (Shape.Line) shapes().getFirst(); }
-    private boolean hidden() { return game.services().renderLimits().current().hiddenParticles().contains("minecraft:flame"); }
+    private boolean hidden() { return game.services().renderLimits().current().local().particles().stream()
+            .anyMatch(spot -> spot.types().equals(java.util.Set.of("minecraft:flame"))); }
 
     private void empty() {
         assertTrue(shapes().isEmpty());
@@ -123,6 +124,9 @@ class AbilityAreasTest {
         feet = feet.add(3, 0, 0);
         now = now.plusMillis(4500);
         game.ticks(2);
+        var veil = game.services().renderLimits().current().local().particles().iterator().next();
+        assertTrue(veil.center().distanceTo(feet) < .25, "Follows you, so the wand next to you keeps its flames");
+        assertTrue(game.services().renderLimits().current().hiddenParticles().isEmpty());
         assertEquals(6.5, first().from().x());
         assertEquals(0xFFFF4646, first().argb());
         assertEquals(10L, values.get(FIRE_VEIL_TENTHS).orElseThrow());

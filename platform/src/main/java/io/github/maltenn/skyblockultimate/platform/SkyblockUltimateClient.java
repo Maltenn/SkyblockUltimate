@@ -57,6 +57,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.Cakes;
 import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Raffle;
+import io.github.maltenn.skyblockultimate.features.combat.KuudraProfit;
 import io.github.maltenn.skyblockultimate.features.items.BazaarKey;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
@@ -448,8 +449,14 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             services.triggers().fire(RecipeBook.OPEN, java.util.Map.of("query", "@craft"));
             return true;
         });
-        itemKeys.pinning(() -> session.context().onSkyblock()
-                && kernel.features().state(Id.of("items.sack_pins")) == FeatureState.ACTIVE && !menuExtras.searchFocused());
+        itemKeys.pinning(() -> {
+            if (!session.context().onSkyblock() || menuExtras.searchFocused()) return Optional.empty();
+            if (kernel.features().state(Id.of("combat.kuudra_profit")) == FeatureState.ACTIVE
+                    && kernel.services().get(SkyblockState.class).menu().filter(KuudraProfit::chestMenu).isPresent())
+                return Optional.of(KuudraProfit.STAR);
+            return kernel.features().state(Id.of("items.sack_pins")) == FeatureState.ACTIVE
+                    ? Optional.of("pin") : Optional.empty();
+        });
         itemKeys.register(keyCategory);
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);

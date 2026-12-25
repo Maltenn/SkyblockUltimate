@@ -372,6 +372,62 @@ class KuudraProfitTest {
             assertTrue(values.get(key).isEmpty());
     }
 
+    private SlotItem rerollButton(boolean used) {
+        return new SlotItem(50, "minecraft:feather", null, 1, GameText.of("Reroll Chest"),
+                List.of(GameText.of(used ? "You already rerolled a chest!" : "Click to reroll this chest!")));
+    }
+
+    @Test
+    void aRerollCostsItsFeatherButNeverDecidesWhichChest() {
+        location("crimson_isle");
+        game.prices().lowestBin("KISMET_FEATHER", 2_000_000);
+        settings.set(REROLL_BELOW, 1_500_000L);
+        var paid = icon(31, "Open Reward Chest", "Unmapped", "Infernal Kuudra Key", "Click to open!");
+        menu("Paid Chest", paid, rerollButton(false));
+        assertTrue(panel().contains("Reroll?−2M"), this::panel);
+        assertEquals(991_980L, values.get(CHEST).orElseThrow());
+        menu("Paid Chest", paid, rerollButton(true));
+        assertTrue(panel().contains("Kismet−2M"), this::panel);
+        assertFalse(panel().contains("Reroll?"));
+        assertFalse(panel().contains("skip"), "The chest itself is still worth its key");
+        assertEquals(991_980L - 2_000_000, values.get(CHEST).orElseThrow());
+        assertEquals(2_000_000L, views.getLast().get("kismet_cost"));
+        settings.set(KISMET_COST, false);
+        assertEquals(991_980L, values.get(CHEST).orElseThrow());
+    }
+
+    @Test
+    void favoritesAreStarredWithThePinKeyAndNeverSkipped() {
+        location("crimson_isle");
+        game.prices().lowestBin("REWARD", 500);
+        var paid = new Facts.MenuContents(1, List.of(icon(31, "Open Reward Chest", "Unmapped", "Infernal Kuudra Key", ""),
+                new SlotItem(13, "minecraft:stick", null, 1, GameText.of("Unmapped"), List.of())));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Paid Chest"), 54));
+        game.accept(paid);
+        assertTrue(panel().contains("skip"), this::panel);
+        var state = game.kernel().services().get(SkyblockState.class);
+        assertTrue(KuudraProfit.chestMenu(state.menu().orElseThrow()));
+        press("Reroll Chest");
+        assertEquals("", settings.get(FAVORITES));
+        press("Unmapped");
+        assertEquals("Unmapped", settings.get(FAVORITES));
+        assertTrue(panel().contains("★ Unmapped"), this::panel);
+        assertFalse(panel().contains("skip"));
+        var menu = state.menu().orElseThrow();
+        assertEquals("★", game.services().slotOverlays().menuSlotDecoration(menu.item(13).orElseThrow(), menu)
+                .orElseThrow().corner().orElseThrow());
+        press("Unmapped");
+        assertEquals("", settings.get(FAVORITES));
+        settings.set(FAVORITES, "aurora staff, fatal tempo");
+        menu("Kuudra - Infernal Tier", icon(1, "Free Chest", "Enchanted Book (Fatal Tempo I)", "FREE", ""));
+        assertEquals("★", mark(0).corner().orElseThrow());
+        assertTrue(panel().contains("★ Enchanted Book (Fatal Tempo I)"), this::panel);
+    }
+
+    private void press(String name) {
+        game.kernel().events().post(new ItemKeyPressed(STAR, Optional.empty(), name, List.of(), Optional.of("Paid Chest")));
+    }
+
     @Test
     void finishedRunsAtVesuviusStepBack() {
         location("crimson_isle");

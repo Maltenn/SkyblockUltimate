@@ -310,6 +310,11 @@ class EnderNodesTest {
         assertEquals(5, tracker.total("drop_enchanted_ender_pearl"));
     }
 
+    private void sackLine(int count) {
+        game.accept(new Facts.Chat(GameText.of("[Sacks] +" + count + " items. (Last 30s.)"), false,
+                List.of("Added items:\n  +" + count + " Mite Gel (Combat Sack)")));
+    }
+
     @Test
     void miteGelCountsAfterANest() {
         enter();
@@ -323,8 +328,16 @@ class EnderNodesTest {
         game.accept(new Facts.Chat(GameText.of("[Sacks] +3 items. (Last 30s.)"), false,
                 List.of("Added items:\n  +3 Mite Gel (Combat Sack)")));
         assertEquals(5, tracker.session("drop_mite_gel"));
+        // Four go from the bag into the sack: the sack line is no new drop, the fifth in it is.
+        game.kernel().events().post(new io.github.maltenn.skyblockultimate.api.item.InventoryShifted(Map.of("MITE_GEL", -3)));
+        game.kernel().events().post(new io.github.maltenn.skyblockultimate.api.item.ItemLost("MITE_GEL", "MITE_GEL", "Mite Gel", 1));
+        sackLine(4);
+        assertEquals(5, tracker.session("drop_mite_gel"));
+        game.kernel().events().post(new io.github.maltenn.skyblockultimate.api.item.ItemLost("MITE_GEL", "MITE_GEL", "Mite Gel", 1));
+        sackLine(2);
+        assertEquals(6, tracker.session("drop_mite_gel"));
         now += 200_000;
         game.kernel().events().post(gain);
-        assertEquals(5, tracker.session("drop_mite_gel"));
+        assertEquals(6, tracker.session("drop_mite_gel"));
     }
 }

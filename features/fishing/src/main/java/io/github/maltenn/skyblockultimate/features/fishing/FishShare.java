@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /** Prepares a line about the last catch or the fishing spot: for the chat box, and a fresh catch for the Share key. */
 @RegisterFeature(id = "fishing.share_key")
@@ -80,6 +81,8 @@ public final class FishShare implements Feature {
     private boolean hookLine, doubled, outsideParty;
     private Offer pending;
     private ShareOffers.Handle offers;
+    /** Its own place: a line for a hotspot must not push out a catch that waits. */
+    private ShareOffers.Handle spots;
 
     @Override
     public void activate(FeatureContext context) {
@@ -97,7 +100,7 @@ public final class FishShare implements Feature {
         fills.set(session.total);
         for (var setting : List.of(CATCH_TOKEN, SPOT_TOKEN, CATCH_TEMPLATE, SPOT_TEMPLATE,
                 CHANNEL, MIN_CATCH, CATCH_MINUTES, GAP_SECONDS, HOTSPOTS, HOTSPOT_TEMPLATE)) settings.get(setting);
-        offers = context.own(context.service(ShareOffers.class).open(context.featureId(), sent -> {
+        Consumer<ShareOffers.Offer> note = sent -> {
             session.filled = "/" + switch (sent.channel()) {
                 case PARTY -> "pc ";
                 case GUILD -> "gc ";
@@ -105,9 +108,14 @@ public final class FishShare implements Feature {
                 case COOP -> "cc ";
             } + sent.text();
             session.filledAt = clock.millis();
-        }));
+        };
+        offers = context.own(context.service(ShareOffers.class).open(context.featureId(), note));
+        spots = context.own(context.service(ShareOffers.class).open(context.featureId(), note));
         context.own(context.service(ShareOffers.class).whenIdle(context.featureId(), this::offerHotspot));
-        context.own(settings.onChange(CHANNEL, ignored -> offers.clear()));
+        context.own(settings.onChange(CHANNEL, ignored -> {
+            offers.clear();
+            spots.clear();
+        }));
         context.on(PartyChanged.class, event -> outsideParty = !event.party().inParty());
         var chat = context.service(ChatPatterns.class);
         var owner = context.featureId();
@@ -168,10 +176,10 @@ public final class FishShare implements Feature {
         String body = ShareTemplate.fill(settings.get(HOTSPOT_TEMPLATE), fields(spot.position().x(),
                 spot.position().y() - 1, spot.position().z()));
         if (body.isEmpty()) return false;
-        offers.set(new ShareOffers.Offer("hotspot" + clock.millis(), title(spot.name()), channel, body,
+        spots.set(new ShareOffers.Offer("hotspot" + clock.millis(), title(spot.name()), channel, body,
                 HOTSPOT_MILLIS, true));
         // Not in a party: nothing may turn up later that the player did not just ask for.
-        if (offers.key().isEmpty()) offers.clear();
+        if (spots.key().isEmpty()) spots.clear();
         return false;
     }
 

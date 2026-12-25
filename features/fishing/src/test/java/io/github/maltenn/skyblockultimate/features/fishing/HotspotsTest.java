@@ -121,6 +121,7 @@ class HotspotsTest {
             var rim = limits.current().local().particles().iterator().next();
             assertEquals(2, rim.ringRadius());
             assertEquals(Set.of(type), rim.types());
+            assertEquals(water ? 0xFF69B4 : -1, rim.color(), "Dust of a pet or armor stays");
             for (var option : List.of(Hotspots.HIDE_PARTICLES, Hotspots.RING, Hotspots.MARKERS)) {
                 settings.set(option, false);
                 assertTrue(limits.current().local().particles().isEmpty());

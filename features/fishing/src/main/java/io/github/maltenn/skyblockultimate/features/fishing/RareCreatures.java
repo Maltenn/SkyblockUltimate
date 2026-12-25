@@ -37,6 +37,10 @@ final class RareCreatures {
     /** A claim with a place waits for a body hatching from a cocoon there. */
     private record Claim(Species species, Instant start, Instant until, Vec3 place) {}
     private record Fallen(Species species, Vec3 place, Instant at) {}
+    /** Your cocoon while several of that species still stand: the one that goes is in it. */
+    private record Wrapped(Species species, Instant at) {}
+    /** How long the body may still be in the snapshots after the cocoon line. */
+    private static final int WRAP_MS = 2000;
 
     private static final class Track {
         final Species species;
@@ -97,6 +101,7 @@ final class RareCreatures {
     private final List<Track> tracks = new ArrayList<>();
     private final List<Claim> claims = new ArrayList<>();
     private final List<Fallen> fallen = new ArrayList<>();
+    private final List<Wrapped> wrapped = new ArrayList<>();
     private CreaturePick pick = CreaturePick.NONE;
     private final List<Event> events = new ArrayList<>();
     private final List<Ended> finished = new ArrayList<>();
@@ -133,6 +138,7 @@ final class RareCreatures {
         tracks.clear();
         claims.clear();
         fallen.clear();
+        wrapped.clear();
         ended.clear();
         finished.clear();
         events.clear();
@@ -151,11 +157,31 @@ final class RareCreatures {
     /** Your own cocoon: the next body of that species at the same place is yours again. */
     void cocooned(Species species, Instant now) {
         if (!eligible(species)) return;
-        Vec3 place = tracks.stream().filter(t -> t.own && t.species.equals(species))
-                .max(Comparator.comparing(t -> t.last)).map(t -> t.mob.position())
-                .or(() -> fallen.stream().filter(f -> f.species().equals(species))
-                        .reduce((a, b) -> b).map(Fallen::place)).orElse(null);
-        if (place != null) claims.add(new Claim(species, now, now.plusMillis(HATCH_MS), place));
+        wrapped.add(new Wrapped(species, now));
+        unwrap(now);
+    }
+
+    /** A twin of a double hook that still stands is never the one in the cocoon while another one is gone. */
+    private void unwrap(Instant now) {
+        for (var it = wrapped.iterator(); it.hasNext();) {
+            Wrapped cocoon = it.next();
+            var dead = fallen.stream().filter(f -> f.species().equals(cocoon.species())).reduce((a, b) -> b).orElse(null);
+            var own = tracks.stream().filter(t -> t.own && t.species.equals(cocoon.species())).toList();
+            var missing = own.stream().filter(t -> !t.visible).max(Comparator.comparing(t -> t.last)).orElse(null);
+            Vec3 place;
+            if (dead != null) {
+                fallen.remove(dead);
+                place = dead.place();
+            } else if (missing != null) place = missing.mob.position();
+            else if (own.size() == 1) place = own.getFirst().mob.position();
+            else {
+                // Never guess between two that both still stand.
+                if (own.isEmpty() || now.isAfter(cocoon.at().plusMillis(WRAP_MS))) it.remove();
+                continue;
+            }
+            claims.add(new Claim(cocoon.species(), cocoon.at(), cocoon.at().plusMillis(HATCH_MS), place));
+            it.remove();
+        }
     }
 
     private double distance(Mob mob) {
@@ -264,6 +290,7 @@ final class RareCreatures {
     /** Clock ticks are not observations. Never move last-seen or start a missing interval here. */
     void advance(Instant now) {
         expireClaims(now);
+        if (!wrapped.isEmpty()) unwrap(now);
         if (!fallen.isEmpty()) fallen.removeIf(f -> now.isAfter(f.at().plusSeconds(3)));
         for (var it = tracks.iterator(); it.hasNext();) {
             Track t = it.next();

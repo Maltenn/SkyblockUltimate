@@ -211,7 +211,13 @@ public final class RenderPlan {
 
     /** Whether a mark near this particle already says what it means. */
     public static boolean nearSpot(Spot[] spots, String type, double x, double y, double z) {
+        return nearSpot(spots, type, -1, x, y, z);
+    }
+
+    /** @param color RGB of a dust particle, -1 when it has none: a spot that asks for a colour leaves those alone */
+    public static boolean nearSpot(Spot[] spots, String type, int color, double x, double y, double z) {
         for (Spot s : spots) {
+            if (s.color() >= 0 && s.color() != color) continue;
             double dx = x - s.center().x(), dy = y - s.center().y(), dz = z - s.center().z();
             double horizontal = dx * dx + dz * dz;
             if (s.ringRadius() > 0) {

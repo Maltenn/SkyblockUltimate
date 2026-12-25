@@ -17,6 +17,9 @@ class HotspotRingTest {
         assertFalse(HotspotRing.accepts("crimson_isle", smoke, 3, 0));
         assertTrue(HotspotRing.accepts("crimson_isle", smoke, 2, 0));
         assertTrue(HotspotRing.accepts("crimson_isle", smoke, 5, 0));
+        assertTrue(HotspotRing.accepts("hub", dust, 0, 1, 0xFF69B4));
+        assertTrue(HotspotRing.accepts("hub", dust, 0, 1, -1), "A server that sends no colour");
+        assertFalse(HotspotRing.accepts("hub", dust, 0, 1, 0xFF0000), "Dust of a pet");
         assertEquals(5, HotspotRing.cap("torrhus_canyon"));
         assertEquals(4, HotspotRing.cap("jerrys_workshop"));
         assertEquals(3, HotspotRing.cap("the_park"));

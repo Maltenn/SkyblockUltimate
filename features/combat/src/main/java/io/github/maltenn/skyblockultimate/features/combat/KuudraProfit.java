@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.features.combat.KuudraChestValu
 import static io.github.maltenn.skyblockultimate.features.combat.KuudraProfitPatterns.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
@@ -32,6 +33,11 @@ public final class KuudraProfit implements Feature {
     public static final Setting<Boolean> PET_BONUS = Setting.toggle(ID + ".pet_bonus", true).more();
     public static final Setting<Long> EXTRA = Setting.wholeNumber(ID + ".extra_essence_percent", 0, 0, 50).more();
     public static final Setting<String> KEY_COST = Setting.choice(ID + ".key_cost", "full", "full", "coins", "off");
+    public static final Setting<Boolean> KISMET_COST = Setting.toggle(ID + ".kismet_cost", true).more();
+    public static final Setting<Long> REROLL_BELOW = Setting.wholeNumber(ID + ".reroll_below", 0, 0, 1_000_000_000).more();
+    public static final Setting<String> FAVORITES = Setting.text(ID + ".favorites", "");
+    /** What the pin key asks for in an open Kuudra chest. */
+    public static final String STAR = "star";
     public static final Setting<Long> SECONDS = Setting.wholeNumber(ID + ".result_seconds", 30, 0, 300).more();
 
     public static final ValueKey<Long> CHEST = ValueKey.of(ID + "_chest", Long.class);
@@ -58,6 +64,12 @@ public final class KuudraProfit implements Feature {
     private final Map<String, Result> offered = new HashMap<>();
     private final Map<List<String>, Chest> icons = new LinkedHashMap<>();
     private final Map<List<String>, Optional<SlotDecoration>> marks = new HashMap<>();
+    /** Rewards of a chest seen after its reroll: the run menu does not say so itself. */
+    private final Set<List<Drop>> rerolled = new HashSet<>();
+    private final Map<Integer, Optional<SlotDecoration>> stars = new HashMap<>();
+    private Menu starred;
+    private Alerts alerts;
+    private KuudraFavorites favorites = KuudraFavorites.NONE;
     private final Object[] patterns = new Object[ALL.size()];
     private final Map<Chest, Result> announced = new HashMap<>();
     private Settings settings;
@@ -90,6 +102,14 @@ public final class KuudraProfit implements Feature {
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
+        alerts = context.service(Alerts.class);
+        favorites = KuudraFavorites.parse(settings.get(FAVORITES));
+        context.own(settings.onChange(FAVORITES, text -> {
+            favorites = KuudraFavorites.parse(text);
+            starred = null;
+            invalidate(context);
+        }));
+        context.on(ItemKeyPressed.class, this::star);
         prices = context.service(Prices.class);
         try {
             upgrades = context.service(ItemUpgrades.class);
@@ -138,7 +158,8 @@ public final class KuudraProfit implements Feature {
         context.own(values.observe(ATTR, ignored -> {
             if (menu != null) invalidate(context);
         }));
-        for (var setting : List.of(CARD, PANEL, SLOT_MARKS, DIM_FINISHED, ESSENCE, PET_BONUS, EXTRA, KEY_COST, SECONDS, SALVAGE))
+        for (var setting : List.of(CARD, PANEL, SLOT_MARKS, DIM_FINISHED, ESSENCE, PET_BONUS, EXTRA, KEY_COST, SECONDS, SALVAGE,
+                KISMET_COST, REROLL_BELOW))
             context.own(settings.onChange(setting, ignored -> invalidate(context)));
         context.scheduler().every(20, this::tick);
         reload();
@@ -150,7 +171,9 @@ public final class KuudraProfit implements Feature {
         var panels = context.service(MenuPanels.class).add(context.featureId(), this::panel);
         var slots = context.service(SlotOverlays.class).addIcons(context.featureId(), this::mark);
         var runs = context.service(SlotOverlays.class).addMenuSlots(context.featureId(), this::finished);
+        var marked = context.service(SlotOverlays.class).addMenuSlots(context.featureId(), this::favorite);
         views = () -> {
+            marked.close();
             panels.close();
             runs.close();
             slots.close();
@@ -172,6 +195,37 @@ public final class KuudraProfit implements Feature {
             runList = null;
         }
         hud();
+    }
+
+    /** Whether the pin key stars a reward in this menu instead of pinning a sack item. */
+    public static boolean chestMenu(Menu menu) {
+        return LineMatcher.once(CHEST_TITLE, menu.title().strip()) != null;
+    }
+
+    private void star(ItemKeyPressed event) {
+        if (!event.action().equals(STAR) || button == null) return;
+        String name = label(event.name(), event.lore());
+        // Only what is a reward here: not the buttons, the glass or an item of your own.
+        if (name.isEmpty() || current == null || current.drops().stream().noneMatch(d -> d.name().equals(name)
+                || d.name().contains("(" + name + ")") || d.name().equals(event.name().strip()))) {
+            alerts.line("Point at a reward", 2);
+            return;
+        }
+        var next = favorites.toggle(name);
+        boolean added = next.names().size() > favorites.names().size();
+        settings.set(FAVORITES, next.text());
+        alerts.line((added ? "★ " : "No longer a favorite: ") + name, 2);
+    }
+
+    private Optional<SlotDecoration> favorite(MenuItem item, Menu shown) {
+        if (shown != menu || button == null || favorites.names().isEmpty() || !settings.get(SLOT_MARKS))
+            return Optional.empty();
+        if (shown != starred) {
+            starred = shown;
+            stars.clear();
+        }
+        return stars.computeIfAbsent(item.slot(), ignored -> favorites.has(label(item.name(), item.lore()))
+                ? Optional.of(KuudraProfitCard.STAR) : Optional.empty());
     }
 
     private boolean identified() {
@@ -205,6 +259,7 @@ public final class KuudraProfit implements Feature {
         inventory = null;
         pending = last = null;
         seen.clear();
+        rerolled.clear();
         claimed.clear();
         offered.clear();
         change(null);
@@ -252,6 +307,7 @@ public final class KuudraProfit implements Feature {
         for (int i = 0; i < patterns.length; i++) patterns[i] = ALL.get(i).compiled();
         if (!rewards) {
             button = button(menu, title.group("kind"), run == null ? book.lastRun : run);
+            if (button != null && button.rerolled()) rerolled.add(button.drops());
             if (hollow && button != null && button.key() != null) run = button.key();
             return;
         }
@@ -260,7 +316,10 @@ public final class KuudraProfit implements Feature {
         var tier = tier(detail.group("tier"));
         for (var item : next.items()) {
             var icon = CHEST_ICON.compiled().matcher(item.name().strip());
-            if (icon.matches()) icons.computeIfAbsent(item.lore(), lines -> lore(icon.group("kind"), tier, lines));
+            if (icon.matches()) icons.computeIfAbsent(item.lore(), lines -> {
+                var chest = lore(icon.group("kind"), tier, lines);
+                return chest != null && chest.paid() && rerolled.contains(chest.drops()) ? chest.afterReroll() : chest;
+            });
         }
         refresh(true);
     }
@@ -320,7 +379,7 @@ public final class KuudraProfit implements Feature {
         double bonus = Math.max(settings.get(EXTRA), leech);
         if (settings.get(PET_BONUS)) bonus += bonus(Profiles.key(values).flatMap(history::last).orElse(null));
         var options = new Options(settings.get(ESSENCE), bonus, settings.get(KEY_COST),
-                settings.get(SALVAGE).equals("compare"), upgrades);
+                settings.get(SALVAGE).equals("compare"), upgrades, settings.get(KISMET_COST), favorites);
         var results = new ArrayList<Result>();
         Result open = null;
         if (current != null) {
@@ -334,13 +393,14 @@ public final class KuudraProfit implements Feature {
             for (var chest : icons.values()) results.add(price(chest, prices, book, options));
         }
         long best = Long.MIN_VALUE;
-        for (var result : results) if (result.complete()) best = Math.max(best, result.net());
+        for (var result : results) if (result.complete()) best = Math.max(best, result.gain());
         if (open == null && settings.get(SLOT_MARKS)) {
             int index = 0;
             for (var lines : icons.keySet())
                 marks.put(lines, Optional.of(KuudraProfitCard.mark(results.get(index++), best)));
         }
-        panel = settings.get(PANEL) ? KuudraProfitCard.panel(results, open, best) : Element.EMPTY;
+        panel = settings.get(PANEL) ? KuudraProfitCard.panel(results, open, best,
+                settings.get(REROLL_BELOW), prices.worthOf("KISMET_FEATHER")) : Element.EMPTY;
         for (var result : results) {
             if (open != null && open != result) continue;
             publish(result);
@@ -366,6 +426,8 @@ public final class KuudraProfit implements Feature {
         fields.put("complete", result.complete());
         if (result.value() != null) fields.put("value", result.value());
         if (result.cost() != null) fields.put("key_cost", result.cost());
+        if (result.kismet() > 0) fields.put("kismet_cost", result.kismet());
+        if (!result.favorites().isEmpty()) fields.put("favorite", result.favorites().getFirst().name());
         if (result.net() != null) fields.put("profit", result.net());
         if (result.salvageNet() != null) fields.put("salvage_profit", result.salvageNet());
         triggers.fire(Id.of("combat.kuudra_chest_value"), fields);
