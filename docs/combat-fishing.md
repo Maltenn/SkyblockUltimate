@@ -1849,7 +1849,8 @@ profit, plus rates per active hour for kills, coins, profit and Combat XP. Enabl
   one kill (`~`). Fast kills can share a gain. Choose `xp` to always estimate or `bestiary`
   to count only numeric changes. Add Bestiary in `/widget` for exact counts.
 - Rare drop chat counts Sorrow, Plasma, Volta and Ghostly Boots. Only lines showing Magic
-  Find enter the average. `sack_loot` adds other positive sack rows. Prices use Bazaar instant
+  Find enter the average. `sack_loot` adds other positive sack rows. What a sack compactor turns into its
+  enchanted form leaves the profit again, so it is not counted twice. Prices use Bazaar instant
   sell, then lowest BIN, then NPC. A `~` on profit means some loot had no price.
 - `coins` counts purse gains from 2 through `coins_cap` (default 15,000) with menus closed.
   Other gains in that range can slip in. The million-coin bag counts separately from chat.
@@ -6190,7 +6191,8 @@ Apache-2.0). That names one block sooner, also in chunks you have not loaded. If
 map, all of them stay possible.
 
 The guess joins the numbered route, line and Burrows card without increasing
-the counts. A find within three blocks takes its place. A dig within four
+the counts. A find within three blocks takes its place. For a search area a find within the area does,
+and so does a burrow that first shows up after the cast within 50 blocks of it (distance: Skysoft). A dig within four
 blocks or three continuous seconds within 28 blocks holding the spade with
 particle detection working clears it. A successful new guess of the same chain replaces it.
 A failed cast leaves it alone. **Every running chain keeps its own guess**: an arrow or
@@ -9205,7 +9207,7 @@ Optional `hide_particles` (off by default) hides water dust or Crimson Isle
 smoke within 0.35 blocks of the measured rim. Both markers and ring must be on.
 Radar guesses, labels alone and fallback radii hide nothing. Radar flames stay visible.
 
-Using a Hotspot Radar starts a one-second flame sample. A cubic fit estimates the
+Using a Hotspot Radar starts a one-second flame sample. Flames the game sends again are left out. A cubic fit estimates the
 destination. Within 15 blocks a live tag wins, then a location you have seen on this
 island. Otherwise the beam stays at the estimate and says it is a guess.
 Approach within 10 blocks, find the live spot, use the radar again or wait 90 seconds

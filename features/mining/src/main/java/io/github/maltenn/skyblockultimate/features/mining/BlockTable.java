@@ -63,15 +63,20 @@ final class BlockTable {
         add(rows, "Sulphur", Set.of("crimson_isle"), 500, 8, Category.ORE, "sponge");
         guess(rows, "Obsidian", Set.of("mining_1", "mining_2", "mining_3", "crystal_hollows",
                 "mineshaft", "combat_3"), 500, 4, Category.OTHER, "obsidian");
-        for (String mineral : List.of("Coal", "Iron", "Lapis", "Gold", "Diamond", "Emerald", "Redstone", "Quartz")) {
+        for (String mineral : List.of("Coal", "Copper", "Iron", "Lapis", "Gold", "Diamond", "Emerald", "Redstone", "Quartz")) {
             String id = mineral.toLowerCase(Locale.ROOT);
             int power = switch (id) {
                 case "coal", "quartz" -> 1;
-                case "iron", "lapis" -> 2;
+                case "copper", "iron", "lapis" -> 2;
                 default -> 3;
             };
             guess(rows, mineral + " Ore", ALL, 30, power, Category.ORE,
                     id.equals("quartz") ? "nether_quartz_ore" : id + "_ore");
+            boolean raw = id.equals("copper") || id.equals("iron") || id.equals("gold");
+            // Golemforge and the new Deep Caverns (0.28). Blocks: Skyblocker PickobulusHelper.java. Strength as elsewhere.
+            if (raw) guess(rows, "Pure " + mineral, Set.of("mining_1", "mining_2", "mining_3"), 600,
+                    id.equals("copper") ? 2 : 3, Category.ORE, "raw_" + id + "_block");
+            if (id.equals("copper")) continue;
             add(rows, "Pure " + mineral, switch (id) {
                 case "gold" -> DEEP;
                 case "iron", "quartz" -> DWARVEN;

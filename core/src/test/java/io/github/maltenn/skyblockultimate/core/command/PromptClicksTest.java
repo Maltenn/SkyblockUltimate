@@ -31,6 +31,14 @@ class PromptClicksTest {
     }
 
     @Test
+    void aChoiceMayAnswerWithTheGamesClickPacket() {
+        String yes = PromptClicks.custom(1), no = PromptClicks.custom(2);
+        assertEquals(List.of(new Choice("YES", yes), new Choice("NO", no)), read("[YES]", yes, " ", null, "[NO]", no));
+        assertEquals(List.of(), read("[YES]", "/sbu-click x"));
+        assertEquals(List.of(), read("[YES]", "/sbu-click 1 2"));
+    }
+
+    @Test
     void onlyKnownCommandsOnTheWholeBracket() {
         for (String bad : List.of("/pay Steve 1000", "/p accept Steve", "chatprompt a YES", "/chatprompt", "/chatprompt ",
                 "/chatprompts a", "/chatprompt a\nb", "/chatprompt §a", "/cb " + "x".repeat(231), " /cb a")) {

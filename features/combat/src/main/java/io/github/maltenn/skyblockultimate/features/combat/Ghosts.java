@@ -38,6 +38,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -81,6 +82,7 @@ public final class Ghosts implements Feature {
     public static final ValueKey<String> SOURCE = ValueKey.of("ghosts.kill_source", String.class);
 
     private HelmetDrops helmet;
+    private Trackers trackers;
     private Tracker tracker;
     private Settings settings;
     private SkyblockState state;
@@ -99,7 +101,8 @@ public final class Ghosts implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        tracker = context.service(Trackers.class).tracker(TRACKER);
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(TRACKER);
         settings = context.service(Settings.class);
         state = context.service(SkyblockState.class);
         values = context.service(Values.class);
@@ -272,6 +275,16 @@ public final class Ghosts implements Feature {
         return each;
     }
 
+    /** A compactor made the enchanted form of these out of loot that was counted when it came in. */
+    private void compacted(String item, long count) {
+        if (trackers.paused()) return;
+        double taken = Math.min(count, tracker.session("sack_" + item));
+        if (taken <= 0) return;
+        tracker.add("sack_" + item, -taken);
+        prices.idForName(item).map(prices::worthOf).orElse(OptionalDouble.empty())
+                .ifPresent(each -> tracker.add("profit", -each * taken));
+    }
+
     private void drop(TextMatch match, long count) {
         if (!inMist || count == 0) return;
         String item = match.group("item");
@@ -307,15 +320,26 @@ public final class Ghosts implements Feature {
         if (!inMist || !settings.get(SACK_LOOT) || event.hover().isEmpty()
                 || !state.compiled(SackPatterns.SUMMARY).matcher(event.text()).matches()) return;
         var pattern = state.compiled(SackPatterns.ROW);
+        var used = new HashMap<String, Long>();
+        var gained = new HashSet<String>();
         for (String part : event.hover()) {
             for (String text : part.split("\\n")) {
                 var row = pattern.matcher(text);
-                if (!row.matches() || !row.group("delta").startsWith("+")) continue;
+                if (!row.matches()) continue;
                 String item = row.group("item").strip();
                 long count = Long.parseLong(row.group("delta").replace(",", ""));
-                if (count > 0 && !GhostBook.ITEMS.contains(item)) loot("sack_" + item, item, count);
+                if (GhostBook.ITEMS.contains(item)) continue;
+                if (count < 0) {
+                    used.merge(item, -count, Long::sum);
+                } else if (count > 0) {
+                    gained.add(item);
+                    loot("sack_" + item, item, count);
+                }
             }
         }
+        used.forEach((item, count) -> {
+            if (gained.contains("Enchanted " + item)) compacted(item, count);
+        });
         refresh.run();
     }
 

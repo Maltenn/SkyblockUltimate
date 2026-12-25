@@ -225,6 +225,22 @@ class GhostsTest {
     }
 
     @Test
+    void aCompactorDoesNotCountLootTwice() {
+        game.prices().name("RAW_COAL", "Coal").lowestBin("RAW_COAL", 2);
+        String summary = "[Sacks] +5 items. (Last 30s.)";
+        chat(summary, "+100 Coal (Mining Sack)");
+        assertEquals(200L, values.get(PROFIT_SESSION).orElseThrow());
+        chat(summary, "+60 Coal (Mining Sack)\n+1 Enchanted Coal (Mining Sack)", "-160 Coal (Mining Sack)");
+        assertEquals(100L, values.get(PROFIT_SESSION).orElseThrow());
+        assertEquals(0, tracker.session("sack_Coal"));
+        // More than was counted came from before, and what is only taken out stays earned.
+        chat(summary, "+1 Enchanted Coal (Mining Sack)", "-160 Coal (Mining Sack)");
+        chat(summary, "+10 Coal (Mining Sack)");
+        chat(summary, "-10 Coal (Mining Sack)");
+        assertEquals(220L, values.get(PROFIT_SESSION).orElseThrow());
+    }
+
+    @Test
     void gatesAndBaseline() {
         tab("Ghost 21: 29,614/40,000");
         board("Royal Mines");

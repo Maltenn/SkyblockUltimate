@@ -30,6 +30,7 @@ public final class UseGuard implements Feature, ItemGuard.Guard {
     public static final Setting<Boolean> UNKNOWN = Setting.toggle("items.protect_use.unknown", true);
     public static final Setting<String> MIN_RARITY = Setting.choice("items.protect_use.min_rarity", "legendary",
             "off", "rare", "epic", "legendary", "mythic");
+    public static final Setting<Boolean> EVOLVING = Setting.toggle("items.protect_use.evolving", true);
     public static final Setting<String> ALLOW = Setting.text("items.protect_use.allow", "");
     public static final Setting<String> PROTECT = Setting.text("items.protect_use.protect", "");
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("items.protect_use.tooltip", true);
@@ -73,7 +74,8 @@ public final class UseGuard implements Feature, ItemGuard.Guard {
     }
 
     private List<TooltipLine> tooltip(SkyblockItem item) {
-        if (!settings.get(TOOLTIP) || !UseDecision.listed(item, protect) && !ConsumeHints.consumable(item)) {
+        if (!settings.get(TOOLTIP) || !UseDecision.listed(item, protect) && !UseDecision.evolving(item)
+                && !ConsumeHints.consumable(item)) {
             return List.of();
         }
         return reason(item, Action.USE).isPresent()
@@ -86,7 +88,8 @@ public final class UseGuard implements Feature, ItemGuard.Guard {
     }
 
     private Optional<String> decide(SkyblockItem item, double value) {
-        var limits = new UseDecision.Limits(settings.get(MIN_VALUE), settings.get(UNKNOWN), settings.get(MIN_RARITY));
+        var limits = new UseDecision.Limits(settings.get(MIN_VALUE), settings.get(UNKNOWN), settings.get(MIN_RARITY),
+                settings.get(EVOLVING));
         return UseDecision.reason(item, value, limits, locks, allow, protect);
     }
 
