@@ -3481,6 +3481,7 @@ The larva head texture is unverified. It is learned or configured outside the te
 | Key or read | Confidence | Source and check |
 | --- | --- | --- |
 | `tab.everyday.speed` | observed | Skyblocker DungeonsTabPlaceholder.java shows ` Speed: ✦319`. SkyHanni SkyblockStat.kt supplies the U+E022 shape. Check the current Stats widget against the menu. |
+| `actionbar.room_secrets` | observed | Skyblocker Room.java, DungeonManager.java · `3/7 Secrets` sets `skyblock.room_secrets_found` and `skyblock.room_secrets_total` until three bars without it |
 | `actionbar.vitality` | verified | testkit recordings/live · `138/138\ue028` (Skyblocker StatusBarTracker.java VITALITY_STATUS) |
 | `PlayerPosition.vitals()` | unverified | Vanilla health, max health, absorption hearts, air supply, max air and eyes underwater. Compare with gold health and bubbles during a dive. |
 

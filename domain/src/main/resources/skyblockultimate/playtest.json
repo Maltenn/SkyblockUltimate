@@ -7345,16 +7345,24 @@
             "Clear one room, find all secrets in another",
             "Fail or solve a puzzle",
             "Note where each teammate is",
+            "Hold a bow for a while and watch the card",
+            "Hold a Spirit Leap, then open its menu",
+            "Take one secret, leave the room, look at its count",
             "Enter the boss"
           ],
           "judge": [
             "Rooms, shapes and colours match the vanilla map",
-            "Doors: Wither black and Blood red where the map shows them",
+            "Doors: Wither amber and Blood red where the map has them",
             "White/green/✖ states match",
-            "Teammate letters in the right rooms, own arrow right",
+            "Teammate faces in the right rooms, own arrow right",
+            "The card stays with a bow in hand",
+            "Names beside the faces with a leap in hand",
+            "Leap menu: right room and distance per teammate",
+            "Secret counts match the line above the hotbar",
             "Puzzle name on the right room",
             "Hidden in the boss",
             "No card before the map is in slot 9",
+            "Blood gets its check when the Watcher is done",
             "Note floor, room size and any misread room"
           ],
           "features": [

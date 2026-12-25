@@ -7,6 +7,9 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
+import io.github.maltenn.skyblockultimate.api.world.MapMarker;
+import io.github.maltenn.skyblockultimate.api.world.MapPicture;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.CallbackGuard;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
@@ -85,6 +88,7 @@ final class AreaScenes {
         kuudra();
         crowds();
         dungeon();
+        dungeonMap();
         garden();
         mining();
         souls();
@@ -348,6 +352,67 @@ final class AreaScenes {
         });
         if (starred.isEmpty()) {
             throw new IllegalStateException("No starred mob was seen in the dungeon");
+        }
+    }
+
+    /** The held map with everybody walking, the way it is for most of a run. */
+    private void dungeonMap() {
+        scenes.join("m11K", "dungeon", "The Catacombs (F7)");
+        scenes.accept("", tab("Party (3)", "[31] Ash α (Mage XXXIV)", "[32] Bay β (Tank XXX)", "[33] Oak γ (Archer XXXI)"));
+        scenes.accept("", run(0));
+        scenes.say("", "[NPC] Mort: Here, I found this map when I first entered the dungeon.");
+        scenes.accept("", run(1));
+        MapPicture[] map = {magicalMap(0)};
+        game.services().setDungeonMaps(new DungeonMaps() {
+            @Override
+            public boolean available() {
+                return true;
+            }
+
+            @Override
+            public Optional<MapPicture> latest() {
+                return Optional.of(map[0]);
+            }
+        });
+        scene("dungeon.map_rooms", Scenes.STEPS, step -> {
+            for (int i = 0; i < 10; i++) {
+                if (i % 5 == 0) {
+                    map[0] = magicalMap(step * 2 + i / 5);
+                }
+                scenes.tick("dungeon map tick");
+            }
+            scenes.frame("dungeon map frame");
+        });
+        game.services().setDungeonMaps(new DungeonMaps() { });
+    }
+
+    /** All 36 rooms of F7, a new one every twentieth reading, with the player and two teammates walking. */
+    private static MapPicture magicalMap(int reading) {
+        byte[] colors = new byte[128 * 128];
+        for (int tile = 0; tile < 36; tile++) {
+            int color = tile == 0 ? 30 : tile <= 2 + reading / 20 ? 63 + tile % 4 / 3 * 3 : 85;
+            int left = 5 + tile % 6 * 20, top = 5 + tile / 6 * 20;
+            square(colors, left, top, 16, 16, color);
+            if (tile % 6 < 5) {
+                square(colors, left + 16, top + 6, 4, 5, 63);
+            }
+            if (color == 85) {
+                square(colors, left + 6, top + 6, 5, 5, 119);
+            } else if (tile % 3 == 1) {
+                square(colors, left + 6, top + 6, 5, 5, 34);
+            }
+        }
+        List<MapMarker> markers = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            int along = Math.abs((reading * (i + 1) + i * 30) % 110 - 55);
+            markers.add(new MapMarker(i == 0 ? "frame" : "player", 8 + along, 13 + i * 20, reading % 16, Optional.empty()));
+        }
+        return new MapPicture(1024, reading, colors, markers);
+    }
+
+    private static void square(byte[] colors, int left, int top, int width, int height, int color) {
+        for (int y = top; y < top + height; y++) {
+            Arrays.fill(colors, y * 128 + left, y * 128 + left + width, (byte) color);
         }
     }
 

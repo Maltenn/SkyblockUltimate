@@ -63,6 +63,7 @@ wither king dragon priority > dungeons.m7_dragons
 dungeon map > dungeons.map
 minimap dungeon > dungeons.map
 hide map in boss > dungeons.map
+secrets on the map > dungeons.map
 when can i join the next dungeon > dungeons.next_run
 dungeon queue cooldown > dungeons.next_run
 party finder > dungeons.party_finder
