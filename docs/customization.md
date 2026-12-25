@@ -425,6 +425,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Crown of Avarice](combat-fishing.md#crown-of-avarice-worlddiana_crown) | Coins your Crown of Avarice consumed this session, this term and on the profile, with time to the next digit and to 1B | `world.diana_crown` with `.hud`, `.maxed_line`, `.sound` |
 | [Diana odds](combat-fishing.md#diana-odds-worlddiana_rates) | Creature, dry-streak, kill and loot-share chances while hunting | `world.diana_rates` with `.hud`, `.tracking`, `.burrow_tracking`, `.magic_find`, `.griffin`, `.streak` |
 | [Diana loot](combat-fishing.md#diana-loot-worlddiana_loot) | Drops and profit per burrow and active hour after the first dig | `world.diana_loot` with `.hud`, `.scope`, `.rows`, `.loot_share`, `.burrow_coins`, `.scavenger`, `.crown_coins_profit`, `.pause_after`, `.extra_items`, `.drop_line`, `.line_min`, `.goal` |
+| [Shiny Pigs](combat-fishing.md#shiny-pigs-worldshiny_pigs) | Your pigs in the Year of the Pig: time, way to the orb, profit | `world.shiny_pigs` with `.line`, `.side`, `.warn_at`, `.pet_line`, `.stats` (off), `.pigs_before` |
 | [Diana history](combat-fishing.md#diana-history-worlddiana_history) | `/sbu diana` compares saved terms on any island | `world.diana_history` with `.metric`, `.prices`, `.events`, `.seconds`, `.min_minutes` |
 | [Diana lobby](combat-fishing.md#diana-lobby) | Players, party members present and recent strangers | `world.diana_lobby` with `.hud` (off), `.strangers`, `.window_seconds`, `.cooldown_seconds`, `.title`, `.sound`, `.names`, `.always` |
 | [Diana mob info](combat-fishing.md#diana-mob-info-440) | Nearest rare or common fight, health or hit progress, phase and warnings | `world.diana_info` with `.hud`, `.labels`, `.range`, `.phases`, `.shuriken`, `.low_percent`, `.low_health` and `.freeze` |
@@ -2321,6 +2322,13 @@ While queued, `queue.position` and `queue.waited_seconds` are whole numbers (Lon
 `queue.eta_seconds` (Long) appears only with a usable estimate, even with the card off.
 `everyday.queue_started` gives `position`. On arrival, `everyday.queue_done` gives
 `waited` in seconds and `first_position`, even for short waits. A timeout fires no arrival.
+
+## Shiny Pigs
+
+`world.shiny_pigs_running` (Long) and `world.shiny_pig_seconds` (Long, the uncharged pig with the least time) exist while
+your pigs are out, `world.shiny_pig_profit` (Long) in the Hub after your first orb of the session. Triggers:
+`world.shiny_pig_started`, `world.shiny_pig_charged`, `world.shiny_pig_expired` and `world.shiny_pig_looted` with
+`coins`, `xp`, `items` and `value`.
 
 ## Rabbit collection
 

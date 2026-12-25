@@ -112,6 +112,40 @@ final class HoppityCollectionPatterns {
             "Chocolate Factory Milestones",
             "Chocolate Shop Milestones");
 
+    /** Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.notmet.amount; OBSERVED */
+    static final TextPattern REQUIREMENT = TextPattern.of("menu.everyday.hoppity_requirement",
+            "^✖ Requirement (?<found>[0-9][0-9,]*)/(?<needed>[0-9][0-9,]*)$",
+            "✖ Requirement 0/15",
+            "✖ Requirement 6/20",
+            "✖ Requirement 651/1,000");
+
+    /** Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.location, its lines joined; OBSERVED */
+    static final TextPattern EGG_LOCATIONS = TextPattern.of("menu.everyday.hoppity_egg_locations",
+            "^Find [0-9]+ unique egg locations in (?:the )?(?<island>[^.]+)\\..*$",
+            "Find 15 unique egg locations in the Deep Caverns.");
+
+    /** Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.resident; OBSERVED */
+    static final TextPattern RESIDENT = TextPattern.of("menu.everyday.hoppity_resident",
+            "^(?<island>[A-Z][A-Za-z' ]+) Resident$",
+            "Dwarven Mines Resident",
+            "Crystal Hollows Resident",
+            "The Farming Islands Resident",
+            "Dungeon Hub Resident",
+            "The End Resident",
+            "Gold Mine Resident",
+            "The Park Resident",
+            "Spider's Den Resident",
+            "Deep Caverns Resident",
+            "Crimson Isle Resident",
+            "Hub Resident");
+
+    /** Source: SkyHanni HoppityCollectionStats.kt rabbit.hotspot; OBSERVED */
+    static final TextPattern HOTSPOT = TextPattern.of("menu.everyday.hoppity_hotspot",
+            "^Current Hotspot: (?<island>.+)$",
+            "Current Hotspot: The End",
+            "Current Hotspot: Dungeon Hub");
+
     static final List<TextPattern> ALL = List.of(RABBIT, NEW, DUPLICATE, CRUSHED, EGG, HITMAN, BOUGHT,
-            VISITOR, COLLECTION_TITLE, DUPLICATES, NOT_FOUND, PROGRESS, FOUND_PERCENT, BOOST, RARITY, MILESTONES);
+            VISITOR, COLLECTION_TITLE, DUPLICATES, NOT_FOUND, PROGRESS, FOUND_PERCENT, BOOST, RARITY, MILESTONES,
+            REQUIREMENT, EGG_LOCATIONS, RESIDENT, HOTSPOT);
 }

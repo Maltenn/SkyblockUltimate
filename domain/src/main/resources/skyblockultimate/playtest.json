@@ -26,6 +26,25 @@
           "optional": true
         },
         {
+          "id": "shiny_pigs",
+          "title": "Shiny Pigs",
+          "where": "The Hub in a Year of the Pig",
+          "todo": [
+            "Record with /sbu record and hold a Shiny Orb",
+            "Use it on a Shiny Pig, chase it off, lead it back",
+            "Loot the orb, then run two pigs at once",
+            "Let one run out and warp with another one out"
+          ],
+          "judge": [
+            "Line and label lead to your own orb, not another's",
+            "The time on the orb ends when Hypixel ends it",
+            "A full orb says Loot, and the loot counts once",
+            "Nothing is left after the warp"
+          ],
+          "enable": ["world.shiny_pigs"],
+          "optional": true
+        },
+        {
           "id": "city_project",
           "title": "City Project",
           "where": "Elizabeth during an active project",
@@ -9711,6 +9730,7 @@
             "Show the rabbit collection card in /sbu hud",
             "Open /cf and hover Hoppity's Collection",
             "Open Hoppity's Collection and page through two pages",
+            "Hover a missing rabbit, then a row beside the menu",
             "Find one Chocolate egg",
             "Catch a stray rabbit in /cf",
             "Warp to another island and back, open /cf again"
@@ -9720,6 +9740,7 @@
             "After a find the card shows new or dupe and the right rarity",
             "Found/total matches the /cf button",
             "No trigger or line after the warp",
+            "Missing by island agrees with the rabbits' own lines",
             "Note a rabbit's last lore line (a COMMON RABBIT line?)",
             "Note stray, milestone and Side Dish rabbit lines"
           ],

@@ -17,6 +17,7 @@ class WorldPatternExamplesTest {
                 BactePatterns.ALL.stream(),
                 GeckoPatterns.ALL.stream(),
                 RacePatterns.ALL.stream(),
+                ShinyPigPatterns.ALL.stream(),
                 CoordSharePatterns.ALL.stream(),
                 io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns.ALL.stream(),
                 MirrorPatterns.ALL.stream(),

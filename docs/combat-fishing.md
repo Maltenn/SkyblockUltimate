@@ -6511,6 +6511,30 @@ delivery with and without chat, paired claw compaction, shards and Hub loot shar
 SBO Tracker.kt checks Myth the Fish and Mythological Dye without examples.
 Both local variants are unverified. Record exact wording in the events playtest.
 
+## Shiny Pigs (`world.shiny_pigs`)
+
+For the Year of the Pig in the Hub. Use a Shiny Orb on a Shiny Pig and your own orb is marked with the time left. A line
+leads from the pig to the orb and goes on faintly behind the pig: hit it from there and it flies towards the orb. Two
+pigs keep their own colours. A charged orb says **Loot** and gets a beam. The card has one row per pig and is gone without one.
+
+- **Yours only.** A click counts when a new orb appears within 5 blocks in 2.5 seconds, or when your stack has one orb
+  fewer. Orbs that stood there before are another player's. The pig is outlined in sight only, never through walls.
+- **Time.** 90 seconds from the wiki until one of your pigs runs out alone; from then on your own time, saved.
+  One small line at 15 seconds (`warn_at`, 0 for none), never for a charged orb.
+- **Which of two.** The charged message goes to the pig last seen nearest to its orb, the loot to the charged orb nearest to you, the
+  expiry to the older pig. The messages do not say which, so with two pigs this is a best guess.
+- **Pig pet** (`pet_line`): only if the mod has seen a Pig pet on this profile, and it knows that another pet or none is out. Once in ten minutes.
+- **Profit** counts coins and items at your price source, less 5,000 coins for each orb, also for orbs that ran out. Shiny
+  Tokens have no price and are counted. Hold HUD details for profit, pigs, tokens and the way to the sure Blood God Crest (1,000 pigs) or
+  Potato Talisman (2,000); `stats` (off) keeps profit and pigs on the card for five minutes after the last loot. Add
+  earlier pigs in `pigs_before`.
+
+Other settings: `line` and `side` (on). The line joins [one line at a time](#one-line-at-a-time); marks stay while it waits.
+[Values and triggers](customization.md#shiny-pigs).
+
+**Not verified live:** no recording of a run exists. The 90 seconds, the height of the orb, the order of messages with two pigs
+and the sure prizes come from guides or SkyHanni. The optional Shiny Pigs playtest step checks them in the next Year of the Pig.
+
 ## Diana history (`world.diana_history`)
 
 Type `/sbu diana` on any SkyBlock island to see this profile's current or latest
@@ -7273,6 +7297,8 @@ ask for no ways, and draw their line again by themselves when the first one ends
 | `ASKED` | `/sbu line`, `/sbu area`, a chat marker with `follow_chat` on | You named this very place |
 | `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots), [Egglocator](#hoppity-eggs-worldhoppity_eggs) | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
 | `TIMED` | Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
+| `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots) | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
+| `TIMED` | [Shiny Pig](#shiny-pigs-worldshiny_pigs) to its orb, Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
 | `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `CHOSEN` | [Gem to farm](mining.md#glacite-gem-veins-miningtunnel_gems), the line to [Critter](foraging.md#critters-395) places (`spot_beam`) | You switched it on, but it is there on every visit |
 | `TASK` | [Commission route](mining.md#commission-route-362), [Park quests](foraging.md#park-access-quests-foragingquests) | On by default, and the task waits as long as it has to |

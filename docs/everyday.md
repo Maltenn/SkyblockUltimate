@@ -3638,9 +3638,20 @@ Settings under `everyday.hoppity_collection.` are `card` (on), `hide_islands` (d
 boosts, Hunt totals, cap count, latest rabbit, each find, new rabbits and first live completion.
 Menu reads never send notices or fire rules.
 
+### Missing by island
+
+Beside Hoppity's Collection a panel lists the islands your missing rabbits are tied to, the one with the most rabbits
+first (six rows; between equals, the one with fewer eggs to go). Point at a row for its rabbits by name. A tie is
+**Resident** (an egg found there can be it), **Current Hotspot** (this Hunt only: a reading from another year or
+outside the Hunt does not count) or a requirement of unique egg locations, shown as found/needed. A rabbit with two ties to one island
+counts once there. The panel knows only pages you have opened and says how many are left; pages are remembered per
+profile, and a new rabbit leaves the list without opening the menu again. Other requirements are not listed.
+Setting `island_panel` (on).
+
 ### Not verified yet
 
-Record two collection pages, the summary, requirements and last lore line. Only the possible
+Record two collection pages, the summary, requirements and last lore line. The resident, hotspot and requirement lines
+follow SkyHanni's examples; how the egg line wraps and whether every missing rabbit is a dye need that recording. Only the possible
 `COMMON RABBIT` style line lacks a reference. Check chat order for strays, milestones, Side Dish,
 Hitman, shop and Abiphone purchases and Garden visitors. Capture special perks, barn crushes
 and any chocolate icons. Use the optional Rabbit collection playtest.
@@ -3649,7 +3660,7 @@ Compact chat can group egg finds and Hitman claims. The collection reads each or
 
 ### Not done yet
 
-No complete rarity table, Resident, Hotspot or location helper, menu overlay, missing-rabbit dyes,
+No complete rarity table, menu overlay, coloured dyes by requirement,
 duplicate chat numbering, leaderboard change or factory duration. The chat filter
 can run before queued rabbit facts arrive, so a duplicate number there could name the wrong count.
 

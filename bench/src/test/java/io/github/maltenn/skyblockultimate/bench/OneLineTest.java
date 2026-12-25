@@ -282,7 +282,7 @@ class OneLineTest {
 
     private Guide hotspot(Vec3 target) {
         return guide("fishing.hotspots", "Hotspots", Rank.SEARCH, 0x6FD8FF, () -> {
-            read();
+            read(pigs);
             radar(target);
         });
     }
@@ -304,12 +304,31 @@ class OneLineTest {
         });
     }
 
+    /** What a pig left in sight: the others read the world as well. */
+    private SeenEntity[] pigs = {};
+
+    private Guide pig() {
+        return guide("world.shiny_pigs", "ShinyPigs", Rank.TIMED, 0xF0C541, () -> {
+            var at = feet.add(3, 0, 0);
+            var body = new SeenEntity(41, SeenEntity.MOB, null, at.x(), at.y(), at.z(), .9, .9);
+            var name = new SeenEntity(42, SeenEntity.NAME_TAG, "SHINY PIG", at.x(), at.y() + 1, at.z(), 0, 0);
+            hand.set(item("SHINY_ORB"));
+            read(body, name);
+            game.kernel().events().post(new EntityUsed(41, at, List.of(), now));
+            now += 100;
+            pigs = new SeenEntity[] {body, name,
+                    new SeenEntity(43, SeenEntity.HEAD, "SHINY_ORB", at.x(), at.y(), at.z(), .5, 2, "", 1L)};
+            read(pigs);
+            hand.set(item("FISHING_ROD"));
+        });
+    }
+
     @Test
     void theHub() {
         // During Hoppity's Hunt.
         now = SkyblockCalendar.EPOCH_SECOND * 1000 + 700_000;
         warp("hub", new Vec3(54.5, 68, -21.5));
-        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), egg());
+        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), egg(), pig());
         pairs(guides);
         breaksAndWarps(guides.get(2), guides.get(1));
     }

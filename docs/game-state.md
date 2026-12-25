@@ -2366,6 +2366,10 @@ they identify real members, leaving one outsider. All examples await a room reco
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
+| `chat.shiny_pig.charged` | observed | SkyHanni PigFeaturesApi.kt — `SHINY! The orb is charged! Click on it for loot!` |
+| `chat.shiny_pig.expired` | observed | SkyHanni PigFeaturesApi.kt — `Your Shiny Orb and associated pig expired and disappeared.` |
+| `chat.shiny_pig.looted` | observed | SkyHanni PigFeaturesApi.kt — `SHINY! You received a Shiny Token and Blood God Crest from the Shiny Pig's orb!` |
+| `chat.shiny_pig.reward_coins`, `reward_xp`, `reward_item` | observed | SkyHanni PigFeaturesApi.kt — `+3,000 Coins`, `+1,000 Mining XP`, `16x Enchanted Potato` |
 | `chat.diana.burrows_cleared` | observed | SkyHanni GriffinBurrowHelper.kt — Poof! You have cleared your griffin burrows! |
 | `chat.diana.own_death` | observed | SBO BurrowDetector.kt, SkyHanni GriffinBurrowHelper.kt — ☠ You were killed by Minos Hunter. |
 | `chat.diana.markers_dug` | observed | SkyHanni GriffinBurrowHelper.kt — `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain!` with optional `index` and `length`. |
@@ -4144,6 +4148,10 @@ Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 cha
 | `menu.everyday.hoppity_boost` | VERIFIED | Recording 2026-12-14_09-51-05 · `+854 Chocolate per second` |
 | `menu.everyday.hoppity_rarity` | UNVERIFIED | no reference · `COMMON RABBIT` |
 | `menu.everyday.hoppity_milestones` | OBSERVED | SkyHanni HoppityApi.kt inventory.misc · `Chocolate Factory Milestones` |
+| `menu.everyday.hoppity_requirement` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.requirement.notmet.amount · `✖ Requirement 6/20` |
+| `menu.everyday.hoppity_egg_locations` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.requirement.location, lines joined · `Find 15 unique egg locations in the Deep Caverns.` |
+| `menu.everyday.hoppity_resident` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.requirement.resident · `The Farming Islands Resident` |
+| `menu.everyday.hoppity_hotspot` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.hotspot · `Current Hotspot: The End` |
 
 ### Time away
 

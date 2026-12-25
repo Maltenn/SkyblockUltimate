@@ -2939,6 +2939,9 @@ world.rift_rate	How fast your Rift time runs
 world.rift_real_seconds	Real time left
 world.rift_seconds	Rift time left
 world.rift_state	State of your Rift time
+world.shiny_pig_profit	Shiny Pig profit this session
+world.shiny_pig_seconds	Seconds left for your Shiny Pig
+world.shiny_pigs_running	Your Shiny Pigs out now
 world.shy_cues	Shys near you
 world.shy_distance	Distance to the nearest Shy in blocks
 world.shy_dodged_session	Shys dodged this session
@@ -4064,6 +4067,10 @@ zealots.since_eye	Zealots since the last eye
 !world.rift_paused	Your Rift time stands still
 !world.rift_resumed	Your Rift time runs again
 !world.rift_warning	Your Rift time is low
+!world.shiny_pig_charged	A Shiny Orb of yours is charged
+!world.shiny_pig_expired	Your Shiny Pig runs out of time
+!world.shiny_pig_looted	You loot a Shiny Orb
+!world.shiny_pig_started	You start a Shiny Pig
 !world.shy_dodged	You get away from a Shy
 !world.shy_stole	A Shy steals Rift time
 !world.shy_warning	A Shy looks at you
