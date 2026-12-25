@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.tab;
 
 import io.github.maltenn.skyblockultimate.api.item.GardenIconPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 
 /**
@@ -35,9 +36,9 @@ public final class TabPatterns {
                     + "|Frozen Corpses|Scrap|Event Trackers|Agatha's Contest|Miria's Contest|\\w+ Beacon"
                     + "|Salts|\\w+ Whispers|Cookie Buff|Dungeons|Bingo|Shards|Tracker Mobs"
                     + "|Good to know|Shen|Advertisement|Puzzles|Player Stats|Shard Traps|Starborn Temple|Pity|Pickaxe Ability"
-                    + "|Dungeon (?:Stats|Buffs|Deaths|Downed|Puzzles|Discoveries|Player [1-5]))",
+                    + "|Dungeon (?:Stats|Buffs))",
             "Mining Event", "Good to know", "Pity", "Dragon spawned!", "Egg respawning!",
-            "Thunder", "Puzzles", "Pickaxe Ability", "Dungeon Deaths", "Dungeon Player 1", "Area", "Skills", "Commissions", "Jacob's Contest");
+            "Thunder", "Puzzles", "Pickaxe Ability", "Dungeon Stats", "Area", "Skills", "Commissions", "Jacob's Contest");
 
     /** Source: live recording 2026-12-14; SkyHanni TabWidget.kt; VERIFIED */
     public static final TextPattern AREA = TextPattern.of(
@@ -74,7 +75,7 @@ public final class TabPatterns {
     }
 
     public static void register(PatternCatalog catalog) {
-        catalog.observed("SkyHanni TabWidget.kt GARDEN_LEVEL and recording 2026-12-14_09-51-05", GardenIconPatterns.TAB);
+        catalog.add(GardenIconPatterns.TAB, Confidence.OBSERVED, "live recording 2026-12-14_09-51-05, SkyHanni TabWidget.kt GARDEN_LEVEL");
         catalog.observed(REFERENCE, PLAYERS_HEADER, INFO_HEADER, KNOWN_WIDGET, AREA, PROFILE,
                 SKYBLOCK_LEVEL, GEMS, FAIRY_SOULS, BANK);
     }

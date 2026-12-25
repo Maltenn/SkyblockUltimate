@@ -29,4 +29,11 @@ class GameTextsTest {
         assertEquals(4000, hover.getFirst().length());
         assertEquals("6", hover.getLast());
     }
+
+    @Test
+    void aTitleReadsAsTheMenuStateHoldsIt() {
+        assertEquals("Auctions Browser", GameTexts.title(Component.literal("§8Auctions\u00a0Browser \ue003")));
+        assertEquals("(1/2) Pets", GameTexts.title(Component.literal("(1/2) ").append(Component.literal("Pets"))));
+        assertEquals("", GameTexts.title(null));
+    }
 }

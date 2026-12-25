@@ -268,6 +268,14 @@ impl ContentManifest {
             if f.sha512.len() != 128 || !f.sha512.bytes().all(|b| b.is_ascii_hexdigit()) {
                 return Err(ManifestError::Invalid(format!("{}: sha512 must be 128 hex characters", f.id)));
             }
+            // A download that needs the player's token goes to our own servers only, never to a
+            // host the token was not made for.
+            if f.access != Access::Public && !f.url.starts_with("file://") && !own_host(&f.url) {
+                return Err(ManifestError::Invalid(format!(
+                    "{}: closed modules download from skyblockultimate.com only",
+                    f.id
+                )));
+            }
             if f.kind == Kind::Module && f.access == Access::Public {
                 return Err(ManifestError::Invalid(format!(
                     "{}: closed modules need access signed-in or supporter",
@@ -321,6 +329,13 @@ pub fn safe_id(id: &str) -> bool {
         && id.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
 }
 
+/// Our own servers: `skyblockultimate.com` and its subdomains (call only after `safe_https_url`).
+pub fn own_host(url: &str) -> bool {
+    let host = url.strip_prefix("https://").unwrap_or("").split(['/', '?', '#']).next().unwrap_or("");
+    let host = host.to_ascii_lowercase();
+    host == "skyblockultimate.com" || host.ends_with(".skyblockultimate.com")
+}
+
 /// `https://host/path` with nothing that can make a host mean something else: no user info (`@`), no
 /// backslash, spaces or control characters, and a host of letters, digits, `-` and `.`.
 fn safe_https_url(url: &str) -> bool {
@@ -344,7 +359,7 @@ mod tests {
             {{"id":"skyblockultimate","kind":"mod","version":"0.2.0","file":"skyblockultimate-0.2.0.jar",
               "url":"https://example.invalid/sbu.jar","size":3,"sha512":"{h}","license":"LGPL-3.0-or-later"}},
             {{"id":"sbu-cosmetics","kind":"module","version":"0.1.0","file":"sbu-cosmetics-0.1.0.jar",
-              "url":"https://example.invalid/c.jar","size":3,"sha512":"{h}","license":"LicenseRef-SBU-Closed",
+              "url":"https://dl.skyblockultimate.com/c.jar","size":3,"sha512":"{h}","license":"LicenseRef-SBU-Closed",
               "access":"signed-in","requires":{{"skyblockultimate":">=0.2.0, <0.3.0"}}}}]}}"#
         )
     }
@@ -395,7 +410,7 @@ mod tests {
     fn local_files_only_in_unsigned_dev_manifests() {
         let key = SigningKey::from_bytes(&[1; 32]);
         let keys = TrustedKeys::from_keys(vec![key.verifying_key()]);
-        let text = sample().replace("https://example.invalid/c.jar", "file:///tmp/c.jar");
+        let text = sample().replace("https://dl.skyblockultimate.com/c.jar", "file:///tmp/c.jar");
         assert!(ContentManifest::parse_unsigned(text.as_bytes()).is_ok());
         assert!(matches!(
             ContentManifest::verify_and_parse(text.as_bytes(), &signed(&key, &text), &keys, 0),
@@ -433,7 +448,7 @@ mod tests {
     fn rejects_unsafe_entries() {
         for (from, to) in [
             ("sbu-cosmetics-0.1.0.jar", "../evil.jar"),
-            ("https://example.invalid/c.jar", "http://example.invalid/c.jar"),
+            ("https://dl.skyblockultimate.com/c.jar", "http://example.invalid/c.jar"),
             (r#""access":"signed-in","#, ""),
             ("\"version\":\"0.1.0\"", "\"version\":\"one\""),
         ] {
@@ -446,17 +461,23 @@ mod tests {
         ));
         assert!(safe_file_name("sodium-fabric-0.7.0+mc26.4.jar"));
         assert!(safe_file_name("console-1.0.jar") && safe_file_name("com10.jar"));
+        assert!(own_host("https://skyblockultimate.com/a.jar") && own_host("https://DL.skyblockultimate.com/a.jar"));
+        assert!(!own_host("https://notskyblockultimate.com/a.jar"));
         for bad in ["CON:.jar", "a/b.jar", "nul.jar", "NUL.x.jar", "com1.jar", "LPT9.jar", "aux.jar"] {
             assert!(!safe_file_name(bad), "{bad}");
         }
         for (from, to) in [
             ("\"id\":\"sbu-cosmetics\"", "\"id\":\"../cosmetics\""),
             ("\"id\":\"sbu-cosmetics\"", "\"id\":\"\""),
-            ("https://example.invalid/c.jar", "https://user@evil.example/c.jar"),
-            ("https://example.invalid/c.jar", "https://example.invalid:8443/c.jar"),
-            ("https://example.invalid/c.jar", "https://example.invalid\\\\@evil/c.jar"),
-            ("https://example.invalid/c.jar", "https://example.invalid/c d.jar"),
-            ("https://example.invalid/c.jar", "https:///c.jar"),
+            ("https://dl.skyblockultimate.com/c.jar", "https://user@evil.example/c.jar"),
+            ("https://dl.skyblockultimate.com/c.jar", "https://example.invalid:8443/c.jar"),
+            ("https://dl.skyblockultimate.com/c.jar", "https://example.invalid\\\\@evil/c.jar"),
+            ("https://dl.skyblockultimate.com/c.jar", "https://example.invalid/c d.jar"),
+            ("https://dl.skyblockultimate.com/c.jar", "https:///c.jar"),
+            // The player's token goes to our own servers only.
+            ("https://dl.skyblockultimate.com/c.jar", "https://evil.example/c.jar"),
+            ("https://dl.skyblockultimate.com/c.jar", "https://skyblockultimate.com.evil.example/c.jar"),
+            ("https://dl.skyblockultimate.com/c.jar", "https://cdn.modrinth.com/c.jar"),
         ] {
             let text = sample().replacen(from, to, 1);
             assert!(matches!(ContentManifest::parse_unsigned(text.as_bytes()), Err(ManifestError::Invalid(_))), "{to}");

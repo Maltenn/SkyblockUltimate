@@ -39,6 +39,10 @@ class MilestonePatternsTest {
             assertTrue(LINE.compiled().matcher("  mage Milestone " + glyph
                     + ": You have dealt 1.25B Total Damage so far! 01m 07s").matches());
         }
+        // SkyHanni takes any text after "so far!", so an unknown time must not lose the milestone.
+        var odd = LINE.compiled().matcher("Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 1:07");
+        assertTrue(odd.matches());
+        assertNull(odd.group("time"));
         assertTrue(step("\uE123").isEmpty());
         assertTrue(LINE.compiled().matcher("Mage Milestone \uE123: You have dealt 1M Total Damage so far!").matches());
         assertTrue(TAB.compiled().matcher("Your Milestone: unknown").matches());

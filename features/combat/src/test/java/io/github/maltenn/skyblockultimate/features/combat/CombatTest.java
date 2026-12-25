@@ -71,13 +71,13 @@ class CombatTest {
         assertEquals(7, meter.afterBoss(0, true).bossesLeft());
     }
 
-    private void meterMenu(String title, String progress) {
+    private void meterMenu(String title, String... progress) {
         harness.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
         harness.accept(new Facts.MenuContents(1, List.of(
                 new SlotItem(10, "minecraft:stone", null, 1, GameText.of("Other"),
                         List.of(GameText.of("Slayer XP: 1/2"))),
                 new SlotItem(11, "minecraft:stone", "SCYTHE_BLADE", 1, GameText.of("Scythe Blade"),
-                        List.of(GameText.of(progress), GameText.of("SELECTED"))))));
+                        Stream.concat(Stream.of(progress), Stream.of("SELECTED")).map(GameText::of).toList()))));
         harness.accept(new Facts.MenuClosed(1));
     }
 
@@ -109,6 +109,15 @@ class CombatTest {
         now = now.plusSeconds(16);
         harness.accept(chat("   RNG Meter - 0 Stored XP"));
         assertEquals(Optional.of(100.0), values.get(SlayerRng.PERCENT));
+    }
+
+    @Test
+    void rngReadsTheSelectedDropsTwoLineMeter() {
+        // Live (recording 2026-12-17) only the drops that are not selected say "Slayer XP: a/b".
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV"));
+        meterMenu("Revenant Horror RNG Meter", "Progress: 10%", "                    2,500,000/25M", "");
+        assertEquals(Optional.of(10.0), values.get(SlayerRng.PERCENT));
+        assertEquals(Optional.of("Scythe Blade 18.2M"), values.get(SlayerRng.DROP));
     }
 
     @Test
@@ -380,6 +389,19 @@ class CombatTest {
         assertEquals(List.of(), harness.services().worldShapes().shapes());
     }
 
+    /** The Tier V Wolf boss: SkyHanni MobFilter.kt and WolfSlayerFeatures.kt. */
+    @Test
+    void packmasterSoulKeepsItsTimerBehindTheStacks() {
+        for (String line : List.of("Vulnerable (2s) 1 03:18", "Vulnerable (5s) Protected (80%) 03:18", "03:18")) {
+            harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                    new Facts.SeenEntity(20, Facts.SeenEntity.MOB, null, 10, 64, 10, 0.6, 0.85),
+                    tag(21, "[Lv487]  \uE083 Packmaster Soul 28.4M/40M❤", 65.6), tag(22, line, 65.3),
+                    tag(23, "Me's SLAYER BOSS", 65.0))));
+            assertEquals(Optional.of(28_400_000L), values.get(BossHighlight.HEALTH), line);
+            assertEquals(Optional.of("03:18"), values.get(BossHighlight.TIMER), line);
+        }
+    }
+
     @Test
     void highlightsNamedMobsOnlyWhenAsked() {
         Settings settings = harness.kernel().services().get(Settings.class);
@@ -489,6 +511,15 @@ class CombatTest {
                 tag(23, "Me's SLAYER BOSS", 66.8))));
         assertEquals("94 hits", values.get(BossHighlight.PHASE).orElseThrow());
         assertEquals("Voidgloom Seraph", harness.session().mobs().ownBoss().orElseThrow().name());
+    }
+
+    /** The stack as recorded on 2026-12-14: Hypixel's own icon and no skull. */
+    @Test
+    void liveBossTagWithoutASkullIsYourBoss() {
+        harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                tag(21, "[Lv393] \uE078 Voidgloom Seraph II 30 Hits", 67.4),
+                tag(22, "03:59", 67.1), tag(23, "Me's SLAYER BOSS", 66.8))));
+        assertEquals("30 hits", values.get(BossHighlight.PHASE).orElseThrow());
     }
 
     @Test

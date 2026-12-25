@@ -60,11 +60,11 @@ final class ItemPatterns {
     /** Source: Skyblocker EventCalendarLookup.java; OBSERVED */
     static final TextPattern ELECTION = TextPattern.of("items.wiki.election",
             "Election Booth Opens|Election Over!", "Election Booth Opens", "Election Over!");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: live recording 2026-12-17 (Instant Buy menu); VERIFIED */
     static final TextPattern INVENTORY = TextPattern.of("items.bazaar.fill_inventory",
-            "(?i)(?=.*fill).*inventory.*", "Fill My Inventory");
-    /** Source: no reference; UNVERIFIED */
-    static final TextPattern STACK = TextPattern.of("items.bazaar.stack", "(?i).*stack.*", "Buy a Stack");
+            "(?i)(?=.*fill).*inventory.*", "Fill my inventory!");
+    /** Source: live recording 2026-12-17 (Instant Buy menu); VERIFIED */
+    static final TextPattern STACK = TextPattern.of("items.bazaar.stack", "(?i).*stack.*", "Buy a stack!");
     /** Source: 2026-12-14-menus.jsonl.gz (wardrobe loadout lore, "Helmet: ..." lines); VERIFIED */
     static final TextPattern LABEL = TextPattern.of("menu.loadout.label",
             "(?<field>Helmet|Pet): *(?<value>.+)", "Helmet: None", "Pet: [Lvl 1] Bee", "Helmet: Ancient Necron's Helmet ✪✪✪✪✪",
@@ -72,8 +72,8 @@ final class ItemPatterns {
     /** Source: no reference; UNVERIFIED */
     static final TextPattern MINION_UPGRADE = TextPattern.of("menu.minion.upgrade",
             "(?i)next.*|.*(?:upgrade|quick craft).*", "Quick Craft", "Next Tier", "Upgrade");
-    /** Source: SkyHanni TabWidget.kt (Minions: used/max), live recording 2026-12-14; OBSERVED.
+    /** Source: SkyHanni TabWidget.kt (Minions: used/max), live recording 2026-12-14 ("Minions: 31/31"); VERIFIED.
      *  Matches the widget header value after "Minions:". */
     static final TextPattern MINION_SLOTS = TextPattern.of("tab.minions.slots",
-            " *([0-9,]+) */ *([0-9,]+) *", "1/25", "12 / 30", "31/31", "668/798");
+            " *([0-9,]+) */ *([0-9,]+) *", "31/31", "1/25", "12 / 30", "668/798");
 }

@@ -17,22 +17,22 @@ final class WinterPatterns {
     /** Source: SkyHanni TabWidget.kt and Feesh JerryWorkshopTracker.kt; OBSERVED */
     static final TextPattern CLOSE = TextPattern.of("tab.winter.closes_in",
             "^ *Island closes in: *(?<time>.+)$", "Island closes in: 1h");
-    /** Source: SkyHanni ScoreboardPattern.kt wintereventstart; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     static final TextPattern START = TextPattern.of("sidebar.winter.event_start",
             "^ *Event Start: (?<time>\\d+:[0-5]\\d) *$", "Event Start: 2:38");
-    /** Source: SkyHanni ScoreboardPattern.kt wintereventnextwave; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     static final TextPattern NEXT = TextPattern.of("sidebar.winter.next_wave",
             "^ *Next Wave: (?<time>\\d+:[0-5]\\d|Soon!) *$", "Next Wave: Soon!", "Next Wave: 0:32");
-    /** Source: SkyHanni ScoreboardPattern.kt wintereventwave; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     static final TextPattern WAVE = TextPattern.of("sidebar.winter.wave", "^ *Wave (?<wave>\\d+) *$", "Wave 5");
-    /** Source: SkyHanni ScoreboardPattern.kt wintereventmagmaleft; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     static final TextPattern LEFT = TextPattern.of("sidebar.winter.magma_left",
             "^ *Magma Cubes Left: (?<left>-?\\d+) *$", "Magma Cubes Left: -4", "Magma Cubes Left: 3");
     private static final String DAMAGE = "(?<damage>\\+?[\\d,]+(?:\\.\\d+)?[kKmM]?)";
-    /** Source: SkyHanni ScoreboardPattern.kt wintereventtotaldmg; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     static final TextPattern TOTAL = TextPattern.of("sidebar.winter.total_damage",
             "^ *Your Total Damage: " + DAMAGE + ".*$", "Your Total Damage: 13,804 (#");
-    /** Source: SkyHanni ScoreboardPattern.kt wintereventcubedmg; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     static final TextPattern CUBE = TextPattern.of("sidebar.winter.cube_damage",
             "^ *Your Cube Damage: " + DAMAGE + " *$", "Your Cube Damage: 303");
 

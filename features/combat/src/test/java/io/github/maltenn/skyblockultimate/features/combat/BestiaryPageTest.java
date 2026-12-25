@@ -63,6 +63,17 @@ class BestiaryPageTest {
     }
 
     @Test
+    void liveLoreLosesTheMagicFindIcon() {
+        // Shape of a page in a live recording (2026-12-14). The icon is gone and leaves two spaces.
+        var page = page("Bestiary ➜ Your Island", item(10, "Creeper II", "Kills: 14", "+6  Magic Find",
+                "Progress to Tier III: 28%", "                    14/50", "Capped at Tier V")).orElseThrow();
+        var family = page.families().getFirst();
+        assertEquals(6, family.magicFind().orElseThrow());
+        assertEquals(5, family.cap().orElseThrow());
+        assertEquals(36, family.leftToNext().orElseThrow());
+    }
+
+    @Test
     void hiddenAndVariants() {
         var f = item(4, "Blobfish XIV", "Kills: 29,614", "Progress to Tier XV: 57.1%", "  29.6k/40,000",
                 "Overall Progress: HIDDEN");

@@ -1,8 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
-import java.util.Locale;
 
 final class DarkAuctionItems {
     private DarkAuctionItems() {}
@@ -16,9 +16,8 @@ final class DarkAuctionItems {
                 for (int i = 1; i <= 12; i++) {
                     if (Format.roman(i).equals(level)) level = Integer.toString(i);
                 }
-                if (!level.isEmpty() && level.chars().allMatch(Character::isDigit)) {
-                    return "ENCHANTMENT_" + item.substring(0, space).toUpperCase(Locale.ROOT).replace(' ', '_')
-                            + "_" + level;
+                if (!level.isEmpty() && level.length() < 4 && level.chars().allMatch(Character::isDigit)) {
+                    return ProductNames.book(item.substring(0, space), Integer.parseInt(level));
                 }
             }
         }

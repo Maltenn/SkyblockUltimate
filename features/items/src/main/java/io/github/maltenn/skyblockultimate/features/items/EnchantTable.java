@@ -15,8 +15,8 @@ final class EnchantTable {
         }
     }
 
-    // Unverified seeds from docs/game/items-gear.md and the Fandom wiki, never from mod tables.
-    static final Map<String, String> ALIASES = Map.of();
+    // Top levels: SkyHanni-REPO constants/Enchants.json (MIT, notice in data/items/enchant_levels.LICENSE.txt), compared
+    // with the books in NotEnoughUpdates-REPO. Counters of the stacking ones: docs/game/items-gear.md, unverified.
     private static final Map<String, Integer> CAPS = new HashMap<>();
     private static final List<Integer> COMBAT = List.of(50000, 100000, 250000, 500000, 1000000,
             1500000, 2000000, 2500000, 3000000);
@@ -30,17 +30,23 @@ final class EnchantTable {
 
     static {
         // Items keep today's Looting as looting_new and Prosecute in capitals (SBO AchievementManager.kt, Skyblocker ItemUtilsTest.java).
+        seed(10, "efficiency feather_falling infinite_quiver ferocious_mana hardened_mana mana_vampire strong_mana");
         seed(7, "looting_new sharpness smite bane_of_arthropods critical ender_slayer giant_killer power protection "
-                + "growth luck thunderlord titan_killer");
-        seed(6, "execute prosecute PROSECUTE vampirism venomous cleave lethality cubism harvesting angler caster "
-                + "frail lure magnet spiked_hook luck_of_the_sea blessing piscary");
-        seed(10, "efficiency feather_falling infinite_quiver");
-        seed(5, "first_strike triple_strike life_steal syphon looting experience rejuvenate big_brain "
-                + "overload chance dragon_hunter drain");
-        seed(4, "fortune respiration snipe dedication");
-        seed(3, "fire_aspect thorns depth_strider sugar_rush impaling mana_steal");
-        seed(2, "knockback punch flame");
-        seed(1, "aqua_affinity silk_touch smelting_touch true_protection replenish");
+                + "growth luck thunderlord titan_killer blast_protection butcher fire_protection frail luck_of_the_sea "
+                + "piscary projectile_protection spiked_hook thunderbolt turbo_cactus turbo_cane turbo_carrot turbo_coco "
+                + "turbo_melon turbo_moonflower turbo_mushrooms turbo_potato turbo_pumpkin turbo_rose turbo_sunflower "
+                + "turbo_warts turbo_wheat venomous");
+        seed(6, "execute prosecute PROSECUTE vampirism cleave lethality cubism harvesting angler caster lure magnet "
+                + "blessing arcane charm dragon_hunter forest_pledge Karma magmarizer pesterminator scavenger scuba "
+                + "stealth sunder");
+        seed(5, "first_strike triple_strike life_steal syphon looting experience rejuvenate big_brain overload chance "
+                + "aiming bug_blender cayenne corruption counter_strike delicate feast green_thumb ice_cold impaling "
+                + "lapidary paleontologist petalfall pristine prosperity quantum quick_bite reflection respite "
+                + "small_brain smarty_pants smoldering transylvanian vicious");
+        seed(4, "fortune respiration snipe dedication thorns");
+        seed(3, "fire_aspect depth_strider sugar_rush mana_steal divine_gift rainbow tabasco tidal");
+        seed(2, "knockback punch flame frost_walker");
+        seed(1, "aqua_affinity silk_touch smelting_touch true_protection replenish great_spook piercing");
     }
 
     private static void seed(int max, String names) {
@@ -52,7 +58,11 @@ final class EnchantTable {
         int max = CAPS.getOrDefault(id, 0);
         if (id.startsWith("ultimate_")) {
             kind = Kind.ULTIMATE;
-            max = id.equals("ultimate_one_for_all") ? 1 : 5;
+            max = switch (id) {
+                case "ultimate_one_for_all" -> 1;
+                case "ultimate_flowstate" -> 3;
+                default -> 5;
+            };
         } else if (MILESTONES.containsKey(id)) {
             kind = Kind.STACKING;
             max = 10;

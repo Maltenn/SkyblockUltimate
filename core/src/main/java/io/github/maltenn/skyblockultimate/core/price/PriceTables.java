@@ -16,6 +16,11 @@ import java.util.Optional;
 
 /** Parsers for the price files: immutable maps from key to coins, any thread may read them. */
 public final class PriceTables {
+    /** Nothing on SkyBlock sells for ten trillion coins; a number above it is damage, and would drown every total. */
+    static final double MOST_COINS = 1e13;
+    /** Before SkyBlock there was no Bazaar: an older stamp is not one. */
+    private static final long SKYBLOCK_OPENED = 1_560_000_000_000L;
+
     private PriceTables() {
     }
 
@@ -32,12 +37,15 @@ public final class PriceTables {
         return bazaarTable(json).prices();
     }
 
-    record BazaarTable(Map<String, double[]> prices, Map<String, PackedBook> books) {}
+    /** @param updated when Hypixel last rebuilt it ({@code lastUpdated}), empty if it does not say */
+    record BazaarTable(Map<String, double[]> prices, Map<String, PackedBook> books, Optional<Instant> updated) {
+        static final BazaarTable EMPTY = new BazaarTable(Map.of(), Map.of(), Optional.empty());
+    }
 
     static BazaarTable bazaarTable(byte[] json) throws DataFormatException {
         Map<String, PackedBook> books = new HashMap<>();
         JsonObject root = object(json, "bazaar");
-        if (root.has("success") && !root.get("success").getAsBoolean()) {
+        if (root.has("success") && !root.get("success").toString().equals("true")) {
             throw new DataFormatException("bazaar answered success=false");
         }
         if (!root.has("products") || !root.get("products").isJsonObject()) {
@@ -56,35 +64,48 @@ public final class PriceTables {
             if (book != null) books.put(id, book);
             double buy = first(product, "buy_summary");
             if (buy <= 0) {
-                buy = number(status, "buyPrice");
+                buy = coins(status.get("buyPrice"));
             }
             double sell = first(product, "sell_summary");
             if (sell <= 0) {
-                sell = number(status, "sellPrice");
+                sell = coins(status.get("sellPrice"));
             }
             if (buy > 0 || sell > 0) {
                 prices.put(entry.getKey().toUpperCase(Locale.ROOT), new double[] {buy, sell});
             }
         }
-        return new BazaarTable(Map.copyOf(prices), Map.copyOf(books));
+        if (prices.isEmpty()) {
+            throw new DataFormatException("bazaar has no prices");
+        }
+        double updated = number(root, "lastUpdated");
+        return new BazaarTable(Map.copyOf(prices), Map.copyOf(books),
+                updated > SKYBLOCK_OPENED ? Optional.of(Instant.ofEpochMilli((long) updated)) : Optional.empty());
     }
 
     /**
      * Lowest BIN prices: one JSON object from price key to coins, the common community format
      * ({@code {"HYPERION": 1.2E9, "ENDER_DRAGON;4": 6.5E8}}). An optional {@code prices} wrapper
      * object is unwrapped, so a file may also carry {@code updated} and other fields beside it.
+     *
+     * @throws DataFormatException also when no usable price is left: an empty list is a fault, never the market
      */
     public static Map<String, Double> lowestBin(byte[] json) throws DataFormatException {
         JsonObject root = object(json, "lowest BIN");
-        if (root.has("prices") && root.get("prices").isJsonObject()) {
-            root = root.getAsJsonObject("prices");
+        if (root.has("prices") || root.has("updated")) {
+            if (!(root.get("prices") instanceof JsonObject inside)) {
+                throw new DataFormatException("lowest BIN: prices missing");
+            }
+            root = inside;
         }
         Map<String, Double> prices = new HashMap<>();
         for (Entry<String, JsonElement> entry : root.entrySet()) {
-            JsonElement value = entry.getValue();
-            if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() > 0) {
-                prices.put(entry.getKey().toUpperCase(Locale.ROOT), value.getAsDouble());
+            double coins = coins(entry.getValue());
+            if (coins > 0) {
+                prices.put(entry.getKey().toUpperCase(Locale.ROOT), coins);
             }
+        }
+        if (prices.isEmpty()) {
+            throw new DataFormatException("lowest BIN has no prices");
         }
         return Map.copyOf(prices);
     }
@@ -112,9 +133,9 @@ public final class PriceTables {
         }
         Map<String, CleanBin> out = new HashMap<>();
         lowestBin(json).forEach((key, coins) -> {
-            JsonElement count = listings.getAsJsonObject().get(key);
-            if (count != null && count.isJsonPrimitive() && count.getAsJsonPrimitive().isNumber() && count.getAsInt() > 0) {
-                out.put(key, new CleanBin(coins, count.getAsInt()));
+            double count = number(listings.getAsJsonObject(), key);
+            if (count >= 1 && count <= Integer.MAX_VALUE) {
+                out.put(key, new CleanBin(coins, (int) count));
             }
         });
         return Map.copyOf(out);
@@ -122,22 +143,26 @@ public final class PriceTables {
 
     /**
      * The data repository's {@code averages.json}: per price key the 1-day and 3-day median lowest
-     * BIN as {@code [day, threeDays]}, {@code NaN} where one is missing.
+     * BIN as {@code [day, threeDays]}, {@code NaN} where one is missing. Both lists may be empty: after a
+     * long break of the job there is nothing to average.
      */
     public static Map<String, double[]> averages(byte[] json) throws DataFormatException {
         JsonObject root = object(json, "BIN averages");
         Map<String, double[]> out = new HashMap<>();
         String[] spans = {"day", "three_days"};
+        if (!(root.get(spans[0]) instanceof JsonObject) && !(root.get(spans[1]) instanceof JsonObject)) {
+            throw new DataFormatException("BIN averages: day and three_days missing");
+        }
         for (int i = 0; i < spans.length; i++) {
             if (!root.has(spans[i]) || !root.get(spans[i]).isJsonObject()) {
                 continue;
             }
             for (Entry<String, JsonElement> entry : root.getAsJsonObject(spans[i]).entrySet()) {
-                JsonElement value = entry.getValue();
-                if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() > 0) {
+                double coins = coins(entry.getValue());
+                if (coins > 0) {
                     double[] pair = out.computeIfAbsent(entry.getKey().toUpperCase(Locale.ROOT),
                             k -> new double[] {Double.NaN, Double.NaN});
-                    pair[i] = value.getAsDouble();
+                    pair[i] = coins;
                 }
             }
         }
@@ -163,11 +188,20 @@ public final class PriceTables {
             return 0;
         }
         JsonElement top = list.getAsJsonArray().get(0);
-        return top.isJsonObject() ? number(top.getAsJsonObject(), "pricePerUnit") : 0;
+        return top.isJsonObject() ? coins(top.getAsJsonObject().get("pricePerUnit")) : 0;
+    }
+
+    /** A price that can be one, else 0. */
+    static double coins(JsonElement value) {
+        double coins = number(value);
+        return coins > 0 && coins <= MOST_COINS ? coins : 0;
     }
 
     static double number(JsonObject object, String key) {
-        JsonElement value = object.get(key);
+        return number(object.get(key));
+    }
+
+    private static double number(JsonElement value) {
         if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) return 0;
         double n = value.getAsDouble();
         return Double.isFinite(n) ? n : 0;

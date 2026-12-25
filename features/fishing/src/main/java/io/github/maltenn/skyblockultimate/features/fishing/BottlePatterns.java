@@ -6,8 +6,8 @@ import java.util.List;
 final class BottlePatterns {
     private BottlePatterns() {}
 
-    /** Source: no reference (SkyHanni ChargeBottleNotification.kt reads only item ids, Feesh ThunderBottleProgress.kt
-     * reads the thunder_charge custom data, which BottleCharge also reads); UNVERIFIED */
+    /** Source: NotEnoughUpdates-REPO items/*_IN_A_BOTTLE.json ("Charge: 0/50,000"; SkyHanni ChargeBottleNotification.kt reads only item ids, Feesh ThunderBottleProgress.kt
+     * reads the thunder_charge custom data, which BottleCharge also reads); OBSERVED for that form */
     static final TextPattern CHARGE = TextPattern.of("lore.fishing.bottle_charge",
             "(?:Thunder |Storm |Hurricane )?Charge: *(?<current>\\d[\\d,.]*[kKmM]?) *"
                     + "(?:/ *(?<max>\\d[\\d,.]*[kKmM]?))?(?: *\\((?<percent>\\d{1,3}(?:\\.\\d+)?)%\\))?",

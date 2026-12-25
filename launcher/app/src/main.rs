@@ -7,6 +7,7 @@ mod loopback;
 mod own;
 mod secrets;
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -49,7 +50,10 @@ struct Settings {
     choices: Choices,
     official_dir: Option<PathBuf>,
     prism_dir: Option<PathBuf>,
+    /// Highest serial installed from `stable` (older settings files kept one number for all).
     last_serial: u64,
+    /// Highest serial installed per channel, so each channel has its own rollback floor.
+    serials: BTreeMap<String, u64>,
     /// How much memory the game may use (-Xmx), in MiB.
     memory_mb: u32,
     /// The game window when it starts.
@@ -103,6 +107,7 @@ impl Default for Settings {
             official_dir: None,
             prism_dir: None,
             last_serial: 0,
+            serials: BTreeMap::new(),
             memory_mb: targets::DEFAULT_MAX_MEMORY_MB,
             window: GameWindow::Auto,
             on_play: OnPlay::Stay,
@@ -112,6 +117,21 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// The rollback floor for `channel`: the highest serial installed from it. `stable` also counts the
+    /// one number that older settings files kept.
+    fn seen_serial(&self, channel: &str) -> u64 {
+        let old = if channel == "stable" { self.last_serial } else { 0 };
+        self.serials.get(channel).copied().unwrap_or(0).max(old)
+    }
+
+    fn note_serial(&mut self, channel: &str, serial: u64) {
+        let seen = self.seen_serial(channel).max(serial);
+        self.serials.insert(channel.to_owned(), seen);
+        if channel == "stable" {
+            self.last_serial = seen;
+        }
+    }
+
     /// Memory in MiB as the settings sheet offers it: whole GiB, 2 to 16.
     fn memory(mb: u32) -> u32 {
         (mb.clamp(2048, 16384) / 1024) * 1024
@@ -361,7 +381,7 @@ fn fetch_manifest(state: &AppState) -> Result<(ContentManifest, bool), String> {
     }
     let (channel, last_serial) = {
         let s = state.settings.lock().unwrap();
-        (s.channel.clone(), s.last_serial)
+        (s.channel.clone(), s.seen_serial(&s.channel))
     };
     let url = format!("{MANIFEST_BASE}{channel}/launcher-{channel}.json");
     let cache = state.data_dir.join("content").join(format!("launcher-{channel}.json"));
@@ -581,7 +601,7 @@ fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
     }
     {
         let mut s = state.settings.lock().unwrap();
-        s.last_serial = s.last_serial.max(manifest.serial);
+        s.note_serial(&manifest.channel, manifest.serial);
         state.save(&s)?;
     }
     progress("Done", 1, 1);
@@ -996,6 +1016,17 @@ mod tests {
         let written = serde_json::to_vec(&s).unwrap();
         assert_eq!(Settings::read(&written).unwrap().window, GameWindow::FullHd);
         assert_eq!(Settings::read(b"\xef\xbb\xbf{\"memoryMb\":7}").unwrap().memory_mb, 2048);
+    }
+
+    #[test]
+    fn each_channel_has_its_own_rollback_floor() {
+        let mut s = Settings::read(br#"{"lastSerial":9}"#).unwrap();
+        assert_eq!((s.seen_serial("stable"), s.seen_serial("beta")), (9, 0));
+        s.note_serial("beta", 3);
+        s.note_serial("stable", 4);
+        assert_eq!((s.seen_serial("stable"), s.seen_serial("beta")), (9, 3));
+        let again = Settings::read(&serde_json::to_vec(&s).unwrap()).unwrap();
+        assert_eq!((again.seen_serial("stable"), again.seen_serial("beta")), (9, 3));
     }
 
     #[test]
