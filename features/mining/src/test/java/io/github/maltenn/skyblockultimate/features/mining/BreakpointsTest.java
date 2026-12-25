@@ -199,4 +199,19 @@ class BreakpointsTest {
         assertTrue(values.get(Breakpoints.CARD).isEmpty());
         assertEquals(6L, get(Breakpoints.TICKS));
     }
+
+    @Test
+    void theTableListsEveryBlockOfTheIsland() {
+        var commands = game.services().modCommands();
+        assertTrue(commands.run("ticks").text().startsWith("Add Mining Speed"));
+        mine();
+        String table = commands.run("ticks").text();
+        assertTrue(table.startsWith("At 16,000 Mining Speed\n"), table);
+        assertTrue(table.contains("\nJade: 6 ticks \u00b7 +364 for 5"), table);
+        assertTrue(table.contains("\nHard Stone: instant"), table);
+        assertTrue(commands.run("ticks 4000").text().contains("\nPure Coal: 5 ticks \u00b7 +1 for 4"));
+        held.set(SpeedReadingTest.drill(5, 0));
+        assertTrue(commands.run("ticks").text().contains("\nJade: needs BP 7"));
+        assertEquals("Use /sbu ticks [mining speed]", commands.run("ticks fast").text());
+    }
 }

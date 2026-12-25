@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
@@ -118,7 +119,7 @@ class TreasureChestsTest {
         chat("+1,234 Mithril Powder");
         chat("Gemstone Powder x6");
         chat("------------");
-        assertEquals(Map.of("powder", 1240L, "kinds", "mithril,gemstone", "seconds_left", 9L), opened.getFirst());
+        assertEquals(Map.of("powder", 1240L, "coins", 0L, "kinds", "mithril,gemstone", "seconds_left", 9L), opened.getFirst());
         assertEquals(1240L, values.get(POWDER_PER_CHEST).orElseThrow());
         assertEquals(1L, values.get(SESSION).orElseThrow());
         assertEquals(0L, values.get(OPEN).orElseThrow());
@@ -193,6 +194,78 @@ class TreasureChestsTest {
         assertFalse(muted(ChestSounds.ORB, 1, 1));
     }
 
+    @Test
+    void lootIsPricedPerChestAndKeepsItsOddsAcrossAWarp() {
+        game.prices().name("FLAWED_JADE_GEM", "Flawed Jade Gemstone")
+                .name("ASCENSION_ROPE", "Ascension Rope")
+                .bazaar("FLAWED_JADE_GEM", 300, 250).bazaar("ESSENCE_DIAMOND", 1100, 1000);
+        var opened = listen("opened");
+        chest("    Diamond Essence x3", "    \uE053 Flawed Jade Gemstone x4", "    Gemstone Powder x100");
+        assertEquals(4000L, opened.getFirst().get("coins"));
+        assertEquals(4000L, values.get(COINS_PER_CHEST).orElseThrow());
+        assertEquals("Diamond Essence 3k · Flawed Jade Gemstone 1k", values.get(TOP).orElseThrow());
+        assertFalse(values.get(COINS_PARTIAL).orElseThrow());
+        chest("    Ascension Rope");
+        assertEquals(4000L, values.get(COINS).orElseThrow());
+        assertEquals(2000L, values.get(COINS_PER_CHEST).orElseThrow());
+        assertTrue(values.get(COINS_PARTIAL).orElseThrow());
+        chat("LOOT CHEST COLLECTED!");
+        chat("    Diamond Essence");
+        chat("------------");
+        assertEquals(5000L, values.get(COINS).orElseThrow());
+        assertEquals(2000L, values.get(COINS_PER_CHEST).orElseThrow(), "a structure chest is not a treasure chest");
+        var command = game.services().modCommands();
+        assertEquals("""
+                Chests ×2 · avg ~+2k
+                Ascension Rope ×1 · 1 in 2
+                Diamond Essence ×3 · 1 in 2
+                Flawed Jade Gemstone ×4 · 1 in 2""", command.run("chests").text());
+        assertEquals("Chest ? · Ascension Rope\nChest +4k · Diamond Essence", command.run("chests last").text());
+    }
+
+    private void chest(String... lines) {
+        chat("  CHEST LOCKPICKED ");
+        for (String line : lines) chat(line);
+        chat("------------");
+    }
+
+    @Test
+    void theLidOfATimedChestStartsTheChordBeforeTheChatLine() {
+        capture();
+        settings.set(QUIET_OPENING, true);
+        discover(2);
+        assertFalse(heard(ChestSounds.OPEN, 1, 4.5));
+        assertTrue(heard(ChestSounds.OPEN, 1, 2.5));
+        assertTrue(muted(ChestSounds.ORB, 1.4920635f, 1));
+        chat("TREASURE CHEST LOCKPICKED!");
+        assertFalse(muted(ChestSounds.ORB, 1.4920635f, 1), "the chat line of the same chest does not start it again");
+        assertTrue(muted(ChestSounds.ORB, 1, 1));
+        now += 5_000;
+        assertFalse(heard(ChestSounds.OPEN, 1, 2.5), "the chest is no longer timed");
+    }
+
+    @Test
+    void aChestThatAppearsWhereThePlayerMinedMutesItsChimeOnce() {
+        capture();
+        read();
+        settings.set(QUIET_DISCOVERY, true);
+        game.kernel().events().post(new BlockChanged("minecraft:stone", "minecraft:chest", new Vec3(2, 70, 9), now));
+        assertFalse(muted(ChestSounds.FOUND, 1, 1), "someone else's chest");
+        game.kernel().events().post(new BlockBroken("minecraft:stone", new Vec3(2, 70, 9), now));
+        now += 200;
+        game.kernel().events().post(new BlockChanged("minecraft:air", "minecraft:chest", new Vec3(2, 70, 9), now));
+        assertTrue(muted(ChestSounds.FOUND, 1, 1));
+        game.services().chatFilter().decide(FOUND);
+        chat(FOUND);
+        assertFalse(muted(ChestSounds.FOUND, 1, 1), "a level up right after stays audible");
+    }
+
+    private boolean heard(String id, float pitch, double x) {
+        var play = new SoundHeard(id, pitch, 1, new Vec3(x, 70.5, 9.5), false, now);
+        game.kernel().events().post(play);
+        return stopped == play;
+    }
+
     private SoundHeard stopped;
 
     private void capture() {
@@ -260,7 +333,7 @@ class TreasureChestsTest {
         chat("LOOT CHEST COLLECTED!");
         chat("42 Glacite Powder");
         advance(4);
-        assertEquals(Map.of("powder", 42L), loot.getFirst());
+        assertEquals(Map.of("powder", 42L, "coins", 0L), loot.getFirst());
         assertEquals(1L, values.get(LOOT_SESSION).orElseThrow());
         for (var key : List.of(OPEN, FOUND_SESSION, SESSION, POWDER_SESSION)) {
             assertEquals(0L, values.get(key).orElseThrow());

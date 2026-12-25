@@ -1,12 +1,20 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compact;
+
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
@@ -16,8 +24,14 @@ import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import io.github.maltenn.skyblockultimate.api.world.Box;
@@ -35,6 +49,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Discovery chat owns the timer. The placed scan only supplies evidence about its block. */
 @RegisterFeature(id = "mining.treasure_chests", islands = {MiningTab.CRYSTAL_HOLLOWS, MiningTab.DWARVEN_MINES, "dwarven_mines"})
@@ -70,6 +85,13 @@ public final class TreasureChests implements Feature {
     public static final ValueKey<Boolean> LIFETIME_LEARNED = ValueKey.of("mining.chests_lifetime_learned", Boolean.class);
     public static final ValueKey<Long> LOOT_SESSION = ValueKey.of("mining.chests_loot_session", Long.class);
 
+    public static final ValueKey<Long> COINS = ValueKey.of("mining.chests_coins", Long.class);
+    public static final ValueKey<Long> COINS_PER_HOUR = ValueKey.of("mining.chests_coins_per_hour", Long.class);
+    public static final ValueKey<Long> COINS_PER_CHEST = ValueKey.of("mining.chests_coins_per_chest", Long.class);
+    public static final ValueKey<Long> COINS_TOTAL = ValueKey.of("mining.chests_coins_total", Long.class);
+    public static final ValueKey<String> TOP = ValueKey.of("mining.chests_top", String.class);
+    public static final ValueKey<Boolean> COINS_PARTIAL = ValueKey.of("mining.chests_coins_partial", Boolean.class);
+
     private ValuePublisher<Long> open;
     private ValuePublisher<Long> next;
     private ValuePublisher<Double> nearest;
@@ -85,6 +107,10 @@ public final class TreasureChests implements Feature {
     private ValuePublisher<Boolean> lifetimeLearned;
     private ValuePublisher<Long> lootSession;
 
+    private ValuePublisher<Long> coins, coinsPerHour, coinsPerChest, coinsTotal;
+    private ValuePublisher<String> top;
+    private ValuePublisher<Boolean> coinsPartial;
+
     private final ChestBook book = new ChestBook();
     private ChestSounds sounds;
     private final Set<Integer> warned = new HashSet<>();
@@ -95,6 +121,8 @@ public final class TreasureChests implements Feature {
     private Subscription need;
     private Subscription watch;
     private Tracker tracker;
+    private LootLog log;
+    private Prices prices;
     private Triggers triggers;
     private Alerts alerts;
     private Settings settings;
@@ -121,12 +149,22 @@ public final class TreasureChests implements Feature {
         lifetime = context.own(values.publish(LIFETIME));
         lifetimeLearned = context.own(values.publish(LIFETIME_LEARNED));
         lootSession = context.own(values.publish(LOOT_SESSION));
+        coins = context.own(values.publish(COINS));
+        coinsPerHour = context.own(values.publish(COINS_PER_HOUR));
+        coinsPerChest = context.own(values.publish(COINS_PER_CHEST));
+        coinsTotal = context.own(values.publish(COINS_TOTAL));
+        top = context.own(values.publish(TOP));
+        coinsPartial = context.own(values.publish(COINS_PARTIAL));
+        prices = context.service(Prices.class);
         clock = context.service(InstantSource.class);
         sounds = new ChestSounds(context, book);
         mobs = context.service(Mobs.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         context.own(this::disarm);
         tracker = context.service(Trackers.class).tracker(context.featureId());
+        log = new LootLog(tracker, "log");
+        context.own(context.service(ModCommands.class).add(context.featureId(), "chests",
+                new LootCommand("chests", "treasure chest", log, Map.of())));
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         settings = context.service(Settings.class);
@@ -153,6 +191,7 @@ public final class TreasureChests implements Feature {
             publish(clock.millis());
         }));
         context.scheduler().every(20, this::tick);
+        context.own(context.service(Hud.class).add(widget()));
     }
 
     private void reload() {
@@ -236,17 +275,24 @@ public final class TreasureChests implements Feature {
 
     private void finish(ChestReward.Reward reward) {
         reading = false;
+        var worth = ChestWorth.of(reward.items(), prices);
         long total = reward.powder().values().stream().mapToLong(Long::longValue).sum();
         if (reward.loot()) {
-            if (settings.get(COUNT_LOOT)) tracker.add("loot", 1);
+            if (settings.get(COUNT_LOOT)) {
+                tracker.add("loot", 1);
+                worth.recordTo(tracker);
+            }
             publish(clock.millis());
-            triggers.fire(Id.of("mining.chest_loot"), Map.of("powder", total));
+            triggers.fire(Id.of("mining.chest_loot"), Map.of("powder", total, "coins", worth.coins()));
         } else {
             tracker.add("rewarded", 1);
+            worth.recordTo(tracker);
+            tracker.add("chest_coins", worth.coins());
+            log.add("Chest", reward.items(), worth.coins(), worth.known(), worth.best());
             reward.powder().forEach((kind, amount) -> tracker.add("powder." + kind, amount));
             publish(clock.millis());
             triggers.fire(Id.of("mining.chest_opened"), Map.of("seconds_left", openedLeft,
-                    "powder", total, "kinds", String.join(",", reward.powder().keySet())));
+                    "powder", total, "coins", worth.coins(), "kinds", String.join(",", reward.powder().keySet())));
         }
     }
 
@@ -348,7 +394,46 @@ public final class TreasureChests implements Feature {
                 .mapToLong(k -> (long) tracker.session(k)).sum();
         powderSession.set(total);
         long rewarded = (long) tracker.session("rewarded");
-        if (rewarded > 0) powderPerChest.set(total / rewarded);
-        else powderPerChest.clear();
+        if (rewarded > 0) {
+            powderPerChest.set(total / rewarded);
+            coinsPerChest.set(Math.round(tracker.session("chest_coins") / rewarded));
+        } else {
+            powderPerChest.clear();
+            coinsPerChest.clear();
+        }
+        coins.set(Math.round(tracker.session("coins")));
+        coinsPerHour.set(Math.round(tracker.perHour("coins")));
+        coinsTotal.set(Math.round(tracker.total("coins")));
+        coinsPartial.set(tracker.session(ChestWorth.PARTIAL) > 0);
+        top.set(tracker.sessionCounters().stream().filter(k -> k.startsWith(ChestWorth.ITEM))
+                .sorted(Comparator.comparingDouble(tracker::session).reversed().thenComparing(String::compareTo))
+                .limit(3).map(k -> k.substring(ChestWorth.ITEM.length()) + " " + compact(Math.round(tracker.session(k))))
+                .collect(Collectors.joining(" · ")));
+    }
+
+    private static HudWidget widget() {
+        return HudWidget.builder("mining.chest_loot").hiddenByDefault().name("Treasure chest loot")
+                .show(Show.WHEN_ACTIVE).placement(Placement.below(Id.of("mining.gem_profit"), 4))
+                .activity(COINS, POWDER_SESSION).content(TreasureChests::content)
+                .preview(COINS, 1_840_000L).preview(COINS_PER_HOUR, 3_200_000L).preview(SESSION, 46L)
+                .preview(COINS_PER_CHEST, 40_000L).preview(POWDER_SESSION, 88_400L)
+                .preview(TOP, "Flawed Jade Gemstone 610k · Robotron Reflector 420k").build();
+    }
+
+    static Element content(ValueReader values) {
+        long powder = values.get(POWDER_SESSION).orElse(0L);
+        var each = values.get(COINS_PER_CHEST);
+        long earned = values.get(COINS).orElse(0L);
+        if (each.isEmpty() && earned == 0) return Element.EMPTY;
+        boolean partial = values.get(COINS_PARTIAL).orElse(false);
+        long hourly = values.get(COINS_PER_HOUR).orElse(0L);
+        var rows = new ArrayList<Element>();
+        rows.add(Ui.row("Loot", Span.of(CorpseLedger.amount(earned, partial), Tone.SUCCESS.text()),
+                Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
+        each.ifPresent(one -> rows.add(Ui.row("Chests", values.get(SESSION).orElse(0L) + " · avg "
+                + CorpseLedger.amount(one, partial))));
+        if (powder > 0) rows.add(Ui.row("Powder", compact(powder)));
+        values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
+        return Ui.card(Ui.header("Treasure chests"), rows);
     }
 }

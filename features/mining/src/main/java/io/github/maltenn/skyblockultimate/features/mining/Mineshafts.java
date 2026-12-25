@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
@@ -9,6 +10,8 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -53,6 +56,10 @@ public final class Mineshafts implements Feature {
     public static final ValueKey<Boolean> SHOW = ValueKey.of("mining.mineshaft_show_pity", Boolean.class);
     public static final ValueKey<Long> WARN = ValueKey.of("mining.mineshaft_warn_seconds", Long.class);
 
+    public static final ValueKey<String> KIND = ValueKey.of("mining.mineshaft_kind", String.class);
+    public static final ValueKey<Long> KIND_SINCE = ValueKey.of("mining.mineshaft_kind_since", Long.class);
+
+    public static final Setting<String> KIND_ALERT = Setting.text("mining.mineshaft.kind_alert", "");
     public static final Setting<Boolean> ENABLE_PITY = Setting.toggle("mining.mineshaft.pity", true);
     public static final Setting<Boolean> PITY_ALERT = Setting.toggle("mining.mineshaft.pity_alert", true);
     public static final Setting<String> PITY_STEPS = Setting.text("mining.mineshaft.pity_steps", "90");
@@ -93,6 +100,11 @@ public final class Mineshafts implements Feature {
     private ValuePublisher<Boolean> show;
     private ValuePublisher<Long> warn;
 
+    private ValuePublisher<String> kind;
+    private ValuePublisher<Long> kindSince;
+    private ShaftLog log;
+    private SkyblockState skyblock;
+    private boolean kindKnown;
     private InstantSource clock;
     private Tracker tracker;
     private Triggers triggers;
@@ -150,6 +162,15 @@ public final class Mineshafts implements Feature {
         show = context.own(values.publish(SHOW));
         warn = context.own(values.publish(WARN));
 
+        kind = context.own(values.publish(KIND));
+        kindSince = context.own(values.publish(KIND_SINCE));
+        log = new ShaftLog(tracker, clock);
+        kindKnown = false;
+        settings.get(KIND_ALERT);
+        context.own(context.service(ModCommands.class).add(context.featureId(), "shafts", log));
+        skyblock = context.service(SkyblockState.class);
+        context.on(SidebarChanged.class, ignored -> kind());
+
         configure();
         context.own(settings.onChange(WEIGHTS, ignored -> configure()));
         context.own(settings.onChange(PITY_STEPS, ignored -> configure()));
@@ -165,6 +186,7 @@ public final class Mineshafts implements Feature {
             island = next.orElse("");
             server = "";
             cave = null;
+            forgetKind();
             resetLocation();
         }));
         context.on(GameContextChanged.class, event -> enter());
@@ -172,6 +194,7 @@ public final class Mineshafts implements Feature {
             if (!server.isEmpty() && !server.equals(id)) {
                 leave();
                 cave = null;
+                forgetKind();
                 resetLocation();
                 enter();
             }
@@ -206,6 +229,34 @@ public final class Mineshafts implements Feature {
                 .filter(menu -> pityMenu.matches(menu.title()))
                 .ifPresent(menu -> read(menu.items().stream().flatMap(item -> item.lore().stream()).toList())));
         context.scheduler().every(20, this::update);
+    }
+
+    /** The sidebar names the shaft a moment after arrival, and never again differently. */
+    private void kind() {
+        if (kindKnown || cave == null) return;
+        var read = ShaftKind.read(skyblock.sidebar().lines(), MiningPatterns.SHAFT.compiled());
+        if (read.isEmpty()) return;
+        kindKnown = true;
+        var visit = log.enter(read.get(), values.get(SkyblockValues.SERVER).orElse(""));
+        String name = visit.kind().name();
+        kind.set(name);
+        if (visit.since() >= 0) kindSince.set(visit.since());
+        else kindSince.clear();
+        if (!visit.fresh()) return;
+        triggers.fire(Id.of("mining.mineshaft_entered"), Map.of("kind", name, "since", visit.since(),
+                "seconds", visit.seconds()));
+        boolean wanted = Arrays.stream(settings.get(KIND_ALERT).split(",")).map(String::strip)
+                .anyMatch(word -> !word.isEmpty() && name.regionMatches(true, 0, word, 0, word.length()));
+        if (wanted) {
+            alerts.notice("minecraft:minecart", name + " shaft", 3);
+            alerts.sound(Alerts.Sound.RARE);
+        }
+    }
+
+    private void forgetKind() {
+        kindKnown = false;
+        kind.clear();
+        kindSince.clear();
     }
 
     private void configure() {
@@ -245,6 +296,7 @@ public final class Mineshafts implements Feature {
         if (MiningTab.MINESHAFT.equals(island) && cave == null) {
             cave = new CaveIn();
             cave.entered(clock.millis());
+            kind();
             update();
         }
     }

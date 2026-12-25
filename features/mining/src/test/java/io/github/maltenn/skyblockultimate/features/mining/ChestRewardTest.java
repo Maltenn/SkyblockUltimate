@@ -19,6 +19,10 @@ class ChestRewardTest {
         return Optional.empty();
     }
 
+    private static List<String> items(ChestReward.Reward reward) {
+        return reward.items().stream().map(item -> item.name() + " x" + item.count()).toList();
+    }
+
     @Test
     void indentedLootRetainsModelNumbersAndStripsGemIcons() {
         feed("  CHEST LOCKPICKED ");
@@ -30,7 +34,7 @@ class ChestRewardTest {
         feed("    Mithril Powder x153");
         var reward = feed("▬".repeat(64)).orElseThrow();
         assertEquals(List.of("FTX 3070 x1", "Pickonimbus 2000 x1", "Goblin Egg x1", "Rough Amber Gemstone x24"),
-                reward.items());
+                items(reward));
         assertEquals(Map.of("mithril", 153L), reward.powder());
     }
 
@@ -43,7 +47,7 @@ class ChestRewardTest {
         var reward = feed("------------").orElseThrow();
         assertFalse(reward.loot());
         assertEquals(Map.of("gemstone", 1234L, "mithril", 36L), reward.powder());
-        assertEquals(List.of("Fine Ruby x3"), reward.items());
+        assertEquals(List.of("Fine Ruby x3"), items(reward));
         assertTrue(reader.expire(9000).isEmpty());
     }
 

@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlock;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -20,6 +24,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -185,5 +190,39 @@ class CommissionTargetTest {
         assertEquals(2, shapes().size());
         location("mini14B", "hub");
         assertCleared();
+    }
+
+    @Test
+    void titaniumInSightIsMarkedWhereItCounts() {
+        var seen = new ArrayList<VisibleBlock>();
+        for (int i = 0; i < 20; i++) seen.add(new VisibleBlock("minecraft:polished_diorite", new Vec3(i, 60, 0), 0, 0));
+        var asked = new ArrayList<Set<String>>();
+        harness.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+            @Override public List<VisibleBlock> near(Set<String> ids, int radius) {
+                asked.add(ids);
+                return seen.stream().filter(b -> ids.contains(b.block())).toList();
+            }
+        });
+        var area = values.publish(SkyblockValues.AREA);
+        area.set("Lava Springs");
+        values.publish(SkyblockValues.HELD_ITEM).set(SpeedReadingTest.drill(9, 0));
+        tab("Royal Mines Titanium: 10%", "Glacite Collector: 5%");
+        harness.ticks(20);
+        assertTrue(shapes().isEmpty());
+        assertTrue(asked.isEmpty(), "nothing to look for in another area");
+        area.set("Royal Mines");
+        harness.ticks(20);
+        assertEquals(Set.of("minecraft:polished_diorite"), asked.getLast());
+        assertEquals(CommissionTarget.MAX_BLOCKS, shapes().size());
+        assertTrue(shapes().stream().noneMatch(s -> ((Shape.Outline) s).throughWalls()));
+        settings.set(CommissionTarget.BLOCKS, "all");
+        assertEquals(Set.of("minecraft:polished_diorite", "minecraft:packed_ice"), asked.getLast());
+        settings.set(CommissionTarget.BLOCKS, "none");
+        assertTrue(shapes().isEmpty());
+        settings.set(CommissionTarget.BLOCKS, "titanium");
+        assertFalse(shapes().isEmpty());
+        tab("Royal Mines Titanium: DONE");
+        assertTrue(shapes().isEmpty());
     }
 }

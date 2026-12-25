@@ -7,6 +7,7 @@ import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compa
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -102,6 +103,7 @@ public final class NucleusProfit implements Feature {
     private ValuePublisher<String> unpriced;
     private ValuePublisher<Boolean> hidden;
     private Tracker tracker;
+    private LootLog log;
     private Prices prices;
     private Settings settings;
     private InstantSource clock;
@@ -121,6 +123,9 @@ public final class NucleusProfit implements Feature {
     @Override
     public void activate(FeatureContext context) {
         tracker = context.service(Trackers.class).tracker(Id.of("mining_nucleus_profit"));
+        log = new LootLog(tracker, "log");
+        context.own(context.service(ModCommands.class).add(context.featureId(), "nucleus",
+                new LootCommand("nucleus", "Nucleus run", log, Map.of())));
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
@@ -180,6 +185,8 @@ public final class NucleusProfit implements Feature {
             context.own(chat.on(context.featureId(), pattern, ignored -> timer.activity(clock.instant())));
         }
         context.own(chat.on(context.featureId(), NucleusPatterns.BUNDLE, ignored -> timer.bundle(clock.instant())));
+        context.own(chat.on(context.featureId(), NucleusProfitPatterns.BAL_SHARD, line -> bal("Bal Shard",
+                "ATTRIBUTE_SHARD_DEEP_TECHNIQUE;1", line.group("count") == null ? 1 : line.number("count"))));
         context.on(ItemGained.class, this::gain);
         context.scheduler().every(5, () -> {
             Instant now = clock.instant();
@@ -220,7 +227,22 @@ public final class NucleusProfit implements Feature {
         if (books == 0) finish(true);
     }
 
+    /** What Bal drops belongs to the runs, though it is in no bundle. */
+    private void bal(String name, String id, long count) {
+        long value = Math.round(CorpseLedger.price(prices, id) * count);
+        tracker.add("count." + name, count);
+        if (value > 0) tracker.add("item." + name, value);
+        else tracker.add("unpriced." + name, count);
+        tracker.add("coins", value);
+        publish();
+        triggers.fire(Id.of(ID + "_bal"), Map.of("item", name, "count", count, "value", value));
+    }
+
     private void gain(ItemGained gain) {
+        if (gain.priceKey().equals("BAL;3") || gain.priceKey().equals("BAL;4")) {
+            bal(gain.priceKey().endsWith("4") ? "Legendary Bal" : "Epic Bal", gain.priceKey(), gain.count());
+            return;
+        }
         if (pending == null) return;
         if (!clock.instant().isBefore(deadline)) {
             finish(true);
@@ -241,6 +263,8 @@ public final class NucleusProfit implements Feature {
         pending = null;
         String summary = entry.net() + (seconds > 0 ? " in " + NucleusLedger.time(seconds) : "");
         if (sameProfile) {
+            log.add("Run", entry.rewards().stream().map(r -> new CorpseLoot.Item(r.name(), r.count())).toList(),
+                    entry.profit(), !entry.partial(), entry.rewards().isEmpty() ? "" : entry.rewards().getFirst().name());
             last.set(summary);
             lastCoins.set(entry.profit());
             if (seconds > 0) {

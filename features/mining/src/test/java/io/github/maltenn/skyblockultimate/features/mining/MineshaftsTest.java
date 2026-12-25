@@ -231,4 +231,52 @@ class MineshaftsTest {
         assertEquals(List.of(Map.of("seconds", 61L)), left);
         assertEquals(1, harness.services().trackers().tracker(Id.of("mining_mineshaft")).total("mineshafts_entered"));
     }
+
+    private void sidebar(String... lines) {
+        harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), java.util.Arrays.stream(lines).map(GameText::of).toList()));
+    }
+
+    private void shaft(String server, String code) {
+        harness.warp("mini13B", "mining_3", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        harness.warp(server, "mineshaft", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        sidebar("12/16/26 m2BC " + code, "Winter 12");
+        harness.ticks(1);
+    }
+
+    @Test
+    void namesTheShaftAndCountsHowLongAgoTheLastOneWas() {
+        var entered = listen("mineshaft_entered");
+        harness.kernel().settings().set(Mineshafts.KIND_ALERT, "vanguard, ruby crystal");
+        shaft("mini20A", "TOPA_1");
+        assertEquals("Topaz 1", values.get(Mineshafts.KIND).orElseThrow());
+        assertTrue(hud().contains("Topaz 1 · first"), hud());
+        assertTrue(harness.alerts().isEmpty());
+        now = now.plusSeconds(600);
+        shaft("mini21A", "FAIR_1");
+        assertTrue(harness.alerts().contains("sound RARE"));
+        shaft("mini22A", "TOPA_1");
+        assertEquals(1L, values.get(Mineshafts.KIND_SINCE).orElseThrow());
+        assertTrue(hud().contains("Topaz 1 · last 2 shafts ago"), hud());
+        assertEquals(Map.of("kind", "Topaz 1", "since", 1L, "seconds", 600L), entered.getLast());
+        assertEquals(3, entered.size());
+        // Back in the same shaft: one visit.
+        shaft("mini22A", "TOPA_1");
+        assertEquals(3, entered.size());
+        assertEquals(1L, values.get(Mineshafts.KIND_SINCE).orElseThrow());
+        var commands = harness.services().modCommands();
+        assertEquals("Topaz 1 \u00d72 \u00b7 1 in 1.5 \u00b7 the last one\nVanguard \u00d71 \u00b7 1 in 3 \u00b7 1 shaft ago",
+                commands.run("shafts").text());
+        assertEquals("Vanguard \u00d71 \u00b7 1 in 3 \u00b7 1 shaft ago", commands.run("shafts vang").text());
+        assertTrue(harness.errors().isEmpty(), harness.errors().toString());
+    }
+
+    @Test
+    void everyShaftCodeHasAName() {
+        assertEquals(34, ShaftKind.ALL.size());
+        var names = ShaftKind.ALL.stream().map(ShaftKind::name).toList();
+        assertTrue(names.containsAll(List.of("Ruby Crystal", "Opal", "Opal Crystal", "Jade 2", "Titanium", "Littlefoot's Den")));
+        var line = MiningPatterns.SHAFT.compiled();
+        for (var kind : ShaftKind.ALL) assertEquals(kind, ShaftKind.read(List.of("m1A " + kind.code()), line).orElseThrow());
+        assertTrue(ShaftKind.read(List.of("12/16/26 m2BC", "Glacite Mineshafts"), line).isEmpty());
+    }
 }

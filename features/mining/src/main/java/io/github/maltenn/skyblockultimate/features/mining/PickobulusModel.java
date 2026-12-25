@@ -11,7 +11,8 @@ record PickobulusModel(String mode, String area, boolean tunnels, boolean unrest
     static final int REACH = 20, LOW = 3, HIGH = 2;
 
     record Material(String name, int count) {}
-    record Estimate(long blocks, List<Material> materials, Long pity, List<Vec3> positions) {}
+    /** @param powder Mithril Powder without any perk or event, from Skyblocker's figures per block */
+    record Estimate(long blocks, List<Material> materials, Long pity, long powder, List<Vec3> positions) {}
 
     static PickobulusModel at(String island, String area) {
         String mode = switch (Islands.id(island)) {
@@ -47,7 +48,7 @@ record PickobulusModel(String mode, String area, boolean tunnels, boolean unrest
     Estimate estimate(BlockCube cube, Map<String, Integer> weights) {
         var names = new HashMap<String, Integer>();
         var positions = new ArrayList<Vec3>();
-        long pity = 0;
+        long pity = 0, powder = 0;
         for (var block : cube.visible()) {
             String id = block.block();
             if (!breakable(id)) continue;
@@ -56,6 +57,14 @@ record PickobulusModel(String mode, String area, boolean tunnels, boolean unrest
             positions.add(block.position());
             String name = row == null ? "Other" : row.name();
             names.merge(name, 1, Integer::sum);
+            if (row != null) {
+                powder += switch (row.name()) {
+                    case "Gray Mithril" -> 1;
+                    case "Green Mithril" -> 3;
+                    case "Blue Mithril" -> 5;
+                    default -> 0;
+                };
+            }
             if (tunnels && row != null) {
                 String key = switch (row.category()) {
                     case MITHRIL -> "Mithril";
@@ -68,6 +77,6 @@ record PickobulusModel(String mode, String area, boolean tunnels, boolean unrest
         var materials = names.entrySet().stream().map(e -> new Material(e.getKey(), e.getValue()))
                 .sorted(Comparator.comparingInt(Material::count).reversed().thenComparing(Material::name))
                 .limit(3).toList();
-        return new Estimate(positions.size(), materials, tunnels ? pity : null, List.copyOf(positions));
+        return new Estimate(positions.size(), materials, tunnels ? pity : null, powder, List.copyOf(positions));
     }
 }

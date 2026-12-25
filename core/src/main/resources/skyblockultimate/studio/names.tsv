@@ -2047,6 +2047,11 @@ mining.break_power_missing	Breaking Power missing
 mining.break_softcap	You are at the soft cap
 mining.break_speed	Your Mining Speed
 mining.break_ticks	Ticks to break it
+mining.chests_coins	Coins from chests this session
+mining.chests_coins_partial	Some chest loot has no price
+mining.chests_coins_per_chest	Coins per chest
+mining.chests_coins_per_hour	Coins from chests per hour
+mining.chests_coins_total	Coins from chests in total
 mining.chests_ending	Seconds until the next chest is gone
 mining.chests_expired_session	Chests missed this session
 mining.chests_found_session	Chests found this session
@@ -2056,6 +2061,7 @@ mining.chests_nearest	Blocks to the nearest chest
 mining.chests_next	Next chest
 mining.chests_open	Chests open now
 mining.chests_session	Chests looted this session
+mining.chests_top	What the chests earned most with
 mining.cold	Your Cold
 mining.cold_seconds_left	Time until you freeze
 mining.commission_route	Stops as text
@@ -2215,6 +2221,8 @@ mining.mineshaft_corpses_looted	Corpses looted
 mining.mineshaft_corpses_total	All corpses
 mining.mineshaft_elapsed	Seconds inside the Mineshaft
 mining.mineshaft_exit_distance	Distance to the exit in blocks
+mining.mineshaft_kind	Kind of this Mineshaft
+mining.mineshaft_kind_since	Mineshafts since the last one of this kind
 mining.mineshaft_pity	Pity points
 mining.mineshaft_pity_age	Seconds since the pity was read
 mining.mineshaft_pity_direction	Pity goes up or down
@@ -3743,6 +3751,7 @@ zealots.since_eye	Zealots since the last eye
 !mining.mineshaft_cave_in	A Mineshaft closes soon or has closed
 !mining.mineshaft_corpse_found	A corpse is found in a Mineshaft
 !mining.mineshaft_corpses_complete	All corpses of a Mineshaft are looted
+!mining.mineshaft_entered	You enter a Mineshaft
 !mining.mineshaft_left	You leave a Mineshaft
 !mining.mineshaft_pity	You get closer to a sure Mineshaft
 !mining.mineshaft_portal_closing	The way into a Mineshaft closes soon
@@ -3757,6 +3766,7 @@ zealots.since_eye	Zealots since the last eye
 !mining.muncher_reset	The Fossil Muncher wants a new fossil
 !mining.muncher_unknown	The Fossil Muncher's riddle is not known
 !mining.nucleus_completed	You finish a Crystal Nucleus run
+!mining.nucleus_profit_bal	Bal drops a pet or a shard
 !mining.nucleus_profit_run	The profit of a Nucleus run is counted
 !mining.nucleus_profit_valuable	The Nucleus gives something valuable
 !mining.nucleus_ready	You have placed all five crystals

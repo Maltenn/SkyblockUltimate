@@ -21,6 +21,8 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
                     long cost, boolean missingKey, boolean partial) {
     private static final List<String> LEVELS = List.of("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X");
 
+    private static final String ESSENCE = " Essence";
+
     /** Counts blocks whose value misses loot without an NPC price. */
     static final String PARTIAL = "npc_unpriced.";
 
@@ -59,7 +61,11 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
             String enchant = name.substring(prefix.length(), split).toUpperCase(Locale.ROOT).replace(' ', '_');
             return Optional.of("ENCHANTMENT_" + enchant + "_" + level);
         }
-        return prices.idForName(name);
+        var id = prices.idForName(name);
+        if (id.isEmpty() && name.endsWith(ESSENCE)) {
+            return Optional.of("ESSENCE_" + name.substring(0, name.length() - ESSENCE.length()).toUpperCase(Locale.ROOT));
+        }
+        return id;
     }
 
     /** What one sells for, or 0 when that is unknown. */

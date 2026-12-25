@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -24,6 +25,8 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -107,6 +110,7 @@ public final class Breakpoints implements Feature {
             context.own(settings.onChange(setting, ignored -> update()));
         }
         context.scheduler().every(2, this::poll);
+        context.own(context.service(ModCommands.class).add(context.featureId(), "ticks", this::table));
         context.own(context.service(Hud.class).add(widget()));
     }
 
@@ -191,13 +195,48 @@ public final class Breakpoints implements Feature {
         }
     }
 
+    /** Every block of this island at the player's own speed, or at the speed that was typed. */
+    private String table(String input) {
+        long typed = 0;
+        if (!input.isBlank()) {
+            typed = MiningTab.number(input.strip()).orElse(0);
+            if (typed <= 0 || typed > 100_000) throw new IllegalArgumentException("Use /sbu ticks [mining speed]");
+        }
+        long base = typed > 0 ? typed : tabSpeed > 0 ? tabSpeed : settings.get(SPEED_OVERRIDE);
+        if (base <= 0) return "Add Mining Speed to Stats in /tab, or type a speed: /sbu ticks 5000";
+        String island = values.get(SkyblockValues.ISLAND).orElse("");
+        var rows = new LinkedHashMap<String, BlockTable.Row>();
+        for (var row : BlockTable.ROWS) {
+            if (row.islands().contains(island) && row.confidence() == BlockTable.Confidence.DOCS) {
+                rows.putIfAbsent(row.name(), row);
+            }
+        }
+        var lines = new ArrayList<String>();
+        lines.add(String.format(Locale.US, "At %,d Mining Speed", base));
+        rows.values().stream().sorted(Comparator.comparingLong(BlockTable.Row::strength)).forEach(row -> {
+            var card = calculate(row, base);
+            String text = row.name() + ": ";
+            if (card.shortfall() > 0) text += "needs BP " + row.breakingPower();
+            else {
+                text += card.count() == 1 ? "instant" : tickLabel(card.count());
+                text += card.goal().map(goal -> String.format(Locale.US, " \u00b7 +%,d for %s", goal.missing(),
+                        goal.ticks() == 1 ? "instant" : Integer.toString(goal.ticks()))).orElse("");
+            }
+            lines.add(text);
+        });
+        return String.join("\n", lines);
+    }
+
     private Card calculate(BlockTable.Row row) {
+        return calculate(row, tabSpeed > 0 ? tabSpeed : settings.get(SPEED_OVERRIDE));
+    }
+
+    private Card calculate(BlockTable.Row row, long base) {
         var tree = values.get(Hotm.TREE);
         int pro = SpeedReading.perk(tree, "Professional", settings.get(PROFESSIONAL));
         int arm = SpeedReading.perk(tree, "Strong Arm", settings.get(STRONG_ARM));
         boolean missing = (row.gem().isPresent() && pro < 0)
                 || (row.category() == BlockTable.Category.GLACITE_METAL && arm < 0);
-        long base = tabSpeed > 0 ? tabSpeed : settings.get(SPEED_OVERRIDE);
         var reading = SpeedReading.effective(base, row, pro, SpeedReading.lapidary(tool, settings.get(LAPIDARY)), arm);
         int power = tool.map(SpeedReading::power).orElse(-1);
         int shortfall = power < 0 ? -1 : Math.max(0, row.breakingPower() - power);

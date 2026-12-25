@@ -41,6 +41,7 @@ final class FossilPlan {
     private final List<FossilShapes.Fossil> fossils;
     private final Map<Long, Integer>[] won;
     private int remembered;
+    private double[] chances = new double[FossilShapes.TILES];
     /** Boards worked out since the start, for the tests that bound the work. */
     long work;
 
@@ -66,7 +67,10 @@ final class FossilPlan {
             places += Long.bitCount(ways[f]);
             needed = Math.min(needed, fossils.get(f).tiles() - found);
         }
-        if (places == 0) return UNKNOWN;
+        if (places == 0) {
+            chances = new double[FossilShapes.TILES];
+            return UNKNOWN;
+        }
         var odds = new ArrayList<Odds>();
         for (int f = 0; f < ways.length; f++) {
             if (ways[f] != 0) odds.add(new Odds(fossils.get(f).name(),
@@ -74,7 +78,7 @@ final class FossilPlan {
         }
         odds.sort(Comparator.comparingDouble((Odds o) -> -o.chance()));
 
-        var chance = new double[FossilShapes.TILES];
+        var chance = chances = new double[FossilShapes.TILES];
         long certain = 0, open = ~(board.found() | board.empty());
         for (int tile = 0; tile < chance.length; tile++) {
             if ((open >> tile & 1) == 0) continue;
@@ -117,6 +121,9 @@ final class FossilPlan {
         }
         return new Plan(State.DIG, List.copyOf(odds), best, chance[best], certain, good, places, finish, needed);
     }
+
+    /** How likely this tile is fossil on the board solved last, 0 to 1. */
+    double chanceAt(int tile) { return chances[tile]; }
 
     /**
      * Which fossils this board can still be, from what was known before it. A progress line that lags one dig behind
