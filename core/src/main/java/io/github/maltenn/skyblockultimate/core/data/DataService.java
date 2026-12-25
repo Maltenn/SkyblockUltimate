@@ -73,11 +73,20 @@ public final class DataService {
             }
         }
         Instant now = clock.instant();
-        if (!inFlight && !now.isBefore(nextRefresh)) {
+        // Further off than one interval: the PC's clock was set back meanwhile.
+        if (!inFlight && (!now.isBefore(nextRefresh) || nextRefresh.isAfter(now.plus(interval)))) {
             inFlight = true;
             nextRefresh = now.plus(interval);
             try {
-                background.execute(() -> finished.set(client.refresh()));
+                background.execute(() -> {
+                    // An error, such as a full memory, must not leave this waiting for an answer for good.
+                    DataRepoClient.Result answer = new DataRepoClient.Result.Failed("stopped by an error");
+                    try {
+                        answer = client.refresh();
+                    } finally {
+                        finished.set(answer);
+                    }
+                });
             } catch (RejectedExecutionException e) {
                 inFlight = false; // shutting down
             }

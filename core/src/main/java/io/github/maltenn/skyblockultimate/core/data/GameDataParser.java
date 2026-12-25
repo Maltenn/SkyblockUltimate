@@ -44,6 +44,10 @@ public final class GameDataParser {
             "menus", Set.of(1),
             "releases", Set.of(1));
 
+    /** Entries of one data set, all files together: the limits of the data repository's schemas. */
+    private static final Map<String, Integer> MOST = Map.of("islands", 500, "patterns", 5000, "killswitch", 2000,
+            "notices", 50, "menus", 500, "releases", 100);
+
     private static final Pattern MINECRAFT = Pattern.compile("\\d{1,3}(\\.\\d{1,3}){1,2}");
     private static final Pattern URL = Pattern.compile("(?i)://|\\bwww\\.|\\b[a-z0-9-]+\\.[a-z]{2,}\\b");
 
@@ -128,8 +132,8 @@ public final class GameDataParser {
                     throw new IllegalArgumentException("missing array '" + field + "'");
                 }
                 for (JsonElement element : array) {
-                    if (dataset.equals("releases") && result.size() >= 100) {
-                        throw new IllegalArgumentException("more than 100 releases");
+                    if (result.size() >= MOST.get(dataset)) {
+                        throw new IllegalArgumentException("more than " + MOST.get(dataset) + " " + field);
                     }
                     T value = entry.apply(element.getAsJsonObject());
                     String key = uniqueKey(value);
@@ -192,8 +196,10 @@ public final class GameDataParser {
             throw new IllegalArgumentException(key + ": expression empty or too long");
         }
         Set<String> groups = new LinkedHashSet<>(strings(o, "groups", 20, 32));
+        Pattern compiled;
         try {
-            Set<String> actual = Pattern.compile(regex).namedGroups().keySet();
+            compiled = Pattern.compile(regex);
+            Set<String> actual = compiled.namedGroups().keySet();
             if (!actual.equals(groups)) {
                 throw new IllegalArgumentException(key + ": groups " + groups + " but expression has " + actual);
             }
@@ -203,6 +209,9 @@ public final class GameDataParser {
         List<String> examples = strings(o, "examples", 10, 512);
         if (examples.isEmpty()) {
             throw new IllegalArgumentException(key + ": no examples");
+        }
+        if (SlowExpressions.slow(compiled, examples)) {
+            throw new IllegalArgumentException(key + ": expression is too slow");
         }
         return new PatternOverrideEntry(key, new PatternOverride(regex, examples), groups, versions(o),
                 string(o, "reason"));

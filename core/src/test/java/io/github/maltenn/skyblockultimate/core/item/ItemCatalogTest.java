@@ -151,4 +151,17 @@ class ItemCatalogTest {
         assertTrue(api.museum("MEDAL").orElseThrow().special());
         assertTrue(api.museum("OTHER").isEmpty());
     }
+
+    @Test
+    void impossiblePricesAreLeftOut() throws DataFormatException {
+        for (String price : new String[] {"1e999", "1e14", "-5", "0", "\"12\"", "null", "{}"}) {
+            var catalog = ItemCatalog.parse(("{\"items\":[{\"id\":\"A\",\"material\":\"STONE\",\"npc_sell_price\":" + price
+                    + ",\"motes_sell_price\":" + price + "},{\"id\":\"B\",\"material\":\"STONE\",\"npc_sell_price\":2.5}]}")
+                    .getBytes(StandardCharsets.UTF_8));
+            assertTrue(catalog.npcSellPrice("A").isEmpty(), price);
+            assertTrue(catalog.motesSellPrice("A").isEmpty(), price);
+            assertEquals(2.5, catalog.npcSellPrice("B").orElseThrow());
+            assertEquals(2, catalog.size(), "the item itself stays");
+        }
+    }
 }
