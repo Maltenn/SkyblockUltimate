@@ -171,6 +171,7 @@ daily reminder > everyday.todos
 edit to do list > everyday.todos
 short warp > everyday.warp_alias
 /crypt > everyday.warp_alias
+cookie ends soon > everyday.bits
 short backpack command > everyday.warp_alias
 rain > everyday.weather
 when does it rain > everyday.weather

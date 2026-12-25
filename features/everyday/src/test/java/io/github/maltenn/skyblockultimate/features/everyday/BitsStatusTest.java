@@ -309,6 +309,54 @@ class BitsStatusTest {
         assertTrue(values.get(BitsStatus.HOURS).isEmpty());
     }
 
+    private void buff(String duration) {
+        menu("SkyBlock Menu", button(1, "Booster Cookie", "Bits Available: 9000", "Duration: " + duration));
+        game.ticks(20);
+    }
+
+    private List<String> endings() {
+        return game.alerts().stream().filter(a -> a.contains("Booster Cookie ends")).toList();
+    }
+
+    @Test
+    void theCookieEndsADayAndAnHourAhead() {
+        game.prices().bazaar("BOOSTER_COOKIE", 9_200_000, 9_000_000);
+        buff("2d 1h");
+        assertEquals(List.of(), endings());
+        now = now.plusSeconds(26 * 3600);
+        game.ticks(20);
+        assertEquals(List.of("title Booster Cookie ends in 23h · a new one costs 9.2M"), endings());
+        // A warp reads the time again, an hour higher.
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        buff("1d 0h 30m");
+        now = now.plusSeconds(1800);
+        game.ticks(40);
+        assertEquals(1, endings().size());
+        // Never in a run: it waits for the way out.
+        now = now.plusSeconds(23 * 3600 + 600);
+        game.accept(new Facts.Location("m1", "SKYBLOCK", null, "dungeon", null));
+        game.ticks(40);
+        assertEquals(1, endings().size());
+        game.accept(new Facts.Location("mini3", "SKYBLOCK", null, "hub", null));
+        profile("Apple", 1);
+        game.ticks(40);
+        assertEquals("title Booster Cookie ends in 50m · a new one costs 9.2M", endings().getLast());
+        assertEquals(2, endings().size());
+        assertEquals(2, fired("cookie_ending"));
+        // The next Cookie is told again.
+        chat(EAT);
+        game.ticks(20);
+        buff("20h");
+        assertEquals(3, endings().size());
+    }
+
+    @Test
+    void theEndingCanBeSwitchedOff() {
+        game.kernel().settings().set(BitsStatus.COOKIE_ENDING, false);
+        buff("20h");
+        assertEquals(List.of(), endings());
+    }
+
     @Test
     void lowAndEmptyRearmSeparately() {
         pool(5000);

@@ -739,6 +739,11 @@ warning). It resets above 150% of the limit. Empty resets on refill. The switche
 projects the whole stack's pool change and extra buff days. Simultaneous warnings share one
 title and one sound. Drain and waiting warn once per profile per session.
 
+`everyday.bits.cookie_ending` (on) says once a day and once an hour before the Cookie Buff ends, with the Bazaar's price
+for a new one (left out on Ironman) and the Bits it brings. In a dungeon, in Kuudra or with a slayer boss up it waits
+until you are done. Saved per profile, so a warp or restart never repeats it. The trigger is `bits.cookie_ending`
+with `minutes_left`.
+
 Rules can read `bits.available`, `bits.available_exact`, `bits.per_hour`, `bits.hours_left`,
 `bits.per_cookie`, `bits.fame_rank` and `bits.earning`. Triggers include `bits.low` (available,
 hours_left or −1), `bits.empty` (exact), `bits.drain_before_cookie` (hours_left, cookie_hours,

@@ -12,6 +12,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -36,6 +38,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalDouble;
 
 @RegisterFeature(id = "everyday.bits")
 public final class BitsStatus implements Feature {
@@ -47,6 +50,7 @@ public final class BitsStatus implements Feature {
     public static final Setting<Boolean> EMPTY_ALERT = Setting.toggle("everyday.bits.empty_alert", true);
     public static final Setting<Boolean> DRAIN_ALERT = Setting.toggle("everyday.bits.drain_alert", true);
     public static final Setting<Boolean> NO_COOKIE_ALERT = Setting.toggle("everyday.bits.no_cookie_alert", true);
+    public static final Setting<Boolean> COOKIE_ENDING = Setting.toggle("everyday.bits.cookie_ending", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("everyday.bits.cookie_tooltip", true);
     public static final ValueKey<Long> AVAILABLE = ValueKey.of("bits.available", Long.class);
     public static final ValueKey<Boolean> EXACT = ValueKey.of("bits.available_exact", Boolean.class);
@@ -77,6 +81,8 @@ public final class BitsStatus implements Feature {
     private Settings settings;
     private Alerts alerts;
     private Triggers triggers;
+    private Prices prices;
+    private SkyblockState sky;
     private ValuePublisher<Long> available;
     private ValuePublisher<Boolean> exact;
     private ValuePublisher<Double> speed;
@@ -101,6 +107,8 @@ public final class BitsStatus implements Feature {
         }));
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
+        prices = context.service(Prices.class);
+        sky = context.service(SkyblockState.class);
         available = context.own(values.publish(AVAILABLE));
         exact = context.own(values.publish(EXACT));
         speed = context.own(values.publish(RATE));
@@ -145,7 +153,7 @@ public final class BitsStatus implements Feature {
         context.own(values.observe(COOKIE, seconds -> seconds.ifPresent(this::buff)));
         values.get(COOKIE).ifPresent(this::buff);
         context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
-        context.service(SkyblockState.class).menu().ifPresent(this::menu);
+        sky.menu().ifPresent(this::menu);
 
         ChatPatterns chat = context.service(ChatPatterns.class);
         Id owner = context.featureId();
@@ -278,7 +286,19 @@ public final class BitsStatus implements Feature {
         double left = measured > 0 && pool.available >= 0 ? pool.available / measured : -1;
         if (left >= 0) hours.set(left);
         else hours.clear();
+        if (settings.get(COOKIE_ENDING) && !InFight.now(readings, sky) && pool.tellEnding(now)) ending(pool.until - now);
         if (pool.available >= 0) warn(left, (pool.until - now) / 3_600_000.0, off);
+    }
+
+    private void ending(long millis) {
+        long minutes = Math.max(1, millis / 60_000);
+        String left = minutes >= 60 ? minutes / 60 + "h" : minutes + "m";
+        // Nobody buys one on Ironman, so there is no price to name.
+        var price = prices.valuation() == Valuation.NPC ? OptionalDouble.empty() : prices.bazaarBuy("BOOSTER_COOKIE");
+        String next = price.isEmpty() ? "" : " · a new one costs " + Format.shortNumber(price.getAsDouble())
+                + (pool.rank.isEmpty() ? "" : " for " + Format.shortNumber(pool.perCookie) + " Bits");
+        alerts.notice("minecraft:cookie", "Booster Cookie ends in " + left + next, 5);
+        triggers.fire(Id.of("bits.cookie_ending"), Map.of("minutes_left", minutes));
     }
 
     private void warn(double left, double cookieHours, boolean off) {
