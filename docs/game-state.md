@@ -2352,6 +2352,8 @@ they identify real members, leaving one outsider. All examples await a room reco
 | `chat.diana.own_death` | observed | SBO BurrowDetector.kt, SkyHanni GriffinBurrowHelper.kt — ☠ You were killed by Minos Hunter. |
 | `chat.diana.markers_dug` | observed | SkyHanni GriffinBurrowHelper.kt — `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain!` with optional `index` and `length`. |
 | `chat.diana.coins_dug` | observed | SkyHanni DianaProfitTracker.kt `diana.chat.coins.colorless` — `Wow! You dug out 1,000 coins!` |
+| `chat.diana.helmet_gamble` | observed | Feesh RareDropsPublisher.kt, SBO ArchfiendHelmet.kt — `WOMP WOMP! You just DELETED a Prismarine Crystals x32!` |
+| `chat.diana.helmet_dye` | observed | Feesh RareDropsPublisher.kt — `Miraculously, this item was DOUBLED by their High Class Archfiend Helmet!` |
 | `chat.diana.dye_found` | unverified | SBO Tracker.kt, no example strings. Check the player against the local name. |
 | `chat.diana.myth_fish` | unverified | SBO Tracker.kt, no example strings. Record the full prefix and punctuation. |
 | `item.diana.spade` | unverified | no reference — Name fallback for unknown spade IDs. |
