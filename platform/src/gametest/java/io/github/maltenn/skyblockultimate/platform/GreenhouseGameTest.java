@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.features.garden.GreenhouseLayout;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
@@ -46,13 +47,13 @@ final class GreenhouseGameTest {
                 c.keyboardHandler.setClipboard(LAYOUT);
                 c.getConnection().sendCommand("sbu greenhouse paste Test");
             });
-            context.waitTicks(80);
+            until(() -> heads() == 2 && blocks() == 2);
             check.accept("a pasted Greenhouse layout shows its crops", heads() == 2 && blocks() == 2);
             SbuClientGameTest.frameShot(context, "sbu-greenhouse-layout");
             world.getServer().runCommand("setblock 91 74 -5 wheat");
             world.getServer().runCommand("summon armor_stand 94.5 72.6 -4.5 {Invisible:1b,NoGravity:1b,equipment:{head:"
                     + "{id:\"minecraft:player_head\",count:1,components:{\"minecraft:custom_name\":\"Ashwreath\"}}}}");
-            context.waitTicks(40);
+            until(() -> heads() == 1 && blocks() == 1);
             check.accept("a planted crop is no longer shown, by block and by the name of its head", heads() == 1 && blocks() == 1);
             context.runOnClient(c -> c.getConnection().sendCommand("sbu greenhouse edit"));
             context.waitTicks(15);
@@ -62,7 +63,7 @@ final class GreenhouseGameTest {
             context.takeScreenshot("sbu-greenhouse-editor");
             context.setScreen(() -> null);
             context.runOnClient(c -> c.getConnection().sendCommand("sbu greenhouse hide"));
-            context.waitTicks(15);
+            until(() -> heads() == 0 && blocks() == 0);
             check.accept("/sbu greenhouse hide takes the layout away", heads() == 0 && blocks() == 0);
         } finally {
             WorldShapeRenderer.drawAnywhere = anywhere;
@@ -79,6 +80,12 @@ final class GreenhouseGameTest {
             world.getServer().runCommand("forceload remove 80 -16 112 16");
             context.waitTicks(30);
         }
+    }
+
+    /** Up to 30 seconds: on a slow machine the server is many ticks behind after a picture. */
+    private void until(BooleanSupplier done) {
+        long end = System.nanoTime() + 30_000_000_000L;
+        while (!done.getAsBoolean() && System.nanoTime() < end) context.waitTicks(2);
     }
 
     private long heads() {

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.JsonOps;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
@@ -616,12 +617,17 @@ final class SlotMarksGameTest {
 
     /** One press takes one amount from the sacks, over an item and with it in hand. */
     private void sackKey(List<String> sent) {
+        // Sacks are kept per profile, so the key knows none before Hypixel has named the profile.
+        context.runOnClient(c -> mod.session().accept(new Facts.Chat(
+                GameText.of("Profile ID: 00000000-0000-0000-0000-000000000047"), false)));
+        context.waitTicks(3);
         var coal = SbuClientGameTest.skyblockItem(Items.COAL, "COAL", "§fCoal", "§f§lCOMMON");
         carry(3, coal);
         var sack = new SimpleContainer(54);
         sack.setItem(11, SbuClientGameTest.skyblockItem(Items.COAL, "COAL", "§fCoal", "§7Stored: §a1,204§7/20.1k"));
         openMenu(sack, "Mining Sack");
-        context.waitTicks(20);
+        for (int i = 0; i < 100 && context.computeOnClient(c ->
+                mod.session().values().get(SackStock.STOCK).isEmpty()); i++) context.waitTicks(1);
         sent.clear();
         hover(11, false);
         context.getInput().holdKey(InputConstants.KEY_F7);
