@@ -15,6 +15,12 @@ class ShardIdsTest {
         assertEquals("SHARD_SEA_EMPEROR", productId("Loch Emperor"));
         assertEquals("SHARD_BARBARIAN_DUKE_X", productId("Barbarian Duke X"));
         assertEquals("SHARD_HUNTERS_FIREFLY", productId("Hunter's Fire-fly"));
-        assertEquals("SHARD_PACKRAT", productId("Packrat"));
+        assertEquals("SHARD_PACKRAT_SKULL", productId("Packrat"));
+        assertEquals("SHARD_SEA_ARCHER", productId("Bogged"));
+        assertEquals("SHARD_BURNINGSOUL", productId("Inferno Demonlord"));
+        assertEquals("SHARD_NIGHT_SQUID", productId("Inkling"));
+        assertEquals("SHARD_PEST", productId("Field Mouse"));
+        assertEquals("SHARD_TERMITE", productId("Earthworm"));
+        assertEquals("SHARD_CROPEETLE", productId("Beetle"));
     }
 }

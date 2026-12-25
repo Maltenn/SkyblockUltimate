@@ -9,6 +9,7 @@ import java.util.regex.Pattern;
 @Experimental
 public final class RelayPatterns {
     private static final String PHONE = "§e[NPC] §dTia the Fairy§f: §b✆ §f§r§f";
+    /** Source: SkyHanni Relay.kt; OBSERVED */
     public static final List<TextPattern> JOBS = List.of(
             job(1, "The first relay is on a branch of the large tree on the north-east of the fairy pond."),
             job(2, "The next relay is in the castle ruins!"),
@@ -19,10 +20,13 @@ public final class RelayPatterns {
             job(7, "The next relay is on top of the shack next to the shady inn right here close to the pond."),
             job(8, "The next relay is on top of a statue in the dungeon hub."),
             job(9, "The next relay is on top of the Auction House."));
+    /** Source: SkyHanni TiaRelayWaypoints.kt; OBSERVED */
     public static final TextPattern FINISHED = TextPattern.anchored("chat.tia.finished", "maintenance",
             "(?:§a)?You completed the maintenance on the relay!",
             "§aYou completed the maintenance on the relay!", "You completed the maintenance on the relay!");
+    /** Source: SkyHanni TiaRelayHelper.kt; OBSERVED */
     public static final TextPattern HEAR = TextPattern.of("lore.tia.hear", ".*Hear!.*", "Hear!");
+    /** Source: SkyHanni TiaRelayHelper.kt; OBSERVED */
     public static final TextPattern DONE = TextPattern.of("lore.tia.done", ".*Done!.*", "Done!");
 
     private static TextPattern job(int number, String line) {

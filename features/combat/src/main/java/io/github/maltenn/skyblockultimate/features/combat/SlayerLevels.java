@@ -38,6 +38,7 @@ enum SlayerLevels {
         return switch (name) {
             case "Atoned Horror" -> ZOMBIE.boss;
             case "Conjoined Brood" -> SPIDER.boss;
+            case "Packmaster Soul" -> WOLF.boss;
             case "Bloodfiend" -> VAMPIRE.boss;
             default -> name;
         };
@@ -64,7 +65,7 @@ enum SlayerLevels {
 
     int maxTier() {
         return switch (this) {
-            case WOLF, ENDERMAN, BLAZE -> 4;
+            case ENDERMAN, BLAZE -> 4;
             default -> 5;
         };
     }

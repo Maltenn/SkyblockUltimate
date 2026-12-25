@@ -5,11 +5,15 @@ import { github, LABELS, PRIORITIES } from './github.js';
 import { buildBoard } from './board.js';
 import { link, setPriority, makeTodo, start, done } from './actions.js';
 import { renderReview, handleReview } from './review.js';
+import { isAdminButton, isAdminCommand, runAdminButton, runAdminCommand } from './backend-admin.js';
+import { hideSecrets, plain } from './text.js';
 import { discordNext, loadQueue, nextFor, personFor, personForLogin } from './next.js';
 
 const PING = 1, APPLICATION_COMMAND = 2, MESSAGE_COMPONENT = 3;
 const PONG = 1, DEFERRED = 5, DEFERRED_UPDATE = 6;
 const EPHEMERAL = 64;
+// Discord sends a request within seconds. An older one is a copy somebody kept.
+const MAX_AGE_SECONDS = 300;
 
 function hexToBytes(hex) {
   const out = new Uint8Array(hex.length / 2);
@@ -21,6 +25,7 @@ export async function verify(request, body, publicKeyHex) {
   const sig = request.headers.get('X-Signature-Ed25519');
   const ts = request.headers.get('X-Signature-Timestamp');
   if (!sig || !ts || !/^[0-9a-f]+$/i.test(sig)) return false;
+  if (!/^\d{1,12}$/.test(ts) || Math.abs(Date.now() / 1000 - Number(ts)) > MAX_AGE_SECONDS) return false;
   try {
     const key = await crypto.subtle.importKey('raw', hexToBytes(publicKeyHex), { name: 'Ed25519' }, false, ['verify']);
     return await crypto.subtle.verify('Ed25519', key, hexToBytes(sig), new TextEncoder().encode(ts + body));
@@ -40,7 +45,7 @@ function opts(interaction) {
 
 function who(interaction) {
   const u = interaction.member?.user ?? interaction.user;
-  return { id: u.id, name: u.global_name || u.username };
+  return { id: u.id, name: plain(u.global_name || u.username, 40) };
 }
 
 const withPriority = (labels, p) => (p && PRIORITIES[p] ? [...labels, PRIORITIES[p].name] : labels);
@@ -48,6 +53,7 @@ const prioText = (p) => (p && PRIORITIES[p] ? ` ${PRIORITIES[p].emoji} ${p} prio
 
 // Returns the message to show in Discord. Throws on failure.
 export async function runCommand(interaction, env, fetchImpl = fetch) {
+  if (isAdminCommand(interaction.data.name)) return runAdminCommand(interaction, env, fetchImpl);
   const gh = github(env.GITHUB_TOKEN, env.GITHUB_REPO, fetchImpl);
   const o = opts(interaction);
   const user = who(interaction);
@@ -104,6 +110,7 @@ export async function runCommand(interaction, env, fetchImpl = fetch) {
 }
 
 export async function runComponent(interaction, env, fetchImpl = fetch) {
+  if (isAdminButton(interaction.data.custom_id)) return runAdminButton(interaction, env, fetchImpl);
   const gh = github(env.GITHUB_TOKEN, env.GITHUB_REPO, fetchImpl);
   if (!interaction.data.custom_id.startsWith('rv|')) return { content: 'This button is no longer supported.' };
   return handleReview(interaction, gh, who(interaction), JSON.parse(env.USER_MAP || '{}'));
@@ -114,8 +121,9 @@ async function finish(interaction, env, fetchImpl, run) {
   try {
     message = await run(interaction, env, fetchImpl);
   } catch (err) {
-    console.error(err);
-    message = { content: `⚠️ That did not work: ${String(err.message).slice(0, 300)}` };
+    const why = hideSecrets(err.message, env);
+    console.error(why);
+    message = { content: `⚠️ That did not work: ${why.slice(0, 300)}` };
   }
   await fetchImpl(`https://discord.com/api/v10/webhooks/${interaction.application_id}/${interaction.token}/messages/@original`, {
     method: 'PATCH',
@@ -133,8 +141,9 @@ export function makeHandler(fetchImpl = (...a) => fetch(...a)) {
     if (interaction.type === PING) return json({ type: PONG });
     if (interaction.type === APPLICATION_COMMAND) {
       ctx.waitUntil(finish(interaction, env, fetchImpl, runCommand));
-      // The review menu is personal: only the person who opened it sees it.
-      return json(interaction.data.name === 'review' ? { type: DEFERRED, data: { flags: EPHEMERAL } } : { type: DEFERRED });
+      // The review menu is personal, and admin answers are private: only the person who asked sees them.
+      const hidden = interaction.data.name === 'review' || isAdminCommand(interaction.data.name);
+      return json(hidden ? { type: DEFERRED, data: { flags: EPHEMERAL } } : { type: DEFERRED });
     }
     if (interaction.type === MESSAGE_COMPONENT) {
       ctx.waitUntil(finish(interaction, env, fetchImpl, runComponent));

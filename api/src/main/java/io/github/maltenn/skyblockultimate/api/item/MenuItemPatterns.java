@@ -11,19 +11,23 @@ import java.util.Set;
 /** Menu text read by both the item guard and features, registered by the domain session. */
 @Experimental
 public final class MenuItemPatterns {
+    /** Source: SkyHanni ExperimentationTableApi.kt; OBSERVED */
     public static final TextPattern EXPERIMENT_TABLE = TextPattern.of("menu.experiment.table",
             "Experimentation Table", "Experimentation Table");
 
+    /** Source: Skyblocker PetCache.java, SkyHanni PetStorageApi.kt, live recording 2026-12-17; OBSERVED */
     public static final TextPattern PET_ACTIVE = TextPattern.of("menu.pet.active",
             "Click to despawn!?", "Click to despawn!", "Click to despawn");
 
-    // Skyblocker DateCalculatorTooltip.java and SkyHanni CalendarApi.kt.
+    /** Source: Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt, live recording 2026-12-14; VERIFIED */
     public static final TextPattern CALENDAR_MONTH = TextPattern.of("menu.calendar_month",
             "(?<month>(?:Early |Late )?(?:Spring|Summer|Autumn|Winter)), Year (?<year>[1-9]\\d{0,5})",
             "Early Spring, Year 473", "Summer, Year 498", "Late Summer, Year 498", "Early Autumn, Year 498",
             "Autumn, Year 498", "Late Autumn, Year 498", "Early Winter, Year 498", "Winter, Year 498", "Late Winter, Year 498");
+    /** Source: live recording 2026-12-14, SkyHanni CalendarApi.kt; OBSERVED */
     public static final TextPattern CALENDAR_DAY = TextPattern.of("menu.calendar.day",
             "Day (?<day>[1-9]|[12]\\d|3[01])", "Day 1", "Day 2", "Day 3", "Day 31");
+    /** Source: Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt, live recording 2026-12-14; OBSERVED */
     public static final TextPattern CALENDAR_TIMER = TextPattern.of("menu.calendar.timer",
             "(?:(?<kind>Starts|Ends) in: |.+ \\()(?=\\d)(?:(?<days>\\d{1,6})d ?)?(?:(?<hours>\\d{1,6})h ?)?"
                     + "(?:(?<minutes>\\d{1,6})m ?)?(?:(?<seconds>\\d{1,6})s)?(?<close>\\))?",

@@ -13,7 +13,7 @@ public final class FairySoulPatterns {
     public static final TextPattern ALREADY = TextPattern.anchored("chat.world.fairy_soul_already",
             "You have already found that Fairy", "^You have already found that Fairy Soul!$",
             "You have already found that Fairy Soul!");
-    /** Source: SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore; OBSERVED */
+    /** Source: live 2026-12 recordings and SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore; VERIFIED */
     public static final TextPattern ISLAND = TextPattern.of("menu.world.fairy_souls_island",
             "^Fairy Souls: (?<found>[0-9]+)/(?<total>[0-9]+)$",
             "Fairy Souls: 11/11", "Fairy Souls: 3/12", "Fairy Souls: 0/81");

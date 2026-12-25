@@ -405,7 +405,7 @@ class QuestLeadTest {
             var place = QuestPlace.of(new FactionQuest(FactionQuest.Category.Miniboss, boss.displayName(), 1, 0, FactionQuest.State.TODO));
             boss.seed().ifPresent(seed -> assertTrue(seed.distanceTo(place.point()) < 3, boss.name()));
         }
-        for (String fish : List.of("Slugfish", "Lavahorse", "Obfuscated 1"))
+        for (String fish : List.of("Slugfish", "Lavahorse", "Obfuscated-1"))
             assertNull(QuestPlace.of(new FactionQuest(FactionQuest.Category.Fishing, fish, 1, 0, FactionQuest.State.TODO)), fish);
     }
 

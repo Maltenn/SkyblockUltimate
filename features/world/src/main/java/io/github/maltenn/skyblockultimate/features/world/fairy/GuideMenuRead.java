@@ -20,7 +20,7 @@ record GuideMenuRead(Map<String, Count> counts, int skipped) {
             Map.entry("Moonglade Marsh", "foraging_2"), Map.entry("Torrhus Canyon", "foraging_3"),
             Map.entry("Crystal Hollows", "crystal_hollows"), Map.entry("Backwater Bayou", "fishing_1"),
             Map.entry("Critter Safari", "safari"), Map.entry("Lotus Atoll", "lotus_atoll"));
-    /** Other names of the same places. The Gold Mine became the Golemforge in 0.28; no recording shows the guide since. */
+    /** Other names of the same places. Since 0.28 the live guide writes Golemforge and Safari. */
     private static final Map<String, String> OTHER_NAMES = Map.of("Golemforge", "mining_1", "Galatea", "foraging_2",
             "Safari", "safari");
     private static final Map<String, String> BY_ID = NAMES.entrySet().stream()

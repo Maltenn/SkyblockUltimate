@@ -93,7 +93,12 @@ final class CollectionCatalog {
                     n++;
                     Slot slot = new Slot(source, item);
                     slots.add(slot);
-                    byId.computeIfAbsent(item.id().toUpperCase(Locale.ROOT), k -> new ArrayList<>()).add(slot);
+                    String id = item.id().toUpperCase(Locale.ROOT);
+                    byId.computeIfAbsent(id, k -> new ArrayList<>()).add(slot);
+                    // A book in the inventory is called "Enchanted Book" and its key is ENCHANTMENT_SMITE_6.
+                    if (id.indexOf(';') > 0) {
+                        byId.computeIfAbsent("ENCHANTMENT_" + id.replace(';', '_'), k -> new ArrayList<>()).add(slot);
+                    }
                     for (String key : keys(item.name())) {
                         byName.computeIfAbsent(key, k -> new ArrayList<>()).add(slot);
                     }
