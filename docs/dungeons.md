@@ -510,7 +510,7 @@ Chest profit marks clear on return from the rewards list.
   `unclaimed` and posts a chat warning once at or above `dungeons.croesus.threshold`
   (default 50). Falling below the threshold re-arms it.
 - At the same moments `dungeon.croesus_expiring` fires with `count` and `seconds` and posts one chat line for
-  unopened runs gone within `dungeons.croesus.expiry_hours` (default 6, 0 turns it off).
+  unopened runs gone within `dungeons.croesus.expiry_hours` (default 6, 0 turns it off). Runs that come near later wait for the next line until those are gone.
 
 Kuudra icons retain the coin-only estimate using live item names and essence. Missing
 prices or costs show `?`. Catacombs labels and tints use Chest profit below.

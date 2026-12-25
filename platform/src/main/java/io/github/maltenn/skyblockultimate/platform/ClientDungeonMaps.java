@@ -30,6 +30,8 @@ final class ClientDungeonMaps implements DungeonMaps {
             @Override public void close() {
                 if (open && --watches == 0) {
                     picture = null;
+                    held = null;
+                    level = null;
                     delay = 0;
                 }
                 open = false;

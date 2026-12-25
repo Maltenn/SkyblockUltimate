@@ -37,7 +37,10 @@ final class ClientGround implements GroundReader.Source {
     boolean wanted() { return !failed && reader.reading(); }
 
     void tick(Minecraft client) {
-        if (!wanted()) return;
+        if (!wanted()) {
+            level = null; // or a world that was left stays in memory
+            return;
+        }
         Id before = CostMeter.enter(COST);
         try {
             if (level != client.level) {

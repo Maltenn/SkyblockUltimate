@@ -323,4 +323,22 @@ class CroesusTest {
         assertEquals(List.of(2L), counts);
         assertEquals(List.of("chat [SBU] Croesus: 2 unopened runs are gone within 6h."), harness.alerts());
     }
+
+    @Test
+    void anEveningOfRunsBringsOneLineAndNotOneAtEveryVisit() {
+        List<Object> counts = new ArrayList<>();
+        harness.kernel().services().get(Triggers.class).listen(Id.of("dungeon.croesus_expiring"),
+                fields -> counts.add(fields.get("count")));
+        for (int i = 0; i < 12; i++) {
+            harness.kernel().services().get(Triggers.class).fire(DungeonStats.BOSS_DEFEATED, java.util.Map.of("floor", "F7"));
+            time = time.plusSeconds(1800);
+        }
+        time = time.plusSeconds(60 * 3600 + 1800);
+        for (int i = 0; i < 6; i++) {
+            travel("hub");
+            travel("dungeon_hub");
+            time = time.plusSeconds(1800);
+        }
+        assertEquals(1, counts.size(), counts.toString());
+    }
 }
