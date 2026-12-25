@@ -132,6 +132,18 @@ class PartyCatchesTest {
     }
 
     @Test
+    void aCatchElsewhereDoesNotSilenceTheCreatureHere() {
+        game.kernel().settings().set(RareHighlight.OTHERS_SOUND, false);
+        game.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class)
+                .publish(SkyblockValues.BOBBER_TENTHS).set(1L);
+        party("Away: I caught a Thunder!");
+        thunder();
+        now = now.plusMillis(1500);
+        thunder();
+        assertEquals("title Thunder nearby", game.alerts().getLast());
+    }
+
+    @Test
     void oneCreatureIsToldOnceInWhicheverOrder() {
         game.kernel().settings().set(RareHighlight.OTHERS_SOUND, false);
         game.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class)

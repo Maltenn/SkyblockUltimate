@@ -137,10 +137,16 @@ class FishingClutterTest {
         bobber.set(new Vec3(20, 64, 0));
         replay.ticks(5);
         assertFalse(limits.current().local().players().isEmpty());
+        assertEquals(1, requests.get());
+        // Fishing again a minute later asks who is in the party now.
+        bobber.set(null);
+        replay.ticks(1200);
+        bobber.set(new Vec3(20, 64, 0));
+        replay.ticks(5);
+        assertEquals(2, requests.get());
         settings.set(FishingClutter.PLAYERS, false);
         replay.ticks(5);
         assertTrue(limits.current().local().players().isEmpty());
-        assertEquals(1, requests.get());
     }
 
     @Test

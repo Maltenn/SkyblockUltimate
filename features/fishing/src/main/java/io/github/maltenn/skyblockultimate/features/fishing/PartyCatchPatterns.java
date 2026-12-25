@@ -15,9 +15,9 @@ final class PartyCatchPatterns {
     static final TextPattern FEESH = TextPattern.anchored("chat.fishing.party_catch_feesh", "--> ",
             SENDER + "--> (?:DOUBLE HOOK! (?<double>Two)|An?) " + CREATURE
                     + " (?:(?:has|have) spawned|(?<cocoon>was cocooned)) (?:[^<>]{0,80} ?)?<--",
-            "Party > [MVP++] DeadlyMetal: --> A YETI has spawned <--",
-            "Party > [MVP++] DeadlyMetal: --> A YETI was cocooned <--",
-            "Party > [MVP++] vadim31: --> A THE LOCH EMPEROR has spawned <--",
+            "Party > [MVP++] Finch: --> A YETI has spawned <--",
+            "Party > [MVP++] Finch: --> A YETI was cocooned <--",
+            "Party > [MVP++] River_7: --> A THE LOCH EMPEROR has spawned <--",
             "Party > Finch: --> DOUBLE HOOK! Two YETIs have spawned <--");
     /** Source: SkyHanni SeaCreatureFeatures.kt, Feesh RareCatchAlert.kt SH_PCHAT_PATTERN; OBSERVED */
     static final TextPattern SKYHANNI = TextPattern.anchored("chat.fishing.party_catch_skyhanni", "I caught a",

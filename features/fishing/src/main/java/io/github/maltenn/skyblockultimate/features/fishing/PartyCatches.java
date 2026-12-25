@@ -86,7 +86,8 @@ public final class PartyCatches implements Feature {
                 "rarity", species.rarity(), "count", doubled ? 2 : 1, "cocooned", cocoon, "distance", distance));
         String text = player + (cocoon ? " cocooned " : " caught ") + (doubled ? "2x " : "") + species.name()
                 + (distance >= 0 ? " · " + distance + " m" : "");
-        boolean news = cocoon || SameCatch.of(values).news(SameCatch.Source.PARTY, species.key(), doubled ? 2 : 1, now);
+        // A catch in another lobby is never the creature that comes into view here.
+        boolean news = !here || cocoon || SameCatch.of(values).news(SameCatch.Source.PARTY, species.key(), doubled ? 2 : 1, now);
         if (here && news) {
             alerts.notice("minecraft:nautilus_shell", text, 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);

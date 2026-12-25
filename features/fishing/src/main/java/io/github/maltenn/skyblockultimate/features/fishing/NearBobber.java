@@ -21,15 +21,15 @@ import java.util.stream.Collectors;
  * a request for it had two seconds, nobody is hidden.
  */
 final class NearBobber {
-    private static final int EVERY = 5, WAIT_TICKS = 40, LINGER_TICKS = 60;
+    private static final int EVERY = 5, WAIT_TICKS = 40, LINGER_TICKS = 60, ASK_TICKS = 1200;
 
     private final Settings settings;
     private final Party party;
     private final PlayerPosition position;
     private final RenderLimits.Handle limits;
     private List<PartyMember> members = List.of();
-    private boolean roster, asked;
-    private int waited, gone;
+    private boolean roster;
+    private int waited, gone, sinceAsked = ASK_TICKS;
     private Vec3 spot;
     private Limits applied = Limits.NONE;
 
@@ -57,6 +57,7 @@ final class NearBobber {
     }
 
     private void tick() {
+        if (sinceAsked < ASK_TICKS) sinceAsked += EVERY;
         if (!settings.get(FishingClutter.PLAYERS)) {
             clear();
             return;
@@ -64,6 +65,11 @@ final class NearBobber {
         var bobber = position.bobber();
         if (bobber.isPresent()) {
             gone = 0;
+            // Somebody can have joined the party since the last answer.
+            if (spot == null && sinceAsked >= ASK_TICKS && party.available()) {
+                sinceAsked = 0;
+                party.refresh();
+            }
             // A bobbing float must not make a new plan every time.
             if (spot == null || spot.distanceTo(bobber.get()) > .5) spot = bobber.get();
         } else if (spot != null && (gone += EVERY) >= LINGER_TICKS) {
@@ -84,10 +90,6 @@ final class NearBobber {
 
     private boolean known() {
         if (roster || !party.available()) return true;
-        if (!asked) {
-            asked = true;
-            party.refresh();
-        }
         return waited >= WAIT_TICKS || (waited += EVERY) >= WAIT_TICKS;
     }
 }
