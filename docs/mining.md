@@ -599,7 +599,21 @@ server-side block signal in platform).
 
 ## Mineshaft markers (`mining.mineshaft_marks`)
 
-Exit remembers the first feet position and cardinal facing within five seconds of entry.
+Exit uses the feet and cardinal facing from the first fully absolute server position
+in this client level. Walking, turning or teleporting before the island is known
+leaves both marks in place. A saved exit for the same server wins on reconnect.
+Without a fresh arrival, the first available live feet and look within five seconds
+of activation or transfer still work.
+
+Vanilla 26.4 sends an absolute teleport after login and respawn. Login creates a
+level and a dimension change replaces it, while a same-dimension respawn can reuse
+it. The client handles those packets in order. We read the packet itself after
+vanilla handles it. SkyHanni accepts replacements until the first chunk, but vanilla
+shows no separate correction step and an early warp could replace the entrance.
+We keep the first absolute packet even before chunks arrive. A second shaft rejects
+the previous shaft's snapshot if the level persists. **Not checked on live Hypixel.**
+The proxy's level changes and any pre-chunk position corrections still need a recording.
+
 Ladder starts seven blocks forward, two right and fifteen down, following SkyHanni's
 MineshaftWaypointManager. A placed `minecraft:ladder` within three horizontal blocks
 confirms the column. The check follows the lowest block seen there as you descend.

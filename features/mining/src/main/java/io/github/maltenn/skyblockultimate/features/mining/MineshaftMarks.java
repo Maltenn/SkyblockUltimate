@@ -50,6 +50,8 @@ public final class MineshaftMarks implements Feature {
     private ValuePublisher<String> next;
     private ValuePublisher<Boolean> confirmed;
     private String server;
+    // A server change can precede the level swap. Never reuse that shaft's snapshot.
+    private PlayerPosition.Arrival lastArrival;
     private long deadline;
     private ShaftEntrance.Exit exit;
     private ShaftEntrance.Ladder ladder;
@@ -92,6 +94,7 @@ public final class MineshaftMarks implements Feature {
         exitDistance = context.own(values.publish(EXIT_DISTANCE));
         confirmed = context.own(values.publish(CONFIRMED));
 
+        lastArrival = null;
         start(values.get(SkyblockValues.SERVER).orElse(""));
         sampleEntrance();
         context.scheduler().every(1, this::sampleEntrance);
@@ -123,7 +126,10 @@ public final class MineshaftMarks implements Feature {
         ladder = state.ladder();
         corpses = new ShaftCorpses(state.corpses());
         complete = state.complete();
-        if (exit != null) feet = player.feet().orElse(null);
+        if (exit != null) {
+            feet = player.feet().orElse(null);
+            player.arrival().ifPresent(arrival -> lastArrival = arrival);
+        }
         refresh(true);
     }
 
@@ -153,11 +159,16 @@ public final class MineshaftMarks implements Feature {
 
     private void sampleEntrance() {
         if (exit != null || clock.millis() > deadline) return;
-        var position = player.feet();
-        var look = player.look();
-        if (position.isEmpty() || look.isEmpty()) return;
-        feet = position.get();
-        exit = ShaftEntrance.exit(feet, look.get().yaw());
+        var arrival = player.arrival().orElse(null);
+        feet = player.feet().orElse(null);
+        if (arrival != null && arrival != lastArrival) {
+            lastArrival = arrival;
+            exit = ShaftEntrance.exit(arrival.feet(), arrival.look().yaw());
+        } else {
+            var look = player.look();
+            if (feet == null || look.isEmpty()) return;
+            exit = ShaftEntrance.exit(feet, look.get().yaw());
+        }
         ladder = ShaftEntrance.ladderGuess(exit);
         save();
         refresh(true);

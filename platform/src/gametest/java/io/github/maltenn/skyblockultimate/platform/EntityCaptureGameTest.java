@@ -49,6 +49,7 @@ final class EntityCaptureGameTest {
     }
 
     void run() {
+        var arrival = client(() -> position().arrival());
         var back = client(() -> Minecraft.getInstance().player.position());
         float[] look = context.computeOnClient(c -> new float[] {c.player.getYRot(), c.player.getXRot()});
         run("fill -12 179 -16 12 179 16 smooth_stone");
@@ -65,6 +66,9 @@ final class EntityCaptureGameTest {
         });
         context.waitTicks(20);
         try {
+            check.accept("Arrival survives an in-world teleport", arrival.isPresent()
+                    && client(() -> position().arrival().orElse(null) == arrival.get()
+                            && Math.abs(Minecraft.getInstance().player.getY() - 180) < 0.1));
             frames();
             board();
             stands();

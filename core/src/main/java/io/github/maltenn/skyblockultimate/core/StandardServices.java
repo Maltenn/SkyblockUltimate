@@ -367,6 +367,11 @@ public final class StandardServices {
             }
 
             @Override
+            public Optional<Arrival> arrival() {
+                return position == null ? Optional.empty() : position.arrival();
+            }
+
+            @Override
             public Optional<Look> look() {
                 return available() ? position.look() : Optional.empty();
             }

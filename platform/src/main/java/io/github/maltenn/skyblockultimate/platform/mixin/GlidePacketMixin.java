@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import io.github.maltenn.skyblockultimate.platform.ArrivalHook;
 import io.github.maltenn.skyblockultimate.platform.render.TeleportHook;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
@@ -20,5 +21,6 @@ abstract class GlidePacketMixin {
     @Inject(method = "handleMovePlayer", at = @At("RETURN"), require = 0)
     private void sbu$afterJump(ClientboundPlayerPositionPacket packet, CallbackInfo ci) {
         TeleportHook.after();
+        ArrivalHook.capture(packet);
     }
 }
