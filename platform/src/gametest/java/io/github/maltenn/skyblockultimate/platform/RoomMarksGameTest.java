@@ -77,7 +77,8 @@ final class RoomMarksGameTest {
                 room.set(new RoomInfo("Andesite", "normal", "1x1", Set.of(0), new RoomFrame(-200, 160, -200, 0)));
             });
             context.waitTicks(15);
-            check.accept("room marks draw their own looks " + outlines(), outlines() == 8);
+            // Eight marks and the box around the goal of the guide line.
+            check.accept("room marks draw their own looks " + outlines(), outlines() == 9);
             SbuClientGameTest.frameShot(context, "sbu-room-marks");
             way();
             hand(true);
