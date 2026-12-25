@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProgressPatterns;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
@@ -110,7 +111,7 @@ class BingoMinionsTest {
         game.accept(new Facts.MenuOpened(page, GameText.of("(" + page + "/3) Crafted Minions"), 54));
         game.accept(new Facts.MenuContents(page, List.of(
                 new SlotItem(4, "minecraft:stone", null, 1, GameText.of("Crafted Minions"),
-                        List.of(GameText.of(MinionPatterns.CRAFTED.examples().getFirst()))),
+                        List.of(GameText.of(ProgressPatterns.CRAFTED.examples().getFirst()))),
                 new SlotItem(10, "minecraft:stone", null, 1, GameText.of(minion),
                         List.of(GameText.of("✔ Tier I"), GameText.of("✖ Tier II"))))));
     }

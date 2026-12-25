@@ -178,9 +178,9 @@ class BankTest {
         now = PAYOUT.minusSeconds(300);
         purse("5,200,000");
         advance(1);
-        assertEquals(List.of(), game.alerts());
+        assertEquals(List.of(), said());
         chat(PROFILE);
         advance(5);
-        assertEquals(1, game.alerts().size());
+        assertEquals(List.of("Bank interest in 4m 54s · 5.2M in purse"), said());
     }
 }
