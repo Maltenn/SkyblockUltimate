@@ -30,7 +30,7 @@ final class TodoBook {
                     for (var key : object.keySet()) {
                         var item = object.get(key);
                         switch (key) {
-                            case "count", "hour", "hours" -> {
+                            case "count", "hour", "hours", "minutes" -> {
                                 if (!item.getAsJsonPrimitive().isNumber()) throw new IllegalArgumentException();
                             }
                             case "islands" -> {
@@ -82,6 +82,14 @@ final class TodoBook {
         entries.add(position - 1, task);
     }
 
+    /** The task under an id of its own when another task has it: ids of other mods' tasks are only made from labels. */
+    TodoTask beside(TodoTask task) {
+        if (entries.contains(task) || entries.stream().noneMatch(t -> t.id().equals(task.id()))) return task;
+        String id = ListIds.free(task.label(), "task", 24, taken -> entries.stream().anyMatch(t -> t.id().equals(taken)));
+        return new TodoTask(id, task.label(), task.reset(), task.hour(), task.hours(), task.count(), task.trigger(),
+                task.field(), task.value(), task.chat(), task.islands(), task.minutes());
+    }
+
     record Added(int added, int skipped) {}
 
     Added appendAll(List<TodoTask> tasks) {
@@ -99,6 +107,7 @@ final class TodoBook {
             JsonObject o = JSON.toJsonTree(t).getAsJsonObject();
             if (t.hour() == 0) o.remove("hour");
             if (t.hours() == 0) o.remove("hours");
+            if (t.minutes() == 0) o.remove("minutes");
             if (t.count() == 1) o.remove("count");
             if (t.reset().equals("daily")) o.remove("reset");
             if (t.islands().isEmpty()) o.remove("islands");
@@ -116,6 +125,7 @@ final class TodoBook {
     }
 
     static TodoBook importShare(String text) {
+        if (text.length() <= 8000 && TodoImport.is(text)) return TodoImport.read(text);
         if (text.length() > 8000 || !text.startsWith(PREFIX)) throw new IllegalArgumentException("This is not a to-do code. It starts with " + PREFIX);
         String json;
         try {

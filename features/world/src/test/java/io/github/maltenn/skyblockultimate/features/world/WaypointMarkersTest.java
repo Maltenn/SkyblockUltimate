@@ -15,7 +15,10 @@ import org.junit.jupiter.api.Test;
 /** What each kind of marker draws, and that a faint marker keeps a readable name. */
 class WaypointMarkersTest {
     private static List<Shape> shapes(Mark mark, boolean beams) {
-        var point = new Waypoint("Bank", 1, 70, -3, 0x4055FFFF, mark);
+        return shapes(new Waypoint("Bank", 1, 70, -3, 0x4055FFFF, mark), beams);
+    }
+
+    private static List<Shape> shapes(Waypoint point, boolean beams) {
         return WaypointMarkers.shapes(Optional.of("hub"), new Waypoints() {
             public List<Waypoint> on(String island) { return List.of(point); }
             public List<Waypoint> savedOn(String island) { return List.of(point); }
@@ -48,6 +51,11 @@ class WaypointMarkersTest {
         assertEquals("beam name", kinds(Mark.BEAM, true));
         assertEquals("name", kinds(Mark.BEAM, false));
         assertEquals("name", kinds(Mark.NAME, true));
+    }
+
+    @Test
+    void aHiddenOneDrawsNothing() {
+        assertEquals(List.of(), shapes(new Waypoint("Bank", 1, 70, -3, 0x4055FFFF).shown(false), true));
     }
 
     @Test

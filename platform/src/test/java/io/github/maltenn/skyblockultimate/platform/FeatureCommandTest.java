@@ -22,15 +22,15 @@ class FeatureCommandTest {
     @Test
     void builtInWordsWinAndTheRestReachesFeatures() {
         dispatcher.register(SbuCommands.build(null));
-        dispatcher.register(UpdateCommand.build(null, null));
+        dispatcher.register(UpdateCommand.build(null, null, null));
         dispatcher.register(DiagnosticsCommand.build(null));
         assertEquals(List.of("sbu", "command"), path("sbu timer start gem run 4m"));
         assertEquals(List.of("sbu", "command"), path("sbu route"));
         assertEquals(List.of("sbu", "settings", "search"), path("sbu settings timers"));
         assertEquals(List.of("sbu", "pause", "minutes"), path("sbu pause 15"));
         assertEquals(List.of("sbu", "update"), path("sbu update"));
-        // A feature that owns "chat" gets everything but the mod's own two words there.
-        assertEquals(List.of("sbu", "chat", "more"), path("sbu chat find two words"));
+        // The search takes everything after its word.
+        assertEquals(List.of("sbu", "chat", "find", "words"), path("sbu chat find two words"));
         assertEquals(List.of("sbu", "chat"), path("sbu chat"));
         assertEquals(List.of("sbu", "chat", "hidden"), path("sbu chat hidden"));
         assertEquals(List.of("sbu", "chat", "hidden", "show", "kind"), path("sbu chat hidden show Chat filter: Warping"));

@@ -17,7 +17,8 @@ import java.util.Optional;
  *
  * <p>The start is {@code chat "text"}, {@code matches "regex"} or {@code trigger <id>}; an optional
  * {@code if <condition>} runs up to {@code do}; after {@code do} come {@code title "text"},
- * {@code bar "text"}, {@code toast "text"} (headed by the rule name),
+ * {@code bar "text"}, {@code toast "text"} (headed by the rule name
+ * or {@code heading "text"}, with the picture of {@code icon <item>}), {@code for <seconds>} (how long these stay),
  * {@code chat "text"}, {@code sound <source> [volume] [pitch]}, {@code cooldown <seconds>},
  * {@code hide} (the chat line is not shown) and {@code replace "text"} (shown as this text instead)
  * in any order. Text goes in double quotes; {@code \"} is a quote inside.
@@ -58,7 +59,7 @@ public final class RuleSpec {
             i = doAt;
         }
         if (i >= words.size() || !words.get(i).equalsIgnoreCase("do")) {
-            throw new IllegalArgumentException("write 'do' and then the actions: title, chat, sound, bar, toast, hide, replace, cooldown");
+            throw new IllegalArgumentException("write 'do' and then the actions: title, chat, sound, bar, toast, heading, icon, for, hide, replace, cooldown");
         }
         i++;
         Optional<Template> title = Optional.empty();
@@ -69,6 +70,9 @@ public final class RuleSpec {
         Optional<Template> replace = Optional.empty();
         Optional<Template> line = Optional.empty();
         Optional<Template> toast = Optional.empty();
+        Optional<Template> heading = Optional.empty();
+        String icon = "";
+        int seconds = 0;
         while (i < words.size()) {
             String action = words.get(i).toLowerCase(Locale.ROOT);
             if (action.equals("hide")) {
@@ -87,14 +91,30 @@ public final class RuleSpec {
                 case "replace" -> replace = Optional.of(Template.parse(unquote(value)));
                 case "bar" -> line = Optional.of(Template.parse(unquote(value)));
                 case "toast" -> toast = Optional.of(Template.parse(unquote(value)));
+                case "heading" -> heading = Optional.of(Template.parse(unquote(value)));
+                case "icon" -> icon = unquote(value);
+                case "for" -> {
+                    try {
+                        seconds = Integer.parseInt(unquote(value).replaceFirst("s$", ""));
+                    } catch (NumberFormatException e) {
+                        throw new IllegalArgumentException("for is a number of seconds");
+                    }
+                    if (seconds < 1) throw new IllegalArgumentException("a text stays 1 to " + CustomContent.Rule.Look.LONGEST + " seconds");
+                }
                 case "sound" -> {
                     String soundSpec = unquote(value);
                     if ((soundSpec.equalsIgnoreCase("file:") || soundSpec.equalsIgnoreCase("game:")) && i + 2 < words.size()) {
                         soundSpec += words.get(i + 2);
                         i++;
                     }
+                    int named = fileEnd(soundSpec, words, i + 2);
+                    if (named >= 0) {
+                        // The words up to the ending are the name, also "for" and "icon".
+                        soundSpec = "file:\"" + (soundSpec.substring(5) + " " + String.join(" ", words.subList(i + 2, named + 1))).strip() + "\"";
+                        i = named - 1;
+                    }
                     while (i + 2 < words.size() && !List.of("hide", "title", "chat", "replace", "bar",
-                            "toast", "sound", "cooldown").contains(words.get(i + 2).toLowerCase(Locale.ROOT))) {
+                            "toast", "heading", "icon", "for", "sound", "cooldown").contains(words.get(i + 2).toLowerCase(Locale.ROOT))) {
                         soundSpec += " " + words.get(i + 2);
                         i++;
                     }
@@ -109,12 +129,30 @@ public final class RuleSpec {
                     }
                 }
                 default -> throw new IllegalArgumentException(
-                        "unknown action '" + words.get(i) + "'; use title, chat, sound, bar, toast, hide, replace or cooldown");
+                        "unknown action '" + words.get(i) + "'; use title, chat, sound, bar, toast, heading, icon, for, hide, replace or cooldown");
             }
             i += 2;
         }
+        if (toast.isEmpty() && (heading.isPresent() || !icon.isEmpty())) {
+            throw new IllegalArgumentException("heading and icon belong to a card: add toast \"text\"");
+        }
         return new CustomContent.Rule(name, true, when, condition, title, chat, sound.flatMap(SoundChoice::cue),
-                cooldown, hide, replace, line, toast, sound);
+                cooldown, hide, replace, line, toast, sound,
+                new CustomContent.Rule.Look(seconds, heading, icon));
+    }
+
+    /** The word that ends an unquoted file name with spaces, or -1 when the name is one word or in quotes. */
+    private static int fileEnd(String start, List<String> words, int from) {
+        if (!start.regionMatches(true, 0, "file:", 0, 5) || start.contains("\"") || soundFile(start)) return -1;
+        for (int i = from; i < words.size() && !words.get(i).startsWith("\""); i++) {
+            if (soundFile(words.get(i))) return i;
+        }
+        return -1;
+    }
+
+    private static boolean soundFile(String word) {
+        String lower = word.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".ogg") || lower.endsWith(".wav") || lower.endsWith(".mp3");
     }
 
     private static int indexOf(List<String> words, String word, int from) {

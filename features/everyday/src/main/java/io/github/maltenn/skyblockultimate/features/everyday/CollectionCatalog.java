@@ -112,6 +112,12 @@ final class CollectionCatalog {
         size = n;
     }
 
+    /** A slot by {@link Slot#key}. */
+    Optional<Slot> slot(String key) {
+        return bySource.getOrDefault(key.substring(0, Math.max(0, key.indexOf('/'))), List.of()).stream()
+                .filter(slot -> slot.key().equals(key)).findFirst();
+    }
+
     /** The log in the jar. It never changes, so it is read once and kept for the next island. */
     static CollectionCatalog bundled() {
         return Bundled.CATALOG;

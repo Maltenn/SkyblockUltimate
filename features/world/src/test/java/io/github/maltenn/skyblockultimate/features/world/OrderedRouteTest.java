@@ -68,6 +68,83 @@ class OrderedRouteTest {
         assertTrue(game.alerts().isEmpty(), game.alerts().toString());
     }
 
+    private void shaft(String id, String kind) {
+        game.accept(new Facts.Location(id, "SKYBLOCK", null, "mineshaft", null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/17/26 " + id.replace("mini", "m") + (kind.isEmpty() ? "" : " " + kind)))));
+        game.ticks(20);
+    }
+
+    @Test
+    void aHiddenRouteDoesNotCount() {
+        for (var stop : points.savedOn("hub")) if (stop.name().startsWith("gem")) points.put("hub", stop.shown(false));
+        game.ticks(2);
+        assertEquals(0L, values.get(OrderedRoute.ROUTES).orElseThrow());
+        settings.set(OrderedRoute.ROUTE, "gem");
+        game.ticks(2);
+        assertEquals(1L, values.get(OrderedRoute.ROUTES).orElseThrow(), "one the player names still runs");
+    }
+
+    @Test
+    void aRouteNamedLikeTheShaftStartsInThatKindOnly() {
+        for (int i = 1; i <= 3; i++) {
+            points.put("mineshaft", new Waypoint("TOPA_1 " + i, i * 10, 70, 0, -1));
+            points.put("mineshaft", new Waypoint("jade_2 left " + i, i * 10, 70, 5, -1));
+        }
+        // Not told the kind: only the player can say.
+        feet = new Vec3(10, 70, 5);
+        shaft("mini5E", "");
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty());
+        game.services().modCommands().run("route use jade_2 left");
+        assertEquals("jade_2 left", values.get(OrderedRoute.NAME).orElseThrow());
+        game.services().modCommands().run("route auto");
+        feet = new Vec3(200, 70, 0);
+        shaft("mini2B", "TOPA_1");
+        assertEquals("TOPA_1", values.get(OrderedRoute.NAME).orElseThrow(), "however far away it begins");
+        feet = new Vec3(10, 70, 5);
+        shaft("mini3C", "RUBY_C");
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty(), "both belong to other maps");
+        String answer = game.services().modCommands().run("route").text();
+        assertTrue(answer.endsWith("Name one RUBY_C and it starts in every shaft of this kind"), answer);
+        shaft("mini4D", "JADE_2");
+        assertEquals("jade_2 left", values.get(OrderedRoute.NAME).orElseThrow(), "the nearest of its kind");
+    }
+
+    @Test
+    void aRouteSavedInAShaftComesBackWithThatKindOnly() {
+        settings.set(OrderedRoute.ROUTE, "gem");
+        points.put("mineshaft", new Waypoint("old 1", 5, 5, 5, -1));
+        points.put("mineshaft", new Waypoint("old 2", 6, 5, 5, -1));
+        feet = new Vec3(500, 70, 0);
+        shaft("mini5E", "JASP_1");
+        assertTrue(values.get(Id.of("ordered_route.card")).isEmpty(), "no word about a hub route");
+        points.put("mineshaft", new Waypoint("vein 1", 60, 70, 0, -1));
+        points.put("mineshaft", new Waypoint("vein 2", 400, 70, 0, -1));
+        shaft("mini6F", "PERI_C");
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty());
+        assertEquals(List.of("old 1", "old 2"), points.savedOn("mineshaft").stream().map(Waypoint::name).toList());
+        shaft("mini7G", "JASP_1");
+        assertEquals("vein", values.get(OrderedRoute.NAME).orElseThrow(), "however far away");
+        assertEquals(1L, values.get(OrderedRoute.STOP).orElseThrow(), "the first stop, though the second is nearer");
+        visit(6, 2);
+        assertEquals(2L, values.get(OrderedRoute.STOP).orElseThrow());
+        lobby("mini1A");
+        shaft("mini7G", "JASP_1");
+        assertEquals(2L, values.get(OrderedRoute.STOP).orElseThrow(), "back in the same shaft it goes on");
+        settings.set(OrderedRoute.ROUTE, "vein");
+        feet = new Vec3(500, 70, 0);
+        shaft("mini8H", "JASP_1");
+        assertEquals(1L, values.get(OrderedRoute.STOP).orElseThrow(), "also one chosen by name");
+    }
+
+    @Test
+    void aNewShaftNeverShowsTheOldKind() {
+        shaft("mini2B", "TOPA_1");
+        assertTrue(game.services().modCommands().run("route").text().contains("TOPA_1"));
+        game.accept(new Facts.Location("mini3C", "SKYBLOCK", null, "mineshaft", null));
+        assertFalse(game.services().modCommands().run("route").text().contains("TOPA_1"));
+    }
+
     private void lobby(String id) {
         game.accept(new Facts.Location(id, "SKYBLOCK", null, "hub", null));
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),

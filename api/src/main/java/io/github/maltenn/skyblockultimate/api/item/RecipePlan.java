@@ -35,10 +35,17 @@ public record RecipePlan(Map<String, Long> crafts, Map<String, Long> rawMissing,
     /** Best crafting alternative at the root, even if buying wins. Negative means unknown. */
     public record Comparison(RecipePlan plan, double productionCost, boolean overflow) {}
 
+    /** Crafting recipes only. */
     public static Comparison compare(Recipes recipes, String key, long count, Map<String, Long> available,
                                      ToDoubleFunction<String> price, int depth) {
+        return compare(recipes, key, count, available, price, depth, Set.of(RecipeKind.CRAFTING));
+    }
+
+    /** @param kinds which recipes may make an item. A Forge recipe counts like any other, its hours cost nothing. */
+    public static Comparison compare(Recipes recipes, String key, long count, Map<String, Long> available,
+                                     ToDoubleFunction<String> price, int depth, Set<RecipeKind> kinds) {
         if (count < 0) throw new IllegalArgumentException("Negative demand");
-        var search = new Search(recipes, available, price);
+        var search = new Search(recipes, available, price, Set.copyOf(kinds));
         var state = new State();
         double direct = search.cost(key, Math.max(0, count - search.stock(key)));
         double chosen = search.visit(key, count, Math.clamp(depth, 0, 10), state);
@@ -66,12 +73,14 @@ public record RecipePlan(Map<String, Long> crafts, Map<String, Long> rawMissing,
         final Recipes recipes;
         final Map<String, Long> available;
         final ToDoubleFunction<String> price;
+        final Set<RecipeKind> kinds;
         final Set<String> path = new HashSet<>();
         int remaining = 1024;
         double productionCost = -1;
         boolean overflow;
 
-        Search(Recipes recipes, Map<String, Long> available, ToDoubleFunction<String> price) {
+        Search(Recipes recipes, Map<String, Long> available, ToDoubleFunction<String> price, Set<RecipeKind> kinds) {
+            this.kinds = kinds;
             this.recipes = recipes;
             this.available = available;
             this.price = price;
@@ -99,7 +108,7 @@ public record RecipePlan(Map<String, Long> crafts, Map<String, Long> rawMissing,
             if (depth > 0 && remaining-- > 0 && path.add(key)) {
                 try {
                     for (var recipe : recipes.producing(key)) {
-                        if (recipe.kind() != RecipeKind.CRAFTING || recipe.inputs().isEmpty()) continue;
+                        if (!kinds.contains(recipe.kind()) || recipe.inputs().isEmpty()) continue;
                         try {
                             var candidate = state.fork();
                             double value = expand(recipe, key, count, depth, candidate);

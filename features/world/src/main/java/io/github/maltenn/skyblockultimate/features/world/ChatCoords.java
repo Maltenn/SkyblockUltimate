@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -34,6 +35,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /** Local, unsaved destinations from the player's chosen channels. */
 @RegisterFeature(id = "world.chat_coords")
@@ -103,6 +105,11 @@ public final class ChatCoords implements Feature {
             refresh(true);
         }));
         context.own(this::closeResources);
+        // Diana sharing noticed that a shared mob is dead or gone.
+        context.own(context.service(Triggers.class).listen(DianaShare.CLEARED, fields -> {
+            if (List.of("dead", "died", "not_found").contains(fields.get("reason")) && fields.get("sender") instanceof String sender
+                    && markers.ended(sender, note -> DianaShare.kind(note, Set.of()) != null)) refresh(true);
+        }));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), ChatCoordPatterns.CHANNEL, match -> {
             switch (match.group("channel")) {
@@ -153,7 +160,13 @@ public final class ChatCoords implements Feature {
         }
         if (island.equals("crystal_hollows") && NucleusPatterns.SHARE.compiled().matcher(match.text()).matches()) return;
         new CoordinateParser(settings.get(BARE)).parse(match.group("message"))
-                .ifPresent(point -> share(channel, sender, point));
+                .ifPresent(point -> share(channel, sender, grounded(point)));
+    }
+
+    /** People send where they are, also in the middle of a jump. */
+    private Found grounded(Found point) {
+        if (!Islands.id(island).equals("hub")) return point;
+        return new Found(point.x(), HubTerrain.hub().stand(point.x(), point.y(), point.z()), point.z(), point.note());
     }
 
     private void share(Channel channel, String sender, Found point) {

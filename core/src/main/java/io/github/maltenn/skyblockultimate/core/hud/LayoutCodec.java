@@ -46,6 +46,8 @@ import java.util.zip.GZIPOutputStream;
 public final class LayoutCodec {
     public static final int FORMAT = 1;
     public static final String SHARE_PREFIX = "SBU-HUD1:";
+    /** A few cards of a layout: they are placed into another one instead of replacing it. */
+    public static final String CARDS_PREFIX = "SBU-CARDS1:";
 
     private LayoutCodec() {
     }
@@ -117,26 +119,50 @@ public final class LayoutCodec {
 
     /** A compact string to paste in chat or Discord: gzip, then URL-safe Base64. */
     public static String toShareString(HudLayout layout) {
+        return pack(SHARE_PREFIX, layout);
+    }
+
+    /** A share string of single cards, for another island or another player. */
+    public static String cardsToShareString(Map<Id, WidgetLayout> cards) {
+        HudLayout layout = new HudLayout();
+        cards.forEach((id, entry) -> layout.put(null, id, entry));
+        return pack(CARDS_PREFIX, layout);
+    }
+
+    public static boolean isCards(String text) {
+        return text != null && text.strip().startsWith(CARDS_PREFIX);
+    }
+
+    /** The cards of {@link #cardsToShareString}. */
+    public static Map<Id, WidgetLayout> cardsFromShareString(String text) {
+        return unpack(CARDS_PREFIX, text).layout().base();
+    }
+
+    private static String pack(String prefix, HudLayout layout) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (GZIPOutputStream gzip = new GZIPOutputStream(bytes)) {
             gzip.write(write(layout).getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        return SHARE_PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes.toByteArray());
+        return prefix + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes.toByteArray());
     }
 
     /** At most this many bytes once unpacked, so a pasted string cannot exhaust memory. */
     public static final int MAX_SHARE_BYTES = 1 << 20;
 
     public static Loaded fromShareString(String text) {
+        return unpack(SHARE_PREFIX, text);
+    }
+
+    private static Loaded unpack(String prefix, String text) {
         String trimmed = text.strip();
-        if (!trimmed.startsWith(SHARE_PREFIX)) {
+        if (!trimmed.startsWith(prefix)) {
             throw new IllegalArgumentException("not a Skyblock Ultimate HUD layout");
         }
         byte[] packed;
         try {
-            packed = Base64.getUrlDecoder().decode(trimmed.substring(SHARE_PREFIX.length()));
+            packed = Base64.getUrlDecoder().decode(trimmed.substring(prefix.length()));
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("the layout string is damaged", e);
         }

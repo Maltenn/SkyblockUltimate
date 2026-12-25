@@ -110,7 +110,7 @@ class ScoreboardLinesTest {
 
     @Test void addsLinesOfTheirOwn() {
         assertEquals("Added line 1", run("add &aHello"));
-        assertTrue(run("add Bank: {skyblock.bank:short}").contains("once its value is known"));
+        assertTrue(run("add Bank: {skyblock.bank:short}").contains("once it has a value"));
         assertTrue(shown().contains("Bits: 250|§aHello|Brass: 260"), "a line without a value stays away: " + shown());
         run("add Now {skyblock.purse:comma}");
         assertTrue(shown().contains("§aHello|Now 1,234|Brass"), shown());
@@ -133,6 +133,34 @@ class ScoreboardLinesTest {
         assertFalse(game.services().sidebarLines().isEmpty(), "asks first");
         run("reset confirm");
         assertTrue(game.services().sidebarLines().isEmpty());
+    }
+
+    @Test void readyMadeLinesArePickedByName() {
+        assertEquals("pick", list.blank().getFirst().id());
+        assertEquals("Bank: {skyblock.bank:short}", text(list.add(Map.of("pick", "Bank", "text", ""))));
+        assertThrows(IllegalArgumentException.class, () -> list.add(Map.of("pick", "Bank", "text", "")), "it is there already");
+        assertEquals("Vault {skyblock.bank}", text(list.add(Map.of("pick", "Bank", "text", "Vault {skyblock.bank}"))), "your own words win");
+        assertThrows(IllegalArgumentException.class, () -> list.add(Map.of("pick", "", "text", "")));
+        run("add ping");
+        assertEquals("Ping: {connection.ping} ms", text("#3"));
+        assertTrue(game.services().modCommands().suggest("scoreboard add m").contains("scoreboard add Mayor"));
+        for (String line : ScoreboardList.READY.values()) game.services().sidebarLines().fill(line);
+    }
+
+    private String text(String id) {
+        return list.entries().stream().filter(e -> e.id().equals(id)).findFirst().orElseThrow().fields().getFirst().value();
+    }
+
+    @Test void ownLinesStayAwayWithNothingToSay() {
+        var purse = "{skyblock.purse:comma}";
+        run("add Coins " + purse);
+        run("add Purse: " + purse);
+        assertTrue(shown().contains("Bits: 250|Coins 1,234|Brass"), "the server says Purse itself: " + shown());
+        run("hide purse");
+        assertTrue(shown().contains("Purse: 1,234"), "hidden there, so yours counts: " + shown());
+        show("12/14/26 m70CE", "", "Purse: 0", "Bits: 250");
+        assertFalse(shown().contains("Coins") || shown().contains("Purse"), "nothing to say at zero: " + shown());
+        assertThrows(IllegalArgumentException.class, () -> list.add(Map.of("text", "{My Bank}")));
     }
 
     @Test void aFullScoreboardKeepsTheServersLines() {

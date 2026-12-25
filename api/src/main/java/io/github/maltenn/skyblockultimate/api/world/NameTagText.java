@@ -89,6 +89,23 @@ public interface NameTagText {
         };
     }
 
+    /** One short mark after a player's row in the tab list, up to 24 characters. Drawing only. */
+    @Experimental
+    @FunctionalInterface
+    interface TabMarker {
+        /** @param row the row as the game shows it, without colours. Asked often: answer from memory. */
+        Optional<Span> mark(String row);
+    }
+
+    /** The first mark for a row wins. Facts, sorting and other features read the row without it. */
+    @Experimental
+    default Handle addTab(Id owner, TabMarker marker) {
+        return new Handle() {
+            public void refresh() {}
+            public void close() {}
+        };
+    }
+
     @Experimental
     record Edit(boolean hidden, List<Span> spans) {
         public Edit {

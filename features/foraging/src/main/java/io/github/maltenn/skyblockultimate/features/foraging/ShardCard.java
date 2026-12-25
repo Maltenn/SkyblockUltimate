@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import static io.github.maltenn.skyblockultimate.features.foraging.ShardTracker.*;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;

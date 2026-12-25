@@ -13,10 +13,12 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.Duration;
 import java.time.InstantSource;
 import java.util.*;
 import java.util.function.Supplier;
@@ -56,6 +58,8 @@ public final class ExperimentProfit implements Feature {
     public static final ValueKey<String> LAST_RARE = ValueKey.of("items.experiment_last_rare", String.class);
     public static final ValueKey<Long> LAST_RARE_DAYS = ValueKey.of("items.experiment_last_rare_days", Long.class);
     public static final ValueKey<String> STAKE = ValueKey.of("items.experiment_stake", String.class);
+    public static final ValueKey<Long> SECONDS_TOTAL = ValueKey.of("items.experiment_seconds_total", Long.class);
+    public static final ValueKey<Long> PROFIT_PER_HOUR = ValueKey.of("items.experiment_profit_per_hour", Long.class);
     static final ValueKey<Boolean> NPC = ValueKey.of("items.experiment_npc", Boolean.class);
     static final ValueKey<Boolean> VISIBLE = ValueKey.of("items.experiment_visible", Boolean.class);
     private static final ValueKey<String> PET = ValueKey.of("pet.name", String.class);
@@ -87,6 +91,11 @@ public final class ExperimentProfit implements Feature {
     private RewardScreen.Reading pending;
     private RewardPricer.Quote preview;
     private Claim claim;
+    private static final long LONGEST_MILLIS = 600_000;
+    private ExperimentTask playing;
+    private long playingSince;
+    /** How long the last game of each kind took. */
+    private final Map<ExperimentTask, Long> took = new EnumMap<>(ExperimentTask.class);
 
     @Override
     public void activate(FeatureContext context) {
@@ -133,13 +142,16 @@ public final class ExperimentProfit implements Feature {
         bind(context, LAST_RARE, () -> dry.last());
         bind(context, LAST_RARE_DAYS, () -> days());
         bind(context, STAKE, () -> stake());
+        bind(context, SECONDS_TOTAL, () -> book.seconds());
+        bind(context, PROFIT_PER_HOUR, () -> book.perHour());
         context.own(context.service(Hud.class).add(HudWidget.builder("items.experiment_profit").hiddenByDefault()
                 .name("hud.items.experiment_profit").placement(Placement.screen(Anchor.TOP_RIGHT, -8, 80))
                 .activity(VISIBLE).content(v -> ExperimentCard.panel(v, null))
                 .preview(VISIBLE, true).preview(PROFIT_SESSION, 3200000L).preview(PROFIT_TOTAL, 8000000L)
                 .preview(PER_ATTEMPT, 666667L).preview(LOOT_TOTAL, 10100000L).preview(COSTS_TOTAL, 2100000L)
                 .preview(BITS_TOTAL, 950L).preview(XP_TOTAL, 8400000L).preview(ATTEMPTS_TOTAL, 12L)
-                .preview(STAKE, " · 4 Metaphysical").preview(DRY_ATTEMPTS, 8L).preview(DRY_XP, 4600000L).build()));
+                .preview(STAKE, " · 4 Metaphysical").preview(DRY_ATTEMPTS, 8L).preview(DRY_XP, 4600000L)
+                .preview(SECONDS_TOTAL, 2520L).preview(PROFIT_PER_HOUR, 11400000L).build()));
         context.own((Subscription) this::removePanels);
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
@@ -215,6 +227,7 @@ public final class ExperimentProfit implements Feature {
     }
 
     private void reset() {
+        playing = null;
         menu = null;
         pending = null;
         claim = null;
@@ -247,6 +260,12 @@ public final class ExperimentProfit implements Feature {
         boolean over = OVER_TITLE.test(title);
         if (!over && !onBoard && !onAddon && !TABLE_TITLE.test(title) && !BOTTLES_TITLE.test(title)) next = null;
         if (menu == null && next == null) return;
+        var game = onBoard ? ExperimentTask.SUPERPAIRS : onAddon ? addonTask(title) : null;
+        if (game != playing || event.opened()) {
+            played();
+            playing = game;
+            playingSince = clock.millis();
+        }
         if (menu != null && (event.opened() || next == null)) {
             sessionEnd = clock.millis() + 600000;
             if (pending != null && pendingEnd == 0) pendingEnd = clock.millis() + 60000;
@@ -285,6 +304,22 @@ public final class ExperimentProfit implements Feature {
             }
         }
         sync();
+    }
+
+    private static ExperimentTask addonTask(String title) {
+        var addon = ADDON.compiled().matcher(title);
+        return addon.matches() ? ExperimentTask.of(addon.group("task")) : null;
+    }
+
+    private void played() {
+        if (playing == null) return;
+        // A board left open is a break, not play.
+        long millis = Math.min(LONGEST_MILLIS, Math.max(0, clock.millis() - playingSince));
+        if (millis >= 1000) {
+            book.played(playing, millis);
+            took.put(playing, millis);
+        }
+        playing = null;
     }
 
     private void rare(String name) {
@@ -448,6 +483,8 @@ public final class ExperimentProfit implements Feature {
             hoverText.add(row);
         }
         text.add(number(quote.xp()) + " XP");
+        Long millis = took.remove(reading.task());
+        if (millis != null) hoverText.add("Took " + SkyblockCalendar.countdown(Duration.ofMillis(millis)));
         hoverText.add(number(quote.xp()) + " XP").add("Profit today " + number(book.today()))
                 .add(ended ? "Rare drop: yes" : "Attempts since rare drop: " + dry.attempts());
         alerts.chat(text.toString(), hoverText.toString());

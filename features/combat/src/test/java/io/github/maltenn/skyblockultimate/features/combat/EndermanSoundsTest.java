@@ -36,7 +36,11 @@ class EndermanSoundsTest {
         game.services().setSounds(new Sounds() {
             @Override public boolean available() { return true; }
             @Override public boolean quietAvailable() { return true; }
-            @Override public Subscription watch(Set<String> ids) { throw new AssertionError(); }
+            @Override public Subscription watch(Set<String> ids) {
+                // Fire Freeze listens for its own sounds.
+                assertTrue(ids.stream().noneMatch(id -> id.startsWith(SOUND)), ids.toString());
+                return () -> {};
+            }
             @Override public Subscription quiet(Map<String, Integer> gaps) {
                 installed++;
                 filters.add(gaps);

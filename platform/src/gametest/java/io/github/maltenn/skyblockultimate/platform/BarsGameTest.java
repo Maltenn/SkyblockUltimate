@@ -232,6 +232,7 @@ final class BarsGameTest {
                 new Waypoint("Half box", 9, 150, 1, 0x805BFFB0, Waypoint.Mark.BOX),
                 new Waypoint("Beam", 9, 150, 4, 0xFFFFB05B, Waypoint.Mark.BEAM),
                 new Waypoint("Name", 9, 150, 7, 0xFFFFFFFF, Waypoint.Mark.NAME));
+        var before = client(() -> service(Waypoints.class).savedOn("hub"));
         context.runOnClient(c -> points.forEach(p -> service(Waypoints.class).put("hub", p)));
         var settings = mod.kernel().settings();
         try {
@@ -250,11 +251,25 @@ final class BarsGameTest {
             context.runOnClient(c -> ((WaypointsScreen) screen()).page().select(1));
             context.waitTicks(5);
             context.takeScreenshot("sbu-waypoint-editor");
+            context.runOnClient(c -> ((WaypointsScreen) screen()).page().openExport());
+            context.waitTicks(5);
+            context.takeScreenshot("sbu-waypoint-export");
+            // A place copied from chat, added with the button that has the focus.
+            context.runOnClient(c -> {
+                c.keyboardHandler.setClipboard("x: 9, y: 150, z: 10 | Copied");
+                ((WaypointsScreen) screen()).page().openImport();
+            });
+            context.waitTicks(5);
+            context.takeScreenshot("sbu-waypoint-import");
+            check.accept("nothing is added before the button", client(() -> service(Waypoints.class).savedOn("hub").size()) == points.size());
+            press(InputConstants.KEY_RETURN);
+            check.accept("Enter adds the copied waypoint", client(() -> service(Waypoints.class).savedOn("hub").size()) == points.size() + 1);
         } finally {
             context.runOnClient(c -> {
                 for (var setting : List.of(WaypointStyle.LABEL_SHADOW, WaypointStyle.LINE_WIDTH, WaypointStyle.LABEL_OPACITY))
                     settings.reset(setting);
-                points.forEach(p -> service(Waypoints.class).remove("hub", p.name()));
+                for (var point : service(Waypoints.class).savedOn("hub"))
+                    if (!before.contains(point)) service(Waypoints.class).remove("hub", point.name());
             });
             context.setScreen(() -> null);
         }

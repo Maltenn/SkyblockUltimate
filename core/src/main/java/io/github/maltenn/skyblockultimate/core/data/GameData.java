@@ -19,12 +19,13 @@ import java.util.Optional;
  * @param menus confirmed SkyBlock menu layouts (buttons or storage, filler slots), for the menu
  *     look of design-language.md section 9.5; empty until the data repository carries the
  *     {@code menus} data set
+ * @param ways corrections to the ways that come with the mod
  * @param problems data sets that could not be read from this copy and were kept from the
  *     previous one, with the reason
  */
 public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
         List<PatternOverrideEntry> patternOverrides, List<KillSwitchEntry> killSwitch, List<Notice> notices,
-        List<MenuLayout> menus, List<ModRelease> releases, Map<String, String> problems) {
+        List<MenuLayout> menus, List<ModRelease> releases, List<WayFix> ways, Map<String, String> problems) {
     public enum Origin {
         EMPTY,
         BUNDLED,
@@ -33,12 +34,18 @@ public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
     }
 
     public static final GameData EMPTY =
-            new GameData(-1, Origin.EMPTY, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), Map.of());
+            new GameData(-1, Origin.EMPTY, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), Map.of());
 
     public GameData(long sequence, Origin origin, List<IslandInfo> islands,
             List<PatternOverrideEntry> patternOverrides, List<KillSwitchEntry> killSwitch, List<Notice> notices,
             List<MenuLayout> menus, Map<String, String> problems) {
         this(sequence, origin, islands, patternOverrides, killSwitch, notices, menus, List.of(), problems);
+    }
+
+    public GameData(long sequence, Origin origin, List<IslandInfo> islands,
+            List<PatternOverrideEntry> patternOverrides, List<KillSwitchEntry> killSwitch, List<Notice> notices,
+            List<MenuLayout> menus, List<ModRelease> releases, Map<String, String> problems) {
+        this(sequence, origin, islands, patternOverrides, killSwitch, notices, menus, releases, List.of(), problems);
     }
 
     public GameData {
@@ -48,6 +55,7 @@ public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
         notices = List.copyOf(notices);
         menus = List.copyOf(menus);
         releases = List.copyOf(releases);
+        ways = List.copyOf(ways);
         problems = Map.copyOf(problems);
     }
 
@@ -75,6 +83,7 @@ public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
                 .filter(n -> n.versions().contains(version))
                 .filter(n -> n.expires().map(e -> !today.isAfter(e)).orElse(true))
                 .toList();
-        return new RemoteDirectives(features, patterns, overrides, shown);
+        return new RemoteDirectives(features, patterns, overrides, shown,
+                ways.stream().filter(w -> w.versions().contains(version)).toList());
     }
 }

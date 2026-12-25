@@ -117,4 +117,21 @@ class GoldenFishMarkTest {
         heads();
         assertEquals("", game.kernel().settings().get(FishMark.SKIN));
     }
+
+    @Test
+    void thePublishedSkinIsFoundInACrowdOnTheFirstFish() {
+        chat(SPAWN);
+        heads(head(1, "pet", 3, 5), head(2, FishMark.PUBLISHED, 8, 1), head(3, "other", 4, 5));
+        assertEquals(new Vec3(8, 62.5, 0), ((Shape.Label) marks().getFirst()).position());
+    }
+
+    @Test
+    void aGuessGivesWayToThePublishedSkin() {
+        chat(SPAWN);
+        advance(2);
+        heads(head(1, "pet", 3, 5));
+        assertEquals(new Vec3(3, 62.5, 0), ((Shape.Label) marks().getFirst()).position());
+        heads(head(1, "pet", 3, 20), head(2, FishMark.PUBLISHED, 8, 1));
+        assertEquals(new Vec3(8, 62.5, 0), ((Shape.Label) marks().getFirst()).position());
+    }
 }

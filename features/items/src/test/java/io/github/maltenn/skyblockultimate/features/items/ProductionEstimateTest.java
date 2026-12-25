@@ -25,6 +25,25 @@ class ProductionEstimateTest {
     }
 
     @Test
+    void secondDropsAreMeasuredFromTheStorage() {
+        var stored = Map.of("ROTTEN_FLESH", 100L, "ENCHANTED_ROTTEN_FLESH", 1L, "CARROT_ITEM", 26L, "POTATO_ITEM", 13L);
+        java.util.function.Function<String, OptionalDouble> flesh = id -> switch (id) {
+            case "ROTTEN_FLESH" -> OptionalDouble.of(1);
+            case "ENCHANTED_ROTTEN_FLESH" -> OptionalDouble.of(160);
+            default -> OptionalDouble.empty();
+        };
+        var beside = ProductionEstimate.beside(stored, flesh);
+        assertEquals(Map.of("CARROT_ITEM", 0.1, "POTATO_ITEM", 0.05), beside);
+        assertTrue(ProductionEstimate.beside(Map.of("ROTTEN_FLESH", 20L, "CARROT_ITEM", 5L), flesh).isEmpty(), "too few to tell");
+        var alone = new ProductionEstimate(100, 100, OptionalDouble.of(2.3), OptionalDouble.of(100), 100);
+        var both = alone.with(beside, id -> OptionalDouble.of(2));
+        assertEquals(115, both.itemsPerHour(), 1e-9);
+        assertEquals(130, both.coinsPerHour().orElseThrow(), 1e-9);
+        assertEquals(2, both.hoursToFull().orElseThrow(), 1e-9);
+        assertEquals(alone, alone.with(Map.of(), id -> OptionalDouble.of(2)));
+    }
+
+    @Test
     void fullAndMissingInputs() {
         assertEquals(0, ProductionEstimate.of(reading(OptionalLong.of(129)), 1, false).hoursToFull().orElseThrow());
         var output = ProductionEstimate.of(reading(OptionalLong.empty()), 1, false);

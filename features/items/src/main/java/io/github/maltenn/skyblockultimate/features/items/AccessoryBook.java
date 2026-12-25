@@ -46,7 +46,7 @@ final class AccessoryBook {
             var rows = new JsonArray();
             for (var item : page.owned()) {
                 var row = new JsonArray();
-                row.add(item.id() + ":" + item.mp() + ":" + (item.recomb() ? 1 : 0));
+                row.add(item.id() + ":" + item.mp() + ":" + (item.recomb() ? 1 : 0) + (item.plain() ? ":plain" : ""));
                 row.add(item.slot());
                 row.add(item.rarity().map(Enum::name).orElse(""));
                 row.add(item.estimated());
@@ -113,13 +113,13 @@ final class AccessoryBook {
                                 row.get(3).getAsString(), row.get(4).getAsString()));
                     } else {
                         String[] fields = key.split(":");
-                        if (row.size() != 4 || fields.length != 3 || fields[0].isBlank()
+                        if (row.size() != 4 || fields.length < 3 || fields.length > 4 || fields[0].isBlank()
                                 || !(fields[2].equals("0") || fields[2].equals("1"))) {
                             throw new IllegalArgumentException("Invalid accessory");
                         }
                         owned.add(new Owned(slot, fields[0], Rarity.parse(row.get(2).getAsString()),
                                 fields[2].equals("1"), Integer.parseInt(fields[1]), row.get(3).getAsBoolean(),
-                                tracker.label("hint." + fields[0]).orElse("")));
+                                tracker.label("hint." + fields[0]).orElse(""), fields.length == 4));
                     }
                 }
                 book.pages.put(n, new Page(owned, missing, book.slots, n, book.count, book.sort));

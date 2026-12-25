@@ -11,6 +11,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class RuleSoundTest {
+    @Test void aFileNameWithOurWordsInIt() {
+        var rule = RuleSpec.parse("x", "chat x do sound file:boss for icon heading.ogg 50% toast ok for 4");
+        assertEquals("file:\"boss for icon heading.ogg\" 0.5", rule.soundChoice().orElseThrow().spec());
+        assertEquals(4, rule.look().seconds());
+        assertEquals("file:horn.wav", RuleSpec.parse("x", "chat x do sound file:horn.wav title a.ogg")
+                .soundChoice().orElseThrow().spec());
+    }
+
     @Test void soundActions() {
         var file = RuleSpec.parse("drop", "chat x do sound file:\"rare drop.ogg\" 70% cooldown 4");
         assertTrue(file.describe().contains("sound file:\"rare drop.ogg\" 0.7"));

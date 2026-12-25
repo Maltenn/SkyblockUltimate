@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.hud.SidebarLines.Row;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -104,6 +105,21 @@ final class ScoreboardPlan {
         return -1;
     }
 
+    /** The word before the colon, or empty. */
+    private static String label(String text) {
+        String plain = text.replaceAll("[§&][0-9a-fk-or]", "");
+        return plain.substring(0, Math.max(0, plain.indexOf(':'))).strip().toLowerCase(Locale.ROOT);
+    }
+
+    /** Whether the server says the same itself, in a line that shows. */
+    private static boolean served(Sidebar board, ScoreboardBook book, String own) {
+        String label = label(own);
+        for (int i = 0; !label.isEmpty() && i < Math.min(board.lines().size(), board.kinds().size()); i++) {
+            if (!book.hidden.contains(board.kinds().get(i)) && label(board.lines().get(i)).equals(label)) return true;
+        }
+        return false;
+    }
+
     static List<Row> rows(Sidebar board, ScoreboardBook book, Function<String, Optional<String>> fill) {
         var rows = new ArrayList<Line>();
         Part above = null;
@@ -112,6 +128,7 @@ final class ScoreboardPlan {
             gap |= part.gap();
             boolean mine = part.lines().isEmpty();
             var text = mine ? Optional.of(book.own.get(part.id())).filter(ScoreboardBook.Own::on)
+                    .filter(own -> !served(board, book, own.text()))
                     .flatMap(own -> filled(own.text(), fill)) : Optional.<String>empty();
             if (mine ? text.isEmpty() : book.hidden.contains(part.id())) continue;
             // A heading owns what stands under it up to the next blank line, and a line under the place reads as part of it.

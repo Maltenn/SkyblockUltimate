@@ -38,6 +38,7 @@ class SweepCurveTest {
         }
         assertEquals(0, SweepCurve.expected("mangrove", 42).orElseThrow());
         assertEquals(35, SweepCurve.expected("dark_oak", 42).orElseThrow());
+        assertTrue(SweepCurve.nextLog("palm", 50).isEmpty());
         assertEquals(4, SweepCurve.withPenalties(8, false, true));
         assertEquals(4, SweepCurve.withPenalties(8, true, false));
         assertEquals(2, SweepCurve.withPenalties(8, true, true));

@@ -14,6 +14,7 @@ import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
@@ -44,6 +45,22 @@ public final class ItemKeys {
     public void emptyRecipe(BooleanSupplier action) {
         emptyRecipe = action;
     }
+    private KeyMapping pin;
+    private Supplier<Optional<String>> pinAction = Optional::empty;
+
+    /** What the pin key asks for right now, empty while it does nothing. */
+    public void pinning(Supplier<Optional<String>> action) {
+        pinAction = action;
+    }
+
+    private KeyMapping buy;
+    private BooleanSupplier buyEnabled = () -> false;
+
+    /** Whether the key for the buy list does anything right now. */
+    public void buying(BooleanSupplier enabled) {
+        buyEnabled = enabled;
+    }
+
     private final BooleanSupplier recipeEnabled;
     private final BooleanSupplier historyEnabled;
     private final Jump bazaar;
@@ -180,6 +197,10 @@ public final class ItemKeys {
             registerSack(category);
             registerGoal(category);
             recipe = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_recipe",
+                    InputConstants.UNKNOWN.getValue(), category));
+            pin = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.sack_pin",
+                    InputConstants.UNKNOWN.getValue(), category));
+            buy = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.buy_list",
                     InputConstants.UNKNOWN.getValue(), category));
             try {
                 // Vanilla 26.4 uses F6 for debug options.
@@ -337,6 +358,11 @@ public final class ItemKeys {
             }
             if (!available) return true;
             if (recipe != null && recipe.matches(key) && recipeEnabled.getAsBoolean()) return lookup(screen, "recipe");
+            if (pin != null && pin.matches(key)) {
+                var action = pinAction.get();
+                if (action.isPresent()) return lookup(screen, action.get());
+            }
+            if (buy != null && buy.matches(key) && buyEnabled.getAsBoolean()) return lookup(screen, "buy_list");
             if (wiki.matches(key) && wikiEnabled.getAsBoolean()) return lookup(screen, "wiki");
         } catch (RuntimeException | LinkageError missing) {
             available = false;

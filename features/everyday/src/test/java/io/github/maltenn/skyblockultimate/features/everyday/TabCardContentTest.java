@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class TabCardContentTest {
     private Element build(String value, String... lines) {
         return TabCardContent.build(new TabSections.Section("test", "Test", value, List.of(lines), List.of()),
-                List.of(), 6, true, true, false, List.of());
+                List.of(), 6, true, true, true, false, List.of());
     }
 
     @Test
@@ -28,9 +28,17 @@ class TabCardContentTest {
     }
 
     @Test
+    void picturesForKnownSections() {
+        var skills = new TabSections.Section("skills", "Skills", "", List.of("Mining 50"), List.of());
+        assertTrue(TabCardContent.build(skills, List.of(), 6, true, true, true, false, List.of()).toString().contains("minecraft:diamond_sword"));
+        assertFalse(TabCardContent.build(skills, List.of(), 6, true, true, false, false, List.of()).toString().contains("minecraft:"));
+        assertNull(TabIcons.of("skills_2"));
+    }
+
+    @Test
     void explicitPicksRespectCap() {
         var s = new TabSections.Section("test", "Test", "", List.of("First", "Second", "Third"), List.of());
-        String card = TabCardContent.build(s, List.of("3", "1", "2"), 2, false, true, false, List.of()).toString();
+        String card = TabCardContent.build(s, List.of("3", "1", "2"), 2, false, true, true, false, List.of()).toString();
         assertTrue(card.contains("Third") && card.indexOf("Third") < card.indexOf("First"));
         assertFalse(card.contains("Second"));
     }

@@ -8,10 +8,15 @@ final class TentacleBook {
         BodySeen body;
         double distance;
         long seen, lastHit = -500;
-        int hits;
+        /** Own clicks, and flashes from anyone. */
+        int own, seenHits;
         boolean damaged;
 
+        /** Every hit makes it flash, a moment after the click. Without flashes the own clicks are all we know. */
+        int hits() { return seenHits > 0 ? seenHits : own; }
+
         String label(int phase) {
+            int hits = hits();
             if (damaged && body.health().isPresent() && body.maxHealth().orElse(0) > 0)
                 return Math.round(body.health().getAsDouble()) + "/" + Math.round(body.maxHealth().getAsDouble());
             if (hits == 0) return "";
@@ -33,9 +38,16 @@ final class TentacleBook {
         Arm arm = known.get(id);
         if (arm == null || now - arm.seen >= 1000) return false;
         if (now - arm.lastHit >= 500) {
-            arm.hits++;
+            arm.own++;
             arm.lastHit = now;
         }
+        return true;
+    }
+
+    boolean hurt(int id) {
+        Arm arm = known.get(id);
+        if (arm == null) return false;
+        arm.seenHits++;
         return true;
     }
 

@@ -98,6 +98,18 @@ class SupercraftPresetsTest {
         return canvas.toString();
     }
 
+    /** What clicks on the panel's rows would send. */
+    private java.util.Set<String> commands() {
+        var panels = game.services().menuPanels();
+        for (int i = 0; i < 20; i++) panels.tick();
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        var size = panels.update(new MenuContents(menu, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var found = new java.util.HashSet<String>();
+        for (int y = 0; y < size.height(); y++) panels.partAt(size.width() / 2f, y)
+                .ifPresent(part -> part.click().ifPresent(b -> found.add(b.command())));
+        return found;
+    }
+
     private void held(int n) {
         var stack = ItemReader.read(Map.of("id", "SCYTHE"), SCYTHE, List.of(), n).orElseThrow();
         game.kernel().events().post(new InventorySnapshot(Map.of(0, stack)));
@@ -137,15 +149,83 @@ class SupercraftPresetsTest {
         assertEquals(1, values.get(CARD).orElseThrow().rows().size());
         assertEquals(List.of("short 2 items", "ready ×14", "locked · Ice X 70.8%", "2.1k Enchanted Cocoa Beans", "1.4M"),
                 CraftPlanCard.preview().rows().stream().map(CraftPlanCard.Row::value).toList());
-        game.prices().bazaar("ICE", 5, 4);
+        game.prices().name("ICE", "Ice").bazaar("ICE", 5, 4);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         assertEquals(40, values.get(MISSING_COST).orElseThrow());
+        settings.set(PANEL, true);
+        assertEquals(java.util.Set.of("bz Ice"), commands());
+        settings.set(SupercraftPresets.CLICK, false);
+        assertTrue(commands().isEmpty());
         settings.set(COST, false);
         assertTrue(values.get(MISSING_COST).isEmpty());
         settings.set(Setting.toggle("items.supercraft_presets.enabled", true), false);
         game.kernel().features().refresh();
         for (var key : List.of(COUNT, TARGETS_READY, TARGETS_DONE, NEXT_TARGET, MISSING_ITEMS, MISSING_COST,
                 LOCKED_TARGETS, SAVED_RECIPES, CRAFTED_SESSION, CARD)) assertTrue(values.get(key).isEmpty(), key.toString());
+    }
+
+    @Test
+    void anUnopenedRecipeComesFromTheCatalogueAndTheForgeCounts() {
+        profile(1);
+        game.prices().name("ENCHANTED_DIAMOND_BLOCK", "Enchanted Diamond Block").name("REFINED_DIAMOND", "Refined Diamond");
+        settings.set(TARGETS, "Refined Diamond:2");
+        assertEquals(1, values.get(COUNT).orElseThrow());
+        assertEquals(102400, values.get(MISSING_ITEMS).orElseThrow());
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, ItemReader.read(
+                Map.of("id", "ENCHANTED_DIAMOND_BLOCK"), "Enchanted Diamond Block", List.of(), 4).orElseThrow())));
+        assertEquals(0, values.get(MISSING_ITEMS).orElseThrow());
+        assertTrue(values.get(CARD).orElseThrow().rows().getFirst().value().contains("ready to forge ×2")
+                || values.get(CARD).orElseThrow().rows().getFirst().value().contains("open your sacks once"),
+                values.get(CARD).orElseThrow().rows().toString());
+    }
+
+    @Test
+    void blocksAreNotUnpackedToMakeWhatTheyAreMadeOf() {
+        profile(1);
+        game.prices().name("ENCHANTED_DIAMOND", "Enchanted Diamond").name("DIAMOND", "Diamond")
+                .name("DIAMOND_BLOCK", "Block of Diamond");
+        settings.set(TARGETS, "Enchanted Diamond");
+        assertEquals(160, values.get(MISSING_ITEMS).orElseThrow());
+        var rows = values.get(CARD).orElseThrow().rows().toString();
+        assertFalse(rows.contains("Block of Diamond"), rows);
+    }
+
+    @Test
+    void aCatalogueRecipeIsLockedWhileItsCollectionSaysSo() {
+        profile(1);
+        game.prices().name("ENCHANTED_DIAMOND", "Enchanted Diamond").name("DIAMOND", "Diamond");
+        open("Diamond Collection", slot(11, "Diamond IV", null, 1,
+                List.of("Progress: 70.8%", " 708/1k", "", "Rewards:", "  Enchanted Diamond Recipe")));
+        settings.set(TARGETS, "Enchanted Diamond");
+        assertEquals(1, values.get(LOCKED_TARGETS).orElseThrow());
+        open("Diamond Collection", slot(11, "Diamond IV", null, 1,
+                List.of("Progress: 100%", " 1k/1k", "", "Rewards:", "  Enchanted Diamond Recipe")));
+        settings.set(TARGETS, "Enchanted Diamond:2");
+        assertEquals(0, values.get(LOCKED_TARGETS).orElseThrow());
+    }
+
+    @Test
+    void aClickPlansTheOpenRecipeAndStops() {
+        profile(1);
+        settings.set(AMOUNTS, "2");
+        recipe(HAVE);
+        assertTrue(panel().contains("Plan this recipe"), panel());
+        clickLast();
+        assertEquals("SCYTHE", settings.get(TARGETS));
+        assertTrue(panel().contains("Stop planning"), panel());
+        clickLast();
+        assertEquals("", settings.get(TARGETS));
+    }
+
+    private void clickLast() {
+        var panels = game.services().menuPanels();
+        for (int i = 0; i < 20; i++) panels.tick();
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        var size = panels.update(new MenuContents(menu, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var found = new java.util.LinkedHashSet<Runnable>();
+        for (int y = 0; y < size.height(); y++) panels.partAt(size.width() / 2f, y).flatMap(p -> p.local()).ifPresent(found::add);
+        // The craft plan's own card stands above the buy list's.
+        found.iterator().next().run();
     }
 
     @Test

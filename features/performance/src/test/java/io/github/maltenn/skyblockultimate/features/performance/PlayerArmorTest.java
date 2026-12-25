@@ -131,4 +131,13 @@ class PlayerArmorTest {
             assertEquals(busy, registry.current().armor().active(), mode);
         }
     }
+
+    @Test
+    void seeThroughInsteadOfHidden() {
+        enable(true);
+        settings.set(PlayerArmor.OPACITY, 40L);
+        assertEquals(new Armor(true, false, false, true, true, true, false, true, 40), registry.current().armor());
+        settings.set(PlayerArmor.OPACITY, 0L);
+        assertEquals(0, registry.current().armor().opacity());
+    }
 }

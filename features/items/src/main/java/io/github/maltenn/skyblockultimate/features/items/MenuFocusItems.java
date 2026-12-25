@@ -35,6 +35,8 @@ final class MenuFocusItems {
     static final Set<String> NOT_TRADED = LISTS.get("trade");
     static final Set<String> NOT_AUCTIONED = LISTS.get("auction");
     static final Set<String> SALVAGED = LISTS.get("salvage");
+    /** What a Composter takes, and everything crafted from it. */
+    static final Set<String> COMPOSTED = LISTS.get("composter");
 
     /** One id for many different things. The item list refuses all of them at once, so for these it proves nothing. */
     private static final Set<String> MANY_THINGS = Set.of("ENCHANTED_BOOK", "ATTRIBUTE_SHARD");

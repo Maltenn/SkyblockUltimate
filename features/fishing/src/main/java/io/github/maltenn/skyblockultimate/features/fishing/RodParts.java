@@ -55,10 +55,15 @@ final class RodParts {
         return word.substring(0, Math.min(4, word.length()));
     }
 
+    /** Two letters where parts of the same kind share the first one: Speedy and Shredded, Sponge and Stingy. */
+    private static String initial(Part part) {
+        return part.name().substring(0, part.name().matches("(?:Speedy|Shredded|Sponge|Stingy)\\b.*") ? 2 : 1);
+    }
+
     static String initials(Reading reading) {
         var text = new StringBuilder();
         for (Slot slot : Slot.values()) {
-            text.append(reading.parts().get(slot).map(p -> p.name().charAt(0)).orElse('-'));
+            text.append(reading.parts().get(slot).map(RodParts::initial).orElse("-"));
         }
         return text.toString().equals("---") ? "" : text.toString();
     }

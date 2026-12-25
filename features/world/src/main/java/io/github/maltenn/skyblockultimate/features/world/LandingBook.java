@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.features.world.WarpList.Warp;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.regex.Pattern;
 
@@ -14,6 +15,7 @@ import java.util.regex.Pattern;
 final class LandingBook {
     enum Access { LOCKED, UNLOCKED }
 
+    /** @param seen how often the player landed there, 0 for one that comes with the mod */
     record Landing(String id, String island, int x, int y, int z, int seen) {
         Vec3 center() {
             return new Vec3(x + .5, y + .5, z + .5);
@@ -51,14 +53,22 @@ final class LandingBook {
         return learned.containsKey(id);
     }
 
+    /** Unlocked here, or the player landed there and this profile has not said otherwise. */
+    boolean used(String id) {
+        return access.get(id) == Access.UNLOCKED || learned(id) && access.get(id) != Access.LOCKED;
+    }
+
+    /** What the player set or saw. */
     Landing landing(String id) {
         return manual.getOrDefault(id, learned.get(id));
     }
 
+    /** The player's own landings, and the ones that come with the mod for warps the player can be expected to have. */
     List<Landing> usable(String island) {
-        return WarpList.BUNDLED.on(island).stream().map(Warp::id)
-                .filter(id -> access.get(id) != Access.LOCKED && landing(id) != null)
-                .map(this::landing).toList();
+        return WarpList.BUNDLED.on(island).stream().filter(warp -> access.get(warp.id()) != Access.LOCKED).map(warp -> {
+            Landing own = landing(warp.id());
+            return own != null || !warp.common() && access.get(warp.id()) != Access.UNLOCKED ? own : warp.landing();
+        }).filter(Objects::nonNull).toList();
     }
 
     /** Returns true only when a second observation confirms a move. */

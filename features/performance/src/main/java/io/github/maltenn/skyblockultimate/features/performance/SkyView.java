@@ -24,6 +24,9 @@ public final class SkyView implements Feature {
     public static final Setting<String> NIGHT_ISLANDS = Setting.text(PREFIX + "night_islands", "crimson_isle");
     public static final Setting<Long> NIGHT_BRIGHTNESS = Setting.wholeNumber(PREFIX + "night_brightness", 25, 0, 100);
 
+    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
+    public static final Setting<String> COLOR_ISLANDS = Setting.text(PREFIX + "color_islands", "all");
+
     static final ValueKey<Boolean> HIDDEN = ValueKey.of("performance.sky_clouds_hidden", Boolean.class);
     static final ValueKey<Boolean> DARKENED = ValueKey.of("performance.sky_darkened", Boolean.class);
     static final ValueKey<Boolean> AVAILABLE = ValueKey.of("performance.sky_available", Boolean.class);
@@ -54,7 +57,7 @@ public final class SkyView implements Feature {
         hidden = context.own(values.publish(HIDDEN));
         darkened = context.own(values.publish(DARKENED));
         available = context.own(values.publish(AVAILABLE));
-        for (Setting<?> setting : List.of(CLOUD_ISLANDS, NIGHT_ISLANDS, NIGHT_BRIGHTNESS)) {
+        for (Setting<?> setting : List.of(CLOUD_ISLANDS, NIGHT_ISLANDS, NIGHT_BRIGHTNESS, COLOR, COLOR_ISLANDS)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
@@ -80,7 +83,14 @@ public final class SkyView implements Feature {
         String id = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
         if (!KNOWN.contains(id)) return RenderLimits.Sky.NONE;
         return new RenderLimits.Sky(listed(CLOUD_ISLANDS, id),
-                listed(NIGHT_ISLANDS, id) ? settings.get(NIGHT_BRIGHTNESS).intValue() : 100);
+                listed(NIGHT_ISLANDS, id) ? settings.get(NIGHT_BRIGHTNESS).intValue() : 100,
+                listed(COLOR_ISLANDS, id) ? color(settings.get(COLOR)) : -1);
+    }
+
+    /** RRGGBB with or without #, or -1. */
+    static int color(String text) {
+        String hex = text.strip().replaceFirst("^#", "");
+        return hex.matches("[0-9a-fA-F]{6}") ? Integer.parseInt(hex, 16) : -1;
     }
 
     private void refresh() {

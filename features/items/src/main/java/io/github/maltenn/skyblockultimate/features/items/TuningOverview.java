@@ -21,6 +21,7 @@ public final class TuningOverview implements Feature {
     public static final Setting<Boolean> HOVER = Setting.toggle("items.tuning.hover", true);
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle("items.tuning.highlight_template", true);
     public static final Setting<Boolean> BUTTON_TEXT = Setting.toggle("items.tuning.button_text", true);
+    public static final Setting<Boolean> LOADOUTS = Setting.toggle("items.tuning.loadouts", true);
     static final int SELECTED_TINT = 0x6035CF76; // Matches Loadouts.
 
     public static final ValueKey<Long> ASSIGNED = ValueKey.of("items.tuning_assigned", Long.class);
@@ -59,6 +60,10 @@ public final class TuningOverview implements Feature {
     private TuningBook book;
     private boolean comparedStats;
     private boolean comparedTemplates;
+    /** What each numbered template gives, from the pages of the loadouts that use it. */
+    private final Map<Integer, List<String>> numbered = new TreeMap<>();
+    private MenuItem hovered;
+    private List<Tooltips.MenuLine> hoveredLines = List.of();
     private MenuPanels panels;
     private SlotOverlays overlays;
     private Id owner;
@@ -119,6 +124,7 @@ public final class TuningOverview implements Feature {
         });
         context.service(SkyblockState.class).menu().ifPresent(this::menu);
 
+        context.own(context.service(Tooltips.class).addMenu(owner, this::loadoutLines));
         context.own(context.service(Hud.class).add(HudWidget.builder("items.tuning")
                 .name("hud.items.tuning").hiddenByDefault().placement(Placement.below(Id.of("everyday.magical_power"), 4))
                 .activity(ASSIGNED, UNSPENT).content(TuningOverview::content)
@@ -126,6 +132,44 @@ public final class TuningOverview implements Feature {
                 .preview(BONUS, "+68 ❁ Strength, +20 ⚔ Attack Speed").preview(TOP, "Strength")
                 .preview(TEMPLATES, 2L).preview(SELECTED, 12L).preview(STALE, false)
                 .preview(SkyblockValues.ISLAND, "hub").build()));
+    }
+
+    private List<Tooltips.MenuLine> loadoutLines(Menu menu, MenuItem item) {
+        if (numbered.isEmpty() || !menu.type().equals("loadouts") || item.slot() >= menu.slots()
+                || !settings.get(LOADOUTS)) return List.of();
+        if (item.equals(hovered)) return hoveredLines;
+        hovered = item;
+        hoveredLines = List.of();
+        for (int i = 0; i < item.lore().size(); i++) {
+            var template = TuningPatterns.LOADOUT_TEMPLATE.compiled().matcher(item.lore().get(i).strip());
+            if (!template.matches()) continue;
+            int after = i;
+            hoveredLines = numbered.getOrDefault(Integer.valueOf(template.group("number")), List.of()).stream().limit(8)
+                    .map(line -> new Tooltips.MenuLine(after, new TooltipLine("  " + line, TooltipLine.GREEN))).toList();
+            break;
+        }
+        return hoveredLines;
+    }
+
+    /** A page saved before the profile is known would land in the wrong one, so it waits for the next visit. */
+    private void learn(Menu menu) {
+        if (profile == null) return;
+        TuningReading.loadout(menu).ifPresent(template -> {
+            if (template.getValue().equals(numbered.put(template.getKey(), template.getValue()))) return;
+            hovered = null;
+            tracker.setLabel("templates", String.join(";", numbered.entrySet().stream()
+                    .map(entry -> entry.getKey() + "=" + String.join("|", entry.getValue())).toList()));
+        });
+    }
+
+    private void recall(String saved) {
+        numbered.clear();
+        hovered = null;
+        for (String entry : saved.split(";")) {
+            int cut = entry.indexOf('=');
+            if (cut < 1 || cut > 2 || !entry.substring(0, cut).chars().allMatch(c -> c >= '0' && c <= '9')) continue;
+            numbered.put(Integer.valueOf(entry.substring(0, cut)), List.of(entry.substring(cut + 1).split("\\|")));
+        }
     }
 
     static Element content(ValueReader values) {
@@ -165,6 +209,7 @@ public final class TuningOverview implements Feature {
         comparedStats = false;
         comparedTemplates = false;
         var prior = book;
+        recall(id == null ? "" : tracker.label("templates").orElse(""));
         book = id == null ? new TuningBook() : TuningBook.decode(tracker.label("book").orElse(""));
         if (id != null && !pending.isEmpty()) {
             // A summary seen before identification must not erase the profile's precise split.
@@ -191,6 +236,7 @@ public final class TuningOverview implements Feature {
         current = menu;
         var reading = TuningReading.read(menu).orElse(null);
         if (reading == null) {
+            learn(menu);
             removeDisplays();
             return;
         }

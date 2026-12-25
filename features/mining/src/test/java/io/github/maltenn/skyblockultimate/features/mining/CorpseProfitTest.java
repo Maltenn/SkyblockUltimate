@@ -272,4 +272,28 @@ class CorpseProfitTest {
         assertEquals(0, tracker.total("key_cost.umber"));
         assertEquals(100L * Math.round(tracker.total("corpses.umber")), Math.round(tracker.total("coins")));
     }
+
+    @Test
+    void corpsesKeepTheirOddsAndTheLastTen() {
+        var commands = replay.services().modCommands();
+        assertEquals("No corpse looted yet on this profile", commands.run("corpses").text());
+        for (int i = 0; i < 12; i++) {
+            chat("  UMBER CORPSE LOOT! ");
+            if (i == 3) chat("    Umber Plate x2");
+            chat("    Glacite Jewel");
+            chat(END);
+        }
+        chat("  LAPIS CORPSE LOOT! ");
+        chat("    Glacite Jewel");
+        chat(END);
+        assertEquals("Lapis \u00d71 \u00b7 avg +0\nUmber \u00d712 \u00b7 avg -500",
+                commands.run("corpses").text().replace("avg 0", "avg +0"));
+        assertEquals("Umber \u00d712 \u00b7 avg -500\nUmber Plate \u00d72 \u00b7 1 in 12\nGlacite Jewel \u00d712 \u00b7 every time",
+                commands.run("corpses umber").text());
+        assertEquals(10, commands.run("corpses last").text().lines().count());
+        assertTrue(commands.run("corpses last").text().startsWith("Lapis "));
+        assertTrue(commands.suggest("corpses u").contains("corpses umber"));
+        assertEquals("Use /sbu corpses [lapis|umber|tungsten|vanguard|last]", commands.run("corpses nope").text());
+        replay.warp("mini9", MiningTab.DWARVEN_MINES, "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
+    }
 }

@@ -53,6 +53,20 @@ public final class HiddenChat {
         return 1;
     }
 
+    /** The newest hidden lines with this in them, or in the name of their kind. */
+    public static int find(HiddenLines hidden, String words, Consumer<Component> reply) {
+        String part = words.strip().toLowerCase(Locale.ROOT);
+        var found = hidden.entries().stream().filter(entry -> entry.text().toLowerCase(Locale.ROOT).contains(part)
+                || entry.kind().filter(kind -> kind.name().toLowerCase(Locale.ROOT).contains(part)).isPresent())
+                .limit(SHOWN).toList();
+        if (found.isEmpty()) {
+            reply.accept(Component.literal("[SBU] Nothing hidden with that in it"));
+            return 0;
+        }
+        for (var entry : found.reversed()) reply.accept(Component.literal("[SBU] " + entry.text().strip()));
+        return 1;
+    }
+
     /** Shows the named kind from now on. */
     public static int show(HiddenLines hidden, String name, Consumer<Component> reply) {
         for (Group group : hidden.groups()) {

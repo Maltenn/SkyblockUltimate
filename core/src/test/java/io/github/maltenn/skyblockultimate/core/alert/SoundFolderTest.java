@@ -14,7 +14,7 @@ class SoundFolderTest {
         var folder = new SoundFolder(root, Runnable::run);
         assertTrue(folder.scan().readable());
         Path dir = folder.directory;
-        for (String name : List.of("z.wav", "a b.ogg", "x.mp3", ".hidden.wav", "a..b.wav", "bare")) {
+        for (String name : List.of("z.wav", "a b.ogg", "x.mp3", "x.flac", ".hidden.wav", "a..b.wav", "bare")) {
             Files.createFile(dir.resolve(name));
         }
         Files.createDirectory(dir.resolve("folder.ogg"));
@@ -27,10 +27,10 @@ class SoundFolderTest {
             // Windows can require elevated privileges for symlinks.
         }
         var scan = folder.scan();
-        assertEquals(List.of("a b.ogg", "z.wav"), scan.files());
+        assertEquals(List.of("a b.ogg", "x.mp3", "z.wav"), scan.files());
         assertEquals(skipped, scan.skipped().size());
         for (int i = 0; i < 200; i++) Files.createFile(dir.resolve(i + ".wav"));
         assertEquals(200, folder.scan().files().size());
-        assertEquals(skipped + 2, folder.scan().skipped().size());
+        assertEquals(skipped + 3, folder.scan().skipped().size());
     }
 }

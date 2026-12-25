@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -88,6 +89,10 @@ public final class SackWatch implements Feature {
     private Values values;
     private final Map<String, Notice> pending = new LinkedHashMap<>();
     private boolean scheduled;
+    private final HandInserts hand = new HandInserts();
+    /** Summaries that came while a sack was open: what the player put in is known once it closes. */
+    private record Held(List<Gain> rows, boolean uncertain) {}
+    private final List<Held> held = new ArrayList<>();
     private final List<SackMessage.Early> early = new ArrayList<>();
 
     @Override
@@ -132,7 +137,17 @@ public final class SackWatch implements Feature {
         }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUMMARY, m -> summary = m));
         context.on(ChatReceived.class, this::receive);
-        context.on(MenuChanged.class, e -> e.menu().ifPresent(this::menu));
+        context.on(MenuChanged.class, e -> e.menu().ifPresentOrElse(menu -> {
+            hand.opened(sack(menu));
+            menu(menu);
+        }, () -> {
+            // The inventory is compared one tick after the screen is gone.
+            if (hand.closed()) scheduler.after(2, () -> {
+                hand.settle();
+                release();
+            });
+        }));
+        context.on(InventoryShifted.class, e -> hand.shifted(e.net(), clock.millis()));
         scheduler.every(20, () -> {
             if (profile == null || list.entries().isEmpty()) return;
             long now = clock.millis();
@@ -189,6 +204,8 @@ public final class SackWatch implements Feature {
         moved();
         mirror = new SackBook();
         pending.clear();
+        held.clear();
+        hand.clear();
         last.clear();
         publish();
     }
@@ -249,13 +266,29 @@ public final class SackWatch implements Feature {
         var message = SackMessage.parse(match, hover, prices, "market");
         mirror.apply(message, now);
         var rows = message.rows().stream().map(r -> reading(r.name(), r.id(), r.delta())).toList();
-        var result = kept.watches.onSummary(rows, now, options,
-                hover.isEmpty() || message.moreAdded() > 0 || message.moreRemoved() > 0);
+        held.add(new Held(rows, hover.isEmpty() || message.moreAdded() > 0 || message.moreRemoved() > 0));
+        if (!hand.busy()) release();
+    }
+
+    private static boolean sack(Menu menu) {
+        return menu.title().equals("Sacks") || menu.title().equals("Sack of Sacks")
+                || SackContentPatterns.SACK.compiled().matcher(menu.title()).matches();
+    }
+
+    private void release() {
+        if (hand.busy()) return;
+        var ready = List.copyOf(held);
+        held.clear();
+        ready.forEach(this::count);
+    }
+
+    private void count(Held summary) {
+        var result = kept.watches.onSummary(summary.rows(), clock.millis(), options, summary.uncertain(), hand);
         if (result.uncertain()) kept.missed++;
         publish();
         for (var change : result.gains()) {
             Gain g = change.item();
-            triggers.fire(Id.of(ID + "_gain"), Map.of("item", g.name(), "item_id", g.id(), "delta", g.delta(),
+            if (g.delta() > 0) triggers.fire(Id.of(ID + "_gain"), Map.of("item", g.name(), "item_id", g.id(), "delta", g.delta(),
                     "session", change.session(), "stored", g.stored(), "certain", g.certain()));
             if (change.step() > 0) triggers.fire(Id.of(ID + "_every"), Map.of("item", g.name(), "item_id", g.id(),
                     "step", change.step(), "session", change.session()));

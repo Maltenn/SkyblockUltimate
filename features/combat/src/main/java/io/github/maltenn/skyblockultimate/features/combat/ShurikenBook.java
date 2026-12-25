@@ -28,6 +28,8 @@ final class ShurikenBook {
         }
     }
 
+    static final String APPLIED = "✯";
+
     record Result(List<Shape.Label> labels, Optional<Boolean> nearest, List<String> applied) {}
 
     private static final class Seen {
@@ -81,7 +83,7 @@ final class ShurikenBook {
             if (distance > options.range || labels.size() >= 12) continue;
             if (state.tagged) {
                 if (options.tagged && (listed || held || carried == 0)) {
-                    labels.add(new Shape.Label(position(mob, player), "✯", options.green, false, false));
+                    labels.add(new Shape.Label(position(mob, player), APPLIED, options.green, false, false));
                 }
             } else if (options.missing && listed && carried > 0 && now - state.first >= 1000
                     && (mob.spawnedBy().isEmpty() || mob.ownedByPlayer())) {

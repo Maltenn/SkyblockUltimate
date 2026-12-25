@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -72,6 +73,7 @@ public final class Superpairs implements Feature {
     private Triggers triggers;
     private PairHistory history;
     private PairBoard board;
+    private PairWorth worth;
     private Map<Integer, SlotDecoration> decorations = Map.of();
     private final Set<Integer> powerups = new HashSet<>();
     private Card announced;
@@ -84,6 +86,7 @@ public final class Superpairs implements Feature {
         game = context.service(SkyblockState.class);
         overlays = context.service(SlotOverlays.class);
         triggers = context.service(Triggers.class);
+        worth = new PairWorth(context.service(Prices.class));
         var tracker = context.service(Trackers.class).tracker(owner);
         history = new PairHistory(new PairHistory.Store() {
             public void add(String key, long amount) { tracker.add(key, amount); }
@@ -188,7 +191,7 @@ public final class Superpairs implements Feature {
 
     private void refresh() {
         decorations = PairMarks.marks(board, new PairMarks.Options(settings.get(MARKS), settings.get(LETTERS),
-                settings.get(MATCH_HINT), settings.get(DIM_COLLECTED)));
+                settings.get(MATCH_HINT), settings.get(DIM_COLLECTED)), worth);
         var remembered = new HashMap<Integer, Optional<MenuItem>>();
         if (settings.get(ITEMS)) {
             for (Card card : board.cards()) {
@@ -219,11 +222,11 @@ public final class Superpairs implements Feature {
         if (board == null) return;
         if (settings.get(PANEL)) {
             panel = panels.add(owner, contents -> contents.menu().filter(this::active).isPresent()
-                    ? PairCard.panel(board, settings.get(ADVICE)) : Element.EMPTY);
+                    ? PairCard.panel(board, settings.get(ADVICE), worth) : Element.EMPTY);
         }
         if (settings.get(HOVER)) {
             hover = panels.addHover(owner, (menu, item, shift) -> active(menu)
-                    ? PairHover.panel(board, item.slot()) : Element.EMPTY);
+                    ? PairHover.panel(board, item.slot(), worth) : Element.EMPTY);
         }
     }
 

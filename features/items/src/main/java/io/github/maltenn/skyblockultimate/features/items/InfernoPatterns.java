@@ -9,6 +9,8 @@ final class InfernoPatterns {
     static final TextPattern EMPTY = TextPattern.of("chat.items.eyedrops_empty",
             "You applied the eyedrops on the minion and ran out!",
             "You applied the eyedrops on the minion and ran out!");
+    /** The line every minion fuel starts with. Source: NotEnoughUpdates-REPO items (COAL, CATALYST, PLASMA_BUCKET); OBSERVED */
+    static final TextPattern ANY_FUEL = TextPattern.of("lore.items.minion_fuel", "Minion Fuel", "Minion Fuel");
     /** The name all fifteen fuels share. Source: Skysoft items.json; OBSERVED */
     static final TextPattern FUEL = TextPattern.of("menu.minion.inferno_fuel",
             "Inferno Minion Fuel", "Inferno Minion Fuel");

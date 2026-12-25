@@ -74,7 +74,7 @@ public final class ProfileViewer implements Feature {
         var reads = new ArrayList<Read>();
         for (String name : names) reads.add(new Read(name, Id.of(name), false));
         for (String name : List.of("items.storage_stock", "items.storage_base_value", "items.museum_value",
-                "wardrobe.slot")) reads.add(new Read(name, Id.of(name), true));
+                "wardrobe.slot", "items.essence_owned", "foraging.box_value")) reads.add(new Read(name, Id.of(name), true));
         return List.copyOf(reads);
     }
 

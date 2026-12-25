@@ -146,6 +146,7 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         Key key = HudEditorScreen.key(event);
+        if (event.repeat() && root.heldPress(key)) return true;
         if (root.key(new KeyEvent(key, HudEditorScreen.modifiers(event)))) return true;
         if (key == Key.ESCAPE) {
             onClose();

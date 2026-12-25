@@ -414,4 +414,28 @@ class WormholesTest {
     private void at(Vec3 feet) {
         game.accept(new Facts.Entities("Me", feet.x(), feet.y(), feet.z(), List.of()));
     }
+
+    private SeenEntity arrow(double x, double z) {
+        return new SeenEntity(70, SeenEntity.ARROW, "text", 0, 65, 0, 0, 0, null, null, x, z);
+    }
+
+    @Test
+    void frogglesArrowLeadsToTheOpenWormholeItPointsAt() {
+        var distance = ValueKey.of("fishing.wormhole_froggles_distance", Long.class);
+        hand.set(ROD);
+        spot(30);
+        scan(arrow(0, 1));
+        long shapes = shapes().size();
+        scan(arrow(1, 0));
+        assertEquals(30L, values.get(distance).orElseThrow());
+        assertEquals(shapes + 2, shapes().size());
+        game.kernel().settings().set(FROGGLES, false);
+        scan(arrow(1, 0));
+        assertTrue(values.get(distance).isEmpty());
+        game.kernel().settings().set(FROGGLES, true);
+        scan(arrow(1, 0));
+        assertTrue(values.get(distance).isPresent());
+        warp("lotus_atoll", 1);
+        assertTrue(values.get(distance).isEmpty());
+    }
 }

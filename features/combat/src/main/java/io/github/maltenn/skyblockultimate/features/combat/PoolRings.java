@@ -49,7 +49,7 @@ final class PoolRings {
     private Subscription watch;
     private String pet;
     private int normal, low;
-    private boolean labelled;
+    private boolean labelled, line;
     private long previousCount;
     private double previousDistance;
     private boolean previousInside;
@@ -175,8 +175,10 @@ final class PoolRings {
     }
 
     private void draw(Vec3 feet, boolean label) {
-        boolean changed = labelled != label;
+        boolean lead = label && settings.get(POOL_LINE);
+        boolean changed = labelled != label || line != lead;
         labelled = label;
+        line = lead;
         for (int i = 0; i < drawn.length; i++) {
             var pool = i < nearby.size() ? nearby.get(i) : null;
             Vec3 centre = pool == null ? null : pool.centre;
@@ -192,6 +194,7 @@ final class PoolRings {
             picture.addAll(ring.lines(drawn[i], colors[i]));
         }
         if (label) picture.add(new Shape.Label(drawn[0].add(0, 1.5, 0), "Heal", low, false, false));
+        if (lead) picture.add(new Shape.Lead(drawn[0].add(0, .1, 0), low));
         shapes.set(picture);
     }
 }

@@ -47,7 +47,7 @@ public final class RiftCreatures implements Feature {
     public static final Setting<String> LARVA_TEXTURES = Setting.text(PREFIX + "larva_textures",
             "4ceb0ed8fc2272b3d3d820676d52a38e7b2e8da8c687a233e0dabaa16c0e96df");
     public static final Setting<String> ODONATA_TEXTURES = Setting.text(PREFIX + "odonata_textures",
-            "9fd806defdfdf59b1f2609c8ee364666de66127a623415b5430c9358c601ef7c");
+            RiftSkins.ODONATA);
 
     static final ValueKey<Long> LARVAS = ValueKey.of("world.larvas_near", Long.class);
     static final ValueKey<Long> ODONATAS = ValueKey.of("world.odonatas_near", Long.class);

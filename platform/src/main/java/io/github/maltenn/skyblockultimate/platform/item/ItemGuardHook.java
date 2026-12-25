@@ -18,12 +18,15 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
@@ -46,6 +49,8 @@ public final class ItemGuardHook {
     private static boolean useHook;
     private static final UsePress PRESS = new UsePress();
     private static boolean stoppedDrop;
+    /** This press already put something into a frame. */
+    private static boolean framed;
 
     private ItemGuardHook() {
     }
@@ -65,6 +70,9 @@ public final class ItemGuardHook {
                     mayUse(player, hand, false) ? InteractionResult.PASS : InteractionResult.FAIL);
             UseBlockCallback.EVENT.register(phase, (player, level, hand, hit) ->
                     mayUse(player, hand, true) ? InteractionResult.PASS : InteractionResult.FAIL);
+            UseEntityCallback.EVENT.addPhaseOrdering(phase, Event.DEFAULT_PHASE);
+            UseEntityCallback.EVENT.register(phase, (player, level, hand, entity, hit) ->
+                    mayFrame(player, hand, entity) ? InteractionResult.PASS : InteractionResult.FAIL);
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (stoppedDrop) {
                     try {
@@ -79,6 +87,7 @@ public final class ItemGuardHook {
                 }
                 if (!client.options.keyUse.isDown()) {
                     PRESS.released();
+                    framed = false;
                 }
             });
             useHook = true;
@@ -104,6 +113,21 @@ public final class ItemGuardHook {
             BooleanSupplier ask = () -> allowed(stack, Action.USE);
             return block ? PRESS.block(player.tickCount, hand.ordinal(), ask)
                     : PRESS.item(player.tickCount, hand.ordinal(), ask);
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            return failOpen(e);
+        }
+    }
+
+    /** An empty item frame takes the held item. One press can ask twice, so its answer holds until the key is up. */
+    public static boolean mayFrame(Player player, InteractionHand hand, Entity entity) {
+        try {
+            if (!useHook || framed || !(entity instanceof ItemFrame frame) || !frame.getItem().isEmpty()
+                    || !active() || player != Minecraft.getInstance().player) return true;
+            ItemStack stack = player.getItemInHand(hand);
+            if (stack.isEmpty()) return true;
+            int slot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : ItemGuard.NO_SLOT;
+            framed = PRESS.block(player.tickCount, hand.ordinal(), () -> allowed(stack, Action.FRAME, slot));
+            return framed;
         } catch (RuntimeException | LinkageError | AssertionError e) {
             return failOpen(e);
         }
@@ -166,6 +190,26 @@ public final class ItemGuardHook {
             return show(guard.checkAll(gathered, Action.MOVE), Action.MOVE);
         }
         return true;
+    }
+
+    /** The player's own key press. A close by the server never comes here. */
+    public static boolean mayClose(AbstractContainerScreen<?> screen) {
+        try {
+            var player = Minecraft.getInstance().player;
+            if (player == null || !active() || screen.getMenu() == player.inventoryMenu) return true;
+            List<Slotted> items = new ArrayList<>();
+            for (Slot cell : screen.getMenu().slots) {
+                if (cell.container == player.getInventory() || !cell.hasItem()) continue;
+                ItemStack stack = cell.getItem();
+                items.add(new Slotted(bridge.read(stack).orElseGet(() -> {
+                    var plain = ItemBridge.plain(stack);
+                    return GuardMenus.iconItem(new GuardMenus.Icon(plain.name(), plain.lore()), stack.getCount());
+                }), ItemGuard.NO_SLOT));
+            }
+            return show(guard.checkAll(items, Action.CLOSE), Action.CLOSE);
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            return failOpen(e);
+        }
     }
 
     public static boolean mayContainerInput(Player player, int slot, ContainerInput input) {
@@ -305,11 +349,13 @@ public final class ItemGuardHook {
         String others = warning.protectedStacks() > 1 ? " and " + (warning.protectedStacks() - 1) + " more" : "";
         String repeat = switch (action) {
             case DROP -> "Drop";
-            case USE -> "Right-click";
+            case USE, FRAME -> "Right-click";
+            case CLOSE -> "Close";
             case MOVE, SELL, SALVAGE, TRADE, CRAFT, MENU -> "Click";
         };
         String verb = action == Action.MENU ? "click it"
-                : action == Action.USE ? "use it" : action.name().toLowerCase(Locale.ROOT);
+                : action == Action.USE ? "use it" : action == Action.FRAME ? "hang it up"
+                : action == Action.CLOSE ? "leave it" : action.name().toLowerCase(Locale.ROOT);
         tell.accept("Kept " + warning.item().name() + others + ": " + warning.reason() + ". " + repeat
                 + " again within " + ItemGuard.CONFIRM_SECONDS + "s to " + verb + ".");
         return false;

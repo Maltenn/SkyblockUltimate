@@ -67,7 +67,7 @@ final class TuningCard {
         });
         if (!book.loads.isEmpty()) rows.add(Ui.row("Templates", Integer.toString(book.loads.size())));
         if (free != null && free > 0) rows.add(Ui.hint("Click a stat to spend · sneak adds 10"));
-        else next.ifPresent(mp -> rows.add(Ui.hint("Next point in " + mp + " Accessory Power")));
+        else next.ifPresent(ap -> rows.add(Ui.hint("Next point in " + ap + " Accessory Power")));
         return Ui.card(header(values), rows);
     }
 

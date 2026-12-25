@@ -36,7 +36,8 @@ final class StorageCard {
         Element header = Ui.header(icon, id.label(), Ui.chip(age(elapsed), tone));
         List<Element> body = new ArrayList<>();
         body.add(grid(page));
-        body.add(Ui.row("Free", page.free() + "/" + page.size()));
+        body.add(page.counted() ? Ui.row("Free", page.free() + "/" + page.size())
+                : Ui.row("Items", Integer.toString(page.used())));
         if (showValue) {
             var value = page.value(prices);
             body.add(Ui.row(npc ? "NPC value" : "Without upgrades",

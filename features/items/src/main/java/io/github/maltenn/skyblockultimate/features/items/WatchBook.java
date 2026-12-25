@@ -98,6 +98,11 @@ final class WatchBook {
 
     // All rows carry the final mirror reading. Net them before counting any positive movement.
     Outcome onSummary(List<Gain> rows, long now, Options settings, boolean uncertain) {
+        return onSummary(rows, now, settings, uncertain, new HandInserts());
+    }
+
+    /** What the player put in counts towards the stored total, not as a gain. */
+    Outcome onSummary(List<Gain> rows, long now, Options settings, boolean uncertain, HandInserts hand) {
         options = settings;
         var changes = new ArrayList<Change>();
         var notices = new ArrayList<Notice>();
@@ -120,20 +125,22 @@ final class WatchBook {
             account.item = item;
         }
         for (var a : accounts.values()) {
-            Gain item = a.item;
-            long delta = Math.max(0, item.delta);
+            long stored = Math.max(0, a.item.delta);
+            long delta = stored - (stored > 0 ? hand.take(a.item.id, stored, now) : 0);
+            Gain item = stored == delta ? a.item
+                    : new Gain(a.item.name, a.item.id, delta, a.item.stored, a.item.prefix);
             long multiple = 0, goal = 0;
             boolean held = a.held > 0;
-            if (delta > 0) {
+            if (stored > 0) {
                 long previous = a.session;
                 a.session += delta;
-                if (active) a.history.addLast(new Sample(now, delta));
+                if (active && delta > 0) a.history.addLast(new Sample(now, delta));
                 if (!a.watch.quiet()) a.held += delta;
                 // Derive both edges from the previous totals, including menu corrections.
                 long step = a.watch.every().orElse(0);
                 if (step > 0 && a.session / step > previous / step) multiple = a.session / step * step;
                 long target = a.watch.total().orElse(0);
-                if (target > 0 && item.stored >= target && item.stored - delta < target) goal = target;
+                if (target > 0 && item.stored >= target && item.stored - stored < target) goal = target;
                 changes.add(new Change(item, a.session, multiple > 0 ? step : 0, goal));
             }
             long plain = 0;
@@ -145,7 +152,7 @@ final class WatchBook {
             if (plain > 0 || multiple > 0 || goal > 0) {
                 notices.add(new Notice(item, a.session, plain, held, multiple, goal, 0, 0));
             }
-            if (item.delta != 0) a.item = new Gain(item.name, item.id, 0, item.stored, item.prefix);
+            if (a.item.delta != 0) a.item = new Gain(item.name, item.id, 0, item.stored, item.prefix);
         }
         notices.addAll(tick(now));
         return new Outcome(changes, notices, uncertain);

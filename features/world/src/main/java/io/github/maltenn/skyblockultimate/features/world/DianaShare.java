@@ -42,6 +42,7 @@ import java.util.Set;
 @RegisterFeature(id = "world.diana_share", islands = {"hub"})
 public final class DianaShare implements Feature {
     private static final String PREFIX = "world.diana_share.";
+    static final Id CLEARED = Id.of("diana.share_cleared");
     public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
     public static final Setting<String> TOKEN = Setting.text(PREFIX + "token", "!inq");
     public static final Setting<Boolean> SHARE_OTHERS = Setting.toggle(PREFIX + "share_others", false).more();
@@ -268,15 +269,20 @@ public final class DianaShare implements Feature {
         return Optional.of(new Hint(label, Tone.SUCCESS, line));
     }
 
+    /** The rare mob a coordinate note names, or null. */
+    static RareKind kind(String note, Set<String> extras) {
+        var match = DianaSharePatterns.NOTE.compiled().matcher(note);
+        RareKind kind = match.matches() ? DianaSharePatterns.kind(match.group("kind"))
+                : RareKind.match(note, extras).orElse(null);
+        return kind == null && RareKind.OTHER_RARE.word.equalsIgnoreCase(note) ? RareKind.OTHER_RARE : kind;
+    }
+
     private void marker(Map<String, Object> fields) {
         if (!(fields.get("sender") instanceof String sender) || sender.isBlank()
                 || !(fields.get("channel") instanceof String channel) || !(fields.get("note") instanceof String note)
                 || !(fields.get("x") instanceof Number x) || !(fields.get("y") instanceof Number y)
                 || !(fields.get("z") instanceof Number z)) return;
-        var match = DianaSharePatterns.NOTE.compiled().matcher(note);
-        RareKind kind = match.matches() ? DianaSharePatterns.kind(match.group("kind"))
-                : RareKind.match(note, extras).orElse(null);
-        if (kind == null && RareKind.OTHER_RARE.word.equalsIgnoreCase(note)) kind = RareKind.OTHER_RARE;
+        RareKind kind = kind(note, extras);
         if (kind == null) return;
         Vec3 point = new Vec3(x.doubleValue(), y.doubleValue(), z.doubleValue());
         if (sender.equalsIgnoreCase(self)) {
@@ -298,8 +304,10 @@ public final class DianaShare implements Feature {
     }
 
     private void cleared(List<ShareBook.Removal> removals) {
-        for (var removal : removals) triggers.fire(Id.of("diana.share_cleared"), Map.of(
-                "kind", removal.report().kind().value, "sender", removal.report().sender(), "reason", removal.reason()));
+        for (var removal : removals) {
+            triggers.fire(CLEARED, Map.of("kind", removal.report().kind().value, "sender", removal.report().sender(),
+                    "reason", removal.reason()));
+        }
     }
 
     private static String shortName(RareKind kind) {

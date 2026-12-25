@@ -32,6 +32,7 @@ On by default on SkyBlock. Nothing changes until you add a rule. Try
 show a green Pear. “Red apples” stays as written. Use `/sbu replace where 1 chat,tooltip`
 to limit the first rule to those two places. See the [command guide](customization.md#text-replacements).
 `/sbu replace edit` opens the same rules in the [editor](ui-toolkit.md#editor-for-the-players-own-lists): add, change, order, switch off and delete.
+Give rules a **Group** there to keep them together under one heading, whose switch turns them all on or off.
 
 The first matching position wins, then the longest phrase there, then list order.
 Replacement text is never matched again. The start of a match supplies its colour,
@@ -66,7 +67,19 @@ Check **Screenshot clipboard** in `/sbu diagnostics` after using the key once. U
 the hook reports unavailable because it hasn't fired yet. Windows uses the game's JNA and a 32-bit
 bitmap. macOS uses the system AppleScript utility. Linux needs `/usr/bin/wl-copy` on Wayland
 or `/usr/bin/xclip` with a local X display. No AWT is started. Missing support leaves vanilla
-alone. The switch defaults to off. There is no gallery or editor.
+alone. The switch defaults to off.
+
+### Your screenshots (`/sbu screenshots`)
+
+Shows the game's `screenshots` folder, newest first, whether or not copying is on. Click **View** on
+the saved-picture line, or type `/sbu screenshots last`, to open the newest one large. The arrow
+keys and Newer or Older move on. Copy puts it on the clipboard, Delete asks once more, Folder opens it on
+your computer.
+
+**Edit** cuts the picture to an area or covers one, such as a name or your coins. A covered area is
+filled with one solid colour, so nothing can be read back. Undo with the button or Ctrl+Z. **Save copy**
+writes `<name>_edit.png` beside the original, which never changes. Pictures load on a background thread
+and nothing is uploaded.
 
 ## Profile viewer (`everyday.profile`, `/sbu pv`)
 
@@ -83,7 +96,8 @@ already belongs to inventory. All known sacks contribute even though only the to
 Skills combines Your Skills, tab and action bar readings with the current training rate.
 The average needs Farming, Mining, Combat, Foraging, Fishing, Enchanting, Alchemy, Taming,
 Carpentry and Hunting. Known fractional progress counts. Combat lists slayers and dungeon
-classes. Gear shows armor, equipment, held item and active pet. Wardrobe shares a page with
+classes. Items and pets show their own SkyBlock pictures, slayers and classes their usual icon and
+profiles your own head. Gear shows armor, equipment, held item and active pet. Wardrobe shares a page with
 accessories. Inventory keeps the hotbar at the bottom.
 
 Use `/sbu pv list` or select Profiles, then pick a profile. You can also type its name, for
@@ -114,8 +128,9 @@ and sellable portion. Nothing is uploaded or requested.
   names lack binding data, so their estimate falls under sellable.
   Unpriced items contribute no estimate. Upgrades enter only through the equipped
   wardrobe estimate when fewer than four armor pieces have prices.
-- Personal vault, minions and their storage, essence, quiver, fishing, potion and candy
-  bags, toolkits and Rift inventory remain uncounted.
+- The Personal Vault counts as a place of its own. The quiver and the fishing, bait and potion bags count once you
+  have opened them, essence from its balances, and the shards in your Hunting Box at what `/sbu` last valued it.
+- Placed minions and their storage, the candy bag, toolkits and Rift inventory remain uncounted.
 
 Search settings under `everyday.profile`. `networth` defaults on. `networth_price` defaults
 to `auto` (normal valuation). `instant_sell` tries Bazaar sell, BIN then NPC. `sell_order`
@@ -742,9 +757,12 @@ Rules can read `quiver.arrow_type`, `quiver.arrows`, `quiver.percent`, `quiver.a
 and `quiver.minutes_left`. The last two are absent without a measured rate.
 `everyday.quiver.warn_at` defaults to 200 arrows and `everyday.quiver.warn_minutes` to 5 minutes.
 Set either to zero to disable it. Reaching either limit warns once until a refill clears the
-limit. A `dungeon.run_finished` event repeats the reminder if still low. The `quiver.low` trigger
+limit. The end of a dungeon or Kuudra run repeats the reminder if still low. The `quiver.low` trigger
 provides `type`, `arrows` and `minutes_left` (−1 if unknown). Server warnings can still fire
 the rule once without a second title, even with both local limits off.
+
+While a bow is held the last hotbar slot shows arrows as a stack of 64 at most. `everyday.quiver.slot` (on)
+writes the whole quiver there, such as **1.9k**, in red from `warn_at` down.
 
 ## Accessory Power
 
@@ -765,8 +783,10 @@ the reading is old. Open Your Bags to refresh it. Power selection chat updates t
 
 Under `everyday.magical_power`, `stale_days` defaults to 7 (0 disables the age mark, maximum 60).
 `unassigned_alert` enables a title and a soft bell once per profile per session. `tooltip` shows
-accessory AP and potential recombination gain. Both switches start on. Hegemony doubles AP.
-Other items use their displayed rarity; Special and Very Special give none since patch 0.27.3 and show no line.
+accessory AP and potential recombination gain. Both switches start on. `slots` (off) writes the AP on each
+accessory in the Accessory Bag and the auction menus. Hegemony doubles AP, and an Abicase adds half your Abiphone
+contacts once you have opened the phone. Other items use their displayed rarity; Special and Very Special give none
+since patch 0.27.3 and show nothing.
 
 Values under `accessory.` include `magical_power`, `power`, `power_multiplier`, `mp_to_next_point`,
 `read_age_hours`, `tuning_points`, `tuning` (largest allocations first), `tuning_stale`,
@@ -810,7 +830,9 @@ estimate are excluded from learning.
 Under `everyday.bits`, set `warn_at` from 0 to 20,000 (default 500, zero disables the low
 warning). It resets above 150% of the limit. Empty resets on refill. The switches
 `empty_alert`, `drain_alert`, `no_cookie_alert` and `cookie_tooltip` default on. The tooltip
-projects the whole stack's pool change and extra buff days. Simultaneous warnings share one
+projects the whole stack's pool change and extra buff days. The line for an empty pool ends in **[Bazaar]**, which
+opens the Booster Cookie's page; the [Help key](#help-key) does the same. It is offered only while the Cookie Buff
+runs, because `/bz` needs it. Simultaneous warnings share one
 title and one sound. Drain and waiting warn once per profile per session.
 
 Rules can read `bits.available`, `bits.available_exact`, `bits.per_hour`, `bits.hours_left`,
@@ -835,9 +857,9 @@ Only the balance counts. A payout hidden until the next warp baseline gets no an
 
 ## Local time
 
-Add **Local time** in `/sbu hud` to see your PC clock in SkyBlock, even between events.
-Under `everyday.event_timers`, choose `local_format` (24h by default or 12h) and turn on
-`local_seconds` for seconds. The clock follows system time zone changes on its next tick.
+Add **Local time** in `/sbu hud` to see your PC clock, on SkyBlock, in the lobby and in any other world.
+Under `everyday.local_time`, choose `format` (24h by default or 12h) and turn on
+`seconds` for seconds. The clock follows system time zone changes on its next tick.
 
 ## Event timers and long events (#1341)
 
@@ -1140,6 +1162,17 @@ with a backup. Hypixel aliases share a file. Singleplayer worlds share one and R
 another. Each file is capped at 2 MiB across at most 16 scopes. Components over 32 KiB or
 unreadable after an update display as plain text.
 
+Press Ctrl+F in the open chat, or type `/sbu chat find <words>`, to search all of it, restored and
+folded lines included. A line is found when it holds every word, in any order; `from:name` keeps the
+lines of one player or NPC. The words found are coloured and underlined. While you search, the tab row
+picks whose chat to look in (All, Public, Party, Guild, Private, NPC, System), by click or with Tab.
+
+Click a line to go to it, or press Enter for the lowest one in view (scroll or use Up and Down). The whole
+chat returns with that line in the middle, marked for four seconds. When your tab does not show it, the
+chat moves to one that does, without sending `/chat`. Escape goes back to where you were. What you had
+typed before returns, and a search is never sent. Under streamer mode the lines found stay covered, and
+what is covered cannot be searched. Turn it off with `chat.history.search`.
+
 `/sbu chat history` shows how many messages are saved, their size and how many the chat shows. Add `clear` to erase
 the current file and backup without clearing live chat. A missing limit hook leaves vanilla's
 100 messages. If the chat view is unavailable, persistence stops. Check diagnostics for Chat history.
@@ -1246,6 +1279,11 @@ If the box refuses a result, the hint adds `· too long` and vanilla handles the
   `-2^2` gives −4 and `2^3^2` gives 512.
 - `50%` is 0.5. Try `5m - 10%` for 4,500,000 or `15% of 2m` for 300,000.
   `ans*2` doubles the last applied answer, even across chat and signs.
+- `purse` is the coins in your purse, so `purse/2` on a bid sign works. `sqrt`, `floor`, `ceil`, `round`,
+  `abs`, `log`, `ln`, `sin`, `cos` and `tan` (degrees) take brackets: `sqrt(16)`.
+- `/sbu calc 2.5m / 4` answers in chat, sends nothing and can sit on a command key.
+- `/gfs enchanted coal 3*64` offers `/gfs enchanted coal 192` on Enter. A second Enter sends it. This works for
+  `/gfs` and `/getfromsacks` only, rounds as on signs and leaves a line with a plain number alone.
 - Expressions allow 256 characters and 32 nested groups. Warnings give a reason and a
   zero-based position in the expression, excluding the chat prefix. A warning offers no edit.
 
@@ -1256,20 +1294,21 @@ the same `everyday.calculator.` prefix and take effect on the next edit.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `chat` | on | Show chat hints. Slash commands are always excluded. |
+| `chat` | on | Show chat hints. Slash commands are excluded. |
 | `chat_prefix` | `=` | One to three characters. Other lengths fall back to `=`. |
 | `chat_auto` | off | Also show valid math with a digit and an operator or suffix. Ignore errors in ordinary chat. |
 | `chat_replace` | `result` | Insert the plain result, the full `equation` with grouped digits, or choose `off` for preview only. |
 | `signs` | on | Offer edits on number signs. |
 | `sign_round` | `down` | Round the inserted amount `down`, to `nearest` or `up`. Results outside 0 through 999,999,999,999,999 have no edit. |
+| `commands` | on | Work out the amount at the end of `/gfs` and `/getfromsacks`. |
 | `short_form` | on | Add a compact figure for magnitudes of at least 10,000. |
 
 ### Values and rules
 
 `calculator.last` holds the numeric answer before display or sign rounding.
 `calculator.last_text` holds the equation, for example `2.5m/4 = 625,000`.
-Both clear on deactivation. The `calculator.applied` trigger carries `where` (`chat` or
-`sign`), `expression` as typed without the prefix, and numeric `result`. Previews alone
+Both clear on deactivation. The `calculator.applied` trigger carries `where` (`chat`,
+`sign` or `command`), `expression` as typed without the prefix, and numeric `result`. Previews alone
 do not update these. The feature infers acceptance when the next matching field text
 equals the offered edit, so pasting that exact text can also count.
 
@@ -1292,9 +1331,8 @@ each numeric sign already accepts `k` or `m`. Verify that Enter fills the sign w
 or closing it, that 15 digits fit, and that Enter on a chat expression replaces without
 sending. Check placement against the chat sheet and other mods' chat interfaces.
 
-Outside this release are `/sbu calc` and a hint health line in `/sbu status` (both need
-command changes), argument math in `/gfs`, `/bz` and other commands (completion changes),
-automatic edits on sign close, functions such as `sqrt` and `sin`, item prices, named
+Outside this release are a hint health line in `/sbu status`, argument math in commands other
+than `/gfs`, automatic edits on sign close, item prices, named
 memories, a history list and a HUD widget.
 
 ## Active effects (#283)
@@ -1379,8 +1417,10 @@ We assume lore includes visible reductions. A server correction with a known sta
 confirmed repeat in the final half-second can reveal a different duration. We learn differences
 greater than 10% from lore. An earlier repeat is ignored as potential spam, and a late reuse
 cannot distinguish cooldown from time spent waiting. Dungeon observations use separate
-`dungeon/` names so Mage reductions do not replace outside lore. We do not calculate Mage
-or Atomsplit reductions up front. Switching profiles clears timers and learned lengths.
+`dungeon/` names so Mage reductions do not replace outside lore. As the Mage of a dungeon run the
+timer starts shorter at once: 25 % plus half your class level, with the level part doubled for the only
+Mage (`dungeon.team_mage_reduction`, needs the Teammates feature). Wither Impact, Speed Boost and Soulcry keep
+their time. The server's own message still corrects it. We do not calculate Atomsplit reductions up front. Switching profiles clears timers and learned lengths.
 Leaving SkyBlock drops running timers.
 
 **Chicken Head.** `You laid an egg!` starts an `Egg` row of five seconds (the hat's lore) with
@@ -1450,13 +1490,23 @@ Existing settings carry over. Changes apply to the next line.
 | `heals` | Self heals and incoming heals | Any | No |
 | `teleport_pads` | Pad transfers and missing destinations | Any | Yes |
 | `show_off` | Public `/show` item and pet lines | Any | No |
+| `slayer_quests` | Quest started and complete, boss slain, level and mini-boss credit lines | Any | No |
+| `order_setup` | Bazaar orders set up or cancelled, the auction pickup hint | Any | No |
+| `gifts` | Gift rewards, North Stars, unique gifts, refunds and gifts meant for someone else | Any | No |
+| `npc_tips` | Jacob’s contest and accessory lines, Feast Chef Ted’s thanks | Any | No |
+| `blocked_actions` | Slow down, please wait, not in combat, not salvageable, no Pests | Any | No |
+| `snow_cannon` | Who mounted a Snow Cannon | Any | No |
+| `pickaxe_ability` | Pickaxe ability used, expired and available | Any | No |
+| `small_notices` | 0 coin interest, bait catches, Blessing drops, removed Power Orbs | Any | No |
+| `burrows` | Dug Griffin Burrows, finished chains, coins and Griffin Feathers, never a mob or a rare drop | Any | No |
+| `cheap_drops` | Rare drop and rare crop lines worth less than `cheap_drops_below` (10,000 coins) for the whole line | Any | No |
 | `guild_exp` | Guild and event EXP | Any | Yes |
 | `sky_mall` | Daily buff and message settings hint | Any, see `keep_useful` | No |
 | `announcements` | Fire Sale, store and rank promotions | Any | Yes |
 | `watchdog` | Announcement frame, ban totals and warning | Any | Yes |
 | `deaths` | Other players’ deaths, never your own | Outside `dungeon` | No |
-| `dungeon_class` | Solo class bonus and milestones | `dungeon` only | Yes |
-| `dungeon_noise` | Locked or searched chests, idle levers and stones, Fairy revive stones | `dungeon` only | No |
+| `dungeon_class` | Solo class bonus, class stats and milestones | `dungeon` only | Yes |
+| `dungeon_noise` | Locked or searched chests, idle levers and stones, blocked digging, Fairy revive stones | `dungeon` only | No |
 | `achievements` | Achievement unlocks and rewards | Any | No |
 | `blank_lines` | Whitespace and separators of at least ten `▬`, `-` or `=` characters | Any | No |
 | `ads` | Other players' public messages containing advertising keywords | Any | No |
@@ -1478,6 +1528,12 @@ Existing settings carry over. Changes apply to the next line.
 | `network` | Hypixel tournaments, tipped players, Generosity | Any | No |
 | `reminders` | Unclaimed season rewards with the NPC to visit, Legacy Items. Each shows once per game start | Any | No |
 | `visitors` | Visitor arrivals, and what a waiting visitor says | Garden | No |
+
+`cheap_drops` asks the price your profile uses, so Ironman, Stranded and Bingo compare NPC prices. A drop without a
+known price stays, and so does every pet. SkyHanni hides a fixed list instead.
+
+**Read hidden lines again:** `/sbu chat hidden` lists the kinds, `/sbu chat hidden find <words>` looks through the
+lines of this session. Nothing is saved to disk.
 
 The Hub spade switch takes priority over cooldowns for the shared blocked path warning.
 The first active whole-line match wins. An unknown island permits the deaths filter and
@@ -1520,14 +1576,12 @@ also includes hides by other filters.
 Turn on `everyday.chat_filter.hud` (default off) for a small card above the chat channel.
 It shows the total and last category when the count changes and fades after idle time.
 
-Outside #339 are action-bar delivery (needs an API decision), a recent-history screen or
-`/sbu chat hidden` command (needs platform work), Crystal Nucleus compaction,
-Diana spade and burrow filters, rare crops, Mimic and Dungeon Breaker filters, and a broad
-drop list that could hide valuable loot.
+Not hidden: a slayer quest call (`RING...`), because the same line announces an Abiphone call.
+Crystal Nucleus lines are folded by [Compact chat](#reward-summaries) and Arachne's by the Arachne helper.
 
 ### Destinations (#366)
 
-Under `/sbu settings chat`, each of the 40 switches has a matching
+Under `/sbu settings chat`, each of the 42 switches has a matching
 `everyday.chat_filter.route_<id>` choice. The switch, quiet preset and island determine
 which lines match. A destination alone never enables a category. Player rules that hide
 or replace a line take priority. All features and rules still receive the original chat.
@@ -1552,8 +1606,7 @@ After four new cards in a second, up to ten wait for space. A full queue drops i
 
 [Rules](customization.md#rules) can use `bar` or `toast` with optional `hide`.
 This release leaves out vanilla overlay delivery, item icons, a dedicated slide animation,
-custom rule durations or toast headings, a graphical rule editor, separate chat tabs and
-a recent hidden-lines view. Routing adds no text patterns.
+custom rule durations or toast headings, and separate chat tabs. Routing adds no text patterns.
 
 ### Not verified yet
 
@@ -2108,8 +2161,10 @@ Shards that go straight into the Hunting Box count as pickups through the shard 
 to be on. One that also shows in the inventory within two seconds counts once, and shards you send to the box are not
 losses. Fusions are left out.
 
-Outside #358 are purse changes (CoinTracker handles coins),
-individual pickups during screens, draggable columns and merging with `items.sack_changes`.
+`coins` (on) adds one row for coins from mobs, which leaves out what a menu paid. Coins count toward the session at once,
+but they only join a list that items have opened, so a purse that ticks up all the time does not keep the card on screen.
+
+Outside #358 are individual pickups during screens, draggable columns and merging with `items.sack_changes`.
 
 ### Not verified yet
 
@@ -2122,20 +2177,29 @@ resolution through `idForName`.
 
 ## My profit
 
-Use `/sbu profit new Gems`, then `/sbu profit add Gems Coal` or `/sbu profit add Gems held`.
-The first item saves the draft. Names may include spaces and run to 32 characters. Keep up to
-10 lists with 1–60 price keys each. Type two letters of an item name for up to 20 suggestions.
-Add **My profit** in `/sbu hud`. It starts hidden, follows the most recent gain in a matching
-list and goes quiet after three minutes. Click to cycle lists with results. Hold the details
-key for counts, values, active time and items without a price.
+`/sbu profit edit` opens every list on one screen. **New** asks for a list and an item (a name, an id
+or `held`). A new list name starts a list. The heading of a list switches it off and on. Its
+**Options** hold the name, the price, where it counts (anywhere, this island, this area), **Mob coins**
+and the costs of this session. Each item has its own price and the count of this session, both to
+correct by hand. Then add **My profit** in `/sbu hud`. It starts hidden, follows the most recent gain in a
+matching list and goes quiet after three minutes. Click to cycle lists with results. Hold the
+details key for counts, values, active time and items without a price.
+
+Keep up to 10 lists with up to 60 items each. Names may include spaces and run to 32 characters.
+Every step also works as a command:
 
 | After `/sbu profit` | Effect |
 | --- | --- |
+| `edit` | All lists on one screen |
+| `period today` | The card adds up `session`, `today`, `week`, `month` or `all` |
+| `new Gems`, `add Gems Coal`, `add Gems held` | Start a list. The first item saves it |
 | `list` | Show names, widget ids, price choices, items and how many saved lists cannot be read. The same as no word |
-| `add Gems <name or id>`, `drop Gems <item>` | Edit the list. Use delete for its last item |
+| `drop Gems <item>` | Take an item out. Use delete for the last one |
 | `here Gems`, `anywhere Gems` | Add this island and current area, or remove all place limits |
 | `price Gems offer`, `price Gems Coal 12.5` | Revalue all counts, for the list or one item |
-| `reset Gems` | Start a fresh session on this profile and keep lifetime counts |
+| `coins Gems` | Also count coins from mobs and bounties, or stop |
+| `cost Gems 250000`, `count Gems Coal 640` | Set what you spent, or correct a count, for this session |
+| `reset Gems` | Start a fresh session on this profile. The day, week, month and lifetime stay |
 | `copy Gems`, `paste` | Copy a local `sbu-profit1:` Base64 JSON code or import under a free name. Limit 16 KiB, configuration only, never executed or sent |
 | `delete Gems` | Repeat within ten seconds. Clears this profile's totals and retires the id |
 
@@ -2144,8 +2208,17 @@ All values are **before tax**. `sell` uses instant Bazaar sell, `offer` the lowe
 profile valuation (NPC on Ironman). A missing source falls back to that valuation with a
 `~` on the item. "No price" and the count without a price say what the sum leaves out.
 
+**Periods.** Today, this week (from Monday) and this month begin on your computer's clock and are
+counted all the time, whichever the card shows. They keep what the totals were when the period began, so
+they survive restarts and start from now for lists that are older. The hourly rate uses the active time of
+the same period. All time has no rate.
+
+**Mob coins** counts each rise of the purse in the list's places. A rise while a menu is open, or within
+three seconds of one, is a sale and does not count. Losses do not count either.
+
 `everyday.custom_profit.trackers` is a strict JSON list. For example, this tracks two items
 on all of the Dwarven Mines and in one Hub area. Live mode `mining_3` maps to `dwarven_mines`.
+`"coins":true` adds mob coins and `"off":true` switches a list off. Both may be left out.
 The command also keeps deleted ids as `{"retired":"gems"}` entries. Leave those in place.
 
 ```json
@@ -2157,17 +2230,21 @@ can correct them elsewhere. Menu buys never contribute. A delayed sack report us
 time window, including time before travel. Unreadable or abbreviated reports mark the session
 **at least**. If you list the compacted product, raw counts consumed in the conversion come
 out of the session, down to zero. With only raw listed, you keep the raw gains.
+A Supercraft is not a find: what it made and used up is taken out of the sack reports of the next
+minute.
 
-`everyday.custom_profit.period` chooses what the card, the hourly rate and the `profit.<id>.*` values count: this session
-(default), today, this week, month or mayor, or all time (no rate, as its time was never measured).
+Shards that go straight to the Hunting Box count from the chat line that names them, once. Moving shards between
+inventory, Bazaar and box counts nothing.
 
-**Follow-up for the manager.** Add a settings editor, purse gains (mob coins and bounties),
-manual costs and count edits, direct Hunting Box deposits, chat-only
-drops and Supercraft reconciliation. A Supercraft into sacks may currently count as a gain.
+`everyday.custom_profit.period` chooses what the card adds up: this session (default), today, this week, month or mayor,
+or all time (no rate, as its time was never measured).
+
+**Not done yet.** A drop that lands neither in the inventory, the sacks nor the Hunting Box.
 
 **Live checks pending.** Track one ore, mine for two minutes and compare after the sack message.
-Record a warp, a personal compactor and one Supercraft. Check the delay across travel, whether
-loss and product arrive on the same tick and whether Supercraft appears in sack reports.
+Record a warp, a personal compactor and one Supercraft into the sacks. Check the delay across travel, whether
+loss and product arrive on the same tick and how a Supercraft appears in sack reports. Kill a few mobs
+with Mob coins on, then sell to an NPC: only the first may count.
 
 ## Skill goals
 
@@ -2525,12 +2602,18 @@ In `/sbu settings timers`, press `toggle` for the same single-click action,
 does not save a best.
 
 **Typed or on a key.** `/sbu timer` lists the three timers. `/sbu timer 4m` starts the first free
-countdown, and `start`, `pause`, `finish` and `reset` take a letter or the timer's own name:
+countdown, and `start`, `pause`, `lap`, `finish` and `reset` take a letter or the timer's own name:
 `/sbu timer start b 90s`, `/sbu timer pause gem run`. Lengths read `90s`, `4m`, `1h30m`, `4:00` or
 `1:02:03`. A length turns the slot into a countdown and stays its setting. `pause` also resumes.
 Leave the slot out when only one timer runs. Two running timers ask which one you mean, and a
 running countdown is never taken over unless you name it. Any of these can go on a command key,
 for example `/sbu key set 1 sbu timer pause a`.
+
+**Laps.** `/sbu timer lap` (or `split`) ends a lap of the running stopwatch, up to 99. One line gives its time
+and the difference to the fastest lap before it, the card keeps the newest three with the fastest in
+green, and after the run one chat line gives the fastest and the average. Hover it for every lap and its
+split. Set `lap_on` to a trigger to take laps by themselves, such as
+`dungeon.blood_spawned` for a split of the whole run. Laps survive a warp and clear with the next run.
 
 To time the blood room, set C's `start_on` to `dungeon.blood_spawned` and
 `stop_on` to `dungeon.blood_cleared`. To start B after another countdown,
@@ -2553,6 +2636,7 @@ Under `everyday.timers.a.`, `.b.` or `.c.` choose the following.
 | `name`, `mode` | Blank names use Timer A, B or C. A and C start as `stopwatch`, B as `countdown`. Changing mode resets the run. |
 | `seconds`, `warn_seconds`, `repeat` | Length is 1–86400 seconds, initially 60, from the next fresh start. Warning is 0–3600 seconds before zero, initially 0 (off). Repeat starts off. |
 | `best` | Choose `fastest` (default), `longest` or `off`. Stopwatch runs under one second never qualify. Bests are separate by profile, name and kind. Returning to an earlier name restores its best. |
+| `lap_on` | Enter a trigger ID that ends a lap of a running stopwatch. |
 | `start_on`, `stop_on` | Enter a trigger ID. Invalid names show a hint. A stop finishes a stopwatch or resets a countdown. |
 | `start_chat`, `stop_chat` | Match part of a chat line, ignoring case. Text shorter than three characters and lines starting with `[SBU]` are ignored. |
 | `restart` | Off by default. Turn on to let another matching start replace a running attempt. All four automatic inputs start blank. |
@@ -2578,6 +2662,7 @@ Every trigger carries `slot` and `name`. When present, `source` is `click`,
 | --- | --- |
 | `timers.started` | `mode`, `seconds` (length or 0), `resumed`, `source` |
 | `timers.paused`, `timers.reset` | `tenths`, `source` |
+| `timers.lap` | `lap` (its number), `tenths`, `total_tenths`, `best` (faster than every lap before it), `source` |
 | `timers.finished` | Stopwatch `tenths`, `best`, `previous_best_tenths` (−1 if absent), `source` |
 | `timers.warning` | `seconds_left` |
 | `timers.zero` | `seconds`, `repeat` |
@@ -2585,7 +2670,7 @@ Every trigger carries `slot` and `name`. When present, `source` is `click`,
 **Outside this release.** A chat-field hint via `TextInputs` would risk
 sending the text to the server on a second Enter. Automatic starts match
 trigger names only. Rules can filter fields such as dungeon floor but cannot
-start timers. Laps, split lists, extra slots, mining scores (blocks or powder),
+start timers. Extra slots, mining scores (blocks or powder),
 resuming after a game restart and party sharing are out of scope. Sharing
 would always require a player action.
 
@@ -2820,7 +2905,7 @@ rule use `routes` below.
 
 ### Files and commands
 
-Put short Ogg Vorbis or WAV clips in `.minecraft/config/skyblockultimate/sounds/`.
+Put short MP3, Ogg Vorbis or WAV clips in `.minecraft/config/skyblockultimate/sounds/`.
 Run `/sbu sound list` to rescan and see files, skips and active routes. The library accepts up to
 200 regular files of at most 4 MiB each. Links and subfolders are skipped. Use 1–64 characters
 including the extension, with ASCII letters, digits, spaces, underscores, dots, parentheses or
@@ -2848,6 +2933,10 @@ per name per session. A device failure disables file playback until restart. Sca
 changes and on misses (at most once every 30 seconds for misses). The client decodes clips in the
 background, caches up to 16 MiB and drops excess requests when busy. Nothing is sent to the server.
 
+MP3 is read by our own small decoder, a Java version of the public-domain minimp3 (Layer III, every rate
+from 8 to 48 kHz, mono and stereo). It drops the silence an encoder puts in front, so an alert starts at once.
+It matches FFmpeg to within one step on 25 test clips.
+
 ### Values and rules
 
 Use `sounds.mode`, `sounds.files`, `sounds.routes`, `sounds.route_errors` and `sounds.last`
@@ -2869,7 +2958,7 @@ Search for sounds in `/sbu settings`. All keys start with `everyday.sounds.`.
 
 ### Not verified yet
 
-On Marc's PC check Ogg and WAV loudness against both Minecraft sliders, pitch for both formats,
+On Marc's PC check MP3, Ogg and WAV loudness against both Minecraft sliders, pitch for all three formats,
 and stutter during bursts. Click through the sound picker with game sounds and files, and check that each preview stops the last.
 Confirm `entity.experience_orb.pickup` plays, an unknown id falls back
 with one chat line, and no output device disables file playback without crashing. Check the
@@ -2877,7 +2966,7 @@ readability of `/sbu sound list` and `/sbu sound play`.
 
 ### Not in this run
 
-MP3: neither Java nor Minecraft can decode it, and we add no library for it. Convert to Ogg. Game sound muting
+Game sound muting
 and replacement belong to fish-mute and performance. No repeats, positional sounds, pack sharing,
 bundled audio or audio downloads.
 
@@ -3104,20 +3193,25 @@ After `/sbu todo`, use these commands.
   or `clear`. IDs take 1–24 lowercase letters, digits or underscores. Labels take 1–40 characters.
 - `done <id>` adds one completion up to `count <id> <n>` (1–100, default 1). `undo <id>`
   removes one. A finished task ignores further completions until it reopens.
+- `reset <id> minutes <n>` waits 1–1440 minutes, for short ones such as a 25 minute cooldown.
 - `reset <id> once` keeps progress indefinitely. `reset <id> daily [hour]` starts a fresh
   day at local hour 0–23 (default midnight), including daylight saving changes.
   `reset <id> hours <n>` waits 1–168 hours from the final completion.
 - `only <id> [islands...]` limits display and totals to Mod API island IDs. Omit them to clear.
 - `on <id> <trigger> [field=value]` listens for a typed event from an active feature.
   For example, `/sbu todo on runs dungeon.run_finished floor=F7` counts just that floor.
-  `chat <id> <text>` looks for at least three literal characters anywhere in a line, ignoring
-  `[SBU]` lines. Both field values and chat ignore case. Each replaces the other. `off <id>`
+  `chat <id> <text>` looks for at least three characters anywhere in a line, ignoring
+  `[SBU]` lines. `*` stands for anything in between and ` | ` separates texts of which one is enough. Both field values and chat ignore case. Each replaces the other. `off <id>`
   returns to manual completion.
 - `template` lists packs. `template mining` adds Fetchur, `template dungeons` adds dungeon runs,
-  and `template routine` adds manual minion and Bazaar checks. `share` gives a clickable copy
+  `template routine` adds manual minion and Bazaar checks, and `npcs`, `crimson` and `rift` add the daily
+  visits there with the chat lines that tick them. `share` gives a clickable copy
   link for definitions only. `import clipboard` or `import <string>` reads a validated
   `sbu-todo1:` share (up to 8000 characters). Packs and imports append, skipping existing IDs
-  and overflow. Chat matches are literal even in imported tasks.
+  and overflow.
+  It also reads the to-do shares of SkyHanni and NotEnoughUpdates (`SH:CUSTOMTODO/`, `NEU:CUSTOMTODO/`). Their patterns
+  become plain words with `*`, and no pattern of theirs is ever run. A task that watches the tab list, the action
+  bar or the sidebar, or that resets on a schedule we do not have, is refused with the reason.
 
 Rules can read `todos.open`, `todos.done`, `todos.total`, the first open label `todos.next`
 and the soonest finished task reset `todos.next_reset_seconds`. The last two are absent when
@@ -3375,7 +3469,11 @@ On the Private Island, `/jerry` stays untouched.
 ### Bundled names by destination
 
 Each name sends `warp` followed by that same name. The list and island exceptions ship
-in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server response.
+in `data/everyday/warp_aliases.csv`.
+
+When the server refuses a warp you typed, one line of our own says what it needs:
+**Crypts needs its Travel Scroll: 1.2M · MVP+**. Price and requirement come from the scroll itself; a scroll that cannot be
+traded says so. It works for `/crypt` and `/warp crypt`, not for a warp from a command key or menu. `locked` switches it off.
 
 | Island | Names |
 | --- | --- |
@@ -3399,6 +3497,10 @@ in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server respons
 | The Rift | `rift`, `the_rift` |
 | Backwater Bayou | `bayou`, `backwater` |
 
+On the Garden three names mean something nearer: `/home` sends `/warp garden`, `/barn` sends
+`/tptoplot barn` and `/tp 5` or `/tp <plot name>` sends `/tptoplot` with that plot. `off home` or `off barn`
+switches one off on every island, and an alias of your own by that name wins.
+
 ### Commands and settings
 
 `/sbu alias edit`, or **Edit** at **My own commands** in the settings, opens your own commands and the
@@ -3417,7 +3519,7 @@ Use `remove zz` to delete a personal entry and reveal any bundled entry. Use `re
 to clear personal entries and the off list. With chat autocomplete active, Tab offers
 up to eight matching names, shortest first, with the command each sends.
 
-Under `everyday.warp_alias`, `enabled`, `built_in` and `hint` default on. The first use
+Under `everyday.warp_alias`, `enabled`, `built_in`, `hint` and `locked` default on. The first use
 of each name per game session shows a three-second line like `/crypt → /warp crypt`.
 The editor stores personal entries in `custom` and space-separated disabled names in `off`.
 Changes apply immediately.
@@ -3606,6 +3708,7 @@ modes, including from a command key.
   current magnification in log space, even when the target changes mid-frame.
 - `mouse` defaults to `scaled`, dividing movement by the animated magnification. `cinematic`
   adds vanilla smoothing while engaged and leaves F8 alone. `vanilla` keeps normal sensitivity.
+- `hide_hand` (off) leaves your hand and its item out from the press until the release.
 - `remember` defaults to `island`. The profile tracker saves up to 64 island levels to tenths,
   retaining full precision in memory. `session` shares one level until restart. `off` always
   starts from `level`.
@@ -3627,7 +3730,7 @@ The camera advances once per frame and only uses logarithms and exponentials whi
 
 ### Not done yet
 
-- Hide hand, overlay or vignette, and special handling for a spyglass.
+- An overlay or vignette, and special handling for a spyglass.
 
 ## Camera views (`everyday.camera_views`)
 
@@ -3684,6 +3787,20 @@ and a fresh press. Only preferences persist.
 Rules can read `everyday.chat_peek_open` and `everyday.chat_peek_available`. The latter tracks
 hook health in `/sbu diagnostics`. Check readability under left-side HUD cards in a busy Hub
 and in the vanilla theme during the live playtest.
+
+## Help key
+
+Some features offer one small errand: take an item out of your sacks, open a product at the Bazaar, or call Maddox. The chat line then ends in a button such as
+**[Fetch 8]**, and one click does it. Or bind **Do what is offered** under Controls (unbound by default) and press it: the newest offer
+goes out. One press or click sends at most one command, through the same limit as the command keys, and each offer is done once.
+Nothing is ever sent by itself.
+
+For developers: `api.command.HelpOffers`. A feature hands over one of a closed set of errands (`Fetch`, `Bazaar`, `Call`), never a command.
+An offer lasts at most ten minutes, a press within 0.4 s of a new offer does nothing, and a button does only its own offer.
+`help.next` holds what the key would do and `help.sent` fires after it. Used by
+[Pablo, Sirih and Avorius](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs), Fetch quests of the
+[factions](combat-fishing.md#faction-reputation-and-quests-combatcrimson_quests) and
+[Slayer rewards](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards).
 
 ## Share key (`everyday.share`)
 
@@ -3818,7 +3935,7 @@ An island inherits held cards from everywhere unless you edit them for that isla
 ## Scoreboard lines (`everyday.scoreboard_lines`)
 
 Choose what the scoreboard says. On by default, and nothing changes until you change something.
-`/sbu scoreboard edit` (or **Edit** beside *My lines* in the settings) lists every line that is there now.
+`/sbu scoreboard` (or **Edit** beside *My lines* in the settings) lists every line that is there now.
 Switch one off, move it with **Up** and **Down**, or add one of your own.
 
 - **Hide.** Each line goes by what it is, not by its numbers, so `Bits: 250` stays hidden at 300, on every island and
@@ -3826,9 +3943,12 @@ Switch one off, move it with **Up** and **Down**, or add one of your own.
   always shows until you hide it.
 - **Move.** Lines you moved keep their order wherever they appear. A line that is not there now keeps its place for
   later. Date, place, coins and the website stay where every look puts them. They can be hidden.
-- **Add.** Up to ten lines with any value the mod knows, written as in your own widgets:
-  `/sbu scoreboard add Bank: {skyblock.bank:short}`, with `&a` for a color. `/sbu values` lists the names. A line stays
-  away while none of its values is known. New lines stand under the coins.
+- **Add.** Up to ten lines of your own, under the coins until you move them. **New** offers sixteen ready-made ones: Bank,
+  Accessory Power, Power stone, Pet, Cookie, Arrows, Party, Mayor, Mithril, Gemstone and Glacite Powder, Cold, North Stars,
+  Dark Auction, My clock and Ping. `/sbu scoreboard add bank` adds one by name. Or write one with any value the mod knows,
+  as in your own widgets: `/sbu scoreboard add Vault: {skyblock.bank:short}`, with `&a` for a color. `/sbu values` lists the
+  names. A line stays away while its values are unknown or zero, and while the server shows a line with the same word
+  before the colon.
 - **Room.** The game shows 15 lines. Blank lines give way first, then your own, never the server's.
 
 Other commands: `list`, `hide <line>`, `show <line>`, `remove <n>` and `reset`. It works in all three looks and on the
@@ -3849,6 +3969,8 @@ fix is one read in `platform/ui/VanillaHudRects`, which waits with `hud-vanilla-
 Open `/sbu hud`, select a tab section and press **H** to pin it. Drag it into place.
 Press **E** before editing for this island only. Use **G** to edit the held layer
 and put Commissions and Powders there to see them only while holding your HUD layer key.
+To have the same cards on other islands, select them and press **W** for every island, or **Ctrl+C**, warp, press
+**E** and **Ctrl+V** for one more.
 The feature is on by default and every card starts hidden. It reads your current tab
 without opening it or changing your Hypixel settings.
 
@@ -3860,6 +3982,7 @@ The card shows the header value and the first two lines. Hold the details key fo
 - `/sbu tab lines skills all` uses up to `max_lines` (6 by default, 1–15).
 - `/sbu tab lines skills default` returns to the compact view.
 
+Known sections have a small picture before their title; turn off `icons` to leave it out.
 Turn off `meters` to hide progress bars. With `groups` enabled you also get Profile
 (including level, bank, interest, Soulflow, Fairy Souls and Gems), Pest traps (including Full
 Traps and No Bait), Pet (including training, sitter and Kat), Area (including Dungeon and

@@ -10,6 +10,7 @@ class InfernoPatternsTest {
     @Test void observedExamples() {
         var catalog = new PatternCatalog();
         catalog.observed("SkyHanni MinionFeatures.kt", InfernoPatterns.EMPTY);
+        catalog.observed("NotEnoughUpdates-REPO items", InfernoPatterns.ANY_FUEL);
         catalog.observed("Skysoft items.json", InfernoPatterns.FUEL, InfernoPatterns.SPEED, InfernoPatterns.SPECIALTY);
         catalog.unverified(MinionPatterns.ACTION_TIME);
         for (var entry : catalog.entries()) {

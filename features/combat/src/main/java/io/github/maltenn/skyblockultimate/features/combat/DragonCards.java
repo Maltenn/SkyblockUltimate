@@ -54,11 +54,12 @@ final class DragonCards {
         if (f.down == null) {
             String text = title(f) + (f.eyes == 0 ? "" : " · " + f.eyes + (f.eyes == 1 ? " eye" : " eyes"));
             var header = f.cost() > 0 ? Ui.header(text, Ui.chip(signed(-f.cost()), Tone.WARNING)) : Ui.header(text);
-            if (f.damage > 0) rows.add(Ui.row("Damage", compact(Math.max(1, Math.round(f.damage)))));
-            long min = f.minimum();
+            if (f.damage > 0) rows.add(Ui.row("Damage", compact(Math.max(1, Math.round(f.damage)))
+                    + (f.livePlace == 0 ? "" : " · " + f.standing())));
+            long min = f.live();
             String next = DragonWeight.GATES.stream().filter(g -> g.allows(f.kind) && g.cost() > min).findFirst()
-                    .map(g -> " · " + g.name() + " " + "at " + g.cost()).orElse("");
-            rows.add(Ui.row("Weight", min + "+" + next));
+                    .map(g -> " · " + g.name() + " " + g.cost() + " in " + (g.cost() - min)).orElse("");
+            rows.add(Ui.row("Weight", (f.livePlace == 0 ? min + "+" : "~" + min) + next));
             if (f.unpriced()) rows.add(Ui.hint("No price for the eyes"));
             return new Card(Ui.card(header, rows), true);
         }

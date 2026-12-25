@@ -1,10 +1,10 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
 import static io.github.maltenn.skyblockultimate.features.foraging.ShardBook.Sort.*;
-import static io.github.maltenn.skyblockultimate.features.foraging.ShardLines.Source.*;
+import static io.github.maltenn.skyblockultimate.api.skyblock.ShardLines.Source.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import io.github.maltenn.skyblockultimate.features.foraging.ShardLines.Gain;
+import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines.Gain;
 import java.util.List;
 import java.util.OptionalDouble;
 import org.junit.jupiter.api.Test;

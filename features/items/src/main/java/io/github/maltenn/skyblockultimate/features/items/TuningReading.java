@@ -81,7 +81,8 @@ final class TuningReading {
 
     static Optional<Reading> read(Menu menu) {
         boolean tuning = menu.type().equals("stats_tuning");
-        if (menu.items().isEmpty() || (!tuning && !menu.type().equals("thaumaturgy"))) return Optional.empty();
+        if (menu.items().isEmpty() || (!tuning && !menu.type().equals("thaumaturgy")
+                && !menu.type().equals("loadouts"))) return Optional.empty();
         Map<String, Stat> stats = new TreeMap<>();
         Map<String, Stat> rounded = new TreeMap<>();
         Map<String, Double> current = new TreeMap<>();
@@ -126,5 +127,22 @@ final class TuningReading {
                     bonus.map(m -> amount(m.group("bonus"))).orElseGet(OptionalDouble::empty)));
         }
         return Optional.of(new Reading(stats, free, templates, current, tuning, loads, rounded));
+    }
+
+    /** The template a loadout's own page uses, and what it gives: "+334 Intelligence". */
+    static Optional<Map.Entry<Integer, List<String>>> loadout(Menu menu) {
+        for (MenuItem item : menu.items()) {
+            if (item.slot() >= menu.slots() || !matches(LOADOUT_BUTTON, item.name())) continue;
+            var number = find(item, LOADOUT_CURRENT);
+            if (number.isEmpty()) return Optional.empty();
+            List<String> lines = new ArrayList<>();
+            for (String line : item.lore()) {
+                Matcher stat = TUNING_LINE.compiled().matcher(line.strip());
+                if (stat.matches()) lines.add("+" + stat.group("amount") + " " + stat.group("name").strip());
+            }
+            return lines.isEmpty() ? Optional.empty()
+                    : Optional.of(Map.entry(Integer.valueOf(number.get().group("number")), List.copyOf(lines)));
+        }
+        return Optional.empty();
     }
 }

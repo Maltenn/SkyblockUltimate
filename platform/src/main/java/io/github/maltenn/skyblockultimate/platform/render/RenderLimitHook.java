@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.NightVision;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stale;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Local;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Spot;
+import io.github.maltenn.skyblockultimate.platform.WorldSignals;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import io.github.maltenn.skyblockultimate.core.render.StaleLinks;
 import io.github.maltenn.skyblockultimate.core.render.NightVisionRule;
@@ -179,6 +180,7 @@ public final class RenderLimitHook {
     private static boolean hideFire;
     private static final IntOpenHashSet ARMOR_PLAYERS = new IntOpenHashSet(128);
     private static boolean hideArmor;
+    private static int armorOpacity;
     private static boolean armorPreview;
     private static int selfId;
     private static int selfMask;
@@ -250,7 +252,8 @@ public final class RenderLimitHook {
             case "blue" -> 0x509aff;
             case "red" -> 0xff4030;
             case "ember" -> 0xff8028;
-            default -> 0;
+            // Zero means the water colour of the biome, so black becomes almost black.
+            default -> rule.tint().startsWith("#") ? Math.max(1, Integer.parseInt(rule.tint().substring(1), 16)) : 0;
         };
         int next = see ? (((rule.opacity() * 255 + 50) / 100) << 24) | rgb : 0;
         if (next != lavaArgb) {
@@ -1126,10 +1129,22 @@ public final class RenderLimitHook {
     private static boolean cloudsSeen;
     private static boolean hideClouds;
     private static float skyScale = 1;
+    private static int skyRgb = -1;
+    private static org.joml.Vector3fc skyColor;
+
+    /** The chosen colour of the sky disc, or the island's own. */
+    public static org.joml.Vector3fc skyColor(org.joml.Vector3fc original) {
+        return skyColor == null || failed ? original : skyColor;
+    }
+
 
     private static void cacheSky(Sky rule) {
         hideClouds = rule.hideClouds();
         skyScale = rule.nightVisionPercent() / 100f;
+        if (rule.color() == skyRgb) return;
+        skyRgb = rule.color();
+        skyColor = skyRgb < 0 ? null : new org.joml.Vector3f((skyRgb >> 16 & 255) / 255f, (skyRgb >> 8 & 255) / 255f,
+                (skyRgb & 255) / 255f);
     }
 
     public static boolean cloudsAvailable() {
@@ -1181,11 +1196,13 @@ public final class RenderLimitHook {
     private static int cacheArmor(Minecraft client, Armor rule) {
         if (!rule.active()) {
             hideArmor = false;
+            armorOpacity = 0;
             if (!ARMOR_PLAYERS.isEmpty()) ARMOR_PLAYERS.clear();
             return 0;
         }
         int supported = HeadsApplied.class.isAssignableFrom(CustomHeadLayer.class) ? ~0 : ~ArmorRule.HEADS;
         selfId = client.player.getId();
+        armorOpacity = rule.opacity();
         boolean invisible = client.player.isInvisible();
         selfMask = ArmorRule.mask(rule, true, true, invisible, false) & supported;
         previewMask = ArmorRule.mask(rule, true, true, invisible, true) & supported;
@@ -1228,6 +1245,11 @@ public final class RenderLimitHook {
             fail(e);
             return false;
         }
+    }
+
+    /** Percent of an armor piece to draw instead of leaving it out, or 0. */
+    public static int fadedArmor(int id, EquipmentSlot slot) {
+        return armorOpacity > 0 && skipArmor(id, slot) ? armorOpacity : 0;
     }
 
     public static boolean skipHeads(int id) {
@@ -1313,7 +1335,7 @@ public final class RenderLimitHook {
             }
             if (general) particlesSeen++;
             String type = particleIds.getOrDefault(options.getType(), "");
-            if (marked.length > 0 && RenderPlan.nearSpot(marked, type, x, y, z)) {
+            if (marked.length > 0 && RenderPlan.nearSpot(marked, type, WorldSignals.dustColor(options), x, y, z)) {
                 localParticles++;
                 return false;
             }

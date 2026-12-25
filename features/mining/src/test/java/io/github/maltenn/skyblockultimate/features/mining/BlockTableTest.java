@@ -9,13 +9,17 @@ import org.junit.jupiter.api.Test;
 class BlockTableTest {
     @Test
     void sourcesAndRanges() {
-        var docs = Set.of("gray_wool", "cyan_terracotta", "prismarine", "prismarine_bricks",
-                "dark_prismarine", "light_blue_wool", "packed_ice");
+        // Everything else is named by the block data of the NotEnoughUpdates item data repository.
+        var guesses = Set.of("Netherrack", "Stone", "Cobblestone", "End Stone", "Obsidian");
         for (var row : BlockTable.ROWS) {
             assertTrue(row.vanillaId().startsWith("minecraft:"));
             assertTrue(row.strength() > 0);
             assertTrue(row.breakingPower() >= 1 && row.breakingPower() <= 10);
-            assertEquals(docs.contains(row.vanillaId().substring(10)), row.confidence() == BlockTable.Confidence.DOCS);
+            if (guesses.contains(row.name()) || row.vanillaId().endsWith("_ore")) {
+                assertEquals(BlockTable.Confidence.UNVERIFIED, row.confidence());
+            } else if (row.gem().isEmpty() && !row.islands().equals(Set.of("mining_3"))) {
+                assertEquals(BlockTable.Confidence.DOCS, row.confidence());
+            }
             assertEquals(switch (row.category()) {
                 case STONE, ORE, OTHER -> false;
                 default -> true;
@@ -44,6 +48,36 @@ class BlockTableTest {
         assertTrue(BlockTable.lookup("minecraft:terracotta", "mining_3", "Forge").isEmpty());
         assertTrue(BlockTable.lookup("minecraft:diamond_block", "mining_2", "").isEmpty());
         assertTrue(BlockTable.lookup("minecraft:stone", "combat_3", "").isEmpty());
+    }
+
+    @Test
+    void greyBlocksAreMithrilInTheDwarvenMinesAndRockInTheHollows() {
+        for (String id : new String[]{"gray_wool", "cyan_terracotta"}) {
+            assertEquals("Hard Stone", name(id, "crystal_hollows", ""));
+            assertEquals("Gray Mithril", name(id, "mining_3", ""));
+            assertEquals("Gray Mithril", name(id, "mineshaft", ""));
+        }
+        assertEquals("Hard Stone", name("brown_terracotta", "crystal_hollows", ""));
+        assertEquals("Umber", name("brown_terracotta", "mineshaft", ""));
+        assertEquals("Umber", name("red_sandstone", "mining_3", "Glacite Tunnels"));
+        assertEquals("Hard Stone", name("light_gray_wool", "mineshaft", ""));
+        assertEquals("Pure Gold", name("gold_block", "mineshaft", ""));
+        assertEquals("Pure Coal", name("coal_block", "crystal_hollows", ""));
+        assertEquals("Ender Node", name("purple_terracotta", "combat_3", ""));
+        assertEquals("Sulphur", name("sponge", "crimson_isle", ""));
+        assertTrue(BlockTable.lookup("minecraft:polished_diorite", "crystal_hollows", "").isEmpty());
+    }
+
+    @Test
+    void aGemWhereNoSourceNamesItIsAnEstimate() {
+        assertEquals(BlockTable.Confidence.DOCS, gem("lime", "crystal_hollows"));
+        assertEquals(BlockTable.Confidence.DOCS, gem("white", "crimson_isle"));
+        assertEquals(BlockTable.Confidence.UNVERIFIED, gem("white", "crystal_hollows"));
+        assertEquals(BlockTable.Confidence.UNVERIFIED, gem("black", "crystal_hollows"));
+    }
+
+    private BlockTable.Confidence gem(String colour, String island) {
+        return BlockTable.lookup("minecraft:" + colour + "_stained_glass", island, "").orElseThrow().confidence();
     }
 
     private String name(String id, String island, String area) {

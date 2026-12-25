@@ -42,6 +42,8 @@ class ShapeBoundsTest {
     void aLongFarLabelHasRoomForItsLetters() {
         // 64 blocks away one font pixel is .32 * 8 / 16 = .16 blocks, so 30 letters of six pixels are 28.8 wide.
         holds(new Shape.Label(new Vec3(64, 0, 0), "a".repeat(30), -1, true, true), 64 - 14.4, -1, -14.4, 64 + 14.4, 1, 14.4);
+        holds(new Shape.Icon("HYPERION", "a".repeat(30), new Shape.Label(new Vec3(64, 0, 0), "a", -1, false, true)),
+                64 - 14.4, -1, -14.4, 64 + 14.4, 1, 14.4);
     }
 
     @Test

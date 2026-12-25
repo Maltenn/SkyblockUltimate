@@ -7,7 +7,9 @@ import io.github.maltenn.skyblockultimate.features.world.AreaAtlas.Point;
 import io.github.maltenn.skyblockultimate.features.world.AreaSearch.Goal;
 import io.github.maltenn.skyblockultimate.features.world.collect.Lead;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Several things of one name, such as the Safari Bells, each visited once. A visit is standing there. */
 final class AreaRound {
@@ -15,6 +17,11 @@ final class AreaRound {
     final int total;
     private final List<Point> open;
     private final Lead<Point> lead;
+    /** Visited and skipped ones, the last at the end, and which of them were skipped. */
+    private final List<Point> gone = new ArrayList<>();
+    private final Set<Point> skipped = new HashSet<>();
+    /** The one gone back to. It comes first until the player stands there. */
+    private Point back;
 
     AreaRound(Goal goal, List<Point> points, WalkedPaths paths, Settings settings) {
         this.goal = goal;
@@ -24,15 +31,47 @@ final class AreaRound {
     }
 
     int left() { return open.size(); }
-    int visited() { return total - open.size(); }
+    int visited() { return total - open.size() - skipped.size(); }
 
     /** Ticks off where the player stands, but for {@code led}: the guide line itself sees the arrival there. */
     boolean pass(Vec3 feet, double radius, Point led) {
-        return open.removeIf(p -> !p.equals(led) && p.distance(feet) <= radius);
+        var here = open.stream().filter(p -> !p.equals(led) && p.distance(feet) <= radius).toList();
+        here.forEach(this::close);
+        return !here.isEmpty();
     }
 
+    private void close(Point point) {
+        open.remove(point);
+        gone.add(point);
+        if (point.equals(back)) back = null;
+    }
+
+    void skip(Point led) {
+        if (!open.contains(led)) return;
+        close(led);
+        skipped.add(led);
+    }
+
+    /** Opens the last visited or skipped one again that the player does not stand at. */
+    boolean back(Vec3 feet, double radius) {
+        for (int i = gone.size() - 1; i >= 0; i--) {
+            Point point = gone.get(i);
+            if (point.distance(feet) <= radius) continue;
+            gone.remove(i);
+            skipped.remove(point);
+            open.add(point);
+            back = point;
+            return true;
+        }
+        return false;
+    }
+
+    boolean begun() { return !gone.isEmpty(); }
+
     /** Where to lead now, or null when all were visited. */
-    Point next(Vec3 feet) { return lead.choose(feet, List.copyOf(open), false); }
+    Point next(Vec3 feet) {
+        return lead.choose(feet, back == null ? List.copyOf(open) : List.of(back), false);
+    }
 
     void follow(Vec3 feet) { lead.follow(feet, true); }
     boolean news() { return lead.news(); }

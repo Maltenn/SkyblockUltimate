@@ -38,18 +38,39 @@ class VisitorStockCardTest {
         var partial = VisitorStockCard.panel(new Visitor("Sam", List.of(later), false, false), 1).toString();
         assertTrue(partial.contains(Ui.chip("Craft 16 after buying 2", Tone.ACCENT).toString()));
         assertFalse(partial.contains("saves"));
-        var result = new Result(Map.of(), List.of(wheat), List.of(), 0, List.of(), false, Map.of("Wheat", 2L));
+        var result = new Result(Map.of(), List.of(wheat), List.of(), List.of(), List.of(), false, Map.of("Wheat", 2L));
         var hud = VisitorStockCard.hud(result, 2, true).toString();
         assertFalse(hud.contains("Total"));
         assertTrue(hud.contains("Buy for crafting"));
     }
 
     @Test void partialTotalAndTruncation() {
-        var result = new Result(Map.of("Sam", visitor), visitor.rows(), List.of(), 1, List.of(), false);
+        var result = new Result(Map.of("Sam", visitor), visitor.rows(), List.of(), List.of("Somebody new"), List.of(), false, Map.of());
         String hud = VisitorStockCard.hud(result, 1, true).toString();
         for (String label : List.of("0 of 2 ready", "×16", "+1 more", "Total", "~3", "1 visitor not opened yet", VisitorStockCard.NO_SACKS))
             assertTrue(hud.contains(label), label);
         assertFalse(hud.contains("Wheat"));
         assertNotEquals(Element.EMPTY, VisitorStockCard.preview());
+    }
+
+    @Test void unopenedOffersNameTheirItems() {
+        var result = new Result(Map.of("Sam", visitor), visitor.rows(), List.of(),
+                List.of("Farmhand", "Alchemist", "Somebody new"), List.of(), false, Map.of());
+        String hud = VisitorStockCard.hud(result, 1, true).toString();
+        for (String label : List.of("Usually ask for", "Wheat or Carrot +1", "Nether Wart", "1 visitor not opened yet"))
+            assertTrue(hud.contains(label), label);
+        assertTrue(VisitorStockCard.hud(result, 1, true, false).toString().contains("3 visitors not opened yet"));
+    }
+
+    @Test void aMissingItemSearchesTheBazaar() {
+        var parts = new IdentityHashMap<Element, io.github.maltenn.skyblockultimate.api.item.PanelPart>();
+        VisitorStockCard.panel(visitor, 5, true, "Fine Flour"::equals, parts);
+        assertEquals(List.of("bz Fine Flour"),
+                parts.values().stream().map(part -> part.click().orElseThrow().command()).toList());
+        parts.clear();
+        var result = new Result(Map.of(), List.of(wheat), List.of(), List.of(), List.of(), false, Map.of("Wheat", 2L));
+        assertEquals(Element.EMPTY, VisitorStockCard.market(result, 3, true, name -> false, parts));
+        VisitorStockCard.market(result, 3, true, name -> true, parts);
+        assertEquals(2, parts.size());
     }
 }

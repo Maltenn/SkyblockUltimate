@@ -58,6 +58,22 @@ public final class ChatClassifier {
         return Optional.of(new NpcLine(matcher.group("sender").strip(), matcher.group("message")));
     }
 
+    /** Who said a single chat line: a player or an NPC. Empty for the player's own private messages. */
+    public Optional<String> sender(String text) {
+        String line = CleanText.clean(text).strip();
+        TextPattern pattern = switch (classify(text).channel()) {
+            case PARTY -> matches(ChatPatterns.PARTY, line) ? ChatPatterns.PARTY : ChatPatterns.COOP;
+            case GUILD -> matches(ChatPatterns.GUILD, line) ? ChatPatterns.GUILD : ChatPatterns.OFFICER;
+            case PRIVATE -> ChatPatterns.PRIVATE_FROM;
+            case NPC -> ChatPatterns.NPC;
+            case PUBLIC -> ChatPatterns.PUBLIC;
+            case SYSTEM -> null;
+        };
+        if (pattern == null) return Optional.empty();
+        Matcher matcher = catalog.compiled(pattern).matcher(line);
+        return matcher.matches() ? Optional.of(matcher.group("sender").strip()) : Optional.empty();
+    }
+
     public Classified classify(String text) {
         Classified cached = cache.get(text);
         if (cached != null) {

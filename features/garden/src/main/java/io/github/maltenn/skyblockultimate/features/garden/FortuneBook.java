@@ -16,6 +16,7 @@ final class FortuneBook {
     private static final TitleMatch UPGRADES = new TitleMatch(FortunePatterns.UPGRADES);
     private static final String UNIVERSAL = "Farming";
     private final Map<String, Double> upgrades = new HashMap<>();
+    private final Map<String, Upgrade> tiers = new HashMap<>();
     private FortuneSnapshot menu;
     private FortuneSnapshot tab;
     private Table table = DEFAULT;
@@ -27,6 +28,8 @@ final class FortuneBook {
 
     FortuneSnapshot menu() { return menu; }
     Anita anita() { return anita; }
+    /** The Crop Upgrade as last read at the Desk, null when it never was. */
+    Upgrade upgrade(String crop) { return tiers.get(canonical(crop)); }
     double plot() { return plot; }
     void clearTab() { tab = null; }
 
@@ -60,6 +63,7 @@ final class FortuneBook {
                 var tier = upgrade.read(item);
                 if (tier != null) {
                     upgrades.put(canonical(name), tier.fortune());
+                    tiers.put(canonical(name), tier);
                     changed = true;
                 }
             } else if (shop && extra.matches(name.strip())) {
@@ -130,15 +134,23 @@ final class FortuneBook {
         return table.percent(Math.clamp(pests, 0, Integer.MAX_VALUE - 1000) - shift + included);
     }
 
-    record Live(Gear tool, Gear armor, String pet, long plots, long pestBonus) {
+    /** @param inTool, @param inArmor what of the two their reforges and gems give */
+    record Live(Gear tool, Gear armor, String pet, long plots, long pestBonus, FortuneParts inTool, FortuneParts inArmor) {
         static final Live EMPTY = new Live(Gear.EMPTY, null, "", 0, 0);
+
+        Live(Gear tool, Gear armor, String pet, long plots, long pestBonus) {
+            this(tool, armor, pet, plots, pestBonus, FortuneParts.NONE, FortuneParts.NONE);
+        }
     }
 
     Breakdown breakdown(String crop, Total total, Live live) {
         var rows = new ArrayList<Row>();
-        add(rows, "Tool", live.tool().amount(crop));
+        var parts = live.inTool().plus(live.inArmor());
+        add(rows, "Tool", live.tool().amount(crop) - live.inTool().reforge() - live.inTool().gems());
         Gear armor = live.armor() != null ? live.armor() : menu == null ? Gear.EMPTY : menu.armor();
-        add(rows, "Armor", armor.amount(crop));
+        add(rows, "Armor", armor.amount(crop) - live.inArmor().reforge() - live.inArmor().gems());
+        add(rows, "Reforges", parts.reforge());
+        add(rows, "Gems", parts.gems());
         if (menu != null) add(rows, "Equipment", menu.equipment().amount(crop));
         if (petName.equals(live.pet())) add(rows, "Pet", pet.amount(crop));
         add(rows, "Crop upgrade", upgrades.getOrDefault(canonical(crop), 0d));
@@ -185,6 +197,10 @@ final class FortuneBook {
             tracker.replace("chance", menu.chance() == null ? -1 : menu.chance());
         }
         saveStats(tracker, "upgrade", upgrades);
+        tiers.forEach((crop, tier) -> {
+            tracker.replace("tier." + id(crop), tier.tier());
+            tracker.replace("tiers." + id(crop), tier.max());
+        });
         saveStats(tracker, "pet", pet.stats());
         tracker.setLabel("pet.name", petName);
         tracker.replace("plot", plot);
@@ -214,6 +230,10 @@ final class FortuneBook {
                 stats, new Gear(loadStats(tracker, "armor")), new Gear(loadStats(tracker, "equipment")),
                 chance < 0 ? null : chance);
         book.upgrades.putAll(loadStats(tracker, "upgrade"));
+        book.upgrades.forEach((crop, fortune) -> {
+            int max = (int) tracker.total("tiers." + id(crop));
+            if (max > 0) book.tiers.put(crop, new Upgrade((int) tracker.total("tier." + id(crop)), max, fortune));
+        });
         book.pet = new Gear(loadStats(tracker, "pet"));
         book.petName = tracker.label("pet.name").orElse("");
         if (tracker.total("plot") > 0) book.plot = tracker.total("plot");

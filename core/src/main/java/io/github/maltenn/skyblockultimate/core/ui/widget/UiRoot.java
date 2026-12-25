@@ -295,7 +295,8 @@ public final class UiRoot {
                 if (c.root() == this) {
                     captured = c; // not when the click closed the popup it was in
                 }
-                if (c.focusable() && c.root() == this) {
+                // A menu that opened under the press keeps the keys, so the arrows walk through it.
+                if (c.focusable() && c.root() == this && holder.popup == popup) {
                     focus(c);
                 }
                 return true;
@@ -356,6 +357,14 @@ public final class UiRoot {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Whether a key that is still down must not count again: a held Enter would run on from the button that opened a
+     * question into the button that answers it. Space repeats while something is typed.
+     */
+    public boolean heldPress(Key key) {
+        return key == Key.ENTER || key == Key.SPACE && focused instanceof Button;
     }
 
     /** A typed character: the focused component first, then its parents, then the page. */

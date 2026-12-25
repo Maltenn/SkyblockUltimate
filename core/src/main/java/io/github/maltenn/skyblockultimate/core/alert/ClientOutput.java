@@ -12,6 +12,11 @@ public interface ClientOutput {
         chat(text);
     }
 
+    /** A local line that ends in a button for one of the mod's own client commands. */
+    default void button(String text, String button, String command) {
+        chat(text + " [" + button + "]");
+    }
+
     void sound(Alerts.Sound sound);
 
     default boolean play(SoundChoice choice, double volume, java.nio.file.Path file) {

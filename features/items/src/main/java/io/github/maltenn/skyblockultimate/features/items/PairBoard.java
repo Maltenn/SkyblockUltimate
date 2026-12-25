@@ -154,7 +154,7 @@ final class PairBoard {
 
     List<Card> pairs() {
         return partners.entrySet().stream().filter(e -> e.getKey() < e.getValue())
-                .map(e -> memory.get(e.getKey())).limit(6).toList();
+                .map(e -> memory.get(e.getKey())).toList();
     }
 
     Collection<Card> cards() { return Collections.unmodifiableCollection(memory.values()); }

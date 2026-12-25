@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.world;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
@@ -298,10 +299,31 @@ public final class EntityCapture {
         }
     }
 
-    /** What an item display draws, as a watched id. The stack stays the same object until the server changes it. */
+    /** A text that lies flat next to the player: standing texts (names, menus) have their top pointing up. */
+    private void captureArrow(Display.TextDisplay text, Player player, List<Facts.SeenEntity> seen) {
+        try {
+            var state = text.renderState();
+            if (state == null || text.isInvisible() || text.distanceToSqr(player) > 9) return;
+            var top = FlatText.top(state.transformation().get(1).getMatrix(),
+                    state.billboardConstraints() == Display.BillboardConstraints.FIXED, text.getYRot(), text.getXRot());
+            if (top == null) return;
+            seen.add(new Facts.SeenEntity(text.getId(), Facts.SeenEntity.ARROW, "text", text.getX(), text.getY(),
+                    text.getZ(), 0, 0, null, null, top.x(), top.z()));
+        } catch (RuntimeException | LinkageError failure) {
+            mobs.arrowsAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Flat texts unavailable this session", failure);
+        }
+    }
+
+    private static final String TEXTURE = "texture:";
+
+    /** The watched id an item display draws, or null. The stack stays the same object until the server changes it. */
     private record Shown(ItemStack stack, String id) {}
     private final Map<Integer, Shown> displays = new HashMap<>();
     private Set<String> shownIds = Set.of();
+    /** Far more than are ever in reach at once; ids of displays that are gone are never used again. */
+    private static final int MOST_DISPLAYS = 1024;
 
     private void captureShown(Display.ItemDisplay display, Set<String> watched, List<Facts.SeenEntity> seen) {
         try {
@@ -313,19 +335,30 @@ public final class EntityCapture {
             Shown known = displays.get(display.getId());
             if (known == null || known.stack() != stack) {
                 String id = GameIds.of(stack.getItem());
-                if (!watched.contains(id)) id = skyblockId.apply(stack).filter(watched::contains).orElse(null);
-                known = new Shown(stack, id);
+                String match = watched.contains(id) ? id : skyblockId.apply(stack).filter(watched::contains)
+                        .orElseGet(() -> skin(stack).filter(watched::contains).orElse(null));
+                known = new Shown(stack, match);
+                if (displays.size() >= MOST_DISPLAYS) displays.clear();
                 displays.put(display.getId(), known);
             }
             if (known.id() == null) return;
+            int glide = display.getPosRotInterpolationDuration();
             seen.add(new Facts.SeenEntity(display.getId(), Facts.SeenEntity.ITEM_DISPLAY, known.id(),
-                    display.getX(), display.getY(), display.getZ(), 0, 0));
+                    display.getX(), display.getY(), display.getZ(), 0, 0, glide <= 0 ? null : (long) glide));
         } catch (RuntimeException | LinkageError failure) {
             displays.clear();
             mobs.shownItemsAvailable(false);
             System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
                     "Item displays unavailable this session", failure);
         }
+    }
+
+    /** A player head by its skin, as {@code texture:<hash>}. */
+    private static Optional<String> skin(ItemStack stack) {
+        var profile = stack.is(Items.PLAYER_HEAD) ? stack.get(DataComponents.PROFILE) : null;
+        if (profile == null) return Optional.empty();
+        return profile.partialProfile().properties().get("textures").stream().findFirst()
+                .flatMap(property -> ItemCatalog.textureHash(property.value())).map(hash -> TEXTURE + hash);
     }
 
     private void captureRide(LivingEntity living, List<Facts.SeenEntity> seen) {
@@ -392,6 +425,7 @@ public final class EntityCapture {
             seen.add(new Facts.SeenEntity(living.getId(), Facts.SeenEntity.BODY, type,
                     living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight(),
                     variant, (long) living.tickCount, (double) living.getHealth(), (double) living.getMaxHealth()));
+            if (mobs.hurtsWanted() && living.hurtTime > 0) captureHurt(living, type, seen);
             if (mobs.bodyArmorAvailable()) {
                 try {
                     String equipment = worn(living, EquipmentSlot.HEAD) + "," + worn(living, EquipmentSlot.CHEST) + ","
@@ -427,6 +461,12 @@ public final class EntityCapture {
             System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
                     "Visible body types unavailable this session", failure);
         }
+    }
+
+    private static void captureHurt(LivingEntity living, String type, List<Facts.SeenEntity> seen) {
+        var source = living.getLastDamageSource();
+        seen.add(new Facts.SeenEntity(living.getId(), Facts.SeenEntity.HURT, type, living.getX(), living.getY(), living.getZ(),
+                0, 0, source == null ? null : source.getMsgId(), (long) living.tickCount + living.hurtTime));
     }
 
     private static boolean deadBody(Entity entity) {
@@ -487,6 +527,7 @@ public final class EntityCapture {
         var frameItems = mobs.watchedFrames();
         var worn = mobs.watchedWorn();
         var cases = mobs.watchedEncased();
+        boolean arrows = mobs.arrowsWatched();
         var carried = mobs.watchedCarried();
         var shown = mobs.shownItemsAvailable() ? mobs.watchedShown() : Set.<String>of();
         if (!shown.equals(shownIds)) {
@@ -569,6 +610,9 @@ public final class EntityCapture {
                         System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
                                 "Fishing bobber bodies unavailable this session", failure);
                     }
+                }
+                if (arrows && entity instanceof Display.TextDisplay text && mobs.arrowsWatched()) {
+                    captureArrow(text, player, seen);
                 }
                 if (!shown.isEmpty() && entity instanceof Display.ItemDisplay display && mobs.shownItemsAvailable()) {
                     captureShown(display, shown, seen);

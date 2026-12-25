@@ -14,12 +14,20 @@ final class CooldownBook {
     private final Map<String, Cycle> timers = new LinkedHashMap<>();
     private final Map<String, Long> learned = new LinkedHashMap<>();
     private boolean dungeon;
+    /** Percent off as Mage, 0 for everyone else. */
+    private long reduction;
 
     void dungeon(boolean inside) {
         dungeon = inside;
     }
 
+    /** What a Mage takes off now. What was learned with it is kept apart. */
+    void mage(long percent) {
+        reduction = Math.clamp(percent, 0, 75);
+    }
+
     private String key(String ability) {
+        if (dungeon && reduction > 0) return "mage/" + ability;
         return dungeon ? "dungeon/" + ability : ability;
     }
 
@@ -34,6 +42,11 @@ final class CooldownBook {
     }
 
     Entry start(String ability, String itemId, double seconds, long now, Source source) {
+        return start(ability, itemId, seconds, now, source, true);
+    }
+
+    /** @param reduced whether a Mage waits less for it */
+    Entry start(String ability, String itemId, double seconds, long now, Source source, boolean reduced) {
         Cycle prior = timers.get(ability);
         String key = key(ability);
         if (prior != null && cooling(ability, now)) {
@@ -44,7 +57,7 @@ final class CooldownBook {
                 learn(prior, now - prior.entry.startedMillis());
             }
         }
-        long lore = Math.round(seconds * 1000);
+        long lore = Math.round(seconds * 1000 * (dungeon && reduced ? 100 - reduction : 100) / 100);
         long duration = learned.getOrDefault(key, lore);
         if (duration <= 0) return null;
         Entry entry = new Entry(ability, itemId, now, now + duration);

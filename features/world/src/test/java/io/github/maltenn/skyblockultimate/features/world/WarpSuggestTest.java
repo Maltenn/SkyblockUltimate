@@ -1,8 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -59,7 +57,11 @@ class WarpSuggestTest {
         });
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("mini1A", "hub");
+        // Only what a test teaches, unless it asks for the landings that come with the mod.
+        settings.set(WarpSuggest.IGNORE, BUNDLED);
     }
+
+    private static final String BUNDLED = "hub,museum,elizabeth,taylor,carnival,stonks,wiz";
 
     @AfterEach
     void clean() {
@@ -182,11 +184,15 @@ class WarpSuggestTest {
     @Test
     void manualLandingRespectsBothMenusRefusalAndSettings() {
         settings.set(WarpSuggest.HUD_LEARNING, true);
-        game.services().waypoints().temporary("hub", new Waypoint("Boss", 12, 70, -31, 1));
+        location("mini7A", "dynamic");
+        game.services().waypoints().temporary("dynamic", new Waypoint("Boss", 12, 70, -31, 1));
         game.ticks(10);
         assertTrue(game.hud().widgets().contains(CARD));
         settings.set(WarpSuggest.HUD_LEARNING, false);
         assertFalse(game.hud().widgets().contains(CARD));
+        location("mini1A", "hub");
+        game.services().waypoints().temporary("hub", new Waypoint("Boss", 12, 70, -31, 1));
+        game.ticks(10);
         settings.set(WarpSuggest.NOTIFY, true);
         settings.set(WarpSuggest.SOUND, true);
         settings.set(WarpSuggest.LANDINGS, "castle 10 70 -31");
@@ -211,17 +217,20 @@ class WarpSuggestTest {
     void newestFreshIdentityWinsThenFallsBackToNamedSavedPoint() {
         var store = game.services().waypoints();
         store.put("hub", new Waypoint("Bank", 12, 70, -31, 1));
+        settings.set(WarpSuggest.IGNORE, BUNDLED.replace(",wiz", ""));
         settings.set(WarpSuggest.LANDINGS, "wiz 10 70 -31");
         settings.set(WarpSuggest.TARGET, "bank");
         game.ticks(10);
         assertEquals("Bank", suggested.getFirst().get("target"));
         store.temporary("hub", new Waypoint("Bank", 12, 70, -31, 1));
+        game.ticks(10);
         assertEquals(2, suggested.size());
         store.temporary("hub", new Waypoint("Boss", 13, 70, -31, 1));
+        game.ticks(10);
         assertEquals("Boss", suggested.getLast().get("target"));
-        settings.set(WarpSuggest.IGNORE, "castle, WIZ");
+        settings.set(WarpSuggest.IGNORE, BUNDLED + ", castle, WIZ");
         assertTrue(type("/warp").isEmpty());
-        settings.set(WarpSuggest.IGNORE, "");
+        settings.set(WarpSuggest.IGNORE, BUNDLED.replace(",wiz", ""));
         now = 300000;
         game.ticks(10);
         assertTrue(type("/warp").orElseThrow().label().endsWith("Bank"));
@@ -283,6 +292,59 @@ class WarpSuggestTest {
     }
 
     @Test
+    void landingsThatComeWithTheModWorkOnTheFirstDay() {
+        settings.set(WarpSuggest.IGNORE, "");
+        assertEquals(7L, values.get(WarpSuggest.KNOWN).orElseThrow(), "scrolls that few have are left out");
+        feet = new Vec3(.5, 77, -.5);
+        // A few steps are not worth a warp, the Wizard Tower is.
+        game.services().waypoints().temporary("hub", new Waypoint("Near", -3, 70, -30, 1));
+        settle();
+        assertTrue(values.get(WarpSuggest.SUGGESTION).isEmpty());
+        game.services().waypoints().temporary("hub", new Waypoint("Tower", 44, 119, 95, 1));
+        settle();
+        assertEquals("wizard_tower", values.get(WarpSuggest.SUGGESTION).orElseThrow());
+        assertEquals(1, suggested.size(), "nothing is said before all is measured");
+        // On foot the tower is much further than in a straight line.
+        long walked = values.get(WarpSuggest.SAVING).orElseThrow();
+        settings.set(WarpSuggest.ON_FOOT, false);
+        settle();
+        assertTrue(walked > values.get(WarpSuggest.SAVING).orElseThrow() + 30, "saves " + walked);
+        // A refusal is remembered.
+        chat("This warp is not unlocked yet!");
+        settle();
+        assertNotEquals("wizard_tower", values.get(WarpSuggest.SUGGESTION).orElse(""));
+        game.services().waypoints().temporary("hub", new Waypoint("Ruins", -250, 130, 50, 1));
+        settle();
+        assertNotEquals("castle", values.get(WarpSuggest.SUGGESTION).orElse(""));
+        menu("Fast Travel", "Click to warp!");
+        settle();
+        assertEquals("castle", values.get(WarpSuggest.SUGGESTION).orElseThrow());
+    }
+
+    @Test
+    void aMarkerThatKeepsMovingStillGetsAWarp() {
+        settings.set(WarpSuggest.IGNORE, "");
+        feet = new Vec3(.5, 77, -.5);
+        var store = game.services().waypoints();
+        var marker = store.temporary("hub", new Waypoint("Inquisitor", 44, 119, 95, 1));
+        boolean shown = false;
+        for (int step = 1; step <= 30; step++) {
+            game.ticks(4);
+            boolean now = values.get(WarpSuggest.SUGGESTION).isPresent();
+            assertTrue(now || !shown, "gone again at step " + step);
+            shown = now;
+            // As the features do it: the old one goes, a new one comes.
+            marker.close();
+            marker = store.temporary("hub", new Waypoint("Inquisitor", 44 + step % 7, 119, 95 + step % 5, 1));
+        }
+        assertEquals("wizard_tower", values.get(WarpSuggest.SUGGESTION).orElseThrow());
+        assertEquals(1, suggested.size(), "one thing, however often it moves");
+    }
+
+    /** Only a few landings are measured at a time. */
+    private void settle() { game.ticks(80); }
+
+    @Test
     void refusalOfAnotherTypedWarpKeepsTheSuggestion() {
         settings.set(WarpSuggest.LANDINGS, "castle 10 70 -31");
         game.services().waypoints().temporary("hub", new Waypoint("Boss", 12, 70, -31, 1));
@@ -314,6 +376,7 @@ class WarpSuggestTest {
     @Test
     void aLockSavedByAnOlderVersionMovesToTheProfile() {
         String apple = "00000000-0000-0000-0000-000000000001", pear = "00000000-0000-0000-0000-000000000002";
+        settings.set(WarpSuggest.IGNORE, BUNDLED.replace("museum,", ""));
         settings.set(WarpSuggest.LEARNED, "castle 10 70 -31 1;castle LOCKED;museum 1 70 1 1");
         game.warp("mini1A", "hub", "Apple", apple);
         assertEquals(1L, values.get(WarpSuggest.KNOWN).orElseThrow());
@@ -352,5 +415,30 @@ class WarpSuggestTest {
         game.ticks(20);
         cleared();
         assertEquals(1, suggested.size());
+    }
+
+    @Test
+    void diggersFlyOverTheHub() {
+        var travel = new WarpFlight(new TravelTimes().over(HubTerrain.hub()), true);
+        Vec3 to = new Vec3(-180.5, 74, 40.5), from = new Vec3(180.5, 74, 40.5);
+        double around = travel.to(to).from(from);
+        assertTrue(around > 361 + 1 && around < 361 * 2, "the ground in between counts: " + around);
+        assertTrue(travel.to(new Vec3(40, 250, 0)).from(new Vec3(0, 250, 0)) >= 40, "never less than straight");
+        settings.set(WarpSuggest.IGNORE, "");
+        settings.set(WarpSuggest.WARP_COST, 0L);
+        var ritual = values.publish(io.github.maltenn.skyblockultimate.api.value.ValueKey.of(
+                "mayor.perk.mythological_ritual.active", Boolean.class));
+        ritual.set(true);
+        DianaHunter.remember(values);
+        feet = new Vec3(180.5, 74, 40.5);
+        var hub = new Waypoint("Sphinx", -20, 72, -70, -1);
+        var marker = game.services().waypoints().temporary("hub", hub);
+        game.ticks(20);
+        String id = values.get(WarpSuggest.SUGGESTION).orElseThrow();
+        long saved = values.get(WarpSuggest.SAVING).orElseThrow();
+        var landing = WarpList.BUNDLED.resolve(id).orElseThrow().landing();
+        var flight = new WarpFlight(new TravelTimes().over(HubTerrain.hub()), true).to(hub.center());
+        assertEquals(flight.from(feet) - flight.from(new Vec3(landing.x() + .5, landing.y(), landing.z() + .5)), saved, 1);
+        marker.close();
     }
 }

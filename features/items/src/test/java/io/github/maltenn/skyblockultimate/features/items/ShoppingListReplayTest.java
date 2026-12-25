@@ -60,6 +60,96 @@ class ShoppingListReplayTest {
 
     @AfterEach void healthy() { assertTrue(game.errors().isEmpty(), game.errors().toString()); }
 
+    private void key(String id, String name) {
+        game.kernel().events().post(new io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed("buy_list",
+                id.isEmpty() ? java.util.Optional.empty() : ItemReader.read(Map.of("id", id), name, List.of(), 1),
+                name, List.of(), java.util.Optional.of("Forge")));
+        game.ticks(21);
+    }
+
+    @Test void aKeyPutsAnItemOnTheListAndTakesItOff() {
+        profile(1);
+        var settings = game.kernel().settings();
+        key("WHEAT", "Wheat");
+        assertEquals("WHEAT", settings.get(ITEMS));
+        assertEquals(1, game.session().values().get(UNITS).orElseThrow());
+        assertEquals("Wheat is on the buy list", lines.getLast());
+        key("WHEAT", "Wheat");
+        assertEquals("", settings.get(ITEMS));
+        set("Wheat:64");
+        key("", "Wheat");
+        assertEquals("", settings.get(ITEMS), "also by the name it was typed with");
+        key("", "Close");
+        assertEquals("", settings.get(ITEMS));
+        assertEquals("Close can't go on the buy list", lines.getLast());
+    }
+
+    @Test void theCommandTakesAnAmount() {
+        profile(1);
+        var settings = game.kernel().settings();
+        var commands = game.services().modCommands();
+        assertEquals("Wheat is on the buy list", commands.run("buy wheat 1.5k").text());
+        assertEquals("WHEAT:1500", settings.get(ITEMS));
+        assertEquals("Buy list: 1,500× Wheat", commands.run("buy").text());
+        assertEquals("Unknown item: nothing", commands.run("buy nothing 3").text());
+        game.ticks(21);
+        assertTrue(List.of("Buy list copied", "Clipboard unavailable").contains(commands.run("buy copy").text()));
+        assertEquals("Wheat is off the buy list", commands.run("buy Wheat").text());
+        settings.set(ITEMS, "Wheat");
+        assertEquals("Buy list cleared", commands.run("buy clear").text());
+        assertEquals("", settings.get(ITEMS));
+    }
+
+    @Test void aClickInTheRecipeAddsItAndTheProfileKeepsIt() {
+        profile(1);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Wheat Recipe"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(slot(23, "Crafting Table", null), slot(25, "Wheat", "WHEAT"),
+                slot(32, "Supercraft", null))));
+        var menu = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class).menu();
+        var size = game.services().menuPanels().update(new io.github.maltenn.skyblockultimate.api.item.MenuContents(menu, List.of()),
+                io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN, new io.github.maltenn.skyblockultimate.core.ui.ElementLayout(
+                        new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer()));
+        assertTrue(size.height() <= 12, "a button and no card while the list is empty: " + size);
+        click("Add to buy list");
+        assertEquals("WHEAT", game.kernel().settings().get(ITEMS));
+        game.ticks(21);
+        game.accept(new Facts.MenuClosed(1));
+        profile(2);
+        assertEquals("", game.kernel().settings().get(ITEMS));
+        profile(1);
+        assertEquals("WHEAT:1", game.kernel().settings().get(ITEMS));
+        game.accept(new Facts.MenuOpened(2, GameText.of("Wheat Recipe"), 54));
+        game.accept(new Facts.MenuContents(2, List.of(slot(23, "Crafting Table", null), slot(25, "Wheat", "WHEAT"),
+                slot(32, "Supercraft", null))));
+        game.ticks(21);
+        click("Take off buy list");
+        assertEquals("", game.kernel().settings().get(ITEMS));
+    }
+
+    private static io.github.maltenn.skyblockultimate.domain.fact.SlotItem slot(int slot, String name, String id) {
+        return new io.github.maltenn.skyblockultimate.domain.fact.SlotItem(slot, "minecraft:paper", id, 1, GameText.of(name), List.of());
+    }
+
+    private void click(String row) {
+        var panels = game.services().menuPanels();
+        for (int i = 0; i < 20; i++) panels.tick();
+        var layout = new io.github.maltenn.skyblockultimate.core.ui.ElementLayout(new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer());
+        var menu = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class).menu();
+        var size = panels.update(new io.github.maltenn.skyblockultimate.api.item.MenuContents(menu, List.of()),
+                io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN, layout);
+        var canvas = new io.github.maltenn.skyblockultimate.core.ui.TextCanvas(200, 100);
+        panels.drawList().replay(canvas);
+        assertTrue(canvas.toString().contains(row), canvas.toString());
+        for (float y = 0; y < size.height(); y++) {
+            var part = panels.partAt(size.width() / 2, y);
+            if (part.isPresent()) {
+                part.get().local().orElseThrow().run();
+                return;
+            }
+        }
+        throw new AssertionError("Nothing to click");
+    }
+
     @Test void profileIsolationAndQuiet() {
         profile(1);
         var values = game.session().values();

@@ -5,6 +5,7 @@ what accessories should i buy next > items.accessories
 cheapest magical power > items.accessories
 cheapest accessory power > items.accessories
 talisman upgrades > items.accessories
+accessories without enrichment > items.accessories
 best deals on ah > items.ah_browser
 ah sniper > items.ah_browser
 hide auctions from a seller > items.ah_browser
@@ -324,3 +325,11 @@ pet maxed notification > items.pet_leveling
 minion problem alert > items.minion_helper
 stonks bid reminder > items.stonks
 coins from selling to npc > items.npc_limit
+what is my equipment worth > items.equipment
+sack name in slot > items.slot_text
+open bazaar for missing craft materials > items.supercraft_presets
+what sharing pets earn > items.exp_share
+stop selling items i need for museum > items.museum
+all armor sets on my character > items.wardrobe
+add recipe to buy list > items.shopping_list
+forge materials list > items.shopping_list

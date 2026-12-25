@@ -143,6 +143,14 @@ class SidebarParserTest {
     }
 
     @Test
+    void coloursOfARowOfSymbolsAreReadOneByOne() {
+        var lines = List.of(GameText.of("Effigies: §c⧯§c⧯§7⧯§c⧯§c⧯§7⧯"), GameText.of("Effigies: ⧯⧯⧯⧯⧯⧯"),
+                GameText.of("Hearts §c❤❤"), new GameText("Effigies: ⧯⧯⧯", "Effigies: §c⧯⧯§r⧯"), GameText.of("⧯⧯⧯"));
+        var sidebar = parser.parse(new Facts.Scoreboard(GameText.EMPTY, lines)).sidebar();
+        assertEquals(java.util.Map.of(0, List.of(12, 12, 7, 12, 12, 7)), sidebar.symbolColors());
+    }
+
+    @Test
     void segmentColoursSurviveCleaningButUnknownOrMixedTextIsNotAReading() {
         String bar = "▎".repeat(25);
         var lines = List.of(GameText.of("§a§7" + bar),

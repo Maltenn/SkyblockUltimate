@@ -184,10 +184,12 @@ final class FilterPatterns {
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */
     static final TextPattern DUNGEON_CLASS = TextPattern.of("chat.filter.dungeon_class",
             "(?:Your " + CLASS + " stats are doubled because you are the only player using this class[!.]"
-                    + "|(?:" + CLASS + "|Class) Milestone (?:[0-9]+|[IVX]+|[❶-❿①-⑩])(?:[ :!].*)?)",
+                    + "|(?:" + CLASS + "|Class) Milestone (?:[0-9]+|[IVX]+|[❶-❿①-⑩])(?:[ :!].*)?"
+                    + "|\\[" + CLASS + "\\] .+ ->.+)",
             "Your Mage stats are doubled because you are the only player using this class!",
             "Healer Milestone 2: 1,500 health restored",
             "Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s",
+            "[Mage] Intelligence 420 -> 840",
             "Tank Milestone ❷: You have tanked and dealt 180,000 Total Damage so far! 16s");
     /** Source: SkyHanni DungeonChatFilter.kt; OBSERVED */
     static final TextPattern DUNGEON_NOISE = TextPattern.of("chat.filter.dungeon_noise",
@@ -196,6 +198,8 @@ final class FilterPatterns {
                     + "|[\\w']+ the Fairy: (?:Have a great life|You killed me! (?:Take this Revive Stone"
                     + "|I'll revive (?:you|your friend \\w+)) so that my death is not in vain)"
                     + "|(?:This|The) (?:[Ll]ever|[Ss]tone) does nothing"
+                    + "|A mystical force prevents you (?:from digging that block|digging in this room|digging there)"
+                    + "|You don't have enough charges to break this block right now"
                     + "|(?:\\[NPC\\] )?Fairy: .+[Rr]evive [Ss]tone.*)[!.]",
             "This chest is locked!", "This lever does nothing.", "[NPC] Fairy: Take a Revive Stone!",
             "This lever has already been used.",
@@ -204,7 +208,82 @@ final class FilterPatterns {
             "Bob the Fairy: You killed me! Take this Revive Stone so that my death is not in vain!",
             "Bob the Fairy: You killed me! I'll revive you so that my death is not in vain!",
             "Bob the Fairy: You killed me! I'll revive your friend Alex so that my death is not in vain!",
-            "Bob the Fairy: Have a great life!");
+            "Bob the Fairy: Have a great life!", "A mystical force prevents you from digging that block!",
+            "You don't have enough charges to break this block right now!");
+    /** Source: SkyHanni ChatFilter.kt, Skyblocker SlayerManager.java; OBSERVED */
+    static final TextPattern SLAYER_QUESTS = TextPattern.of("chat.filter.slayer_quests",
+            "\\s*(?:SLAYER QUEST (?:STARTED|COMPLETE)!|NICE! SLAYER BOSS SLAIN!|» Slay .+ Combat XP worth of .+\\."
+                    + "|» Talk to Maddox to claim your .+ Slayer XP!|\\w+ Slayer LVL \\d - (?:LVL MAXED OUT!|Next LVL in [\\d,]+ XP!)"
+                    + "|You received kill credit for assisting on a slayer miniboss!)\\s*",
+            "  SLAYER QUEST STARTED!", "   » Slay 2,400 Combat XP worth of Zombies.", "  SLAYER QUEST COMPLETE!",
+            "   Zombie Slayer LVL 9 - LVL MAXED OUT!", "   Wolf Slayer LVL 7 - Next LVL in 350,000 XP!",
+            "   » Talk to Maddox to claim your Zombie Slayer XP!",
+            "  NICE! SLAYER BOSS SLAIN!", "You received kill credit for assisting on a slayer miniboss!");
+    /** Source: SkyHanni ChatFilter.kt; OBSERVED */
+    static final TextPattern ORDER_SETUP = TextPattern.of("chat.filter.order_setup",
+            "(?:(?:Buy Order|Sell Offer) Setup! .+ for [\\d,.]+ coins[.!]?"
+                    + "|(?:(?:Buy Order|Sell Offer) )?Cancelled! Refunded .+[.!]|Visit the Auction House to collect your item!)",
+            "Buy Order Setup! 50x Enchanted Iron Ingot for 26,085 coins.",
+            "Sell Offer Setup! 5x Enchanted Melon Block for 250,303 coins.",
+            "Cancelled! Refunded 12,345 coins from cancelling Buy Order!",
+            "Cancelled! Refunded 26x Titanoboa Shard from cancelling Sell Offer!",
+            "Visit the Auction House to collect your item!");
+    /** Source: SkyHanni ChatFilter.kt; OBSERVED */
+    static final TextPattern NPC_TIPS = TextPattern.anchored("chat.filter.npc_tips", "[NPC] ",
+            "\\[NPC\\] (?:Jacob: (?:My contest has started!|Your Anita's \\w+ is giving you \\+\\d{1,2}\\S? .+ Fortune during the contest!)"
+                    + "|Feast Chef Ted: Thanks for the donation! I've added .+ Kernels? to your purse\\.)",
+            "[NPC] Jacob: My contest has started!",
+            "[NPC] Jacob: Your Anita's Talisman is giving you +25☘ Carrot Fortune during the contest!",
+            "[NPC] Jacob: Your Anita's Ring is giving you +25 Carrot Fortune during the contest!",
+            "[NPC] Feast Chef Ted: Thanks for the donation! I've added a Kernel to your purse.");
+    /** Source: SkyHanni ChatFilter.kt and PestApi.kt; OBSERVED */
+    static final TextPattern BLOCKED_ACTIONS = TextPattern.of("chat.filter.blocked_actions",
+            "(?:You are sending commands too fast! Please slow down\\.|You can't use this while in combat!"
+                    + "|You can not modify your equipped armor set!|Please wait a few seconds between refreshing!"
+                    + "|This item is not salvageable!|Place a Dungeon weapon or armor piece above the anvil to salvage it!"
+                    + "|Whoa! Slow down there!|Wait a moment before confirming!"
+                    + "|There are not any Pests on your Garden right now! Keep farming!)",
+            "You are sending commands too fast! Please slow down.", "You can't use this while in combat!",
+            "You can not modify your equipped armor set!", "Please wait a few seconds between refreshing!",
+            "This item is not salvageable!", "Place a Dungeon weapon or armor piece above the anvil to salvage it!",
+            "Whoa! Slow down there!", "Wait a moment before confirming!",
+            "There are not any Pests on your Garden right now! Keep farming!");
+    /** Source: SkyHanni ChatFilter.kt; OBSERVED */
+    static final TextPattern SNOW_CANNON = TextPattern.anchored("chat.filter.snow_cannon", "Snow Cannon",
+            "☃ .+ mounted a Snow Cannon!", "☃ Alex mounted a Snow Cannon!", "☃ [MVP+] Alex mounted a Snow Cannon!");
+    private static final String PICKAXE_ABILITIES = "(?:Mining Speed Boost|Pickobulus|Tunnel Vision|Maniac Miner"
+            + "|Gemstone Infusion|Sheer Force|Anomalous Desire|Vein Seeker|Hazardous Miner)";
+    /** Source: SkyHanni ChatFilter.kt; OBSERVED */
+    static final TextPattern PICKAXE_ABILITY = TextPattern.of("chat.filter.pickaxe_ability",
+            "(?:You used your " + PICKAXE_ABILITIES + " Pickaxe Ability!|Your " + PICKAXE_ABILITIES + " has expired!"
+                    + "|" + PICKAXE_ABILITIES + " is now available!)",
+            "You used your Mining Speed Boost Pickaxe Ability!", "Your Mining Speed Boost has expired!",
+            "Mining Speed Boost is now available!");
+    /** Source: SkyHanni ChatFilter.kt; OBSERVED */
+    static final TextPattern SMALL_NOTICES = TextPattern.of("chat.filter.small_notices",
+            "(?:Your previous .+ Power Orb was removed!"
+                    + "|(?:You have just received|Since you've been away you earned) 0 coins as interest in your (?:personal|co-op) bank account!"
+                    + "|Your Blessing enchant got you double drops!"
+                    + "|GOOD CATCH! You found a (?:(?:Fish|Blessed|Dark|Light|Hot|Spooky) Bait|Grand Experience Bottle)\\."
+                    + "|Obtain a Booster Cookie from the community shop in the hub!)",
+            "Your previous Plasmaflux Power Orb was removed!",
+            "You have just received 0 coins as interest in your personal bank account!",
+            "Since you've been away you earned 0 coins as interest in your personal bank account!",
+            "You have just received 0 coins as interest in your co-op bank account!",
+            "Your Blessing enchant got you double drops!", "GOOD CATCH! You found a Fish Bait.",
+            "GOOD CATCH! You found a Grand Experience Bottle.",
+            "Obtain a Booster Cookie from the community shop in the hub!");
+    /** Source: SkyHanni DianaProfitTracker.kt and GriffinBurrowHelper.kt; OBSERVED */
+    static final TextPattern BURROWS = TextPattern.anchored("chat.filter.burrows", "You ",
+            "(?:You dug out a Griffin Burrow!(?: \\(\\d/\\d\\))?|You finished the Griffin [Bb]urrow chain!(?: \\(\\d/\\d\\))?"
+                    + "|Wow! You dug out [\\d,]+ coins!|RARE DROP! You dug out a Griffin Feather!)",
+            "You dug out a Griffin Burrow! (4/8)", "You dug out a Griffin Burrow!",
+            "You finished the Griffin burrow chain! (8/8)", "Wow! You dug out 120,000 coins!",
+            "RARE DROP! You dug out a Griffin Feather!");
+    /** Source: Skyblocker RareCropFilter.java; OBSERVED */
+    static final TextPattern RARE_CROP = TextPattern.anchored("chat.filter.rare_crop", "RARE CROP!",
+            "RARE CROP!\\s+(?<item>[\\w\\s]+?)\\s+\\(\\+\\d+(?:\\.\\d+)?[☘\\p{Co}]?\\).*",
+            "RARE CROP! Ethereal Vine (+134)", "RARE CROP! Burrowing Spores (+97.5)");
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */
     static final TextPattern ACHIEVEMENTS = TextPattern.anchored("chat.filter.achievements", "Achievement ",
             "(?:.>>   |[▬=\\- ]*)Achievement (?:Unlocked|Reward): .+",
@@ -338,6 +417,8 @@ final class FilterPatterns {
     static final TextPattern POWER = PayoutPatterns.POWER;
 
     static final List<TextPattern> ALL = List.of(TRANSACTIONS, AUTOPET, HEALS, TELEPORT_PADS, SHOW_OFF,
+            SLAYER_QUESTS, ORDER_SETUP, NPC_TIPS, BLOCKED_ACTIONS, SNOW_CANNON, PICKAXE_ABILITY, SMALL_NOTICES, BURROWS,
+            RARE_CROP,
             GUILD_EXP, SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE,
             ACHIEVEMENTS, BLANK_LINES, ADS, UNCOVERED, PICKED, LOOTED, POWER, METAL, SPADE, RADIO,
             TREES, HUNTING, CAPTURES, LOOT_SHARE, LOTTERY, EGG_SPAWN, FACTORY, SACRIFICES, PARKOUR,
