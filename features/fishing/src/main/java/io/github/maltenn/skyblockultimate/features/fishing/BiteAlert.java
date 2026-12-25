@@ -137,7 +137,10 @@ public final class BiteAlert implements Feature {
         return HudWidget.builder("fishing.bite").hiddenByDefault().name("hud.fishing.bite")
                 .placement(Placement.below(Id.of("fishing.air"), 4)).show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(SkyblockValues.BOBBER_TENTHS).isPresent())
-                .activity(SkyblockValues.BOBBER_TENTHS).content(BiteAlert::line)
+                .activity(SkyblockValues.BOBBER_TENTHS).content(v -> {
+                    Element line = line(v);
+                    return line == Element.EMPTY ? line : Ui.card("Bite timer", line);
+                })
                 .preview(SkyblockValues.BOBBER_TENTHS, 123L).preview(SkyblockValues.BITE_COUNTDOWN_TENTHS, 14L)
                 .build();
     }
