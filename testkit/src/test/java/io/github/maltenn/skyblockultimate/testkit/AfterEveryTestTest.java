@@ -14,14 +14,21 @@ import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileSwitch;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -82,5 +89,36 @@ class AfterEveryTestTest {
         });
         var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game));
         assertTrue(error.getMessage().contains("damaged"), error.getMessage());
+    }
+
+    private static final ValueKey<String> PLACE = ValueKey.of("test.place", String.class);
+
+    /** Reads the place off the tab list, and forgets it when {@code forget} says so. */
+    private ReplayHarness place(BiConsumer<FeatureContext, Runnable> forget) {
+        var game = game(context -> {
+            var place = context.own(context.service(Values.class).publish(PLACE));
+            context.on(TabWidgetChanged.class, change -> change.widget().ifPresent(w -> place.set(w.header())));
+            forget.accept(context, place::clear);
+        });
+        return game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                List.of(GameText.of("Info"), GameText.of("Area: Hub"))));
+    }
+
+    @Test
+    @NoWarpAfter("forgets on purpose")
+    void forgettingTheTabListWhenTheIdComesFails() {
+        var game = place((context, clear) -> context.own(context.service(Values.class)
+                .observe(SkyblockValues.PROFILE_ID, id -> clear.run())));
+        var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game));
+        assertTrue(error.getMessage().contains("test.place is null instead of"), error.getMessage());
+    }
+
+    @Test
+    void forgettingItOnARealSwitchPasses() {
+        var game = place(ProfileSwitch::on);
+        assertTrue(game.session().values().get(PLACE).isPresent());
+        assertDoesNotThrow(() -> AfterEveryTest.check(game));
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Pear"), false));
+        assertTrue(game.session().values().get(PLACE).isEmpty());
     }
 }

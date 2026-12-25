@@ -1,8 +1,9 @@
 # What the build checks after every feature test
 
-Two kinds of bug came back again and again in the bug hunt of December 2026
+Three kinds of bug came back again and again in the bug hunt of December 2026
 ([docs/audits/2026-12-22/](audits/2026-12-22/README.md)): features that forget or repeat themselves
-after a warp, and features that stop because of a damaged save. Nobody has to remember to test for
+after a warp, features that drop what came before the profile id, and features that stop because of a
+damaged save. Nobody has to remember to test for
 them. `AfterEveryTest` (in `testkit`) runs by itself after every passing test that used a
 `ReplayHarness` on SkyBlock, in every module.
 
@@ -10,7 +11,8 @@ them. `AfterEveryTest` (in `testkit`) runs by itself after every passing test th
 | --- | --- | --- |
 | 1 | The test's last scene is played for 5 more seconds | |
 | 2 | A warp to the same place: new connection, every feature restarts, same server, profile, sidebar and tab list | `Announced again after a warp: [...]` or `Failed after a warp: ...` |
-| 3 | Every label in the save file is damaged, then the same warp | `Failed with damaged saved labels: ...` |
+| 3 | The warp three more times: twice with the profile lines first, once with them 48 ticks after the tab list, sidebar and items, as the live server sends them | `Another result when the profile id comes after the tab list, sidebar and items: [...]` |
+| 4 | Every label in the save file is damaged, then the same warp | `Failed with damaged saved labels: ...` |
 
 Sounds alone are not compared, and an alert for another profile does not count as a repeat.
 
@@ -28,6 +30,13 @@ Sounds alone are not compared, and an alert for another profile does not count a
   if (!news.again(server + " " + boss)) alerts.title(boss + "!", 2);
   ```
 
+- **Another result when the profile id comes later.** The feature read the tab list, sidebar or items before
+  the id came and then dropped them, repeated itself or saved them elsewhere. They do not repeat themselves.
+  Forget only on a real switch (`api.skyblock.ProfileSwitch`), or read `SkyblockState` again after loading
+  the save. The list names every value and saved text that differs from the warp with the id first.
+  Menus are left out, and so is what already differs between two equal warps, a scene on the alpha network
+  (its name comes after the id there, which no server does), a test on `InstantSource.system()` and a test
+  that publishes the id by hand.
 - **State lost.** This one the check cannot see, so think of it: what has to survive a warp goes in the
   profile's `Tracker` (for good), in `Kept` (until the game closes, per profile) or in `AcrossWarps`.
   Test it with `ReplayHarness.warp(...)`; a bare `Facts.Location` restarts nothing.
@@ -39,8 +48,8 @@ Sounds alone are not compared, and an alert for another profile does not count a
 `@NoWarpAfter("why")` on a test method, only when its last scene cannot exist on a real server, such as
 the tab list of a run that is over. "It fails otherwise" is not a reason.
 
-The check has tests of its own (`AfterEveryTestTest`): a feature that repeats itself or trusts its save
-must fail.
+The check has tests of its own (`AfterEveryTestTest`): a feature that repeats itself, trusts its
+save or forgets the tab list when the id comes must fail.
 
 ## What a feature may cost
 

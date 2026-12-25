@@ -124,6 +124,9 @@ public final class Fortune implements Feature {
             load();
             // The page may still be open: its panel stays.
             if (waiting) menu(ctx.service(SkyblockState.class).menu());
+            // The widget came before the id and does not repeat itself.
+            tab(ctx.service(SkyblockState.class).tabList().widget("Stats"));
+            refresh();
         }));
         ctx.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
         ctx.on(ServerChanged.class, ignored -> reset());

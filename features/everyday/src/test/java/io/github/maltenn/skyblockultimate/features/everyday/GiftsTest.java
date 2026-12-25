@@ -215,7 +215,7 @@ class GiftsTest {
         game.accept(new Facts.Connection(true));
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
-        chat("You are playing on profile: P" + profile);
+        chat("You are playing on profile: " + (profile == 1 ? "Apple" : "Pear"));
         identify(profile);
     }
 

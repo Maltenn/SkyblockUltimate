@@ -107,6 +107,8 @@ public final class Ghosts implements Feature {
             line = null;
             estimatedSinceRead = 0;
             refresh.run();
+            // The widget came before the id and does not repeat itself.
+            if (id.isPresent()) widget();
         }));
         context.own(values.observe(SkyblockValues.ISLAND, island -> location()));
         context.own(values.observe(SkyblockValues.AREA, area -> location()));
@@ -114,7 +116,7 @@ public final class Ghosts implements Feature {
             context.own(settings.onChange(setting, ignored -> refresh.run()));
         }
         location();
-        state.tabList().widget("Bestiary").ifPresent(widget -> bestiary(widget.lines()));
+        widget();
         context.on(TabWidgetChanged.class, change -> {
             if (change.name().equals("Bestiary")) {
                 bestiary(change.widget().map(widget -> widget.lines()).orElse(List.of()));
@@ -209,6 +211,10 @@ public final class Ghosts implements Feature {
 
     private GhostBook.Source source() {
         return GhostBook.source(settings.get(KILL_SOURCE), recent(), line != null && line.max());
+    }
+
+    private void widget() {
+        state.tabList().widget("Bestiary").ifPresent(widget -> bestiary(widget.lines()));
     }
 
     private void bestiary(List<String> lines) {

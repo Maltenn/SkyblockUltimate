@@ -7,12 +7,13 @@ import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 /**
- * Two checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
+ * Three checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
  * from its own tests (docs/testing.md):
  *
  * <ol>
  * <li>A warp to the same kind of place, which restarts every feature: nothing may be announced again,
  * and nothing may fail.
+ * <li>The same with the profile lines last, as the live server sends them: {@link LateProfile}.
  * <li>The same with every saved label damaged: nothing may fail.
  * </ol>
  */
@@ -62,6 +63,8 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
             throw new AssertionError("Announced again after a warp: " + again);
         }
         fail(game, "after a warp");
+        LateProfile.check(game);
+        fail(game, "with the profile id after the rest");
         game.services().trackers().damageLabels();
         warp(game);
         fail(game, "with damaged saved labels");
