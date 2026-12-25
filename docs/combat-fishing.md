@@ -6907,7 +6907,7 @@ A missing or failed hook leaves vanilla in place.
 
 ## Waypoint look (`world.waypoint_style`)
 
-On by default wherever waypoints draw. The defaults preserve the previous drawing. This feature
+On by default wherever waypoints draw. The defaults keep what each feature draws. This feature
 only restyles or hides markers already drawn by a feature. It adds no shapes, reveals no new
 locations and sends nothing. Turning off a feature's beam still removes it.
 
@@ -6927,8 +6927,8 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 | `enabled` | on | Off restores the original drawing without losing edits. |
 | `opacity` | 100 | 0–100% of the original alpha of boxes, beams and lines. |
 | `label_opacity` | 100 | 0–100% for names, on its own. |
-| `label_shadow` | off | off or on. A dark edge under the letters, for bright ground. |
-| `line_width` | 2.5 | 0.5–8 for box edges, routes and guide lines. |
+| `label_shadow` | on | off or on. A dark outline around the letters, so names read over sky, snow and their own beam. |
+| `line_width` | 2.5 | 0.5–8 for box edges. Routes and guide lines are 1.4 times as wide, with a dark rim. |
 | `fade_near` | 0 | 0–32. Fill and beam fade smoothly to a quarter at the centre. Zero disables it. |
 | `fade_far` | 0 | 0–1024. Start a smooth fade to zero here. Requires a positive start below the limit. |
 | `max_distance` | 0 | 0–1024. Hide farther markers. Zero means unlimited. |
@@ -6945,7 +6945,7 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 
 Each category has a text setting, empty by default. Enter up to 200 characters such as
 `opacity=60 beam=off max_distance=128`. Separate pairs with spaces or semicolons. Omitted keys
-inherit the global setting. Numbers clamp to range (`label_shadow=on line_width=4` works too). Invalid tokens and incomplete tokens at the
+inherit the global setting. Numbers clamp to range (`label_shadow=off line_width=4` works too). Invalid tokens and incomplete tokens at the
 limit are ignored. Lines span distances, so only opacity, width and through-walls apply to them.
 
 `/sbu waypoint style` lists changes and ignored tokens. Add a category to see the effective look.
