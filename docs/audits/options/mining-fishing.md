@@ -42,7 +42,7 @@ hotspots, wormholes, totems, barn timer, Pickobulus, drill fuel).
 - Coming mining events of other lobbies (SkyHanni). Needs a server that collects them.
 - ~~Lava view on islands other than the Crimson Isle and the Crystal Hollows (SkyHanni).~~ Done for Galatea and the
   private island (2026-12-25). SkyHanni also has Kuudra and the Catacombs, where nobody fishes in lava.
-- A key that pauses all trackers at once (Feesh).
+- ~~A key that pauses all trackers at once (Feesh).~~ Done: `everyday.tracker_pause`.
 
 ## Open: small
 

@@ -230,10 +230,10 @@ public final class SlayerTracker implements Feature {
             kept.counted = m.group("slain") != null;
             spawn.reset();
             long seconds = kept.questStart == null ? 0 : Duration.between(kept.questStart, clock.instant()).toSeconds();
-            tracker.add(KILLS, 1);
+            tracker.count(KILLS, 1);
             if (seconds > 0) {
-                tracker.add(SECONDS, seconds);
-                tracker.add(TIMED, 1);
+                tracker.count(SECONDS, seconds);
+                tracker.count(TIMED, 1);
             }
             triggers.fire(Id.of("slayer.boss_slain"), Map.of("boss", values.get(BOSS).orElse(""), "seconds", seconds));
             kept.questStart = null;

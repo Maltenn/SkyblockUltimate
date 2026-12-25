@@ -148,6 +148,8 @@ public final class SkillTracker implements Feature {
             }
         };
         context.own(tracker.onReset(this::publish));
+        // The time of a pause belongs to no skill.
+        context.own(trackers.onPause(() -> PACES.of(values).values().forEach(pace -> pace.lastGain = 0)));
         context.on(SkillXpGained.class, e -> {
             if (!e.skill().equals(skill)) {
                 skill = e.skill();
@@ -215,12 +217,11 @@ public final class SkillTracker implements Feature {
         long gap = now - pace.lastGain;
         // After a reset the time before the first gain belongs to the old session.
         if (pace.lastGain > 0 && gap > 0 && gap <= Trackers.IDLE_AFTER.toMillis() && tracker.session(skill) > 0) {
-            tracker.add(active(skill), gap);
+            tracker.count(active(skill), gap);
         }
-        pace.lastGain = now;
+        pace.lastGain = tracker.count(skill, event.gained()) ? now : 0;
         pace.gains.addLast(event.gained());
         if (pace.gains.size() > GAINS) pace.gains.removeFirst();
-        tracker.add(skill, event.gained());
     }
 
     private static String active(String skill) {

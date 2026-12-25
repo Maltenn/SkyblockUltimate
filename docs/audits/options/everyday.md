@@ -45,8 +45,8 @@ Wrong words fixed: two autocomplete switches named friends and lobby players but
 
 ## Open, with the reason
 
-- "Your XP" beside level costs in menus (SkyHanni, on by default): needs the player's XP level in `api`.
-- Crosshair in third person, no heart bobbing, choice of time formats (Skysoft, SkyHanni): small, not reached.
+- ~~"Your XP" beside level costs in menus (SkyHanni, on by default).~~ Built: `everyday.level_cost`.
+- Crosshair in third person, ~~no heart bobbing~~ (there already: Steady vanilla hearts in `performance`), choice of time formats (Skysoft, SkyHanni): small, not reached.
 - Scoreboard symbols: no written description was found in docs/; not investigated.
 - Discord status buttons to SkyCrypt and Elite (SkyHanni, on by default): a public profile link is Marc's decision.
 - Skill XP: SkyHanni has an all-skills list, overflow levels and a pause time per skill. Left to the skill goals team.

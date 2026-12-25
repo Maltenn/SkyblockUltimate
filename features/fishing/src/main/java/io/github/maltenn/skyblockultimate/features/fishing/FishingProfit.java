@@ -303,7 +303,7 @@ final class FishingProfit {
     void bobber(boolean present) {
         if (present && !cast) {
             // Immediate recasts can precede delivery of the previous catch.
-            tracker.add("casts", 1);
+            tracker.count("casts", 1);
         }
         if (present || cast) kept.fished = clock.instant();
         if (!present && cast) window();
@@ -470,7 +470,7 @@ final class FishingProfit {
     private double book(String key, String name, int count) {
         double unit = loot.value(key);
         if (unknown(prices, unit)) {
-            tracker.add(UNPRICED, count);
+            tracker.count(UNPRICED, count);
             publish();
         }
         credit(name, count, unit);
@@ -569,11 +569,11 @@ final class FishingProfit {
             changed = true;
             double coins = Math.min(same * credit.unit, tracker.session("item." + credit.name));
             if (coins > 0) {
-                tracker.add(COINS, -coins);
-                tracker.add("item." + credit.name, -coins);
+                tracker.count(COINS, -coins);
+                tracker.count("item." + credit.name, -coins);
                 costs.earned(-coins);
             } else if (tracker.session(UNPRICED) >= same) {
-                tracker.add(UNPRICED, -same);
+                tracker.count(UNPRICED, -same);
             }
         }
         return changed;
@@ -604,8 +604,8 @@ final class FishingProfit {
             String lower = name.toLowerCase(Locale.ROOT);
             for (String part : leftOut) if (lower.contains(part)) return;
         }
-        tracker.add(COINS, amount);
-        tracker.add("item." + name, amount);
+        tracker.count(COINS, amount);
+        tracker.count("item." + name, amount);
         costs.earned(amount);
         ranked = -1;
         publish();

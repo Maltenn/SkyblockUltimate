@@ -27,6 +27,19 @@ public interface Tracker {
     /** Adds to a counter's session and total amount and marks the tracker active now. */
     void add(String counter, double amount);
 
+    /**
+     * Adds what the player earned, spent or did: like {@link #add}, but nothing is counted while the player has paused
+     * the trackers ({@link Trackers#paused}). A tracker that uses this also stops its clock then. Counters that hold
+     * state, such as kills since the last rare drop, use {@link #add} and go on.
+     *
+     * @return false while paused
+     */
+    @Experimental
+    default boolean count(String counter, double amount) {
+        add(counter, amount);
+        return true;
+    }
+
     /** Replaces one total and clears its session delta and periods, without marking the tracker active. */
     void replace(String counter, double total);
 
