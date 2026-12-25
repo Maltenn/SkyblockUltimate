@@ -135,8 +135,9 @@ class ElementLayoutTest {
 
     @Test
     void aTooNarrowLineIsCutAtTheLastWordThatHasRoom() {
-        Element text = Element.text(Span.of("Purse "), Span.of("1,234,567"));
-        java.util.function.Function<Float, String> shown = width -> {
+        // One word in two colours has no place to break.
+        Element word = Element.text(Span.of("Purse:"), Span.of("1,234,567"));
+        java.util.function.BiFunction<Element, Float, String> shown = (text, width) -> {
             DrawList list = new DrawList();
             ElementLayout beside = layout.forNarrowPanels();
             beside.paint(beside.layout(text, Constraints.loose(width, 100)), 0, 0, Themes.MODERN, list);
@@ -144,9 +145,14 @@ class ElementLayoutTest {
             list.replay(painter);
             return String.join("", painter.calls.stream().map(c -> c.replaceAll("^text (.*) \\S+ #\\w+$", "$1")).toList());
         };
-        assertEquals("Purse 1,234,567", shown.apply(90f));
-        assertEquals("Purse 1,…", shown.apply(54f));
-        assertEquals("Purs…", shown.apply(30f));
+        assertEquals("Purse:1,234,567", shown.apply(word, 90f));
+        assertEquals("Purse:1,…", shown.apply(word, 54f));
+        assertEquals("Purs…", shown.apply(word, 30f));
+        // Two words take two lines, and nothing is cut.
+        Element words = Element.text(Span.of("Purse "), Span.of("1,234,567"));
+        assertEquals("Purse 1,234,567", shown.apply(words, 90f));
+        assertEquals("Purse1,234,567", shown.apply(words, 54f));
+        assertEquals("Purs…", shown.apply(words, 30f));
     }
 
     @Test

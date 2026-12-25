@@ -52,8 +52,8 @@ class MenuPanelWidthTest {
         assertEquals(100, update(100).width());
         assertEquals(3, calls);
         // The name keeps its words and the value stands under it, at the right edge.
-        assertTrue(paint().get(0).startsWith("text Long label for 0,0 "), paint().toString());
-        assertTrue(paint().get(1).startsWith("text a rare item 0,9 "), paint().toString());
+        assertTrue(paint().get(0).startsWith("text Long label for a 0,0 "), paint().toString());
+        assertTrue(paint().get(1).startsWith("text rare item 0,9 "), paint().toString());
         assertTrue(paint().getLast().startsWith("text 12345 65,18 "), paint().toString());
         assertEquals(tip, panels.partAt(99, 4).orElseThrow().tip().orElseThrow());
         assertTrue(panels.partAt(101, 4).isEmpty());
