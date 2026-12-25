@@ -102,8 +102,8 @@ class FossilProfitTest {
         assertEquals(1190240L, values.get(FossilProfit.PROFIT).orElseThrow());
         assertEquals(18, tracker.session("charges_max"));
         assertEquals(1, replay.alerts().stream().filter(s -> s.startsWith("chat ")).count());
-        assertTrue(replay.alerts().contains("title Fossil! Tusk Fossil"));
-        assertTrue(replay.alerts().contains("title Tusk Fossil!"));
+        // One card, also when the fossil is valuable.
+        assertEquals(1, replay.alerts().stream().filter("title Tusk Fossil!"::equals).count());
         assertTrue(replay.hovers().getFirst().contains("Suspicious Scrap -10k"));
         now = now.plusSeconds(30);
         empty();
@@ -144,7 +144,7 @@ class FossilProfitTest {
         empty();
         assertEquals(1L, values.get(FossilProfit.SCRAP_FOUND).orElseThrow());
         assertEquals(1L, values.get(FossilProfit.SCRAP_USED).orElseThrow());
-        assertTrue(FossilProfit.content(values).toString().contains("used 1 · found 1"));
+        assertTrue(FossilProfit.content(values).toString().contains("1 used · 1 found"));
     }
 
     @Test

@@ -130,12 +130,12 @@ class FossilSolverTest {
         show(dug, charges);
         assertEquals("""
                 Fossil
-                Tusk 17% 1.2M
+                Tusk 17% · 1.2M
                 Webbed 17%
                 Clubbed 17%
                 +3 more
-                Charges 18 need 8
-                Finish 100%""", card());
+                Charges 18 · needs 8
+                Finish chance 100%""", card());
         assertEquals(204L, values.get(FossilSolver.PLACES).orElseThrow());
         while ((place & ~dug) != 0) {
             int next = best();

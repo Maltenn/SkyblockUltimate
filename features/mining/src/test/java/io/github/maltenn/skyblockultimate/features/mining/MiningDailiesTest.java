@@ -226,7 +226,7 @@ class MiningDailiesTest {
         sidebar("Give Tasty Mithril to Don!", "Remaining: 80 Tasty Mithril", "Your Tasty Mithril: 6 (+6)");
         assertEquals(80L, get(GOURMAND_LEFT));
         assertEquals(6L, get(GOURMAND_YOURS));
-        assertTrue(MiningTest.plain(MiningHud.content(values)).contains("80 left · you 6 · 4 more"));
+        assertTrue(MiningTest.plain(MiningHud.content(values)).contains("80 left · you 6/10"));
         sidebar("Remaining: FULL", "Your Tasty Mithril: 12");
         assertEquals(0L, get(GOURMAND_LEFT));
         var full = listen("don_full");

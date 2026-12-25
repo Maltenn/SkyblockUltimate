@@ -114,7 +114,7 @@ class BreakpointsTest {
         mine();
         held.set(SpeedReadingTest.drill(5, 0));
         assertEquals(2L, get(Breakpoints.POWER_MISSING));
-        assertTrue(card().contains("Needs BP 7"));
+        assertTrue(card().contains("Needs Breaking Power 7"));
         assertTrue(values.get(Breakpoints.TICKS).isEmpty());
         id = "minecraft:dirt";
         game.ticks(2);

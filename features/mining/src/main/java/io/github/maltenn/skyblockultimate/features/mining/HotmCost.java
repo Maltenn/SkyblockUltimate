@@ -173,15 +173,14 @@ public final class HotmCost implements Feature {
             if (before != null && before.plan == plan) return before.rows;
             if (known.size() >= LIMIT) known.clear();
             List<Element> rows = new ArrayList<>(3);
-            String next = plan.next() == null ? "Max" : format(plan.next().amount());
             String max = plan.known() ? amounts(plan.remaining(), currency) : "?";
-            rows.add(Ui.row(name, next + "/" + max));
+            rows.add(Ui.row(name, plan.next() == null ? "Maxed" : format(plan.next().amount()) + " · " + max + " to max"));
             if (details && plan.known()) {
                 rows.add(Ui.row("Spent", amounts(plan.paid(), currency) + " (" + plan.percent() + ")"));
                 int count = Math.min(levels, plan.remaining().size());
                 if (count > 0) {
                     rows.add(Ui.row("Next " + count, amounts(plan.remaining().subList(0, count), currency)
-                            + " · Afford " + plan.affordable(balances)));
+                            + " · afford " + plan.affordable(balances)));
                 }
             }
             known.put(name, new Known(plan, rows));
@@ -233,7 +232,7 @@ public final class HotmCost implements Feature {
             rows.add(Ui.row(currency, priced ? "Have " + (have == null ? "?" : format(have)) : ""));
             rows.addAll(costs);
         });
-        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Next / To max"), rows);
+        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Next level"), rows);
     }
 
     private static String amounts(List<Cost> steps, String currency) {

@@ -192,7 +192,7 @@ class CorpseProfitTest {
         assertFalse(text.contains("/h"), "no rate before it is measured: " + text);
         assertTrue(text.contains("Lapis ×1 +225k"), text);
         assertTrue(text.contains("Umber ×1 +187k"), text);
-        assertTrue(text.contains("Key cost -38k · 0 saved"), text);
+        assertTrue(text.contains("Key cost -38k") && !text.contains("0 saved"), text);
         assertTrue(text.contains("Avg Umber +187k"), text);
         settings.set(CorpseProfit.ONLY_MINESHAFT, true);
         assertEquals(Element.EMPTY, CorpseProfit.content(values));
@@ -228,7 +228,7 @@ class CorpseProfitTest {
         assertEquals(0, tracker.session("keys_unpriced.umber"));
         String card = MiningTest.plain(CorpseProfit.content(values));
         assertTrue(card.contains("Profit ~+187k") && card.contains("Umber ×2 ~+187k"), card);
-        assertTrue(card.contains("Key cost -38k · 0 saved") && card.contains("Avg Umber ~+94k"), card);
+        assertTrue(card.contains("Key cost -38k") && card.contains("Avg Umber ~+94k"), card);
         loot("LAPIS", "Umber Plate");
         assertTrue(MiningTest.plain(CorpseProfit.content(values)).contains("Lapis ×1 +100"), "complete, so no mark");
         valuation(Valuation.MARKET);

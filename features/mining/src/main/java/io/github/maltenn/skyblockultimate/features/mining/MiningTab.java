@@ -4,6 +4,9 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -137,6 +140,15 @@ final class MiningTab {
 
     private static String tenths(long n, long tenths, String unit) {
         return (n < 0 ? "-" : "") + tenths / 10 + (tenths % 10 == 0 ? "" : "." + tenths % 10) + unit;
+    }
+
+    /** The best loot, published as {@code Frozen Scute 1.1M · Glacite Jewel 95k}: one row for each item. */
+    static void topRows(String text, List<Element> rows) {
+        if (text.isBlank()) return;
+        for (String item : text.split(" · ")) {
+            int amount = item.lastIndexOf(' ');
+            rows.add(amount < 0 ? Ui.hint(item) : Ui.row(item.substring(0, amount), item.substring(amount + 1)));
+        }
     }
 
     /** {@code 1,234,567}. */

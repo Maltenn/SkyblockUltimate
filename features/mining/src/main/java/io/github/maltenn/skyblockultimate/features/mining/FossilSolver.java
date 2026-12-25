@@ -219,16 +219,16 @@ public final class FossilSolver implements Feature {
             if (!known) spans.add(Span.of(percent(odds.chance()), Tone.ACCENT.text()));
             double price = CorpseLedger.priceId(prices, odds.name() + " Fossil")
                     .map(id -> CorpseLedger.price(prices, id)).orElse(0.0);
-            if (price > 0) spans.add(Span.of((known ? "" : " ") + compact(Math.round(price)), ThemeTokens.HUD_LABEL));
+            if (price > 0) spans.add(Span.of((known ? "" : " · ") + compact(Math.round(price)), ThemeTokens.HUD_LABEL));
             rows.add(Ui.row(odds.name(), spans.toArray(Span[]::new)));
         }
         if (plan.fossils().size() > 3) rows.add(Ui.hint("+" + (plan.fossils().size() - 3) + " more"));
         boolean lost = plan.state() == FossilPlan.State.LOST;
         rows.add(Ui.row("Charges", Span.of(Integer.toString(charges), (lost ? Tone.DANGER : Tone.NEUTRAL).text()),
-                Span.of(" need " + plan.needed(), ThemeTokens.HUD_LABEL)));
+                Span.of(" · needs " + plan.needed(), ThemeTokens.HUD_LABEL)));
         if (!progress.isEmpty()) rows.add(Ui.row("Progress", progress));
-        if (lost) rows.add(Ui.row("Finish", "Not possible", Tone.DANGER));
-        else if (plan.finish() >= 0) rows.add(Ui.row("Finish", percent(plan.finish())));
+        if (lost) rows.add(Ui.row("Finish chance", "None", Tone.DANGER));
+        else if (plan.finish() >= 0) rows.add(Ui.row("Finish chance", percent(plan.finish())));
         return Ui.card(Ui.header("Fossil"), rows);
     }
 

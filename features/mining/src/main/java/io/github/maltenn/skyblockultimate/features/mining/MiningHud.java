@@ -92,7 +92,7 @@ public final class MiningHud implements Feature {
                 .preview(MiningDailies.KING_SHOW, true)
                 .preview(MiningDailies.KING_TODAY, "Emkam")
                 .preview(MiningDailies.KING_MET_TODAY, false)
-                .preview(MiningDailies.KING_LEFT, 840L)
+                .preview(MiningDailies.KING_LEFT, 860L)
                 .preview(MiningDailies.KINGS_MET, 2L)
                 .preview(MiningDailies.CULT_SHOW, true)
                 .preview(MiningDailies.CULT_ACTIVE, false)
@@ -120,7 +120,7 @@ public final class MiningHud implements Feature {
                 .preview(MetalDetector.STATE, "narrowing")
                 .preview(MetalDetector.SPOTS, 4L)
                 .preview(MetalDetector.READINGS, 2L)
-                .preview(MetalDetector.HINT, "Move 8 east")
+                .preview(MetalDetector.HINT, "Move 8 m east")
                 .preview(WishingCompass.STATE, "solved")
                 .preview(WishingCompass.TARGET, "Mines of Divan")
                 .preview(WishingCompass.DISTANCE, 142L)
@@ -211,17 +211,15 @@ public final class MiningHud implements Feature {
             if ("solved".equals(state)) {
                 double radius = values.get(MetalDetector.ERROR).orElse(0.0);
                 rows.add(Ui.row("Treasure", Math.round(values.get(MetalDetector.DISTANCE).orElse(0.0))
-                        + " m" + (radius > 0 ? " · ±" + Math.round(radius) + " m" : ""), Tone.SUCCESS));
+                        + " m" + (radius > 0 ? " ±" + Math.round(radius) : ""), Tone.SUCCESS));
+                hint.ifPresent(text -> rows.add(Ui.hint(text)));
             } else if ("narrowing".equals(state)) {
-                long reads = values.get(MetalDetector.READINGS).orElse(0L);
-                rows.add(Ui.row("Treasure", values.get(MetalDetector.SPOTS).orElse(0L) + " possible spots · "
-                        + reads + (reads == 1 ? " reading" : " readings")));
+                hint.ifPresent(text -> rows.add(Ui.row("Treasure", text, Tone.INFO)));
+                rows.add(Ui.row("Possible spots", Long.toString(values.get(MetalDetector.SPOTS).orElse(0L))));
             } else {
                 rows.add(Ui.row("Treasure", hint.orElse("Stand still"),
                         "unavailable".equals(state) ? Tone.WARNING : Tone.INFO));
-                return;
             }
-            hint.ifPresent(text -> rows.add(Ui.hint(text)));
         });
         values.get(WishingCompass.STATE).filter(s -> !"idle".equals(s)).ifPresent(state -> {
             if ("solved".equals(state)) {
@@ -236,14 +234,13 @@ public final class MiningHud implements Feature {
         if (open > 0) {
             long next = values.get(TreasureChests.NEXT).orElse(0L);
             Tone tone = values.get(TreasureChests.ENDING).orElse(false) ? Tone.WARNING : Tone.INFO;
-            rows.add(Ui.row("Treasure chests", open + " open · next ends in " + next + "s", tone));
+            rows.add(Ui.row("Treasure chests", open + " open · " + next + "s left", tone));
         }
         values.get(Scatha.WORM_COOLDOWN).ifPresent(seconds -> {
             rows.add(seconds == 0 ? Ui.row("Next worm", "Ready", Tone.SUCCESS)
                     : Ui.row("Next worm in", MiningTab.duration(seconds), Tone.WARNING));
             long worms = values.get(Scatha.WORMS_SESSION).orElse(0L);
-            rows.add(Ui.row("This session", values.get(Scatha.SCATHAS_SESSION).orElse(0L)
-                    + " Scatha · " + worms + (worms == 1 ? " worm" : " worms"),
+            rows.add(Ui.row("Scathas", values.get(Scatha.SCATHAS_SESSION).orElse(0L) + " · " + worms + (worms == 1 ? " worm" : " worms"),
                     values.get(Scatha.WORM_LAST).filter("scatha"::equals).isPresent() ? Tone.ACCENT : Tone.INFO));
             values.get(Scatha.SCATHAS_SINCE_PET).filter(n -> n > 0).ifPresent(n ->
                     rows.add(Ui.row("Since last pet", n + (n == 1 ? " Scatha" : " Scathas"))));
@@ -252,7 +249,8 @@ public final class MiningHud implements Feature {
             values.get(CrystalNucleus.FOUND).ifPresent(found -> {
                 rows.add(Ui.row("Nucleus crystals", found + "/5", found == 5 ? Tone.SUCCESS : Tone.INFO));
                 rows.add(Ui.meter(found / 5f, Tone.INFO));
-                values.get(CrystalNucleus.MISSING).filter(s -> !s.isBlank()).ifPresent(names ->
+                // At none yet they are all missing: naming the five says nothing and makes the widest row.
+                values.get(CrystalNucleus.MISSING).filter(s -> found > 0 && !s.isBlank()).ifPresent(names ->
                         rows.add(Ui.row("Missing crystals", names.replaceAll(", *", " · "), Tone.WARNING)));
                 values.get(CrystalNucleus.NEXT).filter(s -> !s.isBlank()).ifPresent(target ->
                         rows.add(Ui.row("Next stop", target + values.get(CrystalNucleus.NEXT_DISTANCE)
@@ -273,7 +271,7 @@ public final class MiningHud implements Feature {
             });
         }
         values.get(Cold.LEVEL).filter(level -> level > 0).ifPresent(level -> {
-            String eta = values.get(Cold.LEFT).map(s -> " · freeze in ~" + MiningTab.duration(s)).orElse("");
+            String eta = values.get(Cold.LEFT).map(s -> " · freezes in ~" + MiningTab.duration(s)).orElse("");
             rows.add(Ui.row("Cold", level + "/100" + eta, Tone.WARNING));
             rows.add(Ui.meter(level / 100f, Tone.WARNING));
         });
@@ -356,14 +354,14 @@ public final class MiningHud implements Feature {
         if (values.get(Fetchur.SHOW).orElse(false)) values.get(Fetchur.HAVE).ifPresent(have -> {
             long amount = values.get(Fetchur.AMOUNT).orElse(0L);
             String suffix = values.get(Fetchur.SOURCE).filter("asked"::equals).isPresent() ? "" : "?";
-            String text = values.get(Fetchur.ITEM).orElse("") + suffix + " · have " + have + "/" + amount;
+            String text = have + "/" + amount + " " + values.get(Fetchur.ITEM).orElse("") + suffix;
             rows.add(Ui.row("Fetchur", text, have >= amount ? Tone.SUCCESS : Tone.INFO));
         });
         if (values.get(Muncher.SHOW).orElse(false)) values.get(Muncher.FOSSIL).ifPresent(name -> {
             long have = values.get(Muncher.HAVE).orElse(0L);
             String suffix = values.get(Muncher.SOURCE).filter("predicted"::equals).isPresent() ? "?" : "";
             String detail = have > 0 ? " · have " + have : values.get(Muncher.COST)
-                    .map(coins -> " · " + MiningTab.compact(Math.round(coins))).orElse("");
+                    .map(coins -> " · " + MiningTab.compact(Math.round(coins)) + " coins").orElse("");
             rows.add(Ui.row("Muncher", name + suffix + detail, have > 0 ? Tone.SUCCESS : Tone.INFO));
         });
         if (values.get(MiningDailies.KING_SHOW).orElse(false)) {
@@ -373,8 +371,10 @@ public final class MiningHud implements Feature {
                             values.get(MiningDailies.KING_NEXT_MISSING_SECONDS).orElse(0L))).orElse("All met")
                     : values.get(MiningDailies.KING_TODAY).orElse("") + " · "
                             + MiningDailies.countdown(values.get(MiningDailies.KING_LEFT).orElse(0L)) + " left";
-            rows.add(Ui.row("King", text + " · " + values.get(MiningDailies.KINGS_MET).orElse(0L) + "/7 met",
-                    met ? Tone.INFO : Tone.WARNING));
+            rows.add(Ui.row("King", text, met ? Tone.INFO : Tone.WARNING));
+            if (values.get(HudWidget.EXPANDED).orElse(false)) {
+                rows.add(Ui.row("Kings met", values.get(MiningDailies.KINGS_MET).orElse(0L) + "/7"));
+            }
         }
         if (values.get(MiningDailies.CULT_SHOW).orElse(false)) {
             boolean active = values.get(MiningDailies.CULT_ACTIVE).orElse(false);
@@ -387,7 +387,7 @@ public final class MiningHud implements Feature {
             long yours = values.get(MiningDailies.GOURMAND_YOURS).orElse(0L);
             long need = MiningDailies.PERSONAL_MINIMUM - yours;
             long carried = values.get(MiningDailies.GOURMAND_CARRIED).orElse(0L);
-            String text = pool + " · you " + yours + (need > 0 ? " · " + need + " more" : "")
+            String text = pool + " · you " + yours + (need > 0 ? "/" + MiningDailies.PERSONAL_MINIMUM : "")
                     + (carried > 0 ? " · carrying " + carried : "");
             rows.add(Ui.row("Don Expresso", text, need > 0 ? Tone.WARNING : Tone.SUCCESS));
         }
@@ -408,7 +408,7 @@ public final class MiningHud implements Feature {
         }
         values.get(MiningEvents.EVENT).filter(e -> !e.equals("Goblin Raid") || !values.get(Goblins.RAID_SHOW).orElse(false))
                 .ifPresent(e -> rows.add(Ui.row(e,
-                values.get(MiningEvents.ELAPSED).map(s -> "for " + s / 60 + "m").orElse("Now"))));
+                values.get(MiningEvents.ELAPSED).map(s -> s < 60 ? "Now" : "started " + s / 60 + "m ago").orElse("Now"))));
         if (rows.isEmpty()) {
             return Element.EMPTY;
         }

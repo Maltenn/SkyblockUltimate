@@ -148,7 +148,7 @@ class SkyMallTest {
         var endings = listen("ending");
         chat(RARE);
         chat(RARE);
-        assertEquals(List.of("title Sky Mall: 5x Titanium drops", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Sky Mall · 5x Titanium drops", "sound PING"), harness.alerts());
         now = NEXT.minusSeconds(61);
         harness.ticks(20);
         assertTrue(values.get(LINE).isEmpty());
@@ -172,7 +172,7 @@ class SkyMallTest {
         assertTrue(values.get(LINE).isEmpty());
         island(MiningTab.DWARVEN_MINES);
         harness.ticks(20);
-        assertEquals("Sky Mall: 5x Titanium drops", get(LINE));
+        assertEquals("Sky Mall · 5x Titanium drops", get(LINE));
         island("hub");
         harness.ticks(80);
         island(MiningTab.CRYSTAL_HOLLOWS);

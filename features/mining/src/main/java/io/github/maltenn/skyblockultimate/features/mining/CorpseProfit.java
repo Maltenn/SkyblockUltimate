@@ -207,7 +207,7 @@ public final class CorpseProfit implements Feature {
         boolean uncharged = used > 0 && cost == 0 && missing == 0;
         String spent = used + " used · " + saved + " saved";
         keys.set(uncharged ? spent : spent + " · " + charge);
-        keyRow.set(uncharged ? spent : charge + " · " + saved + " saved");
+        keyRow.set((uncharged ? used + " used" : charge) + (saved > 0 ? " · " + saved + " saved" : ""));
         corpses.set(count);
         profit.set(Math.round(tracker.session("coins")));
         total.set(Math.round(tracker.total("coins")));
@@ -235,7 +235,7 @@ public final class CorpseProfit implements Feature {
         }
         rows.add(Ui.row("Key cost", values.get(KEY_ROW).orElse("")));
         rows.add(Ui.row("Powder value", signed(values.get(POWDER).orElse(0L))));
-        values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
+        values.get(TOP).ifPresent(s -> MiningTab.topRows(s, rows));
         for (CorpseType type : CorpseType.values()) {
             values.get(key(type, "average")).ifPresent(avg -> rows.add(Ui.row("Avg " + type.label(),
                     amount(avg, partial.profile().contains(type)))));

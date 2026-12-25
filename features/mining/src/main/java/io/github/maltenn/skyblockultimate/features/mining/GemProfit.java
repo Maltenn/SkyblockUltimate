@@ -454,7 +454,7 @@ public final class GemProfit implements Feature {
         long total = values.get(PROFIT).orElse(0L);
         // Gems without any price are worth an unknown amount, not nothing.
         boolean unknown = total == 0 && values.get(ROUGH).orElse(0L) > 0;
-        rows.add(Ui.row("Profit", Span.of(unknown ? "?" : compact(total), tone.text()),
+        rows.add(Ui.row("Profit", Span.of(unknown ? "?" : CorpseLedger.signed(total), tone.text()),
                 Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
         if (idle) rows.add(Ui.chip("Paused", Tone.WARNING));
         var gems = new ArrayList<Row>();

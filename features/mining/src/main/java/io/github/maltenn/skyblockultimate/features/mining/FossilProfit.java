@@ -201,7 +201,7 @@ public final class FossilProfit implements Feature {
                 .name("Excavator").show(Show.WHEN_ACTIVE).placement(Placement.below(Id.of("mining.nucleus_profit"), 4))
                 .content(FossilProfit::content).activity(PROFIT, DIGS)
                 .preview(PROFIT, 1_200_000L).preview(PROFIT_PER_HOUR, 3_100_000L).preview(DIGS, 12L)
-                .preview(EMPTY_DIGS, 2L).preview(PROFIT_PER_DIG, 100_000L).preview(CHARGES, "14 of 18")
+                .preview(EMPTY_DIGS, 2L).preview(PROFIT_PER_DIG, 100_000L).preview(CHARGES, "14/18")
                 .preview(CHARGES_AVG, 15.0).preview(SCRAP_USED, 12L).preview(SCRAP_FOUND, 9L)
                 .preview(COST, 2_400_000L).preview(FINDS, 2L).preview(NAMES, "Helix, Tusk")
                 .preview(DUST, 340L).preview(TOP, "Helix Fossil 1.5M").preview(BEST, 1_300_000L)
@@ -253,7 +253,7 @@ public final class FossilProfit implements Feature {
         pending = Optional.empty();
         entry.recordTo(tracker);
         long used = entry.usage().map(ChargeTrace.Usage::used).orElse(-1L);
-        charges.set(entry.usage().map(u -> u.used() + " of " + u.max()).orElse("?"));
+        charges.set(entry.usage().map(u -> u.used() + "/" + u.max()).orElse("?"));
         String summary = entry.net() + " · " + (used < 0 ? "?" : used) + (used == 1 ? " charge" : " charges");
         last.set(summary);
         lastProfit.set(entry.profit());
@@ -263,14 +263,15 @@ public final class FossilProfit implements Feature {
                 "cost", entry.scrapCost(), "charges", used, "fossils", entry.fossils(),
                 "empty", dig.empty(), "partial", entry.partial()));
         for (var r : entry.rewards()) {
+            boolean valuable = r.value() > settings.get(VALUABLE);
             if (r.fossil()) {
                 triggers.fire(Id.of("mining.fossil_profit_fossil"), Map.of("fossil", r.name(), "count", r.count()));
-                if (settings.get(FOSSIL_ALERT)) {
-                    alerts.notice("minecraft:bone", "Fossil! " + r.name(), 3);
+                if (settings.get(FOSSIL_ALERT) && !(valuable && settings.get(VALUABLE_ALERT))) {
+                    alerts.notice("minecraft:bone", r.name() + "!", 3);
                     alerts.sound(Alerts.Sound.PING);
                 }
             }
-            if (r.value() > settings.get(VALUABLE)) {
+            if (valuable) {
                 triggers.fire(Id.of("mining.fossil_profit_valuable"),
                         Map.of("item", r.name(), "count", r.count(), "value", r.value()));
                 if (settings.get(VALUABLE_ALERT)) {
@@ -324,24 +325,24 @@ public final class FossilProfit implements Feature {
         long hourly = values.get(PROFIT_PER_HOUR).orElse(0L);
         rows.add(Ui.row("Profit", Span.of(FossilLedger.amount(net, !missing.isBlank()), tone.text()),
                 Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
-        rows.add(Ui.row("Digs", count + " · " + values.get(EMPTY_DIGS).orElse(0L)
-                + " empty · avg " + (net == 0 && !missing.isBlank() ? "?" : signed(values.get(PROFIT_PER_DIG).orElse(0L)))));
+        rows.add(Ui.row("Digs", count + values.get(EMPTY_DIGS).filter(n -> n > 0).map(n -> " · " + n + " empty").orElse("")));
+        rows.add(Ui.row("Avg dig", net == 0 && !missing.isBlank() ? "?" : signed(values.get(PROFIT_PER_DIG).orElse(0L))));
         rows.add(Ui.row("Charges", values.get(CHARGES_LEFT)
-                .map(n -> "left " + n + values.get(PROGRESS).map(p -> " · " + Math.round(p) + "%").orElse(""))
+                .map(n -> n + " left" + values.get(PROGRESS).map(p -> " · " + Math.round(p) + "% dug").orElse(""))
                 .orElseGet(() -> values.get(CHARGES).orElse("?")
                         + values.get(CHARGES_AVG).map(avg -> " · avg " + Math.round(avg)).orElse(""))));
-        rows.add(Ui.row("Scrap", "used " + values.get(SCRAP_USED).orElse(count)
-                + values.get(SCRAP_FOUND).map(n -> " · found " + n).orElse("")));
+        rows.add(Ui.row("Scrap", values.get(SCRAP_USED).orElse(count) + " used"
+                + values.get(SCRAP_FOUND).map(n -> " · " + n + " found").orElse("")));
         boolean unpricedScrap = missing.contains("Suspicious Scrap");
         // Free scrap, or a profile that cannot buy any, has no cost to show.
         if (unpricedScrap || values.get(COST).filter(coins -> coins == 0).isEmpty()) {
-            rows.add(Ui.row("Cost", signed(-values.get(COST).orElse(0L)) + (unpricedScrap ? " +?" : ""), Tone.WARNING));
+            rows.add(Ui.row("Cost", signed(-values.get(COST).orElse(0L)) + (unpricedScrap ? " +?" : "")));
         }
         rows.add(Ui.row("Fossils", values.get(FINDS).orElse(0L)
                 + values.get(NAMES).filter(s -> !s.isBlank()).map(s -> " · " + s).orElse("")));
         rows.add(Ui.row("Fossil Dust", compact(values.get(DUST).orElse(0L))
                 + values.get(DUST_COINS).filter(n -> n > 0).map(n -> " · " + compact(n) + " coins").orElse("")));
-        values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
+        values.get(TOP).ifPresent(s -> MiningTab.topRows(s, rows));
         values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last dig", s)));
         values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best dig", signed(n))));
         return Ui.card(Ui.header("Excavator"), rows);

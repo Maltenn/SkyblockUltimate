@@ -10,9 +10,9 @@ record PrecisionCard(boolean aimed, Long block, Long session) {
 
     Element render() {
         var rows = new ArrayList<Element>();
-        if (block != null) rows.add(Ui.row("This block", block + "% on target"));
-        if (session != null) rows.add(Ui.row("Session", session + "% on target"));
-        return Ui.card(Ui.header("Precision", Ui.value(aimed ? "on target" : "off target",
-                aimed ? Tone.SUCCESS : Tone.ACCENT)), rows);
+        if (block != null) rows.add(Ui.row("This block", block + "%"));
+        if (session != null) rows.add(Ui.row("Session", session + "%"));
+        return Ui.card(Ui.header("Precision", Ui.value(aimed ? "On target" : "Off target",
+                aimed ? Tone.SUCCESS : Tone.NEUTRAL)), rows);
     }
 }

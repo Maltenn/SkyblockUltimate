@@ -29,6 +29,12 @@ final class MapGrid {
         return Element.column(0, lines);
     }
 
+    /** A picture as a card's row, in the middle when the words above it are wider. */
+    static Element.Flow row(Element.Flow picture) {
+        return Element.row(0, new Element.Flex(new Element.Spacer(0, 0), 1), picture,
+                new Element.Flex(new Element.Spacer(0, 0), 1));
+    }
+
     /** A square picture of {@code side} squares drawn {@code width} gp wide, each square whole gp and some a step larger. */
     static Element.Flow scaled(int side, int width, IntFunction<ColorRef> colorAt) {
         List<Element> lines = new ArrayList<>();
