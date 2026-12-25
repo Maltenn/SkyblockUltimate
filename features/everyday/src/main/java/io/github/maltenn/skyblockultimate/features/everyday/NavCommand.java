@@ -29,7 +29,12 @@ public final class NavCommand {
             }
             case "reset" -> { return new Result("Navigation reset", "", null); }
             case "remove" -> book.remove(id);
-            case "move" -> book.move(id, Integer.parseInt(value));
+            case "move" -> {
+                int position;
+                try { position = Integer.parseInt(value); }
+                catch (NumberFormatException bad) { throw new IllegalArgumentException("Use a position, 1 is the first"); }
+                book.move(id, position);
+            }
             case "add" -> {
                 String[] parts = value.split("\\s+", 3);
                 if (parts.length < 2) throw new IllegalArgumentException("add <id> <icon> <command> [label]");
