@@ -7967,13 +7967,14 @@
           "id": "farm_alerts",
           "title": "Pest cooldown and farming goals",
           "todo": [
-            "Turn on the pest cooldown warning, set a milestone goal with /sbu cropgoal",
+            "Turn on the pest warning, then /sbu cropgoal wheat 30",
             "Open every page of your Accessory Bag",
             "Farm until pests spawn twice, look at Tab near the end",
             "Hold Left Alt while farming, then pause for a minute"
           ],
           "judge": [
-            "Countdown matches Tab, one warning per spawn, with Say it again on it stops at the Wardrobe",
+            "Countdown matches Tab, one warning per spawn",
+            "With Say it again on, it stops at the Wardrobe",
             "Goal time looks right",
             "Filter perk matches your item, no line without one"
           ],
