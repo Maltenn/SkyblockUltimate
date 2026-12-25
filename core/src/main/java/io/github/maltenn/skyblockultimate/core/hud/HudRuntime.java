@@ -395,13 +395,13 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return focus != null && focus.contains(slot.widget.id());
     }
 
+    /** The pop-ups at the top right. */
+    private static final Id NEWS = Id.of("sbu.alert.toast");
+
     /**
      * Alert banners, lines and toasts stay where they are in focus mode: a playtest step often
      * checks an alert, and hiding them made working features look broken (playtest, 2026-12-17).
      */
-    /** The pop-ups at the top right. */
-    private static final Id NEWS = Id.of("sbu.alert.toast");
-
     private static boolean alert(Slot slot) {
         return slot.widget.id().value().startsWith("sbu.alert");
     }
