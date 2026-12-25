@@ -6426,7 +6426,7 @@ arrival distances for one second after the first candidate, up to the deadline.
 The nearest is yours if it leads by at least 3 blocks or is alone. A closer tie
 leaves all candidates marked **maybe yours**. An explicit owner tag takes priority.
 When your own creature goes into a cocoon ("CAUGHT! You cocooned ..."), the one that hatches there within
-16 seconds is yours too, and does not count as another dig.
+16 seconds is yours too, and does not count as another dig. From one that was only **maybe yours** it is maybe yours again.
 **Nearby** makes no claim about party membership.
 
 The card follows the nearest open encounter. A reported death means **Killed**,

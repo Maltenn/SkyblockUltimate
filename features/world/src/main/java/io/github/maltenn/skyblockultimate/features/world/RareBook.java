@@ -32,6 +32,8 @@ final class RareBook {
         final Vec3 where;
         final long at;
         long until;
+        /** What the mob is when it is this dig's: a cocoon knows no more than was known of the mob that went in. */
+        Owner claim = Owner.OWN;
         // Freeze distances on arrival. A charging mob must not improve its claim.
         final Map<Integer, Double> distances = new LinkedHashMap<>();
 
@@ -42,8 +44,9 @@ final class RareBook {
             until = now + (kind == RareKind.SPHINX ? 90_000 : 8000);
         }
 
-        Dig until(long end) {
+        Dig hatch(long end, Owner before) {
             until = end;
+            claim = before;
             return this;
         }
 
@@ -89,6 +92,7 @@ final class RareBook {
     long seenOthers() { return seenOthers; }
     boolean busy() { return !open.isEmpty() || !digs.isEmpty(); }
     RareKind pending() { return digs.isEmpty() ? null : digs.getLast().kind; }
+    Owner pendingOwner() { return digs.isEmpty() ? null : digs.getLast().claim; }
     Encounter get(int id) { return open.get(id); }
     Collection<Encounter> encounters() { return open.values(); }
     boolean remembers(int id) {
@@ -105,19 +109,28 @@ final class RareBook {
 
     /**
      * Your own mob went into a cocoon and comes out as a new one at the same place, which no dig announces. The line
-     * may come before or after the mob is gone. Someone else's mob stays theirs, whoever cocooned it.
+     * may come before or after the mob is gone. Someone else's mob stays theirs, whoever cocooned it, and one that may
+     * be yours still only may be.
      */
     boolean cocooned(RareKind kind, long now) {
-        Encounter mine = null;
-        for (Result result : recent) if (now - result.ended <= COCOON_LINE && hatches(result.encounter, kind)) mine = result.encounter;
-        if (mine == null) for (Encounter e : open.values()) if (hatches(e, kind)) mine = e;
+        Encounter mine = caught(kind, Owner.OWN, now);
+        if (mine == null) mine = caught(kind, Owner.MAYBE, now);
         if (mine == null) return false;
-        digs.add(new Dig(kind, mine.lastPosition, now).until(now + HATCH));
+        digs.add(new Dig(kind, mine.lastPosition, now).hatch(now + HATCH, mine.owner));
         return true;
     }
 
-    private static boolean hatches(Encounter e, RareKind kind) {
-        return e.kind == kind && e.owner == Owner.OWN && e.outcome != Outcome.LEFT;
+    private Encounter caught(RareKind kind, Owner owner, long now) {
+        Encounter found = null;
+        for (Result result : recent) {
+            if (now - result.ended <= COCOON_LINE && hatches(result.encounter, kind, owner)) found = result.encounter;
+        }
+        if (found == null) for (Encounter e : open.values()) if (hatches(e, kind, owner)) found = e;
+        return found;
+    }
+
+    private static boolean hatches(Encounter e, RareKind kind, Owner owner) {
+        return e.kind == kind && e.owner == owner && e.outcome != Outcome.LEFT;
     }
 
     List<Transition> seen(List<Mob> rare, Vec3 player, long now) {
@@ -185,7 +198,7 @@ final class RareBook {
             Owner owner = Owner.OTHER;
             if (!claimed) {
                 if (second - best < 3) owner = Owner.MAYBE;
-                else if (entry.getValue() == best) owner = Owner.OWN;
+                else if (entry.getValue() == best) owner = dig.claim;
             }
             if (owner == Owner.OTHER && digs.stream().anyMatch(d -> d.distances.containsKey(id))) continue;
             Encounter e = get(id).with(owner, null);
