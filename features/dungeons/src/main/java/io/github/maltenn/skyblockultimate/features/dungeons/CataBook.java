@@ -49,7 +49,17 @@ final class CataBook {
         put("level", level);
     }
 
-    /** A menu's level. It carries no XP, so ours stays while it fits. */
+    /** The Dungeoneering menu's level and percent. It is never old. Ours stays when it says the same, it is finer. */
+    void menu(int level, double percent) {
+        if (level < 0 || level > 50 || percent > 100) return;
+        double shown = FloorLadder.at(level, percent);
+        double rounded = FloorLadder.at(level, percent + 0.1) - shown;
+        if (level == level() && xp() >= 0 && Math.abs(xp() - shown) <= rounded) return;
+        put("xp", Math.round(shown));
+        put("level", level);
+    }
+
+    /** A menu's level without XP, so ours stays while it fits. */
     void menu(int level) {
         if (level < 0 || level > 50 || level == level()) return;
         tracker.removeLabel("xp");
