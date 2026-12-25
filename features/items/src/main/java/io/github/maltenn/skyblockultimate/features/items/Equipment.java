@@ -9,11 +9,15 @@ import io.github.maltenn.skyblockultimate.api.item.EquipmentSnapshot;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemLost;
 import io.github.maltenn.skyblockultimate.api.item.ItemTip;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -50,6 +54,7 @@ public final class Equipment implements Feature {
     public static final Setting<Boolean> FROM_CHAT = Setting.toggle("items.equipment.from_chat", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("items.equipment.tooltip", true);
     public static final Setting<Boolean> CLICK = Setting.toggle("items.equipment.click", true);
+    public static final Setting<Boolean> VALUES = Setting.toggle("items.equipment.values", true);
     public static final Setting<Long> STALE_HOURS = Setting.wholeNumber("items.equipment.stale_hours", 24, 1, 720);
     public static final Setting<String> SEPARATE_ISLANDS = Setting.text("items.equipment.separate_islands", "rift");
     public static final ValueKey<Long> KNOWN = ValueKey.of("items.equipment_known", Long.class);
@@ -83,7 +88,11 @@ public final class Equipment implements Feature {
     private String island;
     private String active;
     private Set<String> separate;
-    private boolean panel, fromChat, tooltip, click;
+    private boolean panel, fromChat, tooltip, click, worth;
+    private Settings settings;
+    private Prices prices;
+    private ItemUpgrades upgrades;
+    private List<SkyblockItem> priced;
     private long staleHours;
 
     @Override
@@ -104,7 +113,10 @@ public final class Equipment implements Feature {
             ids.put(kind, context.own(values.publish(ValueKey.of(prefix + "_id", String.class))));
             times.put(kind, context.own(values.publish(ValueKey.of(prefix + "_seen_ms", Long.class))));
         }
-        Settings settings = context.service(Settings.class);
+        settings = context.service(Settings.class);
+        prices = context.service(Prices.class);
+        upgrades = ItemValue.upgrades(context);
+        worth = settings.get(VALUES);
         panel = settings.get(PANEL);
         tooltip = settings.get(TOOLTIP);
         click = settings.get(CLICK);
@@ -115,6 +127,7 @@ public final class Equipment implements Feature {
         context.own(settings.onChange(PANEL, value -> panel = value));
         context.own(settings.onChange(TOOLTIP, value -> tooltip = value));
         context.own(settings.onChange(CLICK, value -> click = value));
+        context.own(settings.onChange(VALUES, value -> worth = value));
         context.own(settings.onChange(STALE_HOURS, value -> staleHours = value));
         context.own(settings.onChange(FROM_CHAT, value -> {
             fromChat = value;
@@ -256,14 +269,44 @@ public final class Equipment implements Feature {
 
     Element panel(MenuContents contents) {
         parts.clear();
-        return panel && contents.menu().isEmpty()
-                ? EquipmentCard.build(book, active, clock.millis(), staleHours, parts) : Element.EMPTY;
+        if (contents.menu().isPresent()) {
+            value(contents);
+            return Element.EMPTY;
+        }
+        return panel ? EquipmentCard.build(book, active, clock.millis(), staleHours, parts, this::coins) : Element.EMPTY;
+    }
+
+    /** Only the menu's own stacks carry upgrades: notes what each worn piece is worth with them. */
+    private void value(MenuContents contents) {
+        if (contents.items().equals(priced)) return;
+        var reading = reader.read(contents.menu().orElseThrow());
+        if (reading.isEmpty()) return;
+        priced = contents.items();
+        boolean changed = false;
+        for (var kind : reading.get().slots().keySet()) {
+            var slot = reading.get().slots().get(kind);
+            // The set list of the Equipment menu holds the same piece in several sets. Then its upgrades are unclear.
+            var same = priced.stream().filter(item -> slot.skyblockId().filter(item.id()::equals).isPresent()).toList();
+            if (same.size() != 1 || !book.slot(active, kind).skyblockId().equals(slot.skyblockId())) continue;
+            double coins = ItemValue.estimate(same.getFirst(), prices,
+                    ItemValue.counted(upgrades, settings.get(ItemValue.STARS))).orElse(0);
+            changed |= book.worth(active, kind, coins);
+        }
+        if (changed) save();
+    }
+
+    /** Coins for a remembered piece: with its upgrades when the menu showed them, else a plain copy. 0 when unknown. */
+    private double coins(WornSlot slot) {
+        if (!worth || slot.state() != WornSlot.State.WORN || prices.valuation() == Valuation.NPC) return 0;
+        return slot.coins() > 0 ? slot.coins() : prices.lowestBin(slot.skyblockId().orElse("")).orElse(0);
     }
 
     Optional<PanelPart> part(Element element) {
         var slot = parts.get(element);
         if (slot == null || !tooltip && !click) return Optional.empty();
-        var lines = tooltip ? slot.tip() : List.<String>of();
+        var lines = new ArrayList<>(tooltip ? slot.tip() : List.<String>of());
+        double coins = coins(slot);
+        if (!lines.isEmpty() && coins > 0) lines.addAll(List.of("", "\u00a77Worth about \u00a76" + Format.coins(coins)));
         return Optional.of(new PanelPart(lines.isEmpty() ? Optional.empty()
                 : Optional.of(new ItemTip(slot.skyblockId().orElse(""), lines.getFirst(), lines.subList(1, lines.size()))),
                 click ? OPEN : Optional.empty()));

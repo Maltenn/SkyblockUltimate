@@ -2862,6 +2862,7 @@
           "todo": [
             "Hold the sword and use /sbu look name &bBlue",
             "Use /sbu look glint on and /sbu look model stick",
+            "Use /sbu look alone and blend two dyes by right-click",
             "Wear UUID leather armor and a helmet",
             "/sbu look chestplate dye #FF5500 #3366FF 3 bounce",
             "Repeat for boots. /sbu look chestplate trim gold spire",
@@ -2874,6 +2875,7 @@
             "Hand, hotbar and inventory show a shiny stick",
             "Hover shows Blue, the real name and the real price",
             "Only your armor changes. Trim and head show",
+            "The screen shows the picture, and Undo works there",
             "Dyes stay in sync. Reduce motion holds orange",
             "Menus and armor checks show truth. Undo restores head",
             "Auction House and reset show the original sword"

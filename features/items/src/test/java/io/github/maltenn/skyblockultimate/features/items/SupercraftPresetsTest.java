@@ -98,6 +98,18 @@ class SupercraftPresetsTest {
         return canvas.toString();
     }
 
+    /** What clicks on the panel's rows would send. */
+    private java.util.Set<String> commands() {
+        var panels = game.services().menuPanels();
+        for (int i = 0; i < 20; i++) panels.tick();
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        var size = panels.update(new MenuContents(menu, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var found = new java.util.HashSet<String>();
+        for (int y = 0; y < size.height(); y++) panels.partAt(size.width() / 2f, y)
+                .ifPresent(part -> found.add(part.click().orElseThrow().command()));
+        return found;
+    }
+
     private void held(int n) {
         var stack = ItemReader.read(Map.of("id", "SCYTHE"), SCYTHE, List.of(), n).orElseThrow();
         game.kernel().events().post(new InventorySnapshot(Map.of(0, stack)));
@@ -137,9 +149,13 @@ class SupercraftPresetsTest {
         assertEquals(1, values.get(CARD).orElseThrow().rows().size());
         assertEquals(List.of("short 2 items", "ready ×14", "locked · Ice X 70.8%", "2.1k Enchanted Cocoa Beans", "1.4M"),
                 CraftPlanCard.preview().rows().stream().map(CraftPlanCard.Row::value).toList());
-        game.prices().bazaar("ICE", 5, 4);
+        game.prices().name("ICE", "Ice").bazaar("ICE", 5, 4);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         assertEquals(40, values.get(MISSING_COST).orElseThrow());
+        settings.set(PANEL, true);
+        assertEquals(java.util.Set.of("bz Ice"), commands());
+        settings.set(SupercraftPresets.CLICK, false);
+        assertTrue(commands().isEmpty());
         settings.set(COST, false);
         assertTrue(values.get(MISSING_COST).isEmpty());
         settings.set(Setting.toggle("items.supercraft_presets.enabled", true), false);

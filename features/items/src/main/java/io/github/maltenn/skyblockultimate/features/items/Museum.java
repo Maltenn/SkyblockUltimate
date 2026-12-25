@@ -36,6 +36,7 @@ public final class Museum implements Feature, ItemGuard.Guard {
     private final Map<String, ValuePublisher<Long>> counts = new HashMap<>();
     private ValuePublisher<Double> percent, value;
     private ValuePublisher<String> cheapest;
+    private ValuePublisher<MuseumNeeds> needs;
     private Prices prices;
     private CraftCosts crafts;
     private ItemUpgrades items;
@@ -82,6 +83,7 @@ public final class Museum implements Feature, ItemGuard.Guard {
         }
         percent = ctx.own(values.publish(ValueKey.of("items.museum_percent", Double.class)));
         value = ctx.own(values.publish(ValueKey.of("items.museum_value", Double.class)));
+        needs = ctx.own(values.publish(MuseumNeeds.KEY));
         cheapest = ctx.own(values.publish(ValueKey.of("items.museum_cheapest", String.class)));
         identify(values.get(SkyblockValues.PROFILE_ID).orElse(null));
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
@@ -247,6 +249,7 @@ public final class Museum implements Feature, ItemGuard.Guard {
         double worth = 0;
         long missing = 0;
         boolean known = false;
+        var wanted = new HashSet<String>();
         for (String key : book.observed()) {
             var entry = chains.entries.get(key);
             if (entry == null) continue;
@@ -256,10 +259,13 @@ public final class Museum implements Feature, ItemGuard.Guard {
                 for (String piece : entry.pieces()) worth += prices.worthOf(piece).orElse(0);
             } else if (status == MISSING && !covered.contains(entry.id())) {
                 missing++;
+                wanted.addAll(entry.pieces());
                 known = true;
             }
         }
         count("missing", known ? missing : null);
+        if (wanted.isEmpty()) needs.clear();
+        else needs.set(new MuseumNeeds(Set.copyOf(wanted), chains));
         if (worth > 0) value.set(worth);
         else value.clear();
         if (missing == 0) cheapest.clear();

@@ -43,6 +43,8 @@ class TooltipScrollingTest {
         assertEquals(List.of(new Rules(60, true)), open);
         settings.set(TooltipScrolling.IN_CHAT, false);
         assertEquals(List.of(new Rules(60, false)), open);
+        settings.set(TooltipScrolling.REVERSED, true);
+        assertEquals(List.of(new Rules(60, false, true)), open);
         settings.set(enabled, false);
         game.kernel().features().refresh();
         assertTrue(open.isEmpty());

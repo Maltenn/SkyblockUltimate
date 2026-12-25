@@ -484,7 +484,10 @@ snapshots and losses within five seconds. Each reading saves to the profile, inc
 its time. Readings before profile identification merge into the saved set.
 
 Hover a piece to read its item tooltip, built from the name and lore in the last reading and
-drawn like every other item tooltip but beside the card, without current prices. A piece saved before lore was kept has
+drawn like every other item tooltip but beside the card. Its last line says what the piece is worth and the
+card ends with the value of all four. Opening Stats & Equipment prices each piece with its upgrades and
+remembers that. Before, or when a set list shows the same piece twice, a plain copy at lowest BIN stands in.
+On Ironman, Stranded and Bingo no value shows. A piece saved before lore was kept has
 no tooltip until the next reading. Click a piece to open Stats & Equipment:
 one click sends one `/equipment` through the shared command limit, and nothing else sends anything.
 
@@ -498,6 +501,7 @@ and vanilla slots alone.
 | `panel` | true | Show the card beside your own inventory |
 | `tooltip` | true | Show the piece's item tooltip on hover |
 | `click` | true | Open Stats & Equipment with a click on a piece |
+| `values` | true | What each piece and all four are worth |
 | `from_chat` | true | Match right-click equip messages to inventory items |
 | `stale_hours` | 24 | Warn when the oldest reading exceeds this many hours (1–720) |
 | `separate_islands` | `rift` | Comma- or space-separated island ids with their own sets. Other islands share `main` |
@@ -512,7 +516,7 @@ and vanilla slots alone.
 Only changes between observed states in the same context fire. First readings, profile
 loads and context switches are silent.
 
-**Outside this run.** Real slots inside the frame, coin valuation, built-in HUD widget, equipped Loadout reading, armour display (vanilla
+**Outside this run.** Real slots inside the frame, built-in HUD widget, equipped Loadout reading, armour display (vanilla
 already shows it) or per-piece stats. Players can build a widget from the values.
 
 ### Not verified yet
@@ -895,8 +899,9 @@ The **Fill** card under Orders shows a range such as `~40–65% · Filling · ~2
 of the prices and the oldest real reading. Orders under 100 use units like `~24–40/64`.
 A warning marks prices older than 15 minutes. After an hour the card suggests opening
 Manage Orders. Its exact reading replaces the estimate, even if the estimate was higher.
-The matching Create Buy Order or Create Sell Offer button shows the queue ahead and
-fill for each open order with usable depth. Everything stays local. The feature makes
+The matching Create Buy Order or Create Sell Offer button marks your own orders under the price
+they share in the top orders, as `Yours: 40x in 2 orders`, and shows the queue ahead and
+fill for up to three open orders with usable depth. Everything stays local. The feature makes
 no requests, sends no commands and never clicks, claims or cancels.
 
 ### Where the queue comes from
@@ -971,7 +976,7 @@ reading and tune `rate_low_percent` and `rate_high_percent`.
 
 ### Not done yet
 
-Deferred are marking individual top-order lines (the tooltip adds a summary), estimating co-op
+Deferred are estimating co-op
 cancellations and a confidence score beyond the range.
 
 ## Best way to sell (284)
@@ -1220,6 +1225,10 @@ has names alone the card lists them with “Amounts unknown”. The hover uses t
 beside the tooltip. An optional HUD card below Magical Power shows up to four bonuses and
 the unspent count. It starts hidden and stays out of the Rift.
 
+Loadouts shows the tuning of the worn loadout as `Your tuning:`, which refreshes the split without
+a visit to Maxwell. A loadout's own page names its template. Once Stats Tuning and that page have been
+seen, hovering the loadout lists the template's stats (`items.tuning.loadouts`).
+
 [Magical Power](everyday.md#magical-power) supplies totals, the next MP threshold, the only
 unassigned alert and the auto-assign flag. A menu count takes priority. A `~` on the chip
 means an estimate and `?` means unknown. Without Magical Power the overview still sums the
@@ -1228,8 +1237,8 @@ stat slots and uses the menu's unassigned count, but cannot detect auto-assignme
 
 ### Settings
 
-`items.tuning.enabled` and its four options `panel`, `hover`, `highlight_template` and
-`button_text` default on. In Maxwell's Thaumaturgy menu the card steps aside for Power Stones. Control alerts with `everyday.magical_power.unassigned_alert`.
+`items.tuning.enabled` and its five options `panel`, `hover`, `highlight_template`,
+`button_text` and `loadouts` default on. In Maxwell's Thaumaturgy menu the card steps aside for Power Stones. Control alerts with `everyday.magical_power.unassigned_alert`.
 
 ### Values and triggers
 
@@ -1255,7 +1264,7 @@ Use the optional Hub step `tuning` and `/sbu record` at Maxwell to check:
 
 ### Not done yet
 
-Loadouts' `Your tuning:` block, an optimiser based on player goals and API profile-viewer
+An optimiser based on player goals and API profile-viewer
 tuning are outside this feature. It uses a HUD card in place of scoreboard lines. It is
 display only and will never click or spend points. Magical Power and Slot Text are unchanged.
 
@@ -1350,7 +1359,8 @@ for fresh numbers if MP was zero or unknown when the page was read.
 In the Power Stones Guide, hover a missing power for the stone, price for nine, Combat
 requirement if shown and focus comparison if known. The panel counts learned and missing
 powers across visited pages. It shows the cheapest priced power and a total only when all
-missing stones have prices. Each quote uses Bazaar instant buy first, then lowest BIN.
+missing stones have prices. The three cheapest are listed: click one to open the Bazaar on its stone
+(`bazaar_click`, on), one command per click. Each quote uses Bazaar instant buy first, then lowest BIN.
 An unknown item or quote shows “no price”. Slot Text still owns the learned marks.
 
 ### Settings
@@ -1379,7 +1389,7 @@ Confirm guide item names, stone count prefixes and pages.
 
 ### Not done yet
 
-Click-to-Bazaar search for missing stones and powers in Loadouts.
+Powers in Loadouts.
 
 ## Reforge advice (#631, `items.reforge`)
 
@@ -1418,7 +1428,9 @@ payment is outside this estimate.
 Under `items.reforge.`, `tooltip`, `panel`, `highlight`, `stones_at_blacksmith` and
 `warn_stone_overwrite` default on. `rows` defaults to 3 (1–8). Choose `focus` from
 auto, damage, ehp or an individual stat. Set `target` to a name or modifier, ignoring
-case. Empty picks the best basic at the Blacksmith and the best overall at The Hex.
+case. Empty picks the best basic at the Blacksmith and the best overall at The Hex. Click a reforge on
+the card to aim for it with this one item, and click it again to go back. The click wins over `target`,
+needs an eligible reforge and lasts until the game closes.
 
 ### Values and triggers
 
@@ -1438,9 +1450,7 @@ Confirm modifier IDs and panel fit at smaller GUI sizes.
 
 ### Not done yet
 
-Picking a target by click needs an interactive panel API. Ability text, conditional
-bonuses and Catacombs scaling are outside the ranking. Apply costs still need to
-feed into `items.value`.
+Ability text, conditional bonuses and Catacombs scaling are outside the ranking.
 
 ## NPC shop resale (#603, `items.npc_shop`)
 
@@ -1764,7 +1774,7 @@ Hold Shift for normal stars with essence and materials, master stars, earlier pr
 enchants and ultimates, books, gems, gem slots, reforge with its fee, scrolls, mods, installed parts and enrichment.
 Dyes, gear skins and runes are shown separately and never raise the estimate. Missing prices
 for counted upgrades or enchants mark the tooltip total with `+`. The red row names and counts
-unpriced parts. When rows overflow, the warning keeps a slot and `+N more` shows how many are hidden.
+unpriced parts. The gem slots row names the slots, and Shift lists the coins and gems they took. When rows overflow, the warning keeps a slot and `+N more` shows how many are hidden.
 The last hover is reused until the item, star setting or price revision changes.
 
 ### Settings
@@ -1786,7 +1796,7 @@ Hypixel list was out of reach when this was written.
 
 Outside #462 are craft cost as a base and comparable copies (need an auction job in the data repo),
 free built-in enchant exceptions (need an item list), boosters, attribute shards, pets and their
-items or skins, wardrobe and equipment set totals, moving the tables to the data repo and
+items or skins, moving the tables to the data repo and
 tooltip styling.
 
 ## Pet XP tooltips (#227)
@@ -1861,7 +1871,8 @@ The first matching rule wins.
 
 1. Keep recombobulated drops.
 2. Keep rolls at or above the quality cut-off, including every 50/50 roll.
-3. Keep shiny drops, then starred drops, when their switches are on.
+3. Keep shiny drops, then starred drops, when their switches are on. Then keep what the Museum
+   still misses, as far as [Museum](#museum-itemsmuseum) has read it.
 4. Keep gear or junk with a reforge, Hot Potato Books, enchantments or applied gems.
 5. Without a price, leave the item unmarked. Priced plain junk is safe to sell.
    Plain gear is safe only when the unit value times the stack size is strictly below
@@ -1883,7 +1894,7 @@ No reference confirms a potion name without VIII, so that variant is excluded.
 
 `items.dungeon_salvage.enabled` defaults to on across SkyBlock. Under `items.dungeon_salvage.`,
 `marks`, `tooltip` and `guard` switch the three parts independently and default to on.
-`keep_starred` and `keep_shiny` also default to on. `safe_value` defaults to 100,000 coins
+`keep_starred`, `keep_shiny` and `keep_museum` also default to on. `safe_value` defaults to 100,000 coins
 (0 to Long.MAX_VALUE). `keep_quality` defaults to 45 (0 to 50, with 50 for perfect rolls only).
 
 ### Not verified yet
@@ -1895,7 +1906,7 @@ first salvage attempt and a deliberate repeat goes through.
 
 ### Not done yet
 
-Salvage does not yet consult the Museum book. Essence returns, salvage profit and hotbar
+Essence returns, salvage profit and hotbar
 marks are out of scope. There is no automatic salvage-all action. Only the player clicks.
 
 ## Rarity backgrounds (#292)
@@ -2703,6 +2714,7 @@ apply only to the menu's own slots and can cover an item label there.
 | Gold / diamond dungeon head | Floor 1–7 of the boss, gold or aqua like the head |
 | Edition number | Up to 9999 and never rounded, gold below 1000 |
 | Enchanted book, top left | The enchantment in up to three letters, ultimates in pink: `Sha`, `FS`, `Wse`. Single-enchant books and Bazaar books |
+| Sack, top left | Two letters for its kind, `Fi` for Fishing and `La` for Lava Fishing, pink for enchanted sacks. No two kinds share letters |
 | Hunting Toolkit tool, top left | Red ❒ when the lore says the tool is part of a toolkit |
 | Brewing Stand | Time left in aqua on the progress slot, for example `12s` or `1:05`, only while it brews |
 | Bazaar | Enchanted book level in aqua using the existing book format. BUY and SELL orders are excluded |
@@ -2713,7 +2725,7 @@ Under `items.slot_text.`, the item switches are `master_star`, `master_skull`, `
 `dungeon_potion`, `ranchers_speed`, `evolving`, `prehistoric_egg`, `larva_hook` and `vacuum_pests`.
 Menu switches are `skyblock_level`, `bestiary_tier`, `upgrade_tier`, `stats_tuning`, `guide_marks`,
 `community_upgrades`, `dungeon_levels`, `chip_level`, `essence_shop`, `essence_owned`, `autopet_level`,
-`bingo_rank` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name` and `toolkit`. Bazaar books
+`bingo_rank` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name`, `sack_name` and `toolkit`. Bazaar books
 share `book_level` and `book_name`. Only `community_upgrades`
 defaults off pending tab verification. Set `ranchers_cap` from 100 to 1,000 (default 400).
 Menu changes take effect immediately. Item and icon caches refresh within 20 ticks.
@@ -3256,7 +3268,8 @@ The sack pins low mark is ignored. Open an unknown recipe to start planning it.
 Enable **Craft plan** in the HUD editor to follow targets after closing menus.
 **Craft first** lists saved recipes for missing ingredients. Only the materials
 still needed at the end of those branches count toward the shortage and Bazaar
-buy cost. Hover a missing item for its total shortage and first target, or a
+buy cost. In the open recipe, click a missing material to open the Bazaar on it (`.bazaar_click`): one
+command per click, only for what the Bazaar sells. Hover a missing item for its total shortage and first target, or a
 collection tier for the target it unlocks.
 
 The open recipe's counts win, then inventory plus sacks. A `~` marks an inexact
@@ -3271,7 +3284,7 @@ It shows the first shortage and the number of others. It never types into the si
 ### Settings
 
 Under `items.supercraft_presets`, `.targets` and `.amounts` start empty. The
-feature, `.panel`, `.tooltip`, `.cost`, `.done_alert` and `.remember` start on.
+feature, `.panel`, `.bazaar_click`, `.tooltip`, `.cost`, `.done_alert` and `.remember` start on.
 Turn off `.remember` for memory only. The hidden HUD allows `.hud_rows` 1–12
 (default 6). Set `.depth` to 0–3 craft-first levels (default 2) and
 `.lore_minutes` to 0–240 (default 30, zero disables saved counts).
@@ -3371,7 +3384,7 @@ Expertise adds only the kill rate and next ETA once available because
 `fishing.rod_parts` shows kills. Maxed items add no line.
 
 Estimates to the next level and X use changes on the same UUID across held,
-helmet and inventory readings. Two changes or readings spanning at least one
+worn and inventory readings. Two changes or readings spanning at least one
 minute in the window are needed. An idle tool loses its estimate as samples
 expire. A decrease or a jump faster than 50 times the previous pace starts
 fresh. Quiz bonuses can advance held time by an hour immediately. Evolving
@@ -3403,7 +3416,7 @@ Compact levels and Hecatomb V (20 runs in the shared ladder).
 
 ### Not done yet
 
-Only the helmet is sampled while worn. No dedicated HUD card or chat output.
+No dedicated HUD card or chat output.
 The refined bottle buff belongs to active effects, cakes to anniversary tracking
 and Living Metal armour to Rift progress.
 
@@ -3756,13 +3769,16 @@ Expected shows profit on the stock covering open offers, after estimated tax. Fo
 we prorate the game's estimate. Neither enters booked profit. Stock now uses instant-sell prices
 after tax and compares only priced lots with their cost. Missing prices are counted separately.
 Kept shows cost retired from investment after the age limit, with no effect on profit.
+What you craft from bought goods keeps their cost (`crafts`, on): when you offer or sell a product with
+no stock of its own, its recipe takes the ingredients from stock, through several steps if needed. Missing
+ingredients leave that part under No cost, and a product with more than one fitting recipe is marked ≈.
 Equal item and price lots share the oldest date. Check orders flags uncertain cancellations,
 unknown flip costs or overflow beyond 40 orders or 200 lots. The ledger retains 40 item totals,
 combining smaller absolute results in Other.
 
 ### Settings
 
-The feature, `instant_sales` and `sale_line` start on. `panel` starts off: the price graph has that
+The feature, `instant_sales`, `crafts` and `sale_line` start on. `panel` starts off: the price graph has that
 side. The HUD card starts hidden; added in the HUD editor, it appears while
 invested or for ten minutes after a booked sale. Hold details for the order and stock split.
 The shared HUD folds longer cards. The Bazaar panel shows the full breakdown, including up to
@@ -3794,7 +3810,7 @@ expired orders, insufficient funds and trade limits print. Those messages have n
 
 ### Not done yet
 
-Ingredient cost does not follow crafts. Co-op accounting, Auction House flips, price advice,
+Forge recipes and crafts sold only at the Auction House are not followed. Co-op accounting, Auction House flips, price advice,
 a clickable session switch and trade warnings are outside this feature.
 
 ## Bazaar market panel (items.bazaar_graph)
@@ -4139,7 +4155,7 @@ The wheel stays with an overflowing tooltip even at the end, so one extra notch 
 the list underneath. The item card keeps its own body scroll. Both the card and game tooltip
 use **Page Up** and **Page Down** (rebind them in Controls). Chat always keeps those keys.
 For game tooltips, `step` sets GUI pixels per notch (20 by default, 5–60) and `in_chat`
-allows the wheel over a tooltip in chat (on by default).
+allows the wheel over a tooltip in chat (on by default). `reversed` turns the wheel around (off).
 
 Changing screen, slot or first-line text resets the position, as does leaving the tooltip for
 more than 200 ms. A timer changing farther down the lore keeps your place. Slot overlays use
@@ -4160,13 +4176,20 @@ and whether any Hypixel or mod screen needs input while a tall tooltip is open.
 
 The plain-lines renderer in Overhaul and Lite still needs positioning support. Widget help and
 other mods with custom positioners are outside this hook. There is no free movement of fitting
-tooltips, inverted direction, reset key or Home/End shortcut.
+tooltips: it would take the wheel from menus that use it. Leaving the item resets the position, so there is no key for it.
 
 ## Custom item looks (`items.custom_look`)
 
 On by default and idle until [a held item is changed](customization.md#give-one-item-a-local-look).
 The account keeps up to 200 UUIDs across profiles and warps. A new entry at the limit
-replaces the least recently displayed or edited one. Undo also restores an evicted entry.
+replaces the least recently displayed or edited one. Undo goes back up to twenty changes, item by item, and
+also restores an evicted entry.
+
+`/sbu look` alone opens a screen for the same edits by mouse. The top row picks the held item or a worn piece
+and previews the result, the second row picks name, model, glint, dye, trim or head. Type a name with
+buttons for its colours, search models and heads, or press colours: a right-click blends one more into the
+dye, with buttons for speed and direction. Every press runs the command it stands for, so both follow
+the same rules. Only what suits the item can be picked. The screen is a local chest: nothing is sent.
 The account file in `item-looks/` uses the atomic save queue. A damaged file falls back to the
 previous save. Without one it starts empty.
 
@@ -4186,7 +4209,7 @@ Version 2 account files also load version 1 names, glints and models.
 
 ## Head icon size (`items.head_size`)
 
-Off by default. On SkyBlock, turn it on for 115% player heads. Set `size` from 60 to 140%
+Off by default. On SkyBlock, turn it on for 115% player heads. Set `size` from 50 to 200%
 (100% is vanilla). The `menus` switch covers inventory and container slots, including the bottom
 row inside an open inventory. The `hotbar` switch covers the in-game bar.
 
@@ -4216,7 +4239,8 @@ Off by default. Shift-click a stack or swap it with a hotbar key in your surviva
 a Chest, Large Chest, Ender Chest or backpack page. The picture travels for 120 ms by default.
 The destination is clickable immediately. Hover, dragging and the cursor stack stay vanilla.
 A second transfer starts at the moving picture. A merge leaves the original count in place
-while only the incoming amount travels. Reduce motion stops movement.
+while only the incoming amount travels. Reduce motion stops movement. `curve` picks the movement: slow at
+the end (default), slow at both ends, even, or springy.
 
 Only local predictions with one source and matching counts animate. Unknown menus, puzzles,
 the Storage overview, off-screen slots and ambiguous transfers stay still. The client compares

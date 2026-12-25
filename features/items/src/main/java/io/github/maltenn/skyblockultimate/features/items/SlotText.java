@@ -66,6 +66,8 @@ public final class SlotText implements Feature {
     public static final Setting<Boolean> TOOLKIT_MARK = Setting.toggle("items.slot_text.toolkit", true).more();
     public static final Setting<Boolean> BREWING = Setting.toggle("items.slot_text.brewing", true).more();
 
+    public static final Setting<Boolean> SACK_NAME = Setting.toggle("items.slot_text.sack_name", true).more();
+
     private static final TitleMatch SACK_TITLE = new TitleMatch(SackContentPatterns.SACK);
 
     static final int GOLD = 0xFFAA00;

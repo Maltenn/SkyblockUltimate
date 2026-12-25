@@ -108,6 +108,7 @@ final class ValueBreakdown implements Tooltips.ShiftProvider, Tooltips.PriceProv
         result.addAll(rows.subList(0, rows.size() - hidden));
         if (hidden > 0) result.add(gray("+" + hidden + " more"));
         if (value.upgraded()) result.add(gray("Raw cost: " + Format.coins(value.raw())));
+        if (!value.slotParts().isEmpty()) result.add(gray("Gem slots took: " + value.slotMaterials()));
         if (!value.missing().isEmpty()) {
             result.add(new TooltipLine("No price: " + value.missing().size()
                     + (value.missing().size() == 1 ? " part (" : " parts (") + String.join(", ", value.missing()) + ")",

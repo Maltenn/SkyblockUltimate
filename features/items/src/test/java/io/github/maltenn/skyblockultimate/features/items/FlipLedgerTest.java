@@ -174,4 +174,63 @@ class FlipLedgerTest {
         assertTrue(ledger.totals.containsKey("Other"));
         assertEquals(201, ledger.totals.values().stream().mapToLong(ItemResult::sold).sum());
     }
+
+    private static final java.util.Map<String, String> IDS = java.util.Map.of("Coal", "COAL", "Enchanted Coal", "ENCHANTED_COAL",
+            "Enchanted Block of Coal", "ENCHANTED_COAL_BLOCK");
+
+    private void recipes(FlipCrafts.Way... extra) {
+        ledger.crafts = new FlipCrafts(id -> switch (id) {
+            case "ENCHANTED_COAL" -> java.util.List.of(new FlipCrafts.Way(1, java.util.Map.of("COAL", 160L)));
+            case "ENCHANTED_COAL_BLOCK" -> java.util.List.of(new FlipCrafts.Way(1, java.util.Map.of("ENCHANTED_COAL", 160L)));
+            case "COAL" -> java.util.List.of(extra);
+            default -> java.util.List.of();
+        }, name -> java.util.Optional.ofNullable(IDS.get(name)),
+                id -> IDS.entrySet().stream().filter(e -> e.getValue().equals(id)).findFirst().orElseThrow().getKey());
+    }
+
+    @Test
+    void ingredientsCarryTheirCostIntoWhatTheyBecame() {
+        recipes();
+        chat("Claimed 480x Coal worth 960 coins bought for 2 each!");
+        chat("Sell Offer Setup! 2x Enchanted Coal for 1,000 coins.");
+        assertEquals(990 - 640, ledger.expected(.01), .001);
+        // The other 160 stay what they are, and 1 of 2 sold keeps the second for later.
+        assertEquals(960, ledger.stock(), .001);
+        var sale = (Sale) chat("Claimed 495 coins from selling 1x Enchanted Coal at 500 each!");
+        assertEquals(320, sale.result().cost(), .001);
+        assertEquals(0, sale.unmatched());
+        // Only as many as the ingredients allow: 1 bought, 1 crafted, 1 without a cost.
+        sale = (Sale) chat("Sold 3x Enchanted Coal for 1,500 coins!");
+        assertEquals(2, sale.result().sold());
+        assertEquals(640, sale.result().cost(), .001);
+        assertTrue(ledger.lots.isEmpty());
+    }
+
+    @Test
+    void severalStepsAndNoCircles() {
+        recipes(new FlipCrafts.Way(160, java.util.Map.of("ENCHANTED_COAL", 1L)));
+        chat("Claimed 100x Enchanted Coal worth 30,000 coins bought for 300 each!");
+        chat("Claimed 9,700x Coal worth 19,400 coins bought for 2 each!");
+        chat("Sell Offer Setup! 1x Enchanted Block of Coal for 70,000 coins.");
+        // 100 at 300 and 60 crafted from 9,600 coal.
+        assertEquals(69_300 - 30_000 - 19_200, ledger.expected(.01), .001);
+        assertEquals(49_400, ledger.stock(), .001);
+        // Coal from coal is no way to get coal.
+        var sale = (Sale) chat("Sold 300x Coal for 600 coins!");
+        assertEquals(100, sale.result().sold());
+        ledger.crafts = FlipCrafts.NONE;
+        chat("Claimed 160x Coal worth 320 coins bought for 2 each!");
+        assertEquals(0, ((Sale) chat("Sold 1x Enchanted Coal for 500 coins!")).result().sold());
+    }
+
+    @Test
+    void twoOffersDoNotShareTheirIngredients() {
+        recipes();
+        chat("Claimed 480x Coal worth 960 coins bought for 2 each!");
+        chat("Sell Offer Setup! 2x Enchanted Coal for 1,000 coins.");
+        chat("Sell Offer Setup! 2x Enchanted Coal for 1,000 coins.");
+        assertEquals(3, ledger.lots.stream().filter(l -> l.item().equals("Enchanted Coal"))
+                .mapToLong(Lot::amount).sum());
+        assertEquals(960, ledger.stock(), .001);
+    }
 }

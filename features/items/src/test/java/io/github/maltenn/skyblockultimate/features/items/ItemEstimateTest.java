@@ -111,12 +111,15 @@ class ItemEstimateTest {
         var catalog = slots(HYPERION_SLOTS);
         var one = ItemEstimate.of(item("{\"id\":\"HYPERION\",\"gems\":{\"unlocked_slots\":[\"SAPPHIRE_0\",\"SAPPHIRE_0\",\"AMBER_0\"]}}",
                 "LEGENDARY DUNGEON SWORD"), prices, catalog).orElseThrow();
-        assertEquals(List.of(new ItemEstimate.Line("slots", "Gem slots", "1 unlocked", 4_250_000 * .6, 4_250_000)), one.lines());
+        assertEquals(List.of(new ItemEstimate.Line("slots", "Gem slots", "Sapphire", 4_250_000 * .6, 4_250_000)), one.lines());
         assertFalse(one.partial());
+        assertEquals("250k coins, 4 Flawless Sapphire Gem", one.slotMaterials());
+        assertEquals(List.of(new PriceCard.Row("Raw cost", "", one.raw(), false), new PriceCard.Row("Coins", "gem slots", 250_000, false),
+                new PriceCard.Row("4 Flawless Sapphire Gem", "gem slots", 4e6, false)), one.card(true).orElseThrow().quiet());
         var both = item("{\"id\":\"HYPERION\",\"gems\":{\"SAPPHIRE_0\":\"PERFECT\",\"unlocked_slots\":[\"SAPPHIRE_0\",\"COMBAT_0\"]}}",
                 "LEGENDARY DUNGEON SWORD");
         var two = ItemEstimate.of(both, prices, catalog).orElseThrow();
-        assertEquals("2 unlocked", two.lines().getLast().detail());
+        assertEquals("Sapphire, Combat", two.lines().getLast().detail());
         assertEquals(500_000 + 7e6, two.lines().getLast().raw());
         assertEquals(List.of("Flawless Amethyst Gem"), two.missing());
         // Stars off keeps the slots.

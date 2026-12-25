@@ -51,6 +51,10 @@ public final class ReforgeHelper implements Feature {
     private Subscription panel;
     private OptionalLong mining = OptionalLong.empty();
     private ReforgeMenu.Reading reading;
+    /** The reforge clicked for one item, by the item's UUID. It wins over the setting. */
+    private static final Kept<HashMap<String, String>> PICKS = new Kept<>(HashMap::new);
+    private Map<String, String> picks = Map.of();
+    private final Map<Element, Reforge> parts = new IdentityHashMap<>();
     private final Map<Integer, SlotDecoration> marks = new HashMap<>();
     private String identity, reached;
     private boolean warned;
@@ -65,6 +69,7 @@ public final class ReforgeHelper implements Feature {
     @Override
     public void activate(FeatureContext context) {
         tips = null;
+        picks = PICKS.open(context);
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
@@ -132,7 +137,11 @@ public final class ReforgeHelper implements Feature {
             }
             reading = next.orElseThrow();
             return update(reading.item().orElseThrow());
-        });
+        }, element -> Optional.ofNullable(parts.get(element)).map(reforge -> PanelPart.local(() -> {
+            // Again on the same one: back to the best.
+            if (!picks.remove(identity, reforge.name())) picks.put(identity, reforge.name());
+            refresh(context);
+        })));
     }
 
     private void refresh(FeatureContext context) {
@@ -154,6 +163,7 @@ public final class ReforgeHelper implements Feature {
 
     private Element update(SkyblockItem item) {
         marks.clear();
+        parts.clear();
         var options = ReforgeAdvice.rank(item, settings.get(FOCUS), prices, mining);
         if (options.isEmpty()) {
             clear();
@@ -185,7 +195,7 @@ public final class ReforgeHelper implements Feature {
             cost.clear();
         }
 
-        String override = settings.get(TARGET).strip();
+        String override = picks.getOrDefault(key, settings.get(TARGET).strip());
         var target = override.isEmpty() ? options.stream().filter(ReforgeAdvice.Option::allowed)
                 .map(ReforgeAdvice.Option::reforge).filter(r -> !smith || r.stone().isEmpty()).findFirst()
                 : ReforgeTable.byModifier(override).filter(r -> options.stream().anyMatch(o -> o.reforge().equals(r)));
@@ -214,6 +224,7 @@ public final class ReforgeHelper implements Feature {
             }
         }
         return settings.get(PANEL) ? ReforgeCard.panel(item, modifier, selected, options, smith, settings.get(STONES),
-                target, estimate, rollCost(item), count, paid, warning, prices) : Element.EMPTY;
+                target, estimate, rollCost(item), count, paid, warning, prices,
+                picks.containsKey(key), parts) : Element.EMPTY;
     }
 }

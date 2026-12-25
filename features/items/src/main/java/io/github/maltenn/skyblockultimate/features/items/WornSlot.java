@@ -3,25 +3,29 @@ package io.github.maltenn.skyblockultimate.features.items;
 import java.util.List;
 import java.util.Optional;
 
-/** @param tip the piece's name and lore as the game wrote them, empty when only its name is known */
-record WornSlot(State state, Optional<String> skyblockId, String name, String typeWord, long seenMillis, List<String> tip) {
+/**
+ * @param coins what the piece was worth when last seen in the menu, 0 when no price was known
+ * @param tip the piece's name and lore as the game wrote them, empty when only its name is known
+ */
+record WornSlot(State state, Optional<String> skyblockId, String name, String typeWord, long seenMillis, List<String> tip,
+                double coins) {
     enum State { UNKNOWN, EMPTY, WORN }
 
     private static final int TIP_LINES = 80;
     private static final int TIP_CHARS = 200;
 
-    static final WornSlot UNKNOWN = new WornSlot(State.UNKNOWN, Optional.empty(), "", "", 0, List.of());
-    static final WornSlot EMPTY = new WornSlot(State.EMPTY, Optional.empty(), "", "", 0, List.of());
+    static final WornSlot UNKNOWN = new WornSlot(State.UNKNOWN, Optional.empty(), "", "", 0, List.of(), 0);
+    static final WornSlot EMPTY = new WornSlot(State.EMPTY, Optional.empty(), "", "", 0, List.of(), 0);
 
     static WornSlot worn(String id, String name, String word) {
         String shortName = name.codePointCount(0, name.length()) <= 40 ? name
                 : name.substring(0, name.offsetByCodePoints(0, 39)) + "…";
-        return new WornSlot(State.WORN, Optional.of(id), shortName, word, 0, List.of());
+        return new WornSlot(State.WORN, Optional.of(id), shortName, word, 0, List.of(), 0);
     }
 
     WornSlot withTip(List<String> lines) {
         return new WornSlot(state, skyblockId, name, typeWord, seenMillis,
-                lines.stream().limit(TIP_LINES).map(line -> line.substring(0, Math.min(TIP_CHARS, line.length()))).toList());
+                lines.stream().limit(TIP_LINES).map(line -> line.substring(0, Math.min(TIP_CHARS, line.length()))).toList(), coins);
     }
 
     /** The same piece, whatever its lore counts by now. */
@@ -31,7 +35,11 @@ record WornSlot(State state, Optional<String> skyblockId, String name, String ty
     }
 
     WornSlot at(long millis) {
-        return new WornSlot(state, skyblockId, name, typeWord, millis, tip);
+        return new WornSlot(state, skyblockId, name, typeWord, millis, tip, coins);
+    }
+
+    WornSlot worth(double value) {
+        return new WornSlot(state, skyblockId, name, typeWord, seenMillis, tip, value);
     }
 
     String value() {

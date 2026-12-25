@@ -44,10 +44,12 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
     public static final Setting<Long> KEEP_QUALITY = Setting.wholeNumber(PREFIX + "keep_quality", 45, 0, 50);
     public static final Setting<Boolean> KEEP_STARRED = Setting.toggle(PREFIX + "keep_starred", true);
     public static final Setting<Boolean> KEEP_SHINY = Setting.toggle(PREFIX + "keep_shiny", true);
+    public static final Setting<Boolean> KEEP_MUSEUM = Setting.toggle(PREFIX + "keep_museum", true);
     public static final ValueKey<Long> BLOCKED = ValueKey.of("dungeon_salvage.blocked", Long.class);
     public static final Id BLOCKED_TRIGGER = Id.of("dungeon_salvage.blocked");
 
     private Settings settings;
+    private Values values;
     private Triggers triggers;
     private ValuePublisher<Long> blocked;
     private static final AcrossWarps<GuardCount> COUNTS = new AcrossWarps<>(GuardCount::new);
@@ -58,14 +60,14 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         Prices prices = context.service(Prices.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         blocked = context.own(values.publish(BLOCKED));
         session = COUNTS.of(values);
         blocked.set(session.count);
         context.own(context.service(SlotOverlays.class).addFirst(context.featureId(),
                 (item, menu) -> menu.flatMap(open -> slot(item, open, prices))));
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(),
-                (item, shift) -> tooltip(item, settings, prices)));
+                (item, shift) -> tooltip(item, settings, prices, museum(item))));
         context.own(context.service(ItemGuard.class).add(context.featureId(), this));
     }
 
@@ -74,14 +76,18 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
                 settings.get(KEEP_STARRED), settings.get(KEEP_SHINY));
     }
 
-    private static Optional<Verdict> verdict(SkyblockItem item, Settings settings, Prices prices) {
+    private boolean museum(SkyblockItem item) {
+        return settings.get(KEEP_MUSEUM) && values.get(MuseumNeeds.KEY).filter(needs -> needs.wants(item)).isPresent();
+    }
+
+    private static Optional<Verdict> verdict(SkyblockItem item, Settings settings, Prices prices, boolean museum) {
         if (!SalvageVerdict.gear(item) && !SalvageVerdict.junk(item)) {
             return Optional.empty();
         }
         var unit = prices.value(item);
         var value = unit.isPresent() ? OptionalDouble.of(unit.getAsDouble() * Math.max(1, item.count()))
                 : OptionalDouble.empty();
-        return SalvageVerdict.judge(item, value, rules(settings));
+        return SalvageVerdict.judge(item, value, rules(settings), museum);
     }
 
     private Optional<SlotDecoration> slot(SkyblockItem item, Menu menu, Prices prices) {
@@ -96,7 +102,7 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
                 && !TITLE.test(menu.title())) {
             return Optional.empty();
         }
-        return verdict(item, settings, prices).map(v -> {
+        return verdict(item, settings, prices, museum(item)).map(v -> {
             if (v.kind() == Kind.SAFE) {
                 return SlotDecoration.highlight(SAFE_COLOR);
             }
@@ -105,11 +111,11 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
         });
     }
 
-    static List<TooltipLine> tooltip(SkyblockItem item, Settings settings, Prices prices) {
+    static List<TooltipLine> tooltip(SkyblockItem item, Settings settings, Prices prices, boolean museum) {
         if (!settings.get(TOOLTIP)) {
             return List.of();
         }
-        return verdict(item, settings, prices).map(v -> {
+        return verdict(item, settings, prices, museum).map(v -> {
             if (v.kind() == Kind.KEEP) {
                 return List.of(new TooltipLine("Keep: " + v.reason(), TooltipLine.GOLD).asDetail());
             }
@@ -127,7 +133,7 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
     }
 
     private Optional<String> keeper(SkyblockItem item) {
-        return SalvageVerdict.judge(item, OptionalDouble.empty(), rules(settings))
+        return SalvageVerdict.judge(item, OptionalDouble.empty(), rules(settings), museum(item))
                 .filter(v -> v.kind() == Kind.KEEP).map(Verdict::reason);
     }
 

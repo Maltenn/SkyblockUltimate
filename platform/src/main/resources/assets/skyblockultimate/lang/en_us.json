@@ -535,6 +535,7 @@
   "skyblockultimate.setting.items.slot_text.edition": "Edition number",
   "skyblockultimate.setting.items.slot_text.bingo_rank": "Bingo goal rank",
   "skyblockultimate.setting.items.slot_text.book_name": "Book name (top left)",
+  "skyblockultimate.setting.items.slot_text.sack_name": "Sack name (top left)",
   "skyblockultimate.setting.items.slot_text.toolkit": "Hunting Toolkit mark (top left)",
   "hud.mining.panel": "Mining: commissions, powder, ability, event",
   "hud.mining.forge": "Forge timers",

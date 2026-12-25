@@ -25,6 +25,12 @@ final class TuningBook {
         readAt = now;
         if (reading.unassigned().isPresent() || reading.statsMenu()) unassigned = reading.unassigned();
         if (!reading.statsMenu()) {
+            if (replaced(reading.rounded())) {
+                // Another template is loaded since: what was read before is not the split any more.
+                stats.clear();
+                approximate.clear();
+                selectedSlot = -1;
+            }
             reading.rounded().forEach((key, stat) -> {
                 Stat prior = stats.get(key);
                 if (prior == null || stale || approximate.contains(key) || prior.bonus().isEmpty()) {
@@ -51,6 +57,12 @@ final class TuningBook {
         for (Template template : reading.templates()) {
             if (template.selected()) selectedSlot = template.slot();
         }
+    }
+
+    /** Whether the menu lists other stats than the split read before. A rounded amount alone proves nothing. */
+    private boolean replaced(Map<String, Stat> shown) {
+        return !shown.isEmpty() && stats.values().stream().filter(stat -> stat.bonus().orElse(0) > 0)
+                .anyMatch(stat -> !shown.containsKey(stat.key()));
     }
 
     OptionalLong assigned() {

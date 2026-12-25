@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -238,5 +239,32 @@ class EquipmentTest {
         for (int y = 0; y < size.height(); y++) {
             assertTrue(game.services().menuPanels().partAt(size.width() / 2, y).isEmpty());
         }
+    }
+
+    @Test
+    void piecesShowWhatTheyAreWorth() throws Exception {
+        start();
+        profile("Apple", 1);
+        game.prices().lowestBin("CAPE", 2_000_000).lowestBin("MOLTEN_NECKLACE", 1_000_000).lowestBin("RECOMBOBULATOR_3000", 6_000_000);
+        var menu = with(List.of(item(10, "MOLTEN_NECKLACE", "Necklace", "EPIC NECKLACE"), item(18, "CAPE", "Cape", "EPIC CLOAK")));
+        open(menu);
+        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.row("Value", "3M").toString()), "plain copies at first");
+        // The menu's own stacks know the upgrades.
+        feature.panel(new MenuContents(Optional.of(menu), List.of(
+                ItemReader.read(Map.of("id", "MOLTEN_NECKLACE"), "Necklace", List.of("EPIC NECKLACE"), 1).orElseThrow(),
+                ItemReader.read(Map.of("id", "CAPE", "rarity_upgrades", 1), "Cape", List.of("EPIC CLOAK"), 1).orElseThrow())));
+        double coins = ItemValue.estimate(ItemReader.read(Map.of("id", "CAPE", "rarity_upgrades", 1), "Cape", List.of(), 1).orElseThrow(),
+                game.prices(), null).orElseThrow();
+        assertTrue(coins > 2_000_000);
+        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.row("Value", Format.coins(1_000_000 + coins)).toString()));
+        open(menu);
+        game.services().flush();
+        healthy();
+        start();
+        profile("Apple", 1);
+        game.prices().lowestBin("CAPE", 2_000_000);
+        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.row("Value", Format.coins(1_000_000 + coins)).toString()), "kept");
+        game.kernel().settings().set(Equipment.VALUES, false);
+        assertFalse(feature.panel(INVENTORY).toString().contains("Value"));
     }
 }
