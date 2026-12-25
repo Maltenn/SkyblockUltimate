@@ -31,12 +31,9 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -55,15 +52,6 @@ import java.util.function.Predicate;
  */
 @RegisterFeature(id = "everyday.event_timers")
 public final class EventTimers implements Feature {
-    public static final ValueKey<String> LOCAL = ValueKey.of("clock.local", String.class);
-    public static final ValueKey<Long> LOCAL_HOUR = ValueKey.of("clock.local_hour", Long.class);
-    public static final Setting<String> LOCAL_FORMAT =
-            Setting.choice("everyday.event_timers.local_format", "24h", "24h", "12h");
-    public static final Setting<Boolean> LOCAL_SECONDS = Setting.toggle("everyday.event_timers.local_seconds", false).more();
-    private static final DateTimeFormatter H24 = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH);
-    private static final DateTimeFormatter H24_SECONDS = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ENGLISH);
-    private static final DateTimeFormatter H12 = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
-    private static final DateTimeFormatter H12_SECONDS = DateTimeFormatter.ofPattern("h:mm:ss a", Locale.ENGLISH);
     public static final ValueKey<String> DATE = ValueKey.of("clock.date", String.class);
     public static final ValueKey<String> TIME = ValueKey.of("clock.time", String.class);
     public static final Setting<Long> SHOWN = Setting.wholeNumber("everyday.event_timers.shown", 5, 1, 9);
@@ -164,12 +152,6 @@ public final class EventTimers implements Feature {
         return ACTIVE.get(event);
     }
 
-    static String localTime(Instant instant, ZoneId zone, String format, boolean seconds) {
-        DateTimeFormatter formatter = "12h".equals(format)
-                ? (seconds ? H12_SECONDS : H12) : (seconds ? H24_SECONDS : H24);
-        return formatter.format(instant.atZone(zone));
-    }
-
     @Override
     public void activate(FeatureContext context) {
         MayorPerks.READING.join(context);
@@ -191,8 +173,6 @@ public final class EventTimers implements Feature {
         Election election = context.service(Election.class);
         office = election.snapshot();
 
-        var local = context.own(values.publish(LOCAL));
-        var localHour = context.own(values.publish(LOCAL_HOUR));
         ValuePublisher<String> date = context.own(values.publish(DATE));
         ValuePublisher<String> time = context.own(values.publish(TIME));
         Map<SkyblockEvent, ValuePublisher<Long>> seconds = new EnumMap<>(SkyblockEvent.class);
@@ -209,9 +189,6 @@ public final class EventTimers implements Feature {
 
         Runnable update = () -> {
             Instant now = clock.instant();
-            ZoneId zone = ZoneId.systemDefault();
-            localHour.set((long) now.atZone(zone).getHour());
-            local.set(localTime(now, zone, settings.get(LOCAL_FORMAT), settings.get(LOCAL_SECONDS)));
             SkyblockCalendar.Time sb = SkyblockCalendar.at(now);
             Optional<String> shownTime = values.get(SkyblockValues.TIME);
             if (shownTime.isPresent() && !shownTime.get().equals(sidebarTime)) {
@@ -268,13 +245,6 @@ public final class EventTimers implements Feature {
         };
         update.run();
         context.scheduler().every(20, update);
-
-        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.local_time")
-                .name("Local time").hiddenByDefault().show(Show.ALWAYS).rows(1)
-                .placement(Placement.below(Id.of("everyday.event_timers"), 4))
-                .content(reader -> reader.get(LOCAL).map(text -> Ui.card(Ui.itemRow("clock", "Time", text)))
-                        .orElse(Element.EMPTY))
-                .preview(LOCAL, "22:41").build()));
 
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.event_timers")
                 .name("hud.everyday.event_timers")

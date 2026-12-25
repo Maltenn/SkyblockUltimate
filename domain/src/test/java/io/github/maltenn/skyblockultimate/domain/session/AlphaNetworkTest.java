@@ -43,6 +43,26 @@ class AlphaNetworkTest {
         check(false, "production");
     }
 
+    @Test void lobbyKind() {
+        session.accept(new Facts.HypixelHello("PRODUCTION"));
+        lobby("", "lobby", "MAIN", null);
+        lobby("lobby", "dynamiclobby1A", "MAIN", "lobby17");
+        lobby("bedwarslobby", "dynamiclobby2B", "BEDWARS", "bedwarslobby3");
+        lobby("", "mini3C", "BEDWARS", null);
+        lobby("swlobby", "dynamiclobby4D", "SKYWARS", "swlobby1");
+        lobby("", "mini5E", "SKYBLOCK", null);
+        lobby("lobby", "dynamiclobby1A", "MAIN", "lobby1");
+        lobby("", "limbo", null, null);
+        lobby("lobby", "dynamiclobby1A", "MAIN", "lobby1");
+        session.accept(new Facts.Connection(true));
+        assertTrue(session.values().get(SkyblockValues.LOBBY).isEmpty());
+    }
+
+    private void lobby(String expected, String server, String type, String name) {
+        session.accept(new Facts.Location(server, type, name, null, null));
+        assertEquals(expected, session.values().get(SkyblockValues.LOBBY).orElse(""));
+    }
+
     @Test void lateHello() {
         join();
         assertEquals(ID, session.values().get(SkyblockValues.PROFILE_ID).orElseThrow());

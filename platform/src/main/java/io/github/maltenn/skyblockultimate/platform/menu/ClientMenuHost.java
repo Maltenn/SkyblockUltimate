@@ -11,12 +11,15 @@ import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.ItemPagesScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.PackPictures;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.slf4j.Logger;
@@ -71,7 +74,11 @@ public final class ClientMenuHost implements ClientMenus {
         private final MenuSearchState search = new MenuSearchState();
         private final AbstractContainerScreen<?> parent;
 
-        Optional<ItemAppearance> icon(String key) { return icons.apply(key); }
+        /** The item as the SkyBlock item list or, for a pet, its head shows it; empty when unknown. */
+        ItemStack picture(String key) {
+            return key.startsWith("PET:") ? hud.painter().stack(key).copy()
+                    : icons.apply(key).map(MinecraftPainter::build).map(stack -> PackPictures.tag(stack, key)).orElse(ItemStack.EMPTY);
+        }
         private long version;
         private boolean failed;
 

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
+import io.github.maltenn.skyblockultimate.api.world.NameTagText;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText.*;
 import io.github.maltenn.skyblockultimate.core.world.NameTagTextRegistry;
 import java.util.ArrayList;
@@ -36,6 +37,20 @@ public final class NameTagTextHook {
         active = onSkyblock;
         cache = new NameTagCache<>(new Components(), service::edit);
         playerCache = new NameTagCache<>(service::editPlayer, new Components());
+    }
+
+    /** The mark behind a row of the tab list, null for none. Never in the way of drawing the list. */
+    public static NameTagText.Span tabMark(String row) {
+        if (registry == null || registry.tabEmpty() || !active.getAsBoolean()) return null;
+        return registry.tabMark(row).orElse(null);
+    }
+
+    /** The row with its mark, for the game's own list. */
+    public static Component tabRow(Component row) {
+        if (registry == null || registry.tabEmpty()) return row;
+        var mark = tabMark(row.getString());
+        return mark == null ? row : Component.empty().append(row).append(Component.literal(" " + mark.text().strip())
+                .withStyle(style -> style.withColor(mark.rgb())));
     }
 
     public static boolean applied() {

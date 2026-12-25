@@ -162,4 +162,17 @@ class SkyViewTest {
         assertTrue(game.errors().isEmpty(), game.errors().toString());
         assertEquals(1, fake.sets);
     }
+
+    @Test
+    void ownColourOnChosenIslands() {
+        enable(true);
+        settings.set(SkyView.COLOR, "#203060");
+        assertEquals(0x203060, registry.current().sky().color());
+        settings.set(SkyView.COLOR_ISLANDS, "dwarven_mines");
+        assertEquals(-1, registry.current().sky().color());
+        visit("mining_3");
+        assertEquals(0x203060, registry.current().sky().color());
+        settings.set(SkyView.COLOR, "bluish");
+        assertEquals(-1, registry.current().sky().color());
+    }
 }

@@ -105,7 +105,7 @@ class CommandHelpTest {
                 "/sbu todo label ");
         wrong("nav confirm", "/sbu nav confirm needs a short name and on or off: /sbu nav confirm farm on", "/sbu nav confirm ");
         wrong("record", "/sbu record needs one more word: start or stop", "/sbu record ");
-        wrong("chat", "/sbu chat needs one more word: history", "/sbu chat ");
+        wrong("chat", "/sbu chat needs one more word: find, hidden or history", "/sbu chat ");
     }
 
     @Test
@@ -141,6 +141,27 @@ class CommandHelpTest {
         assertEquals("delete My Farm", CommandHelp.translate("profit", "Remove My Farm"));
         assertEquals("", CommandHelp.translate("hollows", "list"));
         assertEquals("tank", CommandHelp.translate("nothing", "tank"));
+    }
+
+    @Test
+    void aVerbInCapitalsIsStillThatVerb() {
+        assertEquals(Optional.empty(), CommandHelp.check("alias", "Add cg warp garden"));
+        assertEquals(Optional.empty(), CommandHelp.check("hollows", "Add divan"));
+    }
+
+    @Test
+    void aWordInCapitalsNamesTheCommand() {
+        assertEquals(new Answer("No command /sbu HUD. Did you mean /sbu hud?", "/sbu hud"), help.unknown("HUD"));
+        assertEquals("/sbu settings pest Alert", help.unknown("Settings pest Alert").fill());
+    }
+
+    @Test
+    void aNameThatBeginsLikeAVerbStaysAName() {
+        assertEquals("clear water", CommandHelp.translate("line", "clear water"));
+        assertEquals("off", CommandHelp.translate("line", "clear"));
+        assertEquals("clear mithril", CommandHelp.translate("perk", "remove mithril"));
+        assertEquals("copy all", CommandHelp.translate("room", "share all"));
+        assertEquals("reset session", CommandHelp.translate("crown", "clear session"));
     }
 
     @Test

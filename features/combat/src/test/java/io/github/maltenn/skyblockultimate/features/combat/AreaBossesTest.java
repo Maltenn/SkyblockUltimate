@@ -110,7 +110,7 @@ class AreaBossesTest {
         assertTrue(values.get(AreaBosses.EARLIEST).isEmpty());
         assertEquals(List.of("title Broodmother soon", "sound WARNING", "title Broodmother spawned", "sound MOB"),
                 game.alerts());
-        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive", Tone.DANGER)), AreaBosses.content(values));
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive", Tone.SUCCESS)), AreaBosses.content(values));
         advance(7);
         tab("Broodmother: Slain");
         assertEquals(List.of(Map.of("boss", "Broodmother", "seconds_alive", 7L)), killed);
@@ -125,7 +125,7 @@ class AreaBossesTest {
         tab("Broodmother: Alive!");
         assertTrue(game.alerts().isEmpty());
         settings.set(AreaBosses.BROODMOTHER, true);
-        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive", Tone.DANGER)), AreaBosses.content(values));
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive", Tone.SUCCESS)), AreaBosses.content(values));
     }
 
     @Test
@@ -262,7 +262,7 @@ class AreaBossesTest {
     void liveFightJoinedMidwayShowsAliveThenDown() {
         // Wording from a live recording (2026-12-17): the player arrived after the crystal was placed.
         chat("[BOSS] Arachne: Can you compete with this!");
-        assertEquals(Ui.card("Bosses", Ui.row("Arachne", "Alive", Tone.DANGER)), AreaBosses.content(values));
+        assertEquals(Ui.card("Bosses", Ui.row("Arachne", "Alive", Tone.SUCCESS)), AreaBosses.content(values));
         chat("[BOSS] Arachne: Don't you see? You are trapped.");
         assertEquals(1, spawned.size());
         chat("                              ARACHNE DOWN!");
@@ -309,7 +309,7 @@ class AreaBossesTest {
             tab("Broodmother: Alive!");
             hp.set(3200L);
             max.set(6000L);
-            assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive · 3.2k/6k", Tone.DANGER)), AreaBosses.content(values));
+            assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive · 3.2k/6k", Tone.SUCCESS)), AreaBosses.content(values));
         }
     }
 

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -24,6 +25,8 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -54,6 +57,11 @@ public final class Breakpoints implements Feature {
     public static final ValueKey<Boolean> SOFTCAP = ValueKey.of("mining.break_softcap", Boolean.class);
     public static final ValueKey<Long> POWER_MISSING = ValueKey.of("mining.break_power_missing", Long.class);
     public static final ValueKey<Boolean> PARTIAL = ValueKey.of("mining.break_partial", Boolean.class);
+    public static final ValueKey<Long> PRECISE = ValueKey.of("mining.break_precision_ticks", Long.class);
+    /** Source: SkyHanni HotmData.kt and docs/game/guides/heart-of-the-mountain.md; the tab list is not known to add it. */
+    private static final double PRECISION = 1.3;
+    private static final Set<BlockTable.Category> PRECISE_ON = Set.of(BlockTable.Category.ORE,
+            BlockTable.Category.MITHRIL, BlockTable.Category.TITANIUM, BlockTable.Category.GLACITE_METAL);
     static final ValueKey<Card> CARD = ValueKey.of("mining.break_card", Card.class);
 
     private Values values;
@@ -63,7 +71,7 @@ public final class Breakpoints implements Feature {
     private Alerts alerts;
     private Triggers triggers;
     private ValuePublisher<String> block;
-    private ValuePublisher<Long> ticks, millis, speed, nextTicks, nextMissing, powerMissing;
+    private ValuePublisher<Long> ticks, millis, speed, nextTicks, nextMissing, powerMissing, precise;
     private ValuePublisher<Boolean> softcap, partial;
     private ValuePublisher<Card> card;
     private Optional<SkyblockItem> tool = Optional.empty();
@@ -89,11 +97,13 @@ public final class Breakpoints implements Feature {
         powerMissing = context.own(values.publish(POWER_MISSING));
         softcap = context.own(values.publish(SOFTCAP));
         partial = context.own(values.publish(PARTIAL));
+        precise = context.own(values.publish(PRECISE));
         card = context.own(values.publish(CARD));
 
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> forget()));
         context.own(values.observe(SkyblockValues.AREA, ignored -> update()));
         context.own(values.observe(Hotm.TREE, ignored -> update()));
+        context.own(values.observe(PrecisionTarget.LIVE, ignored -> update()));
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> held()));
         held();
         MiningTab.watch(context, "Stats", widget -> {
@@ -107,6 +117,7 @@ public final class Breakpoints implements Feature {
             context.own(settings.onChange(setting, ignored -> update()));
         }
         context.scheduler().every(2, this::poll);
+        context.own(context.service(ModCommands.class).add(context.featureId(), "ticks", this::table));
         context.own(context.service(Hud.class).add(widget()));
     }
 
@@ -157,6 +168,7 @@ public final class Breakpoints implements Feature {
     private void clearTime() {
         ticks.clear();
         millis.clear();
+        precise.clear();
         softcap.clear();
         nextTicks.clear();
         nextMissing.clear();
@@ -191,20 +203,58 @@ public final class Breakpoints implements Feature {
         }
     }
 
+    /** Every block of this island at the player's own speed, or at the speed that was typed. */
+    private String table(String input) {
+        long typed = 0;
+        if (!input.isBlank()) {
+            typed = MiningTab.number(input.strip()).orElse(0);
+            if (typed <= 0 || typed > 100_000) throw new IllegalArgumentException("Use /sbu ticks [mining speed]");
+        }
+        long base = typed > 0 ? typed : tabSpeed > 0 ? tabSpeed : settings.get(SPEED_OVERRIDE);
+        if (base <= 0) return "Add Mining Speed to Stats in /tab, or type a speed: /sbu ticks 5000";
+        String island = values.get(SkyblockValues.ISLAND).orElse("");
+        var rows = new LinkedHashMap<String, BlockTable.Row>();
+        for (var row : BlockTable.ROWS) {
+            if (row.islands().contains(island) && row.confidence() == BlockTable.Confidence.DOCS) {
+                rows.putIfAbsent(row.name(), row);
+            }
+        }
+        var lines = new ArrayList<String>();
+        lines.add(String.format(Locale.US, "At %,d Mining Speed", base));
+        rows.values().stream().sorted(Comparator.comparingLong(BlockTable.Row::strength)).forEach(row -> {
+            var card = calculate(row, base);
+            String text = row.name() + ": ";
+            if (card.shortfall() > 0) text += "needs BP " + row.breakingPower();
+            else {
+                text += card.count() == 1 ? "instant" : tickLabel(card.count());
+                text += card.goal().map(goal -> String.format(Locale.US, " \u00b7 +%,d for %s", goal.missing(),
+                        goal.ticks() == 1 ? "instant" : Integer.toString(goal.ticks()))).orElse("");
+            }
+            lines.add(text);
+        });
+        return String.join("\n", lines);
+    }
+
     private Card calculate(BlockTable.Row row) {
+        return calculate(row, tabSpeed > 0 ? tabSpeed : settings.get(SPEED_OVERRIDE));
+    }
+
+    private Card calculate(BlockTable.Row row, long base) {
         var tree = values.get(Hotm.TREE);
         int pro = SpeedReading.perk(tree, "Professional", settings.get(PROFESSIONAL));
         int arm = SpeedReading.perk(tree, "Strong Arm", settings.get(STRONG_ARM));
         boolean missing = (row.gem().isPresent() && pro < 0)
                 || (row.category() == BlockTable.Category.GLACITE_METAL && arm < 0);
-        long base = tabSpeed > 0 ? tabSpeed : settings.get(SPEED_OVERRIDE);
         var reading = SpeedReading.effective(base, row, pro, SpeedReading.lapidary(tool, settings.get(LAPIDARY)), arm);
         int power = tool.map(SpeedReading::power).orElse(-1);
         int shortfall = power < 0 ? -1 : Math.max(0, row.breakingPower() - power);
         long usable = base > 0 && shortfall <= 0 ? reading.total() : 0;
+        // The game shows the spot only with the perk. Shown apart: without the aim the time is the plain one.
+        long aimed = PRECISE_ON.contains(row.category()) && values.get(PrecisionTarget.LIVE).orElse(false)
+                ? TickMath.ticks(row.strength(), Math.round(usable * PRECISION), row.instantMultiplier()) : 0;
         return new Card(row.name(), row.confidence() == BlockTable.Confidence.UNVERIFIED, row.breakingPower(),
                 shortfall, missing, reading, TickMath.ticks(row.strength(), usable, row.instantMultiplier()),
-                TickMath.next(row.strength(), usable, row.instantMultiplier()), settings.get(PING_TICKS));
+                TickMath.next(row.strength(), usable, row.instantMultiplier()), settings.get(PING_TICKS), aimed);
     }
 
     private void publish(Card current) {
@@ -225,6 +275,8 @@ public final class Breakpoints implements Feature {
         }
         ticks.set(current.count());
         millis.set(current.count() * 50);
+        if (current.aimed() > 0) precise.set(current.aimed());
+        else precise.clear();
         softcap.set(current.count() == 4);
         current.goal().ifPresentOrElse(goal -> {
             nextTicks.set((long) goal.ticks());
@@ -246,7 +298,7 @@ public final class Breakpoints implements Feature {
 
     private static HudWidget widget() {
         var preview = new Card("Jade", true, 7, 0, false, new SpeedReading(14450, 450, 100, 0),
-                6, TickMath.next(3000, 15000, 60), 0);
+                6, TickMath.next(3000, 15000, 60), 0, 0);
         return HudWidget.builder(ID).hiddenByDefault().name("hud." + ID).show(Show.ALWAYS)
                 .placement(Placement.below(Id.of("mining.gem_profit"), 4))
                 .content(reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY))
@@ -254,9 +306,9 @@ public final class Breakpoints implements Feature {
     }
 
     record Card(String name, boolean unverified, int required, int shortfall, boolean missingPerk,
-                SpeedReading speed, long count, Optional<TickMath.Goal> goal, long ping) {
+                SpeedReading speed, long count, Optional<TickMath.Goal> goal, long ping, long aimed) {
         static Card unknown(String id) {
-            return new Card(id, true, 0, -1, false, new SpeedReading(0, 0, 0, 0), 0, Optional.empty(), 0);
+            return new Card(id, true, 0, -1, false, new SpeedReading(0, 0, 0, 0), 0, Optional.empty(), 0, 0);
         }
 
         Element render() {
@@ -264,33 +316,32 @@ public final class Breakpoints implements Feature {
                 return Ui.card(Ui.header("Mining speed", Ui.chip("No data for this block", Tone.WARNING)), Ui.line(blockName(name)));
             }
             // The normal HUD keeps two lines. Put both the time and the next goal there.
-            String title = "Mining speed · " + name;
-            String status = unverified ? "Estimate" : "";
-            if (missingPerk) status = (unverified ? "Estimate · " : "") + "Open /hotm once";
-            Element badge = status.isEmpty() ? Element.EMPTY : Ui.chip(status, Tone.WARNING);
+            Element badge = missingPerk ? Ui.chip("Open /hotm once", Tone.WARNING) : Element.EMPTY;
             if (count == 0) {
                 Element warning = shortfall > 0 ? Ui.value("Needs Breaking Power " + required, Tone.WARNING) : Element.EMPTY;
-                return Ui.card(Ui.header(title, warning),
-                        Ui.header(speed.base() == 0 ? "Add Mining Speed to Stats in /tab" : "", badge));
+                return Ui.card(Ui.header(name, warning),
+                        speed.base() == 0 ? Ui.hint("Add Mining Speed to Stats in /tab") : Element.EMPTY, badge);
             }
-            var time = Ui.value(tickLabel(count) + String.format(Locale.ROOT, " · %.2fs per block", count * 0.05),
-                    count <= 4 ? Tone.SUCCESS : Tone.ACCENT);
+            var time = Ui.value((unverified ? "~" : "") + tickLabel(count) + String.format(Locale.ROOT, " · %.2fs a block", count * 0.05),
+                    Tone.NEUTRAL);
             var rows = new ArrayList<Element>();
             if (goal.isPresent()) {
                 var g = goal.get();
                 rows.add(Ui.header(String.format(Locale.US, "+%,d Mining Speed for %s",
                         g.missing(), g.ticks() == 1 ? "instant" : g.ticks() + " ticks"), badge));
             } else {
-                rows.add(Ui.header(status, Ui.chip("Instant", Tone.SUCCESS)));
+                rows.add(Ui.chip("Instant", Tone.SUCCESS));
+                rows.add(badge);
+            }
+            if (aimed > 0 && aimed < count) {
+                rows.add(Ui.row("On the precision spot", tickLabel(aimed), Tone.SUCCESS));
             }
             // Details mode has room for two more lines, including both gem modifiers.
-            var bonuses = new ArrayList<String>();
-            if (speed.professional() > 0) bonuses.add("Professional +" + speed.professional());
-            if (speed.lapidary() > 0) bonuses.add("Lapidary +" + speed.lapidary());
-            if (speed.strongArm() > 0) bonuses.add("Strong Arm +" + speed.strongArm());
-            if (!bonuses.isEmpty()) rows.add(Ui.chip(String.join(" · ", bonuses), Tone.ACCENT));
-            if (ping > 0) rows.add(Ui.hint("About " + (count + ping) + " ticks with ping"));
-            return Ui.card(Ui.header(title, time), rows);
+            if (speed.professional() > 0) rows.add(Ui.row("Professional", "+" + speed.professional()));
+            if (speed.lapidary() > 0) rows.add(Ui.row("Lapidary", "+" + speed.lapidary()));
+            if (speed.strongArm() > 0) rows.add(Ui.row("Strong Arm", "+" + speed.strongArm()));
+            if (ping > 0) rows.add(Ui.hint("~" + (count + ping) + " ticks with ping"));
+            return Ui.card(Ui.header(name, time), rows);
         }
     }
 }

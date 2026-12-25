@@ -12,9 +12,13 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockCube;
+import io.github.maltenn.skyblockultimate.api.world.PathHit;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -23,6 +27,7 @@ import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -68,6 +73,83 @@ class OrderedRouteTest {
     void quiet() {
         assertTrue(game.errors().isEmpty(), game.errors().toString());
         assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+    }
+
+    private void shaft(String id, String kind) {
+        game.accept(new Facts.Location(id, "SKYBLOCK", null, "mineshaft", null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/17/26 " + id.replace("mini", "m") + (kind.isEmpty() ? "" : " " + kind)))));
+        game.ticks(20);
+    }
+
+    @Test
+    void aHiddenRouteDoesNotCount() {
+        for (var stop : points.savedOn("hub")) if (stop.name().startsWith("gem")) points.put("hub", stop.shown(false));
+        game.ticks(2);
+        assertEquals(0L, values.get(OrderedRoute.ROUTES).orElseThrow());
+        settings.set(OrderedRoute.ROUTE, "gem");
+        game.ticks(2);
+        assertEquals(1L, values.get(OrderedRoute.ROUTES).orElseThrow(), "one the player names still runs");
+    }
+
+    @Test
+    void aRouteNamedLikeTheShaftStartsInThatKindOnly() {
+        for (int i = 1; i <= 3; i++) {
+            points.put("mineshaft", new Waypoint("TOPA_1 " + i, i * 10, 70, 0, -1));
+            points.put("mineshaft", new Waypoint("jade_2 left " + i, i * 10, 70, 5, -1));
+        }
+        // Not told the kind: only the player can say.
+        feet = new Vec3(10, 70, 5);
+        shaft("mini5E", "");
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty());
+        game.services().modCommands().run("route use jade_2 left");
+        assertEquals("jade_2 left", values.get(OrderedRoute.NAME).orElseThrow());
+        game.services().modCommands().run("route auto");
+        feet = new Vec3(200, 70, 0);
+        shaft("mini2B", "TOPA_1");
+        assertEquals("TOPA_1", values.get(OrderedRoute.NAME).orElseThrow(), "however far away it begins");
+        feet = new Vec3(10, 70, 5);
+        shaft("mini3C", "RUBY_C");
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty(), "both belong to other maps");
+        String answer = game.services().modCommands().run("route").text();
+        assertTrue(answer.endsWith("Name one RUBY_C and it starts in every shaft of this kind"), answer);
+        shaft("mini4D", "JADE_2");
+        assertEquals("jade_2 left", values.get(OrderedRoute.NAME).orElseThrow(), "the nearest of its kind");
+    }
+
+    @Test
+    void aRouteSavedInAShaftComesBackWithThatKindOnly() {
+        settings.set(OrderedRoute.ROUTE, "gem");
+        points.put("mineshaft", new Waypoint("old 1", 5, 5, 5, -1));
+        points.put("mineshaft", new Waypoint("old 2", 6, 5, 5, -1));
+        feet = new Vec3(500, 70, 0);
+        shaft("mini5E", "JASP_1");
+        assertTrue(values.get(Id.of("ordered_route.card")).isEmpty(), "no word about a hub route");
+        points.put("mineshaft", new Waypoint("vein 1", 60, 70, 0, -1));
+        points.put("mineshaft", new Waypoint("vein 2", 400, 70, 0, -1));
+        shaft("mini6F", "PERI_C");
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty());
+        assertEquals(List.of("old 1", "old 2"), points.savedOn("mineshaft").stream().map(Waypoint::name).toList());
+        shaft("mini7G", "JASP_1");
+        assertEquals("vein", values.get(OrderedRoute.NAME).orElseThrow(), "however far away");
+        assertEquals(1L, values.get(OrderedRoute.STOP).orElseThrow(), "the first stop, though the second is nearer");
+        visit(6, 2);
+        assertEquals(2L, values.get(OrderedRoute.STOP).orElseThrow());
+        lobby("mini1A");
+        shaft("mini7G", "JASP_1");
+        assertEquals(2L, values.get(OrderedRoute.STOP).orElseThrow(), "back in the same shaft it goes on");
+        settings.set(OrderedRoute.ROUTE, "vein");
+        feet = new Vec3(500, 70, 0);
+        shaft("mini8H", "JASP_1");
+        assertEquals(1L, values.get(OrderedRoute.STOP).orElseThrow(), "also one chosen by name");
+    }
+
+    @Test
+    void aNewShaftNeverShowsTheOldKind() {
+        shaft("mini2B", "TOPA_1");
+        assertTrue(game.services().modCommands().run("route").text().contains("TOPA_1"));
+        game.accept(new Facts.Location("mini3C", "SKYBLOCK", null, "mineshaft", null));
+        assertFalse(game.services().modCommands().run("route").text().contains("TOPA_1"));
     }
 
     private void lobby(String id) {
@@ -138,6 +220,53 @@ class OrderedRouteTest {
         assertEquals(3L, values.get(OrderedRoute.STOP).orElseThrow());
         points.remove("hub", "gem 3");
         assertEquals(4L, values.get(OrderedRoute.STOP).orElseThrow());
+    }
+
+    @Test
+    void blocksInSightBetweenTwoStopsAreMarked() {
+        var solid = new HashSet<>(List.of(new Vec3(14, 71, 0), new Vec3(16, 70, 0), new Vec3(17, 70, 0)));
+        var hidden = new HashSet<>(List.of(new Vec3(16, 70, 0)));
+        var grass = new Vec3(12, 71, 0);
+        int[] asked = {0};
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<BlockCube> cube(Vec3 corner, int low, int high) {
+                asked[0]++;
+                boolean seen = corner.equals(grass) || solid.contains(corner) && !hidden.contains(corner);
+                return Optional.of(new BlockCube(corner, seen ? List.of(new TargetBlock("minecraft:stone", corner)) : List.of()));
+            }
+            @Override public Optional<PathHit> pathHit(List<Vec3> points) {
+                Vec3 a = points.getFirst(), b = points.getLast();
+                var cell = new Vec3(Math.floor((a.x() + b.x()) / 2), Math.floor((a.y() + b.y()) / 2), Math.floor((a.z() + b.z()) / 2));
+                assertFalse(hidden.contains(cell), "nothing is asked about a block out of sight");
+                return solid.contains(cell) ? Optional.of(new PathHit(0, a, cell)) : Optional.empty();
+            }
+        });
+        visit(1, 20);
+        assertEquals(0, asked[0], "off by default");
+        settings.set(OrderedRoute.BLOCKS, true);
+        game.ticks(10);
+        assertEquals(List.of(14.0, 17.0), marked());
+        hidden.clear();
+        solid.remove(new Vec3(14, 71, 0));
+        game.ticks(10);
+        assertEquals(List.of(16.0, 17.0), marked());
+        lobby("mini2B");
+        assertEquals(List.of(), marked());
+        visit(1, 20);
+        assertEquals(List.of(16.0, 17.0), marked());
+        visit(2, 2);
+        assertEquals(List.of(), marked(), "another pair of stops");
+        settings.set(OrderedRoute.BLOCKS, false);
+        int before = asked[0];
+        game.ticks(20);
+        assertEquals(before, asked[0]);
+    }
+
+    private List<Double> marked() {
+        return game.services().worldShapes().shapes().stream().filter(Shape.Outline.class::isInstance)
+                .map(Shape.Outline.class::cast).filter(o -> !o.throughWalls())
+                .map(o -> Math.floor(o.box().center().x())).sorted().toList();
     }
 
     @Test

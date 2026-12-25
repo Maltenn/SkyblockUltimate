@@ -2,7 +2,9 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Align;
+import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Insets;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
@@ -10,12 +12,21 @@ import io.github.maltenn.skyblockultimate.features.items.SetBook.Kind;
 import io.github.maltenn.skyblockultimate.features.items.SetBook.State;
 import io.github.maltenn.skyblockultimate.features.items.WardrobeBook.StoredSet;
 import java.util.*;
+import java.util.function.Function;
 
 final class WardrobePanel {
+    private static final BoxStyle NUMBER = new BoxStyle(null, null, 0, 0, Insets.NONE, 11, 0, 0);
+
     private WardrobePanel() {}
 
+    private static final int ACROSS = 3;
+
+    /**
+     * @param strip switches the view, empty where there is only the list
+     * @param models what a set looks like when worn, to show this page's sets side by side; null for the list
+     */
     static Element overview(WardrobeBook book, Kind kind, int page, SetBook favourites, Settings settings,
-                            Map<Element, StoredSet> shown) {
+                            Map<Element, StoredSet> shown, Element strip, Function<StoredSet, List<WornPiece>> models) {
         var sets = new ArrayList<>(book.known(kind));
         if (!settings.get(Wardrobe.PANEL) || sets.stream().noneMatch(StoredSet::usable)) return Element.EMPTY;
         if (settings.get(Wardrobe.HIDE_EMPTY)) sets.removeIf(s -> s.state() == State.EMPTY);
@@ -25,32 +36,49 @@ final class WardrobePanel {
         }
         int limit = settings.get(Wardrobe.PANEL_ROWS).intValue();
         List<Element> rows = new ArrayList<>();
+        if (strip != Element.EMPTY) rows.add(strip);
+        var here = models == null ? List.<StoredSet>of() : sets.stream().filter(s -> s.page() == page && s.usable()).toList();
+        if (!here.isEmpty()) {
+            List<Element> line = new ArrayList<>();
+            for (var set : here) {
+                boolean equipped = set.state() == State.EQUIPPED;
+                boolean favourite = favourites.favourite(kind, set.number());
+                var cell = new Element.Flow(false, List.of(Ui.wornSmall(models.apply(set)), Ui.value(set.number()
+                        + (equipped ? " ✓" : "") + (favourite ? " ★" : ""),
+                        equipped ? Tone.SUCCESS : favourite ? Tone.WARNING : Tone.NEUTRAL)), 1, Align.CENTER);
+                shown.put(cell, set);
+                line.add(cell);
+                if (line.size() == ACROSS || set == here.getLast()) {
+                    rows.add(Element.row(Ui.ROW_GAP, line.toArray(Element[]::new)));
+                    line.clear();
+                }
+            }
+            return Ui.card(Ui.header("Armor sets"), rows);
+        }
+        int above = rows.size();
         for (var set : sets) {
-            if (rows.size() == limit) break;
+            if (rows.size() - above == limit) break;
             boolean favourite = favourites.favourite(kind, set.number());
             boolean equipped = set.state() == State.EQUIPPED;
-            Tone tone = equipped ? Tone.SUCCESS : favourite ? Tone.WARNING : Tone.NEUTRAL;
-            String tag = set.number() + (equipped ? " ✓" : "") + (favourite ? " ★" : "")
+            Tone tone = equipped ? Tone.SUCCESS : favourite ? Tone.ACCENT : Tone.NEUTRAL;
+            String marks = (equipped ? " · Worn" : favourite ? " · Favorite" : "")
                     + (page == set.page() ? "" : " p" + set.page());
             var parts = new ArrayList<Element>();
-            parts.add(Ui.value(tag, tone));
+            // Fixed columns: the icons of every row stand below each other, whatever the row carries.
+            parts.add(new Element.Box(Ui.value(Integer.toString(set.number()), tone), NUMBER));
             if (set.usable()) {
                 for (var piece : set.pieces()) {
-                    parts.add(piece.empty() ? Ui.hint("–") : new Element.ItemIcon(piece.skyblockId(), Ui.ICON_SIZE));
+                    parts.add(piece.empty() ? new Element.Spacer(Ui.ICON_SIZE, Ui.ICON_SIZE) : new Element.ItemIcon(piece.skyblockId(), Ui.ICON_SIZE));
                 }
-                parts.add(Element.flex(Ui.value(shorten(set.label(), 15), tone)));
+                parts.add(Element.flex(Ui.value(set.label() + marks, tone)));
                 if (settings.get(Wardrobe.VALUES) && set.total() > 0) parts.add(Ui.value(total(set), tone));
-            } else parts.add(Ui.hint(set.state() == State.LOCKED ? "Locked" : "Empty"));
+            } else parts.add(Ui.hint((set.state() == State.LOCKED ? "Locked" : "Empty") + marks));
             var row = Element.row(Ui.ROW_GAP, parts.toArray(Element[]::new));
             shown.put(row, set);
             rows.add(row);
         }
         if (sets.size() > limit) rows.add(Ui.hint("+" + (sets.size() - limit) + " more"));
         return Ui.card(Ui.header(kind == Kind.ARMOR ? "Armor sets" : "Equipment sets"), rows);
-    }
-
-    private static String shorten(String text, int limit) {
-        return text.codePointCount(0, text.length()) > limit ? text.substring(0, text.offsetByCodePoints(0, limit - 1)) + "…" : text;
     }
 
     private static String total(StoredSet set) {
@@ -77,7 +105,7 @@ final class WardrobePanel {
 
     /** What a piece is called under its set's name: "Helmet". */
     private static String own(WardrobeBook.Piece piece, String family) {
-        return shorten(piece.name().substring(family.length()).strip().split(" ")[0], 15);
+        return piece.name().substring(family.length()).strip().split(" ")[0];
     }
 
     /** The pieces beside the model: "Helmet" under the set's name, or whole names on lines of their own. */
@@ -88,13 +116,8 @@ final class WardrobePanel {
                 lines.add(Ui.hint("–"));
                 continue;
             }
-            String value = !values ? "" : piece.value().isEmpty() ? "no price" : Format.coins(piece.value().getAsDouble());
-            if (!family.isEmpty()) {
-                lines.add(Ui.row(own(piece, family), value));
-            } else {
-                lines.add(Ui.hint(shorten(piece.name(), 14)));
-                if (values) lines.add(Ui.row("", value));
-            }
+            String value = !values || piece.value().isEmpty() ? "" : Format.coins(piece.value().getAsDouble());
+            lines.add(Ui.row(family.isEmpty() ? piece.name() : own(piece, family), value));
         }
         return lines;
     }
@@ -110,8 +133,8 @@ final class WardrobePanel {
                     beside(set, family, values), Ui.ROW_GAP, Align.STRETCH))));
         } else for (var piece : set.pieces()) {
             if (piece.empty()) rows.add(Ui.hint("–"));
-            else rows.add(Ui.itemRow(piece.skyblockId(), family.isEmpty() ? shorten(piece.name(), 15) : own(piece, family),
-                    !values ? "" : piece.value().isEmpty() ? "no price" : Format.coins(piece.value().getAsDouble())));
+            else rows.add(Ui.itemRow(piece.skyblockId(), family.isEmpty() ? piece.name() : own(piece, family),
+                    !values || piece.value().isEmpty() ? "" : Format.coins(piece.value().getAsDouble())));
         }
         if (values && set.total() > 0) rows.add(Ui.row("Total", total(set)));
         if (settings.get(Wardrobe.STATS)) {
@@ -128,6 +151,6 @@ final class WardrobePanel {
             }
         }
         return Ui.card(family.isEmpty() ? Ui.header("Set " + set.number())
-                : Ui.header("Set " + set.number(), Ui.value(shorten(family, 18))), rows);
+                : Ui.header("Set " + set.number(), Ui.value(family)), rows);
     }
 }

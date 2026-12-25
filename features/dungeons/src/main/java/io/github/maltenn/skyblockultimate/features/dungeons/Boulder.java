@@ -32,10 +32,9 @@ public final class Boulder implements Feature {
     private static final int SKY = 250;
     private static final ValueKey<Card> CARD = ValueKey.of("dungeon.boulder_card", Card.class);
 
-    private record Card(int done, int total, String hint, String chip, Tone tone) {
+    private record Card(int done, int total, String hint, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Boulder", Ui.value(done + "/" + total + " presses", Tone.NEUTRAL)),
-                    List.of(Ui.hint(hint), Ui.chip(chip, tone)));
+            return DungeonCard.step("Boulder", total == 0 ? "" : done + "/" + total + " presses", hint, tone);
         }
     }
 
@@ -102,7 +101,7 @@ public final class Boulder implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.boulder").takesTurns("dungeons.score", 50).name("Boulder puzzle")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(Boulder::content)
-                .preview(CARD, new Card(2, 5, "Button 3: push left", "Way found", Tone.ACCENT)).build()));
+                .preview(CARD, new Card(2, 5, "Button 3: push left", Tone.ACCENT)).build()));
         context.own(this::release);
         for (var setting : List.of(HUD, MARKS, PATH, AHEAD, COLOR_NEXT, COLOR_LATER)) {
             context.own(settings.onChange(setting, value -> redraw()));
@@ -258,11 +257,10 @@ public final class Boulder implements Feature {
         }
         var missing = missing(player);
         if (missing == null) return;
-        var blocks = mobs.blocks().stream().filter(b -> b.holder() == BlockSeen.Holder.PLACED
-                && BoulderScan.IDS.contains(b.block())).toList();
         long hash = Objects.hash(Math.floor(player.x()), Math.floor(player.y()), Math.floor(player.z()), missing);
         // Nearest-first order changes as the player moves within one block.
-        for (var b : blocks) {
+        for (var b : mobs.blocks()) {
+            if (!ofRoom(b)) continue;
             Vec3 pos = b.position();
             long key = ((long) pos.x() << 38) ^ (((long) pos.z() & 0x3ffffff) << 12)
                     ^ ((long) pos.y() & 0xfff) ^ b.block().hashCode();
@@ -271,6 +269,7 @@ public final class Boulder implements Feature {
         }
         if (signature != null && signature == hash) return;
         signature = hash;
+        var blocks = mobs.blocks().stream().filter(Boulder::ofRoom).toList();
         var read = BoulderScan.read(blocks, player, memory, known, missing);
         memory = read.memory();
         if (read.board().isEmpty()) {
@@ -281,6 +280,10 @@ public final class Boulder implements Feature {
         }
         buttons = blocks.stream().filter(b -> BoulderScan.BUTTON.equals(b.block())).map(BlockSeen::position).toList();
         update(read.board().orElseThrow());
+    }
+
+    private static boolean ofRoom(BlockSeen b) {
+        return b.holder() == BlockSeen.Holder.PLACED && BoulderScan.IDS.contains(b.block());
     }
 
     private void update(BoulderBoard current) {
@@ -355,9 +358,9 @@ public final class Boulder implements Feature {
     private Card view() {
         String hint = switch (status) {
             case "plan" -> pending == null ? "Button " + (done + 1) + ": push " + direction()
-                    : "Pressed, waiting for the box to move";
-            case "open" -> "Way is open: walk to the chest";
-            case "no_route" -> "No way through from here";
+                    : "Box is moving";
+            case "open" -> "Walk to the chest";
+            case "no_route" -> "No way from here";
             case "unreadable" -> "Cannot read the boxes";
             default -> "Move closer";
         };
@@ -368,12 +371,7 @@ public final class Boulder implements Feature {
             case "open" -> tentative ? Tone.WARNING : Tone.SUCCESS;
             default -> Tone.WARNING;
         };
-        return new Card(done, Math.max(0, initial), hint, tentative ? "Not sure" : switch (status) {
-            case "plan" -> "Way found";
-            case "open" -> "Open";
-            case "no_route" -> "Stuck";
-            case "unreadable" -> "No answer";
-            default -> "Reading";
-        }, tone);
+        return new Card(done, Math.max(0, initial), tentative && (status.equals("plan") || status.equals("open"))
+                ? hint + "?" : hint, tone);
     }
 }

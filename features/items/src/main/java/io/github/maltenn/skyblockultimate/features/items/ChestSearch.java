@@ -35,8 +35,8 @@ final class ChestSearch {
 
     private String age(long seen) {
         long ms = Math.max(0, now - seen);
-        String time = ms < 60_000 ? "just now" : ms < 3_600_000 ? ms / 60_000 + " min ago"
-                : ms < 86_400_000 ? ms / 3_600_000 + " h ago" : ms / 86_400_000 + " d ago";
+        String time = ms < 60_000 ? "just now" : ms < 3_600_000 ? ms / 60_000 + "m ago"
+                : ms < 86_400_000 ? ms / 3_600_000 + "h ago" : ms / 86_400_000 + "d ago";
         return ms >= stale ? "§8seen " + time + "§r" : "seen " + time;
     }
 
@@ -67,15 +67,14 @@ final class ChestSearch {
             lines.append("\nChest ");
             if (feet == null) lines.append("at ").append((int) p.x()).append(' ').append((int) p.y()).append(' ').append((int) p.z());
             else lines.append(Math.round(chest.center().distanceTo(feet))).append(" blocks away");
-            lines.append(" · ").append(hit.count()).append(" · ").append(age(chest.seenMillis()));
+            lines.append(" · ×").append(hit.count()).append(" · ").append(age(chest.seenMillis()));
         }
         if (hits.size() > MOST) lines.append("\n+").append(hits.size() - MOST).append(" more chests");
         for (var page : pages) {
             long count = page.entries().stream().filter(e -> matches(e.priceKey(), e.name())).mapToLong(e -> e.count()).sum();
             if (count <= 0) continue;
             total += count;
-            lines.append(page.storage().equals("backpack") ? "\nBackpack " : "\nEnder Chest ")
-                    .append(page.number()).append(" · ").append(count).append(" · ").append(age(page.readMillis()));
+            lines.append('\n').append(StorageLayout.place(page.storage(), page.number())).append(" · ×").append(count).append(" · ").append(age(page.readMillis()));
         }
         String text = total == 0 && chests.isEmpty() && pages.isEmpty() ? "No chests seen yet. Open your island chests and storage once."
                 : total == 0 ? "Not found in " + chests.size() + (chests.size() == 1 ? " chest" : " chests") + " and "

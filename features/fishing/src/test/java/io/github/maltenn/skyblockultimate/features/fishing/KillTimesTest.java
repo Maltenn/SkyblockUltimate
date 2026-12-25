@@ -37,7 +37,7 @@ class KillTimesTest {
         assertEquals("0.4s", KillTimes.format(400));
         assertEquals("3.4s", KillTimes.format(3400));
         assertEquals("12s", KillTimes.format(12000));
-        assertEquals("1:05", KillTimes.format(65000));
+        assertEquals("1m 5s", KillTimes.format(65000));
         assertEquals("0.0s", KillTimes.format(0));
         assertEquals("0.0s", KillTimes.format(-1000));
     }

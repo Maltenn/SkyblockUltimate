@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
@@ -58,6 +59,8 @@ public final class OrderedRoute implements Feature {
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
     public static final Setting<Boolean> AIM_LINE = Setting.toggle(PREFIX + "aim_line", false).more();
     public static final Setting<Boolean> SNEAK_AIM = Setting.toggle(PREFIX + "sneak_aim", true).more();
+    /** For setting up a route: the blocks in sight between the last stop and the next one. */
+    public static final Setting<Boolean> BLOCKS = Setting.toggle(PREFIX + "blocks", false).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<String> COLOR_TARGET = Setting.color(PREFIX + "color_target", "FF66FF99");
     public static final Setting<String> COLOR_AHEAD = Setting.color(PREFIX + "color_ahead", "FFFFD166");
@@ -87,12 +90,12 @@ public final class OrderedRoute implements Feature {
             rows.add(Ui.meter(progress, tone));
             if (!done && distance >= 0) rows.add(Ui.row("Next stop", distance + " m"));
             if (lap > 0) {
-                rows.add(Ui.row("Lap " + lap, seconds + "s"));
-                rows.add(Ui.row("Best lap", best + "s"));
+                rows.add(Ui.row("Lap " + lap, TimeText.clock(seconds)));
+                rows.add(Ui.row("Best lap", TimeText.clock(best)));
             }
             if (pace > 0) rows.add(Ui.row("Pace", String.format(Locale.ROOT, "%.1f stops/min", pace)));
-            if (skipped > 0) rows.add(Ui.row("Skipped", skipped + (skipped == 1 ? " stop" : " stops")));
-            return Ui.card(Ui.header(name, Ui.value(done ? "Done" : "Stop " + number + "/" + count, tone)), rows);
+            if (skipped > 0) rows.add(Ui.row("Skipped", Integer.toString(skipped)));
+            return Ui.card(Ui.header(name, Ui.value(done ? "Done" : "Stop " + number + "/" + count, TimeText.plain(tone))), rows);
         }
     }
 
@@ -120,11 +123,14 @@ public final class OrderedRoute implements Feature {
     private Settings settings;
     private Waypoints waypoints;
     private WorldShapes.Handle shapes;
+    private RouteSight sight;
+    private VisibleBlocks visible;
     private Subscription sampling;
     private List<Route> book = List.of();
     private Route active;
     private RouteWalker walker;
-    private String island = "", server = "", wanted = "";
+    /** The kind of Mineshaft, once the sidebar says it. */
+    private String island = "", server = "", wanted = "", shaft = "";
     private int samples;
     private long meters = -1;
     private double rate;
@@ -142,6 +148,8 @@ public final class OrderedRoute implements Feature {
         shapes.meaning(0x66FF99, Tone.SUCCESS);
         shapes.meaning(0xFFD166, Tone.WARNING);
         shapes.category(MarkerLook.ROUTE);
+        sight = new RouteSight(context.own(context.service(WorldShapes.class).add(List.of())));
+        visible = context.service(VisibleBlocks.class);
         card = context.own(values.publish(CARD));
         routes = context.own(values.publish(ROUTES));
         name = context.own(values.publish(NAME));
@@ -165,7 +173,11 @@ public final class OrderedRoute implements Feature {
             if (!island.equals(WaypointMarkers.place(values).orElse(""))) relocate();
         }));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> relocate()));
-        context.own(waypoints.onChange(() -> rebuild(true)));
+        context.own(values.observe(SkyblockValues.MINESHAFT_LAYOUT, ignored -> shaft()));
+        context.own(waypoints.onChange(() -> {
+            shaft(); // The places of a layout come with its name: know the kind before a route begins.
+            rebuild(true);
+        }));
         context.own(settings.onChange(ROUTE, ignored -> {
             save();
             active = null;
@@ -184,7 +196,7 @@ public final class OrderedRoute implements Feature {
                 publish(feet());
                 if (setting == REVERSE || setting == LOOP) redraw();
             }));
-        for (var setting : List.of(AHEAD, BEHIND, BEAM, LINE, AIM_LINE, SNEAK_AIM,
+        for (var setting : List.of(AHEAD, BEHIND, BEAM, LINE, AIM_LINE, SNEAK_AIM, BLOCKS,
                 COLOR_TARGET, COLOR_AHEAD, COLOR_BEHIND))
             context.own(settings.onChange(setting, ignored -> redraw()));
         context.own(settings.onChange(HUD, ignored -> updateCard()));
@@ -318,6 +330,8 @@ public final class OrderedRoute implements Feature {
 
     private String status() {
         if (walker == null) {
+            if (!shaft.isEmpty()) return (book.isEmpty() ? "No route here" : "Routes here: " + names())
+                    + ". Name one " + shaft + " and it starts in every shaft of this kind";
             return book.isEmpty() ? "No route here. Save places as gem 1, gem 2 and so on with /sbu waypoint add gem 1"
                     : "Routes here: " + names();
         }
@@ -369,13 +383,29 @@ public final class OrderedRoute implements Feature {
         island = WaypointMarkers.place(values).orElse("");
         server = values.get(SkyblockValues.SERVER).orElse("");
         active = null;
+        shaft = "";
         rebuild(false);
+        shaft();
+    }
+
+    /** The value ends with its server, so a kind here is always this shaft's. */
+    private void shaft() {
+        if (!island.equals(ShaftRoutes.ISLAND)) return;
+        String kind = values.get(SkyblockValues.MINESHAFT_LAYOUT).orElse("");
+        if (kind.isEmpty() || kind.equals(shaft)) return;
+        shaft = kind;
+        if (active != null && wanted.isEmpty() && !ShaftRoutes.madeFor(active, shaft, waypoints)) active = null;
+        // One that is on now was the player's own choice, or was made for here.
+        if (active == null) rebuild(false);
     }
 
     private void rebuild(boolean waypointChange) {
         var next = island.isEmpty() ? List.<Route>of() : RouteBook.from(waypoints.savedOn(island));
         wanted = settings.get(ROUTE).strip();
-        if (wanted.isEmpty()) next = next.stream().filter(route -> !RouteBook.reserved(route.key())).toList();
+        // A route named for another island is no reason to complain in a shaft, or to hold back the shaft's own.
+        if (!wanted.isEmpty() && island.equals(ShaftRoutes.ISLAND) && RouteBook.find(next, wanted).isEmpty()) wanted = "";
+        if (wanted.isEmpty()) next = next.stream().filter(route -> !RouteBook.reserved(route.key())
+                && route.stops().stream().anyMatch(stop -> stop.waypoint().shown())).toList();
         if (waypointChange && book.equals(next)) return;
         if (active != null) {
             var replacement = next.stream().filter(r -> r.key().equals(active.key())).findFirst().orElse(null);
@@ -392,6 +422,7 @@ public final class OrderedRoute implements Feature {
         if (active == null) {
             walker = null;
             if (!wanted.isEmpty()) active = RouteBook.find(book, wanted).orElse(null);
+            else if (!shaft.isEmpty()) active = RouteBook.find(book, shaft).orElse(null);
         }
         boolean needed = !book.isEmpty() && (active != null || wanted.isEmpty());
         if (!needed && sampling != null) {
@@ -418,16 +449,19 @@ public final class OrderedRoute implements Feature {
         walker = new RouteWalker(active, rules());
         var saved = memory.get(visit());
         if (saved != null) walker.restore(saved);
-        else walker.start(feet, settings.get(START).equals("nearest"));
+        // You always land at the same spot of a shaft, so its route begins at the first stop.
+        else walker.start(feet, settings.get(START).equals("nearest") && !ShaftRoutes.madeFor(active, shaft, waypoints));
     }
 
     private void pick(Vec3 feet) {
-        double min = 24 * 24;
+        double min = Double.MAX_VALUE;
         boolean flat = settings.get(IGNORE_HEIGHT);
         for (Route route : book) {
+            if (!ShaftRoutes.fits(route, shaft)) continue;
+            double reach = ShaftRoutes.madeFor(route, shaft, waypoints) ? Double.MAX_VALUE : 24 * 24;
             for (var stop : route.stops()) {
                 double d = RouteWalker.squared(feet, stop.waypoint(), flat);
-                if (d <= min) {
+                if (d <= reach && d <= min) {
                     min = d;
                     active = route;
                 }
@@ -452,6 +486,7 @@ public final class OrderedRoute implements Feature {
             publish(feet);
             redraw();
         } else if (measure(feet, now)) updateCard();
+        if (settings.get(BLOCKS)) sight.look(visible);
         if (outcome == Outcome.NONE) return;
         int missed = walker.skipped() - before;
         fire(walker.behind(), missed, sync ? "resync" : missed > 0 ? "catch_up" : "walk");
@@ -551,5 +586,17 @@ public final class OrderedRoute implements Feature {
         if (walker != null) result.addAll(RouteShapes.active(active, walker, style));
         result.addAll(RouteShapes.starts(book.stream().filter(r -> r != active).toList(), style));
         shapes.set(result);
+        aim();
+    }
+
+    private void aim() {
+        if (!settings.get(BLOCKS) || walker == null || walker.finished() || walker.behind() < 0
+                || walker.behind() == walker.target()) {
+            sight.aim(null, null);
+            return;
+        }
+        var stops = active.stops();
+        sight.aim(RouteShapes.eye(stops.get(walker.behind()).waypoint(), settings.get(SNEAK_AIM)),
+                stops.get(walker.target()).waypoint().center());
     }
 }

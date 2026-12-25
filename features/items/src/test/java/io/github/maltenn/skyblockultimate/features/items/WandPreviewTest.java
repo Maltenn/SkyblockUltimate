@@ -34,6 +34,9 @@ class WandPreviewTest {
     private boolean available = true, usable = true, partial;
     private int reads, targets, lines;
     private BlockLine line;
+    private String aimed = STONE;
+    private int wall = 12;
+    private final List<Integer> zaps = new ArrayList<>();
     private final List<Map<String, Object>> uses = new ArrayList<>();
 
     @BeforeEach
@@ -51,7 +54,7 @@ class WandPreviewTest {
             public Optional<Vec3> feet() { return Optional.empty(); }
             public Optional<TargetBlock> target() {
                 targets++;
-                return target == null ? Optional.empty() : Optional.of(new TargetBlock(STONE, target));
+                return target == null ? Optional.empty() : Optional.of(new TargetBlock(aimed, target));
             }
         });
         game.services().setVisibleBlocks(new VisibleBlocks() {
@@ -60,6 +63,11 @@ class WandPreviewTest {
                 assertEquals(PLOT, max);
                 lines++;
                 return Optional.ofNullable(line);
+            }
+            public Optional<FacePlane> cluster(int max) {
+                zaps.add(max);
+                return Optional.of(new FacePlane(aimed, target, "up", IntStream.range(0, Math.min(max, wall))
+                        .mapToObj(i -> target.add(i, 0, 0)).toList(), wall >= max));
             }
             public Optional<FacePlane> facePlane(int max) {
                 assertEquals(241, max);
@@ -117,6 +125,37 @@ class WandPreviewTest {
         empty();
         assertEquals(0, targets);
         assertEquals(0, reads);
+    }
+
+    private String zap(String block, int size) {
+        aimed = block;
+        wall = size;
+        target = target.add(1, 0, 0);
+        game.ticks(1);
+        var marks = game.services().worldShapes().shapes();
+        return marks.isEmpty() ? "" : marks.size() - 1 + ": " + ((Shape.Label) marks.getLast()).text();
+    }
+
+    @Test
+    void zapperMarksWhatItTakes() {
+        hold("BLOCK_ZAPPER");
+        assertEquals("12: 12 blocks in view", zap(STONE, 12));
+        assertEquals(12L, values.get(BLOCKS).orElseThrow());
+        var box = (Shape.Outline) game.services().worldShapes().shapes().getFirst();
+        assertEquals(target.add(-.01, -.01, -.01), box.box().min(), "around the block");
+        assertEquals("1: 1 block in view", zap(STONE, 1));
+        assertEquals("0: 164 blocks, the most", zap(STONE, 500));
+        assertEquals(Set.of(MAX_ZAP), Set.copyOf(zaps));
+        for (String refused : List.of("minecraft:chest", "minecraft:trapped_chest", "minecraft:wheat", "minecraft:dark_prismarine"))
+            assertEquals("", zap(refused, 5));
+        assertEquals("1: 1 block in view", zap("minecraft:red_terracotta", 5));
+        settings.set(ZAPPER, false);
+        assertEquals("", zap(STONE, 5));
+        settings.set(ZAPPER, true);
+        assertEquals("5: 5 blocks in view", zap(STONE, 5));
+        hold("BUILDERS_WAND");
+        aimed = STONE;
+        preview();
     }
 
     @Test

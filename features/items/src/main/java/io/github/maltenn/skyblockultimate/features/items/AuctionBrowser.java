@@ -299,16 +299,17 @@ public final class AuctionBrowser implements Feature {
             var entry = rated.entry();
             var item = entry.listing().item();
             long delta = rated.verdict().percent();
-            String text = Format.coins(rated.price()) + " · " + (rated.verdict().uncertain() ? "about " : "")
-                    + (delta > 0 ? "+" : "") + delta + "%";
-            if (entry.end() != Long.MAX_VALUE) text += " · " + remaining(entry.end() - now) + " left";
-            if (entry.page() != state.page()) text += " · page " + entry.page();
-            rows.add(Ui.itemRow(item.iconId(), item.name(), text));
+            // Two lines: beside a menu there is no room for a name and four numbers in one.
+            rows.add(Ui.itemRow(item.iconId(), item.name(), Format.coins(rated.price())));
+            var where = new ArrayList<String>();
+            if (entry.end() != Long.MAX_VALUE) where.add(remaining(entry.end() - now));
+            if (entry.page() != state.page()) where.add("page " + entry.page());
+            rows.add(Ui.row(String.join(" · ", where), (rated.verdict().uncertain() ? "~" : "")
+                    + (delta > 0 ? "+" : delta < 0 ? "−" : "") + Math.abs(delta) + "%"));
         }
-        rows.add(Ui.hint("Seen " + memory.pages() + (memory.pages() == 1 ? " page" : " pages")
-                + " · " + total + (total == 1 ? " listing" : " listings")));
-        if (hidden > 0) rows.add(Ui.hint(hidden + " dimmed by your filters"));
-        return Ui.card(Ui.header(null, "Auction deals", Ui.chip("Page " + state.page() + "/" + state.pages(), Tone.INFO)), rows);
+        rows.add(Ui.hint(total + " seen · " + memory.pages() + (memory.pages() == 1 ? " page" : " pages")));
+        if (hidden > 0) rows.add(Ui.hint(hidden + " dimmed"));
+        return Ui.card(Ui.header(null, "Auction deals", Ui.chip(state.page() + "/" + state.pages(), Tone.INFO)), rows);
     }
 
     private static String remaining(long seconds) {
@@ -331,8 +332,8 @@ public final class AuctionBrowser implements Feature {
         if (three > 0) rows.add(Ui.row("Usual (3 days)", Format.coins(three)));
         if (day > 0) {
             long trend = three > 0 ? Math.round((day / three - 1) * 100) : 0;
-            rows.add(Ui.row("Usual (1 day)", Format.coins(day)
-                    + (three > 0 ? " · " + (trend > 0 ? "+" : "") + trend + "%" : "")));
+            rows.add(Ui.row("Usual (today)", Format.coins(day)
+                    + (three > 0 ? " · " + (trend > 0 ? "+" : trend < 0 ? "−" : "") + Math.abs(trend) + "%" : "")));
         }
         if (market.lowest() > 0) rows.add(Ui.row("Lowest BIN", Format.coins(market.lowest())));
         prices.cleanBin(key).filter(bin -> bin.coins() > 0 && bin.listings() > 0).ifPresent(bin ->

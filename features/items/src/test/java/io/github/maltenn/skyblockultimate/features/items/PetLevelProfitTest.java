@@ -82,7 +82,7 @@ class PetLevelProfitTest {
         values.publish(ValueKey.of("pet.rarity", String.class)).set("LEGENDARY");
         values.publish(ValueKey.of("pet.level", Long.class)).set(1L);
         values.publish(ValueKey.of("pet.xp_per_hour", Long.class)).set(3600000L);
-        assertTrue(lines(whale, false).contains("25.4M XP to level 100 · 7h 02m"));
+        assertTrue(lines(whale, false).contains("25.4M XP to level 100 · 7h 2m"));
         name.set("Bee");
         assertTrue(lines(whale, false).contains("25.4M XP to level 100"));
     }

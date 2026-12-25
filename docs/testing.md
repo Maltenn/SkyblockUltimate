@@ -13,12 +13,13 @@ them. `AfterEveryTest` (in `testkit`) runs by itself after every passing test th
 | 2 | A warp to the same place: new connection, every feature restarts, same server, profile, sidebar and tab list | `Announced again after a warp: [...]` or `Failed after a warp: ...` |
 | 3 | The warp three more times: twice with the profile lines first, once with them 48 ticks after the tab list, sidebar and items, as the live server sends them | `Another result when the profile id comes after the tab list, sidebar and items: [...]` |
 | 4 | Every label in the save file is damaged, then the same warp | `Failed with damaged saved labels: ...` |
-| 5 | The save is sound again. `/sbu tracker reset` for every tracker that counted something | `Still shown after resetting [...]: [value = amount]` |
-| 6 | A warp to a profile never seen before, whose id comes a second after the tab list | `Still shown from the profile before: [value = amount]` |
-| 7 | Every running feature is switched off and on again | `Failed after switching off and on: ...` |
-| 8 | Every setting of the running features goes to its ends while they run: lowest and highest number, no text and odd text, each choice in turn | `Failed with every setting at an end, round <n>: ...` |
+| 5 | The save is sound again. Every feature stops, as at the start of a warp, and everything the mod keeps in static fields is followed | `Held after a warp: [Spooky.KEPT > kept > book > ...]` |
+| 6 | `/sbu tracker reset` for every tracker that counted something | `Still shown after resetting [...]: [value = amount]` |
+| 7 | A warp to a profile never seen before, whose id comes a second after the tab list | `Still shown from the profile before: [value = amount]` |
+| 8 | Every running feature is switched off and on again | `Failed after switching off and on: ...` |
+| 9 | Every setting of the running features goes to its ends while they run: lowest and highest number, no text and odd text, each choice in turn | `Failed with every setting at an end, round <n>: ...` |
 
-Steps 5 and 6 are left out when the test plays on the real clock, as in `bench`. Sounds alone are not compared, and an alert for another profile does not count as a repeat.
+Steps 6 and 7 are left out when the test plays on the real clock, as in `bench`. Sounds alone are not compared, and an alert for another profile does not count as a repeat.
 
 ## A failure is nearly always a bug in the feature
 
@@ -44,6 +45,15 @@ Steps 5 and 6 are left out when the test plays on the real clock, as in `bench`.
 - **State lost.** This one the check cannot see, so think of it: what has to survive a warp goes in the
   profile's `Tracker` (for good), in `Kept` (until the game closes, per profile) or in `AcrossWarps`.
   Test it with `ReplayHarness.warp(...)`; a bare `Facts.Location` restarts nothing.
+- **Kept too much.** `AcrossWarps`, `Kept` and static fields outlive the feature, so they hold plain data only: numbers,
+  texts, records, collections of them. No `FeatureContext`, no service (`Settings`, `Values`, `Tracker`, a publisher or
+  handle), and no lambda or inner class that uses one or a field of the feature: it takes the whole feature along, which
+  then stays in memory and acts on old state. Copy the number instead of the setting, hand a service in with each call
+  (`records.save(tracker, marks)`), or let go of it in `context.own(...)`. The message names the way from the static field
+  to what it holds. Allowed: `InstantSource`, and a bare `Subscription` made while the feature closes, whose callback
+  uses plain data only (one made while it runs holds its context).
+  The check sees what the feature's own tests made it keep, and not `platform`, native memory, or what a lambda made
+  inside the JDK holds (`Comparator.comparing(...)`, `Predicate.and(...)`): think of those yourself.
 - **Still shown after a reset.** The feature shows session amounts and never heard that they are gone. Show them
   again from `tracker.onReset(...)`, and drop your own copy of them there: `context.own(tracker.onReset(this::publish))`.
 - **Still shown from the profile before.** Every feature starts before the profile's id is known, so what it reads
@@ -105,19 +115,25 @@ Unit tests reach 92 % of `core` and 96 % of `domain`.
 Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/stress-test.md).
 
 - **What grows:** `LongSessionTest` plays half an hour with every feature on in each build: no feature may fail, and the
-  second half may not keep more memory than the first. `./gradlew :bench:longSession -Phours=8` plays longer and
+  second half may not keep more memory than the first. The whole mod may not keep more than 26 MB
+  there either (23 MB on 2026-12-25). `./gradlew :bench:longSession -Phours=8` plays longer and
   prints memory, tick time and file sizes per hour, and the classes that grew most.
 - **Digits:** `String.formatted(...)` and `String.format` without a `Locale` write other digits on some computers
   (Arabic, for one), and a decimal comma on others. The build stops on both (`checkFormats`); use `Locale.ROOT`.
   `./gradlew test -PtestLocale=ar-EG` runs the tests as on such a computer; also worth it with `tr-TR`.
-- **Every screen, elsewhere:** `:platform:runClientGameTest -PsbuCritique=<GUI scale>` takes these too:
+- **Every screen, elsewhere:** `:platform:runClientGameTest -PsbuCritique=<GUI scale>` (`CritiqueSheets`, our pages in `CritiquePages`) takes these too:
   `-PsbuWindow=3440x1440` (any size), `-PsbuEverything` (every feature on, every card on the HUD) and
   `-PsbuLanguage=de_de`. It fails when a feature failed; look at the pictures for the rest.
+  What our features draw beside and on SkyBlock's menus is in it too (`panel-*` and twelve `tip-*` pictures): the sample menus
+  stand in `platform/src/gametest/resources/critique/menus.txt`, so a new panel gets its menu there. The log has one
+  `CRITIQUE` line for each picture with what was drawn; `NOTHING` means that no feature recognised the sample.
 - **Other mods:** `-PsbuMods=<folder>` with `-PsbuSlots`. The clicks on our cards show at once when another mod lies over
   them. Cards beside a menu are handed to JEI, REI and Reliable Recipe Viewer (`MenuExtras.around`), so their item lists keep off; a new kind of
   card beside menus belongs in that list.
 - **Far terrain:** `-PsbuTerrain` (3 min) compares remembered ground with the real one, pixel for pixel; repeat with `-PsbuMods` and
   Sodium, Iris or Bobby after touching anything in `platform/terrain`. With Bobby it checks that ours steps aside.
+  `-PsbuTerrain=cost` (10 min) prints what it costs at 8, 16 and 32 chunks instead: memory, bytes and time of each hook on the
+  client thread, sections and vertices drawn, and frames a second with and without remembered ground (those need a real graphics card).
 - **Shader packs:** `-PsbuShaders` with `-PsbuMods=<folder with Sodium and Iris>` and `-PsbuShaderPack=<zip>`; see below.
 
 ## With a shader pack

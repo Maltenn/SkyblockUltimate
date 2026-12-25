@@ -20,6 +20,8 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Advice;
 import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Attunement;
 import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Dagger;
@@ -27,6 +29,7 @@ import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Tier;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -37,6 +40,11 @@ public final class BlazeDaggers implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle("combat.blaze_daggers.sound", true);
     public static final Setting<Boolean> TITLE = Setting.toggle("combat.blaze_daggers.title", false);
     public static final Setting<Boolean> HIDE_CHAT = Setting.toggle("combat.blaze_daggers.hide_chat", false);
+    /** When your Burning Vengeance strikes: see {@link Vengeance}. */
+    public static final Setting<Boolean> VENGEANCE = Setting.toggle("combat.blaze_daggers.vengeance", true);
+
+    /** Boxes in the attunement's colour: your demons here, your boss through {@link BossHighlight}. */
+    public static final Setting<Boolean> BOX = Setting.toggle("combat.blaze_daggers.box", true);
 
     public static final ValueKey<String> ATTUNEMENT = ValueKey.of("slayer.blaze_attunement", String.class);
     public static final ValueKey<Long> HITS_LEFT = ValueKey.of("slayer.blaze_hits_left", Long.class);
@@ -63,8 +71,6 @@ public final class BlazeDaggers implements Feature {
     static final TextPattern REDUCED = TextPattern.anchored("chat.combat.hellion_reduced", "Hellion Shield",
             "Your hit was reduced by Hellion Shield!", "Your hit was reduced by Hellion Shield!");
 
-    /** How long a helper may hold something else before other players' demons go quiet again. */
-    private static final Duration SWAP = Duration.ofSeconds(10);
 
     private record Shield(Attunement need, Long hits) {
         String key() {
@@ -72,6 +78,7 @@ public final class BlazeDaggers implements Feature {
         }
     }
 
+    private WorldShapes.Handle boxes;
     private InstantSource clock;
     private InventoryQuery inventory;
     private Settings settings;
@@ -81,8 +88,8 @@ public final class BlazeDaggers implements Feature {
     private ValuePublisher<Long> hits, wrongHits;
     private Values values;
     private Shield visible, fallback;
-    /** Whether the visible shield is on the player's own boss. */
-    private boolean own;
+    private SpawnOwners owners;
+    private List<Mob> demons = List.of();
     private Instant expires;
     private Instant heldAt;
     private Dagger held;
@@ -92,6 +99,7 @@ public final class BlazeDaggers implements Feature {
     @Override
     public void activate(FeatureContext context) {
         SlayerSidebar.READING.join(context);
+        new Vengeance(context);
         clock = context.service(InstantSource.class);
         inventory = context.service(InventoryQuery.class);
         settings = context.service(Settings.class);
@@ -108,17 +116,24 @@ public final class BlazeDaggers implements Feature {
         previous = "";
         mistakes = 0;
         visible = fallback = null;
-        own = false;
+        owners = new SpawnOwners(8);
+        demons = List.of();
         heldAt = null;
+        boxes = context.own(context.service(WorldShapes.class).add(List.of()));
         held = DaggerAdvice.held(values.get(SkyblockValues.HELD_ITEM).orElse(null));
         context.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
             held = DaggerAdvice.held(item.orElse(null));
             update();
+            draw();
         }));
-        context.own(context.service(Mobs.class).need());
+        Mobs mobs = context.service(Mobs.class);
+        context.own(mobs.need());
         context.on(MobsUpdated.class, event -> {
-            visible = select(event.mobs());
+            lines.begin(IMMUNE.compiled(), SHIELD.compiled());
+            demons = demons(event.mobs());
+            visible = select(event.mobs(), demons);
             update();
+            draw();
         });
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), STRIKE, match -> {
@@ -139,36 +154,98 @@ public final class BlazeDaggers implements Feature {
             triggers.fire(Id.of("slayer.blaze_wrong_hit"), Map.of("attunement", previous,
                     "dagger", held == null ? "" : held.name()));
         }));
-        context.own(context.service(ChatFilter.class).add(context.featureId(), line ->
+        context.own(context.service(ChatFilter.class).add(context.featureId(), ChatFilter.Filter.named(
+                ChatFilter.Kind.of("Dagger messages", settings, HIDE_CHAT), line ->
                 settings.get(HIDE_CHAT) && (STRIKE.compiled().matcher(line).matches()
                         || REDUCED.compiled().matcher(line).matches())
-                        ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
+                        ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP)));
     }
+
+    /** A helper who swaps to a wand and back keeps the card. */
+    private static final Duration SWAP = Duration.ofSeconds(10);
 
     /** What one line of a tag says; no need means immune. */
     private final TextMemo<Shield> lines = new TextMemo<>(BlazeDaggers::line);
 
-    private Shield select(List<Mob> mobs) {
-        lines.begin(IMMUNE.compiled(), SHIELD.compiled());
-        Shield nearest = null;
-        own = false;
+    /**
+     * Your boss, else the nearest demon of yours. The fight of another player next to you counts only while you
+     * help with it: without a boss of your own in sight and with a dagger in hand, or in hand a moment ago.
+     */
+    private Shield select(List<Mob> mobs, List<Mob> own) {
         for (Mob mob : mobs) {
-            if (mob.spawnedBy().isPresent() && !mob.ownedByPlayer()) {
-                continue;
+            Shield shield = mob.boss() && mob.ownedByPlayer() ? read(mob.lines()) : null;
+            if (shield != null) {
+                return shield;
             }
-            boolean ownBoss = mob.boss() && mob.ownedByPlayer();
-            if (nearest == null || ownBoss) {
-                Shield shield = read(mob.lines());
-                if (ownBoss && shield != null) {
-                    own = true;
-                    return shield;
-                }
-                if (nearest == null) {
-                    nearest = shield;
+        }
+        if (!own.isEmpty()) {
+            return read(own.getFirst().lines());
+        }
+        if (!helping() || mobs.stream().anyMatch(mob -> mob.boss() && mob.ownedByPlayer())) {
+            return null;
+        }
+        for (Mob mob : mobs) {
+            Shield shield = mob.spawnedBy().isEmpty() ? read(mob.lines()) : null;
+            if (shield != null) {
+                return shield;
+            }
+        }
+        return null;
+    }
+
+    private boolean helping() {
+        Instant now = clock.instant();
+        if (held != null) {
+            heldAt = now;
+        }
+        return heldAt != null && now.isBefore(heldAt.plus(SWAP));
+    }
+
+    private List<Mob> demons(List<Mob> mobs) {
+        Instant now = clock.instant();
+        owners.forget(now);
+        for (Mob mob : mobs) {
+            if (mob.boss() && SlayerLevels.fromBoss(mob.name()) == SlayerLevels.BLAZE) {
+                owners.boss(mob, now);
+            }
+        }
+        List<Mob> own = new ArrayList<>();
+        for (Mob mob : mobs) {
+            if (!mob.boss() && read(mob.lines()) != null && owners.own(mob, now)) {
+                own.add(mob);
+            }
+        }
+        return own;
+    }
+
+    /** Only demons you can hit now: an immune one has no box. Never through walls. */
+    private void draw() {
+        List<Shape> shapes = new ArrayList<>();
+        if (settings.get(BOX)) {
+            for (Mob demon : demons) {
+                Shield shield = read(demon.lines());
+                if (shield != null && shield.need() != null && demon.box().isPresent()) {
+                    boolean ready = held != null && held.mode() == shield.need();
+                    shapes.add(new Shape.Outline(demon.box().get().grow(0.1), shield.need().argb, ready, false));
                 }
             }
         }
-        return nearest;
+        boxes.set(shapes);
+    }
+
+    /** The attunement one mob's tag asks for; null when it shows none or is immune. */
+    static Attunement need(List<String> tag) {
+        Attunement need = null;
+        for (String line : tag) {
+            Shield shield = line(line);
+            if (shield != null && shield.need() == null) {
+                return null;
+            }
+            if (need == null && shield != null) {
+                need = shield.need();
+            }
+        }
+        return need;
     }
 
     private Shield read(List<String> tag) {
@@ -213,22 +290,8 @@ public final class BlazeDaggers implements Feature {
         return null;
     }
 
-    /** A demon names no owner. It concerns a player with the quest, or one who holds or just held a dagger. */
-    private boolean involved() {
-        Instant now = clock.instant();
-        if (held != null) {
-            heldAt = now;
-        }
-        if (heldAt != null && now.isBefore(heldAt.plus(SWAP))) {
-            return true;
-        }
-        var quest = SlayerLevels.Tier.parse(values.get(SlayerTracker.BOSS).orElse(""));
-        return quest != null && quest.line() == SlayerLevels.BLAZE;
-    }
-
     private void update() {
-        boolean involved = involved();
-        Shield shield = own || involved ? visible : null;
+        Shield shield = visible;
         if (shield == null && fallback != null && clock.instant().isBefore(expires)) {
             shield = fallback;
         }

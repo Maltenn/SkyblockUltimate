@@ -57,7 +57,7 @@ public final class RouteNames {
         var routes = new TreeMap<String, Route>();
         var points = new ArrayList<Point>();
         for (var w : saved) {
-            Point point = new Point(w.name(), w.x(), w.y(), w.z(), w.argb());
+            Point point = new Point(w.name(), w.x(), w.y(), w.z(), w.argb(), w.mark(), w.shown());
             points.add(point);
             parse(w.name()).ifPresent(stop -> routes.computeIfAbsent(fold(stop.name()),
                     key -> new Route(stop.name().isEmpty() ? "Route" : stop.name(), new TreeMap<>()))

@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -62,10 +63,42 @@ class PickupLogTest {
                 List.of(amount + " Coal (Mining Sack)")));
     }
 
+    private void say(String line) {
+        replay.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    private void half() {
+        now = now.plusMillis(600);
+        replay.ticks(20);
+    }
+
+    @Test void coinsFromMobsAreALineOfTheirOwn() {
+        settings.set(PickupLog.SESSION, false);
+        post(new PurseChanged(1000, 1500));
+        post(new PurseChanged(1500, 2500));
+        post(new PurseChanged(2500, 500));
+        half();
+        assertTrue(values.get(PickupLog.PANEL).isEmpty(), "coins do not open the card");
+        post(new ItemGained("DIRT", "DIRT", "Dirt", 1));
+        half();
+        assertTrue(PickupDisplay.content(values).toString().contains("+1.5k"), PickupDisplay.content(values).toString());
+        assertEquals(1500, values.get(PickupLog.TOTAL).orElseThrow());
+        assertEquals(1, values.get(PickupLog.ITEMS).orElseThrow());
+        assertEquals(List.of("pickup.item"), fired, "the dirt");
+        now = now.plusSeconds(20);
+        post(new PurseChanged(500, 600));
+        half();
+        assertFalse(PickupDisplay.content(values).toString().contains("+100"));
+        replay.accept(new Facts.MenuOpened(1, GameText.of("Shop"), 54));
+        post(new PurseChanged(500, 9000));
+        half();
+        assertEquals(1600, values.get(PickupLog.TOTAL).orElseThrow());
+    }
+
     @Test void valuesTriggersAndCard() {
         settings.set(PickupLog.ALERT_VALUE, 30L);
         settings.set(PickupLog.SESSION, false);
-        assertEquals(Ui.card("Pickups", Ui.hint("Pick something up")), PickupDisplay.content(values));
+        assertEquals(Element.EMPTY, PickupDisplay.content(values));
         post(new ItemGained("COAL", "COAL", "Coal", 3));
         assertEquals("Coal", values.get(PickupLog.LAST_ITEM).orElseThrow());
         assertEquals("COAL", values.get(PickupLog.LAST_ID).orElseThrow());
@@ -80,12 +113,46 @@ class PickupLogTest {
         assertEquals(fields.getFirst(), fields.get(1));
         assertEquals(-12L, fields.getLast().get("count"));
         assertEquals(Ui.card(Ui.header("Pickups", Ui.value("30 coins", Tone.SUCCESS)), List.of(
-                Ui.itemRow("DIRT", "Dirt", Span.of("-12", Tone.DANGER.text())),
+                Ui.itemRow("DIRT", "Dirt", Span.of("−12", Tone.DANGER.text())),
                 Ui.itemRow("COAL", "Coal", Span.of("+3 · 30 coins", Tone.SUCCESS.text())))), PickupDisplay.content(values));
         now = now.plusSeconds(8);
         replay.ticks(20);
         assertEquals(0, values.get(PickupLog.WINDOW).orElseThrow());
-        assertEquals(Ui.card("Pickups", Ui.hint("Pick something up")), PickupDisplay.content(values));
+        assertEquals(Element.EMPTY, PickupDisplay.content(values));
+    }
+
+    private void shard(String trigger, String name, long count, String source) {
+        replay.services().triggers().fire(io.github.maltenn.skyblockultimate.api.Id.of(trigger),
+                Map.of("name", name, "id", "SHARD_" + name.toUpperCase(Locale.ROOT), "count", count, "source", source));
+    }
+
+    @Test void shardsForTheHuntingBoxCountOnce() {
+        replay.prices().bazaar("SHARD_CINDERBAT", 20, 10);
+        shard("foraging.shard_gained", "Cinderbat", 2, "hunt");
+        assertEquals("Cinderbat Shard", values.get(PickupLog.LAST_ITEM).orElseThrow());
+        assertEquals("hunting_box", fields.getLast().get("source"));
+        post(new ItemGained("ATTRIBUTE_SHARD", "ATTRIBUTE_SHARD", "Cinderbat Shard", 2));
+        assertEquals(2, values.get(PickupLog.ITEMS).orElseThrow(), "the same catch, seen in the inventory");
+        shard("foraging.shard_gained", "Cinderbat", 1, "fusion");
+        assertEquals(1, fired.size(), "a fusion is no pickup");
+        now = now.plusSeconds(5);
+        post(new ItemGained("ATTRIBUTE_SHARD", "ATTRIBUTE_SHARD", "Birries Shard", 3));
+        shard("foraging.shard_sent", "Birries", 3, "sent");
+        post(new ItemLost("ATTRIBUTE_SHARD", "ATTRIBUTE_SHARD", "Birries Shard", 3));
+        assertEquals(5, values.get(PickupLog.ITEMS).orElseThrow(), "sent to the box is not lost");
+        assertFalse(fired.contains("pickup.lost"));
+        settings.set(PickupLog.SHARDS, false);
+        shard("foraging.shard_gained", "Cinderbat", 2, "hunt");
+        assertEquals(5, values.get(PickupLog.ITEMS).orElseThrow());
+    }
+
+    @Test void aShardToldByTheInventoryFirst() {
+        var shards = new ShardPickups();
+        assertEquals(3, shards.gained(ShardPickups.Way.BAG, "moss", 3, 0));
+        assertEquals(1, shards.gained(ShardPickups.Way.BOX, "moss", 4, 1_000), "one more than the inventory showed");
+        assertEquals(2, shards.gained(ShardPickups.Way.BOX, "moss", 2, 1_500), "each is matched once");
+        assertEquals(2, shards.gained(ShardPickups.Way.BAG, "moss", 2, 9_000), "later is another one");
+        assertEquals(1, shards.lost("moss", 1, 9_000));
     }
 
     @Test void delayedTransfersAndSettings() {
@@ -211,7 +278,7 @@ class PickupLogTest {
             assertEquals(PickupDisplay.content(reader), display.draw(reader));
         }
         for (long n : new long[] {0, 7, -12, 999, 1_000, -1_000, 1_234_567, -98_765_432_100L}) {
-            assertEquals(String.format(Locale.US, "%+,d", n), Format.signed(n));
+            assertEquals(String.format(Locale.US, "%+,d", n).replace('-', '−'), Format.signed(n));
         }
     }
 }

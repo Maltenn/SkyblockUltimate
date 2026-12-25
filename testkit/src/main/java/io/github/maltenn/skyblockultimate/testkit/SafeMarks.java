@@ -72,7 +72,10 @@ public final class SafeMarks {
             case Shape.Guide s -> s.argb();
             case Shape.Quad s -> s.argb();
             case Shape.Ghost s -> s.argb();
+            case Shape.Icon s -> s.plain().argb();
             case Shape.Lead s -> s.argb();
+            case Shape.Tag s -> s.argb();
+            case Shape.GhostHead s -> s.argb();
         } & 0xFFFFFF).toList();
     }
 }

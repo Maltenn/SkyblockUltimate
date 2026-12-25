@@ -76,16 +76,16 @@ public final class CoinTracker implements Feature {
                 return;
             }
             if (bank.purse(e.difference(), clock.millis())) return;
-            tracker.add(NET, e.difference());
+            tracker.count(NET, e.difference());
             publish.run();
         });
         context.own(context.service(ChatPatterns.class).on(context.featureId(), BankPatterns.MOVED, match -> {
             String shown = match.group("coins");
-            double coins = BankPatterns.coins(shown).orElse(0);
-            if (coins == 0) return;
+            double coins = BankPatterns.coins(shown);
+            if (coins <= 0) return;
             boolean out = match.group("way").toLowerCase(Locale.ROOT).startsWith("withdr");
             bank.moved(out ? coins : -coins, BankPatterns.slack(shown), clock.millis()).ifPresent(counted -> {
-                tracker.add(NET, -counted);
+                tracker.count(NET, -counted);
                 publish.run();
             });
         }));
@@ -105,7 +105,7 @@ public final class CoinTracker implements Feature {
     }
 
     /** The coin symbol (the game's coin icons are gold up to 10M). */
-    static final String COIN_ICON = "gold_ingot";
+    static final String COIN_ICON = Ui.COIN;
 
     static Element content(ValueReader reader) {
         if (reader.get(SESSION).isEmpty() && reader.get(PER_HOUR).isEmpty()) {

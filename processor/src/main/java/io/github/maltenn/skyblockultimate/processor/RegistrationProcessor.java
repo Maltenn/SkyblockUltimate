@@ -196,28 +196,42 @@ public final class RegistrationProcessor extends AbstractProcessor {
                 .sorted().map(RegistrationProcessor::id).collect(Collectors.joining(", "))).append("),\n");
         out.append("                java.util.List.of(");
         String separator = "\n";
+        int number = 0;
         for (FeatureEntry feature : module.features) {
             out.append(separator).append("                        new ").append(API)
                     .append("feature.FeatureDescriptor(").append(id(feature.info.id())).append(", ")
                     .append(scope(feature.info)).append(", ")
                     .append(API).append("feature.RulesRating.").append(feature.info.rating().name()).append(", ")
                     .append(feature.info.enabledByDefault()).append(", ")
-                    // A lambda, not a method reference to a loaded class: the feature class is
-                    // loaded only when the feature first activates.
-                    .append("() -> new ").append(feature.className).append("(), ")
-                    .append("() -> java.util.List.<").append(API).append("setting.Setting<?>>of(")
-                    .append(feature.settings.stream().map(f -> feature.className + "." + f)
-                            .collect(Collectors.joining(", ")))
-                    .append("))");
+                    .append("new New(").append(number).append("), new Settings(").append(number++).append("))");
             separator = ",\n";
         }
-        out.append(")));\n    }\n}\n");
+        out.append(")));\n    }\n");
+        // One class for all features and not two lambdas each: the JVM makes a class of about 2 KB for every lambda.
+        // A feature class is loaded only when its case runs.
+        supplier(out, "New", API + "feature.Feature", module.features.stream()
+                .map(f -> "new " + f.className + "()").toList());
+        supplier(out, "Settings", "java.util.List<" + API + "setting.Setting<?>>", module.features.stream()
+                .map(f -> "java.util.List.<" + API + "setting.Setting<?>>of(" + f.settings.stream()
+                        .map(setting -> f.className + "." + setting).collect(Collectors.joining(", ")) + ")").toList());
+        out.append("}\n");
         try (Writer writer = processingEnv.getFiler().createSourceFile(qualified, module.element).openWriter()) {
             writer.write(out.toString());
         } catch (IOException e) {
             error(module.element, "could not write " + qualified + ": " + e.getMessage());
         }
         return qualified;
+    }
+
+    private static void supplier(StringBuilder out, String name, String type, List<String> answers) {
+        out.append("\n    private static final class ").append(name).append(" implements java.util.function.Supplier<")
+                .append(type).append("> {\n        private final int feature;\n\n        ").append(name)
+                .append("(int feature) {\n            this.feature = feature;\n        }\n\n        @Override\n        public ")
+                .append(type).append(" get() {\n            switch (feature) {\n");
+        for (int i = 0; i < answers.size(); i++) {
+            out.append("                case ").append(i).append(": return ").append(answers.get(i)).append(";\n");
+        }
+        out.append("                default: throw new IllegalStateException();\n            }\n        }\n    }\n");
     }
 
     private static final String API = "io.github.maltenn.skyblockultimate.api.";

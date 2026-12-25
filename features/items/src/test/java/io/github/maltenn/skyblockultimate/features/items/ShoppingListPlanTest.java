@@ -11,7 +11,7 @@ import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 
 class ShoppingListPlanTest {
-    final RecipeRegistry recipes = new RecipeRegistry(Runnable::run);
+    RecipeRegistry recipes = new RecipeRegistry(Runnable::run);
     final FixedPrices prices = new FixedPrices().bazaar("WHEAT", 2, 1);
     final Map<String, Long> held = new HashMap<>();
 
@@ -24,7 +24,7 @@ class ShoppingListPlanTest {
     private Recipe recipe(String output, String input, long n) {
         return new Recipe("make_" + output, output.equals("FORGED") ? RecipeKind.FORGE : RecipeKind.CRAFTING,
                 List.of(new RecipeStack(input, n, 0)), List.of(new RecipeStack(output, 1, 0)), 0,
-                Optional.empty(), Optional.empty(), Optional.empty());
+                output.equals("FORGED") ? Optional.of(java.time.Duration.ofMinutes(450)) : Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     ShoppingListPlan.Inputs inputs(int depth) {
@@ -57,15 +57,33 @@ class ShoppingListPlanTest {
         var result = plan("Bale");
         assertEquals(458, result.targets().getFirst().saving());
         assertEquals(1000, result.cost());
-        assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("Buying it saves 458"));
+        assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("Buy it finished · saves 458"));
+    }
+
+    @Test void remembersWhereStorageHoldsSome() {
+        var pages = List.of(page("backpack", 3, "WHEAT", 64), page("ender_chest", 1, "WHEAT", 10), page("backpack", 1, "OTHER", 5));
+        assertEquals("64 in Backpack 3 · 10 elsewhere", ShoppingList.stored(pages, "WHEAT"));
+        assertEquals("5 in Backpack 1", ShoppingList.stored(pages, "OTHER"));
+        assertEquals("", ShoppingList.stored(pages, "NONE"));
+        assertEquals("Personal Vault", StorageLayout.place("personal_vault", 1));
+        assertEquals("Ender Chest 2", StorageLayout.place("ender_chest", 2));
+    }
+
+    private static io.github.maltenn.skyblockultimate.api.item.StorageStock.Page page(String kind, int number, String key, int count) {
+        return new io.github.maltenn.skyblockultimate.api.item.StorageStock.Page(kind, number, 0, List.of(
+                new io.github.maltenn.skyblockultimate.api.item.StorageStock.Entry(key, Optional.empty(), key, count, false)));
     }
 
     @Test void unknownForgeAndGather() {
         var result = plan("Forged; Raw");
-        assertEquals(ShoppingListPrice.Route.FORGE, result.find("FORGED").price().route());
+        assertEquals(2, result.find("RAW").units(), "the Forge recipe's own materials");
+        assertTrue(result.targets().getFirst().details().contains("Forge 1× Forged · 7h 30m"),
+                result.targets().getFirst().details().toString());
+        var flat = inputs(0).plan(ShoppingListBook.resolve("Forged", "", prices, recipes));
+        assertEquals(ShoppingListPrice.Route.FORGE, flat.find("FORGED").price().route());
         assertEquals(ShoppingListPrice.Route.GATHER, result.find("RAW").price().route());
         assertEquals(-1, result.cost());
-        assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("no price: Raw"));
+        assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("No price"));
     }
 
     @Test void orderModeChangesTheBranchAndPricesTheSameBasketBothWays() {

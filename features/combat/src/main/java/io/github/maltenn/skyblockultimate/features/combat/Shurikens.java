@@ -37,6 +37,7 @@ public final class Shurikens implements Feature {
             + "Plhlegblast, Thunder, Wiki Tiki, Lord Jawbus, Ragnarok");
     public static final Setting<Boolean> MISSING = Setting.toggle(PREFIX + "missing", true);
     public static final Setting<Boolean> TAGGED = Setting.toggle(PREFIX + "tagged", true);
+    public static final Setting<Boolean> ICON = Setting.toggle(PREFIX + "icon", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 24, 4, 48);
     public static final Setting<String> COLOR_MISSING = Setting.color(PREFIX + "color_missing", "FFFF5555").onlyIf(MISSING);
     public static final Setting<String> COLOR_TAGGED = Setting.color(PREFIX + "color_tagged", "FF55FF55").onlyIf(TAGGED);
@@ -72,7 +73,7 @@ public final class Shurikens implements Feature {
         marks.meaning(0x55FF55, Tone.SUCCESS);
         context.own((Subscription) this::release);
         configure();
-        for (var setting : List.of(NAMES, MISSING, TAGGED, RANGE, COLOR_MISSING, COLOR_TAGGED)) {
+        for (var setting : List.of(NAMES, MISSING, TAGGED, ICON, RANGE, COLOR_MISSING, COLOR_TAGGED)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> location()));
@@ -102,6 +103,7 @@ public final class Shurikens implements Feature {
     }
 
     private void configure() {
+        shown = null; // Drawn anew: a setting may change the picture and not the labels.
         options = new ShurikenBook.Options(ShurikenBook.Options.parse(settings.get(NAMES)),
                 settings.get(MISSING), settings.get(TAGGED), settings.get(RANGE),
                 ColorCode.of(settings.get(COLOR_MISSING), COLOR_MISSING),
@@ -147,9 +149,10 @@ public final class Shurikens implements Feature {
     }
 
     private void draw(List<Shape.Label> labels) {
-        if (!shown.equals(labels)) {
+        if (!labels.equals(shown)) {
             shown = labels;
-            marks.set(labels);
+            marks.set(!settings.get(ICON) ? labels : labels.stream().map(label ->
+                    (Shape) new Shape.Icon(ITEM, label.text().equals(ShurikenBook.APPLIED) ? "✔" : "✖", label)).toList());
         }
     }
 

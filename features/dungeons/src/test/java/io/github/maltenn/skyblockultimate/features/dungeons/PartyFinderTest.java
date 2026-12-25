@@ -235,6 +235,16 @@ class PartyFinderTest {
     }
 
     @Test
+    void aLeaderAmongTheMembersIsNamedOnce(@TempDir Path folder) {
+        start(folder);
+        travel("hub");
+        open("Party Finder", icon(12, "4sn_'s Party", CATA, "Floor: Floor VII", ARCHER));
+        String card = panel(12);
+        assertEquals(card.indexOf("4sn_"), card.lastIndexOf("4sn_"), card);
+        assertTrue(card.contains("F7") && card.contains("1/5"), card);
+    }
+
+    @Test
     void replay(@TempDir Path folder) {
         start(folder);
         gate();
@@ -249,7 +259,7 @@ class PartyFinderTest {
         assertEquals(1L, values.get(PartyFinder.MATCHES).orElseThrow());
         var slots = game.services().slotOverlays();
         var mark = slots.menuSlotDecoration(menu().item(12).orElseThrow(), menu()).orElseThrow();
-        assertEquals("F7·", mark.text().orElseThrow());
+        assertEquals("F7", mark.text().orElseThrow());
         assertEquals(MATCH.tint, mark.highlight().orElseThrow());
         assertTrue(slots.menuSlotDecoration(menu().item(14).orElseThrow(), menu()).isEmpty());
         String card = panel(12);

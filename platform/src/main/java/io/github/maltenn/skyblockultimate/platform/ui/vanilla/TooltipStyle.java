@@ -49,6 +49,8 @@ public final class TooltipStyle {
     private static final Id COST = Id.of("drawing.tooltip");
     /** Lines of our features carry this insertion, so the card can group them. */
     public static final String TRAY = "skyblockultimate:tray";
+    /** A name the player gave the item: it keeps the colours they chose. */
+    public static final String OWN_NAME = "skyblockultimate:own_name";
     /** The line that says the price in words: the card draws the {@link PriceCard} in its place. */
     public static final String PRICE = "skyblockultimate:price";
 
@@ -508,7 +510,7 @@ public final class TooltipStyle {
 
     /** Classic: the game's own tooltip box, cut corners and the purple line inside the edge. */
     static void gameFrame(MinecraftPainter painter, int x, int y, int w, int h) {
-        int fill = 0xF0100010;
+        int fill = 0xFF100010; // solid: the text of a card under it would mix with ours
         painter.fillRect(x + 1, y, w - 2, h, 0, fill);
         painter.fillRect(x, y + 1, 1, h - 2, 0, fill);
         painter.fillRect(x + w - 1, y + 1, 1, h - 2, 0, fill);
@@ -528,7 +530,7 @@ public final class TooltipStyle {
      * bar or band.
      */
     private static void pixelFrame(MinecraftPainter painter, Theme theme, int x, int y, int w, int h, int rarityColor) {
-        int fill = Colors.withAlpha(theme.color(ThemeTokens.TOOLTIP_BACKGROUND), 0xEB);
+        int fill = Colors.withAlpha(theme.color(ThemeTokens.TOOLTIP_BACKGROUND), 0xFF);
         painter.fillRect(x + 1, y, w - 2, h, 0, fill);
         painter.fillRect(x, y + 1, 1, h - 2, 0, fill);
         painter.fillRect(x + w - 1, y + 1, 1, h - 2, 0, fill);

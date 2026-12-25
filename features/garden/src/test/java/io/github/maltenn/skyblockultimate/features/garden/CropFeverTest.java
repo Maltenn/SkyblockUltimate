@@ -70,7 +70,8 @@ class CropFeverTest {
         assertEquals(18L, values.get(SECONDS_LEFT).orElseThrow());
         assertEquals(1L, values.get(BREAKS_AVG).orElseThrow());
         chat(FarmEventPatterns.END.examples().getFirst());
-        assertEquals(Map.of("crop", "Wheat", "seconds", 42L, "breaks", 2L, "value", 0L, "timeout", false),
+        assertEquals(Map.of("crop", "Wheat", "seconds", 42L, "breaks", 2L, "value", 0L, "timeout", false,
+                "crops", "Wheat"),
                 ends.getFirst());
         assertFalse(values.get(ACTIVE).orElseThrow());
         assertTrue(values.get(SECONDS_LEFT).isEmpty());
@@ -139,7 +140,7 @@ class CropFeverTest {
         chat(FarmEventPatterns.DROP.examples().getFirst());
         assertEquals(30720L, drops.getLast().get("value"));
         assertEquals(30720L, values.get(PROFIT).orElseThrow());
-        assertEquals("Rare x2", values.get(DROPS).orElseThrow());
+        assertEquals("Rare ×2", values.get(DROPS).orElseThrow());
         game.kernel().settings().set(ENABLED, false);
         game.kernel().features().refresh();
         assertEquals(30720L, ends.getFirst().get("value"));
@@ -147,5 +148,20 @@ class CropFeverTest {
         begin();
         game.ticks(20);
         assertEquals(1, game.alerts().size());
+    }
+
+    @Test void theDetailsSplitAFeverByCrop() {
+        game.prices().bazaar("SLICE", 700, 640).name("SLICE", "Enchanted Melon Slice");
+        wheat();
+        begin();
+        wheat();
+        now = now.plusSeconds(10);
+        for (int i = 0; i < 3; i++) game.kernel().events().post(
+                new BlockBroken("minecraft:melon", new Vec3(i, 70, 0), now.toEpochMilli()));
+        chat(FarmEventPatterns.DROP.examples().getFirst());
+        now = now.plusSeconds(20);
+        game.ticks(20);
+        assertEquals("Melon x1 30.7k · Wheat x1", values.get(CropFever.CROPS).orElseThrow());
+        assertEquals(1L, values.get(COUNT).orElseThrow());
     }
 }

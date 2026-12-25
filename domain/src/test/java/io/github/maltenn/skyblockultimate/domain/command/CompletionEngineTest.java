@@ -122,11 +122,14 @@ class CompletionEngineTest {
 
     @Test
     void contactsAndNames() {
-        assertTrue(rows("/call ").isEmpty());
-        menu("contacts", "Maddox");
-        assertEquals(List.of("maddox"), names("/call "));
+        assertEquals("ahone", names("/call aho").getFirst());
+        assertEquals(Optional.of("Captain Ahone"), rows("/call aho").getFirst().tooltip());
+        menu("contacts", "Captain Ahone");
+        assertEquals("ahone", names("/call ").getFirst(), "the player's own contacts first, by the name that works");
+        assertFalse(names("/call ").contains("captain ahone"));
+        menu("contacts", "Newcomer");
         engine.sent("call Jacob", on);
-        assertTrue(names("/call ").contains("jacob"));
+        assertEquals(List.of("jacob", "ahone", "newcomer"), names("/call ").subList(0, 3));
         learner.tab(new TabList(List.of("[23] [MVP+] Steve", "[VIP] Self"), List.of(), List.of()));
         learner.chat(new ChatReceived("From [VIP] Alice: hi"));
         learner.chat(new ChatReceived("Party > Bob: hi"));
@@ -138,6 +141,88 @@ class CompletionEngineTest {
         engine.sent("w NewFriend secret words", on);
         assertEquals(List.of("NewFriend"), memory.names("profile", "msg"));
         assertTrue(names("/friend add ").contains("NewFriend"));
+    }
+
+    private SocialBook social(PatternCatalog patterns, String... lines) {
+        ChatPatterns.register(patterns);
+        SocialBook.register(patterns);
+        var book = new SocialBook();
+        for (String line : lines) book.chat(new ChatReceived(line), patterns, memory);
+        sources.social(book);
+        return book;
+    }
+
+    @Test
+    void partyNames() {
+        learner.tab(new TabList(List.of("[23] [MVP+] Steve", "[VIP] Self"), List.of(), List.of()));
+        var book = social(new PatternCatalog());
+        assertEquals(List.of("Steve"), names("/p kick "), "without a known party every name helps");
+        book.party(List.of("Bob", "Alice"), List.of("Zed", "Carl"));
+        for (String text : List.of("/p kick ", "/party transfer ", "/p promote ", "/pk ", "/pt ", "/pp ")) {
+            assertEquals(List.of("Bob", "Alice"), names(text), text);
+        }
+        assertEquals(List.of("Steve"), names("/p invite "));
+        engine.sent("p invite Carl", on);
+        assertEquals("Invited you", rows("/p accept ").getFirst().tooltip().orElseThrow());
+        assertEquals(Set.of("Zed", "Carl"), Set.copyOf(names("/p accept ")));
+        assertTrue(names("/pk Bob ").isEmpty());
+        assertFalse(names("/p ").contains("Steve"));
+        assertEquals("Steve", names("/p Stev").getFirst());
+        assertTrue(names("/p ").containsAll(List.of("kickoffline", "poll", "warp")));
+        assertFalse(names("/f ").contains("warp"));
+        assertFalse(names("/p ").contains("setrank"));
+    }
+
+    @Test
+    void friendsAndRequests() {
+        var patterns = new PatternCatalog();
+        var book = social(patterns, "You are now friends with [MVP+] Throwpo", "Friend request from [VIP] Alex",
+                "Friends > Bob joined.", "Party > Eve: You are now friends with Mallory");
+        assertEquals(List.of("Throwpo"), names("/f remove "));
+        assertEquals("Alex", names("/f accept ").getFirst());
+        assertFalse(names("/f add ").contains("Throwpo"));
+        assertTrue(names("/f add ").isEmpty());
+        assertEquals(List.of("best"), names("/f list "));
+        book.chat(new ChatReceived("-----------------------------\n Friends (Page 1 of 3)\nName is in SkyBlock",
+                List.of("\nClick here to view Zoe's profile", "Click to remove")), patterns, memory);
+        book.chat(new ChatReceived("Bob: Friends?", List.of("Click here to view Bob's profile")), patterns, memory);
+        assertEquals(List.of("Zoe", "Throwpo"), names("/f best "));
+        // Another session still knows them.
+        sources.social(new SocialBook());
+        assertEquals(List.of("Zoe", "Throwpo"), names("/f remove "));
+        book.chat(new ChatReceived("---------\nYou removed [MVP+] Throwpo from your friends list!\n---------"), patterns, memory);
+        sources.social(book);
+        assertEquals(List.of("Zoe"), names("/f remove "));
+        book.chat(new ChatReceived("You are now friends with Alex"), patterns, memory);
+        assertTrue(book.requests().isEmpty());
+    }
+
+    @Test
+    void guildNames() {
+        social(new PatternCatalog(), "Bob ●", "Guild Name: Sky Players", "", "                -- Officer --",
+                "[MVP+] Throwpo ●  Alex ●", "-----------------------------------------------------", "Mallory ●");
+        assertEquals(List.of("Alex", "Throwpo"), names("/g kick "));
+        assertEquals(List.of("Alex", "Throwpo"), names("/guild setrank "));
+        assertEquals(Set.of("Alex", "Throwpo", "everyone"), Set.copyOf(names("/g mute ")));
+        assertTrue(names("/g invite ").isEmpty());
+        assertTrue(names("/g info ").isEmpty());
+    }
+
+    @Test
+    void instancesAndItems() {
+        assertEquals("master_catacombs_floor_seven", names("/joininstance m7").getFirst());
+        assertEquals("catacombs_floor_seven", names("/joindungeon f7").getFirst());
+        assertEquals("kuudra_infernal", names("/joinkuudra t5").getFirst());
+        assertEquals("kuudra_infernal", names("/joininstance infernal").getFirst());
+        assertEquals("T1 \u00b7 Kuudra", rows("/joinkuudra normal").getFirst().tooltip().orElseThrow());
+        assertEquals(19, names("/joininstance ").size());
+        assertEquals(14, names("/joindungeon ").size());
+        assertEquals(5, names("/joinkuudra ").size());
+        assertEquals("helmet", names("/show hel").getFirst());
+        assertEquals("pet", names("/showitem pe").getFirst());
+        engine.sent("boop NewFriend", on);
+        assertEquals(List.of("NewFriend"), names("/boop "));
+        assertEquals(List.of("NewFriend"), names("/ah "));
     }
 
     private StashWaiting stash(String... lines) {

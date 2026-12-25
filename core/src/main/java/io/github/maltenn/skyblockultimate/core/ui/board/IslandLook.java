@@ -26,8 +26,8 @@ public record IslandLook(String item, int argb) {
             Map.entry("backwater_bayou", of("tropical_fish", 0x6FC8E8)),
             Map.entry("jerrys_workshop", of("snowball", 0xCFE8FF)),
             Map.entry("the_rift", of("ender_pearl", 0xD27BFF)),
-            Map.entry("dungeon_hub", of("wither_skeleton_skull", 0xB58CFF)),
-            Map.entry("dungeon", of("wither_skeleton_skull", 0xB58CFF)));
+            Map.entry("dungeon_hub", of("skeleton_skull", 0xB58CFF)),
+            Map.entry("dungeon", of("skeleton_skull", 0xB58CFF)));
 
     private static IslandLook of(String item, int rgb) {
         return new IslandLook("minecraft:" + item, 0xFF000000 | rgb);

@@ -100,7 +100,7 @@ class IceFillTest {
         assertEquals(3, lines().stream().filter(l -> l.argb() == 0xFF9ECE6A).count());
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && !o.filled()
                 && o.box().min().y() == 64 && o.box().max().y() == 64.1));
-        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("turn")));
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Turn")));
         for (var shape : shapes()) {
             assertFalse(switch (shape) {
                 case Shape.Outline o -> o.throughWalls();

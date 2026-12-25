@@ -84,6 +84,14 @@ class TabListParserTest {
     }
 
     @Test
+    void aCoopsBankHasTheOwnAccountBesideIt() {
+        ParsedTabList read = parser.parse(tabList(List.of(List.of("Info", "Profile: Banana", " Bank: 25M / 3.4M")), ""));
+        assertEquals(Optional.of("25M"), read.bank());
+        assertEquals(Optional.of("3.4M"), read.personalBank());
+        assertEquals(Optional.empty(), parser.parse(tabList(List.of(List.of("Info", "Profile: Banana", " Bank: 25M")), "")).personalBank());
+    }
+
+    @Test
     void aKnownWidgetEndsAPlayerListThatHasNoInfoHeader() {
         ParsedTabList read = parser.parse(tabList(List.of(
                 List.of("Guests (1)", "[200] Visitor", "Minions: 20/25", " Cobblestone Minion XI")), ""));

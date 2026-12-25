@@ -162,9 +162,8 @@ public final class ChestProfit implements Feature {
         } else if (next.type().equals("dungeon_rewards")) {
             if (title != null && !title.equals(next.title())) reset();
             title = next.title();
-            var match = CroesusLore.FLOOR.compiled().matcher(title.strip());
-            if (match.matches()) floor = (ChestProfitReader.matches(CroesusLore.MASTER, title) ? "M" : "F")
-                    + Roman.parse(match.group(1)).orElse(0);
+            String named = floor(title);
+            if (!named.isEmpty()) floor = named;
             for (var item : next.items()) {
                 ChestProfitReader.icon(item).ifPresent(chest -> {
                     icons.put(item.slot(), chest.tier());
@@ -177,6 +176,18 @@ public final class ChestProfit implements Feature {
         } else if (TITLE_MATCH.test(next.title().strip())) {
             menu = next;
         }
+    }
+
+    /** {@code F7} or {@code M7} for the title of a run's chest list, else empty. */
+    static String floor(String title) {
+        var match = CroesusLore.FLOOR.compiled().matcher(title.strip());
+        return !match.matches() ? "" : (ChestProfitReader.matches(CroesusLore.MASTER, title) ? "M" : "F")
+                + Roman.parse(match.group(1)).orElse(0);
+    }
+
+    static Options options(Settings settings) {
+        return new Options(settings.get(ESSENCE), settings.get(PRICE).equals("buy"), settings.get(STEADY_PRICES),
+                settings.get(KISMET_COST), settings.get(KEY_ADVICE), settings.get(KEY_MARGIN));
     }
 
     // Full stack attributes are supplied only here. Each changed snapshot is consumed once.
@@ -199,8 +210,7 @@ public final class ChestProfit implements Feature {
 
     private void refresh() {
         if (menu == null || (current == null && !menu.type().equals("dungeon_rewards"))) return;
-        var options = new Options(settings.get(ESSENCE), settings.get(PRICE).equals("buy"),
-                settings.get(STEADY_PRICES), settings.get(KISMET_COST), settings.get(KEY_ADVICE), settings.get(KEY_MARGIN));
+        var options = options(settings);
         npc = npc(prices, settings.get(PRICE));
         var ranking = rank(tally.values(), market(prices, options, npc), options);
         var favorites = new RareRewardList(settings.get(FAVORITES));
@@ -222,7 +232,9 @@ public final class ChestProfit implements Feature {
             var mark = Croesus.decorate(row, ranking, settings.get(SLOT_MARKS));
             boolean star = row.lines().stream().anyMatch(l -> starred.contains(l.name()));
             marks.put(slot, star ? mark.withCorner(ChestProfitCard.STAR, GOLD) : mark);
-            if (settings.get(HOVER)) hover.put(slot, ChestProfitCard.hover(row, notes));
+            // The panel already lists the best chest line by line.
+            boolean listed = settings.get(PANEL) && settings.get(BREAKDOWN) && open == null && ChestProfitCard.listed(ranking, row);
+            if (settings.get(HOVER) && !listed) hover.put(slot, ChestProfitCard.hover(row, notes));
         });
         // While a chest is being revealed, a mark would tell what is in it.
         if (open != null && !values.get(ChestReveal.ACTIVE).orElse(false)) {

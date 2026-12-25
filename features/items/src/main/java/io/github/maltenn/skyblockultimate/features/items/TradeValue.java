@@ -193,9 +193,10 @@ public final class TradeValue implements Feature {
                 && quote.you().coins() == 0 && quote.them().coins() == 0) return Element.EMPTY;
         boolean uncertain = quote.you().uncertain() || quote.them().uncertain() || quote.partial();
         String sign = quote.net() >= 0 ? "+" : "";
-        String label = (uncertain ? "~" : "") + sign + Format.coins(quote.net());
-        if (quote.percent().isPresent()) label += " (" + sign + Format.shortNumber(quote.percent().getAsDouble()) + "%)";
+        String net = sign + Format.coins(quote.net());
+        if (!uncertain && quote.percent().isPresent()) net += " (" + sign + Format.shortNumber(quote.percent().getAsDouble()) + "%)";
         boolean undecided = quote.partial() || (quote.net() >= 0 ? quote.you().uncertain() : quote.them().uncertain());
+        // While something unknown could turn the trade around, the balance has no colour: the rows say what is missing.
         Tone tone = undecided ? Tone.INFO : quote.net() >= 0 ? Tone.SUCCESS
                 : quote.bad(settings.get(MIN), settings.get(WARN)) ? Tone.DANGER : Tone.WARNING;
         var rows = new ArrayList<Element>();
@@ -207,26 +208,30 @@ public final class TradeValue implements Feature {
                 rows.add(Ui.chip("Changed " + Format.shortNumber(change.age(now)) + "s ago",
                         grid == THEM ? Tone.DANGER : Tone.INFO));
                 var details = new ArrayList<String>();
-                for (var item : change.removed()) details.add("-" + item.label() + " " + (item.unpriced() ? "(no price)" : price(item)));
-                for (var item : change.added()) details.add("+" + item.label() + " " + (item.unpriced() ? "(no price)" : price(item)));
-                if (change.coinsDelta() != 0) details.add((change.coinsDelta() > 0 ? "+" : "-")
+                for (var item : change.removed()) details.add("−" + item.label() + price(item, " "));
+                for (var item : change.added()) details.add("+" + item.label() + price(item, " "));
+                if (change.coinsDelta() != 0) details.add((change.coinsDelta() > 0 ? "+" : "−")
                         + "Coins " + Format.coins(Math.abs(change.coinsDelta())));
                 for (int i = 0; i < details.size(); i += 2) {
                     rows.add(Ui.hint(String.join(" · ", details.subList(i, Math.min(i + 2, details.size())))));
                 }
             });
             if (side.coins() > 0) rows.add(Ui.row("Coins", Format.coins(side.coins())));
-            int shown = Math.min(settings.get(ROWS).intValue(), side.entries().size());
-            for (var item : side.entries().subList(0, shown)) rows.add(Ui.itemRow(item.icon(), item.label(), price(item)));
-            if (shown > 0 && shown < side.entries().size()) {
-                var rest = side.entries().subList(shown, side.entries().size());
+            // Items without a price are named once, below the others.
+            var priced = side.entries().stream().filter(e -> !e.unpriced()).toList();
+            int shown = Math.min(settings.get(ROWS).intValue(), priced.size());
+            for (var item : priced.subList(0, shown)) rows.add(Ui.itemRow(item.icon(), item.label(), price(item, "")));
+            if (shown > 0 && shown < priced.size()) {
+                var rest = priced.subList(shown, priced.size());
                 rows.add(Ui.row("+" + Format.shortNumber(rest.size()) + " more",
                         Format.coins(rest.stream().mapToDouble(TradeQuote.Entry::value).sum())
-                                + (rest.stream().anyMatch(e -> e.unpriced() || e.unknownExtra()) ? "+" : "")));
+                                + (rest.stream().anyMatch(TradeQuote.Entry::unknownExtra) ? "+" : "")));
             }
             if (side.unpriced() > 0) {
-                rows.add(Ui.chip(Format.shortNumber(side.unpriced()) + " without a price", Tone.WARNING));
-                rows.add(Ui.hint(String.join(", ", side.unpricedNames().stream().limit(3).toList())));
+                rows.add(Ui.value("No price for", Tone.WARNING));
+                int more = side.unpriced() - 3;
+                rows.add(Ui.hint(String.join(", ", side.unpricedNames().stream().limit(3).toList())
+                        + (more > 0 ? " and " + more + " more" : "")));
             }
             if (side.npcOnly() > 0) rows.add(Ui.chip("NPC price only", Tone.WARNING));
             side.suspicious().stream().max(Comparator.comparingDouble(e -> Math.abs(e.deviation(prices))))
@@ -238,11 +243,11 @@ public final class TradeValue implements Feature {
                     });
         }
         freshness(quote, prices, now).ifPresent(text -> rows.add(Ui.hint(text)));
-        return Ui.card(Ui.header(null, "Trade", Ui.value(label, tone)), rows);
+        return Ui.card(Ui.header(null, "Trade", Ui.value(net, tone)), rows);
     }
 
-    private static String price(TradeQuote.Entry entry) {
-        return entry.unpriced() ? "no price" : Format.coins(entry.value()) + (entry.unknownExtra() ? "+" : "");
+    private static String price(TradeQuote.Entry entry, String before) {
+        return entry.unpriced() ? "" : before + Format.coins(entry.value()) + (entry.unknownExtra() ? "+" : "");
     }
 
     private static Optional<String> freshness(TradeQuote quote, Prices prices, Instant now) {

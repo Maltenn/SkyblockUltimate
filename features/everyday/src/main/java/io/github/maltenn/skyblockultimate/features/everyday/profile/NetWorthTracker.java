@@ -73,7 +73,7 @@ final class NetWorthTracker {
                     long amount = r.get(TOTAL).orElse(0L);
                     if (!r.get(SHOW).orElse(false) || amount <= 0) return Element.EMPTY;
                     var rows = new ArrayList<Element>();
-                    rows.add(Ui.row("Net worth", ProfilePages.shortCoins(amount), Tone.ACCENT));
+                    rows.add(Ui.row("Net worth", ProfilePages.shortCoins(amount)));
                     r.get(SELL).filter(v -> v > 0).ifPresent(v ->
                             rows.add(Ui.row("Sellable", ProfilePages.shortCoins(v), Tone.NEUTRAL)));
                     r.get(STALE_AGE).ifPresent(hours -> rows.add(Ui.row("Oldest", hours + " h ago", Tone.WARNING)));
@@ -142,7 +142,7 @@ final class NetWorthTracker {
         if (!settings.get(NETWORTH) || (id.startsWith("skyblock.armor_") || id.equals("wardrobe.value")) && rift()) return;
         if (book.value(id, value, clock.millis())) {
             boolean estimate = id.startsWith("items.storage_") || id.equals("items.museum_value")
-                    || id.equals("wardrobe.value") || id.equals("wardrobe.slot");
+                    || id.equals("wardrobe.value") || id.equals("wardrobe.slot") || id.equals("foraging.box_value");
             changed(initial || estimate);
         }
     }

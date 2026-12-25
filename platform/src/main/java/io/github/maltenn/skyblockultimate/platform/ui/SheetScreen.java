@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiSound;
 import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import java.util.ArrayList;
@@ -145,7 +146,7 @@ abstract class SheetScreen extends Screen {
         return flat >>> 24 < 0xF0 ? 0xF0000000 | flat & 0xFFFFFF : flat;
     }
 
-    final Rect sheetRect() {
+    Rect sheetRect() {
         float w = Math.min(SHEET_W, width - 16f);
         float h = Math.min(SHEET_H, height - 12f);
         return new Rect(Math.round((width - w) / 2), Math.round((height - h) / 2), w, h);
@@ -161,6 +162,18 @@ abstract class SheetScreen extends Screen {
         if (live) {
             hits.add(new Hit(r, action, name));
         }
+    }
+
+    /** The way out at the top right, as on every sheet of ours ({@code CloseButton}). */
+    final void cross(Painter out, Theme theme, Rect r) {
+        boolean hover = over(r);
+        if (hover) {
+            Surfaces.fill(out, theme, Surfaces.Kind.HOVER, r.x() + 2, r.y() + 2, r.width() - 4, r.height() - 4, 0,
+                    theme.color(ThemeTokens.SURFACE_HOVER));
+        }
+        Marks.cross(out, Math.round(r.centerX() - 3.5f), Math.round(r.centerY() - 3.5f), 7,
+                theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED));
+        hits.add(new Hit(r, this::onClose, "Close"));
     }
 
     final boolean over(Rect r) {

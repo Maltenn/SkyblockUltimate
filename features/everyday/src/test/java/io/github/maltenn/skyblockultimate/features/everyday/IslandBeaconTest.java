@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -96,7 +97,7 @@ class IslandBeaconTest {
         assertTrue(values.get(IslandBeacon.KNOWN).orElseThrow());
         assertEquals(5L, values.get(IslandBeacon.TIER).orElseThrow());
         assertEquals(200800L, values.get(IslandBeacon.ENDS_AT).orElseThrow());
-        assertEquals(Ui.card(Ui.row("Beacon", "1d 4h left · +5 ✯ Magic Find", Tone.NEUTRAL)), IslandBeacon.content(values));
+        assertEquals(Ui.card(Ui.row("Beacon", "1d 4h left · +5 Magic Find", Tone.NEUTRAL)), IslandBeacon.content(values));
         game.kernel().settings().set(IslandBeacon.SHOW_STAT, false);
         assertEquals(Ui.card(Ui.row("Beacon", "1d 4h left", Tone.NEUTRAL)), IslandBeacon.content(values));
         island("hub");
@@ -239,5 +240,17 @@ class IslandBeaconTest {
         assertEquals(1, events.size(), events.toString());
         assertTrue(game.alerts().isEmpty(), game.alerts().toString());
         assertTrue(values.get(IslandBeacon.ENDS_AT).orElseThrow() > 100000);
+    }
+
+    @Test
+    void theChosenEffectIsMarked() {
+        for (String line : List.of("Active stat boost!", "Click to select!")) {
+            open("Profile Stat Upgrades", "Strength", line);
+            var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+            assertEquals(line.startsWith("Active"), game.services().slotOverlays()
+                    .menuSlotDecoration(menu.items().getFirst(), menu).flatMap(d -> d.highlight().stream().boxed().findFirst())
+                    .isPresent());
+            close();
+        }
     }
 }

@@ -50,6 +50,7 @@ public final class LootshareRange implements Feature {
     private static final String PREFIX = "fishing.lootshare.";
     public static final Setting<Double> RADIUS = Setting.number(PREFIX + "radius", 30.0, 5, 64);
     public static final Setting<String> MIN_RARITY = Setting.text(PREFIX + "min_rarity", "legendary");
+    public static final Setting<String> CREATURES = Setting.text(PREFIX + "creatures", "").more();
     public static final Setting<Boolean> HELPER = Setting.toggle(PREFIX + "helper", false);
     public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
     public static final Setting<Long> RINGS = Setting.wholeNumber(PREFIX + "rings", 1, 1, 3).onlyIf(RING);
@@ -152,6 +153,9 @@ public final class LootshareRange implements Feature {
                 demand();
             }
         });
+        SeaCreatureSpecies.cocoons(context, species -> {
+            if (allowed()) creatures.cocooned(species, clock.instant());
+        });
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), LootsharePatterns.SHARE, ignored -> received()));
         context.own(chat.on(context.featureId(), LootsharePatterns.CALL, ignored -> called()));
@@ -181,6 +185,7 @@ public final class LootshareRange implements Feature {
         });
         context.scheduler().every(20, this::tick);
         context.own(settings.onChange(MIN_RARITY, ignored -> configure()));
+        context.own(settings.onChange(CREATURES, ignored -> configure()));
         context.own(settings.onChange(FORGET_MINUTES, ignored -> configure()));
         for (Setting<?> setting : List.of(RADIUS, HELPER, RING, RINGS, EDGE_LABEL, HUD, COLOR_INSIDE,
                 COLOR_EDGE, COLOR_OUTSIDE, CONFIRM_SECONDS, LEFT_ALERT, MISSED_ALERT, CALL_ALERT, SOUND)) {
@@ -220,7 +225,7 @@ public final class LootshareRange implements Feature {
     }
 
     private void configure() {
-        creatures.configure(settings.get(MIN_RARITY), settings.get(FORGET_MINUTES));
+        creatures.configure(settings.get(MIN_RARITY), settings.get(FORGET_MINUTES), settings.get(CREATURES));
         refresh();
     }
 
@@ -428,19 +433,20 @@ public final class LootshareRange implements Feature {
         if (c == null) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         Sample s = c.sample();
+        Element header = Ui.header("Lootshare");
         if (s != null) {
             double remaining = c.radius() - s.distance();
             boolean edge = Math.abs(remaining) < 3;
-            Tone tone = s.own() ? Tone.INFO : edge ? Tone.WARNING : s.inside() ? Tone.SUCCESS : Tone.DANGER;
-            String state = s.own() ? "Yours" : (edge ? "At the edge" : s.inside() ? "In range" : "Too far")
-                    + " · " + blocks(remaining) + (remaining >= 0 ? " m to spare" : " m too far");
-            if (s.percent() >= 0) state += " · " + Math.round(s.percent()) + "% health";
-            rows.add(Ui.row(s.species().name() + " " + tenth(s.distance()) + " m", state, tone));
-            rows.add(Ui.meter((float) Math.min(1, s.distance() / c.radius()), tone));
+            Tone tone = s.own() ? Tone.NEUTRAL : edge ? Tone.WARNING : s.inside() ? Tone.SUCCESS : Tone.DANGER;
+            header = Ui.header("Lootshare", Ui.value(s.own() ? "Yours" : edge ? "At the edge"
+                    : s.inside() ? "In range" : "Too far", tone));
+            rows.add(Ui.row(s.species().name(), blocks(remaining) + (remaining >= 0 ? " m to spare" : " m too far")));
+            rows.add(Ui.meter((float) Math.min(1, s.distance() / c.radius()), s.own() ? Tone.ACCENT : tone));
+            if (s.percent() >= 0) rows.add(Ui.row("Your damage", Math.round(s.percent()) + "%"));
         } else if (c.shared() + c.missed() == 0) rows.add(Ui.hint("Waiting for the loot message"));
-        if (c.visible() > 1) rows.add(Ui.hint(c.inside() + " of " + c.visible() + " creatures in range"));
-        if (c.shared() + c.missed() > 0) rows.add(Ui.hint(c.shared() + " shared · " + c.missed() + " missed"));
-        if (c.best() > c.radius()) rows.add(Ui.hint("Farthest share " + tenth(c.best()) + " m"));
-        return Ui.card(Ui.header("Lootshare"), rows);
+        if (c.visible() > 1) rows.add(Ui.row("Creatures in range", c.inside() + "/" + c.visible()));
+        if (c.shared() + c.missed() > 0) rows.add(Ui.row("This session", c.shared() + " shared · " + c.missed() + " missed"));
+        if (c.best() > c.radius()) rows.add(Ui.row("Farthest share", tenth(c.best()) + " m"));
+        return Ui.card(header, rows);
     }
 }

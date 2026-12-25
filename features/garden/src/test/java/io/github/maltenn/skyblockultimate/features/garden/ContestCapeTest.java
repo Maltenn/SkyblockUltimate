@@ -141,11 +141,12 @@ class ContestCapeTest {
         assertFalse(warns());
     }
 
-    @Test void stopsAClickOnlyWhenChosen() {
+    @Test void stopsTheFirstClickUnlessTurnedOff() {
         cloak.set("Lotus Cloak");
         carry(ShopReadTest.item("ZORROS_CAPE"));
         open(GOLD, PLAIN, BULK);
         String gold = "Early Spring 17th, Year 473";
+        game.kernel().settings().set(ContestCape.STOP, false);
         assertTrue(game.services().itemGuard().isEmpty());
         game.kernel().settings().set(ContestCape.STOP, true);
         assertFalse(game.services().itemGuard().isEmpty());
@@ -154,5 +155,20 @@ class ContestCapeTest {
         cloak.set("Zorro's Cape");
         assertTrue(game.services().itemGuard().isEmpty());
         game.accept(new Facts.MenuClosed(1));
+    }
+
+    @Test void asksOnceForTheWholeVisit() {
+        String gold = "Early Spring 17th, Year 473";
+        cloak.set("Lotus Cloak");
+        open(GOLD, BULK);
+        assertTrue(stopped(gold).isEmpty(), "no cape we know of");
+        carry(ShopReadTest.item("ZORROS_CAPE"));
+        assertTrue(stopped(gold).isPresent());
+        assertTrue(stopped(gold).isEmpty(), "the second click claims");
+        assertTrue(stopped("Bulk Claim").isEmpty(), "answered for the others too");
+        assertTrue(warns(), "the panel still says it");
+        game.accept(new Facts.MenuClosed(1));
+        open(GOLD, BULK);
+        assertTrue(stopped("Bulk Claim").isPresent(), "a new visit is a new question");
     }
 }

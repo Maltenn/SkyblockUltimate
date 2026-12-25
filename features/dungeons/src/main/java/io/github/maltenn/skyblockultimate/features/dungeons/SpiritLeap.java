@@ -220,7 +220,7 @@ public final class SpiritLeap implements Feature {
         // A players-only tab update may not have changed a named widget.
         if (tab()) refresh();
         if (!settings.get(PANEL)) return Element.EMPTY;
-        var header = Ui.header("Spirit Leap", Ui.value(count(Status.READY) + "/" + targets.size()));
+        var header = Ui.header("Spirit Leap", Ui.value(count(Status.READY) + "/" + targets.size() + " ready"));
         long now = clock.millis();
         // Hidden in the boss room, where the map says nothing any more.
         var known = values.get(MapCard.KEY).orElse(null);
@@ -232,9 +232,10 @@ public final class SpiritLeap implements Feature {
 
     private Element row(Target t, MapCard map) {
         var spans = new ArrayList<Span>();
-        String role = t.cls().map(cls -> cls.display).orElse("Class not known");
-        if (t.level().isPresent()) role += " " + t.level().getAsInt();
-        spans.add(Span.of(role, Tone.NEUTRAL.text()));
+        boolean badge = settings.get(CHIPS) && t.cls().isPresent();
+        String role = badge ? "" : t.cls().map(cls -> cls.display).orElse("Class unknown");
+        if (t.level().isPresent()) role += (badge ? "Lv " : " ") + t.level().getAsInt();
+        if (!role.isEmpty()) spans.add(Span.of(" · " + role, Tone.NEUTRAL.text()));
         if (t.status() == Status.DEAD) {
             var seconds = t.deadSeconds();
             String age = settings.get(DEATHS) && seconds.isPresent() ? " " + seconds.getAsLong() + "s" : "";
@@ -243,7 +244,7 @@ public final class SpiritLeap implements Feature {
             spans.add(Span.of(" · Offline", Tone.NEUTRAL.text()));
         } else if (map != null && settings.get(ROOMS)) {
             String where = map.where(t.name());
-            if (!where.isEmpty()) spans.add(Span.of(" · " + where, Tone.INFO.text()));
+            if (!where.isEmpty()) spans.add(Span.of(" · " + where, Tone.NEUTRAL.text()));
         }
         if (settings.get(KEYS)) {
             if (t.witherKeys() > 0) {
@@ -252,8 +253,8 @@ public final class SpiritLeap implements Feature {
             }
             if (t.bloodKey()) spans.add(Span.of(" · Blood key", Tone.WARNING.text()));
         }
-        if (settings.get(LAST) && t.last()) spans.add(Span.of(" · Last leap", Tone.INFO.text()));
-        Element row = Ui.row(t.name(), spans.toArray(Span[]::new));
+        if (settings.get(LAST) && t.last()) spans.add(Span.of(" · Last leap", Tone.NEUTRAL.text()));
+        Element row = Ui.row(t.name(), TeamCard.joined(spans));
         if (!settings.get(CHIPS)) return row;
         return Element.row(Ui.ROW_GAP, Ui.chip(t.cls().map(cls -> cls.letter).orElse("?"), Tone.ACCENT), row);
     }

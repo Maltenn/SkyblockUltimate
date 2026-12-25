@@ -40,6 +40,7 @@ final class DojoGuides {
         settings = context.service(Settings.class);
         handle = context.own(context.service(WorldShapes.class).add(List.of()));
         handle.category(MarkerLook.HELPERS);
+        handle.living();
         context.own(this::close);
         context.on(BlockChanged.class, event -> {
             if (test == DojoTest.Mastery) mastery.update(event.position(), event.to(), event.atMillis());

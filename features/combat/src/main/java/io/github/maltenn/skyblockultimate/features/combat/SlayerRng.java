@@ -6,13 +6,16 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -31,8 +34,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.regex.Matcher;
 
-/** Owned by combat.slayer. The empty selection message needs a recording. */
+/**
+ * Owned by combat.slayer. No drop is selected when a menu says so in words, or when the meter's own page offers drops
+ * and none of them is selected, as SkyHanni's SlayerRngMeterDisplay.kt reads it. How the RNG Meter button looks then
+ * needs a recording.
+ */
 final class SlayerRng {
     static final ValueKey<Double> PERCENT = ValueKey.of("slayer.rng.percent", Double.class);
     static final ValueKey<Long> LEFT = ValueKey.of("slayer.rng.bosses_left", Long.class);
@@ -53,6 +61,9 @@ final class SlayerRng {
     /** Source: recording 2026-12-17 (not committed), SkyHanni SlayerRngMeterDisplay.kt; VERIFIED */
     static final TextPattern SELECTED = TextPattern.of("menu.combat.slayer_rng_selected",
             "(?!.*NOT SELECTED).*\\bSELECTED\\b.*", "SELECTED", "▶ SELECTED!");
+    /** Under every other drop. Source: recording 2026-12-17 (not committed); VERIFIED */
+    static final TextPattern SELECTABLE = TextPattern.of("menu.combat.slayer_rng_selectable", "Click to select!",
+            "Click to select!");
     /** Drops that are not selected. Source: recording 2026-12-17 (not committed), SkyHanni TestCopyRngMeterValues.kt; VERIFIED */
     static final TextPattern PROGRESS = TextPattern.of("menu.combat.slayer_rng_progress",
             "(?:Stored )?(?:Slayer )?XP: (?<xp>" + NUMBER + ")\\s*/\\s*(?<goal>" + NUMBER + ")(?: XP)?",
@@ -60,6 +71,14 @@ final class SlayerRng {
     /** The selected drop: its amounts stand on the next line. Source: recording 2026-12-17 (not committed); VERIFIED */
     static final TextPattern FILLED = TextPattern.anchored("menu.combat.slayer_rng_percent", "Progress: ",
             "Progress: [\\d.,]+%", "Progress: 10.5%", "Progress: 100%");
+    /** Above the drop's name on that button. Source: our 2026-12-17 recording; OBSERVED */
+    static final TextPattern CHOSEN = TextPattern.of("menu.combat.slayer_rng_chosen", "Selected Drop", "Selected Drop");
+    /** In place of the drop's name. no reference; UNVERIFIED */
+    static final TextPattern NOTHING = TextPattern.of("menu.combat.slayer_rng_nothing", "(?i)None!?", "None");
+    /** Source: SkyHanni SlayerRngMeterDisplay.kt; OBSERVED */
+    static final TextPattern CHANGED = TextPattern.anchored("chat.combat.slayer_rng_changed", "RNG Meter to drop",
+            "You set your (?<boss>[A-Za-z ]+) RNG Meter to drop .+!",
+            "You set your Revenant Horror RNG Meter to drop Matcha Dye!");
     /**
      * SkyHanni reads this lore line by its start only (in the Catacombs RNG Meter), so the ending
      * is left open. Source: SkyHanni RngMeterInventory.kt; OBSERVED
@@ -68,7 +87,13 @@ final class SlayerRng {
             ".*You don't have an RNG drop\\b.*", "You don't have an RNG drop selected.",
             "You don't have an RNG drop selected!");
 
+    /** The line says it once, then waits a day. */
+    static final long REPEAT_MILLIS = 24 * 60 * 60 * 1000L;
+    private static final String NONE_LABEL = "none";
+    private static final String TOLD_LABEL = "none_told";
+
     private final Values values;
+    private final Settings settings;
     private final Trackers trackers;
     private final InstantSource clock;
     private final Prices prices;
@@ -80,6 +105,9 @@ final class SlayerRng {
     private final ValuePublisher<String> xp;
     private final Map<String, RngMeter> meters = new HashMap<>();
     private final Set<String> observed = new HashSet<>();
+    /** What a menu proved since we started: true for no drop selected. Without an entry the profile's label counts. */
+    private final Map<String, Boolean> none = new HashMap<>();
+    private final Map<String, Long> told = new HashMap<>();
     private boolean identified;
     private String quest;
     private String displayed;
@@ -87,6 +115,7 @@ final class SlayerRng {
 
     SlayerRng(FeatureContext context) {
         values = context.service(Values.class);
+        settings = context.service(Settings.class);
         trackers = context.service(Trackers.class);
         clock = context.service(InstantSource.class);
         prices = context.service(Prices.class);
@@ -108,11 +137,27 @@ final class SlayerRng {
             identified = id.isPresent();
         }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), UPDATE, match -> {
-            if (quest != null && (expires == null || !clock.instant().isAfter(expires))) {
+            if (counting()) {
                 RngMeter previous = meter(quest);
-                update(quest, previous.afterBoss(number(match.group("xp")), observed.contains(quest)));
+                RngMeter next = previous.afterBoss(number(match.group("xp")), observed.contains(quest));
+                observed.add(quest);
+                store(quest, next);
+                show(quest);
+                crossed(quest, previous, next);
+                remind(quest);
             }
         }));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), CHANGED, match -> {
+            String type = type(match.group("boss") + " RNG Meter");
+            if (type != null) {
+                selection(type, false);
+            }
+        }));
+        context.own(context.service(ChatFilter.class).add(context.featureId(), line ->
+                settings.get(SlayerTracker.RNG_HIDE_CHAT) && quest != null && quest.equals(displayed)
+                        && line.contains("RNG Meter") && meter(quest).goal() > 0
+                        && UPDATE.compiled().matcher(line).matches()
+                        ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
         context.on(PricesUpdated.class, ignored -> {
             if (displayed != null) publish(meter(displayed));
         });
@@ -126,6 +171,8 @@ final class SlayerRng {
     private void reset() {
         meters.clear();
         observed.clear();
+        none.clear();
+        told.clear();
         quest = null;
         displayed = null;
         publish(RngMeter.EMPTY);
@@ -135,18 +182,29 @@ final class SlayerRng {
     private void attachProfile() {
         Map<String, RngMeter> pending = Map.copyOf(meters);
         meters.clear();
-        for (String type : observed) {
-            RngMeter recent = pending.get(type);
+        Set<String> read = new HashSet<>(observed);
+        read.addAll(none.keySet());
+        for (String type : read) {
+            RngMeter recent = pending.getOrDefault(type, RngMeter.EMPTY);
             RngMeter saved = meter(type);
-            RngMeter target = recent.goal() > 0 ? recent : saved;
-            RngMeter merged = new RngMeter(target.drop(), target.itemId(), recent.xp(), target.goal(),
+            boolean unselected = none.getOrDefault(type, false);
+            RngMeter target = unselected || recent.goal() > 0 ? recent : saved;
+            long xp = observed.contains(type) ? recent.xp() : saved.xp();
+            RngMeter merged = new RngMeter(target.drop(), target.itemId(), xp, target.goal(),
                     saved.gained() + recent.gained(), saved.samples() + recent.samples());
             meters.put(type, merged);
-            merged.save(trackers.tracker(Id.of("rng.slayer." + type)));
+            merged.save(tracker(type));
         }
+        Map.copyOf(none).forEach(this::selection);
+        told.forEach((type, at) -> tracker(type).setLabel(TOLD_LABEL, Long.toString(at)));
         if (displayed != null) {
             publish(meter(displayed));
         }
+    }
+
+    /** Whether a new total in chat belongs to the quest the card shows. */
+    private boolean counting() {
+        return quest != null && (expires == null || !clock.instant().isAfter(expires));
     }
 
     void sidebar(Optional<SlayerTracker.Quest> current) {
@@ -171,57 +229,193 @@ final class SlayerRng {
     }
 
     private void menu(Menu menu) {
-        var title = TITLE.compiled().matcher(menu.title());
+        String type = type(menu.title());
+        boolean read = false;
+        if (type == null || !page(menu, type)) {
+            boolean known = false;
+            for (MenuItem item : menu.items()) {
+                String button = type(item.name());
+                if (button != null && (type == null || type.equals(button))) {
+                    known |= button(button, item);
+                    read = true;
+                }
+            }
+            // A search can leave the selected drop out, but the meter on the same page still names it.
+            if (type != null && read && !known && offers(menu)) {
+                unselected(type);
+            }
+        }
+        // Maddox's menu shows other bosses' meters too: only the meter's own menu brings its rows up.
+        if (type != null && (meter(type).goal() > 0 || none.getOrDefault(type, false))) {
+            show(type);
+        } else if (read && displayed != null) {
+            publish(meter(displayed));
+        }
+    }
+
+    /** The slayer type of a "Revenant Horror RNG Meter" title or button; null for anything else. */
+    private static String type(String text) {
+        if (!text.contains("RNG Meter")) {
+            return null;
+        }
+        var title = TITLE.compiled().matcher(text.strip());
         if (!title.matches()) {
-            return;
+            return null;
         }
         String name = SlayerLevels.canonical(title.group("boss"));
         String type = TYPES.getOrDefault(name, name.toLowerCase(Locale.ROOT).replace(" slayer", ""));
-        if (!TYPES.containsValue(type)) {
+        return TYPES.containsValue(type) ? type : null;
+    }
+
+    private static boolean offers(Menu menu) {
+        return menu.items().stream().flatMap(item -> item.lore().stream()).map(String::strip)
+                .anyMatch(SELECTABLE.compiled().asMatchPredicate());
+    }
+
+    /** The button to the meter: its lore names the selected drop, or says that there is none. False when it does neither. */
+    private boolean button(String type, MenuItem item) {
+        List<String> lore = item.lore().stream().map(String::strip).toList();
+        int chosen = 0;
+        while (chosen < lore.size() && !CHOSEN.compiled().matcher(lore.get(chosen)).matches()) {
+            chosen++;
+        }
+        if (chosen == lore.size()) {
+            // Without a "Selected Drop" part the selection is unknown, not empty: only words prove that.
+            if (lore.stream().anyMatch(NONE.compiled().asMatchPredicate())) {
+                unselected(type);
+                return true;
+            }
+            return false;
+        }
+        String name = chosen + 1 < lore.size() ? lore.get(chosen + 1) : "";
+        if (NOTHING.compiled().matcher(name).matches()) {
+            unselected(type);
+            return true;
+        }
+        Matcher progress = progress(lore.subList(chosen, lore.size()));
+        if (progress != null && !name.isEmpty()) {
+            select(type, name, "", progress);
+        }
+        // A name we cannot read the progress of is still a drop.
+        return !name.isEmpty();
+    }
+
+    /** The stored XP and the goal: in one line, or under the "Progress" line of the selected drop. */
+    private static Matcher progress(List<String> lore) {
+        boolean filled = false;
+        for (String line : lore) {
+            String text = line.strip();
+            Matcher progress = (filled ? SlayerLevelMenus.BAR : PROGRESS).compiled().matcher(text);
+            if (progress.matches()) {
+                return progress;
+            }
+            filled = FILLED.compiled().matcher(text).matches();
+        }
+        return null;
+    }
+
+    private boolean select(String type, String name, String id, Matcher progress) {
+        long goal = number(progress.group("goal"));
+        if (goal <= 0) {
+            return false;
+        }
+        RngMeter old = meter(type);
+        String known = id.isEmpty() && old.drop().equals(name) ? old.itemId() : id;
+        observed.add(type);
+        store(type, old.select(name, known, number(progress.group("xp")), goal));
+        selection(type, false);
+        return true;
+    }
+
+    private void unselected(String type) {
+        store(type, meter(type).unselected());
+        selection(type, true);
+    }
+
+    /** Remembers whether a drop is selected. A new selection also lets the next empty one be said at once. */
+    private void selection(String type, boolean empty) {
+        none.put(type, empty);
+        if (!empty) {
+            told.remove(type);
+        }
+        if (values.get(SkyblockValues.PROFILE_ID).isPresent()) {
+            Tracker tracker = tracker(type);
+            if (empty) {
+                tracker.setLabel(NONE_LABEL, "1");
+            } else {
+                tracker.removeLabel(NONE_LABEL);
+                tracker.removeLabel(TOLD_LABEL);
+            }
+        }
+    }
+
+    /** After a boss filled a meter without a target. Silent while we only do not know the selection. */
+    private void remind(String type) {
+        boolean saved = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        boolean empty = none.containsKey(type) ? none.get(type)
+                : saved && tracker(type).label(NONE_LABEL).isPresent();
+        if (!empty || !settings.get(SlayerTracker.RNG_EMPTY)) {
             return;
         }
+        long now = clock.millis();
+        Long last = told.get(type);
+        if (last == null && saved) {
+            last = tracker(type).label(TOLD_LABEL).filter(text -> text.matches("\\d{1,18}")).map(Long::valueOf).orElse(null);
+        }
+        if (last != null && Math.abs(now - last) < REPEAT_MILLIS) {
+            return;
+        }
+        told.put(type, now);
+        if (saved) {
+            tracker(type).setLabel(TOLD_LABEL, Long.toString(now));
+        }
+        triggers.fire(Id.of("slayer.rng.empty"), Map.of("type", type));
+        alerts.line("No RNG drop selected · " + type.substring(0, 1).toUpperCase(Locale.ROOT) + type.substring(1), 4);
+    }
+
+    /** Reads the meter's own menu; false when it shows neither a selected drop nor that there is none. */
+    private boolean page(Menu menu, String type) {
         for (MenuItem item : menu.items()) {
             if (item.lore().stream().map(String::strip).noneMatch(SELECTED.compiled().asMatchPredicate())) {
                 continue;
             }
-            boolean filled = false;
-            for (String line : item.lore()) {
-                String text = line.strip();
-                var progress = (filled ? SlayerLevelMenus.BAR : PROGRESS).compiled().matcher(text);
-                filled = FILLED.compiled().matcher(text).matches();
-                if (progress.matches() && number(progress.group("goal")) > 0 && !item.name().isBlank()) {
-                    update(type, meter(type).select(item.name(), item.skyblockId().orElse(""),
-                            number(progress.group("xp")), number(progress.group("goal"))));
-                    return;
-                }
-            }
-            return;
+            Matcher progress = progress(item.lore());
+            return progress != null && !item.name().isBlank()
+                    && select(type, item.name(), item.skyblockId().orElse(""), progress);
         }
         // An empty or partially loaded menu alone never invalidates the saved selection.
         if (menu.items().stream().flatMap(i -> i.lore().stream()).map(String::strip)
                 .anyMatch(NONE.compiled().asMatchPredicate())) {
-            update(type, RngMeter.EMPTY);
+            unselected(type);
+            return true;
         }
+        return false;
+    }
+
+    private Tracker tracker(String type) {
+        return trackers.tracker(Id.of("rng.slayer." + type));
     }
 
     private RngMeter meter(String type) {
         return meters.computeIfAbsent(type, key -> values.get(SkyblockValues.PROFILE_ID).isPresent()
-                ? RngMeter.load(trackers.tracker(Id.of("rng.slayer." + key))) : RngMeter.EMPTY);
+                ? RngMeter.load(tracker(key)) : RngMeter.EMPTY);
     }
 
-    private void update(String type, RngMeter next) {
+    private void store(String type, RngMeter next) {
         RngMeter old = meter(type);
-        if (next == RngMeter.EMPTY) {
-            observed.remove(type);
-        } else {
-            observed.add(type);
-        }
         meters.put(type, next);
         if (values.get(SkyblockValues.PROFILE_ID).isPresent() && !old.equals(next)) {
-            next.save(trackers.tracker(Id.of("rng.slayer." + type)));
+            next.save(tracker(type));
         }
+    }
+
+    private void show(String type) {
         displayed = type;
-        publish(next);
+        publish(meter(type));
+    }
+
+    /** Only a boss crosses a line: progress read in a menu is already in front of the player. */
+    private void crossed(String type, RngMeter old, RngMeter next) {
         double before = next.drop().equals(old.drop()) && next.goal() == old.goal() ? old.percent() : 0;
         boolean full = next.percent() >= 100;
         if (full ? before < 100 : next.percent() >= 90 && before < 90) {
@@ -269,9 +463,9 @@ final class SlayerRng {
 
     static void rows(List<Element> rows, ValueReader values, long rate) {
         values.get(PERCENT).ifPresent(p -> {
-            rows.add(Ui.row("RNG meter", values.get(DROP).orElse("")));
-            rows.add(Ui.row("Meter " + values.get(XP).orElse("XP"), String.format(Locale.ROOT, "%.1f%%", Math.floor(p * 10) / 10)));
+            rows.add(Ui.row("RNG meter", String.format(Locale.ROOT, "%.1f%%", Math.floor(p * 10) / 10)));
             rows.add(Ui.meter((float) (p / 100)));
+            values.get(DROP).ifPresent(drop -> rows.add(Ui.row("Meter drop", drop)));
             values.get(LEFT).ifPresent(n -> rows.add(Ui.row("Full in", estimate(n, rate))));
         });
     }

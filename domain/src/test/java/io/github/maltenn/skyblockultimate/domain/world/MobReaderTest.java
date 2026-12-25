@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Set;
@@ -391,5 +392,40 @@ class MobReaderTest {
         assertEquals(OptionalLong.of(1_500), MobReader.number("1.5k"));
         assertEquals(OptionalLong.of(2_000_000_000), MobReader.number("2B"));
         assertEquals(OptionalLong.empty(), MobReader.number(null));
+    }
+
+    /** What is kept of the last read never shows: a new reader sees the same mobs. */
+    @Test
+    void keepingTheLastReadChangesNothing() {
+        String[] texts = {"[Lv15] Zombie 100/100❤", "[Lv15] Zombie 40/100❤", "☠ Voidgloom Seraph 15M❤", "Spawned by: Me",
+                "Spawned by: Other", "﴾ Storm ﴿", "-10 pts", "Throwpo's Green Jerry", "Keeper of Gold", " ", "just text",
+                "[Lv1] Yeti 1.5M/2M❤ "};
+        var catalog = new PatternCatalog();
+        MobReader.register(catalog);
+        var kept = new MobReader(catalog);
+        var random = new java.util.Random(11);
+        List<SeenEntity> rows = new java.util.ArrayList<>();
+        for (int step = 0; step < 4_000; step++) {
+            for (int change = random.nextInt(4); change > 0; change--) {
+                int slot = random.nextInt(24);
+                rows.removeIf(e -> e.id() == slot);
+                if (random.nextInt(4) > 0) {
+                    double x = slot % 6 * 2 + random.nextInt(2) * .1;
+                    boolean body = slot < 8;
+                    rows.add(random.nextInt(rows.size() + 1), body
+                            ? new SeenEntity(slot, random.nextInt(5) == 0 ? SeenEntity.PLAYER : SeenEntity.MOB, null, x, 64, 0,
+                                    .6 + random.nextInt(2), 2)
+                            : tag(slot, texts[random.nextInt(texts.length)], x, 65.8 + random.nextInt(4) * .3, 0));
+                }
+            }
+            var seen = new Facts.Entities(step / 500 % 2 == 0 ? "Me" : "Other", 3, 64, step % 3, List.copyOf(rows));
+            assertEquals(new MobReader(catalog).read(seen), kept.read(seen), "step " + step);
+        }
+        var same = new Facts.Entities("Me", 3, 64, 0, List.copyOf(rows));
+        var before = kept.read(same);
+        var after = kept.read(same);
+        for (int i = 0; i < before.size(); i++) {
+            org.junit.jupiter.api.Assertions.assertSame(before.get(i), after.get(i));
+        }
     }
 }

@@ -8,6 +8,15 @@ import java.util.List;
 
 record SafeSpots(List<Spot> spots, int skipped) {
     record Spot(Vec3 block, String label, String tier, boolean uncertain, boolean stand) {
+        /** The spot whose crate is thrown from here, or null. */
+        CrateSpot crate() {
+            return stand ? CrateSpot.parse(label) : null;
+        }
+
+        String text() {
+            return (crate() == null ? label : "Throw · " + label) + (uncertain ? " (maybe)" : "");
+        }
+
         Spot(Vec3 block, String label, String tier, boolean uncertain) {
             this(block, label, tier, uncertain, false);
         }
@@ -35,6 +44,9 @@ record SafeSpots(List<Spot> spots, int skipped) {
         }
         return List.copyOf(result);
     }
+
+    /** Read once: every island change makes the feature again. */
+    static final SafeSpots BUNDLED = bundled();
 
     static SafeSpots bundled() {
         try (var in = SafeSpots.class.getResourceAsStream("/data/combat/kuudra_spots.csv")) {

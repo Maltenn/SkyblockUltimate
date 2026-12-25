@@ -117,8 +117,8 @@ class SpraysTest {
         assertEquals(3600L, values.get(Sprays.REPELLENT_LEFT).orElseThrow());
         tab("None", "Max (59m)");
         String overview = plain(GardenHud.content(values));
-        assertTrue(overview.contains("Plot 6  Compost 30m"), overview);
-        assertTrue(overview.contains("Plot 7  Plant Matter 30m"), overview);
+        assertTrue(overview.contains("Plot 6 · Compost 30m"), overview);
+        assertTrue(overview.contains("Plot 7 · Plant Matter 30m"), overview);
         plot("7");
         assertEquals("Plant Matter", values.get(Sprays.SPRAY_MATERIAL).orElseThrow());
         tab("None", "Max (12s)");

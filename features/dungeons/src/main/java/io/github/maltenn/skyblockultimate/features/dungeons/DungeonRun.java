@@ -131,6 +131,7 @@ public final class DungeonRun implements Feature {
         ValuePublisher<String> stage = context.own(values.publish(DungeonCard.STAGE));
         ValuePublisher<Boolean> blood = context.own(values.publish(DungeonCard.BLOOD_DONE));
         ValuePublisher<Boolean> host = context.own(values.publish(DungeonCard.HOST));
+        Hud hud = context.service(Hud.class);
         ChatPatterns chat = context.service(ChatPatterns.class);
         var tabScore = new TabScore();
         context.own(chat.on(context.featureId(), DungeonCallouts.BLOOD_DONE, m -> {
@@ -162,7 +163,7 @@ public final class DungeonRun implements Feature {
                     + (ezpz() ? DungeonScore.EZPZ : 0);
             tabScore.read(state.tabList());
             var cleared = DungeonText.percent(side, DungeonText.CLEARED);
-            if (now > 0) {
+            if (now > 0 && hud.switchedOn(context.featureId())) {
                 host.set(true);
             } else {
                 host.clear();
@@ -199,7 +200,7 @@ public final class DungeonRun implements Feature {
                 progress.sAlerted = true;
                 triggers.fire(Id.of("dungeon.score_reached"), Map.of("score", 270L));
                 if (settings.get(S_ALERT) && total < 300) {
-                    alerts.line("Score 270: S reached", 4);
+                    alerts.line("270 score · S reached", 4);
                 }
             }
             if (total >= 300 && !progress.sPlusAlerted) {
@@ -214,11 +215,13 @@ public final class DungeonRun implements Feature {
         context.scheduler().every(10, read);
         read.run();
 
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.score")
+        context.own(hud.add(HudWidget.builder("dungeons.score")
                 .name("hud.dungeons.score")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(DungeonRun::content)
+                // All run long, then the summary until you leave (Marc, round 13). Its parts have no card of their own meanwhile.
+                .happening(v -> v.get(DungeonCard.HOST).orElse(false) || v.get(RunSummary.KEY).isPresent())
                 .activity(SCORE, SECRETS_NEEDED, CRYPTS, DEATHS, PUZZLES, Croesus.UNCLAIMED,
                         DungeonSpecial.MIMIC_STATE, DungeonSpecial.PRINCE_KILLED, DungeonSpecial.BAT_KILLED,
                         DungeonSpecial.BONUS_POINTS, DungeonSpecial.MISSING, ThreeWeirdos.STATE, ThreeWeirdos.CHEST,
@@ -311,6 +314,10 @@ public final class DungeonRun implements Feature {
                 complete ? Tone.SUCCESS : warning ? Tone.WARNING : Tone.NEUTRAL);
     }
 
+    private static String capital(String word) {
+        return word.isEmpty() ? word : Character.toUpperCase(word.charAt(0)) + word.substring(1).replace('_', ' ');
+    }
+
     private static Element blazeRow(ValueReader values, String state) {
         return switch (state) {
             case "failed" -> Ui.row("Blaze", "Failed", Tone.DANGER);
@@ -366,7 +373,7 @@ public final class DungeonRun implements Feature {
             core.add(facts);
         }
         List<Element> now = new ArrayList<>(DungeonCard.now(values));
-        values.get(TicTacToe.MOVE).ifPresent(move -> now.add(Ui.row("Tic Tac Toe", move.replace('_', ' '))));
+        values.get(TicTacToe.MOVE).ifPresent(move -> now.add(Ui.row("Tic Tac Toe", capital(move))));
         values.get(BlazeOrder.STATE).filter(s -> values.get(BlazeOrder.SHOW).orElse(true) && !s.equals("done"))
                 .ifPresent(s -> now.add(blazeRow(values, s)));
         if (values.get(ThreeWeirdos.SHOW).orElse(true)) {

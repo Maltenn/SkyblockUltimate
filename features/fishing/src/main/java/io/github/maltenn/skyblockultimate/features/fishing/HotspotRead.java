@@ -42,7 +42,7 @@ final class HotspotRead {
 
     static final class Spot {
         final int id;
-        final HotspotRing ring = new HotspotRing();
+        HotspotRing ring = new HotspotRing();
         Vec3 position;
         Bonus bonus = Bonus.UNKNOWN;
         boolean pendingSpawn;
@@ -90,6 +90,8 @@ final class HotspotRead {
     private final Set<Integer> announcedGone = new HashSet<>();
     private final List<NameTag> candidates = new ArrayList<>();
     private boolean baseline = true;
+    /** The pink this server draws its rings with, -1 while only other dust came. */
+    private int dust = -1;
 
     boolean goneOnce(Spot spot) {
         return gone.contains(spot) && announcedGone.add(spot.id);
@@ -139,6 +141,23 @@ final class HotspotRead {
         boolean initial = baseline;
         baseline = false;
         return initial;
+    }
+
+    /** RGB of the rings' own dust, -1 while unknown. */
+    int dust() { return dust; }
+
+    /**
+     * Pink dust is the ring's. Another colour is somebody's pet or armor, but counts for as long as no pink came:
+     * should the server change the colour, the rings are still read.
+     */
+    void particle(Vec3 p, int cap, int color) {
+        if (HotspotRing.pink(color)) {
+            if (dust < 0) {
+                dust = color;
+                for (var spot : live) spot.ring = new HotspotRing();
+            }
+        } else if (dust >= 0 && color >= 0) return;
+        particle(p, cap);
     }
 
     void particle(Vec3 p, int cap) {

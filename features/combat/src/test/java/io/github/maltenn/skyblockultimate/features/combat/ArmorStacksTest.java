@@ -72,7 +72,7 @@ class ArmorStacksTest {
                 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of()));
         bar("7ᝐ");
         assertTrue(values.get(StackCard.CARD).orElseThrow().set().fromLore());
-        assertTrue(StackCard.content(values).toString().contains("7/10 · -1 in 4.0s"));
+        assertTrue(StackCard.content(values).toString().contains("7/10 stacks"));
         bar("10ᝐ");
         bar("10ᝐ");
         assertEquals(List.of(Map.of("set", "Dominus", "max", 10L)), full);
@@ -108,7 +108,7 @@ class ArmorStacksTest {
         assertEquals(Element.EMPTY, StackCard.content(values));
         bar("3⁑");
         assertEquals("Hydra Strike", values.get(STACKS_SET).orElseThrow());
-        assertTrue(StackCard.content(values).toString().contains("3/~10 · -1 in ~4.0s"), "not read from the armor");
+        assertTrue(StackCard.content(values).toString().contains("~Hydra Strike"), "not read from the armor");
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
         game.ticks(4);
         assertTrue(values.get(STACKS).isEmpty());

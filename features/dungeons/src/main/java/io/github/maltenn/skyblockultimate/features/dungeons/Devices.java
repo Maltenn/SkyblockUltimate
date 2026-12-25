@@ -35,8 +35,7 @@ public final class Devices implements Feature {
 
     record Card(String title, String count, String hint, String label, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header(title, Ui.value(count, Tone.NEUTRAL)),
-                    List.of(Ui.hint(hint), Ui.chip(label, tone)));
+            return DungeonCard.step(title, count, tone == Tone.SUCCESS ? label : hint, tone);
         }
     }
 

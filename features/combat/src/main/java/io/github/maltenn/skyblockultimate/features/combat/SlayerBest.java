@@ -45,12 +45,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 
 @RegisterFeature(id = "combat.slayer_best")
 public final class SlayerBest implements Feature {
     private static final String PREFIX = "combat.slayer_best.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> EVERY_KILL = Setting.toggle(PREFIX + "every_kill", false);
+    public static final Setting<Boolean> EVERY_KILL = Setting.toggle(PREFIX + "every_kill", true);
     public static final Setting<Boolean> ANNOUNCE = Setting.toggle(PREFIX + "announce", true);
     public static final Setting<Boolean> ANNOUNCE_FIRST = Setting.toggle(PREFIX + "announce_first", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(ANNOUNCE);
@@ -69,6 +70,9 @@ public final class SlayerBest implements Feature {
     private static final ValueKey<Boolean> RECENT = ValueKey.of("combat.slayer_best_recent", Boolean.class);
     private static final Setting<Boolean> HEADS = Setting.toggle("combat.void_heads.enabled", true);
 
+    /** When the running quest was started, 0 when that was not seen. */
+    private static final WarpMemory<AtomicLong> STARTED = new WarpMemory<>(AtomicLong::new, WarpMemory.TRANSFER_MILLIS);
+    private AtomicLong quest;
     private final FightClock clock = new FightClock();
     private FightRecords book;
     private InstantSource source;
@@ -100,6 +104,7 @@ public final class SlayerBest implements Feature {
         scheduler = context.scheduler();
         book = new FightRecords(context.service(Trackers.class).tracker(Id.of("slayer_best")));
         values = context.service(Values.class);
+        quest = STARTED.open(context, fresh -> quest = fresh);
         seconds = context.own(values.publish(FIGHT_SECONDS));
         best = context.own(values.publish(FIGHT_BEST));
         last = context.own(values.publish(FIGHT_LAST));
@@ -120,8 +125,12 @@ public final class SlayerBest implements Feature {
         });
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SlayerTracker.SLAIN, m -> slain(source.millis())));
-        context.own(chat.on(context.featureId(), SlayerTracker.FAILED, m -> cancel()));
+        context.own(chat.on(context.featureId(), SlayerTracker.FAILED, m -> {
+            quest.set(0);
+            cancel();
+        }));
         context.own(chat.on(context.featureId(), SlayerTracker.STARTED, m -> {
+            quest.set(source.millis());
             if (running) cancel();
         }));
         context.on(ProfileChanged.class, e -> profile(values.get(SkyblockValues.PROFILE_ID).isEmpty()));
@@ -245,6 +254,7 @@ public final class SlayerBest implements Feature {
     }
 
     private void slain(long now) {
+        long began = quest.getAndSet(0);
         Optional<Fight> result = clock.slain(now);
         update(now);
         if (result.isEmpty()) return;
@@ -268,19 +278,26 @@ public final class SlayerBest implements Feature {
         if (hideResult != null) hideResult.close();
         recent.set(true);
         hideResult = scheduler.after(HudWidget.IDLE_SECONDS * 20, recent::clear);
-        announce(fight, outcome);
+        announce(fight, outcome, began > 0 ? " · quest " + whole(now - began) : "");
         triggers.fire(Id.of("slayer.fight_ended"), Map.of("boss", tier.line().boss, "tier", tier.number(),
                 "seconds", elapsed, "clean", complete, "best", previous, "record", improved));
         if (improved) triggers.fire(Id.of("slayer.fight_record"), Map.of("boss", tier.line().boss,
                 "tier", tier.number(), "seconds", elapsed, "previous", previous));
     }
 
-    private void announce(Fight fight, Outcome outcome) {
+    private static String whole(long millis) {
+        long seconds = millis / 1000;
+        return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+    }
+
+    /** @param total the time of the whole quest, ready to add to a line, or empty */
+    private void announce(Fight fight, Outcome outcome, String total) {
         String duration = time(fight.millis());
         String name = fight.tier().line().boss + " " + fight.tier().roman() + " " + duration;
         switch (outcome.kind()) {
             case FIRST -> {
                 if (settings.get(ANNOUNCE_FIRST)) alerts.chat(name + ", first fight");
+                else if (settings.get(EVERY_KILL)) alerts.line("Fight " + duration + total, 3);
             }
             case RECORD -> {
                 if (!settings.get(ANNOUNCE)) return;
@@ -292,11 +309,11 @@ public final class SlayerBest implements Feature {
             }
             case SLOWER -> {
                 if (settings.get(EVERY_KILL)) alerts.line("Fight " + duration + " · best "
-                        + time(outcome.previous().orElseThrow().millis()) + " (+" + time(outcome.gap()) + ")", 3);
+                        + time(outcome.previous().orElseThrow().millis()) + " (+" + time(outcome.gap()) + ")" + total, 3);
             }
             case PARTIAL -> {
-                if (settings.get(EVERY_KILL)) alerts.line("Fight ~" + Math.round(fight.millis() / 1000.0)
-                        + "s · start not seen", 3);
+                if (settings.get(EVERY_KILL) && fight.millis() >= 1000) alerts.line("Fight ~" + Math.round(fight.millis() / 1000.0)
+                        + "s · start not seen" + total, 3);
             }
         }
     }
@@ -327,9 +344,9 @@ public final class SlayerBest implements Feature {
             Tone tone = settings.get(PACE) && elapsed > target.orElse(Double.MAX_VALUE)
                     ? Tone.WARNING : Tone.NEUTRAL;
             long whole = (long) elapsed;
-            String text = String.format(Locale.ROOT, "%d:%02d", whole / 60, whole % 60);
+            String text = whole < 60 ? whole + "s" : String.format(Locale.ROOT, "%d:%02d", whole / 60, whole % 60);
             rows.add(Ui.row("Fight time", text + target.map(b -> " · best " + time(Math.round(b * 1000))).orElse(""), tone));
-            target.ifPresent(b -> rows.add(Ui.meter(b == 0 ? 1 : (float) Math.min(1, elapsed / b), tone)));
+            target.ifPresent(b -> rows.add(HealthLabel.meter(b == 0 ? 1 : Math.min(1, elapsed / b), tone)));
             if (!reader.get(FIGHT_CLEAN).orElse(false)) rows.add(Ui.hint("Start of the fight not seen"));
         } else {
             if (result.isEmpty()) return Element.EMPTY;

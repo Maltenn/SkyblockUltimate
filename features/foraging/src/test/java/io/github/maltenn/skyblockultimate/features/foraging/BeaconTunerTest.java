@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -195,11 +197,34 @@ class BeaconTunerTest {
     void rowsDistinguishDoneStepsDirectionsAndMissing() {
         assertEquals(Ui.row("Colour", "Red · done", Tone.SUCCESS),
                 new BeaconTuner.Dial("Colour", 1, "Red", 0, "").row());
-        assertEquals(Ui.row("Speed", "4 · 2 forward", Tone.INFO),
+        assertEquals(Ui.row("Speed", "4 · 2 forward"),
                 new BeaconTuner.Dial("Speed", 2, "4", 2, "").row());
-        assertEquals(Ui.row("Speed", "faster", Tone.WARNING),
+        assertEquals(Ui.row("Speed", "faster"),
                 new BeaconTuner.Dial("Speed", 2, "?", null, "faster").row());
-        assertEquals(Ui.row("Pitch", "?", Tone.NEUTRAL),
+        assertEquals(Ui.row("Pitch", "Listening"),
                 new BeaconTuner.Dial("Pitch", 3, "?", null, "").row());
+    }
+
+    @Test
+    void aClickOnAMatchedButtonIsStoppedOnce() {
+        game.services().setSounds(new Sounds() {
+            @Override public boolean available() { return true; }
+            @Override public Subscription watch(Set<String> ids) { return () -> {}; }
+        });
+        open();
+        var button = game.kernel().services().get(SkyblockState.class).menu().orElseThrow().item(18).orElseThrow();
+        var item = ItemReader.read(Map.of("id", "BUTTON"), button.name(), List.of(), 1).orElseThrow();
+        var guard = game.services().itemGuard();
+        assertTrue(guard.check(item, ItemGuard.Action.MENU).isEmpty(), "still to turn");
+        play();
+        change(4, 13, "Light Blue");
+        game.kernel().services().get(Settings.class).set(BeaconTuner.STOP_DONE, false);
+        assertTrue(guard.check(item, ItemGuard.Action.MENU).isEmpty());
+        game.kernel().services().get(Settings.class).set(BeaconTuner.STOP_DONE, true);
+        assertEquals(Optional.of("already right"), guard.check(item, ItemGuard.Action.MENU));
+        assertTrue(guard.check(item, ItemGuard.Action.MENU).isEmpty(), "the second click passes");
+        game.accept(new Facts.MenuClosed(1));
+        now = now.plusSeconds(10);
+        assertTrue(guard.check(item, ItemGuard.Action.MENU).isEmpty());
     }
 }

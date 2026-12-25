@@ -205,4 +205,13 @@ class SummonsTest {
         return game.services().worldShapes().shapes().stream().anyMatch(s ->
                 s instanceof Shape.Label label && label.text().equals(text));
     }
+
+    @Test
+    void tagsHideWhenAsked() {
+        read(tank(100));
+        var tag = new Tag(1, "Me's Tank Zombie 100/100❤", List.of(new Span("Me's Tank Zombie 100/100❤", 4, false)));
+        settings.set(HIDE_TAGS, true);
+        read(tank(100));
+        assertTrue(game.services().nameTagText().edit(tag).orElseThrow().hidden());
+    }
 }

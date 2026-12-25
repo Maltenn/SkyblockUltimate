@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -28,6 +29,7 @@ import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -286,17 +288,18 @@ public final class TotemOfCorruption implements Feature {
         inRange.set(inside);
         count.set(live);
 
-        String time = timer.timed() ? (left >= 60 ? left / 60 + "m " : "") + left % 60 + "s" : "unknown";
+        String time = timer.timed() ? SkyblockCalendar.countdown(Duration.ofSeconds(left)) : "";
         String who = timer.own() ? "" : timer.owner();
-        Tone tone = !timer.own() ? Tone.NEUTRAL : !inside ? Tone.DANGER
-                : timer.timed() && left <= settings.get(WARN_SECONDS) ? Tone.WARNING : Tone.ACCENT;
+        Tone tone = !timer.own() ? Tone.NEUTRAL : !inside ? Tone.WARNING
+                : timer.timed() && left <= settings.get(WARN_SECONDS) ? Tone.WARNING : Tone.NEUTRAL;
         if (settings.get(HUD)) {
             card.set(new Card(time, timer.fraction(now), tone, who, inside, rounded, caught, live - 1));
         } else card.clear();
 
         boolean ring = settings.get(RING), label = settings.get(LABEL);
         if (state.visible && blocks <= TAG_RANGE && (ring || label)) {
-            String text = !label ? "" : (who.isEmpty() ? "" : who + " · ") + (timer.timed() ? time : "time unknown");
+            String text = !label ? "" : time.isEmpty() ? who.isEmpty() ? "Totem" : who
+                    : who.isEmpty() ? time : who + " · " + time;
             draw(new Drawing(seen.id(), seen.position(), seen.bottom(), seen.top(),
                     ring ? radius() : 0, text, settings.get(RING_COLOR)));
         } else draw(null);
@@ -343,21 +346,19 @@ public final class TotemOfCorruption implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
-                .preview(CARD, new Card("1m 42s", .68f, Tone.ACCENT, "", true, 8, 4L, 2)).build();
+                .preview(CARD, new Card("1m 42s", .68f, Tone.NEUTRAL, "", true, 8, 4L, 2)).build();
     }
 
     record Card(String time, float fraction, Tone tone, String owner, boolean inside, long distance,
                 Long caught, long others) {
         Element render() {
             List<Element> rows = new ArrayList<>();
-            // Confirmed in the cached Hypixel skyblock_items.json.
-            rows.add(Ui.itemRow("TOTEM_OF_CORRUPTION", "Time left", Span.of(time, tone.text())));
             if (fraction >= 0) rows.add(Ui.meter(fraction, tone));
             if (!owner.isEmpty()) rows.add(Ui.row("Owner", owner, Tone.NEUTRAL));
             rows.add(Ui.row(inside ? "In range" : "Out of range", distance + " m away", tone));
-            if (caught != null) rows.add(Ui.hint("Caught here: " + caught));
-            if (others > 0) rows.add(Ui.hint(others + " more nearby"));
-            return Ui.card("Totem", rows.toArray(Element[]::new));
+            if (caught != null) rows.add(Ui.row("Caught here", caught.toString()));
+            if (others > 0) rows.add(Ui.row("Other totems", others + " nearby"));
+            return Ui.card(time.isEmpty() ? Ui.header("Totem") : Ui.header("Totem", Ui.value(time + " left", tone)), rows);
         }
     }
 }

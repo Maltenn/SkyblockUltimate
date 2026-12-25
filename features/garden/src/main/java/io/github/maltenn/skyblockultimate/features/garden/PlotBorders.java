@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -52,6 +53,7 @@ public final class PlotBorders implements Feature {
     private static final int FLOOR_Y = 66; // Unverified until a position recording.
     private static final String PREFIX = "garden.plots.";
     public static final Setting<String> BORDERS = Setting.choice(PREFIX + "borders", "off", "edge", "current", "all", "off");
+    public static final Setting<Boolean> SPRAYONATOR = Setting.toggle(PREFIX + "sprayonator", true);
     public static final Setting<Long> EDGE_BLOCKS = Setting.wholeNumber(PREFIX + "edge_blocks", 6, 1, 48);
     public static final Setting<Long> HEIGHT = Setting.wholeNumber(PREFIX + "height", 12, 2, 40);
     public static final Setting<String> LABELS = Setting.choice(PREFIX + "labels", "off", "off", "current", "nearby", "all");
@@ -71,6 +73,7 @@ public final class PlotBorders implements Feature {
     private ValuePublisher<String> name, preset, side, across;
     private ValuePublisher<PlotBook.Plots> plots;
     private boolean[] pressed;
+    private boolean spraying;
     private ValuePublisher<Long> number, edge, unlocked;
     private PlotBook book;
     private View view;
@@ -110,9 +113,17 @@ public final class PlotBorders implements Feature {
             configure(settings);
             alerts.line("Plot borders: " + label(view.borders()), 1.5);
         });
+        // It can be in hand on arrival already.
+        spraying = sprays(values.get(SkyblockValues.HELD_ITEM));
+        ctx.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
+            boolean holding = sprays(item);
+            if (holding == spraying) return;
+            spraying = holding;
+            configure(settings);
+        }));
         configure(settings);
         ctx.own(settings.onChange(BORDERS, ignored -> pressed[0] = false)); // a new choice counts as chosen
-        for (Setting<?> setting : List.of(BORDERS, EDGE_BLOCKS, HEIGHT, LABELS, DETAILS, NEIGHBOUR,
+        for (Setting<?> setting : List.of(BORDERS, SPRAYONATOR, EDGE_BLOCKS, HEIGHT, LABELS, DETAILS, NEIGHBOUR,
                 BUILD_LIMIT, THROUGH, COLOR, EDGE_COLOR, LOCKED_COLOR)) {
             ctx.own(settings.onChange(setting, ignored -> configure(settings)));
         }
@@ -135,8 +146,15 @@ public final class PlotBorders implements Feature {
         ctx.scheduler().every(4, this::sample);
     }
 
+    private static boolean sprays(Optional<SkyblockItem> held) {
+        return held.filter(item -> SprayTable.isSprayonator(item.id())).isPresent();
+    }
+
     private void configure(Settings s) {
-        view = new View(borders(s.get(BORDERS), pressed[0]), s.get(EDGE_BLOCKS), s.get(HEIGHT), s.get(LABELS),
+        String borders = borders(s.get(BORDERS), pressed[0]);
+        // A spray covers the whole plot you stand in, so that is what the tool shows.
+        if (spraying && s.get(SPRAYONATOR) && !borders.equals("all")) borders = "current";
+        view = new View(borders, s.get(EDGE_BLOCKS), s.get(HEIGHT), s.get(LABELS),
                 s.get(DETAILS), s.get(NEIGHBOUR), s.get(THROUGH), ColorCode.of(s.get(COLOR), COLOR),
                 ColorCode.of(s.get(EDGE_COLOR), EDGE_COLOR), ColorCode.of(s.get(LOCKED_COLOR), LOCKED_COLOR),
                 s.get(BUILD_LIMIT));

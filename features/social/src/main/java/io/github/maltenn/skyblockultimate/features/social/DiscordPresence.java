@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.social;
 
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -23,7 +26,7 @@ import java.util.WeakHashMap;
 @RegisterFeature(id = "social.discord", enabledByDefault = false)
 public final class DiscordPresence implements Feature {
     private static final String PREFIX = "social.discord.";
-    private static final String[] LINES = {"island", "activity", "area", "purse", "bits", "level", "custom", "none"};
+    private static final String[] LINES = {"island", "activity", "area", "held", "purse", "bits", "level", "custom", "none"};
     public static final Setting<String> DETAILS = Setting.choice(PREFIX + "details", "island", LINES);
     public static final Setting<String> STATE = Setting.choice(PREFIX + "state", "activity", LINES);
     public static final Setting<String> CUSTOM_DETAILS = Setting.text(PREFIX + "custom_details", "").onlyIf(DETAILS, "custom");
@@ -31,11 +34,16 @@ public final class DiscordPresence implements Feature {
     public static final Setting<String> PRIVACY = Setting.choice(PREFIX + "privacy", "normal",
             "normal", "no_coins", "no_location", "streamer");
     public static final Setting<String> TIMER = Setting.choice(PREFIX + "timer", "session", "session", "island", "off");
+    public static final Setting<Boolean> AWAY = Setting.toggle(PREFIX + "away", true);
     public static final Setting<String> APP_ID = Setting.text(PREFIX + "app_id", "");
     static final ValueKey<String> STATUS = ValueKey.of("social.discord_status", String.class);
     static final ValueKey<Boolean> CONNECTED = ValueKey.of("social.discord_connected", Boolean.class);
     private static final ValueKey<String> FLOOR = ValueKey.of("dungeon.floor", String.class);
     private static final ValueKey<String> BOSS = ValueKey.of("slayer.boss", String.class);
+    private static final ValueKey<String> CROP = ValueKey.of("garden.crop", String.class);
+    private static final ValueKey<Long> MILESTONE = ValueKey.of("garden.milestone.tier", Long.class);
+    private static final ValueKey<String> STACKING = ValueKey.of("items.held_stacking_enchant", String.class);
+    private static final ValueKey<Long> STACKED = ValueKey.of("items.held_stacking_count", Long.class);
 
     // A lobby can deactivate and recreate the feature. Retain only the last arrival per client.
     private record Arrival(String island, long session, long time) {}
@@ -45,6 +53,8 @@ public final class DiscordPresence implements Feature {
     private InstantSource clock;
     private RichPresence presence;
     private RichPresence.Handle handle;
+    private PlayerPosition position;
+    private AwayClock away;
     private PresenceActivity applied;
     private ValuePublisher<String> status;
     private ValuePublisher<Boolean> connected;
@@ -54,19 +64,31 @@ public final class DiscordPresence implements Feature {
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
         presence = context.service(RichPresence.class);
+        position = context.service(PlayerPosition.class);
+        away = new AwayClock(seconds());
         applied = activity();
         handle = context.own(presence.show(applied));
         status = context.own(values.publish(STATUS));
         connected = context.own(values.publish(CONNECTED));
-        for (var setting : List.of(DETAILS, STATE, CUSTOM_DETAILS, CUSTOM_STATE, PRIVACY, TIMER)) {
+        for (var setting : List.of(DETAILS, STATE, CUSTOM_DETAILS, CUSTOM_STATE, PRIVACY, TIMER, AWAY)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(settings.onChange(APP_ID, ignored -> presence.retry()));
-        for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.AREA, FLOOR, BOSS)) {
+        for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.AREA, FLOOR, BOSS,
+                CROP, MILESTONE, STACKING, STACKED, SkyblockValues.HELD_ITEM)) {
             context.own(values.observe(key, ignored -> refresh()));
         }
+        context.on(ItemUsed.class, ignored -> away.used(seconds()));
         publish();
-        context.scheduler().every(20, this::publish);
+        context.scheduler().every(20, () -> {
+            away.read(position.feet().orElse(null), position.look().orElse(null), seconds());
+            refresh();
+            publish();
+        });
+    }
+
+    private long seconds() {
+        return clock.instant().getEpochSecond();
     }
 
     private PresenceActivity activity() {
@@ -78,7 +100,11 @@ public final class DiscordPresence implements Feature {
             ARRIVALS.put(presence, arrival);
         }
         var snapshot = new PresenceText.Snapshot(island, values.get(SkyblockValues.AREA).orElse(""),
-                values.get(FLOOR).orElse(""), values.get(BOSS).orElse(""), values.get(SkyblockValues.PROFILE_MODE).orElse(""));
+                values.get(FLOOR).orElse(""), values.get(BOSS).orElse(""), values.get(SkyblockValues.PROFILE_MODE).orElse(""),
+                values.get(MILESTONE).isPresent() ? values.get(CROP).orElse("") : "",
+                values.get(STACKED).isPresent() ? values.get(STACKING).orElse("") : "",
+                values.get(SkyblockValues.HELD_ITEM).map(SkyblockItem::name).orElse(""),
+                settings.get(AWAY) ? away.minutes(seconds()) : 0);
         var options = new PresenceText.Options(settings.get(DETAILS), settings.get(STATE),
                 settings.get(CUSTOM_DETAILS), settings.get(CUSTOM_STATE), settings.get(PRIVACY), settings.get(TIMER));
         return PresenceText.build(snapshot, options, arrival.time(), session);

@@ -7,6 +7,7 @@ import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compa
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -15,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -46,14 +48,14 @@ import java.util.stream.Collectors;
 public final class NucleusProfit implements Feature {
     private static final String ID = "mining.nucleus_profit";
     public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", true);
-    public static final Setting<Long> HOVER_MIN = Setting.wholeNumber(ID + ".hover_min", 20_000, 0, 1_000_000).onlyIf(CHAT);
+    public static final Setting<Boolean> VALUABLE_ALERT = Setting.toggle(ID + ".valuable_alert", true);
+    public static final Setting<Long> VALUABLE = Setting.wholeNumber(ID + ".valuable", 1_000_000, 0, 1_000_000_000);
     public static final Setting<String> COST_PRICE = Setting.choice(ID + ".cost_price", "buy", "buy", "sell");
     public static final Setting<Boolean> JUNGLE_KEY = Setting.toggle(ID + ".jungle_key", true).more();
     public static final Setting<Boolean> GOBLIN_EGG = Setting.toggle(ID + ".goblin_egg", true).more();
     public static final Setting<String> SAPPHIRE = Setting.choice(ID + ".sapphire", "auto", "auto", "parts", "apparatus", "none").more();
     public static final Setting<Double> POWDER_COINS = Setting.number(ID + ".powder_coins", 0, 0, 1000);
-    public static final Setting<Long> VALUABLE = Setting.wholeNumber(ID + ".valuable", 1_000_000, 0, 1_000_000_000);
-    public static final Setting<Boolean> VALUABLE_ALERT = Setting.toggle(ID + ".valuable_alert", true);
+    public static final Setting<Long> HOVER_MIN = Setting.wholeNumber(ID + ".hover_min", 20_000, 0, 1_000_000).onlyIf(CHAT);
     public static final Setting<Boolean> ONLY_NUCLEUS = Setting.toggle(ID + ".only_nucleus", false).more();
 
     static final ValueKey<Long> PROFIT = ValueKey.of(ID, Long.class);
@@ -102,6 +104,7 @@ public final class NucleusProfit implements Feature {
     private ValuePublisher<String> unpriced;
     private ValuePublisher<Boolean> hidden;
     private Tracker tracker;
+    private LootLog log;
     private Prices prices;
     private Settings settings;
     private InstantSource clock;
@@ -121,6 +124,9 @@ public final class NucleusProfit implements Feature {
     @Override
     public void activate(FeatureContext context) {
         tracker = context.service(Trackers.class).tracker(Id.of("mining_nucleus_profit"));
+        log = new LootLog(tracker, "log");
+        context.own(context.service(ModCommands.class).add(context.featureId(), "nucleus",
+                new LootCommand("nucleus", "Nucleus run", log, Map.of())));
         context.own(tracker.onReset(() -> {
             finish(true); // its quote is no longer in the session, so a book found now must not replace it
             publish();
@@ -184,6 +190,8 @@ public final class NucleusProfit implements Feature {
             context.own(chat.on(context.featureId(), pattern, ignored -> timer.activity(clock.instant())));
         }
         context.own(chat.on(context.featureId(), NucleusPatterns.BUNDLE, ignored -> timer.bundle(clock.instant())));
+        context.own(chat.on(context.featureId(), NucleusProfitPatterns.BAL_SHARD, line -> bal("Bal Shard",
+                ProductNames.shard("Bal"), line.group("count") == null ? 1 : line.number("count"))));
         context.on(ItemGained.class, this::gain);
         context.scheduler().every(5, () -> {
             Instant now = clock.instant();
@@ -224,7 +232,22 @@ public final class NucleusProfit implements Feature {
         if (books == 0) finish(true);
     }
 
+    /** What Bal drops belongs to the runs, though it is in no bundle. */
+    private void bal(String name, String id, long count) {
+        long value = Math.round(CorpseLedger.price(prices, id) * count);
+        tracker.add("count." + name, count);
+        if (value > 0) tracker.add("item." + name, value);
+        else tracker.add("unpriced." + name, count);
+        tracker.add("coins", value);
+        publish();
+        triggers.fire(Id.of(ID + "_bal"), Map.of("item", name, "count", count, "value", value));
+    }
+
     private void gain(ItemGained gain) {
+        if (gain.priceKey().equals("BAL;3") || gain.priceKey().equals("BAL;4")) {
+            bal(gain.priceKey().endsWith("4") ? "Legendary Bal" : "Epic Bal", gain.priceKey(), gain.count());
+            return;
+        }
         if (pending == null) return;
         if (!clock.instant().isBefore(deadline)) {
             finish(true);
@@ -245,6 +268,8 @@ public final class NucleusProfit implements Feature {
         pending = null;
         String summary = entry.net() + (seconds > 0 ? " in " + NucleusLedger.time(seconds) : "");
         if (sameProfile) {
+            log.add("Run", entry.rewards().stream().map(r -> new CorpseLoot.Item(r.name(), r.count())).toList(),
+                    entry.profit(), !entry.partial(), entry.rewards().isEmpty() ? "" : entry.rewards().getFirst().name());
             last.set(summary);
             lastCoins.set(entry.profit());
             if (seconds > 0) {
@@ -319,7 +344,7 @@ public final class NucleusProfit implements Feature {
                 .placement(Placement.below(Id.of("mining.gem_profit"), 4)).activity(PROFIT, RUNS, WAITING)
                 .content(NucleusProfit::content).preview(PROFIT, 3_300_000L).preview(RATE, 1_900_000L)
                 .preview(RUNS, 3L).preview(PER_RUN, 1_100_000L).preview(COST, 950_000L)
-                .preview(LAST, "+1.2M · 9:42").preview(TOP, "Pickonimbus 2000 1.1M")
+                .preview(LAST, "+1.2M · 9m 42s").preview(TOP, "Pickonimbus 2000 1.1M")
                 .preview(BEST, 3_400_000L).preview(AVERAGE, 980_000L).build();
     }
 
@@ -339,8 +364,8 @@ public final class NucleusProfit implements Feature {
             values.get(COST).filter(coins -> coins != 0).ifPresent(coins -> rows.add(Ui.row("Cost", signed(-coins))));
             values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last run", s.replace(" · ", " in "))));
         }
-        if (waiting) rows.add(Ui.row("Loot bundle", "Not opened yet", Tone.WARNING));
-        values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
+        if (waiting) rows.add(Ui.row("Loot Bundle", "Not opened yet", Tone.SUCCESS));
+        values.get(TOP).ifPresent(s -> MiningTab.topRows(s, rows));
         values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best run", signed(n))));
         values.get(AVERAGE).ifPresent(n -> rows.add(Ui.row("Avg all time", amount(n, partial.profile()))));
         return Ui.card(Ui.header("Nucleus"), rows);

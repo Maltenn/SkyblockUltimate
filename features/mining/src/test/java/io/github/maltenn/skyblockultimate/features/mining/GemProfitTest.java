@@ -135,7 +135,7 @@ class GemProfitTest {
         assertEquals(true, value("partial"));
         assertTrue(rows().contains(Ui.chip("Some gems not counted", Tone.WARNING)));
         assertTrue(rows().contains(Ui.row("Ruby", "3.6k")));
-        assertTrue(rows().contains(Ui.row("Profit", Span.of("3.8k", Tone.SUCCESS.text()),
+        assertTrue(rows().contains(Ui.row("Profit", Span.of("+3.8k", Tone.SUCCESS.text()),
                 Span.of("", ThemeTokens.HUD_LABEL))));
         settings.set(GemProfit.SELL_TIER, "rough");
         assertEquals(2560L, value("profit"));
@@ -338,7 +338,7 @@ class GemProfitTest {
         advance(31);
         advance(5);
         assertTrue(values.get(GemProfit.PROFIT_LIVE).isEmpty());
-        assertTrue(rows().contains(Ui.chip("Paused", Tone.WARNING)));
+        assertTrue(rows().contains(Ui.chip("Paused", Tone.NEUTRAL)));
         // Tracker.activeTime includes the elapsed gap until its own idle cutoff.
         assertEquals(List.of(Map.of("coins_per_hour", Math.round(24 * 3600.0 / 91), "session", 24L)), pauses);
     }
@@ -398,6 +398,32 @@ class GemProfitTest {
         assertEquals(100L, value("profit"));
         game.warp("mini2", MiningTab.CRYSTAL_HOLLOWS, "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
         assertEquals("npc", value("price_source"));
+    }
+
+    @Test
+    void gemsFromAChestAreNotMined() {
+        inventory();
+        inventory(item("ROUGH_RUBY_GEM", "", 10, ""));
+        assertEquals(10L, value("rough"));
+        chat("  CHEST LOCKPICKED ");
+        chat("    \uE010 Rough Ruby Gemstone x24");
+        chat("    \uE053 Flawed Jade Gemstone x2");
+        chat("------------");
+        // One stack reaches the inventory, the other a sack. Both were given.
+        inventory(item("ROUGH_RUBY_GEM", "", 34, ""));
+        sack("+2 Flawed Jade Gemstone (Gemstone Sack)");
+        assertEquals(10L, value("rough"));
+        inventory(item("ROUGH_RUBY_GEM", "", 40, ""));
+        assertEquals(16L, value("rough"));
+        // The item can also come before the line that names it.
+        inventory(item("ROUGH_RUBY_GEM", "", 45, ""));
+        chat("  UMBER CORPSE LOOT! ");
+        chat("    \uE010 Rough Ruby Gemstone x5");
+        assertEquals(16L, value("rough"));
+        settings.set(GemProfit.LOOT_GEMS, true);
+        chat("    \uE010 Rough Ruby Gemstone x5");
+        inventory(item("ROUGH_RUBY_GEM", "", 50, ""));
+        assertEquals(21L, value("rough"));
     }
 
     @Test

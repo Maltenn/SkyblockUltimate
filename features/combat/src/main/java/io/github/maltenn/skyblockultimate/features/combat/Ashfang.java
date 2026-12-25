@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -25,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.Instant;
 import java.time.InstantSource;
@@ -47,6 +49,7 @@ public final class Ashfang implements Feature {
     public static final Setting<Boolean> ORB_LINE = Setting.toggle(ID + ".orb_line", true);
     public static final Setting<Boolean> ORB_SOUND = Setting.toggle(ID + ".orb_sound", false);
     public static final Setting<Long> ORB_WARN = Setting.wholeNumber(ID + ".orb_warn", 4, 2, 8);
+    public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle(ID + ".hide_particles", false);
     public static final Setting<Boolean> KILL_LINE = Setting.toggle(ID + ".kill_line", true).more();
     public static final Setting<String> SOUL_COLOR = Setting.color(ID + ".soul_color", "FF55FF55").onlyIf(SOULS);
     public static final Setting<String> ORB_COLOR = Setting.color(ID + ".orb_color", "FFFF5555").onlyIf(ORBS);
@@ -75,6 +78,8 @@ public final class Ashfang implements Feature {
     private PlayerPosition player;
     private WorldShapes.Handle shapes;
     private Subscription need;
+    private RenderLimits.Handle limits;
+    private Vec3 cleared;
     private AshfangFight fight;
     private AshfangScan scan;
     private AshfangScan.Frame frame = AshfangScan.Frame.EMPTY;
@@ -94,7 +99,10 @@ public final class Ashfang implements Feature {
         mobs = context.service(Mobs.class);
         player = context.service(PlayerPosition.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        limits = context.own(context.service(RenderLimits.class).apply(RenderLimits.Limits.NONE));
+        cleared = null;
         context.own(this::release);
+        context.own(settings.onChange(HIDE_PARTICLES, ignored -> particles()));
         textures();
         for (var setting : List.of(SOUL_TEXTURES, ORB_TEXTURES))
             context.own(settings.onChange(setting, ignored -> textures()));
@@ -165,6 +173,19 @@ public final class Ashfang implements Feature {
         baseline = true;
         frame = AshfangScan.Frame.EMPTY;
         shapes.set(List.of());
+        particles();
+    }
+
+    /** All of them, but only around Ashfang and only while the fight runs. */
+    private void particles() {
+        Vec3 next = need != null && fight != null && fight.active() && settings.get(HIDE_PARTICLES) && frame.boss() != null
+                ? frame.boss().position() : null;
+        // Souls are flung about for a second without Ashfang in a reading: keep the last place.
+        if (next == null && cleared != null && need != null && fight.active() && settings.get(HIDE_PARTICLES)) return;
+        if (next == null ? cleared == null : cleared != null && cleared.distanceTo(next) < 2) return;
+        cleared = next;
+        limits.set(next == null ? RenderLimits.Limits.NONE : RenderLimits.Limits.of(
+                RenderLimits.Local.particles(Set.of(new RenderLimits.Spot(next, 24, Set.of())))));
     }
 
     private void demand() {
@@ -233,6 +254,7 @@ public final class Ashfang implements Feature {
     private void publish() {
         now = clock.millis();
         if (!fight.active()) shapes.set(List.of());
+        particles();
         card = need != null && settings.get(HUD) && (fight.active() || fight.recent(now)) ? snapshot() : null;
         publishers.forEach(Runnable::run);
         if (fight.due(now) && !baseline) fire("recall", Map.of("seen", false));

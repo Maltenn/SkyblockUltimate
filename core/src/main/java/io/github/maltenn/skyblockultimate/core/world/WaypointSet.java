@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.world;
 
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,5 +20,13 @@ public final class WaypointSet {
         }
     }
 
-    public record Point(String name, int x, int y, int z, int argb) {}
+    /**
+     * @param mark how it is drawn, or null when the text does not say
+     * @param shown false for a place that was switched off where it comes from
+     */
+    public record Point(String name, int x, int y, int z, int argb, Waypoint.Mark mark, boolean shown) {
+        public Point(String name, int x, int y, int z, int argb) {
+            this(name, x, y, z, argb, null, true);
+        }
+    }
 }

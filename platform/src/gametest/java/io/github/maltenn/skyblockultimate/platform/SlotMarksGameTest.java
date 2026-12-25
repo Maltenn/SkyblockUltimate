@@ -3,10 +3,12 @@ package io.github.maltenn.skyblockultimate.platform;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.JsonOps;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -20,14 +22,17 @@ import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
+import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
+import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import java.util.List;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -39,6 +44,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -97,12 +103,14 @@ final class SlotMarksGameTest {
             superpairs();
             tiaRelays();
             fossils();
+            scrapButton();
             chestReveal();
             equipment();
             garden();
             previews();
             narrowPanels();
             shops();
+            sellEverything();
             egglocator();
             commands();
         } finally {
@@ -115,6 +123,20 @@ final class SlotMarksGameTest {
                 mod.kernel().features().refresh();
             });
         }
+    }
+
+    /** The first click on the Bazaar's sell-all button is kept while the sale holds a listed item, the second passes. */
+    private void sellEverything() {
+        var chest = new SimpleContainer(54);
+        chest.setItem(47, plain(Items.CHEST, "Sell Inventory Now", " 1x Recombobulator 3000 for 5,000,000 coins", "",
+                "You earn: 4,950,000 coins", "", "Click to sell!"));
+        openMenu(chest, "Bazaar ➜ Farming");
+        context.runOnClient(c -> {
+            check.accept("Sell Inventory Now asks first",
+                    !ItemGuardHook.mayContainerInput(c.player, 47, ContainerInput.PICKUP));
+            check.accept("A second click sells", ItemGuardHook.mayContainerInput(c.player, 47, ContainerInput.PICKUP));
+        });
+        close();
     }
 
     private void egglocator() {
@@ -310,6 +332,81 @@ final class SlotMarksGameTest {
         close();
     }
 
+    /** The button before a dig: on the screen, off the menu, one command for one click, and gone during a dig. */
+    private void scrapButton() {
+        var settings = mod.kernel().settings();
+        var reader = Setting.toggle("items.sack_contents.enabled", true);
+        var sent = new java.util.ArrayList<String>();
+        var sink = context.computeOnClient(c -> {
+            var before = mod.commandKeys().sender.sink;
+            mod.commandKeys().sender.sink = sent::add;
+            // The test supplies the sacks.
+            settings.override(reader, false);
+            mod.kernel().features().refresh();
+            return before;
+        });
+        island("mining_3", "Dwarven Mines");
+        world.getServer().runCommand("gamemode survival @a");
+        world.getServer().runCommand("clear @a");
+        var stock = context.computeOnClient(c -> mod.session().values().publish(SackStock.STOCK));
+        try {
+            context.runOnClient(c -> stock.set(new SackStock(List.of(
+                    new SackStock.Entry("Suspicious Scrap", java.util.Optional.of("SUSPICIOUS_SCRAP"), 1_234, true, 1)))));
+            carry(0, SbuClientGameTest.skyblockItem(Items.IRON_NUGGET, "SUSPICIOUS_SCRAP", "§9Suspicious Scrap", "§9§lRARE"));
+            var chest = new SimpleContainer(54);
+            chest.setItem(31, plain(Items.EMERALD, "§aStart Excavator"));
+            for (int gui : List.of(2, 3, 4)) {
+                context.runOnClient(c -> {
+                    c.options.guiScale().set(gui);
+                    c.resizeGui();
+                });
+                context.waitTicks(20);
+                openMenu(chest, "Fossil Excavator");
+                context.waitTicks(25);
+                String at = " at GUI scale " + gui;
+                Rect button = context.computeOnClient(c -> mod.menuButtons.bounds("scrap_fetch").orElse(null));
+                check.accept("the scrap button stands beside the excavator" + at, button != null && context.computeOnClient(c -> {
+                    var frame = io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.frame(c.gui.screen());
+                    return button.x() >= 0 && button.y() >= 0 && button.right() <= c.getWindow().getGuiScaledWidth()
+                            && button.bottom() <= c.getWindow().getGuiScaledHeight()
+                            && (frame == null || !frame.intersects(button));
+                }));
+                if (button != null) {
+                    sent.clear();
+                    context.getInput().setCursorPos(button.centerX() * gui, button.centerY() * gui);
+                    context.waitTicks(3);
+                    context.takeScreenshot("sbu-scrap-button-" + gui);
+                    context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                    context.waitTicks(4);
+                    check.accept("one click takes scrap once " + sent + at, sent.equals(List.of("gfs SUSPICIOUS_SCRAP 63")));
+                    context.waitTicks(4);
+                    check.accept("and the button waits for it" + at, context.computeOnClient(c ->
+                            mod.menuButtons.bounds("scrap_fetch").isEmpty()));
+                }
+                close();
+                // The button is back five seconds after a click that brought nothing.
+                context.waitTicks(110);
+            }
+            var dig = new SimpleContainer(54);
+            dig.setItem(31, plain(Items.STAINED_GLASS_PANE.brown(), "§6Dirt"));
+            openMenu(dig, "Fossil Excavator");
+            check.accept("no scrap button during a dig", context.computeOnClient(c ->
+                    mod.menuButtons.bounds("scrap_fetch").isEmpty()));
+            close();
+        } finally {
+            context.runOnClient(c -> {
+                stock.close();
+                mod.commandKeys().sender.sink = sink;
+                settings.clearOverride(reader);
+                c.options.guiScale().set(3);
+                c.resizeGui();
+            });
+            world.getServer().runCommand("clear @a");
+            world.getServer().runCommand("gamemode creative @a");
+            island("hub", "Hub");
+        }
+    }
+
     private void chestReveal() {
         var enabled = Setting.toggle("dungeons.chest_reveal.enabled", false);
         var seconds = io.github.maltenn.skyblockultimate.features.dungeons.ChestReveal.SECONDS;
@@ -461,6 +558,8 @@ final class SlotMarksGameTest {
                 focus(gui);
             }
             bazaarKey(sent);
+            sackKey(sent);
+            supercraftLoss();
         } finally {
             context.runOnClient(c -> mod.commandKeys().sender.sink = sink);
             world.getServer().runCommand("clear @a");
@@ -607,6 +706,83 @@ final class SlotMarksGameTest {
         context.waitTicks(5);
         check.accept("an item without a Bazaar page goes to the auctions " + sent,
                 sent.equals(List.of("bz Enchanted Diamond Block", "auctionsearch Hyperion")));
+        close();
+    }
+
+    /** One press takes one amount from the sacks, over an item and with it in hand. */
+    private void sackKey(List<String> sent) {
+        // Sacks are kept per profile, so the key knows none before Hypixel has named the profile.
+        context.runOnClient(c -> mod.session().accept(new Facts.Chat(
+                GameText.of("Profile ID: 00000000-0000-0000-0000-000000000047"), false)));
+        context.waitTicks(3);
+        var coal = SbuClientGameTest.skyblockItem(Items.COAL, "COAL", "§fCoal", "§f§lCOMMON");
+        carry(3, coal);
+        var sack = new SimpleContainer(54);
+        sack.setItem(11, SbuClientGameTest.skyblockItem(Items.COAL, "COAL", "§fCoal", "§7Stored: §a1,204§7/20.1k"));
+        openMenu(sack, "Mining Sack");
+        for (int i = 0; i < 100 && context.computeOnClient(c ->
+                mod.session().values().get(SackStock.STOCK).isEmpty()); i++) context.waitTicks(1);
+        sent.clear();
+        hover(11, false);
+        context.getInput().holdKey(InputConstants.KEY_F7);
+        context.waitTicks(40);
+        check.accept("a held sack key sends one command " + sent, sent.equals(List.of("gfs COAL 64")));
+        context.getInput().releaseKey(InputConstants.KEY_F7);
+        context.waitTicks(3);
+        context.getInput().holdKey(InputConstants.KEY_LSHIFT);
+        context.waitTicks(6);
+        context.takeScreenshot("sbu-sack-key");
+        context.getInput().pressKey(InputConstants.KEY_F7);
+        context.waitTicks(3);
+        context.getInput().releaseKey(InputConstants.KEY_LSHIFT);
+        check.accept("Shift takes as much as fits " + sent, sent.size() == 2 && !sent.getLast().equals("gfs COAL 64"));
+        context.waitTicks(120);
+        sent.clear();
+        Rect search = context.computeOnClient(c -> mod.menuExtras().searchBox().orElse(null));
+        check.accept("the menu has a search box", search != null);
+        if (search != null) {
+            context.getInput().setCursorPos((search.x() + search.width() / 2) * 3, (search.y() + search.height() / 2) * 3);
+            context.waitTicks(3);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            hover(11, false);
+            context.getInput().pressKey(InputConstants.KEY_F7);
+            context.waitTicks(3);
+            check.accept("the sack key is off while the search box has the keyboard " + sent,
+                    context.computeOnClient(c -> mod.menuExtras().searchFocused()) && sent.isEmpty());
+            context.getInput().pressKey(InputConstants.KEY_F8);
+            context.waitTicks(3);
+            check.accept("and so is the Bazaar key " + sent, sent.isEmpty());
+        }
+        close();
+        sent.clear();
+        context.runOnClient(c -> c.player.getInventory().setSelectedSlot(3));
+        context.waitTicks(120);
+        context.getInput().pressKey(InputConstants.KEY_F7);
+        context.waitTicks(5);
+        check.accept("the item in hand is refilled " + sent, sent.equals(List.of("gfs COAL 64")));
+        context.runOnClient(c -> c.player.getInventory().setSelectedSlot(0));
+    }
+
+    /** A losing Supercraft waits for a second left click; a right click passes. */
+    private void supercraftLoss() {
+        var chest = new SimpleContainer(54);
+        chest.setItem(10, SbuClientGameTest.skyblockItem(Items.PLAYER_HEAD, "PERFECT_SAPPHIRE_GEM",
+                "§6Perfect Sapphire Gemstone", "§6§lLEGENDARY"));
+        chest.setItem(23, plain(Items.CRAFTING_TABLE, "§aCrafting Table"));
+        chest.setItem(25, SbuClientGameTest.skyblockItem(Items.BOOK, "HOT_POTATO_BOOK", "§5Hot Potato Book", "§5§lEPIC"));
+        chest.setItem(32, plain(Items.GOLDEN_PICKAXE, "§aSupercraft", "§a✔ §73/1 (3x) Perfect Sapphire Gemstone", "",
+                "§7Crafting 1 item into your sacks!"));
+        openMenu(chest, "Hot Potato Book Recipe");
+        context.waitTicks(20);
+        hover(32, false);
+        context.takeScreenshot("sbu-supercraft-loss");
+        context.runOnClient(c -> {
+            check.accept("a right click sets the amount", ItemGuardHook.mayContainerInput(c.player, 32, 1, ContainerInput.PICKUP));
+            check.accept("the first click on a losing craft waits",
+                    !ItemGuardHook.mayContainerInput(c.player, 32, 0, ContainerInput.PICKUP));
+            check.accept("the second one crafts", ItemGuardHook.mayContainerInput(c.player, 32, 0, ContainerInput.PICKUP));
+        });
         close();
     }
 
@@ -766,7 +942,9 @@ final class SlotMarksGameTest {
                 .map(io.github.maltenn.skyblockultimate.api.world.Shape.Ghost.class::cast)
                 .mapToLong(g -> (long) g.corners().size() * g.boxes().size()).sum());
         if (picture != null) SbuClientGameTest.frameShot(context, picture);
-        check.accept(what + " marks " + least + " to " + most + " blocks (" + blocks + " blocks, " + boxes + " boxes)",
+        check.accept(what + " marks " + least + " to " + most + " blocks (" + blocks + " blocks, " + boxes + " boxes)"
+                + (boxes == blocks * parts ? "" : " " + mod.services().worldShapes().shapes().stream()
+                        .filter(s -> !(s instanceof io.github.maltenn.skyblockultimate.api.world.Shape.Label)).limit(6).toList()),
                 blocks >= least && blocks <= most && boxes == blocks * parts);
     }
 

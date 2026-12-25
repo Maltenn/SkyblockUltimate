@@ -48,7 +48,7 @@ record ZoneCard(HollowsZone here, List<Row> rows, int sides, boolean near) {
         }
         if (expanded) {
             lines.add(Ui.row("Here", here.label, Tone.NEUTRAL));
-            if (sides < 4) lines.add(Ui.hint("Nucleus borders learned: " + sides + " of 4"));
+            if (sides < 4) lines.add(Ui.row("Nucleus sides", sides + " of 4"));
         }
         return Ui.card(Element.EMPTY, lines);
     }

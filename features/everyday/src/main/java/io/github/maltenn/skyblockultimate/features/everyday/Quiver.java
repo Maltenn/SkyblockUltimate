@@ -12,6 +12,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -24,7 +26,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -35,14 +36,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 @RegisterFeature(id = "everyday.quiver")
 public final class Quiver implements Feature {
     private static final long FULL = 2880;
+    /** The last hotbar slot shows the arrows while a bow is held, as a stack of 64 at most. */
+    private static final int ARROW_SLOT = 8;
     public static final Setting<Long> WARN = Setting.wholeNumber("everyday.quiver.warn_at", 200, 0, FULL);
     public static final Setting<Long> MINUTES = Setting.wholeNumber("everyday.quiver.warn_minutes", 5, 0, 120);
     public static final Setting<String> SHOW = Setting.choice("everyday.quiver.show", "bow_held",
             "always", "bow_in_inventory", "bow_held");
+    public static final Setting<Boolean> SLOT = Setting.toggle("everyday.quiver.slot", true);
     public static final ValueKey<String> TYPE = ValueKey.of("quiver.arrow_type", String.class);
     public static final ValueKey<Long> ARROWS = ValueKey.of("quiver.arrows", Long.class);
     public static final ValueKey<Double> PERCENT = ValueKey.of("quiver.percent", Double.class);
@@ -63,6 +68,8 @@ public final class Quiver implements Feature {
     // Before the profile line arrives this is the last profile's map, so slot 9 cannot repeat a warning.
     private Map<String, Double> warned;
     private boolean firstProfile;
+    /** The number for the arrow slot. That slot is drawn every frame, so it is made when the count changes. */
+    private Optional<SlotDecoration> mark = Optional.empty();
     private final QuiverRate shooting = new QuiverRate();
     private String selected = "";
     private String profile;
@@ -123,6 +130,11 @@ public final class Quiver implements Feature {
         values.get(SkyblockValues.QUIVER_ITEM).ifPresent(this::lore);
         chat(context);
         context.own(triggers.listen(Id.of("dungeon.run_finished"), fields -> check(true)));
+        context.own(triggers.listen(Id.of("kuudra.run_done"), fields -> check(true)));
+        context.own(settings.onChange(SLOT, on -> mark()));
+        context.own(settings.onChange(WARN, limit -> mark()));
+        context.own(context.service(SlotOverlays.class).addPlayerSlots(context.featureId(), (slot, item, surface) ->
+                slot == ARROW_SLOT && item.isPresent() && item.get().attribute("quiver_arrow").isPresent() ? mark : Optional.empty()));
         context.scheduler().every(20, this::updateRate);
         widget(context, values);
     }
@@ -291,7 +303,15 @@ public final class Quiver implements Feature {
             arrows.set(count);
             percent.set(count * 100.0 / FULL);
         }
+        mark();
         updateRate();
+    }
+
+    private void mark() {
+        Long count = settings.get(SLOT) ? counts.get(selected) : null;
+        mark = count == null ? Optional.empty() : Optional.of(SlotDecoration.text(
+                count < 1000 ? Long.toString(count) : String.format(Locale.US, "%.1fk", Math.floor(count / 100.0) / 10),
+                count <= settings.get(WARN) ? 0xFF5555 : 0xFFFFFF));
     }
 
     private void updateRate() {
@@ -313,7 +333,7 @@ public final class Quiver implements Feature {
         double threshold = Math.max(settings.get(WARN), settings.get(MINUTES) * speed);
         if (threshold <= 0 || count > threshold) return;
         warned.putIfAbsent(selected, Math.min(FULL - 1, threshold));
-        alerts.notice("minecraft:arrow", "Quiver low (" + count + " left)", 2);
+        alerts.notice("minecraft:arrow", "Quiver low · " + count + " left", 2);
         alerts.sound(Alerts.Sound.BELL);
         fire(count, speed);
     }
@@ -333,9 +353,9 @@ public final class Quiver implements Feature {
 
     static Element content(ValueReader reader) {
         if (!reader.get(VISIBLE).orElse(false) || reader.get(ARROWS).isEmpty()) return Element.EMPTY;
-        String label = String.format(Locale.US, "%,d %s", reader.get(ARROWS).orElseThrow(), reader.get(TYPE).orElse("Arrow"));
+        String label = String.format(Locale.US, "%s ×%,d", reader.get(TYPE).orElse("Arrow"), reader.get(ARROWS).orElseThrow());
         String estimate = reader.get(ETA).map(n -> "~" + Math.round(n) + "m left").orElse("");
-        return Ui.card(Ui.header(label, Ui.value(estimate, Tone.ACCENT)),
-                List.of(Ui.meter((float) (reader.get(PERCENT).orElse(0.0) / 100), Tone.ACCENT)));
+        return Ui.card(Ui.header(label, Ui.value(estimate)),
+                List.of(Ui.meter((float) (reader.get(PERCENT).orElse(0.0) / 100))));
     }
 }

@@ -31,6 +31,8 @@ public final class PackHome {
     public static final Setting<String> COLOR = Setting.text("garden.pests.color", "FF55FF55");
     public static final Setting<String> NAMES = Setting.text("garden.pests.names", "");
     public static final Setting<String> FORGET = Setting.choice("garden.pests.forget", "off", "off", "all");
+    /** Stops a wrong click, as in items.chocolate_shop. */
+    public static final Setting<Boolean> GUARD = Setting.toggle("garden.pests.guard", false);
     public static final Setting<Boolean> ONLINE = Setting.toggle("online.account.enabled", false);
     public static final Setting<Boolean> STREAMER = Setting.toggle("everyday.streamer_mode.enabled", false);
 
@@ -75,7 +77,7 @@ public final class PackHome {
                 folder.resolve("custom.json"), Runnable::run, problems::add);
         waypoints = new WaypointStore(thread, folder.resolve("waypoints.json"), Runnable::run, problems::add);
         backups = folder.resolve("backups");
-        var catalog = new SettingsCatalog(List.of(module("garden", feature("garden.pests", true, TITLE, AT, COLOR, NAMES, FORGET)),
+        var catalog = new SettingsCatalog(List.of(module("garden", feature("garden.pests", true, TITLE, AT, COLOR, NAMES, FORGET, GUARD)),
                 module("online", feature("online.account", false)), module("everyday", feature("everyday.streamer_mode", false))),
                 (key, fallback) -> fallback);
         packs = new Packs(settings, () -> catalog, hud, custom, waypoints, new Packs.Look() {

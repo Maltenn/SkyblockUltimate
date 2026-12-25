@@ -52,10 +52,9 @@ public final class RiftKloon implements Feature {
     private record Card(int done, String next, int unknown) {
         Element render() {
             var rows = new ArrayList<Element>();
-            if (done > 0) rows.add(Ui.row("Done", done + "/8", Tone.SUCCESS));
-            if (!next.isEmpty()) rows.add(Ui.row("Next", next, Tone.ACCENT));
+            if (!next.isEmpty()) rows.add(Ui.row("Next", next));
             if (unknown > 0) rows.add(Ui.row("Place unknown", Span.of(Integer.toString(unknown), ThemeTokens.HUD_LABEL)));
-            return Ui.card(Ui.header("Kloon terminals"), rows);
+            return Ui.card(Ui.header("Kloon terminals", Ui.value(done + "/8", done == 8 ? Tone.SUCCESS : Tone.NEUTRAL)), rows);
         }
     }
 
@@ -93,6 +92,7 @@ public final class RiftKloon implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         count = context.own(values.publish(COUNT));
         left = context.own(values.publish(LEFT));
         rows = context.own(values.publish(ROWS));

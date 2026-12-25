@@ -29,8 +29,6 @@ import java.util.Optional;
 final class StoragePanel {
     private static final int CELL = 12;
     private static final int GAP = 1;
-    /** Pixels for the words of an item's line in a card 146 wide, the room beside a menu at 480 x 270. */
-    private static final int LINE = 114;
 
     private final StorageStore store;
     private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
@@ -78,7 +76,7 @@ final class StoragePanel {
                 Slot slot = group.getFirst().slot();
                 int count = group.stream().mapToInt(hit -> hit.slot().count()).sum();
                 String value = (count > 1 ? "×" + Format.shortNumber(count) : "") + (more > 0 ? " +" + more : "");
-                rows.add(part(Ui.itemRow(slot.icon(), cut(slot.name(), (LINE - 7 * value.length()) / 6), value.strip()),
+                rows.add(part(Ui.itemRow(slot.icon(), slot.name(), value.strip()),
                         new ItemTip(slot.icon(), slot.title(), slot.lore()), id));
             }
         }
@@ -106,10 +104,6 @@ final class StoragePanel {
         return count == 1 ? "1 page" : count + " pages";
     }
 
-    private static String cut(String name, int most) {
-        return name.length() <= most ? name : name.substring(0, Math.max(1, most - 1)).strip() + "…";
-    }
-
     private Element head(PageId id) {
         boolean here = id.equals(open);
         long age = age(id);
@@ -129,7 +123,7 @@ final class StoragePanel {
         var rows = new ArrayList<Element>();
         for (Kind kind : Kind.values()) {
             // Only what a press can open from here: Rift Storage has no command, and the Rift allows no other.
-            if (rift || kind == Kind.RIFT) continue;
+            if (rift || !kind.storage()) continue;
             int last = 0;
             for (int n = 1; n <= kind.limit; n++) if (known(new PageId(kind, n))) last = n;
             for (int from = 1; from <= last; from += 9) {
@@ -177,10 +171,11 @@ final class StoragePanel {
         var lines = new ArrayList<String>();
         if (page.isEmpty()) lines.add("Never opened");
         else {
-            lines.add(page.get().full() ? "§6Full" : page.get().free() + " of " + page.get().size() + " free");
+            lines.add(page.get().full() ? "§6Full" : !page.get().counted() ? page.get().room()
+                    : page.get().free() + " of " + page.get().size() + " free");
             if (!here) lines.add("Seen " + ago(now - page.get().seenMillis()));
         }
-        if (id.kind() == Kind.RIFT) lines.add("Opens in the Rift");
+        if (!id.kind().storage()) lines.add(StorageLayout.elsewhere(id));
         return lines;
     }
 
@@ -191,6 +186,7 @@ final class StoragePanel {
 
     /** The backpack of that size, else a chest. */
     static String icon(Optional<StoragePage> page, PageId id) {
+        if (id.kind() == Kind.VAULT) return "minecraft:chest";
         if (id.kind() != Kind.BACKPACK) return "minecraft:ender_chest";
         return switch (page.map(StoragePage::size).orElse(0)) {
             case 9 -> "SMALL_BACKPACK";

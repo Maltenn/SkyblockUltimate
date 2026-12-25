@@ -43,10 +43,11 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
         var number = archive.value(chosen, metric).orElse(0);
         Element value = number == 0 ? Element.EMPTY : Ui.value(switch (metric) {
             case "creatures" -> count(number);
+            case "chimeras" -> number + "% Chimera";
             case "rate" -> money(number, valuation()) + "/h";
             case "burrow" -> money(number, valuation()) + " each";
             default -> money(number, valuation());
-        }, Tone.ACCENT);
+        });
         return Ui.header("Diana " + chosen.year(), chosen.running()
                 ? Element.row(4, Ui.chip("Now", Tone.ACCENT), value) : value);
     }
@@ -94,7 +95,7 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
             boolean mixed = chosen.then().filter(w -> w.valuation() != today).isPresent()
                     || archive.eligible("profit").anyMatch(e -> valuation(e) != valuation());
             rows.add(Ui.row("Average", averageMoney(average, "profit")
-                    + (mixed ? "" : " · " + (change > 0 ? "+" : "") + change + "%")));
+                    + (mixed ? "" : " · " + (change > 0 ? "+" : change < 0 ? "−" : "") + Math.abs(change) + "%")));
         }
         long rate = chosen.perHour(archive.historical()).orElse(0);
         if (rate > 0) {
@@ -125,6 +126,11 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
             if (chosen.millis() > 0) details.add(Ui.row("Time played", duration(chosen.millis())));
             add(details, "Mobs dug up", chosen.creatures());
             add(details, "Minos Inquisitor", chosen.inquisitors());
+            if (chosen.chimeras() > 0 && chosen.chimeraRate().isPresent()) {
+                long mean = archive.average("chimeras").orElse(0);
+                details.add(Ui.row("Chimera", chosen.chimeraRate().getAsLong() + "% of them"
+                        + (mean > 0 ? " · avg " + mean + "%" : "")));
+            }
             add(details, "Sphinx", chosen.sphinxes());
             add(details, "Manticore", chosen.manticores());
             add(details, "King Minos", chosen.kings());

@@ -41,5 +41,10 @@ final class EndFightPatterns {
             "Your Damage: 0",
             "Your Damage: 439,753.6");
 
-    static final List<TextPattern> ALL = List.of(YOUR_DAMAGE, DAMAGER, BOSS_HP, DAMAGE);
+    /** Source: SkyHanni DragonFeatures.kt (tablist-nocolor.fight.player); OBSERVED. The rank is an extra variant. */
+    static final TextPattern TAB_DAMAGE = TextPattern.of("tab.combat.dragon_damage",
+            "\\s*(?:\\[[^\\]]{1,16}] )?(?<player>\\w{1,22}): (?<damage>[\\d,]+(?:\\.\\d+)?)(?<unit>[kKmMbB]?) ?[❤\\x{e000}-\\x{f8ff}]?\\s*",
+            " JamBeastie: 7.4M❤", " 42069HzMonitor: 3M❤", " ItsJxxxxx2001: 457k\uE010", "Thunderblade73: 12.3k");
+
+    static final List<TextPattern> ALL = List.of(YOUR_DAMAGE, DAMAGER, BOSS_HP, DAMAGE, TAB_DAMAGE);
 }

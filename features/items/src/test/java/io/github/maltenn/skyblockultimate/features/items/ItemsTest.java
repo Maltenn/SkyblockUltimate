@@ -168,7 +168,7 @@ class ItemsTest {
     void priceLinesForAStack() {
         List<String> lines = tooltip(item("{\"id\":\"ENCHANTED_DIAMOND\"}", "Enchanted Diamond", 64,
                 "RARE"));
-        assertEquals(List.of("Bazaar (x64): Buy 10.9k (170.5 each) / Sell 10.2k (160 each)",
+        assertEquals(List.of("Bazaar (×64): Buy 10.9k (170.5 each) / Sell 10.2k (160 each)",
                 "NPC sell: 8.2k (128 each)"), lines);
     }
 
@@ -295,7 +295,7 @@ class ItemsTest {
         assertEquals("GEM", settings.get(ItemProtection.LOCKED));
         assertEquals("🔒", harness.services().slotOverlays().decoration(stack, Optional.empty())
                 .orElseThrow().text().orElseThrow());
-        var protectionActions = EnumSet.complementOf(EnumSet.of(Action.CRAFT, Action.USE, Action.MOVE, Action.MENU)); // Slot locks own MOVE; MENU is the Huntrap guard's.
+        var protectionActions = EnumSet.complementOf(EnumSet.of(Action.CRAFT, Action.USE, Action.MOVE, Action.MENU, Action.CLOSE)); // Slot locks own MOVE; MENU is the Huntrap guard's, CLOSE Rabbit the Fish's.
         // USE belongs to the consumable guard: a locked item without consumable lore stays usable.
         assertTrue(guard.check(stack, Action.USE).isEmpty());
         assertEquals(Optional.of("price unknown"), guard.check(stack, Action.CRAFT));

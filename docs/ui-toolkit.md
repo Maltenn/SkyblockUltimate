@@ -42,6 +42,10 @@ and never touches the player. It is rebuilt only when the pieces, the skin or th
 costs one entity draw per frame. The game has one texture for entities in the GUI, so a second set in the
 same frame would show the wrong armor: show one at a time.
 
+A menu panel gets the width and height of the free side. A row too long for it puts its value under the name
+(`NarrowRows`), so a name is never cut for its value; a sentence wraps at its words. A column too tall folds its tallest
+cards (`PanelFold`): title and warnings stay, the last line counts the missing rows, and the wheel over the card moves them.
+
 A row of a menu panel can open a card beside the menu: return `PanelPart.card(shift -> ...)` from the
 panel's `PartProvider`. It shares its place with the card of a hovered slot.
 
@@ -269,7 +273,10 @@ The page keeps nothing: after each call it reads the entries again. Parsing, lim
 | `/sbu radial edit` | `RadialList` | yes | yes | no |
 | `/sbu tag edit` | `PlayerTagList` | yes | no | no |
 | `/sbu replace edit` | `ReplaceList` | yes | yes | yes |
-| `/sbu room edit`, `/sbu waypoint edit` | marks | in the world | no | by pack |
+| `/sbu mute` | `MuteList` | yes | no | no |
+| `/sbu words edit` | `ChatWordList` | yes | no | yes |
+| `/sbu room edit` | marks | in the world | no | by pack |
+| `/sbu waypoint edit` | `WaypointsPage` | in the world | no | by route |
 
 - **Fields.** Up to seven per entry: `TEXT` (each key counts), `LINE` (counts with Enter or on leaving the
   field, for values that do harm half typed, such as a count), `CHOICE`, `SWITCH`, `ICON` (an item id with its
@@ -341,6 +348,7 @@ warnings keep their normal layout. These are ordinary format-1 contexts, so exis
 | Multi-select | Ctrl+click, box select on empty space, Ctrl+A. Group move, align (edges and centres), distribute, centre horizontally |
 | Hide, lock, reset | Delete hides or shows (hidden widgets stay visible as ghosts). Lock blocks moves. Reset per widget or for the whole scope |
 | Undo / redo | Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z. Every action is one step, a whole drag included. Escape cancels a drag without a step |
+| Copy | **Ctrl+C** copies the selected cards (the whole layout with none selected), **Ctrl+V** places them in the edited scope beside what is there. As text (`SBU-CARDS1:`) they also go to a friend. **W** gives the selected cards the same place on every island |
 | Settings | Right-click a widget opens its settings link |
 | Per context | Choose "everywhere" (base) or a context; the editor warns when the chosen context is not the current one |
 | Held layer | **G** switches the edited scope to the held layer (everywhere or this island) |
@@ -482,6 +490,9 @@ are checked in the game by the client game test.
   the pack on Hypixel, and Catharsis, which had no 26.4 build on 2026-12-24. Not done: art the list does not name
   (SBO finds trophy fish and the Safari Belt by file name), attribute shards, and letting a pack hide our menu parts
   (`catharsis:imc/hidden_gui_elements`, which Skyblocker offers).
+- **Stand-ins without the pack.** About 1,060 list entries have the material `PAPER` and only a model of that pack;
+  `core.item.ItemStandIns` gives them a fitting game item, and `ItemCatalog.picture` does so for keys the list leaves out
+  (essence, shards, `INK_SACK:15`).
 - **Every vanilla element.** `core.hud.VanillaLayout` computes all ten rectangles from vanilla's
   layout rules plus a `State` the platform measures once per tick (`VanillaHudRects.tick`): boss
   bar count (`BossHealthOverlayMixin` hands over the overlay when the game creates it, since the

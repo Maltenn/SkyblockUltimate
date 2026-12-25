@@ -80,16 +80,16 @@ class EverydayTest {
     void localClockFormatsMidnightNoonAndSpringForward() {
         var utc = ZoneId.of("UTC");
         var evening = Instant.parse("2026-12-14T22:41:07Z");
-        assertEquals("22:41", EventTimers.localTime(evening, utc, "24h", false));
-        assertEquals("22:41:07", EventTimers.localTime(evening, utc, "24h", true));
-        assertEquals("10:41 PM", EventTimers.localTime(evening, utc, "12h", false));
-        assertEquals("10:41:07 PM", EventTimers.localTime(evening, utc, "12h", true));
-        assertEquals("12:00 AM", EventTimers.localTime(Instant.EPOCH, utc, "12h", false));
-        assertEquals("12:00 PM", EventTimers.localTime(Instant.EPOCH.plusSeconds(43200), utc, "12h", false));
+        assertEquals("22:41", LocalTime.text(evening, utc, "24h", false));
+        assertEquals("22:41:07", LocalTime.text(evening, utc, "24h", true));
+        assertEquals("10:41 PM", LocalTime.text(evening, utc, "12h", false));
+        assertEquals("10:41:07 PM", LocalTime.text(evening, utc, "12h", true));
+        assertEquals("12:00 AM", LocalTime.text(Instant.EPOCH, utc, "12h", false));
+        assertEquals("12:00 PM", LocalTime.text(Instant.EPOCH.plusSeconds(43200), utc, "12h", false));
         var eastern = ZoneId.of("America/New_York");
         var before = Instant.parse("2026-03-08T06:59:59Z");
-        assertEquals("01:59:59", EventTimers.localTime(before, eastern, "24h", true));
-        assertEquals("03:00:00", EventTimers.localTime(before.plusSeconds(1), eastern, "24h", true));
+        assertEquals("01:59:59", LocalTime.text(before, eastern, "24h", true));
+        assertEquals("03:00:00", LocalTime.text(before.plusSeconds(1), eastern, "24h", true));
     }
 
     @Test
@@ -98,16 +98,49 @@ class EverydayTest {
         var zone = ZoneId.systemDefault();
         var card = harness.hud().widget(Id.of("everyday.local_time"));
         assertFalse(card.shownByDefault());
-        assertEquals(EventTimers.localTime(now, zone, "24h", false), values.get(EventTimers.LOCAL).orElseThrow());
-        harness.kernel().settings().set(EventTimers.LOCAL_FORMAT, "12h");
-        harness.kernel().settings().set(EventTimers.LOCAL_SECONDS, true);
+        assertEquals(LocalTime.text(now, zone, "24h", false), values.get(LocalTime.LOCAL).orElseThrow());
+        harness.kernel().settings().set(LocalTime.FORMAT, "12h");
+        harness.kernel().settings().set(LocalTime.SECONDS, true);
         seconds(1);
-        String expected = EventTimers.localTime(now, zone, "12h", true);
-        assertEquals(expected, values.get(EventTimers.LOCAL).orElseThrow());
-        assertEquals((long) now.atZone(zone).getHour(), values.get(EventTimers.LOCAL_HOUR).orElseThrow());
+        String expected = LocalTime.text(now, zone, "12h", true);
+        assertEquals(expected, values.get(LocalTime.LOCAL).orElseThrow());
+        assertEquals((long) now.atZone(zone).getHour(), values.get(LocalTime.LOCAL_HOUR).orElseThrow());
         harness.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
-        assertEquals(expected, values.get(EventTimers.LOCAL).orElseThrow());
-        assertEquals((long) now.atZone(zone).getHour(), values.get(EventTimers.LOCAL_HOUR).orElseThrow());
+        assertEquals(expected, values.get(LocalTime.LOCAL).orElseThrow());
+        assertEquals((long) now.atZone(zone).getHour(), values.get(LocalTime.LOCAL_HOUR).orElseThrow());
+    }
+
+    @Test
+    void theLocalClockKeepsTheChoicesOfItsOldName() {
+        start();
+        var settings = harness.kernel().settings();
+        localClock(false);
+        settings.set(LocalTime.OLD_FORMAT, "12h");
+        settings.set(LocalTime.OLD_SECONDS, true);
+        localClock(true);
+        assertEquals("12h", settings.get(LocalTime.FORMAT));
+        assertTrue(settings.get(LocalTime.SECONDS));
+        settings.set(LocalTime.FORMAT, "24h");
+        localClock(false);
+        localClock(true);
+        assertEquals("24h", settings.get(LocalTime.FORMAT), "Back to the default later stays there");
+        assertEquals(List.of(), harness.errors());
+    }
+
+    private void localClock(boolean on) {
+        harness.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(
+                "everyday.local_time.enabled", true), on);
+        harness.kernel().features().refresh();
+    }
+
+    @Test
+    void theLocalClockAlsoRunsOutsideSkyblock() {
+        start();
+        harness.accept(new Facts.Location("lobby1", "MAIN", null, null, "lobby"));
+        assertFalse(values.get(EventTimers.TIME).isPresent());
+        seconds(60);
+        assertEquals(LocalTime.text(now, ZoneId.systemDefault(), "24h", false), values.get(LocalTime.LOCAL).orElseThrow());
+        assertEquals(List.of(), harness.errors());
     }
 
     @Test
@@ -137,7 +170,7 @@ class EverydayTest {
         assertEquals(List.of(), harness.alerts(), "no reminder yet");
 
         seconds(31); // past the one-minute mark
-        assertEquals(List.of("title Dark Auction in 1m 00s", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Dark Auction in 1m 0s", "sound PING"), harness.alerts());
 
         seconds(60);
         assertEquals(Optional.of(true), values.get(EventTimers.activeKey(SkyblockEvent.DARK_AUCTION)));
@@ -160,7 +193,7 @@ class EverydayTest {
         assertTrue(card().contains("Dark Auction in 4m 2"), card());
         harness.accept(sidebar(399_999));
         seconds(210);
-        assertEquals(List.of("title Dark Auction · bring 400k in 1m 00s", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Dark Auction · bring 400k in 1m 0s", "sound PING"), harness.alerts());
         assertEquals(List.of(), harness.errors());
     }
 
@@ -178,10 +211,15 @@ class EverydayTest {
         assertEquals("Dark Auction · bring 400k", name.get(), "bank not read");
         known.put(SkyblockValues.BANK, "299k");
         assertEquals("Dark Auction", name.get(), "not enough anywhere");
+        known.put(SkyblockValues.PERSONAL_BANK, "3.4M");
+        assertEquals("Dark Auction · bring 400k", name.get(), "the own account beside the co-op's");
+        known.remove(SkyblockValues.PERSONAL_BANK);
         known.put(SkyblockValues.BANK, "300,000");
         assertEquals("Dark Auction · bring 400k", name.get());
         known.put(SkyblockValues.PROFILE_MODE, "Bingo");
         assertEquals("Dark Auction", name.get(), "Bingo cannot join");
+        known.put(SkyblockValues.PROFILE_MODE, "Stranded");
+        assertEquals("Dark Auction", name.get(), "Stranded never gets to the Hub");
         known.remove(SkyblockValues.PROFILE_MODE);
         assertEquals("Traveling Zoo", AuctionEntry.name(SkyblockEvent.TRAVELING_ZOO, 60, reader));
     }
@@ -217,7 +255,7 @@ class EverydayTest {
         assertEquals(Optional.of(89L), values.get(seconds));
         assertTrue(card().contains("Fishing Festival in 1m 2"), card());
         seconds(30);
-        assertTrue(harness.alerts().contains("title Fishing Festival in 1m 00s"), harness.alerts().toString());
+        assertTrue(harness.alerts().contains("title Fishing Festival in 1m 0s"), harness.alerts().toString());
         seconds(60);
         assertEquals(Optional.of(true), values.get(active));
         assertTrue(card().contains("Fishing Festival Now"), card());
@@ -383,7 +421,33 @@ class EverydayTest {
         harness.accept(sidebar(1_200_000));
         assertEquals(Optional.of(200_000L), values.get(CoinTracker.SESSION));
         assertTrue(values.get(CoinTracker.PER_HOUR).orElseThrow() > 7_000_000, "200k in 90 s is about 8M/h");
-        assertEquals("[gold_ingot] Coins/h 8M\nSession coins +200k", plain(CoinTracker.content(values)));
+        assertEquals("[sbu:coin] Coins/h 8M\nSession coins +200k", plain(CoinTracker.content(values)));
+    }
+
+    @Test
+    void aPauseStopsCoinsUntilThePlayerGoesOnAlsoAcrossAWarp() {
+        start();
+        harness.warp("mini1", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        var trackers = harness.services().trackers();
+        harness.accept(sidebar(1_000_000));
+        harness.accept(sidebar(1_250_000));
+        assertEquals(Optional.of(false), values.get(TrackerPause.PAUSED));
+        assertEquals("", plain(TrackerPause.content(values)));
+        var key = new io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed(Id.of(TrackerPause.ID));
+        harness.kernel().events().post(key);
+        assertTrue(trackers.paused());
+        assertEquals("Trackers Paused", plain(TrackerPause.content(values)));
+        harness.accept(sidebar(1_900_000));
+        assertEquals(Optional.of(250_000L), values.get(CoinTracker.SESSION));
+        harness.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        seconds(2);
+        assertEquals(Optional.of(true), values.get(TrackerPause.PAUSED));
+        harness.kernel().events().post(key);
+        assertEquals(Optional.of(false), values.get(TrackerPause.PAUSED));
+        long before = values.get(CoinTracker.SESSION).orElseThrow();
+        harness.accept(sidebar(2_000_000));
+        harness.accept(sidebar(2_100_000));
+        assertEquals(before + 100_000L, values.get(CoinTracker.SESSION).orElseThrow(), "the pause's coins stay out");
     }
 
     @Test

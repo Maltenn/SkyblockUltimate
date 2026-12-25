@@ -107,6 +107,14 @@ The line shows only while the map and the ground agree on your room, and the lin
 **Floor VII and M7** (`boss_jobs`): one line for your class in Maxor and Storm, your own terminal, lever or device while
 it is open ("Yours: Terminal 5 · 14 m"), and your relic. Where no source names a job, nothing shows.
 
+**Maxor's Energy Crystals.** Four seconds after you picked one up, the line says "Place your crystal", for whoever has it, until it
+is placed. After Maxor's first time in the laser the Archer and the Berserk read "Left crystal again" and "Right crystal
+again", after the second nothing. The trigger `dungeon.crystal_placed` says how many seconds you carried it. When two
+crystals are on the way and one is placed, only the item leaving your hotbar proves that it was yours. Without that proof the
+reminder stops. The three chat lines come from one mod (NoammAddons, ideas and texts only) and are not in our
+recordings: if they are wrong, nothing shows. Its countdown to the next crystals (34 ticks) was left out, because it is
+older than patch 0.27.2 for all we know.
+
 `/sbu role` works on every island, so a party can settle it before the run.
 
 Settings under `dungeons.roles.`: `role`, `line`, `map_mark`, `boss_jobs`. Value: `dungeon.role`.
@@ -275,9 +283,9 @@ includes needs a recording.
 
 HUD widget `dungeons.score`, no title (the sidebar shows the floor and the run time): `Score 287 S`
 and `Secrets +6` (amber while secrets are missing) on the HUD; crypts, deaths, puzzles, full speed,
-PB and the run time while the HUD details key (Left Alt) is held and in the editor. It fades after
-10 s without a change of score, secrets, crypts, deaths or puzzles, and stays while it shows a
-warning. Alerts once per run at S (a small line) and S+ (one corner notice
+PB and the run time while the HUD details key (Left Alt) is held and in the editor. It stays up from
+the start of the run until you leave, so the blood room, the boss and a puzzle's answer never fade with it
+(until alpha.21 it went 10 s after the last change of the score and took them along). Alerts once per run at S (a small line) and S+ (one corner notice
 with a ping); settings `dungeons.score.s_alert`, `dungeons.score.s_plus_alert`. Values:
 `dungeon.floor`, `dungeon.seconds`, `dungeon.score`, `dungeon.rank`, `dungeon.secrets_needed`,
 `dungeon.crypts`, `dungeon.deaths`, `dungeon.puzzles`, `dungeon.full_speed_left`. Trigger
@@ -293,7 +301,8 @@ Marc, rounds 12 to 15 of the overhaul: what you need at a moment is on the card,
 - Until the boss: secrets left, crypts below 5, open puzzles, a living Mimic. Three Weirdos joins with the first clue heard.
 - Deaths above 0; "Blood done" from then on.
 - Joining while they have something to say, each with its own switch: Livid, Simon Says, Arrow Align,
-  the puzzles and the blood room. They draw their own card only when the score card is off.
+  the puzzles and the blood room. They draw their own card only when the score card is off,
+  in the settings or in the HUD editor.
 - Finished puzzles leave. Starred mobs are off the card and hidden by default; tick timers are their own card.
 - Your secrets, bonus events, unclaimed chests, full speed and best time wait for the details key.
 
@@ -447,6 +456,29 @@ Both triggers still come with the statistics off (`best` is then always false), 
 and to-dos wait for them.
 Floor and time come from the sidebar, so this also works with the score card switched off.
 
+## Run history (`dungeons.run_log`, #1457)
+
+`/sbu runs` prints the last ten finished Catacombs runs of the profile in your own chat, newest at the bottom, then the
+totals. `/sbu runs f7` (or `7`, `m7`, `e`) does it for one floor, with best and typical time. No card, no alert.
+
+```
+F7 6:12 · 305 S+ · Mage · 14 secrets · 1 death · 25m ago
+F7 5:58 · 180 B, lost · Mage · ~6 secrets · 3 deaths · 12m ago
+2 runs · 1 lost · 1 S+ · 6.5 runs/h
+```
+
+- **A run** is stored once, when Hypixel prints `Team Score`. Below S it counts as lost until its `Defeated` line comes, also after a
+  disconnect in between. A run you leave before the end is not in the list.
+- **Secrets** are Hypixel's own number from the end screen; `~` marks our count from [personal secrets](#personal-secrets-dungeonssecrets-353).
+- **Deaths** are your own. Joining more than a minute into a run leaves them out, as earlier ones were not seen. The class comes from
+  the teammate reading, so it is missing with that feature off.
+- **Runs per hour** goes from the start of the first run to the end of the last one, over the latest runs with less than 15 minutes
+  between them. Queueing and Croesus count.
+- The newest 100 runs are kept per profile on this PC and sent nowhere. Best and typical time are over these runs;
+  `dungeons.stats` keeps the lasting best.
+- **No chest profit.** Croesus names a run by floor and age only and the end-room chest does not say that you bought it, so matching
+  coins to a run would be a guess.
+
 ## Dungeon splits (`dungeons.splits`, #228)
 
 Mort starts the clock once. The card compares the current segment against its fastest
@@ -502,7 +534,11 @@ On the open Croesus page, **Finished runs** defaults to `dim`. Choose `keep` to 
 usual floor label and brightness, or `hide` for an empty-looking slot. It still opens. A Catacombs or Master Mode run is finished when it says
 `No more chests to open!` or shows an opened chest and a crossed-out Dungeon Chest Key.
 Without formatting only the first signal works. A small `+1` on an opened run means you own
-a Dungeon Chest Key and may have another chance. A `K` on a run still to open means its Kismet
+a Dungeon Chest Key and may have another chance. It goes once you have looked into the run and no chest left
+pays for its coins and a key, by the prices and `key_margin` of Chest profit (`key_advice` off keeps every `+1`).
+A run you did not look into, a drop without a price or a chest that did not load keeps the mark. What was seen
+is kept per profile until the game closes; after a new run it is followed to its next place by the lines of
+its icon, and dropped when they do not fit. A `K` on a run still to open means its Kismet
 Feather is used (the feather line is crossed out, as SkyHanni reads it). All slots keep their tooltips and clicks.
 Chest profit marks clear on return from the rewards list.
 
@@ -524,7 +560,7 @@ rewards to verify the new patterns. Tests currently use synthetic examples.
 
 ### Chest profit (`dungeons.chest_profit`)
 
-Enabled by default across SkyBlock. In a Catacombs run menu, hover a chest for all drops.
+Enabled by default across SkyBlock. In a Catacombs run menu, hover a chest for all drops (the best one is already listed in the panel when it has four or fewer).
 After a run, inspect each reward chest to add it to the comparison. The newest reading
 replaces that tier. The list resets at Croesus, on another run title, server or profile,
 or when leaving the dungeon and Dungeon Hub. Identical titles alone cannot distinguish runs.
@@ -1151,7 +1187,7 @@ Start with an empty book. Stand in a confirmed room with `dungeons.rooms` on. Lo
 block and type `/sbu room add test`. The outline and name follow the room when it rotates
 in a later run. Walls hide both, even with a global waypoint style. No card, alert or sound.
 Changes go straight to the account-wide `saved` setting. Each room holds 24 entries and the
-whole book holds 600, including tentative finds. New finds stop at the limit.
+whole book holds 600, including tentative finds. A boss room holds 100. New finds stop at the limit.
 
 ### Commands
 
@@ -1173,6 +1209,8 @@ whole book holds 600, including tentative finds. New finds stop at the limit.
 | `copy [all]` | Copy placed and imported marks here or everywhere. Learned secrets stay private |
 | `import` | Preview the clipboard locally. A new attempt replaces the preview, even on failure |
 | `import confirm`, `import cancel` | Apply or discard the preview within 60 seconds |
+
+In a boss room `set` also knows its phases, the five classes, `always` (the whole fight) and `everyone`: see [boss rooms](#marks-in-a-boss-room).
 
 A code starts with `SBU-DR1:` followed by URL-safe Base64 of zlib-deflated UTF-8 lines
 `room|x|y|z|label`. As soon as one mark has a look, a kind or a pack, the code starts with `SBU-DR2:` and
@@ -1199,6 +1237,31 @@ An **Etherwarp spot** is a small tile on the block to land on. While you sneak w
 End that has Etherwarp, or hold an Etherwarp Conduit, it becomes a filled block with its name and distance,
 up to 61 blocks away. Blocks in front still hide it. Whether a landing would work is the job of
 `combat.etherwarp`, not of this mark.
+
+### Marks in a boss room
+
+From the boss's first line to the end of the run, `/sbu room` works on the boss room: `Floor 1 boss` to `Floor 7 boss`, where a
+master floor shares the room of its normal floor. The rooms never rotate, so these marks are world coordinates. We ship none:
+no open source has good places, and we do not guess them.
+
+- **`/sbu room add Healer spot`** marks the block you look at (or your feet) for the phase that runs now.
+- **`/sbu room set healer`** makes it one class's mark, `set tank storm red` changes class, phase and look at once, `set always`
+  shows it in the whole fight, `set everyone` for every class.
+- **Editor:** `/sbu room edit Floor 7 boss` works in any dungeon and has a Phase and a Class for each mark.
+- **Packs and codes** work as in rooms. A line in a code gets `|phase|class` only when a mark has one. An older version skips the
+  boss marks of a code and takes the rest.
+
+| Floor | Phases |
+| --- | --- |
+| 1, 2 | `first`, `second` |
+| 3 | `guardians`, `professor`, `ultimate` |
+| 4, 5 | none, the whole fight |
+| 6 | `terracottas`, `giants`, `sadan` |
+| 7 | `maxor`, `storm`, `terminals`, `goldor`, `necron`, and `dragons` in M7 |
+
+A mark goes with its phase. Walls hide it. The phase comes from the boss's lines (`BossRoom`, the cues of the splits), survives a
+disconnect, and does not need the splits card. Your class comes from the team list (`dungeons.teammates`); while it is not known, the
+marks of all classes show. Nothing here counts as a secret, is learned, or joins a route. Not checked live.
 
 ### Secrets from the first visit
 
@@ -1273,9 +1336,15 @@ leads. It ends in a green room and in the boss fight. The mark of a secret that 
 A row is `room|own or imported|steps`, each step one letter and three numbers in base 36, at most 72 steps. A room has one row per
 way, beginning with the secret it starts at, if any. A longer chain from an older version is split when it is read.
 
+### Locked chests
+
+A chest that answers `That chest is locked!` to your click keeps a red outline and the word **Locked** (`locked`, on). It still
+counts as an open secret, but the way leads elsewhere. The mark goes when a lever you pull in that room opens something, when the
+chest opens for you, or with the run. A teammate's lever is not told to you, so then the mark stays until you try the chest.
+
 ### Settings and learning
 
-`enabled`, `placed`, `secrets`, `learn`, `hide_taken` and `labels` default on.
+`enabled`, `placed`, `secrets`, `learn`, `hide_taken`, `locked` and `labels` default on.
 `range` defaults to 32 blocks (8 to 64). [Customization](customization.md#room-marks)
 lists the values and triggers. Learning uses the secret chime's decisions independently during
 clear. Up to eight finds wait for rotation in the same room. Adjacent chest halves at the same
@@ -1363,6 +1432,20 @@ alive/dead/offline lore, whether your own head appears, tab emblems and level br
 line. Check panel fit with the map below and slot readability at GUI scales 2 and 3.
 Compare each row's room and distance with where that teammate really is.
 
+## Leaped to you (`dungeons.leap_count`, #1457)
+
+In the F7 and M7 boss, while you hold a spot, the **Next** card says "Leaped to you 3/4" and below it who is not here yet. Once
+all living teammates are here, one line says so (`alert`, on; `sound`, off). SAFE, on by default.
+
+- There is no list of spots. Somebody has come when they stand within four blocks of you and were more than twelve away, or not
+  to be seen, one read before. Whoever already stood beside you counts too. So it works at any place a party agrees on.
+- It begins with a leap to you while you have stood still for a second, and ends when you go more than eight blocks away,
+  15 seconds after the last arrival, or three seconds after the last one came. Your own leap never counts as theirs.
+- Ghosts are not waited for. Nothing says where a missing teammate is: the game only sends players near you.
+
+Needs `dungeons.teammates` and the copilot. Value `dungeon.leaped_to_you`, trigger `dungeon.all_leaped`. **Not verified yet:** no
+live run. A teammate who warps to you with an Aspect of the Void looks the same as one who leaps.
+
 ## Teammates (`dungeons.teammates`, #392)
 
 The Team card sits just left of the sidebar in a dungeon. It counts living players and
@@ -1408,10 +1491,14 @@ All three triggers include `player` and `class` (id or `unknown`).
 (-1 when unknown). `dungeon.teammate_revived` adds `self`, `dead_seconds` and
 `by` (empty if unknown).
 
+`dungeon.team_mage_reduction` is the percent a Mage's class takes off item cooldowns, absent unless you are the Mage:
+25 plus half the class level, that half doubled when you are the only Mage (Odin's formula).
+[Item ability cooldowns](everyday.md#item-ability-cooldowns-308) use it.
+
 ### Settings
 
 Under `dungeons.teammates.`, `enabled` and `hud` start on. Turning off just the
-card keeps rules and alerts active. `chips` shows class letters, `levels` adds levels,
+card keeps rules and alerts active. `chips` shows class letters in place of the class name, `levels` adds levels,
 `show_self` includes your row, `outline` and `distance` control the section above, `death_timer` shows ghost age, `deaths` shows ☠ counts
 and `class_hint` shows the pre-start advice. All start on. `meters` adds health bars
 and starts off. `sort` defaults to `class` in Spirit Leap's default order. Choose
@@ -1585,11 +1672,11 @@ from the last known tick, and the times say so with a wider margin.
 | Phase | Card |
 | --- | --- |
 | Door open, no greeting yet | Wait for the Watcher |
-| He fetches the first mobs, which must live | Kill in about 12s, **Next** with the next three mobs, **Mobs out** 3/~16 |
+| He fetches the first mobs, which must live | **Kill in ~12s**, **Next** with the next three mobs, **Mobs out** 3/~16 |
 | He is quiet although his time is up | Wait for his line |
-| "Let's see how you can handle this." | Kill in 2.1s, then **Kill blood** a little early |
+| "Let's see how you can handle this." | **Kill in 2.1s**, then the title **Kill blood** a little early |
 | He works again | **Next** and **Mobs out** |
-| "That will be enough for now." | Kill the rest, **Mobs left**, the usual end |
+| "That will be enough for now." | **Kill the rest · 5 left**, the usual end |
 
 **When to kill the first ones.** The first room on a floor counts to 410 ticks after the greeting (Odin). On some floors he
 talks longer, and mobs killed before his line spoil the skip, so the call never comes before the line. Without any line it comes
@@ -1681,10 +1768,10 @@ respect walls. Nothing moves the player, clicks, presses keys or sends
 anything to the server.
 
 If the block above a tile is unknown, the solver assumes that tile is open.
-The card says **Not sure** and the same words mark the entry on a tentative
+The card says **Obstacles not seen** and a `?` marks the entry on a tentative
 route. With incomplete evidence or a search limit, an unsuccessful search
-shows **No answer** and draws nothing. **Stuck** means the solver ruled
-out every path on a fully read board. Step off to reset.
+shows **Unreadable** and draws nothing. **No way left: step off to reset** means the
+solver ruled out every path on a fully read board.
 
 ### Values and rules
 
@@ -1729,8 +1816,8 @@ The reader looks for groups of 3×3 plank footprints on the same layer in
 any rotation. In the known room (`dungeons.rooms`) the board is exact. Without it the
 chest locates the middle column and the goal side, five blocks behind the grid. Otherwise it takes the entrance from where
 you stand outside the boxes and fits the grid to their outer edges. A
-short span can leave the frame uncertain. Look for **Not sure** on the card and
-at the entrance. The reader requests 28 blocks sideways and 4 vertically.
+short span can leave the frame uncertain. Look for a `?` after
+the step and at the entrance. The reader requests 28 blocks sideways and 4 vertically.
 Without evidence beyond the usual 12-block cube it keeps earlier readings
 outside the cube. **Move closer** means more of the board needs a reading.
 A chunk that is not loaded gives no blocks, which looked like an empty floor. Now that part of
@@ -2290,7 +2377,7 @@ this session. Party, guild, co-op and private message copies are ignored.
 
 A cooling mask shows a refill bar and seconds (minutes above 99 seconds). The tooltip
 shows time left and flags a settings-only estimate. Ready masks have clean slots and
-a Ready tooltip. The mask in your helmet slot gets a **worn** chip. It follows every swap at once, counts as ready without being carried and
+a Ready tooltip. The mask in your helmet slot says **Worn** beside its time. It follows every swap at once, counts as ready without being carried and
 teaches its cooldown lore from your head. If another carried mask is ready
 when a mask saves you, a local line suggests swapping helmets, never the one already on.
 When the helmet slot is empty, vanilla or cannot be read, the last mask to save you counts as
@@ -2340,7 +2427,7 @@ Phoenix save anywhere, for example from Glacite cold. Check all three messages,
 the starred symbol, whether others' saves reach us, both lore lines and whether they
 include Mage reduction. Measure cooldowns and protection lengths, Phoenix level
 scaling and server-switch behaviour. Swap masks by hand and from the wardrobe and check that
-the worn chip follows. Confirm Spirit Mask still works after its
+the word **Worn** follows. Confirm Spirit Mask still works after its
 2026-02-24 removal from the Dark Auction and Mort's requests.
 
 ## Save animation (`dungeons.save_animation`)
@@ -2471,7 +2558,7 @@ tick-based split records and PBs, and learning offsets from health drops are out
 Use `/sbu record` through three F7 or M7 boss fights, ideally including one laggy server.
 Check the exact Storm death and Necron intro wording and order, whether world time arrives
 about once a second and whether heartbeats arrive every server tick in the boss room
-(the card should say `exact time` and count without `~`).
+(the card should count without `~` and without the word `Estimated`).
 Check that each crush gives one “Oof” or “Ouch” line and that a pillar cannot be used twice.
 Measure the pad period and offset from Storm's greeting, the lightning and the pillar crush, the delay from Storm's death
 and the Goldor cycle against health drops in a forbidden spot. Confirm Necron's drop line
@@ -2535,9 +2622,9 @@ floating names and sidebar lines. The nearest matching tag wins for each kind in
 latest entity read, with the sidebar covering Guardians across the room.
 
 The first line shows the combined health of known Guardians and the current call.
-Because HUD cards hold two lines, the four Guardians share one row in Healthy,
-Reinforced, Laser, Chaos order (`H 68 · R 71 · L 12 · C 70`). Zero means down and
-`—` means unknown. Details add the percentage spread and revive count, then the
+Below it the four Guardians stand by name, two on a line
+(`Healthy 68% · Reinforced 71%`, `Laser 12% · Chaos 70%`), and only the one a call is about
+is coloured. Zero means down and `–` means unknown. Details add the percentage spread and revive count, then the
 sidebar contribution or, with all four tags and `both`, individual health.
 The maximum is the highest seen in this fight, including any explicit tag maximum.
 Seeing a damaged Guardian first can make its percentage look too high.
@@ -2929,6 +3016,11 @@ Without that, a counter that jumped by more than one, or a counter of seven afte
 
 Joining late shows `?` until a total of eight identifies section 2. A full
 counter waits for the gate, unless it broke early or this is section 4.
+**Who is on Melody** (`melody`, on): when a teammate's mod says so in party chat, the card shows "Sam · Melody 2/3". It
+goes when they finish a terminal, die, or say nothing for 40 seconds. Only messages that say nothing but Melody and the
+progress count, in the wordings of Odin, NoammAddons, NoFrills and devonian. Odin's own progress display between its users goes
+through a server of theirs, which we do not read. We never send such a message.
+
 A falling counter or a repeated non-device count suggests a missed boundary.
 A device at an unchanged count goes into the player's early tally. A later
 section with a gap can credit it. Other missing tasks stay unknown, so the
@@ -2950,7 +3042,7 @@ All withdraw at the Core. Triggers use the same prefix and section zero means un
 
 ### Settings
 
-Enabled by default. Under `dungeons.terminal_hud`, `hud`, `tally`, `nearest`, `marks`,
+Enabled by default. Under `dungeons.terminal_hud`, `hud`, `tally`, `melody`, `nearest`, `marks`,
 `mark_terminals`, `mark_levers`, `mark_devices` and `alert_last` start on.
 `compact` and `sound` start off. `max_marks` defaults to 6 (1–16).
 
@@ -2964,7 +3056,7 @@ wiki's five-second delay, that every name is within five blocks of its place, ea
 ### Not in this run
 
 No through-wall marks, beams, marks from the table without a name seen, player positions,
-Melody tracking, party messages, hidden names, changed titles or sounds, gate
+sending party messages, hidden names, changed titles or sounds, gate
 countdown or API changes. Times and the separate early-device issue in
 `TermSections` stay with `dungeons.term_times`.
 
@@ -3405,7 +3497,7 @@ selected class from slot 45. Then use `/pf` anywhere. Only Catacombs listings ge
 so Kuudra heads in the same menu stay untouched. The helper only draws. It never clicks,
 refreshes, joins, kicks, sends chat or looks up stats.
 
-The corner shows E, F1–F7 or M1–M7. A dot indicates room in the party. Hypixel's lock
+The corner shows E, F1–F7 or M1–M7; the panel says how many of five are in. Hypixel's lock
 message takes priority and dims the slot. Green means your selected class is missing,
 there is space and all listed minimums are satisfied. Amber means your class is taken.
 Other parties stay neutral. Hover to see the roster, missing classes, how many of your
@@ -3512,7 +3604,7 @@ locked door in the world (black would vanish on the card), and blue-grey once bo
 
 A centre 119 also means unopened (?). A five-point cross votes on the check pixels.
 White 34 means cleared, green 30 means all secrets, red 18 means failed. The Entrance ignores
-checks, and Blood, red itself, only white and green. Other visible rooms start discovered. The legend includes only visible kinds and wraps to the width of the map.
+checks, and Blood, red itself, only white and green. Other visible rooms start discovered. The legend names only the visible special kinds and wraps to the width of the map.
 A single purple room changing within three seconds either side of a matching tab result gets
 the first word of the puzzle name after the window closes. Hold details for open puzzle names.
 With `dungeons.rooms.map_names` on, discovered rooms can also show the first word
@@ -3574,7 +3666,7 @@ disappear at full charge. Turn on `show_full` to keep the card at full charge. P
 away hides the card. `card` toggles the card and the feature `dungeons.breaker_slots` the
 slot number. Enable `slot_everywhere` to use the overlay on other SkyBlock islands too.
 
-After two rises, **full in** estimates remaining seconds from the median time per
+After two rises, **Full in** estimates remaining seconds from the median time per
 charge over the last eight increases up to 60 seconds apart. Using a charge or swapping
 items in between starts over, since part of an interval would look too fast. The estimate updates
 with the count. Nothing is saved to disk.

@@ -95,7 +95,7 @@ public final class Dojo implements Feature {
                 .placement(Placement.below(Id.of("combat.crimson_quests"), 4)).show(Show.WHEN_ACTIVE)
                 .happening(reader -> reader.get(CARD).isPresent() || reader.get(RECENT).isPresent())
                 .content(reader -> reader.get(CARD).orElse(Element.EMPTY))
-                .preview(CARD, Ui.card("Mastery", Ui.line("Points 590 · rank C · 10 to B"))).build()));
+                .preview(CARD, DojoCard.preview()).build()));
         context.on(ChatReceived.class, event -> chat(event.text()));
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar()));
         context.on(TabWidgetChanged.class, event -> {

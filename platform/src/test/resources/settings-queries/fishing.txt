@@ -7,6 +7,7 @@ fish bite sound > fishing.bite
 !!! when fish bites > fishing.bite
 tell me when to reel in > fishing.bite
 stop the ding when fishing > fishing.bite
+bite timer > fishing.bite
 jawbus counter > fishing.areas
 catches since last thunder > fishing.areas
 drystreak sea creatures > fishing.areas
@@ -51,20 +52,25 @@ reindrake present sound > fishing.mute
 dolphin pet noise > fishing.mute
 box around sea creatures > fishing.rare_highlight
 highlight jawbus > fishing.rare_highlight
+jawbus shield followers > fishing.rare_highlight
 thunder takes no damage > fishing.rare_highlight
 someone elses thunder nearby > fishing.rare_highlight
 not ready to fish > fishing.ready_check
 wearing wrong armor for fishing > fishing.ready_check
 bait sack off > fishing.ready_check
+treasure hook no trophies > fishing.ready_check
+too much fishing speed > fishing.ready_check
 double hook streak > fishing.records
 most sharks in a festival > fishing.records
 letters on my fishing rod > fishing.rod_parts
 rod hook line sinker > fishing.rod_parts
 rare sea creature alert > fishing.sea_creatures
 yeti alert > fishing.sea_creatures
+alert only for these sea creatures > fishing.sea_creatures
 great white shark sound > fishing.sea_creatures
 share my catch with party > fishing.share_key
 send fishing coords > fishing.share_key
+share hotspot with party > fishing.share_key
 which sea creatures have i caught > fishing.species
 new sea creature message > fishing.species
 thunder sparks > fishing.thunder_sparks
@@ -75,6 +81,7 @@ outstanding catch > fishing.treasure
 treasure dye odds > fishing.treasure
 trophy fish list > fishing.trophy_collection
 odger fillet > fishing.trophy_collection
+where is odger > fishing.trophy_collection
 trophy fish chat > fishing.trophy_collection
 trophy frogs > fishing.trophy_frogs
 frog collection > fishing.trophy_frogs
@@ -85,6 +92,7 @@ volcano eruption > fishing.volcano
 gusher > fishing.volcano
 wormhole fishing > fishing.wormholes
 purple ring in water > fishing.wormholes
+froggles arrow > fishing.wormholes
 drowning warning > fishing.air
 out of breath > fishing.air
 fishing notices > fishing.notices
@@ -93,6 +101,10 @@ day and night bait > fishing.notices
 fishing notice sound > fishing.notices
 banshee scream > fishing.mute
 ironman fishing profit > fishing.tracker
+hide common sea creatures > fishing.quiet_common
+transparent mobs barn fishing > fishing.quiet_common
+what did i catch > fishing.catch_name
+fished item name > fishing.catch_name
 fishing panel > fishing.tracker
 coins per hour fishing > fishing.tracker
 trophy fish i am missing > fishing.trophy_collection
@@ -112,3 +124,4 @@ splash sounds > fishing.clutter
 suffocate under water > fishing.air
 transparent lava fishing > fishing.lava_view
 fishing rod wrong for lava > fishing.ready_check
+tadgang > fishing.clutter

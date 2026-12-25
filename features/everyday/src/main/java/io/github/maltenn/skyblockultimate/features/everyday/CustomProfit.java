@@ -9,41 +9,53 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.*;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.features.everyday.ProfitBasket.Move;
-import java.time.InstantSource;
+import java.time.*;
 import java.util.*;
 
 @RegisterFeature(id = "everyday.custom_profit")
 public final class CustomProfit implements Feature {
     private static final String ID = "everyday.custom_profit";
     public static final Setting<String> TRACKERS = Setting.text(ID + ".trackers", "");
+    public static final Setting<String> PERIOD = Setting.choice(ID + ".period", "session",
+            "session", "today", "week", "month", "mayor", "total");
+    /** Counters beside the items. Lower case, so no item can have them. */
+    static final String COINS = "coins", COSTS = "costs";
+    private static final List<TrackPeriod> DATED = List.of(TrackPeriod.TODAY, TrackPeriod.WEEK, TrackPeriod.MONTH);
     private static final Id GAIN = Id.of(ID + "_gain");
     private static final Kept<Map<String, ProfitBasket>> MEMORY = new Kept<>(HashMap::new);
     static final ValueKey<Panel> CARD = ValueKey.of(ID + ".card", Panel.class);
     private static final ValueKey<Boolean> RECENT = ValueKey.of(ID + ".recent", Boolean.class);
     private static final long RECENT_MS = 180_000;
+    /** A supercraft shows up in the next sack report, at most this much later. */
+    private static final long CRAFT_MS = 60_000;
 
-    record Row(String name, long count, double value, boolean fallback) {}
-    record Panel(String name, double coins, double rate, long seconds, List<Row> rows, int missing, boolean partial) {
+    /** @param count how many, or 0 for a line that is only coins */
+    record Row(String name, long count, double value, boolean fallback) {
+        String label() { return count == 0 ? name : name + " ×" + count; }
+        String shown() { return value == 0 ? "No price" : (fallback ? "~" : "") + Format.shortNumber(value) + " coins"; }
+    }
+    record Panel(String name, TrackPeriod period, double coins, double rate, long seconds, List<Row> rows, int missing, boolean partial) {
         Element draw(boolean details) {
             var lines = new ArrayList<Element>();
-            String amount = coins > 0 ? Format.shortNumber(coins) + " coins" : "No price";
-            lines.add(Ui.hint("Before tax" + Ui.perHour(rate, Format.shortNumber(rate))
+            String amount = coins != 0 ? (partial ? "at least " : "") + Format.shortNumber(coins) + " coins" : "No price";
+            if (rate != 0) lines.add(Ui.row("Profit/h", Format.shortNumber(rate)));
+            lines.add(Ui.hint((period == TrackPeriod.SESSION ? "Before tax" : period.title() + " · Before tax")
                     + (missing > 0 ? " · " + missing + " without a price" : "")));
             if (details) {
                 int top = 0;
                 for (Row row : rows) {
                     if (row.value > 0 && ++top > 5) continue;
-                    String value = row.value > 0 ? (row.fallback ? "~" : "") + Format.shortNumber(row.value) : "no price";
-                    lines.add(Ui.row(row.name + " ×" + row.count, value));
+                    lines.add(Ui.row(row.label(), row.shown()));
                 }
-                if (seconds > 0) lines.add(Ui.row("Active", seconds / 60 + "m " + seconds % 60 + "s"));
+                if (seconds > 0) lines.add(Ui.row("Active time", seconds / 60 + "m " + seconds % 60 + "s"));
             }
-            return Ui.card(Ui.header(name, Ui.value((partial ? "at least " : "") + amount, Tone.SUCCESS)), lines);
+            return Ui.card(Ui.header(name, Ui.value(amount, coins < 0 ? Tone.DANGER : coins > 0 ? Tone.SUCCESS : Tone.NEUTRAL)), lines);
         }
     }
 
@@ -63,12 +75,20 @@ public final class CustomProfit implements Feature {
     private ValuePublisher<Panel> card;
     private ValuePublisher<Boolean> recent;
     private long ready;
+    private final MenuCoins menuCoins = new MenuCoins();
+    private ShardDesk shards;
+    private long craftedAt = Long.MIN_VALUE;
+    /** What supercrafts made (above 0) and used up (below 0) that no sack report showed yet. */
+    private final Map<String, Long> crafted = new HashMap<>();
+    private Settings settings;
+    private TrackPeriod period = TrackPeriod.SESSION;
     private Account selected;
 
     @Override public void activate(FeatureContext ctx) {
         context = ctx;
         clock = ctx.service(InstantSource.class);
         values = ctx.service(Values.class);
+        settings = ctx.service(Settings.class);
         prices = ctx.service(Prices.class);
         recipes = ctx.service(Recipes.class);
         state = ctx.service(SkyblockState.class);
@@ -81,7 +101,7 @@ public final class CustomProfit implements Feature {
                 .placement(Placement.below(Id.of("everyday.pickup_log"), 4))
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(RECENT).orElse(false)).activity(CARD)
                 .content(v -> v.get(CARD).map(p -> p.draw(v.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY))
-                .preview(CARD, new Panel("My profit", 42000, 126000, 120, List.of(new Row("Coal", 300, 42000, false)), 0, false))
+                .preview(CARD, new Panel("My profit", TrackPeriod.SESSION, 42000, 126000, 120, List.of(new Row("Coal", 300, 42000, false)), 0, false))
                 .onClick(this::cycle).build()));
         ctx.own(() -> {
             flush();
@@ -91,10 +111,14 @@ public final class CustomProfit implements Feature {
             }
             stop();
         });
-        Settings settings = ctx.service(Settings.class);
         ctx.own(settings.onChange(TRACKERS, this::configure));
+        period = TrackPeriod.of(settings.get(PERIOD)).orElse(TrackPeriod.SESSION);
+        ctx.own(settings.onChange(PERIOD, chosen -> {
+            period = TrackPeriod.of(chosen).orElse(TrackPeriod.SESSION);
+            reprice();
+        }));
         configure(settings.get(TRACKERS));
-        ctx.own(ctx.service(ModCommands.class).add(ctx.featureId(), "profit", new ProfitCommands(ctx, this)));
+        ctx.own(ctx.service(ModCommands.class).add(ctx.featureId(), "profit", new ProfitCommands(ctx, this, ctx.service(ListEditor.class))));
     }
 
     private void stop() {
@@ -130,13 +154,26 @@ public final class CustomProfit implements Feature {
     }
 
     private void listen() {
-        listeners.add(context.on(ItemGained.class, e -> queue(e.priceKey(), e.name(), e.count())));
+        shards = new ShardDesk(clock);
+        shards.listen(context.service(ChatPatterns.class), context.featureId(), listeners::add);
+        listeners.add(context.on(ItemGained.class, e -> {
+            shards.inventory(e.priceKey(), e.count());
+            queue(e.priceKey(), e.name(), e.count());
+        }));
         listeners.add(context.on(ItemLost.class, e -> queue(e.priceKey(), e.name(), -e.count())));
         listeners.add(context.on(InventoryShifted.class, e -> {
             flush();
-            e.net().forEach((key, count) -> move(new Move(key, key, count), PickupBook.Source.SHIFT, null, 0));
+            e.net().forEach((key, count) -> {
+                craftedPart(key, count); // a craft that went to the inventory is in no sack report
+                move(new Move(key, key, count), PickupBook.Source.SHIFT, null, 0);
+            });
         }));
         listeners.add(context.on(ChatReceived.class, this::sacks));
+        listeners.add(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUPERCRAFTED, this::supercraft));
+        listeners.add(context.on(PurseChanged.class, e -> purse(e.difference())));
+        listeners.add(context.on(MenuChanged.class, e -> {
+            menuCoins.menu(e.menu().isPresent(), clock.millis());
+        }));
         listeners.add(context.on(PricesUpdated.class, e -> reprice()));
         listeners.add(values.observe(SkyblockValues.ISLAND, ignored -> travel()));
         listeners.add(values.observe(SkyblockValues.SERVER, ignored -> travel()));
@@ -150,15 +187,19 @@ public final class CustomProfit implements Feature {
         }));
         // Reuse one scheduled task. The scoped scheduler retains every one-shot handle until travel.
         listeners.add(context.scheduler().every(1, this::flush));
+        listeners.add(context.scheduler().every(10, this::boxed));
         listeners.add(context.scheduler().every(20, this::refresh));
+        // Midnight, a new week or a new mayor starts the period over without any gain.
+        listeners.add(context.scheduler().every(1200, this::reprice));
     }
 
     private void profile() {
         inventory.clear();
+        crafted.clear();
         selected = null;
         memory = MEMORY.of(values);
         for (var a : accounts.values()) {
-            a.basket = memory.computeIfAbsent(a.spec.id(), ignored -> new ProfitBasket());
+            a.basket = a.remembered();
             a.here = false;
         }
         locate();
@@ -186,6 +227,19 @@ public final class CustomProfit implements Feature {
         if (clock.millis() >= ready) inventory.add(new Move(key, name, count));
     }
 
+    /** Shards that went into the Hunting Box. */
+    private void boxed() {
+        var found = shards.take();
+        if (found.isEmpty()) return;
+        flush();
+        for (var shard : found) {
+            var move = new Move(shard.key(), shard.name(), shard.count());
+            if (shard.sent()) move(move, PickupBook.Source.SACK, null, 0, false);
+            else move(move, PickupBook.Source.SACK, null, 0);
+        }
+        publishChanges();
+    }
+
     private void flush() {
         if (inventory.isEmpty()) return;
         for (Move move : inventory) {
@@ -196,13 +250,60 @@ public final class CustomProfit implements Feature {
         publishChanges();
     }
 
+    /** Coins from mobs, bounties and the like. What a menu paid out is a sale, not what the place gave. */
+    private void purse(long difference) {
+        long now = clock.millis();
+        if (now < ready || !menuCoins.found(difference, now)) return;
+        for (Account a : accounts.values()) if (a.here && a.spec.countsCoins()) a.coins(difference);
+        publishChanges();
+    }
+
+    private void supercraft(TextMatch match) {
+        String product = prices.idForName(match.group("item")).orElse(null);
+        if (product == null) return;
+        long count = match.group("amount") == null ? 1 : Long.parseLong(match.group("amount").replace(",", ""));
+        if (clock.millis() - craftedAt > CRAFT_MS) crafted.clear();
+        craftedAt = clock.millis();
+        crafted.merge(product, count, Long::sum);
+        for (Recipe recipe : recipes.producing(product)) {
+            if (recipe.kind() != RecipeKind.CRAFTING || recipe.outputs().size() != 1) continue;
+            long crafts = Math.ceilDiv(count, recipe.outputs().getFirst().count());
+            for (var part : recipe.inputs()) crafted.merge(part.key(), -crafts * part.count(), Long::sum);
+            return;
+        }
+    }
+
+    /** Takes out of a sack report what a supercraft put in or used up: made things are not found things. */
+    private SackRows withoutCrafts(SackRows parsed) {
+        if (crafted.isEmpty()) return parsed;
+        if (clock.millis() - craftedAt > CRAFT_MS) {
+            crafted.clear();
+            return parsed;
+        }
+        var rows = new ArrayList<SackRows.Row>();
+        for (var row : parsed.rows()) {
+            long found = row.delta() - craftedPart(SackRows.id(row.name(), prices).orElse(""), row.delta());
+            if (found != 0) rows.add(new SackRows.Row(row.name(), found));
+        }
+        return new SackRows(List.copyOf(rows), parsed.incomplete());
+    }
+
+    /** How much of a change is a supercraft's own, which is then accounted for. */
+    private long craftedPart(String key, long delta) {
+        long made = crafted.getOrDefault(key, 0L);
+        if (made == 0 || made > 0 != delta > 0) return 0;
+        long part = made > 0 ? Math.min(made, delta) : Math.max(made, delta);
+        crafted.merge(key, -part, (a, b) -> a + b == 0 ? null : a + b);
+        return part;
+    }
+
     private void sacks(ChatReceived chat) {
         if (!chat.text().startsWith("[Sacks]")) return;
         var summary = state.compiled(SackPatterns.SUMMARY).matcher(chat.text());
         if (!summary.matches()) return;
         long seconds = Long.parseLong(summary.group("seconds"));
         flush();
-        SackRows parsed = SackRows.parse(chat, state::compiled);
+        SackRows parsed = withoutCrafts(SackRows.parse(chat, state::compiled));
         boolean partial = parsed.incomplete();
         // Net ordinary transfers. For compacted materials keep the two sides separate:
         // a tracker of raw alone needs the positive row even when the net is zero.
@@ -238,12 +339,17 @@ public final class CustomProfit implements Feature {
     }
 
     private void move(Move move, PickupBook.Source source, String product, long seconds) {
+        move(move, source, product, seconds, true);
+    }
+
+    /** @param counts false for a move that can only undo a loss seen before it */
+    private void move(Move move, PickupBook.Source source, String product, long seconds, boolean counts) {
         var targets = index.get(move.key());
         if (targets == null) return;
         long now = clock.millis();
         for (Account a : targets) {
             if (product != null && !a.spec.items().containsKey(product)) continue;
-            boolean credit = a.here || source == PickupBook.Source.SACK && a.basket.inWindow(now, seconds);
+            boolean credit = counts && (a.here || source == PickupBook.Source.SACK && a.basket.inWindow(now, seconds));
             long delta = a.basket.apply(a.tracker, now, move, source, credit, product != null);
             if (delta == 0) continue;
             a.dirty = true;
@@ -272,6 +378,7 @@ public final class CustomProfit implements Feature {
         if (delete) {
             for (String key : a.spec.items().keySet()) a.tracker.replace(key, 0);
             for (String key : a.removed()) a.tracker.replace(key, 0);
+            for (String key : List.of(COINS, COSTS)) a.tracker.replace(key, 0);
             a.tracker.removeLabel("removed");
         }
         a.tracker.resetSession();
@@ -279,6 +386,26 @@ public final class CustomProfit implements Feature {
         memory.put(id, a.basket);
         a.price();
         locate();
+    }
+
+    void delete(ProfitBook.Spec spec) {
+        reset(spec.id(), true);
+        book.entries.remove(spec);
+        book.retired.add(spec.id());
+        settings.set(TRACKERS, book.save());
+    }
+
+    /** Corrects how many of an item, or how many coins of costs, this session has. */
+    void correct(String id, String key, double amount) {
+        flush();
+        var a = accounts.get(id);
+        a.count(key, amount - a.tracker.session(key));
+        publishChanges();
+    }
+
+    long session(String id, String key) {
+        var a = accounts.get(id);
+        return a == null ? 0 : (long) a.tracker.session(key);
     }
 
     private void cycle() {
@@ -300,14 +427,20 @@ public final class CustomProfit implements Feature {
         Account shown = current();
         for (var a : accounts.values()) {
             if (a.rows.isEmpty()) continue;
-            long millis = a.tracker.activeTime().toMillis();
-            double hourly = millis < 20_000 ? 0 : a.coins * 3_600_000 / millis;
-            a.rate.set(hourly);
-            if (a == shown) card.set(new Panel(a.spec.name(), a.coins, hourly, millis / 1000,
+            long seconds = a.tracker.activeTime().toSeconds();
+            a.rate.set(hourly(a.session, seconds));
+            if (a != shown) continue;
+            // All time was never timed, so it has no hourly amount.
+            if (period != TrackPeriod.SESSION) seconds = a.tracker.activeTime(period).toSeconds();
+            card.set(new Panel(a.spec.name(), period, a.coins, hourly(a.coins, seconds), seconds,
                     a.rows, a.missing, a.basket.partial));
         }
         if (shown == null) card.clear();
         recent.set(shown != null && shown.basket.lastGain >= clock.millis() - RECENT_MS);
+    }
+
+    private static double hourly(double coins, long seconds) {
+        return seconds < 20 ? 0 : coins * 3600 / seconds;
     }
 
     private final class Account {
@@ -315,10 +448,12 @@ public final class CustomProfit implements Feature {
         final Tracker tracker;
         ProfitBasket basket;
         final ValuePublisher<Double> amount, rate, total;
+        final Map<TrackPeriod, ValuePublisher<Double>> dated = new EnumMap<>(TrackPeriod.class);
         final ValuePublisher<Long> items;
         final Subscription resets;
         List<Row> rows = List.of();
-        double coins;
+        /** Of the shown period, and of the session. */
+        double coins, session;
         int missing;
         boolean dirty;
         boolean here;
@@ -327,7 +462,8 @@ public final class CustomProfit implements Feature {
             this.spec = spec;
             String prefix = "profit." + spec.id() + ".";
             tracker = context.service(Trackers.class).tracker(Id.of("custom_profit." + spec.id()));
-            basket = memory.computeIfAbsent(spec.id(), ignored -> new ProfitBasket());
+            basket = remembered();
+            for (TrackPeriod p : DATED) dated.put(p, values.publish(ValueKey.of(prefix + p.id(), Double.class)));
             amount = values.publish(ValueKey.of(prefix + "coins", Double.class));
             rate = values.publish(ValueKey.of(prefix + "per_hour", Double.class));
             total = values.publish(ValueKey.of(prefix + "total", Double.class));
@@ -337,6 +473,10 @@ public final class CustomProfit implements Feature {
                 price();
                 CustomProfit.this.refresh();
             });
+        }
+
+        ProfitBasket remembered() {
+            return memory.computeIfAbsent(spec.id(), ignored -> new ProfitBasket());
         }
 
         // Dropping an item hides its history until re-added. Keep its key for a later delete.
@@ -357,35 +497,58 @@ public final class CustomProfit implements Feature {
             if (!keys.isEmpty()) tracker.setLabel("removed", String.join(",", keys));
         }
 
+        void coins(double difference) {
+            if (difference == 0 || !tracker.count(COINS, difference)) return;
+            basket.lastGain = clock.millis();
+            dirty = true;
+        }
+
+        void count(String key, double difference) {
+            if (difference == 0) return;
+            tracker.add(key, difference);
+            basket.lastGain = clock.millis();
+            dirty = true;
+        }
+
+        private double worth(TrackPeriod period) {
+            double sum = tracker.amount(period, COINS) - tracker.amount(period, COSTS);
+            for (String key : spec.items().keySet()) {
+                double n = Math.max(0, tracker.amount(period, key));
+                if (n != 0) sum += n * spec.quote(prices, key).coins();
+            }
+            return sum;
+        }
+
         void price() {
             dirty = false;
             var next = new ArrayList<Row>();
             long count = 0;
-            double lifetime = 0;
-            coins = 0;
             missing = 0;
             for (String key : spec.items().keySet()) {
-                long n = (long) tracker.session(key);
-                double all = tracker.total(key);
-                if (n == 0 && all == 0) continue;
-                var quote = spec.quote(prices, key);
-                lifetime += all * quote.coins();
+                count += (long) tracker.session(key);
+                long n = (long) Math.max(0, tracker.amount(period, key));
                 if (n == 0) continue;
-                count += n;
+                var quote = spec.quote(prices, key);
                 double value = n * quote.coins();
                 if (value == 0) missing++;
-                coins += value;
                 next.add(new Row(prices.nameForId(key).orElse(key), n, value, quote.fallback()));
             }
+            double purse = tracker.amount(period, COINS), costs = tracker.amount(period, COSTS);
+            if (purse != 0) next.add(new Row("Coins", 0, purse, false));
             next.sort(Comparator.comparingDouble(Row::value).reversed());
+            if (costs != 0) next.add(new Row("Costs", 0, -costs, false));
             rows = List.copyOf(next);
             items.set(count);
-            amount.set(coins);
-            total.set(lifetime);
+            coins = worth(period);
+            session = worth(TrackPeriod.SESSION);
+            amount.set(session);
+            total.set(worth(TrackPeriod.TOTAL));
+            dated.forEach((p, value) -> value.set(worth(p)));
             if (rows.isEmpty()) rate.set(0.0);
         }
 
         void close() {
+            dated.values().forEach(ValuePublisher::close);
             amount.close();
             rate.close();
             total.close();

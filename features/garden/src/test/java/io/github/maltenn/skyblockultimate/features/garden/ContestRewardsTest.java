@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import static io.github.maltenn.skyblockultimate.features.garden.ContestRewards.*;
 import static io.github.maltenn.skyblockultimate.features.garden.ContestRewardPatterns.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -166,7 +167,7 @@ class ContestRewardsTest {
     @Test void pagesLoadingAndEmptyContents() {
         profile(1);
         open("(1/2) Your Contests", GOLD);
-        assertTrue(render(-1).contains("Page 1 of 2 read"));
+        assertTrue(render(-1).contains("1/2 pages read"));
         open("(2/2) Your Contests", SILVER);
         assertFalse(render(-1).contains("page"));
         assertEquals(2L, values.get(UNCLAIMED).orElseThrow());
@@ -174,7 +175,7 @@ class ContestRewardsTest {
         game.accept(new Facts.MenuOpened(1, GameText.of("(1/2) Your Contests"), 54));
         assertEquals(2L, values.get(UNCLAIMED).orElseThrow());
         game.accept(new Facts.MenuContents(1, List.of(BUTTON)));
-        assertTrue(render(-1).contains("Page 1 of 2 read"));
+        assertTrue(render(-1).contains("1/2 pages read"));
         assertEquals(1L, values.get(UNCLAIMED).orElseThrow());
         open("Your Contests", BUTTON);
         assertTrue(values.get(UNCLAIMED).isEmpty());
@@ -189,7 +190,7 @@ class ContestRewardsTest {
         assertEquals("B", mark(12).orElseThrow().text().orElseThrow());
         assertTrue(mark(12).orElseThrow().highlight().isEmpty());
         assertTrue(render(10).contains("Platinum in 31k crops"), render(10));
-        assertTrue(render(10).contains("To claim"));
+        assertTrue(render(10).contains("Ready to claim"));
         assertEquals("", render(49));
         settings.set(TINT, false);
         assertTrue(mark(10).orElseThrow().highlight().isEmpty());
@@ -198,7 +199,7 @@ class ContestRewardsTest {
         settings.set(TINT, true);
         claim(1);
         assertTrue(mark(10).isEmpty());
-        assertFalse(render(10).contains("To claim"));
+        assertFalse(render(10).contains("Ready to claim"));
         settings.set(HOVER, false);
         assertEquals("", render(10));
         assertTrue(render(-1).contains("Carrot"));
@@ -318,5 +319,15 @@ class ContestRewardsTest {
         game.ticks(20);
         assertEquals(1, claims.size());
         assertEquals(1L, values.get(CLAIMED_TICKETS).orElseThrow());
+    }
+
+    @Test void personalBestSaysWhatItAdded() {
+        List<String> lines = new ArrayList<>();
+        game.session().values().observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
+        profile(1);
+        chat(BEST_NEW.examples().getFirst());
+        chat(BEST_OLD.examples().getFirst());
+        chat(BEST_FORTUNE.examples().getLast());
+        assertEquals(List.of("Potato best · +7.48 Fortune"), lines);
     }
 }

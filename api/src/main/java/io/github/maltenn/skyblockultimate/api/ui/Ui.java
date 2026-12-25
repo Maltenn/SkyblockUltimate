@@ -40,9 +40,14 @@ public final class Ui {
     private static final Insets CHIP_PADDING = new Insets(3, 1, 3, 1);
     /** A row's symbol: one text line tall, so a symbol row is as tall as a label row. */
     public static final float SYMBOL_SIZE = 9;
+
+    /** The item id of a coin: draws our own coin wherever an item icon goes. Use it for anything counted in coins. */
+    public static final String COIN = "sbu:coin";
     /** A worn set's well ({@link #worn}): narrow enough for a name and a price beside it in a 146 pixel card. */
     public static final float WORN_WIDTH = 40;
     public static final float WORN_HEIGHT = 72;
+    public static final float WORN_SMALL_WIDTH = 34;
+    public static final float WORN_SMALL_HEIGHT = 50;
     /** Most lines a card shows while the HUD details key is held; more fold into one "+n more" line. */
     public static final int MAX_ROWS = 4;
     /** Lines a card shows on the HUD by default (density first); the rest wait for the details key or the editor. */
@@ -161,8 +166,17 @@ public final class Ui {
     }
 
     private static Span[] weighted(Span... value) {
-        return Arrays.stream(value).map(s -> s.bold() || s.color() == null || ThemeTokens.HUD_LABEL.equals(s.color())
-                ? s : new Span(s.text(), s.color(), true)).toArray(Span[]::new);
+        Span[] out = value;
+        for (int i = 0; i < value.length; i++) {
+            Span s = value[i];
+            if (!s.bold() && s.color() != null && !ThemeTokens.HUD_LABEL.equals(s.color())) {
+                if (out == value) {
+                    out = value.clone(); // cards are built all the time: most rows need no copy
+                }
+                out[i] = new Span(s.text(), s.color(), true);
+            }
+        }
+        return out;
     }
 
     /** A value run: Medium weight, so the value leads its label by colour and weight. */
@@ -199,9 +213,18 @@ public final class Ui {
         return itemRow(itemId, label, valueSpan(value, tone.text()));
     }
 
-    /** The player's own model in a set of armor (helmet to boots), in a sunken well. One per frame. */
+    /** The player's own model in a set of armor (helmet to boots), in a sunken well. */
     public static Element worn(List<WornPiece> pieces) {
-        return new Element.Box(new Element.WornSet(pieces, WORN_WIDTH, WORN_HEIGHT),
+        return worn(pieces, WORN_WIDTH, WORN_HEIGHT);
+    }
+
+    /** A smaller {@link #worn(List)}, for up to nine sets side by side. */
+    public static Element wornSmall(List<WornPiece> pieces) {
+        return worn(pieces, WORN_SMALL_WIDTH, WORN_SMALL_HEIGHT);
+    }
+
+    private static Element worn(List<WornPiece> pieces, float width, float height) {
+        return new Element.Box(new Element.WornSet(pieces, width, height),
                 BoxStyle.NONE.withBackground(ThemeTokens.SURFACE_SUNKEN).withRadius(BoxStyle.RADIUS_THEME_SMALL));
     }
 
@@ -237,8 +260,9 @@ public final class Ui {
         return meter(progress, Tone.ACCENT);
     }
 
+    /** {@link #meter(float)} in the colour of its state. A neutral one is the normal gradient: a bar is never white. */
     public static Element meter(float progress, Tone tone) {
-        return new Element.Bar(progress, 0, METER_HEIGHT, tone.color(), ThemeTokens.BAR_TRACK);
+        return new Element.Bar(progress, 0, METER_HEIGHT, (tone == Tone.NEUTRAL ? Tone.ACCENT : tone).color(), ThemeTokens.BAR_TRACK);
     }
 
     /**

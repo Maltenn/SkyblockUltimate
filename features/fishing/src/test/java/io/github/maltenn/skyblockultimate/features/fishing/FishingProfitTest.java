@@ -229,6 +229,17 @@ class FishingProfitTest {
         assertTrue(total >= 20 && total % 10 == 0, "only NPC prices: " + total);
     }
 
+    @Test
+    void namesCanBeLeftOut() {
+        replay.kernel().settings().set(FishingTracker.LEAVE_OUT, "sponge, raw fish");
+        replay.prices().bazaar("RAW_FISH", 100, 50);
+        chat("GOOD CATCH! You caught 4x Raw Fish!");
+        assertEquals(0L, values.get(FishingTracker.PROFIT).orElse(0L));
+        replay.kernel().settings().set(FishingTracker.LEAVE_OUT, "sponge");
+        chat("GOOD CATCH! You caught 4x Raw Fish!");
+        profit(200);
+    }
+
     private void sacks(int seconds, String... rows) {
         replay.accept(new Facts.Chat(GameText.of("[Sacks] +9 items. (Last " + seconds + "s.)"), false,
                 List.of("Added items:\n" + String.join("\n", rows) + "\n\nThis message can be disabled.")));
@@ -347,5 +358,23 @@ class FishingProfitTest {
         replay.kernel().settings().set(FishingTracker.BAIT_COSTS, false);
         assertEquals(500L, values.get(FishingTracker.NET).orElseThrow());
         assertTrue(!FishingTracker.content(values::get).toString().contains("Bait used"));
+    }
+
+    @Test
+    void trophyFishCountAsTheirFilletAndTrashGearAtTheNpc() {
+        replay.prices().npc("MAGMA_FISH", 20).npc("SLUG_BOOTS", 5000).averageBin("SLUG_BOOTS", 900_000, 900_000)
+                .name("SINGED_POWDER", "Singed Powder").npc("SINGED_POWDER", 1000);
+        chat("TROPHY FISH! You caught a Blobfish BRONZE.");
+        pickup("BLOBFISH_BRONZE", "Blobfish BRONZE", 1);
+        profit(80);
+        pickup("SLUG_BOOTS", "Slug Boots", 1);
+        profit(5080);
+        pickup("OBFUSCATED_FISH_3_BRONZE", "Obfuscated 3 BRONZE", 1); // the other spelling of its id
+        profit(13080);
+        chat("RARE DROP! Singed Powder (+140% ✯ Magic Find)");
+        replay.ticks(40); // a line about the Archfiend helmet could still follow
+        profit(14080);
+        sacks(30, " +1 Singed Powder (Nether Sack)");
+        profit(14080);
     }
 }

@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -29,6 +30,7 @@ public final class TerrainBook {
 
     public static final int MOST = 4096;
     public static final long MAX_AGE = 45L * 24 * 60 * 60 * 1000;
+    private static final long REFRESH = 24L * 60 * 60 * 1000;
     private static final int MAGIC = 0x53425554;
     private static final int VERSION = 1;
     private static final int MAX_DATA = 1 << 21;
@@ -51,11 +53,19 @@ public final class TerrainBook {
         return (long) x << 32 | z & 0xFFFFFFFFL;
     }
 
-    public synchronized void put(Chunk chunk) {
+    /**
+     * Returns what the book now holds. A chunk that looks as it did keeps its bytes and is no reason to
+     * write the file again, unless it was last seen a day ago or more: the file forgets by age.
+     */
+    public synchronized Chunk put(Chunk chunk) {
+        Chunk old = chunks.get(chunk.key());
+        boolean same = old != null && Arrays.equals(old.data, chunk.data);
+        if (same) chunk = new Chunk(chunk.x, chunk.z, chunk.seen, old.sample, old.data);
+        if (!same || chunk.seen - old.seen > REFRESH) dirty = true;
         chunks.put(chunk.key(), chunk);
         trim();
-        dirty = true;
         revision++;
+        return chunk;
     }
 
     /** A file with more than {@link #MOST} chunks could not be read again. */
@@ -81,12 +91,18 @@ public final class TerrainBook {
         return revision;
     }
 
-    /** Remembered chunks in a square around a chunk, nearest first. */
-    public synchronized List<Chunk> around(int x, int z, int radius) {
+    @FunctionalInterface
+    public interface Spot {
+        boolean test(int x, int z);
+    }
+
+    /** Remembered chunks in a square around a chunk, nearest first, where {@code wanted} says so. */
+    public synchronized List<Chunk> around(int x, int z, int radius, Spot wanted) {
         List<Chunk> near = new ArrayList<>();
         for (Chunk chunk : chunks.values()) {
-            if (Math.abs(chunk.x - x) <= radius && Math.abs(chunk.z - z) <= radius) near.add(chunk);
+            if (Math.abs(chunk.x - x) <= radius && Math.abs(chunk.z - z) <= radius && wanted.test(chunk.x, chunk.z)) near.add(chunk);
         }
+        if (near.size() < 2) return near;
         near.sort(Comparator.comparingLong(c -> square(c.x - x) + square(c.z - z)));
         return near;
     }

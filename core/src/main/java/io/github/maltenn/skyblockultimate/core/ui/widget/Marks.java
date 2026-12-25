@@ -17,11 +17,12 @@ public final class Marks {
     private Marks() {
     }
 
-    /** The surface of a list row: the chosen one raised with an accent bar, the one under the pointer lit. */
+    /** The surface of a list row: the chosen one raised with an accent bar, the one under the pointer only half lit. */
     public static void row(DrawList out, Theme theme, Rect b, boolean selected, boolean hovered) {
         if (!selected && !hovered) return;
         Surfaces.fill(out, theme, selected ? Surfaces.Kind.SELECTED : Surfaces.Kind.ROW_HOVER, b.x() + 1, b.y() + 1,
-                b.width() - 2, b.height() - 2, 0, theme.color(selected ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE_HOVER));
+                b.width() - 2, b.height() - 2, 0, selected ? theme.color(ThemeTokens.SURFACE_RAISED)
+                        : theme.color(ThemeTokens.SURFACE_HOVER) & 0x00FFFFFF | 0x66000000);
         if (selected) out.fillRect(b.x() + 1, b.y() + 1, 2, b.height() - 2, 0, theme.color(ThemeTokens.ACCENT));
     }
 
@@ -87,6 +88,29 @@ public final class Marks {
         for (float t = 0; t <= size - 1 + 0.0001f; t += step) {
             out.fillRect(x + t, y + t, 1, 1, 0, argb);
             out.fillRect(x + size - 1 - t, y + t, 1, 1, 0, argb);
+        }
+    }
+
+    private static final String[] BACK = {
+            "#..###...",
+            "#.#...#..",
+            "##.....#.",
+            "###....#.",
+            ".......#.",
+            ".#.....#.",
+            "..#...#..",
+            "...###..."};
+
+    /** An arrow turning back to the default, 8 x 8. The font's own is too small to see. */
+    public static void back(Painter out, float x, float y, int argb) {
+        for (int row = 0; row < BACK.length; row++) {
+            String line = BACK[row];
+            for (int from = line.indexOf('#'); from >= 0; from = line.indexOf('#', from)) {
+                int to = from;
+                while (to < line.length() && line.charAt(to) == '#') to++;
+                out.fillRect(x + from, y + row, to - from, 1, 0, argb);
+                from = to;
+            }
         }
     }
 

@@ -6,9 +6,15 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.OptionalLong;
 
-/** @param immune seconds until it takes damage, 0 when it does or when that is not known */
+/** @param immune seconds until it takes damage, 0 when it does or when that is not known
+ * @param shield what {@link JawbusShield} says, or empty */
 record Fight(int mobId, Species species, boolean own, OptionalLong health, OptionalLong maximum,
-             Optional<Instant> firstHit, double distance, boolean visible, long immune) {
+             Optional<Instant> firstHit, double distance, boolean visible, long immune, String shield) {
+    Fight(int mobId, Species species, boolean own, OptionalLong health, OptionalLong maximum,
+          Optional<Instant> firstHit, double distance, boolean visible, long immune) {
+        this(mobId, species, own, health, maximum, firstHit, distance, visible, immune, "");
+    }
+
     long seconds(Instant now) {
         return firstHit.map(start -> Math.max(0, Duration.between(start, now).getSeconds())).orElse(0L);
     }

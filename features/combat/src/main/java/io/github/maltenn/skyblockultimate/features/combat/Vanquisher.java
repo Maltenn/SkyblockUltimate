@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs.Hint;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -409,7 +410,7 @@ public final class Vanquisher implements Feature {
     }
 
     private static String hp(Tracked mob) {
-        return mob.health().isPresent() ? CompactNumber.format(mob.health().getAsLong(), 3) : "";
+        return mob.health().isPresent() ? ShortNumber.of(mob.health().getAsLong()) : "";
     }
 
     private void draw() {
@@ -421,7 +422,7 @@ public final class Vanquisher implements Feature {
             if (tracked == null || mob.box().isEmpty()) continue;
             boolean own = tracked.owner() == Owner.YOURS;
             String label = settings.get(LABELS)
-                    ? ((own ? "Your Vanquisher " : "Vanquisher ") + hp(tracked)).stripTrailing() : "";
+                    ? (own ? "Your Vanquisher" : "Vanquisher") + (hp(tracked).isBlank() ? "" : " · " + hp(tracked).strip()) : "";
             Vec3 p = mob.position();
             marks.add(new Mark(mob.id(), (long) Math.floor(p.x()), (long) Math.floor(p.y()), (long) Math.floor(p.z()),
                     own ? ColorCode.of(settings.get(COLOR), COLOR) : 0xFFBB9AF7, settings.get(OUTLINE), label));
@@ -464,19 +465,19 @@ public final class Vanquisher implements Feature {
         if (settings.get(HUD)) {
             if (mob != null && mob.owner() == Owner.YOURS) {
                 String prefix = target.approximate() ? "About here" : hp(mob);
-                rows.add(new Row("Yours", prefix + (!prefix.isEmpty() && d >= 0 ? " · " : "") + range(d), Tone.DANGER));
+                rows.add(new Row("Yours", prefix + (!prefix.isEmpty() && d >= 0 ? " · " : "") + range(d), Tone.SUCCESS));
             } else if (mob != null) {
-                rows.add(new Row("Nearby", range(d), Tone.WARNING));
+                rows.add(new Row("Nearby", range(d), Tone.NEUTRAL));
             }
             if (shared != null && now < shared.until) {
                 double current = metres(shared.point);
-                rows.add(new Row("Shared by " + shared.sender, range(current < 0 ? shared.distance : current), Tone.INFO));
+                rows.add(new Row("Shared by " + shared.sender, range(current < 0 ? shared.distance : current), Tone.NEUTRAL));
             }
             boolean boosted = pity.multiplier() > 1;
             // A count alone is no news: it comes with a Vanquisher, after one, or with a better chance.
             if (settings.get(KILLS_SINCE) && pity.kills() > 0 && (boosted || count > 0 || !rows.isEmpty())) {
                 rows.add(new Row("Since last one", "~" + pity.kills() + " kills" + (boosted ? pity.left() == 0 ? " · next is sure"
-                        : " · " + pity.multiplier() + "x, sure in " + pity.left() : ""),
+                        : " · ×" + pity.multiplier() + ", sure in " + pity.left() : ""),
                         boosted ? Tone.SUCCESS : Tone.NEUTRAL));
             }
             if (count > 0) rows.add(new Row("Spawned this session", Long.toString(count), Tone.NEUTRAL));
@@ -489,7 +490,7 @@ public final class Vanquisher implements Feature {
     }
 
     private void hud(FeatureContext context) {
-        var preview = new Display(List.of(new Row("Yours", "3.2M HP · 14 m", Tone.DANGER),
+        var preview = new Display(List.of(new Row("Yours", "3.2M HP · 14 m", Tone.SUCCESS),
                 new Row("Since last one", "~412 kills", Tone.NEUTRAL)));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("combat.area_bosses", 40).name("hud." + ID)
                 .placement(new Placement(new Placement.Target.Widget(Id.of("combat.crimson_minibosses")),

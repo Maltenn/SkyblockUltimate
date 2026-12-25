@@ -85,7 +85,7 @@ class IncomeReadingsTest {
         assertFalse(GardenHud.content(values).toString().contains("Replanting"));
         values.publish(HudWidget.EXPANDED).set(true);
         String detail = GardenHud.content(values).toString();
-        assertTrue(detail.contains("Replanting") && detail.contains("estimated") && detail.contains("-43"), detail);
+        assertTrue(detail.contains("Replanting") && detail.contains("~") && detail.contains("−43"), detail);
         game.kernel().settings().set(PRICE_SOURCE, "npc");
         assertEquals(28_800, values.get(REPLANTING).orElseThrow());
         assertEquals(43_200, values.get(INCOME).orElseThrow());
@@ -280,7 +280,7 @@ class IncomeReadingsTest {
         assertEquals(List.of("Burrowing Spores"), values.get(SPLIT).orElseThrow().missing());
         values.publish(HudWidget.EXPANDED).set(true);
         var text = GardenHud.content(values).toString();
-        assertTrue(text.contains("estimated") && text.contains("Burrowing Spores") && text.contains("No price"));
+        assertTrue(text.contains("~") && text.contains("Burrowing Spores") && text.contains("No price"));
         assertEquals(108_000, values.get(COINS_PER_HOUR).orElseThrow());
     }
 

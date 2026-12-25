@@ -29,13 +29,22 @@ final class RareCreatures {
      * show what was there before you came. */
     private static final int SPAWN_BLOCKS = 20, SETTLE_MS = 2000;
 
+    /** Cocoons open after about 6.4 seconds (SkyHanni CocoonAPI.kt). */
+    private static final int HATCH_MS = 15_000;
+
     sealed interface Event {}
     record Seen(Species species, boolean own) implements Event {}
     record Soon(Species species, long seconds) implements Event {}
     record Gone(Species species, boolean own, String reason, long alive) implements Event {}
     record Ended(Species species, boolean own, String reason, Instant first, Optional<Instant> firstHit,
                  Optional<Instant> lastFull, Instant end, boolean fresh, OptionalLong maximum) {}
-    private record Claim(Species species, Instant start) {}
+    /** A claim with a place waits for a body hatching from a cocoon there. */
+    private record Claim(Species species, Instant start, Instant until, Vec3 place) {}
+    private record Fallen(Species species, Vec3 place, Instant at) {}
+    /** Your cocoon while several of that species still stand: the one that goes is in it. */
+    private record Wrapped(Species species, Instant at) {}
+    /** How long the body may still be in the snapshots after the cocoon line. */
+    private static final int WRAP_MS = 2000;
 
     private static final class Track {
         final Species species;
@@ -55,11 +64,23 @@ final class RareCreatures {
         boolean announced;
         boolean warned;
         boolean spawned;
+        final JawbusShield shield;
 
         Track(Species species, Instant first, boolean own) {
             this.species = species;
             this.first = first;
             this.own = own;
+            shield = species.key().equals(JawbusShield.SPECIES) ? new JawbusShield() : null;
+        }
+
+        String shield(Instant now) {
+            return shield == null ? "" : shield.text(now);
+        }
+
+        /** For the card about the fight: also the next shield. */
+        String shieldOrNext(Instant now) {
+            String up = shield(now);
+            return shield != null && up.isEmpty() ? JawbusShield.soon(health, maximum) : up;
         }
 
         void update(Mob next, Instant now) {
@@ -103,6 +124,9 @@ final class RareCreatures {
     private final TextMemo<Species> names = new TextMemo<>(name -> NAMES.get(normalize(name)));
     private final List<Track> tracks = new ArrayList<>();
     private final List<Claim> claims = new ArrayList<>();
+    private final List<Fallen> fallen = new ArrayList<>();
+    private final List<Wrapped> wrapped = new ArrayList<>();
+    private CreaturePick pick = CreaturePick.NONE;
     private final List<Event> events = new ArrayList<>();
     private final List<Ended> finished = new ArrayList<>();
     private boolean keepEnds;
@@ -112,6 +136,11 @@ final class RareCreatures {
     private Instant reading, lastRead;
     private int minimum = SeaCreatureCatalog.RARITIES.indexOf("legendary");
     private long lifetime = 360;
+
+    void configure(String rarity, long minutes, String names) {
+        pick = CreaturePick.of(names);
+        configure(rarity, minutes);
+    }
 
     void configure(String rarity, long minutes) {
         minimum = SeaCreatureCatalog.RARITIES.indexOf(normalize(rarity));
@@ -125,13 +154,16 @@ final class RareCreatures {
     }
 
     private boolean eligible(Species species) {
-        return species.rare() || SeaCreatureCatalog.RARITIES.indexOf(species.rarity()) >= minimum;
+        return pick.listed() ? pick.wants(species) : !pick.skips(species)
+                && (species.rare() || SeaCreatureCatalog.RARITIES.indexOf(species.rarity()) >= minimum);
     }
 
     void clear() {
         names.clear();
         tracks.clear();
         claims.clear();
+        fallen.clear();
+        wrapped.clear();
         ended.clear();
         finished.clear();
         events.clear();
@@ -145,7 +177,37 @@ final class RareCreatures {
 
     void caught(Species species, int count, Instant now) {
         if (!eligible(species)) return;
-        for (int i = 0; i < count; i++) claims.add(new Claim(species, now));
+        for (int i = 0; i < count; i++) claims.add(new Claim(species, now, now.plusMillis(CLAIM_MS), null));
+    }
+
+    /** Your own cocoon: the next body of that species at the same place is yours again. */
+    void cocooned(Species species, Instant now) {
+        if (!eligible(species)) return;
+        wrapped.add(new Wrapped(species, now));
+        unwrap(now);
+    }
+
+    /** A twin of a double hook that still stands is never the one in the cocoon while another one is gone. */
+    private void unwrap(Instant now) {
+        for (var it = wrapped.iterator(); it.hasNext();) {
+            Wrapped cocoon = it.next();
+            var dead = fallen.stream().filter(f -> f.species().equals(cocoon.species())).reduce((a, b) -> b).orElse(null);
+            var own = tracks.stream().filter(t -> t.own && t.species.equals(cocoon.species())).toList();
+            var missing = own.stream().filter(t -> !t.visible).max(Comparator.comparing(t -> t.last)).orElse(null);
+            Vec3 place;
+            if (dead != null) {
+                fallen.remove(dead);
+                place = dead.place();
+            } else if (missing != null) place = missing.mob.position();
+            else if (own.size() == 1) place = own.getFirst().mob.position();
+            else {
+                // Never guess between two that both still stand.
+                if (own.isEmpty() || now.isAfter(cocoon.at().plusMillis(WRAP_MS))) it.remove();
+                continue;
+            }
+            claims.add(new Claim(cocoon.species(), cocoon.at(), cocoon.at().plusMillis(HATCH_MS), place));
+            it.remove();
+        }
     }
 
     private double distance(Mob mob) {
@@ -153,10 +215,10 @@ final class RareCreatures {
     }
 
     private boolean claim(Species species, Mob mob, Instant now) {
-        if (distance(mob) > 12) return false;
         for (var it = claims.iterator(); it.hasNext();) {
             Claim claim = it.next();
-            if (claim.species().equals(species) && !now.isBefore(claim.start())) {
+            boolean near = claim.place() == null ? distance(mob) <= 12 : mob.position().distanceTo(claim.place()) <= 5;
+            if (near && claim.species().equals(species) && !now.isBefore(claim.start())) {
                 it.remove();
                 return true;
             }
@@ -225,7 +287,25 @@ final class RareCreatures {
             if (t.visible || distance(t.mob) > 20) t.missingNear = null;
             else if (t.missingNear == null) t.missingNear = now;
         }
+        shields(mobs, now);
         advance(now);
+    }
+
+    /** Every follower belongs to the Jawbus nearest to it. */
+    private void shields(List<Mob> mobs, Instant now) {
+        Map<Track, List<Mob>> nearby = new HashMap<>();
+        for (Track track : tracks) {
+            if (track.shield != null) nearby.put(track, new ArrayList<>());
+        }
+        if (nearby.isEmpty()) return;
+        for (Mob mob : mobs) {
+            if (!JawbusShield.follower(mob)) continue;
+            nearby.keySet().stream()
+                    .min(Comparator.comparingDouble(t -> t.mob.position().distanceTo(mob.position())))
+                    .ifPresent(t -> nearby.get(t).add(mob));
+        }
+        nearby.forEach((track, followers) ->
+                track.shield.read(track.mob.position(), followers, player.orElse(null), now));
     }
 
     // During a phase swap the old body can still be in this read. Keep its id until it
@@ -253,14 +333,17 @@ final class RareCreatures {
 
     private void expireClaims(Instant now) {
         if (claims.isEmpty()) return;
-        claims.removeIf(c -> now.isAfter(c.start().plusMillis(CLAIM_MS)));
+        claims.removeIf(c -> now.isAfter(c.until()));
     }
 
     /** Clock ticks are not observations. Never move last-seen or start a missing interval here. */
     void advance(Instant now) {
         expireClaims(now);
+        if (!wrapped.isEmpty()) unwrap(now);
+        if (!fallen.isEmpty()) fallen.removeIf(f -> now.isAfter(f.at().plusSeconds(3)));
         for (var it = tracks.iterator(); it.hasNext();) {
             Track t = it.next();
+            if (t.shield != null) t.shield.advance(now);
             long seconds = lifetime - t.age(now);
             String reason = null;
             if (t.killed()) reason = "killed";
@@ -270,6 +353,7 @@ final class RareCreatures {
                 events.add(new Gone(t.species, t.own, reason, t.age(now)));
                 if (keepEnds) finished.add(new Ended(t.species, t.own, reason, t.first,
                         Optional.ofNullable(t.firstHit), Optional.ofNullable(t.lastFull), now, t.fresh, t.maximum));
+                if (t.own) fallen.add(new Fallen(t.species, t.mob.position(), now));
                 if (t.visible) ended.add(t.mob.id());
                 it.remove();
                 continue;
@@ -312,7 +396,8 @@ final class RareCreatures {
                         .thenComparing(t -> t.lastDamage, Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparingDouble(t -> distance(t.mob)))
                 .map(t -> new Fight(t.mob.id(), t.species, t.own, t.health, t.maximum,
-                        Optional.ofNullable(t.firstHit), distance(t.mob), t.visible, t.immune(now))).toList();
+                        Optional.ofNullable(t.firstHit), distance(t.mob), t.visible, t.immune(now),
+                        t.shieldOrNext(now))).toList();
     }
 
     List<Event> drain() {
@@ -325,7 +410,8 @@ final class RareCreatures {
     List<RareCreature> alive(Instant now) {
         if (tracks.isEmpty()) return List.of();
         return tracks.stream().map(t -> new RareCreature(t.species, t.own, t.first, t.health,
-                Math.max(0, lifetime - t.age(now)), distance(t.mob), t.visible ? t.mob.box() : Optional.empty(), t.immune(now)))
+                Math.max(0, lifetime - t.age(now)), distance(t.mob), t.visible ? t.mob.box() : Optional.empty(), t.immune(now),
+                t.shield(now)))
                 .sorted(Comparator.comparing(RareCreature::own).reversed().thenComparingDouble(RareCreature::distance))
                 .toList();
     }

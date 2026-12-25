@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
-import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.hud.CardSwitches;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
@@ -81,7 +80,6 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
     private final UiRoot root;
     private final AnimationClock clock = new AnimationClock();
     private int drawFailures;
-    private boolean blurBroken;
     /** The text path the page was last measured with. */
     private boolean measuredSmooth = UiFonts.smooth();
 
@@ -179,60 +177,9 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         super.onClose();
     }
 
-    /**
-     * Section 8: the game's own blur at the player's setting with {@code scrim} over it, or
-     * {@code scrim_opaque} when blur is off; then 4 % grain and the aurora (7.1) in the margin.
-     */
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
-        Theme theme = theme();
-        boolean blurred = false;
-        if (!blurBroken && minecraft != null && minecraft.level != null
-                && minecraft.options.menuBackgroundBlurriness().get() > 0) {
-            try {
-                extractBlurredBackground(graphics);
-                blurred = true;
-            } catch (RuntimeException e) {
-                blurBroken = true;
-                LOG.warn("Skyblock Ultimate: the menu blur is unavailable, using the opaque scrim", e);
-            }
-        }
-        graphics.fill(0, 0, width, height, theme.color(blurred ? ThemeTokens.SCRIM : ThemeTokens.SCRIM_OPAQUE));
-        MinecraftPainter painter = host.painter().begin(graphics);
-        try {
-            aurora(painter, theme);
-            painter.grain(0, 0, width, height, 0, theme.number(ThemeTokens.GRAIN_BACKDROP, 0) / 1000f);
-        } catch (RuntimeException e) {
-            if (drawFailures++ < 3) {
-                LOG.error("Skyblock Ultimate could not draw the settings backdrop", e);
-            }
-        } finally {
-            painter.end();
-        }
-    }
-
-    /**
-     * Two soft glows (blue, violet) in the visible margin around the sheet, on slow Lissajous paths
-     * of 23 s and 31 s on the shared ambient clock; still when ambient motion is off.
-     */
-    private void aurora(MinecraftPainter painter, Theme theme) {
-        double t = host.ambient().running() ? host.ambient().time() : 0;
-        float travel = theme.number(ThemeTokens.AURORA_TRAVEL, 0) / 100f * width;
-        double pa = Math.max(1, theme.number(ThemeTokens.AURORA_PERIOD_A, 23000));
-        double pb = Math.max(1, theme.number(ThemeTokens.AURORA_PERIOD_B, 31000));
-        double a = 2 * Math.PI * t / pa;
-        double b = 2 * Math.PI * t / pb;
-        glow(painter, theme.color(ThemeTokens.AURORA_A), width * 0.18f + travel * (float) Math.sin(a),
-                height * 0.08f + travel * 0.6f * (float) Math.sin(2 * a + 1), height * 0.30f);
-        glow(painter, theme.color(ThemeTokens.AURORA_B), width * 0.91f + travel * (float) Math.sin(b + 2),
-                height * 0.80f + travel * 0.6f * (float) Math.cos(2 * b), height * 0.25f);
-    }
-
-    private static void glow(MinecraftPainter painter, int argb, float cx, float cy, float radius) {
-        if (argb >>> 24 == 0) {
-            return;
-        }
-        painter.shadow(cx - 1, cy - 1, 2, 2, 1, radius, 0, argb);
+        Backdrop.draw(host, theme(), graphics, width, height, true, this::extractBlurredBackground);
     }
 
     @Override

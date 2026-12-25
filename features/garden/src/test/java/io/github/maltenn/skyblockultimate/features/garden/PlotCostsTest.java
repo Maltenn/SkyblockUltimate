@@ -98,7 +98,7 @@ class PlotCostsTest {
         var lore = menu.item(2).orElseThrow().lore();
         var tips = game.services().tooltips();
         assertEquals(1, tips.iconLines(lore, false).size());
-        assertTrue(tips.iconLines(lore, true).getFirst().text().contains("1280 Compost"));
+        assertTrue(tips.iconLines(lore, true).getFirst().text().contains("1,280 Compost"));
         game.accept(new Facts.MenuClosed(capture.open().containerId()));
         assertTrue(tips.iconLines(lore, false).isEmpty());
         assertEquals(0, height(-1));

@@ -323,9 +323,9 @@ public final class RiftVolt implements Feature {
             default -> Tone.NEUTRAL;
         };
         List<Element> rows = new ArrayList<>();
-        reader.get(DISTANCE).ifPresent(d -> rows.add(Ui.row("Distance", d + " m", tone)));
+        reader.get(DISTANCE).ifPresent(d -> rows.add(Ui.row("Distance", Math.round(d) + " m")));
         reader.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Strikes in", time(s), tone)));
-        reader.get(STRIKES).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Strikes today", n.toString(), tone)));
+        reader.get(STRIKES).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Strikes today", n.toString())));
         return Ui.card(Ui.header("Volt", Ui.value(Character.toUpperCase(mood.charAt(0)) + mood.substring(1), tone)), rows);
     }
 }

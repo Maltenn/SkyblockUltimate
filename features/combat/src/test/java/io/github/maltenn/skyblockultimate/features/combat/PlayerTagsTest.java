@@ -84,6 +84,34 @@ class PlayerTagsTest {
         cleared();
     }
 
+    @Test
+    void marksTheTabRowAndTheChatName() {
+        settings.set(ENTRIES, "Name||aqua|carry\nFriend||red|");
+        settings.set(ENABLED, true);
+        game.kernel().features().refresh();
+        var registry = game.services().nameTagText();
+        assertEquals(new Span("carry", 0x55FFFF, false), registry.tabMark("[290] Name ♲").orElseThrow());
+        assertEquals(new Span("✦", 0xFF5555, false), registry.tabMark("[14] [MVP+] friend").orElseThrow());
+        assertTrue(registry.tabMark("[14] Namesake").isEmpty());
+        assertTrue(registry.tabMark("Name: 5").isEmpty());
+        var filter = game.services().chatFilter();
+        var insert = filter.decide("Party > [MVP+] Name: hello").inserts().getFirst();
+        assertEquals("Party > [MVP+] Name".length(), insert.at());
+        assertEquals("Your tag: carry", insert.hover().orElseThrow());
+        // An Ironman's badge stands between the name and the colon.
+        assertEquals("[290] [MVP+] Name".length(),
+                filter.decide("[290] [MVP+] Name ♲: hello").inserts().getFirst().at());
+        assertTrue(filter.decide("[290] Other: Name is here").inserts().isEmpty());
+        settings.set(TAB, false);
+        settings.set(CHAT, false);
+        assertTrue(registry.tabEmpty());
+        assertTrue(filter.decide("Party > [MVP+] Name: hello").inserts().isEmpty());
+        settings.set(TAB, true);
+        settings.set(ENTRIES, "");
+        assertTrue(registry.tabEmpty());
+        cleared();
+    }
+
     private void cleared() {
         assertTrue(game.services().nameTagText().playersEmpty());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
@@ -257,5 +285,26 @@ class PlayerTagsTest {
         assertTrue(events.isEmpty());
         tab("Player1", "Name", "Friend");
         assertEquals(List.of(Map.of("name", "Friend")), events);
+    }
+
+    @Test
+    void saysOnceWhenOneLeavesButNotWhenYouDo() {
+        settings.set(ENTRIES, "Name||yellow|\nFriend||aqua|carry");
+        settings.set(LEAVE_ALERT, true);
+        settings.set(ENABLED, true);
+        game.kernel().features().refresh();
+        scan(new ArrayList<>());
+        tab("Player1", "Name", "Friend");
+        game.ticks(80);
+        tab("Player1", "Name");
+        game.ticks(80);
+        tab("Player1", "Name");
+        assertEquals(1, game.alerts().stream().filter(a -> a.contains("Friend left")).count(),
+                game.alerts().toString());
+        game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "hub", null));
+        tab("Player1", "Other");
+        game.ticks(80);
+        tab("Player1", "Other");
+        assertFalse(game.alerts().stream().anyMatch(a -> a.contains("Name left")), game.alerts().toString());
     }
 }

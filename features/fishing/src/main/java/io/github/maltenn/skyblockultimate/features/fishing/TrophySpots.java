@@ -27,6 +27,8 @@ public final class TrophySpots implements Feature {
     public static final Setting<Boolean> GEYSER = Setting.toggle(PREFIX + "geyser", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
 
+    public static final Setting<Boolean> HIDE_SMOKE = Setting.toggle(PREFIX + "hide_smoke", true);
+
     static final ValueKey<Boolean> IN_RANGE = ValueKey.of("fishing.sulphur_in_range", Boolean.class);
     static final ValueKey<Double> GAP = ValueKey.of("fishing.sulphur_distance", Double.class);
     static final ValueKey<Boolean> IN = ValueKey.of("fishing.geyser_in", Boolean.class);
@@ -48,6 +50,7 @@ public final class TrophySpots implements Feature {
     private Mobs mobs;
     private Particles particles;
     private WorldShapes.Handle shapes;
+    private MarkParticles smoke;
     private List<Shape> drawn = List.of();
     private ValuePublisher<Boolean> inRange, in;
     private ValuePublisher<Double> gap;
@@ -56,8 +59,10 @@ public final class TrophySpots implements Feature {
     private Subscription oreWatch, clouds, bodies, demand;
     private SulphurSpots ores;
     private GeyserSpots geysers;
-    private Vec3 scanned, bobber;
-    private long scanAt, checkAt, until;
+    private Vec3 bobber;
+    private VisibleBlocks.Survey sight;
+    private List<SightedBlock> sighted;
+    private long until;
     private int ticks;
     private boolean fishing, lava, volcano;
     private final Entry sulphurEntry = new Entry(SULPHUR_ENTERED);
@@ -80,6 +85,7 @@ public final class TrophySpots implements Feature {
         }
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
+        smoke = new MarkParticles(ctx);
         inRange = ctx.own(values.publish(IN_RANGE));
         gap = ctx.own(values.publish(GAP));
         in = ctx.own(values.publish(IN));
@@ -88,13 +94,15 @@ public final class TrophySpots implements Feature {
             stopOre();
             stopClouds();
         });
-        for (var setting : List.of(SULPHUR, BOX, GEYSER, LABELS))
+        for (var setting : List.of(SULPHUR, BOX, GEYSER, LABELS, HIDE_SMOKE))
             ctx.own(settings.onChange(setting, ignored -> configure()));
         for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.HELD_ITEM,
                 SkyblockValues.BOBBER_LIQUID, SkyblockValues.AREA))
             ctx.own(values.observe(key, ignored -> configure()));
         ctx.on(BlockChanged.class, change -> {
-            if (ores != null && ORE.equals(change.from()) && !ORE.equals(change.to())) {
+            if (ores == null) return;
+            if (ORE.equals(change.to())) ores.grown(change.position());
+            else if (ORE.equals(change.from())) {
                 ores.forget(change.position());
                 update(false);
             }
@@ -129,6 +137,7 @@ public final class TrophySpots implements Feature {
         if (fishing && settings.get(SULPHUR)) {
             if (ores == null) {
                 ores = new SulphurSpots();
+                sight = blocks.survey(ORES, SulphurSpots.RANGE);
                 oreWatch = changes.watch(ORES);
                 ticks = 0;
             }
@@ -152,9 +161,10 @@ public final class TrophySpots implements Feature {
     private void stopOre() {
         if (oreWatch != null) oreWatch.close();
         oreWatch = null;
+        if (sight != null) sight.close();
+        sight = null;
+        sighted = null;
         ores = null;
-        scanned = null;
-        checkAt = 0;
         sulphurEntry.previous = null;
     }
 
@@ -184,7 +194,7 @@ public final class TrophySpots implements Feature {
         Vec3 feet = fishing ? player.feet().orElse(null) : null;
         long now = clock.millis();
         var next = new ArrayList<Shape>();
-        var choice = feet != null && ores != null ? sulphur(feet, now, scan) : null;
+        var choice = feet != null && ores != null ? sulphur(feet, scan) : null;
         if (choice == null) {
             inRange.clear();
             gap.clear();
@@ -205,6 +215,8 @@ public final class TrophySpots implements Feature {
         boolean cast = feet != null && bobber != null && feet.distanceTo(bobber) <= 48;
         if (feet != null && geysers != null) {
             for (var center : geysers.visible(feet, now)) {
+                // The ring says where it is. Its smoke would only hide the bobber.
+                if (cast && settings.get(HIDE_SMOKE)) smoke.plume(center);
                 double metres = feet.distanceTo(center);
                 nearest = Math.min(nearest, metres);
                 boolean inside = cast && GeyserSpots.inside(center, bobber, lava);
@@ -222,33 +234,19 @@ public final class TrophySpots implements Feature {
             in.clear();
             geyserEntry.leave();
         }
+        smoke.publish();
         if (!drawn.equals(next)) {
             drawn = next;
             shapes.set(next);
         }
     }
 
-    private SulphurSpots.Choice sulphur(Vec3 feet, long now, boolean scan) {
-        if (scan && (scanned == null || scanned.distanceTo(feet) >= .5 || now >= scanAt)) {
-            ores.observe(blocks.near(ORES, 8), feet);
-            scanned = feet;
-            scanAt = now + 2000;
+    private SulphurSpots.Choice sulphur(Vec3 feet, boolean scan) {
+        if (scan && sight.sighted() != sighted) {
+            sighted = sight.sighted();
+            ores.observe(sighted);
         }
-        var choice = ores.choose(feet);
-        if (choice != null && now >= checkAt) {
-            checkAt = now + 2000;
-            Vec3 corner = choice.corner();
-            var cube = blocks.cube(corner, 0, 0);
-            if (cube.isPresent()) {
-                for (var block : cube.get().visible()) {
-                    if (corner.equals(block.position()) && !ORE.equals(block.block())) {
-                        ores.forget(corner);
-                        return ores.choose(feet);
-                    }
-                }
-            }
-        }
-        return choice;
+        return ores.choose(feet);
     }
 
     private void label(List<Shape> next, Vec3 center, String name, String status, boolean inside) {

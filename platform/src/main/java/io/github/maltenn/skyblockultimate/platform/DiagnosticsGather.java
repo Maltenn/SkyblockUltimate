@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
 import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsInput;
 import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsInput.*;
 import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsReport;
+import io.github.maltenn.skyblockultimate.core.diagnostics.NarratorHint;
 import io.github.maltenn.skyblockultimate.core.diagnostics.RecentProblems.Problem;
 import io.github.maltenn.skyblockultimate.core.diagnostics.Scrubber;
 import io.github.maltenn.skyblockultimate.core.health.HookWatch;
@@ -20,7 +21,9 @@ import io.github.maltenn.skyblockultimate.platform.item.CooldownShadeHook;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
+import io.github.maltenn.skyblockultimate.platform.render.EntityLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.VeilHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.render.CameraViewHook;
 import io.github.maltenn.skyblockultimate.platform.render.TeleportHook;
@@ -28,9 +31,11 @@ import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.render.SocialPlayersHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
+import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
+import io.github.maltenn.skyblockultimate.platform.render.HeldStillHook;
 import io.github.maltenn.skyblockultimate.platform.item.SmoothSwapHook;
 import io.github.maltenn.skyblockultimate.platform.render.ItemFlourishHook;
 import io.github.maltenn.skyblockultimate.platform.render.ScreenEffectHook;
@@ -43,6 +48,9 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.NarratorStatus;
+import net.minecraft.client.input.InputQuirks;
+import net.minecraft.sounds.SoundSource;
 
 /** One client-thread read. No refresh, file access or network requests. */
 final class DiagnosticsGather {
@@ -90,8 +98,18 @@ final class DiagnosticsGather {
                 mod.diagnostics().uptime(now), mod.diagnostics().skyblockTime(now));
         var input = new DiagnosticsInput(versions, mods, hooks, data,
                 read("features", () -> mod.kernel().features().health(), List.of()),
-                read("settings", this::settings, List.of()), location, patterns, session, problems(), now);
+                read("settings", this::settings, List.of()), location, patterns, session, problems(), hints(), now);
         return new DiagnosticsReport(input, scrubber);
+    }
+
+    private List<String> hints() {
+        return read("narrator", () -> {
+            var client = Minecraft.getInstance();
+            var options = client.options;
+            return NarratorHint.of(options.narrator().get() != NarratorStatus.OFF && client.getNarrator().isActive(),
+                    options.getSoundSourceVolume(SoundSource.VOICE), options.getSoundSourceVolume(SoundSource.MASTER),
+                    options.narratorHotkey().get(), InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY).stream().toList();
+        }, List.<String>of());
     }
 
     private List<Problem> problems() {
@@ -132,6 +150,7 @@ final class DiagnosticsGather {
             watch(result, watch);
         }
         read("completion", () -> watch(result, CommandCompletion.HOOK), false);
+        read("click target", () -> watch(result, io.github.maltenn.skyblockultimate.platform.chat.ClickTarget.HOOK), false);
         flag(result, "Menu scale", MenuScaleHook::menusApplied);
         flag(result, "Tooltip scale", MenuScaleHook::tooltipsApplied);
         detail(result, "Recipe viewer", () -> RecipeAccess.viewer() + ", " + mod.services().recipes().size() + " recipes");
@@ -150,6 +169,7 @@ final class DiagnosticsGather {
         flag(result, "Steady blocks", () -> mod.services().steadyBlocks().available());
         flag(result, "Lava fog", RenderLimitHook::lavaFogHookApplied);
         flag(result, "Fire overlay", () -> RenderLimitHook.fireHookApplied());
+        flag(result, "Frost overlay", () -> RenderLimitHook.frostHookApplied());
         detail(result, "Discord presence", () -> mod.services().richPresence().status().name().toLowerCase(java.util.Locale.ROOT));
         detail(result, "Online features", () -> mod.online().status());
         flag(result, "Armor hide", () -> RenderLimitHook.armorHookApplied());
@@ -164,8 +184,12 @@ final class DiagnosticsGather {
         flag(result, "Tree debris", RenderLimitHook::treeDebrisAvailable);
         detail(result, "Axe trail", RenderLimitHook::axeTrailStatus);
         detail(result, "Whip trails", RenderLimitHook::whipTrailStatus);
+        detail(result, "See-through bodies", VeilHook::status);
+        flag(result, "Air fog", VeilHook::airAvailable);
         detail(result, "Dragon hit flash", RenderLimitHook::dragonTintStatus);
         detail(result, "Unridden animals", RenderLimitHook::unriddenStatus);
+        detail(result, "Fire on mobs", EntityLookHook::fireStatus);
+        detail(result, "Own name tag", EntityLookHook::ownNameStatus);
         flag(result, "Status icons", () -> RenderLimitHook.statusIconsHookApplied());
         flag(result, "Status icon list", () -> RenderLimitHook.statusIconListHookApplied());
         flag(result, "Mouse lock", CameraLock::hookApplied);
@@ -180,15 +204,21 @@ final class DiagnosticsGather {
         flag(result, "Shulker colours", ShulkerLookHook::available);
         flag(result, "Block outline", () -> mod.services().blockOutlines().available());
         flag(result, "Dropped item size", DropSizeHook::available);
+        flag(result, "See-through mobs", BodyFadeHook::available);
+        flag(result, "Reeled-in items", () -> mod.services().reeledItems().available());
+        flag(result, "Dropped items", () -> mod.services().groundItems().available());
         flag(result, "Dropped item outlines", DropOutlineHook::available);
         flag(result, "First-person held item", HeldItemHook::available);
+        flag(result, "Still held item", HeldStillHook::available);
         flag(result, "Smooth swap", SmoothSwapHook::available);
         flag(result, "Item animation", ItemFlourishHook::available);
         flag(result, "Screen effects", ScreenEffectHook::available);
         flag(result, "Head icon size", HeadSizeHook::available);
         flag(result, "Shortcut wheel key", mod::radialRegistered);
         flag(result, "Share key", mod::shareRegistered);
+        flag(result, "Help key", () -> mod.helpKey() != null && mod.helpKey().registered());
         flag(result, "Yes and No keys", mod::promptKeysRegistered);
+        flag(result, "Accept and Send again keys", mod::commandOffersRegistered);
         detail(result, "Prompt commands", () -> io.github.maltenn.skyblockultimate.platform.capture.PromptHook.seen()
                 ? "server lines read" : "no server line yet");
         read("render limits", () -> result.add(new HookLine("Render limits",
@@ -257,9 +287,7 @@ final class DiagnosticsGather {
     private List<SettingLine> settings() {
         var store = mod.kernel().settings();
         var result = new ArrayList<SettingLine>();
-        for (var row : mod.diagnostics().settings()) {
-            var setting = row.setting();
-            if (setting == null) continue;
+        for (var setting : mod.diagnostics().settings()) {
             var value = store.get(setting);
             boolean overridden = store.isOverridden(setting);
             if (overridden || !setting.defaultValue().equals(value)) {

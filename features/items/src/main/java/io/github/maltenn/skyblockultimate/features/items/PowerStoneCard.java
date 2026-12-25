@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.function.BiFunction;
 
 record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power selected, String focus,
                       Power best, Double lead, Map<String, String> favorites, long learned, long total,
@@ -34,23 +35,25 @@ record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power 
     }
 
     private static String stat(Change c) {
-        return (c.icon() + " " + c.name()).strip() + (c.unique() ? " ★" : "");
+        return c.name() + (c.unique() ? " ★" : "");
     }
 
     private static String coins(Double value) {
         return value == null ? "no price" : Format.coins(value) + " coins";
     }
 
-    Element panel(boolean guide) {
+    /** @param missing told each missing power's row and its name */
+    Element panel(boolean guide, BiFunction<Element, String, Element> missing) {
         List<Element> rows = new ArrayList<>();
         if (guide) {
             rows.add(Ui.row("Learned powers", learned + "/" + total));
-            rows.add(Ui.row("Missing powers", Long.toString(total - learned)));
             if (prices && total > learned) {
-                rows.add(Ui.row("Cost of all missing", coins(sum)));
+                if (sum != null) rows.add(Ui.row("All missing", coins(sum)));
                 if (cheapest != null) {
                     rows.add(Ui.hint(sum == null ? "Cheapest with a price" : "Cheapest"));
-                    rows.add(Ui.row(cheapest, coins(costs.get(cheapest)), Tone.SUCCESS));
+                    costs.entrySet().stream().sorted(Map.Entry.comparingByValue()).limit(3).forEach(power -> rows.add(missing.apply(
+                            Ui.row(power.getKey(), coins(power.getValue()), power.getKey().equals(cheapest) ? Tone.SUCCESS : Tone.NEUTRAL),
+                            power.getKey())));
                 }
             }
             return Ui.card(Ui.header("Power Stones"), rows);
@@ -70,9 +73,9 @@ record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power 
             var p = powers.get(name);
             if (p == null) rows.add(Ui.hint(display + " · not seen yet"));
             else if (p.lockedFor(selected)) rows.add(Ui.hint(p.name() + " · locked"));
-            else rows.add(Ui.row(p.name(), !p.hasStats() || focus.isEmpty() ? "no stats yet" : prefix(p) + number(amount(p, focus), false)));
+            else rows.add(Ui.row(p.name(), !p.hasStats() || focus.isEmpty() ? "" : prefix(p) + number(amount(p, focus), false)));
         });
-        if (total > 0) rows.add(Ui.hint(learned + "/" + total + " learned"));
+        if (total > 0) rows.add(Ui.hint(learned + "/" + total + " powers learned"));
         return Ui.card(Ui.header("Power Stones"), rows);
     }
 
@@ -102,8 +105,8 @@ record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power 
 
     private Element hover(GuideEntry entry) {
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Stone", entry.stone().orElse("unknown")));
-        if (prices) rows.add(Ui.row("9 stones", coins(costs.get(entry.power()))));
+        entry.stone().ifPresent(stone -> rows.add(Ui.row("Stone", stone)));
+        if (prices && costs.get(entry.power()) != null) rows.add(Ui.row("9 stones", coins(costs.get(entry.power()))));
         entry.combat().ifPresent(level -> rows.add(Ui.row("Needs Combat", level)));
         var p = powers.get(key(entry.power()));
         if (p != null && p.hasStats() && !focus.isEmpty()) {
@@ -120,7 +123,7 @@ record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power 
     static Element content(ValueReader values) {
         var rows = new ArrayList<Element>();
         values.get(SELECTED).ifPresent(name -> rows.add(Ui.row("Selected", name)));
-        values.get(BEST).ifPresent(name -> rows.add(Ui.row("Best " + label(values.get(FOCUS_VALUE).orElse("")), name)));
+        values.get(BEST).ifPresent(name -> rows.add(Ui.row("Best for " + label(values.get(FOCUS_VALUE).orElse("")), name)));
         values.get(MISSING).ifPresent(n -> rows.add(Ui.row("Not learned", n + (n == 1 ? " power" : " powers"))));
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Power Stones"), rows);
     }

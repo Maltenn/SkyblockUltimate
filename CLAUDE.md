@@ -126,6 +126,17 @@ Read the last one before picking up anything the other side started.
   Skyblocker's dungeon secret places stay out: they come from a GPL project (its `dungeons/catacombs/attribution.md`).
   Game changes caught up in #1341: no special mayor is predicted for Scorpius' years, a Mining Fiesta lasts the whole term and
   doubles nothing, and `SkyblockEvent` knows Harvest Feast and the Year of the Seal, Witch and Pig.
+  Rounds 12 and 13 (#1373, 2026-12-25) went over every module: chat search (Ctrl+F, `/sbu chat find`), the player's own scoreboard
+  lines (`/sbu scoreboard`), the waypoint screen (`/sbu waypoint edit`), the screenshot gallery, Mineshaft layouts and routes, Safari
+  camouflage and hives, warp landings, crafting plans through the Forge, one buy list (`/sbu buy`). What each beats: better-than.md.
+  A warp word stands in three lists (`WarpCatalog`, `warps.csv`, `warp_aliases.csv`); `WarpCatalogTest` compares them.
+  In a game test, `pressKey` carries no Ctrl: send a `KeyEvent` with `MOD_CONTROL` to test a shortcut.
+  Round 14 (#1444, 2026-12-25) compared about 2,700 settings of SkyHanni, Skyblocker, Skysoft and Feesh with ours, one by one: what was
+  built, what stays open and why is in [docs/audits/options/](docs/audits/options/). Read the page of your area before adding a setting.
+  New experimental api: `ActionBarReceived`, `VisibleBlocks.landing`, `SlotLabelKey`. Every marker of a feature has a
+  category in Waypoint look (`world.waypoint_style`).
+  Round 15 (#1472) built what was left there. A tracker counts gains with the experimental `Tracker.count`, not `add`, so that the
+  player's pause (`/sbu tracker pause`) holds it; new api `Tooltips.hideMenuLore` and `PlayerPosition.experienceLevel`.
   Lines of this work stand here, not in the long list above, which conflicts on every merge.
 
 - **Batch #1205 (2026-12-23):** City Project (`items.city_project`), Fruit Bowl (`everyday.fruit_bowl`), clear shortbows
@@ -171,16 +182,27 @@ Read the last one before picking up anything the other side started.
   Menu focus lists, and known head skins (`HeadSkins` in `features/combat`). Before a feature waits for a recorded skin or table, look in SkyHanni-REPO's `constants/`.
 - **Batch #1332 (2026-12-24):** `/sbu area` on the Safari and Lotus Atoll, the edge of a deployable's reach (off by default) and its mana bonus, and
   Hypixel's own item flags in `ItemUpgrades` (`auctionable`, `tradeable`, `salvageable`, `soulbound`): ask those before a bundled list, and never for `ENCHANTED_BOOK` or `ATTRIBUTE_SHARD`.
-- **Batch #1336 (2026-12-24):** your click or the owner line decides whose deployable it is, and `/sbu area safari bell` is a round (`EACH` in `AreaPlaces`).
+- **Batch #1336 (2026-12-24):** your click or the owner line decides whose deployable it is, and `/sbu area safari bell` is a round (`ROUNDS` in `build_areas.py`).
   Before a constant or an owner is guessed, look in the live recordings: they settled both here.
 - **Batch #1343 (2026-12-24):** Income features default to a price source `auto`, which follows `prices.valuation` (NPC on Ironman). A saved source wins, no NPC price means unknown, and market costs are left out there.
 - **Swarm batch 1 (2026-12-24):** Beach Ball, players still to gift, Carnival perks, contest calendar, Egglocator trail, commission calls, fishing cues and Garden
   alerts. Several features may now write lines on one menu icon (`Tooltips.addMenu`). A player name in a pattern example must be made up, never copied from a mod's comment or a recording.
+- **Swarm batch 2 (2026-12-24):** 20 branches: greenhouse layouts, party commands, fishing profit and costs, `/sbu mute`, chat words, bank interest, Kat,
+  Shiny Pigs, Christmas presents in the lobby. New experimental reads: `PlayerPosition.biome()` and `bobber()`, `ReeledItems`, `GameContextLeaving` (settle what is pending before
+  a warp clears it). `/sbu chat <word>` goes to the feature that registers `chat`; `hidden` and `history` are the mod's own.
+- **Swarm batch 3 (2026-12-24):** 12 branches: Bingo card, treasure chest loot, Crystal Hollows pass, skill goals (`/sbu skill`) and Earnings by day, week, month and mayor,
+  Zealots and area minibosses, prices on ground drops, Sven Tier V, `/sbu remind`, `/last`, shard goals, minion payback, corpse keys and Rift buttons. New experimental reads:
+  `GroundItems` (a feature that names a drop claims it with `label()`, so it never gets two), tracker periods in `api.track`, `PcClock`, `WalkedPaths.dangers`, `RenderLimits.veil()` and `clearAir()`. Hiding a name tag beats another feature's edit of its text.
 - **Own kills (PR #1359, #1361, 2026-12-24):** to count the player's kills use the experimental `api.world.KillCredited` (left clicks, and bow or ability kills through
   Combat XP); `MobDied` is every death in sight. A feature test that posts a hand-made event does not prove the game ever sends it: also feed real facts once.
 - **One guide line at a time (PR #1348, 2026-12-24):** the experimental `api.world.GuideLines` decides which guide of all modules draws its ground line. A guide that
   draws one joins with a `Rank`, looks for a way only while `waits()` is false, calls `lead(found)` before drawing and `rest()` when done; marks and rounds stay (`Lead.pause`).
   Ranks and reasons: [combat-fishing.md](docs/combat-fishing.md#one-line-at-a-time). Add a new guide to `OneLineTest` in `bench`. What the player is doing now ranks above what is on by default.
+
+- **The mod itself lighter (#1374, 2026-12-25):** about half the garbage in steady play, island changes and drawing, 7 MB less memory, a 13 MB jar
+  instead of 17. Numbers and rules: [own-cost.md](docs/own-cost.md#the-whole-mod-second-round-1374-2026-12-25). `BudgetTest` now also plays guides,
+  moments and warps: over a limit, make the feature cheaper first. Far terrain takes a sixth of its memory at 32 chunks and stays off by default
+  until somebody measures FPS on a real PC: `-PsbuTerrain=cost` ([performance.md](docs/performance.md#far-terrain-performancefar_terrain)).
 
 - **Whole-mod bug sweep (#1419, 2026-12-24):** about 200 fixes, [overview](docs/audits/2026-12-24/sweep/README.md). For every feature: a value others read comes from a
   `SharedReading`, never from one card; forget on `ProfileSwitch`, not when the id arrives; redraw on `Tracker.onReset`; rest on a visited island or Garden (`ownOnly`).
@@ -202,11 +224,20 @@ Read the last one before picking up anything the other side started.
   with every default and writes what the player would see to `features/dungeons/build/whole-run.txt`: read it after changing a card or a callout.
   `dungeons.next_floor` says what the next floor needs and how many +40% clears are left. One block far away: the experimental `Mobs.watchBlock`.
 
+- **Dungeon gaps from 23 more mods (#1457, 2026-12-25):** `/sbu room` marks also work in boss rooms, per phase and class (the
+  shared reading `BossRoom` says which phase runs), `/sbu runs` lists the last runs, the Next card counts who leaped to you and reminds of
+  Maxor's crystal, and the Goldor card shows who is on Melody. A new dungeon notice goes on the Next card (`CopilotRules`), not on a card of its own.
+
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
   Pictures of every screen in every look at one size: `:platform:runClientGameTest -PsbuCritique=<GUI scale>`
   ([self-critique](docs/design/overhaul/self-critique.md)); add new screens to `CritiqueSheets`.
+
+- **The look of everything (#160, 2026-12-25):** every card, menu, panel, alert and world mark went through all three looks. Rules for new cards
+  ([design-language.md](docs/design/overhaul/design-language.md)): values are plain; `WARNING` only for something unusual, `DANGER` for loss, `SUCCESS` for gain or
+  ready, `ACCENT` only for what the player picked; bars keep the normal gradient (`Ui.meter(x)`). Words: "No price", "Not seen", ×64, a real minus sign (−), "1h 0m",
+  "/crypt runs /warp crypt" (no arrows). An action on a panel is a `Ui.chip(label, Tone.ACCENT)`, never a grey hint. A mark on a mob that shows its own name tag has no name.
 
 - **Open issues round (2026-12-25):** one pass over every open roadmap issue. New: `everyday.scoreboard_lines`, `everyday.collections`, `everyday.level_tasks`,
   `everyday.bank_interest`, `everyday.auctions`, `items.shop_upgrades`, `/sbu fee`, `garden.sowdust`, `world.rift_buttons`, `combat.packmaster`, `combat.kuudra_lair_health`,
@@ -235,7 +266,7 @@ Read the last one before picking up anything the other side started.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area> [full]|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
-  `domain/src/main/resources/skyblockultimate/playtest.json`, 141 steps in 10 areas, about 2.25 h
+  `domain/src/main/resources/skyblockultimate/playtest.json`, 461 steps in 12 areas, 54 of them
   required; steps verify QoL features, looks are left to the overhaul; a run turns on the features it tests as unsaved overrides), records as `/sbu record` does; the player screen-records and `tools/playtest/frames.py` cuts the video
   into frames per step for review against each step's checks (Marc, 2026-12-17). The opt-in microphone and
   `tools/playtest/report.py` (local Whisper) still work. Guide: [docs/guides/playtest.md](docs/guides/playtest.md).

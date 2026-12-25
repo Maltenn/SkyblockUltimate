@@ -173,7 +173,7 @@ class ChatFormatTest {
         assertTrue(game.alerts().isEmpty(), game.alerts().toString());
         settings.set(ENABLED, false);
         game.kernel().features().refresh();
-        assertTrue(display.isEmpty());
+        assertSame(Decision.KEEP, display.decorate(line));
     }
 
     @Test

@@ -46,11 +46,12 @@ public final class CropFever implements Feature {
     static final ValueKey<Long> PROFIT = ValueKey.of("garden.fever_profit", Long.class);
     static final ValueKey<String> DROPS = ValueKey.of("garden.fever_drops", String.class);
     static final ValueKey<Boolean> UNPRICED = ValueKey.of("garden.fever_unpriced", Boolean.class);
+    static final ValueKey<String> CROPS = ValueKey.of("garden.fever_crops", String.class);
     static final ValueKey<Panel> PANEL = ValueKey.of("garden.fever_panel", Panel.class);
 
     private record Panel(long left, long duration, long count, long outside, long during, long seconds,
             Map<String, Long> tiers, Map<String, Long> missing, long unknown, long profit, long rate,
-            boolean unvalued) {}
+            boolean unvalued, List<FeverLedger.Share> crops) {}
 
     private ValuePublisher<Boolean> active;
     private ValuePublisher<Long> secondsLeft;
@@ -59,6 +60,7 @@ public final class CropFever implements Feature {
     private ValuePublisher<Long> profit;
     private ValuePublisher<String> drops;
     private ValuePublisher<Boolean> unpriced;
+    private ValuePublisher<String> crops;
     private ValuePublisher<Panel> panel;
     /** "This session" goes on after a warp. {@code since} moves along by the time spent elsewhere. */
     private static final class Session {
@@ -108,6 +110,7 @@ public final class CropFever implements Feature {
         profit = context.own(values.publish(PROFIT));
         drops = context.own(values.publish(DROPS));
         unpriced = context.own(values.publish(UNPRICED));
+        crops = context.own(values.publish(CROPS));
         panel = context.own(values.publish(PANEL));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), FarmEventPatterns.START, this::start));
@@ -133,9 +136,10 @@ public final class CropFever implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.crop_fever")
                 .name("hud.garden.crop_fever").placement(Placement.below(Id.of("garden.hud"), 5))
                 .show(Show.WHEN_ACTIVE).activity(PANEL)
-                .content(v -> v.get(PANEL).map(CropFever::card).orElse(Element.EMPTY))
+                .content(v -> v.get(PANEL).map(p -> card(p, v.get(HudWidget.EXPANDED).orElse(false)))
+                        .orElse(Element.EMPTY))
                 .preview(PANEL, new Panel(32, 60, 3, 2520, 1800, 148, Map.of("Rare", 2L),
-                        Map.of(), 0, 24500, 165000, false)).build()));
+                        Map.of(), 0, 24500, 165000, false, List.of())).build()));
         refresh();
     }
 
@@ -163,7 +167,7 @@ public final class CropFever implements Feature {
         if (settings.get(END_ALERT)) alerts.sound(Alerts.Sound.PING);
         triggers.fire(Id.of("garden.fever_end"), Map.of("crop", fever.crop(), "seconds",
                 (fever.end() - fever.start()) / 1000, "breaks", fever.breaksDuring(),
-                "value", value, "timeout", result.timeout()));
+                "value", value, "timeout", result.timeout(), "crops", String.join(", ", result.crops())));
     }
 
     private OptionalDouble quote(String item) {
@@ -191,8 +195,9 @@ public final class CropFever implements Feature {
         if (price.isEmpty()) session.missing.merge(item, amount, Long::sum);
         session.coins += value;
         if (session.ledger.active(now)) feverCoins += value;
+        session.ledger.coins(value, now);
         session.ledger.drop(tier.charAt(0) + tier.substring(1).toLowerCase(Locale.ROOT), item, amount, now);
-        session.summary = session.ledger.tiers().entrySet().stream().map(e -> e.getKey() + " x" + e.getValue())
+        session.summary = session.ledger.tiers().entrySet().stream().map(e -> e.getKey() + " ×" + e.getValue())
                 .collect(Collectors.joining(", "));
         refresh();
         triggers.fire(Id.of("garden.fever_drop"), Map.of("tier", tier, "item", item, "amount", amount, "value", value));
@@ -218,34 +223,52 @@ public final class CropFever implements Feature {
         update(PROFIT, profit, session.coins);
         update(DROPS, drops, session.summary);
         update(UNPRICED, unpriced, !session.missing.isEmpty());
+        var shares = session.ledger.shares(now);
+        update(CROPS, crops, shares.stream().map(CropFever::share).collect(Collectors.joining(" · ")));
         long rate = now <= session.since ? 0 : Math.round(session.coins * 3600000.0 / (now - session.since));
         update(PANEL, panel, running || now < visibleUntil || settings.get(ALWAYS)
                 ? new Panel(running ? left : -1, session.ledger.duration() / 1000, n, outside, session.ledger.during(),
                         session.ledger.elapsed(now) / 1000, session.ledger.tiers(), Map.copyOf(session.missing),
                         session.ledger.unknownCount(), session.coins, rate,
                         session.coins == 0 && !session.missing.isEmpty()
-                                && FarmingRate.npcOnly(settings, prices)) : null);
+                                && FarmingRate.npcOnly(settings, prices), shares) : null);
     }
 
-    private static Element card(Panel p) {
-        List<Element> rows = new ArrayList<>();
-        if (p.left >= 0) {
-            rows.add(Ui.row("Time left", p.left + "s", Tone.ACCENT));
-            rows.add(Ui.meter((float) p.left / Math.max(1, p.duration)));
+    private static String share(FeverLedger.Share share) {
+        return share.crop() + " x" + share.fevers() + (share.coins() == 0 ? "" : " " + GardenHud.compact(share.coins()));
+    }
+
+    /** One row per crop, once there is more than one. */
+    private static void crops(List<Element> rows, Panel p) {
+        if (p.crops.size() < 2) return;
+        rows.add(Ui.hint("By crop"));
+        for (var share : p.crops) {
+            rows.add(Ui.row(share.crop() + " ×" + share.fevers(), share.millis() / 1000 + "s"
+                    + String.format(Locale.US, " · %,d breaks", share.during())
+                    + (p.unvalued ? "" : " · " + GardenHud.compact(share.coins()))));
         }
-        rows.add(Ui.row("Fevers this session", Long.toString(p.count)));
-        rows.add(Ui.row("Breaks per fever", p.count == 0 ? "None yet" : Long.toString(p.outside / p.count)));
-        rows.add(Ui.row("Breaks", String.format(Locale.US, "%,d in fever · %,d outside", p.during, p.outside)));
-        rows.add(Ui.row("Fever time", p.seconds + "s"));
-        rows.add(Ui.hint("Drops"));
-        p.tiers.forEach((tier, total) -> rows.add(Ui.row(tier, total + (p.count == 0 ? "" :
-                String.format(Locale.ROOT, " · %.2f per fever", (double) total / p.count)))));
-        if (p.unknown > 0) rows.add(Ui.hint(p.unknown + " drops from a fever we did not see start"));
-        p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " ×" + amount, "No price", Tone.WARNING)));
+    }
+
+    private static Element card(Panel p, boolean details) {
+        List<Element> rows = new ArrayList<>();
+        boolean active = p.left >= 0;
+        String count = p.count + (p.count == 1 ? " fever" : " fevers");
+        if (active) {
+            rows.add(Ui.meter((float) p.left / Math.max(1, p.duration)));
+            rows.add(Ui.row("This session", count));
+        }
         if (!p.unvalued) {
             rows.add(Ui.row("Profit", GardenHud.compact(p.profit), Tone.SUCCESS));
             rows.add(Ui.row("Profit/h", GardenHud.compact(p.rate)));
         }
-        return Ui.card("Crop Fever", rows.toArray(Element[]::new));
+        if (p.count > 0) rows.add(Ui.row("Breaks per fever", String.format(Locale.US, "%,d", p.outside / p.count)));
+        rows.add(Ui.row("Breaks", String.format(Locale.US, "%,d in fever · %,d outside", p.during, p.outside)));
+        rows.add(Ui.row("Fever time", Sprays.time(p.seconds)));
+        p.tiers.forEach((tier, total) -> rows.add(Ui.row(RareCropCard.tier(tier), total + (p.count == 0 ? "" :
+                String.format(Locale.ROOT, " · %.2f per fever", (double) total / p.count)))));
+        if (p.unknown > 0) rows.add(Ui.hint(p.unknown + (p.unknown == 1 ? " drop" : " drops") + " from a fever we did not see start"));
+        p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " ×" + amount, "No price", Tone.WARNING)));
+        if (details) crops(rows, p);
+        return Ui.card(Ui.header("Crop Fever", active ? Ui.value(p.left + "s left") : Ui.value(count)), rows);
     }
 }

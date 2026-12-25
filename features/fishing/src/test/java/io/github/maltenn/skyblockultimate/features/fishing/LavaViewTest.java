@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -99,5 +100,24 @@ class LavaViewTest {
         assertTrue(values.get(LavaView.ACTIVE).isEmpty());
         assertTrue(values.get(LavaView.AVAILABLE).isEmpty());
         assertTrue(values.get(LavaView.FOG_AVAILABLE).isEmpty());
+    }
+
+    @Test
+    void anOwnColourWinsOnceItIsComplete() {
+        assertThrows(IllegalArgumentException.class, () -> new Lava(true, 45, "#12345", true));
+        assertEquals("#00ff88", new Lava(true, 45, "#00ff88", true).tint());
+    }
+
+    @Test
+    void galateaAndStrandedIslandsHaveLavaFishingToo() {
+        values.publish(SkyblockValues.HELD_ITEM).set(RodKindTest.item("MAGMA_ROD", ""));
+        for (String mode : List.of("foraging_2", "dynamic")) {
+            replay.accept(new Facts.Location("mini3C", "SKYBLOCK", null, mode, null));
+            replay.ticks(20);
+            assertTrue(limits.current().lava().see(), mode);
+        }
+        replay.accept(new Facts.Location("mini4D", "SKYBLOCK", null, "foraging_1", null));
+        replay.ticks(20);
+        assertEquals(Lava.NONE, limits.current().lava());
     }
 }

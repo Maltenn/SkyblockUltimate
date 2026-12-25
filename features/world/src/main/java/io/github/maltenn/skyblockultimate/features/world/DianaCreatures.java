@@ -251,8 +251,8 @@ public final class DianaCreatures implements Feature {
                     .name("Diana mob counter").happening(reader -> true)
                     .onClick(() -> values.get(CARD).ifPresent(data -> page = (page + 1) % data.pages()))
                     .content(reader -> reader.get(CARD).map(data -> data.render(page)).orElse(Element.EMPTY))
-                    .preview(CARD, new Card("This event", List.of(new Row("Total", "182 · 96/h", Tone.ACCENT),
-                            new Row("Gaia Construct", "91 · 50%", Tone.ACCENT),
+                    .preview(CARD, new Card("This event", List.of(new Row("Total", "182 · 96/h", Tone.NEUTRAL),
+                            new Row("Gaia Construct", "91 · 50%", Tone.NEUTRAL),
                             new Row("Since Sphinx", "143 mobs · 1h 12m · avg 65 · dry", Tone.WARNING)))).build());
             timer = context.scheduler().every(20, this::refresh);
         }
@@ -286,23 +286,35 @@ public final class DianaCreatures implements Feature {
         var next = new Counted(scope, StreakBook.term(now), total, settings.get(ROWS), settings.get(PERCENT));
         if (next.equals(counted)) return counts;
         var rows = new ArrayList<Row>();
-        catalog.all().stream().map(s -> new Count(s.name(), book.count(s, scope, now)))
-                .filter(c -> c.amount > 0).sorted(Comparator.comparingLong(Count::amount).reversed()
+        boolean session = scope.equals("session");
+        String prefix = scope.equals("term") ? next.term() : "creature.";
+        var found = new ArrayList<Count>();
+        for (Species species : catalog.all()) {
+            long amount = book.count(species, session, prefix);
+            if (amount > 0) found.add(new Count(species.name(), amount));
+        }
+        found.stream().sorted(Comparator.comparingLong(Count::amount).reversed()
                         .thenComparing(Count::name)).limit(settings.get(ROWS)).forEach(c -> {
                     String share = settings.get(PERCENT) && total > 0
-                            ? String.format(Locale.ROOT, " · %.1f%%", 100.0 * c.amount / total) : "";
-                    rows.add(new Row(c.name, c.amount + share, Tone.ACCENT));
+                            ? " · " + percent(c.amount, total) : "";
+                    rows.add(new Row(c.name, c.amount + share, Tone.NEUTRAL));
                 });
         counted = next;
         return counts = rows;
     }
 
+    /** One decimal. Every dig makes all rows again, so without a format string. */
+    static String percent(long amount, long total) {
+        long tenths = Math.round(1000.0 * amount / total);
+        return tenths / 10 + "." + tenths % 10 + "%";
+    }
+
     private Card snapshot(String scope, long total, double hourly, long now) {
         var rows = new ArrayList<Row>();
-        rows.add(new Row("Total", total + Ui.perHour(Math.round(hourly), Long.toString(Math.round(hourly))), Tone.ACCENT));
+        rows.add(new Row("Total", total + Ui.perHour(Math.round(hourly), Long.toString(Math.round(hourly))), Tone.NEUTRAL));
         rows.addAll(counts(scope, total, now));
         long hatched = book.cocoons(scope, now);
-        if (hatched > 0) rows.add(new Row("From cocoons", Long.toString(hatched), Tone.ACCENT));
+        if (hatched > 0) rows.add(new Row("From cocoons", Long.toString(hatched), Tone.NEUTRAL));
         Optional<String> pet = griffin();
         for (Species rare : catalog.rares()) {
             if (!rare.eligible(pet)) continue;
@@ -319,7 +331,7 @@ public final class DianaCreatures implements Feature {
             double factor = settings.get(WARN_FACTOR);
             boolean warn = factor > 0 && average >= 0 && since > factor * average;
             if (warn) text += " · dry";
-            rows.add(new Row("Since " + rare.name(), text, warn ? Tone.WARNING : Tone.ACCENT));
+            rows.add(new Row("Since " + rare.name(), text, warn ? Tone.WARNING : Tone.NEUTRAL));
         }
         return new Card(switch (scope) {
             case "session" -> "This session";

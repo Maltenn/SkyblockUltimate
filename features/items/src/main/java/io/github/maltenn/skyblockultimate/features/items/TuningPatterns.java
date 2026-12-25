@@ -70,6 +70,24 @@ final class TuningPatterns {
             "Stats Tuning",
             "Stats Tuning");
 
-    static final List<TextPattern> ALL = List.of(STAT_NAME, STAT_BONUS, YOUR_TUNING, TUNING_LINE,
+    /** Source: 2026-12-14-menus.jsonl.gz ("Loadout 1", slot 33); VERIFIED. The loadout's own page. */
+    static final TextPattern LOADOUT_BUTTON = TextPattern.of(
+            "menu.tuning.loadout_button",
+            "Stats Tuning Slot",
+            "Stats Tuning Slot");
+
+    /** Source: 2026-12-14-menus.jsonl.gz ("Loadout 1", slot 33); VERIFIED */
+    static final TextPattern LOADOUT_CURRENT = TextPattern.anchored(
+            "menu.tuning.loadout_current", "Current: #",
+            "Current: #(?<number>[1-9][0-9]?)",
+            "Current: #2");
+
+    /** Source: 2026-12-14-menus.jsonl.gz ("(1/3) Loadouts", every loadout icon); VERIFIED */
+    static final TextPattern LOADOUT_TEMPLATE = TextPattern.anchored(
+            "menu.tuning.loadout_template", "Tuning Template Slot: ",
+            "Tuning Template Slot: (?<number>[1-9][0-9]?)",
+            "Tuning Template Slot: 2", "Tuning Template Slot: 4");
+
+    static final List<TextPattern> ALL = List.of(LOADOUT_BUTTON, LOADOUT_CURRENT, LOADOUT_TEMPLATE, STAT_NAME, STAT_BONUS, YOUR_TUNING, TUNING_LINE,
             TEMPLATE_LOADING, TEMPLATE_LINE, TEMPLATE_SELECTED, LOAD_BUTTON, BUTTON);
 }

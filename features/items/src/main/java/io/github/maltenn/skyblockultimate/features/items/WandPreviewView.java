@@ -49,6 +49,15 @@ final class WandPreviewView {
         return List.copyOf(marks);
     }
 
+    /** Blocks out of sight go too, so the count says what it covers. At the limit nobody knows which ones go. */
+    static List<Shape> zapCount(List<Shape> boxes, FacePlane plane) {
+        int size = plane.cells().size();
+        String text = size == WandPreview.MAX_ZAP ? size + " blocks, the most" : size + (size == 1 ? " block" : " blocks") + " in view";
+        var marks = new ArrayList<>(boxes);
+        marks.add(new Shape.Label(label(plane, true), text, WHITE, false, false));
+        return List.copyOf(marks);
+    }
+
     /** Thin parts such as a carpet keep a third of their height. */
     private static double inset(Box box) {
         double least = Math.min(box.max().x() - box.min().x(),
@@ -74,9 +83,10 @@ final class WandPreviewView {
         return new Shape.Label(label(plane, true).add(0, .3, 0), "Takes away", 0xFF000000 | REMOVE, false, false);
     }
 
-    /** In the first free cell. One that is drawn solid hides its middle, so there it goes before the aimed face. */
+    /** Above the middle of the first free cell, where the crosshair is not. One that is drawn solid hides its middle, so there it goes before the aimed face. */
     private static Vec3 label(FacePlane plane, boolean before) {
-        Vec3 at = plane.cells().getFirst().add(.5, .5, .5);
+        boolean lifted = !plane.side().equals("down") && !(before && plane.side().equals("up"));
+        Vec3 at = plane.cells().getFirst().add(.5, lifted ? .95 : .5, .5);
         if (!before) return at;
         return switch (plane.side()) {
             case "west" -> at.add(-.8, 0, 0);

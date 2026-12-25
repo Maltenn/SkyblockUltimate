@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.features.items.GuiScale;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import io.github.maltenn.skyblockultimate.features.combat.PlayerTagCommand;
+import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
 import io.github.maltenn.skyblockultimate.features.dungeons.PracticeCommand;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBookCommand;
@@ -111,6 +113,7 @@ final class SbuCommands {
             if (!catalog.contains(pattern.key())) {
                 String source = pattern.key().value().endsWith("_counter") ? "SkyHanni CollectionApi.kt counter.new"
                         : pattern.key().value().equals("everyday.networth.soulbound") ? "SkyHanni ItemUtils.kt isSoulbound"
+                        : pattern.key().value().endsWith("_total") ? "testkit recordings/live, SkyHanni SkillApi.kt"
                         : "SkyHanni SkillApi.kt" + (pattern.key().value().startsWith("tab.") ? ", Skyblocker SkillsWidget.java" : "");
                 catalog.observed(source, pattern);
             }
@@ -179,12 +182,7 @@ final class SbuCommands {
                     zoom.command();
                     return 1;
                 }))
-                .then(ClientCommands.literal("chat").then(ClientCommands.literal("history")
-                        .executes(ctx -> io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
-                                false, text -> reply(ctx, text)))
-                        .then(ClientCommands.literal("clear").executes(ctx ->
-                                io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
-                                        true, text -> reply(ctx, text))))))
+                .then(ChatCommands.chat(mod))
                 .then(itemLookup(mod, "wiki"))
                 .then(itemLookup(mod, "history"))
                 .then(ClientCommands.literal("protect").executes(ctx -> {
@@ -281,7 +279,13 @@ final class SbuCommands {
                                 .executes(ctx -> radial(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
                 .then(ClientCommands.literal("tag").executes(ctx -> tag(ctx, mod, ""))
                         .then(ClientCommands.argument("edit", StringArgumentType.greedyString())
-                                .suggests(CommandTree.words("tag"))
+                                .suggests((ctx, builder) -> {
+                                    var rows = mod.kernel().services()
+                                            .get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class).tabList().players();
+                                    PlayerTagCommand.suggest(mod.kernel().settings().get(PlayerTags.ENTRIES), rows,
+                                            builder.getRemaining()).forEach(builder::suggest);
+                                    return builder.buildFuture();
+                                })
                                 .executes(ctx -> tag(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
                 .then(waypointCommands(mod))
                 .then(ClientCommands.literal("line").executes(ctx -> line(ctx, mod, ""))
@@ -311,6 +315,7 @@ final class SbuCommands {
                                 .executes(ctx -> listValues(ctx, mod, StringArgumentType.getString(ctx, "filter")))))
                 .then(ClientCommands.literal("tracker").executes(ctx -> listTrackers(ctx, mod))
                         .then(ClientCommands.literal("list").executes(ctx -> listTrackers(ctx, mod)))
+                        .then(ClientCommands.literal("pause").executes(ctx -> pauseTrackers(ctx, mod)))
                         .then(ClientCommands.literal("reset")
                                 .then(ClientCommands.argument("tracker", StringArgumentType.word())
                                         .suggests((ctx, builder) -> {
@@ -327,6 +332,10 @@ final class SbuCommands {
                     return 1;
                 })))
                 .then(ClientCommands.literal("notes").executes(ctx -> notes(ctx, mod)))
+                .then(ClientCommands.literal("recent").executes(ctx -> {
+                    mod.requestList(PlayerLists.recent(mod));
+                    return 1;
+                }))
                 .then(ClientCommands.literal("guide").executes(ctx -> toggleGuide(ctx, mod))
                         .then(ClientCommands.literal("list").executes(ctx -> listGuide(ctx, mod)))
                         .then(ClientCommands.literal("reset").executes(ctx -> {
@@ -343,18 +352,27 @@ final class SbuCommands {
                                     return builder.buildFuture();
                                 })
                                 .executes(ctx -> pause(ctx, mod, StringArgumentType.getString(ctx, "minutes")))))
+                // The button of an offer in chat. The number names the offer; it never holds a command.
+                .then(ClientCommands.literal("do").then(ClientCommands.argument("number", IntegerArgumentType.integer(1))
+                        .executes(ctx -> {
+                            mod.helpKey().click(IntegerArgumentType.getInteger(ctx, "number"));
+                            return 1;
+                        })))
                 // Last: Brigadier only comes here when no word above matches.
                 .then(ClientCommands.argument("command", StringArgumentType.greedyString())
                         .suggests((ctx, builder) -> {
                             mod.services().modCommands().suggest(builder.getRemaining()).forEach(builder::suggest);
                             return builder.buildFuture();
                         })
-                        .executes(ctx -> {
-                            var reply = mod.services().modCommands().run(StringArgumentType.getString(ctx, "command"));
-                            if (!reply.done()) return CommandTree.answer(ctx, new CommandHelp.Answer(reply.text(), reply.fill()));
-                            if (!reply.text().isEmpty()) say(ctx, reply.text());
-                            return 1;
-                        }));
+                        .executes(ctx -> feature(ctx, mod, StringArgumentType.getString(ctx, "command"))));
+    }
+
+    /** Hands what was typed after {@code /sbu} to the feature that owns its first word. */
+    private static int feature(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String line) {
+        var reply = mod.services().modCommands().run(line);
+        if (!reply.done()) return CommandTree.answer(ctx, new CommandHelp.Answer(reply.text(), reply.fill()));
+        if (!reply.text().isEmpty()) say(ctx, reply.text());
+        return 1;
     }
 
     private static int help(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String topic) {
@@ -746,7 +764,7 @@ final class SbuCommands {
                 edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
             }
             var result = io.github.maltenn.skyblockultimate.features.everyday.NavCommand.run(
-                    io.github.maltenn.skyblockultimate.features.everyday.NavList.saved(settings), edit);
+                    io.github.maltenn.skyblockultimate.features.everyday.NavList.saved(settings), edit, KeyShare::risk);
             if (result.saved() != null) settings.set(key, result.saved());
             if (result.share() == null) say(ctx, result.message());
             else ctx.getSource().sendFeedback(Component.literal("[SBU] " + result.message())
@@ -883,7 +901,7 @@ final class SbuCommands {
         return 1;
     }
 
-    private static int reply(CommandContext<FabricClientCommandSource> ctx, String text) {
+    static int reply(CommandContext<FabricClientCommandSource> ctx, String text) {
         say(ctx, text);
         return 1;
     }
@@ -943,22 +961,20 @@ final class SbuCommands {
                                 .executes(ctx -> waypointStyle(ctx, mod, StringArgumentType.getString(ctx, "args")))))
                 .then(ClientCommands.literal("list").executes(ctx -> listWaypoints(ctx, mod)))
                 .then(ClientCommands.literal("edit").executes(ctx -> {
-                    var island = mod.session().context().island();
-                    if (island.isEmpty()) {
-                        say(ctx, "Waypoints belong to a SkyBlock island. Join SkyBlock first");
-                        return 0;
-                    }
-                    mod.requestWaypoints(island.get());
-                    return 1;
+                    if (mod.requestWaypoints()) return 1;
+                    say(ctx, "Waypoints belong to a SkyBlock island. Join SkyBlock first");
+                    return 0;
                 }))
                 .then(paste)
                 .then(copy)
                 .then(ClientCommands.literal("share").executes(ctx -> exportWaypoints(ctx, mod, WaypointFormat.SBU, ""))
                         .then(ClientCommands.argument("route", StringArgumentType.greedyString()).executes(ctx ->
                                 exportWaypoints(ctx, mod, WaypointFormat.SBU, StringArgumentType.getString(ctx, "route")))))
-                .then(ClientCommands.literal("add")
-                        .then(ClientCommands.argument("name", StringArgumentType.greedyString())
-                                .executes(ctx -> addWaypoint(ctx, mod))))
+                .then(ClientCommands.literal("add").executes(ctx -> {
+                    mod.saveWaypointHere();
+                    return 1;
+                }).then(ClientCommands.argument("name", StringArgumentType.greedyString())
+                        .executes(ctx -> addWaypoint(ctx, mod))))
                 .then(ClientCommands.literal("remove")
                         .then(ClientCommands.argument("name", StringArgumentType.greedyString())
                                 .suggests(names(() -> mod.session().context().island().map(i -> mod.services().waypoints().savedOn(i).stream()
@@ -1057,16 +1073,17 @@ final class SbuCommands {
         String name = StringArgumentType.getString(ctx, "name").strip();
         var pos = ctx.getSource().getPlayer().blockPosition();
         try {
-            mod.services().waypoints().place(island.get(), name, pos.getX(), pos.getY(), pos.getZ(), WAYPOINT_COLOR);
+            mod.services().waypoints().place(island.get(), name, pos.getX(), pos.getY(), pos.getZ(), WaypointHost.COLOR);
         } catch (IllegalArgumentException e) {
             say(ctx, CommandHelp.sentence(e.getMessage()));
             return 0;
         }
-        say(ctx, "Added " + name + " at " + pos.getX() + " " + pos.getY() + " " + pos.getZ());
+        say(ctx, "Added " + name + " at " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
+                + mod.session().values().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.MINESHAFT_LAYOUT)
+                        .map(kind -> ", for every " + kind + " shaft").orElse(""));
         return 1;
     }
 
-    private static final int WAYPOINT_COLOR = 0xFF7AA2F7;
     /** The setting of the combat.mob_highlight feature (same id, so the same value). */
     private static final Setting<String> HIGHLIGHT_NAMES = Setting.text("combat.mob_highlight.names", "");
     /** The performance.limits feature's preset (same id and choices, so the same value). */
@@ -1337,6 +1354,13 @@ final class SbuCommands {
         return 1;
     }
 
+    private static int pauseTrackers(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        var trackers = mod.services().trackers();
+        trackers.setPaused(!trackers.paused());
+        say(ctx, trackers.paused() ? "Trackers paused. Go on with /sbu tracker pause" : "Trackers go on");
+        return 1;
+    }
+
     private static int listTrackers(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
         var names = mod.services().trackers().counting().stream().map(Id::value).toList();
         say(ctx, names.isEmpty() ? "No tracker has counted anything this session yet"
@@ -1351,6 +1375,8 @@ final class SbuCommands {
 
     private static int status(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
         var session = mod.session();
+        var gate = io.github.maltenn.skyblockultimate.core.PauseGate.SWITCH;
+        if (mod.kernel().settings().get(gate)) say(ctx, "Paused: features are off until /sbu pause off");
         say(ctx, "Context: " + session.context());
         String profile = mod.services().trackers().profile();
         say(ctx, "Network: " + session.networkStatus() + " | profile " + profile.substring(0,
@@ -1502,13 +1528,22 @@ final class SbuCommands {
 
     private static int tag(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String edit) {
         var settings = mod.kernel().settings();
-        var key = io.github.maltenn.skyblockultimate.features.combat.PlayerTags.ENTRIES;
+        var key = PlayerTags.ENTRIES;
         if (PlayerLists.edit(mod, key, edit)) return 1;
         // "/sbu tag <player> <note>" works too, so only a verb alone is wrong here.
         if (!edit.strip().contains(" ") && List.of("add", "remove").contains(edit.strip()) && wrong(ctx, "tag", edit)) return 0;
         edit = CommandHelp.translate("tag", edit);
         try {
-            var result = io.github.maltenn.skyblockultimate.features.combat.PlayerTagCommand.run(settings.get(key), edit);
+            var keyboard = net.minecraft.client.Minecraft.getInstance().keyboardHandler;
+            if (edit.strip().equalsIgnoreCase("export")) {
+                String saved = settings.get(key);
+                if (!saved.isBlank()) keyboard.setClipboard(saved);
+                say(ctx, saved.isBlank() ? "No tagged players. /sbu tag <player> <note>" : "Tags copied. /sbu tag import reads them");
+                return 1;
+            }
+            var result = edit.strip().equalsIgnoreCase("import")
+                    ? PlayerTagCommand.read(settings.get(key), keyboard.getClipboard())
+                    : PlayerTagCommand.run(settings.get(key), edit);
             if (result.saved() != null) settings.set(key, result.saved());
             say(ctx, result.message());
             if (result.saved() != null) remindOff(ctx, mod, "tag");

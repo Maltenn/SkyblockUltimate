@@ -123,6 +123,59 @@ class StorageBrowserTest {
     }
 
     @Test
+    void thePersonalVaultIsOneOfThePages() {
+        grid();
+        open("Personal Vault", diamonds(0, 5), diamonds(20, 6), new SlotItem(49, "minecraft:barrier", null, 1,
+                GameText.of("Close"), List.of()));
+        close();
+        command("");
+        var vault = page("Personal Vault");
+        assertEquals("1 page · 0 free", all().summary().split(" · 1 never")[0]);
+        assertEquals(List.of(0, 20), vault.items().stream().map(ItemPages.Item::place).toList());
+        assertEquals("Opens at the Banker", vault.closed());
+        assertTrue(screen.command(vault.slot()).isEmpty());
+        assertEquals(0L, game.session().values().get(StoragePreview.KNOWN).orElseThrow(), "not one of the Storage pages");
+        warp("dynamic", 1);
+        command("diamond");
+        assertEquals(java.util.Optional.of(Set.of(0, 20)), page("Personal Vault").found());
+    }
+
+    /** Recorded 2026-12-14: 45 slots with a Go Back arrow from a player's profile, 27 without a button at the Banker. */
+    @Test
+    void anotherPlayersVaultIsNotKeptAndAnEmptiedOneIs() {
+        grid();
+        open("Personal Vault", diamonds(0, 5));
+        close();
+        open("Personal Vault", diamonds(0, 5), diamonds(3, 9), new SlotItem(39, "minecraft:arrow", null, 1,
+                GameText.of("Go Back"), List.of(GameText.of("To Player1's Profile"))));
+        close();
+        command("");
+        assertEquals(1, page("Personal Vault").items().size(), "a visited vault is not ours");
+        close(screen);
+        open("Personal Vault");
+        game.ticks(1);
+        close();
+        command("");
+        assertEquals(1, page("Personal Vault").items().size(), "closed before it could load");
+        close(screen);
+        open("Personal Vault");
+        game.ticks(1);
+        now += 2_000;
+        close();
+        command("");
+        assertEquals(0, page("Personal Vault").items().size());
+        close(screen);
+        open("Personal Vault", diamonds(0, 5));
+        game.ticks(1);
+        game.accept(new Facts.MenuContents(1, List.of()));
+        game.ticks(1);
+        close();
+        command("");
+        assertEquals(0, page("Personal Vault").items().size(), "the last item was taken out");
+        close(screen);
+    }
+
+    @Test
     void wordsKeepPagesWithMatchesAndSayWhichItemsThoseAre() {
         grid();
         three();
@@ -226,9 +279,14 @@ class StorageBrowserTest {
     }
 
     private Size size() {
+        return size(Float.POSITIVE_INFINITY);
+    }
+
+    /** As beside a menu: names that do not fit into the room take a second line. */
+    private Size size(float room) {
         var menu = game.kernel().services().get(SkyblockState.class).menu();
         return game.services().menuPanels().update(new MenuContents(menu, List.of()), Themes.MODERN,
-                new ElementLayout(new FixedWidthMeasurer()));
+                new ElementLayout(new FixedWidthMeasurer()), room);
     }
 
     private String card() {
@@ -343,7 +401,7 @@ class StorageBrowserTest {
         open("Jumbo Backpack (Slot #18)", item(9, sword(0, 1)));
         for (String words : List.of("", "aspect", "sharpness 3", "damage", "nothing like it")) {
             type(words);
-            var size = size();
+            var size = size(ROOM);
             assertTrue(size.width() > 0 && size.width() <= ROOM, words + " " + size + "\n" + card());
             assertTrue(size.height() <= 170, words + " " + size + "\n" + card());
         }
@@ -379,6 +437,43 @@ class StorageBrowserTest {
             best = Math.min(best, (System.nanoTime() - begin) / words.length());
         }
         assertTrue(best < 15_000_000, best / 1000 + " µs a key");
+    }
+
+    @Test
+    void yourOwnWordsFindAnItemEverywhere() {
+        three();
+        open("Storage", icon(10, "Ender Chest Page 2"), icon(30, "Backpack Slot 4"), icon(31, "Backpack Slot 5"));
+        type("kit");
+        has(card(), "Not found");
+        var run = game.services().modCommands();
+        assertEquals("Hold the item to tag, or use /sbu storage tags", run.run("storage tag kit fast").text());
+        var held = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class)
+                .publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.HELD_ITEM);
+        held.set(io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(java.util.Map.of("id", "ASPECT_OF_THE_VOID"),
+                "Heroic Aspect of the Void", List.of(), 1).orElseThrow());
+        assertEquals("Heroic Aspect of the Void is found by: kit fast", run.run("storage tag Kit, Fast!").text());
+        assertEquals("ASPECT_OF_THE_VOID=kit fast", game.kernel().settings().get(StorageBrowser.TAGS));
+        has(card(), "2 found", "2 pages", "Ender Chest 2", "Backpack 4");
+        type("kit sharp 7");
+        has(card(), "1 found", "Backpack 4");
+        type("kit -fast");
+        has(card(), "Not found");
+        type("diamond");
+        has(card(), "129 found");
+
+        var tags = new StorageTags(game.kernel().settings(), game.prices());
+        assertEquals(List.of("kit fast"), tags.entries().stream().map(e -> e.detail()).toList());
+        tags.set("ASPECT_OF_THE_VOID", "words", "warp");
+        type("kit");
+        has(card(), "Not found");
+        type("warp");
+        has(card(), "2 found");
+        assertThrows(IllegalArgumentException.class, () -> tags.set("ASPECT_OF_THE_VOID", "words", " ,= "));
+        assertEquals("No tags on Heroic Aspect of the Void now", run.run("storage tag").text());
+        assertEquals("", game.kernel().settings().get(StorageBrowser.TAGS));
+        has(card(), "Not found");
+        assertEquals(java.util.Map.of("A_B", "one two"), StorageTags.parse("a_b= One,,two=,=x,A_B=one  TWO"));
+        healthy();
     }
 
     private void command(String input) {

@@ -12,12 +12,12 @@ final class ClutterLimits {
     private ClutterLimits() {
     }
 
-    static Limits from(boolean bobbers, boolean chum, boolean particles, int radius, String particleIds,
-            boolean sounds, int gap, String soundIds) {
+    static Limits from(boolean bobbers, boolean chum, boolean ownChum, boolean particles, int radius,
+            String particleIds, boolean sounds, int gap, String soundIds) {
         Set<String> drops = particles ? ids(particleIds) : Set.of();
         Set<String> muted = sounds ? ids(soundIds) : Set.of();
-        FishingFocus focus = drops.isEmpty() && muted.isEmpty() ? FishingFocus.NONE
-                : new FishingFocus(drops, radius, muted, muted.isEmpty() ? 0 : gap);
+        FishingFocus focus = drops.isEmpty() && muted.isEmpty() && !ownChum ? FishingFocus.NONE
+                : new FishingFocus(drops, radius, muted, muted.isEmpty() ? 0 : gap, ownChum);
         return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, bobbers, chum, focus);
     }
 

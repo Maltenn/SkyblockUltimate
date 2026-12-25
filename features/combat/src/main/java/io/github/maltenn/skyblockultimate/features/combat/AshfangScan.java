@@ -63,8 +63,8 @@ final class AshfangScan {
             }
             if (markOrbs) {
                 for (var point : orbs.values()) {
-                    var box = new Box(point.add(-3.5, 0, -3.5), point.add(3.5, 4.5, 3.5));
-                    shapes.add(new Shape.Outline(box, colors.orb, false, false));
+                    // The ground it pulls you off: a disc says it better than the box around it.
+                    shapes.add(new Shape.Round(point.add(0, .1, 0), 3.5, 0x66000000 | colors.orb & 0xffffff, false));
                     shapes.add(new Shape.Label(point.add(0, 4.6, 0), "Gravity Orb", colors.orb, false, true));
                 }
             }

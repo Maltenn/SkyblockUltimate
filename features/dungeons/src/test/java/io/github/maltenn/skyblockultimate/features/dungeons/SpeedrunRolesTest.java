@@ -100,7 +100,7 @@ class SpeedrunRolesTest {
         game.accept(chat(SplitCues.START.examples().getFirst()));
         in(0, IN_ZERO);
         assertEquals("rush", values.get(SpeedrunRoles.CURRENT).orElseThrow());
-        assertEquals("Key room: next", next());
+        assertEquals("Go to the key room", next());
         assertEquals(1, values.get(SpeedrunRoles.MARK).orElseThrow());
         assertTrue(values.get(DungeonMap.CARD).orElseThrow().toString().contains("◆"));
         assertEquals(1, lines(), "through the open door");
@@ -190,7 +190,7 @@ class SpeedrunRolesTest {
         asked.lead(true);
         wait(5);
         assertEquals(0, lines());
-        assertEquals("Key room: next", next());
+        assertEquals("Go to the key room", next());
         assertTrue(values.get(SpeedrunRoles.MARK).isPresent());
         asked.close();
         wait(5);
@@ -205,7 +205,7 @@ class SpeedrunRolesTest {
         team("Archer");
         board("5s");
         in(0, IN_ONE);
-        assertEquals("Key room: next", next());
+        assertEquals("Go to the key room", next());
         assertEquals(0, lines());
     }
 
@@ -229,6 +229,27 @@ class SpeedrunRolesTest {
             settings.set(SpeedrunRoles.BOSS_JOBS, false);
             wait(50);
             assertEquals("", next());
+        }
+    }
+
+    @Test void crystals() {
+        team("Berserk");
+        board("5m");
+        wait(10);
+        try (var split = values.publish(DungeonSplits.SPLIT)) {
+            game.accept(chat(SplitCues.ENTRY.examples().getLast()));
+            split.set("Maxor");
+            wait(50);
+            game.accept(chat("Player2 picked up an Energy Crystal!"));
+            now += 5_000;
+            wait(50);
+            assertEquals("Place your crystal", next());
+            game.accept(chat("1/2 Energy Crystals are now active!"));
+            wait(50);
+            assertEquals("Right crystal, twice", next());
+            game.accept(chat("[BOSS] Maxor: THAT BEAM! IT HURTS! IT HURTS!!"));
+            wait(50);
+            assertEquals("Right crystal again", next());
         }
     }
 }

@@ -13,10 +13,10 @@ class JerryDirectionTest {
     }
 
     @Test
-    void sectorsAndArrows() {
-        String[] expected = {"↑ ahead", "↗ ahead right", "→ right", "↘ behind right",
-                "↓ behind", "↙ behind left", "← left", "↖ ahead left"};
-        for (int i = 0; i < 8; i++) assertEquals(expected[i], JerryDirection.display(word(-45 * i, 0)));
+    void sectors() {
+        String[] expected = {"ahead", "ahead right", "right", "behind right",
+                "behind", "behind left", "left", "ahead left"};
+        for (int i = 0; i < 8; i++) assertEquals(expected[i], word(-45 * i, 0));
         assertEquals("right", JerryDirection.word(FEET, new Vec3(-1, 0, 0), new Look(0, 0)));
         assertEquals("ahead", word(-22.49f, 0));
         assertEquals("ahead right", word(-22.51f, 0));
@@ -27,7 +27,7 @@ class JerryDirectionTest {
 
     @Test
     void heightAndFallbacks() {
-        assertEquals("↑ ahead up", JerryDirection.display(word(0, 5)));
+        assertEquals("ahead up", word(0, 5));
         assertEquals("ahead", word(0, 3));
         assertEquals("ahead down", word(0, -4));
         assertEquals("north-east up", JerryDirection.word(FEET, new Vec3(1, 4, -1), null));

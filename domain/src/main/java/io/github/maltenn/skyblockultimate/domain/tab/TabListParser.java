@@ -130,12 +130,11 @@ public final class TabListParser {
     }
 
     private boolean matches(TextPattern declared, String text) {
-        return catalog.compiled(declared).matcher(text).matches();
+        return catalog.match(declared, text) != null;
     }
 
     private Matcher matcher(TextPattern declared, String text) {
-        Matcher matcher = catalog.compiled(declared).matcher(text);
-        return matcher.matches() ? matcher : null;
+        return catalog.match(declared, text);
     }
 
     /** The values read from the lines, wherever in the list they appear. */
@@ -146,6 +145,7 @@ public final class TabListParser {
         Long gems;
         Long fairySouls;
         String bank;
+        String personalBank;
 
         void read(String text) {
             Matcher m;
@@ -161,6 +161,7 @@ public final class TabListParser {
                 fairySouls = CleanText.number(m.group("found"));
             } else if (bank == null && (m = matcher(TabPatterns.BANK, text)) != null) {
                 bank = m.group("bank").strip();
+                personalBank = m.group("personal") == null ? null : m.group("personal").strip();
             }
         }
 
@@ -168,7 +169,7 @@ public final class TabListParser {
             return new ParsedTabList(tabList, unknown, Optional.ofNullable(area),
                     Optional.ofNullable(profile), Optional.ofNullable(level),
                     Optional.ofNullable(gems), Optional.ofNullable(fairySouls),
-                    Optional.ofNullable(bank));
+                    Optional.ofNullable(bank), Optional.ofNullable(personalBank));
         }
     }
 }

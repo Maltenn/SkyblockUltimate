@@ -19,16 +19,16 @@ record BacteCard(int phase, long health, long max, int count, long distance, lon
     }
 
     static String time(long seconds) {
-        return (seconds >= 60 ? seconds / 60 + "m " : "") + seconds % 60 + "s";
+        return TimeText.clock(seconds);
     }
 
     Element render(boolean expanded) {
         var rows = new ArrayList<Element>();
         if (health > 0) rows.add(Ui.row("Health", health + (max > 0 ? "/" + max : "")));
-        if (count > 0) rows.add(Ui.row("Tentacles", count + " · " + distance + " m"));
+        if (count > 0) rows.add(Ui.row("Tentacles", count + " · nearest " + distance + " m"));
         if (seconds > 0) rows.add(Ui.row("Time", time(seconds)));
         if (expanded && kills > 0) rows.add(Ui.row("Kills", Long.toString(kills)));
         if (expanded && best > 0) rows.add(Ui.row("Best", time(best)));
-        return Ui.card(Ui.header("Bacte", Ui.chip(phase + "/5", Tone.SUCCESS)), rows);
+        return Ui.card(Ui.header("Bacte", Ui.chip("Phase " + phase + "/5", Tone.ACCENT)), rows);
     }
 }

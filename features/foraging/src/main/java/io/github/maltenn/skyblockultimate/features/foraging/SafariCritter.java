@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 import static io.github.maltenn.skyblockultimate.api.item.Rarity.*;
 
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -16,17 +17,37 @@ import java.util.TreeMap;
  */
 record SafariCritter(String name, Biome biome, Rarity rarity) {
     enum Biome {
-        CAVERN("Cavern"), FOREST("Forest"), HAUNTED("Haunted"), ICY("Icy");
+        CAVERN("Cavern", -73, 65, 24), FOREST("Forest", -27, 66, 23), HAUNTED("Haunted", -24, 66, -26),
+        ICY("Icy", -74, 65, -24);
 
         final String display;
+        /** Where its way leaves the centre. Source: SkyHanni-REPO (MIT), island graph of the Safari. */
+        final Vec3 entrance;
 
-        Biome(String display) { this.display = display; }
+        Biome(String display, int x, int y, int z) {
+            this.display = display;
+            entrance = new Vec3(x, y, z);
+        }
 
         /** The biome this area name mentions. */
         static Optional<Biome> in(String area) {
             String lower = area.toLowerCase(Locale.ROOT);
             for (var biome : values()) if (lower.contains(biome.display.toLowerCase(Locale.ROOT))) return Optional.of(biome);
             return Optional.empty();
+        }
+
+        /** Where all visits begin. No critter lives there. */
+        static final String CENTRE = "hypixel:torrhus";
+
+        /** By the game's own biome id. Source: Skysoft SafariZoneState.kt, Skyblocker SkyBlockBiomes.java. */
+        static Optional<Biome> ofGame(String id) {
+            return Optional.ofNullable(switch (id) {
+                case "hypixel:cavern" -> CAVERN;
+                case "hypixel:forest" -> FOREST;
+                case "hypixel:haunted" -> HAUNTED;
+                case "hypixel:icy", "hypixel:icy_caves" -> ICY;
+                default -> null;
+            });
         }
     }
 

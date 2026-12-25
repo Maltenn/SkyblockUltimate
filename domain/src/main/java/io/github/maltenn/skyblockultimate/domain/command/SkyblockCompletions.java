@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.core.data.GameData;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -15,12 +16,12 @@ import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import io.github.maltenn.skyblockultimate.domain.command.SocialCommands.Who;
 
 /** Static indexes survive keystrokes. Session sources are small and read on demand. */
 public final class SkyblockCompletions {
-    static final List<String> SUBCOMMANDS = List.of("invite", "kick", "transfer", "promote", "demote",
-            "list", "leave", "disband", "warp", "chat", "accept", "settings");
-    static final List<String> PLAYERS = List.of("msg", "visit", "pv", "invite", "trade", "duel", "p", "g", "f");
+    /** A candidate that fits the question itself: an open invite comes before any favourite. */
+    static final double FIRST = 100;
 
     static String canonical(String name) {
         return switch (name.toLowerCase(Locale.ROOT)) {
@@ -43,7 +44,7 @@ public final class SkyblockCompletions {
                 case "warp" -> warps;
                 case "bz", "viewrecipe", "gfs", "viewstash" -> items;
                 case "call" -> contacts;
-                default -> !PLAYERS.contains(command) || players;
+                default -> !SocialCommands.players(command) || players;
             };
         }
     }
@@ -58,6 +59,29 @@ public final class SkyblockCompletions {
         }
     }
 
+    private static final List<String> FLOORS = List.of("one", "two", "three", "four", "five", "six", "seven");
+    private static final List<Candidate> INSTANCES = instances();
+    private static final int DUNGEONS = 2 * FLOORS.size();
+
+    /** Found by the id and by its short name (f7, m7, t5). Ids as Odin MainCommand.kt sends them. */
+    private static List<Candidate> instances() {
+        List<Candidate> rows = new ArrayList<>();
+        for (String prefix : List.of("", "master_")) {
+            for (int i = 0; i < FLOORS.size(); i++) {
+                rows.add(instance(prefix + "catacombs_floor_" + FLOORS.get(i), (prefix.isEmpty() ? "F" : "M") + (i + 1),
+                        prefix.isEmpty() ? "The Catacombs" : "Master Mode"));
+            }
+        }
+        var tiers = List.of("normal", "hot", "burning", "fiery", "infernal");
+        for (int i = 0; i < tiers.size(); i++) rows.add(instance("kuudra_" + tiers.get(i), "T" + (i + 1), "Kuudra"));
+        return List.copyOf(rows);
+    }
+
+    private static Candidate instance(String id, String shortName, String place) {
+        return new Candidate(new Completion(id, Optional.of(shortName + " \u00b7 " + place), 0, false), id,
+                FuzzyRank.key(id), FuzzyRank.key(shortName));
+    }
+
     private List<WarpCatalog> warps = WarpCatalog.merge(List.of());
     private record Index(List<Candidate> recipes, List<Candidate> bazaar, List<Candidate> sacks) {}
     private volatile Index index = new Index(List.of(), List.of(), List.of());
@@ -65,6 +89,7 @@ public final class SkyblockCompletions {
     private final CompletionMemory memory;
     private CompletionLearner learner;
     private StashWaiting stash = new StashWaiting();
+    private SocialBook social = new SocialBook();
     String profile = "";
     private String island = "";
     private String self = "";
@@ -83,6 +108,10 @@ public final class SkyblockCompletions {
 
     public void stash(StashWaiting current) {
         stash = current;
+    }
+
+    public void social(SocialBook current) {
+        social = current;
     }
 
     public void data(GameData data) {
@@ -131,27 +160,14 @@ public final class SkyblockCompletions {
         return decimal.format(n) + (unit == 0 ? "" : "kMBT".substring(unit - 1, unit));
     }
 
-    static boolean playerArgument(String command, List<String> previous) {
-        if (!PLAYERS.contains(command)) return false;
-        return switch (command) {
-            case "p", "g", "f" -> previous.size() == 1 && switch (command) {
-                case "p" -> List.of("invite", "kick", "transfer", "promote", "demote", "accept")
-                        .contains(previous.getFirst().toLowerCase(Locale.ROOT));
-                case "g" -> previous.getFirst().equalsIgnoreCase("invite");
-                default -> previous.getFirst().equalsIgnoreCase("add");
-            };
-            default -> previous.isEmpty();
-        };
-    }
-
     void sent(CommandLine line, Options options) {
         String cmd = canonical(line.command());
         if (!options.learn || !options.accepts(cmd)) return;
         var args = new ArrayList<>(line.previousArgs());
         args.add(line.prefix());
-        if (PLAYERS.contains(cmd)) {
-            int index = List.of("p", "g", "f").contains(cmd) ? 1 : 0;
-            if (args.size() <= index || !playerArgument(cmd, args.subList(0, index))) return;
+        if (SocialCommands.players(cmd)) {
+            int index = SocialCommands.grouped(cmd) ? 1 : 0;
+            if (args.size() <= index || SocialCommands.who(cmd, args.subList(0, index)) == null) return;
             String name = args.get(index);
             if (!name.matches("[a-zA-Z0-9_]{1,16}") || name.equalsIgnoreCase(self)) return;
             memory.record(profile, "players", name);
@@ -175,31 +191,71 @@ public final class SkyblockCompletions {
                 case "bz": return index.bazaar;
                 case "viewrecipe": return index.recipes;
                 case "gfs": return learner.sacks.stream().map(s -> new Candidate(s, "Seen in sacks", 1, false)).toList();
-                case "call": return Stream.concat(learner.contacts.stream(), memory.names(profile, cmd).stream())
-                        .map(s -> new Candidate(s, "Abiphone", 0, false)).toList();
+                case "call": return Contacts.candidates(learner.contacts, memory.names(profile, cmd));
                 case "viewstash": return stash.candidates();
-                case "p", "g": return SUBCOMMANDS.stream().map(s -> new Candidate(s, null, 0, false)).toList();
-                case "f": return List.of(new Candidate("add", null, 0, false));
+                case "p", "g", "f": return subcommands(query);
+                case "show", "showitem", "showoff":
+                    return SocialCommands.ITEMS.stream().map(s -> new Candidate(s, null, 0, false)).toList();
+                case "joininstance": return INSTANCES;
+                case "joindungeon": return INSTANCES.subList(0, DUNGEONS);
+                case "joinkuudra": return INSTANCES.subList(DUNGEONS, INSTANCES.size());
                 default: break;
             }
         }
         if (cmd.equals("gfs") && query.argIndex() == 1) {
             return List.of("1", "64", "160", "640").stream().map(s -> new Candidate(s, "<amount>", 0, false)).toList();
         }
-        if (!playerArgument(cmd, query.previousArgs())) return List.of();
+        if (cmd.equals("f") && query.argIndex() == 1 && query.previousArgs().getFirst().equalsIgnoreCase("list")) {
+            return List.of(new Candidate("best", null, 0, false));
+        }
+        Who who = SocialCommands.who(cmd, query.previousArgs());
+        return who == null ? List.of() : names(who);
+    }
+
+    /** {@code /p Steve} invites Steve, so names join in once a letter is there. */
+    private List<Candidate> subcommands(CompletionQuery query) {
+        List<Candidate> rows = new ArrayList<>();
+        for (String word : SocialCommands.SUBCOMMANDS.get(query.command())) rows.add(new Candidate(word, null, FIRST, false));
+        if (query.command().equals("p") && !query.prefix().isEmpty()) rows.addAll(names(Who.NOT_PARTY));
+        return rows;
+    }
+
+    private List<Candidate> names(Who who) {
+        Set<String> friends = social.friends(memory), guild = social.guild(memory);
         List<Candidate> names = new ArrayList<>();
-        learner.players.forEach((name, rank) -> {
-            if (!name.equalsIgnoreCase(self)) names.add(new Candidate(name,
-                    switch (rank) { case 4 -> "DM"; case 3 -> "Party"; case 2 -> "Guild"; default -> "Recent"; },
-                    rank, false));
-        });
-        for (String name : learner.island) {
-            if (!name.equalsIgnoreCase(self)) names.add(new Candidate(name, "Island", 1, false));
+        // The names this place is about, if the game has shown any.
+        switch (who) {
+            case PARTY -> add(names, social.party(), "Party", 3);
+            case INVITER -> add(names, social.inviters(), "Invited you", FIRST);
+            case REQUESTER -> add(names, social.requests(), "Asked to be friends", FIRST);
+            case FRIEND -> add(names, friends, "Friend", 2);
+            case GUILD, MUTABLE -> add(names, guild, "Guild", 2);
+            case ANYONE, NOT_PARTY, NOT_FRIEND, NOT_GUILD -> { }
         }
-        for (String name : memory.names(profile, "players")) {
-            if (!name.equalsIgnoreCase(self)) names.add(new Candidate(name, "Recent", 0, false));
-        }
+        if (who == Who.MUTABLE) names.add(new Candidate("everyone", "Whole guild", 1, false));
+        if (names.size() > (who == Who.MUTABLE ? 1 : 0)) return names;
+
+        learner.players.forEach((name, rank) -> add(names, List.of(name),
+                switch (rank) { case 4 -> "DM"; case 3 -> "Party"; case 2 -> "Guild"; default -> "Recent"; }, rank));
+        add(names, social.party(), "Party", 3);
+        add(names, friends, "Friend", 2);
+        add(names, guild, "Guild", 2);
+        add(names, learner.island, "Island", 1);
+        add(names, memory.names(profile, "players"), "Recent", 0);
+        Collection<String> already = switch (who) {
+            case NOT_PARTY -> social.party();
+            case NOT_FRIEND -> friends;
+            case NOT_GUILD -> guild;
+            default -> List.of();
+        };
+        if (!already.isEmpty()) names.removeIf(row -> already.stream().anyMatch(row.value().text()::equalsIgnoreCase));
         return names;
+    }
+
+    private void add(List<Candidate> rows, Collection<String> names, String hint, double boost) {
+        for (String name : names) {
+            if (!name.equalsIgnoreCase(self)) rows.add(new Candidate(name, hint, boost, false));
+        }
     }
 
     List<Candidate> fallback(CompletionQuery query) {

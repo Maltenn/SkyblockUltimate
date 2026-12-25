@@ -4,16 +4,20 @@ import static io.github.maltenn.skyblockultimate.features.garden.PestProfit.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.price.ValuationPolicy;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -98,7 +102,7 @@ class PestProfitTest {
         assertEquals(true, drops.getLast().get("rare"));
         assertEquals(1, valuable.size());
         game.ticks(1);
-        assertEquals(List.of("sound RARE", "title Mutant Nether Wart x9 1.4M"), game.alerts());
+        assertEquals(List.of("sound RARE", "title Mutant Nether Wart ×9 1.4M"), game.alerts());
         settings.set(ALERT_VALUE, 2_000_000L);
         chat(RARE);
         game.ticks(1);
@@ -272,7 +276,7 @@ class PestProfitTest {
         assertEquals("DynaMITES Vinyl", values.get(LAST_DROP).orElseThrow());
         assertEquals("Mite (1)", values.get(PROFIT_BY_PEST).orElseThrow());
         String card = content(values).toString();
-        assertTrue(card.contains("1 kills") && !card.contains("+0") && !card.contains("Session profit"), card);
+        assertTrue(card.contains("1 kill") && !card.contains("+0") && !card.contains("Profit per kill"), card);
         assertEquals(Decision.replace("+1x DynaMITES Vinyl · Mite"),
                 game.services().chatFilter().decide("You received 1x DynaMITES Vinyl for killing a Mite!"));
         chat("PET DROP! Slug (+78)");
@@ -284,7 +288,7 @@ class PestProfitTest {
         assertTrue(game.alerts().isEmpty());
         chat(LOOT);
         card = content(values).toString();
-        assertTrue(card.contains("~+3.4k") && card.contains("Session profit") && !card.contains("+0"), card);
+        assertTrue(card.contains("~+3.4k") && card.contains("Profit per kill") && !card.contains("+0"), card);
         // Trading again: the pet was booked without a price and stays so.
         valuation(Valuation.MARKET);
         game.kernel().events().post(new ItemGained("PET", "SLUG;3", "Slug", 1));
@@ -347,19 +351,70 @@ class PestProfitTest {
         assertEquals(1350000, tracker.session("profit_unknown"));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "garden", null));
         chat(LOOT);
-        assertEquals("Mutant Nether Wart x9 1.4M", values.get(TOP_DROP).orElseThrow());
+        assertEquals("Mutant Nether Wart ×9 1.4M", values.get(TOP_DROP).orElseThrow());
     }
 
     @Test void card() {
         assertEquals(Element.EMPTY, content(values));
         for (String pest : List.of("Locust", "Slug", "Mite", "Fly")) chat(LOOT.replace("Locust", pest));
         String card = content(values).toString();
-        for (String text : List.of("Fly", "Locust", "Mite", "Session profit", "Profit per kill")) assertTrue(card.contains(text));
+        for (String text : List.of("Fly", "Locust", "Mite", "Pest profit", "Profit per kill")) assertTrue(card.contains(text));
         assertFalse(card.contains("Profit/h"), "no rate before it is measured");
         assertFalse(card.contains("Slug"));
         assertFalse(card.contains("Spray cost"));
         chat(SPRAY);
         assertTrue(content(values).toString().contains("Spray cost"));
         assertFalse(content(values).toString().contains("Mite"));
+    }
+
+    private void hold(ValuePublisher<SkyblockItem> hand, String id) {
+        hand.set(new SkyblockItem(id, Optional.empty(), id, List.of(), 1,
+                Optional.empty(), "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(),
+                Optional.empty(), Map.of()));
+    }
+
+    @Test void feastIngredientsAndShardsOfPests() {
+        game.prices().bazaar("DEEPFRIES", 5000, 4000).name("DEEPFRIES", "Deepfries").bazaar("SHARD_MITE", 90000, 80000);
+        var hand = values.publish(SkyblockValues.HELD_ITEM);
+        hold(hand, "THEORETICAL_HOE_WHEAT_3");
+        chat("RARE CROP! Deepfries (+97)");
+        assertEquals(0, tracker.session("profit"), "farmed, not from a pest");
+        hold(hand, "SKYMART_VACUUM");
+        chat("RARE CROP! Deepfries (+97)");
+        chat("RARE CROP! Cropie (+97)");
+        assertEquals(4000, tracker.session("profit_locust"));
+        chat("CHARM! You charmed the Mite and received 2 Mite Shards!");
+        chat("CHARM! You charmed the Haggard and received 1 Haggard Shard!");
+        chat("LASSO! You caught x1 Mite Shards!");
+        assertEquals(240000, tracker.session("profit_mite"));
+        assertEquals(244000, tracker.session("profit"));
+        // Shards whose name is not the pest's, or whose product id is not their name.
+        game.prices().bazaar("SHARD_KEELED_SLUG", 1200, 1000).bazaar("SHARD_CROPEETLE", 2500, 2000);
+        chat("CHARM! You charmed the Slug and received 1 Keeled Slug Shard!");
+        chat("You caught a Beetle Shard!");
+        assertEquals(1000, tracker.session("profit_slug"));
+        assertEquals(2000, tracker.session("profit_beetle"));
+        settings.set(SKIP, "Beetle Shard");
+        assertEquals(245000L, values.get(PROFIT_SESSION).orElseThrow());
+        settings.set(SKIP, "");
+    }
+
+    @Test void onePestAndDropsLeftOut() {
+        chat(LOOT);
+        chat(RARE);
+        chat(LOOT.replace("Locust", "Fly"));
+        settings.set(SKIP, "mutant nether wart, Nothing");
+        assertEquals(8960L, values.get(PROFIT_SESSION).orElseThrow());
+        assertEquals(8960L, values.get(PROFIT_TOTAL).orElseThrow());
+        assertEquals("Fly +4.5k (1) 4.5k/kill · Locust +4.5k (1) 4.5k/kill", values.get(PROFIT_BY_PEST).orElseThrow());
+        settings.set(SKIP, "");
+        settings.set(PEST, "locust");
+        assertEquals(1354480L, values.get(PROFIT_SESSION).orElseThrow());
+        assertEquals(1L, values.get(KILLS_SESSION).orElseThrow());
+        assertFalse(content(values).toString().contains("Fly"));
+        assertFalse(content(values).toString().contains("Drops"));
+        values.publish(HudWidget.EXPANDED).set(true);
+        String card = content(values).toString();
+        assertTrue(card.contains("Mutant Nether Wart ×9") && card.contains("Enchanted Potato ×7"), card);
     }
 }

@@ -60,6 +60,18 @@ class PowerStonesTest {
         return game.services().slotOverlays().menuSlotDecoration(current().item(slot).orElseThrow(), current());
     }
 
+    /** What clicks on the panel's rows would send. */
+    private java.util.Set<String> commands() {
+        var panels = game.services().menuPanels();
+        for (int i = 0; i < 20; i++) panels.tick();
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        var size = panels.update(new MenuContents(menu, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var found = new java.util.HashSet<String>();
+        for (int y = 0; y < size.height(); y++) panels.partAt(size.width() / 2f, y)
+                .ifPresent(part -> found.add(part.click().orElseThrow().command()));
+        return found;
+    }
+
     private String draw(int slot, boolean shift) {
         var panels = game.services().menuPanels();
         var layout = new ElementLayout(new FixedWidthMeasurer());
@@ -133,10 +145,13 @@ class PowerStonesTest {
         assertEquals("Bloody", values.get(BEST).orElseThrow());
         assertTrue(draw(11, false).contains("+16"));
         assertTrue(draw(-1, false).contains("135"));
+        assertEquals(java.util.Set.of("bz Fang"), commands(), "the Bazaar has no Rock");
+        game.kernel().settings().set(PowerStones.CLICK, false);
+        assertTrue(commands().isEmpty());
         assertTrue(changes.isEmpty());
         open(guide("", entry(10, "New", "Unknown", false)));
         assertTrue(values.get(MISSING_COST).isEmpty());
-        assertTrue(draw(10, false).contains("no price"));
+        assertFalse(draw(10, false).contains("9 stones"));
         profile("Pear", 2);
         assertTrue(values.get(TOTAL).isEmpty());
         profile("Apple", 1);

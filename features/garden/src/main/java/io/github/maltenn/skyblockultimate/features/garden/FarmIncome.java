@@ -106,6 +106,7 @@ final class FarmIncome {
     private long purseSince;
     private long lastSack;
     private boolean sackSeen;
+    private double cowPerHour;
 
     FarmIncome(Map<String, Harvest> harvests) {
         this.harvests = harvests;
@@ -245,6 +246,11 @@ final class FarmIncome {
         return 3_600_000.0 / Math.max(1000, now - start);
     }
 
+    /** Mushrooms an hour from the Mooshroom Cow at the last quote. They count for the Mushroom milestone. */
+    double cowPerHour() {
+        return cowPerHour;
+    }
+
     Split quote(long now, long first, double cropsPerHour, double unitPrice, String crop, double bps,
                 Prices prices, String source, Options options) {
         long start = Math.max(since, Math.max(first, now - FarmingRate.WINDOW.toMillis()));
@@ -288,9 +294,10 @@ final class FarmIncome {
             bonus = Part.of(steady ? coins * hourly(Math.max(start, purseSince), now) : cropsPerHour * 0.2, !steady);
         }
         Part mushrooms = Part.NONE;
+        boolean estimate = red + brown == 0;
+        double each = bps * 3600 * level / 200.0;
+        cowPerHour = !cow || mushroom ? 0 : estimate ? 2 * each : red + brown;
         if (options.mooshroom && cow && !mushroom) {
-            boolean estimate = red + brown == 0;
-            double each = bps * 3600 * level / 200.0;
             mushrooms = Part.of(Drop.RED.value(prices, source, estimate ? each : red, missing)
                     + Drop.BROWN.value(prices, source, estimate ? each : brown, missing), estimate);
         }

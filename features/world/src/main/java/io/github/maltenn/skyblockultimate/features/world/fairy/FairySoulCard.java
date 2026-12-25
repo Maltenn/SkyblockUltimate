@@ -24,15 +24,21 @@ record FairySoulCard(String island, String progress, int unlisted, Long distance
 
     private record Other(String id, int left) {}
 
+    private static final Comparator<Other> MOST_LEFT =
+            Comparator.comparingInt(Other::left).reversed().thenComparing(Other::id);
+
     static FairySoulCard snapshot(String here, SoulBook book, FairySoulData data, Long distance) {
         var details = new ArrayList<String>();
         var ids = new TreeSet<>(data.islands().keySet());
         ids.addAll(book.reported());
         ids.remove(here);
         if (book.before(here) > 0) details.add(book.before(here) + " found, place unknown");
-        var others = ids.stream().map(id -> new Other(id, book.total(id, data) - book.found(id)))
-                .filter(other -> other.left > 0)
-                .sorted(Comparator.comparingInt(Other::left).reversed().thenComparing(Other::id)).toList();
+        var others = new ArrayList<Other>(ids.size());
+        for (String id : ids) {
+            int left = book.total(id, data) - book.found(id);
+            if (left > 0) others.add(new Other(id, left));
+        }
+        others.sort(MOST_LEFT);
         for (Other other : others.subList(0, Math.min(OTHER_ISLANDS, others.size()))) {
             int unlisted = book.unlisted(other.id, data);
             details.add(GuideMenuRead.name(other.id) + " " + book.found(other.id) + "/" + book.total(other.id, data)
@@ -56,17 +62,23 @@ record FairySoulCard(String island, String progress, int unlisted, Long distance
                 .takesTurns("world.enigma_souls", 10)
                 .rows(2).happening(reader -> reader.get(CARD).isPresent())
                 .preview(CARD, new FairySoulCard("Hub", "12/81", 0, 24L, "12/295", 18, List.of()))
-                .content(reader -> reader.get(CARD).map(FairySoulCard::render).orElse(Element.EMPTY)).build();
+                .content(reader -> reader.get(CARD).map(card -> card.render(reader.get(HudWidget.EXPANDED).orElse(false)))
+                        .orElse(Element.EMPTY)).build();
     }
 
-    private Element render() {
+    private Element render(boolean expanded) {
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row(island, progress, Tone.ACCENT));
-        if (unlisted > 0) rows.add(Ui.hint(unlisted + " here in places we do not know"));
-        if (distance != null) rows.add(Ui.row("Next", distance + " m", Tone.ACCENT));
-        rows.add(Ui.row("Overall", overall, Tone.ACCENT));
-        if (unlistedOverall > 0) rows.add(Ui.hint(missing(unlistedOverall)));
-        details.forEach(detail -> rows.add(Ui.hint(detail)));
+        rows.add(Ui.row(island, progress));
+        if (distance != null) rows.add(Ui.row("Next", distance + " m"));
+        // With nothing left to lead to, this says why the count is not full.
+        if (unlisted > 0 && (expanded || distance == null)) rows.add(Ui.hint(unlisted + " here not on our list"));
+        rows.add(Ui.row("Overall", overall));
+        if (expanded) {
+            var more = new ArrayList<Element>();
+            if (unlistedOverall > 0) more.add(Ui.hint(missing(unlistedOverall)));
+            details.forEach(detail -> more.add(Ui.hint(detail)));
+            if (!more.isEmpty()) rows.add(Element.column(Ui.ROW_GAP, more));
+        }
         return Ui.card("Fairy Souls", rows.toArray(Element[]::new));
     }
 }

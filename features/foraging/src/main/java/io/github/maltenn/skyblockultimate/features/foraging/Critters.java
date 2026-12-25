@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
@@ -73,6 +74,7 @@ public final class Critters implements Feature {
     private final LotumMatch lotums = new LotumMatch();
     private FeatureContext context;
     private Subscription attacks;
+    private Subscription uses;
     private Integer followed;
     private long hitAt;
     private long missingSince = -1;
@@ -84,6 +86,9 @@ public final class Critters implements Feature {
     private final Map<CritterKind, Integer> colors = new EnumMap<>(CritterKind.class);
     private final TextMemo<CritterKind> names = new TextMemo<>(name -> CritterKind.byName(name).orElse(null));
     private CritterSight sight = new CritterSight();
+    private VisibleBlocks blocks;
+    /** Critters whose place is kept already. */
+    private final Set<Integer> placed = new HashSet<>();
     private static final Told TOLD = new Told(java.time.Duration.ofMillis(CritterSight.FORGET_MS));
     private Told.News news;
     private boolean baseline;
@@ -121,6 +126,7 @@ public final class Critters implements Feature {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         mobs = context.service(Mobs.class);
+        blocks = context.service(VisibleBlocks.class);
         player = context.service(PlayerPosition.class);
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
@@ -149,6 +155,8 @@ public final class Critters implements Feature {
         context.own(() -> {
             if (watch != null) watch.close();
             attacks = null;
+            if (uses != null) uses.close();
+            uses = null;
             save();
         });
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));
@@ -178,6 +186,9 @@ public final class Critters implements Feature {
         }));
         context.own(triggers.listen(Id.of("foraging.shard_gained"), this::caught));
         context.on(MobsUpdated.class, ignored -> read());
+        context.on(FeatureKeyPressed.class, key -> {
+            if (key.feature().equals(context.featureId())) skip();
+        });
         context.scheduler().every(10, this::follow);
         changeIsland();
     }
@@ -187,6 +198,7 @@ public final class Critters implements Feature {
         baseline = true;
         followed = null;
         sight = new CritterSight();
+        placed.clear();
         lead.rest();
         alerted.clear();
         subscribe();
@@ -204,10 +216,15 @@ public final class Critters implements Feature {
         if (settings.get(LOTUM)) enabled.add(CritterKind.LOTUM);
         enabled.removeIf(kind -> !kind.livesOn(island));
         if (enabled.contains(CritterKind.LOTUM) && settings.get(LOTUM_LINE).equals("clicked")) {
-            if (attacks == null) attacks = context.on(EntityAttacked.class, this::hit);
+            if (attacks == null) attacks = context.on(EntityAttacked.class,
+                    event -> hit(event.id(), event.position(), event.atMillis()));
+            if (uses == null) uses = context.on(EntityUsed.class,
+                    event -> hit(event.id(), event.position(), event.atMillis()));
         } else {
             if (attacks != null) attacks.close();
             attacks = null;
+            if (uses != null) uses.close();
+            uses = null;
             followed = null;
         }
         var old = watch;
@@ -216,16 +233,17 @@ public final class Critters implements Feature {
         if (old != null) old.close();
     }
 
-    private void hit(EntityAttacked event) {
+    /** A left or a right click on a frog. */
+    private void hit(int id, Vec3 at, long atMillis) {
         Sighting chosen = null;
         double best = 1.5;
         for (var s : sight.visible()) {
             if (s.kind() != CritterKind.LOTUM) continue;
-            if (s.id() == event.id()) {
+            if (s.id() == id) {
                 chosen = s;
                 break;
             }
-            double d = s.position().distanceTo(event.position());
+            double d = s.position().distanceTo(at);
             if (d <= best) {
                 chosen = s;
                 best = d;
@@ -233,7 +251,7 @@ public final class Critters implements Feature {
         }
         if (chosen == null) return;
         followed = chosen.id();
-        hitAt = event.atMillis();
+        hitAt = atMillis;
         missingSince = -1;
         redraw(clock.millis());
     }
@@ -292,20 +310,22 @@ public final class Critters implements Feature {
                 if (kind == null || !enabled.contains(kind) || attached(mob.id())) continue;
                 if (body != null && CritterKind.of(body, island).orElse(null) != kind) continue;
                 if (body == null && !kind.acceptsNameAlone()) continue;
-                current.add(new Sighting(mob.id(), kind, mob.position(), mob.box()));
+                current.add(new Sighting(mob.id(), kind, mob.position(), mob.box(), true));
             }
             for (var body : bodies.values()) {
                 var kind = CritterKind.of(body, island).orElse(null);
                 if (kind == null || !enabled.contains(kind) || attached(body.id()) || conflictingTag(body, kind)) continue;
-                current.add(new Sighting(body.id(), kind, body.position(), Optional.of(body.box())));
+                current.add(new Sighting(body.id(), kind, body.position(), Optional.of(body.box()), false));
             }
         }
         var fresh = sight.update(current, now);
+        for (var s : fresh) placed.remove(s.id());
         if (!fresh.isEmpty() && feet.isPresent()) fresh.stream().sorted(Comparator.comparingDouble(s -> s.position().distanceTo(feet.get())))
                 .forEach(s -> seen(s, feet.get(), now));
         if (feet.isPresent()) baseline = false;
         if (settings.get(SPOTS) && feet.isPresent()) {
             var visible = sight.visible();
+            for (var s : visible) place(s, feet.get(), now);
             spots.check(island, feet.get(), spot -> visible.stream().anyMatch(s ->
                     s.kind() == spot.kind() && s.position().distanceTo(spot.position()) <= 6), now);
         }
@@ -345,10 +365,16 @@ public final class Critters implements Feature {
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }
         }
-        if (settings.get(SPOTS)) {
-            spots.learn(island, kind, p, now);
-            dirty = true;
-        }
+    }
+
+    /** Critters load behind walls and under ground too. A place counts once its critter has been in sight. */
+    private void place(Sighting s, Vec3 feet, long now) {
+        if (s.kind() == CritterKind.LOTUM || placed.contains(s.id())) return;
+        double middle = s.box().map(b -> (b.max().y() - b.min().y()) / 2).orElse(.5);
+        if (!blocks.clearTo(feet, s.position().add(0, middle, 0))) return;
+        placed.add(s.id());
+        spots.learn(island, s.kind(), s.position(), now);
+        dirty = true;
     }
 
     private void save() {
@@ -454,6 +480,14 @@ public final class Critters implements Feature {
         else card.set(new CritterCard(count, List.copyOf(rows), hint(caught, learned)));
     }
 
+    /** The place marked first counts as checked, so the next one takes over. */
+    private void skip() {
+        if (led == null || settings.get(SPOT_BEAM) && ground.waits()) return;
+        long now = clock.millis();
+        spots.checked(led, now);
+        redraw(now);
+    }
+
     /** Also while the player stands still: ways load in the background. */
     private void follow() {
         var feet = led == null ? Optional.<Vec3>empty() : feet();
@@ -500,8 +534,9 @@ public final class Critters implements Feature {
             marks.add(new Shape.Outline(box, (color & 0xFFFFFF) | 0x50000000, true, false));
         } else marks.add(new Shape.Outline(box, color, false, false));
         if (settings.get(LABELS)) {
-            Vec3 top = new Vec3(box.center().x(), box.max().y() + .5, box.center().z());
-            marks.add(new Shape.Label(top, s.kind().display(), color, false, true));
+            // The game already writes the name over one with a tag: only how far, and above that name.
+            Vec3 top = new Vec3(box.center().x(), box.max().y() + (s.named() ? 1 : .5), box.center().z());
+            marks.add(new Shape.Label(top, s.named() ? "" : s.kind().display(), color, false, true));
         }
     }
 

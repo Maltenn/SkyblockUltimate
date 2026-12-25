@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.performance.FarTerrainView;
 import io.github.maltenn.skyblockultimate.platform.terrain.FarTerrainHook;
+import io.github.maltenn.skyblockultimate.platform.terrain.OldTerrainFile;
 import io.github.maltenn.skyblockultimate.platform.world.RealChunks;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -45,7 +46,9 @@ final class FarTerrainGameTest {
     private final BiConsumer<String, Boolean> check;
     private final Consumer<String> report;
     private int servers;
+    private final List<BlockPos> probes = new ArrayList<>();
     private BufferedImage whole;
+    private List<String> light;
 
     FarTerrainGameTest(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
             BiConsumer<String, Boolean> check, Consumer<String> report) {
@@ -117,7 +120,6 @@ final class FarTerrainGameTest {
     }
 
     private void alone() {
-        List<BlockPos> probes = new ArrayList<>();
         for (int x = -44; x <= 44; x += 7) {
             for (int y = -61; y < -34; y += 5) for (int z = -3; z < 64; z += 9) probes.add(new BlockPos(X + x, y, Z + z));
         }
@@ -125,7 +127,7 @@ final class FarTerrainGameTest {
         sent(FAR);
         settle(20);
         var whole = shot("sbu-far-real");
-        var light = client(c -> probes.stream().map(p -> light(c, p)).toList());
+        light = client(c -> probes.stream().map(p -> light(c, p)).toList());
 
         distance(NEAR);
         settle(60);
@@ -150,6 +152,16 @@ final class FarTerrainGameTest {
         check.accept("remembered light is the real light", client(c -> probes.stream().map(p -> light(c, p)).toList()).equals(light));
         check.accept("nothing else sees it as loaded", client(c -> probes.stream().noneMatch(p ->
                 c.level.getChunkSource().hasChunk(p.getX() >> 4, p.getZ() >> 4) || !c.level.getBlockState(p).isAir())));
+
+        // Unpacked ground is let go when nobody reads it for five seconds. Built anew, it comes from what was packed.
+        context.waitTicks(140);
+        context.runOnClient(c -> c.levelExtractor.allChanged());
+        settle(40);
+        double packed = different(whole, shot("sbu-far-remembered-packed"));
+        report.accept("INFO  far terrain: " + String.format(java.util.Locale.ROOT, "%.3f", packed * 100)
+                + "% of the picture differs from real chunks when built again from packed ground");
+        check.accept("built again from packed ground it looks the same, " + packed, packed < 0.004);
+        check.accept("and has the same light", client(c -> probes.stream().map(p -> light(c, p)).toList()).equals(light));
 
         changedMeanwhile();
         wander();
@@ -220,6 +232,7 @@ final class FarTerrainGameTest {
         double other = different(whole, shot("sbu-far-next-visit"));
         check.accept("coming back, all of it is in view again " + status() + " " + other, other < 0.004);
 
+        olderFile(file);
         command("execute in minecraft:the_nether run tp @a 0 100 0");
         settle(20);
         command("execute in minecraft:overworld run " + LOOKOUT);
@@ -239,6 +252,38 @@ final class FarTerrainGameTest {
                 !Files.exists(file) && status().state() == State.ON);
         context.runOnClient(c -> mod.session().accept(new Facts.HypixelHello("PRODUCTION")));
         settle(10);
+    }
+
+    /** A file from before 2026-12-25 is read, shown and saved as it is packed now. */
+    private void olderFile(Path file) {
+        command("execute in minecraft:the_nether run tp @a 0 100 0");
+        settle(40);
+        int old = client(c -> {
+            try {
+                return OldTerrainFile.rewrite(file, c.level);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+        check.accept("the island's file is of the old packing, " + old + " chunks", old > 200 && !current(file));
+        command("execute in minecraft:overworld run " + LOOKOUT);
+        settle(20);
+        location("hub");
+        settle(80);
+        double off = different(whole, shot("sbu-far-old-file"));
+        check.accept("ground of an older file is in view " + status() + " " + off, off < 0.004);
+        check.accept("and has its light", client(c -> probes.stream().map(p -> light(c, p)).toList()).equals(light));
+        command("execute in minecraft:the_nether run tp @a 0 100 0");
+        settle(40);
+        check.accept("and is saved as it is packed now " + size(file), current(file) && size(file) > 10_000);
+    }
+
+    private static boolean current(Path file) {
+        try {
+            return OldTerrainFile.current(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** Bobby sleeps in a single player world unless its settings name a view distance for the server. */

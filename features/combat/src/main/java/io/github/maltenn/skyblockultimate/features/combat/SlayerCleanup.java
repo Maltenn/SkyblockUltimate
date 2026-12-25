@@ -32,6 +32,7 @@ public final class SlayerCleanup implements Feature {
     public static final Setting<Boolean> BLAZE_PARTICLES = Setting.toggle(PREFIX + "blaze_particles", true);
     public static final Setting<Boolean> OTHER_BOSSES = Setting.toggle(PREFIX + "other_bosses", true);
     public static final Setting<Boolean> SVEN_PUPS = Setting.toggle(PREFIX + "sven_pups", true).more();
+    public static final Setting<Boolean> FULL_NAMES = Setting.toggle(PREFIX + "full_names", false).more();
     public static final Setting<String> KEEP_NAMES = Setting.text(PREFIX + "keep_names", "");
 
     private static Setting<String> sound(String line) {
@@ -60,7 +61,15 @@ public final class SlayerCleanup implements Feature {
     private SlayerCleanupState.Scope scope = new SlayerCleanupState.Scope(null, false);
     private SlayerCleanupTags selection;
     private Set<Integer> hidden = Set.of();
+    /** The same, for our own features that would write such a tag anew. Client thread only. */
+    private static Set<Integer> gone = Set.of();
+
+    static boolean hides(int tag) {
+        return gone.contains(tag);
+    }
+
     private Set<String> filtered = Set.of();
+    private Vec3 around;
     private Map<String, Integer> gaps = Map.of();
     private Subscription quiet;
     private long last, count;
@@ -97,7 +106,7 @@ public final class SlayerCleanup implements Feature {
         context.own(values.observe(SlayerTracker.BOSS, ignored -> update("quest", false, false)));
         for (var setting : List.of(WHEN, LINGER, RADIUS, THIN, ZOMBIE_SOUNDS, SPIDER_SOUNDS, WOLF_SOUNDS,
                 ENDERMAN_SOUNDS, BLAZE_SOUNDS, WITHER_DEDUPE, ENDERMAN_PARTICLES, BLAZE_PARTICLES,
-                OTHER_BOSSES, SVEN_PUPS, KEEP_NAMES)) {
+                OTHER_BOSSES, SVEN_PUPS, FULL_NAMES, KEEP_NAMES)) {
             context.own(settings.onChange(setting, ignored -> update("quest", true, true)));
         }
         context.on(MobsUpdated.class, event -> {
@@ -133,10 +142,10 @@ public final class SlayerCleanup implements Feature {
                 case VAMPIRE -> "keep";
             };
             quiet(SlayerCleanupRules.sounds(current, island(), mode, settings.get(THIN), settings.get(WITHER_DEDUPE)));
-            selection = new SlayerCleanupTags(settings.get(OTHER_BOSSES), settings.get(SVEN_PUPS),
+            selection = new SlayerCleanupTags(settings.get(OTHER_BOSSES), settings.get(SVEN_PUPS), settings.get(FULL_NAMES),
                     SlayerCleanupTags.names(settings.get(KEEP_NAMES)));
         }
-        if (force || !next.equals(scope)) {
+        if (force || next.near() || !next.equals(scope)) {
             filter(next.near() ? SlayerCleanupRules.particles(current, settings.get(ENDERMAN_PARTICLES),
                     settings.get(BLAZE_PARTICLES)) : Set.of());
         }
@@ -169,14 +178,19 @@ public final class SlayerCleanup implements Feature {
     }
 
     private void filter(Set<String> ids) {
-        if (filtered.equals(ids)) return;
+        var at = ids.isEmpty() ? null : state.position();
+        if (filtered.equals(ids) && (at == null || around != null && around.distanceTo(at) < 1)) return;
         filtered = ids;
-        limits.set(ids.isEmpty() ? Limits.NONE : new Limits(false, 0, 0, List.of(), 0, 0, false, ids, 100));
+        around = at;
+        // Only around your own boss: what burns at somebody else's stays.
+        limits.set(at == null ? Limits.NONE : Limits.of(RenderLimits.Local.particles(Set.of(
+                new RenderLimits.Spot(at, Math.min(32, settings.get(RADIUS) + 1), ids)))));
     }
 
     private void hide(Set<Integer> ids) {
         if (hidden.equals(ids)) return;
         hidden = ids;
+        gone = ids;
         tags.refresh();
     }
 

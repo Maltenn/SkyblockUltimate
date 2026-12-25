@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.mining.ChestBook.Chest;
 import java.time.InstantSource;
@@ -43,6 +44,7 @@ public final class TreasureChests implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(ID + ".label", true);
+    public static final Setting<Boolean> LEAD = Setting.toggle(ID + ".lead", true);
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(ID + ".through_walls", false).more();
     public static final Setting<Long> MAX_MARKED = Setting.wholeNumber(ID + ".max_marked", 6, 1, 20);
     public static final Setting<Long> LIFETIME_SECONDS = Setting.wholeNumber(ID + ".lifetime", 60, 20, 180);
@@ -125,6 +127,7 @@ public final class TreasureChests implements Feature {
         sounds = new ChestSounds(context, book);
         mobs = context.service(Mobs.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         context.own(this::disarm);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         context.own(tracker.onReset(() -> {
@@ -135,7 +138,7 @@ public final class TreasureChests implements Feature {
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         settings = context.service(Settings.class);
-        for (var setting : List.of(HUD, OUTLINE, LABEL, THROUGH_WALLS, MAX_MARKED, LIFETIME_SECONDS,
+        for (var setting : List.of(HUD, OUTLINE, LABEL, LEAD, THROUGH_WALLS, MAX_MARKED, LIFETIME_SECONDS,
                 LEARN, ENDING_SECONDS, ALERT_RANGE, SOUND, FOUND_ALERT, COUNT_LOOT)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
@@ -188,7 +191,7 @@ public final class TreasureChests implements Feature {
             need = mobs.need();
             watch = mobs.watchBlocks(Set.of("minecraft:chest"));
         }
-        if (settings.get(FOUND_ALERT)) alerts.line("Treasure chest · " + seconds + "s to open it", 2);
+        if (settings.get(FOUND_ALERT)) alerts.line("Treasure chest · " + seconds + "s left", 2);
         publish(now);
     }
 
@@ -297,7 +300,7 @@ public final class TreasureChests implements Feature {
                 double distance = chest.distance(player);
                 if (chest.state() != ChestBook.State.LOST && distance > settings.get(ALERT_RANGE)) continue;
                 warned.add(chest.id());
-                alerts.line("Treasure chest: " + left + "s left", 3);
+                alerts.line("Treasure chest · " + left + "s left", 3);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
                 triggers.fire(Id.of("mining.chest_ending"), Map.of("seconds", left, "distance", distance));
             }
@@ -307,7 +310,8 @@ public final class TreasureChests implements Feature {
     private void draw(long now) {
         boolean outline = settings.get(OUTLINE);
         boolean label = settings.get(LABEL);
-        if (!outline && !label) {
+        boolean lead = settings.get(LEAD);
+        if (!outline && !label && !lead) {
             shapes.set(List.of());
             return;
         }
@@ -325,6 +329,15 @@ public final class TreasureChests implements Feature {
             if (label) {
                 output.add(new Shape.Label(box.center().add(0, 1.2, 0), left + "s", color, walls, false));
             } else words.add(Shape.Label.over(box, left + "s", color | 0xFF000000));
+        }
+        if (lead) {
+            // With a single chest of your own there is nothing to choose between.
+            var open = book.locked().stream().filter(c -> !c.guessed() && book.visible(c)).toList();
+            if (open.size() > 1) {
+                Chest first = open.stream().min(Comparator.comparingLong(c -> ChestBook.left(c, now, seconds))).orElseThrow();
+                var p = first.block().orElseThrow();
+                output.add(new Shape.Lead(Box.block((int) p.x(), (int) p.y(), (int) p.z()).center(), 0xFF449AFF));
+            }
         }
         shapes.set(output, words);
     }

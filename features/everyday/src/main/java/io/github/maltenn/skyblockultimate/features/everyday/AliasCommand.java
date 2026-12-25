@@ -36,6 +36,7 @@ public final class AliasCommand {
         if (action.equals("reset") && (parts.length == 1 || parts.length == 2 && parts[1].equalsIgnoreCase("confirm"))) return new Result("Your own short commands are gone, the built-in ones are on.", "", "", null, null);
         if (parts.length != (action.equals("add") ? 3 : 2)) throw usage();
         String name = parts[1].toLowerCase(Locale.ROOT);
+        if (name.startsWith("/")) name = name.substring(1);
         if (!AliasBook.allowed(name)) throw new IllegalArgumentException("/" + name + " cannot be used: use 1 to 24 letters, digits or _, start with a letter, and no game command");
         boolean builtIn = AliasDefaults.ROWS.containsKey(name);
         switch (action) {
@@ -43,7 +44,7 @@ public final class AliasCommand {
                 if (!own.containsKey(name) && own.size() >= AliasBook.LIMIT) {
                     throw new IllegalArgumentException("The list is full: 64 short commands. Remove one first.");
                 }
-                String target = AliasBook.target(parts[2]);
+                String target = AliasBook.checked(name, parts[2]);
                 own.put(name, target);
                 return new Result(describe(name, target, disabled.contains(name), _ -> false),
                         save(own), null, name, target);
@@ -70,7 +71,7 @@ public final class AliasCommand {
     }
 
     private static String describe(String name, String target, boolean off, Predicate<String> declared) {
-        return "/" + name + " → /" + target + (off ? " (off)" : "")
+        return "/" + name + " runs /" + target + (off ? " (off)" : "")
                 + (declared.test(name) ? " (not used here: server command)" : "");
     }
 

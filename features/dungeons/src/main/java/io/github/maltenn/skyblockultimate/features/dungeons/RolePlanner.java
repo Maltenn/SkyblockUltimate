@@ -174,7 +174,7 @@ final class RolePlanner {
         var room = at(side);
         if (!uncleared(room)) return null;
         return side == own ? new RoleStep("role_rush", "Clear " + name(room, "this room") + " for the key", side, List.of())
-                : new RoleStep("role_rush", "Key room: " + name(room, "next") + far(side), side, to);
+                : new RoleStep("role_rush", (name(room, "").isEmpty() ? "Go to the key room" : "Key room: " + name(room, "")) + far(side), side, to);
     }
 
     // ---- Blood camp

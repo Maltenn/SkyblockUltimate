@@ -9,21 +9,46 @@ import java.util.*;
 final class AccessoryCards {
     private AccessoryCards() {}
 
+    /**
+     * @param strip the switch between kinds, empty when there is only one kind
+     * @param start first row to list
+     * @param parts filled with what each row answers to under the pointer
+     */
+    record Listing(Filter filter, int start, Element strip, Map<Element, Object> parts) {}
+
+    /** Under the pointer: the line that turns to the next rows, and the enrichment count. */
+    enum Part { MORE, PLAIN }
+
     static Element panel(AccessoryAdvice advice, AccessoryBook book, Optional<Plan> plan, int rows, boolean purse) {
+        return panel(advice, book, plan, rows, purse, new Listing(Filter.ALL, 0, Element.EMPTY, new IdentityHashMap<>()));
+    }
+
+    static Element panel(AccessoryAdvice advice, AccessoryBook book, Optional<Plan> plan, int rows, boolean purse,
+                         Listing listing) {
         if (advice.ranked.isEmpty() && advice.duplicates.isEmpty()) return Element.EMPTY;
         var body = new ArrayList<Element>();
-        for (int i = 0; i < Math.min(rows, advice.ranked.size()); i++) {
-            var c = advice.ranked.get(i);
-            body.add(Ui.itemRow(c.kind() == Kind.RECOMB ? RECOMBOBULATOR : c.target(), c.label(),
-                    "+" + c.gain() + (c.coins().isPresent() ? " · " + Format.shortNumber(c.rate()) + "/AP" : " AP")));
+        var ranked = advice.ranked(listing.filter());
+        if (listing.strip() != Element.EMPTY) body.add(listing.strip());
+        int end = Math.min(listing.start() + rows, ranked.size());
+        for (int i = listing.start(); i < end; i++) {
+            var c = ranked.get(i);
+            var row = Ui.itemRow(c.kind() == Kind.RECOMB ? RECOMBOBULATOR : c.target(), c.label(),
+                    "+" + c.gain() + " AP" + (c.coins().isPresent() ? " · " + Format.shortNumber(c.rate()) + "/AP" : ""));
+            body.add(row);
+            listing.parts().put(row, c);
             if (advice.npc && !c.hint().isEmpty()) hint(body, c.hint());
+        }
+        if (ranked.size() > rows) {
+            var more = Ui.hint((listing.start() + 1) + "–" + end + " of " + ranked.size() + " · more");
+            body.add(more);
+            listing.parts().put(more, Part.MORE);
         }
         plan.filter(p -> p.steps().size() > 1).ifPresent(p -> body.add(Ui.row(purse ? "With your purse" : "With your budget",
                 "+" + p.mp() + " AP · " + Format.shortNumber(p.coins()))));
         if (book.slots.isPresent() && book.slots.get().free() == 0) {
             for (var c : advice.ranked) {
                 if (c.needsSlot()) {
-                    body.add(Ui.row("Free slots", "0", Tone.WARNING));
+                    body.add(Ui.row("Bag", "Full", Tone.WARNING));
                     break;
                 }
             }
@@ -31,7 +56,12 @@ final class AccessoryCards {
         if (!advice.duplicates.isEmpty()) {
             double sale = 0;
             for (var item : advice.duplicates) sale += item.coins().orElse(Double.NaN);
-            body.add(Ui.row("Duplicates", advice.duplicates.size() + (sale > 0 ? " · " + Format.shortNumber(sale) : "")));
+            body.add(Ui.row("Duplicates", advice.duplicates.size() + (sale > 0 ? " · worth " + Format.shortNumber(sale) : "")));
+        }
+        if (!advice.plain.isEmpty()) {
+            var row = Ui.row("Not enriched", Integer.toString(advice.plain.size()));
+            body.add(row);
+            listing.parts().put(row, Part.PLAIN);
         }
         if (!book.complete()) {
             var ranges = new StringJoiner(", ");
@@ -46,6 +76,19 @@ final class AccessoryCards {
         if (advice.npc) body.add(Ui.hint("No market on this profile"));
         return Ui.card(plan.isPresent() ? Ui.header("Accessories", Ui.value("+" + plan.get().mp() + " AP", Tone.ACCENT))
                 : Ui.header("Accessories"), body);
+    }
+
+    /** Which accessories take an enrichment and have none. */
+    static Element plain(AccessoryAdvice advice) {
+        var body = new ArrayList<Element>();
+        for (String name : advice.plain.values()) {
+            if (body.size() == 10 && advice.plain.size() > 11) {
+                body.add(Ui.hint("+" + (advice.plain.size() - 10) + " more"));
+                break;
+            }
+            body.add(Ui.line(name));
+        }
+        return Ui.card(Ui.header("Not enriched"), body);
     }
 
     // Ui.hint is a single line. Keep the original wording within a chest-side card.
@@ -75,10 +118,15 @@ final class AccessoryCards {
     }
 
     static Map<Integer, SlotDecoration> marks(AccessoryAdvice advice, int page, int limit) {
+        return marks(advice, page, limit, Filter.ALL);
+    }
+
+    static Map<Integer, SlotDecoration> marks(AccessoryAdvice advice, int page, int limit, Filter filter) {
+        var ranked = advice.ranked(filter);
         if (limit == 0) return Map.of();
         var result = new HashMap<Integer, SlotDecoration>();
-        for (int i = 0; i < Math.min(limit, advice.ranked.size()); i++) {
-            var pos = advice.ranked.get(i).position();
+        for (int i = 0; i < Math.min(limit, ranked.size()); i++) {
+            var pos = ranked.get(i).position();
             if (pos.page() == page) result.put(pos.slot(), SlotDecoration.text(Integer.toString(i + 1), SlotText.AQUA));
         }
         for (var c : advice.duplicates) {

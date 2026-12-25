@@ -16,7 +16,8 @@ final class BreakMeter {
     private final LinkedHashMap<Position, Long> recent = new LinkedHashMap<>();
     private final Map<String, Long> counts = new HashMap<>();
     // Circular deque with absolute indices. Each left edge advances once per hit for a fixed window.
-    private final long[] times = new long[4096];
+    private static final int KEPT = 4096;
+    private long[] times; // made with the first hit: every island change and every profile starts a meter
     private long blocks, first, last, tenStart, windowStart, ghosts;
     private long runPeak, sessionPeak;
     private boolean suspect;
@@ -46,6 +47,7 @@ final class BreakMeter {
         last = at;
         long count = counts.merge(crop, 1L, Long::sum);
         if (leader == null || count > counts.get(leader)) leader = crop;
+        if (times == null) times = new long[KEPT];
         times[index(blocks++)] = at;
         if (fromServer ? tooMany(64, 3000, at) : tooMany(22, 1000, at)) suspect = true;
         // Retain the first full window even if no hit lands exactly on its right edge.
@@ -67,11 +69,11 @@ final class BreakMeter {
     }
 
     private int index(long i) {
-        return (int) (i % times.length);
+        return (int) (i % KEPT);
     }
 
     private long advance(long left, long cutoff) {
-        long oldest = Math.max(0, blocks - times.length);
+        long oldest = Math.max(0, blocks - KEPT);
         left = Math.max(oldest, left);
         // A player can widen the current window mid-run.
         while (left > oldest && times[index(left - 1)] > cutoff) left--;

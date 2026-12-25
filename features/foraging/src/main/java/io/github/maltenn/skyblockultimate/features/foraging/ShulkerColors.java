@@ -17,8 +17,9 @@ import java.util.Map;
         islands = {"foraging_2", "galatea", "foraging_3", "torrhus_canyon"})
 public final class ShulkerColors implements Feature {
     private static final String PREFIX = "foraging.shulker_colors";
-    public static final Setting<String> HIDEONLEAF = dye("hideonleaf");
-    public static final Setting<String> HIDEONSUN = dye("hideonsun");
+    public static final Setting<String> HIDEONLEAF = dye("hideonleaf", "magenta");
+    public static final Setting<String> HIDEONSUN = dye("hideonsun", "magenta");
+    public static final Setting<String> OTHERS = dye("others", "off");
     static final ValueKey<Boolean> ACTIVE = ValueKey.of(PREFIX + "_active", Boolean.class);
     static final ValueKey<Boolean> AVAILABLE = ValueKey.of(PREFIX + "_available", Boolean.class);
 
@@ -30,10 +31,10 @@ public final class ShulkerColors implements Feature {
     private ValuePublisher<Boolean> available;
     private Map<String, String> applied;
 
-    private static Setting<String> dye(String name) {
+    private static Setting<String> dye(String name, String standard) {
         var choices = new ArrayList<>(ShulkerLooks.DYES);
         choices.addFirst("off");
-        return Setting.choice(PREFIX + "." + name, "magenta", choices.toArray(String[]::new));
+        return Setting.choice(PREFIX + "." + name, standard, choices.toArray(String[]::new));
     }
 
     @Override
@@ -49,13 +50,14 @@ public final class ShulkerColors implements Feature {
         publishStatus();
         context.own(settings.onChange(HIDEONLEAF, ignored -> refresh()));
         context.own(settings.onChange(HIDEONSUN, ignored -> refresh()));
+        context.own(settings.onChange(OTHERS, ignored -> refresh()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
         context.scheduler().every(20, this::publishStatus);
     }
 
     private Map<String, String> plan() {
         return ShulkerColorPlan.plan(values.get(SkyblockValues.ISLAND).orElse(""),
-                settings.get(HIDEONLEAF), settings.get(HIDEONSUN));
+                settings.get(HIDEONLEAF), settings.get(HIDEONSUN), settings.get(OTHERS));
     }
 
     private void refresh() {

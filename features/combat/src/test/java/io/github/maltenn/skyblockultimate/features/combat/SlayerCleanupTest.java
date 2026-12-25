@@ -93,7 +93,9 @@ class SlayerCleanupTest {
         location("combat_3");
         fight("Voidgloom Seraph", 8);
         assertEquals(Set.of("minecraft:large_smoke", "minecraft:flame", "minecraft:witch"),
-                game.services().renderLimits().current().hiddenParticles());
+                game.services().renderLimits().current().local().particles().iterator().next().types());
+        assertEquals(8, game.services().renderLimits().current().local().particles().iterator().next().center().x(),
+                "Around your boss, not around the other player's");
         settings.set(RADIUS, 4L);
         assertEquals(Limits.NONE, game.services().renderLimits().current());
         settings.set(RADIUS, 16L);
@@ -140,14 +142,15 @@ class SlayerCleanupTest {
     }
 
     @Test
-    void earlierRewriteWins() {
+    void hidingWinsOverAnEarlierRewrite() {
         var registry = game.services().nameTagText();
         var edit = Edit.text(List.of(new Span("Earlier", 0, false)));
         registry.add(Id.of("combat.mob_types"), tag -> Optional.of(edit));
         location("hub");
         fight("Sven Packmaster", 4);
         assertTrue(values.get(TAGS).orElseThrow() > 0);
-        assertEquals(edit, registry.edit(label(12, "Sven Packmaster")).orElseThrow());
+        assertTrue(registry.edit(label(12, "Sven Packmaster")).orElseThrow().hidden());
+        assertEquals(edit, registry.edit(label(2, "Sven Packmaster")).orElseThrow());
     }
 
     @Test

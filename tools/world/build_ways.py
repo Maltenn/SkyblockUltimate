@@ -15,14 +15,14 @@ OUT = Path(__file__).resolve().parents[2] / "core/src/main/resources/skyblockult
 REPO = "https://github.com/SkyHanniStudios/SkyHanni-REPO"
 GRAPHS = "constants/island_graphs"
 # Our id (api Islands.id) and their files. The Glacite Tunnels are a part of the Dwarven Mines with their own numbers there.
-# Left out: CRYSTAL_HOLLOWS (differs per lobby) and MAIN_LOBBY (not SkyBlock).
+# The tunnels of the Crystal Hollows are the same in every lobby (docs/game/mining.md), only the structures move. Left out: MAIN_LOBBY (not SkyBlock).
 ISLANDS = {
     "hub": ["HUB"], "farming_islands": ["THE_FARMING_ISLANDS"], "the_park": ["THE_PARK"], "galatea": ["GALATEA"],
     "torrhus_canyon": ["TORRHUS_CANYON"], "gold_mine": ["GOLD_MINES"], "deep_caverns": ["DEEP_CAVERNS"],
     "dwarven_mines": ["DWARVEN_MINES", "GLACITE_TUNNELS"], "spiders_den": ["SPIDER_DEN"], "the_end": ["THE_END"],
     "crimson_isle": ["CRIMSON_ISLE"], "backwater_bayou": ["BACKWATER_BAYOU"], "jerrys_workshop": ["WINTER"],
     "the_rift": ["THE_RIFT"], "dungeon_hub": ["DUNGEON_HUB"],
-    "safari": ["SAFARI"], "lotus_atoll": ["LOTUS_ATOLL"],
+    "safari": ["SAFARI"], "lotus_atoll": ["LOTUS_ATOLL"], "crystal_hollows": ["CRYSTAL_HOLLOWS"],
 }
 RULES = {
     "far": "further than 48 blocks sideways: a portal, a warp or a flight",

@@ -168,11 +168,12 @@ class KeptReadingsTest {
                 icon(2, "Sweep", "Level 3/50", "ENABLED"));
         assertEquals(100L, values.get(Hotf.WHISPERS).orElseThrow());
         assertNotEquals(level3, panel());
-        String poor = panel();
+        String poor = hover(2);
         game.kernel().settings().set(Hotf.LEVELS, 3L);
         paint(icon(1, "Heart of the Forest", "Tokens of the Forest: 3", "Forest Whispers: 100"),
                 icon(2, "Sweep", "Level 3/50", "ENABLED"), clock(0));
-        assertNotEquals(poor, panel());
+        hover(1); // The pointer goes away and comes back.
+        assertNotEquals(poor, hover(2));
         assertEquals("3", game.services().slotOverlays().iconDecoration("Sweep", List.of("Level 3/50", "ENABLED"),
                 Optional.of(menu())).orElseThrow().text().orElseThrow());
         assertEquals("4", game.services().slotOverlays().iconDecoration("Sweep", List.of("Level 4/50", "ENABLED"),

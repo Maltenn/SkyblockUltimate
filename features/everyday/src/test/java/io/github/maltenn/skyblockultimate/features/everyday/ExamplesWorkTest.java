@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -16,11 +17,11 @@ class ExamplesWorkTest {
     }
 
     @Test void menuButtonsAndWheel() {
-        var nav = new NavBook(NavCommand.run("", "add forge minecraft:compass warp forge").saved());
+        var nav = new NavBook(NavCommand.run("", "add forge minecraft:compass warp forge", KeyShare::risk).saved());
         var button = nav.buttons().getLast();
         assertEquals(List.of("forge", "warp forge"), List.of(button.id(), button.command()));
-        assertEquals("pets", new NavBook(NavCommand.run("", "move pets 1").saved()).buttons().getFirst().id());
-        assertNotNull(NavCommand.run("", "confirm pets on").saved());
+        assertEquals("pets", new NavBook(NavCommand.run("", "move pets 1", KeyShare::risk).saved()).buttons().getFirst().id());
+        assertNotNull(NavCommand.run("", "confirm pets on", KeyShare::risk).saved());
         var wheel = new RadialBook(RadialCommand.run("[]", "add forge minecraft:compass warp forge", ignored -> Optional.empty()).saved());
         assertEquals("warp forge", wheel.entries.getLast().command());
     }

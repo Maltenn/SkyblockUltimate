@@ -15,7 +15,7 @@ record OrderCard(List<Row> rows, long ready, long locked, long offers, String hi
 
     static OrderCard preview() {
         return new OrderCard(List.of(new Row("Wheat", "64/64 · Claim", Tone.SUCCESS),
-                new Row("Clay", "38% · Undercut", Tone.DANGER)), 1, 3400, 15200, "");
+                new Row("Clay", "38% · Undercut", Tone.WARNING)), 1, 3400, 15200, "");
     }
 
     static OrderCard snapshot(OrderBook book, OrderBook.Totals totals, long now, long stale, long warn, long limit) {
@@ -39,7 +39,7 @@ record OrderCard(List<Row> rows, long ready, long locked, long offers, String hi
             tone = Tone.WARNING;
         } else if (o.rank == Rank.BEATEN) {
             state = o.buy ? "Outbid" : "Undercut";
-            tone = Tone.DANGER;
+            tone = Tone.WARNING;
         } else if (o.stale(now, stale)) {
             state = "No progress";
             tone = Tone.WARNING;
@@ -65,13 +65,18 @@ record OrderCard(List<Row> rows, long ready, long locked, long offers, String hi
     static Element panel(OrderBook book, OrderBook.Totals totals, long now) {
         long oldest = book.orders.stream().mapToLong(o -> o.placedAt).min().orElse(now);
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Open orders", Long.toString(totals.open())));
-        rows.add(Ui.row("Coins in buy orders", Format.coins(totals.coins())));
-        rows.add(Ui.row("Coins in sell offers", Format.coins(totals.offers())));
-        rows.add(Ui.row("Oldest order", totals.open() == 0 ? "—" : age(now - oldest) + " ago"));
-        rows.add(Ui.row("Outbid or undercut", Long.toString(totals.beaten()), totals.beaten() > 0 ? Tone.DANGER : Tone.NEUTRAL));
+        if (totals.open() > 0) rows.add(Ui.row("Open orders", Long.toString(totals.open())));
+        if (totals.coins() > 0) rows.add(Ui.row("Coins in buy orders", Format.coins(totals.coins())));
+        if (totals.offers() > 0) rows.add(Ui.row("Coins in sell offers", Format.coins(totals.offers())));
+        if (totals.open() > 0 && now - oldest >= 60_000) rows.add(Ui.row("Oldest order", ago(now - oldest)));
+        if (totals.beaten() > 0) rows.add(Ui.row("Outbid or undercut", Long.toString(totals.beaten()), Tone.WARNING));
         if (book.unsure) rows.add(Ui.hint("Reopen this menu to update"));
-        return Ui.card(header(totals.claimable()), rows);
+        if (rows.isEmpty() && totals.claimable() == 0) return Element.EMPTY;
+        return Ui.card(totals.claimable() > 0 ? header(totals.claimable()) : Ui.header("Orders"), rows);
+    }
+
+    static String ago(long millis) {
+        return millis < 60_000 ? "just now" : age(millis) + " ago";
     }
 
     static String age(long millis) {

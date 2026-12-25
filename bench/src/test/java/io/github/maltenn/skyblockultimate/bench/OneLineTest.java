@@ -46,6 +46,9 @@ class OneLineTest {
     private String mode;
     /** How often each feature asked for a way or a round. */
     private final Map<String, Integer> asked = new HashMap<>();
+    /** Hears what is told to all trails at once. */
+    private java.util.function.Consumer<List<WalkedPaths.Avoided>> dangers = places -> {};
+    private boolean closed;
 
     /** @param color of its line, without alpha */
     private record Guide(String feature, String name, Rank rank, int color, Runnable begin, Runnable end) {
@@ -97,6 +100,17 @@ class OneLineTest {
             } catch (InvocationTargetException e) {
                 throw e.getCause();
             }
+            if (result instanceof WalkedPaths.Dangers told) return new WalkedPaths.Dangers() {
+                @Override public void set(List<WalkedPaths.Avoided> places) {
+                    dangers.accept(places);
+                    told.set(places);
+                }
+
+                @Override public void close() {
+                    closed = true;
+                    told.close();
+                }
+            };
             if (result instanceof WalkedPaths.Trail) return counted(WalkedPaths.Trail.class, result, feature());
             return result instanceof WalkedPaths.Round ? counted(WalkedPaths.Round.class, result, feature()) : result;
         }));
@@ -292,7 +306,7 @@ class OneLineTest {
 
     private Guide hotspot(Vec3 target) {
         return guide("fishing.hotspots", "Hotspots", Rank.SEARCH, 0x6FD8FF, () -> {
-            read();
+            read(pigs);
             radar(target);
         });
     }
@@ -314,12 +328,31 @@ class OneLineTest {
         });
     }
 
+    /** What a pig left in sight: the others read the world as well. */
+    private SeenEntity[] pigs = {};
+
+    private Guide pig() {
+        return guide("world.shiny_pigs", "ShinyPigs", Rank.TIMED, 0xF0C541, () -> {
+            var at = feet.add(3, 0, 0);
+            var body = new SeenEntity(41, SeenEntity.MOB, null, at.x(), at.y(), at.z(), .9, .9);
+            var name = new SeenEntity(42, SeenEntity.NAME_TAG, "SHINY PIG", at.x(), at.y() + 1, at.z(), 0, 0);
+            hand.set(item("SHINY_ORB"));
+            read(body, name);
+            game.kernel().events().post(new EntityUsed(41, at, List.of(), now));
+            now += 100;
+            pigs = new SeenEntity[] {body, name,
+                    new SeenEntity(43, SeenEntity.HEAD, "SHINY_ORB", at.x(), at.y(), at.z(), .5, 2, "", 1L)};
+            read(pigs);
+            hand.set(item("FISHING_ROD"));
+        });
+    }
+
     @Test
     void theHub() {
         // During Hoppity's Hunt.
         now = SkyblockCalendar.EPOCH_SECOND * 1000 + 700_000;
         warp("hub", new Vec3(54.5, 68, -21.5));
-        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), newPlayer(), egg());
+        var guides = List.of(byHand(), souls(), hotspot(new Vec3(40.5, 68.492, -52.5)), newPlayer(), egg(), pig());
         pairs(guides);
         breaksAndWarps(guides.get(2), guides.get(1));
     }
@@ -366,6 +399,34 @@ class OneLineTest {
         breaksAndWarps(guides.get(1), guides.get(2));
     }
 
+    /** The round over bee nests on the Safari. Its feature also has the Hideyho line, so it stands apart. */
+    @Test
+    void theNestsOfTheSafari() {
+        Vec3 first = new Vec3(-52, 70, 24), second = new Vec3(2, 67, 30);
+        var seen = Stream.of(first, second).map(at -> new SightedBlock("minecraft:bee_nest", at, "minecraft:air", OptionalInt.of(0))).toList();
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+            @Override public Survey survey(Set<String> ids, int range) {
+                return new Survey() {
+                    @Override public List<SightedBlock> sighted() { return seen; }
+                    @Override public void close() {}
+                };
+            }
+        });
+        warp("safari", new Vec3(-49.5, 68, 22.5));
+        area("Forest Biome");
+        var guides = List.of(byHand(),
+                guide("foraging.safari", "SafariHelper", Rank.STARTED, 0xFFC04D, () -> {
+                    area("Forest Biome");
+                    read();
+                    game.kernel().events().post(new BlockUsed("minecraft:bee_nest", first, now));
+                }),
+                guide("foraging.floor_drops", "FloorDrops", Rank.STARTED, 0xFFB454,
+                        () -> chat("FLOOR DROP! You found Mossybit Shard on the ground!")));
+        pairs(guides);
+        breaksAndWarps(guides.get(0), guides.get(1));
+    }
+
     @Test
     void theDwarvenMines() {
         warp("mining_3", new Vec3(5.5, 128, 308.5));
@@ -382,6 +443,17 @@ class OneLineTest {
         fail(gem.feature);
         game.ticks(1);
         assertEquals(List.of(route), drawn(guides));
+    }
+
+    /** Beside the mines' warp: no mapped way leads from the Glacite Tunnels to Gwendolyn. */
+    @Test
+    void theWayToGwendolyn() {
+        warp("mining_3", new Vec3(-48.5, 200, -121.5));
+        var pass = guide("mining.hollows_pass", "HollowsPass", Rank.SEARCH, 0x9BE28F,
+                () -> chat("You do not have an active Crystal Hollows pass!"));
+        var guides = List.of(byHand(), souls(), pass);
+        pairs(guides);
+        breaksAndWarps(pass, guides.get(1));
     }
 
     private Guide commission() {
@@ -446,6 +518,27 @@ class OneLineTest {
         pairs(guides);
     }
 
+    /** Outside SkyBlock no other guide runs: the presents get the line when they begin and leave none behind. */
+    @Test
+    void theLobby() {
+        warp("hub", new Vec3(54.5, 68, -21.5));
+        var guides = List.of(souls(), guide("world.lobby_hunt", "LobbyHunt", Rank.STARTED, 0xFF7A7A,
+                () -> chat("You found a present! (1/40)")));
+        guides.getFirst().begin.run();
+        game.ticks(20);
+        assertEquals(List.of(guides.getFirst()), drawn(guides));
+        now = Instant.parse("2026-12-24T12:00:00Z").toEpochMilli();
+        game.accept(new Facts.Connection(true)).accept(new Facts.Location("dynamiclobby1A", "MAIN", "lobby5", null, null));
+        game.ticks(20);
+        assertEquals(List.of(), drawn(guides));
+        guides.getLast().begin.run();
+        game.ticks(20);
+        assertEquals(List.of(guides.getLast()), drawn(guides));
+        warp("hub", new Vec3(54.5, 68, -21.5));
+        assertFalse(drawn(guides).contains(guides.getLast()));
+        assertEquals(List.of(), game.errors());
+    }
+
     private Guide enigma() {
         return guide("world.enigma_souls", "EnigmaSouls", Rank.STARTED, 0xBB9AF7,
                 () -> menu("Wyld Woods ➜ Enigma Souls", "Enigma: Fleespook", "✖ Not completed yet!"));
@@ -479,10 +572,53 @@ class OneLineTest {
     @Test
     void theWestVillage() {
         warp("rift", new Vec3(-79.5, 70, -101.5));
-        var guides = List.of(byHand(), enigma(), guide("world.rift_buttons", "RiftButtons", Rank.SEARCH, 0xFFD166,
-                () -> chat("You have hit 1/56 of the wooden buttons!")));
+        var guides = List.of(byHand(), enigma(), buttons());
         pairs(guides);
         breaksAndWarps(guides.get(2), guides.get(1));
+    }
+
+    private Guide buttons() {
+        return guide("world.rift_buttons", "RiftButtons", Rank.SEARCH, 0xFFD166,
+                () -> chat("You have hit 1/56 of the wooden buttons!"));
+    }
+
+    /** After ten minutes without a button the line goes over to the soul the Guide showed as missing. */
+    @Test
+    void theButtonsGiveTheLineBack() {
+        warp("rift", new Vec3(-79.5, 70, -101.5));
+        var guides = List.of(byHand(), enigma(), buttons());
+        for (var guide : guides) guide.end.run();
+        guides.get(1).begin.run();
+        guides.get(2).begin.run();
+        game.ticks(20);
+        assertEquals(List.of(guides.get(2)), drawn(guides));
+        now += 10 * 60_000;
+        game.ticks(40);
+        assertEquals(List.of(guides.get(1)), drawn(guides));
+        assertTrue(game.session().values().get(ValueKey.of("world.buttons_hit", Long.class)).isEmpty());
+    }
+
+    /** A pillar is only looked for in the Rift, and leaving it takes its dangers along. */
+    @Test
+    void theTemporalPillarStaysInTheRift() {
+        var told = new ArrayList<List<WalkedPaths.Avoided>>();
+        dangers = told::add;
+        warp("hub", new Vec3(54.5, 68, -21.5));
+        var pillar = new SeenEntity[] {new SeenEntity(7, SeenEntity.MOB, "minecraft:enderman", 60.5, 68, -21.5, .6, 2.9),
+                new SeenEntity(8, SeenEntity.NAME_TAG, "Temporal Pillar", 60.5, 71, -21.5, 0, 0)};
+        read(pillar);
+        game.ticks(40);
+        assertEquals(List.of(), told, "nothing is told outside the Rift");
+        warp("rift", new Vec3(54.5, 68, -21.5));
+        read(pillar);
+        game.ticks(1);
+        assertEquals(1, told.getLast().size());
+        int before = told.size();
+        warp("hub", new Vec3(54.5, 68, -21.5));
+        assertTrue(closed);
+        read(pillar);
+        game.ticks(40);
+        assertEquals(before, told.size());
     }
 
     private Guide quest(boolean ready) {

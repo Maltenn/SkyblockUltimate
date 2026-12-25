@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -10,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -186,6 +188,50 @@ class ZealotTest {
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 
+    private static final int RED = 0xFFFF5555;
+
+    private static SeenEntity carrier(int id, String block, int x, boolean sight) {
+        return new SeenEntity(id, SeenEntity.CARRIER, "minecraft:" + block, x, 64, 0, 0.6, 2.9, sight ? "sight" : null, null);
+    }
+
+    private List<Shape> shapes() {
+        return game.services().worldShapes().shapes();
+    }
+
+    @Test
+    void theSpecialOneIsMarkedUntilItIsGoneAndTheLineNeedsAClearView() {
+        var tag = new SeenEntity(2, SeenEntity.NAME_TAG, "[Lv73] Zealot 13,000/13,000❤", 5, 67, 0, 0.5, 2);
+        var body = new SeenEntity(1, SeenEntity.MOB, null, 5, 64, 0, 0.6, 2.9);
+        var plain = new SeenEntity(3, SeenEntity.MOB, null, 9, 64, 0, 0.6, 2.9);
+        var plainTag = new SeenEntity(4, SeenEntity.NAME_TAG, "[Lv115]  Zealot Bruiser 65,000/65,000❤", 9, 67, 0, 0.5, 2);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(body, tag, plain, plainTag,
+                carrier(1, "end_portal_frame", 5, true), carrier(7, "ender_chest", 12, true))));
+        assertEquals(2, shapes().size());
+        var box = (Shape.Outline) shapes().getFirst();
+        assertEquals(RED, box.argb());
+        assertFalse(box.throughWalls());
+        assertEquals(5, ((Shape.Lead) shapes().get(1)).to().x(), 0.001);
+        // Behind a wall the outline is hidden by the blocks, and the line would give the place away.
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(body, tag, carrier(1, "end_portal_frame", 5, false))));
+        assertEquals(1, shapes().size());
+        var settings = game.kernel().services().get(Settings.class);
+        settings.set(Zealots.CHEST_BOX, true);
+        settings.set(Zealots.PLAIN_BOX, true);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(body, tag, plain, plainTag,
+                carrier(1, "end_portal_frame", 5, true), carrier(7, "ender_chest", 12, true))));
+        assertEquals(List.of(RED, 0xFF55FF55, 0xFF55FFFF), shapes().stream().filter(Shape.Outline.class::isInstance)
+                .map(s -> ((Shape.Outline) s).argb()).toList());
+        settings.set(Zealots.SPECIAL_BOX, false);
+        settings.set(Zealots.CHEST_BOX, false);
+        settings.set(Zealots.PLAIN_BOX, false);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(body, tag, carrier(1, "end_portal_frame", 5, true))));
+        assertTrue(shapes().size() == 1 && shapes().getFirst() instanceof Shape.Lead, "the line has its own switch");
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        assertTrue(shapes().isEmpty());
+        assertTrue(game.alerts().isEmpty());
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
     @Test
     void onlyYourOwnKillsCount() {
         var dead = new SeenEntity(1, SeenEntity.DEAD, null, 20, 64, 0, 0, 0);
@@ -204,6 +250,28 @@ class ZealotTest {
         assertEquals(1, tracker.total("kills"));
         game.accept(xp);
         assertEquals(1, tracker.total("kills"));
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void wear() {
+        game.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void theArchfiendHelmetDoublesOrDeletesAnEye() {
+        var drops = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("zealots.eye_dropped"), drops::add);
+        wear();
+        chat("RARE DROP! Summoning Eye");
+        chat("WOMP WOMP! You just DELETED a Summoning Eye!");
+        game.ticks(10);
+        assertEquals(0, tracker.total("eyes"));
+        chat("RARE DROP! Summoning Eye");
+        chat("JACKPOT! You just DOUBLED a Summoning Eye!");
+        assertEquals(2, tracker.total("eyes"));
+        assertEquals(2L, drops.getFirst().get("count"));
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 }

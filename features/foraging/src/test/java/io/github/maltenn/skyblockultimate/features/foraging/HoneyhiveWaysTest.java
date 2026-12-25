@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -355,5 +356,15 @@ class HoneyhiveWaysTest {
         guide.close();
         second();
         led(GREY);
+    }
+
+    @Test void theSkipKeyLeadsOn() {
+        full(4, 5);
+        loot(hive(0));
+        second();
+        var first = led(GREEN);
+        game.kernel().events().post(new FeatureKeyPressed(Id.of("foraging.honeyhive")));
+        second();
+        assertNotEquals(first, led(GREEN));
     }
 }

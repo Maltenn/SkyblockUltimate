@@ -40,6 +40,7 @@ final class TimiteDisplay {
 
     TimiteDisplay(FeatureContext context, Values values) {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         active = context.own(values.publish(ACTIVE));
         youngite = context.own(values.publish(YOUNGITE));
         timite = context.own(values.publish(TIMITE));
@@ -142,15 +143,15 @@ final class TimiteDisplay {
         v.get(TIMITE).ifPresent(n -> mined.add("Timite " + n));
         v.get(OBSOLITE).ifPresent(n -> mined.add("Obsolite " + n));
         v.get(YOUNGITE).ifPresent(n -> mined.add("Youngite " + n));
-        if (mined.length() > 0) rows.add(Ui.row("Mined", mined + rate(v, ORES_PER_HOUR), Tone.INFO));
+        if (mined.length() > 0) rows.add(Ui.row("Mined", mined + rate(v, ORES_PER_HOUR)));
         v.get(MOTES).ifPresent(n -> rows.add(Ui.row("Motes", "+" + numbers.compact(n)
-                + rate(v, MOTES_PER_HOUR), Tone.ACCENT)));
-        v.get(HIGHLITE).ifPresent(n -> rows.add(Ui.row("Highlite", n + " craftable", Tone.INFO)));
-        if (v.get(AT_TARGET).orElse(false)) rows.add(Ui.row("Time Gun", "Stop", Tone.ACCENT));
+                + rate(v, MOTES_PER_HOUR))));
+        v.get(HIGHLITE).ifPresent(n -> rows.add(Ui.row("Highlite", n + " craftable")));
+        if (v.get(AT_TARGET).orElse(false)) rows.add(Ui.row("Time Gun", "Stop", Tone.SUCCESS));
         else v.get(EVOLVE_LEFT_TENTHS).filter(n -> n > 0)
-                .ifPresent(n -> rows.add(Ui.row("Keep aiming", TimiteClock.seconds(n), Tone.ACCENT)));
+                .ifPresent(n -> rows.add(Ui.row("Keep aiming", TimiteClock.seconds(n))));
         v.get(EXPIRING).ifPresent(n -> v.get(NEXT_EXPIRY).ifPresent(s ->
-                rows.add(Ui.row("Turning back", n + " · next " + s + "s", Tone.INFO))));
+                rows.add(Ui.row("Turning back", n + " · next " + s + "s"))));
         var times = new StringJoiner(" · ");
         v.get(TIMITE_MS).ifPresent(n -> times.add("Timite " + TimiteClock.seconds((n + 50) / 100)));
         v.get(OBSOLITE_MS).ifPresent(n -> times.add("Obsolite " + TimiteClock.seconds((n + 50) / 100)));

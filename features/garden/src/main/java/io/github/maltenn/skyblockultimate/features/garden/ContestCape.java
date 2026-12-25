@@ -14,12 +14,12 @@ import java.util.*;
 /**
  * Zorro's Cape gives a chance for an extra medal, decided when a contest reward is claimed. Says so in Your Contests
  * while a medal waits and the cape is not worn, but only to a player who has the cape, and only when what is on the
- * cloak slot is known. Stopping the first click is a choice.
+ * cloak slot is known. The first click on a claim asks, the second goes through and answers for the whole visit.
  */
 @RegisterFeature(id = "garden.contest_cape")
 public final class ContestCape implements Feature, ItemGuard.Guard {
     private static final String PREFIX = "garden.contest_cape.";
-    public static final Setting<Boolean> STOP = Setting.toggle(PREFIX + "stop", false);
+    public static final Setting<Boolean> STOP = Setting.toggle(PREFIX + "stop", true);
 
     static final String CAPE = "ZORROS_CAPE";
     private static final String NAME = "Zorro's Cape";
@@ -34,7 +34,7 @@ public final class ContestCape implements Feature, ItemGuard.Guard {
     private Settings settings;
     private Tracker tracker;
     private InstantSource clock;
-    private boolean owned, carried;
+    private boolean owned, carried, answered;
     private String profile;
     private Menu open;
     private Set<Integer> waiting = Set.of();
@@ -49,7 +49,7 @@ public final class ContestCape implements Feature, ItemGuard.Guard {
         open = null;
         waiting = Set.of();
         guard = null;
-        owned = carried = false;
+        owned = carried = answered = false;
         profile = null;
         marks = null;
         ctx.own(() -> {
@@ -127,6 +127,7 @@ public final class ContestCape implements Feature, ItemGuard.Guard {
     private void menu(Menu menu) {
         if (menu == null || ContestRead.page(menu.title()).isEmpty()) {
             open = null;
+            answered = false;
             waiting = Set.of();
             update();
             return;
@@ -174,9 +175,13 @@ public final class ContestCape implements Feature, ItemGuard.Guard {
     }
 
     @Override public Optional<String> reason(SkyblockItem item, ItemGuard.Action action) {
-        if (action != ItemGuard.Action.MENU || !missing()) return Optional.empty();
+        if (action != ItemGuard.Action.MENU || answered || !missing()) return Optional.empty();
         // The guard is not told the slot of a menu button, so find it by what it says.
         return open.items().stream().anyMatch(i -> waiting.contains(i.slot()) && i.name().equals(item.name()))
                 ? Optional.of("Zorro's Cape is not on. Click again to claim without it") : Optional.empty();
+    }
+
+    @Override public Runnable blocked(List<SkyblockItem> items, ItemGuard.Action action) {
+        return () -> answered = true;
     }
 }

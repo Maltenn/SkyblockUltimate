@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 import static io.github.maltenn.skyblockultimate.features.foraging.Attributes.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.OptionalInt;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
@@ -140,7 +141,7 @@ class AttributesTest {
         assertEquals(9, values.get(UNPRICED).orElseThrow());
         var card = draw(19, false);
         assertTrue(card.contains("Almighty Echo V"), card);
-        assertTrue(card.contains("3 of 2 in box"), card);
+        assertTrue(card.contains("3/2 in box"), card);
         assertTrue(card.contains("17 · 14 to buy"), card);
         assertEquals("5", mark(19).orElseThrow().text().orElseThrow());
         assertTrue(mark(19).orElseThrow().highlight().isPresent());
@@ -151,7 +152,7 @@ class AttributesTest {
         assertTrue(draw(10, false).contains("Cannot be leveled with shards"));
         AttributeReadTest.replay(game, 17127);
         assertEquals(3, values.get(PAGES_UNREAD).orElseThrow());
-        assertTrue(panel().contains("clear the menu"), panel());
+        assertTrue(panel().contains("0/3 pages read · clear the menu's filter"), panel());
     }
 
     @Test void chatAndBoxReset() {
@@ -159,16 +160,16 @@ class AttributesTest {
         page(5);
         chat("Flatten Stats Menu is now enabled!");
         chat("Flatten Stats Menu is now disabled!");
-        assertFalse(draw(9, false).contains("off"));
+        assertFalse(draw(9, false).contains("Switched off"));
         chat("almighty echo is now disabled!");
-        assertTrue(draw(9, false).contains("off"));
+        assertTrue(draw(9, false).contains("Switched off"));
         chat("Almighty Echo is now enabled!");
-        assertFalse(draw(9, false).contains("off"));
+        assertFalse(draw(9, false).contains("Switched off"));
         chat("+2 Almighty Echo Attribute (Level 6) - 3 more to upgrade!");
         assertEquals(1, gains.size());
         assertEquals(5L, gains.getFirst().get("from"));
         assertEquals(0, values.get(READY).orElseThrow());
-        assertTrue(draw(9, false).contains("1 of 3 in box"), draw(9, false));
+        assertTrue(draw(9, false).contains("1/3 in box"), draw(9, false));
         now = now.plusSeconds(4);
         chat("and 7 more...");
         assertFalse(values.get(STALE).orElseThrow());
@@ -187,7 +188,7 @@ class AttributesTest {
         chat("+1 Unknown Attribute (Level 1) - 2 more to upgrade!");
         assertTrue(values.get(STALE).orElseThrow());
         assertEquals(levels, values.get(LEVELS));
-        assertTrue(panel().contains("Open the Attribute Menu to update"));
+        assertTrue(panel().contains("Open the Attribute Menu"));
     }
 
     @Test void profilesAndBaseline() {
@@ -262,6 +263,41 @@ class AttributesTest {
         assertFalse(panel().contains("Attributes"));
     }
 
+    @Test void openOrdersCountAndRowsOpenTheBazaar() {
+        page(5);
+        assertTrue(panel().contains("2 to buy"), panel());
+        var order = values.publish(ValueKey.of("items.bazaar_buy_orders", BuyOrders.class));
+        order.set(new BuyOrders(List.of(new BuyOrders.Order("SHARD_STARBORN", "Starborn Shard", 2))));
+        // Ordered shards need no second order, so only the other one is listed.
+        assertEquals("Almighty Echo", values.get(CHEAPEST).orElseThrow());
+        assertTrue(panel().contains("On order"), panel());
+        settings.set(USE_ORDERS, false);
+        assertEquals("Echo of Elemental", values.get(CHEAPEST).orElseThrow());
+        settings.set(FOCUS, "global");
+        assertEquals("Almighty Echo", values.get(CHEAPEST).orElseThrow());
+        assertFalse(panel().contains("Elemental"), panel());
+        settings.set(FOCUS, "all");
+        settings.set(USE_ORDERS, true);
+
+        open("Bazaar ➜ \"shard\"", icon(11, "Starborn Shard"), icon(12, "Enchanted Coal"));
+        assertFalse(panel().contains("Attributes"));
+        assertTrue(draw(11, false).contains("On order"));
+        assertFalse(draw(12, false).contains("On order"));
+        assertEquals("3", mark(11).orElseThrow().text().orElseThrow());
+        assertTrue(mark(12).isEmpty());
+
+        var parts = new java.util.IdentityHashMap<io.github.maltenn.skyblockultimate.api.ui.Element,
+                io.github.maltenn.skyblockultimate.api.item.PanelPart>();
+        var row = new AttributePlan.Row(new AttributeEntry("Echo", "Starborn", "SHARD_STARBORN", Optional.empty(), 1,
+                Optional.empty(), 3, 2, 9, Optional.empty(), true, 1), -1, 1, 5);
+        assertEquals(1, row.buyNext());
+        assertEquals(8, row.buyMax());
+        AttributeCard.overview(new AttributePlan(Map.of(), List.of(row), List.of(), 1, 0, 3, 1, 10, 0, 0, 8, 40, true, true,
+                true, false, -1), new AttributeBook().coverage(0), 5, 24, null, parts);
+        assertEquals(List.of("bz Starborn Shard"), parts.values().stream().map(p -> p.click().orElseThrow().command()).toList());
+        order.close();
+    }
+
     @Test void quietOnEmptyAndUnrelatedMenus() {
         settings.set(Setting.toggle("foraging.hunting_box.enabled", true), false);
         game.kernel().features().refresh();
@@ -269,7 +305,7 @@ class AttributesTest {
         assertTrue(reads.isEmpty());
         assertFalse(panel().contains("Attributes"));
         page(5);
-        assertTrue(panel().contains("Open your Hunting Box"), panel());
+        assertTrue(panel().contains("Open your Hunting Box to count shards"), panel());
         assertEquals(445, values.get(COST_TO_MAX).orElseThrow());
         open("Attribute Transfer", icon(9, "A X", "Source: Grove Shard (C1)", "Attribute Level: 10 (MAX!)"));
         assertTrue(mark(9).isEmpty());
@@ -282,7 +318,7 @@ class AttributesTest {
         now = now.plusSeconds(10800);
         settings.set(STALE_HOURS, 2L);
         page(5);
-        assertTrue(panel().contains("Hunting Box read 3h ago"), panel());
+        assertTrue(panel().contains("Box read 3h ago"), panel());
         now = now.plusSeconds(60);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         assertEquals(1, values.get(READ_AGE_MINUTES).orElseThrow());
@@ -291,8 +327,19 @@ class AttributesTest {
                 "Source: Grove Shard (C1)", "Attribute Level: 10 (MAX!)"));
         assertTrue(panel().contains("1/1 maxed"), panel());
         assertFalse(panel().contains("Levels"));
-        assertFalse(panel().contains("Open your Hunting Box"));
-        assertTrue(draw(2, false).contains("Highest level"));
+        assertFalse(panel().contains("Open your Hunting Box to count shards"));
+        assertTrue(draw(2, false).contains("Maxed"));
+    }
+
+    @Test void aSwitchedOffAttributeIsRed() {
+        open("Attribute Menu", icon(12, "Echo of Elemental III", "Combat", "Source: Starborn Shard (L44)", "Enabled: No",
+                "Attribute Level: 3", "Syphon 2 shards to level up!"), icon(13, "Nature Elemental X", "Global",
+                "Source: Grove Shard (C1)", "Enabled: Yes", "Attribute Level: 10 (MAX!)"));
+        assertEquals(0x66FF5555, mark(12).orElseThrow().highlight().orElseThrow());
+        assertEquals("3", mark(12).orElseThrow().text().orElseThrow());
+        assertTrue(draw(12, false).contains("Switched off"), draw(12, false));
+        assertNotEquals(OptionalInt.of(0x66FF5555), mark(13).orElseThrow().highlight());
+        assertFalse(draw(13, false).contains("Switched off"));
     }
 
     @Test void ownBuyOrdersCount() {
@@ -339,6 +386,6 @@ class AttributesTest {
         chat("You sent 3 Molthorn Shards to your Hunting Box.");
         assertEquals(1, values.get(READY).orElseThrow());
         page(5);
-        assertTrue(draw(9, false).contains("4 of 2 in box"), draw(9, false));
+        assertTrue(draw(9, false).contains("4/2 in box"), draw(9, false));
     }
 }

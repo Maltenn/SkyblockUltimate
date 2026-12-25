@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.*;
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -49,7 +50,6 @@ public final class Arachne implements Feature {
     public static final Setting<Long> RANGE = Setting.wholeNumber("combat.arachne.range", 48, 8, 96);
     public static final Setting<Boolean> TRACER = Setting.toggle("combat.arachne.tracer", false);
     /** Also show mobs and the altar timer behind walls. */
-    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle("combat.arachne.through_walls", false);
 
     public static final ValueKey<String> STATE = ValueKey.of("arachne.state", String.class);
     public static final ValueKey<String> KIND = ValueKey.of("arachne.kind", String.class);
@@ -137,9 +137,8 @@ public final class Arachne implements Feature {
             if (filter != null) filter.close();
             stopWatching();
         });
-        for (var toggle : List.of(HUD, KEEPERS, ALTAR_LABEL, PARTICLE_REFINE, THROUGH_WALLS)) {
+        for (var toggle : List.of(HUD, KEEPERS, ALTAR_LABEL, PARTICLE_REFINE)) {
             context.own(settings.onChange(toggle, ignored -> {
-                if (toggle == THROUGH_WALLS) targets.set(List.of());
                 update();
             }));
         }
@@ -335,7 +334,6 @@ public final class Arachne implements Feature {
         }
         boolean hadKeepers = keepers > 0;
         long radius = settings.get(RANGE);
-        boolean walls = settings.get(THROUGH_WALLS);
         List<Shape> shapes = new ArrayList<>();
         Mob boss = null;
         int brood = 0;
@@ -369,9 +367,9 @@ public final class Arachne implements Feature {
             if (mob.box().isEmpty() || shapes.size() >= 30) continue;
             Box box = mob.box().get();
             int argb = ColorCode.of(settings.get(color), color);
-            if (settings.get(outline)) shapes.add(new Shape.Outline(box, argb, false, walls));
+            if (settings.get(outline)) shapes.add(new Shape.Outline(box, argb, false, false));
             if (boss == mob && shapes.size() < 30 && settings.get(TRACER)) {
-                shapes.add(new Shape.Line(player, box.center(), argb, walls));
+                shapes.add(new Shape.Line(player, box.center(), argb, false));
             }
         }
         targets.set(shapes);
@@ -438,7 +436,7 @@ public final class Arachne implements Feature {
                 || mobs.player().filter(p -> p.distanceTo(ArachneCountdown.ALTAR) <= 64).isPresent())) {
             altar.set(List.of(new Shape.Label(ArachneCountdown.ALTAR,
                     "Arachne " + countdown(range.minSeconds(), range.maxSeconds(), timer.exact()),
-                    0xffffffff, settings.get(THROUGH_WALLS), false)));
+                    0xffffffff, false, false)));
         } else altar.set(List.of());
     }
 
@@ -513,7 +511,7 @@ public final class Arachne implements Feature {
         if (show == null) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         var header = v.get(KIND).map(kind -> Ui.header("Arachne",
-                Ui.chip(title(kind, v.get(RUNIC).orElse(false)), Tone.ACCENT))).orElseGet(() -> Ui.header("Arachne"));
+                Ui.chip(title(kind, v.get(RUNIC).orElse(false)), Tone.NEUTRAL))).orElseGet(() -> Ui.header("Arachne"));
         switch (v.get(STATE).orElse("")) {
             case "summoning" -> rows.add(Ui.row("Arrives in", countdown(v.get(COUNTDOWN_MIN_SECONDS).orElse(0L),
                     v.get(COUNTDOWN_SECONDS).orElse(0L), show.exact), Tone.WARNING));
@@ -525,7 +523,7 @@ public final class Arachne implements Feature {
                     long max = v.get(MAX_HP).orElseThrow();
                     float ratio = (float) hp / max;
                     Tone tone = ratio > .5f ? Tone.SUCCESS : ratio < .2f ? Tone.DANGER : Tone.WARNING;
-                    rows.add(Ui.row("Health", CompactNumber.format(hp, 3) + "/" + CompactNumber.format(max, 3), tone));
+                    rows.add(Ui.row("Health", ShortNumber.of(hp) + "/" + ShortNumber.of(max), tone));
                     rows.add(Ui.meter(Math.min(1, ratio), tone));
                     rows.add(Ui.row("Next", ratio > .5f ? "Brood at 50% HP" : ratio > .2f ? "Brood at 20% HP" : "Last phase"));
                 }
@@ -536,11 +534,12 @@ public final class Arachne implements Feature {
             }
             case "down" -> {
                 rows.add(Ui.row("Killed in", duration(v.get(LAST_SECONDS).orElse(0L), show.known), Tone.SUCCESS));
-                if (show.record) rows.add(Ui.chip("best", Tone.SUCCESS));
+                if (show.record) rows.add(Ui.chip("New best", Tone.SUCCESS));
                 v.get(BEST_SECONDS).ifPresent(n -> rows.add(Ui.row("Best time", clock(n))));
-                v.get(DAMAGE).ifPresent(n -> rows.add(Ui.row("Damage", grouped(n) + " · #" + v.get(POSITION).orElse(0L))));
+                v.get(DAMAGE).ifPresent(n -> rows.add(Ui.row("Damage", grouped(n))));
+                v.get(POSITION).ifPresent(n -> rows.add(Ui.row("Damage place", "#" + n)));
             }
-            case "bored" -> rows.add(Ui.row("Despawned", "", Tone.NEUTRAL));
+            case "bored" -> rows.add(Ui.line("Despawned"));
             default -> { }
         }
         if (show.keepers) {

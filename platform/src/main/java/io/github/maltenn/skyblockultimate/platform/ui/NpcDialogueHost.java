@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.dialogue.DialogueView;
@@ -220,7 +221,7 @@ public final class NpcDialogueHost {
 
                     @Override
                     public void extractRenderState(GuiGraphicsExtractor graphics) {
-                        if (!coversHotbar()) {
+                        if (!coversHotbar() && !VanillaMenus.coversHotbar()) {
                             vanilla.extractRenderState(graphics);
                         }
                     }
@@ -290,6 +291,15 @@ public final class NpcDialogueHost {
             return false;
         }
         return host.model.open() || host.fade() > 0;
+    }
+
+    /** The box and its portrait while it is on screen, in GUI pixels; null otherwise. */
+    static Rect place(int guiWidth, int guiHeight) {
+        if (!coversHotbar()) {
+            return null;
+        }
+        DialogueView.Layout layout = DialogueView.Layout.of(guiWidth, guiHeight);
+        return layout.box().union(layout.frame());
     }
 
     /** 0..1: how far the box has faded in (or is left while it fades out). */

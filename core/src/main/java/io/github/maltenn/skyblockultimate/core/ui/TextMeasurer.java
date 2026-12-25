@@ -21,4 +21,12 @@ public interface TextMeasurer {
     default float lineHeight(TextStyle style) {
         return lineHeight() * style.scale();
     }
+
+    /**
+     * How far under the drawing position a style's letters stand, in GUI pixels. Two sizes on one line are
+     * level when {@code y + baseline} is the same for both.
+     */
+    default float baseline(TextStyle style) {
+        return 7 * style.scale();
+    }
 }

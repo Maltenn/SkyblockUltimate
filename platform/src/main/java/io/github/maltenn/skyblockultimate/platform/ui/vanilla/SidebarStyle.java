@@ -1,16 +1,24 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
+import io.github.maltenn.skyblockultimate.core.ui.SizePainter;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.board.Board;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.board.IslandLook;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
+import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
+import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
@@ -55,11 +63,32 @@ public final class SidebarStyle {
             io.github.maltenn.skyblockultimate.api.Id.of("everyday.event_timers");
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
-    private static final float MARGIN = 5;
+    /** The HUD's own margin, so the board and the cards over and under it end at one line. */
+    private static final float MARGIN = 8;
+    private static final float NEWS_GAP = 4;
+    private static final Id NEWS = Id.of("sbu.alert.toast");
+    /** Where the board stands or is moving to, in GUI pixels: cards set against it follow it once, not every frame. */
+    private static Rect placed;
+    private static Mover down;
     private static final String BITS = "minecraft:diamond";
 
     /** A game tick: the server's lines cannot change more often. */
     private static final long READ_NANOS = 50_000_000L;
+    /** So long lines may stand unread while no packet touched them, in case a mod changed one by itself. */
+    private static final long STILL_NANOS = 250_000_000L;
+
+    /** All that {@link #read} looks at besides the lines. */
+    private record Basis(int changes, boolean server, boolean clock, boolean icons, boolean title, boolean remap, int theme,
+            IslandLook island) {
+    }
+
+    /** Hidden names and the player's replacements follow their own rules, so with them every tick reads as before. */
+    private static boolean masked() {
+        return DisplayMaskHook.enabled() || TextRewriteHook.enabled(Place.SIDEBAR);
+    }
+
+    private static Basis basis;
+    private static long readLines;
 
     private static Board last;
     private static Objective readFrom;
@@ -126,8 +155,17 @@ public final class SidebarStyle {
             BoardLook look = BoardLook.of(VanillaStyle.choice(VanillaStyle.SCOREBOARD_STYLE));
             long now = System.nanoTime();
             if (last == null || readFrom != objective || readFor != look || now - readAt >= READ_NANOS) {
-                Board board = read(objective, look);
-                last = board.equals(last) ? last : board;
+                var next = new Basis(masked() ? -1 : CaptureHooks.sidebarChanges(), VanillaStyle.setting(VanillaStyle.SCOREBOARD_SERVER),
+                        clockShown(), VanillaStyle.setting(VanillaStyle.SCOREBOARD_ICONS),
+                        VanillaStyle.setting(VanillaStyle.SCOREBOARD_TITLE), VanillaStyle.remapColors(),
+                        VanillaStyle.theme().revision(), island());
+                if (last == null || readFrom != objective || readFor != look || next.changes() < 0 || !next.equals(basis)
+                        || now - readLines >= STILL_NANOS) {
+                    Board board = read(objective, look);
+                    last = board.equals(last) ? last : board;
+                    basis = next;
+                    readLines = now;
+                }
                 readFrom = objective;
                 readFor = look;
                 readAt = now;
@@ -167,16 +205,65 @@ public final class SidebarStyle {
             BoardLook.Pen pen = new BoardLook.Pen(MEASURE, theme, !UiFonts.smooth(), TextShadow.NONE,
                     (theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24) / 255f, live ? SidebarStyle::risen : BoardLook.Rise.STILL);
             BoardLook.Drawn drawn = live ? laid(board, look, pen) : look.draw(board, pen, look.width(board, pen));
-            float top = Math.round(height / 2f - drawn.height() * 2 / 3f);
+            float tall = live ? settledHeight(drawn.height()) : drawn.height();
+            float top = Math.max(MARGIN, Math.round(height / 2f - tall * 2 / 3f));
+            if (live) {
+                float x = Math.round(right - laid.want());
+                float under = underNews(top, drawn.height(), height);
+                float stands = top + under;
+                if (placed == null || placed.x() != x || placed.y() != stands || placed.height() != drawn.height()
+                        || placed.right() != right + MARGIN) {
+                    placed = new Rect(x, stands, right + MARGIN - x, drawn.height());
+                }
+                top += moved(under);
+            }
+            // It comes in from its edge of the screen when it was not there, and unrolls when it gains a line.
+            float there = live && !still() ? ARRIVAL.of(VanillaStyle.host().clock(), Motion.PAGE_MS) : 1;
             painter.withEdge(VanillaStyle.edge());
-            painter.pushTransform(Math.round(right - drawn.width()), Math.max(MARGIN, top), 1);
-            drawn.list().replay(painter);
+            painter.pushTransform(Math.round(right - drawn.width()) - Motion.slide(there, Motion.SLIDE_MENU, !UiFonts.smooth()),
+                    top, 1);
+            if (tall == drawn.height()) {
+                drawn.list().replay(painter);
+            } else {
+                drawn.list().replay(SIZER.begin(painter, drawn.width(), drawn.height(), drawn.width(), tall));
+                SIZER.end();
+            }
             painter.popTransform();
         } finally {
             if (hypixel) {
                 UiFonts.setGameFont(gameFont);
             }
         }
+    }
+
+    /**
+     * Where the player's board stands, up to the screen's right edge so that a card set against it keeps the
+     * HUD's margin; null until it was drawn on a screen this wide.
+     */
+    public static Rect place(int guiWidth) {
+        return placed != null && placed.right() == guiWidth ? placed : null;
+    }
+
+    /** How far down the board belongs while news at the top right would lie on it. */
+    private static float underNews(float top, float tall, float height) {
+        var host = VanillaStyle.host();
+        if (host == null) {
+            return 0;
+        }
+        Rect news = host.card(NEWS);
+        return news == null ? 0 : Math.clamp(news.bottom() + NEWS_GAP - top, 0, Math.max(0, height - MARGIN - tall - top));
+    }
+
+    private static float moved(float want) {
+        var host = VanillaStyle.host();
+        if (host == null) {
+            return want;
+        }
+        if (down == null) {
+            down = new Mover(host.clock(), 0);
+        }
+        down.to(want, 200, 0);
+        return Math.round(down.value());
     }
 
     private static BoardLook.Drawn laid(Board board, BoardLook look, BoardLook.Pen pen) {
@@ -344,6 +431,9 @@ public final class SidebarStyle {
     private static final java.util.Map<String, Changed> CHANGED = new java.util.HashMap<>();
     private static final double RISE_MS = 260;
     private static Mover boardWidth;
+    private static Mover boardHeight;
+    private static final Arrival ARRIVAL = new Arrival();
+    private static final SizePainter SIZER = new SizePainter();
     private static BoardLook boardLook;
 
     private record Changed(String value, double at) {
@@ -378,5 +468,15 @@ public final class SidebarStyle {
         }
         boardWidth.to(want, 200, 0);
         return Math.round(boardWidth.value());
+    }
+
+    /** The same for its height, as lines come and go. */
+    private static float settledHeight(float want) {
+        if (still() || boardHeight == null || boardWidth == null) {
+            boardHeight = still() ? null : new Mover(VanillaStyle.host().clock(), want);
+            return want;
+        }
+        boardHeight.to(want, 200, 0);
+        return boardHeight.moving() ? Math.round(boardHeight.value()) : want;
     }
 }

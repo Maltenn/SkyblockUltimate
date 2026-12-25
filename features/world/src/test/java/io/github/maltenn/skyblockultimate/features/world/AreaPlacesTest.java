@@ -108,7 +108,7 @@ class AreaPlacesTest {
                 for (Point point : place.points()) assertTrue(point.valid(island), text);
             }
         }
-        assertFalse(AreaPlaces.islands().contains("crystal_hollows"));
+        assertFalse(AreaPlaces.on("crystal_hollows").stream().anyMatch(p -> p.name().contains("Mines of Divan")), "structures move");
         assertTrue(AreaPlaces.on("private_island").isEmpty() && AreaPlaces.on("garden").isEmpty());
         // The Tunnels are a part of the Mines.
         assertEquals(Kind.AREA, place("dwarven_mines", "Glacite Tunnels").kind());
@@ -190,7 +190,7 @@ class AreaPlacesTest {
         assertFalse(settings.get(LEARNED).contains("Icy Biome"), settings.get(LEARNED));
 
         run("safari bell");
-        assertEquals("Safari Bell", target());
+        assertEquals("Safari Bells", target());
         run("off");
         for (String no : List.of("ritual", "luigi", "spawn", "gem podiums", "dennis"))
             assertFalse(AreaPlaces.on("safari").stream().anyMatch(p -> p.folded().contains(no)), no);
@@ -321,14 +321,20 @@ class AreaPlacesTest {
         assertEquals("Wizard Tower (Hub) is on another island · /warp hub", run("wizard tower (hub)"));
         settings.set(WarpSuggest.LEARNED, "wizard_tower LOCKED;hub LOCKED;museum -40 70 -80 1;castle -250 130 45 1");
         assertEquals("Trade Center is on another island · /warp stonks", run("trade center"));
-        assertEquals("Alda is on another island · /warp " + nearer("Alda"), run("alda"));
+        // The player's own landing, though another could be closer: that one comes with the mod and may be locked.
+        assertEquals("Forest is on another island · /warp " + nearer("Forest"), run("forest"));
+        assertEquals("Alda is on another island · /warp taylor", run("alda"));
         // A warp of the same name as the place.
         assertEquals("Torrhus Springs is on another island · /warp springs", run("torrhus springs"));
     }
 
     private static String nearer(String name) {
-        Point p = place("hub", name).points().getFirst();
-        return p.distance(new Vec3(-39.5, 70.5, -79.5)) < p.distance(new Vec3(-249.5, 130.5, 45.5)) ? "museum" : "castle";
+        var points = place("hub", name).points();
+        return far(points, new Vec3(-39.5, 70.5, -79.5)) < far(points, new Vec3(-249.5, 130.5, 45.5)) ? "museum" : "castle";
+    }
+
+    private static double far(List<Point> points, Vec3 from) {
+        return points.stream().mapToDouble(p -> p.distance(from)).min().orElseThrow();
     }
 
     @Test
@@ -474,7 +480,7 @@ class AreaPlacesTest {
             arrive(mode, "None", new Vec3(0, 70, 0));
             assertEquals("No areas known here yet. Walk through them once.", run("near"));
             assertEquals(List.of("area off", "area forget "), game.services().modCommands().suggest("area "));
-            assertEquals("Jacob is on another island · /warp hub", run("jacob"));
+            assertEquals("Jacob is on another island · /warp taylor", run("jacob"));
         }
     }
 

@@ -83,7 +83,7 @@ class CorpseProfitTest {
         assertEquals(List.of(Map.of("type", "umber", "loot", 450_000L, "profit", 412_000L, "key_cost", 38_000L,
                 "key_saved", false, "powder", 5000L, "items", 2L)), looted);
         assertEquals(List.of("chat [SBU] Umber corpse +412k"), replay.alerts());
-        assertEquals(List.of("Umber Plate ×2  450k\nUmber Key -38k\nGlacite Powder +5k\nHotM XP +1k\nNet +412k"),
+        assertEquals(List.of("Umber Plate ×2  450k\nUmber Key −38k\nGlacite Powder +5k\nHotM XP +1k\nNet +412k"),
                 replay.hovers());
         assertEquals(1000, tracker.session("hotm_xp"));
         replay.prices().bazaar("PLATE", 10, 5).bazaar("UMBER_KEY", 1, 1);
@@ -107,7 +107,7 @@ class CorpseProfitTest {
         assertEquals(-28_495L, net());
         assertTrue(replay.hovers().getLast().contains("Tungsten Key saved"));
         assertEquals(true, looted.getLast().get("key_saved"));
-        assertEquals("1 used · 1 saved · -31k", values.get(CorpseProfit.KEYS).orElseThrow());
+        assertEquals("1 used · 1 saved · −31k", values.get(CorpseProfit.KEYS).orElseThrow());
         assertEquals(5010L, values.get(CorpseProfit.POWDER).orElseThrow());
     }
 
@@ -192,7 +192,7 @@ class CorpseProfitTest {
         assertFalse(text.contains("/h"), "no rate before it is measured: " + text);
         assertTrue(text.contains("Lapis ×1 +225k"), text);
         assertTrue(text.contains("Umber ×1 +187k"), text);
-        assertTrue(text.contains("Key cost -38k · 0 saved"), text);
+        assertTrue(text.contains("Key cost −38k") && !text.contains("0 saved"), text);
         assertTrue(text.contains("Avg Umber +187k"), text);
         settings.set(CorpseProfit.ONLY_MINESHAFT, true);
         assertEquals(Element.EMPTY, CorpseProfit.content(values));
@@ -228,7 +228,7 @@ class CorpseProfitTest {
         assertEquals(0, tracker.session("keys_unpriced.umber"));
         String card = MiningTest.plain(CorpseProfit.content(values));
         assertTrue(card.contains("Profit +187k or more") && card.contains("Umber ×2 +187k or more"), card);
-        assertTrue(card.contains("Key cost -38k · 0 saved") && card.contains("Avg Umber +94k or more"), card);
+        assertTrue(card.contains("Key cost −38k") && card.contains("Avg Umber +94k or more"), card);
         loot("LAPIS", "Umber Plate");
         assertTrue(MiningTest.plain(CorpseProfit.content(values)).contains("Lapis ×1 +100"), "complete, so no mark");
         valuation(Valuation.MARKET);
@@ -271,5 +271,29 @@ class CorpseProfitTest {
         loot("UMBER", "Umber Plate");
         assertEquals(0, tracker.total("key_cost.umber"));
         assertEquals(100L * Math.round(tracker.total("corpses.umber")), Math.round(tracker.total("coins")));
+    }
+
+    @Test
+    void corpsesKeepTheirOddsAndTheLastTen() {
+        var commands = replay.services().modCommands();
+        assertEquals("No corpse looted yet on this profile", commands.run("corpses").text());
+        for (int i = 0; i < 12; i++) {
+            chat("  UMBER CORPSE LOOT! ");
+            if (i == 3) chat("    Umber Plate x2");
+            chat("    Glacite Jewel");
+            chat(END);
+        }
+        chat("  LAPIS CORPSE LOOT! ");
+        chat("    Glacite Jewel");
+        chat(END);
+        assertEquals("Lapis \u00d71 \u00b7 avg +0\nUmber \u00d712 \u00b7 avg \u2212500",
+                commands.run("corpses").text().replace("avg 0", "avg +0"));
+        assertEquals("Umber \u00d712 \u00b7 avg \u2212500\nUmber Plate \u00d72 \u00b7 1 in 12\nGlacite Jewel \u00d712 \u00b7 every time",
+                commands.run("corpses umber").text());
+        assertEquals(10, commands.run("corpses last").text().lines().count());
+        assertTrue(commands.run("corpses last").text().startsWith("Lapis "));
+        assertTrue(commands.suggest("corpses u").contains("corpses umber"));
+        assertEquals("Use /sbu corpses [lapis|umber|tungsten|vanguard|last]", commands.run("corpses nope").text());
+        replay.warp("mini9", MiningTab.DWARVEN_MINES, "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
     }
 }

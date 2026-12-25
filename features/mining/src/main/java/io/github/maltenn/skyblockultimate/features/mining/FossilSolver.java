@@ -10,12 +10,14 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -38,9 +40,13 @@ public final class FossilSolver implements Feature {
     private static final String PREFIX = "mining.fossil_solver.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> SHADE = Setting.toggle(PREFIX + "shade", false);
+    public static final Setting<Boolean> TILE_CHANCE = Setting.toggle(PREFIX + "tile_chance", true);
     /** Both wait while the card does not show the charges, which only the tooltip tells then. */
     public static final Setting<Boolean> HIDE_DIRT = Setting.toggle(PREFIX + "hide_dirt", false);
     public static final Setting<Boolean> HIDE_TILES = Setting.toggle(PREFIX + "hide_tiles", false);
+
+    /** Digs around the fossil, for the treasures between, instead of after it. */
+    public static final Setting<Boolean> AVOID = Setting.toggle(PREFIX + "avoid", false);
 
     static final ValueKey<Long> SLOT = ValueKey.of("mining.fossil_solver_slot", Long.class);
     static final ValueKey<Long> CHANCE = ValueKey.of("mining.fossil_solver_chance", Long.class);
@@ -93,12 +99,21 @@ public final class FossilSolver implements Feature {
         settings.get(SHADE);
         settings.get(HIDE_DIRT);
         settings.get(HIDE_TILES);
+        settings.get(AVOID);
         context.own((Subscription) this::clear);
         context.own(settings.onChange(PANEL, ignored -> show()));
         context.own(settings.onChange(SHADE, ignored -> show()));
         context.own(settings.onChange(HIDE_DIRT, ignored -> show()));
         context.own(settings.onChange(HIDE_TILES, ignored -> show()));
+        context.own(settings.onChange(AVOID, ignored -> {
+            if (board == null) return;
+            board = null;
+            plan = null;
+            read(menu);
+        }));
         context.own(context.service(Tooltips.class).hideMenu(context.featureId(), this::hidesTooltip));
+        settings.get(TILE_CHANCE);
+        context.own(context.service(Tooltips.class).addMenu(context.featureId(), this::tileChance));
         context.on(MenuChanged.class, event -> read(event.menu().orElse(null)));
         read(context.service(SkyblockState.class).menu().orElse(null));
     }
@@ -113,7 +128,7 @@ public final class FossilSolver implements Feature {
         if (!next.equals(board)) {
             int left = solver.narrow(next, kinds);
             int marked = plan == null ? -1 : plan.best();
-            plan = solver.solve(next, left, marked);
+            plan = solver.solve(next, left, marked, settings.get(AVOID));
             if (plan.state() == FossilPlan.State.DONE) {
                 clear();
                 return;
@@ -123,6 +138,16 @@ public final class FossilSolver implements Feature {
             announce();
         }
         show();
+    }
+
+    private List<Tooltips.MenuLine> tileChance(Menu at, MenuItem item) {
+        if (at != menu || board == null || plan.state() != FossilPlan.State.DIG || item.slot() >= FossilShapes.TILES
+                || !settings.get(TILE_CHANCE)) return List.of();
+        if (((board.found() | board.empty()) >> item.slot() & 1) != 0) return List.of();
+        double chance = solver.chanceAt(item.slot());
+        String text = chance == 0 ? "No fossil here" : percent(chance) + " fossil";
+        int colour = chance == 0 ? TooltipLine.GRAY : item.slot() == plan.best() ? TooltipLine.GREEN : TooltipLine.AQUA;
+        return List.of(new Tooltips.MenuLine(-1, new TooltipLine(text, colour)));
     }
 
     private boolean hidesTooltip(Menu at, int slot, String path) {
@@ -140,7 +165,7 @@ public final class FossilSolver implements Feature {
         if (winnable && plan.state() == FossilPlan.State.LOST) {
             triggers.fire(LOST, Map.of("charges", (long) board.charges(), "needed", (long) plan.needed()));
         }
-        winnable = plan.state() == FossilPlan.State.DIG;
+        winnable = plan.state() == FossilPlan.State.DIG && plan.needed() > 0;
     }
 
     private void show() {
@@ -151,7 +176,7 @@ public final class FossilSolver implements Feature {
         set(chance, dig ? Math.round(plan.chance() * 100) : -1);
         set(finish, plan.state() == FossilPlan.State.UNKNOWN || plan.finish() < 0 ? -1 : Math.round(plan.finish() * 100));
         set(places, plan.places() == 0 ? -1 : plan.places());
-        set(needed, plan.places() == 0 ? -1 : plan.needed());
+        set(needed, plan.needed() == 0 ? -1 : plan.needed());
         if (plan.fossils().size() == 1) fossil.set(plan.fossils().getFirst().name());
         else fossil.clear();
         if (dig) {
@@ -216,19 +241,22 @@ public final class FossilSolver implements Feature {
         for (var odds : plan.fossils().subList(0, Math.min(3, plan.fossils().size()))) {
             var spans = new ArrayList<Span>();
             boolean known = plan.fossils().size() == 1;
-            if (!known) spans.add(Span.of(percent(odds.chance()), Tone.ACCENT.text()));
+            if (!known) spans.add(Span.of(percent(odds.chance()), Tone.NEUTRAL.text()));
             double price = CorpseLedger.priceId(prices, odds.name() + " Fossil")
                     .map(id -> CorpseLedger.price(prices, id)).orElse(0.0);
-            if (price > 0) spans.add(Span.of((known ? "" : " ") + compact(Math.round(price)), ThemeTokens.HUD_LABEL));
+            if (price > 0) spans.add(Span.of((known ? "" : " · ") + compact(Math.round(price)), ThemeTokens.HUD_LABEL));
             rows.add(Ui.row(odds.name(), spans.toArray(Span[]::new)));
         }
         if (plan.fossils().size() > 3) rows.add(Ui.hint("+" + (plan.fossils().size() - 3) + " more"));
         boolean lost = plan.state() == FossilPlan.State.LOST;
-        rows.add(Ui.row("Charges", Span.of(Integer.toString(charges), (lost ? Tone.DANGER : Tone.NEUTRAL).text()),
-                Span.of(" need " + plan.needed(), ThemeTokens.HUD_LABEL)));
+        boolean avoid = plan.needed() == 0;
+        if (avoid) rows.add(Ui.row("Charges", Integer.toString(charges)));
+        else rows.add(Ui.row("Charges", Span.of(Integer.toString(charges), (lost ? Tone.DANGER : Tone.NEUTRAL).text()),
+                Span.of(" · needs " + plan.needed(), ThemeTokens.HUD_LABEL)));
         if (!progress.isEmpty()) rows.add(Ui.row("Progress", progress));
-        if (lost) rows.add(Ui.row("Finish", "Not possible", Tone.DANGER));
-        else if (plan.finish() >= 0) rows.add(Ui.row("Finish", percent(plan.finish())));
+        if (lost) rows.add(Ui.row("Finish chance", "None", Tone.DANGER));
+        else if (avoid) rows.add(Ui.row("Fossil here", plan.chance() < 1e-9 ? "0%" : percent(plan.chance())));
+        else if (plan.finish() >= 0) rows.add(Ui.row("Finish chance", percent(plan.finish())));
         return Ui.card(Ui.header("Fossil"), rows);
     }
 

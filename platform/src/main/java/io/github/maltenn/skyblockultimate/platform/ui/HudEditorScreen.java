@@ -140,6 +140,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         editor.setScreen(width, height, minecraft.getWindow().getGuiScale(), host.vanilla().at(width, height));
         editor.setCurrentContext(host.contextId());
         editor.setKeepClear(host.vanilla().showing());
+        editor.setReserved(host.vanilla().reserved());
         chrome.setKeepClear(host.vanilla().state().bossBars() > 0
                 ? Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR, VanillaElement.BOSS_BAR)
                 : Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR));
@@ -519,8 +520,12 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                 if (!ctrl) {
                     return false;
                 }
-                minecraft.keyboardHandler.setClipboard(LayoutCodec.toShareString(host.layout()));
-                say(Words.of("skyblockultimate.hud_editor.copied"));
+                // Selected cards alone, or the whole layout.
+                Map<Id, WidgetLayout> cards = editor.copySelected();
+                minecraft.keyboardHandler.setClipboard(cards.isEmpty() ? LayoutCodec.toShareString(host.layout())
+                        : LayoutCodec.cardsToShareString(cards));
+                say(cards.isEmpty() ? Words.of("skyblockultimate.hud_editor.copied")
+                        : I18n.get("skyblockultimate.hud_editor.cards_copied", cards.size()));
             }
             case 'v' -> {
                 if (!ctrl) {
@@ -537,6 +542,12 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             }
             case 'g' -> editor.toggleHeld();
             case 'e' -> editor.setScope(editor.scope() == null ? host.contextId() : null);
+            case 'w' -> {
+                int cards = editor.useEverywhere();
+                if (cards > 0) {
+                    say(I18n.get("skyblockultimate.hud_editor.cards_everywhere", cards));
+                }
+            }
             case 'h' -> editor.toggleHidden();
             case 'l' -> editor.toggleLocked();
             case 'r' -> {
@@ -557,6 +568,12 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     private void importShareString(String text) {
         LayoutCodec.Loaded loaded;
         try {
+            if (LayoutCodec.isCards(text)) {
+                Map<Id, WidgetLayout> cards = LayoutCodec.cardsFromShareString(text);
+                editor.paste(cards);
+                say(I18n.get("skyblockultimate.hud_editor.cards_pasted", cards.size()));
+                return;
+            }
             loaded = LayoutCodec.fromShareString(text == null ? "" : text.strip());
         } catch (RuntimeException e) {
             say(Words.of("skyblockultimate.hud_editor.paste_failed"));
@@ -706,6 +723,11 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         }
 
         @Override
+        public float hang(Id widget) {
+            return delegate.hang(widget);
+        }
+
+        @Override
         public void paintPreview(Id widget, DrawList out) {
             delegate.paintPreview(widget, out);
         }
@@ -717,14 +739,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
         @Override
         public String name(Id widget) {
-            String key = delegate.name(widget);
-            if (net.minecraft.locale.Language.getInstance().has(key) || !key.startsWith("hud.")) {
-                return Words.of(key);
-            }
-            // No name of its own: its feature's, else the id in plain words.
-            String feature = "skyblockultimate.feature." + widget;
-            return net.minecraft.locale.Language.getInstance().has(feature) ? Words.of(feature)
-                    : io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog.humanize(widget.value().substring(widget.value().indexOf('.') + 1));
+            return Words.card(delegate.name(widget), widget);
         }
 
         @Override

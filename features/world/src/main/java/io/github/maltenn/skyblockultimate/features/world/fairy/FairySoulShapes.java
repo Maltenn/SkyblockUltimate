@@ -26,6 +26,8 @@ final class FairySoulShapes implements AutoCloseable {
     private Pos newest;
     private record Mark(Pos point, boolean done, boolean visible) {}
     private List<Mark> last = List.of();
+    /** The outline and the label of each of {@link #last}. */
+    private List<Shape> pairs = List.of();
     private List<Shape> segments = List.of();
     private Vec3 previous;
     private Route way = Route.NONE;
@@ -59,9 +61,18 @@ final class FairySoulShapes implements AutoCloseable {
                     .toList();
         }
         if (!next.equals(last)) {
+            var before = last;
+            var drawn = pairs;
             last = next;
-            var shapes = new ArrayList<Shape>();
+            var shapes = new ArrayList<Shape>(next.size() * 2);
             for (Mark mark : next) {
+                // A find changes one or two of them.
+                int same = before.indexOf(mark) * 2;
+                if (same >= 0) {
+                    shapes.add(drawn.get(same));
+                    shapes.add(drawn.get(same + 1));
+                    continue;
+                }
                 Pos p = mark.point;
                 int color = mark.done ? 0x809CA3AF : COLOR;
                 String name = mark.done ? "Found" : "Fairy Soul";
@@ -70,7 +81,8 @@ final class FairySoulShapes implements AutoCloseable {
                 shapes.add(new Shape.Label(p.center().add(0, .8, 0), name, color, mark.visible, true));
             }
             target(island, next.stream().filter(mark -> !mark.done).map(Mark::point).toList());
-            marks.set(List.copyOf(shapes));
+            pairs = List.copyOf(shapes);
+            marks.set(pairs);
         }
     }
 
@@ -122,6 +134,7 @@ final class FairySoulShapes implements AutoCloseable {
         previous = null;
         close();
         last = List.of();
+        pairs = List.of();
         segments = List.of();
         way = Route.NONE;
         order = List.of();

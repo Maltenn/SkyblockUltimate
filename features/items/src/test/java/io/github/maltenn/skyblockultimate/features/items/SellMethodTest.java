@@ -42,6 +42,8 @@ class SellMethodTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = harness.kernel().services().get(Settings.class);
         settings.set(Setting.toggle("items.sell_method.enabled", false), true);
+        // Its own panel is what these tests measure: the pin line of a product page is another feature's.
+        settings.set(Setting.toggle("items.bazaar_pins.enabled", true), false);
         harness.prices().bazaar("GEM", 120, 100).npc("GEM", 90);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));

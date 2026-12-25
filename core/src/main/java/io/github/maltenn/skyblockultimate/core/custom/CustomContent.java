@@ -165,7 +165,32 @@ public final class CustomContent {
     public record Rule(String name, boolean enabled, When when, Optional<Expression> condition,
                        Optional<Template> title, Optional<Template> chat, Optional<Alerts.Sound> sound,
                        int cooldownSeconds, boolean hide, Optional<Template> replace,
-                       Optional<Template> line, Optional<Template> toast, Optional<SoundChoice> soundChoice) {
+                       Optional<Template> line, Optional<Template> toast, Optional<SoundChoice> soundChoice, Look look) {
+        /** How its texts show. {@code seconds} 0 is the usual time, an empty {@code icon} no picture. */
+        public record Look(int seconds, Optional<Template> heading, String icon) {
+            private static final Pattern ITEM = Pattern.compile("[A-Za-z0-9_:;.-]{0,64}");
+            public static final Look USUAL = new Look(0, Optional.empty(), "");
+            public static final int LONGEST = 30;
+
+            public Look {
+                Objects.requireNonNull(heading);
+                if (seconds < 0 || seconds > LONGEST) {
+                    throw new IllegalArgumentException("a text stays 1 to " + LONGEST + " seconds");
+                }
+                if (!ITEM.matcher(icon).matches()) {
+                    throw new IllegalArgumentException("icon is one item id, such as minecraft:hopper or ASPECT_OF_THE_END");
+                }
+            }
+        }
+
+        public Rule(String name, boolean enabled, When when, Optional<Expression> condition,
+                    Optional<Template> title, Optional<Template> chat, Optional<Alerts.Sound> sound,
+                    int cooldownSeconds, boolean hide, Optional<Template> replace,
+                    Optional<Template> line, Optional<Template> toast, Optional<SoundChoice> soundChoice) {
+            this(name, enabled, when, condition, title, chat, sound, cooldownSeconds, hide, replace, line, toast,
+                    soundChoice, Look.USUAL);
+        }
+
         public Rule(String name, boolean enabled, When when, Optional<Expression> condition,
                     Optional<Template> title, Optional<Template> chat, Optional<Alerts.Sound> sound,
                     int cooldownSeconds, boolean hide, Optional<Template> replace,
@@ -201,6 +226,7 @@ public final class CustomContent {
             Objects.requireNonNull(replace);
             Objects.requireNonNull(line);
             Objects.requireNonNull(toast);
+            Objects.requireNonNull(look);
             if (title.isEmpty() && chat.isEmpty() && soundChoice.isEmpty() && !hide && replace.isEmpty()
                     && line.isEmpty() && toast.isEmpty()) {
                 throw new IllegalArgumentException("a rule needs at least one action: title, chat, sound, bar, toast, hide or replace");
@@ -217,7 +243,7 @@ public final class CustomContent {
         }
 
         public Rule withEnabled(boolean value) {
-            return new Rule(name, value, when, condition, title, chat, sound, cooldownSeconds, hide, replace, line, toast, soundChoice);
+            return new Rule(name, value, when, condition, title, chat, sound, cooldownSeconds, hide, replace, line, toast, soundChoice, look);
         }
 
         /** One line for lists. */
@@ -234,6 +260,9 @@ public final class CustomContent {
             replace.ifPresent(t -> out.append(", replace \"").append(t.source()).append('"'));
             line.ifPresent(t -> out.append(", bar \"").append(t.source()).append('"'));
             toast.ifPresent(t -> out.append(", toast \"").append(t.source()).append('"'));
+            look.heading().ifPresent(t -> out.append(", heading \"").append(t.source()).append('"'));
+            if (!look.icon().isEmpty()) out.append(", icon ").append(look.icon());
+            if (look.seconds() > 0) out.append(", for ").append(look.seconds()).append(" s");
             return out.toString();
         }
     }
@@ -339,12 +368,26 @@ public final class CustomContent {
         else if (subscribe != null) subscribe.run();
     }
 
+    /** The rule that hid a line last. */
+    private String hiddenBy = "";
+
     private void attach(SimpleEventBus events, Triggers triggers, Hud hudService, ChatFilter chatFilter) {
         this.hud = Objects.requireNonNull(hudService);
         listeners.add(events.subscribe(OWNER, ChatReceived.class,
                 EventPriority.NORMAL, e -> onChat(e.text())));
         listeners.add(triggers.listenAll(this::onTrigger));
-        listeners.add(chatFilter.add(OWNER, this::decide));
+        listeners.add(chatFilter.add(OWNER, new ChatFilter.Filter() {
+            @Override
+            public ChatFilter.Decision decide(String line) {
+                return CustomContent.this.decide(line);
+            }
+
+            @Override
+            public Optional<ChatFilter.Kind> kind(String line) {
+                String name = hiddenBy;
+                return Optional.of(new ChatFilter.Kind(name, () -> setRuleEnabled(name, false)));
+            }
+        }));
         widgets.values().forEach(this::show);
     }
 
@@ -619,6 +662,7 @@ public final class CustomContent {
             if (rule.condition().isPresent() && !rule.condition().get().test(lookup)) {
                 continue;
             }
+            if (rule.hide()) hiddenBy = rule.name();
             return rule.hide() ? ChatFilter.Decision.HIDE : ChatFilter.Decision.replace(rule.replace().get().render(lookup));
         }
         return ChatFilter.Decision.KEEP;
@@ -655,11 +699,20 @@ public final class CustomContent {
     }
 
     private void act(Rule rule, Function<String, Object> lookup, Consumer<SoundChoice> sound) {
-        rule.title().ifPresent(t -> alerts.title(t.render(lookup), 3));
+        var look = rule.look();
+        int seconds = look.seconds() > 0 ? look.seconds() : 3;
+        rule.title().ifPresent(t -> alerts.title(t.render(lookup), seconds));
         rule.chat().ifPresent(t -> alerts.chat(t.render(lookup)));
         rule.soundChoice().ifPresent(sound);
-        rule.line().ifPresent(t -> alerts.line(t.render(lookup), 3));
-        rule.toast().ifPresent(t -> alerts.toast(rule.name(), t.render(lookup), 5));
+        rule.line().ifPresent(t -> alerts.line(t.render(lookup), seconds));
+        rule.toast().ifPresent(t -> {
+            String heading = look.heading().map(h -> h.render(lookup)).filter(h -> !h.isBlank()).orElse(rule.name());
+            String text = t.render(lookup);
+            int stays = look.seconds() > 0 ? look.seconds() : 5;
+            if (look.icon().isEmpty()) alerts.toast(heading, text, stays);
+            // A picture card splits its text at the first dot.
+            else alerts.notice(look.icon(), heading.replace(" · ", " ") + (text.isBlank() ? "" : " · " + text), stays);
+        });
     }
 
     // Storage ----------------------------------------------------------------------------------
@@ -842,7 +895,9 @@ public final class CustomContent {
                 o.has("cooldown") ? o.get("cooldown").getAsInt() : 0,
                 o.has("hide") && o.get("hide").getAsBoolean(), text(o, "replace").map(Template::parse),
                 text(o, "bar").map(Template::parse), text(o, "toast").map(Template::parse),
-                text(o, "sound_choice").flatMap(SoundChoice::parse));
+                text(o, "sound_choice").flatMap(SoundChoice::parse),
+                new Rule.Look(o.has("seconds") ? o.get("seconds").getAsInt() : 0, text(o, "heading").map(Template::parse),
+                        text(o, "icon").orElse("")));
     }
 
     /** The whole content as JSON, as saved in {@code custom.json}. */
@@ -897,6 +952,9 @@ public final class CustomContent {
             o.addProperty("hide", true);
         }
         rule.replace().ifPresent(t -> o.addProperty("replace", t.source()));
+        rule.look().heading().ifPresent(t -> o.addProperty("heading", t.source()));
+        if (!rule.look().icon().isEmpty()) o.addProperty("icon", rule.look().icon());
+        if (rule.look().seconds() > 0) o.addProperty("seconds", rule.look().seconds());
         rule.line().ifPresent(t -> o.addProperty("bar", t.source()));
         rule.toast().ifPresent(t -> o.addProperty("toast", t.source()));
         if (rule.cooldownSeconds() > 0) {

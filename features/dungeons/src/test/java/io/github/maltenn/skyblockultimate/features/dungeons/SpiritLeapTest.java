@@ -131,7 +131,7 @@ class SpiritLeapTest {
         chat("[MVP+] Player1 has obtained Wither Key!");
         open("Teleport to Player");
         assertEquals(2, opened.size());
-        assertTrue(panel().contains("Player1Mage 42 · Wither key"), panel());
+        assertTrue(panel().contains("Player1Lv 42 · Wither key"), panel());
     }
 
     @Test
@@ -147,7 +147,7 @@ class SpiritLeapTest {
                     new MapCard.Options(10, true, true, true, true, true, true, true, true, false, MapPalette.DEFAULTS),
                     Map.of(1, "Altar"), Map.of(), -1));
             game.services().menuPanels().refresh();
-            assertTrue(panel().contains("Player1Mage 42 · Altar ~30 m"), panel());
+            assertTrue(panel().contains("Player1Lv 42 · Altar ~30 m"), panel());
             assertTrue(panel().contains("↑"), "the map is below");
             assertFalse(panel().contains("Entrance"), "without its colour key");
             settings.set(SpiritLeap.MAP, false);
@@ -168,7 +168,7 @@ class SpiritLeapTest {
         chat(" ☠ Player1 was killed by Crypt Lurker and became a ghost.");
         tab("DEAD");
         open("Spirit Leap");
-        assertTrue(panel().contains("Mage 42 · Dead 0s · Wither key · Blood key · Last"), panel());
+        assertTrue(panel().contains("Lv 42 · Dead 0s · Wither key · Blood key · Last"), panel());
         now = now.plusSeconds(12);
         chat("Player1 opened a WITHER door!");
         chat("The BLOOD DOOR has been opened!");

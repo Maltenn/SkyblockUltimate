@@ -161,7 +161,7 @@ class KuudraProfitTest {
         open("Free", "Already opened!");
         assertTrue(claims.isEmpty());
         open("Free", "Click to open!");
-        assertTrue(open("Paid", "Click to open!").contains("Difference"));
+        assertTrue(open("Paid", "Click to open!").contains("Paid"));
         open("Free", "Already opened!");
         open("Free", "Already opened!");
         assertEquals(1, claims.size());
@@ -176,9 +176,9 @@ class KuudraProfitTest {
                 icon(2, "Paid", "Reward", "Infernal Kuudra Key", ""));
         assertEquals("4M", mark(0).text().orElseThrow());
         assertEquals(0x403adf86, mark(0).highlight().orElseThrow());
-        assertEquals("991.98k", mark(1).text().orElseThrow());
+        assertEquals("992k", mark(1).text().orElseThrow());
         assertTrue(mark(1).highlight().isEmpty());
-        assertTrue(panel().contains("Difference"));
+        assertTrue(panel().contains("Free") && panel().contains("Paid"), this::panel);
         assertTrue(values.get(RECENT).isEmpty());
         settings.set(KEY_COST, "off");
         assertTrue(mark(1).highlight().isPresent());
@@ -201,7 +201,7 @@ class KuudraProfitTest {
         assertTrue(mark(0).highlight().isPresent());
         assertTrue(mark(1).highlight().isPresent());
         assertTrue(mark(2).highlight().isEmpty());
-        assertEquals("?", mark(2).text().orElseThrow());
+        assertTrue(mark(2).text().isEmpty());
         assertTrue(panel().contains("skip"));
         game.prices().valuation(Valuation.NPC);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
@@ -373,6 +373,93 @@ class KuudraProfitTest {
             assertTrue(values.get(key).isEmpty());
     }
 
+    private SlotItem rerollButton(boolean used) {
+        return new SlotItem(50, "minecraft:feather", null, 1, GameText.of("Reroll Chest"),
+                List.of(GameText.of(used ? "You already rerolled a chest!" : "Click to reroll this chest!")));
+    }
+
+    @Test
+    void aRerollCostsItsFeatherButNeverDecidesWhichChest() {
+        location("crimson_isle");
+        game.prices().lowestBin("KISMET_FEATHER", 2_000_000);
+        settings.set(REROLL_BELOW, 1_500_000L);
+        var paid = icon(31, "Open Reward Chest", "Unmapped", "Infernal Kuudra Key", "Click to open!");
+        menu("Paid Chest", paid, rerollButton(false));
+        assertTrue(panel().contains("Reroll?−2M"), this::panel);
+        assertEquals(991_980L, values.get(CHEST).orElseThrow());
+        menu("Paid Chest", paid, rerollButton(true));
+        assertTrue(panel().contains("Kismet−2M"), this::panel);
+        assertFalse(panel().contains("Reroll?"));
+        assertFalse(panel().contains("skip"), "The chest itself is still worth its key");
+        assertEquals(991_980L - 2_000_000, values.get(CHEST).orElseThrow());
+        assertEquals(2_000_000L, views.getLast().get("kismet_cost"));
+        menu("Free Chest", icon(31, "Open Reward Chest", "Unmapped", "FREE", "Click to open!"), rerollButton(true));
+        assertFalse(panel().contains("Kismet"), "One feather, paid once");
+        menu("Paid Chest", paid, rerollButton(true));
+        assertTrue(panel().contains("Kismet−2M"), this::panel);
+        settings.set(KISMET_COST, false);
+        assertEquals(991_980L, values.get(CHEST).orElseThrow());
+    }
+
+    @Test
+    void favoritesAreStarredWithThePinKeyAndNeverSkipped() {
+        location("crimson_isle");
+        game.prices().lowestBin("REWARD", 500);
+        var paid = new Facts.MenuContents(1, List.of(icon(31, "Open Reward Chest", "Unmapped", "Infernal Kuudra Key", ""),
+                new SlotItem(13, "minecraft:stick", null, 1, GameText.of("Unmapped"), List.of())));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Paid Chest"), 54));
+        game.accept(paid);
+        assertTrue(panel().contains("skip"), this::panel);
+        var state = game.kernel().services().get(SkyblockState.class);
+        assertTrue(KuudraProfit.chestMenu(state.menu().orElseThrow()));
+        press("Reroll Chest");
+        assertEquals("", settings.get(FAVORITES));
+        press("Unmapped");
+        assertEquals("Unmapped", settings.get(FAVORITES));
+        assertTrue(panel().contains("★ Unmapped"), this::panel);
+        assertFalse(panel().contains("skip"));
+        var menu = state.menu().orElseThrow();
+        assertEquals("★", game.services().slotOverlays().menuSlotDecoration(menu.item(13).orElseThrow(), menu)
+                .orElseThrow().corner().orElseThrow());
+        press("Unmapped");
+        assertEquals("", settings.get(FAVORITES));
+        settings.set(FAVORITES, "aurora staff, fatal tempo");
+        menu("Kuudra - Infernal Tier", icon(1, "Free Chest", "Enchanted Book (Fatal Tempo I)", "FREE", ""));
+        assertEquals("★", mark(0).corner().orElseThrow());
+        assertTrue(panel().contains("★ Enchanted Book (Fatal Tempo I)"), this::panel);
+    }
+
+    private void press(String name) {
+        game.kernel().events().post(new ItemKeyPressed(STAR, Optional.empty(), name, List.of(), Optional.of("Paid Chest")));
+    }
+
+    @Test
+    void finishedRunsAtVesuviusStepBack() {
+        location("crimson_isle");
+        menu("Vesuvius", run(10, "Kuudra's Hollow", "No more chests to open!"), run(11, "Kuudra's Hollow", "Tier: Hot"),
+                run(12, "Close", "No more chests to open!"));
+        assertTrue(dimmed(10));
+        assertFalse(dimmed(11));
+        assertFalse(dimmed(12));
+        settings.set(KuudraProfit.DIM_FINISHED, false);
+        assertFalse(dimmed(10));
+        settings.set(KuudraProfit.DIM_FINISHED, true);
+        menu("(2/2) Vesuvius", run(11, "Kuudra's Hollow", "No more chests to open!"));
+        assertTrue(dimmed(11));
+        menu("Backpack", run(11, "Kuudra's Hollow", "No more chests to open!"));
+        assertFalse(dimmed(11));
+    }
+
+    private static SlotItem run(int slot, String name, String line) {
+        return new SlotItem(slot, "minecraft:player_head", null, 1, GameText.of(name), List.of(GameText.of(line)));
+    }
+
+    private boolean dimmed(int slot) {
+        var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        return game.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu)
+                .filter(d -> d.highlight().isPresent()).isPresent();
+    }
+
     @Test
     void trackerResetStartsANewSession() {
         time = 1_000_000;
@@ -435,11 +522,11 @@ class KuudraProfitTest {
         open("Paid", "Click to open!");
         stock(false);
         String text = card(false);
-        for (String part : List.of("Kuudra · T5", "+991.98k", "Chest  4M", "Key  −3.01M", "Session  +991.98k · 1 run"))
+        for (String part : List.of("Kuudra T5", "+992k", "Chest value  4M", "Key cost  ~3M", "Session profit  +992k · 1 run"))
             assertTrue(text.contains(part), part + " in " + text);
-        assertFalse(text.contains("Lifetime"), text);
+        assertFalse(text.contains("All time"), text);
         text = card(true);
-        assertTrue(text.contains("Lifetime  +991.98k | Best  +991.98k"), text);
+        assertTrue(text.contains("All time  +992k | Best run  +992k"), text);
         settings.set(CARD, false);
         assertEquals("", card(true));
     }

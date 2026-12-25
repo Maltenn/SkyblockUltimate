@@ -49,6 +49,26 @@ class MarkerMathTest {
     }
 
     @Test
+    void labelsSayHowFarInWords() {
+        assertEquals("Forge · 10 m", labelText("Forge", true, 9.6));
+        assertEquals("Forge", labelText("Forge", false, 9.6));
+        assertEquals("10 m", labelText("", true, 9.6));
+    }
+
+    @Test
+    void lettersAreWholePixels() {
+        double focal = 540 / Math.tan(Math.toRadians(35)); // 1080 pixels high, 70 degrees
+        for (double d : new double[]{.5, 8, 64}) assertEquals(2, labelPixels(KEEP, d, focal, 1080));
+        assertEquals(3, labelPixels(KEEP, 20, focal * 4 / 3, 1440));
+        assertEquals(4, labelPixels(KEEP, 20, focal * 2, 2160));
+        assertEquals(2, labelPixels(KEEP, 20, 540 / Math.tan(Math.toRadians(55)), 1080), "a wide view shrinks no name");
+        assertEquals(4, labelPixels(KEEP, 20, focal * 4, 1080), "nor does the zoom make it huge");
+        assertEquals(1, labelPixels(KEEP, 200, focal, 1080));
+        assertEquals(1, labelPixels(KEEP, 20, 200, 300));
+        assertEquals(3, labelPixels(CUSTOM, 20, focal, 1080), "1.5 times the size");
+    }
+
+    @Test
     void sizeAndVisibility() {
         assertEquals(6f, labelScale(CUSTOM, 100));
         assertFalse(labelShown(CUSTOM, 2));
@@ -67,6 +87,16 @@ class MarkerMathTest {
         }
         assertThrows(IllegalArgumentException.class, () -> new MarkerLook(100, 0, 0, 0, true, 0, 0,
                 "keep", true, "keep", Double.NaN, 64, 0, "keep"));
+    }
+
+    @Test
+    void noLookShowsAMobThroughWalls() {
+        var always = new MarkerLook(60, 1, 20, 40, false, 9, 3, "filled", true, "on", 1.5, 50, 2, "always", 80, true, 5);
+        assertTrue(throughWalls(always, false));
+        assertFalse(throughWalls(living(always), false));
+        assertEquals(new MarkerLook(60, 1, 20, 40, false, 9, 3, "filled", true, "on", 1.5, 50, 2, "keep", 80, true, 5),
+                living(always));
+        assertSame(KEEP, living(KEEP));
     }
 
     @Test

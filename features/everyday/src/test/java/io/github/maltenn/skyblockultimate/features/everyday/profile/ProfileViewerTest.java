@@ -73,7 +73,7 @@ class ProfileViewerTest {
         assertTrue(model.items().stream().anyMatch(i -> i.slot() == 8 && i.name().equals("Net worth")));
         assertTrue(model.items().stream().anyMatch(i -> i.slot() == 7 && i.name().equals("Profiles")));
         model.click(8, 0);
-        assertTrue(model.items().stream().anyMatch(i -> i.lore().contains("Seen 0 s ago · Inventory")));
+        assertTrue(model.items().stream().anyMatch(i -> i.lore().contains("Seen 0s ago · Inventory")));
         join("Pear");
         identify(OTHER);
         assertTrue(values.get(NetWorthTracker.TOTAL).isEmpty());
@@ -130,6 +130,26 @@ class ProfileViewerTest {
         museum.close();
     }
 
+    /** The Hunting Box is a sum at today's prices: another price is no gain. */
+    @Test void aNewShardPriceCrossesNothing() {
+        game.kernel().settings().set(ProfileViewer.STEP, 100L);
+        game.prices().lowestBin("A", 10);
+        inventory(1);
+        var box = values.publish(ValueKey.of("foraging.box_value", Long.class));
+        box.set(50L);
+        inventory(2);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(NetWorthTracker.CROSSED, events::add);
+        box.set(500L);
+        assertEquals(520L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        assertTrue(events.isEmpty(), events.toString());
+        show("");
+        model.click(8, 0);
+        var row = model.items().stream().filter(i -> i.name().startsWith("Hunting Box")).findFirst().orElseThrow();
+        assertTrue(row.lore().contains("Priced as in the Hunting Box"), row.toString());
+        box.close();
+    }
+
     @Test void openedStorageCountsItemByItem() {
         var storage = values.publish(StorageStock.STOCK);
         var events = new ArrayList<Map<String, Object>>();
@@ -142,7 +162,7 @@ class ProfileViewerTest {
         assertEquals(400L, values.get(NetWorthTracker.TOTAL).orElseThrow());
         var row = model.items().stream().filter(i -> i.name().startsWith("Storage")).findFirst().orElseThrow();
         assertTrue(row.lore().stream().anyMatch(line -> line.startsWith("Gem")), row.toString());
-        assertFalse(row.lore().stream().anyMatch(line -> line.contains("Base estimate")), row.toString());
+        assertFalse(row.lore().stream().anyMatch(line -> line.contains("Estimate from")), row.toString());
         assertTrue(events.isEmpty(), "opening a backpack earns nothing");
         storage.close();
     }

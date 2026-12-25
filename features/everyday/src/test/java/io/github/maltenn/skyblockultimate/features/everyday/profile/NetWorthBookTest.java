@@ -33,6 +33,24 @@ class NetWorthBookTest {
         assertEquals("A", book.holdings().get(ACCESSORIES).items().getFirst().key());
     }
 
+    @Test void theArrowInTheHotbarBelongsToTheQuiver() {
+        var book = new NetWorthBook(new FixedPrices());
+        var a = NetWorthTest.item("A", "1", List.of(), Map.of());
+        var arrow = NetWorthTest.item("ARROW", null, List.of(), Map.of("quiver_arrow", 1));
+        book.inventory(new InventorySnapshot(Map.of(0, a, 8, arrow)), 5);
+        assertEquals(List.of("A"), book.holdings().get(INVENTORY).items().stream().map(Stack::key).toList());
+    }
+
+    /** As saved before the bags, the essence and the vault were counted. */
+    @Test void anOldSaveStillLoads() {
+        var book = NetWorthBook.load(new FixedPrices(), """
+                {"worn":2,"readings":[{"page":{"category":"PETS","index":1},"data":{"seen":5,"items":[{"key":"BEE;4","count":1,"soulbound":false}]}},
+                {"page":{"category":"STORAGE","index":-1},"data":{"seen":7,"items":[],"lump":900.0}}]}""");
+        assertEquals("BEE;4", book.holdings().get(PETS).items().getFirst().key());
+        assertEquals(900.0, book.holdings().get(STORAGE).lump());
+        assertFalse(book.holdings().containsKey(QUIVER));
+    }
+
     @Test void petPriceKeyAndOldestSackRead() {
         var book = new NetWorthBook(new FixedPrices());
         var pet = new PetInfo("ENDER_DRAGON", Rarity.LEGENDARY, OptionalInt.of(100), 0, Optional.empty(), Optional.empty());
@@ -116,6 +134,34 @@ class NetWorthBookTest {
         assertFalse(book.value("items.storage_stock", null, 60), "switched off, still known");
         assertTrue(book.value("items.storage_stock", new StorageStock(List.of(storage("backpack", 1, 20))), 70));
         assertNull(book.holdings().get(STORAGE), "emptied");
+    }
+
+    @Test void theVaultAndTheBagsCountOnTheirOwn() {
+        var book = new NetWorthBook(new FixedPrices());
+        Pricer ten = s -> OptionalDouble.of(10);
+        var one = new StorageStock.Entry("GEM", Optional.empty(), "Gem", 1, false);
+        assertTrue(book.value("items.storage_stock", new StorageStock(List.of(storage("ender_chest", 1, 10, one),
+                storage("personal_vault", 1, 10, one), storage("rift_storage", 1, 10, one))), 20));
+        assertEquals(20, NetWorth.compute(book.holdings(), ten, false, true, 5).total(), "the vault is not page one");
+        var bait = NetWorthTest.item("BAIT", null, List.of(), Map.of());
+        assertTrue(book.menu(page("quiver", "1/1", bait), 30));
+        for (String title : List.of("Fishing Bag", "(1/2) Potion Bag", "(2/2) Potion Bag")) {
+            var menu = new Menu("", title, Optional.empty(), 54, page("x", "1/1", bait).menu().orElseThrow().items());
+            assertTrue(book.menu(new MenuContents(Optional.of(menu), List.of(bait)), 30), title);
+        }
+        assertFalse(book.menu(page("", "1/1", bait), 30));
+        assertEquals(2, book.holdings().get(POTION_BAG).items().size());
+        var baits = new Menu("", "Bait Bag", Optional.empty(), 54, page("x", "1/1", bait).menu().orElseThrow().items());
+        assertTrue(book.menu(new MenuContents(Optional.of(baits), List.of(bait)), 30));
+        assertEquals(2, book.holdings().get(FISHING_BAG).items().size(), "the Bait Bag does not replace the Fishing Bag");
+        var rods = new Menu("", "Fishing Bag", Optional.empty(), 54, page("x", "1/1", bait).menu().orElseThrow().items());
+        book.menu(new MenuContents(Optional.of(rods), List.of(bait)), 400_000);
+        assertEquals(2, book.holdings().get(FISHING_BAG).items().size(), "and the other way round");
+        assertTrue(book.value("items.essence_owned", Map.of("Wither", 5L, "Ice", 0L), 40));
+        assertFalse(book.value("items.essence_owned", Map.of("Wither", 5L), 400_000));
+        assertEquals("ESSENCE_WITHER", book.holdings().get(ESSENCE).items().getFirst().key());
+        assertTrue(book.value("foraging.box_value", 700L, 40));
+        assertEquals(20 + 40 + 10 + 50 + 700, NetWorth.compute(book.holdings(), ten, false, true, 5).total());
     }
 
     @Test void codecAndBadData() {

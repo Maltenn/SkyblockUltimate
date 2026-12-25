@@ -7,10 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 final class SoulCatalog {
     private static final Set<String> SOURCES = Set.of("WIKI", "RECORDED", "SKYHANNI_REPO");
-    static final Result BUNDLED = load();
     enum Source { BUNDLED, IMPORTED, LEARNED }
     record Result(List<Soul> souls, int skipped) {}
 
@@ -57,11 +57,28 @@ final class SoulCatalog {
         }
     }
 
-    private static String stem(String name) { return name.replaceFirst("(?i)(?: Soul)+$", ""); }
+    private static final Pattern SOUL = Pattern.compile("(?i)(?: Soul)+$");
+    private static final Pattern COLOUR = Pattern.compile("§.");
+    private static final Pattern MARKS = Pattern.compile("^[\\s✔✓✖✗✘]+|[\\s✔✓✖✗✘]+$");
+    private static final Pattern INVALID = Pattern.compile("[|=;\\p{Cntrl}]");
+    static final Result BUNDLED = load(); // after the expressions it needs
+
+    private static String stem(String name) { return SOUL.matcher(name).replaceFirst(""); }
+
+    /** Letters, digits and single words apart: nothing to take off, which is nearly every name. */
+    private static boolean plain(String text) {
+        if (text.isEmpty()) return true;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (!(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == ' ' || c == '\'')) return false;
+        }
+        return text.charAt(0) != ' ' && text.charAt(text.length() - 1) != ' ';
+    }
 
     static String clean(String text) {
-        String value = text.replaceAll("§.", "").replaceAll("^[\\s✔✓✖✗✘]+|[\\s✔✓✖✗✘]+$", "");
-        if (value.matches("(?s).*[|=;\\p{Cntrl}].*")) throw new IllegalArgumentException("Invalid field");
+        if (plain(text)) return text;
+        String value = MARKS.matcher(COLOUR.matcher(text).replaceAll("")).replaceAll("");
+        if (INVALID.matcher(value).find()) throw new IllegalArgumentException("Invalid field");
         return value;
     }
 

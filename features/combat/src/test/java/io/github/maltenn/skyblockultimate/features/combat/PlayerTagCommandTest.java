@@ -32,6 +32,42 @@ class PlayerTagCommandTest {
     }
 
     @Test
+    void importAddsAndNeverTakesAway() {
+        String id = "691d6a3b-23ea-4541-80b5-771facc73b16", other = "691d6a3b-23ea-4541-80b5-771facc73b11";
+        String mine = "Old|" + id + "|red|carry";
+        var names = PlayerTagCommand.read(mine, "One, Two,three\nold\nFour owes 2m\n!! bad\n");
+        assertEquals("Added 4 · 1 not read", names.message());
+        var book = PlayerTagBook.parse(names.saved());
+        assertEquals(java.util.List.of("Old", "One", "Two", "three", "Four"),
+                book.entries().stream().map(PlayerTagBook.Entry::name).toList());
+        assertEquals("carry", book.named("old").note());
+        assertEquals("owes 2m", book.named("four").note());
+        // Your own export comes back as it was, also under a new name.
+        assertEquals(mine, PlayerTagCommand.read("", mine).saved());
+        assertEquals("Nothing new in the clipboard", PlayerTagCommand.read(mine, mine).message());
+        assertEquals("Old|" + id + "|aqua|new", PlayerTagCommand.read(mine, "Renamed|" + id + "|aqua|new").saved());
+        assertNull(PlayerTagCommand.read(mine, "Old|" + other + "|aqua|somebody else").saved());
+        assertNull(PlayerTagCommand.read(mine, "").saved());
+        assertEquals("One: owes 2, or 3 (yellow)", run(PlayerTagCommand.read("", "One owes 2, or 3").saved(), "one").message());
+        // A clipboard may hold anything, also far too much of it.
+        var many = new StringBuilder();
+        for (int i = 0; i < 20_000; i++) many.append('p').append(i).append(", ");
+        assertEquals("Added 100 · 19900 not read", PlayerTagCommand.read("", many.toString()).message());
+    }
+
+    @Test
+    void suggestsTheLobbyAndWhatFitsATag() {
+        var tab = java.util.List.of("[290] Skirtwearer", "[14] ColombianoGood", "Players (2)");
+        String mine = "Zed||red|carry";
+        assertEquals(java.util.List.of("Zed", "ColombianoGood", "Skirtwearer", "edit", "list", "import", "export"),
+                PlayerTagCommand.suggest(mine, tab, ""));
+        assertEquals(java.util.List.of("Skirtwearer"), PlayerTagCommand.suggest(mine, tab, "sk"));
+        assertEquals(java.util.List.of("zed off"), PlayerTagCommand.suggest(mine, tab, "zed o"));
+        assertTrue(PlayerTagCommand.suggest(mine, tab, "zed colour a").contains("zed colour aqua"));
+        assertEquals(java.util.List.of(), PlayerTagCommand.suggest(mine, tab, "Skirtwearer "));
+    }
+
+    @Test
     void rejectsInvalidInput() {
         assertThrows(IllegalArgumentException.class, () -> PlayerTagBook.checkName("a b"));
         for (String input : new String[]{"a".repeat(17), "Name! note", "list note", "Name §a",

@@ -9,8 +9,10 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 
 /** One atomic observation. Missing slots in a successful reading were explicitly empty. */
@@ -62,6 +64,11 @@ record ExpShareReading(List<Pet> pets, long readAt, int taming, boolean kuudra) 
             pets.add(new Pet(slot, name, type, Optional.ofNullable(pet).map(PetInfo::tier), level, held, skill));
         }
         return Optional.of(List.copyOf(pets));
+    }
+
+    /** The shared pets' own data, for their exact XP. Empty without a full match. */
+    static List<PetInfo> exact(Menu menu, List<SkyblockItem> items) {
+        return Arrays.stream(pair(menu, items)).filter(Objects::nonNull).toList();
     }
 
     private static PetInfo[] pair(Menu menu, List<SkyblockItem> items) {

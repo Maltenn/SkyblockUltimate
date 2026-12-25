@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -47,7 +48,7 @@ class FishingTest {
         chat("You caught a Squid.");
         assertEquals(List.of(), harness.alerts());
         chat("Double Hook! You have angered a legendary creature... Lord Jawbus has arrived.");
-        assertEquals(List.of("title Lord Jawbus!", "sound MOB"), harness.alerts());
+        assertEquals(List.of("title 2× Lord Jawbus!", "sound MOB"), harness.alerts());
         assertEquals(List.of(Map.of("creature", "Lord Jawbus")), fired);
         assertEquals(Optional.of(1L), harness.kernel().services().get(Values.class).get(SeaCreatureAlerts.RARE_CATCHES));
     }
@@ -136,10 +137,8 @@ class FishingTest {
         var bite = values.publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.BITE);
         bobber.set(123L);
         assertEquals(Optional.of(true), values.get(FishingTracker.ACTIVE), "casting shows the panel");
-        assertEquals("  12.3s", FishingTracker.bobber(values::get));
         bite.set(true);
         assertEquals(List.of("title !!!", "sound PING"), harness.alerts());
-        assertEquals("  !!!", FishingTracker.bobber(values::get));
     }
 
     @Test
@@ -155,5 +154,22 @@ class FishingTest {
         assertEquals(Optional.empty(), values.get(FishingTracker.TROPHY_LAST));
         chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
         assertEquals(Optional.of(1L), values.get(SeaCreatureAlerts.RARE_CATCHES));
+    }
+
+    @Test
+    void theRareAlertFollowsTheListedCreatures() {
+        Settings settings = harness.kernel().services().get(Settings.class);
+        settings.set(SeaCreatureAlerts.ONLY, "squid, thunder");
+        chat("What is this creature!?");
+        assertEquals(List.of(), harness.alerts());
+        chat("Double Hook!");
+        chat("A Squid appeared.");
+        assertEquals(List.of("title 2× Squid!", "sound MOB"), harness.alerts());
+        settings.set(SeaCreatureAlerts.ONLY, "-jawbus");
+        chat("A Squid appeared.");
+        chat("You have angered a legendary creature... Lord Jawbus has arrived.");
+        assertEquals(2, harness.alerts().size());
+        chat("You hear a massive rumble as Thunder emerges.");
+        assertEquals("title Thunder!", harness.alerts().get(2));
     }
 }

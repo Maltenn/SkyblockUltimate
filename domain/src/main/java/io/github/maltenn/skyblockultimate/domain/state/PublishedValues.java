@@ -59,6 +59,11 @@ public final class PublishedValues {
 
     @SuppressWarnings("unchecked")
     private <T> ValuePublisher<T> publisher(ValueKey<T> key) {
-        return (ValuePublisher<T>) publishers.computeIfAbsent(key, values::publish);
+        ValuePublisher<?> known = publishers.get(key);
+        if (known == null) {
+            known = values.publish(key);
+            publishers.put(key, known);
+        }
+        return (ValuePublisher<T>) known;
     }
 }

@@ -5,7 +5,10 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
@@ -22,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -45,6 +49,8 @@ public final class PestBait implements Feature {
     public static final Setting<Boolean> SLOT_TINT = Setting.toggle(PREFIX + "slot_tint", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> PRICES = Setting.toggle(PREFIX + "prices", true);
+
+    public static final Setting<Boolean> FETCH = Setting.toggle(PREFIX + "fetch", true);
 
     public static final ValueKey<String> MENU = ValueKey.of("garden.trap_menu", String.class);
     public static final ValueKey<String> BAIT = ValueKey.of("garden.trap_bait", String.class);
@@ -74,6 +80,7 @@ public final class PestBait implements Feature {
     private boolean tooltip;
     private Element panel = Element.EMPTY;
     private Subscription marks;
+    private MenuButtons buttons;
 
     @Override
     public void activate(FeatureContext context) {
@@ -94,6 +101,10 @@ public final class PestBait implements Feature {
         context.own(context.service(MenuPanels.class).add(context.featureId(),
                 contents -> trap.equals(contents.menu()) ? panel : Element.EMPTY));
         context.own((Subscription) this::clearMarks);
+        buttons = context.service(MenuButtons.class);
+        context.own(buttons.add(context.featureId(), this::fetch));
+        context.own(settings.onChange(FETCH, ignored -> buttons.invalidate()));
+        context.own(values.observe(SackStock.STOCK, ignored -> buttons.invalidate()));
         context.own(values.observe(FarmingRate.CROP, ignored -> refresh(context)));
         context.own(values.observe(ContestWatch.CROPS, ignored -> refresh(context)));
         context.own(settings.onChange(Sprays.AIM, ignored -> refresh(context)));
@@ -150,6 +161,7 @@ public final class PestBait implements Feature {
             targetId = id;
             if (tint) registerMarks(context);
         }
+        buttons.invalidate();
         panel = settings.get(PANEL) ? panel(target) : Element.EMPTY;
         if (!fired && state.equals("wrong")) {
             fired = true;
@@ -157,6 +169,18 @@ public final class PestBait implements Feature {
             triggers.fire(Id.of("garden.trap_bait_wrong"), Map.of("bait", materials(),
                     "target_pest", aim.pest(), "advice", aim.material()));
         }
+    }
+
+    /** Only while the trap lacks the right bait and the sacks hold it. One click asks the game for it once. */
+    private List<MenuButton> fetch(Optional<Menu> shown) {
+        if (trap.isEmpty() || !trap.equals(shown) || targetId.isEmpty() || !settings.get(FETCH)
+                || loaded.stream().anyMatch(b -> b.id().equals(targetId))) return List.of();
+        long stock = values.get(SackStock.STOCK).flatMap(s -> s.forItem(targetId)).map(SackStock.Entry::amount).orElse(0L);
+        if (stock <= 0) return List.of();
+        long amount = Math.min(64, stock);
+        String name = BaitGuide.forId(targetId).orElseThrow().material();
+        return List.of(new MenuButton("trap_bait", "Get " + amount + " " + name, targetId,
+                "gfs " + targetId + " " + amount, MenuButtons.State.NORMAL, false));
     }
 
     private void clearMarks() {
@@ -184,7 +208,7 @@ public final class PestBait implements Feature {
         return BaitGuide.forId(item.id()).map(b -> {
             boolean selected = b.id().equals(targetId);
             String text = BaitGuide.attracts(b) + (selected ? " · your target" : "")
-                    + (b.confirmed() ? "" : " (unconfirmed)");
+                    + (b.confirmed() ? "" : ", not confirmed");
             return List.of(new TooltipLine(text, selected ? TooltipLine.GREEN : TooltipLine.GRAY));
         }).orElse(List.of());
     }
@@ -195,26 +219,25 @@ public final class PestBait implements Feature {
         for (Bait b : BaitGuide.all()) {
             if (!b.confirmed()) continue;
             String text = String.join(", ", b.pests());
-            if (settings.get(PRICES)) {
+            if (settings.get(PRICES) && !loaded.contains(b)) {
                 var price = prices.bazaarBuy(b.id());
                 if (price.isPresent()) text += " · " + GardenHud.compact(Math.round(price.getAsDouble()));
             }
             Tone tone = b.id().equals(targetId) ? Tone.ACCENT : Tone.NEUTRAL;
-            rows.add(withChip(b, Ui.itemRow(b.id(), b.material(), Span.of(text, tone.text()))));
+            rows.add(Ui.itemRow(b.id(), b.material(), Span.of(text, tone.text()), inTrap(b)));
         }
         if (loaded.isEmpty()) rows.add(Ui.hint("No bait in this trap"));
         rows.add(Ui.hint("Field Mouse: any bait"));
         Bait moon = BaitGuide.all().getLast();
-        String note = moon.material() + ": " + String.join(", ", moon.pests()) + " (unconfirmed)";
-        rows.add(withChip(moon, moon.id().equals(targetId) ? Ui.value(note, Tone.ACCENT) : Ui.hint(note)));
+        String note = moon.material() + ": " + String.join(", ", moon.pests()) + ", not confirmed";
+        rows.add(Ui.flat(Span.of(note, moon.id().equals(targetId) ? Tone.ACCENT.text() : ThemeTokens.HUD_LABEL),
+                inTrap(moon)));
         return Ui.card(Ui.header("DUNG", "Bait", trailing), rows);
     }
 
-    private Element withChip(Bait b, Element row) {
-        if (!loaded.contains(b)) {
-            return b.id().equals(targetId) ? Element.row(Ui.ROW_GAP, row, Ui.chip("Your target", Tone.ACCENT)) : row;
-        }
+    private Span inTrap(Bait b) {
+        if (!loaded.contains(b)) return Span.of("", Tone.NEUTRAL.text());
         Tone tone = targetId.isEmpty() || b.id().equals(targetId) ? Tone.SUCCESS : Tone.WARNING;
-        return Element.row(Ui.ROW_GAP, row, Ui.chip("In trap", tone));
+        return Span.of(" · In trap", tone.text());
     }
 }

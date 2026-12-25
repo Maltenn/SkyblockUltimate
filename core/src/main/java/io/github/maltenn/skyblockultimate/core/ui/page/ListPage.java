@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Dropdown;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
@@ -43,7 +44,7 @@ import java.util.function.Consumer;
  * Changes are saved as they are made. Nothing here can send a command.
  */
 @SuppressWarnings("this-escape")
-public class ListPage extends Component {
+public class ListPage extends Component implements CloseButton.Host {
     static final float MAX_W = 460, MAX_H = 230, PAD = 8, LIST_W = 150, ROW_H = 18, STEP = 24, BUTTON_H = 18;
     /** Fainter than this a marker is as good as gone, and the look has its own switch for that. */
     static final int FAINTEST = 10;
@@ -69,6 +70,7 @@ public class ListPage extends Component {
     private final Button delete = adopt(new Button("Delete", this::delete));
     private final Button add = adopt(new Button("Add", this::add));
     private final Button cancel = adopt(new Button("Cancel", this::cancel));
+    private final CloseButton close = adopt(new CloseButton());
     private List<Entry> shown = List.of();
     private List<Line> lines = List.of();
     private List<Control> controls = List.of();
@@ -78,15 +80,64 @@ public class ListPage extends Component {
     /** What was wrong or done last, in place of the entry's own line. */
     private String message = "";
     private boolean refused;
+    /** The cross was pressed once over text that was refused. */
+    private boolean leaving;
     /** Delete was pressed once. */
     private boolean sure;
     private Rect sheet = Rect.EMPTY;
+    private IconSearch icons = IconSearch.NONE;
+    private final List<Pick> picks = new ArrayList<>();
+    private TextField searched;
+    private String query = "";
+    private List<IconSearch.Icon> found = List.of();
+
+    /** The items an icon can be, found by name while its field is in use. Without them an id has to be typed. */
+    public final ListPage icons(IconSearch search) {
+        icons = search;
+        if (picks.isEmpty()) for (int i = 0; i < IconSearch.MOST; i++) picks.add(adopt(new Pick(i)));
+        return this;
+    }
 
     public ListPage(EditList list) {
         this.list = list;
         refresh();
         show(0);
         if (shown.isEmpty()) begin();
+    }
+
+    /** Controls at the right end of the heading, left to right. The same ones each time. */
+    protected List<Component> tools() {
+        return List.of();
+    }
+
+    /** What to do with the chosen entry, at the left end of the bottom row, for a list that is not {@linkplain EditList#ordered ordered}. */
+    protected List<Button> actions() {
+        return List.of();
+    }
+
+    /** Something that stands over the list and its fields, or null for the list itself. */
+    protected Component cover() {
+        return null;
+    }
+
+    /** Escape on the {@link #cover}. */
+    protected void uncover() {}
+
+    /** Reads the list again and goes to an entry, or to the first one. For a change made beside the page. */
+    protected final void reload(String id) {
+        refresh();
+        show(Math.max(0, indexOf(id)));
+        if (shown.isEmpty()) begin();
+    }
+
+    /** Says something in place of the entry's own line. */
+    protected final void tell(String text, boolean wrong) {
+        say(text, wrong);
+    }
+
+    /** For a tool that has to be part of this page. */
+    protected final <T extends Component> T own(T tool) {
+        return adopt(tool);
     }
 
     private boolean addable() {
@@ -137,6 +188,18 @@ public class ListPage extends Component {
         relayout();
     }
 
+    @Override
+    public CloseButton closeButton() {
+        return close;
+    }
+
+    /** Whether the cross may close the page: not the first time some text was refused. */
+    public boolean leaves() {
+        if (draft != null || finish() || leaving) return true;
+        leaving = true;
+        return false;
+    }
+
     private void buttons() {
         var entry = entry();
         delete.setEnabled(entry != null && list.removable(entry.id()));
@@ -161,6 +224,7 @@ public class ListPage extends Component {
     private void say(String text, boolean wrong) {
         message = text;
         refused = wrong;
+        if (!wrong) leaving = false;
         ask(false);
         repaint();
     }
@@ -173,6 +237,98 @@ public class ListPage extends Component {
     /** The line that says what was wrong or done, or empty. */
     public String message() {
         return message;
+    }
+
+    // ---- finding an icon ------------------------------------------------------------------------
+
+    /** The icon field in use, also while one of its results is, or null. */
+    private TextField iconField() {
+        for (var control : controls) {
+            if (control.type() != Type.ICON || picks.isEmpty()) continue;
+            if (control.main().isFocused() || picks.stream().anyMatch(Component::isFocused)) return (TextField) control.main();
+        }
+        return null;
+    }
+
+    /** What fits the typed words now. */
+    private List<IconSearch.Icon> found() {
+        var field = iconField();
+        if (field == null) return List.of();
+        String typed = field.state().text();
+        if (field != searched || !typed.equals(query)) {
+            searched = field;
+            query = typed;
+            found = icons.find(typed);
+        }
+        return found;
+    }
+
+    /** One item to pick. */
+    private final class Pick extends Component {
+        private final int index;
+
+        Pick(int index) {
+            this.index = index;
+        }
+
+        @Override
+        public Role role() {
+            return Role.BUTTON;
+        }
+
+        @Override
+        public String label() {
+            return index < found.size() ? found.get(index).name() : "";
+        }
+
+        @Override
+        public boolean focusable() {
+            return index < found.size();
+        }
+
+        @Override
+        public Size measure(UiContext ctx, Constraints c) {
+            return new Size(c.clampWidth(IconSearch.STEP), c.clampHeight(IconSearch.STEP));
+        }
+
+        private void pick() {
+            var field = searched;
+            if (field == null || index >= found.size()) return;
+            String id = found.get(index).id();
+            // The results stay as they are, so the next one can be tried right away.
+            query = id;
+            field.setText(id);
+        }
+
+        /** Not on the press: the press puts the focus here after it was handled. */
+        @Override
+        public void onPointerUp(PointerEvent event) {
+            if (searched != null) focus(searched);
+        }
+
+        @Override
+        public boolean onPointerDown(PointerEvent event) {
+            pick();
+            return true;
+        }
+
+        @Override
+        public boolean onKey(KeyEvent event) {
+            if (event.key() != Key.ENTER && event.key() != Key.SPACE) return false;
+            pick();
+            focus(searched);
+            return true;
+        }
+
+        @Override
+        public void paint(DrawList out, UiContext ctx) {
+            if (index >= found.size()) return;
+            Rect b = bounds();
+            if (isHovered() || isFocused()) {
+                out.strokeRect(b.x(), b.y(), b.width(), b.height(), 1, 0, ctx.theme().color(ThemeTokens.FOCUS_RING));
+            }
+            out.item(found.get(index).id(), b.x() + 1, b.y() + 1, 16);
+        }
     }
 
     // ---- a new entry ----------------------------------------------------------------------------
@@ -429,17 +585,25 @@ public class ListPage extends Component {
 
     @Override
     public String label() {
+        if (cover() != null) return list.title() + ", " + cover().label();
         return list.title() + ", " + (draft != null ? "new" : entry() == null ? "none here" : entry().name())
                 + (message.isEmpty() ? "" : ", " + message);
     }
 
     @Override
     public List<Component> children() {
+        if (cover() != null) {
+            var all = new ArrayList<>(tools());
+            all.add(cover());
+            return all;
+        }
         var all = new ArrayList<Component>(List.of(rows));
         if (addable()) all.add(create);
         for (var control : controls) {
             all.addAll(control.dots());
             all.add(control.main());
+            // Beside their field, so Tab goes from the words to what they found.
+            if (control.main() == iconField()) all.addAll(picks.subList(0, found().size()));
         }
         if (draft != null) {
             all.add(add);
@@ -448,9 +612,11 @@ public class ListPage extends Component {
             if (list.ordered()) {
                 all.add(up);
                 all.add(down);
-            }
+            } else all.addAll(actions());
             all.add(delete);
         }
+        all.addAll(tools());
+        all.add(close);
         return all;
     }
 
@@ -464,11 +630,24 @@ public class ListPage extends Component {
         Rect b = bounds();
         float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
         sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
+        close.place(sheet, sheet.y() + 14, ctx);
+        float tool = sheet.right() - CloseButton.INSET - CloseButton.SIZE - 4;
+        for (Component each : tools().reversed()) {
+            float wide = each instanceof Dropdown ? Math.min(110, tool - sheet.x() - PAD - ctx.measurer().width(list.title(), TextStyle.TITLE) - 8)
+                    : each.measure(ctx, Constraints.UNBOUNDED).width();
+            tool -= wide;
+            each.setBounds(new Rect(tool, sheet.y() + 6, wide, 16), ctx);
+            tool -= 4;
+        }
+        if (cover() != null) cover().setBounds(new Rect(sheet.x() + PAD, sheet.y() + 29, w - 2 * PAD, h - 29 - PAD), ctx);
         float top = sheet.y() + 28, bottom = sheet.bottom() - PAD, right = sheet.right() - PAD;
         float listW = Math.min(LIST_W, Math.round(w * 0.35f));
         float listBottom = addable() ? bottom - BUTTON_H - 5 : bottom;
         rows.setBounds(new Rect(sheet.x() + PAD, top, listW, listBottom - top), ctx);
         create.setBounds(new Rect(sheet.x() + PAD, bottom - BUTTON_H, listW, BUTTON_H), ctx);
+        for (var pick : picks) {
+            pick.setBounds(new Rect(rows.bounds().right() + PAD + 2 + pick.index * IconSearch.STEP, top, IconSearch.STEP, IconSearch.STEP), ctx);
+        }
         float cx = valuesX(ctx), y = top + 30, foot = bottom - BUTTON_H;
         float step = controls.size() < 2 ? STEP : Math.min(STEP, (float) Math.floor((foot - 4 - 16 - y) / (controls.size() - 1)));
         for (int i = 0; i < controls.size(); i++) {
@@ -490,6 +669,11 @@ public class ListPage extends Component {
         float x = rows.bounds().right() + PAD + 2;
         up.setBounds(new Rect(x, foot, 40, BUTTON_H), ctx);
         down.setBounds(new Rect(x + 44, foot, 40, BUTTON_H), ctx);
+        for (Button action : actions()) {
+            float wide = Math.max(40, action.measure(ctx, Constraints.UNBOUNDED).width());
+            action.setBounds(new Rect(x, foot, wide, BUTTON_H), ctx);
+            x += wide + 4;
+        }
     }
 
     private float valuesX(UiContext ctx) {
@@ -500,6 +684,11 @@ public class ListPage extends Component {
 
     @Override
     public boolean onKey(KeyEvent event) {
+        if (cover() != null) {
+            if (event.key() != Key.ESCAPE) return false;
+            uncover();
+            return true;
+        }
         switch (event.key()) {
             case UP, DOWN -> {
                 int by = event.key() == Key.UP ? -1 : 1;
@@ -536,6 +725,10 @@ public class ListPage extends Component {
         Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
                 Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
         out.text(list.title(), sheet.x() + PAD, sheet.y() + 9, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        if (cover() != null) {
+            for (Component child : children()) child.paint(out, ctx);
+            return;
+        }
         Rect box = rows.bounds();
         Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, box.x() - 1, box.y() - 1, box.width() + 2, box.height() + 2,
                 Surfaces.round(theme, 2), theme.color(ThemeTokens.SURFACE_SUNKEN));
@@ -558,6 +751,12 @@ public class ListPage extends Component {
                 text(out, ctx, line.substring(0, cut), x, box.y() + 1, width, TextStyle.CAPTION, color);
                 line = line.substring(cut + 1);
             }
+        } else if (!found().isEmpty() && !refused) {
+            // The results stand where the name does while an icon is looked for.
+            line = "";
+            String name = picks.stream().filter(pick -> pick.index < found.size() && (pick.isHovered() || pick.isFocused()))
+                    .map(Pick::label).findFirst().orElse("Click one to use it");
+            text(out, ctx, name, x, box.y() + 19, width, TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
         } else {
             text(out, ctx, draft != null ? "New" : entry.name(), x, box.y(), width, TextStyle.MEDIUM, ThemeTokens.TEXT);
         }

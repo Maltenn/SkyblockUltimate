@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.bench;
 
 import com.sun.management.ThreadMXBean;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -53,8 +54,13 @@ public final class Bench {
     private static final int FRAMES_PER_TICK = 3;
     private static final int MOBS = 60;
     private static final int OWNERS = 8;
+    private static final int LINES = 20;
     private static final int MEMORY_ROUNDS = 8;
+    private static final int IDLE_BYTES = 2_000;
     private static CostMeter meter;
+    private static Pace pace;
+    private static final int PACE_EVERY = 1_000;
+    private static long measured;
     /** Changes every made-up mob and player, so a round never sees the ones before it again. */
     private static int strangers;
     private static final ThreadMXBean THREAD = (ThreadMXBean) ManagementFactory.getThreadMXBean();
@@ -146,7 +152,12 @@ public final class Bench {
         shares.print();
         Shares scenes = scenes(folder.resolve("scenes"), 2);
         scenes.print();
-        Stream.of(shares, scenes).flatMap(some -> Budget.over(some).stream())
+        Shares tour = tour(folder.resolve("tour"), 1);
+        tour.print();
+        unseen(List.of(shares, scenes, tour));
+        Shares warps = Warps.shares(folder.resolve("warps"), 3);
+        Warps.print(warps);
+        Stream.of(shares, scenes, tour, warps).flatMap(some -> Budget.over(some).stream())
                 .forEach(over -> System.out.println("OVER BUDGET " + over));
         memory(recordings, folder.resolve("memory"));
         System.out.printf(Locale.ROOT, "%n%-18s %8s %10s %10s %10s%n", "work", "count", "mean us", "worst us", "bytes");
@@ -154,15 +165,41 @@ public final class Bench {
                 cost.count / MEASURED, cost.nanos / 1e3 / cost.count, cost.worst / 1e3, cost.bytes / cost.count));
     }
 
-    /** Who each kind of work was for: how often it happened, and what every owner took of it. */
-    record Shares(Map<String, Long> counts, Map<String, List<CostMeter.Cost>> owners) {
+    /**
+     * Who each kind of work was for: how often it happened, and what every owner took of it.
+     *
+     * @param slowness how many times slower than normal the machine was then ({@link Pace})
+     */
+    record Shares(Map<String, Long> counts, Map<String, List<CostMeter.Cost>> owners, double slowness) {
+        Shares(Map<String, Long> counts, Map<String, List<CostMeter.Cost>> owners) {
+            this(counts, owners, 1);
+        }
+
         private void print() {
             System.out.printf("%n%-18s %-38s %9s %9s%n", "work", "costliest", "mean us", "bytes");
-            owners.forEach((work, list) -> list.stream()
+            owners.forEach((work, list) -> (work.startsWith(TourScenes.LINE) ? Stream.<CostMeter.Cost>empty() : list.stream())
                     .sorted(Comparator.comparingLong((CostMeter.Cost c) -> -c.bytes() / 4 - c.nanos())).limit(OWNERS)
                     .forEach(cost -> System.out.printf(Locale.ROOT, "%-18s %-38s %9.2f %9d%n", work, cost.owner(),
                             cost.nanos() / 1e3 / counts.get(work), cost.bytes() / counts.get(work))));
+            // Nearly two thousand lines of chat: the costliest are enough.
+            owners.entrySet().stream().filter(line -> line.getKey().startsWith(TourScenes.LINE))
+                    .flatMap(line -> line.getValue().stream().filter(cost -> !cost.owner().equals(ReplayHarness.BACKGROUND))
+                            .map(cost -> Map.entry(line.getKey(), cost)))
+                    .sorted(Comparator.comparingLong(entry -> -entry.getValue().bytes())).limit(LINES)
+                    .forEach(entry -> System.out.printf(Locale.ROOT, "%-38s %9.2f %9d  %s%n", entry.getValue().owner(),
+                            entry.getValue().nanos() / 1e3, entry.getValue().bytes(), entry.getKey()));
         }
+    }
+
+    /** The features that nothing above made do more than a few checks: their cost is not known, and no budget holds for them. */
+    private static void unseen(List<Shares> all) {
+        Map<String, Long> bytes = new TreeMap<>();
+        modules().forEach(module -> module.features().forEach(feature -> bytes.put(feature.id().toString(), 0L)));
+        all.forEach(shares -> shares.owners().values().forEach(costs -> costs.forEach(cost ->
+                bytes.computeIfPresent(cost.owner().toString(), (id, sum) -> sum + cost.bytes()))));
+        List<String> idle = bytes.entrySet().stream().filter(e -> e.getValue() < IDLE_BYTES).map(Map.Entry::getKey).toList();
+        System.out.printf(Locale.ROOT, "%nFeatures that did next to nothing: %d of %d%n%s%n", idle.size(), bytes.size(),
+                String.join(" ", idle));
     }
 
     /**
@@ -188,6 +225,19 @@ public final class Bench {
 
     /** {@link #shares(List, Path, int)} for the made-up {@link Scenes}, with {@code extra} modules beside the mod's own. */
     static Shares scenes(Path folder, int warmup, ModuleDescriptor... extra) {
+        return played(folder, warmup, Scenes::play, extra);
+    }
+
+    /** The same for {@link GuideScenes} and {@link TourScenes}. */
+    static Shares tour(Path folder, int warmup, ModuleDescriptor... extra) {
+        return played(folder, warmup, Scenes::tour, extra);
+    }
+
+    private interface Play {
+        void in(ReplayHarness game, long[] millis, Painter painter, Map<String, Cost> table);
+    }
+
+    private static Shares played(Path folder, int warmup, Play play, ModuleDescriptor... extra) {
         List<ModuleDescriptor> modules = new ArrayList<>(modules());
         modules.addAll(List.of(extra));
         List<Shares> rounds = new ArrayList<>();
@@ -195,39 +245,57 @@ public final class Bench {
             long[] millis = {START};
             ReplayHarness game = ReplayHarness.withServices(folder.resolve("run-" + i),
                     () -> Instant.ofEpochMilli(millis[0]), f -> true, modules.toArray(ModuleDescriptor[]::new));
-            rounds.add(round((painter, table) -> Scenes.play(game, millis, painter, table)));
-            if (!game.errors().isEmpty()) {
-                throw new IllegalStateException("A scene failed: " + game.errors().getFirst());
+            rounds.add(round((painter, table) -> play.in(game, millis, painter, table)));
+            // There is no game to play a sound here.
+            var errors = game.errors().stream().filter(error -> !error.startsWith("problem: Sound unavailable")).toList();
+            if (!errors.isEmpty()) {
+                throw new IllegalStateException("A scene failed: " + errors);
             }
         }
         return fastest(rounds);
     }
 
-    private static Shares round(BiConsumer<Painter, Map<String, Cost>> play) {
+    static Shares round(BiConsumer<Painter, Map<String, Cost>> play) {
         Map<String, Cost> table = new TreeMap<>();
+        pace = new Pace();
         meter = CostMeter.start();
         try {
             play.accept(new Counter(), table);
+            pace.sample();
             Map<String, Long> counts = new TreeMap<>();
             Map<String, List<CostMeter.Cost>> owners = new TreeMap<>();
             table.forEach((work, cost) -> {
                 counts.put(work, cost.count);
-                owners.put(work, work.endsWith(", panel") ? together(meter.costs(work)) : meter.costs(work));
+                owners.put(work, work.endsWith(", panel") ? together(AreaScenes.PANELS, meter.costs(work))
+                        : work.equals("diana held item") ? together(Scenes.HELD, meter.costs(work)) : meter.costs(work));
             });
-            return new Shares(counts, owners);
+            return new Shares(counts, owners, pace.slowness());
         } finally {
             CostMeter.stop();
             meter = null;
+            pace = null;
         }
     }
 
-    /** {@link AreaScenes#PANELS} is what all panels take, layout included. The features stay in the list. */
-    private static List<CostMeter.Cost> together(List<CostMeter.Cost> costs) {
+    /**
+     * {@code all} is what everyone takes together: for {@link AreaScenes#PANELS} all panels, layout included, for
+     * {@link Scenes#HELD} all who read the item in the hand. The features stay in the list.
+     */
+    private static List<CostMeter.Cost> together(Id all, List<CostMeter.Cost> costs) {
         List<CostMeter.Cost> out = new ArrayList<>(costs);
-        out.removeIf(cost -> cost.owner().equals(AreaScenes.PANELS));
-        out.addFirst(new CostMeter.Cost(AreaScenes.PANELS, costs.stream().mapToLong(CostMeter.Cost::calls).sum(),
+        out.removeIf(cost -> cost.owner().equals(all));
+        out.addFirst(new CostMeter.Cost(all, costs.stream().mapToLong(CostMeter.Cost::calls).sum(),
                 costs.stream().mapToLong(CostMeter.Cost::nanos).sum(), costs.stream().mapToLong(CostMeter.Cost::bytes).sum()));
         return out;
+    }
+
+    /**
+     * Looks twice when somebody was over budget, and keeps the faster time of each. One pause of the machine or a compiler
+     * that comes late makes few calls look slow, seldom the same ones twice; the bytes are those of the second look.
+     */
+    static Shares lookedAt(java.util.function.IntFunction<Shares> look) {
+        Shares first = look.apply(0);
+        return Budget.over(first).isEmpty() ? first : fastest(List.of(first, look.apply(1)));
     }
 
     /** The last round, with every owner's shortest time of all rounds. */
@@ -239,14 +307,15 @@ public final class Bench {
                     .filter(other -> other.owner().equals(cost.owner())).mapToLong(CostMeter.Cost::nanos).min().orElseThrow();
             return new CostMeter.Cost(cost.owner(), cost.calls(), nanos, cost.bytes());
         }).toList()));
-        return new Shares(last.counts(), owners);
+        return new Shares(last.counts(), owners, rounds.stream().mapToDouble(Shares::slowness).min().orElse(1));
     }
 
     /** Plays the same hours over and over in one game, each time with new mobs and players: what is kept must level off. */
     private static void memory(List<Recording> recordings, Path folder) {
         ReplayHarness harness = harness(folder, 0);
         Counter painter = new Counter();
-        StringBuilder line = new StringBuilder("Memory kept after each round, MB:");
+        StringBuilder line = new StringBuilder("Memory kept after each round, MB (the recordings and games before"
+                + " this one are most of it, `:bench:longSession` has the mod alone):");
         for (int round = 1; round <= MEMORY_ROUNDS; round++) {
             strangers = round;
             for (Recording recording : recordings) {
@@ -383,6 +452,9 @@ public final class Bench {
         cost.nanos += nanos;
         cost.worst = Math.max(cost.worst, nanos);
         cost.count++;
+        if (pace != null && ++measured % PACE_EVERY == 0) {
+            pace.sample();
+        }
     }
 
     static final class Cost {

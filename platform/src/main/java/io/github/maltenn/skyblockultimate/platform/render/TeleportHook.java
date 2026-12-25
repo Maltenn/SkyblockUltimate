@@ -66,7 +66,7 @@ public final class TeleportHook {
     private static boolean eligible(Minecraft client) {
         var player = client.player;
         return player != null && client.level == player.level() && player == client.getCameraEntity()
-                && client.options.getCameraType().isFirstPerson() && player.isAlive() && !player.isPassenger()
+                && player.isAlive() && !player.isPassenger()
                 && !player.isSleeping() && !player.isSpectator() && skyblock.getAsBoolean();
     }
 
@@ -135,7 +135,7 @@ public final class TeleportHook {
         try {
             var client = Minecraft.getInstance();
             var camera = client.gameRenderer.mainCamera();
-            if (!valid(client) || camera.isDetached() || camera.getCapturedFrustum() != null
+            if (!valid(client) || camera.getCapturedFrustum() != null
                     || camera.isPanoramicMode() || camera.entity() != owner) {
                 reset();
                 return;

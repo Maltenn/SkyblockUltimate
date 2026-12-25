@@ -28,6 +28,7 @@ import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -205,16 +206,23 @@ public final class Packmaster implements Feature {
     }
 
     private void draw(Optional<PackFight.Chief> target) {
-        if (target.isEmpty() || !settings.get(MARK)) {
+        boolean mark = settings.get(MARK);
+        boolean line = settings.get(BossHighlight.LINE);
+        if (target.isEmpty() || !mark && !line) {
             shapes.set(List.of());
             return;
         }
         int color = ColorCode.of(settings.get(COLOR), COLOR);
         var box = target.get().box().grow(.2);
         // Only where the wolf itself can be seen.
-        shapes.set(List.of(new Shape.Outline(box, color, false, false),
-                new Shape.Label(target.get().position().add(0, box.max().y() - box.min().y() + .4, 0), "Possessed",
-                        color, false, false)));
+        var marks = new ArrayList<Shape>(3);
+        if (mark) {
+            marks.add(new Shape.Outline(box, color, false, false));
+            marks.add(new Shape.Label(target.get().position().add(0, box.max().y() - box.min().y() + .4, 0),
+                    "Possessed", color, false, false));
+        }
+        if (line) marks.add(new Shape.Lead(box.center(), color));
+        shapes.set(marks);
     }
 
     static void rows(List<Element> rows, ValueReader values) {

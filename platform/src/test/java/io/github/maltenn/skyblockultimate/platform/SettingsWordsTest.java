@@ -56,7 +56,7 @@ class SettingsWordsTest {
     /** Not switches: what these features remember between sessions. */
     private static final Set<String> STORED = Set.of("everyday.cooldowns.learned", "everyday.profile.sheets",
             "everyday.tab_widgets.seen", "everyday.tab_widgets.retired", "everyday.tab_widgets.lines",
-            "everyday.weather.learned", "foraging.critters.spots_data", "foraging.safari.spots_data", "world.tia_relays.learned", "items.fame.state", "items.shop_upgrades.claimed", "combat.rescue.learned", "combat.rescue.profiles", "combat.trevor.zones",
+            "everyday.weather.learned", "foraging.critters.spots_data", "foraging.safari.spots_data", "world.tia_relays.learned", "items.fame.state", "items.shop_upgrades.accounts", "combat.rescue.learned", "combat.rescue.profiles", "combat.trevor.zones",
             "world.areas.learned", "world.enigma_souls.learned", "world.mirror_routes.learned",
             "world.rift_berberis.learned", "world.rift_dance.learned", "world.rift_effigies.learned",
             "world.rift_kloon.done", "world.rift_kloon.learned", "world.rift_timite.learned",
@@ -176,7 +176,9 @@ class SettingsWordsTest {
     }
 
     /** Lists of "name=color", not one color. */
-    private static final Set<String> COLOR_LISTS = Set.of("combat.mob_types.colors", "foraging.critters.color");
+    private static final Set<String> COLOR_LISTS = Set.of("combat.mob_types.colors", "foraging.critters.color",
+            // Island names.
+            "performance.sky.color_islands");
 
     /** A limit that only fires a rule trigger shows nothing itself, so its words must not promise an alert. */
     @Test
@@ -320,6 +322,13 @@ class SettingsWordsTest {
         }
         assertTrue(asked > 0);
         none(problems);
+    }
+
+    /** A common word lists its good matches, not every setting whose line mentions it. */
+    @Test
+    void aCommonWordGivesNoEndlessList() {
+        int rows = CATALOG.rows("waypoint").size();
+        assertTrue(rows > 5 && rows < 70, "waypoint lists " + rows);
     }
 
     private static void none(List<String> problems) {

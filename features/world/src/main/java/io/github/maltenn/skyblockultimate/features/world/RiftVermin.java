@@ -23,7 +23,6 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -59,7 +58,7 @@ public final class RiftVermin implements Feature {
     /** Session counts and the recent rate go on at the next visit. */
     private static final AcrossWarps<VerminBook> BOOKS = new AcrossWarps<>(VerminBook::new);
     private record Count(long lifetime, long session) {}
-    private record View(List<Count> counts, long bin, long goal, long left, String recent, boolean sync) {}
+    private record View(List<Count> counts, long bin, long goal, long left, long minutes, String recent, boolean sync) {}
     private static final ValueKey<View> VIEW = ValueKey.of("world.vermin_card", View.class);
 
     private FeatureContext context;
@@ -110,6 +109,10 @@ public final class RiftVermin implements Feature {
         context.own(values.observe(SkyblockValues.AREA, ignored -> refresh()));
         for (var setting : List.of(HUD, EVERYWHERE, GOAL, MINUTES))
             context.own(settings.onChange(setting, ignored -> refresh()));
+    }
+
+    private boolean inside() {
+        return values.get(SkyblockValues.AREA).filter(a -> VerminPatterns.AREA.compiled().matcher(a).matches()).isPresent();
     }
 
     private void start(boolean waiting) {
@@ -217,16 +220,15 @@ public final class RiftVermin implements Feature {
         var recent = book.recent(now, minutes);
         if (recent.perHour() > 0) rate.set(recent.perHour());
         else rate.clear();
-        String area = values.get(SkyblockValues.AREA).orElse("");
         boolean visible = settings.get(HUD) && (holding || recent.kills() > 0
-                || settings.get(EVERYWHERE) || VerminPatterns.AREA.compiled().matcher(area).matches());
+                || settings.get(EVERYWHERE) || inside());
         if (visible) {
             List<Count> counts = new ArrayList<>();
             for (Kind kind : Kind.values()) counts.add(new Count(book.lifetime(kind), book.session(kind)));
-            String progress = recent.kills() + " kills in " + minutes + " min"
-                    + (recent.perHour() == 0 ? "" : " · " + recent.perHour() + " kills/h");
+            String progress = recent.kills() == 0 ? ""
+                    : recent.kills() + Ui.perHour(recent.perHour(), Long.toString(recent.perHour()));
             view.set(new View(List.copyOf(counts), book.binRead() ? book.binTotal() : -1, book.goal(),
-                    book.leftTotal(), progress, !seen && tracker.label("bin_seen").isEmpty()));
+                    book.leftTotal(), minutes, progress, !seen && tracker.label("bin_seen").isEmpty()));
         } else view.clear();
         if (visible && recent.kills() > 0 && timer == null) timer = context.scheduler().every(20, this::refresh);
         if ((!visible || recent.kills() == 0) && timer != null) {
@@ -247,7 +249,7 @@ public final class RiftVermin implements Feature {
             widget = context.service(Hud.class).add(HudWidget.builder("world.rift_vermin").takesTurns("world.rift_effigies", 35).name("Vermin")
                     .show(Show.WHEN_ACTIVE).activity(VIEW).happening(r -> r.get(VIEW).isPresent())
                     .preview(VIEW, new View(List.of(new Count(27, 4), new Count(8, 1), new Count(19, 2)), 12, 100, 46,
-                            "7 kills in 10 min · 42 kills/h", false))
+                            10, "7 · 42/h", false))
                     .content(r -> r.get(VIEW).map(RiftVermin::card).orElse(Element.EMPTY)).build());
         }
     }
@@ -257,15 +259,14 @@ public final class RiftVermin implements Feature {
         List<Element> rows = new ArrayList<>();
         for (Kind kind : Kind.values()) {
             Count count = view.counts.get(kind.ordinal());
-            rows.add(Ui.row(kind.display, Span.of(Long.toString(count.lifetime), tone.text()),
-                    Span.of(" · +" + count.session + " this session", Tone.INFO.text())));
+            rows.add(Ui.row(kind.display, count.lifetime + (count.session > 0 ? " · +" + count.session + " this session" : "")));
         }
-        if (view.bin >= 0) rows.add(Ui.row("In the bin", Long.toString(view.bin), tone));
+        if (view.bin >= 0) rows.add(Ui.row("In the bin", Long.toString(view.bin)));
         if (view.goal > 0) {
-            rows.add(Ui.row("Left to goal", Long.toString(view.left), tone));
+            rows.add(Ui.row("Left to goal", Long.toString(view.left)));
             rows.add(Ui.meter(1 - (float) view.left / view.goal, tone));
         }
-        rows.add(Ui.hint("Recent · " + view.recent));
+        if (!view.recent.isEmpty()) rows.add(Ui.row("Last " + view.minutes + " min", view.recent));
         if (view.sync) rows.add(Ui.hint("Open the Vermin Bin to read it"));
         return Ui.card(Ui.header("Vermin"), rows);
     }

@@ -21,7 +21,9 @@ public final class PackPolicy {
             "sbu.",
             "everyday.streamer_mode.", "combat.player_tags.", "chat.history.", "everyday.profile.",
             // A friend's setup never takes the guard off this player's items.
-            "items.protection.", "items.protect_use.", "items.slot_lock.", "items.quick_craft.", "foraging.huntrap_guard.",
+            "items.protection.", "items.protect_use.", "items.slot_lock.", "items.dungeon_salvage.", "items.quick_craft.",
+            "items.sack_guard.", "foraging.huntrap_guard.",
+            "garden.contest_cape.",
             "everyday.chat_confirm.",
             // Goes as its own part, with the look the player had kept.
             "appearance.",
@@ -43,6 +45,12 @@ public final class PackPolicy {
         // The player's own words stay home. A colour is the one text that says nothing about them.
         return setting.kind() != Setting.Kind.TEXT || last.contains("color") && !last.endsWith("colors")
                 && setting.defaultValue() instanceof String text && COLOR.matcher(text).matches();
+    }
+
+    /** Whether this is what stops a wrong click in its feature. Turning the feature off takes that away too. */
+    static boolean guards(Setting<?> setting) {
+        String id = setting.id().value();
+        return setting.kind() == Setting.Kind.TOGGLE && id.substring(id.lastIndexOf('.') + 1).matches("(.*_)?guard|guard_.*");
     }
 
     /** Whether this value may be stored. A colour setting takes nothing but a colour. */

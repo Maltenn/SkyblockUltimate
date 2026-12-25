@@ -165,7 +165,7 @@ class WormholesTest {
         hand.set(ROD);
         spot(12);
         var limits = game.services().renderLimits();
-        var clutter = limits.apply(ClutterLimits.from(false, false, true, 6, "minecraft:splash", false, 0, ""));
+        var clutter = limits.apply(ClutterLimits.from(false, false, false, true, 6, "minecraft:splash", false, 0, ""));
         var rules = new RenderLimits.ParticleRules(Map.of("minecraft:portal", 0), Set.of(), 0, 0,
                 RenderLimits.BlockBursts.KEEP, false);
         var general = limits.apply(new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100,
@@ -413,5 +413,29 @@ class WormholesTest {
 
     private void at(Vec3 feet) {
         game.accept(new Facts.Entities("Me", feet.x(), feet.y(), feet.z(), List.of()));
+    }
+
+    private SeenEntity arrow(double x, double z) {
+        return new SeenEntity(70, SeenEntity.ARROW, "text", 0, 65, 0, 0, 0, null, null, x, z);
+    }
+
+    @Test
+    void frogglesArrowLeadsToTheOpenWormholeItPointsAt() {
+        var distance = ValueKey.of("fishing.wormhole_froggles_distance", Long.class);
+        hand.set(ROD);
+        spot(30);
+        scan(arrow(0, 1));
+        long shapes = shapes().size();
+        scan(arrow(1, 0));
+        assertEquals(30L, values.get(distance).orElseThrow());
+        assertEquals(shapes + 2, shapes().size());
+        game.kernel().settings().set(FROGGLES, false);
+        scan(arrow(1, 0));
+        assertTrue(values.get(distance).isEmpty());
+        game.kernel().settings().set(FROGGLES, true);
+        scan(arrow(1, 0));
+        assertTrue(values.get(distance).isPresent());
+        warp("lotus_atoll", 1);
+        assertTrue(values.get(distance).isEmpty());
     }
 }

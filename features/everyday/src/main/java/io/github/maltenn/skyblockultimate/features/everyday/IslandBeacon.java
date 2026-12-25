@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -17,7 +19,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -32,6 +33,7 @@ import java.time.InstantSource;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 @RegisterFeature(id = "everyday.beacon")
@@ -58,10 +60,13 @@ public final class IslandBeacon implements Feature {
     private static final ValueKey<Boolean> SHOW = ValueKey.of(ID + "_show", Boolean.class);
     private static final ValueKey<Boolean> INCLUDE_STAT = ValueKey.of(ID + "_include_stat", Boolean.class);
 
+    private static final Optional<SlotDecoration> CHOSEN = Optional.of(SlotDecoration.highlight(0x6055FF55));
     private static final AcrossWarps<Set<String>> JOINED = new AcrossWarps<>(HashSet::new);
     private final Map<String, BeaconClock> profiles = new HashMap<>();
     private BeaconClock beacon = new BeaconClock();
     private String profile;
+    /** The open list of beacon effects. */
+    private Menu choosing;
     private boolean joinReminder;
     private InstantSource clock;
     private Tracker tracker;
@@ -112,8 +117,14 @@ public final class IslandBeacon implements Feature {
             else publish(clock.millis());
         }));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
-        context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
+        context.on(MenuChanged.class, event -> {
+            choosing = event.menu().filter(BeaconPatterns::choosing).orElse(null);
+            event.menu().ifPresent(this::menu);
+        });
+        choosing = sky.menu().filter(BeaconPatterns::choosing).orElse(null);
         sky.menu().ifPresent(this::menu);
+        context.own(context.service(SlotOverlays.class).addMenuSlots(context.featureId(), (item, menu) ->
+                choosing != null && menu.equals(choosing) && BeaconPatterns.active(item) ? CHOSEN : Optional.empty()));
         context.scheduler().every(20, this::update);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Beacon")
                 .placement(Placement.below(Id.of("everyday.time_tower"), 4)).rows(1).content(IslandBeacon::content)
@@ -254,7 +265,7 @@ public final class IslandBeacon implements Feature {
             case "empty" -> Ui.card(Ui.row("Beacon", "Empty", Tone.DANGER));
             case "low" -> Ui.card(Ui.row("Beacon", time + " left", Tone.WARNING));
             case "active" -> Ui.card(Ui.row("Beacon", time + " left" + (values.get(INCLUDE_STAT).orElse(true)
-                    ? values.get(STAT).map(text -> " · " + text).orElse("") : ""), Tone.NEUTRAL));
+                    ? values.get(STAT).map(text -> " · " + text.replaceAll("[\\p{So}\\p{Co}] ?", "")).orElse("") : ""), Tone.NEUTRAL));
             default -> Element.EMPTY;
         };
     }

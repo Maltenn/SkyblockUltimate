@@ -77,7 +77,7 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
     }
 
     private void aliases() {
-        expect("alias add " + NAME + " warp garden", "/" + NAME + " → /warp garden");
+        expect("alias add " + NAME + " warp garden", "/" + NAME + " runs /warp garden");
         check.accept("the alias is saved", setting(WarpAlias.CUSTOM).equals(NAME + " warp garden"));
         expect("alias", "Yours: /" + NAME);
         expect("alias off " + NAME, "off");
@@ -235,7 +235,8 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         expect("waypoint remove " + NAME, "Removed " + NAME);
         at(new Facts.Location("gametest", "BEDWARS", null, null, null));
         expect("waypoint add " + NAME, "Join SkyBlock first");
-        expect("waypoint edit", "Join SkyBlock first");
+        // Off SkyBlock it shows what is saved, if anything is.
+        if (client(() -> mod.services().waypoints().islands().isEmpty())) expect("waypoint edit", "Join SkyBlock first");
         at(garden);
         check.accept("nothing was added off SkyBlock", client(() -> mod.services().waypoints().on("garden").size() == before));
     }

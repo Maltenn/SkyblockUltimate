@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -12,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
@@ -33,6 +35,7 @@ import java.util.Optional;
 public final class ToolLevel implements Feature {
     public static final Setting<Boolean> ALERT = Setting.toggle("garden.tool_level.alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle("garden.tool_level.sound", false);
+    public static final Setting<Boolean> CHAT = Setting.toggle("garden.tool_level.chat", true);
     public static final ValueKey<Long> LEVEL = ValueKey.of("garden.tool_level", Long.class);
     public static final ValueKey<Long> XP = ValueKey.of("garden.tool_xp", Long.class);
     public static final ValueKey<Long> NEEDED = ValueKey.of("garden.tool_xp_needed", Long.class);
@@ -89,6 +92,8 @@ public final class ToolLevel implements Feature {
         context.own(values.observe(SkyblockValues.HELD_ITEM, this::held));
         context.own(values.observe(SkyblockValues.PROFILE_ID, this::profile));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), ToolLevelPatterns.CAPSULE, this::capsule));
+        context.own(context.service(ChatFilter.class).add(context.featureId(), this::label));
+        context.own(context.service(ModCommands.class).add(context.featureId(), "capsules", this::correct));
         context.scheduler().every(20, () -> {
             if (tool == null) return;
             announce();
@@ -157,6 +162,30 @@ public final class ToolLevel implements Feature {
             publish(true);
         }
         triggers.fire(CAPSULE, Map.of("tool", name, "count", count(from)));
+    }
+
+    /** The tool's level behind its name in the capsule line. */
+    private ChatFilter.Decision label(String line) {
+        if (!line.contains(ToolLevelPatterns.CAPSULE.anchor().orElseThrow()) || !settings.get(CHAT)) {
+            return ChatFilter.Decision.KEEP;
+        }
+        var match = ToolLevelPatterns.CAPSULE.compiled().matcher(line);
+        if (!match.matches()) return ChatFilter.Decision.KEEP;
+        String name = match.group("tool");
+        var from = named(tool, name) ? tool : named(previous, name) ? previous : null;
+        return from == null ? ChatFilter.Decision.KEEP : ChatFilter.Decision.insert(List.of(new ChatFilter.Insert(
+                match.end("tool"), List.of(new ChatFilter.Span(" (level " + from.level() + ")", 0xAAAAAA, false)),
+                Optional.empty())));
+    }
+
+    /** Capsules dropped before the mod counted: {@code /sbu capsules 40} with the tool in hand. */
+    private String correct(String input) {
+        if (tool == null || tool.uuid().isEmpty()) throw new IllegalArgumentException("Hold the farming tool first");
+        if (!input.matches("\\d{1,6}")) throw new IllegalArgumentException("Type how many it dropped, like /sbu capsules 40");
+        tracker.replace(counter(tool), Long.parseLong(input));
+        dropped = count(tool);
+        publish(true);
+        return tool.name() + " has dropped " + dropped;
     }
 
     private static boolean named(ToolReading tool, String name) {

@@ -151,6 +151,22 @@ class SlayerMinibossesTest {
     }
 
     @Test
+    void packmasterSoulQuestKnowsItsTwoMinibosses() {
+        quest("Sven Packmaster III");
+        spawn("Primal Soul");
+        read("Primal Soul", 3);
+        assertTrue(boxes().isEmpty());
+        quest("Packmaster Soul V");
+        for (String name : List.of("Follower Soul", "Primal Soul")) {
+            spawn(name);
+            read(name, name.length());
+            assertEquals(1, boxes().size(), name);
+            assertEquals(name, values.get(SlayerMinibosses.NEAREST).orElseThrow());
+        }
+        assertEquals(2, spawns.size());
+    }
+
+    @Test
     void lateChatClaimsOnlyNearestRecentBodyAndTimesDeathFromFirstRead() {
         quest(QUEST);
         read(MINI, 7, 3);
@@ -260,5 +276,18 @@ class SlayerMinibossesTest {
         read(MINI, 4, 5, 6);
         assertEquals(List.of("sound PING", "title " + MINI), harness.alerts());
         assertEquals(2, spawns.size());
+    }
+
+    @Test
+    void lineLeadsToYourMinibossWhenAsked() {
+        settings.set(SlayerMinibosses.LINE, true);
+        quest(QUEST);
+        spawn(MINI);
+        read(MINI, 3);
+        assertEquals(1, harness.services().worldShapes().shapes().stream()
+                .filter(Shape.Lead.class::isInstance).count());
+        settings.set(SlayerMinibosses.LINE, false);
+        read(MINI, 3);
+        assertEquals(1, boxes().size());
     }
 }

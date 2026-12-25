@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
@@ -7,6 +8,9 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
+import java.util.function.IntSupplier;
+import java.util.function.IntUnaryOperator;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -34,7 +38,10 @@ public final class ChatBacking {
     private static boolean textHookSeen;
     private static boolean textStarted;
     private static GuiGraphicsExtractor graphics;
-    private static int[] widths = new int[0];
+    private static IntSupplier lineCount = () -> 0;
+    private static IntUnaryOperator lineWidth = i -> 0;
+    /** Lines the chat shows, or -1 until one is drawn: a chat that has faded away is not measured. */
+    private static int lines = -1;
     private static int chatBottom;
     private static int entryHeight = 9;
     private static int top;
@@ -50,21 +57,26 @@ public final class ChatBacking {
     private static boolean sheetDrawn;
     private static float backgroundOpacity = 0.5f;
     private static long chips;
+    /** The closed chat's lines as last drawn, in GUI pixels, and when. */
+    private static Rect shown;
+    private static long linesAt;
 
     private ChatBacking() {
     }
 
     /**
-     * The chat starts drawing: {@code lineWidths[i]} is the text width of the line drawn at index
-     * {@code i} from the bottom, and the geometry is the game's ({@code chatBottom} and the height
+     * The chat starts drawing: {@code widthOf} gives the text width of the line drawn at an index
+     * from the bottom, below {@code count}; both are asked only for lines that draw. And the geometry is the game's ({@code chatBottom} and the height
      * of one entry, in the chat's own scaled coordinates).
      */
-    public static void begin(int[] lineWidths, int bottomOfChat, int heightOfEntry, float opacity) {
+    public static void begin(IntSupplier count, IntUnaryOperator widthOf, int bottomOfChat, int heightOfEntry, float opacity) {
         collecting = textHookSeen && VanillaStyle.on(VanillaStyle.Area.CHAT);
         backgroundOpacity = opacity;
         textStarted = false;
         graphics = null;
-        widths = lineWidths;
+        lineCount = count;
+        lineWidth = widthOf;
+        lines = -1;
         chatBottom = bottomOfChat;
         entryHeight = Math.max(1, heightOfEntry);
         top = Integer.MAX_VALUE;
@@ -92,8 +104,9 @@ public final class ChatBacking {
         bottom = Math.max(bottom, lineBottom);
         alpha = Math.max(alpha, color >>> 24);
         int index = (chatBottom - lineBottom) / entryHeight;
-        if ((chatBottom - lineBottom) % entryHeight == 0 && index >= 0 && index < widths.length) {
-            width = Math.max(width, widths[index]);
+        if (lines < 0) lines = lineCount.getAsInt();
+        if ((chatBottom - lineBottom) % entryHeight == 0 && index >= 0 && index < lines) {
+            width = Math.max(width, lineWidth.applyAsInt(index));
         } else {
             width = Math.max(width, Math.abs(x1 - x0) - 8); // the queue line or a restricted prompt
         }
@@ -156,6 +169,11 @@ public final class ChatBacking {
         sheetDrawn = false;
     }
 
+    /** Where the closed chat's lines are now, in GUI pixels, or null while none show. */
+    static Rect lines() {
+        return System.nanoTime() - linesAt < 100_000_000L ? shown : null;
+    }
+
     /** Merge chips drawn since the game started, for the game test. */
     public static long chips() {
         return chips;
@@ -164,7 +182,6 @@ public final class ChatBacking {
     private static void drawChip(int textTop, float opacity, FormattedCharSequence message) {
         int[] start = {-1};
         int[] at = {0};
-        StringBuilder before = new StringBuilder();
         message.accept((index, style, codepoint) -> {
             if (start[0] < 0 && style.getColor() != null && style.getColor().getValue() == ChatStyle.CHIP_RGB
                     && !Character.isWhitespace(codepoint)) {
@@ -213,6 +230,11 @@ public final class ChatBacking {
         if (graphics == null || alpha == 0 || bottom <= top) {
             return;
         }
+        float scale = ChatStyle.scale();
+        // Text starts 4 in; the chat may stand higher, over the health bar or the dialogue box.
+        shown = new Rect(0, (top - PAD_Y) * scale - NpcDialogueHost.closedChatLift(graphics.guiWidth()),
+                (width + PAD_RIGHT + 4) * scale, (bottom - top + 2 * PAD_Y) * scale);
+        linesAt = System.nanoTime();
         if (!ChatStyle.backed()) {
             VanillaStyle.drawn(VanillaStyle.Area.CHAT); // the lines carry their edge alone
             return;

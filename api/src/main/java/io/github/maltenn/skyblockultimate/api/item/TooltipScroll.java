@@ -18,11 +18,15 @@ public interface TooltipScroll {
      * Closing it restores the previous rules, or turns scrolling off if none remain. */
     Subscription allow(Rules rules);
 
-    /** Wheel step in GUI pixels per notch and whether to handle the wheel in chat. */
+    /** Wheel step in GUI pixels per notch, whether to handle the wheel in chat and whether to turn its direction around. */
     @Experimental
-    record Rules(int step, boolean inChat) {
+    record Rules(int step, boolean inChat, boolean reversed) {
         public Rules {
             step = Math.clamp(step, 5, 60);
+        }
+
+        public Rules(int step, boolean inChat) {
+            this(step, inChat, false);
         }
     }
 }

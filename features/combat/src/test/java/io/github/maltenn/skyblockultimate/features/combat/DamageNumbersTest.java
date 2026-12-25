@@ -108,9 +108,9 @@ class DamageNumbersTest {
         assertEquals(Ui.hint("Hit a mob to see your damage"), content(values));
         profile(6);
         read(1, "✧1000✧", "✧1000✧", "✧1000✧", "1000", "2000");
-        assertEquals(Ui.card(Ui.header("Damage/s", Ui.value("1.2k", Tone.INFO)), List.of(
-                Ui.row("Crit hits", "60%", Tone.WARNING), Ui.row("Biggest hit", "2k", Tone.NEUTRAL),
-                Ui.row("Best hit ever", "2k", Tone.SUCCESS))), content(values));
+        assertEquals(Ui.card(Ui.header("Damage/s", Ui.value("1.2k")), List.of(
+                Ui.row("Crit hits", "60%"), Ui.row("Biggest hit", "2k", Tone.NEUTRAL),
+                Ui.row("Best hit ever", "2k"))), content(values));
         now = now.plusSeconds(5);
         read(1);
         assertTrue(values.get(DPS).isEmpty());
@@ -122,5 +122,58 @@ class DamageNumbersTest {
         assertTrue(values.get(DPS).isEmpty());
         assertEquals(6123L, values.get(SESSION).orElseThrow());
         assertEquals(2000L, values.get(BIGGEST).orElseThrow());
+    }
+
+    @Test
+    void hidesOnRequest() {
+        assertFalse(edit(1, "1,234,567").orElseThrow().hidden());
+        settings.set(HIDE, "fight");
+        assertFalse(edit(1, "1,234,567").orElseThrow().hidden());
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(20, SeenEntity.MOB, null, 5, 64, 0, 0.6, 2.9),
+                new SeenEntity(21, SeenEntity.NAME_TAG, "☠ Voidgloom Seraph 2M❤", 5, 67.4, 0, 0.5, 2),
+                new SeenEntity(23, SeenEntity.NAME_TAG, "Spawned by: Me", 5, 66.8, 0, 0.5, 2),
+                new SeenEntity(24, SeenEntity.NAME_TAG, "1,234,567", 5, 65, 0, 0.5, 2))));
+        assertTrue(edit(24, "1,234,567").orElseThrow().hidden());
+        assertTrue(edit(25, "[Lv90] Zombie 2,000/2,000❤").isEmpty());
+        settings.set(HIDE, "always");
+        read(1, "5000");
+        assertTrue(edit(1, "5000").orElseThrow().hidden());
+    }
+
+    private void chat(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), false));
+    }
+
+    @Test
+    void abilityHitsWithAverageAndBest() {
+        chat("Your Spirit Sceptre hit 1 enemy for 40,000.4 damage.");
+        assertEquals(Ui.card(Ui.header("Ability hit"), List.of(Ui.row("Spirit Sceptre", "40k · 1 mob", Tone.NEUTRAL))),
+                content(values));
+        chat("Your Implosion hit 2 enemies for 9,000,000 damage.");
+        chat("Your Spirit Sceptre hit 3 enemies for 20,000 damage.");
+        assertEquals(Ui.card(Ui.header("Ability hit"), List.of(Ui.row("Spirit Sceptre", "20k · 3 mobs", Tone.NEUTRAL),
+                Ui.row("Average / best", "30k / 40k", Tone.NEUTRAL))), content(values));
+        read(1, "2000");
+        assertTrue(content(values).toString().contains("Damage/s") && content(values).toString().contains("Spirit Sceptre"));
+        game.ticks(100);
+        assertTrue(values.get(AbilityHits.ABILITY).isEmpty());
+        chat("Alex: Your Implosion hit 3 enemies for 5 damage.");
+        assertTrue(values.get(AbilityHits.ABILITY).isEmpty());
+    }
+
+    @Test
+    void abilityTotalsLastOverAWarpUntilTheReset() {
+        chat("Your Implosion hit 2 enemies for 1,000 damage.");
+        game.warp("mini2B", "combat_3", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
+        assertTrue(values.get(AbilityHits.ABILITY).isEmpty());
+        chat("Your Implosion hit 2 enemies for 3,000 damage.");
+        assertEquals(2000L, values.get(AbilityHits.AVERAGE).orElseThrow());
+        assertEquals(3000L, values.get(AbilityHits.BEST).orElseThrow());
+        game.services().trackers().tracker(Id.of("combat_damage")).resetSession();
+        assertTrue(values.get(AbilityHits.ABILITY).isEmpty());
+        chat("Your Implosion hit 2 enemies for 500 damage.");
+        assertTrue(values.get(AbilityHits.BEST).isEmpty());
+        assertEquals(500L, values.get(AbilityHits.DAMAGE).orElseThrow());
     }
 }

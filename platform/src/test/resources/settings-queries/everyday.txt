@@ -4,6 +4,7 @@ custom profit tracker > everyday.custom_profit
 test server stats separate > everyday.alpha_notice
 someone outbid me > everyday.auctions
 my auction sold > everyday.auctions
+highlight sold and expired auctions > everyday.auctions
 ah alerts > everyday.auctions
 afk limbo > everyday.away
 how long was i in limbo > everyday.away
@@ -17,6 +18,8 @@ new year cake bag > everyday.cakes
 cake reminder > everyday.cakes
 math in chat > everyday.calculator
 calculator sign > everyday.calculator
+math in gfs > everyday.calculator
+square root > everyday.calculator
 f5 skip front view > everyday.camera_views
 third person > everyday.camera_views
 carnival tickets > everyday.carnival
@@ -30,6 +33,8 @@ minister in calendar > everyday.mayor
 jyrre timer > everyday.effects
 rare drop > everyday.chat_alerts
 rng drop alert > everyday.chat_alerts
+pet rarity in chat > everyday.chat_alerts
+archfiend helmet > everyday.chat_alerts
 server restart warning > everyday.chat_alerts
 discord bot in guild chat > everyday.chat_bridge
 guild bridge > everyday.chat_bridge
@@ -85,6 +90,8 @@ absorption > everyday.extra_stats
 fire sale > everyday.fire_sale
 glacial cave ice treasure > everyday.frozen_treasure
 frozen tresure > everyday.frozen_treasure
+when is interest paid > everyday.bank_interest
+coins lost on death > everyday.bank_interest
 archfiend dice profit > everyday.dice_ledger
 how much did i lose on dice > everyday.dice_ledger
 inventory full > everyday.full_inventory
@@ -116,10 +123,17 @@ election > everyday.mayor
 party list > everyday.party
 party members > everyday.party
 loot share range > everyday.party
+kick from party command > everyday.party_commands
+rpt > everyday.party_commands
+accept party invite > everyday.party_invite
+join party with a key > everyday.party_invite
+send command again > everyday.command_retry
+command cooldown > everyday.command_retry
 pet level > everyday.pet
 pet xp > everyday.pet
 item pickup > everyday.pickup_log
 what did i just pick up > everyday.pickup_log
+shards in the item log > everyday.pickup_log
 profile viewer > everyday.profile
 networth > everyday.profile
 pv > everyday.profile
@@ -165,12 +179,15 @@ tab widget > everyday.tab_widgets
 time tower > everyday.time_tower
 chocolate factory boost > everyday.time_tower
 stopwatch > everyday.timers
+lap times > everyday.timers
 countdown > everyday.timers
 to do list > everyday.todos
 daily reminder > everyday.todos
 edit to do list > everyday.todos
 short warp > everyday.warp_alias
 /crypt > everyday.warp_alias
+cookie ends soon > everyday.bits
+short backpack command > everyday.warp_alias
 rain > everyday.weather
 when does it rain > everyday.weather
 jerrys workshop > everyday.winter
@@ -182,7 +199,9 @@ cards on a key > everyday.hud_layer
 show my inventory on screen > everyday.inventory_hud
 armor hud > everyday.inventory_hud
 custom scoreboard > everyday.scoreboard_lines
-hide scoreboard line > everyday.scoreboard_lines
+hide scoreboard lines > everyday.scoreboard_lines
+add a line to the scoreboard > everyday.scoreboard_lines
+add bank to scoreboard > everyday.scoreboard_lines
 change sidebar > everyday.scoreboard_lines
 replace words in chat > everyday.text_replace
 enchanted time clock > everyday.enchanted_clock
@@ -204,14 +223,68 @@ hide spade messages > everyday.chat_filter
 where detector finds go > everyday.chat_filter
 where spade messages go > everyday.chat_filter
 hide radio messages > everyday.chat_filter
+slayer spam in chat > everyday.chat_filter
+hide buy order setup messages > everyday.chat_filter
+hide gift messages > everyday.chat_filter
+feast chef ted spam > everyday.chat_filter
+hide jacob messages > everyday.chat_filter
+whoa slow down there > everyday.chat_filter
+slow down message > everyday.chat_filter
+hide snow cannon > everyday.chat_filter
+mining speed boost spam > everyday.chat_filter
+hide griffin burrow messages > everyday.chat_filter
+hide useless rare drops > everyday.chat_filter
 blazetekk radio spam > everyday.chat_filter
 where radio messages go > everyday.chat_filter
+century party level colors > everyday.century_guests
+who can i feed cake > everyday.century_guests
+level up spam in chat > everyday.chat_compact
+bingo card goals > everyday.bingo
+how to do bingo goals > everyday.bingo
 fruit bowl missing names > everyday.fruit_bowl
 which profile names am i missing > everyday.fruit_bowl
 witches stew ingredients > everyday.witch_stew
 year of the witch stews > everyday.witch_stew
 am i standing in water > everyday.in_water
 stranded in water > everyday.in_water
+profit today > everyday.custom_profit
+hide my hand when zooming > everyday.zoom
+real time clock > everyday.local_time
+locked warp > everyday.warp_alias
+enchanted clock repeat > everyday.enchanted_clock
+fold stash reminders > everyday.chat_compact
+resident rabbits > everyday.hoppity_collection
+rabbit hotspot > everyday.hoppity_collection
+tree is regenerating > everyday.chat_filter
+hide loot share messages > everyday.chat_filter
+hide lottery messages > everyday.chat_filter
+hide visitor talk > everyday.chat_filter
+hide parkour checkpoints > everyday.chat_filter
+hide legacy items reminder > everyday.chat_filter
+hide sacrifices of others > everyday.chat_filter
+hide critter captures > everyday.chat_filter
+mute a game sound > everyday.mute_sounds
+sounds i just heard > everyday.mute_sounds
+annoying game sound > everyday.mute_sounds
+highlight my name in chat > everyday.chat_words
+sound when someone says my name > everyday.chat_words
+chat keyword > everyday.chat_words
+money made today > everyday.earnings
+weekly profit > everyday.earnings
+income this month > everyday.earnings
+skill goal > everyday.skill_tracker
+overflow skill xp > everyday.skill_tracker
+remind me later > everyday.reminders
+set a reminder > everyday.reminders
+snooze > everyday.reminders
+cakes eaten > everyday.cake_counter
+cake soul > everyday.cake_counter
+pc clock > everyday.clock_check
+computer time wrong > everyday.clock_check
+advent calendar > everyday.advent
+christmas gifts reminder > everyday.advent
+quad taxes reminder > everyday.derpy_ready
+derpy reminder > everyday.derpy_ready
 
 # Added after reading every feature as a new player (#1375).
 someone bid higher than me > everyday.auctions
@@ -242,5 +315,7 @@ turn off alert sounds > everyday.sounds
 next fire sale > everyday.fire_sale
 scroll chat while moving > everyday.chat_peek
 position in queue > everyday.queue
+accidentally disconnected > everyday.leave_confirm
+confirm before leaving > everyday.leave_confirm
 minister > everyday.mayor
 low on arrows > everyday.quiver

@@ -11,8 +11,8 @@ import java.util.Set;
 
 @RegisterFeature(id = "foraging.tree_quiet", enabledByDefault = false)
 public final class TreeQuiet implements Feature {
-    public static final Setting<Long> VOLUME = Setting.wholeNumber("foraging.tree_quiet.volume", 25, 0, 100);
     public static final Setting<Long> CUSTOM = Setting.wholeNumber("foraging.tree_quiet.custom", 25, 0, 100);
+    public static final Setting<Long> VOLUME = Setting.wholeNumber("foraging.tree_quiet.volume", 25, 0, 100);
     private Subscription level = () -> {};
 
     @Override public void activate(FeatureContext context) {

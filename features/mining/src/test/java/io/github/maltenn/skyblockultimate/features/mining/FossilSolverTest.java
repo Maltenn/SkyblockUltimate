@@ -130,12 +130,12 @@ class FossilSolverTest {
         show(dug, charges);
         assertEquals("""
                 Fossil
-                Tusk 17% 1.2M
+                Tusk 17% · 1.2M
                 Webbed 17%
                 Clubbed 17%
                 +3 more
-                Charges 18 need 8
-                Finish 100%""", card());
+                Charges 18 · needs 8
+                Finish chance 100%""", card());
         assertEquals(204L, values.get(FossilSolver.PLACES).orElseThrow());
         while ((place & ~dug) != 0) {
             int next = best();
@@ -160,11 +160,11 @@ class FossilSolverTest {
     void saysWhenItCannotBeFinished() {
         open("Fossil Excavator");
         show(0, 8);
-        assertTrue(card().contains("Finish 1%"), card());
+        assertTrue(card().contains("Finish chance 1%"), card());
         int miss = java.util.stream.IntStream.range(0, 54).filter(i -> (place >> i & 1) == 0).findFirst().orElseThrow();
         show(1L << miss, 7);
         assertEquals(List.of(), marked(FossilSolver.BEST));
-        assertTrue(card().contains("Charges 7") && card().contains("Finish Not possible"), card());
+        assertTrue(card().contains("Charges 7") && card().contains("Finish chance None"), card());
         assertEquals(0L, values.get(FossilSolver.FINISH).orElseThrow());
         assertEquals(List.of(Map.of("charges", 7L, "needed", 8L)), lost);
         show(1L << miss, 7);
@@ -242,6 +242,39 @@ class FossilSolverTest {
         settings.set(FossilSolver.PANEL, false);
         assertEquals("", card());
         best();
+    }
+
+    /** Digging for the treasures: never onto the fossil while another tile is safe. */
+    @Test
+    void avoidMarksTheSafestTile() {
+        var settings = replay.kernel().services().get(Settings.class);
+        open("Fossil Excavator");
+        show(0, 18);
+        int fossil = best();
+        settings.set(FossilSolver.AVOID, true);
+        assertNotEquals(fossil, best(), "changes at once");
+        long dug = 0;
+        int charges = 18;
+        while (charges > 0) {
+            show(dug, charges);
+            int next = best();
+            assertEquals(0, place >> next & 1, "tile " + next + " with " + charges + " charges");
+            show(dug, charges);
+            assertEquals(next, best(), "the mark stays");
+            assertTrue(card().contains("Charges " + charges + "\nFossil here "), card());
+            assertTrue(values.get(FossilSolver.FINISH).isEmpty() && values.get(FossilSolver.NEEDED).isEmpty());
+            assertEquals(List.of(), marked(FossilSolver.CERTAIN));
+            dug |= 1L << next;
+            charges--;
+        }
+        assertEquals(List.of(), lost, "a fossil left behind on purpose is no news");
+        // One tile of it is out by accident: the rest of it is known better and still avoided.
+        long hit = Long.lowestOneBit(place);
+        show(hit, 9);
+        assertEquals(0, place >> best() & 1);
+        assertTrue(card().contains("Fossil here 0%"), card());
+        settings.set(FossilSolver.AVOID, false);
+        assertTrue(card().contains("needs 7"), card());
     }
 
     /** The colours of the panes without a tooltip: brown is dirt, white fossil, black empty. */
@@ -351,5 +384,23 @@ class FossilSolverTest {
         show(items);
         nothing();
         assertEquals(List.of(), lost);
+    }
+
+    private String tooltip(int slot) {
+        var menu = replay.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        return replay.services().tooltips().menuLines(menu, menu.item(slot).orElseThrow()).stream()
+                .map(line -> line.line().text()).filter(text -> text.contains("ossil")).findFirst().orElse("");
+    }
+
+    @Test
+    void everyTileTellsItsChance() {
+        open("Fossil Excavator");
+        long first = Long.lowestOneBit(place);
+        show(first, 17);
+        assertEquals("", tooltip(Long.numberOfTrailingZeros(first)), "it is already dug");
+        assertTrue(tooltip(best()).endsWith("% fossil"), tooltip(best()));
+        assertEquals("No fossil here", tooltip(53));
+        replay.kernel().services().get(Settings.class).set(FossilSolver.TILE_CHANCE, false);
+        assertEquals("", tooltip(best()));
     }
 }

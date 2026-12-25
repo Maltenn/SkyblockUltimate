@@ -25,6 +25,7 @@ public final class BlockOutline implements Feature {
     public static final Setting<Boolean> SMOOTH = Setting.toggle(PREFIX + "smooth", true);
     public static final Setting<String> WHEN = Setting.choice(PREFIX + "when", "always", "always", "tools");
     public static final Setting<String> IDS = Setting.text(PREFIX + "ids", "");
+    public static final Setting<String> NOT_IDS = Setting.text(PREFIX + "not_ids", "");
     private static final Set<String> TOOLS = Set.of("PICKAXE", "DRILL", "GAUNTLET", "AXE", "HOE",
             "SHOVEL", "SHEARS", "FISHING_ROD", "FISHING_WEAPON", "TOOL");
 
@@ -45,11 +46,11 @@ public final class BlockOutline implements Feature {
             catalog = null; // The held item's own type also works without a catalogue.
         }
         context.own(this::withdraw);
-        for (var key : List.of(COLOR, FILL_COLOR, STRENGTH, FILL, WIDTH, SMOOTH, WHEN, IDS)) {
+        for (var key : List.of(COLOR, FILL_COLOR, STRENGTH, FILL, WIDTH, SMOOTH, WHEN, IDS, NOT_IDS)) {
             context.own(settings.onChange(key, ignored -> refresh()));
         }
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> {
-            if (settings.get(WHEN).equals("tools") || !settings.get(IDS).isBlank()) refresh();
+            if (settings.get(WHEN).equals("tools") || !settings.get(IDS).isBlank() || !settings.get(NOT_IDS).isBlank()) refresh();
         }));
         refresh();
     }
@@ -62,17 +63,21 @@ public final class BlockOutline implements Feature {
     private boolean matches() {
         boolean tools = settings.get(WHEN).equals("tools");
         String ids = settings.get(IDS);
-        if (!tools && ids.isBlank()) return true;
         var held = values.get(SkyblockValues.HELD_ITEM).orElse(null);
+        if (held != null && lists(settings.get(NOT_IDS), held.id())) return false;
+        if (!tools && ids.isBlank()) return true;
         if (held == null) return false;
         if (tools) {
             String category = catalog == null ? held.type()
                     : catalog.facts(held.id()).map(CatalogFacts::category).orElse(held.type());
             if (!TOOLS.contains(category.replace(' ', '_'))) return false;
         }
-        if (ids.isBlank()) return true;
+        return ids.isBlank() || lists(ids, held.id());
+    }
+
+    private static boolean lists(String ids, String held) {
         for (String id : ids.split("[,\\s]+")) {
-            if (!id.isEmpty() && id.equalsIgnoreCase(held.id())) return true;
+            if (!id.isEmpty() && id.equalsIgnoreCase(held)) return true;
         }
         return false;
     }

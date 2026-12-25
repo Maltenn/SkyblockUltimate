@@ -125,14 +125,14 @@ class BloodCampTest {
         now = 7100;
         game.ticks(10);
         assertEquals(1, kills.size());
-        assertEquals("Now", values.get(CARD).orElseThrow().chip());
+        assertEquals("Kill now", values.get(CARD).orElseThrow().call());
         assertEquals(1, game.alerts().stream().filter("title Kill blood"::equals).count());
         assertTrue(values.get(KILL_IN).isEmpty());
         scan(tag(10, "[Lv90] Zombie 10/20❤", 1), tag(11, "[Lv90] The Watcher 10/20❤", 6));
         watcher("That will be enough for now.");
         assertEquals(1L, values.get(LEFT).orElseThrow());
         assertEquals("spawned", values.get(PHASE).orElseThrow());
-        assertEquals("Kill the rest", values.get(CARD).orElseThrow().chip());
+        assertEquals("Kill the rest · 1 left", values.get(CARD).orElseThrow().call());
         watcher(DONE);
         watcher(DONE);
         assertEquals(1, clears.size());
@@ -226,11 +226,11 @@ class BloodCampTest {
         sidebar(1);
         watcher(OPEN);
         assertEquals(22.1, values.get(KILL_IN).orElseThrow(), 1e-9, "counts to this floor's own time from the greeting on");
-        assertEquals("Kill in about 23s", values.get(CARD).orElseThrow().chip());
+        assertEquals("Kill in ~23s", values.get(CARD).orElseThrow().call());
         now += 19000;
         watcher(MOVE);
         assertEquals("learned", events.getLast().get("source"));
-        assertEquals("Kill in 3.1s", values.get(CARD).orElseThrow().chip());
+        assertEquals("Kill in 3.1s", values.get(CARD).orElseThrow().call());
         assertNotNull(values.get(CARD).orElseThrow().render());
         tracker = game.services().trackers().tracker(Id.of("dungeons.blood"));
         tracker.setLabel("M5.history", HISTORY);
@@ -245,7 +245,7 @@ class BloodCampTest {
     void theFirstRoomOfAProfileUsesStartingValues() {
         var kills = listen("kill_now");
         chat("The BLOOD DOOR has been opened!");
-        assertEquals("Wait for the Watcher", values.get(CARD).orElseThrow().chip());
+        assertEquals("Wait for the Watcher", values.get(CARD).orElseThrow().call());
         now = 1000;
         watcher(OPEN);
         assertEquals(20.5, values.get(KILL_IN).orElseThrow());
@@ -265,7 +265,7 @@ class BloodCampTest {
         now = 25000;
         game.ticks(4);
         assertEquals(1, kills.size());
-        assertEquals("", values.get(CARD).orElseThrow().chip(), "the moment is over");
+        assertEquals("", values.get(CARD).orElseThrow().call(), "the moment is over");
         assertEquals(List.of("title Kill blood"), game.alerts());
     }
 
@@ -277,10 +277,10 @@ class BloodCampTest {
         now = 25000;
         game.ticks(2);
         assertTrue(kills.isEmpty());
-        assertEquals("Wait for his line", values.get(CARD).orElseThrow().chip());
+        assertEquals("Wait for his line", values.get(CARD).orElseThrow().call());
         watcher(MOVE);
         assertEquals(1, kills.size());
-        assertEquals("Now", values.get(CARD).orElseThrow().chip());
+        assertEquals("Kill now", values.get(CARD).orElseThrow().call());
     }
 
     @Test

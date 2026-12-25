@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -319,6 +320,19 @@ class SafariWaysTest {
         assertEquals(List.of(), labels("Look for drops"));
     }
 
+    @Test void theTourStartsAndStopsByCommand() {
+        var commands = game.services().modCommands();
+        feet = HuntPlaces.of("floor_drops").getFirst().add(.5, 0, .5);
+        second();
+        assertTrue(labels("Look for drops").isEmpty());
+        assertTrue(commands.run("drops").text().contains("places to look at"));
+        assertFalse(labels("Look for drops").isEmpty());
+        commands.run("drops stop");
+        assertTrue(labels("Look for drops").isEmpty());
+        warp("mini2B", "foraging_2");
+        assertEquals("Only on the Critter Safari", commands.run("drops").text());
+    }
+
     @Test void theTourVisitsAPlaceOncePerVisit() {
         chat(DROP);
         second();
@@ -371,9 +385,10 @@ class SafariWaysTest {
         walled = true;
         second();
         nothingForDrops();
+        press("foraging.floor_drops");
         lying = null;
         second();
-        assertEquals(next, place());
+        assertEquals(next, place(), "the key skips only what is shown");
     }
 
     @Test void theTourGivesWayToTheSearchAndToACapsule() {
@@ -406,4 +421,26 @@ class SafariWaysTest {
             assertEquals(List.of(), marks(), mode);
         }
     }
+
+    @Test void theSkipKeyLeadsOn() {
+        chat(HIDE);
+        second();
+        var next = hideyho();
+        press("foraging.critters");
+        second();
+        assertEquals(next, hideyho());
+        press("foraging.safari");
+        second();
+        assertNotEquals(next, hideyho());
+        chat(FOUND);
+        press("foraging.safari");
+        chat(DROP);
+        second();
+        var place = place();
+        press("foraging.floor_drops");
+        second();
+        assertNotEquals(place, place());
+    }
+
+    private void press(String feature) { game.kernel().events().post(new FeatureKeyPressed(Id.of(feature))); }
 }

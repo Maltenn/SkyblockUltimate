@@ -4,6 +4,9 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -127,21 +130,30 @@ final class MiningTab {
             return tenths(n, (a + 50_000) / 100_000, "M");
         }
         if (a >= 10_000) {
-            return Math.round(n / 1e3) + "k";
+            return (n < 0 ? "−" : "") + Math.abs(Math.round(n / 1e3)) + "k";
         }
         if (a >= 1_000) {
             return tenths(n, (a + 50) / 100, "k");
         }
-        return Long.toString(n);
+        return (n < 0 ? "−" : "") + a;
     }
 
     private static String tenths(long n, long tenths, String unit) {
-        return (n < 0 ? "-" : "") + tenths / 10 + (tenths % 10 == 0 ? "" : "." + tenths % 10) + unit;
+        return (n < 0 ? "−" : "") + tenths / 10 + (tenths % 10 == 0 ? "" : "." + tenths % 10) + unit;
     }
 
-    /** {@code 1,234,567}. */
+    /** The best loot, published as {@code Frozen Scute 1.1M · Glacite Jewel 95k}: one row for each item. */
+    static void topRows(String text, List<Element> rows) {
+        if (text.isBlank()) return;
+        for (String item : text.split(" · ")) {
+            int amount = item.lastIndexOf(' ');
+            rows.add(amount < 0 ? Ui.hint(item) : Ui.row(item.substring(0, amount), item.substring(amount + 1)));
+        }
+    }
+
+    /** {@code 1,234,567}, a loss with the real minus sign. */
     static String grouped(long n) {
-        String digits = Long.toString(n);
+        String digits = Long.toString(n).replace('-', '−');
         int sign = n < 0 ? 1 : 0;
         if (digits.length() - sign <= 3) return digits;
         var out = new StringBuilder(digits.length() + 6);

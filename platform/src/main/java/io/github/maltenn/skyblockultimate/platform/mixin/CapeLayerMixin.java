@@ -17,6 +17,7 @@ abstract class CapeLayerMixin {
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"), require = 0)
     private boolean sbuCapeOffset(PoseStack pose, float x, float y, float z,
             PoseStack stack, SubmitNodeCollector nodes, int light, AvatarRenderState avatar, float yaw, float pitch) {
-        return !RenderLimitHook.skipArmor(avatar.id, EquipmentSlot.CHEST);
+        return !RenderLimitHook.skipArmor(avatar.id, EquipmentSlot.CHEST)
+                || RenderLimitHook.fadedArmor(avatar.id, EquipmentSlot.CHEST) > 0;
     }
 }

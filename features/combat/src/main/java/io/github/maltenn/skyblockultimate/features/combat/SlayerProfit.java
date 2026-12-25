@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
@@ -108,6 +109,7 @@ public final class SlayerProfit implements Feature {
     public static final Setting<Boolean> BREAKDOWN =
             Setting.toggle("combat.slayer_profit.breakdown", true);
 
+
     /** Source: SkyHanni SlayerProfitTracker.kt; OBSERVED */
     public static final TextPattern BANK = TextPattern.anchored("chat.combat.slayer_autoslayer_bank",
             "from your bank", "\\s*(?:Took (?=\\S+ coins from)|(?=\\S+ coins were))(?<coins>" + SlayerTracker.NUMBER
@@ -125,6 +127,7 @@ public final class SlayerProfit implements Feature {
     }
 
     private static final WarpMemory<Kept> MEMORY = new WarpMemory<>(Kept::new, WarpMemory.TRANSFER_MILLIS);
+    private HelmetDrops helmet;
     private Kept kept;
     /** What the texts by tier were last written from. */
     private List<Tier> written;
@@ -217,7 +220,8 @@ public final class SlayerProfit implements Feature {
         context.own(chat.on(context.featureId(), BANK, m -> payment(bankCoins(m.group("coins")), true)));
         context.own(chat.on(context.featureId(), SlayerTracker.SLAIN, m -> end(true)));
         context.own(chat.on(context.featureId(), SlayerTracker.FAILED, m -> end(false)));
-        context.own(chat.on(context.featureId(), DROP, this::chatDrop));
+        context.own(chat.on(context.featureId(), DROP,
+                m -> helmet.offer(m.group("item").strip(), settled -> chatDrop(m, settled.outcome()))));
         context.on(ChatReceived.class, this::sacks);
         context.on(PurseChanged.class, this::purse);
         context.scheduler().every(20, () -> {
@@ -235,6 +239,7 @@ public final class SlayerProfit implements Feature {
                 .build()));
         sync();
         publish();
+        helmet = HelmetDrops.open(context);
     }
 
     static long bankCoins(String text) {
@@ -282,21 +287,21 @@ public final class SlayerProfit implements Feature {
         kept.ended = values.get(SlayerTracker.BOSS).orElse(kept.ended == null ? "" : kept.ended);
         key = "";
         if (entry != null) {
-            tracker.add("bosses_" + entry.key(), entry.count());
+            tracker.count("bosses_" + entry.key(), entry.count());
             add("profit_fees", entry);
         }
         publish();
     }
 
     private void add(String part, ProfitBook.Entry entry) {
+        if (!tracker.count("profit_events", 1)) return; // paused
         kept.recorded = true;
-        tracker.add("profit_events", 1);
-        tracker.add(part, entry.amount());
-        tracker.add(PROFIT, entry.amount());
-        tracker.add("profit_" + entry.key(), entry.amount());
+        tracker.count(part, entry.amount());
+        tracker.count(PROFIT, entry.amount());
+        tracker.count("profit_" + entry.key(), entry.amount());
         long target = settings.get(GOAL);
         if (target > 0 && tracker.session(PROFIT) >= target && tracker.session("profit_goal") == 0) {
-            tracker.add("profit_goal", 1);
+            tracker.count("profit_goal", 1);
             alerts.title("Slayer goal reached", 3);
             alerts.sound(Alerts.Sound.LEVEL_UP);
             triggers.fire(Id.of("slayer.profit_goal"), Map.of("profit", Math.round(tracker.session(PROFIT))));
@@ -332,17 +337,18 @@ public final class SlayerProfit implements Feature {
 
     private void loot(String part, ProfitBook.Entry entry, String item, boolean priced) {
         if (!priced) {
-            tracker.add("unpriced", 1);
+            tracker.count("unpriced", 1);
         }
         if (SlayerLoot.token(entry.family(), item)) {
-            tracker.add("tokens_" + entry.family(), entry.count());
+            tracker.count("tokens_" + entry.family(), entry.count());
         }
         add(part, entry);
     }
 
-    private void chatDrop(TextMatch m) {
+    private void chatDrop(TextMatch m, HelmetDrops.Outcome outcome) {
+        if (outcome == HelmetDrops.Outcome.DELETED) return;
         sync();
-        Drop drop = drop(m, prices);
+        Drop drop = drop(m, prices).after(outcome);
         var entry = kept.book.chatDrop(drop.item(), drop.count(), drop.value().orElse(0) / drop.count(),
                 clock.millis(), !key.isEmpty());
         if (entry == null || entry.count() == 0) {
@@ -462,7 +468,7 @@ public final class SlayerProfit implements Feature {
     }
 
     static String compact(long amount) {
-        return (amount < 0 ? "-" : "") + SlayerTracker.shortNumber(Math.abs(amount));
+        return (amount < 0 ? "−" : "") + SlayerTracker.shortNumber(Math.abs(amount));
     }
 
     static String signed(long amount) {
@@ -489,7 +495,7 @@ public final class SlayerProfit implements Feature {
                 String count = BOSS_COUNT.matcher(amounts).replaceFirst(" ×$1");
                 String worth = LAST_DOT.matcher(COUNT_BETWEEN.matcher(amounts).replaceFirst(" · ")).replaceFirst("");
                 rows.add(Ui.row(row.substring(0, split) + (count.equals(amounts) ? "" : count), prefix + worth,
-                        amounts.startsWith("-") ? Tone.DANGER : Tone.SUCCESS));
+                        amounts.startsWith("−") ? Tone.DANGER : Tone.SUCCESS));
             }
             if (rows.size() == 5) {
                 break;
@@ -504,6 +510,11 @@ public final class SlayerProfit implements Feature {
 
     /** A priced drop: its label reads {@code Scythe Blade 18.2M} or {@code 2x Foul Flesh 31k}. */
     record Drop(String item, long count, OptionalDouble value) {
+        Drop after(HelmetDrops.Outcome outcome) {
+            return outcome == HelmetDrops.Outcome.DOUBLED ? new Drop(item, count * 2,
+                    value.isPresent() ? OptionalDouble.of(value.getAsDouble() * 2) : value) : this;
+        }
+
         String label() {
             String name = count > 1 ? count + "x " + item : item;
             return value.isPresent() ? name + " " + SlayerTracker.shortNumber(Math.round(value.getAsDouble())) : name;

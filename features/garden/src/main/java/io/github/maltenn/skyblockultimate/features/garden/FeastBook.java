@@ -39,7 +39,7 @@ final class FeastBook {
                 times.put(crop, OptionalLong.empty());
                 return;
             }
-            long time = Math.round((now + delay.getAsLong()) / 60.0) * 60;
+            long time = snap(Math.round((now + delay.getAsLong()) / 60.0) * 60, delay.getAsLong());
             long prior = nextSeason.getOrDefault(crop, OptionalLong.empty()).orElse(time);
             times.put(crop, OptionalLong.of(prior > now && Math.abs(prior - time) <= 60 ? prior : time));
         });
@@ -66,6 +66,44 @@ final class FeastBook {
         return time.year() * 12L + time.date().season().ordinal();
     }
 
+    /** When the SkyBlock month after a moment begins. The four crops change with it. */
+    static long nextMonth(long seconds) {
+        long month = SkyblockCalendar.DAYS_PER_MONTH * SkyblockCalendar.DAY_SECONDS;
+        return seconds + month - Math.floorMod(seconds - SkyblockCalendar.EPOCH_SECOND, month);
+    }
+
+    /** Ted rounds down, to whole hours from an hour on. The change itself is at the start of a month. */
+    private static long snap(long time, long delay) {
+        long grain = delay % 86400 == 0 ? 86400 : delay % 3600 == 0 ? 3600 : 60;
+        long change = nextMonth(time - 61);
+        return change - time <= grain ? change : time;
+    }
+
+    /** When the current four end: the next crop of the schedule, or else the end of their month. */
+    OptionalLong changesAt() {
+        if (current.isEmpty()) return OptionalLong.empty();
+        long month = nextMonth(mainAt);
+        return OptionalLong.of(Math.min(month, endsAt().orElse(month)));
+    }
+
+    /** Moves on to the next four when their time has come and the schedule names all of them. */
+    boolean roll(long now) {
+        boolean moved = false;
+        while (changesAt().orElse(Long.MAX_VALUE) <= now && !stale(allAt, now)) {
+            long change = changesAt().orElseThrow();
+            var four = nextSeason.entrySet().stream()
+                    .filter(e -> Math.abs(e.getValue().orElse(0) - change) <= 60).map(Map.Entry::getKey).sorted().toList();
+            if (four.size() != 4) break;
+            current = four;
+            mainAt = change;
+            var rest = new HashMap<>(nextSeason);
+            four.forEach(rest::remove);
+            nextSeason = Map.copyOf(rest);
+            moved = true;
+        }
+        return moved;
+    }
+
     private static boolean stale(long read, long now) {
         return now < read || now - read > MAX_AGE || month(now) - month(read) >= 2;
     }
@@ -77,7 +115,7 @@ final class FeastBook {
 
     boolean outdated(long now) {
         if (current.isEmpty()) return nextSeason.isEmpty() || stale(allAt, now);
-        return stale(mainAt, now) || endsAt().orElse(Long.MAX_VALUE) <= now;
+        return stale(mainAt, now) || changesAt().orElse(Long.MAX_VALUE) <= now;
     }
 
     List<String> upcoming(long now, long limit) {

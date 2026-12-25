@@ -41,6 +41,7 @@ final class FossilPlan {
     private final List<FossilShapes.Fossil> fossils;
     private final Map<Long, Integer>[] won;
     private int remembered;
+    private double[] chances = new double[FossilShapes.TILES];
     /** Boards worked out since the start, for the tests that bound the work. */
     long work;
 
@@ -56,7 +57,13 @@ final class FossilPlan {
      * @param kinds which fossils may still be meant, as bits over the list; see {@link #narrow}
      * @param before the tile marked last time, kept when it is as good as any other, or -1
      */
-    Plan solve(FossilBoard board, int kinds, int before) {
+    Plan solve(FossilBoard board, int kinds, int before) { return solve(board, kinds, before, false); }
+
+    /**
+     * @param avoid mark the tile least likely to be fossil, for those who dig for the treasures between. Such a plan has no
+     *     {@code finish}, {@code needed} and {@code certain}, and {@code good} are the tiles as safe as the marked one
+     */
+    Plan solve(FossilBoard board, int kinds, int before, boolean avoid) {
         long[] ways = ways(board, kinds);
         double total = 0;
         int places = 0, needed = Integer.MAX_VALUE, found = Long.bitCount(board.found());
@@ -66,7 +73,10 @@ final class FossilPlan {
             places += Long.bitCount(ways[f]);
             needed = Math.min(needed, fossils.get(f).tiles() - found);
         }
-        if (places == 0) return UNKNOWN;
+        if (places == 0) {
+            chances = new double[FossilShapes.TILES];
+            return UNKNOWN;
+        }
         var odds = new ArrayList<Odds>();
         for (int f = 0; f < ways.length; f++) {
             if (ways[f] != 0) odds.add(new Odds(fossils.get(f).name(),
@@ -74,7 +84,7 @@ final class FossilPlan {
         }
         odds.sort(Comparator.comparingDouble((Odds o) -> -o.chance()));
 
-        var chance = new double[FossilShapes.TILES];
+        var chance = chances = new double[FossilShapes.TILES];
         long certain = 0, open = ~(board.found() | board.empty());
         for (int tile = 0; tile < chance.length; tile++) {
             if ((open >> tile & 1) == 0) continue;
@@ -89,6 +99,7 @@ final class FossilPlan {
         if (found > 0 && java.util.Arrays.stream(chance).allMatch(c -> c == 0)) {
             return new Plan(State.DONE, List.copyOf(odds), -1, 0, 0, 0, places, 1, 0);
         }
+        if (avoid) return safest(List.copyOf(odds), chance, open, before, places);
         int best;
         double finish;
         if (found == 0) {
@@ -116,6 +127,22 @@ final class FossilPlan {
                     && chance[tile] >= chance[best] * 0.75) good |= 1L << tile;
         }
         return new Plan(State.DIG, List.copyOf(odds), best, chance[best], certain, good, places, finish, needed);
+    }
+
+    /** How likely this tile is fossil on the board solved last, 0 to 1. */
+    double chanceAt(int tile) { return chances[tile]; }
+
+    private static Plan safest(List<Odds> odds, double[] chance, long open, int before, int places) {
+        int best = before >= 0 && (open >> before & 1) != 0 ? before : -1;
+        for (int tile = 0; tile < chance.length; tile++) {
+            if ((open >> tile & 1) != 0 && (best < 0 || chance[tile] < chance[best] - 1e-12)) best = tile;
+        }
+        if (best < 0) return UNKNOWN;
+        long good = 0;
+        for (int tile = 0; tile < chance.length; tile++) {
+            if (tile != best && (open >> tile & 1) != 0 && chance[tile] <= chance[best] + 1e-12) good |= 1L << tile;
+        }
+        return new Plan(State.DIG, odds, best, chance[best], 0, good, places, -1, 0);
     }
 
     /**

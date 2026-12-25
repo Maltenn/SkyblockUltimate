@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -36,6 +37,9 @@ class CritterWaysTest {
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), new ModuleDescriptor(module.id(),
                 module.dependsOn(), module.features().stream().filter(f -> f.id().equals(Id.of("foraging.critters"))).toList()));
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+        });
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
             @Override public Optional<Vec3> feet() { return Optional.of(feet); }
@@ -383,5 +387,13 @@ class CritterWaysTest {
         guide.set(false);
         second();
         assertEquals(List.of(), marks(), "as near as it gets, now that the guide leads");
+    }
+
+    @Test void theSkipKeyLeadsOn() {
+        found("foraging_2", "birries", LEAVES.subList(1, 4));
+        var first = led();
+        game.kernel().events().post(new FeatureKeyPressed(Id.of("foraging.critters")));
+        second();
+        assertNotEquals(first, led());
     }
 }

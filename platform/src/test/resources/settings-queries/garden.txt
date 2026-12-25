@@ -16,6 +16,7 @@ what should i put in the composter > garden.composter_cost
 cheapest organic matter > garden.composter_cost
 composter profit > garden.composter_cost
 which composter upgrade first > garden.composter_upgrade
+composter cost to max > garden.composter_upgrade
 jacob contest reminder > garden.contest
 stop telling me about contests > garden.contest
 when is the next jacobs event > garden.contest
@@ -31,6 +32,7 @@ stop crops falling on screen > garden.fever_fx
 crop fever glow > garden.fever_fx
 pests in configure plots > garden.desk_pests
 which plot has pests in desk menu > garden.desk_pests
+which plots are sprayed in the desk > garden.desk_pests
 dna puzzle solver > garden.dna_analyzer
 jake crop analyzer > garden.dna_analyzer
 best yaw and pitch for wheat > garden.farm_guide
@@ -51,28 +53,36 @@ yaw display > garden.look
 lock my camera while farming > garden.mouse_lock
 mouse lock > garden.mouse_lock
 stop my screen moving when farming > garden.mouse_lock
+lower mouse sensitivity while farming > garden.mouse_lock
 pest trap bait > garden.pest_bait
 which bait for mosquito > garden.pest_bait
+get trap bait from sacks > garden.pest_bait
 where are the pests > garden.pest_finder
 pest waypoint > garden.pest_finder
 red beam on plot > garden.pest_finder
 pest drops profit > garden.pest_profit
 hide pest loot messages > garden.pest_profit
+best drops from pests > garden.pest_profit
 teleport to pests > garden.pest_warp
 pest hotkey > garden.pest_warp
 pest alert > garden.pests
 stop pest warning > garden.pests
 pest traps full > garden.pests
+paste greenhouse layout > garden.greenhouse_layout
+skyshards > garden.greenhouse_layout
+where to plant mutations > garden.greenhouse_layout
 phantomleaf solver > garden.phantomleaf
 poof leaf hiding > garden.phantomleaf
 price to unlock plots > garden.plot_cost
 how much compost for next plot > garden.plot_cost
 map of my plots in inventory > garden.plot_map
 turn off plot map > garden.plot_map
+set spawn button garden > garden.plot_map
 plot border > garden.plots
 see the edge of my plot > garden.plots
 rare crop tracker > garden.rare_crops
 overbloom drops > garden.rare_crops
+hide rare crop messages > garden.rare_crops
 skymart best copper > garden.shops
 what to buy with copper > garden.shops
 anita medals shop profit > garden.shops
@@ -89,6 +99,7 @@ visitors i never accepted > garden.visitor_log
 vistor logbook > garden.visitor_log
 what do i need to buy for visitors > garden.visitor_stock
 visitor shopping list > garden.visitor_stock
+bazaar search for visitor items > garden.visitor_stock
 is this visitor worth it > garden.visitor_value
 visitor profit > garden.visitor_value
 text above visitors > garden.visitor_world
@@ -153,6 +164,11 @@ zorros cape claim > garden.contest_cape
 max extra farming fortune cost > garden.anita_plan
 how many medals for anita fortune > garden.anita_plan
 what to buy with kernels > garden.shops
+best money crop > garden.best_crop
+composter timer outside the garden > garden.composter_away
+contest summary > garden.contest_medals
+farming toolkit icons > garden.tool
+outline plot with sprayonator > garden.plots
 mutation recipe > garden.mutations
 greenhouse mutation plants > garden.mutations
 what does a mutation need > garden.mutations

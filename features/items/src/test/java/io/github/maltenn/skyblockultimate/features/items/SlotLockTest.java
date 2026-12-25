@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -77,7 +79,7 @@ class SlotLockTest {
     void switchesAndBulk() {
         settings.set(SlotLock.SLOTS, "3, 12");
         var guard = harness.services().itemGuard();
-        for (Action action : List.of(Action.MOVE, Action.SELL, Action.SALVAGE, Action.TRADE)) {
+        for (Action action : List.of(Action.MOVE, Action.SELL, Action.SALVAGE, Action.TRADE, Action.FRAME)) {
             assertTrue(guard.check(stack, action, 3).isPresent());
         }
         var batch = List.of(new Slotted(stack, 1), new Slotted(stack, 3));
@@ -108,5 +110,23 @@ class SlotLockTest {
         harness.kernel().features().refresh();
         assertTrue(overlays.playerSlotDecoration(3, Optional.empty(), SlotSurface.HOTBAR).isEmpty());
         assertTrue(harness.services().itemGuard().check(stack, Action.MOVE, 3).isEmpty());
+    }
+
+    @Test
+    void shiningCoinsMayBeThrownInTheHauntedBiome() {
+        settings.set(SlotLock.SLOTS, "3");
+        var biome = new String[] {"hypixel:forest"};
+        harness.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.empty(); }
+            @Override public Optional<String> biome() { return Optional.of(biome[0]); }
+        });
+        var coin = ItemReader.read(Map.of("id", "SHINING_COIN"), "Shining Coin", List.of(), 1).orElseThrow();
+        var guard = harness.services().itemGuard();
+        assertTrue(guard.check(coin, Action.DROP, 3).isPresent());
+        biome[0] = "hypixel:haunted";
+        assertTrue(guard.check(coin, Action.DROP, 3).isEmpty());
+        assertTrue(guard.check(stack, Action.DROP, 3).isPresent(), "only the coin");
+        assertTrue(guard.check(coin, Action.SELL, 3).isPresent(), "only a drop");
     }
 }

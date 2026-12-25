@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -22,6 +23,8 @@ public final class FishingClutter implements Feature {
     public static final Setting<Long> LINGER_SECONDS = Setting.wholeNumber(PREFIX + "linger_seconds", 20, 0, 120);
     public static final Setting<Boolean> OTHER_BOBBERS = Setting.toggle(PREFIX + "other_bobbers", true);
     public static final Setting<Boolean> CHUM = Setting.toggle(PREFIX + "chum", true);
+    public static final Setting<Boolean> OWN_CHUM = Setting.toggle(PREFIX + "own_chum", false);
+    public static final Setting<Boolean> TADGANG_TAGS = Setting.toggle(PREFIX + "tadgang_tags", true);
     public static final Setting<Boolean> PARTICLES = Setting.toggle(PREFIX + "particles", true);
     public static final Setting<Long> PARTICLE_RADIUS = Setting.wholeNumber(PREFIX + "particle_radius", 6, 1, 32).onlyIf(PARTICLES);
     public static final Setting<String> PARTICLE_IDS = Setting.text(PREFIX + "particle_ids",
@@ -42,6 +45,7 @@ public final class FishingClutter implements Feature {
     private RenderLimits.Limits configured;
     private RenderLimits.Handle handle;
     private ValuePublisher<Boolean> active;
+    private TadgangTags tadgangs;
     private boolean fishing;
     private Instant ended;
 
@@ -54,11 +58,12 @@ public final class FishingClutter implements Feature {
         limits = context.service(RenderLimits.class);
         active = context.own(values.publish(ACTIVE));
         active.set(false);
+        tadgangs = new TadgangTags(context);
         context.own(this::stop);
         fishing = false;
         ended = null;
-        for (Setting<?> setting : List.of(WHEN, LINGER_SECONDS, OTHER_BOBBERS, CHUM, PARTICLES, PARTICLE_RADIUS,
-                PARTICLE_IDS, SOUNDS, SOUND_GAP_MS, SOUND_IDS)) {
+        for (Setting<?> setting : List.of(WHEN, LINGER_SECONDS, OTHER_BOBBERS, CHUM, OWN_CHUM, PARTICLES, PARTICLE_RADIUS,
+                PARTICLE_IDS, SOUNDS, SOUND_GAP_MS, SOUND_IDS, TADGANG_TAGS)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
         context.own(values.observe(FishingTracker.ACTIVE, ignored -> activity()));
@@ -70,10 +75,11 @@ public final class FishingClutter implements Feature {
                 update();
             }
         });
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> update()));
     }
 
     private void configure() {
-        configured = ClutterLimits.from(settings.get(OTHER_BOBBERS), settings.get(CHUM), settings.get(PARTICLES),
+        configured = ClutterLimits.from(settings.get(OTHER_BOBBERS), settings.get(CHUM), settings.get(OWN_CHUM), settings.get(PARTICLES),
                 settings.get(PARTICLE_RADIUS).intValue(), settings.get(PARTICLE_IDS), settings.get(SOUNDS),
                 settings.get(SOUND_GAP_MS).intValue(), settings.get(SOUND_IDS));
         if (handle != null) {
@@ -95,6 +101,9 @@ public final class FishingClutter implements Feature {
     private void update() {
         boolean enabled = settings.get(WHEN).equals("always") || fishing
                 || (ended != null && clock.instant().isBefore(ended.plusSeconds(settings.get(LINGER_SECONDS))));
+        // Tadgangs are creatures of Galatea (Feesh HideTadgangNametags.kt).
+        tadgangs.hide(enabled && settings.get(TADGANG_TAGS)
+                && Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("galatea"));
         if (!enabled || configured.none()) {
             stop();
         } else if (handle == null) {

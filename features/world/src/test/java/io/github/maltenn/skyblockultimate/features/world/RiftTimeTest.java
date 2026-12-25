@@ -66,10 +66,10 @@ class RiftTimeTest {
         assertEquals(List.of(), warnings);
         bar(60);
         assertEquals(1, warnings.size());
-        assertEquals("Rift 1:00 left", get(LINE));
+        assertEquals("Rift 1m 0s left", get(LINE));
         assertEquals(List.of(), harness.alerts());
         bar(20);
-        assertEquals(List.of("title Rift 0:20 left", "sound WARNING"), harness.alerts());
+        assertEquals(List.of("title Rift 20s left", "sound WARNING"), harness.alerts());
     }
 
     @Test
@@ -79,12 +79,12 @@ class RiftTimeTest {
         assertEquals(452L, get(RiftTime.SECONDS));
         bar(61);
         assertEquals(2, warnings.size());
-        assertEquals("Rift 1:01 left", get(LINE));
+        assertEquals("Rift 1m 1s left", get(LINE));
         assertEquals(List.of(), harness.alerts());
         assertEquals(390L, get(RiftTime.LOST_SESSION));
         bar(60);
         assertEquals(Map.of("seconds", 60L, "threshold", 60L, "real_seconds", 60L), warnings.getLast());
-        assertEquals(List.of("title Rift 1:00 left", "sound WARNING"), harness.alerts());
+        assertEquals(List.of("title Rift 1m 0s left", "sound WARNING"), harness.alerts());
         bar(61);
         assertEquals(2L, get(RiftTime.LAST_CHANGE));
         assertEquals(2L, get(RiftTime.GAINED_SESSION));
@@ -103,7 +103,7 @@ class RiftTimeTest {
         assertEquals("slow", get(RiftTime.STATE));
         assertEquals(120L, get(RiftTime.REAL_SECONDS));
         assertEquals(60L, warnings.getLast().get("threshold"));
-        assertEquals("Rift 1:00 left · 2:00 real", get(LINE));
+        assertEquals("Rift 1m 0s left · 2m 0s real", get(LINE));
     }
 
     @Test
@@ -162,5 +162,24 @@ class RiftTimeTest {
         now += 4000;
         harness.ticks(80);
         assertTrue(harness.session().values().get(RiftTime.LAST_CHANGE).isEmpty());
+    }
+
+    /** From the Wizard Tower with a line asked for. The first answer names the gate, whatever is said later. */
+    @Test
+    void anAskedWayNamesTheZoneThatNeedsMore() {
+        var feet = new io.github.maltenn.skyblockultimate.api.world.Vec3(-44.5, 122, 69.5);
+        harness.services().setPlayerPosition(new io.github.maltenn.skyblockultimate.api.world.PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public java.util.Optional<io.github.maltenn.skyblockultimate.api.world.Vec3> feet() { return java.util.Optional.of(feet); }
+        });
+        bar(170);
+        harness.services().modCommands().run("area West Village");
+        for (int i = 0; i < 5; i++) bar(169 - i);
+        assertEquals(1, harness.said().stream().filter(line -> line.contains(" needs about ")).count(), harness.said().toString());
+        harness.services().modCommands().run("area off");
+        bar(1500);
+        harness.services().modCommands().run("area West Village");
+        for (int i = 0; i < 5; i++) bar(1499 - i);
+        assertEquals(1, harness.said().stream().filter(line -> line.contains(" needs about ")).count(), harness.said().toString());
     }
 }

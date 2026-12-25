@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -18,10 +19,12 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import java.time.InstantSource;
 import java.util.HashSet;
 import java.util.Locale;
@@ -40,6 +43,8 @@ public final class Scatha implements Feature {
     public static final Setting<Boolean> PET_TITLE = Setting.toggle(ID + ".pet_title", false);
     public static final Setting<Boolean> READY_ALERT = Setting.toggle(ID + ".ready_alert", false);
     public static final Setting<Boolean> COUNT_KILLS = Setting.toggle(ID + ".count_kills", true);
+    /** Blocks before the bedrock around the Hollows, 0 for never. */
+    public static final Setting<Long> EDGE = Setting.wholeNumber(ID + ".edge", 8, 0, 32).main();
     public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 12, 4, 32);
     public static final Setting<Long> COOLDOWN_SECONDS = Setting.wholeNumber(ID + ".cooldown_seconds", 30, 10, 120);
 
@@ -63,9 +68,14 @@ public final class Scatha implements Feature {
     private ValuePublisher<Long> scathaPetsTotal;
     private ValuePublisher<String> scathaLastPet;
 
-    private record Drop(long until, long magicFind, long before) {}
+    private record Drop(long until, long magicFind, long before, long count) {}
+
+    private HelmetDrops helmet;
+    /** The pet can arrive while the helmet still decides. */
+    private Rarity early;
 
     private final ScathaClock clock = new ScathaClock();
+    private final HollowsEdge edge = new HollowsEdge();
     private final Set<Integer> known = new HashSet<>();
     private InstantSource time;
     private Tracker tracker;
@@ -110,13 +120,22 @@ public final class Scatha implements Feature {
         context.own(chat.on(context.featureId(), MiningEvents.WORM, ignored -> spawn()));
         context.own(chat.on(context.featureId(), ScathaPatterns.PET_DROP, match -> {
             if ("Scatha".equals(match.group("pet"))) {
-                pet(match.group("mf") == null ? -1 : match.number("mf"));
+                long at = time.millis();
+                early = null;
+                helmet.offer("Scatha", settled -> pet(match.group("mf") == null ? -1 : match.number("mf"),
+                        settled.outcome().count(1), at));
             }
         }));
         context.on(MobsUpdated.class, ignored -> resolve());
         context.on(KillCredited.class, kill -> death(kill.death()));
         context.on(ItemGained.class, this::gain);
+        PlayerPosition position = context.service(PlayerPosition.class);
+        context.on(BlockMined.class, ignored -> edge.mined(time.millis()));
+        context.scheduler().every(5, () -> position.feet().ifPresent(feet ->
+                edge.walk(feet, time.millis(), settings.get(EDGE).intValue()).ifPresent(left ->
+                        alerts.line(left == 0 ? "At the edge" : left == 1 ? "Edge in 1 block" : "Edge in " + left + " blocks", 2.5))));
         context.scheduler().every(20, this::tick);
+        helmet = HelmetDrops.open(context);
     }
 
     private void refresh() {
@@ -134,6 +153,7 @@ public final class Scatha implements Feature {
 
     private void reset() {
         clock.clear();
+        edge.clear();
         known.clear();
         drop = null;
         wormCooldown.clear();
@@ -204,16 +224,21 @@ public final class Scatha implements Feature {
         });
     }
 
-    private void pet(long magicFind) {
+    private void pet(long magicFind, long count, long at) {
+        if (count == 0) return;
         if (drop != null) finish(null);
-        drop = new Drop(time.millis() + 5000, magicFind, (long) tracker.total("scathas_since_pet"));
-        tracker.add("pets", 1);
+        drop = new Drop(at + 5000, magicFind, (long) tracker.total("scathas_since_pet"), count);
+        tracker.add("pets", count);
         tracker.replace("scathas_since_pet", 0);
         counts();
+        if (early != null) finish(early);
     }
 
     private void gain(ItemGained item) {
-        if (drop == null) return;
+        if (drop == null) {
+            WormRead.petRarity(item.priceKey()).ifPresent(rarity -> early = rarity);
+            return;
+        }
         if (time.millis() >= drop.until()) finish(null);
         else WormRead.petRarity(item.priceKey()).ifPresent(this::finish);
     }
@@ -222,9 +247,9 @@ public final class Scatha implements Feature {
         Drop pending = drop;
         drop = null;
         String word = rarity == null ? "unknown" : rarity.name().toLowerCase(Locale.ROOT);
-        if (rarity != null) tracker.add("pets_" + word, 1);
+        if (rarity != null) tracker.add("pets_" + word, pending.count());
         scathaLastPet.set(word);
-        if (settings.get(PET_TITLE)) alerts.notice("minecraft:stone", rarity == null ? "Scatha Pet!" : rarity.name() + " Scatha!", 4);
+        if (settings.get(PET_TITLE)) alerts.notice("minecraft:stone", rarity == null ? "Scatha Pet!" : MiningTab.titleCase(rarity.name()) + " Scatha Pet!", 4);
         triggers.fire(Id.of("mining.scatha_pet"), Map.of("rarity", word, "magic_find", pending.magicFind(),
                 "scathas_before", pending.before()));
     }

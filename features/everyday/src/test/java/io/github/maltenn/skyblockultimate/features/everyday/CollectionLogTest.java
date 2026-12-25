@@ -78,6 +78,34 @@ class CollectionLogTest {
     }
 
     @Test
+    void pinnedDropsShowOnlyWhereTheyDrop() {
+        settings.set(CollectionLog.BANNER, "off");
+        fire("collection.edit", Map.of("action", "pin", "slot", "revenant/SCYTHE_BLADE"));
+        fire("collection.edit", Map.of("action", "pin", "slot", "revenant/NONSENSE"));
+        assertEquals(java.util.Set.of("revenant/SCYTHE_BLADE"), values.get(CollectionView.VIEW).orElseThrow().pins());
+        fire("collection.edit", Map.of("action", "kc", "source", "revenant", "value", 340));
+        game.ticks(20);
+        assertTrue(values.get(CollectionPins.VIEW).isEmpty(), "no Revenant here");
+        try (var boss = values.publish(CollectionLog.SLAYER)) {
+            boss.set("Revenant Horror");
+            game.ticks(20);
+            var pin = values.get(CollectionPins.VIEW).orElseThrow().pins().getFirst();
+            assertEquals(340, pin.since());
+            assertTrue(pin.chance() > 0 && pin.chance() < 100);
+            assertTrue(values.get(CollectionPins.VIEW).orElseThrow().content().toString().contains("340 kills"));
+            chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)");
+            assertEquals(0, values.get(CollectionPins.VIEW).orElseThrow().pins().getFirst().since(), "counts from the last one");
+            profile("Banana", 2);
+            assertTrue(values.get(CollectionPins.VIEW).isEmpty());
+            profile("Apple", 1);
+            game.ticks(20);
+            assertTrue(values.get(CollectionPins.VIEW).isPresent());
+        }
+        fire("collection.edit", Map.of("action", "pin", "slot", "revenant/SCYTHE_BLADE"));
+        assertTrue(values.get(CollectionView.VIEW).orElseThrow().pins().isEmpty());
+    }
+
+    @Test
     void emptySlotsStayEmptyInOldViewsAndOtherProfiles() {
         var empty = item("revenant", "Scythe Blade");
         chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)");
@@ -245,6 +273,21 @@ class CollectionLogTest {
     }
 
     @Test
+    void aDamagedPinDoesNotCostTheLog() {
+        var book = new CollectionBook();
+        book.record("f7/NECRON_HANDLE", 1, 1000, 1);
+        book.pin("f7/NECRON_HANDLE");
+        String saved = book.save();
+        for (String pins : new String[] {"[null, {}, \"f7/NECRON_HANDLE\"]", "\"f7/NECRON_HANDLE\"", "null"}) {
+            String damaged = saved.replace("[\"f7/NECRON_HANDLE\"]", pins);
+            assertFalse(damaged.equals(saved));
+            var copy = CollectionBook.load(damaged).orElseThrow();
+            assertEquals(1, copy.filled());
+            assertEquals(pins.startsWith("[") ? 1 : 0, copy.pins().size());
+        }
+    }
+
+    @Test
     void namesMatchAcrossTheirSpellings() {
         var catalog = CollectionCatalog.bundled();
         assertFalse(catalog.find("Enchanted Book (Smite VI)", "").isEmpty());
@@ -288,6 +331,84 @@ class CollectionLogTest {
             assertNull(answer.edit(), wrong);
             assertNull(answer.search(), wrong);
             assertTrue(answer.message().length() > 10, wrong);
+        }
+    }
+
+    /** Saved logs name a book as the drop tables do, the game names the arriving item its own way. */
+    @Test
+    void aSavedBookSlotJoinsTheBookThatArrives() {
+        var saved = new CollectionBook();
+        saved.record("revenant/SMITE;6", 3, 500, 40);
+        profile("Banana", 2);
+        game.services().trackers().tracker(Id.of("collection_log")).setLabel("log", saved.save());
+        profile("Apple", 1);
+        profile("Banana", 2);
+        assertEquals(3, item("revenant", "Smite VI").count());
+        chat("RARE DROP! Enchanted Book");
+        later(400);
+        post(new ItemGained("ENCHANTED_BOOK", "ENCHANTMENT_SMITE_6", "Enchanted Book", 1));
+        assertEquals(4, item("revenant", "Smite VI").count());
+        assertTrue(slots.isEmpty(), "not a new slot: " + slots);
+        assertEquals(1, logged.size());
+    }
+
+    @Test
+    void aBookIsLoggedOnceWhicheverFeatureTellsFirst() {
+        fire("drop.rare", Map.of("item", "Enchanted Book (Smite VI)", "count", 1));
+        fire("slayer.drop", Map.of("item", "Enchanted Book", "count", 1));
+        later(4000);
+        game.ticks(20);
+        assertEquals(1, logged.size(), logged.toString());
+        fire("slayer.drop", Map.of("item", "Enchanted Book", "count", 1));
+        post(new ItemGained("ENCHANTED_BOOK", "ENCHANTMENT_SMITE_6", "Enchanted Book", 1));
+        fire("drop.rare", Map.of("item", "Enchanted Book (Smite VI)", "count", 1));
+        assertEquals(2, item("revenant", "Smite VI").count());
+    }
+
+    @Test
+    void twoDifferentBooksFromOneChestAreTwoDrops() {
+        game.accept(new Facts.MenuOpened(4, GameText.of("Bedrock Chest"), 54));
+        game.accept(new Facts.MenuClosed(4));
+        post(new ItemGained("ENCHANTED_BOOK", "ENCHANTMENT_ULTIMATE_ONE_FOR_ALL_1", "Enchanted Book", 1));
+        post(new ItemGained("ENCHANTED_BOOK", "ENCHANTMENT_THUNDERLORD_7", "Enchanted Book", 1));
+        assertEquals(List.of("One For All I", "Thunderlord VII"), slots.stream().map(s -> s.get("item")).toList());
+    }
+
+    /** A kill builds only its own source again and saves only the kill counts anew: nothing may differ from the whole. */
+    @Test
+    void whatIsBuiltInPartsIsTheSameAsTheWhole() {
+        var catalog = CollectionCatalog.bundled();
+        var book = new CollectionBook();
+        var view = CollectionView.of(catalog, book, name -> "");
+        var random = new java.util.Random(7);
+        var sources = catalog.tabs().stream().flatMap(t -> t.sources().stream()).toList();
+        for (int step = 0; step < 600; step++) {
+            var source = sources.get(random.nextInt(sources.size()));
+            var slot = catalog.slots(source).get(random.nextInt(catalog.slots(source).size()));
+            // From the middle on the item list is known.
+            java.util.function.Function<String, String> ids = step < 300 ? name -> "" : name -> "ID_" + name;
+            switch (random.nextInt(5)) {
+                case 0 -> {
+                    book.discover("Odd \"thing\" ◆ <" + random.nextInt(9) + ">\\", 1, step, "hub");
+                    view = view.withDiscovered(catalog, book, ids);
+                }
+                case 1 -> {
+                    book.record(slot.key(), 2, step, book.kills(source.id()));
+                    view = view.with(catalog, book, ids, source, true);
+                }
+                case 2 -> {
+                    book.clear(slot.key());
+                    view = view.with(catalog, book, ids, source, true);
+                }
+                default -> {
+                    book.addKill(source.id());
+                    view = view.with(catalog, book, ids, source, false);
+                }
+            }
+            String saved = book.save();
+            assertEquals(com.google.gson.JsonParser.parseString(saved).toString(), saved);
+            assertEquals(saved, CollectionBook.load(saved).orElseThrow().save());
+            assertEquals(CollectionView.of(catalog, book, ids), view, "step " + step);
         }
     }
 }

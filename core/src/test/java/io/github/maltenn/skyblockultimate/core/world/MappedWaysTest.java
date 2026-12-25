@@ -14,6 +14,8 @@ import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Trail;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.data.VersionRange;
+import io.github.maltenn.skyblockultimate.core.data.WayFix;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import io.github.maltenn.skyblockultimate.core.world.Footing.Kind;
 import java.io.IOException;
@@ -47,6 +49,7 @@ class MappedWaysTest {
             new Trip("rift", "the_rift", new Vec3(-44.5, 122, 69.5), new Vec3(-28.5, 71, 314.5)),
             new Trip("safari", "safari", new Vec3(-49.5, 68, 22.5), new Vec3(19.5, 68, -23.5)),
             new Trip("lotus_atoll", "lotus_atoll", new Vec3(-13.5, 71, -0.5), new Vec3(99.5, 68, -6.5)),
+            new Trip("crystal_hollows", "crystal_hollows", new Vec3(514.5, 106, 551.5), new Vec3(358.5, 167, 535.5)),
             new Trip("combat_1", "spiders_den", new Vec3(-202.5, 83, -232.5), new Vec3(-383.5, 119, -261.5)));
 
     @TempDir Path folder;
@@ -107,7 +110,11 @@ class MappedWaysTest {
         assertTrue(book.mappedGround().stream().anyMatch(s -> s.from().distanceTo(new Vec3(5.5, 128, 308.5)) < 4));
         mapped.close();
         assertEquals(List.of(), book.mappedGround());
+        mapped = book.mapped(OWNER);
         island.set("crystal_hollows");
+        kernel.tick();
+        assertTrue(book.mappedGround().size() > 500);
+        island.set("mineshaft");
         assertEquals(List.of(), book.mappedGround());
     }
 
@@ -165,7 +172,7 @@ class MappedWaysTest {
         try (var in = MappedWays.class.getResourceAsStream("/skyblockultimate/ways/ways.csv")) {
             table = new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().filter(l -> !l.startsWith("#")).toList();
         }
-        assertEquals(18, table.size(), "a header and seventeen islands");
+        assertEquals(19, table.size(), "a header and eighteen islands");
         for (String line : table.subList(1, table.size())) {
             String[] row = line.split(",");
             var ways = MappedWays.load(row[0]);
@@ -188,7 +195,7 @@ class MappedWaysTest {
             assertEquals(Integer.parseInt(row[5]), leaps, line);
             assertEquals(Integer.parseInt(row[2]), ways.steps() + left, "every step is kept or left out by a rule: " + line);
         }
-        assertNull(MappedWays.load("crystal_hollows"));
+        assertNull(MappedWays.load("glacite_mineshafts"));
     }
 
     /** Fairy Souls from another source (NotEnoughUpdates-REPO, MIT): both know the same two maps. */
@@ -363,6 +370,31 @@ class MappedWaysTest {
         assertNotEquals(before.points(), book.trail().to(feet, FARMING_PAD).points());
     }
 
+    /** Structures stand elsewhere in the next lobby, so what one closed there may be open here. */
+    @Test
+    void aWallOfTheHollowsClosesAStepOnlyInItsLobby() {
+        Vec3 from = new Vec3(514.5, 106, 551.5), to = new Vec3(358.5, 167, 535.5);
+        island.set("crystal_hollows");
+        teleport(from);
+        Route before = book.trail().to(feet, to);
+        assertTrue(before.joined());
+        wallZ = 540.0;
+        wallFrom = 509.0;
+        wallTo = 518.0;
+        teleport(new Vec3(513.5, 106, 544.5));
+        var trail = book.trail();
+        for (int i = 0; i < 40; i++) {
+            trail.to(feet, to);
+            kernel.tick();
+        }
+        wallZ = null;
+        teleport(from);
+        assertNotEquals(before.points(), book.trail().to(feet, to).points());
+        server.set("mini2B");
+        teleport(from);
+        assertEquals(before.points(), book.trail().to(feet, to).points());
+    }
+
     @Test
     void aRiseBetweenTwoMappedPlacesIsNoWall() {
         teleport(HUB);
@@ -387,7 +419,7 @@ class MappedWaysTest {
 
     @Test
     void onlyOnPublicIslandsOfTheLiveNetwork() {
-        for (String mode : List.of("crystal_hollows", "mineshaft", "dynamic", "garden", "dungeon", "kuudra", "dark_auction",
+        for (String mode : List.of("mineshaft", "dynamic", "garden", "dungeon", "kuudra", "dark_auction",
                 "something_new")) {
             island.set(mode);
             teleport(HUB);
@@ -429,7 +461,7 @@ class MappedWaysTest {
 
     @Test
     void aFileThatDoesNotLoadIsToldOnceAndOwnGroundStillWorks() {
-        book.setMaps(name -> { throw new IOException("damaged"); });
+        book.setMaps((name, fixes) -> { throw new IOException("damaged"); });
         for (int i = 0; i < 3; i++) {
             island.set("garden");
             island.set("hub");
@@ -715,5 +747,71 @@ class MappedWaysTest {
     private static Vec3 beside(MappedWays ways, java.util.Random random) {
         int place = random.nextInt(ways.size());
         return new Vec3(ways.x(place) + random.nextDouble(-5, 5), ways.y(place) + random.nextInt(-3, 4), ways.z(place) + random.nextDouble(-5, 5));
+    }
+
+    private static WayFix fix(List<WayFix.Box> closed, WayFix.Line... added) {
+        return new WayFix(Id.of("hub.bridge"), "hub", VersionRange.ALL, closed, List.of(added));
+    }
+
+    @Test
+    void aBoxTakesExactlyTheStepsThroughIt() throws IOException {
+        var before = MappedWays.load("hub");
+        int gone = before.steps() / 2;
+        while (!before.level(gone)) gone++;
+        int x = (int) Math.floor(before.x(gone, 0.5)), y = (int) Math.floor(before.y(gone, 0.5)), z = (int) Math.floor(before.z(gone, 0.5));
+        var box = new WayFix.Box(x, y, z, x, y, z);
+        var after = MappedWays.load("hub", List.of(fix(List.of(box))));
+        int cut = 0;
+        for (int step = 0; step < before.steps(); step++) {
+            if (box.cuts(before.x(step, 0), before.y(step, 0), before.z(step, 0), before.x(step, 1), before.y(step, 1), before.z(step, 1))) cut++;
+        }
+        assertTrue(cut > 0);
+        assertEquals(before.steps() - cut, after.steps());
+        for (int step = 0; step < after.steps(); step++) {
+            assertFalse(box.cuts(after.x(step, 0), after.y(step, 0), after.z(step, 0), after.x(step, 1), after.y(step, 1), after.z(step, 1)));
+        }
+    }
+
+    @Test
+    void aNewWayHangsOnToTheOldOnes() throws IOException {
+        var before = MappedWays.load("hub");
+        int x = (int) Math.floor(before.x(0)), y = (int) before.y(0), z = (int) Math.floor(before.z(0));
+        var walk = new WayFix.Line(WayFix.Kind.WALK, List.of(List.of(x + 1, y, z), List.of(x + 1, y + 90, z), List.of(x + 9, y + 90, z)));
+        var drop = new WayFix.Line(WayFix.Kind.ONE_WAY, List.of(List.of(x + 9, y + 90, z), List.of(x + 9, y + 70, z)));
+        var pad = new WayFix.Line(WayFix.Kind.LEAP, List.of(List.of(x + 9, y + 70, z), List.of(x + 400, y + 70, z)));
+        var after = MappedWays.load("hub", List.of(fix(List.of(), walk, drop, pad)));
+        assertEquals(before.size() + 4, after.size(), "the first point is the place that is there");
+        assertEquals(before.steps() + 4 + 1 + 1, after.steps());
+        for (int n = before.size(); n < after.size(); n++) assertEquals(after.part(0), after.part(n));
+        int leaps = 0;
+        for (int step = 0; step < after.steps(); step++) if (after.leap(step) && after.y(after.from(step)) == y + 70 && after.twin(step) < 0) leaps++;
+        assertEquals(1, leaps);
+    }
+
+    @Test
+    void aCorrectionCountsAtOnceAndGoesAgain() {
+        teleport(HUB);
+        kernel.tick();
+        var trail = book.trail();
+        var usual = trail.to(feet, FARMING_PAD);
+        assertTrue(all(usual, Ground.MAPPED));
+        // A slab across the way that is used, somewhere in its middle.
+        Vec3 there = usual.points().get(usual.points().size() / 2);
+        int x = (int) Math.floor(there.x()), y = (int) Math.floor(there.y()), z = (int) Math.floor(there.z());
+        var box = new WayFix.Box(x - 2, y - 2, z - 2, x + 2, y + 2, z + 2);
+        book.setWayFixes(List.of(fix(List.of(box))));
+        kernel.tick();
+        var around = trail.to(feet, FARMING_PAD);
+        for (int i = 1; i < around.points().size(); i++) {
+            Vec3 a = around.points().get(i - 1), b = around.points().get(i);
+            assertFalse(box.cuts(a.x(), a.y(), a.z(), b.x(), b.y(), b.z()));
+        }
+        assertNotEquals(usual.points(), around.points());
+        book.setWayFixes(List.of());
+        kernel.tick();
+        assertEquals(usual.points(), trail.to(feet, FARMING_PAD).points());
+        book.setWayFixes(List.of(new WayFix(Id.of("other"), "the_park", VersionRange.ALL, List.of(box), List.of())));
+        kernel.tick();
+        assertEquals(usual.points(), trail.to(feet, FARMING_PAD).points(), "another island's");
     }
 }

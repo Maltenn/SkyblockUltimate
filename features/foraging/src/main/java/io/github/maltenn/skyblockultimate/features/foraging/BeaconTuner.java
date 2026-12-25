@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
@@ -51,6 +52,8 @@ public final class BeaconTuner implements Feature {
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle("foraging.beacon.slot_text", true);
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle("foraging.beacon.highlight", true);
     public static final Setting<Boolean> PANEL = Setting.toggle("foraging.beacon.panel", true);
+    /** Stops one click on a dial that already matches. */
+    public static final Setting<Boolean> STOP_DONE = Setting.toggle("foraging.beacon.stop_done", true);
     public static final Setting<Boolean> READY_ALERT = Setting.toggle("foraging.beacon.ready_alert", true);
     public static final ValueKey<Long> COLOR = ValueKey.of("foraging.beacon_color_steps", Long.class);
     public static final ValueKey<Long> SPEED = ValueKey.of("foraging.beacon_speed_steps", Long.class);
@@ -109,6 +112,9 @@ public final class BeaconTuner implements Feature {
         ctx.own(ctx.service(MenuPanels.class).add(ctx.featureId(), contents ->
                 settings.get(PANEL) && menu != null && contents.menu().filter(menu::equals).isPresent()
                         ? panel : Element.EMPTY));
+        ctx.own(ctx.service(ItemGuard.class).add(ctx.featureId(), (item, action) ->
+                action == ItemGuard.Action.MENU && settings.get(STOP_DONE) && matches(item.name())
+                        ? Optional.of("already right") : Optional.empty()));
         ctx.own(settings.onChange(SLOT_TEXT, ignored -> overlay()));
         ctx.own(settings.onChange(HIGHLIGHT, ignored -> overlay()));
         ctx.on(MenuChanged.class, e -> update(e.opened()));
@@ -231,6 +237,20 @@ public final class BeaconTuner implements Feature {
         refresh();
     }
 
+    /** Whether a click on the control of this name can only undo a match. Two sets can share a name. */
+    private boolean matches(String name) {
+        if (board == null || menu == null) return false;
+        boolean found = false;
+        for (var beat : board.beats()) {
+            for (Dial dial : session(beat).dials) {
+                if (menu.item(dial.slot).filter(control -> control.name().equals(name)).isEmpty()) continue;
+                if (!dial.done()) return false;
+                found = true;
+            }
+        }
+        return found;
+    }
+
     private Session session(BeaconBoard.Beat beat) {
         return beat.glint() ? enchanted : plain;
     }
@@ -294,14 +314,12 @@ public final class BeaconTuner implements Feature {
             long count = dials.stream().filter(Dial::done).count();
             if (b.glint()) rows.add(Ui.header("Enchanted set"));
             for (Dial dial : dials) rows.add(dial.row());
-            if (b.disagreement()) rows.add(Ui.hint("The menu shows two colors. Using the button's."));
+            if (b.disagreement()) rows.add(Ui.hint("Two colors shown, using the button's"));
             if (cycle.learning()) rows.add(Ui.hint("Learning the color order…"));
             if (b.paused()) {
                 rows.add(Ui.chip("Paused", Tone.WARNING));
                 rows.add(Ui.hint("Unpause it to measure the speed"));
             } else {
-                if (dials.get(1).missing()) rows.add(Ui.hint("Measuring the speed…"));
-                if (dials.get(2).missing()) rows.add(Ui.hint("Listening for the pitch…"));
                 if (count == 3) rows.add(Ui.chip("Tuned", Tone.SUCCESS));
             }
             if (!b.glint()) {
@@ -340,13 +358,13 @@ public final class BeaconTuner implements Feature {
 
         Element row() {
             if (done()) return Ui.row(name, target + " · done", Tone.SUCCESS);
-            if (missing()) return Ui.row(name, "?", Tone.NEUTRAL);
-            if (steps == null) return Ui.row(name, direction, Tone.WARNING);
-            return Ui.row(name, target + " · " + Math.abs(steps) + (steps > 0 ? " forward" : " back"), Tone.INFO);
+            if (missing()) return Ui.row(name, name.equals("Pitch") ? "Listening" : name.equals("Speed") ? "Measuring" : "Not read");
+            if (steps == null) return Ui.row(name, direction);
+            return Ui.row(name, target + " · " + Math.abs(steps) + (steps > 0 ? " forward" : " back"));
         }
 
         String text() {
-            if (steps == null) return "?";
+            if (steps == null) return "…";
             if (done()) return "✓";
             return (steps > 0) == LEFT_STEPS_FORWARD ? Math.abs(steps) + "→" : "←" + Math.abs(steps);
         }

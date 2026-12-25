@@ -197,6 +197,34 @@ class AreaWallsTest {
         return shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Crystal Nucleus"));
     }
 
+    private List<String> zoneNames() {
+        return shapes().stream().filter(Shape.Label.class::isInstance).map(Shape.Label.class::cast)
+                .filter(Shape.Label::throughWalls).map(Shape.Label::text).sorted().toList();
+    }
+
+    @Test void theNucleusNamesTheZonesAroundIt() {
+        area("Crystal Nucleus");
+        settings.set(LINES, false);
+        walk(513, 113, 513, 1);
+        assertTrue(shapes().isEmpty(), "off by default");
+        settings.set(NAMES, true);
+        assertEquals(List.of("Goblin Holdout", "Jungle", "Mithril Deposits", "Precursor Remnants"), zoneNames());
+        for (var shape : shapes()) {
+            var label = (Shape.Label) shape;
+            var zone = new ZoneMap().topZone(label.position().x() < 513 ? 400 : 600, label.position().z() < 513 ? 400 : 600);
+            assertEquals(zone.label, label.text());
+        }
+        walk(477, 113, 477, 1);
+        assertEquals(List.of("Goblin Holdout", "Mithril Deposits", "Precursor Remnants"), zoneNames(), "it is right here");
+        game.warp("mini12B", "crystal_hollows", "Apple", "00000000-0000-0000-0000-000000000001");
+        walk(513, 113, 513, 1);
+        assertEquals(4, zoneNames().size());
+        walk(400, 113, 400, 1);
+        assertEquals(List.of(), zoneNames());
+        walk(513, 50, 513, 1);
+        assertEquals(List.of(), zoneNames(), "the Magma Fields lie below");
+    }
+
     @Test void persistedShiftAndClear() {
         walk(514, 100, 400, 25);
         island("mining_3");

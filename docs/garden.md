@@ -40,7 +40,7 @@ source in use, never `auto`. Without an NPC price a crop or drop shows **No pric
 | `garden.sprays` | Current plot, repellent, spray recommendation, active plots in expiry order | Expiry notice and ping, one return summary, lead warnings if switched on |
 | `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when another pest trap is full or out of bait (`garden.pests.trap_alerts`) |
 | `garden.visitors` | `Visitors 3`, `Next visitor in 4m 12s`, or `Visitors 7 · full` | Notice when the tab list says **Queue Full!** (`garden.visitors.full_alert`), so it also fits a queue raised with Max Occupancy; chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
-| `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
+| `garden.composter` | `Next compost in 2h 5m`, then matter and fuel | Title when it stops (`garden.composter.stop_alert`) |
 | `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
 | `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any) |
 
@@ -86,8 +86,9 @@ Under `garden.pest_finder`, use `markers`, `outline`, `beam`, `hide_current` and
 `vacuum_seconds` (10 by default), or keep `always`. Only fixed plot markers can
 show `through_walls` (off by default). Pest outlines, guesses and the optional
 guide line always respect walls. Other controls are `pest_outlines`, `guess`,
-`guess_seconds`, `line`, `clear_title` (title and ping), `plot_color` and
-`pest_color` (RRGGBB or AARRGGBB).
+`guess_seconds`, `line`, `clear_title` (title and ping), `plot_color`, `pest_color` and
+`wanted_color` (RRGGBB or AARRGGBB). The last, green, is for the pest that drops the crop of
+your running contest, or else the one your playing vinyl attracts.
 
 Rule values under `garden.` are `plot`, `plot_pests`, `infested_plots`,
 `pest_next_plot`, `pest_next_distance`, `pest_next_count`, `pest_next_exact`,
@@ -170,6 +171,7 @@ All keys start with `garden.plots.`. Colours accept `RRGGBB` or `AARRGGBB` and f
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `borders` | `off` | `edge` draws nearby walls only. `current` or `all` adds persistent plot outlines. `off` hides both. |
+| `sprayonator` | on | Outline your own plot while you hold a Sprayonator, whatever `borders` says |
 | `edge_blocks`, `height` | 6, 12 | Approach range (1–48 blocks) and wall height (2–40 blocks) |
 | `neighbour_label` | on | Name the plot across the nearest wall, snapping the label every four blocks |
 | `labels` | `off` | Centre labels for `current`, `nearby` (including diagonal neighbours) or `all`. Other plots show distance. |
@@ -206,11 +208,13 @@ map shows numbers and still works.
 
 - Each tile shows the icon you gave the plot, or its number. A blue edge marks your plot, red
   marks pests and a thin green bar shows how much of a 30-minute spray is left. Locked plots are bare.
-- Hover for the name, pests (**or more** when the count is a minimum), spray and time left, preset
+- Hover for the name, pests (**+** when the count is a minimum), spray and time left, preset
   and Greenhouse. The title counts all pests while there are any.
 - Click a plot to send one `/tptoplot <name>` (`barn` for the middle) through the same gate as
   command keys and menu buttons. A locked plot, or a name the command cannot carry, has no click.
   Turn off `garden.plot_map.click` for a map that only shows.
+- Buttons below (`buttons`, on): **Desk** (`/desk`), **Spawn** (`/warp garden`) and **Set spawn** (`/setspawn`, only after a
+  second click within three seconds). **Call Phillip** (`/call phillip`) joins them while the vacuum is ready.
 
 The map reads what other features know: names and icons from `garden.plots`, pest counts from
 `garden.pest_finder` (without it, the plots from the tab list) and sprays from `garden.sprays`.
@@ -314,7 +318,10 @@ appear with any bait. Moondew for Lunar Moth is unconfirmed.
 
 The guide follows `garden.sprays.aim` even with Sprays off. Choose `farming` (current crop,
 then first contest crop), `contest`, or a pest name. Under `garden.pest_bait`, `enabled`,
-`panel`, `slot_tint`, `tooltip` and `prices` all default on. The guide sends no commands.
+`panel`, `slot_tint`, `tooltip`, `prices` and `fetch` all default on.
+
+When the trap lacks the right bait and your sacks hold it (Sack contents must know them), a button such as
+**Get 64 Tasty Cheese** stands on the trap menu. One click sends one `/gfs`. It is gone once the bait is in the trap.
 
 While open, `garden.trap_menu` gives the title, `garden.trap_bait` and `garden.trap_bait_pests`
 list detected bait and pests, and `garden.trap_bait_advice` gives the recommended material
@@ -327,6 +334,7 @@ when known. `garden.trap_bait_match` is `ok`, `wrong`, `none` (no bait detected)
 - Record all three menu titles and sizes on 26.x.
 - The guide checks SkyBlock IDs in the trap's own slots. Record the bait slot, its empty
   appearance and whether loaded items retain IDs such as `DUNG` and `CHEESE_FUEL`.
+- Check that `/gfs` with a bait id works while a trap is open.
 - Check the provisional `SprayTable` pairs against actual trap bait, including whether
   `MOONDEW` is the ID for Lunar Moth bait.
 
@@ -336,6 +344,9 @@ On the Garden, open **Configure Plots** to see pest counts on plot icons. Red gr
 at two and three pests. The card beside plot costs lists the total, plots from most pests to
 fewest, the finder's **Next** plot and the spawn cooldown when available. Teleport clicks
 still go to Hypixel.
+
+The same slot also shows the spray time left in green in a corner (`sprays`), a blue outline on the plot you
+stand on (`here`) and a blue tint while a preset is being pasted. They refresh every ten seconds.
 
 Menu counts are a snapshot from the last contents update. The live tab list identifies plots
 by number, so the grid position links a renamed icon like **CLEARED** to plot 5. An amber
@@ -367,13 +378,17 @@ Switch to the Dicer and the warning clears immediately. The check only observes 
 - `garden.tool.breaks` requires 3 observations of one crop within 3 seconds (1–10).
   Block and drop counts stay separate. One stray mushroom in a cane row won't change the
   confirmed crop. Sunflower and Moonflower share a hoe.
-- With no crop evidence for 3 seconds, four Farming XP gains in that window with an unchanged
-  `mined_crops` (or `farmed_cultivating` if absent) give the `counter` hint **Crops not counting**.
+- With no crop evidence for 3 seconds, four Farming XP gains in that window and `mined_crops` (or `farmed_cultivating`
+  if absent) unchanged through 30 seconds of farming give the `counter` hint **Crops not counting**. How often Hypixel sends the
+  counter is not known: none of our recordings holds one, so it may only be late (#1454).
   The crop and icon stay unknown. Turn off `counter_check` to disable this estimate.
 
 Under `garden.tool`, `title` and `sound` default on. `chat`, `no_tool_warn` (farming without a tool)
 and `generic_warn` default off. The last adds a suggestion for general-purpose Garden tools. Warnings repeat
 after `repeat_seconds` (30 by default, 5–600).
+
+**Farming Toolkit.** Each tool in that menu carries a small picture of its crop, since all hoes look alike
+(`toolkit_icons`, on). The title is from SkyHanni GardenApi.kt, the look in the menu is not checked live.
 
 Rules can read `garden.tool_state` (`ok`, `wrong`, `generic`, `no_tool`), `garden.tool_crop`,
 `garden.tool_crop_icon`, `garden.tool_held_crop`, `garden.tool_needed`, `garden.tool_source`
@@ -482,7 +497,8 @@ The feature command API currently offers completions only.
 After a matching run of at least 20 seconds at 10 to under 19.5 blocks/s, **Best speed measured**
 suggests the measured walk Speed multiplied by 20 and divided by run BPS, rounded
 to 1–500. Suspect runs are ignored. Gaps or missed hits can inflate this estimate.
-With `sign_suggest` on (default), press Tab on the Rancher's Boots sign to cycle
+With `sign_suggest` on (default), the Squeaky Mousemat sign fills both of its lines, yaw and pitch, with
+Tab: first the look for the held tool on this farm, then where you look now, then the other crops. Press Tab on the Rancher's Boots sign to cycle
 through the tuned value, the last tool's recommendation and other speeds grouped
 by crop. Up to six choices fit. Only you confirm the sign.
 
@@ -607,11 +623,15 @@ send commands for you. Walking, jumping and breaking blocks keep their vanilla i
 - `teleport_blocks` (8, range 3–64) releases on a larger jump between consecutive feet
   readings, including vertical travel. Leaving the Garden always clears the request.
   After toggling off, a menu release or a teleport, re-equip the tool to resume auto.
+- `movement_left` (0, up to 90 percent) slows the mouse to that share instead of stopping it. The line then
+  says **Mouse at 20%**. `ground_only` (off) lets go in the air.
+- `pest_tools` (off) lets auto also lock with a vacuum or Sprayonator. `mousemat` (off) locks when chat confirms that
+  the Squeaky Mousemat has turned you (`chat.garden.mousemat_snapped`).
 - `indicator` (on) shows one line while locked. Toggles are quiet. If the hook is
   unavailable, a manual request points to `/sbu diagnostics` and turning stays vanilla.
 
 Rules can read `garden.mouse_locked`, `garden.mouse_lock_axes` (only while applied) and
-`garden.mouse_lock_available`. `garden.mouse_lock_on` supplies `axes` and `source`
+`garden.mouse_lock_available`, and `garden.mouse_lock_left` for the share of mouse speed left. `garden.mouse_lock_on` supplies `axes` and `source`
 (key, command or auto). `garden.mouse_lock_off` supplies `reason` (key, command,
 teleport, tool, menu or island). Arrival and chat resume do not announce a new lock.
 
@@ -634,14 +654,9 @@ Try Rancher's Boots, Squeaky Mousemat snaps and lag against the eight-block thre
 Check short `/plottp` jumps, Barn, path and Greenhouse boundaries, and compatibility
 with SkyHanni, Skyblocker and Skysoft wrapping the same turn.
 
-### Not in this run
-
-Reduced sensitivity, ground-only checks, locking on a Mousemat snap, rod, vacuum
-or sprayonator auto modes, and changes to `garden.look`.
-
 ## Straight crops (`garden.steady_crops`)
 
-Off by default, SAFE, Garden only. Turning it on changes drawing locally. There is no
+Off by default, SAFE, in the Garden, or on every island with `everywhere` (off). Turning it on changes drawing locally. There is no
 card, alert or trigger. Leaving the Garden or switching it off restores normal drawing.
 
 | Setting | Default | Effect |
@@ -661,7 +676,7 @@ mixin marker and probes a flower offset when installing a centering rule.
 
 Drawing reads one cached snapshot. Rule changes request a section rebuild, including
 on arrival and departure, sharing Lava view's two-second throttle. Rows may take a
-moment to update. Skysoft also offers an everywhere mode.
+moment to update.
 
 ### Not verified yet
 
@@ -674,7 +689,7 @@ Greenhouse plants use the same blocks.
 Hold your crop's tool after a break or teleport. A beam and filled block mark your last
 stop. An outline marks the usual start on that plot. Markers hide when you reach them.
 Add **Farm start** in `/sbu hud` for the plot, distances, time since stopping, starting
-yaw and pitch when available, and last run's block count. The card can say **at start**.
+yaw and pitch when available, and last run's block count. The card can say **At start**.
 Both the card and markers hide while you farm.
 
 Positions stay on this computer, separately for each profile, crop and plot. Nothing
@@ -735,13 +750,23 @@ avoid waste. The total buys that many items, and the gap shows how much one more
 Without tab readings the panel still ranks items. Missing prices drop out. Biofuel uses the
 cheaper of the Bazaar quote and the bundled shop price (5,000 coins since 0.27.2), including the shop alone when available.
 
-**without upgrades** means unseen upgrades count as level zero. Open **Composter Upgrades** to save
+Until **Composter Upgrades** was opened, unseen upgrades count as level zero. Open **Composter Upgrades** to save
 levels per profile. Cost divides the two inputs consumed in a cycle by expected Compost
 including Multi Drop. Hourly profit assumes continuous production and excludes taxes.
 The Garden HUD keeps the estimate after closing the menu. A low supply moves up as a warning.
 The timer counts whole cycles from the tab balances, including the current cycle. Its first
 cycle uses Time Left up to one cycle, or a full cycle if unknown. INACTIVE shows zero and
 leaves the stopped alert to `garden.composter`. Matter wins ties.
+
+While the tank has room, a click on an input gets it: out of the sacks with `/gfs` when they are known to
+hold any (at most what still fits), else its Bazaar page. One click sends one command. Without a Bazaar
+on the profile, or with a full tank, the rows do nothing.
+
+**Anywhere else** (`garden.composter_away`): the last known end of the supply is saved per profile. One quiet
+line says so when it passes while you are on another island, never for a Composter that was already empty
+when you joined (`alert`, on). A small **Composter** card with the time left is off until you add it in
+`/sbu hud`. `garden.composter_left` holds the seconds everywhere, and the trigger `garden.composter_empty`
+carries `minutes` since the end. Somebody else in a co-op filling it is not seen until your next visit.
 
 Settings under `garden.composter_cost` include `enabled`, `top` (5 per list, 1–10),
 `input_price` (default `buy` for instant buy, `order` uses instant sell as a bid proxy)
@@ -766,7 +791,7 @@ All table entries are unverified. Upgrade payback and plot costs are separate wo
 ## Farming income
 
 The Garden card's **Profit/h** adds the priced parts below. Hover or hold details to see
-positive amounts and the names of unpriced items. **estimated** marks a fallback. The total can
+positive amounts and the names of unpriced items. **~** marks a fallback. The total can
 be partial while prices are missing. The price strip applies to items, with NPC fallback
 for missing Bazaar quotes. Switching it leaves direct coin gains alone.
 
@@ -780,7 +805,7 @@ for missing Bazaar quotes. Switching it leaves direct coin gains alone.
 
 **Replanting** appears only in expanded details when the tool has the `replenish`
 enchantment and the matching blocks/s reading gives a priced cost. The affected row
-shows the amount before planting with **est.**. Subtract the displayed cost once to
+shows the amount before planting with **~**. Subtract the displayed cost once to
 get the net amount already used in Profit/h, widget values and saved splits.
 The deduction stops at the value of that part. In a pause it fades with the crop rate. Measured seed pickups and sack gains
 are already net. Switching tools starts a fresh counter window. Older saved splits
@@ -830,14 +855,18 @@ Bountiful hoe and the Cow, then compare purse and sack changes with the expanded
 
 Open **Crop Milestones** once for the full comparison. Each crop icon shows its tier.
 While farming, look for a meter and a line like **Tier 10 · 3,250 left · 2m 32s**.
-Hold Left Alt for folded lines and **Soonest next tier**, the shortest time to another tier among
-known, unfinished crops, including the current one. A **(estimate)** label means the
+Hold Left Alt for folded lines and **Fastest tier**, the shortest time to another tier among
+known, unfinished crops, including the current one. A **~** before the time means the
 suggested crop has no measured rate yet. No ETA appears at MAX or without a positive rate.
 
 Widgets can use `garden.milestone.tier` (completed tiers), `garden.milestone.percent`
 (0–100), `garden.milestone.remaining` (crops), `garden.milestone.eta` (seconds, rounded up)
 and `garden.milestone.best` (the Fastest text). The trigger `garden.milestone.tier_up`
 provides `crop` and `tier` on an increase from known progress. Learning the first count is silent.
+
+- With a Mooshroom Cow out, **Mushroom to tier N** stands on the Garden card beside the crop you farm. It
+  counts on from the last Mushroom total the menu showed, at the pet's measured or estimated rate, so it
+  is absent until Crop Milestones was opened once. `garden.milestone.mushroom_tier` and `.mushroom_eta`.
 
 - The Crop Milestones tab widget supplies approximate totals from tier and percentage.
   A repeated or lagging percentage cannot rewind live counts. The menu's **Total** line
@@ -907,16 +936,25 @@ your current crop if ranked lower. **Contest** marks crops in the next Jacob's c
 **All crops maxed** refers only to known crops. With no known totals the card stays hidden.
 
 `garden.best_crop` uses the identified profile's totals and last saved 30-second rates from
-`garden.farming`. **est.** means the rate defaults to 2,400 times that crop's tier-one requirement
+`garden.farming`. **~** means the rate defaults to 2,400 times that crop's tier-one requirement
 per hour. Turn off `include_estimated` to compare measured crops only.
 
-- Set `mode` to `garden_xp` (default) for the most Garden XP per hour, or `next_tier` for the
-  shortest ETA. XP/h projects the reward over the time left to the target. A nearly finished
-  tier can make that figure unusually high.
+- Set `mode` to `garden_xp` (default) for the most Garden XP per hour, `next_tier` for the
+  shortest ETA or `coins` for the most coins per hour. A click on the panel's title goes through
+  all three. XP/h projects the reward over the time left to the target. A nearly finished tier can make
+  that figure unusually high.
 - Raise `lookahead` from 1 to as many as 5 to compare the combined rewards and time across
   several tiers, stopping at tier 46. For example, **T12→14** includes tiers 13 and 14.
 - Set `top` (1–13, default 3) and `show_current` for the HUD. The `hud`, `panel`,
   `show_current` and `include_estimated` switches default to on.
+
+Coins per hour uses your last measured pace and the split saved with it (seeds, Bountiful, mushrooms,
+rare crops, less the replanting), with the crop itself at today's price from the chosen source. A crop you
+never farmed counts its plain crops alone at the default pace and says **est.** Without any price the order
+is the one by next tier. Maxed crops stay in this list. `garden.best_crop_coins_per_hour` is the leader's.
+
+Each crop in the **Crop Milestones** menu says how many crops, and how much farming at your own pace, are
+left to tier 46. The panel ends with the average tier once all thirteen crops are known.
 
 Rules can read `garden.best_crop` (name), `garden.best_crop_eta` (seconds rounded up),
 `garden.best_crop_xp_per_hour` (in either mode), `garden.best_crop_estimated` (true for a
@@ -937,11 +975,22 @@ at break-even or better and red for a loss. Clicks are always yours.
   [SkyMart purchases](../features/garden/src/main/resources/data/garden/skymart.csv)
   from [Copper and SkyMart](game/farming-garden.md#copper-and-skymart). The panel names
   the winner. This estimate assumes fractional purchases and ignores unlocks.
-- A missing item price or no quote for awarded Brass shows `?`, leaves the affected
+- A missing item price or no quote for awarded Brass shows **No price**, leaves the affected
   totals unknown and suppresses the tint. Only explicit missing markers count as missing
   materials. Inventory and sacks aren't checked.
 - `garden.visitor_value.highlight_accept` defaults on. Each reward line worth at least
   `garden.visitor_value.rare_min` (default 1,000,000 coins) gets a Rare label.
+
+**Farm it yourself** gives the time to farm the whole request at your own last pace, down through the crafting
+recipes to plain crops. It is absent when anything but crops goes in or a crop was never measured. **You pay**
+is the cost per Brass, to compare with what Brass is worth.
+
+**The queue.** The Garden card adds **Queue full in** and, behind a full queue, **Next one due in**. The time
+between visitors and the number of places are learned from the tab list and saved per profile. Every broken
+crop takes a tenth of a second off the wait and every pest half a minute (idea and number from SkyHanni GardenVisitorTimer.kt), so both are
+estimates. One quiet line says when somebody waits for room, under the full-queue alert.
+`garden.visitors_full_in`, `garden.visitor_behind_in`, trigger `garden.visitor_behind` (`waiting`).
+**Not verified live:** that the wait runs on behind a full queue and while you are on another island.
 
 While open, the offer publishes `garden.visitor_cost`, `garden.visitor_reward_value`,
 `garden.visitor_profit`, `garden.visitor_brass` and `garden.coins_per_brass`.
@@ -977,7 +1026,7 @@ the positions. No desk menu or saved profile is needed.
 
 Open an offer to see rare items in red above the status for this Garden session.
 A cyan **New to you** means the head reports zero accepted offers. The card beside
-the menu lists rare items and warns that refusing loses them. Red highlights Refuse.
+the menu says **Do not refuse** and names the rare items. Red highlights Refuse.
 Only the offer valuation feature colours Accept. The warning never blocks either
 button or the NPC. The notice (item and visitor) and ping play once per visitor and item.
 
@@ -1033,7 +1082,49 @@ Triggers are `garden.greenhouse_stage_read` (seconds, first reading or deadline 
 over five seconds), `garden.greenhouse_stage_ready` (overdue_seconds, even if muted)
 and `garden.greenhouse_diagnosed` (status, harvestable, water, once per open).
 
-Paste previews still need head display names on `HeadStand` and ghost models in `WorldShapes`.
+## Greenhouse layouts (`garden.greenhouse_layout`)
+
+Copy a layout's link from [SkyShards](https://greenhouse.skyshards.com) or Sky Mutations, stand by the beds and type
+`/sbu greenhouse paste`. Every crop that is still to plant stands there see-through, in its own look. Nothing shows
+until a layout is pasted.
+
+- **Crop in hand.** While some of it is to plant, it stands out and the others fade (`focus`). The nearest place is
+  outlined and named.
+- **Mutations.** Where one should grow is a green patch with its name (`spots`). It goes once that mutation stands there.
+- **Wrong** crops get a red box that says what belongs there. Red and Brown Mushrooms count as the same.
+- **Card** (`card`): how much is planted, which crops are missing, and how many you carry or have in sacks. It is there
+  only by the beds of an unfinished layout, and gives way to a Phantomleaf hunt.
+- **One layout for each plot.** Three Greenhouses can have three layouts, and each profile has its own. They stay after
+  warps and restarts.
+
+| `/sbu greenhouse` | |
+| --- | --- |
+| `paste [name]` | Reads the clipboard, and saves the layout when you give a name |
+| `save <name>`, `show <name>`, `edit` | Your own layouts, at most 50, for every profile. `edit` renames, sorts and deletes |
+| `here` | Puts the last layout in the beds you stand by |
+| `left`, `right`, `mirror` | Turns it |
+| `need` | What to bring, less what you carry or have in sacks. Works away from the Garden too |
+| `hide` | Takes the layout off these beds |
+
+**A paste is a stranger's text.** `GreenhouseCode` shows none of it, caps the length before and after unpacking, checks
+every index, place and size, and refuses the whole layout when one part is wrong. The formats:
+
+- SkyShards: raw deflate in URL-safe Base64 of `plants|mutations|grid`. Both lists are places in its crop list, in base
+  36. The grid has 100 cells of one or two letters, rows to the south: lower case plants, upper case is where a mutation
+  grows. A letter marks the north-west block of a bigger crop.
+- Sky Mutations: the URL-safe form of LZ-string (our own reader) of `[[x, z, "crop", 1 or 0], ...]`, one entry a block,
+  x counted from the east, 0 where a mutation grows.
+
+Crop names, sizes, skins, the names of the heads and the SkyShards order come from Skyblocker
+(`greenhouse_crops.csv`, licence beside it). A planted crop is known by the name of its stand's head first
+(experimental `Mobs.watchHeadNames`), because a growing crop may wear another skin, then by item and skin. The beds are
+the 10 by 10 blocks in the middle of the plot at y = 74.
+
+`garden.greenhouse_layout_left` counts crops to plant or to replace. `garden.greenhouse_layout_done` fires when the last
+one is planted while you are there, never on arrival.
+
+**Not verified yet.** No recording of ours shows a Greenhouse with crops. Check that both sites come out the right way
+round, where the stands of 2 x 2 and 3 x 3 crops are, and the head names while growing.
 
 ## DNA Analyzer (garden.dna_analyzer)
 
@@ -1055,7 +1146,8 @@ the cheapest connected path through the 24 possible orders in each column.
 this menu). `fixed` locks the outside columns and `free` allows moving them. With nine
 columns, even reversing four rows takes at most six adjacent exchanges across eight gaps,
 so fixed ends always admit a path under this model. Auto cannot infer server rules from a
-rejected move. `marks`, `numbers`, `panel` and `guard_close` default on.
+rejected move. `marks`, `numbers`, `panel` and `guard_close` default on, and so does
+`hide_tooltips`: the strands' own tooltips only say DNA and cover the next column.
 
 `garden.dna_swaps_left` exists only on a valid board. `garden.dna_solved` fires once
 with the opening count in `swaps` when an initially unsolved board connects.
@@ -1091,8 +1183,9 @@ distances. Compare sound origin with player and plant positions and check height
 
 ## Pest profit (#618, `garden.pest_profit`)
 
-Enabled by default on the Garden. The card below the Garden panel shows the most profitable
-pests and kill counts, spray spending, net total, active hourly rate and profit per kill.
+Enabled by default on the Garden. The card below the Garden panel shows the session's net total beside
+its title, then the active hourly rate, profit per kill, the most profitable pests with their kills and
+spray spending.
 Farming between spawns and time with pests alive keep the active clock running.
 
 - Each `chat.garden.pest_loot` line starts a kill unless the previous line named the same pest
@@ -1116,7 +1209,14 @@ Farming between spawns and time with pests alive keep the active clock running.
   coins each (default zero). `sprays` subtracts the sprayed quantity at instant-buy prices.
   Both switches default on. Sprays affect the overall total only.
 - `chat` defaults to `value` (priced loot). Choose `keep` or `hide` without changing accounting.
-  Rare lines remain visible. `alert_value` sets the title and bell threshold (zero, off by default).
+  Rare lines remain visible. Hold details on the card for the eight most valuable drops of the session. `pest`
+  shows one pest only, without the sprays, which draw all of them. `skip` leaves out drops by name, in any case,
+  and lets them count again when removed. An item whose id was still unknown when it dropped is left out by its
+  name too, also from the all-time total.
+- Shards from charming or lassoing a pest (`chat.garden.pest_shard_charmed`, `chat.garden.pest_shard_caught`) and the
+  Harvest Feast ingredient in a `RARE CROP!` line count for their pest. The latter needs a vacuum or lasso in hand,
+  as the same names drop from farming.
+- `alert_value` sets the title and bell threshold (zero, off by default).
 
 **Widget values** under `garden.pest_` include `profit_session`, `profit_per_hour`, `profit_total`, `profit_per_kill`, `kills_session`, `loot_value`, `coins_session`, `bits_session`, `spray_cost`, `last_drop`, `last_kill`, `top_drop`, `profit_by_pest`, `profit_unpriced`.
 Only `profit_total` spans sessions on the same profile. Spray cost is positive.
@@ -1127,7 +1227,7 @@ Only `profit_total` spans sessions on the same profile. Spray cost is positive.
 and order for Field Mouse, Lunar Moth and Overclocker 3000. Check rare and pet order, icon
 cleaning and suffixes beyond Cocoaleech. Measure purse and Bits timing and amounts. Check
 sacks versus inventory, pet price keys and silent book keys `ENCHANTMENT_PESTERMINATOR_1`
-and `ENCHANTMENT_ULTIMATE_SUNSET_1`. Charming shards and Harvest Feast rare crops are excluded.
+and `ENCHANTMENT_ULTIMATE_SUNSET_1`.
 
 ## Farming Fortune (`garden.fortune`)
 
@@ -1141,7 +1241,8 @@ Otherwise it adds both numbers from the saved menu. The card labels the source a
 after ten minutes. A missing crop line clears the live pair. Without a total, farming shows one
 setup hint. There are no chat reminders.
 
-Hold Left Alt for the three largest contributions and up to two upgrades. Tool and worn armor
+Hold Left Alt for the three largest contributions and up to two upgrades. The tool and armor rows split off what
+**Reforges** and **Gems** give, from the amounts each item prints in brackets; an item that prints none stays whole. Tool and worn armor
 come from live lore, with menu armor as a fallback. Equipment comes from the same menu as the
 totals. The Pets menu supplies the named active pet. Crop Upgrades, Anita, Configure Plots,
 Garden bestiary and the Garden-only Pesthunter bonus supply the remaining known rows. **Other**
@@ -1156,6 +1257,12 @@ shows a warning. Menu totals also show estimated effective fortune. Tab totals s
 Advice ranks plots (Compost cost from `garden.plot_cost`) and Anita (Bazaar sell price of
 `JACOBS_TICKET` times tickets) by coins per point. Medals stay separate. Unpriced steps follow
 priced steps. Plot and tier lore override the recorded defaults of +3 and +4.
+
+Two more kinds join the ranking. For the tool in hand and the worn armor: a reforge with more Farming Fortune and the
+next Peridot (or an empty slot), at Bazaar or auction prices and with the cost of taking a gem out. The numbers per
+rarity are in `data/garden/fortune_reforges.csv` and `fortune_gems.csv` (NotEnoughUpdates-REPO, MIT). For the crop:
+its next Crop Upgrade with the Brass it costs and the Garden level it needs, known after one look at Crop Upgrades.
+Brass is priced at what the best SkyMart trade for it pays now, otherwise the step has no price. The four best steps are kept.
 
 | Setting under `garden.fortune.` | Default | Effect |
 | --- | --- | --- |
@@ -1193,12 +1300,13 @@ First readings after activation, a world change or a profile switch are quiet.
 - Record the source page behind **Click to view!** on a crop.
 - Check Farming Stats on the Garden for different lore, disabled lines and crop ordering.
 - Check for additional infestation rows past eight pests.
-- Record the Crop Upgrades cost page and its Copper wording.
+- Record the Crop Upgrades page: its tier lines and whether costs still follow the wiki (5 to 4,000 Brass).
+- Compare a reforge and a gem change with the menu total before and after.
 
 ### Not in this run
 
-- Reading the unrecorded per-source page or ranking Copper upgrades.
-- Separating reforge, gem and Farming for Dummies within colour-free item lore, or rewriting tool tooltips.
+- Reading the unrecorded per-source page.
+- Farming for Dummies as its own row: the item prints no bracket for it. Rewriting tool tooltips.
 - Separate Dedication, Turbo, Collection Analysis and Green Thumb rows. Anything outside the printed stats stays in Other. Use the community wiki and patch notes over mod constants for future work.
 
 ## For developers
@@ -1266,7 +1374,10 @@ clicks alone. Neither sends data or requests a schedule.
 time, outside breaks per start, tier counts and drops per fever. Profit uses the Garden
 price source when the line arrives, so NPC prices on Ironman by default. Profit per hour uses time since Garden activation.
 Unpriced items stay visible without adding coins. A drop without a start still counts
-under Unknown. The first break can identify a missing crop. Later swaps do not split it.
+under Unknown. The first break can identify a missing crop.
+Three breaks in a row of another crop move the rest of the fever to that crop, so a stray block splits nothing.
+With two or more crops, Left Alt lists fevers, breaks and coins **By crop** (`garden.fever_crops`), and
+`garden.fever_end` names them in `crops`.
 
 The countdown uses the announced seconds. A cure ends it early. Three seconds of grace
 allow a late cure without extending credited time. A missing cure, another start, observed
@@ -1283,8 +1394,14 @@ Widgets can read `garden.fever_active`, `garden.fever_seconds_left`, `garden.fev
 without future or out-of-season lore. Open All Crops for per-crop times. The first
 upcoming change supplies the current countdown. No timed lore means no countdown.
 The card starts hidden: add it in the HUD editor.
-Times are saved per profile to the nearest minute. After the change, two SkyBlock
-month boundaries or 14 real days, reopen Ted's menu to refresh the data. The card shows
+Times are saved per profile to the nearest minute. Crops change with the SkyBlock month: if Ted's list names
+the next four, the card moves on by itself, else it asks you to look at Ted again.
+
+Before you have seen Ted, the calendar and the mayor say enough: the feast runs in Autumn, or as Grand Feast while
+a mayor or minister has that perk (`garden.feast_on`, `garden.feast_grand`). While you farm in it, the card shows the
+time to the next change, the crops your own `RARE CROP!` ingredients prove, and **Ask Ted for the crops**. Seasoning
+is counted per feast with the next reward step (`garden.feast_seasoning`, trigger `garden.feast_step`).
+The steps 5, 25, 75, 150 and 250 come from the community wiki. Nothing is downloaded. The card shows
 only while there is something to show.
 Under `garden.harvest_feast`, `anywhere` shows the card outside the Garden (default off)
 and `rows` shows 1 to 8 upcoming crops (default 4).
@@ -1298,7 +1415,8 @@ tier. CRAZY RARE and PRAY TO RNGESUS have reference names only. Check zero healt
 death and the tool's `ultimate_crop_fever` enchantment id. The tracker needs no tool check.
 Record both Feast titles including Grand Feast, the four current icons and their lore,
 All Crops names, both lore lines and durations over a day. Verify saved labels and
-counters after a game restart. Feast requirements, progress and rewards remain UNVERIFIED.
+counters after a game restart. The Autumn window, the monthly change, the Grand Feast perk and the Seasoning
+steps come from the wiki and are not checked live.
 
 ## Crop Fever effects (`garden.fever_fx`)
 
@@ -1337,11 +1455,15 @@ and chime still feel right after several fevers.
 
 Enabled by default in the Garden. Each RARE CROP line counts once, including donated
 items and new names. The old Dicer drop lines no longer exist. We count each tiered
-“You dropped” line and its item quantity even outside Crop Fever. Chat stays visible.
+“You dropped” line and its item quantity even outside Crop Fever. The rare crop line can be
+hidden with `hide_chat` (off); it still counts.
 
 The card shows session and profile counts for 60 seconds after a drop. Crops rank by
 session count, then total, then name. The latest crop shows elapsed minutes and crop
-breaks when listed. Average gap divides all tracked crop breaks by the top crop's drop count.
+breaks when listed. **Armor drops/h** (`garden.rare_crop_expected`) is what the worn Cropie, Squash, Fermento or
+Helianthus pieces should give at your measured run speed; chances in `data/garden/armor_drops.csv` from
+SkyHanni-REPO (MIT). Pieces that print their own chance and count (`3/4 pieces`) are believed first, so Fermento
+and Helianthus sets count for the crops they really drop. **Avg per** crop divides all tracked crop breaks by the top crop's drop count.
 Each profile keeps the last time, break count and longest completed gap for each crop
 and tier. Until a profile is known only session counts appear.
 
@@ -1387,8 +1509,8 @@ session, including offers the player never accepted.
 
 The logbook sums entries with both counters across pages opened this visit to the Garden.
 Reopening a page updates it. The panel hides the rate until all pages are read.
-“Not accepted” subtracts accepted and currently waiting visitors from visits, floored
-at zero. It includes departures. The panel names up to three visitors with no accepts.
+The panel names up to three visitors with no accepts.
+**Reset session** clears what this session counted and keeps the totals and history.
 
 An offer that says **This Visitor has been Charmed!** is remembered per profile. The panel then
 counts **Charmed**, and the hover card says so. Turn on `mark_uncharmed` (off by default) to colour
@@ -1424,8 +1546,7 @@ says GUEST (`ownOnly`, [game-state.md](game-state.md#private-island-chest-observ
 ### Not in this run
 
 Shopping lists, sack counts and crafting hints belong to other rows. No refusal warning
-or block, ItemGuard listener, chat changes, forecasts, reset command (features cannot
-register commands) or SkyHanni statistics import.
+or block, ItemGuard listener, chat changes, forecasts or SkyHanni statistics import.
 
 ## Visitor stock (garden.visitor_stock)
 
@@ -1433,7 +1554,13 @@ Open your sacks and then each offer. **Stock** shows available/requested after e
 visitors reserve their share in tab order. If two visitors want four and three of an
 item and you have five, the second has one left and **Shopping** lists two. It prices
 only missing units using the instant buy or order setting from Visitor value. The list
-follows you to the Hub. It sends nothing and has no click or sign actions.
+follows you to the Hub. Click a missing item in **Stock** to send one `/bz <item>`. In the Bazaar's category and
+search pages the same list stands beside the menu, with the raw items for crafting, and every row searches
+(`bazaar`, on). Profiles that cannot use the Bazaar get no clicks.
+
+Visitors whose offer you have not opened yet are listed with what they may ask for (`guess`, on): **Wheat or
+Carrot +1**. The table is `data/garden/visitor_needs.csv`, from SkyHanni-REPO (MIT); a visitor asks for one of these
+each time, so amounts stay unknown until you open the offer.
 
 A missing sack entry means unknown. The estimate then uses inventory alone. A tilde
 marks uncertain counts. Old or estimated sacks cannot trigger a covered alert unless
@@ -1514,7 +1641,8 @@ line says so when it happens while you farm, two seconds after the level is full
 in hand, landed or changed profile is no news. Under `garden.tool_level`, `alert` starts on and `sound` off.
 
 At level 50 the XP leads to a Tool Exp Capsule, 200,000 each. **Capsules seen** counts drops per tool and profile from when
-the mod first saw one; earlier ones are unknown. A line that comes just after a swap still counts for the tool before.
+the mod first saw one; earlier ones are unknown until you type
+`/sbu capsules 40` with the tool in hand. The capsule line in chat names the tool's level (`chat`, on). A line that comes just after a swap still counts for the tool before.
 
 - **Item data:** `levelable_lvl` and `levelable_exp` (XP within the level) of the held item, the fields SkyHanni reads. No tooltip text.
 - **XP table:** `data/garden/tool_levels.csv`, from SkyHanni-REPO `constants/Garden.json` (MIT, commit in the file).
@@ -1549,6 +1677,9 @@ Under `garden.vacuum`, `enabled`, `hud` and `alert` default on. The meter and
 notice share `goal` (1–40, default 40). The notice uses a quiet line.
 Turn on `sound` to add a ping. Settings take effect immediately.
 
+When Phillip's bonus ends and pests wait in the vacuum, one line says how many. With enough for the goal
+the ready notice says it instead. Both belong to `alert`.
+
 ### Values and triggers
 
 - `garden.vacuum_pests` and `garden.vacuum_hand_in` give count and potential
@@ -1571,8 +1702,8 @@ The fortune calculation comes from [game notes](game/farming-garden.md) pending 
 
 ### Not in this run
 
-No extra slot overlay, calls to Phillip, warps, shop profit per pest
-(`farm-shops`), pest-count fortune penalty or kill counting.
+No extra slot overlay, warps, pest-count fortune penalty or kill counting. The button to call Phillip is
+below the [plot map](#plot-map-376-gardenplot_map), coins per pest are in [Garden shops](#garden-shops-gardenshops).
 
 ## Mutation recipes (`garden.mutations`)
 
@@ -1651,7 +1782,7 @@ Claimable contests stay excluded until claimed.
 
 Open **Your Contests** at Jacob to see waiting rewards and your best score, best bracket
 and contest count for each crop. The newest crop comes first. Green slots are claimable.
-Letters show brackets and a dash marks a score without a bracket. Hover for the local
+Letters show brackets, a plus behind it a contest under Finnegan (`G+`), and a dash a score without a bracket. Hover for the local
 start time, score, best and gap to the next bracket when the lore gives both numbers.
 
 The count is as of your last look at the list, adjusted for claims seen in chat.
@@ -1669,6 +1800,9 @@ including thresholds. Older results contribute to crop totals and bests. Claims
 add to session and saved counters even if the contest was never opened.
 
 ### Settings
+
+A new personal best says in one line how much Fortune it added (`best_gain`): the perk grows with the score, so
+that is worked out from Jacob's own three lines. At the cap of 100 it says nothing.
 
 All switches under `garden.contest_rewards` default on. `enabled` controls the feature,
 `panel` and `hover` control the two menu cards, `tint` and `slot_text` control slot marks
@@ -1725,7 +1859,14 @@ Pace uses up to 60 seconds of counts, starting after 10 seconds. After 20 second
 without a rise the projection stops adding crops until farming resumes. Without a
 count, a matching tool's hourly rate supplies pace. **Medal targets** in Your Contests
 shows up to five crops, newest first. A saved pace adds time to the target or the
-speed multiplier needed for a 20-minute contest. A crop without pace shows only the score.
+speed multiplier needed for a 20-minute contest. When [Farming Fortune](#farming-fortune-gardenfortune) knows
+the crop, the **fortune missing** stands there instead (`+538 fortune`), and in the live card's details. It is your own
+pace scaled by 100 + fortune, so it needs no assumed speed or base drops. A crop without pace shows only the score.
+
+**At the end** one chat line sums up a contest you farmed for at least 30 seconds: crops, the last bracket
+the sidebar showed and blocks per second over the seconds you broke crops (`result`, on). It survives a warp
+and stays silent when you come back later than a minute after the end. The final bracket can still slip
+after that. Trigger `garden.contest_over` (`crop`, `collected`, `bracket`, `blocks_per_second`).
 
 Settings under `garden.contest_medals` are `enabled`, `card`, `panel`, `reached_line`
 (all on), `history` (10, range 3–20) and `target` (any bracket or the default `next`).
@@ -1736,7 +1877,7 @@ Contest rewards disabled, the medal panel has its own independent switch.
 
 Values under `garden.contest_now_` are `crop`, `seconds_left`, `collected`, `placement`,
 `top_percent`, `pace`, `projected`, `projected_bracket`, `target`, `target_score`,
-`to_target`, `need_per_min` and `card`. The `garden.contest_bracket_reached` trigger
+`to_target`, `need_per_min`, `fortune_missing` and `card`. The `garden.contest_bracket_reached` trigger
 carries `crop`, `bracket`, `collected`, `threshold` and `estimated`.
 
 The calendar gates sidebar and tab parsing. Only the Jacob widget and up to three
@@ -1795,8 +1936,8 @@ Zorro's Cape can add a medal, decided when you claim. While a contest with a med
 **Your Contests** and the cape is not on, a small panel says so and the claim buttons get a `!`.
 It is quiet for players who were never seen with the cape, when nothing waiting has a medal, and
 when the cloak slot is not known. The cape counts as yours for 90 days after it was last worn,
-carried or seen in storage. `garden.contest_cape.stop` (off) also stops the first click on a
-claim. Clicking again within three seconds claims without the cape.
+carried or seen in storage. `garden.contest_cape.stop` (on) also asks at the first click on a
+claim. Clicking again within three seconds claims without the cape, and it does not ask again until you reopen the menu.
 
 Not verified: the `Bulk Claim` button beside a waiting contest, and the cloak read after a swap.
 
@@ -1818,6 +1959,10 @@ Open **Composter Upgrades** to compare all five next tiers. Payback is the time 
 the extra hourly profit to cover the tier's cost. The fastest gets a green mark. Amber
 marks other buttons that say they are ready. Hover for ingredient prices, Brass balance,
 profit and full-tank time. Hold Shift for the hourly change in the tooltip.
+
+Ingredients count what your inventory and sacks hold (**40/100**), then what is still to buy, or **You have it
+all**. **To level 25** and **All to 25** add up every tier that is left, from `data/garden/composter_costs.csv`
+(NotEnoughUpdates-REPO, MIT). When the menu's next price differs from that table the way to the end is left out.
 
 The calculation uses the cheapest matter and fuel, the price choices from Composter cost
 (even when that feature is off) and lowest BIN for ingredients without a Bazaar price.
@@ -1893,7 +2038,9 @@ The feature starts on. Under `garden.shops`, `panel` and `others` start on,
 `rows` defaults to 5 (1–12) and `stale_days` to 14 (1–90). `price` defaults to
 `auto` for Bazaar instant sell, the lower of lowest BIN and its one-day median, or
 NPC. `offer` prefers Bazaar buy prices and the median for rewards. Materials count
-at their full price. Ironman, Stranded and Bingo use NPC prices either way.
+at their full price. `npc` counts what an NPC pays for the reward. Ironman, Stranded and Bingo use NPC prices either way.
+Hover a trade for its breakdown: sale value, each material, what is left and, for Gold and Silver, coins per
+Bronze (a Silver is 2, a Gold 8).
 The optional Garden shops HUD starts hidden and activates with a wallet value.
 
 ### Values and triggers

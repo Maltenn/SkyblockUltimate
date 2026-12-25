@@ -47,6 +47,27 @@ final class ClientVisibleBlocks implements VisibleBlocks {
     private static final Id COST = Id.of("reading.survey");
     private boolean failed;
     private final EtherwarpRay ray = new EtherwarpRay();
+    private final TeleportRay jump = new TeleportRay();
+
+    @Override
+    public Optional<Vec3> landing(int range) {
+        if (failed) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            if (client.level == null || client.player == null || client.gui.screen() != null) return Optional.empty();
+            var player = client.player;
+            var look = player.getLookAngle();
+            var source = client.level.getChunkSource();
+            return Optional.ofNullable(jump.floor(client.level, p -> {
+                var chunk = source.getChunkNow(p.getX() >> 4, p.getZ() >> 4);
+                return chunk == null ? null : chunk.getBlockState(p);
+            }, player.getX(), player.getY() + (player.isShiftKeyDown() ? 1.27 : 1.62), player.getZ(),
+                    look.x, look.y, look.z, Math.clamp(range, 1, 24)));
+        } catch (RuntimeException | LinkageError failure) {
+            disable(failure);
+            return Optional.empty();
+        }
+    }
 
     @Override
     public Optional<EtherwarpHit> etherwarp(int range) {
@@ -87,20 +108,33 @@ final class ClientVisibleBlocks implements VisibleBlocks {
             if (dying.isEmpty()) return Optional.empty();
             List<Box> bodies = new ArrayList<>(dying.size());
             for (var entity : dying) {
-                var box = entity.getBoundingBox().inflate(entity.getPickRadius());
-                bodies.add(new Box(new Vec3(box.minX, box.minY, box.minZ), new Vec3(box.maxX, box.maxY, box.maxZ)));
+                bodies.add(box(entity.getBoundingBox().inflate(entity.getPickRadius())));
             }
+            var shape = level.getBlockState(pos).getShape(level, pos, net.minecraft.world.phys.shapes.CollisionContext.of(player));
+            Box filled = shape.isEmpty() ? box(block) : box(shape.bounds().move(pos));
             return ClickCover.read(new Vec3(eye.x, eye.y, eye.z), new Vec3(pos.getX(), pos.getY(), pos.getZ()),
-                    reach, bodies, (end, face) -> {
-                        var hit = level.clip(new ClipContext(eye, new net.minecraft.world.phys.Vec3(end.x(), end.y(), end.z()),
-                                ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
-                        return hit.getType() == HitResult.Type.BLOCK && pos.equals(hit.getBlockPos())
-                                && face.equals(hit.getDirection().getName());
-                    });
+                    filled, reach, bodies, () -> outlines(level, player, pos, block.minmax(new AABB(eye, eye))));
         } catch (RuntimeException | LinkageError failure) {
             disable(failure);
             return Optional.empty();
         }
+    }
+
+    private static Box box(AABB box) {
+        return new Box(new Vec3(box.minX, box.minY, box.minZ), new Vec3(box.maxX, box.maxY, box.maxZ));
+    }
+
+    /** What a click hits of the other blocks in the area. Reach keeps that to a few hundred cells, most of them air. */
+    private static List<Box> outlines(ClientLevel level, LocalPlayer player, BlockPos target, AABB area) {
+        var context = net.minecraft.world.phys.shapes.CollisionContext.of(player);
+        List<Box> found = new ArrayList<>();
+        for (BlockPos at : BlockPos.betweenClosed(BlockPos.containing(area.minX, area.minY, area.minZ),
+                BlockPos.containing(area.maxX, area.maxY, area.maxZ))) {
+            var state = level.getBlockState(at);
+            if (state.isAir() || at.equals(target)) continue;
+            for (AABB part : state.getShape(level, at, context).toAabbs()) found.add(box(part.move(at)));
+        }
+        return found;
     }
 
     @Override public boolean available() { return !failed; }
@@ -297,6 +331,36 @@ final class ClientVisibleBlocks implements VisibleBlocks {
                 return state.isAir() ? FaceWalk.Cell.AIR : FaceWalk.Cell.OTHER;
             }, end -> blocker(level, player, eye, end), shape(start.getShape(level, pos)))
                     .map(plane -> plane.withState(BlockStateParser.serialize(start)));
+        } catch (RuntimeException | LinkageError failure) {
+            disable(failure);
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public Optional<FacePlane> cluster(int max) {
+        if (failed) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            var level = client.level;
+            var player = client.player;
+            if (level == null || player == null || !(client.hitResult instanceof BlockHitResult hit)
+                    || hit.getType() != HitResult.Type.BLOCK) return Optional.empty();
+            var pos = hit.getBlockPos();
+            var chunks = level.getChunkSource();
+            if (!RealChunks.has(chunks, pos.getX() >> 4, pos.getZ() >> 4)) return Optional.empty();
+            var start = level.getBlockState(pos);
+            if (start.isAir()) return Optional.empty();
+            var eye = player.getEyePosition();
+            var cursor = new BlockPos.MutableBlockPos();
+            return ClusterWalk.read(new Vec3(eye.x(), eye.y(), eye.z()),
+                    BuiltInRegistries.BLOCK.getKey(start.getBlock()).toString(),
+                    new Vec3(pos.getX(), pos.getY(), pos.getZ()), hit.getDirection().getName(), max, p -> {
+                int x = (int) p.x(), z = (int) p.z();
+                if (!RealChunks.has(chunks, x >> 4, z >> 4)) return FaceWalk.Cell.UNLOADED;
+                return level.getBlockState(cursor.set(x, (int) p.y(), z)).getBlock() == start.getBlock()
+                        ? FaceWalk.Cell.SAME : FaceWalk.Cell.OTHER;
+            }, end -> blocker(level, player, eye, end), shape(start.getShape(level, pos)));
         } catch (RuntimeException | LinkageError failure) {
             disable(failure);
             return Optional.empty();

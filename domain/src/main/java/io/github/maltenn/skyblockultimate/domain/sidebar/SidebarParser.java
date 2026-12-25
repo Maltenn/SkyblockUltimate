@@ -51,6 +51,7 @@ public final class SidebarParser {
         List<String> unparsed = new ArrayList<>();
         SidebarKinds kinds = new SidebarKinds(this::matches);
         Map<Integer, Integer> bars = null;
+        Map<Integer, List<Integer>> symbols = null;
         boolean objectiveNext = false;
         boolean areaNext = false;
         for (GameText raw : fact.lines()) {
@@ -61,6 +62,14 @@ public final class SidebarParser {
                 if (percent >= 0) {
                     if (bars == null) bars = new HashMap<>();
                     bars.put(lines.size() - 1, percent);
+                }
+            }
+            int row = symbolRow(line);
+            if (row > 0) {
+                var colors = symbolColors(raw.formatted(), line.codePointAt(line.length() - 1), row);
+                if (!colors.isEmpty()) {
+                    if (symbols == null) symbols = new HashMap<>();
+                    symbols.put(lines.size() - 1, colors);
                 }
             }
             if (line.isEmpty()) {
@@ -109,10 +118,39 @@ public final class SidebarParser {
         String title = CleanText.clean(fact.title().plain()).strip();
         Matcher mode = matches(SidebarPatterns.PROFILE_MODE, title);
         if (out.profileMode == null && mode != null) {
-            out.profileMode = Objects.requireNonNullElse(mode.group("mode"), title.endsWith("☀") ? "Stranded" : "Ironman");
+            out.profileMode = Objects.requireNonNullElse(mode.group("mode"),
+                    title.endsWith("Ⓑ") ? "Bingo" : title.endsWith("☀") ? "Stranded" : "Ironman");
         }
         return out.build(new Sidebar(title, lines, sections, unparsed, bars == null ? Map.of() : bars,
+                symbols == null ? Map.of() : symbols,
                 kinds.all()));
+    }
+
+    /** How many times one symbol repeats at the end of a line with words in front, or 0. */
+    private static int symbolRow(String line) {
+        int end = line.length(), at = end - 1;
+        if (end < 5) return 0;
+        char symbol = line.charAt(at);
+        if (symbol < 128 || Character.isLetterOrDigit(symbol) || Character.isSurrogate(symbol)) return 0;
+        while (at > 0 && line.charAt(at - 1) == symbol) at--;
+        return at > 0 && end - at >= 3 ? end - at : 0;
+    }
+
+    private static List<Integer> symbolColors(String formatted, int symbol, int length) {
+        var colors = new ArrayList<Integer>(length);
+        int color = -1;
+        for (int i = 0; i < formatted.length(); i++) {
+            char c = formatted.charAt(i);
+            if (c == '§' && i + 1 < formatted.length()) {
+                char code = Character.toLowerCase(formatted.charAt(++i));
+                if (code == 'r') color = -1;
+                else if (Character.digit(code, 16) >= 0) color = Character.digit(code, 16);
+            } else if (c == symbol) {
+                if (color < 0) return List.of();
+                colors.add(color);
+            }
+        }
+        return colors.size() == length ? List.copyOf(colors) : List.of();
     }
 
     private static boolean startsWithAreaGlyph(String plain) {
@@ -162,6 +200,8 @@ public final class SidebarParser {
             out.area = m.group("area").strip();
         } else if (out.server == null && (m = matches(SidebarPatterns.SERVER, line)) != null) {
             out.server = m.group("server");
+            String room = m.group("room");
+            if (room != null && matches(SidebarPatterns.SHAFT_LAYOUT, room) != null) out.shaftLayout = room;
         } else if (out.date == null && (m = matches(SidebarPatterns.DATE, line)) != null) {
             int day = Integer.parseInt(m.group("day"));
             if (day >= 1 && day <= 31) {
@@ -196,7 +236,6 @@ public final class SidebarParser {
     }
 
     private Matcher matches(TextPattern declared, String line) {
-        Matcher matcher = catalog.compiled(declared).matcher(line);
-        return matcher.matches() ? matcher : null;
+        return catalog.match(declared, line);
     }
 }

@@ -244,7 +244,7 @@ class FusionTest {
         assertFalse(draw(-1, false).contains("Fusion"));
         confirm();
         assertTrue(values.get(REPEATS).isEmpty());
-        assertTrue(draw(-1, false).contains("needed"));
+        assertFalse(draw(-1, false).contains("?"));
         open("Confirm Fusion", icon(20, "Birries", "Owned: 7 Shards", "Required to fuse: 2"));
         assertEquals(3, values.get(REPEATS).orElseThrow());
         assertTrue(draw(-1, false).contains("Result not read yet"));
@@ -265,6 +265,23 @@ class FusionTest {
         assertEquals("6", mark(19).orElseThrow().text().orElseThrow());
     }
 
+    @Test void theMachineShowsWhatWasJustMade() {
+        box();
+        confirm();
+        assertTrue(draw(-1, false).contains("×1"), draw(-1, false));
+        chat(LINE);
+        page("Fusion Box");
+        String view = draw(-1, false);
+        assertTrue(view.contains("Bolt") && view.contains("made"), view);
+        assertFalse(view.contains("Pure Reptile"), view);
+        chat("PURE REPTILE");
+        page("Fusion Box");
+        assertTrue(draw(-1, false).contains("Pure Reptile"), draw(-1, false));
+        now = now.plusSeconds(61);
+        page("Fusion Box");
+        assertFalse(draw(-1, false).contains("Pure Reptile"));
+    }
+
     @Test void fusionBoxListsWhatIsWorthRepeating() {
         box();
         confirm();
@@ -281,7 +298,7 @@ class FusionTest {
         assertFalse(draw(21, false).contains("Birries"));
         confirm();
         assertEquals(300, values.get(PROFIT).orElseThrow());
-        assertTrue(draw(-1, false).contains("x2"));
+        assertTrue(draw(-1, false).contains("×2"));
         assertFalse(draw(-1, false).contains("Counts one until"));
         game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
         page("Fusion Box");

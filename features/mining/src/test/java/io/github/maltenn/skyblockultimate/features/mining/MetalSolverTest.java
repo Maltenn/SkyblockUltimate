@@ -67,7 +67,7 @@ class MetalSolverTest {
         solver.add(p.add(0.7, 0, 0.7), 1.4, List.of());
         assertEquals(2, solver.count());
         assertFalse(solver.solved());
-        assertEquals("Move 8 up", solver.hint());
+        assertEquals("Move 8 m up", solver.hint());
     }
 
     @Test
@@ -84,7 +84,7 @@ class MetalSolverTest {
         assertTimeout(Duration.ofSeconds(1), () -> {
             solver.add(new Vec3(500.2, 100.7, 400.3), 150, List.of());
             assertTrue(solver.count() > 50000 && solver.count() < 120000);
-            assertTrue(solver.hint().startsWith("Move 8 "));
+            assertTrue(solver.hint().startsWith("Move 8 m "));
         });
     }
 }

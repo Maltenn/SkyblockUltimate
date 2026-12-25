@@ -7,7 +7,10 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.core.ui.*;
@@ -71,19 +74,20 @@ class DojoReplayTest {
 
     @Test void liveAndResult() {
         start();
-        assertTrue(String.valueOf(value("card")).contains("Points 590 · rank C · 10 to B"));
-        assertTrue(String.valueOf(value("card")).contains("not seen yet"), "no menu was open, so nothing is known");
+        shows(Ui.row("Points", "590 · rank C"));
+        shows(Ui.row("To rank B", "10 points"));
         assertEquals(70L, value("time_seconds"));
         mastery(622);
         assertEquals("B", value("rank"));
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
                 GameText.of("Faction Quests:"), GameText.of(" ✖ Mastery Rank A"))));
-        assertTrue(String.valueOf(value("card")).contains("Quest: rank A (800)"));
+        shows(Ui.row("Quest", "Rank A at 800"));
         mastery(599);
         mastery(622);
         chat("CHALLENGE COMPLETED");
         assertEquals(List.of("combat.dojo_test_started", "combat.dojo_rank_up", "combat.dojo_test_ended"), events);
-        assertTrue(String.valueOf(value("card")).contains("Mastery · rank B · 622 points"));
+        shows(Ui.header("Mastery", Ui.value("Completed", Tone.SUCCESS)));
+        shows(Ui.row("Points", "622 · rank B"));
         assertEquals(true, value("recent"));
         now = now.plusSeconds(8);
         game.ticks(4);
@@ -181,7 +185,7 @@ class DojoReplayTest {
 
     @Test void menuAndBelt() {
         challenges(300);
-        assertTrue(panel().contains("Force D 300"), this::panel);
+        assertTrue(panel().contains("Force300 · rank D"), this::panel);
         assertEquals(3900L, value("total"));
         assertTrue(events.isEmpty());
         game.accept(new Facts.MenuClosed(1));
@@ -189,13 +193,19 @@ class DojoReplayTest {
         chat("CHALLENGE FAILED");
         challenges(610);
         assertNull(value("card"));
-        assertTrue(panel().contains("Total 4,210 · Blue belt · 1,790 to Brown"), this::panel);
+        assertTrue(panel().contains("Total points4,210 · Blue belt"), this::panel);
+        assertTrue(panel().contains("To Brown belt1,790 points"), this::panel);
         assertEquals(1, Collections.frequency(events, "combat.dojo_belt_changed"));
         game.accept(new Facts.MenuClosed(1));
         visit("hub");
         board("Village");
         challenges(610);
         assertFalse(panel().contains("Blue belt"));
+    }
+
+    private void shows(Element row) {
+        String card = String.valueOf(value("card"));
+        assertTrue(card.contains(row.toString()), card);
     }
 
     private String panel() {

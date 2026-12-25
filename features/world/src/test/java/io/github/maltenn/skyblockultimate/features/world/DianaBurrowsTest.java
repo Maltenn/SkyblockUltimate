@@ -70,7 +70,8 @@ class DianaBurrowsTest {
             public Optional<ClickFaces> clickFaces(Vec3 corner) {
                 reads.add(corner);
                 if (open < 0) return Optional.empty();
-                var patch = new Box(corner.add(0, 1.004, 0), corner.add(.25, 1.004, 1));
+                var patch = List.of(corner.add(0, 1.004, 0), corner.add(.25, 1.004, 0), corner.add(.4, 1.004, .5),
+                        corner.add(.25, 1.004, 1), corner.add(0, 1.004, 1));
                 return Optional.of(new ClickFaces(corner, 64, open, open == 0 ? List.of() : List.of(patch)));
             }
         });
@@ -90,6 +91,7 @@ class DianaBurrowsTest {
             public boolean available() { return available; }
             public boolean sentAvailable() { return packets; }
             public Subscription watchSent(Set<String> types) {
+                if (types.equals(Set.of(LynxMark.PARTICLE))) return () -> { };
                 if (types.equals(Set.of(BurrowParticles.DUST))) {
                     dust++;
                     return () -> dust--;
@@ -129,6 +131,28 @@ class DianaBurrowsTest {
         assertTrue(values.get(TRAVEL_TRIPS).isEmpty());
         chat(profile);
         assertEquals(1L, values.get(TRAVEL_TRIPS).orElseThrow());
+    }
+
+    @Test void chainsSurviveAGameRestart() {
+        start(true);
+        String profile = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16";
+        chat(profile);
+        chat("You dug out a Griffin Burrow! (2/8)");
+        assertEquals(1L, values.get(CHAINS_ACTIVE).orElseThrow());
+        game.services().flush();
+        now += 600_000;
+        opens = closes = 0;
+        start(true);
+        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
+        chat(profile);
+        assertEquals(1L, values.get(CHAINS_ACTIVE).orElseThrow());
+        var digs = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(CHAIN_DUG, digs::add);
+        chat("You dug out a Griffin Burrow! (3/8)");
+        assertEquals(false, digs.getFirst().get("started"));
+        // Another profile has its own chains.
+        chat("Profile ID: 791d6a3b-23ea-4541-80b5-771facc73b16");
+        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
     }
 
     @Test void aTypedWarpOutsideTheRouteListIsNoFlight() {
@@ -603,6 +627,43 @@ class DianaBurrowsTest {
         assertTrue(game.session().mobs().areaRequests().isEmpty());
     }
 
+    @Test void aCastAtAChainThatRanOutAsksForAnother() {
+        beginArrow();
+        arrow(new Vec3(1, 0, 0), GREEN);
+        var goal = guesses.getLast();
+        now += BurrowChains.EXPIRE;
+        game.ticks(4);
+        assertTrue(values.get(SpadeGuesser.DISTANCE).isEmpty());
+        target = new Vec3((int) goal.get("x") + .5, (int) goal.get("y") + 1, (int) goal.get("z") + .5);
+        int before = guesses.size();
+        cast();
+        assertEquals(before, guesses.size());
+        assertTrue(hud().contains("Use the spade"), hud());
+        now += 10_000;
+        cast();
+        assertEquals(before + 1, guesses.size());
+    }
+
+    @Test void aCastAtAChainThatRanOutLeavesTheOtherChainsAlone() {
+        start(true);
+        step(ArrowShapeTest.START, 1);
+        var goal = guesses.getLast();
+        now += 1_200_000;
+        step(ArrowShapeTest.START.add(0, 0, 40), 1);
+        assertEquals(2, guessLabels());
+        now += BurrowChains.EXPIRE - 1_200_000;
+        game.ticks(4);
+        assertEquals(1, guessLabels());
+        String kept = shapes().toString();
+        int before = guesses.size();
+        target = new Vec3((int) goal.get("x") + .5, (int) goal.get("y") + 1, (int) goal.get("z") + .5);
+        cast();
+        game.ticks(4);
+        assertEquals(before, guesses.size());
+        assertEquals(kept, shapes().toString());
+        assertTrue(game.errors().isEmpty());
+    }
+
     @Test void advanceWithoutAlertThenDig() {
         beginArrow();
         settings.set(ALERT, true);
@@ -720,7 +781,7 @@ class DianaBurrowsTest {
         assertTrue(values.get(BurrowFaces.COVERED).isEmpty());
         assertTrue(values.get(BurrowFaces.PERCENT).isEmpty());
         assertFalse(shapes().toString().contains("step aside"));
-        assertFalse(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.box().min().y() == o.box().max().y()));
+        assertFalse(shapes().stream().anyMatch(Shape.Quad.class::isInstance));
     }
 
     @Test void patchesReplaceOnlyTheFillUntilTheBodyGoes() {
@@ -734,8 +795,11 @@ class DianaBurrowsTest {
         var marker = Box.block(3, 69, 0).grow(.02);
         int colour = BurrowKind.TREASURE.colour;
         assertTrue(shapes().contains(new Shape.Outline(marker, colour, false, true)));
-        var patch = new Box(new Vec3(3, 70.004, 0), new Vec3(3.25, 70.004, 1));
-        assertTrue(shapes().contains(new Shape.Outline(patch, colour, true, false)));
+        // Five corners: one piece with four, and a triangle.
+        Vec3 first = new Vec3(3, 70.004, 0), bend = new Vec3(3.25, 70.004, 1), last = new Vec3(3, 70.004, 1);
+        int fill = colour & 0xFFFFFF | 0x60000000;
+        assertTrue(shapes().contains(new Shape.Quad(first, new Vec3(3.25, 70.004, 0), new Vec3(3.4, 70.004, .5), bend, fill)));
+        assertTrue(shapes().contains(new Shape.Quad(first, bend, last, last, fill)));
         assertTrue(values.get(BurrowFaces.COVERED).orElseThrow());
         assertEquals(25L, values.get(BurrowFaces.PERCENT).orElseThrow());
         assertFalse(shapes().toString().contains("step aside"));
@@ -786,8 +850,8 @@ class DianaBurrowsTest {
         feet = target.add(-3, 0, 0);
         game.ticks(5);
         assertEquals(new Vec3(60, 69, 0), reads.getFirst());
-        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.filled()
-                && o.argb() == BurrowKind.GUESS.colour && !o.throughWalls()));
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Quad q
+                && (q.argb() & 0xFFFFFF) == (BurrowKind.GUESS.colour & 0xFFFFFF)));
     }
 
     @Test void diggingClearsImmediately() {
@@ -851,7 +915,7 @@ class DianaBurrowsTest {
         assertFalse(box.throughWalls());
         assertEquals(new Shape.Beam(target, box.argb()), shapes().get(1));
         assertEquals(new Shape.Label(target.add(0, 1.5, 0), "1 · Treasure", box.argb(), false, true), shapes().get(2));
-        assertEquals(new Shape.Line(feet.add(0, 1.62, 0), target, box.argb(), false), shapes().get(3));
+        assertEquals(new Shape.Guide(target, false, box.argb(), false), shapes().get(3));
         assertEquals(1L, values.get(KNOWN).orElseThrow());
         assertEquals(1L, values.get(TREASURE).orElseThrow());
         assertEquals(12L, values.get(DISTANCE).orElseThrow());
@@ -861,7 +925,7 @@ class DianaBurrowsTest {
         assertTrue(game.alerts().isEmpty());
         assertTrue(hud().contains("Treasure"));
         settings.set(THROUGH_WALLS, true);
-        assertTrue(((Shape.Line) shapes().getLast()).throughWalls());
+        assertTrue(((Shape.Guide) shapes().getLast()).throughWalls());
         assertTrue(((Shape.Outline) shapes().getFirst()).throughWalls());
         settings.set(BEAMS, false);
         assertEquals(3, shapes().size());
@@ -981,7 +1045,7 @@ class DianaBurrowsTest {
         assertEquals(0L, values.get(SpadeGuesser.RADIUS).orElseThrow());
         assertEquals(0L, values.get(KNOWN).orElseThrow());
         assertEquals(new Shape.Outline(Box.block(60, 69, 0), 0xFFB18CFF, false, false), shapes().getFirst());
-        assertEquals(new Shape.Line(feet.add(0, 1.62, 0), target, 0xFFB18CFF, false), shapes().getLast());
+        assertEquals(new Shape.Guide(target, false, 0xFFB18CFF, false), shapes().getLast());
         assertTrue(hud().contains("Guess"));
         feet = target;
         game.ticks(4);
@@ -1327,5 +1391,66 @@ class DianaBurrowsTest {
         equip();
         assertTrue(shapes().isEmpty());
         assertEquals(0L, values.get(KNOWN).orElseThrow());
+    }
+
+    @Test
+    void burrowsWaitForARareMob() {
+        start(true);
+        target = feet.add(60, 0, 0);
+        cast();
+        assertFalse(shapes().isEmpty());
+        settings.set(DianaShare.LABELS, false);
+        settings.set(DianaShare.LINE, false);
+        settings.set(Setting.toggle("world.chat_coords.enabled", true), false);
+        game.kernel().services().get(io.github.maltenn.skyblockultimate.api.trigger.Triggers.class).fire(
+                Id.of("world.chat_marker_added"), Map.of("sender", "Bob", "channel", "party",
+                        "note", "Minos Inquisitor", "x", 84, "y", 64, "z", 0));
+        assertTrue(values.get(DianaShare.NEAREST).isPresent());
+        assertFalse(shapes().isEmpty());
+        settings.set(RARE_FOCUS, true);
+        assertTrue(shapes().isEmpty());
+        settings.set(DianaShare.RECEIVE, false);
+        assertFalse(shapes().isEmpty());
+    }
+
+    @Test
+    void theFreeFacesWaitForARareMobToo() {
+        start(true);
+        sight();
+        target = feet.add(3, 0, 0);
+        treasure();
+        assertTrue(shapes().stream().anyMatch(Shape.Quad.class::isInstance));
+        settings.set(DianaShare.LABELS, false);
+        settings.set(DianaShare.LINE, false);
+        settings.set(Setting.toggle("world.chat_coords.enabled", true), false);
+        settings.set(RARE_FOCUS, true);
+        game.kernel().services().get(io.github.maltenn.skyblockultimate.api.trigger.Triggers.class).fire(
+                Id.of("world.chat_marker_added"), Map.of("sender", "Bob", "channel", "party",
+                        "note", "Minos Inquisitor", "x", 84, "y", 64, "z", 0));
+        assertTrue(values.get(DianaShare.NEAREST).isPresent());
+        assertEquals(List.of(), shapes());
+        settings.set(DianaShare.RECEIVE, false);
+        assertTrue(shapes().stream().anyMatch(Shape.Quad.class::isInstance));
+    }
+
+    @Test
+    void otherArrowBlocksOnRequest() {
+        beginArrow();
+        arrow(new Vec3(1, 0, 0), GREEN);
+        long usual = shapes().stream().filter(Shape.Outline.class::isInstance).count();
+        settings.set(ARROW_OTHERS, true);
+        assertEquals(usual + 12, shapes().stream().filter(Shape.Outline.class::isInstance).count());
+    }
+
+    @Test
+    void threeCastsWithoutATrailSaySoOnce() {
+        start(true);
+        for (int i = 0; i < 7; i++) {
+            assertEquals(i >= 3, game.said().stream().anyMatch(s -> s.contains("/pq extreme")), "cast " + i);
+            use("ANCESTRAL_SPADE");
+            now += 3500;
+            game.ticks(4);
+        }
+        assertEquals(1, game.said().stream().filter(s -> s.contains("/pq extreme")).count());
     }
 }

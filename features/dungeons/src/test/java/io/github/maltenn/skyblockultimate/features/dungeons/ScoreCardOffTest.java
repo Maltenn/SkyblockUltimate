@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.chat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -150,5 +151,31 @@ class ScoreCardOffTest {
             game.ticks(1);
         }
         assertEquals(Optional.of("Enter the boss"), values.get(DungeonCopilot.TEXT));
+    }
+
+    /** Switched off in the HUD editor, not in the settings: the feature runs on, and nobody draws the parts but they. */
+    @Test
+    void theBloodRoomShowsOnItsOwnOnceTheScoreCardIsOffTheHud() {
+        var screen = new RunScreen(folder);
+        var hud = screen.game.hud();
+        Id score = Id.of("dungeons.score");
+        screen.enter("77CK", "F5");
+        screen.tab(2, 4, 0, 0);
+        screen.start();
+        screen.seconds(3);
+        screen.say("The BLOOD DOOR has been opened!", "[BOSS] The Watcher: Oh.. hello?");
+        screen.seconds(3);
+        assertTrue(screen.card("dungeons.score").contains("Blood"), screen.cards.toString());
+        assertEquals("", screen.card("dungeons.blood"));
+
+        hud.layout().put(null, score, hud.defaultLayout(score).withHidden(true));
+        screen.seconds(3);
+        assertEquals("", screen.card("dungeons.score"));
+        assertTrue(screen.card("dungeons.blood").contains("Blood"), screen.cards.toString());
+
+        hud.layout().put(null, score, hud.defaultLayout(score));
+        screen.seconds(3);
+        assertTrue(screen.card("dungeons.score").contains("Blood"), screen.cards.toString());
+        assertEquals("", screen.card("dungeons.blood"));
     }
 }

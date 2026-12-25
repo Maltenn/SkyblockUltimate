@@ -236,6 +236,18 @@ class AreaGuideTest {
     }
 
     @Test
+    void theFirstLandingHasToBeWorthTheTryToo() {
+        settings.set(LEARNED, FOREST);
+        // Castle is closer by 20, but nobody knows whether the player has it. The landing at the crypt was used.
+        settings.set(WarpSuggest.LANDINGS, "castle 190 60 0");
+        settings.set(WarpSuggest.LEARNED, "crypt 170 60 0 1");
+        warp("combat_3");
+        assertEquals("Forest is on another island · /warp crypt", run("forest"));
+        settings.set(WarpSuggest.LEARNED, "crypt 100 60 0 1");
+        assertEquals("Forest is on another island · /warp castle", run("forest"));
+    }
+
+    @Test
     void wishExpiresOrIsCancelled() {
         settings.set(LEARNED, FOREST);
         settings.set(WarpSuggest.LANDINGS, "castle 210 60 0;hub 0 60 0");

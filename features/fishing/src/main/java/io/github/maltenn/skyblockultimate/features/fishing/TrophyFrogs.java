@@ -21,8 +21,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
@@ -31,7 +31,6 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -61,7 +60,7 @@ public final class TrophyFrogs implements Feature {
     public static final Setting<Boolean> ITEM_FALLBACK = Setting.toggle(PREFIX + "item_fallback", true);
     public static final Setting<Boolean> MENU_PANEL = Setting.toggle(PREFIX + "menu_panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 6);
-    public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact");
+    public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact", "silver");
 
     public static final Setting<Boolean> LOTUS_TOOLTIP = Setting.toggle(PREFIX + "lotus_tooltip", true);
 
@@ -184,10 +183,8 @@ public final class TrophyFrogs implements Feature {
         String cell = tier.counter(key);
         long after = book.count(key, tier) + pending.merge(cell, count(match.group("count")), Long::sum);
         if (dedupe.alreadyCounted(cell, clock.millis())) after--;
-        String mode = settings.get(CATCH_LINE);
-        if (mode.equals("off")) return Decision.KEEP;
-        if (mode.equals("compact") && after > 1 && tier == TrophyTier.BRONZE) return Decision.HIDE;
-        return Decision.replace(line + " (#" + after + (after == 1 ? " · new)" : " · duplicate)"));
+        return TrophyLine.decide(settings.get(CATCH_LINE), line, tier, after, after == 1,
+                TrophyLine.tiers(frog.get().name(), t -> book.count(key, t), tier, after));
     }
 
     private void line(TextMatch match, boolean discovery) {
@@ -365,21 +362,22 @@ public final class TrophyFrogs implements Feature {
         if (!happening(v)) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         long count = v.get(CELLS).orElse(0L);
-        rows.add(Ui.row("Tiers found", count + "/48"));
-        rows.add(Ui.meter(count / 48f, Tone.INFO));
+        rows.add(Ui.meter(count / 48f));
+        rows.add(Ui.row("Frogs found", v.get(FOUND).orElse(0L) + "/12"));
         String masks = v.get(TIER_MASKS).orElse("");
         String names = v.get(MISSING).orElse("");
-        if (!names.isEmpty()) rows.add(Ui.row("Missing", ""));
         for (String name : names.split(" · ")) {
             FrogCatalog.byName(name).ifPresent(frog -> {
                 int i = FrogCatalog.all().indexOf(frog);
                 rows.add(TrophyMenus.row(name, i < masks.length() ? Character.digit(masks.charAt(i), 16) : 0, Rank.NONE));
             });
         }
+        // One place to go next. The other rows say what is missing.
+        FrogCatalog.byName(names.split(" · ")[0]).ifPresent(frog -> rows.add(Ui.hint("Catch: " + FrogGuide.how(frog))));
         v.get(LAST_NEW).ifPresent(text -> rows.add(Ui.row("Last new", VolcanoCard.tierWords(text))));
         long lotus = v.get(HELD_LOTUS).orElse(0L);
         if (lotus > 0) rows.add(Ui.row("In your bag", lotus + " Lotus"));
         if (!v.get(SYNCED).orElse(false)) rows.add(Ui.hint("Open the frog collection to sync"));
-        return Ui.card(Ui.header("Frogs", Ui.value(v.get(FOUND).orElse(0L) + "/12 found")), rows);
+        return Ui.card(Ui.header("Trophy Frogs", Ui.value(count + "/48 tiers")), rows);
     }
 }

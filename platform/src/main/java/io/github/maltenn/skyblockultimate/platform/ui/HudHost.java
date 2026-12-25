@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
@@ -14,17 +15,22 @@ import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.hud.LayoutCodec;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
+import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
+import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.SafeColors;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AmbientClock;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatSheet;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -32,6 +38,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,11 +64,16 @@ public final class HudHost {
     private String lastIsland;
     private Id contextId;
     private long frames;
+    private static final Id NEWS = Id.of("sbu.alert.toast");
+    /** The big title in the middle: on a small window it reaches the cards. */
+    private static final Id TITLE = Id.of("sbu.alert");
     private int drawFailures;
     /** UI time for the HUD's motion; shared with the editor and settings screens. */
     private final AnimationClock clock = new AnimationClock();
     /** The one clock of the ambient colour loops (design-language.md 7.1), on UI time. */
     private final AmbientClock ambient = new AmbientClock(clock);
+    private final Arrival arrival = new Arrival();
+    private final AlphaPainter fader = new AlphaPainter();
     private int lastGuiScale;
     private boolean lastSmooth;
     /** The space of the last HUD frame, for pointer hits in the open chat. */
@@ -69,6 +81,7 @@ public final class HudHost {
     private static HudHost current;
     /** {@link Comfort}, for features. */
     private final ValuePublisher<Boolean> safeColors, noFlashes;
+    private final Values values;
     /** {@link #cards()} of frame {@link #cardsFrame}: the chat asks several times a frame. */
     private List<Rect> cards = List.of();
     private long cardsFrame = -1;
@@ -78,6 +91,7 @@ public final class HudHost {
 
     public HudHost(Kernel kernel, Values values, Path configDir, Executor io, Supplier<GameContext> context) {
         this.kernel = kernel;
+        this.values = values;
         this.file = configDir.resolve(FILE_NAME);
         this.saves = new SaveSlot(io, e -> LOG.error("Skyblock Ultimate could not save {}", FILE_NAME, e));
         this.context = context;
@@ -190,21 +204,28 @@ public final class HudHost {
     }
 
     private void drawMeasured(GuiGraphicsExtractor graphics) {
+        advanceClocks(); // also while the cards step aside: the tab list moves on this clock
         if (TabListStyle.open()) {
             return;
         }
         Minecraft client = Minecraft.getInstance();
-        if (staged || client.gui.screen() instanceof HudEditorScreen || client.gui.screen() instanceof DeathScreen) {
-            // The editor draws every widget itself; the death screen's buttons stand where cards do.
+        if (staged || client.gui.screen() instanceof HudEditorScreen || client.gui.screen() instanceof DeathScreen
+                || graphics.guiHeight() < 400 && client.gui.screen() instanceof AbstractSignEditScreen) {
+            // The editor draws every widget itself; the death screen's buttons and, on a low window, the sign stand where cards do.
             return;
         }
         try {
-            advanceClocks();
             HudSpace space = HudSpace.of(graphics.guiWidth(), graphics.guiHeight(), client.getWindow().getGuiScale(), layout);
             lastSpace = space;
             hover(client, space);
+            var places = vanilla.at(graphics.guiWidth(), graphics.guiHeight());
             runtime.setKeepClear(vanilla.showing());
-            runtime.frame(painter.begin(graphics).withEdge(edge), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
+            runtime.setReserved(vanilla.reserved());
+            runtime.setCovers(covers(client, card(NEWS), card(TITLE), graphics.guiWidth(), graphics.guiHeight()));
+            // The cards step aside for the tab list and come back softly.
+            float back = arrival.of(clock, runtime.theme().number(ThemeTokens.DURATION, 0));
+            Painter target = painter.begin(graphics).withEdge(edge);
+            runtime.frame(back >= 1 ? target : fader.wrap(target, back), space, places, contextId());
             frames++;
         } catch (RuntimeException | LinkageError | AssertionError e) {
             if (drawFailures++ < 3) {
@@ -213,6 +234,25 @@ public final class HudHost {
         } finally {
             painter.end();
         }
+    }
+
+    /** The open chat, the dialogue box, news at the top right and the big title: cards under them would show through. */
+    private static List<Rect> covers(Minecraft client, Rect news, Rect title, int width, int height) {
+        if (client.gui.screen() instanceof ChatScreen) {
+            return ChatSheet.places(width, height);
+        }
+        List<Rect> out = new ArrayList<>(3);
+        Rect box = NpcDialogueHost.place(width, height);
+        if (box != null) {
+            out.add(box);
+        }
+        if (news != null) {
+            out.add(news);
+        }
+        if (title != null) {
+            out.add(title);
+        }
+        return out;
     }
 
     /**
@@ -297,6 +337,13 @@ public final class HudHost {
         return cards;
     }
 
+    /** Where one card is drawn now, in GUI pixels; null while it is not on screen. */
+    public Rect card(Id widget) {
+        Rect r = runtime.drawn(widget);
+        float f = lastSpace == null ? 1 : lastSpace.factor();
+        return r == null || f == 1 ? r : new Rect(r.x() * f, r.y() * f, r.width() * f, r.height() * f);
+    }
+
     public HudRuntime runtime() {
         return runtime;
     }
@@ -310,6 +357,10 @@ public final class HudHost {
     }
 
     /** The kernel, for screens opened from the HUD editor (settings). */
+    public Values values() {
+        return values;
+    }
+
     public Kernel kernel() {
         return kernel;
     }

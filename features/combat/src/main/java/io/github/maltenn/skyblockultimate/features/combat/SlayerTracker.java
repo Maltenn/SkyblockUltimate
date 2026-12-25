@@ -70,7 +70,7 @@ public final class SlayerTracker implements Feature {
     public static final ValueKey<Long> AVERAGE = ValueKey.of("slayer.average_seconds", Long.class);
     public static final Id TRACKER = Id.of("slayer");
     /** The coin symbol before a profit (round 5). */
-    static final String COIN_ICON = "gold_ingot";
+    static final String COIN_ICON = Ui.COIN;
     public static final Setting<Boolean> KILLS_BY_MOB = Setting.toggle("combat.slayer.kills_by_mob", true);
     public static final Setting<Long> KILLS_BY_MOB_ROWS =
             Setting.wholeNumber("combat.slayer.kills_by_mob_rows", 1, 0, 3).onlyIf(KILLS_BY_MOB);
@@ -82,6 +82,10 @@ public final class SlayerTracker implements Feature {
             Setting.wholeNumber("combat.slayer.spawn_soon_seconds", 10, 0, 300).onlyIf(SPAWN_SOON);
     public static final Setting<Long> SPAWN_SOON_KILLS =
             Setting.wholeNumber("combat.slayer.spawn_soon_kills", 2, 0, 100);
+    /** One line after a boss while a menu has shown that this meter has no drop selected. */
+    public static final Setting<Boolean> RNG_EMPTY = Setting.toggle("combat.slayer.rng_empty", true);
+    /** Hides the stored XP line while the card shows the same meter. */
+    public static final Setting<Boolean> RNG_HIDE_CHAT = Setting.toggle("combat.slayer.rng_hide_chat", false);
 
     /** Source: SkyHanni SlayerApi.kt; OBSERVED */
     public static final TextPattern STARTED = TextPattern.anchored("chat.combat.slayer_started",
@@ -226,10 +230,10 @@ public final class SlayerTracker implements Feature {
             kept.counted = m.group("slain") != null;
             spawn.reset();
             long seconds = kept.questStart == null ? 0 : Duration.between(kept.questStart, clock.instant()).toSeconds();
-            tracker.add(KILLS, 1);
+            tracker.count(KILLS, 1);
             if (seconds > 0) {
-                tracker.add(SECONDS, seconds);
-                tracker.add(TIMED, 1);
+                tracker.count(SECONDS, seconds);
+                tracker.count(TIMED, 1);
             }
             triggers.fire(Id.of("slayer.boss_slain"), Map.of("boss", values.get(BOSS).orElse(""), "seconds", seconds));
             kept.questStart = null;
@@ -248,7 +252,8 @@ public final class SlayerTracker implements Feature {
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
                 .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION,
                         SlayerRng.PERCENT, SlayerLevel.XP, BlazeDaggers.ATTUNEMENT, VoidGlyphs.STATE, VoidGlyphs.SKULLS,
-                        SlayerWrong.STATE, Bloodfiend.PHASE, Bloodfiend.HEALTH, Packmaster.STATE, Packmaster.FRENZY)
+                        SlayerWrong.STATE, Bloodfiend.PHASE, Bloodfiend.HEALTH, SvenPups.COUNT,
+                        Packmaster.STATE, Packmaster.FRENZY)
                 .preview(Bloodfiend.PHASE, "mania")
                 .preview(Bloodfiend.MANIA_SECONDS, 14.2)
                 .preview(Bloodfiend.MANIA_SAFE, true)
@@ -368,7 +373,7 @@ public final class SlayerTracker implements Feature {
         });
         switch (values.get(VoidGlyphs.STATE).orElse("")) {
             case "unavailable" -> rows.add(Ui.hint("Glyph marker unavailable"));
-            case "carried" -> rows.add(Ui.row("Glyph", "In hand", Tone.INFO));
+            case "carried" -> rows.add(Ui.row("Glyph", "In hand", Tone.WARNING));
             case "thrown" -> rows.add(Ui.row("Glyph", "Incoming", Tone.WARNING));
             case "placed" -> {
                 double left = values.get(VoidGlyphs.SECONDS).orElse(0.0);
@@ -404,19 +409,21 @@ public final class SlayerTracker implements Feature {
         Revenant.rows(rows, values);
         Packmaster.rows(rows, values);
         Tarantula.rows(rows, values);
+        SvenPups.rows(rows, values);
         if (shield.isPresent()) {
             String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n + (n == 1 ? " hit" : " hits")).orElse("");
-            rows.add(Ui.row("Shield", shield.get().toUpperCase(Locale.ROOT) + count,
-                    shield.get().equals("immune") ? Tone.DANGER : Tone.INFO));
+            rows.add(Ui.row("Shield", shield.get().substring(0, 1).toUpperCase(Locale.ROOT) + shield.get().substring(1) + count,
+                    shield.get().equals("immune") ? Tone.DANGER : Tone.NEUTRAL));
             values.get(BlazeDaggers.ADVICE).ifPresent(text -> rows.add(Ui.row("Dagger", text,
                     DaggerAdvice.Advice.tone(values.get(BlazeDaggers.ACTION).orElse("")))));
+            Vengeance.rows(rows, values);
         } else if (health.isPresent()) {
             values.get(BossHighlight.PHASE).ifPresent(p -> rows.add(Ui.row("Phase", p, Tone.WARNING)));
         }
         if (health.isPresent()) {
-            rows.add(Ui.row("Boss health", shortNumber(health.get()), Tone.DANGER));
-            values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", t)));
-            values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Kill in", "~" + t + "s")));
+            rows.add(Ui.row("Boss health", shortNumber(health.get())));
+            values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", t.length() == 5 && t.startsWith("0") ? t.substring(1) : t)));
+            values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Dies in", "~" + t + "s")));
         }
         if (session > 0 || rate > 0) rows.add(Ui.row("Bosses killed", Span.of(Long.toString(session), ThemeTokens.TEXT),
                 Span.of(Ui.perHour(rate, Long.toString(rate)), ThemeTokens.HUD_LABEL)));
@@ -429,8 +436,8 @@ public final class SlayerTracker implements Feature {
             rows.add(Ui.itemRow(COIN_ICON, "Session profit", new Span(prefix + SlayerProfit.signed(p) + unit,
                     tone.text(), true)));
         });
-        average.ifPresent(a -> rows.add(Ui.row("Avg per boss", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
-                Span.of("m ", ThemeTokens.HUD_LABEL), Span.of((a % 60 < 10 ? "0" : "") + a % 60, ThemeTokens.TEXT),
+        average.ifPresent(a -> rows.add(Ui.row("Avg boss time", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
+                Span.of("m ", ThemeTokens.HUD_LABEL), Span.of(Long.toString(a % 60), ThemeTokens.TEXT),
                 Span.of("s", ThemeTokens.HUD_LABEL))));
         profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).filter(h -> h != 0).ifPresent(h -> rows.add(Ui.itemRow(COIN_ICON,
                 "Profit/h", new Span(prefix + SlayerProfit.signed(h),

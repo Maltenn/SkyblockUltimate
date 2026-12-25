@@ -98,7 +98,7 @@ final class SharePreview extends Component {
         wrapped = room;
         var next = new ArrayList<Line>();
         for (Fact fact : facts) {
-            var texts = wrap(ctx, fact.text(), room);
+            var texts = wrap(ctx, fact.text(), room, TextStyle.BODY);
             for (int i = 0; i < texts.size(); i++) next.add(new Line(fact.label(), texts.get(i), fact.warn(), i == 0));
         }
         lines = List.copyOf(next);
@@ -106,8 +106,8 @@ final class SharePreview extends Component {
     }
 
     /** At spaces, and inside a word that is wider than the room. */
-    static List<String> wrap(UiContext ctx, String text, float width) {
-        return TextLines.wrap(ctx.measurer(), text, TextStyle.BODY, width);
+    static List<String> wrap(UiContext ctx, String text, float width, TextStyle style) {
+        return TextLines.wrap(ctx.measurer(), text, style, width);
     }
 
     @Override

@@ -37,6 +37,14 @@ enum CrateSpot {
 
     boolean pre() { return preRadius > 0; }
 
+    /** The spot whose crate goes to this place, or null. */
+    static CrateSpot atDrop(Vec3 place) {
+        for (var spot : values()) {
+            if (spot.drop.isPresent() && distance(spot.drop.get(), place) <= SAME) return spot;
+        }
+        return null;
+    }
+
     int matchRadius() {
         return switch (this) {
             case X_CANNON -> CANNON_RADIUS;
@@ -45,15 +53,13 @@ enum CrateSpot {
         };
     }
 
-    /** The six places a crate is brought to. */
+    /** The six places a crate is brought to, one for each spot but Square. */
     static List<Vec3> drops() { return DROPS; }
 
     /** The known place under a tag, or where the tag is when no known place is there. */
     static Vec3 drop(Vec3 tag) {
-        for (var place : DROPS) {
-            if (distance(place, tag) <= SAME && Math.abs(place.y() - tag.y()) <= TAG_HEIGHT) return place;
-        }
-        return tag;
+        var spot = atDrop(tag);
+        return spot == null ? tag : spot.drop.filter(p -> Math.abs(p.y() - tag.y()) <= TAG_HEIGHT).orElse(tag);
     }
 
     static CrateSpot parse(String name) {

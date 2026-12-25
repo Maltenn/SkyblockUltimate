@@ -34,7 +34,7 @@ class ComposterMathTest {
         assertEquals(-1, ComposterLevels.roman("XXVI"));
         var fuel = new ComposterQuote.Input("Biofuel", 3000, 20000);
         assertEquals(40000, fuel.fillCost(8180));
-        assertEquals("2180 short, one more is 820 too much", fuel.gap(8180));
+        assertEquals("One more wastes 820", fuel.gap(8180));
         assertEquals("", fuel.gap(6000));
     }
 }

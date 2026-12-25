@@ -19,6 +19,7 @@ class ProtectorPatternsTest {
         catalog.observed("SkyHanni DragonFeatures.kt (chat.end.place)", EndFightPatterns.DAMAGER);
         catalog.observed("SkyHanni 9.8.0 ScoreboardPattern.kt (bosshp)", EndFightPatterns.BOSS_HP);
         catalog.observed("SkyHanni 9.8.0 ScoreboardPattern.kt (bossdamage)", EndFightPatterns.DAMAGE);
+        catalog.observed("SkyHanni DragonFeatures.kt (tablist-nocolor.fight.player)", EndFightPatterns.TAB_DAMAGE);
         assertEquals(ProtectorPatterns.ALL.size() + EndFightPatterns.ALL.size(), catalog.entries().size());
         for (var entry : catalog.entries()) {
             var pattern = entry.declared();

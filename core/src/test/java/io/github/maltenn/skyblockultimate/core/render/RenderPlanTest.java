@@ -69,6 +69,13 @@ class RenderPlanTest {
         assertEquals(Set.of(4, 5, 6), RenderPlan.hidden(stands, clutter(6, 750), "Sam"));
         assertEquals(Set.of(1, 2, 3, 4, 5, 6), RenderPlan.hidden(stands, clutter(6, 750)));
         assertTrue(RenderPlan.hidden(stands, Limits.NONE, "Alex").isEmpty());
+        assertEquals(Set.of(4, 5, 6), RenderPlan.hidden(stands, ownChum(false), "Alex"), "only the own one");
+        assertEquals(Set.of(1, 2, 3, 4, 5, 6), RenderPlan.hidden(stands, ownChum(true), "Alex"), "both");
+    }
+
+    private static Limits ownChum(boolean others) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, others,
+                new FishingFocus(Set.of(), 0, Set.of(), 0, true));
     }
 
     @Test

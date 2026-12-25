@@ -18,7 +18,6 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -45,6 +44,7 @@ public final class SeaCreatureFights implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 4, 1, 8);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", false);
     public static final Setting<String> MIN_RARITY = Setting.text(PREFIX + "min_rarity", "common");
+    public static final Setting<String> CREATURES = Setting.text(PREFIX + "creatures", "").more();
     public static final Setting<Long> FORGET_MINUTES = Setting.wholeNumber(PREFIX + "forget_minutes", 6, 1, 15);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
     public static final Setting<Boolean> RECORD_ALERT = Setting.toggle(PREFIX + "record_alert", false);
@@ -135,6 +135,9 @@ public final class SeaCreatureFights implements Feature {
             int count = counter.count(now, inline, true);
             if (allowed()) fights.caught(species, count, now);
         });
+        SeaCreatureSpecies.cocoons(context, species -> {
+            if (allowed()) fights.cocooned(species, clock.instant());
+        });
         context.on(MobsUpdated.class, event -> {
             if (need == null) return;
             Instant now = clock.instant();
@@ -152,6 +155,7 @@ public final class SeaCreatureFights implements Feature {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(settings.onChange(MIN_RARITY, ignored -> configure()));
+        context.own(settings.onChange(CREATURES, ignored -> configure()));
         context.own(settings.onChange(FORGET_MINUTES, ignored -> configure()));
         configure();
         refresh();
@@ -159,7 +163,7 @@ public final class SeaCreatureFights implements Feature {
     }
 
     private void configure() {
-        fights.configure(settings.get(MIN_RARITY), settings.get(FORGET_MINUTES));
+        fights.configure(settings.get(MIN_RARITY), settings.get(FORGET_MINUTES), settings.get(CREATURES));
         tick();
     }
 
@@ -331,17 +335,15 @@ public final class SeaCreatureFights implements Feature {
 
     private record Rows(List<Row> live, List<Summary> leaders, String hint) {}
     private record Summary(String name, long count, String times) {}
-    private record Row(String name, String detail, Tone tone, long meter) {
+    private record Row(String name, String detail, long meter) {
         static Row of(Fight fight, Instant now, boolean target) {
             double pct = fight.percent();
-            Tone tone = !fight.own() ? Tone.INFO : pct < 0 || pct >= 50 ? Tone.NEUTRAL
-                    : pct < 25 ? Tone.DANGER : Tone.WARNING;
-            String detail = fight.health().isEmpty() ? "health unknown" : compact(fight.health())
-                    + (fight.maximum().isPresent() ? "/" + compact(fight.maximum()) : "") + "❤";
-            if (!fight.own()) detail += " · other player";
+            String detail = (fight.own() ? "" : "Other · ") + (fight.health().isEmpty() ? "HP unknown"
+                    : compact(fight.health()) + (fight.maximum().isPresent() ? "/" + compact(fight.maximum()) : "") + " HP");
             if (fight.immune() > 0) detail += " · immune " + fight.immune() + "s";
+            if (!fight.shield().isEmpty()) detail += " · " + fight.shield();
             if (fight.firstHit().isPresent()) detail += " · " + fight.seconds(now) + "s in";
-            return new Row(fight.species().name(), detail, tone, target ? Math.round(pct) : -1);
+            return new Row(fight.species().name(), detail, target ? Math.round(pct) : -1);
         }
 
         private static String compact(OptionalLong hp) {
@@ -355,7 +357,7 @@ public final class SeaCreatureFights implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(SeaCreatureFights::content).activity(OWN, KILL_LAST_TENTHS)
                 .preview(OWN, 1L).preview(KILL_LAST_TENTHS, 29L)
-                .preview(CARD, new Rows(List.of(new Row("Thunder", "8M/20M❤ · 7s in", Tone.WARNING, 40)),
+                .preview(CARD, new Rows(List.of(new Row("Thunder", "8M/20M HP · 7s in", 40)),
                         List.of(new Summary("Sea Walker", 12, "avg 3.1s · best 2.4s")), "Last Sea Walker 2.9s"))
                 .build();
     }
@@ -365,11 +367,12 @@ public final class SeaCreatureFights implements Feature {
         if (rows == null) return Element.EMPTY;
         List<Element> body = new ArrayList<>();
         for (Row row : rows.live()) {
-            body.add(Ui.row(row.name(), row.detail(), row.tone()));
-            if (row.meter() >= 0) body.add(Ui.meter(row.meter() / 100f, row.tone()));
+            body.add(Ui.row(row.name(), row.detail()));
+            if (row.meter() >= 0) body.add(Ui.meter(row.meter() / 100f));
         }
         for (Summary s : rows.leaders()) body.add(Ui.row(s.name() + " ×" + s.count(), s.times()));
         if (!rows.hint().isEmpty()) body.add(Ui.hint(rows.hint()));
-        return Ui.card(Ui.header("Fights"), body);
+        // A closed card shows two lines: a live fight names itself, so no title in front of it.
+        return Ui.card(rows.live().isEmpty() ? Ui.header("Kill times") : Element.EMPTY, body);
     }
 }

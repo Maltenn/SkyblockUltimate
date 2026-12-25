@@ -129,9 +129,9 @@ record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext
             var card = mod.menuExtras().panelBounds().orElseThrow();
             double scale = c.getWindow().getGuiScale();
             for (int y = 0; y < card.height(); y++) {
-                var part = mod.services().menuPanels().partAt(card.width() / 2, y);
+                var part = mod.services().menuPanels().partAt(20, y);
                 if (part.flatMap(p -> p.local()).isPresent())
-                    return new double[] {(card.x() + card.width() / 2) * scale, (card.y() + y + 3) * scale};
+                    return new double[] {(card.x() + 20) * scale, (card.y() + y + 3) * scale};
             }
             throw new AssertionError("Missing clear guide control");
         });

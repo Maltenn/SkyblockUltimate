@@ -9,6 +9,7 @@ Only you choose where to paste it. The command works locally and never uploads a
 | `/sbu diagnostics` | Up to 12 lines in chat and buttons to copy either version |
 | `/sbu diagnostics copy short` | A Discord code block of at most 1,900 characters. A final hint counts any omitted lines. |
 | `/sbu diagnostics copy` | The full report with a UTC timestamp for a GitHub issue or a helper who needs more detail |
+| `/sbu diagnostics retry` | Starts every failed feature again without restarting the game. The chat report shows it as a button when something failed. |
 | `/sbu diagnostics search boulder` | All matches copied and up to 15 shown in chat. Search checks section names, keys and line text, ignoring case. |
 
 ### Reading the report
@@ -16,6 +17,9 @@ Only you choose where to paste it. The command works locally and never uploads a
 Start with **Summary**. It counts warning signs and names the first few. A clean summary
 doesn't rule out a bug. Search for the feature or check the full report next.
 
+- **Game settings** appears only when Minecraft's narrator is on while Narrator/Voice or Master Volume is 0:
+  it then speaks every line unheard. It is a hint and never counts as a problem. We have not measured
+  what it costs.
 - **Features** shows `FAILED` when a feature stopped after errors. Look at the operation,
   exception type and last message. A clickable chat notice appears once per feature per
   session. A kill switch lists the affected versions and reason. `DISABLED` can also mean

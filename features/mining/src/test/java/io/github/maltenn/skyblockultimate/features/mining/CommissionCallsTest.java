@@ -316,7 +316,7 @@ class CommissionCallsTest {
         tab("Commissions:", " Goblin Slayer: 40%");
         assertFalse(card().contains("Daily bonus"), "a day joined halfway says nothing before the first one");
         complete("GOBLIN SLAYER");
-        assertTrue(card().contains("Daily bonus 1/4? · resets in 8h 0m"), card());
+        assertTrue(card().contains("Daily bonus at least 1/4 · resets in 8h 0m"), card());
         for (int i = 0; i < 3; i++) complete("GOBLIN SLAYER");
         assertFalse(card().contains("Daily bonus"), "used up");
         wait(8 * 3600);

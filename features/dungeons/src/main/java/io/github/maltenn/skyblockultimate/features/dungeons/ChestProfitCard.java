@@ -2,13 +2,14 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import static io.github.maltenn.skyblockultimate.features.dungeons.ChestProfitLedger.*;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 final class ChestProfitCard {
@@ -17,17 +18,19 @@ final class ChestProfitCard {
     private ChestProfitCard() {}
 
     static String number(double coins) {
-        double magnitude = Math.abs(coins);
-        if (magnitude < 1000) return Long.toString(Math.round(coins));
-        int scale = magnitude >= 1e9 ? 3 : magnitude >= 1e6 ? 2 : 1;
-        return String.format(Locale.ROOT, "%.1f", coins / Math.pow(1000, scale)).replace(".0", "")
-                + " kmb".charAt(scale);
+        return ShortNumber.of(Math.round(coins)).replace('-', '−');
     }
 
     static String profit(Result r) {
         if (r.chest().opened()) return "Opened";
-        if (!r.knownCost()) return "?";
+        if (!r.knownCost()) return "Unknown";
         return number(r.profit()) + (r.complete() ? "" : "+");
+    }
+
+    /** What fits on the chest's slot. */
+    static Optional<String> slot(Result r) {
+        if (r.chest().opened()) return Optional.of("✓");
+        return r.knownCost() ? Optional.of(profit(r)) : Optional.empty();
     }
 
     private static Tone tone(Result r) {
@@ -38,8 +41,8 @@ final class ChestProfitCard {
     private static Element summary(Ranking ranking, Result r, boolean favorite) {
         if (r.chest().opened()) return Ui.header(r.tier(), Ui.chip("Opened", Tone.NEUTRAL));
         String tier = favorite ? STAR + " " + r.tier() : r.tier();
-        String chip = r == ranking.best() ? (r == ranking.second() ? "Best · 2nd with key" : "Best")
-                : r == ranking.second() ? "2nd with key" : "";
+        String chip = r == ranking.best() ? (r == ranking.second() ? "Best, also with key" : "Best")
+                : r == ranking.second() ? "With key" : "";
         if (chip.isEmpty()) return Ui.row(tier, profit(r), tone(r));
         return Ui.header(tier, Element.row(4, Ui.chip(chip, Tone.ACCENT), Ui.value(profit(r), tone(r))));
     }
@@ -52,8 +55,9 @@ final class ChestProfitCard {
     private static Element line(Line line, Notes notes) {
         String name = notes.favorite().test(line) ? STAR + " " + line.name() : line.name();
         return switch (line.status()) {
-            case UNKNOWN -> Ui.row(name, "no price");
-            case NO_MARKET -> Ui.row(name, "not sold");
+            // The "+" on the profit says that something has no price.
+            case UNKNOWN -> Ui.row(name, "");
+            case NO_MARKET -> Ui.row(name, "Not sold");
             case IGNORED -> Ui.hint(name);
             case MINIMUM -> Ui.row(name, "at least " + number(line.value()));
             case PRICED -> Ui.row(name, number(line.value()));
@@ -61,7 +65,7 @@ final class ChestProfitCard {
     }
 
     private static String quote(double cost) {
-        return cost < 0 ? "not known" : number(cost);
+        return cost < 0 ? "Unknown" : number(cost);
     }
 
     private static void detail(List<Element> rows, Result r, boolean breakdown, Notes notes) {
@@ -69,13 +73,21 @@ final class ChestProfitCard {
         rows.add(Ui.row("Cost", quote(r.chest().coins())));
         if (r.key() != 0) rows.add(Ui.row("Key", quote(r.key())));
         if (r.feather() != 0) rows.add(Ui.row("Kismet", quote(r.feather())));
-        rows.add(Ui.row("Profit", profit(r), tone(r)));
+        // Without a cost there is no profit to name: the row above says why.
+        if (r.knownCost() || r.chest().opened()) rows.add(Ui.row("Profit", profit(r), tone(r)));
     }
 
     static Element hover(Result r, Notes notes) {
         var rows = new ArrayList<Element>();
         detail(rows, r, true, notes);
         return Ui.card(Ui.header(r.tier()), rows);
+    }
+
+    private static final int BEST_LINES = 4;
+
+    /** Whether the panel of the run already shows everything the card on this chest would. */
+    static boolean listed(Ranking ranking, Result r) {
+        return r == ranking.best() && r.lines().size() <= BEST_LINES && r.feather() == 0;
     }
 
     static Element panel(Ranking ranking, String floor, Result open, boolean breakdown, boolean hint) {
@@ -87,15 +99,15 @@ final class ChestProfitCard {
         if (open != null) {
             detail(rows, open, breakdown, notes);
             if (notes.keep()) rows.add(Ui.row("Reroll", "Keep this chest", Tone.SUCCESS));
-            else if (hint) rows.add(Ui.row("Better reroll for", quote(ranking.featherPrice()), Tone.WARNING));
+            else if (hint) rows.add(Ui.row("Better reroll for", quote(ranking.featherPrice())));
         }
         for (var r : ranking.rows()) {
             if (r == open) continue;
             rows.add(summary(ranking, r, r.lines().stream().anyMatch(notes.favorite())));
             if (open == null && breakdown && r == ranking.best()) {
                 r.lines().stream().sorted(Comparator.comparingDouble(Line::value).reversed())
-                        .limit(4).forEach(l -> rows.add(line(l, notes)));
-                if (r.lines().size() > 4) rows.add(Ui.hint("+" + (r.lines().size() - 4) + " more"));
+                        .limit(BEST_LINES).forEach(l -> rows.add(line(l, notes)));
+                if (r.lines().size() > BEST_LINES) rows.add(Ui.hint("+" + (r.lines().size() - BEST_LINES) + " more"));
                 rows.add(Ui.row("Cost", quote(r.chest().coins())));
                 if (r.key() != 0) rows.add(Ui.row("Key", quote(r.key())));
             }
@@ -103,6 +115,6 @@ final class ChestProfitCard {
         if (ranking.best() == null && ranking.rows().stream().allMatch(Result::complete)) {
             rows.add(Ui.hint("Nothing worth opening"));
         }
-        return Ui.card(Ui.header(open == null ? "Chests" : open.tier() + " Chest", Ui.value(notes.npc() ? floor + " · NPC" : floor)), rows);
+        return Ui.card(Ui.header(open == null ? "Chest profit" : open.tier() + " Chest", Ui.value(notes.npc() ? floor + " · NPC prices" : floor)), rows);
     }
 }

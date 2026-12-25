@@ -3,8 +3,10 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.GameContextLeaving;
 import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
@@ -56,7 +58,7 @@ public final class CollectionLog implements Feature {
     /** Fired for every logged drop; {@code first} marks a new slot. Rules, quests and achievements can listen. */
     public static final Id LOGGED = Id.of("collection.logged");
     public static final Id NEW_SLOT = Id.of("collection.new_slot");
-    /** Sent by {@code /sbu log}: fields {@code action} (kc, remove, reset_discovered) and its arguments. */
+    /** Sent by {@code /sbu log}: fields {@code action} (kc, add, remove, pin) and its arguments. */
     public static final Id EDIT = Id.of("collection.edit");
     public static final ValueKey<Long> FILLED = ValueKey.of("collection.filled", Long.class);
     public static final ValueKey<Long> SIZE = ValueKey.of("collection.size", Long.class);
@@ -65,6 +67,8 @@ public final class CollectionLog implements Feature {
     static final ValueKey<String> FLOOR = ValueKey.of("dungeon.floor", String.class);
     /** The same drop reported by two features (a chat line and a tracker) is logged once. */
     static final long SAME_DROP_MS = 1500;
+    /** Two features reading one chat line. */
+    static final long SAME_LINE_MS = 200;
     /** How long after a reward chest closes an arriving item still counts as its loot. */
     static final long CHEST_MS = 4000;
     /** How long a run's floor stays the context for its chests. */
@@ -82,6 +86,9 @@ public final class CollectionLog implements Feature {
     private Prices prices;
     private ValuePublisher<CollectionView> view;
     private ValuePublisher<CollectionBanner> banner;
+    private ValuePublisher<CollectionPins> pinned;
+    /** What decided which pins show, so they are only worked out again when that changed. */
+    private Context place;
     private ValuePublisher<Long> filled, size;
     private boolean betweenProfiles;
     private final ArrayDeque<CollectionBanner> queue = new ArrayDeque<>();
@@ -98,6 +105,8 @@ public final class CollectionLog implements Feature {
     /** "RARE DROP! Enchanted Book" names no enchant: the book that arrives next says which. */
     private long bookPendingUntil;
     private long bookPendingCount;
+    /** A named book was logged before the feature that only says "Enchanted Book" told of the same one. */
+    private long bookNamedUntil;
 
     @Override
     public void activate(FeatureContext context) {
@@ -115,6 +124,8 @@ public final class CollectionLog implements Feature {
         tracker = context.service(Trackers.class).tracker(Id.of("collection_log"));
         view = context.own(values.publish(CollectionView.VIEW));
         banner = context.own(values.publish(CollectionBanner.VIEW));
+        pinned = context.own(values.publish(CollectionPins.VIEW));
+        context.own(context.service(Hud.class).add(CollectionPins.widget()));
         filled = context.own(values.publish(FILLED));
         size = context.own(values.publish(SIZE));
         visible = false;
@@ -133,7 +144,9 @@ public final class CollectionLog implements Feature {
         drops(context, "garden.fever_drop", "item", "amount");
         drops(context, "garden.visitor_rare_reward", "item", "");
         drops(context, "mining.corpse_valuable", "item", "count");
-        context.own(triggers.listen(Id.of("zealots.eye_dropped"), f -> drop("Summoning Eye", "", 1, Optional.empty())));
+        context.own(triggers.listen(CakeCounter.SOUL_FOUND, f -> drop("Cake Soul", "", 1, Optional.empty())));
+        context.own(triggers.listen(Id.of("zealots.eye_dropped"), f -> drop("Summoning Eye", "",
+                f.get("count") instanceof Number n ? n.longValue() : 1, Optional.empty())));
 
         var counted = new HashMap<String, List<CollectionCatalog.Source>>();
         for (var tab : catalog.tabs()) {
@@ -153,6 +166,8 @@ public final class CollectionLog implements Feature {
             if (wasOpen && !chestOpen) chestOpenUntil = clock.millis() + CHEST_MS;
         });
         context.on(ItemGained.class, this::gained);
+        // Last: what the other features still held arrives first.
+        context.on(GameContextLeaving.class, EventPriority.LATE, ignored -> bookWithoutName());
         context.scheduler().every(10, this::tick);
     }
 
@@ -172,10 +187,12 @@ public final class CollectionLog implements Feature {
         recent.clear();
         shown = null;
         bookPendingCount = 0;
+        bookNamedUntil = 0;
         banner.clear();
         if (betweenProfiles) {
             book = new CollectionBook();
             view.clear();
+            pinned.clear();
             filled.clear();
             size.clear();
             return;
@@ -191,15 +208,47 @@ public final class CollectionLog implements Feature {
 
     private void publish() {
         if (betweenProfiles) return;
-        var v = CollectionView.of(catalog, book, name -> prices.idForName(name).orElse(""));
+        show(CollectionView.of(catalog, book, this::idForName));
+    }
+
+    private String idForName(String name) {
+        return prices.idForName(name).orElse("");
+    }
+
+    private void show(CollectionView v) {
         view.set(v);
         filled.set((long) v.filled());
         size.set((long) v.size());
+        pins(context(Optional.empty(), clock.millis()));
+    }
+
+    /** Pinned drops of this place, floor or slayer; one that can come from anywhere always shows. */
+    private void pins(Context now) {
+        place = now;
+        var pins = new ArrayList<CollectionPins.Pin>();
+        for (String key : book.pins()) {
+            catalog.slot(key).filter(s -> !s.source().where().any() || score(s.source().where(), now) > 0).ifPresent(s -> {
+                long since = book.kills(s.source().id()) - book.slot(key).map(CollectionBook.Entry::lastKc).orElse(0L);
+                pins.add(new CollectionPins.Pin(s.item().id(), s.item().name(),
+                        s.source().count().map(CollectionCatalog.Count::label).orElse(""), Math.max(0, since),
+                        s.item().oneIn().orElse(0L)));
+            });
+        }
+        if (pins.isEmpty()) pinned.clear();
+        else pinned.set(new CollectionPins(List.copyOf(pins)));
     }
 
     private void save() {
         tracker.setLabel("log", book.save());
         publish();
+    }
+
+    /** Kills come all evening and change one number: only the parts of the log they touch are built again. */
+    private void save(List<CollectionCatalog.Source> changed, boolean drop) {
+        tracker.setLabel("log", book.save());
+        var v = values.get(CollectionView.VIEW).orElseThrow();
+        for (var source : changed) v = v.with(catalog, book, this::idForName, source, drop);
+        show(v);
     }
 
     private void setRun(String value) {
@@ -210,14 +259,14 @@ public final class CollectionLog implements Feature {
 
     private void kill(List<CollectionCatalog.Source> sources, Map<String, Object> fields) {
         if (betweenProfiles) return;
-        boolean changed = false;
+        var changed = new ArrayList<CollectionCatalog.Source>(sources.size());
         for (var source : sources) {
             if (source.count().orElseThrow().counts(fields)) {
                 book.addKill(source.id());
-                changed = true;
+                changed.add(source);
             }
         }
-        if (changed) save();
+        if (!changed.isEmpty()) save(changed, false);
     }
 
     private void gained(ItemGained event) {
@@ -248,7 +297,16 @@ public final class CollectionLog implements Feature {
         recent.values().removeIf(t -> now - t > SAME_DROP_MS);
         if (recent.containsKey(dedupe)) return;
         recent.put(dedupe, now);
+        if (DropNames.bookTitle(name).isPresent()) {
+            if (bookPendingCount == 0) bookNamedUntil = now + SAME_LINE_MS;
+            bookPendingCount = 0;
+        }
         if (slots.isEmpty() && name.equalsIgnoreCase("Enchanted Book") && forcedRun.isEmpty()) {
+            if (now <= bookNamedUntil) {
+                bookNamedUntil = 0;
+                recent.remove(dedupe);
+                return;
+            }
             bookPendingUntil = now + 3000;
             bookPendingCount += count;
             recent.remove(dedupe);
@@ -262,7 +320,7 @@ public final class CollectionLog implements Feature {
         var source = slot.source();
         long kc = book.kills(source.id());
         var result = book.record(slot.key(), count, now, kc);
-        save();
+        save(List.of(source), true);
         var tab = catalog.tabs().stream().filter(t -> t.name().equals(source.tab())).findFirst().orElseThrow();
         int sourceFilled = 0;
         for (var candidate : catalog.slots(source)) {
@@ -305,7 +363,8 @@ public final class CollectionLog implements Feature {
     private void discover(String name, long count, long now, String key) {
         String where = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
         book.discover(name, count, now, where, key);
-        save();
+        tracker.setLabel("log", book.save());
+        show(values.get(CollectionView.VIEW).orElseThrow().withDiscovered(catalog, book, this::idForName));
         triggers.fire(LOGGED, Map.of("item", name, "count", count, "source", "", "first", false, "discovered", true));
     }
 
@@ -387,12 +446,19 @@ public final class CollectionLog implements Feature {
     private void tick() {
         long now = clock.millis();
         if (shown != null && now >= bannerUntil) next();
-        if (bookPendingCount > 0 && now > bookPendingUntil) {
-            // No book arrived (a full inventory sends it to the stash): keep it as a plain discovery.
-            long count = bookPendingCount;
-            bookPendingCount = 0;
-            discover("Enchanted Book", count, now, String.join(" ", CollectionCatalog.keys("Enchanted Book")));
+        if (!betweenProfiles && !book.pins().isEmpty()) {
+            var here = context(Optional.empty(), now);
+            if (!here.equals(place)) pins(here);
         }
+        if (now > bookPendingUntil) bookWithoutName();
+    }
+
+    /** No book arrived (a full inventory sends it to the stash, or a warp came first): keep it as a plain discovery. */
+    private void bookWithoutName() {
+        if (bookPendingCount == 0 || betweenProfiles) return;
+        long count = bookPendingCount;
+        bookPendingCount = 0;
+        discover(DropNames.BOOK, count, clock.millis(), String.join(" ", CollectionCatalog.keys(DropNames.BOOK)));
     }
 
     private void edit(Map<String, Object> fields) {
@@ -407,6 +473,11 @@ public final class CollectionLog implements Feature {
             case "remove" -> {
                 String item = String.valueOf(fields.getOrDefault("item", ""));
                 for (var slot : catalog.find(item, "")) book.clear(slot.key());
+            }
+            case "pin" -> {
+                String slot = String.valueOf(fields.getOrDefault("slot", ""));
+                if (catalog.slot(slot).isEmpty()) return;
+                book.pin(slot);
             }
             case "add" -> {
                 String item = String.valueOf(fields.getOrDefault("item", ""));

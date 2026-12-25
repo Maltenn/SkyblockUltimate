@@ -55,7 +55,7 @@
           ]
         },
         {
-          "name": "Color",
+          "name": "Colour",
           "picture": "accent",
           "options": [
             {
@@ -99,7 +99,7 @@
           ]
         },
         {
-          "name": "Panel",
+          "name": "Opacity",
           "setting": "appearance.chat.panel_opacity",
           "min": 0,
           "max": 100,
@@ -293,7 +293,7 @@
           ]
         },
         {
-          "name": "Solid",
+          "name": "Opacity",
           "setting": "appearance.style.card_opacity",
           "min": 0,
           "max": 100,
@@ -413,7 +413,7 @@
           ]
         },
         {
-          "name": "Header color",
+          "name": "Header colour",
           "setting": "appearance.tooltip.header",
           "min": 0,
           "max": 100,

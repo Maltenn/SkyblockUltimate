@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Five rows of five tiles: the picture or number, a red tint for pests, a thin bar for the spray left. */
 final class PlotMapCard {
@@ -71,7 +72,7 @@ final class PlotMapCard {
                 boolean standing = here.equals(name) || here.equals(number);
                 var lore = new ArrayList<String>();
                 if (standing) lore.add("§7You are here");
-                if (pests > 0) lore.add("§7Pests: §c" + pests + (exact ? "" : " or more"));
+                if (pests > 0) lore.add("§7Pests: §c" + pests + (exact ? "" : "+"));
                 if (left > 0) lore.add("§7Spray: §a" + spray.material() + " §7· " + Sprays.time(left));
                 info.preset().ifPresent(preset -> lore.add("§7Preset: §f" + preset));
                 switch (info.state()) {
@@ -90,7 +91,7 @@ final class PlotMapCard {
     }
 
     /** @param parts filled with each tile's element, to answer for it under the pointer */
-    static Element build(List<Tile> tiles, long pests, Map<Element, Tile> parts) {
+    static Element build(List<Tile> tiles, long pests, Map<Element, Tile> parts, List<Element> buttons) {
         var rows = new ArrayList<Element>();
         for (int row = 0; row < 5; row++) {
             var line = new ArrayList<Element>();
@@ -103,7 +104,7 @@ final class PlotMapCard {
         }
         return Ui.card(Ui.header(null, "Plots", pests <= 0 ? Element.EMPTY
                         : Ui.value(pests == 1 ? "1 pest" : pests + " pests", Tone.DANGER)),
-                List.of(new Element.Flow(false, rows, GAP, Align.START)));
+                Stream.concat(Stream.of(new Element.Flow(false, rows, GAP, Align.START)), buttons.stream()).toList());
     }
 
     private static Element draw(Tile tile) {

@@ -11,7 +11,23 @@ import java.util.function.Consumer;
 final class RecipeBookModel implements ClientMenus.Model {
     private static final Setting<Boolean> BUY_LIST = Setting.toggle("items.shopping_list.enabled", true);
     private static final int PAGE = 45;
+    private static final int GAME_PAGE = 42;
     private static final int MARK = 0xFF5AA9FF;
+    /** The game's own mob a SkyBlock mob looks like, by a word of its name; the first that fits. */
+    private static final String[][] MOBS = {
+        {"cave_spider", "cave spider"}, {"spider", "spider", "tarantula", "arachne", "brood", "broodfather"},
+        {"wither_skeleton", "wither skeleton", "wither miner"}, {"zombified_piglin", "zombie pigman", "pigman"},
+        {"magma_cube", "magma cube"}, {"iron_golem", "golem", "automaton", "construct"}, {"snow_golem", "snowman"},
+        {"wolf", "wolf", "sven", "hound"}, {"skeleton", "skeleton", "skeletor"},
+        {"zombie", "zombie", "revenant", "ghoul", "crypt", "undead"},
+        {"enderman", "enderman", "zealot", "voidgloom", "voidling"}, {"endermite", "endermite"},
+        {"ender_dragon", "dragon"}, {"blaze", "blaze", "inferno"}, {"ghast", "ghast"}, {"slime", "slime", "sludge"},
+        {"witch", "witch"}, {"bat", "bat"}, {"creeper", "creeper"}, {"silverfish", "silverfish", "worm", "scatha"},
+        {"elder_guardian", "elder guardian"}, {"guardian", "guardian"}, {"squid", "squid"}, {"cow", "cow", "bull", "minotaur"},
+        {"pig", "pig"}, {"sheep", "sheep"}, {"chicken", "chicken", "harpy"}, {"rabbit", "rabbit"}, {"frog", "frog"},
+        {"ocelot", "lynx", "siamese"}, {"villager", "jerry"}, {"phantom", "phantom"}, {"parched", "parched"},
+        {"bee", "bee"}, {"horse", "horse"}, {"polar_bear", "bear"}, {"wither", "wither", "necron"},
+    };
     private final RecipeBookSearch index;
     private final RecipeBookDetails details;
     private final Settings settings;
@@ -26,7 +42,11 @@ final class RecipeBookModel implements ClientMenus.Model {
     private Page page;
     private long version;
     private Map<String, Object> pending;
+    /** The recipe with a button to the game's own page, null without one. */
+    private Recipe shown;
     private String typed;
+    private Map<String, RecipeBookNow.Row> now = Map.of();
+    private RecipeBookNow.Sort sort = RecipeBookNow.Sort.PROFIT;
 
     /** @param sources where the item comes from instead of its recipes */
     private record Page(RecipeBookCommand request, List<String> keys, String key, int number, boolean sources) {
@@ -46,9 +66,9 @@ final class RecipeBookModel implements ClientMenus.Model {
         this.viewed = viewed;
         this.close = close;
         this.release = release;
-        page = new Page(request, results.keys(), null, 0, false);
+        page = new Page(request, request.now() ? craftable(request) : results.keys(), null, 0, false);
         typed = request.query();
-        if (results.exact() != null) select(results.exact(), request);
+        if (results.exact() != null && !request.now()) select(results.exact(), request);
         render();
     }
 
@@ -56,6 +76,7 @@ final class RecipeBookModel implements ClientMenus.Model {
         var choices = CraftChoices.SESSION.of(details.values());
         var rows = new ArrayList<>(choices.saved(details).entrySet());
         items.clear();
+        shown = null;
         actions.clear();
         version++;
         for (int i = start; i < Math.min(start + PAGE, rows.size()); i++) {
@@ -99,9 +120,26 @@ final class RecipeBookModel implements ClientMenus.Model {
         boolean results = page.key == null;
         if (!results) push();
         var request = new RecipeBookCommand(text.strip().replaceAll("\\s+", " "), results && old.uses(),
-                results ? old.kind() : null, "", results && old.drops());
-        page = new Page(request, index.find(request).keys(), null, 0, false);
+                results ? old.kind() : null, "", results && old.drops(), results && old.now());
+        open(request);
+    }
+
+    private void open(RecipeBookCommand request) {
+        page = new Page(request, request.now() ? craftable(request) : index.find(request).keys(), null, 0, false);
         render();
+    }
+
+    /** Read again each time the list is made; it does not move below the pointer while it is open. */
+    private List<String> craftable(RecipeBookCommand request) {
+        now = RecipeBookNow.list(index.find(request).keys(), details, sort);
+        return List.copyOf(now.keySet());
+    }
+
+    /** Hypixel's own page of the recipe, where Supercraft is. The platform sends it for the click. */
+    @Override public Optional<MenuButtons.MenuButton> command(int slot) {
+        return slot == GAME_PAGE && shown != null ? Optional.of(new MenuButtons.MenuButton(
+                "game_recipe", "Hypixel's recipe page", "minecraft:golden_pickaxe",
+                "viewrecipe " + shown.outputs().getFirst().key(), MenuButtons.State.NORMAL, false)) : Optional.empty();
     }
 
     @Override public void closed() { release.run(); }
@@ -144,6 +182,7 @@ final class RecipeBookModel implements ClientMenus.Model {
     private void render() {
         version++;
         items.clear();
+        shown = null;
         actions.clear();
         int pages;
         var request = page.request;
@@ -152,26 +191,50 @@ final class RecipeBookModel implements ClientMenus.Model {
             int start = page.number * PAGE;
             for (int i = start; i < Math.min(start + PAGE, page.keys.size()); i++) {
                 String key = page.keys.get(i);
+                if (request.now()) {
+                    var row = now.get(key);
+                    item(i - start, key, row.times() * row.recipe().outputs().getFirst().count(), row.lore(), () -> {
+                        select(key, request);
+                        page = page.at(Math.max(0, index.rows(key, false, request.kind()).indexOf(row.recipe())));
+                        render();
+                    });
+                    continue;
+                }
                 if (RecipeBookSearch.mob(key).isPresent()) {
                     mob(i - start, key, List.of());
                     continue;
                 }
                 int count = index.rows(key, request.uses(), request.kind()).size();
                 int from = request.uses() || request.kind() != null ? 0 : index.sources.count(key);
-                var lore = new ArrayList<>(List.of(key));
+                var lore = new ArrayList<String>();
                 if (count > 0 && !request.drops()) lore.add(count + (count == 1 ? " recipe" : " recipes"));
                 if (from > 0) lore.add(from + (from == 1 ? " source" : " sources"));
                 item(i - start, key, 1, lore, () -> go(key, request));
             }
-            if (page.keys.isEmpty()) button(22, "barrier", "No matches", null);
-            button(47, "hopper", "Kind: " + (request.drops() ? "Drop" : kind(request.kind())), () -> {
+            if (request.now()) {
+                if (page.keys.isEmpty()) items.add(new MenuItem(22, "minecraft:barrier", Optional.empty(), 1,
+                        "Nothing to craft now", details.values().get(SackStock.STOCK).isPresent() ? List.of()
+                                : List.of("Open your sacks once to count them")));
+                button(46, "comparator", "Sort: " + sort.label, () -> {
+                    sort = sort.next();
+                    open(request);
+                });
+                button(47, "hopper", "Show every recipe", () -> filter(false, null, false));
+            } else {
+                if (page.keys.isEmpty()) button(22, "barrier", "No matches", null);
+                button(46, "crafting_table", "Can craft now", () -> {
+                    push();
+                    open(new RecipeBookCommand(request.query(), false, RecipeKind.CRAFTING, "", false, true));
+                });
+                button(47, "hopper", "Kind: " + (request.drops() ? "Drop" : kind(request.kind())), () -> {
                 int next = request.kind() == null ? 0 : request.kind().ordinal() + 1;
                 boolean last = next == RecipeKind.values().length;
                 filter(request.uses(), request.drops() || last ? null : RecipeKind.values()[next],
                         last && !request.uses());
             });
-            button(48, "compass", request.uses() ? "Showing: what uses it" : "Showing: what makes it",
-                    () -> filter(!request.uses(), request.kind(), false));
+                button(48, "compass", request.uses() ? "Showing: what uses it" : "Showing: what makes it",
+                        () -> filter(!request.uses(), request.kind(), false));
+            }
         } else if (RecipeBookSearch.mob(page.key).isPresent()) {
             pages = drops(index.sources.mobs.get(RecipeBookSearch.mob(page.key).getAsInt()));
         } else if (page.sources) {
@@ -191,7 +254,7 @@ final class RecipeBookModel implements ClientMenus.Model {
             button(50, "chest", "Pinned, buy list and recent", () -> saved(0));
         if (page.number > 0) button(45, "arrow", "Previous", () -> move(-1));
         if (page.number + 1 < pages) button(53, "arrow", "Next", () -> move(1));
-        button(49, "paper", (page.number + 1) + "/" + pages, null);
+        button(49, "paper", "Page " + (page.number + 1) + "/" + pages, null);
         button(51, "oak_door", "Back", () -> {
             if (!history.isEmpty()) {
                 page = history.pop();
@@ -208,9 +271,7 @@ final class RecipeBookModel implements ClientMenus.Model {
     }
 
     private void filter(boolean uses, RecipeKind kind, boolean drops) {
-        var request = new RecipeBookCommand(page.request.query(), uses, kind, "", drops);
-        page = new Page(request, index.find(request).keys(), null, 0, false);
-        render();
+        open(new RecipeBookCommand(page.request.query(), uses, kind, "", drops));
     }
 
     /** Every mob and trade the item comes from, best chance first. */
@@ -266,7 +327,13 @@ final class RecipeBookModel implements ClientMenus.Model {
     }
 
     private static String icon(ItemSources.Mob mob) {
-        return "minecraft:" + (mob.fished() ? "fishing_rod" : "iron_sword");
+        String name = " " + mob.name().toLowerCase(Locale.ROOT).replace("'s", "") + " ";
+        for (String[] rule : MOBS) {
+            for (int i = 1; i < rule.length; i++) {
+                if (name.contains(" " + rule[i] + " ")) return "minecraft:" + rule[0] + "_spawn_egg";
+            }
+        }
+        return "minecraft:" + (mob.fished() ? "fishing_rod" : mob.place().equals("The End") ? "enderman_spawn_egg" : "iron_sword");
     }
 
     private void mob(int slot, String key, List<String> first) {
@@ -315,6 +382,10 @@ final class RecipeBookModel implements ClientMenus.Model {
                 pending = null;
             });
         }
+        if (recipe.kind() == RecipeKind.CRAFTING && output.key().matches("[A-Z0-9_]+(:[0-9]+)?")) {
+            shown = recipe;
+            button(GAME_PAGE, "golden_pickaxe", "Open Hypixel's recipe page", null);
+        }
         if (settings.get(BUY_LIST)) buy(output);
     }
 
@@ -340,14 +411,14 @@ final class RecipeBookModel implements ClientMenus.Model {
         String key = stack.key();
         boolean recipes = !index.rows(key, false, null).isEmpty();
         var action = link ? openable(key) : null;
-        item(slot, key, stack.count(), action == null ? List.of(key)
-                : List.of(key, recipes ? "View recipes" : "View sources"), action);
+        item(slot, key, stack.count(), action == null ? List.of()
+                : List.of(recipes ? "View recipes" : "View sources"), action);
     }
 
     private void item(int slot, String key, long count, List<String> lore, Runnable action) {
         String icon = key.startsWith("ENCHANTMENT_") ? "enchanted_book" : RecipeBook.petKey(key) ? "player_head" : "paper";
         items.add(new MenuItem(slot, "minecraft:" + icon, Optional.of(key), (int) Math.min(64, count),
-                (count > 1 ? count + "x " : "") + index.name(key), lore));
+                (count > 1 ? count + "× " : "") + index.name(key), lore));
         if (action != null) actions.put(slot, action);
     }
 

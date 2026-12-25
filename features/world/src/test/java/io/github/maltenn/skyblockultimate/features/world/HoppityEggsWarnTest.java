@@ -116,7 +116,7 @@ class HoppityEggsWarnTest {
         slots.set(2L);
         chat(SPAWN);
         advance(2270);
-        assertTrue(values.get(DISPLAY).orElseThrow().details().contains("Hitman catches missed eggs (2 slots)"));
+        assertTrue(values.get(DISPLAY).orElseThrow().details().contains("Hitman · 2 slots free"));
         assertTrue(warnings.isEmpty());
         assertTrue(values.get(WASTE).isEmpty());
         assertTrue(values.get(LINE).isEmpty());
@@ -138,7 +138,7 @@ class HoppityEggsWarnTest {
 
     @Test void exactFindAndRepeat() {
         chat(SPAWN);
-        assertTrue(values.get(DISPLAY).orElseThrow().rows().getFirst().startsWith("Lunch · ready"));
+        assertTrue(values.get(DISPLAY).orElseThrow().rows().getFirst().startsWith("Lunch · Ready"));
         String hash = game.kernel().settings().get(TEXTURES).split(",")[1];
         var heads = new Facts.Entities("Self", 0, 70, 0, List.of(
                 new Facts.SeenEntity(7, "head", "texture:" + hash, 1.5, 70, 0, .5, 1)));
@@ -237,7 +237,7 @@ class HoppityEggsWarnTest {
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label label
                 && label.text().equals("Egg spot · Big useless door") && !label.throughWalls()));
         assertTrue(values.get(VISITED).isEmpty());
-        assertTrue(values.get(DISPLAY).orElseThrow().rows().contains("Egg spots 0/18 here"));
+        assertTrue(values.get(DISPLAY).orElseThrow().rows().contains("Spots here · 0/18"));
         assertTrue(values.get(DISPLAY).orElseThrow().details().stream().noneMatch(row -> row.endsWith(" found")));
         chat(HoppityEggPatterns.FOUND.examples().getFirst());
         game.ticks(41);
@@ -245,4 +245,23 @@ class HoppityEggsWarnTest {
         assertTrue(shapes().isEmpty());
         assertTrue(learned.isEmpty());
     }
+
+    @Test void allEggsOut() {
+        settings().set(HoppityEggs.ALL_OUT, true);
+        var clock = EggClock.at(Instant.ofEpochSecond(now));
+        var meals = new ArrayList<>(List.of(EggMeal.values()));
+        meals.sort(Comparator.comparingLong(clock::nextSpawn));
+        for (var meal : meals) {
+            long at = clock.nextSpawn(meal);
+            advance((int) (at - now) + 1);
+            chat(SPAWN.replace("Lunch", meal.label));
+        }
+        assertEquals(6L, values.get(READY).orElseThrow());
+        assertEquals(1, game.said().stream().filter(s -> s.contains("All 6 eggs are out")).count());
+        island("mining_3");
+        advance(5);
+        assertEquals(1, game.said().stream().filter(s -> s.contains("All 6 eggs are out")).count());
+    }
+
+    private io.github.maltenn.skyblockultimate.api.setting.Settings settings() { return game.kernel().settings(); }
 }

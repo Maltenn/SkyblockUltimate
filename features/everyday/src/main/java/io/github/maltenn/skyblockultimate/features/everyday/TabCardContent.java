@@ -9,12 +9,13 @@ final class TabCardContent {
     private TabCardContent() {}
 
     static Element build(TabSections.Section section, List<String> choice, int max, boolean meters,
-                         boolean hideNone, boolean expanded, List<String> hints) {
+                         boolean hideNone, boolean icons, boolean expanded, List<String> hints) {
         boolean empty = section.empty(hideNone);
         if (empty && hints.isEmpty()) return Element.EMPTY;
         String title = section.title();
-        Element header = section.value().isEmpty() ? Ui.header(title)
-                : Ui.header(title, Ui.chip(section.value(), Tone.NEUTRAL));
+        String icon = icons ? TabIcons.of(section.key()) : null;
+        Element header = section.value().isEmpty() ? Ui.header(icon, title, Element.EMPTY)
+                : Ui.header(icon, title, Ui.chip(section.value(), Tone.NEUTRAL));
         List<Element> rows = new ArrayList<>();
         if (!empty) {
             for (String line : TabLinePicks.select(section.lines(), choice, max, expanded)) {
@@ -40,6 +41,6 @@ final class TabCardContent {
         double ratio = percent != null ? Double.parseDouble(percent) / 100
                 : Double.parseDouble(progress.group("done").replace(",", ""))
                 / Double.parseDouble(progress.group("total").replace(",", ""));
-        if (Double.isFinite(ratio)) rows.add(Ui.meter((float) ratio, Tone.NEUTRAL));
+        if (Double.isFinite(ratio)) rows.add(Ui.meter((float) ratio));
     }
 }

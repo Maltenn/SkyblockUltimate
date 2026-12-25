@@ -65,8 +65,8 @@ class CouponsTest {
                     .mapToObj(y -> game.services().menuPanels().partAt(15, y)).flatMap(Optional::stream)
                     .findFirst().orElseThrow();
             assertTrue(part.click().isEmpty());
-            assertEquals(List.of("Resale x2 · 1185000", "Coupons · 10", "Coins · -50",
-                    "Profit per purchase · 1184950", "Profit per coupon · 118495"), part.tip().orElseThrow().lore());
+            assertEquals(List.of("Resale ×2 · 1,185,000", "Price · 10 coupons", "Coins · −50",
+                    "Profit per purchase · 1,184,950", "Profit per coupon · 118,495"), part.tip().orElseThrow().lore());
             var slot = new io.github.maltenn.skyblockultimate.api.skyblock.MenuItem(10, "minecraft:paper",
                     Optional.of(prize.id()), 2, prize.name(), prize.lore());
             var marks = game.services().slotOverlays();
@@ -103,13 +103,13 @@ class CouponsTest {
         assertFalse(draw(shop).contains("need 15"));
         assertTrue(java.util.stream.IntStream.range(0, 150)
                 .mapToObj(y -> game.services().menuPanels().partAt(15, y)).flatMap(Optional::stream)
-                .flatMap(part -> part.tip().stream()).anyMatch(tip -> tip.lore().contains("Coupons missing · 15")));
+                .flatMap(part -> part.tip().stream()).anyMatch(tip -> tip.lore().contains("Missing · 15 coupons")));
         try (var sacks = values.publish(SackStock.STOCK)) {
             for (boolean exact : List.of(false, true)) {
                 sacks.set(new SackStock(List.of(new SackStock.Entry("Coupon", Optional.of("AGATHA_COUPON"), 75, exact, 1))));
                 assertEquals(exact ? 120 : 45, values.get(OWNED).orElseThrow());
             }
-            assertTrue(draw(shop).contains("can buy 2"));
+            assertTrue(draw(shop).contains("×2"));
             assertEquals(1, values.get(AFFORDABLE).orElseThrow());
         }
         game.prices().bazaar("TREAT", 900000, 300000);
@@ -164,7 +164,7 @@ class CouponsTest {
         game.prices().valuation(Valuation.NPC);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         text = draw(contents);
-        assertTrue(text.contains("NPC values") && text.contains("Small Frog Treat"), text);
+        assertTrue(text.contains("NPC prices") && text.contains("Small Frog Treat"), text);
         assertFalse(text.contains("Sell coupons"), text);
         assertTrue(values.get(SELL).isEmpty());
         assertEquals(1, events.size());

@@ -4,11 +4,15 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText;
+import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.platform.mixin.PlayerTabOverlayAccessor;
 import io.github.maltenn.skyblockultimate.domain.tab.TabSheet;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
@@ -45,6 +49,7 @@ public final class TabListStyle {
     private static final int MAX_ROWS = 20;
     private static final int PAD = 8;
     private static final int LABEL_GAP = 8;
+    private static final int MARK_GAP = 4;
     static final int LINE = 11;
     /** The row height when 11 gp rows would not fit the screen (small windows, full columns). */
     static final int LINE_COMPACT = 9;
@@ -62,6 +67,7 @@ public final class TabListStyle {
     /** The list is read again this often; it is on screen every frame while the key is held. */
     private static final long READ_NANOS = 50_000_000L;
     private static Read read;
+    private static final Arrival ARRIVAL = new Arrival();
     private static long shownAt = System.nanoTime() - SHOWN_NANOS;
 
     private TabListStyle() {
@@ -73,6 +79,13 @@ public final class TabListStyle {
      */
     public static boolean open() {
         return System.nanoTime() - shownAt < SHOWN_NANOS && Minecraft.getInstance().options.keyPlayerList.isDown();
+    }
+
+    private static boolean drawing;
+
+    /** Whether our list is asking for the rows right now; it draws the marks behind names itself. */
+    public static boolean drawing() {
+        return drawing;
     }
 
     /** Where the tab list's patterns live; set once the session is up. */
@@ -89,7 +102,11 @@ public final class TabListStyle {
     }
 
     record Row(Kind kind, String left, String right, FormattedCharSequence text, PlayerInfo head,
-            float width) {
+            float width, NameTagText.Span mark) {
+        Row(Kind kind, String left, String right, FormattedCharSequence text, PlayerInfo head, float width) {
+            this(kind, left, right, text, head, width, null);
+        }
+
         int height(int line) {
             return switch (kind) {
                 case GAP -> GAP;
@@ -104,9 +121,11 @@ public final class TabListStyle {
             boolean listObjective) {
         shownAt = System.nanoTime();
         Id before = CostMeter.enter(COST);
+        drawing = true;
         try {
             return drawMeasured(graphics, overlay, screenWidth, listObjective);
         } finally {
+            drawing = false;
             CostMeter.leave(before);
         }
     }
@@ -117,7 +136,18 @@ public final class TabListStyle {
             return false;
         }
         try {
-            return layoutAndDraw(graphics, overlay, screenWidth, VanillaStyle.theme());
+            // The list comes down its last pixels as the key goes down; it is readable at once.
+            float there = VanillaStyle.host() == null ? 1 : ARRIVAL.of(VanillaStyle.host().clock(), Motion.POP_MS);
+            if (there >= 1) {
+                return layoutAndDraw(graphics, overlay, screenWidth, VanillaStyle.theme());
+            }
+            graphics.pose().pushMatrix();
+            try {
+                graphics.pose().translate(0, Motion.slide(there, Motion.SLIDE_MENU, Surfaces.pixel(VanillaStyle.theme())));
+                return layoutAndDraw(graphics, overlay, screenWidth, VanillaStyle.theme());
+            } finally {
+                graphics.pose().popMatrix();
+            }
         } catch (RuntimeException | LinkageError e) {
             VanillaStyle.fail(VanillaStyle.Area.TAB_LIST, e);
             return false;
@@ -324,6 +354,10 @@ public final class TabListStyle {
             case PLAYER -> {
                 face(graphics, row.head(), x, y + (line - HEAD) / 2f);
                 painter.text(row.left(), x + HEAD + 4, textY, TextStyle.BODY, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+                if (row.mark() != null) {
+                    painter.text(row.mark().text(), x + HEAD + 4 + MEASURE.width(row.left(), TextStyle.BODY) + MARK_GAP, textY,
+                            TextStyle.MEDIUM, 0xFF000000 | row.mark().rgb(), TextShadow.NONE);
+                }
                 painter.text(row.right(), right - MEASURE.width(row.right(), TextStyle.MEDIUM), textY, TextStyle.MEDIUM,
                         LevelPlate.color(Long.parseLong(row.right())), TextShadow.NONE);
             }
@@ -384,7 +418,9 @@ public final class TabListStyle {
             String who = player.group(2);
             String level = player.group(1);
             float width = HEAD + 4 + MEASURE.width(who, TextStyle.BODY) + LABEL_GAP + MEASURE.width(level, TextStyle.MEDIUM);
-            return new Row(Kind.PLAYER, who, level, null, info, width);
+            var mark = NameTagTextHook.tabMark(stripped);
+            if (mark != null) width += MARK_GAP + MEASURE.width(mark.text(), TextStyle.MEDIUM);
+            return new Row(Kind.PLAYER, who, level, null, info, width, mark);
         }
         Matcher labelled = LABELLED.matcher(stripped);
         if (labelled.matches()) {

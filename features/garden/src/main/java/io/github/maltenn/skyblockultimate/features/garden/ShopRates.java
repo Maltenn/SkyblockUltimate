@@ -5,7 +5,18 @@ import java.util.*;
 import static io.github.maltenn.skyblockultimate.features.garden.ShopRead.*;
 
 record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
-    record Row(ShopBook.Entry entry, long seen, OptionalDouble value, OptionalDouble rate, String missing) {
+    static final String NPC = "npc";
+
+    /**
+     * @param value what selling the reward pays
+     * @param costs coins of each material that has a price, in the order of the entry
+     */
+    record Row(ShopBook.Entry entry, long seen, OptionalDouble value, OptionalDouble rate, String missing,
+               List<Double> costs) {
+        Row(ShopBook.Entry entry, long seen, OptionalDouble value, OptionalDouble rate, String missing) {
+            this(entry, seen, value, rate, missing, List.of());
+        }
+
         Unit unit() { return entry.unit(); }
         Optional<Long> buys(ShopWallet wallet) {
             return wallet.get(unit()).filter(n -> entry.amount() > 0).map(n -> n / entry.amount());
@@ -15,11 +26,11 @@ record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
         }
     }
 
-    static ShopRates price(ShopBook book, Prices prices, boolean offer, long tax) {
-        boolean npc = prices.valuation() == Valuation.NPC;
+    static ShopRates price(ShopBook book, Prices prices, String mode, long tax) {
+        boolean npc = mode.equals(NPC) || prices.valuation() == Valuation.NPC;
         var rows = new ArrayList<Row>();
         for (var sheet : book.all().values()) {
-            for (var entry : sheet.entries()) rows.add(quote(entry, sheet.seen(), prices, offer, tax));
+            for (var entry : sheet.entries()) rows.add(quote(entry, sheet.seen(), prices, mode, npc, tax));
         }
         rows.sort(Comparator.comparingDouble((Row r) -> r.rate.orElse(Double.NEGATIVE_INFINITY))
                 .reversed().thenComparing(r -> r.entry.name()));
@@ -28,24 +39,28 @@ record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
         return new ShopRates(List.copyOf(rows), Map.copyOf(best), npc);
     }
 
-    private static Row quote(ShopBook.Entry e, long seen, Prices prices, boolean offer, long tax) {
+    private static Row quote(ShopBook.Entry e, long seen, Prices prices, String mode, boolean npc,
+                             long tax) {
         var none = OptionalDouble.empty();
         if (!e.readable()) return new Row(e, seen, none, none, "");
-        var value = resale(e.key(), Math.max(1, e.count()), prices, offer, tax);
+        var value = resale(e.key(), Math.max(1, e.count()), prices, mode.equals("offer"), npc, tax);
         if (value.isEmpty()) return new Row(e, seen, none, none, "");
         double extras = e.coins();
+        var costs = new ArrayList<Double>();
         for (var material : e.materials()) {
             var id = material.id().or(() -> prices.idForName(material.name()));
             var cost = id.map(prices::worthOf).orElse(none);
             if (cost.isEmpty()) return new Row(e, seen, value, none, material.name());
-            extras += cost.getAsDouble() * material.amount();
+            costs.add(cost.getAsDouble() * material.amount());
+            extras += costs.getLast();
         }
-        return new Row(e, seen, value, OptionalDouble.of((value.getAsDouble() - extras) / e.amount()), "");
+        return new Row(e, seen, value, OptionalDouble.of((value.getAsDouble() - extras) / e.amount()), "", List.copyOf(costs));
     }
 
     /** What selling the stack pays, so that this card agrees with Resale beside the same menu. */
-    private static OptionalDouble resale(String key, int count, Prices prices, boolean offer, long tax) {
+    private static OptionalDouble resale(String key, int count, Prices prices, boolean offer, boolean npc, long tax) {
         if (prices.valuation() == Valuation.NPC) return times(prices.worthOf(key), count);
+        if (npc) return times(prices.npcSell(key), count);
         var bazaar = offer ? prices.bazaarBuy(key) : OptionalDouble.empty();
         if (bazaar.isEmpty()) bazaar = prices.bazaarSell(key);
         if (bazaar.isPresent()) return times(bazaar, count * (1 - tax / 10000.0));

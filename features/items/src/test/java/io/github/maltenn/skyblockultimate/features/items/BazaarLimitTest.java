@@ -111,7 +111,7 @@ class BazaarLimitTest {
         assertEquals(4003.9, card.day().bought(), 1e-6);
         assertEquals(486999715.2, card.day().sold(), 1e-6);
         String text = card.draw().toString();
-        for (String word : List.of("Seen today", "Left", "resets in", "5h 12m", "Bought", "sold")) {
+        for (String word : List.of("% used", "Left", "resets in 5h 12m", "bought", "sold")) {
             assertTrue(text.contains(word), word);
         }
         assertFalse(text.contains("Not counted"));
@@ -125,10 +125,10 @@ class BazaarLimitTest {
         var box = (Element.Box) BazaarLimitCard.preview().draw();
         String compact = new ElementLayout(new FixedWidthMeasurer(), 2, false).folded(box).toString();
         assertTrue(compact.contains("resets in 5h 12m"));
-        assertFalse(compact.contains("Bought"));
+        assertFalse(compact.contains("bought"));
         String expanded = new ElementLayout(new FixedWidthMeasurer(), 4, true).folded(box).toString();
         assertTrue(expanded.contains("Not counted"));
-        assertTrue(expanded.contains("Bought"));
+        assertTrue(expanded.contains("bought"));
     }
 
     @Test
@@ -239,13 +239,59 @@ class BazaarLimitTest {
         profile(1);
         buy("20");
         profile(2);
-        absent();
+        assertEquals(35, values.get(USED).orElseThrow(), "one allowance for every profile");
         buy("40");
         profile(1);
-        assertEquals(35, values.get(USED).orElseThrow());
-        profile(2);
-        assertEquals(40, values.get(USED).orElseThrow());
+        assertEquals(75, values.get(USED).orElseThrow());
         assertEquals(3, trades.size());
+        game.services().flush();
+        healthy();
+        start();
+        profile(1);
+        assertEquals(75, values.get(USED).orElseThrow(), "saved with each profile");
+        buy("5");
+        profile(2);
+        assertEquals(80, values.get(USED).orElseThrow());
+    }
+
+    @Test
+    void anotherProfileWithoutATradeRemembersTheDayAcrossARestart() {
+        profile(1);
+        buy("15");
+        profile(2);
+        game.services().flush();
+        healthy();
+        start();
+        profile(2);
+        assertEquals(15, values.get(USED).orElseThrow());
+    }
+
+    @Test
+    void anotherProfileThatNeverSawTheTradesKnowsThemAfterARestart() {
+        profile(1);
+        buy("15");
+        game.services().flush();
+        healthy();
+        start();
+        profile(2);
+        assertEquals(15, values.get(USED).orElseThrow());
+        game.warp("mini7", "garden", "Banana", "00000000-0000-0000-0000-000000000002");
+        buy("5");
+        profile(1);
+        assertEquals(20, values.get(USED).orElseThrow());
+    }
+
+    @Test
+    void aDaySavedPerProfileByAnOlderVersionStillCounts() {
+        profile(1);
+        game.services().trackers().tracker(Id.of("items.bazaar_limit")).setLabel("day", "2026-12-21|40.0|2.0|3|0.0|0");
+        game.services().flush();
+        healthy();
+        start();
+        profile(1);
+        assertEquals(42, values.get(USED).orElseThrow());
+        profile(2);
+        assertEquals(42, values.get(USED).orElseThrow());
     }
 
     @Test

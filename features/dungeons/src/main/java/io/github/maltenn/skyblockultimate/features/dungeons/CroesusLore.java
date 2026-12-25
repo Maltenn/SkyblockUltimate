@@ -31,6 +31,9 @@ final class CroesusLore {
     static final TextPattern FLOOR = pattern("floor", "(?:Master )?(?:Catacombs - )?Floor ([IV]+)", "Floor VII", "Floor V");
     /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
     static final TextPattern TIER = pattern("tier", "(Basic|Hot|Burning|Fiery|Infernal) Tier", "Hot Tier", "Infernal Tier");
+    /** Only to leave the line out when a run is recognized. Source: drt CroesusPartyParserTest.java; OBSERVED */
+    static final TextPattern COMPLETED = pattern("completed", "Completed: .+ ago", "Completed: 15 secs ago",
+            "Completed: 4 minutes ago");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern EXPIRY = pattern("expiry",
             "Chests? expire(?:s)? in:? ((?:\\d{1,4}[dhms] *)+)!?", "Chests expire in 1d 4h");
@@ -138,8 +141,8 @@ final class CroesusLore {
         SlotDecoration decoration(boolean best) {
             long amount = Math.abs(coins);
             long scale = amount >= 1_000_000 ? 1_000_000 : amount >= 1000 ? 1000 : 1;
-            String text = coins / scale + (scale == 1 ? "" : scale == 1000 ? "k" : "m");
-            return new SlotDecoration(Optional.of(complete ? text + (npc ? " NPC" : "") : "?"), 0xffffff,
+            String text = coins / scale + (scale == 1 ? "" : scale == 1000 ? "k" : "M");
+            return new SlotDecoration(complete ? Optional.of(text + (npc ? " NPC" : "")) : Optional.empty(), 0xffffff,
                     best && complete ? OptionalInt.of(0x403adf86) : OptionalInt.empty());
         }
     }

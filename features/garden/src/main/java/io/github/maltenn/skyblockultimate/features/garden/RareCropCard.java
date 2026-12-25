@@ -18,27 +18,35 @@ final class RareCropCard {
     private RareCropCard() {}
 
     static Element render(Panel panel) {
+        return render(panel, 0);
+    }
+
+    /** @param hourly what the worn armor should give an hour, 0 when unknown */
+    static Element render(Panel panel, double hourly) {
         var lines = new ArrayList<Element>();
         for (Row row : panel.crops()) {
-            lines.add(counts(row));
+            lines.add(counts(row.name(), row));
             if (row.name().equals(panel.last()) && row.since().millis() >= 60000) {
-                lines.add(Ui.hint(row.since().millis() / 60000 + "m · "
-                        + GardenHud.compact(row.since().breaks()) + " breaks ago"));
+                lines.add(Ui.row("Since last", GardenHud.compact(row.since().breaks()) + " breaks · "
+                        + row.since().millis() / 60000 + "m ago"));
             }
         }
-        if (!panel.tiers().isEmpty()) {
-            lines.add(Ui.hint("Bonus drops"));
-            panel.tiers().forEach(row -> lines.add(counts(row)));
-        }
+        panel.tiers().forEach(row -> lines.add(counts(tier(row.name()), row)));
         if (!panel.crops().isEmpty() && panel.crops().getFirst().average() > 0) {
-            lines.add(Ui.row("Average gap", GardenHud.compact(panel.crops().getFirst().average()) + " breaks", Tone.ACCENT));
+            lines.add(Ui.row("Avg per " + panel.crops().getFirst().name(), GardenHud.compact(panel.crops().getFirst().average()) + " breaks"));
         }
+        if (hourly > 0) lines.add(Ui.row("Armor drops/h", "~" + (hourly < 10 ? hourly : Math.round(hourly))));
         if (lines.isEmpty()) lines.add(Ui.hint("No rare crops yet"));
         return Ui.card("Rare crops", lines.toArray(Element[]::new));
     }
 
-    private static Element counts(Row row) {
-        return Ui.row(row.name(), GardenHud.compact(row.session())
-                + (row.total() == null ? "" : " · " + GardenHud.compact(row.total()) + " total"));
+    /** "Rare" alone does not say what the number counts; "Pray to RNGesus" is a name of its own. */
+    static String tier(String name) {
+        return name.toLowerCase(java.util.Locale.ROOT).endsWith("rare") ? name + " drops" : name;
+    }
+
+    private static Element counts(String label, Row row) {
+        return Ui.row(label, "×" + GardenHud.compact(row.session())
+                + (row.total() == null ? "" : " · " + GardenHud.compact(row.total()) + " all time"));
     }
 }

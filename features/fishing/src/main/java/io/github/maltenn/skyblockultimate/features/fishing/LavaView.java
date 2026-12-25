@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -15,15 +16,18 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import java.time.InstantSource;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
-@RegisterFeature(id = "fishing.lava_view", islands = {"crimson_isle", "crystal_hollows"}, enabledByDefault = false)
+@RegisterFeature(id = "fishing.lava_view", islands = {"crimson_isle", "crystal_hollows", "galatea", "foraging_2",
+        "private_island", "dynamic"}, enabledByDefault = false)
 public final class LavaView implements Feature {
     private static final String PREFIX = "fishing.lava_view.";
     public static final Setting<String> WHEN = Setting.choice(PREFIX + "when", "rod", "island", "rod");
     public static final Setting<Boolean> SEE = Setting.toggle(PREFIX + "see", true);
     public static final Setting<Long> OPACITY = Setting.wholeNumber(PREFIX + "opacity", 45, 10, 100).onlyIf(SEE);
     public static final Setting<String> TINT = Setting.choice(PREFIX + "tint", "ember", "ember", "red", "blue", "water").onlyIf(SEE);
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "");
     public static final Setting<Boolean> FOG = Setting.toggle(PREFIX + "fog", true);
 
     static final ValueKey<Boolean> ACTIVE = ValueKey.of("fishing.lava_view_active", Boolean.class);
@@ -51,7 +55,7 @@ public final class LavaView implements Feature {
         active = context.own(values.publish(ACTIVE));
         available = context.own(values.publish(AVAILABLE));
         fogAvailable = context.own(values.publish(FOG_AVAILABLE));
-        for (Setting<?> setting : List.of(WHEN, SEE, OPACITY, TINT, FOG)) {
+        for (Setting<?> setting : List.of(WHEN, SEE, OPACITY, TINT, COLOR, FOG)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
@@ -65,7 +69,7 @@ public final class LavaView implements Feature {
     }
 
     private void refresh() {
-        Lava look = new Lava(settings.get(SEE), settings.get(OPACITY).intValue(), settings.get(TINT), settings.get(FOG));
+        Lava look = new Lava(settings.get(SEE), settings.get(OPACITY).intValue(), tint(), settings.get(FOG));
         Lava previous = plan.lava();
         plan = plan.next(clock.millis(), Islands.id(values.get(SkyblockValues.ISLAND).orElse("")), settings.get(WHEN),
                 RodKind.of(values.get(SkyblockValues.HELD_ITEM), pattern -> pattern.compiled()),
@@ -78,6 +82,12 @@ public final class LavaView implements Feature {
                     : Limits.NONE);
         }
         publishStatus();
+    }
+
+    /** The own colour, or the choice while that is empty or half typed. */
+    private String tint() {
+        var own = ColorCode.parse(settings.get(COLOR));
+        return own.isPresent() ? String.format(Locale.ROOT, "#%06x", own.getAsInt() & 0xFFFFFF) : settings.get(TINT);
     }
 
     private void publishStatus() {

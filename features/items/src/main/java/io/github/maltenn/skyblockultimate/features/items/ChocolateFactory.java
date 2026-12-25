@@ -17,7 +17,7 @@ import java.util.*;
 import static io.github.maltenn.skyblockultimate.features.items.FactoryRank.*;
 
 @RegisterFeature(id = "items.chocolate_factory")
-public final class ChocolateFactory implements Feature {
+public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
     private static final String ID = "items.chocolate_factory";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 5, 1, 10).onlyIf(PANEL);
@@ -26,7 +26,12 @@ public final class ChocolateFactory implements Feature {
     public static final Setting<Boolean> RANK_TOWER = Setting.toggle(ID + ".rank_tower", true);
     public static final Setting<Long> TOWER_HOURS = Setting.wholeNumber(ID + ".tower_hours", 8, 4, 8).onlyIf(RANK_TOWER);
     public static final Setting<Long> ESTIMATE_MINUTES = Setting.wholeNumber(ID + ".estimate_minutes", 60, 0, 240);
+    /** Clicking an upgrade that costs too much asks for one line once it is affordable. */
+    public static final Setting<Boolean> GOAL = Setting.toggle(ID + ".goal", true);
     public static final Setting<Boolean> NOTIFY = Setting.toggle(ID + ".notify", false);
+    /** On by default: a rabbit that finds the barn full is gone. */
+    public static final Setting<Boolean> BARN = Setting.toggle(ID + ".barn", true);
+    public static final Setting<Long> BARN_LOW = Setting.wholeNumber(ID + ".barn_low", 4, 0, 20).onlyIf(BARN);
 
     private static final ValueKey<Long> ACTIVE = ValueKey.of("everyday.time_tower_active", Long.class);
     public static final ValueKey<String> BEST = ValueKey.of("items.chocolate_upgrade_best", String.class);
@@ -43,6 +48,7 @@ public final class ChocolateFactory implements Feature {
     public static final ValueKey<Boolean> READY = ValueKey.of("items.chocolate_prestige_ready", Boolean.class);
     public static final ValueKey<Long> FULL_IN = ValueKey.of("items.chocolate_full_in", Long.class);
     public static final ValueKey<Boolean> CHECKED = ValueKey.of("items.chocolate_upgrade_checked", Boolean.class);
+    public static final ValueKey<Long> BARN_FREE = ValueKey.of("items.barn_free", Long.class);
     public static final ValueKey<Element> CARD = ValueKey.of("items.chocolate_factory_card", Element.class);
 
     private ValuePublisher<String> best;
@@ -63,6 +69,7 @@ public final class ChocolateFactory implements Feature {
     private Id owner;
     private Settings settings;
     private Tracker tracker;
+    private FactoryGoal goal;
     private Alerts alerts;
     private Triggers triggers;
     private SlotOverlays overlays;
@@ -73,14 +80,16 @@ public final class ChocolateFactory implements Feature {
     private MenuContents last;
     private ChocolateWallet wallet;
     private Plan plan;
+    private BarnSpace barn;
     private long active;
     private boolean baseline = true, warned;
     private final Set<String> announced = new HashSet<>();
     private final Set<Integer> prestiges = new HashSet<>();
     private Element panel = Element.EMPTY;
     private Map<Integer, Optional<SlotDecoration>> marks = Map.of();
-    private record Tips(List<String> lore, List<TooltipLine> normal, List<TooltipLine> details) {}
-    private final Map<String, Tips> tips = new HashMap<>();
+    private record Tips(List<TooltipLine> normal, List<TooltipLine> details) {}
+    /** By the button's own lore: these buttons need not carry a SkyBlock id, and then only the lore reaches us. */
+    private final Map<List<String>, Tips> tips = new HashMap<>();
 
     @Override public void activate(FeatureContext context) {
         owner = context.featureId();
@@ -90,6 +99,13 @@ public final class ChocolateFactory implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         overlays = context.service(SlotOverlays.class);
+        goal = new FactoryGoal(context, tracker, () -> refresh(false));
+        var state = context.service(SkyblockState.class);
+        context.on(MenuClick.class, click -> {
+            if (plan == null) return;
+            if (open != null) goal.click(click, ranking());
+            else state.menu().ifPresent(menu -> goal.click(click, menu, ranking()));
+        });
         var values = context.service(Values.class);
         best = context.own(values.publish(BEST));
         bestCost = context.own(values.publish(BEST_COST));
@@ -106,11 +122,12 @@ public final class ChocolateFactory implements Feature {
         fullIn = context.own(values.publish(FULL_IN));
         checked = context.own(values.publish(CHECKED));
         card = context.own(values.publish(CARD));
+        barn = new BarnSpace(context);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Chocolate Factory")
                 .placement(Placement.below(Id.of("items.hoppity_rabbits"), 4)).hiddenByDefault()
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).orElse(Element.EMPTY)).preview(CARD, FactoryCards.preview()).build()));
-        context.own(context.service(Tooltips.class).addWithShift(owner, this::tooltip));
+        context.own(context.service(Tooltips.class).addWithShift(owner, this));
         panels = context.service(MenuPanels.class).add(owner, this::panel);
         context.own(() -> {
             close();
@@ -125,7 +142,7 @@ public final class ChocolateFactory implements Feature {
             baseline = true;
             if (plan != null) refresh(true);
         });
-        for (var setting : List.of(PANEL, ROWS, SLOT_MARKS, TOOLTIP, RANK_TOWER, TOWER_HOURS, ESTIMATE_MINUTES)) {
+        for (var setting : List.of(PANEL, ROWS, SLOT_MARKS, TOOLTIP, RANK_TOWER, TOWER_HOURS, ESTIMATE_MINUTES, BARN, BARN_LOW)) {
             context.own(settings.onChange(setting, ignored -> {
                 if (plan != null) update(plan.reading(), true);
                 panels.close();
@@ -144,9 +161,10 @@ public final class ChocolateFactory implements Feature {
         }));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
-        context.service(SkyblockState.class).menu().ifPresent(this::read);
+        state.menu().ifPresent(this::read);
         context.scheduler().every(20, () -> {
             if (plan != null) refresh(false);
+            goal.tick(open != null);
         });
     }
 
@@ -182,6 +200,7 @@ public final class ChocolateFactory implements Feature {
 
     private void close() {
         open = null;
+        barn.closed();
         last = null;
         tips.clear();
         panel = Element.EMPTY;
@@ -214,6 +233,8 @@ public final class ChocolateFactory implements Feature {
             return;
         }
         open = menu;
+        barn.read(menu, reading);
+        goal.allTime(menu);
         if (!baseline && plan != null) bought(reading);
         if (!warned && reading.upgrades().stream().anyMatch(FactoryRead.Upgrade::mismatch)) {
             warned = true;
@@ -250,9 +271,14 @@ public final class ChocolateFactory implements Feature {
         else value.set(next);
     }
 
+    private Ranking ranking() {
+        return rank(plan, wallet, clock.instant(), settings.get(ESTIMATE_MINUTES));
+    }
+
     private void refresh(boolean quiet) {
-        var r = rank(plan, wallet, clock.instant(), settings.get(ESTIMATE_MINUTES));
+        var r = ranking();
         var first = r.best();
+        if (open != null) goal.read(r);
         put(best, first == null ? null : first.target());
         put(bestCost, first == null ? null : first.cost());
         put(bestGain, first == null ? null : first.gain());
@@ -278,19 +304,24 @@ public final class ChocolateFactory implements Feature {
         if (r.ready() && prestiges.add(p.level()) && !quiet)
             triggers.fire(Id.of("items.chocolate_prestige_ready"), Map.of("level", (long) p.level()));
         if (open == null) return;
-        panel = settings.get(PANEL) ? FactoryCards.panel(r, settings.get(ROWS)) : Element.EMPTY;
-        updateMarks(settings.get(SLOT_MARKS) ? FactoryCards.marks(r) : Map.of());
+        panel = settings.get(PANEL) ? FactoryCards.panel(r, settings.get(ROWS), barn.row()) : Element.EMPTY;
+        updateMarks(goal.mark(settings.get(SLOT_MARKS) ? FactoryCards.marks(r) : Map.of(), plan.reading()));
         tips.clear();
         if (settings.get(TOOLTIP)) for (var item : open.items()) {
-            var lines = FactoryCards.tooltip(r, item.slot(), false);
-            if (!lines.isEmpty()) tips.put(item.name(), new Tips(item.lore(), lines, FactoryCards.tooltip(r, item.slot(), true)));
+            var lines = goal.explain(FactoryCards.tooltip(r, item.slot(), false), item.slot(), plan.reading());
+            if (!lines.isEmpty()) tips.put(item.lore(), new Tips(lines,
+                    goal.explain(FactoryCards.tooltip(r, item.slot(), true), item.slot(), plan.reading())));
         }
     }
 
-    private List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
-        var tip = tips.get(item.name());
-        if (tip == null || !tip.lore().equals(item.lore())) return List.of();
-        return shift ? tip.details() : tip.normal();
+    @Override public List<TooltipLine> lines(SkyblockItem item, boolean shift) {
+        return iconLines(item.lore(), shift);
+    }
+
+    @Override public List<TooltipLine> iconLines(List<String> lore, boolean shift) {
+        if (tips.isEmpty()) return List.of();
+        var tip = tips.get(lore);
+        return tip == null ? List.of() : shift ? tip.details() : tip.normal();
     }
 
     private void updateMarks(Map<Integer, Optional<SlotDecoration>> next) {

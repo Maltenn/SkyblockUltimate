@@ -26,6 +26,39 @@ class ServerHopTest {
         session.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 " + server))));
     }
 
+    private Optional<String> layout() {
+        return session.values().get(SkyblockValues.MINESHAFT_LAYOUT);
+    }
+
+    @Test void aRoomAfterTheServerIdDoesNotHideTheServer() {
+        location("mega4F", "SKYBLOCK");
+        board("m4F 830,-420");
+        assertEquals("m4F", session.values().get(SkyblockValues.SERVER).orElseThrow());
+        assertTrue(layout().isEmpty());
+    }
+
+    @Test void theLayoutEndsWithItsServer() {
+        location("mini1A", "SKYBLOCK");
+        board("m1A JASP_C");
+        assertEquals("m1A", session.values().get(SkyblockValues.SERVER).orElseThrow());
+        assertEquals(Optional.of("JASP_C"), layout());
+        var changes = new ArrayList<Optional<String>>();
+        session.values().observe(SkyblockValues.MINESHAFT_LAYOUT, changes::add);
+        location("mini2B", "SKYBLOCK");
+        assertTrue(layout().isEmpty());
+        board("m2B JASP_C");
+        board("m3C JASP_C");
+        assertEquals(List.of(Optional.empty(), Optional.of("JASP_C"), Optional.empty(), Optional.of("JASP_C")), changes);
+        location("lobby3", "MAIN");
+        assertTrue(layout().isEmpty());
+    }
+
+    @Test void aLoginKeepsWhatTheSidebarSaidFirst() {
+        board("m1A LITT_L");
+        location("mini1A", "SKYBLOCK");
+        assertEquals(Optional.of("LITT_L"), layout());
+    }
+
     @Test void theNewServerIsKnownBeforeItsSidebar() {
         location("mini1A", "SKYBLOCK");
         assertEquals("m1A", session.values().get(SkyblockValues.SERVER).orElseThrow());

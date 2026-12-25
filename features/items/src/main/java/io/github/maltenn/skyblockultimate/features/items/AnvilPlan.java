@@ -71,9 +71,9 @@ final class AnvilPlan {
         }
         if (l > r) return new Step(id, l, r, l, Kind.KEEP_WASTED);
         if (l < r) return new Step(id, l, r, r, l == 0 ? Kind.ADD : Kind.RAISE);
+        if (EnchantTable.combines(id, r)) return new Step(id, l, r, r + 1, Kind.UPGRADE);
         if (rule == null) return new Step(id, l, r, -1, Kind.UNKNOWN);
-        int cap = rule.kind() == EnchantTable.Kind.ULTIMATE ? rule.max() : rule.table();
-        return r < cap ? new Step(id, l, r, r + 1, Kind.UPGRADE) : new Step(id, l, r, r, Kind.AT_CAP);
+        return r < EnchantTable.anvilTop(rule) ? new Step(id, l, r, r + 1, Kind.UPGRADE) : new Step(id, l, r, r, Kind.AT_CAP);
     }
 
     static Plan fromPreview(SkyblockItem left, SkyblockItem right, SkyblockItem preview) {
@@ -96,17 +96,17 @@ final class AnvilPlan {
     }
 
     private static String name(String id) {
-        String label = ProductNames.enchantmentName(id);
-        return label.length() <= MenuValue.NAME_LIMIT ? label : label.substring(0, MenuValue.NAME_LIMIT - 1) + "…";
+        return ProductNames.enchantmentName(id);
     }
 
     static String text(Step step) {
         String name = name(step.id());
         String left = roman(step.left());
         String right = roman(step.right());
-        String result = step.result() < 0 ? "?" : roman(step.result());
+        String result = step.result() < 0 ? "" : roman(step.result());
         return switch (step.kind()) {
-            case UPGRADE, UNKNOWN -> name + " " + left + " + " + right + " → " + result;
+            case UNKNOWN -> name + " " + left + " + " + right;
+            case UPGRADE -> name + " " + left + " + " + right + " → " + result;
             case RAISE -> name + " " + left + " → " + result;
             case ADD -> name + " " + result + " added";
             case KEEP_WASTED -> name + " " + result + " kept · book " + right + " wasted";

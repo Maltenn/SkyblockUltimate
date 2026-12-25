@@ -58,8 +58,8 @@ class FishingNoticesTest {
                 return () -> watches--;
             }
             @Override public void quietCurrent(SoundHeard play) { stopped++; }
-            @Override public Subscription quiet(Map<String, Integer> gaps) {
-                assertEquals(Map.of("minecraft:entity.parrot.ambient", 3000), gaps);
+            @Override public Subscription quiet(Sounds.Exact rule) {
+                assertEquals(new Sounds.Exact(Set.of("minecraft:entity.parrot.ambient"), 0, Float.MAX_VALUE, 1.5f, 2, 3000), rule);
                 return () -> {};
             }
             @Override public long quieted(Set<String> ids) { return dolphin; }
@@ -217,10 +217,12 @@ class FishingNoticesTest {
         play(GHAST, 31 / 63f, 1, true);
         play("minecraft:entity.ghast.hurt", 31 / 63f, 1, false);
         assertEquals(21, stopped);
+        game.ticks(20);
         assertEquals(23L, values.get(FishMute.MUTED).orElseThrow());
         assertEquals(23L, values.get(FishMute.TOTAL).orElseThrow());
         assertTrue(values.get(FishMute.AVAILABLE).orElseThrow());
         settings.set(FishMute.BANSHEE, "keep");
+        settings.set(FishMute.DOLPHIN, "keep");
         assertEquals(0, watches);
         assertFalse(values.get(FishMute.ACTIVE).orElseThrow());
         play(GHAST, 31 / 63f, 1, false);
@@ -276,5 +278,56 @@ class FishingNoticesTest {
         assertEquals(0, watches);
         play(GHAST, 15 / 63f, 1, false);
         assertEquals(0, stopped);
+    }
+
+    @Test
+    void namesTheCreatureThatKilledYou() {
+        var deaths = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("fishing.killed"), deaths::add);
+        chat(" ☠ You were killed by Jawbus Follower.");
+        assertEquals(List.of("Jawbus Follower killed you"), lines());
+        assertEquals(Map.of("name", "Jawbus Follower", "creature", "Lord Jawbus", "species", "lord_jawbus",
+                "rarity", "mythic"), deaths.getLast());
+        chat(" ☠ You were killed by Squid.");
+        chat(" ☠ You were killed by Ashfang.");
+        chat(" ☠ ZeroHazel was killed by Thunder.");
+        chat("Player: ☠ You were killed by Thunder.");
+        chat(" ☠ You were killed by Thunder and became a ghost.");
+        assertEquals(1, deaths.size(), "a common name counts only after a cast");
+        game.warp("mini2", "crimson_isle", "Apple", PROFILE);
+        cast();
+        chat(" ☠ You were killed by Squid.");
+        settings.set(FishingNotices.KILLED, false);
+        chat(" ☠ You were killed by Thunder.");
+        assertEquals(List.of("Jawbus Follower killed you", "Squid killed you"), lines());
+        assertEquals("thunder", deaths.getLast().get("species"));
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void wormTheFishIsReportedOnceAndOnlyWithADirtRod() {
+        var seen = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("fishing.worm_the_fish"), seen::add);
+        var ground = game.services().groundItems();
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(RodKindTest.item("ROD_OF_THE_SEA", "FISHING ROD"));
+        assertFalse(ground.wanted());
+        held.set(RodKindTest.item("DIRT_ROD", "FISHING ROD"));
+        assertTrue(ground.wanted());
+        var worm = new io.github.maltenn.skyblockultimate.api.world.GroundItem(7,
+                RodKindTest.item("WORM_THE_FISH", ""), new Vec3(1, 64, 1));
+        var dirt = new io.github.maltenn.skyblockultimate.api.world.GroundItem(8,
+                RodKindTest.item("DIRT", ""), new Vec3(1, 64, 1));
+        ground.update(List.of(dirt));
+        game.ticks(5);
+        assertTrue(lines().isEmpty());
+        ground.update(List.of(worm, dirt));
+        game.ticks(5);
+        ground.update(List.of(worm));
+        game.ticks(5);
+        assertEquals(List.of("Worm the Fish · pick it up"), lines());
+        assertEquals(1, seen.size());
+        settings.set(FishingNotices.WORM, false);
+        assertFalse(ground.wanted());
     }
 }

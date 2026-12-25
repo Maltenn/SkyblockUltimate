@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -12,12 +13,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 /**
- * Seven checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
+ * Eight checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
  * from its own tests (docs/testing.md):
  *
  * <ol>
@@ -25,6 +27,7 @@ import org.junit.jupiter.api.extension.ExtensionContext;
  * and nothing may fail.
  * <li>The same with the profile lines last, as the live server sends them: {@link LateProfile}.
  * <li>The warp with every saved label damaged: nothing may fail.
+ * <li>With every feature stopped, nothing that is kept may still hold one: {@link KeptStates}.
  * <li>{@code /sbu tracker reset} for every tracker in use: a second later nothing may still show an amount of the
  * old session, which is what a warp would take away.
  * <li>A change to a profile never seen before: nothing may still show what was read from the old one's saves.
@@ -86,6 +89,10 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
         warp(game);
         fail(game, "with damaged saved labels");
         repair.run();
+        // As the first moment of a warp, which then starts them again.
+        game.kernel().features().shutdown();
+        fail(game, "while stopping");
+        KeptStates.check(game);
         warp(game);
         // On the real clock countdowns move between two looks, so what differs proves nothing.
         if (!clockRuns(game)) {
@@ -105,6 +112,10 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
         InstantSource clock = game.kernel().services().get(InstantSource.class);
         Instant before = clock.instant();
         game.ticks(RESET_TICKS);
+        if (clock.instant().equals(before) && Duration.between(before, Instant.now()).abs().toMinutes() < 1) {
+            // The system's clock may stand still for some milliseconds, longer than a few ticks take here.
+            LockSupport.parkNanos(Duration.ofMillis(30).toNanos());
+        }
         return !clock.instant().equals(before);
     }
 

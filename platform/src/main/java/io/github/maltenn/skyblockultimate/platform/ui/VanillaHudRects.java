@@ -3,8 +3,17 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
+import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.mixin.BossHealthOverlayAccessor;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
@@ -45,12 +54,24 @@ public final class VanillaHudRects {
     private int width = -1;
     private int height = -1;
     private Map<VanillaElement, Rect> rects = Map.of();
+    private Rect board;
+    private Rect chat;
+    private List<Rect> reserved = List.of();
     private int actionBarWidth;
     private int actionBarTicks;
+    /** The widest boss bar name the game itself draws now, 0 while we draw the bars (the name is inside them). */
+    private int bossNameWidth;
+    private int bossNameShown;
     private int titleWidth;
     private int subtitleWidth;
     private int titleTicks;
     private int failures;
+    private static final int SIDEBAR_TICKS = 5;
+    private Objective sidebar;
+    private int sidebarChanges = -1;
+    private int sidebarAge;
+    private int sidebarLines;
+    private int sidebarWidth;
 
     /** Called by {@code BossHealthOverlayMixin}; not for other use. */
     public static void bossOverlay(BossHealthOverlay overlay) {
@@ -86,9 +107,46 @@ public final class VanillaHudRects {
         if (guiWidth != width || guiHeight != height) {
             width = guiWidth;
             height = guiHeight;
-            rects = VanillaLayout.compute(guiWidth, guiHeight, state);
+            rects = measured(guiWidth, guiHeight);
         }
         return rects;
+    }
+
+    /** The game's rules, with our own scoreboard where it really stands. */
+    private Map<VanillaElement, Rect> measured(int guiWidth, int guiHeight) {
+        Map<VanillaElement, Rect> out = VanillaLayout.compute(guiWidth, guiHeight, state);
+        boolean sidebar = state.sidebarLines() > 0;
+        board = sidebar && VanillaStyle.on(VanillaStyle.Area.SCOREBOARD) ? SidebarStyle.place(guiWidth) : null;
+        if (board != null) {
+            out = new EnumMap<>(out);
+            out.put(VanillaElement.SIDEBAR, board);
+        }
+        bossNameShown = bossNameWidth;
+        Rect bars = out.get(VanillaElement.BOSS_BAR);
+        if (state.bossBars() > 0 && bars != null && bossNameWidth > bars.width()) {
+            // The game centres a bar's name over it, and Hypixel's event names are wider than the bar.
+            out = new EnumMap<>(out);
+            out.put(VanillaElement.BOSS_BAR, new Rect(guiWidth / 2f - bossNameWidth / 2f, bars.y(), bossNameWidth, bars.height()));
+        }
+        List<Rect> keep = new ArrayList<>();
+        keep.add(VanillaLayout.bottomZone(guiWidth, guiHeight));
+        if (sidebar) {
+            keep.add(out.get(VanillaElement.SIDEBAR));
+        }
+        chat = ChatStyle.leastPlace(guiWidth, guiHeight);
+        if (chat != null) {
+            keep.add(chat);
+        }
+        reserved = List.copyOf(keep);
+        return out;
+    }
+
+    /**
+     * What cards at their default spot keep out of, for the screen last asked about: the scoreboard, the bars at
+     * the bottom and the chat's newest lines.
+     */
+    public List<Rect> reserved() {
+        return reserved;
     }
 
     /** What is measured now, for the game test and {@code /sbu status}. */
@@ -119,7 +177,9 @@ public final class VanillaHudRects {
             failures++;
             return;
         }
-        if (!next.equals(state)) {
+        boolean moved = width >= 0 && (next.sidebarLines() > 0 && VanillaStyle.on(VanillaStyle.Area.SCOREBOARD)
+                && !Objects.equals(SidebarStyle.place(width), board) || !Objects.equals(ChatStyle.leastPlace(width, height), chat));
+        if (moved || bossNameWidth != bossNameShown || !next.equals(state)) {
             state = next;
             width = -1; // recompute on the next frame
         }
@@ -151,31 +211,57 @@ public final class VanillaHudRects {
         return failures;
     }
 
+    /**
+     * Only after a packet changed the sidebar, and a few times a second for what comes without one: another font, or
+     * a mod that changes a line by itself.
+     */
+    private void measureSidebar(Minecraft client) {
+        Objective objective = client.level == null ? null
+                : client.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
+        int changes = CaptureHooks.sidebarChanges();
+        if (objective == sidebar && changes >= 0 && changes == sidebarChanges && ++sidebarAge < SIDEBAR_TICKS) {
+            return;
+        }
+        int lines = 0;
+        int width = 0;
+        if (objective != null) {
+            Scoreboard scoreboard = client.level.getScoreboard();
+            Font font = client.font;
+            width = font.width(objective.getDisplayName());
+            for (PlayerScoreEntry entry : SidebarLinesHook.drawn(scoreboard, objective)) {
+                if (entry.isHidden() || lines >= MAX_SIDEBAR_LINES) {
+                    continue;
+                }
+                lines++;
+                width = Math.max(width, font.width(
+                        PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName())));
+            }
+        }
+        sidebar = objective;
+        sidebarChanges = changes;
+        sidebarAge = 0;
+        sidebarLines = lines;
+        sidebarWidth = width;
+    }
+
     private VanillaLayout.State measure(Minecraft client) {
         Options options = client.options;
         int chatWidth = (int) Math.floor(options.chatWidth().get() * 280 + 40);
         int chatHeight = (int) Math.floor(options.chatHeightUnfocused().get() * 160 + 20);
         double chatScale = options.chatScale().get();
-        int bossBars = bossOverlay instanceof BossHealthOverlayAccessor bosses ? bosses.sbu$events().size() : 0;
-
-        int sidebarLines = 0;
-        int sidebarWidth = 0;
-        if (client.level != null) {
-            Scoreboard scoreboard = client.level.getScoreboard();
-            Objective objective = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
-            if (objective != null) {
-                Font font = client.font;
-                sidebarWidth = font.width(objective.getDisplayName());
-                for (PlayerScoreEntry entry : scoreboard.listPlayerScores(objective)) {
-                    if (entry.isHidden() || sidebarLines >= MAX_SIDEBAR_LINES) {
-                        continue;
-                    }
-                    sidebarLines++;
-                    sidebarWidth = Math.max(sidebarWidth, font.width(
-                            PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName())));
+        int bossBars = 0;
+        int bossName = 0;
+        if (bossOverlay instanceof BossHealthOverlayAccessor bosses) {
+            bossBars = bosses.sbu$events().size();
+            if (!VanillaStyle.on(VanillaStyle.Area.BOSS_BAR)) {
+                for (var event : bosses.sbu$events().values()) {
+                    bossName = Math.max(bossName, client.font.width(event.getName()));
                 }
             }
         }
+        bossNameWidth = bossName;
+
+        measureSidebar(client);
 
         int good = 0;
         int bad = 0;

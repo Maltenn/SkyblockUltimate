@@ -509,38 +509,39 @@ public final class BloodCamp implements Feature {
             return value / 60 + (value % 60 < 10 ? ":0" : ":") + value % 60;
         }
 
-        String chip() {
-            if (status.equals("spawned")) return left > 0 ? "Kill the rest" : "";
-            if (remaining == -2) return "";
+        /** The one thing to do now, empty when there is none. */
+        String call() {
+            if (status.equals("spawned")) return left > 0 ? "Kill the rest · " + left + " left" : "";
+            if (status.equals("done") || remaining == -2) return "";
             if (remaining < 0) return "Wait for the Watcher";
             if (silent) return "Wait for his line";
-            if (remaining == 0) return "Now";
-            return estimated ? "Kill in about " + (long) Math.ceil(remaining) + "s" : "Kill in " + shortTime(remaining);
+            if (remaining == 0) return "Kill now";
+            return "Kill in " + (estimated ? "~" + (long) Math.ceil(remaining) + "s" : shortTime(remaining));
         }
 
         Element render() {
             var rows = new ArrayList<Element>();
-            rows.add(Ui.row("Mobs out", summons + (total >= summons && total > 0 ? "/~" + total : ""), Tone.NEUTRAL));
+            // What to do comes first: a closed card shows two lines.
+            if (!call().isEmpty()) {
+                Tone tone = status.equals("spawned") || remaining < 0 || silent ? Tone.NEUTRAL
+                        : remaining == 0 ? Tone.SUCCESS : remaining < 1 ? Tone.WARNING : Tone.NEUTRAL;
+                rows.add(Ui.value(call(), tone));
+            }
             if (!next.isEmpty()) {
                 rows.add(Ui.row("Next", next.stream().map(s -> s <= 0 ? "now" : shortTime(s))
-                        .collect(Collectors.joining(" · ")), Tone.ACCENT));
+                        .collect(Collectors.joining(" · "))));
             }
+            rows.add(Ui.row("Mobs out", summons + (total >= summons && total > 0 ? "/~" + total : ""), Tone.NEUTRAL));
             if (delay >= 0 && remaining != -2 && !status.equals("done")) {
                 String move = (server ? "" : "~") + shortTime(delay);
                 if (lag > .2) move += " · lag " + shortTime(lag);
                 rows.add(Ui.row("His line after", move, Tone.NEUTRAL));
             }
-            if (!status.equals("done") && !chip().isEmpty()) {
-                Tone tone = status.equals("spawned") || remaining < 0 || silent ? Tone.NEUTRAL
-                        : remaining == 0 ? Tone.SUCCESS : remaining < 1 ? Tone.WARNING : Tone.ACCENT;
-                rows.add(Ui.chip(chip(), tone));
-            }
             if (status.equals("spawned")) {
-                rows.add(Ui.row("Mobs left", Long.toString(left), Tone.NEUTRAL));
                 if (typical >= 0) rows.add(Ui.row("Usually done at", "~" + duration(Math.round(typical)), Tone.NEUTRAL));
             }
             String title = Character.toUpperCase(status.charAt(0)) + status.substring(1);
-            return Ui.card(Ui.header("Blood", Ui.value(title + " " + duration(elapsed), Tone.ACCENT)), rows);
+            return Ui.card(Ui.header("Blood", Ui.value(title + " " + duration(elapsed))), rows);
         }
     }
 }

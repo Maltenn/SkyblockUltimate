@@ -4,13 +4,16 @@ import com.google.common.collect.ImmutableMultimap;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.item.SeenSkins;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.PixelArt;
 import io.github.maltenn.skyblockultimate.core.ui.RoundedRect;
 import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
@@ -23,7 +26,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -252,16 +254,17 @@ public final class MinecraftPainter implements Painter {
             pose.scale(scale);
         }
         if (UiFonts.gameBold(style)) {
-            Component component = Component.literal(text).withStyle(ChatFormatting.BOLD);
+            Component component = UiFonts.gameText(text, true);
             if (outline) {
                 outline(component, argb, 1);
             }
             graphics.text(font, component, 0, 0, argb, dropped);
         } else {
+            Component component = UiFonts.gameText(text, false);
             if (outline) {
-                outline(Component.literal(text), argb, 1);
+                outline(component, argb, 1);
             }
-            graphics.text(font, text, 0, 0, argb, dropped);
+            graphics.text(font, component, 0, 0, argb, dropped);
         }
         pose.popMatrix();
     }
@@ -279,8 +282,11 @@ public final class MinecraftPainter implements Painter {
         // closest to one device pixel each, and scale by the small rest, so scaled cards stay
         // sharp instead of stretching glyph pixels unevenly (round 3: "text looks pixelated").
         // Measuring uses the generated size nearest the style's, so drawing aims at that size too.
-        float size = UiFonts.SIZES[UiFonts.sizeIndex(style)];
-        int[] pick = UiFonts.closestRaster(size, device);
+        float size = UiFonts.drawnSize(style);
+        // Small print is the smallest font drawn smaller: the one it was measured in, so width and line hold.
+        int[] pick = size < UiFonts.SIZES[0] ? new int[] {UiFonts.SIZES[0],
+                Math.clamp(Math.round(size * device / UiFonts.SIZES[0]), 1, UiFonts.MAX_OVERSAMPLE)}
+                : UiFonts.closestRaster(size, device);
         float rest = size / pick[0];
         int oversample = pick[1];
         Component component = UiFonts.component(text, UiFonts.font(style.withSize(pick[0]), oversample));
@@ -334,11 +340,16 @@ public final class MinecraftPainter implements Painter {
             pose.popMatrix();
         }
         if (over.outline()) {
-            for (float[] step : RING) {
-                pose.pushMatrix();
-                pose.translate(step[0] * px, step[1] * px);
-                graphics.text(font, text, 0, 0, alpha << 24 | OUTLINE_COLOR & 0x00FFFFFF, false);
-                pose.popMatrix();
+            TextCopies.begin();
+            try {
+                for (float[] step : RING) {
+                    pose.pushMatrix();
+                    pose.translate(step[0] * px, step[1] * px);
+                    graphics.text(font, text, 0, 0, alpha << 24 | OUTLINE_COLOR & 0x00FFFFFF, false);
+                    pose.popMatrix();
+                }
+            } finally {
+                TextCopies.end();
             }
         }
     }
@@ -348,12 +359,17 @@ public final class MinecraftPainter implements Painter {
     private void outline(Component text, int argb, float offset) {
         int color = (argb & 0xFF000000) | (OUTLINE_COLOR & 0x00FFFFFF);
         Matrix3x2fStack pose = graphics.pose();
-        float[][] steps = {{-offset, 0}, {offset, 0}, {0, -offset}, {0, offset}};
-        for (float[] step : steps) {
-            pose.pushMatrix();
-            pose.translate(step[0], step[1]);
-            graphics.text(font, text, 0, 0, color, false);
-            pose.popMatrix();
+        TextCopies.begin();
+        try {
+            for (int i = 0; i < 4; i++) {
+                float[] step = RING[i];
+                pose.pushMatrix();
+                pose.translate(step[0] * offset, step[1] * offset);
+                graphics.text(font, text, 0, 0, color, false);
+                pose.popMatrix();
+            }
+        } finally {
+            TextCopies.end();
         }
     }
 
@@ -396,13 +412,17 @@ public final class MinecraftPainter implements Painter {
 
     @Override
     public void item(String itemId, float x, float y, float size) {
+        if (Ui.COIN.equals(itemId)) {
+            coin(x, y, size);
+            return;
+        }
         if (itemId.startsWith(FACE)) {
             face(itemId.substring(FACE.length()), x, y, size);
             return;
         }
         if (skins.revision() != skinsRevision) {
             skinsRevision = skins.revision();
-            items.keySet().removeIf(id -> id.startsWith(PET));
+            items.keySet().removeIf(id -> id.contains(PET));
         }
         refreshCatalog();
         ItemStack stack = items.get(itemId);
@@ -424,6 +444,21 @@ public final class MinecraftPainter implements Painter {
         pose.popMatrix();
     }
 
+    /**
+     * Our coin in the middle of an item's square: each of its pixels is a whole number of device
+     * pixels, so it keeps its edges at every size.
+     */
+    private void coin(float x, float y, float size) {
+        float pixel = PixelArt.coinPixel(size, deviceScale());
+        float inset = (size - PixelArt.COIN * pixel) / 2;
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(x + inset, y + inset);
+        pose.scale(pixel);
+        PixelArt.coin(this, 0, 0);
+        pose.popMatrix();
+    }
+
     @Override
     public void worn(List<WornPiece> pieces, float x, float y, float width, float height) {
         if (!figureBroken) {
@@ -437,6 +472,11 @@ public final class MinecraftPainter implements Painter {
             }
         }
         Painter.super.worn(pieces, x, y, width, height);
+    }
+
+    /** SkyBlock id to name, for looking an icon up. */
+    java.util.Map<String, String> itemNames() {
+        return catalog == null ? java.util.Map.of() : catalog.catalog().names();
     }
 
     private ItemStack known(String itemId) {
@@ -463,6 +503,13 @@ public final class MinecraftPainter implements Painter {
 
     /** A SkyBlock id ({@code ASPECT_OF_THE_END}) from the item list, else a vanilla id ({@code diamond}). */
     private ItemStack lookup(String itemId) {
+        if (itemId.startsWith(Element.ItemIcon.GLINT)) {
+            ItemStack stack = lookup(itemId.substring(Element.ItemIcon.GLINT.length()));
+            if (!stack.isEmpty()) {
+                stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+            }
+            return stack;
+        }
         int other = itemId.indexOf('|');
         if (other >= 0) {
             ItemStack known = lookup(itemId.substring(0, other));
@@ -482,7 +529,9 @@ public final class MinecraftPainter implements Painter {
                 return PackPictures.tag(stack, itemId);
             }
         }
-        return vanilla(itemId);
+        ItemStack stack = vanilla(itemId);
+        return !stack.isEmpty() || catalog == null ? stack
+                : catalog.catalog().picture(itemId).map(MinecraftPainter::build).orElse(ItemStack.EMPTY);
     }
 
     private static ItemStack vanilla(String itemId) {

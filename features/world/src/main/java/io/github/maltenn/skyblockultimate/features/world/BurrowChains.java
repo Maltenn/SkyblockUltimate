@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Burrow;
 import io.github.maltenn.skyblockultimate.features.world.SpadeCurve.Fit;
@@ -36,7 +37,12 @@ final class BurrowChains {
 
     private final List<Chain> chains = new ArrayList<>();
     private final List<Step> steps = new ArrayList<>();
-    private BiConsumer<Chain, String> failed = (chain, reason) -> {};
+    private static final BiConsumer<Chain, String> NOBODY = (chain, reason) -> {};
+    private BiConsumer<Chain, String> failed = NOBODY;
+    /** Where an arrow said a chain goes on, known by the time of its last dig. Kept after the chain ran out. */
+    private record Target(long lastDig, List<Fit> blocks) {}
+    private static final int MAX_TARGETS = 14, MAX_BLOCKS = 12;
+    private final List<Target> targets = new ArrayList<>();
     private int serial;
     private Chain lastDig;
     private Step spade, arrow;
@@ -44,7 +50,25 @@ final class BurrowChains {
     private int mobChain;
     private long spawned;
 
-    void onFailure(BiConsumer<Chain, String> listener) { failed = listener; }
+    /** Close it with the feature: the chains outlive every session and must not hold one. */
+    Subscription onFailure(BiConsumer<Chain, String> listener) {
+        failed = listener;
+        return () -> {
+            if (failed == listener) failed = NOBODY;
+        };
+    }
+
+    private static final Runnable NOTHING = () -> {};
+    private Runnable saved = NOTHING;
+
+    /** Called when an arrow or a cast changed what {@link #encode} keeps. Close it with the feature, as above. */
+    Subscription onTargets(Runnable listener) {
+        saved = listener;
+        return () -> {
+            if (saved == listener) saved = NOTHING;
+        };
+    }
+
     int active() { return chains.size(); }
     /** The chain of the last dig, 0 when none is open. */
     int current() { return lastDig == null ? 0 : lastDig.id; }
@@ -70,6 +94,8 @@ final class BurrowChains {
         spade = arrow = null;
         lastDig = finished ? null : new Chain(id, index, length, now, first);
         if (!finished) chains.add(lastDig);
+        // With all chains running, the spade is done with the ones that ran out before (SBO ExpiredChains.kt).
+        if (active() == MAX_CHAINS) targets.removeIf(target -> now - target.lastDig >= EXPIRE);
         return new Dig(previous == null, finished, id, active(), (now - first) / 60_000);
     }
 
@@ -93,6 +119,11 @@ final class BurrowChains {
         if (lastDig == null || now - lastDig.lastDig >= LINK || candidates.isEmpty()) return 0;
         if (arrow != null) steps.remove(arrow);
         arrow = next(candidates, now);
+        long dig = lastDig.lastDig;
+        targets.removeIf(target -> target.lastDig == dig);
+        if (targets.size() == MAX_TARGETS) targets.removeFirst();
+        targets.add(new Target(dig, List.copyOf(candidates.subList(0, Math.min(MAX_BLOCKS, candidates.size())))));
+        saved.run();
         if (spade != null) {
             Fit b = spade.blocks.getFirst();
             if (arrow.distanceSquared(b.x(), b.y(), b.z()) <= MATCH * MATCH) {
@@ -101,6 +132,23 @@ final class BurrowChains {
             }
         }
         return lastDig.id;
+    }
+
+    /**
+     * The spade points once more at a chain that ran out, where nothing is left to dig. True once per chain.
+     * Source: SBO ExpiredChains.kt (Apache-2.0).
+     */
+    boolean ranOut(Fit block, long now) {
+        expire(now);
+        for (int i = targets.size() - 1; i >= 0; i--) {
+            Target target = targets.get(i);
+            if (!target.blocks.contains(block)) continue;
+            if (now - target.lastDig < EXPIRE) return false;
+            targets.remove(i);
+            saved.run();
+            return true;
+        }
+        return false;
     }
 
     /** The chain this cast belongs to, or 0. */
@@ -182,12 +230,17 @@ final class BurrowChains {
     void expire(long now) {
         while (!chains.isEmpty() && now - chains.getFirst().lastDig >= EXPIRE) {
             Chain c = chains.getFirst();
-            remove(c);
+            drop(c);
             failed.accept(c, "expired");
         }
     }
 
     private void remove(Chain c) {
+        targets.removeIf(target -> target.lastDig == c.lastDig);
+        drop(c);
+    }
+
+    private void drop(Chain c) {
         chains.remove(c);
         steps.removeIf(step -> step.chain == c.id);
         if (lastDig == c) {
@@ -195,6 +248,48 @@ final class BurrowChains {
             spade = arrow = null;
         }
         if (mobChain == c.id) mobAt = null;
+    }
+
+    /** Open chains, and where they go on for {@link #ranOut}. Other predictions belong to a lobby. */
+    String encode() {
+        var text = new StringBuilder();
+        for (Chain c : chains) text.append(text.isEmpty() ? "" : ",").append(c.index).append('/').append(c.length)
+                .append('/').append(c.lastDig).append('/').append(c.firstDig);
+        for (Target target : targets) {
+            text.append(';').append(target.lastDig);
+            for (Fit b : target.blocks) text.append('/').append(b.x()).append('/').append(b.y()).append('/').append(b.z());
+        }
+        return text.toString();
+    }
+
+    /** After a game restart: chains whose own half hour has not passed yet. */
+    void restore(String text, long now) {
+        clear();
+        String[] saved = text.split(";");
+        for (int i = 1; i < saved.length && targets.size() < MAX_TARGETS; i++) {
+            String[] f = saved[i].split("/");
+            try {
+                var blocks = new ArrayList<Fit>();
+                for (int at = 1; at + 2 < f.length; at += 3)
+                    blocks.add(new Fit(Integer.parseInt(f[at]), Integer.parseInt(f[at + 1]), Integer.parseInt(f[at + 2])));
+                targets.add(new Target(Long.parseLong(f[0]), List.copyOf(blocks)));
+            } catch (NumberFormatException broken) {
+                // One old arrow less.
+            }
+        }
+        for (String part : saved[0].split(",")) {
+            String[] f = part.split("/");
+            try {
+                if (f.length != 4 || chains.size() == MAX_CHAINS) continue;
+                int index = Integer.parseInt(f[0]), length = Integer.parseInt(f[1]);
+                long last = Long.parseLong(f[2]), first = Long.parseLong(f[3]);
+                if (index >= 1 && index < length && first <= last && last <= now && now - last < EXPIRE)
+                    chains.add(new Chain(++serial, index, length, last, first));
+            } catch (NumberFormatException broken) {
+                // The next dig writes a good one.
+            }
+        }
+        chains.sort(java.util.Comparator.comparingLong(Chain::lastDig));
     }
 
     void forgetLobby() {
@@ -207,6 +302,7 @@ final class BurrowChains {
         forgetLobby();
         steps.clear();
         chains.clear();
+        targets.clear();
         serial = 0;
     }
 }

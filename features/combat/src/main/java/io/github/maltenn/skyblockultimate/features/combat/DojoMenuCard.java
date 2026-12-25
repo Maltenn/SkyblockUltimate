@@ -4,31 +4,32 @@ import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
 final class DojoMenuCard {
-    static String total(DojoBook book) {
+    static List<Element> total(DojoBook book) {
         long total = book.total();
         var belt = DojoRanks.belt(total);
-        return String.format(Locale.US, "Total %,d · %s belt", total, belt.name())
-                + (belt.remaining() == 0 ? "" : String.format(Locale.US, " · %,d to %s", belt.remaining(), belt.next()));
+        var points = Ui.row("Total points", SlayerTracker.grouped(total) + " · " + belt.name() + " belt");
+        return belt.remaining() == 0 ? List.of(points) : List.of(points,
+                Ui.row("To " + belt.next() + " belt", SlayerTracker.grouped(belt.remaining()) + " points"));
     }
 
     static Element rows(Map<DojoTest, Long> scores) {
-        return rows(scores, Map.of(), "not seen yet");
+        return rows(scores, Map.of(), "Not seen yet");
     }
 
     private static Element rows(Map<DojoTest, Long> scores, Map<DojoTest, String> ranks, String none) {
         var rows = new ArrayList<Element>();
         for (var test : DojoTest.values()) {
             Long score = scores.get(test);
-            String rank = score == null ? none : ranks.getOrDefault(test, DojoRanks.rank(score).name()) + " " + score;
-            rows.add(Ui.line(test + " " + rank));
+            rows.add(Ui.row(test.name(), score == null ? none
+                    : SlayerTracker.grouped(score) + " · rank " + ranks.getOrDefault(test, DojoRanks.rank(score).name())));
         }
         return Element.column(Ui.ROW_GAP, rows);
     }
 
     static Element panel(DojoBook book) {
         String gain = DojoRanks.gain(book.menu);
-        return Ui.card("Dojo", rows(book.menu, book.displayedRanks, "no score"), Ui.line(total(book)),
-                gain.isEmpty() || book.total() >= 7000 ? Element.EMPTY : Ui.line("Best gain: " + gain));
+        return Ui.card("Dojo", rows(book.menu, book.displayedRanks, "Not done"), Element.column(Ui.ROW_GAP, total(book)),
+                gain.isEmpty() || book.total() >= 7000 ? Element.EMPTY : Ui.row("Best gain", gain));
     }
 
     private DojoMenuCard() {}

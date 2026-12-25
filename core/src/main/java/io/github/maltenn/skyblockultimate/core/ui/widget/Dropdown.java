@@ -28,6 +28,8 @@ import java.util.function.Function;
 public final class Dropdown extends Component {
     static final float ROW = 16;
     static final float MENU_PAD = 2;
+    /** What a value needs beside its name: the chevron and the air around both. */
+    static final float ROOM = 16;
 
     private final String text;
     private final List<String> options;
@@ -148,7 +150,13 @@ public final class Dropdown extends Component {
 
     @Override
     public Size measure(UiContext ctx, Constraints c) {
-        return new Size(c.clampWidth(ctx.theme().number(ThemeTokens.SEGMENTED_WIDTH, 116)), c.clampHeight(16));
+        // The token width, or what the longest name needs with its chevron.
+        float widest = 0;
+        for (String o : options) {
+            widest = Math.max(widest, ctx.measurer().width(names.apply(o), TextStyle.MEDIUM));
+        }
+        return new Size(c.clampWidth(Math.max(ctx.theme().number(ThemeTokens.SEGMENTED_WIDTH, 116),
+                (float) Math.ceil(widest) + ROOM)), c.clampHeight(16));
     }
 
     @Override
@@ -180,12 +188,25 @@ public final class Dropdown extends Component {
         return false;
     }
 
+    /** The value, or as much of it as the control has room for. */
+    private static String cut(UiContext ctx, String name, float room) {
+        var m = ctx.measurer();
+        if (m.width(name, TextStyle.MEDIUM) <= room) {
+            return name;
+        }
+        int end = name.length();
+        while (end > 1 && m.width(name.substring(0, end) + "…", TextStyle.MEDIUM) > room) {
+            end--;
+        }
+        return name.substring(0, end).stripTrailing() + "…";
+    }
+
     @Override
     public void paint(DrawList out, UiContext ctx) {
         Rect b = bounds();
         var theme = ctx.theme();
         var m = ctx.measurer();
-        String shown = names.apply(value());
+        String shown = cut(ctx, names.apply(value()), b.width() - ROOM);
         float tw = m.width(shown, TextStyle.MEDIUM);
         float ty = Math.round(b.y() + (b.height() - m.lineHeight(TextStyle.MEDIUM)) / 2);
         float chevronX = alignLeft ? b.x() + 6 + tw + 3 : b.right() - 5;

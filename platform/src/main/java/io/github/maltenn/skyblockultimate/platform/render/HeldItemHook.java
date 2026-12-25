@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import io.github.maltenn.skyblockultimate.api.render.HeldItems;
 import io.github.maltenn.skyblockultimate.api.render.HeldItems.View;
 import io.github.maltenn.skyblockultimate.core.render.HeldItemRegistry;
 import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
@@ -34,6 +36,9 @@ public final class HeldItemHook {
     private static boolean cycling;
     private static PoseStack.Pose scratch;
     private static long draws;
+    private static final ItemStack[] SIZED = new ItemStack[2];
+    private static final float[] SIZES = new float[2];
+    private static View sizedView;
     private static long visualSwings;
 
     public static long visualSwings() {
@@ -98,10 +103,11 @@ public final class HeldItemHook {
 
     /**
      * The stack the swing belongs to now, or null when another item is held. The server may send the
-     * same item again at any time; vanilla goes on drawing it, so the swing goes on too.
+     * same item again at any time; vanilla goes on drawing it, so the swing goes on too. With new lore or
+     * counters that is only so while {@link HeldStillHook} keeps the hand still.
      */
     static ItemStack follow(ItemStack swung, ItemStack held) {
-        return swung == held || ItemStack.matches(swung, held) ? held : null;
+        return swung == held || ItemStack.matches(swung, held) || HeldStillHook.follows(swung, held) ? held : null;
     }
 
     private static void begin(SwingDescription swing) {
@@ -171,14 +177,21 @@ public final class HeldItemHook {
             if (!eligible(stack)) return progress;
             boolean right = (player.avatarRenderState.mainArm == HumanoidArm.RIGHT)
                     == (hand == InteractionHand.MAIN_HAND);
-            float size = view.size() / 100f;
+            float size = size(stack, hand) / 100f;
+            float side = right ? 1 : -1;
             // Scale around a point inside the model, not the camera (which would cancel in projection).
-            float inset = 1 - size;
             if (scratch == null) scratch = new PoseStack.Pose();
             scratch.set(poses.last());
-            scratch.translate((right ? 1 : -1) * (.42f * inset + view.sideways() / 100f),
-                    -.3f * inset + view.height() / 100f, -.72f * inset + view.depth() / 100f);
+            scratch.translate(side * (.42f + view.sideways() / 100f), -.3f + view.height() / 100f,
+                    -.72f + view.depth() / 100f);
+            var turn = view.turn();
+            if (turn != HeldItems.Turn.NONE) {
+                if (turn.tip() != 0) scratch.rotateDegrees(Axis.XP, -turn.tip());
+                if (turn.swing() != 0) scratch.rotateDegrees(Axis.YP, -side * turn.swing());
+                if (turn.roll() != 0) scratch.rotateDegrees(Axis.ZP, -side * turn.roll());
+            }
             scratch.scale(size, size, size);
+            scratch.translate(side * -.42f, .3f, .72f);
             float result = progress;
             if (playing(hand, stack)) {
                 float time = elapsed + partial;
@@ -191,6 +204,21 @@ public final class HeldItemHook {
             fail(error);
             return progress;
         }
+    }
+
+    /** Reads the name only when the hand holds another stack than in the last frame. */
+    private static float size(ItemStack stack, InteractionHand hand) {
+        if (view.items().isEmpty()) return view.size();
+        int index = hand.ordinal();
+        if (sizedView != view) {
+            sizedView = view;
+            SIZED[0] = SIZED[1] = null;
+        }
+        if (SIZED[index] != stack) {
+            SIZED[index] = stack;
+            SIZES[index] = view.size(stack.getHoverName().getString());
+        }
+        return SIZES[index];
     }
 
     private static void fail(Throwable error) {

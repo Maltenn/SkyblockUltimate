@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.features.mining.NucleusRun.Status;
 import io.github.maltenn.skyblockultimate.features.mining.StructureLocations.Source;
 import io.github.maltenn.skyblockultimate.features.mining.StructureLocations.Visit;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import java.time.InstantSource;
@@ -103,6 +104,7 @@ public final class CrystalNucleus implements Feature {
         player = ctx.service(PlayerPosition.class);
         waypoints = ctx.service(Waypoints.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         alerts = ctx.service(Alerts.class);
         state = ctx.service(SkyblockState.class);
         found = ctx.own(values.publish(FOUND));

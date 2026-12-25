@@ -173,7 +173,7 @@ final class BerberisDisplay {
             long r = Math.round(v.get(PER_HOUR).orElse(0.0));
             rows.add(Ui.row("Gathered", n + Ui.perHour(r, Long.toString(r))));
         });
-        v.get(TARGET).ifPresent(i -> v.get(SPOTS).ifPresent(n -> rows.add(Ui.row("Target", i + "/" + n, Tone.ACCENT))));
+        v.get(TARGET).ifPresent(i -> v.get(SPOTS).ifPresent(n -> rows.add(Ui.row("Spot", i + "/" + n))));
         v.get(FIELD).ifPresent(n -> rows.add(Ui.row("Field", "~" + n + " bushes")));
         v.get(DISTANCE).map(Math::round).filter(m -> m > 0).ifPresent(m -> rows.add(Ui.row("Next", m + " m")));
         return rows.isEmpty() ? Element.EMPTY : Ui.card("Wilted Berberis", rows.toArray(Element[]::new));

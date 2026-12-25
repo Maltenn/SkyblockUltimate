@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.everyday.profile.NetWo
 import com.google.gson.Gson;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.NetWorth.*;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.NetWorth.Stack;
 import java.util.*;
@@ -108,7 +109,15 @@ final class NetWorthBook {
         var now = new HashSet<Page>();
         boolean changed = false;
         for (var page : stock.pages()) {
-            int index = page.number() + (page.storage().equals("backpack") ? 100 : 0);
+            // The Rift's own pages hold nothing that sells for coins.
+            int first = switch (page.storage()) {
+                case "ender_chest" -> 0;
+                case "backpack" -> 100;
+                case "personal_vault" -> 200;
+                default -> -1;
+            };
+            if (first < 0) continue;
+            int index = first + page.number();
             now.add(new Page(STORAGE, index));
             changed |= put(STORAGE, index, page.readMillis(), page.entries().stream().map(entry -> new Stack(
                     entry.priceKey(), entry.fingerprint().orElse(null), entry.name(), Math.max(1, entry.count()),
@@ -143,7 +152,8 @@ final class NetWorthBook {
         var stacks = new ArrayList<Stack>(carried.length);
         for (int slot = 0; slot < carried.length; slot++) {
             var item = snapshot.slots().get(slot);
-            if (item == null) continue;
+            // The arrow in the last slot only shows what the quiver holds, and that is counted on its own.
+            if (item == null || item.attribute("quiver_arrow").isPresent()) continue;
             if (!item.equals(carried[slot])) {
                 carriedStacks[slot] = stack(item);
                 carried[slot] = item;
@@ -177,6 +187,16 @@ final class NetWorthBook {
             return put(EQUIPMENT, i, now, List.of(new Stack(prices.idForName(name).orElse(""), null, name, 1, false)), null);
         }
         if (value instanceof StorageStock stock) return storage(stock);
+        if (id.equals("items.essence_owned") && value instanceof Map<?, ?> owned) {
+            var stacks = new ArrayList<Stack>();
+            owned.forEach((type, amount) -> {
+                if (amount instanceof Number n && n.longValue() > 0) {
+                    stacks.add(new Stack("ESSENCE_" + type.toString().toUpperCase(Locale.ROOT), null, null, n.longValue(), false));
+                }
+            });
+            stacks.sort(Comparator.comparing(Stack::key));
+            return !stacks.isEmpty() && put(ESSENCE, -1, now, stacks, null);
+        }
         if (id.equals("items.storage_base_value") && itemized()) return false;
         if (value instanceof SackStock stock) {
             long seen = now;
@@ -204,6 +224,7 @@ final class NetWorthBook {
             case "skyblock.purse" -> PURSE;
             case "items.storage_base_value" -> STORAGE;
             case "items.museum_value" -> MUSEUM;
+            case "foraging.box_value" -> SHARDS;
             case "wardrobe.value" -> ARMOR;
             default -> null;
         };
@@ -216,19 +237,37 @@ final class NetWorthBook {
             case "wardrobe" -> WARDROBE;
             case "accessory_bag" -> ACCESSORIES;
             case "pets" -> PETS;
+            case "quiver" -> QUIVER;
             default -> null;
         };
-        if (menu.items().isEmpty() || c == null || c == PETS && menu.title().contains("\"")) return false;
+        String detail = menu.titleDetail().orElse("1/1");
+        int first = 0;
+        if (c == null) {
+            var bag = NetWorthPatterns.BAG.compiled().matcher(menu.title());
+            if (!bag.matches()) return false;
+            c = bag.group("bag").equals("Potion Bag") ? POTION_BAG : FISHING_BAG;
+            // The Bait Bag counts with the Fishing Bag but keeps pages of its own, or each would replace the other.
+            if (bag.group("bag").equals("Bait Bag")) first = BAIT_PAGES;
+            if (bag.group("page") != null) detail = bag.group("page") + "/" + bag.group("count");
+            else if (bag.group("lastpage") != null) detail = bag.group("lastpage") + "/" + bag.group("lastcount");
+        }
+        return menu(contents, menu, c, detail, first, now);
+    }
+
+    /** The Bait Bag's pages start after this many of the Fishing Bag. */
+    private static final int BAIT_PAGES = 50;
+
+    private boolean menu(MenuContents contents, Menu menu, Category c, String detail, int first, long now) {
+        if (menu.items().isEmpty() || c == PETS && menu.title().contains("\"")) return false;
         // The Forge's pet choice has the same title, without the title icon (SkyHanni PetStorageApi.kt mainMenuInventory).
         if (c == PETS && menu.item(4).filter(icon -> icon.name().strip().equals("Pets")).isEmpty()) return false;
-        String detail = menu.titleDetail().orElse("1/1");
         int slash = detail.indexOf('/');
         int page, count;
         try {
             page = Integer.parseInt(detail.substring(0, slash));
             count = Integer.parseInt(detail.substring(slash + 1));
         } catch (IllegalArgumentException | IndexOutOfBoundsException invalid) { return false; }
-        if (page < 1 || page > count || count > 99) return false;
+        if (page < 1 || page > count || count > (c == FISHING_BAG ? BAIT_PAGES : 99)) return false;
         int width = c == WARDROBE ? 9 : 1;
         var columns = new ArrayList<List<Stack>>();
         for (int i = 0; i < width; i++) columns.add(new ArrayList<>());
@@ -243,9 +282,11 @@ final class NetWorthBook {
             if (slot.slot() < menu.slots() - 9) columns.get(slot.slot() % width).add(stack(item));
         }
         if (full.hasNext()) return false;
-        boolean changed = pages.keySet().removeIf(p -> p.category == c && p.index > count * width);
+        int end = c == FISHING_BAG ? first + BAIT_PAGES : Integer.MAX_VALUE;
+        boolean changed = pages.keySet().removeIf(p -> p.category == c && p.index > first + count * width
+                && p.index <= end);
         for (int i = 0; i < width; i++) {
-            changed |= put(c, (page - 1) * width + i + 1, now, columns.get(i), null);
+            changed |= put(c, first + (page - 1) * width + i + 1, now, columns.get(i), null);
         }
         return changed;
     }

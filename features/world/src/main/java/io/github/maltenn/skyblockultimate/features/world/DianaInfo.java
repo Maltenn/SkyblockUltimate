@@ -43,6 +43,7 @@ public final class DianaInfo implements Feature {
     public static final Setting<String> FREEZE_SKIP = Setting.text(PREFIX + "freeze_skip", "manticore").onlyIf(FREEZE);
     public static final Setting<Boolean> FREEZE_ALERT = Setting.toggle(PREFIX + "freeze_alert", true).more().onlyIf(FREEZE);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> LYNX = Setting.toggle(PREFIX + "lynx", true);
     public static final Setting<String> COLOR_HITS = Setting.color(PREFIX + "color_hits", "FF7DCFFF").onlyIf(LABELS);
     public static final Setting<String> COLOR_FROZEN = Setting.color(PREFIX + "color_frozen", "FF89DDFF").onlyIf(LABELS);
     public static final Setting<String> COLOR_WARNING = Setting.color(PREFIX + "color_warning", "FFFF9E64").onlyIf(LABELS);
@@ -94,6 +95,7 @@ public final class DianaInfo implements Feature {
     private Output<Double> percent;
     private Output<Boolean> mark;
     private FightBook book;
+    private LynxMark lynx;
     private final FreezeClock freeze = new FreezeClock();
     private Vec3 player;
     private CreatureCatalog catalog;
@@ -114,6 +116,7 @@ public final class DianaInfo implements Feature {
         hunter = new DianaHunter(context, this::refresh);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.meaning(0xFF9E64, Tone.WARNING);
+        lynx = new LynxMark(context, LYNX);
         name = output(NAME);
         kind = output(KIND);
         phase = output(PHASE);
@@ -136,10 +139,11 @@ public final class DianaInfo implements Feature {
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(HUD, LABELS, RANGE, PHASES, ALERT_PHASE, SHURIKEN, SHURIKEN_KINDS,
                 SHURIKEN_RANGE, SHURIKEN_ALERT, LOW_PERCENT, LOW_HEALTH, LOW_ALERT, LOW_TITLE, FREEZE,
-                FREEZE_SKIP, FREEZE_ALERT, SOUND, COLOR_HITS, COLOR_FROZEN, COLOR_WARNING, DianaRare.EXTRA_NAMES))
+                FREEZE_SKIP, FREEZE_ALERT, SOUND, LYNX, COLOR_HITS, COLOR_FROZEN, COLOR_WARNING, DianaRare.EXTRA_NAMES))
             context.own(settings.onChange(setting, ignored -> {
                 if (demand != null) {
                     configure();
+                    lynx.start();
                     scan();
                 }
             }));
@@ -153,6 +157,7 @@ public final class DianaInfo implements Feature {
         } else if (demand == null) {
             configure();
             demand = context.own(mobs.need());
+            lynx.start();
         }
     }
 
@@ -176,6 +181,7 @@ public final class DianaInfo implements Feature {
         if (demand == null) return;
         demand.close();
         demand = null;
+        lynx.stop();
         if (timer != null) timer.close();
         timer = null;
         book.reset();
@@ -371,12 +377,12 @@ public final class DianaInfo implements Feature {
         String hp = reader.get(HEALTH).map(DianaInfo::compact).orElse("unknown")
                 + reader.get(MAX_HEALTH).map(max -> (reader.get(HEALTH).isPresent() ? "/" : " of ") + compact(max)).orElse("");
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Health", counter && reader.get(HEALTH).isPresent() ? "last " + hp : hp, s.tone));
+        rows.add(Ui.row("Health", counter && reader.get(HEALTH).isPresent() ? "last " + hp : hp, TimeText.plain(s.tone)));
         float share = counter && s.initialHits > 0 ? 1 - (float) left / s.initialHits
                 : reader.get(PERCENT).orElse(0.0).floatValue() / 100;
         rows.add(Ui.meter(share, s.tone));
         long others = reader.get(NEARBY).orElse(1L) - 1;
-        if (!s.warning.isEmpty()) rows.add(Ui.row("", s.warning, Tone.WARNING));
+        if (!s.warning.isEmpty()) rows.add(Ui.value(s.warning, Tone.WARNING));
         else if (others > 0) rows.add(Ui.hint("+" + others + " nearby"));
         return Ui.card(Ui.header(reader.get(NAME).orElse(""), Ui.chip(chip, s.tone)), rows);
     }

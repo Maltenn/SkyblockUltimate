@@ -46,6 +46,14 @@ public final class Hotspots implements Feature {
     static final ValueKey<Long> GUESS_DISTANCE = ValueKey.of("fishing.hotspot_guess_distance", Long.class);
     static final ValueKey<String> SOURCE = ValueKey.of("fishing.hotspot_guess_source", String.class);
     static final ValueKey<HotspotCards.Card> CARD = ValueKey.of("fishing.hotspot_card", HotspotCards.Card.class);
+    /** A hotspot near enough to be the one the player means, while fishing or with a rod in hand. */
+    record Place(String bonus, Vec3 position) {
+        String name() {
+            return bonus.equals("Hotspot") ? bonus : bonus + " Hotspot";
+        }
+    }
+    static final ValueKey<Place> PLACE = ValueKey.of("fishing.hotspot_place", Place.class);
+    private static final double SHARE_BLOCKS = 32;
     static final Id GONE = Id.of("fishing.hotspot_gone");
     static final Id SEEN = Id.of("fishing.hotspot_seen");
     static final Id ENTERED = Id.of("fishing.hotspot_entered");
@@ -72,6 +80,7 @@ public final class Hotspots implements Feature {
     private ValuePublisher<String> bonus, stat, nearest, source;
     private ValuePublisher<Boolean> in;
     private ValuePublisher<HotspotCards.Card> card;
+    private ValuePublisher<Place> place;
 
     private HotspotRead read;
     private HotspotSpots learned;
@@ -106,6 +115,7 @@ public final class Hotspots implements Feature {
         particles = ctx.service(Particles.class);
         clock = ctx.service(InstantSource.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         cleanup = new MarkParticles(ctx);
         way = new HotspotWay(ctx, ACCENT);
         ctx.own(ctx.service(Hud.class).add(HotspotCards.widget()));
@@ -118,6 +128,7 @@ public final class Hotspots implements Feature {
         guessDistance = ctx.own(values.publish(GUESS_DISTANCE));
         source = ctx.own(values.publish(SOURCE));
         card = ctx.own(values.publish(CARD));
+        place = ctx.own(values.publish(PLACE));
         ctx.own((Subscription) this::closeWatches);
         reset();
         configure();
@@ -135,10 +146,10 @@ public final class Hotspots implements Feature {
         ctx.on(MobsUpdated.class, ignored -> update());
         ctx.on(ItemUsed.class, this::use);
         ctx.on(ParticleSent.class, e -> {
-            if (sent) particle(e.type(), e.position(), e.count(), e.spread().x(), e.atMillis());
+            if (sent) particle(e.type(), e.position(), e.count(), e.spread().x(), e.color(), e.atMillis());
         });
         ctx.on(ParticleSeen.class, e -> {
-            if (!sent) particle(e.type(), e.position(), -1, 0, e.atMillis());
+            if (!sent) particle(e.type(), e.position(), -1, 0, -1, e.atMillis());
         });
         ctx.scheduler().every(2, () -> {
             if (trail != null || guess != null) radar(clock.millis());
@@ -181,6 +192,7 @@ public final class Hotspots implements Feature {
         guessDistance.clear();
         source.clear();
         card.clear();
+        place.clear();
         draw(false);
         demand(clock.millis());
     }
@@ -241,11 +253,11 @@ public final class Hotspots implements Feature {
         flameWatch = watch(flameWatch, available && trail != null, FLAMES);
     }
 
-    private void particle(String type, Vec3 point, int n, double spread, long time) {
+    private void particle(String type, Vec3 point, int n, double spread, int color, long time) {
         if (type.equals(FLAME)) {
             if (flameWatch != null) trail.flame(point, n, time);
         } else if (ringWatch != null && HotspotRing.accepts(island, type, n, spread)) {
-            read.particle(point, cap);
+            read.particle(point, cap, color);
         }
     }
 
@@ -384,6 +396,9 @@ public final class Hotspots implements Feature {
             nearest.set(closest.bonus.label());
             distance.set(metres(closest.position));
         }
+        Spot meant = inside == null ? closest : inside;
+        if (meant == null || !rod && now >= fishingUntil || player.distanceTo(meant.position) > SHARE_BLOCKS) place.clear();
+        else place.set(new Place(meant.bonus.label(), meant.position));
         if (guess == null) {
             source.clear();
             guessDistance.clear();
@@ -435,8 +450,12 @@ public final class Hotspots implements Feature {
                 int color = m.inside ? 0xFF7BE87B : m.wanted ? 0xFFFF69B4 : 0x809B5679;
                 Vec3 centre = new Vec3(m.position.x(), m.surface, m.position.z());
                 all.addAll(LootshareRing.ring(centre.add(0, -.05, 0), m.radius, 32, color));
-                if (hide) cleanup.rim(centre, m.radius,
-                        Set.of(island.equals("crimson_isle") ? "minecraft:smoke" : "minecraft:dust"));
+                if (hide) {
+                    // Dust of another colour comes from a pet or armor and stays.
+                    boolean smoke = island.equals("crimson_isle");
+                    cleanup.rim(centre, m.radius, Set.of(smoke ? "minecraft:smoke" : "minecraft:dust"),
+                            smoke || !sent ? -1 : read.dust());
+                }
             }
         }
         if (beam != null) {

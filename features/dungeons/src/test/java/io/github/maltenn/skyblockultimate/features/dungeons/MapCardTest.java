@@ -56,7 +56,9 @@ class MapCardTest {
             var with = new MapCard.Options(cell, true, true, true, true, true, true, true, true, false, MapPalette.DEFAULTS);
             var without = options(cell, true, true);
             assertEquals(size(MapCard.render(card(f, without))).width(), size(MapCard.render(card(f, with))).width());
-            assertTrue(MapCard.render(card(f, with)).toString().contains("Unopened"));
+            String text = MapCard.render(card(f, with)).toString();
+            assertTrue(text.contains("Miniboss") && text.contains("Blood"));
+            assertFalse(text.contains("Unopened") || text.contains("Normal"), "plain and unopened rooms explain themselves");
         }
     }
 

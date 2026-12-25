@@ -46,6 +46,18 @@ final class FreezeCircle {
         return true;
     }
 
+    /** The game's own sounds say when it lands, which beats the setting. */
+    void impactAt(long at) {
+        if (pending()) started = at - delay;
+    }
+
+    /** Its own sound was heard there: the cast went through. */
+    boolean heard() {
+        if (!pending() || confirmed) return false;
+        confirmed = true;
+        return true;
+    }
+
     boolean confirm(long now, long windowMs) {
         if (!pending() || confirmed || now < started || now - started > windowMs) return false;
         confirmed = true;

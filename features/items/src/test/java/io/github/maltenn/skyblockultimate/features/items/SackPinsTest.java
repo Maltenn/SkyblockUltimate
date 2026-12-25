@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.items.SackPins.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -22,6 +23,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -132,13 +134,52 @@ class SackPinsTest {
         assertTrue(game.alerts().contains("sound PING"));
     }
 
+    private void key(String name) {
+        game.kernel().events().post(new ItemKeyPressed("pin", Optional.empty(), name, List.of(), Optional.of("Mining Sack")));
+    }
+
+    @Test
+    void theKeyPinsAndUnpins() {
+        settings.set(ITEMS, "");
+        key("Coal");
+        assertEquals("Coal is in no sack you opened", values.get(LINE).orElseThrow());
+        mining(20);
+        key("Coal");
+        assertEquals("COAL", settings.get(ITEMS));
+        assertEquals("Pinned Coal · card in /sbu hud", values.get(LINE).orElseThrow());
+        assertEquals(1L, values.get(COUNT).orElseThrow());
+        key("Coal");
+        assertEquals("", settings.get(ITEMS));
+        settings.set(ITEMS, "Iron, Coal:20,160<10; Gold");
+        key("Coal");
+        assertEquals("Iron; Gold", settings.get(ITEMS));
+        settings.set(ITEMS, "a,b,c,d,e,f,g,h,i,j,k,l");
+        key("Coal");
+        assertEquals("No room for more than 12 pins", values.get(LINE).orElseThrow());
+    }
+
+    /** Lapis is INK_SACK:4, and a colon starts the goal in the list of pins. */
+    @Test
+    void theKeyPinsAnItemWithAColonInItsId() {
+        settings.set(ITEMS, "");
+        game.accept(new Facts.MenuOpened(1, GameText.of("Mining Sack"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(11, "minecraft:lapis_lazuli", "INK_SACK:4", 1,
+                GameText.of("Lapis Lazuli"), List.of(GameText.of("Stored: 20/40,320"))))));
+        key("Lapis Lazuli");
+        assertEquals("Pinned Lapis Lazuli · card in /sbu hud", values.get(LINE).orElseThrow());
+        assertEquals("Lapis Lazuli", settings.get(ITEMS));
+        assertEquals(1L, values.get(COUNT).orElseThrow());
+        key("Lapis Lazuli");
+        assertEquals("", settings.get(ITEMS));
+    }
+
     @Test
     void takingItemsOutOfTheOpenSackCountsOnce() {
         mining(20);
         mining(6);
         now -= 31_000;
         move("-14");
-        assertEquals("Coal ↻6", values.get(TEXT).orElseThrow());
+        assertEquals("Coal 6", values.get(TEXT).orElseThrow());
         assertEquals(-14L, changes.getLast().get("delta"));
         assertEquals(List.of(Map.of("item", "Coal", "item_id", "COAL", "amount", 6L, "low", 10L)), lows);
     }
@@ -205,7 +246,7 @@ class SackPinsTest {
         assertEquals("Coal 42", values.get(TEXT).orElseThrow());
         mining(120);
         move("+4");
-        assertEquals("Coal ↻124", values.get(TEXT).orElseThrow());
+        assertEquals("Coal 124", values.get(TEXT).orElseThrow());
         game.services().triggers().fire(Id.of("items.sacks_forget"), Map.of());
         cleared();
         assertEquals(before, keys.stream().map(tracker::label).toList());
@@ -216,14 +257,14 @@ class SackPinsTest {
         settings.set(ITEMS, "");
         move("+4");
         assertTrue(changes.isEmpty());
-        assertTrue(SackPins.content(values).toString().contains("Recent items"));
+        assertTrue(SackPins.content(values).toString().contains("Recent"));
         assertEquals(0L, values.get(COUNT).orElseThrow());
         assertEquals(0.0, values.get(VALUE).orElseThrow());
         settings.set(FILL, "none");
         assertTrue(SackPins.content(values).toString().contains("Pick items"));
         settings.set(ITEMS, "Coal,Unknown:bad");
         assertEquals(1L, values.get(UNRESOLVED).orElseThrow());
-        assertTrue(SackPins.content(values).toString().contains("1 entry not read"));
+        assertTrue(SackPins.content(values).toString().contains("1 entry not understood"));
         assertEquals(16.0, values.get(VALUE).orElseThrow());
         game.prices().bazaar("COAL", 6, 5);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
@@ -247,7 +288,7 @@ class SackPinsTest {
         game.prices().npc("COAL", 0);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.NPC));
         assertTrue(values.get(VALUE).isEmpty());
-        assertTrue(SackPins.content(values).toString().contains("no price"));
+        assertTrue(SackPins.content(values).toString().contains("No price"));
         settings.set(PRICE, "insta_sell");
         assertEquals(16, values.get(VALUE).orElseThrow());
     }

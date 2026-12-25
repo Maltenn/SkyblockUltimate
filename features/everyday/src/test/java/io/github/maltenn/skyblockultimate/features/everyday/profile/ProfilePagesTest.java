@@ -49,8 +49,31 @@ class ProfilePagesTest {
         assertEquals(36, slots.getFirst().slot());
         assertEquals(35, slots.getLast().slot());
         assertEquals("minecraft:iron_sword", slots.getFirst().itemId());
-        assertTrue(slots.getFirst().lore().contains("Seen 3 min ago · Inventory"));
+        assertEquals(Optional.of("TEST"), slots.getFirst().skyblockId(), "drawn as the item it is");
+        assertTrue(slots.getFirst().lore().contains("Seen 3m ago · Inventory"));
         assertFalse(ProfilePages.known(sheet.summary()).contains(INVENTORY));
+    }
+
+    @Test void everyNetWorthCategoryHasAPicture() {
+        for (var category : NetWorth.Category.values()) {
+            assertNotEquals("minecraft:paper", ProfileIcons.id(category.name()), category.name());
+        }
+    }
+
+    @Test void pictures() {
+        var capture = new ProfileCapture(sample("Apple"), new FixedPrices());
+        capture.value("pet.name", "Golden Dragon", 1);
+        capture.value("slayer.level.wolf", 7, 1);
+        var sheet = capture.build(sample("Apple"), 1);
+        var pet = ProfilePages.render(sheet, List.of(sheet), GEAR, 1).stream()
+                .filter(i -> i.name().equals("Golden Dragon")).findFirst().orElseThrow();
+        assertEquals(Optional.of("PET:GOLDEN_DRAGON"), pet.skyblockId());
+        assertEquals("minecraft:player_head", pet.itemId());
+        assertTrue(ProfilePages.render(sheet, List.of(sheet), COMBAT, 1).stream()
+                .anyMatch(i -> i.name().startsWith("Wolf Slayer") && i.itemId().equals("minecraft:mutton") && i.skyblockId().isEmpty()));
+        assertEquals("minecraft:iron_sword", ProfileIcons.id("sword"), "sheets saved before the pictures");
+        assertEquals(Optional.empty(), ProfileIcons.skyblock("DUNGEON SWORD"));
+        assertEquals(io.github.maltenn.skyblockultimate.api.item.ClientMenus.OWN_HEAD, ProfileIcons.id("head"));
     }
 
     @Test void topSacksKeepTotalBeyondFirstPage() {

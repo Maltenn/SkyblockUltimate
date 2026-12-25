@@ -15,8 +15,8 @@ import java.util.List;
  * @param rows the lines, in order
  */
 public record Board(String title, String place, String icon, String when, int tint, List<Row> rows) {
-    /** Draws the coin of {@link io.github.maltenn.skyblockultimate.core.ui.PixelArt} as a {@link Value}'s icon. */
-    public static final String COIN = "sbu:coin";
+    /** The coin as a {@link Value}'s icon: {@link io.github.maltenn.skyblockultimate.core.ui.PixelArt} draws it. */
+    public static final String COIN = io.github.maltenn.skyblockultimate.api.ui.Ui.COIN;
 
     public Board {
         rows = List.copyOf(rows);

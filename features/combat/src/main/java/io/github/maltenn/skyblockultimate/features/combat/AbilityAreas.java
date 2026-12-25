@@ -45,8 +45,9 @@ public final class AbilityAreas implements Feature {
     private static final String PREFIX = "combat.ability_areas.";
     private static final String FIRE = "FIRE_VEIL_WAND";
     private static final String WAND = "GYROKINETIC_WAND";
-    private static final RenderLimits.Limits FLAMES = new RenderLimits.Limits(false, 0, 0, List.of(),
-            0, 0, false, Set.of("minecraft:flame"), 100);
+    private static final Set<String> FLAME = Set.of("minecraft:flame");
+    /** Flames this far outside your circle are still yours. */
+    private static final double SPREAD = 1;
 
     public static final Setting<Boolean> VEIL = Setting.toggle(PREFIX + "veil", true);
     public static final Setting<String> VEIL_STYLE = style("veil_style").more();
@@ -67,9 +68,14 @@ public final class AbilityAreas implements Feature {
     public static final Setting<Boolean> POOL = Setting.toggle(PREFIX + "pool", true);
     public static final Setting<Long> POOL_RANGE = Setting.wholeNumber(PREFIX + "pool_range", 24, 8, 48).onlyIf(POOL);
     public static final Setting<Long> POOL_LOW = Setting.wholeNumber(PREFIX + "pool_low", 60, 0, 100).onlyIf(POOL);
+    public static final Setting<Boolean> POOL_LINE = Setting.toggle(PREFIX + "pool_line", false).more().onlyIf(POOL);
     public static final Setting<Boolean> POOL_ANY_PET = Setting.toggle(PREFIX + "pool_any_pet", false).more().onlyIf(POOL);
     public static final Setting<String> POOL_COLOR = Setting.color(PREFIX + "pool_color", "FF55FFFF").onlyIf(POOL);
     public static final Setting<String> POOL_LOW_COLOR = Setting.color(PREFIX + "pool_low_color", "FF55FF7F").onlyIf(POOL);
+
+    /** The Hollow Wand's pool: see {@link IchorPools}. */
+    public static final Setting<Boolean> ICHOR = Setting.toggle(PREFIX + "ichor", true);
+    public static final Setting<String> ICHOR_COLOR = Setting.color(PREFIX + "ichor_color", "FFFFC83D").onlyIf(ICHOR);
 
     public static final ValueKey<Long> FIRE_VEIL_TENTHS = ValueKey.of("combat.fire_veil_tenths", Long.class);
     public static final ValueKey<Boolean> FIRE_VEIL_CONFIRMED = ValueKey.of("combat.fire_veil_confirmed", Boolean.class);
@@ -91,6 +97,7 @@ public final class AbilityAreas implements Feature {
     private Triggers triggers;
     private Subscription task, need;
     private RenderLimits.Handle flames;
+    private Vec3 around;
     private AbilityAreaVeil veil = new AbilityAreaVeil();
     private Overlay fire, gyro;
     private PoolRings pools;
@@ -123,6 +130,7 @@ public final class AbilityAreas implements Feature {
         distance = context.own(values.publish(GYRO_DISTANCE));
         card = context.own(values.publish(ABILITY_AREAS_CARD));
         pools = new PoolRings(context, () -> update(clock.millis(), false));
+        new IchorPools(context);
         context.own((Subscription) () -> {
             if (need != null) need.close();
             if (flames != null) flames.close();
@@ -154,7 +162,7 @@ public final class AbilityAreas implements Feature {
             if (task != null || aiming()) update(clock.millis(), false);
         }));
         for (var setting : List.of(VEIL, VEIL_STYLE, GYRO_STYLE, VEIL_RADIUS, VEIL_SECONDS, CONFIRM_MS, GYRO, GYRO_RADIUS,
-                POOL, POOL_RANGE, POOL_LOW, POOL_ANY_PET, POOL_COLOR, POOL_LOW_COLOR,
+                POOL, POOL_RANGE, POOL_LOW, POOL_LINE, POOL_ANY_PET, POOL_COLOR, POOL_LOW_COLOR,
                 GYRO_REACH, HEIGHT, COUNT, CARD, HIDE_FLAMES, VEIL_COLOR, VEIL_ENDING_COLOR, GYRO_COLOR)) {
             context.own(settings.onChange(setting, v -> configure()));
         }
@@ -240,7 +248,7 @@ public final class AbilityAreas implements Feature {
                 .filter(c -> c.entries().stream().anyMatch(e -> e.itemId().equals(WAND)
                         && !e.ability().equals("Cells Alignment") && e.readyMillis() > now)).isPresent();
         gyro.draw(hit, cooling ? 0x7F999999 : ready, .1);
-        filter(active && settings.get(HIDE_FLAMES));
+        filter(active && settings.get(HIDE_FLAMES) ? feet : null);
 
         boolean count = settings.get(COUNT) && (fire.centre != null || gyro.centre != null);
         if (count && need == null) need = mobs.need();
@@ -267,15 +275,24 @@ public final class AbilityAreas implements Feature {
         else publisher.set(next);
     }
 
-    private void filter(boolean hide) {
-        if (hide && switch (Islands.id(island())) {
+    /** Only around you: the flames of other players' wands stay. */
+    private void filter(Vec3 feet) {
+        if (feet != null && switch (Islands.id(island())) {
             case "", "dungeon", "kuudras_hollow" -> false;
             default -> true;
         }) {
-            if (flames == null) flames = context.service(RenderLimits.class).apply(FLAMES);
+            // A quarter block steps: nobody sees the difference, and the limits stay as they are while you stand.
+            var next = new Vec3(Math.round(feet.x() * 4) / 4.0, Math.round(feet.y() * 4) / 4.0, Math.round(feet.z() * 4) / 4.0);
+            if (flames != null && next.equals(around)) return;
+            around = next;
+            var limits = RenderLimits.Limits.of(RenderLimits.Local.particles(Set.of(
+                    new RenderLimits.Spot(next, settings.get(VEIL_RADIUS) + SPREAD, FLAME))));
+            if (flames == null) flames = context.service(RenderLimits.class).apply(limits);
+            else flames.set(limits);
         } else if (flames != null) {
             flames.close();
             flames = null;
+            around = null;
         }
     }
 
@@ -320,15 +337,14 @@ public final class AbilityAreas implements Feature {
         Element render() {
             var rows = new ArrayList<Element>();
             if (time > 0) {
-                Tone tone = time <= 10 ? Tone.DANGER : Tone.WARNING;
-                rows.add(Ui.header("Fire Veil", Ui.value(time / 10 + "." + time % 10 + "s left", tone)));
-                if (!confirmed) rows.add(Ui.value("Maybe burning", Tone.NEUTRAL));
-                rows.add(Ui.meter(Math.min(1f, time * 100f / duration), tone));
+                Tone tone = time <= 10 ? Tone.WARNING : Tone.NEUTRAL;
+                rows.add(Ui.header("Fire Veil", Ui.value((confirmed ? "" : "~") + time / 10 + "." + time % 10 + "s left", tone)));
+                rows.add(HealthLabel.meter(Math.min(1f, time * 100f / duration), tone));
                 if (burned != null) rows.add(Ui.row("In range", label(burned), Tone.NEUTRAL));
             }
             if (targets != null && targets > 0) {
-                rows.add(Ui.header("Gyrokinetic Wand"));
-                rows.add(Ui.row("In range", label(targets), Tone.NEUTRAL));
+                rows.add(rows.isEmpty() ? Ui.header("Gyrokinetic Wand", Ui.value(label(targets)))
+                        : Ui.row("Gyrokinetic Wand", label(targets), Tone.NEUTRAL));
             }
             return Ui.card(rows.removeFirst(), rows);
         }

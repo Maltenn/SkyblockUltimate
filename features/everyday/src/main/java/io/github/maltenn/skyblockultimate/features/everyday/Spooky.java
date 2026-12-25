@@ -143,13 +143,13 @@ public final class Spooky implements Feature {
         showCandy = new Output<>(context, SHOW_CANDY);
         var values = context.service(Values.class);
         kept = KEPT.of(values);
-        if (kept.book == null) kept.book = newBook();
+        if (kept.book == null) kept.book = new SpookyBook();
         kept.book.arrive(clock.millis());
         reset();
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
         context.on(ProfileChanged.class, change -> {
             if (change.previous().isEmpty()) return;
-            kept.book = newBook();
+            kept.book = new SpookyBook();
             kept.profile = null;
             reset();
         });
@@ -179,10 +179,6 @@ public final class Spooky implements Feature {
                 || values.get(CHESTS).orElse(0L) > 0 || values.get(CANDY_POINTS).orElse(0L) > 0;
     }
 
-    private SpookyBook newBook() {
-        return new SpookyBook(now -> election.window(SkyblockEvent.SPOOKY_FESTIVAL, now).orElseThrow());
-    }
-
     private void reset() {
         identified = false;
         pending = pendingParty = 0;
@@ -197,7 +193,7 @@ public final class Spooky implements Feature {
         boolean other = kept.profile != null && !kept.profile.equals(id);
         kept.profile = id;
         if (other) {
-            book = kept.book = newBook();
+            book = kept.book = new SpookyBook();
             footer = null;
             readSidebar(sky.sidebar().lines());
         }
@@ -271,7 +267,7 @@ public final class Spooky implements Feature {
 
     private long refresh() {
         long now = clock.millis();
-        long left = book.refresh(now);
+        long left = book.refresh(now, at -> election.window(SkyblockEvent.SPOOKY_FESTIVAL, at).orElseThrow());
         boolean on = book.active(now);
         boolean result = book.finished(now);
         if (!on && !result && !visible) return left;

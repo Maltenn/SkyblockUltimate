@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.world.BarMesh;
+import io.github.maltenn.skyblockultimate.core.world.MarkFades;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerMath;
 import io.github.maltenn.skyblockultimate.core.world.RoundMesh;
@@ -17,16 +18,19 @@ import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.gizmos.GizmoPrimitives;
 import net.minecraft.gizmos.GizmoProperties;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionfc;
@@ -39,6 +43,11 @@ import org.joml.Vector3f;
  */
 public final class WorldShapeRenderer {
     private static final float LINE_WIDTH = 2.5f;
+    /** A line on the ground is seen at a flat angle and has no second line beside it, as a box has. */
+    private static final float LEAD_WIDTH = 3.5f;
+    /** The dark rim of a line, on both sides together, and how strong it is. */
+    private static final float RIM_WIDTH = 2.5f, RIM_ALPHA = .55f;
+    private static final int RIM = 0x07061A;
     /** Beams reach this high, above any SkyBlock island. */
     private static final double BEAM_TOP = 320;
     private static final double BEAM_HALF_WIDTH = 0.25;
@@ -47,6 +56,8 @@ public final class WorldShapeRenderer {
     public static volatile boolean drawAnywhere;
     /** For the tests: draw block previews as if their textures had failed. */
     public static volatile boolean plainGhosts;
+    /** For the tests: also draw the marks that cannot be on screen, to compare the pictures. */
+    public static volatile boolean drawUnseen;
     private static volatile long frames;
     private static volatile int failures;
     private static volatile int unseen;
@@ -56,9 +67,13 @@ public final class WorldShapeRenderer {
     private final BooleanSupplier active;
     private final Supplier<Theme> theme;
     private GhostBlocks ghosts = new GhostBlocks();
+    private final MarkFades fades = new MarkFades();
+    private BooleanSupplier still = () -> false;
+    private ItemMarks icons;
+    private GhostHeads heads = new GhostHeads();
     private final ShapeSight sight = new ShapeSight();
 
-    /** @param active true while shapes may be drawn (on SkyBlock) */
+    /** @param active true while shapes may be drawn (on SkyBlock and in Hypixel's lobbies) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
         this(shapes, null, () -> Themes.MODERN, active);
     }
@@ -70,17 +85,74 @@ public final class WorldShapeRenderer {
         this.active = active;
     }
 
+    /** @param reduced true while nothing should move or fade */
+    public WorldShapeRenderer still(BooleanSupplier reduced) {
+        still = reduced;
+        return this;
+    }
+
+    /** @param stacks the picture of a SkyBlock item id, empty while it is not known */
+    public WorldShapeRenderer icons(Function<String, ItemStack> stacks) {
+        icons = new ItemMarks(stacks);
+        return this;
+    }
+
     public void register() {
         LevelRenderEvents.BEFORE_GIZMOS.register(this::draw);
         try {
             LevelRenderEvents.COLLECT_SUBMITS.register(this::ghosts);
+            LevelRenderEvents.COLLECT_SUBMITS.register(this::icons);
         } catch (LinkageError | RuntimeException unavailable) {
             noGhosts(unavailable);
+            noIcons(unavailable);
         }
+    }
+
+    /** The edge of an item and how far its centre is above the text, as parts of the text's scale. */
+    private static final float ICON = 1.4f, ICON_ABOVE = .95f;
+
+    private void icons(LevelSubmitContext context) {
+        if (icons == null || !drawAnywhere && !active.getAsBoolean()) return;
+        try {
+            boolean any = false;
+            var view = context.levelState().cameraRenderState;
+            Facing facing = facing(view);
+            for (var group : shapes.tagged()) {
+                MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
+                for (Shape shape : group.shapes()) {
+                    if (!(shape instanceof Shape.Icon icon)) continue;
+                    any = true;
+                    Vec3 at = vec(icon.plain().position());
+                    double d = at.distanceTo(view.pos);
+                    if (!MarkerMath.shown(look, d) || !MarkerMath.labelShown(look, d)
+                            || MarkerMath.labelAlpha(look, d) <= 0) continue;
+                    double depth = facing.depth(at);
+                    double pixel = MarkerMath.labelPixels(look, depth, facing.focal, facing.height) * depth / facing.focal;
+                    float scale = (float) (16 * pixel);
+                    Vec3 centre = facing.at(at, 0, lift(pixel) + scale * ICON_ABOVE);
+                    icons.submit(icon.itemId(), centre, scale * ICON, view.pos, view.orientation, context.poseStack(),
+                            context.submitNodeCollector());
+                }
+            }
+            if (!any) icons.forget();
+        } catch (RuntimeException | LinkageError e) {
+            noIcons(e);
+        }
+    }
+
+    private void noIcons(Throwable failure) {
+        icons = null;
+        org.slf4j.LoggerFactory.getLogger("skyblockultimate").warn("Item marks as text this session", failure);
+    }
+
+    /** What the gizmo pass draws of an icon: the text under it, or the whole label without a picture. */
+    private Shape.Label text(Shape.Icon icon) {
+        return icons != null && icons.drawable(icon.itemId()) ? icon.marked() : icon.plain();
     }
 
     /** Block textures have a pass of their own. When it fails for any reason the gizmo pass fills boxes instead. */
     private void ghosts(LevelSubmitContext context) {
+        heads(context);
         if (ghosts == null || plainGhosts || !drawAnywhere && !active.getAsBoolean()) return;
         try {
             boolean any = false;
@@ -99,6 +171,32 @@ public final class WorldShapeRenderer {
         }
     }
 
+    /** Apart from the blocks, so that one failing does not take the other with it. */
+    private void heads(LevelSubmitContext context) {
+        if (heads == null || plainGhosts || !drawAnywhere && !active.getAsBoolean()) return;
+        try {
+            for (var group : shapes.tagged()) {
+                for (Shape shape : group.shapes()) {
+                    if (shape instanceof Shape.GhostHead head) {
+                        heads.submit(head, context.levelState().cameraRenderState.pos, context.poseStack(),
+                                context.submitNodeCollector());
+                    }
+                }
+            }
+        } catch (RuntimeException | LinkageError e) {
+            heads = null;
+            org.slf4j.LoggerFactory.getLogger("skyblockultimate").warn("Head previews without skins this session", e);
+        }
+    }
+
+    private void ghostHead(Shape.GhostHead head) {
+        boolean drawn = heads != null && !plainGhosts && heads.loaded(head.texture());
+        GizmoStyle style = drawn ? GizmoStyle.stroke(head.argb(), 1.5f)
+                : GizmoStyle.strokeAndFill(head.argb(), LINE_WIDTH, withAlpha(head.argb(), 0.25f));
+        AABB box = aabb(Shape.GhostHead.HEAD).inflate(.03);
+        for (var cell : head.corners()) Gizmos.cuboid(box.move(cell.x(), cell.y(), cell.z()), style);
+    }
+
     private void noGhosts(Throwable failure) {
         ghosts = null;
         org.slf4j.LoggerFactory.getLogger("skyblockultimate").warn("Block previews without textures this session", failure);
@@ -110,9 +208,13 @@ public final class WorldShapeRenderer {
                 : GizmoStyle.strokeAndFill(ghost.argb(), LINE_WIDTH, withAlpha(ghost.argb(), 0.25f));
         for (var cell : ghost.corners()) {
             for (Box part : ghost.boxes()) {
-                Gizmos.cuboid(aabb(part).inflate(textured ? -.002 : -.01).move(cell.x(), cell.y(), cell.z()), style);
+                box(aabb(part).inflate(textured ? -.002 : -.01).move(cell.x(), cell.y(), cell.z()), style);
             }
         }
+    }
+
+    private static GizmoProperties box(AABB box, GizmoStyle style) {
+        return Gizmos.addGizmo(new BoxGizmo(box, style));
     }
 
     private static void quad(Shape.Quad q, int color) {
@@ -130,7 +232,33 @@ public final class WorldShapeRenderer {
         if (client.player == null) return;
         Vec3 at = client.player.getPosition(client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         var feet = new io.github.maltenn.skyblockultimate.api.world.Vec3(at.x, at.y, at.z);
-        onTop(Gizmos.line(vec(guide.start(feet)), vec(guide.end(feet)), color, width), throughWalls);
+        onTop(Gizmos.line(vec(guide.start(feet)), vec(guide.end(feet)), afterSky(color), width), throughWalls);
+    }
+
+    /** Dark rims under every line first, so a bend of a path does not put one on the piece before it. */
+    private void rims(List<WorldShapeRegistry.Tagged> all) {
+        for (int i = 0; i < all.size(); i++) {
+            var group = all.get(i);
+            MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
+            float width = MarkerMath.width(look, LEAD_WIDTH) + RIM_WIDTH;
+            var batch = group.shapes();
+            for (int k = 0; k < batch.size(); k++) {
+                if (!sight.sees(batch.get(k), look)) continue;
+                if (batch.get(k) instanceof Shape.Line l) {
+                    int rim = rim(l.argb(), look);
+                    if (rim >>> 24 != 0) onTop(Gizmos.line(vec(l.from()), vec(l.to()), rim, width),
+                            MarkerMath.throughWalls(look, l.throughWalls()));
+                } else if (batch.get(k) instanceof Shape.Guide g) {
+                    int rim = rim(g.argb(), look);
+                    if (rim >>> 24 != 0) guide(g, rim, width, MarkerMath.throughWalls(look, g.throughWalls()));
+                }
+            }
+        }
+    }
+
+    /** As faint as its line is. */
+    private static int rim(int argb, MarkerLook look) {
+        return withAlpha(argb & 0xFF000000 | RIM, RIM_ALPHA * MarkerMath.alpha(look, 0, false));
     }
 
     private void draw(LevelSubmitContext context) {
@@ -139,18 +267,21 @@ public final class WorldShapeRenderer {
                 return;
             }
             shapes.setSafeColors(theme.get().safeColors());
-            List<WorldShapeRegistry.Tagged> all = shapes.tagged();
+            List<WorldShapeRegistry.Tagged> all = fades.of(shapes.tagged(), System.nanoTime() / 1e6, still.getAsBoolean());
             if (all.isEmpty()) {
                 return;
             }
             var view = context.levelState().cameraRenderState;
             Vec3 camera = view.pos;
-            Facing facing = new Facing(view.orientation);
+            Facing facing = facing(view);
+            sight.picture(facing.focal, facing.height);
             look(context.levelState());
+            rims(all);
             int left = 0;
             for (int i = 0; i < all.size(); i++) {
                 var group = all.get(i);
                 MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
+                if (group.living()) look = MarkerMath.living(look);
                 var batch = group.shapes();
                 for (int k = 0; k < batch.size(); k++) {
                     if (!sight.sees(batch.get(k), look)) {
@@ -176,7 +307,7 @@ public final class WorldShapeRenderer {
         var view = level.cameraRenderState;
         var eyes = view.entityRenderState;
         var player = level.playerRenderState;
-        if (eyes.hurtTime > 0 || eyes.isDeadOrDying || player.portalEffectIntensity > 0 || player.nauseaEffectIntensity > 0) {
+        if (drawUnseen || eyes.hurtTime > 0 || eyes.isDeadOrDying || player.portalEffectIntensity > 0 || player.nauseaEffectIntensity > 0) {
             sight.everything();
         } else {
             sight.from(view.projectionMatrix, view.viewRotationMatrix, view.pos.x, view.pos.y, view.pos.z);
@@ -198,11 +329,23 @@ public final class WorldShapeRenderer {
         return failures;
     }
 
+    private static Facing facing(CameraRenderState view) {
+        var window = Minecraft.getInstance().getWindow();
+        return new Facing(view.orientation, view.pos, view.projectionMatrix.m11(), window.getWidth(), window.getHeight());
+    }
+
     /** Where right, up and towards the player are on screen this frame, for shapes that face the player. */
     private static final class Facing {
-        final Vec3 right, up, near;
+        final Vec3 right, up, near, camera;
+        /** Screen pixels of one block one block away, and the size of the picture. */
+        final double focal;
+        final int width, height;
 
-        Facing(Quaternionfc orientation) {
+        Facing(Quaternionfc orientation, Vec3 camera, float zoom, int width, int height) {
+            this.camera = camera;
+            this.width = width;
+            this.height = height;
+            focal = Math.max(1, Math.abs(zoom) * height / 2);
             right = turned(orientation, 1, 0, 0);
             up = turned(orientation, 0, 1, 0);
             near = turned(orientation, 0, 0, 1);
@@ -211,6 +354,19 @@ public final class WorldShapeRenderer {
         private static Vec3 turned(Quaternionfc orientation, float x, float y, float z) {
             var v = orientation.transform(new Vector3f(x, y, z));
             return new Vec3(v.x(), v.y(), v.z());
+        }
+
+        /** Blocks in front of the eyes, not along the line of sight, so text beside the middle is no larger. */
+        double depth(Vec3 at) {
+            return Math.max(.1, -at.subtract(camera).dot(near));
+        }
+
+        /** The same place moved by less than a pixel, so that a corner there lies on whole screen pixels. */
+        Vec3 onPixel(Vec3 at) {
+            double block = focal / depth(at);
+            Vec3 seen = at.subtract(camera);
+            double x = seen.dot(right) * block + width / 2.0, y = height / 2.0 - seen.dot(up) * block;
+            return at(at, (Math.round(x) - x) / block, (y - Math.round(y)) / block);
         }
 
         Vec3 at(Vec3 from, double x, double y) {
@@ -230,9 +386,11 @@ public final class WorldShapeRenderer {
                             facing.at(at, right * scale, bottom * scale), facing.at(at, right * scale, top * scale),
                             afterSky(withAlpha(argb, alpha))));
             if (bar.text().isEmpty()) return;
-            Vec3 start = facing.at(at, (BarMesh.WIDTH / 2 + 0.05) * scale, text / 16 * 3.5);
-            shadowed(out, start, bar.text(), new TextGizmo.Style(withAlpha(bar.argb() | 0xFF000000, alpha), text,
-                    OptionalDouble.of(0)), facing);
+            Vec3 beside = facing.at(at, (BarMesh.WIDTH / 2 + 0.05) * scale, 0);
+            double block = facing.focal / facing.depth(beside);
+            int pixels = Math.max(1, (int) Math.round(text / 16 * block));
+            letters(out, facing.at(beside, 0, 3.5 * pixels / block), bar.text(), withAlpha(bar.argb() | 0xFF000000, alpha),
+                    pixels, true, facing);
         });
     }
 
@@ -241,14 +399,50 @@ public final class WorldShapeRenderer {
         return argb >>> 24 == 0xFF ? argb & 0xFFFFFF | 0xFE000000 : argb;
     }
 
-    /** The game's marker text has no shadow, so the same text goes one font pixel down and right behind it. */
-    private static void shadowed(GizmoPrimitives out, Vec3 at, String text, TextGizmo.Style style, Facing facing) {
-        double pixel = style.scale() / 16;
-        int color = style.color();
-        int dark = color & 0xFF000000 | (color >> 2 & 0x3F3F3F);
-        out.addText(facing.at(at, pixel, -pixel).subtract(facing.near.scale(pixel * .2)), text,
-                new TextGizmo.Style(dark, style.scale(), style.adjustLeft()));
-        out.addText(at, text, style);
+    /**
+     * Text of the game font whose top left corner is there, each letter pixel a whole number of screen pixels.
+     * The outline is the same text one letter pixel out on all eight sides, so the ends of strokes and dots are
+     * closed too: it reads over sky, snow and its own beam. It lies a
+     * little further along the line of sight, so it stays exactly behind the letters.
+     */
+    private static void letters(GizmoPrimitives out, Vec3 at, String text, int color, int pixels, boolean outline, Facing facing) {
+        Vec3 corner = facing.onPixel(at);
+        double pixel = pixels * facing.depth(corner) / facing.focal;
+        if (outline) {
+            double far = 1.0005;
+            var dark = new TextGizmo.Style(withAlpha(color & 0xFF000000 | RIM, .85f), (float) (pixel * far * 16), OptionalDouble.of(0));
+            Vec3 behind = facing.camera.add(corner.subtract(facing.camera).scale(far));
+            for (int x = -1; x <= 1; x++) {
+                for (int y = -1; y <= 1; y++) {
+                    if (x != 0 || y != 0) out.addText(facing.at(behind, pixel * far * x, pixel * far * y), text, dark);
+                }
+            }
+        }
+        out.addText(corner, text, new TextGizmo.Style(color, (float) (pixel * 16), OptionalDouble.of(0)));
+    }
+
+    /** Three quarters to white: a hint of the mark's colour, while blue letters stay readable on the sky. */
+    private static int lighter(int argb) {
+        return argb & 0xFF000000 | 0xC0C0C0 + (argb >> 2 & 0x3F3F3F);
+    }
+
+    /** Letters are this high; near ones hang a little below their place, far ones grow upwards from there. */
+    private static final int LETTER_HEIGHT = 8;
+    private static final double LABEL_FOOT = .16;
+
+    /** Far letters are blocks high: they stand over their place and do not hang down across the mark. */
+    private static double lift(double pixel) {
+        return Math.max(0, LETTER_HEIGHT * pixel - LABEL_FOOT);
+    }
+
+    private static void label(String text, Vec3 at, int color, MarkerLook look, boolean outline, boolean throughWalls, Facing facing) {
+        double depth = facing.depth(at);
+        int pixels = MarkerMath.labelPixels(look, depth, facing.focal, facing.height);
+        double pixel = pixels * depth / facing.focal;
+        double half = Minecraft.getInstance().font.width(text) / 2.0;
+        Vec3 corner = facing.at(at, -half * pixel, lift(pixel));
+        int argb = afterSky(outline ? lighter(color) : color);
+        onTop(Gizmos.addGizmo((out, alpha) -> letters(out, corner, text, withAlpha(argb, alpha), pixels, outline, facing)), throughWalls);
     }
 
     /** Reduced motion shows a mark where it is going instead of on its way there. */
@@ -259,37 +453,39 @@ public final class WorldShapeRenderer {
     private void draw(Shape shape, Vec3 camera, Facing facing) {
         switch (shape) {
             case Shape.Outline o -> {
+                AABB box = aabb(o.box());
                 GizmoStyle style = o.filled()
                         ? GizmoStyle.strokeAndFill(o.argb(), LINE_WIDTH, withAlpha(o.argb(), 0.25f))
                         : GizmoStyle.stroke(o.argb(), LINE_WIDTH);
-                onTop(Gizmos.cuboid(aabb(o.box()), style), o.throughWalls());
+                onTop(box(box, style), o.throughWalls());
             }
             case Shape.Slide s -> draw(new Shape.Outline(at(s), s.argb(), s.filled(), false),
                     camera, facing);
-            case Shape.Line l -> onTop(Gizmos.line(vec(l.from()), vec(l.to()), l.argb(), LINE_WIDTH), l.throughWalls());
+            case Shape.Line l -> onTop(Gizmos.line(vec(l.from()), vec(l.to()), afterSky(l.argb()), LEAD_WIDTH), l.throughWalls());
             case Shape.Beam b -> {
                 AABB column = new AABB(b.base().x() - BEAM_HALF_WIDTH, b.base().y(), b.base().z() - BEAM_HALF_WIDTH,
                         b.base().x() + BEAM_HALF_WIDTH, Math.max(BEAM_TOP, b.base().y() + 1), b.base().z() + BEAM_HALF_WIDTH);
                 // Drawn over blocks: a beam is for finding a place from afar, and in the 2026-12-17
                 // playtest a building in front hid the whole column, so no beam showed at all.
-                onTop(Gizmos.cuboid(column, GizmoStyle.strokeAndFill(withAlpha(b.argb(), 0.8f), 1.5f,
+                onTop(box(column, GizmoStyle.strokeAndFill(withAlpha(b.argb(), 0.8f), 1.5f,
                         withAlpha(b.argb(), 0.35f))), true);
             }
             case Shape.Label t -> {
                 Vec3 at = vec(t.position());
                 double distance = at.distanceTo(camera);
-                String text = t.showDistance() ? t.text() + " (" + Math.round(distance) + "m)" : t.text();
-                float scale = labelScale(distance);
-                TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(t.argb());
-                onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * scale)), t.throughWalls());
+                label(MarkerMath.labelText(t.text(), t.showDistance(), distance), at, t.argb(), MarkerLook.KEEP,
+                        MarkerLook.KEEP.labelShadow(), t.throughWalls(), facing);
             }
+            case Shape.Tag t -> tag(t, camera, facing);
             case Shape.Round r -> round(r, r.argb(), LINE_WIDTH);
             case Shape.Arc a -> arc(a, a.argb(), LINE_WIDTH);
             case Shape.Lead l -> lead(l, l.argb(), LINE_WIDTH);
             case Shape.Bar b -> bar(b, camera, facing);
-            case Shape.Guide g -> guide(g, g.argb(), LINE_WIDTH, g.throughWalls());
+            case Shape.Guide g -> guide(g, g.argb(), LEAD_WIDTH, g.throughWalls());
             case Shape.Quad q -> quad(q, q.argb());
             case Shape.Ghost g -> ghost(g);
+            case Shape.Icon i -> draw(text(i), camera, facing);
+            case Shape.GhostHead h -> ghostHead(h);
         }
     }
 
@@ -358,14 +554,6 @@ public final class WorldShapeRenderer {
         });
     }
 
-    /**
-     * The same size on screen from 2 to 64 blocks: far labels stay readable and near ones do not fill the
-     * screen (Marc's 2026-12-21 playtest, a Hideonleaf label up close).
-     */
-    static float labelScale(double distance) {
-        return MarkerMath.labelScale(MarkerLook.KEEP, distance);
-    }
-
     private static void onTop(GizmoProperties properties, boolean throughWalls) {
         if (throughWalls) {
             properties.setAlwaysOnTop();
@@ -386,6 +574,7 @@ public final class WorldShapeRenderer {
             case Shape.Outline o -> {
                 if (!MarkerMath.boxShown(look)) return;
                 Box box = o.box();
+                AABB bounds = aabb(box);
                 double d = distance(camera, (box.min().x() + box.max().x()) * .5,
                         (box.min().y() + box.max().y()) * .5, (box.min().z() + box.max().z()) * .5);
                 if (!MarkerMath.shown(look, d)) return;
@@ -396,7 +585,7 @@ public final class WorldShapeRenderer {
                         ? GizmoStyle.strokeAndFill(stroke, width,
                                 withAlpha(argb, .25f * MarkerMath.alpha(look, d, true)))
                         : GizmoStyle.stroke(stroke, width);
-                onTop(Gizmos.cuboid(aabb(box), style), target == null && MarkerMath.throughWalls(look, o.throughWalls()));
+                onTop(box(bounds, style), target == null && MarkerMath.throughWalls(look, o.throughWalls()));
             }
             case Shape.Slide s -> draw(new Shape.Outline(at(s), s.argb(), s.filled(), false),
                     camera, facing, look, target);
@@ -409,7 +598,7 @@ public final class WorldShapeRenderer {
                 if ((stroke >>> 24) == 0) return;
                 AABB column = new AABB(base.x() - BEAM_HALF_WIDTH, base.y(), base.z() - BEAM_HALF_WIDTH,
                         base.x() + BEAM_HALF_WIDTH, MarkerMath.beamTop(look, base.y()), base.z() + BEAM_HALF_WIDTH);
-                onTop(Gizmos.cuboid(column, GizmoStyle.strokeAndFill(stroke, MarkerMath.width(look, 1.5f),
+                onTop(box(column, GizmoStyle.strokeAndFill(stroke, MarkerMath.width(look, 1.5f),
                         withAlpha(b.argb(), .35f * alpha))), true);
             }
             case Shape.Label t -> {
@@ -419,13 +608,11 @@ public final class WorldShapeRenderer {
                 int argb = target == null ? t.argb() : theme.get().color(target.text());
                 int color = withAlpha(argb, MarkerMath.labelAlpha(look, d));
                 if ((color >>> 24) == 0) return;
-                String text = MarkerMath.distanceText(look, t.showDistance())
-                        ? t.text() + " (" + Math.round(d) + "m)" : t.text();
-                TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(color);
-                TextGizmo.Style sized = style.withScale(style.scale() * MarkerMath.labelScale(look, d));
-                onTop(look.labelShadow() ? Gizmos.addGizmo((out, alpha) -> shadowed(out, at, text, sized, facing))
-                        : Gizmos.billboardText(text, at, sized), target == null && MarkerMath.throughWalls(look, t.throughWalls()));
+                label(MarkerMath.labelText(t.text(), MarkerMath.distanceText(look, t.showDistance()), d), at, color,
+                        look, look.labelShadow(),
+                        target == null && MarkerMath.throughWalls(look, t.throughWalls()), facing);
             }
+            case Shape.Tag t -> tag(t, camera, facing);
             case Shape.Round r -> {
                 double d = distance(camera, r.center().x(), r.center().y(), r.center().z());
                 int color = withAlpha(r.argb(), MarkerMath.alpha(look, d, false));
@@ -440,7 +627,9 @@ public final class WorldShapeRenderer {
                 if ((color >>> 24) != 0) lead(l, color, width);
             }
             case Shape.Bar b -> bar(b, camera, facing);
+            case Shape.Icon i -> draw(text(i), camera, facing, look, target);
             case Shape.Ghost g -> ghost(g);
+            case Shape.GhostHead h -> ghostHead(h);
             case Shape.Quad q -> {
                 double d = distance(camera, (q.a().x() + q.c().x()) * .5, (q.a().y() + q.c().y()) * .5,
                         (q.a().z() + q.c().z()) * .5);
@@ -449,15 +638,25 @@ public final class WorldShapeRenderer {
             }
             case Shape.Guide g -> {
                 int color = withAlpha(g.argb(), MarkerMath.alpha(look, 0, false));
-                if ((color >>> 24) != 0) guide(g, color, width, MarkerMath.throughWalls(look, g.throughWalls()));
+                if ((color >>> 24) != 0) guide(g, color, MarkerMath.width(look, LEAD_WIDTH), MarkerMath.throughWalls(look, g.throughWalls()));
             }
             case Shape.Line l -> {
                 int color = withAlpha(l.argb(), MarkerMath.alpha(look, 0, false));
                 if ((color >>> 24) == 0) return;
-                onTop(Gizmos.line(vec(l.from()), vec(l.to()), color, width),
+                onTop(Gizmos.line(vec(l.from()), vec(l.to()), afterSky(color), MarkerMath.width(look, LEAD_WIDTH)),
                         MarkerMath.throughWalls(look, l.throughWalls()));
             }
         }
+    }
+
+    /** Over where the entity is drawn in this frame. */
+    private void tag(Shape.Tag tag, Vec3 camera, Facing facing) {
+        var client = Minecraft.getInstance();
+        var entity = client.level == null ? null : client.level.getEntity(tag.entityId());
+        if (entity == null || entity.isRemoved() || entity.isInvisible()) return;
+        Vec3 at = entity.getPosition(client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        draw(new Shape.Label(new io.github.maltenn.skyblockultimate.api.world.Vec3(at.x, at.y + tag.up(), at.z),
+                tag.text(), tag.argb(), false, false), camera, facing);
     }
 
     private static double distance(Vec3 camera, double x, double y, double z) {

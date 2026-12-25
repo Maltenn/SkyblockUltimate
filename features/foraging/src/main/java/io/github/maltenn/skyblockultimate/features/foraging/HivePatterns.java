@@ -25,6 +25,13 @@ final class HivePatterns {
     /** Source: Skyblocker BeekeeperFilter.java; OBSERVED */
     static final TextPattern DAY = TextPattern.anchored("chat.foraging.beekeeper_new_day", "Beekeeper",
             "New day! Your Beekeeper buff changed!", "New day! Your Beekeeper buff changed!");
+    /** Source: Skysoft HoneyhiveHelper.kt and Safari Patron, both on the text over a hive; OBSERVED */
+    static final TextPattern READY = TextPattern.anchored("mob.foraging.honeyhive_ready", "Click to loot!",
+            "Click to loot!", "Click to loot!");
+    /** Source: Skysoft HoneyhiveHelper.kt and Safari Patron, both on the text over a hive; OBSERVED */
+    static final TextPattern REFILLING = TextPattern.anchored("mob.foraging.honeyhive_refilling", "Refill in: ",
+            "Refill in: (?=\\d)(?:(?<hours>\\d{1,2})h ?)?(?:(?<minutes>\\d{1,3})m ?)?(?:(?<seconds>\\d{1,4})s)?",
+            "Refill in: 23m 10s", "Refill in: 1h 2m 3s", "Refill in: 45s");
 
-    static final List<TextPattern> ALL = List.of(LOOT, QUEEN, BUFF, REFILL, DAY);
+    static final List<TextPattern> ALL = List.of(LOOT, QUEEN, BUFF, REFILL, DAY, READY, REFILLING);
 }

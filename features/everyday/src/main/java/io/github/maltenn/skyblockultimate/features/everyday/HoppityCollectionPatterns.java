@@ -19,11 +19,7 @@ final class HoppityCollectionPatterns {
             "HOPPITY'S HUNT You found Test (DIVINE)!");
 
     /** Source: SkyHanni HoppityEggsManager.kt rabbit.found.new; OBSERVED */
-    static final TextPattern NEW = TextPattern.anchored("chat.everyday.hoppity_new", "NEW RABBIT!",
-            "^NEW RABBIT! (?:(?:\\+(?<chocolate>[0-9][0-9,]*) (?:\\p{Co} *)?Chocolate and )?\\+(?<multiplier>[0-9]+(?:\\.[0-9]+)?)x (?:\\p{Co} *)?Chocolate per second!|(?<other>.+))$",
-            "NEW RABBIT! +2 Chocolate and +0.003x Chocolate per second!",
-            "NEW RABBIT! +0.02x Chocolate per second!",
-            "NEW RABBIT! Your Time Tower charge time is now 7h!");
+    static final TextPattern NEW = HoppityEggPatterns.NEW;
 
     /** Source: SkyHanni HoppityEggsManager.kt rabbit.duplicate; OBSERVED */
     static final TextPattern DUPLICATE = TextPattern.anchored("chat.everyday.hoppity_duplicate", "DUPLICATE RABBIT!",
@@ -32,10 +28,7 @@ final class HoppityCollectionPatterns {
             "DUPLICATE RABBIT! +512 Chocolate");
 
     /** Source: SkyHanni CFBarnManager.kt rabbit.crushed; OBSERVED */
-    static final TextPattern CRUSHED = TextPattern.anchored("chat.everyday.hoppity_crushed", "BARN FULL!",
-            "^BARN FULL! (?<name>.+) got crushed! \\+(?<amount>[0-9][0-9,]*) (?:\\p{Co} *)?Chocolate$",
-            "BARN FULL! Arnie got crushed! +1,234 Chocolate",
-            "BARN FULL! Olivette got crushed! +290,241 Chocolate");
+    static final TextPattern CRUSHED = HoppityEggPatterns.CRUSHED;
 
     /** Source: SkyHanni HoppityEggsManager.kt egg.found; OBSERVED */
     static final TextPattern EGG = TextPattern.anchored("chat.everyday.hoppity_egg", "HOPPITY'S HUNT You found ",
@@ -64,11 +57,7 @@ final class HoppityCollectionPatterns {
     static final TextPattern VISITOR = HoppityEggPatterns.VISITOR;
 
     /** Source: SkyHanni HoppityCollectionStats.kt page.current; OBSERVED */
-    static final TextPattern COLLECTION_TITLE = TextPattern.of("menu.everyday.hoppity_collection_title",
-            "^(?:\\((?<page>\\d+)/(?<pages>\\d+)\\) )?Hoppity's Collection$",
-            "(1/17) Hoppity's Collection",
-            "(12/17) Hoppity's Collection",
-            "Hoppity's Collection");
+    static final TextPattern COLLECTION_TITLE = HoppityEggPatterns.COLLECTION_TITLE;
 
     /** Source: SkyHanni HoppityCollectionStats.kt duplicates.found; OBSERVED */
     static final TextPattern DUPLICATES = TextPattern.of("menu.everyday.hoppity_duplicates",
@@ -112,6 +101,34 @@ final class HoppityCollectionPatterns {
             "Chocolate Factory Milestones",
             "Chocolate Shop Milestones");
 
+    /** Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.notmet.amount; OBSERVED */
+    static final TextPattern REQUIREMENT = HoppityEggPatterns.REQUIREMENT;
+
+    /** Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.location, its lines joined; OBSERVED */
+    static final TextPattern EGG_LOCATIONS = HoppityEggPatterns.EGG_LOCATIONS;
+
+    /** Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.resident; OBSERVED */
+    static final TextPattern RESIDENT = TextPattern.of("menu.everyday.hoppity_resident",
+            "^(?<island>[A-Z][A-Za-z' ]+) Resident$",
+            "Dwarven Mines Resident",
+            "Crystal Hollows Resident",
+            "The Farming Islands Resident",
+            "Dungeon Hub Resident",
+            "The End Resident",
+            "Gold Mine Resident",
+            "The Park Resident",
+            "Spider's Den Resident",
+            "Deep Caverns Resident",
+            "Crimson Isle Resident",
+            "Hub Resident");
+
+    /** Source: SkyHanni HoppityCollectionStats.kt rabbit.hotspot; OBSERVED */
+    static final TextPattern HOTSPOT = TextPattern.of("menu.everyday.hoppity_hotspot",
+            "^Current Hotspot: (?<island>.+)$",
+            "Current Hotspot: The End",
+            "Current Hotspot: Dungeon Hub");
+
     static final List<TextPattern> ALL = List.of(RABBIT, NEW, DUPLICATE, CRUSHED, EGG, HITMAN, BOUGHT,
-            VISITOR, COLLECTION_TITLE, DUPLICATES, NOT_FOUND, PROGRESS, FOUND_PERCENT, BOOST, RARITY, MILESTONES);
+            VISITOR, COLLECTION_TITLE, DUPLICATES, NOT_FOUND, PROGRESS, FOUND_PERCENT, BOOST, RARITY, MILESTONES,
+            REQUIREMENT, EGG_LOCATIONS, RESIDENT, HOTSPOT);
 }

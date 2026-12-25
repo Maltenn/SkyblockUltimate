@@ -34,13 +34,18 @@ import io.github.maltenn.skyblockultimate.features.world.AreaSearch.Goal;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 @RegisterFeature(id = "world.areas")
 public final class AreaGuide implements Feature, ModCommands.Command {
     public static final Setting<Boolean> LEARN = Setting.toggle("world.areas.learn", true);
     public static final Setting<Boolean> ENTER = Setting.toggle("world.areas.enter_line", false);
+    public static final Setting<Boolean> SIGNS = Setting.toggle("world.areas.signs", false);
+    public static final Setting<Boolean> SIGNS_SMALL = Setting.toggle("world.areas.signs_small", false);
     static final Setting<String> LEARNED = Setting.text("world.areas.learned", "");
     private static final Setting<Boolean> LINE = Setting.toggle("world.guide_line.enabled", true);
     static final ValueKey<Long> KNOWN = ValueKey.of("world.areas_known", Long.class);
@@ -54,7 +59,10 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     static final Id LEAD = Id.of("world.area_lead");
 
     private record Wish(Goal goal, long expires) {}
-    private static final class Memory { Wish wish; }
+    private static final class Memory {
+        Wish wish;
+        final Set<String> been = new HashSet<>();
+    }
     private static final AcrossWarps<Memory> MEMORY = new AcrossWarps<>(Memory::new);
     /** @param there whether the player came close: the line can end sixteen blocks early, which proves nothing */
     private record Check(Goal goal, Point point, long due, boolean there) {
@@ -64,6 +72,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             return there || feet == null || point.distance(feet) > CLOSE ? this : new Check(goal, point, due, true);
         }
     }
+    /** How much closer a warp has to be that the player may not have. */
+    private static final double UNSURE = 50;
     /** Entrances compared by the way to them, and the names in a list. */
     private static final int DOORS = 5, SHOWN = 5, NPCS = 3;
     private final List<Check> checks = new ArrayList<>();
@@ -85,6 +95,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private Subscription marker;
     private Subscription sampling, screen;
     private AreaList list;
+    private AreaSigns signs;
     private FeatureContext context;
     private String island, mode, saved, closest;
     private Goal goal;
@@ -117,6 +128,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         saved = settings.get(LEARNED);
         atlas = AreaAtlas.decode(saved);
         nextSave = clock.millis() + 30000;
+        signs = new AreaSigns(context, memory.been, () -> new AreaSigns.Situation(island, current(), goal, search()));
         relocate();
         context.own(settings.onChange(LEARNED, text -> {
             if (text.equals(saved)) return;
@@ -124,11 +136,15 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             atlas = AreaAtlas.decode(text);
             checks.clear();
             dirty = false;
+            signs.changed();
             known.set((long) atlas.names(island).size());
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> relocate()));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> relocate()));
-        context.own(values.observe(SkyblockValues.ALPHA, ignored -> sampler.reset(clock.millis())));
+        context.own(values.observe(SkyblockValues.ALPHA, ignored -> {
+            sampler.reset(clock.millis());
+            signs.changed();
+        }));
         context.on(AreaChanged.class, this::entered);
         context.own(triggers.listen(GuideLine.CLEARED, data -> {
             if (goal != null && goal.named() && "arrived".equals(data.get("reason")) && !goal.is(current()))
@@ -161,6 +177,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         sampler.reset(clock.millis());
         forgotten = false;
         checks.clear();
+        signs.moved();
         known.set((long) atlas.names(island).size());
         publish(null, -1);
         // Opened before the island was known, right after a warp.
@@ -193,6 +210,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
 
     private void changed() {
         dirty = true;
+        signs.changed();
         known.set((long) atlas.names(island).size());
     }
 
@@ -347,8 +365,32 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private boolean pass(AreaRound all, Vec3 feet, Point led) {
         if (!all.pass(feet, settings.get(GuideLine.RADIUS), led)) return false;
         if (settings.get(GuideLine.NOTIFY)) alerts.line(all.goal.name() + (all.left() == 0
-                ? " · all " + all.total + " visited" : " " + all.visited() + " of " + all.total), 2);
+                ? done(all) : " " + all.visited() + " of " + all.total), 2);
         return true;
+    }
+
+    private static String done(AreaRound all) {
+        return " · " + (all.visited() == all.total ? "all " + all.total : all.visited() + " of " + all.total) + " visited";
+    }
+
+    private String skip() {
+        if (round == null) return "No round is running";
+        AreaRound all = round;
+        all.skip(destination);
+        if (all.left() == 0) {
+            triggers.fire(GuideLine.COMMAND, Map.of("text", "off"));
+            return all.goal.name() + done(all);
+        }
+        lead(all, position(), null);
+        return "";
+    }
+
+    private String back() {
+        if (round == null) return "No round is running";
+        Vec3 feet = position();
+        if (!round.back(feet, settings.get(GuideLine.RADIUS))) return "Nothing to go back to";
+        lead(round, feet, null);
+        return "";
     }
 
     private void guide(Goal next, Point p, Vec3 feet, boolean quiet, String source) {
@@ -383,6 +425,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             names.add(twin ? other.name() + " (npc)" : other.name());
         }
         if (!key.isEmpty()) names.add("near");
+        if (round != null) names.addAll(List.of("skip", "back"));
         names.add("off");
         names.add("forget ");
         return names;
@@ -442,6 +485,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             triggers.fire(GuideLine.COMMAND, Map.of("text", "off"));
             return "";
         }
+        if (input.equalsIgnoreCase("skip")) return skip();
+        if (input.equalsIgnoreCase("back")) return back();
         if (input.equalsIgnoreCase("near")) return list(position());
         if (input.equalsIgnoreCase("forget"))
             throw new IllegalArgumentException("Say which place, like /sbu area forget Graveyard");
@@ -475,7 +520,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
                     .orElseThrow(() -> unknown(search, name));
         }
         begin(next, feet, source);
-        if (round != null) return "All " + round.total + ", one after the other. /sbu area off ends it";
+        if (round != null) return "All " + round.total + ", one after the other. /sbu area skip, back or off";
         return source.equals("command") && search.twin(next) ? "This is the area. For the NPC: /sbu area " + next.name() + " (npc)" : "";
     }
 
@@ -487,9 +532,11 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             alerts.chat("Position unknown, try again");
             return;
         }
-        list = new AreaList(search(), new AreaReach(paths), island, current(), feet, goal != null, new AreaList.Host() {
+        list = new AreaList(search(), new AreaReach(paths), island, current(), feet, goal != null, round, new AreaList.Host() {
             @Override public void lead(Goal next) { leadTo(next, "list"); }
             @Override public void end() { triggers.fire(GuideLine.COMMAND, Map.of("text", "off")); }
+            @Override public void skip() { tell(AreaGuide.this.skip()); }
+            @Override public void back() { tell(AreaGuide.this.back()); }
             @Override public void close() { closeList(); }
             @Override public void closed() {
                 screen = null;
@@ -497,6 +544,10 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             }
         });
         context.service(ClientMenus.class).open(context.featureId(), list).ifPresentOrElse(handle -> screen = handle, () -> list = null);
+    }
+
+    private void tell(String text) {
+        if (!text.isEmpty()) alerts.chat(text);
     }
 
     private void closeList() {
@@ -512,7 +563,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         } catch (IllegalArgumentException wrong) {
             text = wrong.getMessage();
         }
-        if (!text.isEmpty()) alerts.chat(text);
+        tell(text);
     }
 
     /** This island first, then all others together. */
@@ -568,6 +619,13 @@ public final class AreaGuide implements Feature, ModCommands.Command {
 
     private IllegalArgumentException unknown(AreaSearch search, String query) {
         var place = search.area(island, query);
+        String key = AreaAtlas.fold(query);
+        // These have guides that know which ones the player still misses.
+        if (place == null && (key.startsWith("fairy soul") || key.startsWith("enigma soul")))
+            return new IllegalArgumentException((key.startsWith("f") ? "Fairy" : "Enigma") + " Souls have a guide of their own: /sbu settings souls");
+        if (place == null && key.startsWith("relic")) return new IllegalArgumentException("Relics have a guide of their own: /sbu relics");
+        if (place == null && key.startsWith("montezuma")) return new IllegalArgumentException("Montezuma's soul has a guide of its own: /sbu montezuma");
+        if (place == null && key.startsWith("wooden button")) return new IllegalArgumentException("The wooden buttons have a guide of their own. Hit the first one");
         return new IllegalArgumentException(place == null ? "No place called \"" + query + "\". Type /sbu area to search the list"
                 : "Every known entrance of " + place.name() + " was wrong. Try again: /sbu area forget " + place.name());
     }
@@ -580,6 +638,23 @@ public final class AreaGuide implements Feature, ModCommands.Command {
                 + " is on another island" + warp;
     }
 
+    /** The landing closest to one of the points. One the player may not have yet has to be worth the try. */
+    private static Optional<String> nearest(LandingBook book, String island, List<Point> points) {
+        LandingBook.Landing best = null;
+        double least = 0;
+        // The first is the island's own, which everybody who has been there has.
+        var all = WarpList.BUNDLED.on(island);
+        String main = all.isEmpty() ? "" : all.getFirst().id();
+        for (var landing : book.usable(island)) {
+            double far = points.stream().mapToDouble(p -> p.distance(landing.center())).min().orElse(0)
+                    + (landing.id().equals(main) || book.used(landing.id()) ? 0 : UNSURE);
+            if (best != null && far >= least) continue;
+            best = landing;
+            least = far;
+        }
+        return Optional.ofNullable(best).map(LandingBook.Landing::id);
+    }
+
     private String warp(AreaSearch search, Goal next) {
         LandingBook book = LandingBook.load(settings, warps);
         book.manual(settings.get(WarpSuggest.LANDINGS));
@@ -589,9 +664,11 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         // A warp named like the place first, unless it needs a scroll most players do not have.
         return warps.stream().filter(warp -> !next.own() && next.same(warp.name())
                         && (warp.common() || book.access(warp.id()) == LandingBook.Access.UNLOCKED)).map(WarpList.Warp::id).findFirst()
-                .or(() -> book.usable(next.island()).stream().min(Comparator.comparingDouble(landing ->
-                        points.stream().mapToDouble(p -> p.distance(landing.center())).min().orElse(0))).map(LandingBook.Landing::id))
+                .or(() -> nearest(book, next.island(), points))
                 .or(() -> warps.stream().map(WarpList.Warp::id).findFirst())
+                // No warp lands on the Safari itself: this one stops at its entrance in Torrhus Canyon.
+                .or(() -> Optional.of("safari").filter(key -> next.island().equals(key)
+                        && book.access(key) != LandingBook.Access.LOCKED))
                 .map(key -> " · /warp " + key).orElse("");
     }
 }

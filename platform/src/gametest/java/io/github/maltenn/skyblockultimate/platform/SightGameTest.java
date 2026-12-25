@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.SightedBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -64,6 +65,7 @@ final class SightGameTest {
             clickFaces(true);
             survey();
             displays();
+            biomeAndFrost();
             aim();
             filter();
         } finally {
@@ -160,6 +162,12 @@ final class SightGameTest {
         run("kill @e[tag=sbu_sight]");
     }
 
+    private void biomeAndFrost() {
+        var biome = client(() -> service(PlayerPosition.class).biome());
+        check.accept("the biome is read " + biome, biome.filter(id -> id.startsWith("minecraft:")).isPresent());
+        check.accept("the frost hook applied", client(RenderLimitHook::frostHookApplied));
+    }
+
     private void aim() {
         summon("armor_stand 14.5 152.2 0.5", "Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:\"\uE087 Rockmite\"");
         summon("chicken 14.5 151.2 0.5", "NoAI:1b,NoGravity:1b,Silent:1b");
@@ -191,6 +199,18 @@ final class SightGameTest {
         context.waitTicks(3);
         SbuClientGameTest.frameShot(context, "sbu-capsule-landing");
         context.runOnClient(c -> line.close());
+        // The picture above a tick, straight ahead, and an unknown item as its plain text beside it.
+        var icons = client(() -> {
+            var ahead = net.minecraft.client.Minecraft.getInstance().player.getEyePosition().add(net.minecraft.client.Minecraft.getInstance().player.getViewVector(1).scale(6));
+            var at = new Vec3(ahead.x, ahead.y, ahead.z);
+            return service(WorldShapes.class).add(List.of(
+                    new Shape.Icon("diamond", "✔", new Shape.Label(at, "Diamond", 0xFF55FF55, false, false)),
+                    new Shape.Icon("SBU_NO_SUCH_ITEM", "✖",
+                            new Shape.Label(at.add(0, 1.5, 0), "No shuriken", 0xFFFF5555, false, false))));
+        });
+        context.waitTicks(3);
+        SbuClientGameTest.frameShot(context, "sbu-item-mark");
+        context.runOnClient(c -> icons.close());
         check.accept("the shapes drew without a failure", WorldShapeRenderer.failures() == failures);
         run("kill @e[tag=sbu_sight]");
         run("clear @a");

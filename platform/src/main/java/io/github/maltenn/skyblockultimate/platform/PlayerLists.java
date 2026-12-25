@@ -7,20 +7,29 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.alert.AlertHistory;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTagList;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasList;
+import io.github.maltenn.skyblockultimate.features.everyday.MuteList;
+import io.github.maltenn.skyblockultimate.features.everyday.MuteSounds;
+import io.github.maltenn.skyblockultimate.features.everyday.ChatWordList;
+import io.github.maltenn.skyblockultimate.features.everyday.ChatWords;
 import io.github.maltenn.skyblockultimate.features.everyday.NavList;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Radial;
 import io.github.maltenn.skyblockultimate.features.everyday.RadialList;
+import io.github.maltenn.skyblockultimate.features.everyday.ReminderList;
+import io.github.maltenn.skyblockultimate.features.everyday.Reminders;
 import io.github.maltenn.skyblockultimate.features.everyday.ScoreboardLines;
 import io.github.maltenn.skyblockultimate.features.everyday.ScoreboardList;
 import io.github.maltenn.skyblockultimate.features.everyday.TodoList;
 import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
+import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -32,7 +41,10 @@ final class PlayerLists {
             Todos.TASKS.id().value(), TodoList::new,
             WarpAlias.CUSTOM.id().value(), settings -> new AliasList(settings, KeyShare::risk, AliasHost::declared),
             QuickNav.BUTTONS.id().value(), NavList::new,
+            MuteSounds.RULES.id().value(), MuteList::new,
+            Reminders.LIST.id().value(), ReminderList::new,
             Radial.SLICES.id().value(), RadialList::new,
+            ChatWords.WORDS.id().value(), ChatWordList::new,
             PlayerTags.ENTRIES.id().value(), PlayerTagList::new);
 
     private PlayerLists() {}
@@ -44,6 +56,17 @@ final class PlayerLists {
                     kernel.services().get(SidebarLines.class), kernel.services().get(DisplayMasks.class)));
         }
         return Optional.ofNullable(LISTS.get(setting)).map(list -> list.apply(kernel.settings()));
+    }
+
+    /** What the mod said this session. */
+    static EditList recent(SkyblockUltimateClient mod) {
+        var catalog = new SettingsCatalog(mod.kernel().modules(), (key, fallback) -> {
+            String full = "skyblockultimate." + key;
+            String text = Words.of(full);
+            return text.equals(full) ? fallback : text;
+        });
+        return new AlertHistory(mod.services().alerts().log(), catalog, mod.kernel().settings(),
+                () -> mod.kernel().features().refresh(), System::currentTimeMillis);
     }
 
     /** Opens the editor for {@code edit}. False for any other input. */

@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.features.mining;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -29,7 +28,7 @@ class ChestRewardTest {
         feed("    ⸕ Rough Amber Gemstone x24");
         feed("    Mithril Powder x153");
         var reward = feed("▬".repeat(64)).orElseThrow();
-        assertEquals(List.of("FTX 3070 x1", "Pickonimbus 2000 x1", "Goblin Egg x1", "Rough Amber Gemstone x24"),
+        assertEquals(Map.of("FTX 3070", 1L, "Pickonimbus 2000", 1L, "Goblin Egg", 1L, "Rough Amber Gemstone", 24L),
                 reward.items());
         assertEquals(Map.of("mithril", 153L), reward.powder());
     }
@@ -43,7 +42,7 @@ class ChestRewardTest {
         var reward = feed("------------").orElseThrow();
         assertFalse(reward.loot());
         assertEquals(Map.of("gemstone", 1234L, "mithril", 36L), reward.powder());
-        assertEquals(List.of("Fine Ruby x3"), reward.items());
+        assertEquals(Map.of("Fine Ruby", 3L), reward.items());
         assertTrue(reader.expire(9000).isEmpty());
     }
 

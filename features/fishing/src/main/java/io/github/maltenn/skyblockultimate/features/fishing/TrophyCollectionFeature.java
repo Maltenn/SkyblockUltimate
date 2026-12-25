@@ -19,8 +19,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
@@ -55,6 +55,7 @@ public final class TrophyCollectionFeature implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     /** The one notice for a catch: a fish or tier never caught before, and every Diamond. */
     public static final Setting<Boolean> CATCH_ALERT = Setting.toggle(PREFIX + "catch_alert", true);
+    public static final Setting<Boolean> GOLD_ALERT = Setting.toggle(PREFIX + "gold_alert", false).onlyIf(CATCH_ALERT);
     public static final Setting<Boolean> RANK_ALERT = Setting.toggle(PREFIX + "rank_alert", true);
     public static final Setting<Boolean> KEEP_BAIT = Setting.toggle(PREFIX + "keep_bait", true);
     public static final Setting<Boolean> SLOT_MARKS = Setting.toggle(PREFIX + "slot_marks", true);
@@ -63,7 +64,8 @@ public final class TrophyCollectionFeature implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 6);
     public static final Setting<Long> SELL_MARGIN = Setting.wholeNumber(PREFIX + "sell_margin", 20, 0, 500);
     public static final Setting<Long> STALE_HINT_DAYS = Setting.wholeNumber(PREFIX + "stale_hint_days", 7, 1, 60);
-    public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact");
+    public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact", "silver");
+    public static final Setting<Boolean> ODGER = Setting.toggle(PREFIX + "odger", true);
 
     static final ValueKey<Long> CELLS = ValueKey.of("trophy.cells", Long.class);
     static final ValueKey<Long> FISH_FOUND = ValueKey.of("trophy.fish_found", Long.class);
@@ -171,6 +173,7 @@ public final class TrophyCollectionFeature implements Feature {
         hudEnabled = context.own(values.publish(HUD_ENABLED));
 
         settings.get(CATCH_ALERT);
+        settings.get(GOLD_ALERT);
         settings.get(RANK_ALERT);
         settings.get(CATCH_LINE);
         settings.get(SLOT_MARKS);
@@ -200,9 +203,11 @@ public final class TrophyCollectionFeature implements Feature {
                         ? inventory.mark(item) : Optional.empty()));
         context.own(context.service(MenuPanels.class).add(owner, contents ->
                 settings.get(MENU_PANEL) && contents.menu().isPresent() && menus.relevant(contents.menu().get())
-                        ? TrophyMenus.panel(book, held, readThisOpen, settings.get(ROWS).intValue(), comparison)
+                        ? TrophyMenus.panel(book, held, settings.get(ROWS).intValue(), comparison)
                         : Element.EMPTY));
         context.own(context.service(Hud.class).add(widget()));
+        var odger = new OdgerMark(context, values, clock);
+        context.scheduler().every(20, () -> odger.update(settings.get(ODGER), held == null ? 0 : held.fillet()));
         context.scheduler().every(1200, this::freshness);
         // Generic session resets have no event.
         context.scheduler().every(20, () -> sessionNew.set(Math.round(tracker.session("new_cells"))));
@@ -263,10 +268,10 @@ public final class TrophyCollectionFeature implements Feature {
         long count = match.group("count") == null ? 1 : Math.max(1, Long.parseLong(match.group("count")));
         long after = book.count(key, tier) + pending.merge(tier.counter(key), count, Long::sum);
         boolean fresh = after == count;
-        String mode = settings.get(CATCH_LINE);
-        if (mode.equals("off")) return Decision.KEEP;
-        if (mode.equals("compact") && !fresh && tier == TrophyTier.BRONZE) return Decision.HIDE;
-        return Decision.replace(line + " (#" + after + (fresh ? " · new)" : " · duplicate)"));
+        Fish kind = fish.get();
+        return TrophyLine.decide(settings.get(CATCH_LINE), line, tier, after, fresh,
+                TrophyLine.tiers(kind.name(), t -> book.count(key, t), tier, after)
+                        + "\nFillet: " + kind.fillet().get(tier.ordinal()) + " Magmafish\n" + kind.how());
     }
 
     private void caught(TextMatch match) {
@@ -298,7 +303,7 @@ public final class TrophyCollectionFeature implements Feature {
         if (!result.newTier()) {
             triggers.fire(Id.of("trophy.duplicate"), Map.of("fish", fish.name(), "tier", tier.name(),
                     "count", result.countAfter()));
-            if (tier == TrophyTier.DIAMOND) announce(fish, tier, false);
+            if (tier == TrophyTier.DIAMOND || tier == TrophyTier.GOLD && settings.get(GOLD_ALERT)) announce(fish, tier, false);
             return;
         }
         triggers.fire(Id.of("trophy.new_tier"), Map.of("fish", fish.name(), "tier", tier.name(),
@@ -469,7 +474,7 @@ public final class TrophyCollectionFeature implements Feature {
                 progress = v.get(ODGER_PROGRESS).orElse(progress);
             }
             rows.add(Ui.row(TrophyMenus.title(next) + " rank", progress + "/" + goal + " fish"));
-            rows.add(Ui.meter((float) progress / goal, Tone.INFO));
+            rows.add(Ui.meter((float) progress / goal));
             String masks = v.get(TIER_MASKS).orElse("");
             Rank target = Rank.valueOf(next.toUpperCase(Locale.ROOT));
             for (String name : v.get(NEXT_MISSING).orElse("").split(" · ")) {
@@ -483,7 +488,7 @@ public final class TrophyCollectionFeature implements Feature {
         long duplicates = v.get(DUPLICATES_HELD).orElse(0L);
         long keep = v.get(KEEP_HELD).orElse(0L);
         if (duplicates > 0 || keep > 0) {
-            rows.add(Ui.row("Odger", duplicates + " to fillet" + (keep > 0 ? " · keep " + keep : ""), Tone.INFO));
+            rows.add(Ui.row("Odger", duplicates + " to fillet" + (keep > 0 ? " · " + keep + " to keep" : "")));
         }
         if (!v.get(SYNCED).orElse(false) || v.get(STALE).orElse(false)) {
             rows.add(Ui.hint("Open Odger's Trophy Fish to sync"));

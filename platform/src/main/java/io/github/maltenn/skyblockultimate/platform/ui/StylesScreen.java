@@ -72,9 +72,12 @@ public final class StylesScreen extends SheetScreen {
     private int deletedAt;
     private TextEditState naming;
     private double openedAt = Double.NaN;
+    /** Opened from the setup, so there is a page to go back to. */
+    private final boolean step;
 
     public StylesScreen(HudHost host, net.minecraft.client.gui.screens.Screen parent) {
         super(host, "Styles", parent);
+        this.step = parent instanceof WelcomeScreen;
         this.stage = new TourStage(host);
         refresh();
         selected = unsaved ? 0 : Styles.savedAs(settings).map(shown::indexOf).orElse(0);
@@ -317,8 +320,9 @@ public final class StylesScreen extends SheetScreen {
         Painter out = there < 1 ? fade.wrap(base, there) : base;
         Surfaces.sheet(out, theme, s.x(), s.y(), s.width(), s.height(), 0, solid(theme), true);
         out.grain(s.x(), s.y(), s.width(), s.height(), 0, theme.number(ThemeTokens.GRAIN_SURFACE, 0) / 1000f);
-        out.text("Styles", s.x() + PAD, s.y() + PAD - 1, TextStyle.TITLE, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
-        button(out, theme, "Paste a code", "paste", new Rect(s.right() - PAD - 92, s.y() + PAD - 4, 92, 18), false, this::paste);
+        out.text("Styles", s.x() + PAD, s.y() + PAD - 1, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        button(out, theme, "Paste a code", "paste", new Rect(s.right() - 30 - 92, s.y() + PAD - 4, 92, 18), false, this::paste);
+        cross(out, theme, new Rect(s.right() - 26, s.y() + PAD - 5, 20, 20));
 
         float foot = s.bottom() - PAD - 20;
         Rect grid = new Rect(s.x() + PAD, s.y() + PAD + 20, s.width() - 2 * PAD, foot - 20 - (s.y() + PAD + 20));
@@ -330,6 +334,15 @@ public final class StylesScreen extends SheetScreen {
         Map<String, JsonElement> values = entry(tried) == null || naming != null ? Map.of()
                 : style(tried).map(Style::values).orElse(Map.of());
         present(values);
+    }
+
+    /** As tall as the styles need, up to the full sheet. */
+    @Override
+    Rect sheetRect() {
+        Rect full = super.sheetRect();
+        int rows = Math.ceilDiv(Math.max(1, count()), ACROSS);
+        float h = Math.min(full.height(), 2 * PAD + 60 + rows * (TILE_H + GAP) - GAP);
+        return new Rect(full.x(), Math.round((height - h) / 2), full.width(), h);
     }
 
     /** The tiles, three across; returns the one under the pointer, or -1. */
@@ -434,9 +447,11 @@ public final class StylesScreen extends SheetScreen {
         }
     }
 
-    /** Back at the left; at the right what the selected style allows, the main thing last. */
+    /** Back at the left when the setup led here; at the right what the selected style allows, the main thing last. */
     private void footer(Painter out, Theme theme, float x, float y, float w) {
-        button(out, theme, "Back", "back", new Rect(x, y, 46, 20), false, this::onClose);
+        if (step) {
+            button(out, theme, "Back", "back", new Rect(x, y, 46, 20), false, this::onClose);
+        }
         float right = x + w;
         Entry entry = entry(selected);
         if (entry == null) {

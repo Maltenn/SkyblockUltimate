@@ -325,7 +325,7 @@ class TimersTest {
             }
         });
         assertTrue(open.toString().contains("No event is called"));
-        assertTrue(open.toString().contains("double-click reset"));
+        assertTrue(open.toString().contains("double-click: reset"));
     }
 
     private String type(String text) {
@@ -418,5 +418,62 @@ class TimersTest {
         connect();
         assertEquals("idle", value("a_state"));
         assertEquals(0L, value("a_runs"));
+    }
+
+    @Test
+    void lapsOfAStopwatch() {
+        assertEquals("No stopwatch is running. Start one: /sbu timer start", type("lap"));
+        type("start a");
+        advance(10);
+        assertEquals("", type("lap"));
+        assertEquals("Lap 1  0:10.0", lines.getLast());
+        assertEquals("", type("lap"), "a lap takes time");
+        advance(8);
+        type("lap a");
+        assertEquals("Lap 2  0:08.0  −0:02.0", lines.getLast());
+        assertEquals(Map.of("slot", "a", "name", "Timer A", "source", "command", "lap", 2L, "tenths", 80L,
+                "total_tenths", 180L, "best", true), fields.getLast());
+        settings.set(A_LAP_ON, "timers.zero");
+        type("start b 1s");
+        advance(5);
+        game.ticks(2);
+        assertEquals("trigger", fields.getLast().get("source"));
+        assertEquals(3L, fields.getLast().get("lap"));
+        advance(1);
+        assertEquals("", type("finish a"));
+        String told = game.alerts().stream().filter(l -> l.contains("laps")).findFirst().orElseThrow();
+        assertEquals("chat [SBU] Timer A 0:24.0 · 4 laps · fastest 0:01.0 · average 0:06.0", told);
+        assertTrue(type("lap b").contains("counts down"));
+        type("start a");
+        advance(3);
+        type("finish a");
+        assertEquals(1, game.alerts().stream().filter(l -> l.contains("laps")).count(), "the next run starts without laps");
+    }
+
+    @Test
+    void twoTimersThatLapEachOtherStopThere() {
+        settings.set(A_LAP_ON, "timers.lap");
+        settings.set(B_LAP_ON, "timers.lap");
+        settings.set(B_MODE, "stopwatch");
+        type("start a");
+        type("start b");
+        advance(5);
+        type("lap a");
+        for (int i = 0; i < 20; i++) {
+            advance(1);
+            game.ticks(2);
+        }
+        assertEquals(List.of("a", "b"), fields.stream().filter(f -> f.containsKey("total_tenths")).map(f -> f.get("slot")).toList());
+    }
+
+    @Test
+    void lapsSurviveAWarp() {
+        type("start a");
+        advance(10);
+        type("lap");
+        connect();
+        advance(5);
+        type("lap");
+        assertEquals("Lap 2  0:05.0  −0:05.0", lines.getLast());
     }
 }

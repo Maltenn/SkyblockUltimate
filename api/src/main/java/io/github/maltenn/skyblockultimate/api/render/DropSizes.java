@@ -12,8 +12,8 @@ import java.util.Map;
  */
 @Experimental
 public interface DropSizes {
-    int MIN = 50;
-    int MAX = 300;
+    int MIN = 25;
+    int MAX = 1600;
 
     /** The newest open handle wins per rarity. */
     Handle show(Map<Rarity, Integer> percents);

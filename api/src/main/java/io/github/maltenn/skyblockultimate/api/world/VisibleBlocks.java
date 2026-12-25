@@ -15,6 +15,13 @@ public interface VisibleBlocks {
     default Optional<EtherwarpHit> etherwarp(int range) { return Optional.empty(); }
 
     /**
+     * The corner of the block the player would stand on after a short teleport of {@code range} blocks (clamped to
+     * 1..24) the way they look now. Empty when it would end in the air, when nothing would happen, or when unknown.
+     */
+    @Experimental
+    default Optional<Vec3> landing(int range) { return Optional.empty(); }
+
+    /**
      * Parts of this block's faces the crosshair can reach past a dying mob.
      * Empty if no dying mob covers an otherwise visible part, the block is unloaded
      * or outside block reach, or there is no player or service.
@@ -46,6 +53,15 @@ public interface VisibleBlocks {
      */
     @Experimental
     default Optional<FacePlane> facePlane(int max) { return Optional.empty(); }
+
+    /**
+     * The aimed block and the ones of the same id connected to it by their sides, at most max (clamped to 1..256). Cells are
+     * the blocks themselves, the aimed one first. Only blocks with a clear line from the eyes to one of their sides
+     * are reported and lead on. Partial means max was reached, covered that the search was cut short. It never
+     * says that something is hidden. Empty on a miss or without a player or service.
+     */
+    @Experimental
+    default Optional<FacePlane> cluster(int max) { return Optional.empty(); }
 
     /**
      * The level line the Builder's Ruler works on. Standing: free cells from the one in front of the
@@ -84,6 +100,15 @@ public interface VisibleBlocks {
      * fluids. Empty when nothing is in the way or without a player or service. */
     @Experimental
     default Optional<PathHit> pathHit(List<Vec3> points) { return Optional.empty(); }
+
+    /**
+     * Whether no block stands between a player whose feet are at {@code feet} and this point. False when it
+     * cannot be told. A place that comes from a mob or an NPC is only kept once this holds.
+     */
+    @Experimental
+    default boolean clearTo(Vec3 feet, Vec3 point) {
+        return available() && pathHit(List.of(feet.add(0, 1.62, 0), point)).isEmpty();
+    }
 
     default boolean available() { return false; }
 }

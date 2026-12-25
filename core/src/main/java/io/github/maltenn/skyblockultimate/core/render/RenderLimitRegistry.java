@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -56,12 +57,17 @@ public final class RenderLimitRegistry implements RenderLimits {
 
     public WhipDust whipDust() { return whipDust; }
 
-    private int dragonTints;
+    private final List<Integer> frostRules = new ArrayList<>();
+    private int frost = 100;
+    private boolean frostAvailable;
 
     @Override
-    public Subscription hideDragonTint() {
-        thread.check("RenderLimits.hideDragonTint");
-        dragonTints++;
+    public Subscription fadeFrost(int opacity) {
+        thread.check("RenderLimits.fadeFrost");
+        if (opacity < 0 || opacity > 100) throw new IllegalArgumentException("Frost must be 0 to 100: " + opacity);
+        Integer rule = opacity;
+        frostRules.add(rule);
+        frost = Collections.min(frostRules);
         return new Subscription() {
             private boolean closed;
 
@@ -69,7 +75,72 @@ public final class RenderLimitRegistry implements RenderLimits {
             public void close() {
                 if (closed) return;
                 closed = true;
-                dragonTints--;
+                frostRules.remove(rule);
+                frost = frostRules.isEmpty() ? 100 : Collections.min(frostRules);
+            }
+        };
+    }
+
+    /** Percent of the frost on the screen to keep. */
+    public int frost() { return frost; }
+
+    @Override
+    public boolean frostAvailable() { return frostAvailable; }
+
+    public void reportFrost(boolean available) { frostAvailable = available; }
+
+    private final List<ClearView> viewRules = new ArrayList<>();
+    private ClearView view;
+
+    @Override
+    public Subscription clearView(ClearView rule) {
+        thread.check("RenderLimits.clearView");
+        viewRules.add(Objects.requireNonNull(rule));
+        rebuildView();
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                viewRules.remove(rule);
+                rebuildView();
+            }
+        };
+    }
+
+    private void rebuildView() {
+        var particles = new HashSet<String>();
+        double radius = 0;
+        for (var rule : viewRules) {
+            particles.addAll(rule.particles());
+            radius = Math.max(radius, rule.radius());
+        }
+        view = particles.isEmpty() ? null : new ClearView(particles, radius);
+    }
+
+    /** The rules of all features together, or null without one. */
+    public ClearView clearView() { return view; }
+
+    private int dragonTints;
+
+    @Override
+    public Subscription hideDragonTint() {
+        thread.check("RenderLimits.hideDragonTint");
+        dragonTints++;
+        return once(() -> dragonTints--);
+    }
+
+    private static Subscription once(Runnable end) {
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                end.run();
             }
         };
     }
@@ -99,6 +170,107 @@ public final class RenderLimitRegistry implements RenderLimits {
 
     /** Every open rule. An entity is hidden when any of them matches. */
     public List<Unridden> unridden() { return unridden; }
+
+    private final List<VeilEntry> veilEntries = new ArrayList<>();
+    private List<Veil> veils = List.of();
+    private boolean veilAvailable;
+
+    private final class VeilEntry implements VeilHandle {
+        private Veil veil = Veil.NONE;
+
+        @Override
+        public void set(Veil next) {
+            thread.check("RenderLimits.veil");
+            if (veil.equals(Objects.requireNonNull(next)) || !veilEntries.contains(this)) return;
+            veil = next;
+            rebuildVeils();
+        }
+
+        @Override
+        public void close() {
+            if (veilEntries.remove(this)) rebuildVeils();
+        }
+    }
+
+    @Override
+    public VeilHandle veil() {
+        thread.check("RenderLimits.veil");
+        var entry = new VeilEntry();
+        veilEntries.add(entry);
+        return entry;
+    }
+
+    private void rebuildVeils() {
+        veils = veilEntries.stream().map(entry -> entry.veil).filter(Veil::active).toList();
+    }
+
+    /** Every veil with something in it. A new list whenever one changed. */
+    public List<Veil> veils() { return veils; }
+
+    @Override
+    public boolean veilAvailable() { return veilAvailable; }
+
+    private final List<Integer> airRules = new ArrayList<>();
+    private int clearAir;
+    private boolean clearAirAvailable;
+
+    @Override
+    public Subscription clearAir(int blocks) {
+        thread.check("RenderLimits.clearAir");
+        if (blocks <= 0) throw new IllegalArgumentException("Distance must be positive");
+        airRules.add(blocks);
+        clearAir = Math.max(clearAir, blocks);
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                airRules.remove((Integer) blocks);
+                clearAir = airRules.stream().mapToInt(Integer::intValue).max().orElse(0);
+            }
+        };
+    }
+
+    /** Blocks the air stays clear for, 0 without a rule. */
+    public int clearAir() { return clearAir; }
+
+    @Override
+    public boolean clearAirAvailable() { return clearAirAvailable; }
+
+    public void reportView(boolean veil, boolean air) {
+        thread.check("RenderLimits.reportView");
+        veilAvailable = veil;
+        clearAirAvailable = air;
+    }
+
+    private final Set<Object> entityFire = new HashSet<>();
+    private final Set<Object> ownName = new HashSet<>();
+
+    @Override
+    public Subscription hideEntityFire() {
+        thread.check("RenderLimits.hideEntityFire");
+        return hold(entityFire);
+    }
+
+    @Override
+    public Subscription showOwnName() {
+        thread.check("RenderLimits.showOwnName");
+        return hold(ownName);
+    }
+
+    private static Subscription hold(Set<Object> holders) {
+        Object holder = new Object();
+        holders.add(holder);
+        return () -> holders.remove(holder);
+    }
+
+    /** True while a feature hides the flames on entities. */
+    public boolean hidesEntityFire() { return !entityFire.isEmpty(); }
+
+    /** True while a feature shows the player's own name. */
+    public boolean showsOwnName() { return !ownName.isEmpty(); }
 
     private final Set<Object> unseen = new HashSet<>();
     private boolean unseenAvailable;
@@ -370,7 +542,8 @@ public final class RenderLimitRegistry implements RenderLimits {
                 merge(a.treeDebris(), b.treeDebris()), merge(a.props(), b.props()), merge(a.endScene(), b.endScene()),
                 merge(a.armor(), b.armor()), merge(a.nightVision(), b.nightVision()), merge(a.stale(), b.stale()),
                 new Sky(a.sky().hideClouds() || b.sky().hideClouds(),
-                        Math.min(a.sky().nightVisionPercent(), b.sky().nightVisionPercent())),
+                        Math.min(a.sky().nightVisionPercent(), b.sky().nightVisionPercent()),
+                        b.sky().color() >= 0 ? b.sky().color() : a.sky().color()),
                 merge(a.local(), b.local()));
     }
 
@@ -401,7 +574,7 @@ public final class RenderLimitRegistry implements RenderLimits {
         if (!b.active()) return a;
         return new Armor(a.others() || b.others(), a.self() || b.self(), a.head() || b.head(),
                 a.chest() || b.chest(), a.legs() || b.legs(), a.feet() || b.feet(),
-                a.heads() || b.heads(), a.keepPreviews() && b.keepPreviews());
+                a.heads() || b.heads(), a.keepPreviews() && b.keepPreviews(), Math.min(a.opacity(), b.opacity()));
     }
 
     private static <T> Set<T> union(Set<T> a, Set<T> b) {
@@ -528,7 +701,8 @@ public final class RenderLimitRegistry implements RenderLimits {
         sounds.addAll(b.sounds());
         double radius = a.radius() == 0 || b.radius() == 0
                 ? Math.max(a.radius(), b.radius()) : Math.min(a.radius(), b.radius());
-        return new FishingFocus(particles, radius, sounds, Math.max(a.soundGapMs(), b.soundGapMs()));
+        return new FishingFocus(particles, radius, sounds, Math.max(a.soundGapMs(), b.soundGapMs()),
+                a.hideOwnChum() || b.hideOwnChum());
     }
 
     /** The smaller limit, where 0 means none. */

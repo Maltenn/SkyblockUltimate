@@ -95,8 +95,9 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
     def weights = [r: 'medium', m: 'semibold']
     def sizes = [8, 9, 10, 12, 14, 18, 20]
     def oversamples = 1..8
+    // Beside it our own small font with the signs it lacks: ticks, arrows, stars (tools/fonts/symbols.py).
     def out = fontDefinitionsDir
-    inputs.property('fonts', "menu ${family} ${weights} ${sizes} ${oversamples}")
+    inputs.property('fonts', "menu symbols ${family} ${weights} ${sizes} ${oversamples}")
     outputs.dir(out)
     doLast {
         def dir = out.get().dir('assets/skyblockultimate/font').asFile
@@ -106,7 +107,8 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
         oversamples.each { scale ->
             new File(dir, "ui_menu_x${scale}.json").setText("""{
   "providers": [
-    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${weights.r}.ttf", "size": 9, "oversample": ${scale}, "shift": [0, 1]}
+    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${weights.r}.ttf", "size": 9, "oversample": ${scale}, "shift": [0, 1]},
+    {"type": "ttf", "file": "skyblockultimate:sbu/symbols.ttf", "size": 9, "oversample": ${scale}, "shift": [0, 1]}
   ]
 }
 """, 'UTF-8')
@@ -116,7 +118,8 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
                 oversamples.each { scale ->
                     new File(dir, "ui_${code}${size}_x${scale}.json").setText("""{
   "providers": [
-    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${file}.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]}
+    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${file}.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]},
+    {"type": "ttf", "file": "skyblockultimate:sbu/symbols.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]}
   ]
 }
 """, 'UTF-8')
@@ -147,6 +150,13 @@ fabricApi {
         enableGameTests = false
         enableClientGameTests = true
         eula = true
+    }
+}
+// `-PsbuCritique` opens the menus of the live recording (CritiquePanels).
+tasks.named('processGametestResources') {
+    from(rootProject.file('testkit/src/test/resources/recordings/live/2026-12-14-menus.jsonl.gz')) {
+        into 'critique'
+        rename { 'menus.jsonl.gz' }
     }
 }
 // The game test needs a display, so CI cannot run it, but it does compile it.
@@ -255,8 +265,10 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
         vmArg '-Dsbu.gametest.notes=true'
     }
     // `-PsbuTerrain`: only far terrain (docs/performance.md); with `-PsbuMods` also next to Sodium, Iris or Bobby.
+    // `-PsbuTerrain=cost`: instead of the pictures, what it costs at several distances (10 min).
     if (project.hasProperty('sbuTerrain')) {
         vmArg '-Dsbu.gametest.terrain=true'
+        vmArg "-Dsbu.gametest.terrain.part=${project.property('sbuTerrain')}"
     }
     // `-PsbuCrowd`: only crowds, with their cost per frame and tick (docs/performance.md).
     // `-PsbuCrowd=stands`, `=kinds` or `=pictures`: only the armor stands, only players, mobs and blocks,
@@ -268,6 +280,12 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuCrowd')) {
         vmArg '-Dsbu.gametest.crowd=true'
         vmArg "-Dsbu.gametest.crowd.part=${project.property('sbuCrowd')}"
+    }
+    // `-PsbuMarks`: what our marks in the world cost, and the mod's own frame and tick in an ordinary world
+    // (docs/own-cost.md). `=shapes`, `=pictures`, `=reads` or `=world`: only that part.
+    if (project.hasProperty('sbuMarks')) {
+        vmArg '-Dsbu.gametest.marks=true'
+        vmArg "-Dsbu.gametest.marks.part=${project.property('sbuMarks')}"
     }
     // `-PsbuMods=<folder>`: with other mods' jars loaded too, such as Sodium and Entity Culling.
     if (project.hasProperty('sbuMods')) {

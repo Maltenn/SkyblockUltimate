@@ -143,7 +143,7 @@ class RareRewardsTest {
     void partyIsOneQuietLine() {
         open();
         chat(PARTY_LINE);
-        assertEquals("Leebys: Recombobulator 3000 (Obsidian) · 6.1M", values.get(LINE).orElseThrow());
+        assertEquals("Leebys · Recombobulator 3000 · Obsidian · 6.1M", values.get(LINE).orElseThrow());
         assertTrue(game.alerts().isEmpty());
         assertTrue(values.get(SESSION).isEmpty());
         assertEquals(1, rewards.size());

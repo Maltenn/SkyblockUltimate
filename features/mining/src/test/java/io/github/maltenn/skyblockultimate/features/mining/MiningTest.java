@@ -88,12 +88,12 @@ class MiningTest {
         tab("Powders:\n Gemstone: 200");
         String first = plain(MiningHud.content(values));
         assertTrue(first.contains("Mole 47 12k left"), first);
-        assertFalse(first.contains("about"));
+        assertFalse(first.contains("~"));
         later(30);
         assertFalse(plain(MiningHud.content(values)).contains("Mole"));
         tab("Powders:\n Gemstone: 500");
         String measured = plain(MiningHud.content(values));
-        assertTrue(measured.contains("Mole 47 12k left, about"), measured);
+        assertTrue(measured.contains("Mole 47 12k left · ~"), measured);
         tab("Powders:\n Gemstone: 50");
         assertFalse(plain(MiningHud.content(values)).contains("Mole"));
         tab("Powders:\n Gemstone: 12,500");
@@ -115,7 +115,7 @@ class MiningTest {
         tab("Powders:\n Mithril: 27");
         Menu menu = open(HEART, icon(1, "Mining Speed", "Level 1/3"));
         assertTrue(harness.services().modCommands().run("perk Mining Speed").text().contains("Ready"));
-        assertTrue(plain(HotmCost.panel(menu, values, Map.of(), 1, false)).contains("Mining Speed 2 Ready"));
+        assertTrue(plain(HotmCost.panel(menu, values, Map.of())).contains("Mining Speed 2 Ready"));
         assertEquals("", line());
         harness.warp("mini12B", "crystal_hollows", "Apple", FIRST.substring(12));
         tab("Powders:\n Mithril: 40");
@@ -192,13 +192,17 @@ class MiningTest {
         assertEquals(Optional.of(2L), values.get(Hotm.DISABLED));
         var plans = values.get(Hotm.TREE).orElseThrow().perks().values().stream()
                 .collect(Collectors.toMap(HotmPerk::name, HotmCosts::plan));
-        String panel = plain(HotmCost.panel(menu, values, plans, 10, true));
+        String panel = plain(HotmCost.panel(menu, values, plans));
         var layout = new ElementLayout(new FixedWidthMeasurer());
         assertTrue(harness.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of()),
                 Themes.MODERN, layout).height() > 0);
-        assertTrue(panel.contains("Mithril Powder Have 1,500"), panel);
-        assertTrue(panel.contains("Mining Speed 1,234/1,359"), panel); // lore + 5 cubed
-        assertTrue(panel.contains("Mole 50/10,005"), panel);
+        assertTrue(panel.contains("Mithril Powder 1,500"), panel);
+        assertTrue(panel.contains("Mining Speed 1,234 Mithril") && panel.contains("Mole 50 Gemstone"), panel);
+        assertFalse(panel.contains("New Perk") || panel.contains("Pickobulus"), panel);
+        String speed = plain(HotmCost.hover(plans.get("Mining Speed"), HotmCost.balances(values), 10));
+        assertTrue(speed.contains("To max 1,359"), speed); // lore + 5 cubed
+        assertTrue(speed.contains("You can afford 2 levels"), speed);
+        assertTrue(plain(HotmCost.hover(plans.get("Mole"), Map.of(), 10)).contains("To max 10,005"));
         assertEquals(53, HotmCosts.plan(HotmPerk.read("Efficient Miner", List.of("Level 1/3"))).toMax()); // 17 + 36
     }
 
@@ -392,7 +396,7 @@ class MiningTest {
         sidebar("Cold: -80❄");
         assertEquals(Optional.of(105L), values.get(Cold.LEFT));
         later(5);
-        assertEquals("Cold 80/100 · freeze in ~1m 40s", plain(MiningHud.content(values)));
+        assertEquals("Cold 80/100 · freezes in ~1m 40s", plain(MiningHud.content(values)));
         sidebar("Cold: -60❄");
         assertTrue(values.get(Cold.LEFT).isEmpty());
         later(4);
@@ -653,6 +657,22 @@ class MiningTest {
     }
 
     @Test
+    void skyMallShortensTheLearnedCooldownForItsDayOnly() {
+        chat("New buff: -20% Pickaxe Ability cooldowns.");
+        chat("You used your Mining Speed Boost Pickaxe Ability!");
+        assertEquals(Optional.of(96L), values.get(PickaxeAbility.LEFT));
+        later(80);
+        chat("Mining Speed Boost is now available!");
+        chat("You used your Mining Speed Boost Pickaxe Ability!");
+        assertEquals(Optional.of(80L), values.get(PickaxeAbility.LEFT));
+        later(80);
+        chat("Mining Speed Boost is now available!");
+        chat("New buff: Gain +50\u2618 Mining Fortune.");
+        chat("You used your Mining Speed Boost Pickaxe Ability!");
+        assertEquals(Optional.of(100L), values.get(PickaxeAbility.LEFT));
+    }
+
+    @Test
     void abilityFromTheWidget() {
         tab("Pickaxe Ability:\n Pickobulus: 34s");
         assertEquals(Optional.of("Pickobulus"), values.get(PickaxeAbility.ABILITY));
@@ -697,5 +717,24 @@ class MiningTest {
         };
         assertEquals(Element.EMPTY, MiningHud.content(none));
         assertEquals(Element.EMPTY, Forge.content(none));
+    }
+
+    @Test
+    void theLastColdWarningOffersAnAscensionRopeFromTheSacks() {
+        var stock = values.publish(io.github.maltenn.skyblockultimate.api.item.SackStock.STOCK);
+        stock.set(new io.github.maltenn.skyblockultimate.api.item.SackStock(List.of(
+                new io.github.maltenn.skyblockultimate.api.item.SackStock.Entry("Ascension Rope",
+                        Optional.of("ASCENSION_ROPE"), 4, true, 0))));
+        sidebar("Cold: -76❄");
+        assertTrue(harness.services().helpOffers().next().isEmpty());
+        sidebar("Cold: -90❄");
+        assertTrue(harness.alerts().contains("button [SBU] Ascension Rope · 4 in sacks [Fetch 1]"),
+                harness.alerts().toString());
+        chat("The warmth of the campfire reduced your ❄ Cold to 0!");
+        assertTrue(harness.services().helpOffers().next().isEmpty());
+        harness.kernel().services().get(Settings.class).set(Cold.ROPE, false);
+        later(120);
+        sidebar("Cold: -91❄");
+        assertTrue(harness.services().helpOffers().next().isEmpty());
     }
 }

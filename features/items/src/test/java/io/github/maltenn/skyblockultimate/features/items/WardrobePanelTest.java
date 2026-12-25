@@ -11,7 +11,8 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 class WardrobePanelTest extends WardrobeSession {
     @Test void quietFilteredAndLimited() {
         var settings = game.kernel().settings();
-        assertEquals(Element.EMPTY, WardrobePanel.overview(new WardrobeBook(), ARMOR, 1, new SetBook(), settings, new HashMap<>()));
+        assertEquals(Element.EMPTY, WardrobePanel.overview(new WardrobeBook(), ARMOR, 1, new SetBook(), settings, new HashMap<>(),
+                Element.EMPTY, null));
         var first = page(1, 3, true);
         open(first);
         var panel = feature.panel(contents(first)).toString();
@@ -34,8 +35,8 @@ class WardrobePanelTest extends WardrobeSession {
         var selector = first.item(36).orElseThrow();
         var card = feature.hover(first, selector, false);
         assertEquals(card, feature.hover(first, first.item(27).orElseThrow(), false));
-        // Nothing here has a price: say so per piece, and no total.
-        assertTrue(card.toString().contains("text=no price"));
+        // Nothing here has a price: the pieces stand alone, without a total.
+        assertFalse(card.toString().contains("text=?"));
         assertFalse(card.toString().contains("Total"));
         assertFalse(card.toString().contains("Sea Creature Chance"));
         assertTrue(feature.hover(first, selector, true).toString().contains("Sea Creature Chance"));

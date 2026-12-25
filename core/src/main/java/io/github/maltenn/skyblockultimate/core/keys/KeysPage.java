@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
@@ -30,7 +31,7 @@ import java.util.function.Function;
  * the chosen one's combination, commands and conditions right. Everything valid is saved as it is
  * typed. Nothing here can send a command.
  */
-public final class KeysPage extends Component {
+public final class KeysPage extends Component implements CloseButton.Host {
     /** What only the game knows. */
     public interface Game {
         /** The key's binding in Controls as the player reads it, or blank. */
@@ -60,6 +61,7 @@ public final class KeysPage extends Component {
     private boolean loading;
     private String error = "";
     private List<Step> recorded;
+    private final CloseButton close = adopt(new CloseButton());
     private Rect sheet = Rect.EMPTY;
 
     public KeysPage(KeyBook book, Game game) {
@@ -81,6 +83,11 @@ public final class KeysPage extends Component {
         loading = false;
         add.setEnabled(lines.size() < KeyPlan.MAX_VARIANTS);
         relayout();
+    }
+
+    @Override
+    public CloseButton closeButton() {
+        return close;
     }
 
     public int chosen() {
@@ -255,6 +262,7 @@ public final class KeysPage extends Component {
         all.addAll(List.of(record, clear, command));
         for (Line line : lines) all.addAll(List.of(line.condition, line.command, line.up, line.remove));
         all.add(add);
+        all.add(close);
         return all;
     }
 
@@ -270,6 +278,7 @@ public final class KeysPage extends Component {
         Rect b = bounds();
         float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
         sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
+        close.place(sheet, sheet.y() + 14, ctx);
         float top = sheet.y() + 28, bottom = sheet.bottom() - PAD;
         float x = sheet.x() + PAD, right = sheet.right() - PAD;
         float listW = Math.min(LIST_W, Math.round(w * 0.3f));
@@ -428,14 +437,16 @@ public final class KeysPage extends Component {
             boolean two = b.height() >= 25;
             var strong = selected ? ThemeTokens.TEXT : does.isEmpty() ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT_SECONDARY;
             float x = b.x() + 7, width = b.width() - 12, y = b.y() + (two ? 3 : (b.height() - 9) / 2);
-            text(out, ctx, Integer.toString(n), x, y, 14, TextStyle.BODY, strong);
+            // As wide as the widest number, so "10" keeps its distance in every font.
+            float column = Math.round(ctx.measurer().width("10", TextStyle.BODY)) + 5;
+            text(out, ctx, Integer.toString(n), x, y, column, TextStyle.BODY, strong);
             // A short row has no second line, so the keys go to its right end.
             float keysW = two || keys.isEmpty() ? 0
-                    : Math.min((width - 14) / 2, ctx.measurer().width(keys, TextStyle.CAPTION) + 1);
-            text(out, ctx, does.isEmpty() ? "Empty" : does, x + 14, y, width - 14 - (keysW > 0 ? keysW + 4 : 0),
+                    : Math.min((width - column) / 2, ctx.measurer().width(keys, TextStyle.CAPTION) + 1);
+            text(out, ctx, does.isEmpty() ? "Empty" : does, x + column, y, width - column - (keysW > 0 ? keysW + 4 : 0),
                     TextStyle.BODY, strong);
             if (keysW > 0) text(out, ctx, keys, x + width - keysW, y + 1, keysW, TextStyle.CAPTION, ThemeTokens.ACCENT_TEXT);
-            if (two) text(out, ctx, keys, x + 14, b.y() + 14, width - 14, TextStyle.CAPTION, ThemeTokens.ACCENT_TEXT);
+            if (two) text(out, ctx, keys, x + column, b.y() + 14, width - column, TextStyle.CAPTION, ThemeTokens.ACCENT_TEXT);
         }
     }
 }

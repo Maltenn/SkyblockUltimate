@@ -72,7 +72,8 @@ class SpreadMapTest {
                 radius = r;
                 assertEquals(watched, ids);
                 boolean umber = ids.contains(U);
-                assertEquals(umber ? Set.of(U, "minecraft:brown_terracotta", "minecraft:smooth_red_sandstone")
+                assertEquals(umber ? Set.of(U, "minecraft:brown_terracotta", "minecraft:red_sandstone",
+                                "minecraft:smooth_red_sandstone")
                         : Set.of(T, "minecraft:cobblestone"), ids);
                 return IntStream.rangeClosed(1, 8)
                         .mapToObj(i -> new VisibleBlock(umber ? U : T, pos(i), 2, i)).toList();
@@ -209,7 +210,7 @@ class SpreadMapTest {
         assertEquals(5, shapes().size());
         assertEquals(3L, values.get(TARGET).orElseThrow());
         assertEquals(8L, values.get(BEST).orElseThrow());
-        assertTrue(values.get(CARD).orElseThrow().render().toString().contains("still measuring"));
+        assertTrue(values.get(CARD).orElseThrow().render().toString().contains("Measuring"));
         settings.set(HUD, false);
         assertTrue(values.get(CARD).isEmpty());
         settings.set(PICK, false);

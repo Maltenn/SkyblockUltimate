@@ -10,6 +10,7 @@ import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
+import io.github.maltenn.skyblockultimate.api.track.TrackPeriod;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -30,6 +31,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -47,6 +49,7 @@ public final class TrackerStore implements Trackers {
     /** Farming or fishing never settles: save after a minute of changes at the latest, so a crash costs no more. */
     static final int LONGEST_UNSAVED_TICKS = 1200;
     static final String UNKNOWN = "unknown";
+    static final String ACCOUNT = "account";
     private static final Pattern SAFE_NAME = Pattern.compile("[A-Za-z0-9_-]{1,64}");
     private static final Gson GSON = new Gson();
 
@@ -55,35 +58,87 @@ public final class TrackerStore implements Trackers {
     private final Path folder;
     private final Consumer<String> problems;
     private final Map<Id, Handle> handles = new LinkedHashMap<>();
-    private String profile = UNKNOWN;
+    private String profile;
     private String lastMain = UNKNOWN;
     private boolean alpha;
     private Map<String, Map<String, Double>> totals = new TreeMap<>();
     private JsonObject labels = new JsonObject();
     private final Map<Id, Session> sessions = new HashMap<>();
+    private final PeriodTotals periods;
     private final SaveSlot saves;
+    /** What belongs to the account, in a file of its own. Null in that store itself. */
+    private final TrackerStore account;
     private boolean dirty;
     private int quietTicks;
     private int dirtyTicks;
+    private boolean paused;
+    private final List<Runnable> pauseListeners = new ArrayList<>();
 
     /**
      * @param folder where the per-profile files go
      * @param io runs file writes, one at a time and in order
      */
     public TrackerStore(ClientThread thread, InstantSource clock, Path folder, Executor io, Consumer<String> problems) {
+        this(thread, clock, folder, io, problems, UNKNOWN, true);
+    }
+
+    private TrackerStore(ClientThread thread, InstantSource clock, Path folder, Executor io, Consumer<String> problems,
+            String profile, boolean accounts) {
+        this.profile = profile;
         this.thread = Objects.requireNonNull(thread);
         this.clock = Objects.requireNonNull(clock);
         this.folder = Objects.requireNonNull(folder);
         Objects.requireNonNull(io);
         this.problems = Objects.requireNonNull(problems);
+        periods = new PeriodTotals(clock);
         saves = new SaveSlot(io, e -> problems.accept("Trackers could not be saved: " + e));
         totals = load(profile);
+        account = accounts ? new TrackerStore(thread, clock, folder, io, problems, ACCOUNT, false) : null;
     }
 
     @Override
     public Tracker tracker(Id id) {
         Objects.requireNonNull(id);
         return handles.computeIfAbsent(id, Handle::new);
+    }
+
+    @Override
+    public Tracker account(Id id) {
+        return account.tracker(id);
+    }
+
+    @Override
+    public boolean paused() {
+        return paused;
+    }
+
+    @Override
+    public void setPaused(boolean pause) {
+        thread.check("TrackerStore.setPaused");
+        if (pause == paused) return;
+        // Time up to the pause counts, and the time in between belongs to nobody.
+        if (pause) handles.values().forEach(Handle::stopClock);
+        paused = pause;
+        for (Runnable listener : List.copyOf(pauseListeners)) {
+            try {
+                listener.run();
+            } catch (RuntimeException e) {
+                problems.accept("A tracker could not show the pause: " + e);
+            }
+        }
+    }
+
+    @Override
+    public Subscription onPause(Runnable listener) {
+        thread.check("TrackerStore.onPause");
+        Runnable own = Objects.requireNonNull(listener)::run;
+        pauseListeners.add(own);
+        return () -> pauseListeners.remove(own);
+    }
+
+    /** Whose {@link #account} trackers these are. Call it once, before features start. */
+    public void setAccount(UUID id) {
+        account.setProfile(Optional.of(ACCOUNT + "-" + id));
     }
 
     /** Whether a feature uses this tracker or it holds something. */
@@ -134,6 +189,7 @@ public final class TrackerStore implements Trackers {
      * to have the labels of before back.
      */
     public Runnable damageLabels() {
+        Runnable shared = account == null ? () -> {} : account.damageLabels();
         JsonObject sound = labels.deepCopy();
         for (var tracker : labels.entrySet()) {
             JsonObject group = tracker.getValue().getAsJsonObject();
@@ -141,7 +197,10 @@ public final class TrackerStore implements Trackers {
                 group.addProperty(key, "damaged");
             }
         }
-        return () -> labels = sound;
+        return () -> {
+            labels = sound;
+            shared.run();
+        };
     }
 
     /** The trackers with something counted this session. */
@@ -166,6 +225,7 @@ public final class TrackerStore implements Trackers {
 
     /** Call once per client tick. Starts a save when changes have settled. */
     public void tick() {
+        if (account != null) account.tick();
         if (dirty && (++dirtyTicks >= LONGEST_UNSAVED_TICKS | ++quietTicks >= SAVE_DELAY_TICKS)) {
             saves.later(fileOf(profile), snapshot());
         }
@@ -173,10 +233,14 @@ public final class TrackerStore implements Trackers {
 
     /** Saves pending changes now, on the calling thread. For shutdown and profile switches. */
     public void flush() {
-        if (dirty) {
-            saves.now(fileOf(profile), snapshot());
-        } else {
-            saves.flush();
+        try {
+            if (dirty) {
+                saves.now(fileOf(profile), snapshot());
+            } else {
+                saves.flush();
+            }
+        } finally {
+            if (account != null) account.flush();
         }
     }
 
@@ -188,11 +252,13 @@ public final class TrackerStore implements Trackers {
         root.addProperty("version", 1);
         root.add("totals", GSON.toJsonTree(totals));
         root.add("labels", labels);
+        root.add("periods", periods.save());
         return GSON.toJson(root).getBytes(UTF_8);
     }
 
     private Map<String, Map<String, Double>> load(String name) {
         labels = new JsonObject();
+        periods.clear();
         Map<String, Map<String, Double>> result = new TreeMap<>();
         Path file = fileOf(name);
         try {
@@ -208,6 +274,7 @@ public final class TrackerStore implements Trackers {
             if (root.has("labels") && root.get("labels").isJsonObject()) {
                 labels = root.getAsJsonObject("labels");
             }
+            periods.load(root.get("periods"));
             for (var tracker : all.entrySet()) {
                 if (!tracker.getValue().isJsonObject()) {
                     continue; // one damaged entry must not lose the ones after it
@@ -227,7 +294,7 @@ public final class TrackerStore implements Trackers {
         return result;
     }
 
-    private static double number(JsonElement value) {
+    static double number(JsonElement value) {
         try {
             return value.isJsonPrimitive() ? value.getAsDouble() : Double.NaN;
         } catch (NumberFormatException e) {
@@ -264,6 +331,8 @@ public final class TrackerStore implements Trackers {
     private final class Handle implements Tracker {
         private final Id id;
         private final List<Runnable> resets = new ArrayList<>();
+        /** Whether this one counts through {@link #count}, so that a pause also stops its clock. */
+        private boolean pausable;
 
         Handle(Id id) {
             this.id = id;
@@ -318,11 +387,35 @@ public final class TrackerStore implements Trackers {
             if (current != null) {
                 current.amounts.remove(counter);
             }
+            if (periods.remove(id.value(), counter)) {
+                dirty = true;
+                quietTicks = 0;
+            }
             if (total(counter) != total) {
                 totals.computeIfAbsent(id.value(), k -> new TreeMap<>()).put(counter, total);
                 dirty = true;
                 quietTicks = 0;
             }
+        }
+
+        @Override
+        public boolean count(String counter, double amount) {
+            pausable = true;
+            if (paused) return false;
+            add(counter, amount);
+            return true;
+        }
+
+        private void stopClock() {
+            Session session = sessions.get(id);
+            if (!pausable || session == null || session.lastActivity == null) return;
+            Duration since = activeTime().minus(session.active);
+            session.active = session.active.plus(since);
+            session.lastActivity = null;
+            if (since.isZero()) return;
+            periods.active(id.value(), since);
+            dirty = true;
+            quietTicks = 0;
         }
 
         @Override
@@ -334,13 +427,16 @@ public final class TrackerStore implements Trackers {
             }
             Session session = session();
             Instant now = clock.instant();
+            Duration active = Duration.ZERO;
             if (session.lastActivity != null) {
                 Duration gap = Duration.between(session.lastActivity, now);
                 if (!gap.isNegative() && gap.compareTo(IDLE_AFTER) <= 0) {
+                    active = gap;
                     session.active = session.active.plus(gap);
                 }
             }
-            session.lastActivity = now;
+            periods.add(id.value(), counter, amount, active);
+            if (!paused || !pausable) session.lastActivity = now;
             session.amounts.merge(counter, amount, Double::sum);
             totals.computeIfAbsent(id.value(), k -> new TreeMap<>()).merge(counter, amount, Double::sum);
             dirty = true;
@@ -384,6 +480,24 @@ public final class TrackerStore implements Trackers {
             Duration since = session.lastActivity == null ? Duration.ZERO
                     : Duration.between(session.lastActivity, clock.instant());
             return since.isNegative() || since.compareTo(IDLE_AFTER) > 0 ? session.active : session.active.plus(since);
+        }
+
+        @Override
+        public double amount(TrackPeriod period, String counter) {
+            return switch (period) {
+                case SESSION -> session(counter);
+                case TOTAL -> total(counter);
+                default -> periods.amount(period, id.value(), counter);
+            };
+        }
+
+        @Override
+        public Duration activeTime(TrackPeriod period) {
+            return switch (period) {
+                case SESSION -> activeTime();
+                case TOTAL -> Duration.ZERO;
+                default -> periods.active(period, id.value());
+            };
         }
 
         @Override

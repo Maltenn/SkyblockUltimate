@@ -98,7 +98,7 @@ class AuctionCompareTest {
             assertTrue(open(title, null, item("Low", "Buy it now: 800 coins"), item("Mid", "Buy it now: 1,000 coins"),
                     item("High", "Buy it now: 1,300 coins")).width() > 0);
             assertEquals("auctions_browser", menu.type()); // search titles too (domain audit 2026-12-21)
-            assertEquals("-20%", mark(17).orElseThrow().text().orElseThrow());
+            assertEquals("−20%", mark(17).orElseThrow().text().orElseThrow());
             assertTrue(mark(18).isEmpty());
             assertEquals("+30%", mark(19).orElseThrow().text().orElseThrow());
             assertEquals(1L, value("cheap", Long.class).orElseThrow());
@@ -201,7 +201,7 @@ class AuctionCompareTest {
         assertTrue(mark(17).orElseThrow().text().isEmpty());
         assertTrue(lines().stream().anyMatch(line -> line.contains("below usual price")));
         settings.set(AuctionBrowser.MAX_PRICE, 0L);
-        assertEquals("-50%", mark(17).orElseThrow().text().orElseThrow());
+        assertEquals("−50%", mark(17).orElseThrow().text().orElseThrow());
         settings.set(AuctionBrowser.PANEL, false);
         redraw();
         canvas = new TextCanvas(180, 80);
@@ -279,13 +279,13 @@ class AuctionCompareTest {
         assertTrue(panel().contains("Fair +2%") && panel().contains("Lowest BIN"), panel());
         assertTrue(lines().contains("Fair price: 2% above usual price"), lines().toString());
         open("BIN Auction View", null, item("Blade", "Buy it now: 800 coins"));
-        assertTrue(panel().contains("Cheap -20%"), panel());
+        assertTrue(panel().contains("Cheap −20%"), panel());
         open("BIN Auction View", null, item("Blade", "Buy it now: 500 coins"));
-        assertTrue(panel().contains("Steal -50%"), panel());
+        assertTrue(panel().contains("Steal −50%"), panel());
         var odd = ItemReader.read(ItemReader.parseJson("{\"id\":\"NOBODY_SELLS\"}"), "Odd",
                 List.of("Buy it now: 500 coins"), 1).orElseThrow();
         open("BIN Auction View", null, odd);
-        assertTrue(panel().contains("Unknown"), panel());
+        assertTrue(panel().contains("no market price") && !panel().contains("?") && !panel().contains("Unknown"), panel());
         assertEquals("unknown", value("view", String.class).orElseThrow());
         assertTrue(warnings.isEmpty() && game.alerts().isEmpty());
     }

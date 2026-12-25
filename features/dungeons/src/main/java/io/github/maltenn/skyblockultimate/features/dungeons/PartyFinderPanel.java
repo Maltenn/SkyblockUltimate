@@ -26,7 +26,7 @@ final class PartyFinderPanel {
         }
         if (!verdict.missing().isEmpty() && !party.members().isEmpty()) {
             rows.add(Ui.chip("Missing " + verdict.missing().stream()
-                    .map(cls -> cls.display).collect(Collectors.joining(" · ")), Tone.INFO));
+                    .map(cls -> cls.display).collect(Collectors.joining(" · ")), Tone.NEUTRAL));
         }
         var requirements = new StringJoiner(" · ");
         if (party.classMinimum() > 0) {
@@ -45,7 +45,10 @@ final class PartyFinderPanel {
         if (!gear.isEmpty()) rows.add(Ui.chip(gear, Tone.WARNING));
         if (!party.note().isBlank()) rows.add(Ui.line(party.note()));
         if (party.carry() && settings.get(PartyFinder.CARRIES)) rows.add(Ui.chip("Carry", Tone.WARNING));
-        if (party.nonPug() && settings.get(PartyFinder.NON_PUG)) rows.add(Ui.chip("Fixed group", Tone.INFO));
-        return Ui.card(Ui.header(party.leader(), Ui.value(party.floor())), rows);
+        if (party.nonPug() && settings.get(PartyFinder.NON_PUG)) rows.add(Ui.chip("Fixed group", Tone.NEUTRAL));
+        // The leader is one of the rows, so the title is the floor; a listing without its members keeps the name.
+        boolean listed = party.members().stream().anyMatch(member -> member.player().equalsIgnoreCase(party.leader()));
+        return Ui.card(listed ? Ui.header(party.floor(), Ui.value(party.members().size() + "/5"))
+                : Ui.header(party.leader(), Ui.value(party.floor())), rows);
     }
 }

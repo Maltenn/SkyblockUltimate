@@ -91,6 +91,8 @@ class ThreeWeirdosTest {
         assertEquals(9, shapes.size());
         SafeMarks.check(game, 0x55FF55, Tone.SUCCESS);
         SafeMarks.check(game, 0xFF5555, Tone.DANGER);
+        assertEquals(6, shapes.stream().filter(s -> s instanceof Shape.Outline o && !o.throughWalls()
+                || s instanceof Shape.Label l && !l.throughWalls()).count(), "walls hide the three people and their words");
         assertEquals(1, shapes.stream().filter(s -> s instanceof Shape.Outline o && o.filled()).count());
         assertEquals(2, shapes.stream().filter(s -> s instanceof Shape.Label l && l.text().equals("Not here")).count());
         assertTrue(DungeonRun.content(values).toString().contains("Weirdos"));

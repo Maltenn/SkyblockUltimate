@@ -52,7 +52,7 @@ class RodPartsFeatureTest {
     void slots() {
         var slots = game.services().slotOverlays();
         var settings = game.kernel().settings();
-        var expected = Optional.of(SlotDecoration.text("TSJ", TooltipLine.AQUA));
+        var expected = Optional.of(SlotDecoration.text("TSpJ", TooltipLine.AQUA));
         for (var surface : List.of(SlotSurface.INVENTORY, SlotSurface.HOTBAR)) {
             assertEquals(expected, slots.playerSlotDecoration(2, Optional.of(rod), surface));
         }

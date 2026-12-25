@@ -263,4 +263,43 @@ class DianaInfoTest {
         read("✿ New Beast 10/20❤");
         assertEquals("new_beast", values.get(KIND).orElseThrow());
     }
+
+    private SeenEntity cat(int id, double x) {
+        return new SeenEntity(id, SeenEntity.BODY, LynxMark.CAT, x, 64, 0, .6, .7);
+    }
+
+    private void angry(double x) {
+        game.kernel().events().post(new ParticleSent(LynxMark.PARTICLE, new Vec3(x, 65.2, 0), new Vec3(0, 0, 0), 1, false, now));
+    }
+
+    private void cats(double first, double second) {
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(cat(1, first), cat(2, second))));
+    }
+
+    @Test
+    void lynxThatCanBeHit() {
+        cats(4, 7);
+        assertTrue(shapes().isEmpty());
+        angry(4);
+        cats(4, 7);
+        angry(4.1);
+        assertEquals(4, assertInstanceOf(Shape.Outline.class, shapes().getFirst()).box().center().x(), .01);
+        now += 300;
+        angry(7);
+        cats(4, 7);
+        assertEquals(1, shapes().size());
+        assertEquals(7, ((Shape.Outline) shapes().getFirst()).box().center().x(), .01);
+        // Side by side the particle does not say which one.
+        now += 1100;
+        cats(5, 5.2);
+        assertTrue(shapes().isEmpty());
+        angry(5.1);
+        cats(5, 5.2);
+        assertTrue(shapes().isEmpty());
+        settings.set(LYNX, false);
+        angry(4);
+        cats(4, 7);
+        assertTrue(shapes().isEmpty());
+        settings.set(LYNX, true);
+    }
 }

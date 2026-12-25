@@ -22,14 +22,12 @@ record WormholeCard(boolean inside, long nearest, double outside, List<Long> oth
 
     private Element content(boolean details) {
         List<Element> rows = new ArrayList<>();
-        if (!inside) {
-            rows.add(Ui.row("Nearest", nearest + " m"));
-            if (outside > 0) rows.add(Ui.row("Bobber", outside + " m outside", Tone.WARNING));
-        }
+        if (!inside && outside > 0) rows.add(Ui.row("Bobber", outside + " m outside", Tone.WARNING));
         if (details) {
             for (long metres : others) rows.add(Ui.row("Other wormhole", metres + " m"));
             if (learned > 0) rows.add(Ui.hint(learned + (learned == 1 ? " spot" : " spots") + " seen here before"));
         }
-        return Ui.card(inside ? Ui.header("Wormhole", Ui.chip("In", Tone.SUCCESS)) : Ui.header("Wormhole"), rows);
+        return Ui.card(inside ? Ui.header("Wormhole", Ui.chip("Inside", Tone.SUCCESS))
+                : Ui.header("Wormhole", Ui.value(nearest + " m")), rows);
     }
 }

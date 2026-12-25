@@ -237,6 +237,30 @@ class AuctionsTest {
     }
 
     @Test
+    void endedAndExpiredAuctionsAreMarkedInTheirMenus() {
+        var sold = new io.github.maltenn.skyblockultimate.api.skyblock.MenuItem(13, "minecraft:iron_sword",
+                java.util.Optional.of("HYPERION"), 1, "Hyperion", List.of("Sold for: 5 coins", "Status: Sold!"));
+        var expired = new io.github.maltenn.skyblockultimate.api.skyblock.MenuItem(14, "minecraft:iron_sword",
+                java.util.Optional.of("HYPERION"), 1, "Hyperion", List.of("Status: Expired!"));
+        var outbid = new io.github.maltenn.skyblockultimate.api.skyblock.MenuItem(15, "minecraft:iron_sword",
+                java.util.Optional.of("HYPERION"), 1, "Hyperion", List.of("You have been outbid!"));
+        var running = new io.github.maltenn.skyblockultimate.api.skyblock.MenuItem(16, "minecraft:iron_sword",
+                java.util.Optional.of("HYPERION"), 1, "Hyperion", List.of("Ends in: 45s"));
+        var own = new io.github.maltenn.skyblockultimate.api.skyblock.Menu("manage_auctions", "Manage Auctions",
+                java.util.Optional.empty(), 54, List.of(sold, expired, outbid, running));
+        var bids = new io.github.maltenn.skyblockultimate.api.skyblock.Menu("your_bids", "Your Bids",
+                java.util.Optional.empty(), 54, List.of(sold, expired, outbid, running));
+        var other = new io.github.maltenn.skyblockultimate.api.skyblock.Menu("auction_view", "Auction View",
+                java.util.Optional.empty(), 54, List.of(sold));
+        assertEquals(0x6050FA7B, Auctions.mark(sold, own).orElseThrow().highlight().getAsInt());
+        assertEquals(0x60F7768E, Auctions.mark(expired, own).orElseThrow().highlight().getAsInt());
+        assertTrue(Auctions.mark(outbid, own).isEmpty());
+        assertTrue(Auctions.mark(running, own).isEmpty());
+        assertEquals(0x60FF9E64, Auctions.mark(outbid, bids).orElseThrow().highlight().getAsInt());
+        assertTrue(Auctions.mark(sold, other).isEmpty());
+    }
+
+    @Test
     void ownListingThatRunsOutIsToldOnceAlsoAfterAWarp() {
         chat(FIRST);
         manage("Manage Auctions",
@@ -292,7 +316,7 @@ class AuctionsTest {
         chat(FIRST);
         menu("Your Bids", "Top bid: 1,000,000 coins", "Bidder: You", "Ends in: 1d 3h");
         advance(27 * 3600 - 60);
-        assertEquals(List.of("title Hyperion · you lead · ends within 1h 01m"), game.alerts());
+        assertEquals(List.of("title Hyperion · your bid leads, ends within 1h 1m"), game.alerts());
         assertEquals(1L, value("leading"));
         advance(1800);
         assertEquals(1L, value("leading"), "it may still run");
@@ -300,7 +324,7 @@ class AuctionsTest {
         assertEquals(1L, value("leading"));
         menu("Your Bids", "Top bid: 1,000,000 coins", "Bidder: You", "Ends in: 5m 0s");
         advance(250);
-        assertEquals("title Hyperion · you lead · 50s left", game.alerts().getLast());
+        assertEquals("title Hyperion · your bid leads, ends in 50s", game.alerts().getLast());
         advance(50);
         assertEquals(0L, value("leading"));
     }

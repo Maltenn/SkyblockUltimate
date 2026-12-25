@@ -77,6 +77,7 @@ class ChatCompactTest {
 
     @Test
     void stashRequiresTheEntireBlockAndNeverClaimsQuotes() {
+        settings.set(ChatCompact.STASH, false);
         assertTrue(fold("", ITEMS, TYPES, PICKUP, "").isEmpty());
         settings.set(ChatCompact.STASH, true);
         assertTrue(fold("Alex: " + ITEMS, TYPES, PICKUP, "").isEmpty());
@@ -104,7 +105,7 @@ class ChatCompactTest {
         assertEquals(List.of("Stash · 1 material · 1 type · Pick up"),
                 fold(" ", " You have 1 material stashed away!", "(This totals 1 type of material stashed!)",
                         ">>> CLICK HERE to pick it up! <<<", ""));
-        assertTrue(fold("", ITEMS.replace("1,000", "109"), TYPES, PICKUP, "").getFirst().contains("(-891)"));
+        assertTrue(fold("", ITEMS.replace("1,000", "109"), TYPES, PICKUP, "").getFirst().contains("(−891)"));
     }
 
     @Test

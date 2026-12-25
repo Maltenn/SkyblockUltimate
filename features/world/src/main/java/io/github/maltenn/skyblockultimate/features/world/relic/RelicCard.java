@@ -22,9 +22,9 @@ record RelicCard(int found, int total, int unknown, Long nearest) {
 
     private Element render() {
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Found", found + "/" + total, Tone.ACCENT));
+        rows.add(Ui.row("Found", found + "/" + total));
         rows.add(Ui.meter((float) found / total, Tone.ACCENT));
-        if (nearest != null) rows.add(Ui.row("Next", nearest + " m", Tone.ACCENT));
+        if (nearest != null) rows.add(Ui.row("Next", nearest + " m"));
         if (unknown > 0) rows.add(Ui.hint(unknown + " found, place unknown: click them again"));
         return Ui.card("Relics", rows.toArray(Element[]::new));
     }

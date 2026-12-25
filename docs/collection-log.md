@@ -16,6 +16,9 @@ shows a banner for each new slot. A drop that fits no slot is still kept, under 
   and kill count of the first one, the last kill count, the drop rate and how lucky it was
   ("1 in 500 · dry ×3.1"). Arrow keys move between sources (up, down) and tabs (left, right);
   typing searches; Backspace and Esc edit or clear the search; Esc again closes.
+- Click a slot to pin it, up to five (the oldest goes first). The card **Pinned drops** then shows the ones
+  you can get where you are (the right island, slayer or floor): how many kills since the last one, the drop
+  rate and how likely it was to drop by now. Without a pin there is no card. Pins are kept per profile.
 - The banner (HUD widget **Collection log banner**, top centre) names the item, its source and
   `filled/size`, the whole log's count, the kill count it came at and the rate. Several queue.
 - `/sbu log kc <boss> <kills>` sets a kill count, for kills from before the mod was installed
@@ -43,6 +46,7 @@ their checked patterns, so every drop pattern stays in one place (rule 14):
 | Trigger | Feature | Drops |
 | --- | --- | --- |
 | `drop.rare` | everyday.chat_alerts | Every RARE, VERY RARE, CRAZY RARE, INSANE, PRAY TO RNGESUS and PET DROP line |
+| `cakes.soul_found` | everyday.cake_counter | A Cake Soul from a slice of cake |
 | `slayer.drop` | combat.slayer_profit | Slayer boss drops |
 | `fishing.treasure_catch`, `fishing.area_drop` | fishing | Treasure and area drops |
 | `garden.pest_drop`, `garden.fever_drop`, `garden.visitor_rare_reward` | garden | Pest, Crop Fever and visitor drops |
@@ -60,7 +64,12 @@ as that chest's loot. The floor is the Croesus run page that was open before the
 InstanceChestAPI.kt.
 
 **Unnamed books.** `RARE DROP! Enchanted Book` names no enchant. The book that arrives within 3 s
-says which (its price key, such as `SMITE;6`); without one the drop is kept as a discovery.
+says which. [Rare drops](everyday.md#full-names) reads its enchantment within a second and names the
+drop; without a book the drop is kept as a discovery.
+The log keeps the drop tables' id (`SMITE;6`); the game's `ENCHANTMENT_SMITE_6` fills the same slot.
+
+**High Class Archfiend Helmet.** A drop it doubled fills the slot twice, a drop it deleted not at all.
+Dyes you find or lootshare are logged from their own announcement.
 
 **Kill counts** come from the kill triggers named in each source: `slayer.boss_slain` (by boss),
 `dungeon.boss_defeated` (won runs only, by floor, F and M together), `kuudra.run_done`, `fishing.species_caught`,

@@ -64,6 +64,15 @@ final class MuseumMenuRead {
         states.put(key, confirm ? PENDING : dye ? MISSING : DONATED);
     }
 
+    /** Whether this button of the Museum's first page says that everything behind it is donated. */
+    static boolean full(MenuItem button) {
+        for (String line : button.lore()) {
+            var count = COUNTS.compiled().matcher(line.strip());
+            if (count.matches() && count.group("percent") != null) return Double.parseDouble(count.group("percent")) == 100;
+        }
+        return false;
+    }
+
     private void summary(MenuItem item) {
         boolean rewards = REWARDS.compiled().matcher(item.name()).matches();
         for (String text : item.lore()) {

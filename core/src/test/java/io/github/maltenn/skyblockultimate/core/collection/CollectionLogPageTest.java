@@ -99,6 +99,26 @@ class CollectionLogPageTest {
     }
 
     @Test
+    void theSlashOpensTheFieldAndTheCrossCloses() {
+        root.typed('/');
+        assertTrue(page.field().isFocused());
+        assertEquals("", page.query());
+        root.typed('h');
+        assertEquals("h", page.query());
+        int[] closed = {0};
+        page.closeButton().onClose(() -> closed[0]++);
+        for (float width : new float[] {320, 427, 640}) {
+            root.resize(new Rect(0, 0, width, 240));
+            render();
+            Rect field = page.field().bounds();
+            Rect cross = page.closeButton().bounds();
+            assertTrue(field.width() >= 60 && field.right() <= cross.x(), width + ": " + field + " " + cross);
+            root.pointerDown(new PointerEvent(cross.centerX(), cross.centerY(), PointerEvent.LEFT, 0));
+        }
+        assertEquals(3, closed[0]);
+    }
+
+    @Test
     void hoveringASlotShowsWhenAndHowLucky() {
         root.layout();
         var calls = render().calls;
@@ -168,6 +188,28 @@ class CollectionLogPageTest {
     }
 
     @Test
+    void clickPinsASlotThatHasAKey() {
+        var pins = new java.util.ArrayList<String>();
+        var one = new Slot("SCYTHE_BLADE", "Scythe Blade", 0, 0, 0, 0, 500, "revenant/SCYTHE_BLADE", true);
+        var model = new Model(List.of(new Tab("Slayers", List.of(new Source("Revenant Horror", "Kills", 1,
+                List.of(one, slot("X", "Found", 1, 0, 0)))))), 0, 2);
+        page = new CollectionLogPage(() -> model, null);
+        page.onPin(pins::add);
+        root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), clock, new Clipboard.Memory()));
+        root.resize(new Rect(0, 0, 640, 360));
+        render();
+        for (float x = 200; x < 300; x += 25) {
+            for (float y = 90; y < 120; y += 25) {
+                root.pointerMove(new PointerEvent(x, y, -1, 0));
+                if (page.hoveredSlot() < 0) continue;
+                root.pointerDown(new PointerEvent(x, y, PointerEvent.LEFT, 0));
+                root.pointerUp(new PointerEvent(x, y, PointerEvent.LEFT, 0));
+            }
+        }
+        assertEquals(java.util.Set.of("revenant/SCYTHE_BLADE"), java.util.Set.copyOf(pins));
+    }
+
+    @Test
     void itIsUsedWithoutAMouseOnEveryScreenSize() {
         WithoutMouse.check(root);
     }
@@ -223,7 +265,8 @@ class CollectionLogPageTest {
     /** Its count stands in the list on the left, whole; the name alone is also the heading of its drops. */
     private void assertInTheList(int source) {
         var calls = render().calls;
-        String list = calls.stream().filter(c -> c.startsWith("clip ")).findFirst().orElseThrow();
+        // The first clip is the search field's.
+        String list = calls.stream().filter(c -> c.startsWith("clip ")).skip(1).findFirst().orElseThrow();
         float top = Float.parseFloat(list.split(" ")[1].split(",")[1]), foot = top + Float.parseFloat(list.split("x")[1]);
         float left = Float.parseFloat(list.split(" ")[1].split(",")[0]), right = left + Float.parseFloat(list.split(" ")[2].split("x")[0]);
         var name = calls.stream().filter(c -> c.startsWith("text Boss " + source + " ")).map(c -> c.split(" ")[3].split(","))

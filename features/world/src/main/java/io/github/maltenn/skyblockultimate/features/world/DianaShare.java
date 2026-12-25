@@ -42,6 +42,7 @@ import java.util.Set;
 @RegisterFeature(id = "world.diana_share", islands = {"hub"})
 public final class DianaShare implements Feature {
     private static final String PREFIX = "world.diana_share.";
+    static final Id CLEARED = Id.of("diana.share_cleared");
     public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
     public static final Setting<String> TOKEN = Setting.text(PREFIX + "token", "!inq");
     public static final Setting<Boolean> SHARE_OTHERS = Setting.toggle(PREFIX + "share_others", false).more();
@@ -52,6 +53,7 @@ public final class DianaShare implements Feature {
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true).onlyIf(RECEIVE);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true).onlyIf(RECEIVE);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true).onlyIf(RECEIVE);
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true).onlyIf(RECEIVE);
     public static final Setting<Long> SECONDS = Setting.wholeNumber(PREFIX + "seconds", 60, 15, 180);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
 
@@ -122,7 +124,7 @@ public final class DianaShare implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> configure()));
         context.own(values.observe(RITUAL, ignored -> configure()));
         for (var setting : List.of(SHARE, TOKEN, CHANNEL, SHARE_OTHERS, NOTIFY, RECEIVE, TITLE, SOUND,
-                LABELS, SECONDS, HUD, DianaRare.EXTRA_NAMES))
+                LABELS, LINE, SECONDS, HUD, DianaRare.EXTRA_NAMES))
             context.own(settings.onChange(setting, ignored -> configure()));
         configure();
     }
@@ -268,15 +270,20 @@ public final class DianaShare implements Feature {
         return Optional.of(new Hint(label, Tone.SUCCESS, line));
     }
 
+    /** The rare mob a coordinate note names, or null. */
+    static RareKind kind(String note, Set<String> extras) {
+        var match = DianaSharePatterns.NOTE.compiled().matcher(note);
+        RareKind kind = match.matches() ? DianaSharePatterns.kind(match.group("kind"))
+                : RareKind.match(note, extras).orElse(null);
+        return kind == null && RareKind.OTHER_RARE.word.equalsIgnoreCase(note) ? RareKind.OTHER_RARE : kind;
+    }
+
     private void marker(Map<String, Object> fields) {
         if (!(fields.get("sender") instanceof String sender) || sender.isBlank()
                 || !(fields.get("channel") instanceof String channel) || !(fields.get("note") instanceof String note)
                 || !(fields.get("x") instanceof Number x) || !(fields.get("y") instanceof Number y)
                 || !(fields.get("z") instanceof Number z)) return;
-        var match = DianaSharePatterns.NOTE.compiled().matcher(note);
-        RareKind kind = match.matches() ? DianaSharePatterns.kind(match.group("kind"))
-                : RareKind.match(note, extras).orElse(null);
-        if (kind == null && RareKind.OTHER_RARE.word.equalsIgnoreCase(note)) kind = RareKind.OTHER_RARE;
+        RareKind kind = kind(note, extras);
         if (kind == null) return;
         Vec3 point = new Vec3(x.doubleValue(), y.doubleValue(), z.doubleValue());
         if (sender.equalsIgnoreCase(self)) {
@@ -298,8 +305,10 @@ public final class DianaShare implements Feature {
     }
 
     private void cleared(List<ShareBook.Removal> removals) {
-        for (var removal : removals) triggers.fire(Id.of("diana.share_cleared"), Map.of(
-                "kind", removal.report().kind().value, "sender", removal.report().sender(), "reason", removal.reason()));
+        for (var removal : removals) {
+            triggers.fire(CLEARED, Map.of("kind", removal.report().kind().value, "sender", removal.report().sender(),
+                    "reason", removal.reason()));
+        }
     }
 
     private static String shortName(RareKind kind) {
@@ -352,11 +361,15 @@ public final class DianaShare implements Feature {
             var r = entry.latest();
             long remaining = book.seconds(entry, now);
             if (settings.get(LABELS)) {
-                String text = r.kind().word + " · " + entry.names() + " · " + remaining + "s";
+                String text = r.kind().word + " · " + entry.names() + " · " + TimeText.clock(remaining);
                 labels.add(new Shape.Label(r.point().add(.5, 2.8, .5), text, Channel.PARTY.color, true, false));
             }
             if (rows.size() < 3) rows.add(new Row(entry.names(), shortName(r.kind()),
                     p == null ? -1 : Math.round(p.distanceTo(r.point())), remaining));
+        }
+        if (settings.get(LINE) && p != null && !entries.isEmpty()) {
+            Vec3 to = entries.getFirst().latest().point().add(.5, 1, .5);
+            if (p.distanceTo(to) > 8) labels.add(new Shape.Guide(to, false, Channel.PARTY.color, false));
         }
         if (!drawn.equals(labels)) {
             drawn = List.copyOf(labels);
@@ -377,10 +390,10 @@ public final class DianaShare implements Feature {
                     approximate ? Tone.WARNING : Tone.SUCCESS));
             for (var row : received) {
                 String range = row.distance < 0 ? "" : row.distance + " m · ";
-                rows.add(Ui.row(row.sender, row.mob + " · " + range + row.seconds + "s left",
-                        row.seconds <= 10 ? Tone.WARNING : Tone.ACCENT));
+                rows.add(Ui.row(row.sender, row.mob + " · " + range + TimeText.clock(row.seconds) + " left",
+                        row.seconds <= 10 ? Tone.WARNING : Tone.NEUTRAL));
             }
-            return Ui.card(Ui.header("Shared rare mobs", Ui.chip(Integer.toString(count), Tone.ACCENT)), rows);
+            return Ui.card(Ui.header("Shared rare mobs", TimeText.more(count - received.size())), rows);
         }
     }
 }

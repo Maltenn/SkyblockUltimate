@@ -22,16 +22,18 @@ final class CompactorCard {
         for (Device device : contents.devices()) {
             Tone tone = switch (device.status()) {
                 case ON -> Tone.SUCCESS;
-                case OFF -> Tone.DANGER;
-                case UNKNOWN -> Tone.INFO;
+                case OFF -> Tone.WARNING;
+                case UNKNOWN -> Tone.NEUTRAL;
             };
-            String id = "PERSONAL_" + device.kind() + "_" + device.tier();
-            rows.add(Ui.header(id, device.title(), Ui.chip(words(device.status().name()), tone)));
-            if (device.entries().isEmpty()) rows.add(Ui.hint("No items set"));
+            // The compactor of a skill has no switch of its own that anybody has seen.
+            rows.add(device.ofSkill() ? Ui.header(device.id(), device.title(), Element.EMPTY)
+                    : Ui.header(device.id(), device.title(), Ui.chip(words(device.status().name()), tone)));
+            if (device.entries().isEmpty() && device.hint().isEmpty()) rows.add(Ui.hint("No items set"));
             device.entries().stream().limit(contents.rows())
                     .forEach(e -> rows.add(Ui.itemRow(e.skyblockId(), names.apply(e.skyblockId()), "")));
+            if (!device.hint().isEmpty()) rows.add(Ui.hint(device.hint()));
         }
-        if (rows.isEmpty()) rows.add(Ui.hint("No Compactor or Deletor with you"));
+        if (rows.isEmpty()) return Element.EMPTY;
         return Ui.card(Ui.header("Compactors"), rows);
     }
 }

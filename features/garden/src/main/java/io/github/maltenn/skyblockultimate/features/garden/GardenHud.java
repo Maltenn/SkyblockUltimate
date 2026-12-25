@@ -37,7 +37,7 @@ public final class GardenHud implements Feature {
     /** The pests' symbol (round 5: symbols over words); SkyBlock's pests are small vermin. */
     static final String PEST_ICON = "silverfish_spawn_egg";
     /** The coin symbol before a profit. */
-    static final String COIN_ICON = "gold_ingot";
+    static final String COIN_ICON = Ui.COIN;
     /** The price sources' short names on the card, in {@link FarmingRate#SOURCES} order. */
     static final List<String> SOURCE_NAMES = List.of("Insta", "Order", "NPC");
 
@@ -75,7 +75,7 @@ public final class GardenHud implements Feature {
                 .preview(FarmingRate.PERCENT, 50.0)
                 .preview(FarmingRate.LEFT, 3250L)
                 .preview(FarmingRate.ETA, 152L)
-                .preview(FarmingRate.BEST, "Carrot 1m 30s")
+                .preview(FarmingRate.BEST, "Carrot in 1m 30s")
                 .preview(Pests.ALIVE, 4L)
                 .preview(Pests.PLOTS, "3, 5, 13")
                 .preview(Pests.COOLDOWN, "1m 30s")
@@ -157,7 +157,7 @@ public final class GardenHud implements Feature {
                     .orElseGet(() -> Ui.row("Tool", "Wrong crop", Tone.WARNING)));
         } else if (values.get(FarmingTool.STATE).orElse("").equals("generic")
                 && values.get(FarmingTool.GENERIC_HINT).orElse(false)) {
-            values.get(FarmingTool.NEEDED).ifPresent(tool -> lines.add(Ui.row("Tool", tool, Tone.INFO)));
+            values.get(FarmingTool.NEEDED).ifPresent(tool -> lines.add(Ui.row("Tool", tool)));
         }
         Optional<String> crop = shown(values, FARMING_VISIBLE, FarmingRate.CROP);
         crop.ifPresent(name -> {
@@ -187,7 +187,7 @@ public final class GardenHud implements Feature {
             income(rows, "Bountiful", split.bountiful());
             income(rows, "Mooshroom Cow", split.mooshroom());
             income(rows, "Seeds", wheat ? beforePlanting(split.seeds(), split.replanting()) : split.seeds());
-            if (split.replanting() > 0) rows.add(Ui.row("Replanting", "-" + compact(split.replanting()) + "/h"));
+            if (split.replanting() > 0) rows.add(Ui.row("Replanting", "−" + compact(split.replanting()) + "/h"));
             income(rows, "Rare crops", split.rare());
             for (String item : split.missing()) rows.add(Ui.row(item, "No price", Tone.WARNING));
             if (!rows.isEmpty()) lines.add(new Element.Flow(false, rows, Ui.ROW_GAP, Align.STRETCH));
@@ -203,36 +203,53 @@ public final class GardenHud implements Feature {
                     : Ui.row("To tier " + (tier + 1), String.format(Locale.ROOT, "%,d crops", left) + eta));
             values.get(FarmingRate.PERCENT).ifPresent(p -> lines.add(Ui.meter(p.floatValue() / 100)));
         });
+        values.get(FarmingRate.MUSHROOM_TIER).ifPresent(tier -> lines.add(Ui.row("Mushroom to tier " + tier,
+                values.get(FarmingRate.MUSHROOM_ETA).map(s -> SkyblockCalendar.countdown(Duration.ofSeconds(s)) + " left")
+                        .orElse(""))));
         values.get(MilestoneAlert.GOAL_TIER).ifPresent(goal -> lines.add(Ui.row("To goal " + goal,
                 String.format(Locale.ROOT, "%,d crops", values.get(MilestoneAlert.GOAL_LEFT).orElse(0L))
                         + values.get(MilestoneAlert.GOAL_ETA)
                         .map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s)) + " left").orElse(""))));
-        shown(values, FARMING_VISIBLE, FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Soonest next tier", hint)));
+        shown(values, FARMING_VISIBLE, FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Fastest tier", hint)));
+        if (values.get(FarmingRate.CROP).isPresent()) {
+            values.get(Sowdust.PER_HOUR).ifPresent(n -> lines.add(Ui.row("Sowdust/h", compact(n))));
+            values.get(Sowdust.GOAL_ETA).ifPresent(s -> lines.add(Ui.row("Sowdust goal in",
+                    SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
+        }
         shown(values, VISITORS_VISIBLE, Visitors.COUNT).ifPresent(n -> {
             boolean full = values.get(Visitors.FULL).orElse(false);
             lines.add(Ui.row("Visitors", full ? n + " · full" : Long.toString(n), full ? Tone.WARNING : Tone.NEUTRAL));
-            // The line can also say that visitors are not unlocked: only a time belongs here.
-            values.get(Visitors.NEXT).filter(t -> !full && GardenTab.seconds(t).isPresent())
-                    .ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
+            if (!full) {
+                // The line can also say that visitors are not unlocked: only a time belongs here.
+                values.get(Visitors.NEXT).filter(t -> GardenTab.seconds(t).isPresent())
+                        .ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
+                values.get(Visitors.FULL_IN).ifPresent(s -> lines.add(Ui.row("Queue full in",
+                        "~" + SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
+            } else {
+                values.get(Visitors.BEHIND_IN).ifPresent(s -> lines.add(s == 0
+                        ? Ui.row("Next visitor", "Waiting for room", Tone.WARNING)
+                        : Ui.row("Next one due in", "~" + SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
+            }
         });
         values.get(PestFinder.NEXT_PLOT).ifPresentOrElse(name -> {
             long distance = values.get(PestFinder.NEXT_DISTANCE).orElse(0L);
             String count = values.get(PestFinder.NEXT_COUNT).orElse(1L)
                     + (values.get(PestFinder.NEXT_EXACT).orElse(false) ? "" : "+");
             lines.add(Ui.row("Next pests", count + " in plot " + name + " · "
-                    + (distance == 0 ? "here" : distance + " blocks"), Tone.WARNING));
+                    + (distance == 0 ? "here" : distance + " m"), Tone.WARNING));
         }, () -> pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
                 .ifPresentOrElse(p -> lines.add(Ui.row("Pests in plots", p)),
                         () -> pestCooldown(values, lines))));
         values.get(PestWarp.HINT_PLOT).ifPresent(name ->
-                lines.add(Ui.row("Your key goes to", "Plot " + name, Tone.WARNING)));
+                lines.add(Ui.row("Warp key", "Plot " + name)));
         values.get(PestFinder.GUESS_PLOT).ifPresent(name -> lines.add(Ui.row("Pest trail",
-                "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " blocks", Tone.INFO)));
+                "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " m")));
         // A standalone content reader has no HUD key state and shows the whole card.
         if (!expanded && values.get(HudWidget.EXPANDED).isEmpty()) sprayDetails(values, lines, true);
         values.get(Composter.TIME_LEFT).ifPresent(t -> {
             boolean inactive = Composter.inactive(t);
-            lines.add(Ui.row("Composter", inactive ? t : t + " left", inactive ? Tone.WARNING : Tone.NEUTRAL));
+            // The tab's Time Left is the compost being made now, not how long the fuel lasts.
+            lines.add(inactive ? Ui.row("Composter", t, Tone.WARNING) : Ui.row("Next compost", "in " + t));
             values.get(Composter.ORGANIC_MATTER).ifPresent(m -> lines.add(Ui.row("Organic matter", compact(m))));
             values.get(Composter.FUEL).ifPresent(f -> lines.add(Ui.row("Compost fuel", compact(f))));
         });
@@ -247,11 +264,11 @@ public final class GardenHud implements Feature {
                     SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
         }
         shown(values, CONTEST_VISIBLE, ContestWatch.CROPS).filter(c -> !c.isBlank()).ifPresent(c -> {
+            String when = values.get(ContestWatch.STARTS_IN)
+                    .map(s -> "in " + (s < 60 ? "<1m" : SkyblockCalendar.countdown(Duration.ofSeconds(s / 60 * 60)))).orElse(null);
             // While one runs the widget lists its own crops and has no start time.
             boolean now = values.get(ContestWatch.RUNNING).orElse(false) && values.get(ContestWatch.STARTS_IN).isEmpty();
-            lines.add(Ui.row(now ? "Contest crops" : "Next contest", c));
-            values.get(ContestWatch.STARTS_IN).ifPresent(s -> lines.add(Ui.row("Contest in",
-                    Span.of(Long.toString(s / 60), ThemeTokens.TEXT), Span.of("m", ThemeTokens.HUD_LABEL))));
+            lines.add(CropIcons.row(now ? "Contest crops" : "Next contest", List.of(c.split(", ")), when));
         });
         values.get(SeasonPerk.PERK).ifPresent(perk -> lines.add(Ui.row(values.get(SeasonPerk.SEASON).orElse("Season")
                 + values.get(SeasonPerk.LEFT).map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s))
@@ -279,8 +296,7 @@ public final class GardenHud implements Feature {
     }
 
     private static void income(List<Element> rows, String name, FarmIncome.Part part) {
-        if (part.coins() > 0) rows.add(Ui.row(name, Span.of(compact(part.coins()), ThemeTokens.TEXT),
-                Span.of(part.estimated() ? " estimated" : "", Tone.INFO.text())));
+        if (part.coins() > 0) rows.add(Ui.row(name, (part.estimated() ? "~" : "") + compact(part.coins())));
     }
 
     private static void sprayDetails(ValueReader values, List<Element> lines, boolean allPlots) {
@@ -323,7 +339,7 @@ public final class GardenHud implements Feature {
                 rows.add(Ui.row(a.material(), a.pests()));
             });
             if (!d.plots().isEmpty()) {
-                rows.add(Ui.row(d.plots().size() == 1 ? "Sprayed plot" : "First of " + d.plots().size() + " sprayed plots", d.plots().getFirst()));
+                rows.add(Ui.row(d.plots().size() == 1 ? "Sprayed plot" : d.plots().size() + " sprayed plots", d.plots().getFirst()));
             }
             if (allPlots) {
                 for (int i = 1; i < d.plots().size(); i++) rows.add(Ui.row("Sprayed", d.plots().get(i)));

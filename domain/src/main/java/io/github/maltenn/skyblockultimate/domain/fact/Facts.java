@@ -194,8 +194,11 @@ public final class Facts {
         public static final String MAP_FRAME = "map_frame";
         /** Integer frame block position, name = item id, texture = {@code <rotation>:<facing>}. */
         public static final String ITEM_FRAME = "item_frame";
-        /** Item display, name = the watched vanilla or SkyBlock item id it shows. */
+        /** Item display, name = the watched id it matched, age = ticks of its smooth movement (null for none). */
         public static final String ITEM_DISPLAY = "item_display";
+        /** Text lying flat near the player. health and maxHealth are the x and z of the level unit vector
+         * the top of the text points along. */
+        public static final String ARROW = "arrow";
         /** Name is the SkyBlock item id, texture is "sight" in line of sight and null otherwise.
          * Age counts client ticks. */
         public static final String WORN_ITEM = "worn_item";
@@ -214,7 +217,12 @@ public final class Facts {
         public static final String WORN_BLOCK = "worn_block";
         /** Health carries the way a giant's body faces in degrees; other holders and older recordings leave it null. */
         public static final String CARRIED_BLOCK = "carried_block";
+        /** Enderman holding a watched block: its id, feet and size, name the vanilla block id, texture "sight"
+         * in line of sight and null otherwise. */
+        public static final String CARRIER = "carrier";
         public static final String HEAD = "head";
+        /** Follows its HEAD row: same id and place, name is the display name of the worn head item. */
+        public static final String HEAD_NAME = "head_name";
         /** Unnamed stand holding a player head in its main hand. As for HEAD, name is a catalogue
          * item id or texture:<hash>, texture is the hash and age counts client ticks. */
         public static final String HELD_HEAD = "held_head";
@@ -233,6 +241,9 @@ public final class Facts {
         public static final String MOB = "mob";
         /** A body seen dead or unloaded at zero health since the preceding read. */
         public static final String DEAD = "dead";
+        /** A living body that flashes red. Name holds the vanilla type, texture the kind of damage (null if unknown),
+         * age the body's own tick when it began, so one flash seen twice is one. */
+        public static final String HURT = "hurt";
         /** Real player body id and position, profile name and dashed UUID in texture. */
         public static final String PLAYER_PROFILE = "player_profile";
         /** Name on the profile of a visible NPC drawn as a player. Follows its BODY row. */

@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
 
 /** Help, answers and tab completion come from {@link CommandTable}: it has to match the real commands. */
 class CommandTableTest {
-    /** Old words that still work beside the ones help shows. */
-    private static final List<String> OLD = List.of("profile", "waypoint export", "key import clipboard", "notices dismiss", "compass clear",
+    /** Old words that still work beside the ones help shows, and the button of an offer in chat. */
+    private static final List<String> OLD = List.of("do", "profile", "waypoint export", "key import clipboard", "notices dismiss", "compass clear",
             "waypoint import skyblocker", "waypoint import skytils", "waypoint import coleweight", "waypoint import text");
 
     private final CommandDispatcher<FabricClientCommandSource> dispatcher = new CommandDispatcher<>();
@@ -44,7 +44,7 @@ class CommandTableTest {
     @BeforeEach
     void register() {
         dispatcher.register(SbuCommands.build(null));
-        dispatcher.register(UpdateCommand.build(null, null));
+        dispatcher.register(UpdateCommand.build(null, null, () -> { }));
         dispatcher.register(DiagnosticsCommand.build(null));
         dispatcher.register(PrivacyCommand.build(null));
     }
@@ -91,6 +91,7 @@ class CommandTableTest {
                 Path.of("src/main/java/io/github/maltenn/skyblockultimate/platform/SkyblockUltimateClient.java")));
         while (own.find()) words.add(own.group(1));
         words.remove("profile"); // the same as pv
+        words.remove("do"); // the button of an offer in chat
         assertEquals(new TreeSet<>(CommandTable.ALL.stream().map(CommandTable.Entry::word).toList()), words);
     }
 
@@ -150,7 +151,7 @@ class CommandTableTest {
     void theExamplesOfTheListsWork() {
         String todo = TodoCommand.run("", "add fetchur Visit Fetchur").saved();
         String alias = AliasCommand.run("", "", "add cg warp garden").custom();
-        String nav = NavCommand.run("", "add farm WHEAT /warp garden").saved();
+        String nav = NavCommand.run("", "add farm WHEAT /warp garden", text -> Optional.empty()).saved();
         // The built-in wheel is full: one has to go first.
         String first = RadialCommand.run("", "list", text -> Optional.empty()).message().split("\n")[1].split(" ")[0];
         String space = RadialCommand.run("", "remove " + first, text -> Optional.empty()).saved();
@@ -163,7 +164,7 @@ class CommandTableTest {
                 switch (entry.word()) {
                     case "todo" -> assertDoesNotThrow(() -> TodoCommand.run(line.startsWith("add") ? "" : todo, input), line);
                     case "alias" -> assertDoesNotThrow(() -> AliasCommand.run(alias, "", input), line);
-                    case "nav" -> assertDoesNotThrow(() -> NavCommand.run(line.startsWith("add") ? "" : nav, input), line);
+                    case "nav" -> assertDoesNotThrow(() -> NavCommand.run(line.startsWith("add") ? "" : nav, input, text -> Optional.empty()), line);
                     case "radial" -> assertDoesNotThrow(
                             () -> RadialCommand.run(line.startsWith("add") ? space : radial, input, text -> Optional.empty()), line);
                     case "tag" -> assertDoesNotThrow(() -> PlayerTagCommand.run("", input), line);

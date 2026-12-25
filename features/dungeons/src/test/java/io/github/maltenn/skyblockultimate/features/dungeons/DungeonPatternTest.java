@@ -25,7 +25,7 @@ class DungeonPatternTest {
                 ProgressPatterns.SKILL, ProgressPatterns.MASTERY, ProgressPatterns.XP, ProgressPatterns.CONVERT,
                 CroesusLore.OPENED, CroesusLore.DONE, CroesusLore.FLOOR, CroesusLore.TIER, CroesusLore.EXPIRY,
                 CroesusLore.UNIT, CroesusLore.CONTENTS, CroesusLore.COST, CroesusLore.FREE, CroesusLore.DROP,
-                CroesusLore.ESSENCE, DoorPatterns.WITHER_DOOR_OPEN, DungeonCallouts.KEY_OBTAINED,
+                CroesusLore.ESSENCE, CroesusLore.COMPLETED, DoorPatterns.WITHER_DOOR_OPEN, DungeonCallouts.KEY_OBTAINED,
                 DungeonCallouts.KEY_PICKED, DungeonCallouts.BLOOD_SPAWNED, DungeonCallouts.BLOOD_DONE,
                 DungeonCallouts.PUZZLE_FAIL, DungeonCallouts.DEATH, DungeonSpecial.PRINCE_LINE,
                 DungeonSpecial.BAT_LINE, DungeonSpecial.MIMIC_LINE, DungeonSpecial.PARTY, DungeonSpecial.NAME,
@@ -50,6 +50,8 @@ class DungeonPatternTest {
         patterns.addAll(QuizData.ALL);
         patterns.addAll(ChestProfitPatterns.ALL);
         patterns.addAll(GoldorPatterns.ALL);
+        patterns.addAll(CrystalPatterns.ALL);
+        patterns.add(MelodyCalls.CALL);
         patterns.addAll(DevicePatterns.ALL);
         patterns.addAll(MilestonePatterns.ALL);
         patterns.addAll(BossGuidePatterns.ALL);

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -7,6 +8,8 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotCorner;
+import io.github.maltenn.skyblockultimate.api.item.SlotLabelKey;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -65,9 +68,24 @@ public final class SlotText implements Feature {
     public static final Setting<Boolean> BINGO_PLACE = Setting.toggle("items.slot_text.bingo_rank", true).more();
     public static final Setting<Boolean> BOOK_NAME = Setting.toggle("items.slot_text.book_name", true);
     public static final Setting<Boolean> TOOLKIT_MARK = Setting.toggle("items.slot_text.toolkit", true).more();
+    public static final Setting<Boolean> COUNTERS = Setting.toggle("items.slot_text.counters", true).more();
     public static final Setting<Boolean> BREWING = Setting.toggle("items.slot_text.brewing", true).more();
 
+    /** Where every label goes. A stack keeps its count bottom right, so a label for that corner moves top left. */
+    public static final Setting<String> CORNER = Setting.choice("items.slot_text.corner", "bottom_right",
+            "bottom_right", "top_left", "top_right", "bottom_left").more();
+
+    /** What the key named "Slot labels" does. No key is set at first, so the labels just show. */
+    public static final Setting<String> KEY = Setting.choice("items.slot_text.key", "hold_to_hide",
+            "hold_to_hide", "hold_to_show", "press_to_switch").more();
+    public static final Setting<Boolean> TAB_WIDGETS = Setting.toggle("items.slot_text.tab_widgets", true).more();
+    public static final Setting<Boolean> SACK_NAME = Setting.toggle("items.slot_text.sack_name", true).more();
+
     private static final TitleMatch SACK_TITLE = new TitleMatch(SackContentPatterns.SACK);
+
+    static SlotCorner corner(String choice) {
+        return SlotCorner.valueOf(choice.toUpperCase(java.util.Locale.ROOT));
+    }
 
     static final int GOLD = 0xFFAA00;
     static final int RED = 0xFF5555;
@@ -102,10 +120,24 @@ public final class SlotText implements Feature {
         var labels = context.own(new SlotLabelRegistration(() -> overlays.addMenuSlots(context.featureId(),
                 (slot, menu) -> SlotLabels.menu(slot, menu, settings))));
         labels.watch(context, settings);
+        overlays.textCorner(corner(settings.get(CORNER)));
+        context.own(settings.onChange(CORNER, ignored -> overlays.textCorner(corner(settings.get(CORNER)))));
+        context.own(() -> overlays.textCorner(SlotCorner.BOTTOM_RIGHT));
+        followKey(overlays, context, settings.get(KEY));
+        context.own(settings.onChange(KEY, choice -> followKey(overlays, context, choice)));
+        context.own(() -> keyMode.close());
         MenuPanels panels = context.service(MenuPanels.class);
         context.own(panels.add(context.featureId(), contents -> settings.get(BREWING)
                 ? contents.menu().map(BrewingStand::panel).orElse(Element.EMPTY) : Element.EMPTY));
         context.own(settings.onChange(BREWING, ignored -> panels.refresh()));
+    }
+
+    private Subscription keyMode = () -> { };
+
+    private void followKey(SlotOverlays overlays, FeatureContext context, String choice) {
+        keyMode.close();
+        keyMode = overlays.followLabelKey(context.featureId(),
+                SlotLabelKey.valueOf(choice.toUpperCase(java.util.Locale.ROOT)));
     }
 
     static Optional<SlotDecoration> decorate(SkyblockItem item, Settings settings) {

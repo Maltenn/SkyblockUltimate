@@ -29,6 +29,15 @@ class CrittersTest {
     private long now;
     private Vec3 feet = new Vec3(0, 64, 0);
 
+    /** Nothing in the way, or a wall. */
+    private boolean wall;
+    private final VisibleBlocks world = new VisibleBlocks() {
+        @Override public boolean available() { return true; }
+        @Override public Optional<PathHit> pathHit(List<Vec3> points) {
+            return wall ? Optional.of(new PathHit(0, points.getFirst(), points.getFirst())) : Optional.empty();
+        }
+    };
+
     @BeforeEach void start() { open(null); }
 
     private void open(String saved) {
@@ -39,6 +48,7 @@ class CrittersTest {
         game.kernel().settings().set(Critters.SPOT_MARKERS, 3L);
         game.kernel().settings().set(Critters.SPOT_BEAM, true);
         if (saved != null) game.kernel().settings().loadJson(saved);
+        game.services().setVisibleBlocks(world);
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
             @Override public Optional<Vec3> feet() { return Optional.of(feet); }
@@ -126,7 +136,8 @@ class CrittersTest {
         read(frog(10, 9), tag(11, 9), frog(20, 5), tag(21, 30));
         assertEquals(2, marks().size());
         assertTrue(marks().getFirst() instanceof Shape.Outline o && !o.throughWalls() && !o.filled());
-        assertTrue(marks().getLast() instanceof Shape.Label l && !l.throughWalls() && l.text().equals("Lotum"));
+        assertTrue(marks().getLast() instanceof Shape.Label l && !l.throughWalls() && l.showDistance()
+                && l.text().isEmpty(), "its own tag already says Lotum");
         assertEquals("lotum", seen.getFirst().get("kind"));
         assertEquals(1L, values.get(Critters.NEARBY).orElseThrow());
         assertEquals("Lotum", values.get(Critters.NEAREST).orElseThrow());
@@ -266,6 +277,18 @@ class CrittersTest {
         game.kernel().settings().set(Critters.BLUE_JAY, false);
         assertTrue(marks().isEmpty());
         assertFalse(game.session().mobs().watchedBodies().contains("minecraft:parrot"));
+    }
+
+    @Test void aPlaceCountsOnceItsCritterWasInSight() {
+        wall = true;
+        read(TURTLE);
+        assertEquals(1L, values.get(Critters.NEARBY).orElseThrow());
+        assertEquals(0L, values.get(Critters.KNOWN).orElseThrow(), "it loaded behind a wall");
+        wall = false;
+        read(TURTLE);
+        assertEquals(1L, values.get(Critters.KNOWN).orElseThrow());
+        read(TURTLE);
+        assertEquals(1L, values.get(Critters.KNOWN).orElseThrow());
     }
 
     @Test void aNameCannotTurnAnotherVariantIntoABlueJay() {
@@ -479,5 +502,16 @@ class CrittersTest {
         now = 10_000;
         read();
         assertEquals(Element.EMPTY, CritterCard.render(values));
+    }
+
+    @Test void aRightClickFollowsAFrogToo() {
+        assertFalse(game.kernel().events().hasSubscribers(EntityUsed.class));
+        location("lotus_atoll");
+        frogs(10);
+        noLine();
+        game.kernel().events().post(new EntityUsed(10, new Vec3(5, 64, 0), List.of(), now));
+        line(10);
+        game.kernel().settings().set(Critters.LOTUM_LINE, "off");
+        assertFalse(game.kernel().events().hasSubscribers(EntityUsed.class));
     }
 }

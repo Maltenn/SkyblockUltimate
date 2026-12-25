@@ -22,7 +22,7 @@ record PunchCard(long count, long max, long seconds, boolean known, List<String>
     private Element render(boolean expanded) {
         var rows = new ArrayList<Element>();
         if (seconds > 0) rows.add(Ui.row("Rift Time", "+" + RiftClock.format(seconds)));
-        if (!left.isEmpty()) rows.add(Ui.row("Left here", Integer.toString(left.size())));
+        if (!left.isEmpty()) rows.add(Ui.row("Left to punch", Integer.toString(left.size())));
         // The header takes one of the two compact slots. Keep both visit stats together.
         if (rows.size() > 1) {
             var stats = Element.column(Ui.ROW_GAP, List.copyOf(rows));

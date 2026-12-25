@@ -1,11 +1,13 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import net.minecraft.client.Minecraft;
@@ -25,6 +27,10 @@ import net.minecraft.util.FormattedCharSequence;
 public final class ActionBarStyle {
     private static final int PAD_X = 6;
     private static final int HEIGHT = 13;
+    /** The game draws the text around this height over the screen's bottom. */
+    private static final int FROM_BOTTOM = 68;
+    private static final int CHAT_GAP = 4;
+    private static Mover aside;
     /** Runs of at least this many spaces between segments become {@link #GAP}. */
     private static final int WIDE = 3;
     private static final String GAP = "   ";
@@ -60,7 +66,8 @@ public final class ActionBarStyle {
             if (width <= 0) {
                 return true;
             }
-            float x = -width / 2f - PAD_X;
+            float shift = shift(graphics.guiWidth(), graphics.guiHeight(), width);
+            float x = shift - width / 2f - PAD_X;
             float y = -HEIGHT / 2f - 0.5f;
             float w = width + 2 * PAD_X;
             float fade = alpha / 255f;
@@ -71,7 +78,7 @@ public final class ActionBarStyle {
             int edge = theme.color(ThemeTokens.HUD_BORDER);
             Surfaces.hudEdge(painter, theme, x, y, w, HEIGHT, radius,
                     Colors.withAlpha(edge, Math.round((edge >>> 24) * fade)));
-            graphics.text(font, text, Math.round(-width / 2f), Math.round(y + 2), (alpha << 24) | 0xFFFFFF, false);
+            graphics.text(font, text, Math.round(shift - width / 2f), Math.round(y + 2), (alpha << 24) | 0xFFFFFF, false);
             frames++;
             lastText = StyledText.plain(text);
             VanillaStyle.drawn(VanillaStyle.Area.ACTION_BAR);
@@ -82,6 +89,30 @@ public final class ActionBarStyle {
         } finally {
             painter.end();
         }
+    }
+
+    /** How far right of the middle the text stands so the chat's lines, drawn over it, do not hide its start. */
+    private static float shift(int screenWidth, int screenHeight, int textWidth) {
+        float want = room(ChatBacking.lines(), screenWidth, screenHeight, textWidth);
+        if (VanillaStyle.host() == null) {
+            return want;
+        }
+        if (aside == null) {
+            aside = new Mover(VanillaStyle.host().clock(), want);
+        }
+        aside.to(want, 200, 0);
+        return Math.round(aside.value());
+    }
+
+    /** @param chat the chat's lines on the screen, or null */
+    static float room(Rect chat, int screenWidth, int screenHeight, int textWidth) {
+        float half = textWidth / 2f + PAD_X;
+        float middle = screenHeight - FROM_BOTTOM;
+        if (chat == null || chat.y() >= middle + HEIGHT / 2f || chat.bottom() <= middle - HEIGHT / 2f) {
+            return 0;
+        }
+        float most = Math.max(0, screenWidth / 2f - half - CHAT_GAP);
+        return Math.clamp(chat.right() + CHAT_GAP - (screenWidth / 2f - half), 0, most);
     }
 
     private static FormattedCharSequence text(Component message, Theme theme) {

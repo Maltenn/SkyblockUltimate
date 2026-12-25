@@ -39,13 +39,13 @@ import java.util.Optional;
 @RegisterFeature(id = "foraging.tree_progress", islands = {"galatea", "torrhus_canyon", "foraging_2", "foraging_3"})
 public final class TreeProgress implements Feature {
     private static final String PREFIX = "foraging.tree_progress.";
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
-    public static final Setting<Long> ALMOST_PERCENT = Setting.wholeNumber(PREFIX + "almost_percent", 90, 50, 99);
-    public static final Setting<Boolean> ALMOST_SOUND = Setting.toggle(PREFIX + "almost_sound", false);
     public static final Setting<Boolean> AXE_ONLY = Setting.toggle(PREFIX + "axe_only", true);
     public static final Setting<Boolean> ANY_TREE = Setting.toggle(PREFIX + "any_tree", false);
     public static final Setting<Boolean> COMPACT = Setting.toggle(PREFIX + "compact", false);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> ALMOST_SOUND = Setting.toggle(PREFIX + "almost_sound", false);
+    public static final Setting<Long> ALMOST_PERCENT = Setting.wholeNumber(PREFIX + "almost_percent", 90, 50, 99);
 
     public static final ValueKey<String> TYPE = ValueKey.of("foraging.tree_type", String.class);
     public static final ValueKey<Long> PERCENT = ValueKey.of("foraging.tree_percent", Long.class);
@@ -391,8 +391,9 @@ public final class TreeProgress implements Feature {
             return Element.EMPTY;
         }
         var rows = new ArrayList<Element>();
+        Element trailing;
         if (view.done()) {
-            rows.add(Ui.chip(reader.get(LAST).map(s -> "Felled in " + s + "s").orElse("Felled"), Tone.SUCCESS));
+            trailing = Ui.chip(reader.get(LAST).map(s -> "Felled in " + s + "s").orElse("Felled"), Tone.SUCCESS);
             if (!view.compact() && view.contribution() != null) {
                 String bonus = reader.get(TreeGifts.BONUS).map(name -> " · " + name).orElse("");
                 rows.add(Ui.row("Your share", view.contribution() + "%" + bonus));
@@ -402,20 +403,20 @@ public final class TreeProgress implements Feature {
         } else {
             long progress = reader.get(PERCENT).orElse(0L);
             Tone tone = !reader.get(OWN).orElse(false) ? Tone.WARNING
-                    : progress >= view.threshold() ? Tone.SUCCESS : Tone.ACCENT;
-            rows.add(Ui.row("Progress", progress + "%", tone));
+                    : progress >= view.threshold() ? Tone.SUCCESS : Tone.NEUTRAL;
+            trailing = Ui.value(progress + "%", tone);
             rows.add(Ui.meter(progress / 100f, tone));
             if (!view.compact()) {
-                reader.get(LEFT).ifPresent(s -> rows.add(Ui.row("Falls in", "~" + s + "s", Tone.INFO)));
+                reader.get(LEFT).ifPresent(s -> rows.add(Ui.row("Falls in", "~" + s + "s")));
                 reader.get(SPEED).ifPresent(v -> rows.add(Ui.row("Cut speed", String.format(Locale.ROOT, "%.1f%%/s", v))));
             }
         }
         if (!view.compact()) {
             long hourly = Math.round(reader.get(RATE).orElse(0.0));
             rows.add(Ui.row("Trees cut", reader.get(SESSION).orElse(0L) + Ui.perHour(hourly, Long.toString(hourly))));
-            if (view.best() != null) rows.add(Ui.hint("Best time " + view.best() + "s"));
-            reader.get(CUTTERS).filter(n -> n > 1).ifPresent(n -> rows.add(Ui.chip(n + " players", Tone.NEUTRAL)));
+            if (view.best() != null) rows.add(Ui.row("Best time", view.best() + "s"));
+            reader.get(CUTTERS).filter(n -> n > 1).ifPresent(n -> rows.add(Ui.row("Players", n.toString())));
         }
-        return Ui.card(display(view.type()), rows.toArray(Element[]::new));
+        return Ui.card(Ui.header(display(view.type()), trailing), rows);
     }
 }

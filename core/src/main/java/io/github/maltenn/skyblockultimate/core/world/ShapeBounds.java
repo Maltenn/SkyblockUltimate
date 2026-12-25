@@ -23,7 +23,14 @@ public final class ShapeBounds {
     private static final double BEAM = 0.25;
 
     public double minX, minY, minZ, maxX, maxY, maxZ;
-    private double camX, camY, camZ;
+    private double camX, camY, camZ, focal = 1;
+    private int height;
+
+    /** @param focal screen pixels of one block at a depth of one, and the height of the picture in pixels */
+    public void picture(double focal, int height) {
+        this.focal = focal;
+        this.height = height;
+    }
 
     public void from(double x, double y, double z) {
         camX = x;
@@ -31,7 +38,7 @@ public final class ShapeBounds {
         camZ = z;
     }
 
-    /** False for a shape that starts at the player, which is always drawn. */
+    /** False for a shape that is always drawn: it starts at the player, or follows an entity. */
     public boolean of(Shape shape, MarkerLook look) {
         minX = minY = minZ = Double.POSITIVE_INFINITY;
         maxX = maxY = maxZ = Double.NEGATIVE_INFINITY;
@@ -55,10 +62,9 @@ public final class ShapeBounds {
                 add(b.base(), BEAM);
                 add(b.base().x(), MarkerMath.beamTop(look, b.base().y()), b.base().z());
             }
-            case Shape.Label t -> {
-                double scale = TEXT * MarkerMath.labelScale(look, distance(t.position()));
-                add(t.position(), (t.text().length() + DISTANCE_LETTERS) * LETTER * scale / 2 + scale);
-            }
+            case Shape.Label t -> text(t.position(), t.text().length(), look);
+            // The picture above it is drawn elsewhere.
+            case Shape.Icon i -> text(i.plain().position(), Math.max(i.mark().length(), i.plain().text().length()), look);
             case Shape.Bar b -> {
                 double scale = BarMesh.scale(b.marked(), distance(b.position()));
                 add(b.position(), (BarMesh.WIDTH + (b.text().length() + 1) * LETTER * BarMesh.HEIGHT * 2) * scale);
@@ -73,6 +79,12 @@ public final class ShapeBounds {
                 for (Vec3 corner : g.corners()) {
                     for (Box part : g.boxes()) add(part, corner.x(), corner.y(), corner.z());
                 }
+            }
+            case Shape.GhostHead g -> {
+                for (Vec3 corner : g.corners()) add(Shape.GhostHead.HEAD, corner.x(), corner.y(), corner.z());
+            }
+            case Shape.Tag t -> {
+                return false; // only the game knows where its entity is
             }
             case Shape.Arc a -> {
                 return false;
@@ -100,6 +112,14 @@ public final class ShapeBounds {
         maxY += room;
         maxZ += room;
         return true;
+    }
+
+    private void text(Vec3 at, int letters, MarkerLook look) {
+        double d = distance(at);
+        double scale = TEXT * MarkerMath.labelScale(look, d);
+        // Letters are rounded to whole screen pixels, so they can be larger than that.
+        if (height > 0) scale = Math.max(scale, 16 * MarkerMath.labelPixels(look, d, focal, height) * d / focal);
+        add(at, (letters + DISTANCE_LETTERS) * LETTER * scale / 2 + scale);
     }
 
     private double distance(Vec3 at) {

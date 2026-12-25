@@ -25,17 +25,17 @@ record AttributePlan(Map<String, Row> byId, List<Row> ranked, List<String> unpri
 
     static AttributePlan build(AttributeBook book, Map<String, Long> amounts, Map<String, Long> orders,
                                long boxMinutes, Prices prices,
-                               String source, boolean useBox, String sort, boolean hideMaxed) {
+                               String source, boolean useBox, String sort, String focus, boolean hideMaxed) {
         boolean market = prices.valuation() != Valuation.NPC;
         boolean pricing = market && !source.equals("none");
         Function<String, OptionalDouble> quote = source.equals("buy_order") ? prices::bazaarSell : prices::bazaarBuy;
-        return calculate(book, amounts, orders, boxMinutes, quote, market, pricing, useBox, sort, hideMaxed);
+        return calculate(book, amounts, orders, boxMinutes, quote, market, pricing, useBox, sort, focus, hideMaxed);
     }
 
     private static AttributePlan calculate(AttributeBook book, Map<String, Long> amounts, Map<String, Long> orders,
                                            long boxMinutes,
                                            Function<String, OptionalDouble> quote, boolean market, boolean pricing,
-                                           boolean useBox, String sort, boolean hideMaxed) {
+                                           boolean useBox, String sort, String focus, boolean hideMaxed) {
         Map<String, Row> rows = new HashMap<>();
         List<Row> ranked = new ArrayList<>();
         List<String> missing = new ArrayList<>();
@@ -49,16 +49,17 @@ record AttributePlan(Map<String, Row> byId, List<Row> ranked, List<String> unpri
             rows.put(e.id(), row);
             if (!e.syphonable()) continue;
             known++;
+            boolean listed = focus.equals("all") || e.category().filter(focus::equalsIgnoreCase).isPresent();
             levels += e.level();
             if (e.level() > 0) found++;
             if (row.maxed()) {
                 maxed++;
-                if (!hideMaxed) ranked.add(row);
+                if (!hideMaxed && listed) ranked.add(row);
                 continue;
             }
             if (row.ready()) ready++;
             else if (row.coming()) coming++;
-            else if (e.need() > 0) ranked.add(row);
+            else if (e.need() > 0 && listed) ranked.add(row);
             if (row.buyMax() < 0) unknownNeed = true;
             else shards += row.buyMax();
             if (pricing && row.buyMax() > 0) {

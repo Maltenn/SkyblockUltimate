@@ -75,6 +75,7 @@ public final class HudEditor {
     private float guiScale = 1;
     private Map<VanillaElement, Rect> vanillaGui = Map.of();
     private Set<VanillaElement> keepClear = Set.of();
+    private List<Rect> reserved = List.of();
     private ScreenProfile preview;
     private boolean snapping = true;
     private float grid;
@@ -333,19 +334,40 @@ public final class HudEditor {
         }
     }
 
+    /** The places cards at their default spot keep out of, in GUI pixels, the same as on the HUD. */
+    public void setReserved(List<Rect> places) {
+        if (!reserved.equals(places)) {
+            reserved = List.copyOf(places);
+            screenChanged = true;
+        }
+    }
+
     /** Cards at their default spot make room, as on the HUD (round 8). */
     private void flow(List<Id> ids, StandIns away) {
         Set<Id> free = new HashSet<>(away.untouched());
+        Set<Id> docked = new HashSet<>();
+        for (Id id : away.untouched()) {
+            if (CardFlow.docked(placementOf(id))) {
+                docked.add(id);
+            }
+        }
         Set<Id> loose = new HashSet<>();
         for (Id id : ids) {
             if (id.value().startsWith("sbu.alert")) {
                 loose.add(id);
             } else if (CardFlow.untouched(entry(id).placement(), catalog.defaultPlacement(id))) {
                 free.add(id);
+                if (CardFlow.docked(entry(id).placement())) {
+                    docked.add(id);
+                }
             }
         }
-        CardFlow.settle(rects, away.order(), this::placementOf, free, loose,
-                keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull).toList(), screen());
+        java.util.function.ToDoubleFunction<Id> hang = id -> standIns.containsKey(id) ? 0 : catalog.hang(catalog.place(id).equals(id) ? face(id) : id)
+                * entry(id).placement().scale();
+        CardFlow.flow(rects, away.order(), this::placementOf, free, docked, loose,
+                keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull).toList(),
+                preview == null ? reserved.stream().map(space()::toLayout).toList() : List.of(),
+                hang, screen());
     }
 
     /**
@@ -1074,6 +1096,66 @@ public final class HudEditor {
             layout.put(scope, id, entry(id).withLocked(!allLocked));
         }
         commit(allLocked ? "Unlock" : "Lock");
+    }
+
+    /** The selected cards as they stand in the edited scope, to place on another island. */
+    public Map<Id, WidgetLayout> copySelected() {
+        Map<Id, WidgetLayout> cards = new LinkedHashMap<>();
+        for (Id id : selection) {
+            cards.put(id, entry(id));
+        }
+        return cards;
+    }
+
+    /** Places copied cards in the edited scope and selects them; every other card stays. */
+    public void paste(Map<Id, WidgetLayout> cards) {
+        remember(List.of()); // ends a drag that is still on
+        // A card of another island is not there now and has no place here yet, but its entry counts.
+        cards.keySet().forEach(id -> rawBefore.put(id, layout.at(scope, id).orElse(null)));
+        cards.forEach((id, entry) -> layout.put(scope, id, entry));
+        commit("Paste cards");
+        List<Id> here = widgets();
+        selection.clear();
+        cards.keySet().stream().filter(here::contains).forEach(selection::add);
+    }
+
+    /**
+     * Gives the selected cards the place and look they have here on every island: they become the
+     * base entry and every island's own entry goes. One step to undo. The held layer stays as it is.
+     *
+     * @return how many cards were changed; 0 without a selection or while the held layer is edited
+     */
+    public int useEverywhere() {
+        if (selection.isEmpty() || HeldLayer.is(scope)) {
+            return 0;
+        }
+        remember(List.of()); // ends a drag that is still on
+        List<EditHistory.Change> changes = new ArrayList<>();
+        Set<Id> changed = new LinkedHashSet<>();
+        for (Map.Entry<Id, WidgetLayout> card : copySelected().entrySet()) {
+            Id id = card.getKey();
+            replace(null, id, card.getValue(), changes);
+            for (Id context : layout.overrides().keySet()) {
+                if (!HeldLayer.is(context)) {
+                    replace(context, id, null, changes);
+                }
+            }
+            if (!changes.isEmpty() && changes.getLast().widget().equals(id)) {
+                changed.add(id);
+            }
+        }
+        if (!changes.isEmpty()) {
+            history.record(new EditHistory.Edit("Every island", changes));
+        }
+        return changed.size();
+    }
+
+    private void replace(Id where, Id widget, WidgetLayout after, List<EditHistory.Change> changes) {
+        WidgetLayout before = layout.at(where, widget).orElse(null);
+        if (!Objects.equals(before, after)) {
+            layout.put(where, widget, after);
+            changes.add(new EditHistory.Change(where, widget, before, after));
+        }
     }
 
     /** Removes the selected widgets' entries at the edited scope, so they fall back to the base or default. */

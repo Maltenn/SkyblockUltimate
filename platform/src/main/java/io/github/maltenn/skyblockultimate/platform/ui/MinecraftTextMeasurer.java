@@ -37,4 +37,16 @@ public final class MinecraftTextMeasurer implements TextMeasurer {
         Font font = Minecraft.getInstance().font;
         return font == null ? DEFAULT_LINE_HEIGHT : font.lineHeight;
     }
+
+    /**
+     * The game stands every size of a font file on the same line; small print under the smallest size and the
+     * scaled game font move with their size.
+     */
+    @Override
+    public float baseline(TextStyle style) {
+        if (UiFonts.smooth()) {
+            return 7 * UiFonts.drawnSize(style) / UiFonts.SIZES[UiFonts.sizeIndex(style)];
+        }
+        return 7 * style.scale();
+    }
 }

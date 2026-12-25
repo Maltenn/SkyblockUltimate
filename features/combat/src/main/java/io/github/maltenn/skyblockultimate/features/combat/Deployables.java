@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -61,6 +62,7 @@ public final class Deployables implements Feature {
             .onlyIf(REMIND);
     public static final Setting<Boolean> SHOW_COVERED = Setting.toggle("combat.deployables.show_covered", true).more();
     public static final Setting<Boolean> SHOW_RANGE = Setting.toggle("combat.deployables.show_range", false);
+    public static final Setting<Boolean> HIDE_FLAMES = Setting.toggle("combat.deployables.hide_flames", false);
 
     public static final ValueKey<String> ACTIVE = ValueKey.of("deployable.active", String.class);
     public static final ValueKey<String> ORB = ValueKey.of("deployable.orb", String.class);
@@ -110,6 +112,8 @@ public final class Deployables implements Feature {
     private ValuePublisher<String> outOfRange;
     private FeatureContext context;
     private RangeEdge edge;
+    private RenderLimits.Handle limits;
+    private Set<RenderLimits.Spot> calm = Set.of();
     private List<RangeEdge.Reach> reaches = List.of();
     private Subscription edgeTask;
 
@@ -143,6 +147,9 @@ public final class Deployables implements Feature {
         outOfRange = context.own(values.publish(OUT_OF_RANGE));
         edge = new RangeEdge(context.own(context.service(WorldShapes.class).add(List.of())));
         context.own((Subscription) () -> showEdges(List.of()));
+        limits = context.own(context.service(RenderLimits.class).apply(RenderLimits.Limits.NONE));
+        calm = Set.of();
+        context.own(settings.onChange(HIDE_FLAMES, on -> refresh(clock.instant())));
         context.own(settings.onChange(SHOW_RANGE, on -> refresh(clock.instant())));
         context.on(MobsUpdated.class, this::read);
         context.on(ItemUsed.class, use -> launches.used(use.item().id(), use.eye(), clock.instant()));
@@ -174,7 +181,7 @@ public final class Deployables implements Feature {
                 .show(Show.WHEN_ACTIVE).activity(ACTIVE).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(ACTIVE, "Plasmaflux 42s · SOS Flare 2m 10s")
-                .preview(CARD, new Card(List.of(new Row(DeployableKind.PLASMA, "42s", .7f, Tone.ACCENT),
+                .preview(CARD, new Card(List.of(new Row(DeployableKind.PLASMA, "42s", .7f, Tone.NEUTRAL),
                         new Row(DeployableKind.SOS, "2m 10s", 130f / 180, Tone.NEUTRAL)),
                         "+125% mana regen", List.of("Radiant covered by Plasmaflux"))).build()));
     }
@@ -468,7 +475,7 @@ public final class Deployables implements Feature {
                 }
                 String time = time(seconds, winner.estimated);
                 summary.add(winner.kind.label + (time.isEmpty() ? "" : " " + time));
-                Tone tone = seconds >= 0 && seconds <= threshold ? Tone.WARNING : winner.own ? Tone.ACCENT : Tone.NEUTRAL;
+                Tone tone = seconds >= 0 && seconds <= threshold ? Tone.WARNING : Tone.NEUTRAL;
                 rows.add(new Row(winner.kind, time, fraction(winner, seconds), tone));
             }
         }
@@ -502,6 +509,7 @@ public final class Deployables implements Feature {
         set(active, winners.isEmpty() ? null : summary.toString());
         set(card, rows.isEmpty() ? null : new Card(List.copyOf(rows), mana(winners), List.copyOf(hints)));
         showEdges(settings.get(SHOW_RANGE) ? reaches(winners, now) : List.of());
+        calm(settings.get(HIDE_FLAMES));
         pending.entrySet().removeIf(entry -> {
             if (now.isBefore(entry.getValue())) {
                 return false;
@@ -540,6 +548,19 @@ public final class Deployables implements Feature {
             }
         }
         return result;
+    }
+
+    /** A flare burns on the spot, and its flames hide what stands behind it. */
+    private void calm(boolean hide) {
+        var next = new HashSet<RenderLimits.Spot>();
+        if (hide) for (Instance instance : instances.values()) {
+            if (instance.kind.flare() && !instance.expired)
+                next.add(new RenderLimits.Spot(instance.seen.position(), 2.5, Set.of("minecraft:flame")));
+        }
+        if (next.equals(calm)) return;
+        calm = next;
+        limits.set(next.isEmpty() ? RenderLimits.Limits.NONE
+                : RenderLimits.Limits.of(RenderLimits.Local.particles(next)));
     }
 
     /** Follows the player only while there is an edge to show. */
@@ -626,7 +647,7 @@ public final class Deployables implements Feature {
             for (var row : rows) {
                 elements.add(Ui.itemRow(row.kind.item, row.kind.label, Span.of(row.time.endsWith("s") ? row.time + " left" : row.time, row.tone.text())));
                 if (row.fraction >= 0) {
-                    elements.add(Ui.meter(row.fraction, row.tone));
+                    elements.add(HealthLabel.meter(row.fraction, row.tone));
                 }
             }
             if (!mana.isEmpty()) {

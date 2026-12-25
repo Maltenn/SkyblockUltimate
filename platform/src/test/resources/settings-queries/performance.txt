@@ -12,11 +12,17 @@ item size > performance.drop_size
 dropped item outlines > performance.drop_outline
 fire on screen > performance.fire
 low fire > performance.fire
+frost on screen > performance.frost
+frozen overlay > performance.frost
 hide other peoples bobbers > performance.fishing
 fishing lag > performance.fishing
 small hand > performance.held_item
 swing speed > performance.held_item
 sword too big > performance.held_item
+sky color > performance.sky
+transparent armor > performance.armor
+tool keeps bobbing > performance.held_still
+reequip animation > performance.held_still
 hide other players > performance.limits
 hide other players pets > performance.limits
 damage numbers > performance.limits
@@ -29,6 +35,8 @@ particles > performance.particles
 block break particles > performance.particles
 too many particals > performance.particles
 clouds > performance.sky
+crimson isle fog > performance.air_fog
+remove fog > performance.air_fog
 turn off clouds > performance.sky
 sludge > performance.sludge
 crowd fps > performance.smart_skip
@@ -47,8 +55,16 @@ center crosshair > performance.hud_fixes
 crosshair in f5 > performance.hud_fixes
 hide flaming flay particles > performance.whip_trails
 soul whip dust > performance.whip_trails
+sludge dye particles > performance.dye_particles
+hide dye bubbles > performance.dye_particles
+hide players near npc > performance.quiet_npcs
+players block the npc > performance.quiet_npcs
 horsezooka > performance.horsezooka
 hide horses > performance.horsezooka
+hide fire on mobs > performance.entity_fire
+burning boss > performance.entity_fire
+see my own name > performance.own_name
+own nametag f5 > performance.own_name
 cant see through players > performance.limits
 less lag in hub > performance.limits
 too many items on the ground > performance.limits

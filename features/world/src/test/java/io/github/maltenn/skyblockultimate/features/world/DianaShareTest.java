@@ -118,7 +118,7 @@ class DianaShareTest {
         assertEquals(60L, values.get(NEAREST_SECONDS).orElseThrow());
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s -> s instanceof Shape.Label l
                 && l.position().equals(new Vec3(84.5, 66.8, .5)) && l.throughWalls() && !l.showDistance()
-                && l.text().equals("Minos Inquisitor · Bob · 60s")));
+                && l.text().equals("Minos Inquisitor · Bob · 1m 0s")));
         var widget = widget();
         assertNotEquals(Element.EMPTY, widget.content().apply(values));
         settings.set(HUD, false);
@@ -291,5 +291,14 @@ class DianaShareTest {
         chat(BOB);
         chat("Party > Bob: Minos Inquisitor killed in 1m 12s");
         assertEquals("dead", data.getLast().get("reason"));
+    }
+
+    @Test
+    void lineToTheNearestSharedMob() {
+        chat(BOB);
+        var line = new Shape.Guide(new Vec3(84.5, 65, .5), false, Channel.PARTY.color, false);
+        assertTrue(game.services().worldShapes().shapes().contains(line));
+        settings.set(LINE, false);
+        assertTrue(game.services().worldShapes().shapes().stream().noneMatch(Shape.Guide.class::isInstance));
     }
 }

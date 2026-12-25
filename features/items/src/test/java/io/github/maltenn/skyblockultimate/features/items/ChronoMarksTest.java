@@ -22,7 +22,7 @@ class ChronoMarksTest {
         }
         board.accept(new ChronoFrame(REPEAT, round, OptionalInt.empty(), Set.of()));
         var both = marks.marks(board, true);
-        assertEquals("x2", both.get(1).text().orElseThrow());
+        assertEquals("×2", both.get(1).text().orElseThrow());
         assertEquals(both.get(1), both.get(2));
         assertEquals(0x283adf86, both.get(3).highlight().orElseThrow());
         assertEquals(2, marks.marks(board, false).size());

@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.lang.ref.WeakReference;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -109,8 +110,37 @@ final class ClientPosition implements PlayerPosition {
         }
     }
 
+    private boolean levelFailed;
+
+    @Override
+    public OptionalInt experienceLevel() {
+        if (levelFailed) return OptionalInt.empty();
+        try {
+            var player = Minecraft.getInstance().player;
+            return player == null ? OptionalInt.empty() : OptionalInt.of(player.experienceLevel);
+        } catch (RuntimeException | LinkageError e) {
+            levelFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Experience level read disabled", e);
+            return OptionalInt.empty();
+        }
+    }
+
     private boolean blindFailed;
     private boolean sneakFailed;
+    private boolean groundFailed;
+
+    @Override
+    public boolean onGround() {
+        if (groundFailed) return false;
+        try {
+            var player = Minecraft.getInstance().player;
+            return player != null && player.onGround();
+        } catch (RuntimeException | LinkageError e) {
+            groundFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Ground read disabled", e);
+            return false;
+        }
+    }
 
     @Override
     public boolean sneaking() {
@@ -135,6 +165,22 @@ final class ClientPosition implements PlayerPosition {
             blindFailed = true;
             LoggerFactory.getLogger("skyblockultimate").warn("Blindness read disabled", e);
             return false;
+        }
+    }
+
+    private boolean biomeFailed;
+
+    @Override
+    public Optional<String> biome() {
+        if (biomeFailed) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            if (client.player == null || client.level == null) return Optional.empty();
+            return client.level.getBiome(client.player.blockPosition()).unwrapKey().map(key -> key.identifier().toString());
+        } catch (RuntimeException | LinkageError e) {
+            biomeFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Biome read disabled", e);
+            return Optional.empty();
         }
     }
 

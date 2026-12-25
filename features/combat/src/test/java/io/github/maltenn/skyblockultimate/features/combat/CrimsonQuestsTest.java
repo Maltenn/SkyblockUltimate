@@ -94,7 +94,7 @@ class CrimsonQuestsTest {
         for (String text : List.of("Mage · Honored", "12/20", "Force rank A", "Basic tier", "To Hero", "2,380"))
             assertTrue(card.contains(text), text);
         stock(20);
-        assertEquals("Fetch quest ready: claim at the Town Board", get(LINE));
+        assertEquals("Fetch quest ready · Town Board", get(LINE));
         assertEquals(Map.of("category", "fetch", "name", "Digested Mushrooms", "faction", "mage"), ready.getFirst());
         assertTrue(get(CARD).toString().contains("Claim at the Town Board"));
         game.accept(new Facts.Chat(GameText.of(RescuePatterns.DONE.examples().getLast()), false));
@@ -229,6 +229,27 @@ class CrimsonQuestsTest {
         assertFalse(get(CARD).toString().contains("12/20"), get(CARD).toString());
         stock(20);
         assertEquals(1, ready.size());
+    }
+
+    @Test void fetchTakesOnlyWhatIsMissingOutOfTheSacks() {
+        var sent = new ArrayList<String>();
+        var help = game.services().helpOffers();
+        tab("Mage", "3000", FIVE);
+        stock(12);
+        assertTrue(help.next().isEmpty());
+        var sacks = values.publish(SackStock.STOCK);
+        sacks.set(new SackStock(List.of(new SackStock.Entry("Digested Mushrooms",
+                Optional.of("DIGESTED_MUSHROOMS"), 40, true, 1))));
+        assertEquals("Fetch 8", help.next().orElseThrow().button());
+        assertTrue(game.alerts().contains("button [SBU] Digested Mushrooms · 40 in sacks [Fetch 8]"), game.alerts().toString());
+        stock(15);
+        assertEquals("Fetch 5", help.next().orElseThrow().button());
+        stock(20);
+        assertTrue(help.next().isEmpty(), "All in the inventory");
+        stock(0);
+        tab("Mage", "3000", " ✔ Digested Mushrooms x20", " ✖ Rescue Mission");
+        assertTrue(help.next().isEmpty(), "Handed in");
+        assertTrue(sent.isEmpty());
     }
 
     /** Only this feature runs here, so nobody publishes the tier. */

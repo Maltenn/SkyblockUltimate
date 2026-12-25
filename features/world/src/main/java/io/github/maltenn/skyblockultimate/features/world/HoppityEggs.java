@@ -27,11 +27,12 @@ public final class HoppityEggs implements Feature {
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Boolean> WARN = Setting.toggle(PREFIX + "warn", true);
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 3, 1, 15).main().onlyIf(WARN);
-    public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", false).onlyIf(WARN);
+    public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", false).more().onlyIf(WARN);
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
     public static final Setting<Long> MARKER_RANGE = Setting.wholeNumber(PREFIX + "marker_range", 48, 16, 128).onlyIf(MARKERS);
     public static final Setting<Boolean> SHARED = Setting.toggle(PREFIX + "shared", true);
+    public static final Setting<Boolean> ALL_OUT = Setting.toggle(PREFIX + "all_out", false).more();
     public static final Setting<String> ISLANDS = Setting.text(PREFIX + "islands",
             "hub,farming_islands,the_park,spiders_den,the_end,crimson_isle,gold_mine,deep_caverns,dwarven_mines,backwater_bayou,dungeon_hub,crystal_hollows,galatea,torrhus_canyon,lotus_atoll");
     /** Skins in hour order. OBSERVED, Skyblocker EggFinder.java EggType. */
@@ -41,6 +42,7 @@ public final class HoppityEggs implements Feature {
             + "e5e36165819fd2850f98552edcd763ff986313119283c126ace0c4cc495e76a8");
     public static final Setting<Long> SPOTS_PER_ISLAND = Setting.wholeNumber(PREFIX + "spots_per_island", 15, 1, 100);
     public static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
+    public static final Setting<Boolean> WARP_COUNT = Setting.toggle(PREFIX + "warp_count", true);
 
     static final ValueKey<Long> SLOTS = ValueKey.of("items.hitman_open_slots", Long.class);
     static final ValueKey<Long> READY = ValueKey.of("world.hoppity_eggs_ready", Long.class);
@@ -76,12 +78,15 @@ public final class HoppityEggs implements Feature {
     private String readLearned, readMarks;
     private EggMarkers markers;
     private EggGuide guide;
+    private EggWarps warps;
     private String island;
     private List<EggSpots.Spot> here;
     private Map<String, String> counts;
     private long foundHere;
     private boolean eggIsland;
     private long activated;
+    /** How many eggs were out at the last look, -1 before the first one here. */
+    private long lastOut = -1;
     // Each warp constructs a new feature. Keep clock corrections only for the live session.
     private static final Map<SkyblockState, Long> DISABLED = new WeakHashMap<>();
     private SkyblockState session;
@@ -104,6 +109,9 @@ public final class HoppityEggs implements Feature {
         mobs = context.service(Mobs.class);
         position = context.service(PlayerPosition.class);
         new EggExtras(context, this::hunting);
+        warps = new EggWarps(context, tracker, () -> settings.get(WARP_COUNT) && values.get(ACTIVE).isPresent(),
+                this::hasEggs, id -> (int) spots.here(id).stream().filter(spots::found).count());
+        context.own(settings.onChange(WARP_COUNT, ignored -> warps.changed()));
         markers = new EggMarkers(context.own(context.service(WorldShapes.class).add(List.of())));
         ready = context.own(values.publish(READY));
         next = context.own(values.publish(NEXT));
@@ -119,7 +127,7 @@ public final class HoppityEggs implements Feature {
                 .happening(r -> r.get(DISPLAY).isPresent())
                 .content(r -> r.get(DISPLAY).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
-                .preview(DISPLAY, new HoppityEggCard(List.of("Lunch · ready · 12m left"), List.of("Lunch · ready")))
+                .preview(DISPLAY, new HoppityEggCard(List.of("Lunch · Ready · 12m left"), List.of("Lunch · ready")))
                 .build()));
         guide = new EggGuide(context, this::hunting, () -> here, p -> spots.found(p), () -> {
             markers.invalidate();
@@ -161,9 +169,11 @@ public final class HoppityEggs implements Feature {
     }
 
     private void load() {
+        lastOut = -1;
         activated = time.millis();
         book = EggBook.decode(tracker.label("meals").orElse(""));
         readSpots();
+        warps.load();
     }
 
     private void readSpots() {
@@ -189,14 +199,18 @@ public final class HoppityEggs implements Feature {
 
     private void updateIsland() {
         island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
-        eggIsland = !island.isBlank() && Arrays.stream(settings.get(ISLANDS).split(","))
-                .anyMatch(s -> s.strip().equals(island));
+        eggIsland = !island.isBlank() && hasEggs(island);
         if (!eggIsland || invalidImport) cancelSearch();
         counts = spots.counts();
         here = eggIsland ? spots.here(island) : List.of();
         foundHere = here.stream().filter(spots::found).count();
+        warps.changed();
         markers.invalidate();
         refresh();
+    }
+
+    private boolean hasEggs(String id) {
+        return Arrays.stream(settings.get(ISLANDS).split(",")).anyMatch(s -> s.strip().equals(id));
     }
 
     private void save() { tracker.setLabel("meals", book.encode()); }
@@ -346,6 +360,7 @@ public final class HoppityEggs implements Feature {
     private void refresh() {
         EggClock clock = EggClock.at(time.instant());
         if (clock == null || disabled(clock)) {
+            lastOut = -1;
             if (values.get(ACTIVE).isEmpty() && pending == null && share == null) return;
             reset();
             active.clear();
@@ -380,6 +395,9 @@ public final class HoppityEggs implements Feature {
                 fire("egg_wasting", Map.of("meal", m.label, "seconds", seconds));
             }
         }
+        if (total == EggMeal.values().length && lastOut >= 0 && lastOut < total && settings.get(ALL_OUT))
+            context.service(Alerts.class).line("All " + total + " eggs are out", 4);
+        lastOut = total;
         number(ready, total);
         number(waste, replacement == clock.end() ? 0 : replacement - clock.now());
         number(found, book.count(clock));
@@ -389,7 +407,7 @@ public final class HoppityEggs implements Feature {
         if (upcoming == null) meal.clear();
         else meal.set(upcoming.label);
         if (total > 0 && settings.get(CARD)) {
-            String progress = here.isEmpty() ? "" : "Egg spots " + foundHere + "/" + Math.max(settings.get(SPOTS_PER_ISLAND), here.size()) + " here";
+            String progress = here.isEmpty() ? "" : "Spots here · " + foundHere + "/" + Math.max(settings.get(SPOTS_PER_ISLAND), here.size());
             var card = HoppityEggCard.create(clock, book, upcoming, slots, counts, progress);
             if (!card.equals(values.get(DISPLAY).orElse(null))) display.set(card);
         } else display.clear();

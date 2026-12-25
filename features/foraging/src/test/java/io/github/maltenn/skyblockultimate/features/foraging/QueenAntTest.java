@@ -120,15 +120,15 @@ class QueenAntTest {
         var outline = assertInstanceOf(Shape.Outline.class, shapes().getFirst());
         assertFalse(outline.throughWalls());
         assertFalse(outline.filled());
-        assertEquals(new Shape.Label(new Vec3(4, 66.6, 0), "Queen Ant · 1k/2k", 0xFFF7768E, false, true),
+        assertEquals(new Shape.Label(new Vec3(4, 66.6, 0), "Queen Ant · 1k/2k HP", 0xFFF7768E, false, true),
                 shapes().get(1));
-        assertEquals(new Shape.Line(new Vec3(0, 65.62, 0), new Vec3(4, 65, 0), 0xFFF7768E, false),
+        assertEquals(new Shape.Guide(new Vec3(4, 65, 0), false, 0xFFF7768E, false),
                 shapes().getLast());
         x = 10;
         scan(body(2, 3), tag(2, 3));
         assertEquals("7 m →", values.get(BEARING).orElseThrow());
         assertEquals(7L, values.get(DISTANCE).orElseThrow());
-        assertEquals(10, assertInstanceOf(Shape.Line.class, shapes().getLast()).from().x());
+        assertInstanceOf(Shape.Guide.class, shapes().getLast());
     }
 
     @Test
@@ -180,7 +180,7 @@ class QueenAntTest {
         assertInstanceOf(Shape.Label.class, shapes().getFirst());
         settings.set(LABEL, false);
         assertEquals(1, shapes().size());
-        assertInstanceOf(Shape.Line.class, shapes().getFirst());
+        assertInstanceOf(Shape.Guide.class, shapes().getFirst());
         settings.set(LINE, false);
         assertTrue(shapes().isEmpty());
         settings.set(OUTLINE, true);

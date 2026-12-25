@@ -271,6 +271,16 @@ public final class ContainerLook {
         }
     }
 
+    /** The furnace's rising heat, 13 px square: three wavering 1 px strokes in {@code text_muted}. */
+    public static void flames(Painter out, Theme theme, float x, float y) {
+        int color = theme.color(ThemeTokens.TEXT_MUTED);
+        for (int i = 0; i < 3; i++) {
+            for (int part = 0; part < 4; part++) {
+                out.fillRect(x + 1 + i * 5 + part % 2, y + 1 + part * 3, 1, 3, 0, color);
+            }
+        }
+    }
+
     private static int percent(float value) {
         return Math.round(255 * Math.max(0, Math.min(100, value)) / 100f);
     }

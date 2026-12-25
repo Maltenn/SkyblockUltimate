@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
@@ -24,7 +25,7 @@ public final class Fusion implements Feature {
     private static final String PREFIX = "foraging.fusion.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
-    public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(PREFIX + "require_shift", false).onlyIf(HOVER);
+    public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(PREFIX + "require_shift", false).more().onlyIf(HOVER);
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
     public static final Setting<Boolean> KNOWN = Setting.toggle(PREFIX + "known", true);
     public static final Setting<Boolean> LOG = Setting.toggle(PREFIX + "log", true);
@@ -75,6 +76,11 @@ public final class Fusion implements Feature {
     private FusionRead.Plan current, last;
     private long closedAt, confirmedAt, fusedAt;
     private String pending;
+    /** The shard last made and its doubles in a row, while the player stays at the machine. */
+    private String made;
+    private long doubled;
+    private long madeAt;
+    private static final long VISIT_MS = 60_000;
 
     @Override
     public void activate(FeatureContext context) {
@@ -159,6 +165,8 @@ public final class Fusion implements Feature {
         menu = null;
         last = current = null;
         pending = null;
+        made = null;
+        doubled = 0;
         closedAt = Long.MIN_VALUE;
         closeViews();
         clearPreview();
@@ -243,6 +251,9 @@ public final class Fusion implements Feature {
         var value = model().value(inputs, Optional.of(gain.name()), gain.count());
         book.log(inputs, gain.name(), gain.count(), value);
         pending = gain.name();
+        if (!gain.name().equalsIgnoreCase(made) || now - madeAt > VISIT_MS) doubled = 0;
+        made = gain.name();
+        madeAt = now;
         fusedAt = now;
         save();
         triggers.fire(Id.of("foraging.fusion_done"), Map.of("output", gain.name(), "count", (long) gain.count(),
@@ -255,6 +266,7 @@ public final class Fusion implements Feature {
         String name = pending;
         pending = null;
         book.doubleDrop();
+        doubled++;
         save();
         triggers.fire(Id.of("foraging.fusion_pure_reptile"), Map.of("output", name));
     }
@@ -313,8 +325,11 @@ public final class Fusion implements Feature {
         } else {
             boolean first = kind == FusionRead.Kind.BOX;
             var rows = icons.stream().map(plan::ingredient).toList();
+            boolean recent = made != null && clock.millis() - madeAt <= VISIT_MS;
+            var latest = recent ? FusionCard.made(plan.stock(new FusionRead.Icon(-1, made, OptionalLong.empty()), false),
+                    doubled) : List.<Element>of();
             var known = first && settings.get(KNOWN) ? plan.again(icons) : List.<FusionPlan.Preview>of();
-            view = FusionCard.page(plan, rows, known, first, settings.get(ROWS));
+            view = FusionCard.page(plan, latest, rows, known, first, settings.get(ROWS));
             decorate(plan, rows, known, first);
         }
         if (settings.get(PANEL) && view != Element.EMPTY) {

@@ -6,13 +6,13 @@ import java.util.regex.Pattern;
 
 /** One typed timer command: an action, a slot name and a length, each of them optional. */
 record TimerInput(Action action, String slot, long seconds) {
-    enum Action { LIST, START, TOGGLE, FINISH, RESET }
+    enum Action { LIST, START, TOGGLE, FINISH, RESET, LAP }
 
     static final long NONE = 0;
     private static final long MOST = 86400;
     private static final Pattern CLOCK = Pattern.compile("(?:(\\d{1,2}):)?(\\d{1,3}):([0-5]\\d)");
     private static final Pattern UNITS = Pattern.compile("(?=\\d)(?:(\\d{1,2})h)?(?:(\\d{1,4})m)?(?:(\\d{1,5})s)?");
-    private static final String USE = "Use /sbu timer start, pause, finish or reset, then a, b, c or a name, then 4m";
+    private static final String USE = "Use /sbu timer start, pause, lap, finish or reset, then a, b, c or a name, then 4m";
 
     /** @param names what the player calls the slots, so a name may contain spaces or look like a length */
     static TimerInput parse(String text, List<String> names) {
@@ -23,6 +23,7 @@ record TimerInput(Action action, String slot, long seconds) {
             case "pause", "resume", "toggle" -> Action.TOGGLE;
             case "finish", "stop" -> Action.FINISH;
             case "reset" -> Action.RESET;
+            case "lap", "split" -> Action.LAP;
             default -> null;
         };
         String rest = action == null ? text.strip() : words.length == 1 ? "" : words[1];

@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -27,9 +28,11 @@ import io.github.maltenn.skyblockultimate.features.world.collect.Lead;
 import io.github.maltenn.skyblockultimate.features.world.fairy.FairySoulData.Pos;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
@@ -43,6 +46,7 @@ public final class FairySouls implements Feature {
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 40).onlyIf(MARKERS);
     public static final Setting<Long> THROUGH_WALLS_RANGE = Setting.wholeNumber(PREFIX + "through_walls_range", 48, 0, 200).onlyIf(MARKERS);
     public static final Setting<Boolean> SHOW_FOUND = Setting.toggle(PREFIX + "show_found", false);
+    public static final Setting<Boolean> GUIDE_MARKS = Setting.toggle(PREFIX + "guide_marks", true);
     public static final Setting<Boolean> FIND_LINE = Setting.toggle(PREFIX + "find_line", false);
     public static final Setting<String> IMPORT = Setting.text(PREFIX + "import", "");
     public static final Setting<Boolean> FOUND_HERE = Setting.toggle(PREFIX + "found_here", false);
@@ -222,6 +226,9 @@ public final class FairySouls implements Feature {
         // Every change: live the first items of a menu can arrive a tick before the rest (recording 2026-12-14:
         // ten islands of the guide, then all eighteen).
         context.on(MenuChanged.class, change -> change.menu().ifPresent(this::guide));
+        var overlays = context.service(SlotOverlays.class);
+        context.own(overlays.addMenuSlots(context.featureId(), (item, menu) -> settings.get(GUIDE_MARKS)
+                ? GuideMenuRead.missing(item, menu) : Optional.empty()));
         for (var setting : List.of(HUNTING_ONLY, MARKERS, ROUTE, ROUTE_LENGTH, MAX_MARKERS,
                 THROUGH_WALLS_RANGE, SHOW_FOUND))
             context.own(settings.onChange(setting, ignored -> refresh(true)));
@@ -359,6 +366,12 @@ public final class FairySouls implements Feature {
         always.rest();
     }
 
+    private List<Pos> missing(Set<Pos> known) {
+        var out = new ArrayList<Pos>(points.size());
+        for (Pos p : points) if (!known.contains(p)) out.add(p);
+        return out;
+    }
+
     private void refresh(boolean force) {
         if (points.isEmpty()) return;
         long now = clock.millis();
@@ -392,7 +405,7 @@ public final class FairySouls implements Feature {
             rest();
         } else {
             boolean moved = origin == null || origin.distanceTo(feet) >= 24;
-            List<Pos> ahead = left == 0 ? List.of() : points.stream().filter(p -> !known.contains(p)).toList();
+            List<Pos> ahead = left == 0 ? List.of() : missing(known);
             Pos target = waits ? lead.pause(feet, ahead) : lead.choose(feet, ahead, moved);
             if (waits) {
                 origin = null;

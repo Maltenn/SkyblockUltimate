@@ -24,9 +24,9 @@ class ReforgeHelperTest {
     private final List<String> events = new ArrayList<>();
 
     @Test void fortunesKeepTheirNames() {
-        assertEquals("+10 Mine Fortune", ReforgeCard.stat("mining_fortune", 10));
-        assertEquals("-25 Farm Fortune", ReforgeCard.stat("farming_fortune", -25));
-        assertEquals("+5 Forage Fortune", ReforgeCard.stat("foraging_fortune", 5));
+        assertEquals("+10 Mining Fortune", ReforgeCard.stat("mining_fortune", 10));
+        assertEquals("−25 Farming Fortune", ReforgeCard.stat("farming_fortune", -25));
+        assertEquals("+5 Foraging Fortune", ReforgeCard.stat("foraging_fortune", 5));
     }
 
     @BeforeEach void start(@TempDir Path folder) {
@@ -87,7 +87,7 @@ class ReforgeHelperTest {
 
     @Test void hoverAndRoll() {
         var tools = game.services().tooltips();
-        assertTrue(tools.lines(sword("gentle")).getFirst().text().contains("Gentle → Withered +120 Str"));
+        assertTrue(tools.lines(sword("gentle")).getFirst().text().contains("Gentle → Withered +120 Strength"));
         assertEquals(4, tools.lines(sword(""), true).size());
         assertTrue(tools.lines(pet()).isEmpty());
         open("Anvil");
@@ -152,6 +152,37 @@ class ReforgeHelperTest {
         game.kernel().settings().set(TARGET, "Withered");
         show(sword("gentle"), true);
         assertFalse(marked(35));
+    }
+
+    /** The rows that answer a click, from the top. */
+    private List<PanelPart> rows() {
+        var panels = game.services().menuPanels();
+        var found = new LinkedHashSet<PanelPart>();
+        for (int y = 0; y < 300; y++) panels.partAt(20, y).ifPresent(found::add);
+        return List.copyOf(found);
+    }
+
+    @Test void aClickAimsForAReforgeOfThisItem() {
+        open("Reforge Item");
+        assertTrue(show(sword(""), false).contains("Click one to aim for it"));
+        String first = target(sword(""));
+        rows().get(2).local().orElseThrow().run();
+        String second = target(sword(""));
+        assertNotEquals(first, second);
+        assertFalse(show(sword(""), false).contains("Click one"));
+        game.kernel().settings().set(TARGET, "epic");
+        assertEquals(second, target(sword("")), "the click wins for this item");
+        assertTrue(target(item("SECOND", "", "RARE SWORD")).startsWith("Epic"));
+        target(sword(""));
+        rows().get(2).local().orElseThrow().run();
+        assertTrue(target(sword("")).startsWith("Epic"), "again takes it back");
+    }
+
+    private String target(SkyblockItem item) {
+        String card = show(item, false);
+        int at = card.indexOf("You want");
+        assertTrue(at >= 0, card);
+        return card.substring(at + 8).replaceFirst("^\\.+", "");
     }
 
     /** Turning the built-in alert off is what a player with an own rule for it does. */

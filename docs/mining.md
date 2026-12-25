@@ -52,6 +52,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.nucleus_profit` | Crystal Hollows | [Nucleus profit](#crystal-nucleus-profit-571), run costs, time and profile history |
 | `mining.fossil_profit` | Dwarven Mines | [Fossil excavation profit](#fossil-excavation-profit-miningfossil_profit), scrap used and chisel charges |
 | `mining.fossil_solver` | Dwarven Mines | [Fossil solver](#fossil-solver-miningfossil_solver), the next tile to dig and the chance to finish |
+| `mining.scrap_fetch` | Dwarven Mines | [Scrap from the sacks](#scrap-from-the-sacks-miningscrap_fetch): one button beside the Fossil Excavator |
 | `mining.fossil_muncher` | Glacite Tunnels, Great Glacite Lake and Dwarven Base Camp | [Fossil Muncher](#fossil-muncher-miningfossil_muncher) daily fossil, count or price and marker |
 | `mining.compass` | Crystal Hollows | Wishing Compass trail solver, distance, fit error and a temporary waypoint |
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
@@ -61,16 +62,19 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.call` | every island | [Call key](#calls-daily-bonus-and-the-commissions-menu): who is worth a call now, for one command key |
 | `mining.commission_menu` | Commissions menu | Green border on what can be claimed, the percentage on the rest, grey at 0% |
 | `mining.daily_commissions` | every island | Today's four bonus commissions, a row on the Mining card until they are done |
+| `mining.forge_timing` | every island | [When to start long Forge jobs](#forge-under-cole-miningforge_timing) around Cole's Molten Forge |
 | `mining.hotm` | every island | Perk levels, states and available tokens in `/hotm` |
 | `mining.hotm_cost` | every island | Powder spent, planned upgrades, affordability and reset preview |
 | `mining.sky_mall` | every island | Today's Sky Mall buff, rotation countdown and alerts for selected rolls |
 | `mining.treasure_chests` | Crystal Hollows and Dwarven Mines | Personal chest countdowns, expiry warnings and powder per chest |
+| `mining.chest_loot` | Crystal Hollows and Dwarven Mines | [Chest loot](#chest-loot-miningchest_loot): what treasure chests gave besides powder, in coins per chest and hour, and the robot parts still missing |
+| `mining.hollows_pass` | every island | [Crystal Hollows pass](#crystal-hollows-pass-mininghollows_pass): time left, a warning before it ends, the way to Gwendolyn |
 | `mining.cold` | Dwarven Mines and mineshafts | Cold meter, measured time to freeze and escalating alerts |
 | `mining.mineshaft` | Dwarven Mines and mineshafts | Pity, personal ETA, portal and party entrance countdowns |
 | `mining.mineshaft_marks` | Glacite Mineshaft | [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), exit, ladder and seen corpses |
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
 | `mining.gem_profit` | Crystal Hollows, Dwarven Mines and mineshafts | [Gemstone profit](#gemstone-profit-348), active and live rates, Pristine share and sell tiers |
-| `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (Sky Mall, fuel tanks and pets included); the `Pickaxe Ability` widget is read too. A small line without a sound when ready |
+| `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (fuel tanks and pets included; a Sky Mall day is taken out of what is learned and put on the countdown only while it lasts); the `Pickaxe Ability` widget is read too. A small line without a sound when ready |
 | `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert off by default, chat and card say it), `… STARTED!` / `… ENDED!`, time left. An event that already runs when you join, or that you warp into, is read from the tab list (`Mining Event: …`, `Ends in: …`, needs the Event widget), without an alert. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
 | `mining.goblins` | mining islands | Dwarven raid panel, alerts and Superprotectrons. Personal Golden and Diamond Goblin countdown and distance on all three islands. |
 
@@ -95,6 +99,24 @@ Metal Detector values under `mining.metal_` include `state`, `distance` (metres)
 prefix are `solved` (x, y, z, readings, error, learned), `found` (seconds, readings), `failed`
 (reason `restarted`) and `all_tools`. Fire `mining.metal_reset` to clear the session.
 
+## Forge under Cole (`mining.forge_timing`)
+
+Cole's **Molten Forge** takes a quarter off a Forge job that starts while the perk is active. Two lines, each once per
+term, only with an open slot and only for a profile that has run a job of four hours or more:
+
+- **Before it ends:** `Forge bonus ends in 3h 00m · 2 slots open`, on every island. Cole may be mayor, minister or
+  borrowed by Jerry, then the time is that of Jerry's next step. It says `may end` while Cole leads the next vote. Setting `last_hours` (default 3, 0 = off).
+- **When waiting pays:** `If Cole wins in 10h 00m, Forge jobs over 1d 16h are done sooner when you start them then`.
+  A job of length T started now ends after T, started under Cole after the wait plus ¾ T. Waiting wins when the wait is
+  shorter than a quarter of T, so the line needs a job that long among those you have run. It needs Cole in the lead and
+  the `Forges` tab widget in view. Setting `wait` (default on).
+
+In the recipe book, Forge recipes also show their time if started now while the perk is active.
+Open slots are the `EMPTY` ones of the tab widget plus finished jobs. Locked slots do not count.
+The trigger `mining.forge_bonus_ending` carries `seconds` and `slots`.
+**Not verified yet:** that a running job keeps its shorter time after the term, and Quick Forge together with the perk
+(both shorten by a share, so the comparison holds). No text of the Forge menu itself is read, because no mod or
+recording shows it.
 ## Mined blocks
 
 Mining islands break blocks on the server ([game/mining.md](game/mining.md)), so the client's own break event
@@ -164,7 +186,7 @@ separately. His dialogue no longer marks the Goblin Queen's Den.
 | Khazad-dûm | Yes | Topaz |
 | Fairy Grotto | Yes | — |
 | Dragon's Lair | Yes | Golden Dragon |
-| Corleone | No | Boss Corleone nearby |
+| Corleone | No | Boss Corleone, once he has been in sight |
 | King Yolkar | No | King Yolkar |
 | Odawa | No | Odawa |
 | Xalx | No | Xalx |
@@ -212,7 +234,7 @@ See the [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) for this 
 
 ## Crystal Nucleus profit (#571)
 
-Opening the Crystal Loot Bundle gives one local line such as **Nucleus run +1.2M · 9:42**.
+Opening the Crystal Loot Bundle gives one local line such as **Nucleus run +1.2M in 9m 42s**.
 Hover for stacks, cheaper items grouped together, charges, powder, HotM XP, time, net and
 profile average. Set the hover minimum to zero to inspect every stack. A missing price shows
 as **no price**. A missing cost makes the run net read **price unknown**. Numeric totals use known prices only.
@@ -276,9 +298,13 @@ Check completion lines, banner spacing, REWARDS, indentation, x2 versus 2x, gem 
 typed and unnamed books, powder, HotM XP and separator. Capture Professor Robot at each
 hand-in to settle the “wait” and “lost count” inference. Capture King Yolkar's egg and the
 Jungle Temple key use, confirm the sidebar says Crystal Nucleus and list every reward or
-cost with `?` to check `idForName` coverage.
+cost with “no price” to check `idForName` coverage.
 
-**Not done yet.** No Bal pet or shard tracking, key or egg detection from inventory or chat,
+**History.** `/sbu nucleus` lists every reward this profile has had with its odds (1 in N runs), `/sbu nucleus last`
+the last ten runs. The Bal pet and the Bal Shard come from Bal, not from the bundle, so they are counted apart
+and fire `mining.nucleus_profit_bal`.
+
+**Not done yet.** No key or egg detection from inventory or chat,
 per-item price source selection or hiding, RNG meter expected value, party or chat sharing,
 or changes to the separate crystal progress feature.
 
@@ -301,8 +327,12 @@ The near count covers all outlined mobs. When it rises from zero, the near trigg
 the nearest match and reports the total. `near_sound` adds a ping (off by default).
 Both share `repeat_seconds`, default 30, range 5–600.
 
-**Not done yet.** Block outlines need a new optional read-only platform signal, such as
-a nearby block ID query in `api.world`. Blocks are named on the card only. Some aliases still need a recording. Record the Glacite Tunnels and mineshaft commissions, Goblin
+**Blocks.** With a mining tool in hand, the nearest 12 blocks an open commission asks for get an outline: within
+8 blocks, in sight, never through walls, and only in the right area (Royal Mines Titanium nowhere else). `blocks`
+is `titanium` by default, since it hides among other blocks. `all` adds Mithril, gems, Glacite, Umber and Tungsten,
+`none` turns it off. Which block is what follows the [block table](#block-table). The commission ends the outlines at once.
+
+**Not verified yet.** Some aliases still need a recording. Record the Glacite Tunnels and mineshaft commissions, Goblin
 and Weakling, Golden Goblin, Goblin Raid, Ice Walker versus Glacite Walker, the Treasure
 Hoarder spelling, Star and Crystal Sentry, Automaton, Yog, Thyst, Sludge, Team Treasurite
 and Corleone. Check that each tag gives `MobReader` a mob with a body box.
@@ -330,7 +360,7 @@ two the notice and `mining.forge_ready` event wait until you leave. `remind_minu
 
 **Daily bonus.** The first four commissions of the day give extra HotM XP or powder ([guide](game/guides/commissions.md)). Each
 `Commission Complete!` line counts one, per profile, across islands and restarts, until midnight Hypixel time. The Mining card
-shows `Daily bonus 3/4 · resets in 5h 12m` beside your commissions and drops the row at 4/4. A `?` means counting began during
+shows `Daily bonus 3/4 · resets in 5h 12m` beside your commissions and drops the row at 4/4. “At least 3/4” means counting began during
 that day; then the row waits for the first one. Values `mining.daily_commissions`, `_left`, `_reset` (seconds), `_partial`; event `mining.daily_commissions_full`.
 
 Not proven live: whether the bonus counts at completion or at the hand-in, the lore of started commissions (only `0%` has a
@@ -353,8 +383,8 @@ A line leads to the first stop around walls, solid over ground you have walked a
 
 DONE removes the job immediately. With `hand_in` on, one green **Hand in** stop points to
 the closest known King or emissary. In Dwarven Base Camp or Glacite Tunnels, or for a completed
-Glacite collector, it uses Lissandra. Set `pigeon` if you can hand in remotely. Save only
-unlocked NPCs.
+Glacite collector, it uses Lissandra. A Royal Pigeon in your inventory is noticed by itself and replaces
+the stop. Set `pigeon` if you keep it elsewhere. Save only unlocked NPCs.
 
 The five Hollows zones start with approximate centres derived from the island bounds. The Mines and
 Tunnels places in `data/mining/commission_places.csv` come from the island graphs of
@@ -399,7 +429,7 @@ marker), `_placeless` (jobs without a fixed destination) and `_hand_in`. Trigger
   Hollows zones. Check exact sidebar names at commission spots, tab area prefixes, Glacite
   names, learned centres against actual mining zones and derived centres against Hollows zones.
 - Moving waypoint sets to the data repo needs a core loader change.
-- No paths between the Mines and Base Camp, Royal Pigeon inventory check for the marker, milestone unlock detection, Fallen Star,
+- No paths between the Mines and Base Camp, milestone unlock detection, Fallen Star,
   Raid or Raffle locations, mineshaft commissions or dedicated HUD card. A later Mining
   card line could use the next-stop values.
 
@@ -416,10 +446,10 @@ Each additional reading narrows it with 0.3 m slack. From four readings, one mis
 group is within 1.5 blocks of that point. The displayed radius is the farthest remaining
 alternative. A distant contradiction (all misses over 3 m) starts a fresh search.
 
-The settings under `mining.metal` default on, except `chat` (off since #1118). `candidates` outlines 2–12 alternatives,
+The settings under `mining.metal` default on, except `chat` (off since #1118) and `stop_with_tools`. `candidates` outlines 2–12 alternatives,
 `waypoint` marks the answer temporarily, `beam` adds a distance label and beam, and `chat`
-announces the solve. `all_tools_alert` announces the complete set of four Dwarven tools,
-rearming when a reading sees one missing. With `learn`, opening a solved chest within eight
+announces the place and, once dug up, how many seconds it took. `all_tools_alert` announces the complete set of four Dwarven tools,
+rearming when a reading sees one missing. `stop_with_tools` ends the search while you carry all four. With `learn`, opening a solved chest within eight
 blocks saves its offset from the nearest seen Keeper in the profile's `mining_metal` tracker
 (up to 200 spots). A unique match with a known place can solve in one read.
 
@@ -525,14 +555,25 @@ Settings under `mining.mineshaft` include `pity` (card), `pity_alert`, `pity_ste
 | `mineshaft_left` | Exit (`seconds`) |
 | `mineshaft_reset` | Fire to reset session counts only |
 
+**Kind of shaft.** The sidebar names each mineshaft with a short code. The card's **Shaft** row gives the name for
+all 34 kinds and how many shafts ago you had one. `/sbu shafts [name]` lists the kinds this profile has entered with
+their share and age. Write names in `mining.mineshaft.kind_alert` ("vanguard, ruby crystal") for a notice and a sound
+on arrival. It is empty by default. Values are `mining.mineshaft_kind` and `mining.mineshaft_kind_since` (absent on the first of a
+kind). `mining.mineshaft_entered` fires once per shaft with `kind`, `since` and `seconds` (-1 when unknown).
+The kind ends with its server, so a new shaft never shows the last one's. Counts are per profile and wait up to five seconds for
+the profile after a warp. The same server and kind within an hour is the same shaft: a relog says and counts nothing.
+A kind added later goes by its code. In a party, `kind_share` (on) offers one line such as "Ruby Crystal mineshaft, corpses:
+2 Lapis, 1 Umber" to the [Share key](everyday.md#share-key-everydayshare) until the entrance closes. Only your press sends it.
+Places you save in a shaft [come back with that kind](combat-fishing.md#how-it-advances).
+Coming back to the same shaft after a warp or restart is one visit. Nothing is sent to your party.
+
 **Unverified until recorded.** Capture the Pity header, fraction, direction, island availability,
 `/pity` title and lore, spawn chat and widget reset order, sidebar area names, weights, perk
 bonuses, portal lifetime and entrance closure timing. Check whether a lobby swap preserves
 the shaft server ID. Look for a closure title or chat line to key later and learn the duration.
 Record with `count_breaks` on to see whether mined blocks count in the Tunnels ([mined blocks](#mined-blocks)).
 
-Outside #334 are shaft type and counts since each type (record sidebar or instance ID first),
-[Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), and independent block counting (needs a
+Outside #334 are [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks) and independent block counting (needs a
 server-side block signal in platform).
 
 ## Mineshaft markers (`mining.mineshaft_marks`)
@@ -544,7 +585,8 @@ confirms the column. The check follows the lowest block seen there as you descen
 Both markers show distance and hide within eight blocks.
 
 An unnamed, visible stand must wear a known helmet and pass two consecutive line-of-sight
-reads before its corpse gets a marker. Looting it also establishes discovery. Only then can
+reads before its corpse gets a marker. A right click on it finds it at once, and the loot that follows is
+counted for the clicked corpse, not the nearest one. Looting it also establishes discovery. Only then can
 a marker show through walls. Blue Lapis is free. Gold Umber, gray Tungsten and aqua Vanguard
 carry a key hint. The loot header selects the nearest matching type within six blocks.
 If Frozen Corpses shows more looted for that type, only a single remaining seen candidate
@@ -559,7 +601,11 @@ Without a server ID, discoveries stay in memory until identification.
 
 Under `mining.mineshaft_marks.`, `enabled`, `corpses`, `through_walls`, `exit`, `ladder` and
 `all_found_line` default on. Set `looted` to `dim` (gray check with normal occlusion),
-`show` (full marker with check) or `hide`. No card, chat posts or automatic sharing.
+`show` (full marker with check) or `hide`. No card and no chat posts.
+
+In a party, a corpse you just found waits 30 seconds on the **Share key** as
+`x: 1, y: 81, z: 0 | (Tungsten Corpse)`, the form SkyHanni and Skyblocker read. Only your key press sends it, and
+nothing shows while no Share key is bound (`share`, on).
 
 Values under `mining.mineshaft_` include `corpses_found`, `corpses_looted`, `corpses_total`
 (widget required), `corpses_left` (zero when all found, absent for unknown or inconsistent totals), `corpse_next` and `corpse_distance`
@@ -576,10 +622,28 @@ visibility, base plate, name, equipped item IDs and changes after loot. Check ta
 one row per corpse, whether a teleport follows the first feet read, and whether `ServerChanged`
 fires between the Tunnels and shaft.
 
-**Not done yet** — Click-to-mark needs an entity-click event. Shaft variants, counts by type,
-inventory and sack key reminders and Organ Donor mute are separate work. Coordinate sharing
-and received waypoints stay with `world.coord_share` and `world.chat_coords`. Unseen corpse
+**Not done yet** — The keys have their [own section](#corpse-keys-and-rope-miningshaft_supplies), Organ Donor mute is
+`mining.quiet`. Received
+waypoints stay with `world.coord_share` and `world.chat_coords`. Unseen corpse
 locations are deliberately excluded.
+
+## Corpse keys and rope (`mining.shaft_supplies`)
+
+Two seconds after you enter, one line says which corpses you cannot open with what you carry, and where the keys
+are: **2 Umber corpses · keys: 1 in your sacks**. It looks in the inventory, sacks, Ender Chest and Backpacks, and says
+how old a sighting is once it is over a day. Enough keys on you means no line. `no_key` also tells you when you own none.
+It needs the Frozen Corpses widget in `/tab`.
+
+When Cold rises to `rope_cold` (80, below the last cold warning) in a mineshaft, one line says **use your Ascension
+Rope** if it is on you, or that it is in your sacks. Without a rope it says nothing. Cold you brought along counts only
+once it rises further. A drop below the level arms it again. It reads `mining.cold`, so that feature must be on.
+
+`mining.shaft_fetch` holds what to take out of the sacks now, first the rope once it is due, then the keys. One command key
+fetches it, one item type per press: `/sbu key set 1 gfs {mining.shaft_fetch}`. The value is absent when there is nothing to fetch.
+`mining.shaft_keys_missing` counts keys not on you. Events: `mining.shaft_keys_needed` (`missing`, `text`) and `mining.shaft_rope`
+(`cold`, `where`).
+
+**Not verified yet:** that `/gfs` takes these ids with an amount.
 
 ## Glacite cold (#214)
 
@@ -593,6 +657,9 @@ Invalid entries are skipped and an empty result restores the defaults. Each upwa
 fires `mining.cold_warning` with `level` and `threshold`. Falling below a threshold arms it
 again. A jump gives one warning for the highest crossing. Earlier levels are a small line
 and a ping. Only the last level is a banner with a warning sound, and it suggests leaving if you're in a mineshaft.
+
+With that last warning, `rope` (on) offers an **Ascension Rope** when your sacks have one and your inventory does not: a
+button in chat, or the Help key. It takes one out of the sacks. Using it, back to the warm Dwarven Base Camp, is yours.
 
 A missing cold line, zero, campfire or freezing chat, entering Dwarven Base Camp or switching
 between the two islands clears cold. Returning from positive cold to zero fires
@@ -640,6 +707,9 @@ above `valuable` (default 1,000,000 coins) for `mining.corpse_valuable` (`item`,
 `value`, `type`). Turn off `chat` or `valuable_alert` to mute the summary or the rare
 sound and title independently. Fire `mining.corpse_reset` to clear this session and
 keep profile totals.
+
+**History.** `/sbu corpses` compares the types by count and average, `/sbu corpses vanguard` lists each reward of
+that type with its odds (1 in N) and `/sbu corpses last` the last ten corpses.
 
 Record several shafts to check header spacing on both ends, separator
 character and length, reward indentation, gemstone glyphs, `x2` vs `x 2`, powder and
@@ -694,8 +764,9 @@ for a chat alert. After a minute of activity, `mining.gem_paused` fires once per
 rate covers `live_seconds` (60) and disappears after `pause_seconds` (30) without mining activity.
 Reset keeps profile totals and leaves the powder tracker intact.
 
-Chest and Crystal Loot Bundle gems can count too. Separating them belongs to treasure and Nucleus
-tracking. Perfect forging, expected Fortune and Pristine yields, fuel costs and subarea breakdowns
+Gems named in the reward text of a treasure chest, corpse, fossil dig or Crystal Loot Bundle are not counted as mined,
+whether they arrive before or after the text. Turn on `loot_gems` to count them. [Chest loot](#chest-loot-miningchest_loot)
+and Nucleus profit show them apart. Perfect forging, expected Fortune and Pristine yields, fuel costs and subarea breakdowns
 are outside this feature. Use `items.sack_changes` for chat summaries per batch.
 
 ### Not verified yet
@@ -784,7 +855,9 @@ Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-re
   the exact total can stand in for the player's share. A missing name leaves the share
   unknown. Without a total the profile estimate sums contribution lines.
   Gunpowder in Combat Collections is `SULPHUR`. Mining Sulphur (`SULPHUR_ORE`) is excluded.
-- **Miscellaneous** uses Bestiary's focused Scatha or Worm kills. Subsequent increases
+- **Miscellaneous** uses the kills of the Bestiary family **Stoneworm** (Crystal Hollows), which holds both worms with one
+  count (#1454; name and family from NotEnoughUpdates-REPO's `bestiary.json` and Skysoft). A fifth of them counts as Scathas, or
+  as many as are already known, so both stay estimates. Subsequent increases
   in the mining session spawn counters estimate kills until the next reading.
   Nucleus runs count only increases seen by SBU. They remain approximate, so an exact
   score currently requires disabling misc and reading every other input.
@@ -793,7 +866,7 @@ Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-re
 
 Under `mining.weight.`, `card` and `misc` default on. Choose `collections` = `own`
 (default) or `profile`. The default `islands` are `gold_mine,deep_caverns,dwarven_mines,crystal_hollows,glacite_mineshafts`.
-Set `bestiary_names` in Scatha,Worm order. Leave `costs` blank for bundled costs or
+`bestiary_names` is the family of both worms (`Stoneworm`), or two names in Scatha,Worm order. Leave `costs` blank for bundled costs or
 give positive integer overrides such as `xp=2400000,INK_SACK:4=1000000`, one per line
 or comma separated. Invalid overrides show the offending id in details and use defaults.
 
@@ -831,7 +904,7 @@ locked. A missing status stays unknown. A bare `Level N` means maxed.
 The side panel groups visible upgrades by currency. **Next** comes from the Cost
 line or the line immediately below it. **To max** includes that price once
 and estimates later steps through the displayed cap.
-An unknown formula or unavailable balance shows `?`. Powder comes from
+An unknown formula or unavailable balance leaves its number out. Powder comes from
 `mining.powder_<type>`, so balances require the Powders widget on a mining island.
 
 The `mining.hotm` tracker remembers pages per profile, including readings before
@@ -891,8 +964,9 @@ All alerts are local. Nothing is sent to the server.
 
 Rules and custom widgets can use these values anywhere. This release adds no
 stand-alone widget, Lottery tracker or `/sbu playtest` step. It leaves the
-everyday chat filter and domain fold unchanged. Powder rates and learned
-pickaxe cooldowns have no new adjustment for Sky Mall.
+everyday chat filter and domain fold unchanged. Powder rates are measured, so a
+powder day is in them already. The pickaxe ability countdown takes off a cooldown
+day's 20% and drops it when the day ends.
 
 ### Not verified yet
 
@@ -904,7 +978,7 @@ where the bonus applies, especially in Glacite Tunnels and Mineshafts.
 
 ## Treasure chests (#458)
 
-The Mining card shows **Chests 2 · 41s** when two treasure chests are still locked
+The Mining card shows **Treasure chests 2 open · 41s left** when two treasure chests are still locked
 and the first is due to disappear in 41 seconds. Each timer starts at your discovery
 message. A chest block alone never starts a timer, even if other players are mining
 beside you. The feature is rated SAFE and enabled by default.
@@ -942,6 +1016,7 @@ Under `mining.treasure_chests` in `/sbu settings`:
 | --- | --- | --- |
 | `hud` | on | Show the Chests row while a timer is running |
 | `outline`, `label` | both on | Blue outline and seconds above each visible chest, amber at half time and red near expiry |
+| `lead` | on | A line from the crosshair to the one of your own chests that ends first, while two or more are in view. Blocks hide it |
 | `through_walls` | off | Allow only markers matched to your own breaks to show through walls |
 | `max_marked` | 6 | Nearest markers first, from 1 to 20 |
 | `lifetime` | 60 | Fallback seconds, 20 to 180. The [mining notes](game/mining.md) estimate about a minute |
@@ -949,7 +1024,7 @@ Under `mining.treasure_chests` in `/sbu settings`:
 | `ending` | 10 | Warn once per chest with a local line at 0 to 30 seconds remaining. Zero disables warnings |
 | `alert_range` | 24 | Warning radius from 4 to 64 blocks. Lost and unlocated chests always qualify |
 | `sound` | on | Ping with the expiry warning |
-| `quiet_discovery` | off | In the Crystal Hollows, quiet one volume-1, pitch-1 level-up sound within three blocks and 300 ms of your discovery message |
+| `quiet_discovery` | off | In the Crystal Hollows, quiet one volume-1, pitch-1 level-up sound within three blocks and 300 ms of your discovery |
 | `quiet_opening` | off | Quiet the chest and four orb notes for 750 ms after the opening header for a tracked Hollows chest within six blocks |
 | `found_alert` | off | Add a local line with the estimated lifetime on discovery |
 | `count_loot` | on | Count structure loot separately |
@@ -959,8 +1034,9 @@ The chest plays at pitch 1 and the orb pitches are 1.4920635, 0, 0.4920635
 and 1 (SkyHanni `PowderChestTimer.onPlaySound`). Each note can be muted once
 near the player or the tracked block. Relative sounds always play. The
 experimental `Sounds.quietCurrent` affects only the exact play being observed.
-A cue that arrives before its message plays normally. Confirm packet order
-and positions in the optional Hollows sound check.
+The message is not needed first. A chest block that appears where you just mined counts as
+your discovery, and the lid sound at a timed chest of yours counts as the opening. Only a sound that comes
+before all of these still plays. Confirm packet order and positions in the optional Hollows sound check.
 
 ### Values and triggers
 
@@ -984,7 +1060,7 @@ after rewards. `mining.chest_loot` gives `powder` separately. Fire
 `mining.chests_reset` to clear session counters while keeping lifetime samples.
 
 Everything stays local. There is no lock-spot highlight, lock counter, aiming,
-clicking, sound muting, pricing, gemstone profit split, Great Explorer chance
+clicking, pricing (that is [Chest loot](#chest-loot-miningchest_loot)), Great Explorer chance
 estimate, structure waypoint or separate widget. `mining.gem_profit` and the
 everyday chat filter are unchanged. The manager handles the `/sbu playtest` step.
 
@@ -999,6 +1075,46 @@ its id is `minecraft:chest` or a trapped chest. Check how quickly opening remove
 the block and whether chat arrives first. Repeat nearby expiries to measure the
 median. Treasure spawns in the Dwarven Mines and Glacite Tunnels remain unconfirmed.
 
+## Chest loot (`mining.chest_loot`)
+
+Counts what treasure chests give besides powder. The card **Chest loot** is hidden until you add it in the HUD editor:
+loot in coins and per hour, chests and chests per hour, coins per chest and the three best kinds. The details key lists up
+to twelve kinds and the profile's total. It shows for three minutes after a chest, so it is not there on arrival.
+
+- **Only counts are saved, never coins.** The worth follows the prices of now and `prices.valuation`: NPC prices on
+  Ironman, Stranded and Bingo. `~` marks a sum that misses items without a price, `?` one with no price at all.
+- **Gems from chests are in [Gemstone profit](#gemstone-profit-348) too.** Those are two views of the same gems. Never add them.
+- Powder stays with the Powders tracker. A chest whose rewards never came through is not counted.
+- **Robot parts**, `4/6`, once a chest gave one this session: found in chests, carried or in the sacks, minus what Professor
+  Robot took. An exact sack count wins over what was found earlier. From four of six on, the missing ones are named. A part
+  sold from a chest or traded away cannot be seen until the sacks say so.
+- `mining.chest_loot.structure_chests` (off) also counts `LOOT CHEST COLLECTED`, the chests inside structures.
+
+Values start with `mining.chest_loot_`: `coins`, `per_hour`, `per_chest`, `chests`, `chests_per_hour`, `total`, `chests_total`,
+`parts` and `parts_missing`. Fire `mining.chests_reset` to begin a new session here and in Treasure chests.
+
+Not verified yet: real reward blocks (the texts are SkyHanni's and Skyblocker's), and whether robot parts go into a sack.
+
+## Crystal Hollows pass (`mining.hollows_pass`)
+
+A pass lasts six hours of real time, also while you are elsewhere. The clock starts at Gwendolyn's line after a purchase and
+is saved per profile. **Hollows pass** stands on the Mining card during the last 30 minutes (as a warning in the last ten), and always
+with the details key.
+In the Crystal Hollows one line warns once per pass, `warn_minutes` (10, 0 is off) before the end.
+
+- When Hypixel says there is no active pass, a marker and a ground line lead to Gwendolyn for five minutes (`lead`). Elsewhere one
+  line says `Buy a pass from Gwendolyn · /warp mines`, and the marker waits there. It ends with a purchase or on entering the Hollows.
+- Who has the **free pass** (Heart of the Mountain 7 and Dulin's quest) never sees any of this: Hypixel does not refuse entry. Opening
+  Fast Travel, whose lore names the free pass, also ends a clock that still ran.
+- The mod never buys a pass. Coleweight's command for it is from Minecraft 1.8.9 and unchecked, so it is not shown.
+
+Values: `mining.hollows_pass_minutes`, `mining.hollows_pass_low`. Triggers: `mining.hollows_pass_bought`, `mining.hollows_pass_low`
+(`minutes`).
+
+Not verified yet: Hypixel's own line one minute before the end (Coleweight, 1.8.9), whether buying again adds to a running pass (we
+start again at six hours), and whether Fast Travel shows the time left of a bought pass. A pass bought before the mod was
+installed has no clock.
+
 ## Tick breakpoints (`mining.breakpoints`, #467)
 
 Hold a pickaxe, drill or gauntlet and aim at a block. **Mining speed** shows the expected
@@ -1010,6 +1126,8 @@ The feature is SAFE and on by default. It reads the vanilla crosshair every two 
 in the Gold Mine, Deep Caverns, Dwarven Mines (including Glacite Tunnels), Crystal
 Hollows, Glacite Mineshafts, The End and Crimson Isle. Looking away keeps the last
 reading for three seconds. Hold Left Alt for applied bonuses and the optional ping estimate. An unknown block shows its vanilla id for recording.
+On ores, Mithril, Titanium, Umber and Tungsten, while the game shows a Precision Mining spot, **On the precision
+spot** gives the ticks with its +30% Mining Speed (`mining.break_precision_ticks`). It appears only when it saves a tick.
 No scan, chat or server command is sent. Add Mining Speed to Stats in `/tab` yourself.
 Open `/hotm` once for perk levels. Missing relevant perks leave a partial estimate.
 A low Breaking Power line replaces ticks with the required BP. Without readable BP,
@@ -1025,35 +1143,40 @@ four. Each tick is 50 ms. The server controls the break and ping may add 1–2 t
 
 Ids omit `minecraft:`. Mines means the five mining locations above, deep means the
 Dwarven Mines, Hollows and mineshafts. Glacite areas mean
-“Glacite Tunnels”, “Great Glacite Lake” or any mineshaft. The card marks unverified mappings with `~`. Docs means
-the appearance has supporting notes, still awaiting a live check. Instant is a speed
+“Glacite Tunnels”, “Great Glacite Lake” or any mineshaft. The card says Estimate on unverified mappings. Data means
+the block data of NotEnoughUpdates-REPO (MIT) names that block on that island; the rest is still ours to check. Instant is a speed
 multiplier on strength. Derived entries extrapolate the ore rule.
 
 | Block | Appearance and location | Strength | BP | Instant | Mapping |
 | --- | --- | ---: | ---: | --- | --- |
 | Netherrack | `netherrack` in Crimson Isle | 8 | 1 | 30× | unverified |
 | Stone | `stone` in Gold Mine or Deep Caverns | 15 | 1 | 30× | unverified |
-| Hard Stone | `stone` in deep mines | 50 | 4 | 30× | unverified |
+| Hard Stone | `stone`, `light_gray_wool` and black, gray or light gray terracotta in the Hollows and mineshafts; brown and cyan terracotta and `gray_wool` in the Hollows only | 50 | 4 | 30× | data |
+| Hard Stone | `stone` in the Dwarven Mines | 50 | 4 | 30× | unverified |
 | Cobblestone | `cobblestone` in mines outside Glacite areas | 20 | 1 | 30× | unverified |
 | End Stone | `end_stone` in The End | 30 | 1 | 60× | unverified |
+| Ender Node | `purple_terracotta` in The End | 500 | 5 | 60× | data |
+| Sulphur | `sponge` in Crimson Isle | 500 | 8 | 60× | data |
 | Obsidian | `obsidian` in mines or The End | 500 | 4 | 60× | unverified |
 | Ores | Coal and nether quartz / iron and lapis / gold, diamond, emerald and redstone `*_ore` anywhere in scope | 30 | 1 / 2 / 3 | 60× | unverified |
-| Pure ores | Full `*_block` forms of those eight minerals in Dwarven Mines | 600 | 3 | 60× | unverified |
-| Gray Mithril | `gray_wool`, `cyan_terracotta` in deep mines | 500 | 4 | 60× derived | docs |
-| Green Mithril | `prismarine`, `prismarine_bricks`, `dark_prismarine` in deep mines | 800 | 4 | 60× derived | docs |
-| Blue Mithril | `light_blue_wool` in deep mines | 1,500 | 4 | 60× derived | docs |
-| Titanium | `polished_diorite` in deep mines | 2,000 | 5 | 60× derived | unverified |
-| Tungsten | `clay` in Dwarven Mines or mineshafts, also `cobblestone` in Glacite areas | 5,600 | 9 | 60× derived | unverified |
-| Umber | `terracotta`, `brown_terracotta`, `smooth_red_sandstone` in Glacite areas | 5,600 | 9 | 60× derived | unverified |
-| Glacite | `packed_ice` in Dwarven Mines or mineshafts | 6,000 | 9 | 60× derived | docs |
-| Ruby | Red | 2,500 | 6 | 60× derived | unverified |
-| Amber, Jade, Sapphire, Amethyst, Opal | Orange, lime, light blue, purple, white respectively | 3,000 | 7 | 60× derived | unverified |
-| Topaz | Yellow | 3,500 | 8 | 60× derived | unverified |
-| Jasper | Magenta | 4,000 | 9 | 60× derived | unverified |
-| Onyx, Aquamarine, Citrine, Peridot | Black, blue, brown, green respectively | 4,000 | 9 | 60× derived | unverified |
+| Pure ores | Full `*_block` forms of those eight minerals in Dwarven Mines; all but iron and quartz also in the Hollows, gold in mineshafts too | 600 | 3 | 60× | data |
+| Gray Mithril | `gray_wool`, `cyan_terracotta` in Dwarven Mines or mineshafts (rock in the Hollows) | 500 | 4 | 60× derived | data |
+| Green Mithril | `prismarine`, `prismarine_bricks`, `dark_prismarine` in deep mines | 800 | 4 | 60× derived | data |
+| Blue Mithril | `light_blue_wool` in deep mines | 1,500 | 4 | 60× derived | data |
+| Titanium | `polished_diorite` in Dwarven Mines or mineshafts | 2,000 | 5 | 60× derived | data |
+| Tungsten | `clay` in Dwarven Mines or mineshafts, also `cobblestone` in Glacite areas | 5,600 | 9 | 60× derived | data |
+| Umber | `terracotta`, `brown_terracotta`, `red_sandstone`, `smooth_red_sandstone` in Glacite areas | 5,600 | 9 | 60× derived | data |
+| Glacite | `packed_ice` in Dwarven Mines or mineshafts | 6,000 | 9 | 60× derived | data |
+| Ruby | Red | 2,500 | 6 | 60× derived | data |
+| Amber, Jade, Sapphire, Amethyst, Opal | Orange, lime, light blue, purple, white respectively | 3,000 | 7 | 60× derived | data |
+| Topaz | Yellow | 3,500 | 8 | 60× derived | data |
+| Jasper | Magenta | 4,000 | 9 | 60× derived | data |
+| Onyx, Aquamarine, Citrine, Peridot | Black, blue, brown, green respectively | 4,000 | 9 | 60× derived | data |
 
-Gem colours apply to both stained glass and stained glass panes in deep mines and
-Crimson Isle. The glass family is documented. Each colour assignment needs checking.
+Gem colours apply to both stained glass and stained glass panes. The data names Ruby to
+Topaz in all deep mines, Jasper in the Hollows and mineshafts, Opal in mineshafts and
+Crimson Isle and the last four in the Dwarven Mines and mineshafts. The same colour
+anywhere else in scope is still recognised, marked as an estimate.
 
 ### Settings
 
@@ -1079,6 +1202,10 @@ flags a missing relevant perk. `break_ticks`, `break_millis` and `break_softcap`
 once instant. `mining.breakpoint_reached` carries `block`, `ticks`, `previous` and
 `speed` when rising effective speed reduces ticks on the same block type.
 
+`/sbu ticks` lists every block of the island you are on with its ticks, the speed missing for the next step and the
+Breaking Power it needs. `/sbu ticks 6000` answers for a speed you do not have yet. Rows marked unverified
+are left out.
+
 Unlike SkyHanni's command grid, the card follows the target without running
 `/stats`. It handles exact half-tick ties. Skyblocker's crack prediction skips
 integer rounding and the gem and metal bonuses. Here the BP warning, gap to the
@@ -1086,17 +1213,16 @@ next threshold and rule values are available before mining. SBO has no equivalen
 
 ### Not verified yet
 
-Record Stats wording and glyph, Breaking Power lore, all unverified rows above
-(including each glass colour, Titanium, Hard Stone, Tungsten, Umber and pure ores),
+Record Stats wording and glyph, Breaking Power lore, all unverified rows above,
 the wiki's uncertain high-end metal and gem strengths and vanilla crosshair reach
 against the server's mining range. Compare tab speed with and without Professional,
 Lapidary, Strong Arm, Eager Adventurer, Mining Speed Boost, Sky Mall and Cold to
 check for omitted or double-counted modifiers.
 
-Outside #467 are the crack animation and break sound, an all-block grid, Precision
+Outside #467 are the crack animation and break sound, Precision
 Mining's particle bonus, Gone with the Wind direction, a separate Cold penalty,
 manual Eager Adventurer and gemstone drill speed (needs a tooltip recording).
-Dark Hard Stone, Sulphur, Chloronite and other unknown appearances stay unmapped.
+Chloronite and other unknown appearances stay unmapped.
 Learning from measured breaks would need a dig-start event.
 
 ## Powder planner (#237)
@@ -1118,16 +1244,18 @@ goal, in which case the existing choice wins.
 ### Prices and totals
 
 `mining.hotm_cost` uses the per-profile ranks and last observed Cost lines from
-`mining.hotm`. Ordinary menu icons can lack the SkyBlock ID required for item
-tooltips, so the details appear beside the menu. Turn off `mining.hotm_cost.tooltip`
-(default on) to keep only Next / To max. Set `mining.hotm_cost.levels`
-(default 10, range 1–200) to plan a different number of upgrades.
+`mining.hotm`. The panel beside the menu stays short: pinned goals, the balance of
+each powder, the five cheapest next levels over all pages you opened (green: you can
+pay it) and what a reset gives back. The Core stays invested. Rows of a page you
+have not opened yet are left out with a hint.
 
-Spent shows the unlock token separately. The percentage measures powder invested
-against estimated total powder. Next N stops at the cap. Afford spends the current
-balances on that perk alone, including currency changes for Core. It measures
-funds only and does not check prerequisites. The Reset preview lists refundable
-powder and the observed spent token count. Core stays invested.
+Rest the pointer on a perk for its card: next level, the next N levels, to the
+maximum, spent with the share of the total powder, and how many levels you can
+afford. Turn it off with `mining.hotm_cost.tooltip` (default on). `mining.hotm_cost.levels`
+(default 10, range 1–200) sets N, which stops at the cap. A level that costs a token
+shows it. Affording spends the current balances on that perk alone, including
+currency changes for Core, and does not check prerequisites. When the menu asks for
+another price than our table the card says so and counts the later levels as an estimate.
 
 - `mining.hotm_spent_<type>` and `mining.hotm_to_max_<type>` include Core for
   `mithril`, `gemstone` and `glacite`. Visit every page. Numeric totals stay unset
@@ -1143,8 +1271,8 @@ Mole, Mining Master, Core currency changes and the Reset item to verify these as
 
 ## Fetchur (#582, `mining.fetchur`)
 
-Before talking to Fetchur, look for `probably 20× Yellow Stained Glass · 3/20` in the
-Dwarven Mines panel. **probably** means a forecast. The row turns green
+Before talking to Fetchur, look for `3/20 Yellow Stained Glass?` in the
+Dwarven Mines panel. The question mark means a forecast. The row turns green
 when you carry enough and disappears after his thanks or his come-back line.
 The daily state follows your profile across islands and restarts. A new day
 starts at midnight US Eastern, including daylight saving changes.
@@ -1206,7 +1334,7 @@ is its own feature (`mining.puzzler`). This feature is display only.
 Talk to the Muncher once to start the [eight-fossil cycle](../features/mining/src/main/resources/data/mining/fossil_muncher.csv)
 on this profile. His chat stays visible. Our answer gives the name and your count or the
 estimated price of one missing fossil. In the Tunnels, Lake and Base Camp, the Mining row
-shows e.g. `probably Claw Fossil · 412k`. **probably** means a forecast. We prefer Bazaar
+shows e.g. `Claw Fossil? · 412k coins`. A question mark means a forecast. We prefer Bazaar
 instant buy, then lowest BIN, and omit the price without a quote.
 
 The first inventory reading enables the row. A green count includes hotbar, inventory
@@ -1243,6 +1371,11 @@ Under `mining.scatha.`, `enabled`, `type_alert`, and `count_kills` default on.
 to 10–120 (default 30). With both type alerts and kill counting off, this feature releases
 its mob subscription. Changing server, island or profile clears pending alerts and last readings.
 Streaks and lifetime counts belong to the profile.
+
+`edge` (8 blocks, 0 is off) says **Edge in 8 blocks** before you run into the bedrock around the island. One small
+line per approach, only while you mine and have come at least three blocks straight ahead in the last four seconds.
+It is worked out from the island's fixed size (blocks 202 to 823) and your own position. No block is read. Go six blocks
+further back than the warning and the next approach counts again.
 
 All values and triggers below use the `mining.` prefix.
 
@@ -1405,7 +1538,7 @@ The clock runs everywhere. Visits, reward totals and reminder stamps survive res
 - **Don Expresso.** During the ten-minute Mithril Gourmand event, `mining.events`
   enables the row. The sidebar gives the remaining pool and personal deliveries.
   Deliver at least 10 for rewards. Filling all 200 doubles rewards. The panel shows
-  how many more you need and any Tasty Mithril you carry. If Don announces he is full
+  how many of those 10 you gave and any Tasty Mithril you carry. If Don announces he is full
   while you still carry some, chat includes the count and `/tptodonexpresso` as plain text.
 
 Under `mining.dailies.`, `enabled` switches the feature and `hud` controls all rows.
@@ -1513,7 +1646,7 @@ and shows session net, active-hour rate, average per dig, last result and profil
 A missing area name never prevents counting. Profile totals survive a session reset.
 
 The first chisel reading minus the lowest gives charges spent. If the first reading already shows
-progress without a start button, usage is unknown (`?`) and excluded from the average. Live charges
+progress without a start button, usage is unknown (“not seen”) and excluded from the average. Live charges
 and progress clear on menu close. The completion header preserves usage while rewards arrive.
 The bar, another header or a three-second timeout ends collection.
 
@@ -1540,6 +1673,8 @@ The per-dig average needs one dig. Found scrap appears after the first find.
 `fossil` and `count`, and `_valuable` carries `item`, `count` and `value`.
 Fire `mining.fossil_profit_reset` to clear the session.
 
+`/sbu fossils` lists each reward with its odds (1 in N digs), `/sbu fossils last` the last ten digs.
+
 ### Not verified yet
 
 - Capture header spacing, four-space rewards, the closing bar and essence/powder amounts including any symbols, plus signs or x suffixes.
@@ -1552,7 +1687,7 @@ Fire `mining.fossil_profit_reset` to clear the session.
 ### Not done yet
 
 Abandoned digs incur no tracked cost. Bare books stay unpriced. The [Fossil solver](#fossil-solver-miningfossil_solver)
-is a feature of its own. No donation valuation, sidebar essence check, sack withdrawal, tooltip changes or powder stack overlays.
+is a feature of its own. No donation valuation, sidebar essence check, tooltip changes or powder stack overlays.
 The [Fossil Muncher](#fossil-muncher-miningfossil_muncher) has a separate daily tracker.
 
 
@@ -1564,11 +1699,15 @@ fewest digs still needed, and the chance to finish. `Not possible` replaces that
 longer do it, and the marks go away. Nothing shows before `Start Excavator` or after the last tile. It reads and
 marks only, every click is yours.
 
-**Settings** under `mining.fossil_solver.`: `panel` (on) for the card, `shade` (off) for a faint tint on other
-tiles at least three quarters as likely as the marked one. `hide_dirt` (off) removes the tooltip of undug tiles
+**Avoid the fossil** (`avoid`, off) is for those who dig for the treasures between and for Fossil Essence. The blue tile is then the
+least likely to be fossil, and the card shows that chance as `Fossil here` instead of the digs needed and the chance to finish.
+Worked through for all 204 ways with 18 charges: 84 digs never touch the fossil, the other 120 touch one tile of it.
+
+**Settings** under `mining.fossil_solver.`: `avoid` as above, `panel` (on) for the card, `shade` (off) for a faint tint on other
+tiles at least three quarters as likely as the marked one, or as safe as it when avoiding. `hide_dirt` (off) removes the tooltip of undug tiles
 during a dig, `hide_tiles` (off) that of every tile: dirt, fossil and empty. The card then also shows the progress,
 so nothing the tooltip told is lost. With the card off, or while it says `No known fossil fits`, the tooltips stay,
-because only they tell the charges then. The start screen, the finished board and your own inventory keep theirs.
+because only they tell the charges then. `tile_chance` (on) adds the chance of fossil to the tooltip of each undug tile. The start screen, the finished board and your own inventory keep theirs.
 
 **What it knows.** Six fossils can lie in the ground in 204 ways: Tusk (8 tiles), Webbed (10), Clubbed (11),
 Spine (12), Footprint (13) and Ugly (16). Shapes and allowed turns are data from Skyblocker 6.12.0-beta.3
@@ -1621,6 +1760,18 @@ Under `mining.fossil_solver_` use `slot` (0 to 53), `chance` and `finish` in per
 - In a window too small for any card beside the menu, the tooltips hide although the card has no room.
 - Count which fossils turn up, to replace the equal odds.
 
+
+## Scrap from the sacks (`mining.scrap_fetch`)
+
+One button beside the Fossil Excavator, only before a dig (while it offers Start Excavator) and only while you carry fewer than
+`below` (3) Suspicious Scrap. **Get 62 of 1.2k** runs `/gfs SUSPICIOUS_SCRAP 62` on your click and fills you up to `amount` (64).
+It hides until the scrap arrives, for five seconds at most, so a second click takes nothing twice. The count is read from your
+inventory while the menu is open, so it also comes back when a row of digs used the scrap up.
+
+With no scrap in the sacks it says **Buy scrap** and opens the Bazaar page, but only when the sack count is exact and the profile can
+trade. Sacks nobody has opened yet show no button. The client game test covers the click (`SlotMarksGameTest`).
+
+Not verified yet: that the excavator stays open after `/gfs`, as SkyHanni's panel expects.
 
 ## Flowstate (`mining.flowstate`)
 
@@ -1684,10 +1835,8 @@ mining blocks per second, sharing bests and a reset command.
   Skyblocker shows an overlay and SBO has no equivalent. HotM reads caps and next
   prices directly and preserves unknown states. SkyHanni has fixed caps, Skyblocker
   shows levels without profile memory and SBO has no HotM equivalent.
-- **Behind** (next parts): commission block highlighting (SkyHanni,
-  Skyblocker), Sky Mall, a full Crystal Hollows map and shared locations,
-  Glacite corpse finder, fossil excavator solver, powder chest tracker, event times
-  from a shared source (SkyHanni's mining event API).
+- **Behind:** Crystal Hollows locations and event times shared by everyone in a lobby
+  (Skyblocker, SkyHanni), and a mining weight rank. Both need the online backend.
 
 ## Glacite gem veins (`mining.tunnel_gems`)
 
@@ -1877,7 +2026,9 @@ of visible blocks the throw could break. Counts and outlines require a clear
 line from your eyes to an open face. Buried blocks and ore behind walls
 never contribute. The actual blast can break more than you can see.
 Hold HUD details for the three most common materials and the last comparison.
-`Last 38 of 41` means chat reported 38 against a prediction of 41. We keep
+`Mithril Powder ~N` estimates the powder of the visible Mithril, 1, 3 or 5 per gray, green or blue block (Skyblocker's figures).
+Powder bonuses are left out.
+`Last 38/41 blocks` means chat reported 38 against a prediction of 41. We keep
 up to 20 pairs in memory per server, matching a previewed throw with its
 result within five seconds, including a miss. The preview never aims or throws.
 
@@ -1910,7 +2061,8 @@ Skyblocker assumes a straight 20-block throw from 0.53625 blocks above the
 eyes and a cube spanning −3 to +2 on each axis. Record near and far throws
 to check origin, reach, blast shape, centring, buried blocks and survivors
 per area. Check pickaxe, drill and gauntlet lore, tunnel block ids and
-frame time with 120 outlines. No powder or coin estimate.
+frame time with 120 outlines and the powder per block. No coin estimate.
+
 
 ## Precision Mining target (`mining.precision_target`)
 
@@ -1960,7 +2112,7 @@ hook with `performance.particles` hiding them.
 
 ### Not in this run
 
-Breakpoint speed calculations stay unchanged pending a recording. No aim
+Breakpoints shows the ticks on the spot beside the plain ones. No aim
 line, crosshair movement, sound, chat or input. A future packet-only hook
 could exclude locally created particles.
 
@@ -1998,7 +2150,7 @@ is corrected independently. Learned coordinates carry across lobbies because onl
 
 The feature defaults on. Under `mining.area_walls.`, `lines` controls the grid,
 `fill` (off) adds a soft plane in the zone's colour behind it, seen from both sides and hidden by stone,
-`labels` its names, `floor` the Magma boundary, `nucleus` guidance inside the
+`labels` its names, `names` (off) the four zones in the corners of the Nucleus while you stand in it, `floor` the Magma boundary, `nucleus` guidance inside the
 Nucleus and `hud` the card. The card starts hidden in the HUD editor (#1118). Range (`range`) defaults to 8 blocks, adjustable
 from 4 to 48 with a 12-block floor display cap. Turn off `learn` to freeze
 the map. Share the `learned` text, paste a friend's or clear it to reset.
@@ -2078,7 +2230,7 @@ positive and space permits within the four-row limit.
 
 The text-coloured dot marks you. A warning-coloured dot marks a solved Wishing
 Compass target until its place is known. Solid pins come from NPCs, compass
-solutions or manual edits. Faded pins with a ? in details come from area entry
+solutions or manual edits. Faded pins with “about” in details come from area entry
 or party chat. Large areas cover four cells. Open commissions brighten their
 zone. The grid uses the stored [zone borders](#crystal-hollows-zone-borders-miningarea_walls)
 even with walls off. The centre shows the Nucleus,

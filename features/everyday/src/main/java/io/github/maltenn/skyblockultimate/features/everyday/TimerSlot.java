@@ -17,6 +17,7 @@ final class TimerSlot {
     final Setting<String> best;
     final Setting<String> startOn;
     final Setting<String> stopOn;
+    final Setting<String> lapOn;
     final Setting<String> startChat;
     final Setting<String> stopChat;
     final Setting<Boolean> restart;
@@ -46,6 +47,7 @@ final class TimerSlot {
         best = Setting.choice(prefix + "best", "fastest", "fastest", "longest", "off").more().onlyIf(mode, "stopwatch");
         startOn = Setting.text(prefix + "start_on", "");
         stopOn = Setting.text(prefix + "stop_on", "");
+        lapOn = Setting.text(prefix + "lap_on", "").more();
         startChat = Setting.text(prefix + "start_chat", "");
         stopChat = Setting.text(prefix + "stop_chat", "");
         restart = Setting.toggle(prefix + "restart", false).more();

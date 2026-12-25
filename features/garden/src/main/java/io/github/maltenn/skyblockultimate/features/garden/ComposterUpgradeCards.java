@@ -8,11 +8,19 @@ import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.time.Duration;
 import java.util.*;
+import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 
 import static io.github.maltenn.skyblockultimate.features.garden.ComposterPayback.*;
 import static io.github.maltenn.skyblockultimate.features.garden.ComposterUpgrade.*;
+import static io.github.maltenn.skyblockultimate.features.garden.ComposterUpgradeSheet.Upgrade;
 
-record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
+/**
+ * @param have how many of an ingredient the player has, by the name the menu gives it
+ * @param price coins for one of an item by id, not finite when unknown
+ */
+record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance, Function<String, OptionalLong> have,
+                             ToDoubleFunction<String> price) {
     record Tips(List<TooltipLine> normal, List<TooltipLine> shift) {}
 
     private static String time(long seconds) {
@@ -20,7 +28,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
     }
 
     private static String coins(double amount) {
-        return (amount < 0 ? "-" : "") + GardenHud.compact(Math.round(Math.abs(amount)));
+        return (amount < 0 ? "−" : "") + GardenHud.compact(Math.round(Math.abs(amount)));
     }
 
     private static String step(Result r) {
@@ -39,7 +47,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
             case NO_COST -> "Cost not shown";
             case UNPRICED -> "No price";
             case LOSS -> "At a loss";
-            case NO_QUOTE -> plan.complete() ? "No price" : "Some levels not read yet";
+            case NO_QUOTE -> plan.complete() ? "No price" : "Some tiers not read";
             case NO_GAIN -> r.tankAfter() > r.tankBefore()
                     ? "+" + time(r.tankAfter() - r.tankBefore()) + " tank" : "No gain";
         };
@@ -48,25 +56,45 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
     private Tone tone(Result r) {
         return switch (r.verdict()) {
             case LOSS -> Tone.DANGER;
-            case UNPRICED -> Tone.WARNING;
-            case MAXED, NO_COST, NO_QUOTE -> Tone.INFO;
-            default -> best(r) ? Tone.ACCENT : Tone.NEUTRAL;
+            default -> best(r) ? Tone.SUCCESS : Tone.NEUTRAL;
         };
     }
 
     private boolean best(Result r) { return r.pays() && plan.ranked().getFirst() == r; }
+
+    /** The way to the last tier of these upgrades, empty when done or when the menu's own costs disagree with our table. */
+    private Optional<Element> rest(String label, List<Result> results) {
+        var levels = new EnumMap<Upgrade, Integer>(Upgrade.class);
+        for (var r : results) {
+            if (!ComposterCosts.DEFAULT.agrees(r.upgrade(), r.entry())) return Optional.empty();
+            levels.put(r.upgrade(), r.entry().level());
+        }
+        var rest = ComposterCosts.DEFAULT.rest(levels, price);
+        if (rest.tiers() < 2) return Optional.empty();
+        return Optional.of(Ui.row(label, (rest.coins().isPresent() ? coins(rest.coins().getAsDouble()) + " · " : "")
+                + GardenHud.compact(rest.brass()) + " Brass"));
+    }
+
+    /** Whether everything the tier takes is in the inventory and the sacks. */
+    private boolean covered(Result r) {
+        return !r.entry().maxed() && !r.ingredients().isEmpty() && balance.orElse(0L) >= r.brass()
+                && r.ingredients().stream().allMatch(i -> have.apply(i.part().name()).orElse(0) >= i.part().amount());
+    }
 
     Element panel() {
         var rows = new ArrayList<Element>();
         for (var r : plan.ranked()) {
             String value = status(r);
             if (r.total().isPresent() && r.verdict() != Verdict.LOSS) {
-                value = cost(r) + (plan.complete() ? " · " + value : "");
+                value = cost(r) + (plan.complete() && r.verdict() != Verdict.NO_QUOTE ? " · " + value : "");
             }
-            rows.add(Ui.row(step(r), value, tone(r)));
+            rows.add(Ui.row(step(r), value, covered(r) ? Tone.SUCCESS : tone(r)));
         }
-        rows.add(Ui.hint(!plan.complete() ? "Some levels not read yet" : plan.hours() == 0
-                ? "Tanks always full" : "Refilled every " + plan.hours() + "h"));
+        if (plan.complete()) rest("All to 25", plan.ranked()).ifPresent(rows::add);
+        if (!plan.complete()) rows.add(Ui.hint("Some tiers not read"));
+        else if (plan.ranked().stream().anyMatch(r -> r.verdict() == Verdict.NO_QUOTE)) {
+            rows.add(Ui.hint("Payback needs Compost and fuel prices"));
+        } else if (plan.hours() > 0) rows.add(Ui.hint("Refilled every " + plan.hours() + "h"));
         var header = plan.best().map(r -> Ui.header("Upgrades", Ui.chip(time(r.seconds()), Tone.SUCCESS)))
                 .orElseGet(() -> Ui.header("Upgrades"));
         return Ui.card(header, rows);
@@ -79,11 +107,19 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
 
     Element hover(Result r) {
         var rows = new ArrayList<Element>();
+        double missing = 0;
+        boolean owned = false;
         for (var ingredient : r.ingredients()) {
             var p = ingredient.part();
             var price = ingredient.price();
-            rows.add(Ui.row(p.name() + " ×" + p.amount(), price.isPresent()
-                    ? coins(price.getAsDouble()) : "No price", price.isPresent() ? Tone.NEUTRAL : Tone.WARNING));
+            var has = have.apply(p.name());
+            boolean enough = has.orElse(0) >= p.amount();
+            String count = has.isPresent() ? " " + GardenHud.compact(Math.min(has.getAsLong(), p.amount())) + "/"
+                    + GardenHud.compact(p.amount()) : " ×" + p.amount();
+            rows.add(Ui.row(p.name() + count, price.isPresent()
+                    ? coins(price.getAsDouble()) : "No price", enough ? Tone.SUCCESS : Tone.NEUTRAL));
+            owned |= has.orElse(0) > 0;
+            if (!enough) missing += price.orElse(Double.NaN) * (p.amount() - has.orElse(0)) / p.amount();
         }
         if (r.brass() > 0) {
             String extra = r.brassCoins().isPresent() ? " · " + coins(r.brassCoins().getAsDouble()) : "";
@@ -91,14 +127,17 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
                     balance.orElse(r.brass()) < r.brass() ? Tone.WARNING : Tone.NEUTRAL));
         }
         rows.add(Ui.row("Total", r.total().isPresent() ? cost(r) : status(r), tone(r)));
+        if (covered(r)) rows.add(Ui.chip("You have it all", Tone.SUCCESS));
+        else if (owned && missing > 0) rows.add(Ui.row("Still to buy", coins(missing), Tone.ACCENT));
         if (!r.entry().maxed()) {
             if (Double.isFinite(r.gain())) {
                 rows.add(Ui.row("Profit/h", coins(r.before()) + " → " + coins(r.after())));
             }
-            if (r.total().isPresent()) rows.add(Ui.row("Payback", status(r), tone(r)));
+            if (r.total().isPresent() && r.verdict() != Verdict.NO_QUOTE) rows.add(Ui.row("Payback", status(r), tone(r)));
             if (plan.complete() && r.tankBefore() != r.tankAfter()) {
                 rows.add(Ui.row("Full tank", time(r.tankBefore()) + " → " + time(r.tankAfter())));
             }
+            rest("To level 25", List.of(r)).ifPresent(rows::add);
             var quote = plan.quote();
             if (plan.complete() && !quote.matter().isEmpty() && !quote.fuel().isEmpty()) {
                 rows.add(Ui.hint("With " + quote.matter().getFirst().name() + " and " + quote.fuel().getFirst().name()));
@@ -108,9 +147,14 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
     }
 
     Tips tips(Result r) {
-        String line = "Payback " + status(r);
-        if (r.total().isPresent()) line += " · " + coins(r.total().getAsDouble()) + " coins"
+        String line = switch (r.verdict()) {
+            case PAYS -> "Payback " + status(r);
+            case LOSS, NO_GAIN -> status(r);
+            default -> "";
+        };
+        if (r.total().isPresent()) line += (line.isEmpty() ? "" : " · ") + coins(r.total().getAsDouble()) + " coins"
                 + (r.withoutBrass() ? " without Brass" : "");
+        if (line.isEmpty()) return new Tips(List.of(), List.of());
         String extra = Double.isFinite(r.gain()) ? " · " + ComposterQuote.signed(r.gain()) + "/h" : "";
         return new Tips(List.of(new TooltipLine(line, TooltipLine.GOLD)),
                 List.of(new TooltipLine(line + extra, TooltipLine.GOLD)));
@@ -134,7 +178,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
         var name = values.get(NEXT);
         if (name.isEmpty()) return Element.EMPTY;
         return Ui.card(Ui.row("Next upgrade", name.get() + " " + values.get(LEVEL).orElse(0L)),
-                Ui.row("Pays back in", time(values.get(PAYBACK).orElse(0L)), Tone.SUCCESS),
+                Ui.row("Pays back in", time(values.get(PAYBACK).orElse(0L))),
                 Ui.row("Cost", coins(values.get(COST).orElse(0d))),
                 Ui.row("Brass", brass(values.get(SkyblockValues.BRASS), values.get(BRASS).orElse(0L))));
     }

@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.world.EncasedItem;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +45,7 @@ final class TreasureMarks {
         settings = context.service(Settings.class);
         mobs = context.service(Mobs.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         inSight = context.own(context.service(Values.class).publish(IN_SIGHT));
         context.own(() -> watch(false));
         context.on(MobsUpdated.class, ignored -> {

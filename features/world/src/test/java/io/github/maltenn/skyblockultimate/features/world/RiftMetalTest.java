@@ -93,11 +93,14 @@ class RiftMetalTest {
             case Shape.Round r -> false;
             case Shape.Arc ignored -> false;
             case Shape.Lead ignored -> false;
+            case Shape.Icon ignored -> false;
             case Shape.Guide ignored -> false;
             case Shape.Quad ignored -> false;
             case Shape.Ghost ignored -> false;
+            case Shape.GhostHead ignored -> false;
             case Shape.Slide s -> false;
             case Shape.Bar s -> false;
+            case Shape.Tag ignored -> false;
         });
         return shapes;
     }

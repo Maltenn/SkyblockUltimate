@@ -28,7 +28,7 @@ class PackPolicyTest {
             "combat.ragnarock.channel_seconds", "dungeons.term_sounds.keep_server", "fishing.barn_timer.forget_minutes",
             "fishing.fights.forget_minutes", "fishing.fights.record_alert", "fishing.golden_fish.keep_on_server",
             "fishing.lootshare.forget_minutes", "world.chat_coords.private", "world.diana_magic_find.record_line",
-            "world.diana_times.record_alert", "performance.particles.protect_watched");
+            "world.diana_times.record_alert", "performance.particles.protect_watched", "garden.desk_pests.here");
 
     private static boolean travels(String id) {
         return ALL.stream().filter(s -> s.id().value().equals(id)).findFirst().map(PackPolicy::travels)
@@ -49,7 +49,7 @@ class PackPolicyTest {
     void nothingOnlineIsSwitchedOn() {
         for (String id : List.of("online.account.enabled", "online.account.cosmetics", "social.discord.enabled", "social.discord.privacy",
                 "everyday.streamer_mode.enabled", "combat.player_tags.enabled", "items.protection.enabled", "items.protect_use.enabled",
-                "items.slot_lock.enabled", "world.coord_share.key_at_once", "world.coord_share.key_channel", "items.dungeon_salvage.guard", "combat.vanquisher.share_channel")) {
+                "items.slot_lock.enabled", "world.coord_share.key_at_once", "world.coord_share.key_channel", "items.dungeon_salvage.guard", "items.dungeon_salvage.enabled", "items.dungeon_salvage.keep_starred", "items.dungeon_salvage.safe_value", "combat.vanquisher.share_channel")) {
             assertFalse(travels(id), id);
         }
         // Whatever comes to these areas later.

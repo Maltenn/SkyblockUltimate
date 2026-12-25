@@ -69,6 +69,17 @@ The features that landed the same night, issue #1445. Dungeons (PR 1433): [bosse
 is Odin, Skyblocker and SkyHanni. Wrong live: the next floor's XP was not read from the Dungeoneering menu, and level 0
 stayed unknown. Both fixed.
 
+The third batch of features (PR 1441): [bank and chat](r5-par1.md), [fishing and Kuudra mana](r5-par2.md),
+[events, Diana, rabbits](r5-par3.md), [pets, minions, Greenhouse](r5-par4.md), [Bingo, Derpy, gifts](r5-bat1.md),
+[slayer and Rift](r5-bat2.md), [mining and trackers](r5-bat3.md). Wrong live, most players first: a notice that Derpy closes the Auction House (he now takes four times the
+taxes), Bingo goals with a tier, George's page counter in the title, an empty RNG Meter, the Demonlord's circled letters,
+two old item ids. Some examples held amounts from our recordings; they are made up now.
+
+Rounds 12 and 13 of the rival gaps (PR 1443): [garden, foraging, mining](r5-riv1.md), [items](r5-riv2.md),
+[everyday and chat](r5-riv3.md), [combat, fishing, world](r5-riv4.md). Wrong live, most players first: the filter for
+Bazaar order lines missed the `[Bazaar] ` in front, "This menu has been throttled!" stayed in chat, `/warp safari` was on
+the wrong island, pest and Bal shards had no price, and another player's Personal Vault counted as your own.
+
 ## Lessons
 
 - A menu can arrive over two ticks. Ask `MenuChanged.contentsArrived()`, which capture now holds back until it is whole.

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.api.world;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 
 /** Client-thread position and movement reads. A working hook may have no player during world changes. */
 @Experimental
@@ -47,6 +48,12 @@ public interface PlayerPosition {
         return Optional.empty();
     }
 
+    /** The vanilla experience level (the green number). In the Rift it holds the Rift time instead. */
+    @Experimental
+    default OptionalInt experienceLevel() {
+        return OptionalInt.empty();
+    }
+
     /** Whether blindness or darkness closes the player's view, so that far things are not drawn. */
     @Experimental
     default boolean blinded() {
@@ -59,6 +66,13 @@ public interface PlayerPosition {
         return false;
     }
 
+    /** Id of the biome at the player's feet, such as {@code hypixel:forest}, as the game shows it on F3.
+     * Empty without a player or when it cannot be read. */
+    @Experimental
+    default Optional<String> biome() {
+        return Optional.empty();
+    }
+
     /** Your own fishing bobber, in the air too. Empty without one or without this read. */
     @Experimental
     default Optional<Vec3> bobber() {
@@ -68,6 +82,12 @@ public interface PlayerPosition {
     /** Whether the player sneaks right now. */
     @Experimental
     default boolean sneaking() {
+        return false;
+    }
+
+    /** Whether the player stands on something right now. */
+    @Experimental
+    default boolean onGround() {
         return false;
     }
 

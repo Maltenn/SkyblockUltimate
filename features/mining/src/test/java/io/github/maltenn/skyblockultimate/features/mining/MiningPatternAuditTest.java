@@ -38,7 +38,7 @@ class MiningPatternAuditTest {
                 PityLine.LINE, SkyMall.HEADER, SkyMall.ROLL,
                 SkyMall.CURRENT, WishingCompass.LOST,
                 MiningPatterns.GLACITE, MiningPatterns.CAMP, MiningPatterns.POWDER,
-                MiningPatterns.COLLECTOR, MiningPatterns.BUFF_KIND,
+                MiningPatterns.COLLECTOR, MiningPatterns.BUFF_KIND, MiningPatterns.COOLDOWN_CUT,
                 MetalPatterns.FOUND, SackPatterns.SUMMARY, SackPatterns.ROW, SackPatterns.HEADER, SackPatterns.MORE));
         patterns.addAll(CorpsePatterns.ALL);
         patterns.addAll(ShaftMarkPatterns.ALL);
@@ -54,6 +54,7 @@ class MiningPatternAuditTest {
         patterns.addAll(PuzzlerPatterns.ALL);
         patterns.addAll(DailyPatterns.ALL);
         patterns.addAll(GoblinPatterns.ALL);
+        patterns.addAll(HollowsPassPatterns.ALL);
         return patterns.stream().map(pattern -> DynamicTest.dynamicTest(pattern.key().value(), () -> {
             for (String example : pattern.examples()) {
                 assertTrue(pattern.compiled().matcher(example).matches(), example);

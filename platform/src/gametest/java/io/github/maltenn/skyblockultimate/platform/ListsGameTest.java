@@ -11,8 +11,10 @@ import io.github.maltenn.skyblockultimate.core.ui.page.ListPage;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
+import io.github.maltenn.skyblockultimate.features.everyday.MuteSounds;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Radial;
+import io.github.maltenn.skyblockultimate.features.everyday.Reminders;
 import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
@@ -25,11 +27,15 @@ import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 
 /** The player's own lists in their editor, by keyboard and from the settings, at GUI scale 2 and 4. */
 final class ListsGameTest {
     private static final List<Setting<String>> SAVED = List.of(Todos.TASKS, WarpAlias.CUSTOM, WarpAlias.OFF, QuickNav.BUTTONS,
-            Radial.SLICES, PlayerTags.ENTRIES);
+            Radial.SLICES, PlayerTags.ENTRIES, MuteSounds.RULES, Reminders.LIST);
     private final ClientGameTestContext context;
     private final SkyblockUltimateClient mod;
     private final BiConsumer<String, Boolean> check;
@@ -61,7 +67,8 @@ final class ListsGameTest {
                     "todo only runs dungeon_hub", "todo add minions Collect minions", "todo reset minions hours 12",
                     "todo chat minions you collected", "alias add zz warp garden", "alias off crypts", "nav label pets My pets",
                     "tag Friend carry, owes 2m", "tag Friend colour aqua", "tag OldGuild sells flowers",
-                    "replace add red apple => &aPear", "replace add Superior Dragon => SUP", "replace off 2")) command(command);
+                    "replace add red apple => &aPear", "replace add Superior Dragon => SUP", "replace off 2",
+                    "remind 20m Check the Forge", "remind tomorrow 8am Dailies")) command(command);
             watch = client(() -> AliasHost.observeForTest(sent::add));
             sent.clear();
             for (int size : new int[] {4, 2}) {
@@ -72,8 +79,13 @@ final class ListsGameTest {
                 shot("radial", size, 2);
                 shot("tag", size, 0);
                 shot("replace", size, 0);
+                hear();
+                shot("mute", size, 0);
+                shot("remind", size, 0);
             }
             scale(4);
+            muting();
+            recent();
             refusal();
             pack();
             fromTheSettings();
@@ -118,6 +130,34 @@ final class ListsGameTest {
         context.runOnClient(c -> settings().reset(Todos.TASKS));
     }
 
+    /** Two sounds of the world, the bat last. */
+    private void hear() {
+        context.runOnClient(c -> {
+            for (var sound : List.of(SoundEvents.CHICKEN_EGG, SoundEvents.BAT_AMBIENT)) {
+                c.getSoundManager().play(new SimpleSoundInstance(sound, SoundSource.NEUTRAL, 1, 1.5f,
+                        RandomSource.create(), c.player.getX(), c.player.getY(), c.player.getZ()));
+            }
+        });
+        context.waitTicks(2);
+    }
+
+    /** The sound heard last is on top, and the first control mutes it. */
+    private void muting() {
+        context.runOnClient(c -> settings().reset(MuteSounds.RULES));
+        hear();
+        open("mute");
+        boolean listed = client(() -> page().adding());
+        check.accept("sounds just heard are listed", !listed);
+        tab("Volume");
+        type(InputConstants.KEY_LEFT, InputConstants.KEY_LEFT, InputConstants.KEY_LEFT, InputConstants.KEY_LEFT);
+        String saved = client(() -> settings().get(MuteSounds.RULES));
+        check.accept("the last sound is muted " + saved, saved.equals("minecraft:entity.bat.ambient|||0"));
+        float gain = client(() -> WorldSignals.playbackVolume(new SimpleSoundInstance(SoundEvents.BAT_AMBIENT,
+                SoundSource.NEUTRAL, 1, 1.5f, RandomSource.create(), 0, 0, 0), 1));
+        check.accept("a muted sound plays at no volume " + gain, gain == 0);
+        type(InputConstants.KEY_ESCAPE);
+    }
+
     /** The whole setup as one code: copied, shown again and, as Escape says, not added. */
     private void pack() {
         String clipboard = client(() -> Minecraft.getInstance().keyboardHandler.getClipboard());
@@ -151,6 +191,18 @@ final class ListsGameTest {
         check.accept("and changes nothing", client(() -> mod.kernel().settings().toJson()).equals(before));
         context.runOnClient(c -> c.keyboardHandler.setClipboard(clipboard));
         context.setScreen(() -> null);
+    }
+
+    /** An alert that is gone from the screen stands in the list with its feature's switch. */
+    private void recent() {
+        context.runOnClient(c -> mod.services().alerts().forFeature(io.github.maltenn.skyblockultimate.api.Id.of("everyday.todos"))
+                .notice("minecraft:chest", "Collect minions", 1));
+        command("recent");
+        context.waitTicks(5);
+        check.accept("/sbu recent lists what was said", client(() -> screen() instanceof ListScreen
+                && page().entry() != null && page().entry().name().equals("Collect minions")
+                && page().control("everyday.todos.enabled") != null));
+        context.takeScreenshot("sbu-lists-recent-4");
     }
 
     private void refusal() {

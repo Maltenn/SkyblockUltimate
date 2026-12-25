@@ -247,10 +247,28 @@ class InfernoMinionTest {
         for (var action : List.of(Action.MOVE, Action.DROP, Action.SELL)) assertTrue(guard.check(fuel, action).isEmpty());
         assertTrue(guard.check(collect, Action.MENU).isEmpty());
         for (var item : List.of(fuel, pickup)) {
-            assertEquals("fuel worth ≈ 100", guard.check(item, Action.MENU).orElseThrow());
+            assertEquals("fuel worth ~100", guard.check(item, Action.MENU).orElseThrow());
             assertTrue(guard.check(item, Action.MENU).isEmpty());
         }
         assertEquals(List.of(Map.of("what", "fuel"), Map.of("what", "minion")), guarded);
+    }
+
+    @Test void aShiftClickWithAnotherFuelAsksFirst() {
+        var guard = game.services().itemGuard();
+        var same = ItemReader.read(Map.of("id", HOT), "Fuel", List.of("Minion Fuel", ""), 1).orElseThrow();
+        var coal = ItemReader.read(Map.of("id", "COAL"), "Coal", List.of("Minion Fuel", "Brewing Ingredient"), 64).orElseThrow();
+        var stone = ItemReader.read(Map.of("id", "COBBLESTONE"), "Cobblestone", List.of("Collection Item"), 64).orElseThrow();
+        open();
+        contents(HOT, 1, 5);
+        assertTrue(guard.check(coal, Action.MOVE).isEmpty(), "off unless asked for");
+        game.kernel().settings().set(GUARD, true);
+        assertTrue(guard.check(same, Action.MOVE).isEmpty());
+        assertTrue(guard.check(stone, Action.MOVE).isEmpty());
+        assertEquals("would replace fuel worth ≈ 100", guard.check(coal, Action.MOVE).orElseThrow());
+        assertTrue(guard.check(coal, Action.MOVE).isEmpty(), "the repeat goes through");
+        assertEquals(List.of(Map.of("what", "replace")), guarded);
+        game.accept(new Facts.MenuClosed(1));
+        assertTrue(guard.check(coal, Action.MOVE).isEmpty());
     }
 
     @Test void gradeAndMenuScope() {

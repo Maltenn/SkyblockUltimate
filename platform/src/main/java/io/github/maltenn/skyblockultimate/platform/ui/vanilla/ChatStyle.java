@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatChannel;
@@ -14,6 +16,7 @@ import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatFold;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatSearchBar;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -26,6 +29,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.player.ChatVisiblity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -141,6 +145,9 @@ public final class ChatStyle {
 
         /** Lays the history out again (after a tab, fold or font change). */
         void sbu$refresh();
+
+        /** Scrolls so that this message is in the middle of the chat, when it is laid out. */
+        void sbu$show(GuiMessage message);
 
         /** Lines visible now (scrolled position and page size applied). */
         int sbu$visibleLines();
@@ -328,6 +335,21 @@ public final class ChatStyle {
         return ChatRoom.lines(wanted, bottom, Math.min(width() + 10, guiWidth / 2f), lineHeight * scale(), host.cards());
     }
 
+    /**
+     * Where the closed chat's newest lines are, whether or not there are any now: the {@link ChatRoom#LEAST} it
+     * never goes under. Cards at their default spot keep out of it. Null while the game shows no chat.
+     */
+    public static Rect leastPlace(int guiWidth, int guiHeight) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!on() || minecraft.options.chatVisibility().get() == ChatVisiblity.HIDDEN) {
+            return null;
+        }
+        int line = (int) (9 * (spacing(minecraft.options.chatLineSpacing().get()) + 1.0));
+        float lift = StatBars.chatMeetsBar(guiWidth) ? StatBars.CHAT_CLEARANCE : 0;
+        float top = guiHeight - 40 - lift - ChatRoom.LEAST * line * scale() - ChatRoom.GAP;
+        return new Rect(0, top, Math.min(width() + 10, guiWidth / 2f), guiHeight - 37 - top);
+    }
+
     /** The fold settings, for the game test. */
     public static Setting<Boolean> foldSetting(ChatFold fold) {
         return FOLDS.get(fold);
@@ -412,17 +434,7 @@ public final class ChatStyle {
 
     /** Selects a tab (a click on it); sends the channel command only if the player turned that on. */
     public static void select(Tab tab) {
-        if (tab == Tab.ALL) {
-            // All shows every channel, so nothing is left unseen.
-            java.util.Arrays.fill(UNREAD, false);
-        } else {
-            UNREAD[tab.ordinal()] = false;
-            boolean left = false;
-            for (Tab other : Tab.values()) {
-                left |= other != Tab.ALL && UNREAD[other.ordinal()];
-            }
-            UNREAD[Tab.ALL.ordinal()] = left;
-        }
+        seen(tab);
         if (tab == selected) {
             return;
         }
@@ -435,6 +447,55 @@ public final class ChatStyle {
             if (minecraft.player != null && minecraft.getConnection() != null) {
                 minecraft.player.connection.sendCommand(command);
             }
+        }
+    }
+
+    /**
+     * Goes to a tab that shows this message outside the search, when the chosen one does not. Sends nothing, so
+     * where the player talks stays the same, and lays nothing out. False when no tab shows it.
+     */
+    public static boolean reveal(GuiMessage message) {
+        if (shown(message.content())) return true;
+        if (!tabsOn()) return false;
+        Tab before = selected;
+        for (Tab tab : List.of(Tab.ALL, Tab.SYSTEM)) {
+            selected = tab;
+            if (!shown(message.content())) continue;
+            seen(tab);
+            return true;
+        }
+        selected = before;
+        return false;
+    }
+
+    /** Who could read this message. */
+    public static ChatChannel channel(Component content) {
+        var kind = classify(content);
+        return kind == null ? ChatChannel.SYSTEM : kind.channel();
+    }
+
+    /** The player or NPC who said this, or empty. */
+    public static String sender(Component content) {
+        return classifier == null ? "" : classifier.sender(withoutChip(content.getString())).orElse("");
+    }
+
+    /** The colour of the words a search found. */
+    public static int hitColor() {
+        return VanillaStyle.theme().color(ThemeTokens.ACCENT_TEXT) & 0xFFFFFF;
+    }
+
+    /** The lines of this tab are in front of the player now. */
+    private static void seen(Tab tab) {
+        if (tab == Tab.ALL) {
+            // All shows every channel, so nothing is left unseen.
+            java.util.Arrays.fill(UNREAD, false);
+        } else {
+            UNREAD[tab.ordinal()] = false;
+            boolean left = false;
+            for (Tab other : Tab.values()) {
+                left |= other != Tab.ALL && UNREAD[other.ordinal()];
+            }
+            UNREAD[Tab.ALL.ordinal()] = left;
         }
     }
 
@@ -494,10 +555,10 @@ public final class ChatStyle {
      * hide folded noise and show their channel.
      */
     public static boolean shows(GuiMessage message) {
-        return shows(message.content());
+        return ChatSearchBar.active() ? ChatSearchBar.finds(message) : shown(message.content());
     }
 
-    private static boolean shows(Component content) {
+    private static boolean shown(Component content) {
         if (!on()) {
             return true;
         }

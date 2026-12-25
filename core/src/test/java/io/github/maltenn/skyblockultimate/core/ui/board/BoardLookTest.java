@@ -103,6 +103,15 @@ class BoardLookTest {
     }
 
     @Test
+    void aReceiptsNumbersStandOneStepApartWhereverTheServerLeftALineEmpty() {
+        var pen = pen(false);
+        var tight = new Board(null, "The Garden", null, null, BOARD.tint(), List.of(BOARD.rows().get(0),
+                BOARD.rows().get(1), new Board.Value("Copper", "412", 0xFFFF9F6B, null, false)));
+        var open = new Board(null, "The Garden", null, null, BOARD.tint(), BOARD.rows().subList(0, 3));
+        assertEquals(BoardLook.RECEIPT.draw(tight, pen, 120).height(), BoardLook.RECEIPT.draw(open, pen, 120).height());
+    }
+
+    @Test
     void aStoredNameFindsItsDesignAndAnOldOneTheDefault() {
         for (BoardLook look : BoardLook.values()) {
             assertEquals(look, BoardLook.of(look.id()));

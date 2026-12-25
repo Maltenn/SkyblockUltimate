@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
@@ -185,7 +187,7 @@ class PestBaitTest {
         settings.set(Sprays.AIM, "Fly");
         assertEquals(List.of(new TooltipLine("Attracts Fly, Beetle · your target", TooltipLine.GREEN)), tips.lines(dung));
         assertTrue(tips.lines(item("WHEAT")).isEmpty());
-        assertTrue(tips.lines(item("MOONDEW")).getFirst().text().endsWith("(unconfirmed)"));
+        assertTrue(tips.lines(item("MOONDEW")).getFirst().text().endsWith(", not confirmed"));
         settings.set(PestBait.TOOLTIP, false);
         assertTrue(tips.lines(dung).isEmpty());
         settings.set(PestBait.TOOLTIP, true);
@@ -231,15 +233,43 @@ class PestBaitTest {
         settings.set(enabled, true);
         game.kernel().features().refresh();
         assertTrue(panel().contains("In trap"));
-        game.prices().bazaar("DUNG", 1200, 1100);
+        // The bait in the trap is paid for: only the others show what they cost.
+        game.prices().bazaar("DUNG", 7700, 7600);
+        game.prices().bazaar("PLANT_MATTER", 1200, 1100);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         game.ticks(20);
-        assertTrue(panel().contains("1.2k"), panel());
+        assertTrue(panel().contains("1.2k") && !panel().contains("7.7k"), panel());
         settings.set(PestBait.PRICES, false);
         game.ticks(20);
         assertFalse(panel().contains("1.2k"));
         settings.set(PestBait.PANEL, false);
         game.ticks(20);
         assertEquals(0, height());
+    }
+
+    private List<MenuButtons.MenuButton> buttons() {
+        return game.services().menuButtons().buttons(state.menu());
+    }
+
+    @Test
+    void aButtonFetchesTheRightBaitOnlyWhenItHelps() {
+        settings.set(Sprays.AIM, "Mite");
+        open("Pest Trap", "DUNG");
+        assertEquals(List.of(), buttons(), "the sacks are not known");
+        var stock = values.publish(SackStock.STOCK);
+        stock.set(new SackStock(List.of(
+                new SackStock.Entry("Tasty Cheese", Optional.of("CHEESE_FUEL"), 40, true, 0))));
+        assertEquals(1, buttons().size());
+        assertEquals("gfs CHEESE_FUEL 40", buttons().getFirst().command());
+        contents("CHEESE_FUEL");
+        assertEquals(List.of(), buttons(), "already in the trap");
+        contents("DUNG");
+        settings.set(PestBait.FETCH, false);
+        assertEquals(List.of(), buttons());
+        settings.set(PestBait.FETCH, true);
+        stock.set(new SackStock(List.of()));
+        assertEquals(List.of(), buttons());
+        game.accept(new Facts.MenuClosed(1));
+        assertEquals(List.of(), buttons());
     }
 }

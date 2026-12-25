@@ -102,6 +102,20 @@ abstract class ChatComponentMixin implements ChatStyle.View, ChatPeekHook.ChatAp
     }
 
     @Override
+    public void sbu$show(GuiMessage message) {
+        int first = -1;
+        int last = -1;
+        for (int i = 0; i < trimmedMessages.size(); i++) {
+            if (trimmedMessages.get(i).parent() != message) continue;
+            if (first < 0) first = i;
+            last = i;
+        }
+        if (first < 0) return;
+        int page = getLinesPerPage();
+        chatScrollbarPos = Math.max(0, Math.min((first + last) / 2 - page / 2, trimmedMessages.size() - page));
+    }
+
+    @Override
     public int sbu$visibleLines() {
         return Math.max(0, Math.min(trimmedMessages.size() - chatScrollbarPos, getLinesPerPage()));
     }
@@ -111,18 +125,14 @@ abstract class ChatComponentMixin implements ChatStyle.View, ChatPeekHook.ChatAp
             ChatComponent.DisplayMode mode, CallbackInfo ci) {
         float opacity = minecraft.options.textBackgroundOpacity().get().floatValue();
         if (!ChatBacking.wanted()) {
-            ChatBacking.begin(new int[0], 0, 1, opacity);
+            ChatBacking.begin(() -> 0, i -> 0, 0, 1, opacity);
             return;
-        }
-        int count = Math.max(0, Math.min(trimmedMessages.size() - chatScrollbarPos, getLinesPerPage()));
-        int[] widths = new int[count];
-        for (int i = 0; i < count; i++) {
-            widths[i] = minecraft.font.width(trimmedMessages.get(i + chatScrollbarPos).content());
         }
         float scale = (float) ChatStyle.scale(minecraft.options.chatScale().get());
         int chatBottom = Mth.floor((screenHeight - 40) / scale);
         int entryHeight = (int) (9 * (ChatStyle.spacing(minecraft.options.chatLineSpacing().get()) + 1.0));
-        ChatBacking.begin(widths, chatBottom, entryHeight, opacity);
+        ChatBacking.begin(this::sbu$visibleLines,
+                i -> minecraft.font.width(trimmedMessages.get(i + chatScrollbarPos).content()), chatBottom, entryHeight, opacity);
     }
 
     @Inject(method = DRAW, at = @At("RETURN"), require = 0)

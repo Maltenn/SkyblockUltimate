@@ -167,7 +167,7 @@ class WitchStewTest {
 
     @Test void unknownSacksAreNotZero() {
         open(needs(10, "Moss x64"));
-        assertTrue(panel().contains("Moss?/64"), panel());
+        assertTrue(panel().contains("Moss×64"), panel());
         assertTrue(panel().contains("Openyoursacks"), panel());
         assertNull(value(WitchStew.MISSING));
         carry("MOSS", "Moss", 12);
@@ -176,7 +176,7 @@ class WitchStewTest {
         // Enough in the inventory alone: the sacks no longer matter.
         carry("MOSS", "Moss", 64);
         assertTrue(panel().contains("Moss64/64"), panel());
-        assertFalse(panel().contains("unknown"), panel());
+        assertFalse(panel().contains("notread"), panel());
         assertEquals(0L, value(WitchStew.MISSING));
     }
 

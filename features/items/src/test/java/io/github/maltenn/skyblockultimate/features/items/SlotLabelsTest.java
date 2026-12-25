@@ -62,6 +62,7 @@ class SlotLabelsTest {
 
     @Test
     void onlyWholePocketSackCounts() {
+        settings.set(SACK_NAME, false);
         for (String id : List.of("INK_SACK", "ENCHANTED_INK_SACK", "POCKET_SACK_IN_A_SACK")) {
             var other = ItemReader.read(Map.of("id", id, "sack_pss", 1), "Other", List.of(), 1).orElseThrow();
             assertTrue(decorate(other, settings).isEmpty());
@@ -195,5 +196,40 @@ class SlotLabelsTest {
         settings.set(TOOLKIT_MARK, false);
         assertTrue(SlotText.decorate(axe, settings).isEmpty());
         assertTrue(SlotText.decorate(stack("AXE", "Goes in the Hunting Toolkit"), settings).isEmpty());
+    }
+
+    /** Lines from the live recording of 2026-12-14. */
+    @Test
+    void accessoriesThatCount() {
+        check(COUNTERS, stack("BLOOD_GOD_CREST", "Grants +1 Strength per digit on", "Counter: 184,726"), "185k", WHITE);
+        check(COUNTERS, stack("RUNEBOOK", "Counter: 622"), "622", WHITE);
+        check(COUNTERS, stack("PULSE_RING", "Charge: 150,000 Thunder"), "150k", WHITE);
+        check(COUNTERS, stack("SOULFLOW_BATTERY", "Internalized: 94,664\u2E0E Soulflow"), "95k", AQUA);
+        check(COUNTERS, stack("ARCHAEOLOGIST_COMPASS", "Relics Found: 11/28"), "11", WHITE);
+        check(COUNTERS, stack("BEASTMASTER_CREST_RARE", "Kills to next upgrade: 1,512/2,500"), "60%", WHITE);
+        empty(stack("BLOOD_GOD_SIGIL", "Counter: None yet!"));
+        empty(stack("RUNEBOOK", "Counter: 1,000"));
+        empty(stack("GENERAL_MEDALLION", "Counter: 10,000"));
+        empty(stack("ARCHAEOLOGIST_COMPASS", "Relics Found: 28/28"));
+        empty(stack("SOME_OTHER_ITEM", "Counter: 622"));
+    }
+
+    @Test
+    void sacksNameTheirKindInTheCorner() {
+        var sack = item("{\"id\":\"LARGE_ENCHANTED_FISHING_SACK\",\"sack_pss\":2}", "Large Enchanted Fishing Sack");
+        assertEquals(Optional.of(SlotDecoration.text("2", GREEN).withCorner("Fi", PINK)), SlotText.decorate(sack, settings));
+        settings.set(SACK_NAME, false);
+        assertEquals(Optional.of(SlotDecoration.text("2", GREEN)), SlotText.decorate(sack, settings));
+        var kinds = new java.util.HashMap<String, String>();
+        // The sacks of NEU-REPO items/ (MIT); metals of trophy fish and frogs share one kind.
+        for (String kind : List.of("AGRONOMY", "BAIT", "CANDY", "COMBAT", "CRYSTAL_HOLLOWS", "DRAGON", "DUNGEON", "DWARVEN_MINES",
+                "EVENTS", "FISHING", "FLOWER", "FORAGING", "GARDEN", "GEMSTONE", "HUSBANDRY", "LAVA_FISHING", "MINING", "MUTATIONS",
+                "NETHER", "RUNE", "SILVER_TROPHY_FISHING", "SILVER_TROPHY_FROG", "SLAYER", "VINYL", "WINTER", "WITCH")) {
+            String before = kinds.put(SlotLabels.sackName("LARGE_" + kind + "_SACK"), kind);
+            org.junit.jupiter.api.Assertions.assertNull(before, before + " and " + kind);
+        }
+        assertEquals("Ge", SlotLabels.sackName("EXTRA_LARGE_GEMSTONE_SACK"));
+        for (String other : List.of("ENCHANTED_INK_SACK", "INK_SACK", "POCKET_SACK_IN_A_SACK", "BACKPACK"))
+            assertEquals("", SlotLabels.sackName(other));
     }
 }

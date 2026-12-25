@@ -31,6 +31,11 @@ public interface WorldShapes {
          */
         default void meaning(int rgb, Tone tone) {}
 
+        /**
+         * For a group that follows mobs or players: no waypoint look the player picks shows it through walls.
+         */
+        default void living() {}
+
         /** Replaces the group's shapes; an empty list hides it. */
         void set(List<? extends Shape> shapes);
 

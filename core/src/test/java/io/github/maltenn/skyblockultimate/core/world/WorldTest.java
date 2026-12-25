@@ -94,6 +94,22 @@ class WorldTest {
     }
 
     @Test
+    void aRenamedWaypointKeepsItsPlaceInTheList(@TempDir Path dir) {
+        WaypointStore store = new WaypointStore(thread, dir.resolve("w.json"), Runnable::run, problem -> { });
+        store.put("hub", new Waypoint("Bank", 1, 70, -3, -1));
+        store.put("hub", new Waypoint("Desk", 0, 72, 0, -1));
+        int[] changes = {0};
+        store.onChange(() -> changes[0]++);
+        var vault = new Waypoint("Vault", 1, 70, -3, -1).shown(false);
+        assertTrue(store.replace("hub", "BANK", vault));
+        assertEquals(vault, store.savedOn("hub").getFirst());
+        assertEquals(1, changes[0], "one change, never a moment without it");
+        org.junit.jupiter.api.Assertions.assertFalse(store.replace("hub", "Vault", new Waypoint("desk", 0, 0, 0, -1)));
+        org.junit.jupiter.api.Assertions.assertFalse(store.replace("hub", "Bank", vault), "gone");
+        assertEquals(List.of("hub"), store.islands());
+    }
+
+    @Test
     void anEditedWaypointKeepsItsPlaceAndItsMark(@TempDir Path dir) {
         List<String> problems = new ArrayList<>();
         Path file = dir.resolve("waypoints.json");

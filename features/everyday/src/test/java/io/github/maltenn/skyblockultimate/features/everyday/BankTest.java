@@ -58,12 +58,16 @@ class BankTest {
 
     private void tab(String interest) {
         game.accept(new Facts.TabList(GameText.of(""), GameText.of(""), List.of(GameText.of("Info"),
-                GameText.of("Profile: Apple"), GameText.of(" Bank: 999.5M / 43.3M"), GameText.of(" Interest: " + interest))));
+                GameText.of("Profile: Apple"), GameText.of(" Bank: 912.3M / 12.3M"), GameText.of(" Interest: " + interest))));
     }
 
     private void advance(long seconds) {
         now = now.plusSeconds(seconds);
         game.ticks(100);
+    }
+
+    private List<String> said() {
+        return game.said().stream().filter(s -> s.startsWith("everyday.bank_interest ")).map(s -> s.substring(s.indexOf(": ") + 2)).toList();
     }
 
     private Object value(String key) {
@@ -103,10 +107,10 @@ class BankTest {
         assertEquals(15 * 3600L, BankInterest.left(now));
         assertEquals(31 * 3600L, BankInterest.left(PAYOUT));
         assertEquals(1L, BankInterest.left(PAYOUT.minusSeconds(1)));
-        tab("14 Hours (959.1k)");
+        tab("14 Hours (812.3k)");
         advance(1);
         assertEquals(15 * 3600L - 1, value("bank.interest_seconds"));
-        assertEquals(959_100L, value("bank.interest_expected"));
+        assertEquals(812_300L, value("bank.interest_expected"));
         tab("14 Hours");
         assertEquals(null, value("bank.interest_expected"));
     }
@@ -116,39 +120,67 @@ class BankTest {
         chat(PROFILE);
         chat("You have just received 0 coins as interest in your personal bank account!");
         assertTrue(paid.isEmpty());
-        chat("You have just received 817,420 coins as interest in your co-op bank account!");
+        chat("You have just received 812,345 coins as interest in your co-op bank account!");
         advance(2);
-        chat("You have just received 147,625 coins as interest in your personal bank account!");
-        assertEquals(965_045L, value("bank.interest_last"));
+        chat("You have just received 123,456 coins as interest in your personal bank account!");
+        assertEquals(935_801L, value("bank.interest_last"));
         game.warp("mini2", "hub", "Apple", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
         chat(PROFILE);
-        assertEquals(965_045L, value("bank.interest_total"));
+        assertEquals(935_801L, value("bank.interest_total"));
         advance(100_000);
         chat("Since you've been away you earned 1.2M coins as interest in your personal bank account!");
         assertEquals(1_200_000L, value("bank.interest_last"));
-        assertEquals(2_165_045L, value("bank.interest_total"));
+        assertEquals(2_135_801L, value("bank.interest_total"));
         assertEquals(Map.of("coins", 1_200_000L, "account", "personal", "away", true), paid.getLast());
     }
 
     @Test
     void reminderIsOptionalAndComesOncePerPayout() {
+        settings.set(BankInterest.REMIND, false);
         now = PAYOUT.minusSeconds(700);
         chat(PROFILE);
         purse("5,200,000");
         advance(200);
-        assertEquals(List.of(), game.alerts());
+        assertEquals(List.of(), said());
         settings.set(BankInterest.REMIND, true);
         settings.set(BankInterest.MIN_PURSE, 6_000_000L);
         advance(1);
-        assertEquals(List.of(), game.alerts());
+        assertEquals(List.of(), said());
         settings.set(BankInterest.MIN_PURSE, 1_000_000L);
         advance(1);
-        assertEquals(List.of("title Bank interest in 8m 18s · 5.2M in purse"), game.alerts());
+        assertEquals(List.of("Bank interest in 8m 18s · 5.2M in purse"), said());
         game.warp("mini2", "hub", "Apple", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
         chat(PROFILE);
         purse("5,200,000");
         advance(10);
-        assertEquals(1, game.alerts().size());
+        assertEquals(1, said().size());
         assertFalse(paid.iterator().hasNext());
+    }
+
+    @Test
+    void interestWhileJoiningGoesToTheProfileJoined() {
+        chat(PROFILE);
+        chat("You have just received 817,420 coins as interest in your personal bank account!");
+        advance(1000);
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        chat("Since you've been away you earned 1.2M coins as interest in your personal bank account!");
+        chat("You are playing on profile: Banana");
+        chat("Profile ID: bbbbbbbb-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        assertEquals(1_200_000L, value("bank.interest_total"));
+        game.warp("mini3", "hub", "Apple", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        assertEquals(817_420L, value("bank.interest_total"));
+    }
+
+    @Test
+    void reminderWaitsForTheProfile() {
+        settings.set(BankInterest.REMIND, true);
+        now = PAYOUT.minusSeconds(300);
+        purse("5,200,000");
+        advance(1);
+        assertEquals(List.of(), said());
+        chat(PROFILE);
+        advance(5);
+        assertEquals(List.of("Bank interest in 4m 54s · 5.2M in purse"), said());
     }
 }

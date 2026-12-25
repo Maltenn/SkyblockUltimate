@@ -10,7 +10,7 @@ import java.util.function.LongSupplier;
  * line or sound is usually gone by the time someone writes down that it should not have come up.
  */
 public final class AlertLog {
-    private static final int LIMIT = 60;
+    private static final int LIMIT = 120;
 
     /**
      * @param feature the feature's id, or empty when the mod itself spoke

@@ -451,8 +451,12 @@ visit shows 3 cards covering 7.7 % of the game-test window (6.1 % at 480 × 270)
 
 | What | Duration | Curve (CSS cubic-bezier) | Effect |
 | --- | --- | --- | --- |
-| Widget appears | `duration` 120 ms | .2, .8, .2, 1 | Fades in, in place |
-| Widget disappears | `duration_exit` 80 ms | .4, 0, 1, 1 | Fades out in place (old content kept for the fade) |
+| Widget appears | `duration` 120 ms | .2, .8, .2, 1 | Fades in while it slides its last `SLIDE_CARD` 12 px from its side of the screen (from below in the middle), 200 ms |
+| Widget disappears | `duration_exit` 80 ms | .4, 0, 1, 1 | Fades out towards that side (old content kept for the fade); a card that takes its exact place cross-fades instead |
+| Widget gains or loses a line | `CARD_MS` 200 ms | ease-out | Unrolls or closes to its new size (`SizePainter`) |
+| Value changes after 2.5 s or more | `RISE_MS` 220 ms | ease-out | The new value rises 3 px into place (`ListChange`); countdowns stay still |
+| Meter | 160 ms | ease-out | The fill travels from the length on screen |
+| World mark or guide line | 160 ms in, 120 ms out | linear | Fades (`MarkFades`); one that moves or is handed on never flickers |
 | Widget moves (stack reflow, context change) | `duration_slow` 160 ms | .2, .8, .2, 1 | Glides to the new place |
 | Editor opens | `duration` 120 ms | enter curve | Chrome and canvas fade in, `editor_scrim` tints in |
 | Status toast | 2.6 s, last 0.4 s fading | linear | Under the editor bar |
@@ -460,7 +464,7 @@ visit shows 3 cards covering 7.7 % of the game-test window (6.1 % at 480 × 270)
 
 Time comes from `AnimationClock` (steps clamped to 100 ms). Reduced motion, or a theme with
 durations of 0, makes everything instant. Item icons cannot be faded, so they appear once a fade
-passes 60 %. HUD cards only fade (no rise or sink), per design-language.md section 7.
+passes 60 %. Hit boxes and layout are at the final place from the first frame; only the picture moves.
 
 **Menus move (round 8).** Smoothness comes from movement now, not from shapes. The kit is
 `core.ui.anim.Motion` (durations and curves), `Mover` (a spring in closed form: it can be
@@ -475,7 +479,11 @@ retargeted mid-way and keeps its speed) and `core.ui.widget.Feel` (press and hov
 | Menu opens | `OPEN_MS` 240 in all | The sheet rises, rows and buttons follow in a short stagger (`Motion.assemble`) |
 | List opens or closes | `duration_expand` 220 (Lite 180) | Rows unroll with a spring, the name first; a second click turns them around where they are |
 | Page changes (tour) | `PAGE_MS` 200 | The new page slides in from the side it is on |
-| Chest menu, dropdown | `POP_MS` 140 | Rises 7 px; unrolls |
+| Chest menu, dropdown | `POP_MS` 140 | Slides 12 px; unrolls. The search box and buttons beside a menu move with it |
+| Panel beside a menu | `PAGE_MS` 200 | Slides 12 px in from its side; glides when it changes place or size |
+| Tab list | `POP_MS` 140 | Comes down its last 12 px; the HUD fades back when it closes |
+| Wheel scroll, page keys | about 100 ms | The list is scrolled at once, its picture follows (`Glide`) |
+| Command wheel | `PAGE_MS` 200 | Tiles open out from the middle; the chosen one leans out 3 px |
 
 Rules: input acts on the first frame, always, and hit boxes never move with the drawing; every
 movement can be interrupted; pass every offset through `Motion.px(value, pixel)`, which gives whole
@@ -506,8 +514,8 @@ Overhaul look (design-language.md 9.13, mock `docs/design/overhaul/mocks/hud-edi
 - **Selection bar:** one bar beside the selected card, on the first free side (below, above, right,
   left), with the card's **name**, − scale % +, Show, lock and hide. Icons name themselves on hover.
   Hidden while dragging.
-- **Widget drawer:** slides in from the left edge behind a slim tab (10 x 34) that takes a free spot
-  on the edge. `Widgets` and every area say how many cards are on (`3 of 31 on`); area rows are raised, a
+- **Widget drawer:** slides in from the left edge behind a tab that says `Widgets` and takes a free spot
+  on the edge. It is as tall as its rows and comes in where it covers the fewest cards. Area rows are raised, a
   green dot marks a card on the HUD now, off cards are quieter. Tab or a click toggles it; it remembers
   its state and scrolls with the wheel (a thumb in its own gutter). It never lists the mod's own panels
   (`HudWidget.Builder.system()`). The wheel over a control never rescales the selected card, and only
@@ -522,7 +530,7 @@ Overhaul look (design-language.md 9.13, mock `docs/design/overhaul/mocks/hud-edi
   bar, drawer and switches from `Themes.blocky(theme)`: the same theme with no corner radius and
   that bevel and outline on raised surfaces. Lite was blocky already; Classic is unchanged. The
   selected card has no accent wash or glow any more: its ring and corner marks are the selection.
-  The drawer has its `Widgets` title back with the shown / total count.
+  The drawer has its `Widgets` title back.
 - **Canvas** (round 8: one mark at a time): no edge at rest; on hover four thin corner marks; the
   selection is one `accent_text` outline with heavy square corners (none on a locked card) that snap in.
   The only tag is the position, while dragging. The other cards hold still during a drag and glide to
@@ -539,7 +547,9 @@ built: [ui-toolkit.md](ui-toolkit.md#settings-screen)):
 
 - **Sheet:** 448 × 238 centred at 480 × 270 (544 × 276 from 640 gp wide), the full
   `Surfaces.sheet` treatment, over the blurred world with the two drifting aurora glows in the
-  margin. No title bar, header or footer: the close cross at the top right is the only chrome.
+  margin. No title bar, header or footer: beside the search the bar holds `Tour`, `Widgets & rules`,
+  `Keys`, `Sounds` and the close cross, the same in every area and search. Only a window too small for
+  all of them shows each where it belongs.
 - **Three levels in one list (round 7, Marc: "a list of all the titles of the things you can edit
   and then expands into what those things are and then those can expand into even more detail"):**
   no sidebar. The search field and the close cross sit in a raised bar along the top; under it the
@@ -548,9 +558,13 @@ built: [ui-toolkit.md](ui-toolkit.md#settings-screen)):
   (level 2: name, one-line description under it in `text_muted`, the switch on the right). A click
   on a feature row opens **its settings** under it (level 3), indented, with a 1 gp accent guide
   line down the left of each open level. An area of one feature opens it at once. Search lists the
-  matches under a `Results` label, grouped by area name.
+  matches under a `Results` label (no count), grouped by area name; nothing found is only
+  `No matches` with `Clear`.
 - **Same in every look (round 8):** Overhaul, Lite and Classic share one layout, blocky in all
   three. Level 3 rows read like level 2 ones: name, one line under it, the control at the right.
+  A description without room for one line takes two and its row grows by 9 gp; the control and the
+  chevron stand in the middle of the row. A choice whose names would run into each other in the room
+  beside its label is a dropdown instead of a strip.
 - **Motion:** rows unroll with the list spring (`duration_expand`), the chevron turns, and the list
   scrolls the opened heading to the top when its block would not fit. Reduced motion opens at once.
 - **Keyboard:** Up and Down move through rows, Right or Enter opens, Left closes (from a setting,
@@ -562,6 +576,21 @@ built: [ui-toolkit.md](ui-toolkit.md#settings-screen)):
   runs to the sheet's foot, and the quiet `Undo` sits in the top bar after the first change.
 - **Preview:** from 640 gp wide, a 150 gp window through the sheet with the open feature's HUD card
   at its real size. No card, no window (the rows keep the width).
+
+### Every sheet of ours
+
+- **One way out:** `CloseButton`, a 20 × 20 drawn cross at the top right, and Esc does the same. No
+  Done and no Back. Steps are the exception: the tour (and the styles opened from it) has Back at the
+  bottom left and its one primary button at the bottom right. The HUD editor keeps Done.
+- **One backdrop:** `Backdrop` draws the game's blur, `scrim` over it (`scrim_opaque` at blur 0) and the
+  grain; the aurora is for the settings only. The looks, the styles and the HUD editor show the HUD
+  they change, so they keep the light `editor_scrim` without blur.
+- **One title:** `TextStyle.TITLE` in `accent_text`, top left.
+- **One search field:** `TextField.searchGlass()` with "Search" and the `/` hint, 20 gp tall.
+- **Tabs:** names without boxes; the open one in `text` over a 2 gp line in the signature gradient as
+  wide as its name.
+- **A chosen option** is lit (`surface_selected`, `text`); the accent fill is for ON and for the one
+  primary button, 20 gp tall, at most 26.
 
 ## Game menus (title, pause, options)
 

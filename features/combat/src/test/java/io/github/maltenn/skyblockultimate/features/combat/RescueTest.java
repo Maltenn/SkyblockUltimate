@@ -193,11 +193,14 @@ class RescueTest {
                 case Shape.Round ignored -> false;
                 case Shape.Arc ignored -> false;
                 case Shape.Lead ignored -> false;
+                case Shape.Icon ignored -> false;
                 case Shape.Guide ignored -> false;
                 case Shape.Quad ignored -> false;
                 case Shape.Ghost ignored -> false;
+                case Shape.GhostHead ignored -> false;
                 case Shape.Slide ignored -> false;
                 case Shape.Bar ignored -> false;
+                case Shape.Tag ignored -> false;
             });
         }
         settings.set(AHEAD, 0L);

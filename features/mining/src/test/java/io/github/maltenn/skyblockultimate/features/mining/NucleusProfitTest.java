@@ -96,10 +96,10 @@ class NucleusProfitTest {
         assertEquals(2500L, values.get(NucleusProfit.POWDER).orElseThrow());
         assertEquals(582L, values.get(NucleusProfit.AVERAGE_SECONDS).orElseThrow());
         assertEquals(Math.round(1240000 * 3600.0 / 582), values.get(NucleusProfit.RUN_PER_HOUR).orElseThrow());
-        assertEquals(List.of("chat [SBU] Nucleus run +1.2M in 9:42"),
+        assertEquals(List.of("chat [SBU] Nucleus run +1.2M in 9m 42s"),
                 replay.alerts().stream().filter(s -> s.startsWith("chat ")).toList());
-        assertEquals(List.of("Pickonimbus 2000 ×3  1.3M\nJungle Key -12k\nRobot parts ×6 -6k\nGoblin Egg -2k"
-                + "\nGemstone Powder +2.5k\nHotM XP +800\nRun 9:42\nNet +1.2M\nAverage +1.2M over 1 run"), replay.hovers());
+        assertEquals(List.of("Pickonimbus 2000 ×3  1.3M\nJungle Key −12k\nRobot parts ×6 −6k\nGoblin Egg −2k"
+                + "\nGemstone Powder +2.5k\nHotM XP +800\nRun 9m 42s\nNet +1.2M\nAverage +1.2M over 1 run"), replay.hovers());
         assertEquals(List.of(Map.of("item", "Pickonimbus 2000", "value", 1260000L, "count", 3L)), valuable);
         assertTrue(replay.alerts().contains("title Pickonimbus 2000!"));
         assertTrue(replay.alerts().contains("sound RARE"));
@@ -224,5 +224,20 @@ class NucleusProfitTest {
         assertTrue(card.contains("Profit price unknown") && !card.contains("Cost") && !card.contains("Best run"), card);
         replay.warp("mini2", "crystal_hollows", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
         assertEquals(0, tracker.total("cost"));
+    }
+
+    @Test
+    void whatBalDropsCountsWithTheRuns() {
+        replay.prices().bazaar("SHARD_BAL", 90_000, 80_000).lowestBin("BAL;4", 9_000_000);
+        loot("Pickonimbus 2000");
+        long run = values.get(NucleusProfit.PROFIT).orElseThrow();
+        chat("You caught x2 Bal Shards!");
+        assertEquals(run + 160_000, values.get(NucleusProfit.PROFIT).orElseThrow());
+        replay.kernel().events().post(new ItemGained("PET", "BAL;4", "[Lvl 1] Bal", 1));
+        assertEquals(run + 9_160_000, values.get(NucleusProfit.PROFIT).orElseThrow());
+        assertTrue(values.get(NucleusProfit.TOP).orElseThrow().startsWith("Legendary Bal 9"));
+        assertEquals(1L, values.get(NucleusProfit.RUNS).orElseThrow());
+        assertEquals("Nucleus \u00d71 \u00b7 avg +" + MiningTab.compact(run) + "\nPickonimbus 2000 \u00d71 \u00b7 every time",
+                replay.services().modCommands().run("nucleus").text());
     }
 }

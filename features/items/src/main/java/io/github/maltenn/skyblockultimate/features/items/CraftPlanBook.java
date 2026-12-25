@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
+import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.features.items.CraftPlanUnlocks.Unlock;
 import java.util.ArrayList;
@@ -25,12 +28,48 @@ final class CraftPlanBook {
         }
     }
     record Material(Item item, long perCraft, boolean derived) {}
-    record Recipe(Item item, int output, List<Material> materials, boolean locked) {}
+    /** @param forge made at the Forge, never by Supercraft */
+    record Recipe(Item item, int output, List<Material> materials, boolean locked, boolean forge) {
+        Recipe(Item item, int output, List<Material> materials, boolean locked) {
+            this(item, output, materials, locked, false);
+        }
+    }
     record Saved(Recipe recipe, long seen, Map<Item, Long> owned) {}
 
     private final Map<String, Saved> recipes = new LinkedHashMap<>();
     private final Map<String, Unlock> unlocks = new LinkedHashMap<>();
     private final Set<String> readCollections = new HashSet<>();
+    /** By item id, for recipes this profile has not opened yet. */
+    private Function<String, Optional<Recipe>> catalogue = id -> Optional.empty();
+
+    void catalogue(Function<String, Optional<Recipe>> source) {
+        catalogue = source;
+    }
+
+    /** The shared catalogue's recipe, crafted before forged. It cannot tell what this profile has unlocked. */
+    static Optional<Recipe> known(Recipes recipes, Function<String, String> name, String id) {
+        var all = recipes.producing(id).stream().filter(r -> !r.inputs().isEmpty()).toList();
+        for (var kind : List.of(RecipeKind.CRAFTING, RecipeKind.FORGE)) {
+            for (var recipe : all) {
+                if (recipe.kind() != kind) continue;
+                long output = recipe.outputs().stream().filter(o -> o.key().equals(id)).mapToLong(RecipeStack::count).sum();
+                var parts = new LinkedHashMap<String, Long>();
+                for (var part : recipe.inputs()) parts.merge(part.key(), part.count(), CraftPlanner::add);
+                if (output <= 0 || output > Integer.MAX_VALUE || unpacks(recipes, id, output, parts)) continue;
+                return Optional.of(new Recipe(new Item(name.apply(id), Optional.of(id)), (int) output, parts.entrySet().stream()
+                        .map(p -> new Material(new Item(name.apply(p.getKey()), Optional.of(p.getKey())), p.getValue(), false))
+                        .toList(), false, kind == RecipeKind.FORGE));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Nine diamonds out of a block of them: that way round nobody plans, and the block would be what is missing. */
+    private static boolean unpacks(Recipes recipes, String id, long output, Map<String, Long> parts) {
+        return output > 1 && parts.size() == 1 && recipes.producing(parts.keySet().iterator().next()).stream()
+                .anyMatch(r -> r.kind() == RecipeKind.CRAFTING && !r.inputs().isEmpty()
+                        && r.inputs().stream().allMatch(input -> input.key().equals(id)));
+    }
 
     static Saved capture(Menu menu, SupercraftReading.Reading reading, long now) {
         var materials = new ArrayList<Material>();
@@ -46,6 +85,15 @@ final class CraftPlanBook {
         }
         return new Saved(new Recipe(new Item(reading.item(), reading.itemId()), reading.perCraft(),
                 List.copyOf(materials), reading.locked()), now, Map.copyOf(owned));
+    }
+
+    /** Ids whose recipe page said it is not unlocked, when it was last open. */
+    Set<String> locked() {
+        var ids = new HashSet<String>();
+        for (var saved : recipes.values()) {
+            if (saved.recipe().locked()) saved.recipe().item().id().ifPresent(id -> ids.add(id.toUpperCase(Locale.ROOT)));
+        }
+        return ids;
     }
 
     int size() {
@@ -91,7 +139,15 @@ final class CraftPlanBook {
 
     Optional<Recipe> resolve(String query, Function<String, Optional<String>> lookup) {
         return byId(query).or(() -> Optional.ofNullable(recipes.get(query.toLowerCase(Locale.ROOT))).map(Saved::recipe))
-                .or(() -> lookup.apply(query).flatMap(this::byId));
+                .or(() -> lookup.apply(query).flatMap(this::byId))
+                .or(() -> catalogue.apply(ShoppingListBook.keyOf(query)).or(() -> lookup.apply(query).flatMap(catalogue))
+                        .map(this::withUnlock));
+    }
+
+    /** The catalogue knows no locks, but a collection menu may have said how far this one is. */
+    private Recipe withUnlock(Recipe r) {
+        boolean ahead = unlock(r.item().name()).filter(u -> u.percent().orElse(100) < 100).isPresent();
+        return ahead ? new Recipe(r.item(), r.output(), r.materials(), true, r.forge()) : r;
     }
 
     record Count(long amount, long seen) {}

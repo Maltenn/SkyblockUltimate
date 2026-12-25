@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Event;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
@@ -13,9 +14,13 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ActionBarReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -38,6 +43,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.Optional;
 
 /** The player's checklist with per-task resets, manual or automatic completion and per-profile state.
@@ -58,9 +64,9 @@ public final class Todos implements Feature {
     private record Card(int done, int total, List<Row> rows, int more, boolean invalidZone) {}
     private static final ValueKey<Card> CARD = ValueKey.of("todos.card", Card.class);
     private static final Card PREVIEW = new Card(1, 3, List.of(
-            new Row("runs", "Dungeon runs", "2/5", Tone.ACCENT),
+            new Row("runs", "Dungeon runs", "2/5", Tone.NEUTRAL),
             new Row("minions", "Collect minions", "Open", Tone.NEUTRAL),
-            new Row("fetchur", "Fetchur", "✓ resets in 4h 12m", Tone.SUCCESS)), 0, false);
+            new Row("fetchur", "Fetchur", "Done · resets in 4h 12m", Tone.SUCCESS)), 0, false);
 
     /** Ticks made before the game named a profile, as in the main lobby: they belong to the first one it names. */
     private static final class Lobby {
@@ -80,9 +86,17 @@ public final class Todos implements Feature {
     private ValuePublisher<Long> open, done, total, seconds;
     private ValuePublisher<String> next;
     private ValuePublisher<Card> card;
-    private Subscription listening, chatting, ticking;
+    private Subscription listening, chatting, ticking, sidebar, tab, bar;
     private List<TodoTask> tasks = List.of();
     private final Map<String, TodoState> states = new HashMap<>();
+    /** By task, for those chat can tick. */
+    private final Map<String, TodoWords> words = new HashMap<>();
+    /** Whether the text was there at the last look, by task and place. Nothing yet: the first look only notes it. */
+    private final Map<String, Boolean> shown = new HashMap<>();
+    private static final long SETTLE_MILLIS = 3_000;
+    private long settled;
+    private boolean looked;
+    private SkyblockState state;
     private ZoneId zone;
     private boolean invalidZone;
 
@@ -93,6 +107,7 @@ public final class Todos implements Feature {
         tracker = context.service(Trackers.class).tracker(context.featureId());
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
+        state = context.service(SkyblockState.class);
         values = context.service(Values.class);
         alerts = context.service(Alerts.class);
         open = context.own(values.publish(ValueKey.of("todos.open", Long.class)));
@@ -113,7 +128,12 @@ public final class Todos implements Feature {
             if (id.isPresent()) join();
             reload();
         }));
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> reload()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
+            settle();
+            reload();
+        }));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> settle()));
+        settle();
         context.own(triggers.listen(Id.of("everyday.todo_mark"), fields -> {
             if (fields.get("done") instanceof Boolean mark)
                 for (var task : tasks)
@@ -121,7 +141,7 @@ public final class Todos implements Feature {
         }));
         context.own(() -> {
             if (listening != null) listening.close();
-            listening = chatting = ticking = null;
+            listening = chatting = ticking = sidebar = tab = bar = null;
         });
         configure();
         if (values.get(SkyblockValues.PROFILE_ID).isPresent()) {
@@ -172,8 +192,19 @@ public final class Todos implements Feature {
             zone = ZoneId.of(DEFAULT_ZONE);
             invalidZone = true;
         }
+        words.clear();
+        for (var task : tasks) if (!task.chat().isEmpty()) words.put(task.id(), TodoWords.of(task.chat()));
         boolean listen = tasks.stream().anyMatch(t -> !t.trigger().isEmpty());
-        boolean chat = tasks.stream().anyMatch(t -> !t.chat().isEmpty());
+        boolean chat = reads(TodoWords.Where.CHAT);
+        shown.clear();
+        looked = false;
+        look();
+        sidebar = listen(sidebar, reads(TodoWords.Where.SIDEBAR), SidebarChanged.class,
+                event -> seen(TodoWords.Where.SIDEBAR, "", event.sidebar().lines()));
+        tab = listen(tab, reads(TodoWords.Where.TAB), TabWidgetChanged.class, event -> seen(TodoWords.Where.TAB,
+                event.name(), event.widget().map(w -> w.lines()).orElse(List.of())));
+        bar = listen(bar, reads(TodoWords.Where.BAR), ActionBarReceived.class,
+                event -> seen(TodoWords.Where.BAR, "", List.of(event.text())));
         if (listen && listening == null) listening = triggers.listenAll(this::trigger);
         if (!listen && listening != null) {
             listening.close();
@@ -184,7 +215,10 @@ public final class Todos implements Feature {
             chatting.close();
             chatting = null;
         }
-        if (!tasks.isEmpty() && ticking == null) ticking = context.scheduler().every(20, () -> refresh(time.instant(), true));
+        if (!tasks.isEmpty() && ticking == null) ticking = context.scheduler().every(20, () -> {
+            look();
+            refresh(time.instant(), true);
+        });
         if (tasks.isEmpty() && ticking != null) {
             ticking.close();
             ticking = null;
@@ -204,8 +238,64 @@ public final class Todos implements Feature {
     private void chat(ChatReceived event) {
         if (event.text().startsWith("[SBU]")) return;
         String line = event.text().toLowerCase(Locale.ROOT);
-        for (var task : tasks)
-            if (!task.chat().isEmpty() && line.contains(task.chat().toLowerCase(Locale.ROOT))) mark(task, true, "chat");
+        for (var task : tasks) {
+            var text = words.get(task.id());
+            if (text != null && text.where() == TodoWords.Where.CHAT && text.in(line)) mark(task, true, "chat");
+        }
+    }
+
+    /** After a start or a warp the sidebar and tab list fill in over a moment: what appears then was there before. */
+    private void settle() {
+        shown.clear();
+        looked = false;
+        settled = time.millis() + SETTLE_MILLIS;
+    }
+
+    /**
+     * Notes what stands on screen once it has settled. Without it a line that never changed before the text came
+     * would pass for a first look, and the task would miss it.
+     */
+    private void look() {
+        if (looked || time.millis() < settled) return;
+        looked = true;
+        if (reads(TodoWords.Where.SIDEBAR)) note(TodoWords.Where.SIDEBAR, "", state.sidebar().lines());
+        if (reads(TodoWords.Where.TAB)) {
+            for (var widget : state.tabList().widgets()) note(TodoWords.Where.TAB, widget.name(), widget.lines());
+        }
+    }
+
+    private void note(TodoWords.Where where, String part, List<String> lines) {
+        if (lines.isEmpty()) return;
+        var lower = lines.stream().map(line -> line.toLowerCase(Locale.ROOT)).toList();
+        words.forEach((id, text) -> {
+            if (text.where() == where) shown.putIfAbsent(id + "|" + part, lower.stream().anyMatch(text::in));
+        });
+    }
+
+    private boolean reads(TodoWords.Where where) {
+        return words.values().stream().anyMatch(text -> text.where() == where);
+    }
+
+    private <E extends Event> Subscription listen(Subscription now, boolean wanted, Class<E> type, Consumer<E> handler) {
+        if (wanted) return now != null ? now : context.on(type, handler);
+        if (now != null) now.close();
+        return null;
+    }
+
+    /**
+     * Text that stays on screen counts once, when it appears. What is already there at the first look after a
+     * start or a warp is only noted: it may have counted before.
+     */
+    private void seen(TodoWords.Where where, String part, List<String> lines) {
+        List<String> lower = null;
+        for (var task : tasks) {
+            var text = words.get(task.id());
+            if (text == null || text.where() != where) continue;
+            if (lower == null) lower = lines.stream().map(line -> line.toLowerCase(Locale.ROOT)).toList();
+            boolean there = lower.stream().anyMatch(text::in);
+            Boolean before = shown.put(task.id() + "|" + part, there);
+            if (there && before != null && !before && time.millis() >= settled) mark(task, true, where.name().toLowerCase(Locale.ROOT));
+        }
     }
 
     private void reload() {
@@ -282,14 +372,14 @@ public final class Todos implements Feature {
             if (state.progress() < task.count()) {
                 boolean multiple = task.count() > 1;
                 rows.add(new Row(task.id(), task.label(), multiple ? state.progress() + "/" + task.count() : "Open",
-                        multiple ? Tone.ACCENT : Tone.NEUTRAL));
+                        Tone.NEUTRAL));
             } else {
                 var reset = TodoClock.nextReset(task, now, zone, Optional.of(Instant.ofEpochMilli(state.finishedAtMillis())));
-                String status = "✓";
+                String status = "Done";
                 if (reset.isPresent()) {
                     long left = Duration.between(now, reset.get()).toSeconds();
                     soonest = Math.min(soonest, left);
-                    status += " resets in " + (left < 3600 ? TimerFormat.compact(left) : left / 3600 + "h " + left / 60 % 60 + "m");
+                    status += " · resets in " + (left < 3600 ? TimerFormat.compact(left) : left / 3600 + "h " + left / 60 % 60 + "m");
                 }
                 completed.add(new Row(task.id(), task.label(), status, Tone.SUCCESS));
             }
@@ -320,7 +410,7 @@ public final class Todos implements Feature {
         }
         if (c.more > 0) rows.add(Ui.hint("+" + c.more + " more"));
         if (c.invalidZone) rows.add(Ui.hint("Time zone not found · using " + DEFAULT_ZONE));
-        return Ui.card(Ui.header("To-do", Ui.value(c.done + "/" + c.total,
-                c.done == c.total ? Tone.SUCCESS : Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("To-do", Ui.value(c.done + "/" + c.total + " done",
+                c.done == c.total ? Tone.SUCCESS : Tone.NEUTRAL)), rows);
     }
 }

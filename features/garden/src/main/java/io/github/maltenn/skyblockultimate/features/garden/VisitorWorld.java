@@ -88,6 +88,7 @@ public final class VisitorWorld implements Feature {
         shapes.meaning(0xFFAA00, Tone.WARNING);
         shapes.meaning(0xFF5555, Tone.DANGER);
         shapes.meaning(0xFFFF55, Tone.INFO);
+        shapes.category(MarkerLook.HELPERS);
         var id = context.featureId();
         hider = context.own(context.service(NameTagText.class).add(id, tag -> clickIds.contains(tag.entityId())
                 ? Optional.of(NameTagText.Edit.hide()) : Optional.empty()));
@@ -209,7 +210,7 @@ public final class VisitorWorld implements Feature {
             triggers.fire(Id.of("garden.visitor_rare_found"), Map.of("name", name, "item", reward.item(),
                     "reason", reward.reason(), "value", reward.value().orElse(-1)));
             if (settings.get(ALERT)) {
-                alerts.notice("minecraft:emerald", "Rare reward: " + reward.item() + " · " + name, 2);
+                alerts.notice("minecraft:emerald", "Rare reward · " + reward.item() + " · " + name, 2);
                 alerts.sound(Alerts.Sound.PING);
             }
         }
@@ -241,12 +242,11 @@ public final class VisitorWorld implements Feature {
     private Element card(VisitorBook.Entry entry) {
         List<Element> rows = new ArrayList<>();
         for (Rare reward : entry.rares) {
-            rows.add(Ui.row(reward.item(), reward.value().isPresent()
-                    ? String.format(Locale.US, "%,.0f", reward.value().getAsDouble()) : "on your list", Tone.WARNING));
+            rows.add(Ui.line(reward.item()));
         }
-        if (!rows.isEmpty()) rows.add(Ui.row("Refuse and you lose it", "", Tone.DANGER));
-        if (entry.firstOffer && settings.get(FIRST_OFFER)) rows.add(Ui.row("Never accepted before", "", Tone.ACCENT));
-        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header(entry.rares.isEmpty() ? "New visitor" : "Rare reward"), rows);
+        boolean rare = !rows.isEmpty();
+        if (entry.firstOffer && settings.get(FIRST_OFFER)) rows.add(rare ? Ui.hint("New to you") : Ui.line("New to you"));
+        return rare ? Ui.card(Ui.header("Do not refuse"), rows) : Ui.card(rows.toArray(Element[]::new));
     }
 
     private boolean near() {
@@ -296,7 +296,7 @@ public final class VisitorWorld implements Feature {
             output.add(new Shape.Label(mark.top(), entry.state.label, color, false, false));
             double y = .5;
             for (Rare reward : entry.rares) {
-                output.add(new Shape.Label(mark.top().add(0, y, 0), "! " + reward.item() + " !",
+                output.add(new Shape.Label(mark.top().add(0, y, 0), reward.item(),
                         0xffff5555, false, false));
                 y += .25;
             }

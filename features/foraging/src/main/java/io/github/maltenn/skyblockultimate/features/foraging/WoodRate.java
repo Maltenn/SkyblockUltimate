@@ -37,23 +37,22 @@ import java.util.stream.Stream;
         "foraging_2", "foraging_3", "private_island", "dynamic"})
 public final class WoodRate implements Feature {
     private static final String PREFIX = "foraging.wood_rate.";
-    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source",
-            SellSource.AUTO, SellSource.AUTO, "insta_sell", "sell_order", "npc");
+    public static final Setting<Long> GOAL = Setting.wholeNumber(PREFIX + "goal", 0, 0, 10_000_000).main();
     public static final Setting<String> GOAL_TYPE = Setting.choice(PREFIX + "goal_type", "all",
             Stream.concat(Stream.of("all"), Woods.ALL.stream().map(Woods.Wood::type)).toArray(String[]::new));
-    public static final Setting<Boolean> COUNT_SACKS = Setting.toggle(PREFIX + "count_sacks", true);
-    public static final Setting<Long> GUARD_SECONDS = Setting.wholeNumber(PREFIX + "guard_seconds", 15, 0, 120)
-            .onlyIf("foraging.wood_rate.axe_guard");
-    public static final Setting<Boolean> AXE_GUARD = Setting.toggle(PREFIX + "axe_guard", true).more();
-    public static final Setting<Long> LIVE_SECONDS = Setting.wholeNumber(PREFIX + "live_seconds", 60, 15, 300);
-    public static final Setting<Long> PAUSE_SECONDS = Setting.wholeNumber(PREFIX + "pause_seconds", 20, 5, 180);
-    public static final Setting<Long> MILESTONE_EVERY = Setting.wholeNumber(PREFIX + "milestone_every", 0, 0, 1_000_000);
-    public static final Setting<Boolean> MILESTONE_CHAT = Setting.toggle(PREFIX + "milestone_chat", false).more();
-    public static final Setting<Long> GOAL = Setting.wholeNumber(PREFIX + "goal", 0, 0, 10_000_000).main();
-    public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 3, 0, 9);
-    public static final Setting<Boolean> AXE_ONLY = Setting.toggle(PREFIX + "axe_only", true);
     public static final Setting<Boolean> COINS = Setting.toggle(PREFIX + "coins", true);
     public static final Setting<Boolean> XP = Setting.toggle(PREFIX + "xp", true);
+    public static final Setting<Boolean> AXE_ONLY = Setting.toggle(PREFIX + "axe_only", true);
+    public static final Setting<Boolean> COUNT_SACKS = Setting.toggle(PREFIX + "count_sacks", true);
+    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source",
+            SellSource.AUTO, SellSource.AUTO, "insta_sell", "sell_order", "npc");
+    public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 3, 0, 9);
+    public static final Setting<Long> LIVE_SECONDS = Setting.wholeNumber(PREFIX + "live_seconds", 60, 15, 300);
+    public static final Setting<Long> PAUSE_SECONDS = Setting.wholeNumber(PREFIX + "pause_seconds", 20, 5, 180);
+    public static final Setting<Boolean> AXE_GUARD = Setting.toggle(PREFIX + "axe_guard", true).more();
+    public static final Setting<Long> GUARD_SECONDS = Setting.wholeNumber(PREFIX + "guard_seconds", 15, 0, 120).onlyIf("foraging.wood_rate.axe_guard");
+    public static final Setting<Long> MILESTONE_EVERY = Setting.wholeNumber(PREFIX + "milestone_every", 0, 0, 1_000_000);
+    public static final Setting<Boolean> MILESTONE_CHAT = Setting.toggle(PREFIX + "milestone_chat", false).more();
 
     public static final ValueKey<String> WOOD_TYPE = ValueKey.of("foraging.wood_type", String.class);
     public static final ValueKey<String> WOOD_PRICE_SOURCE = ValueKey.of("foraging.wood_price_source", String.class);
@@ -101,6 +100,7 @@ public final class WoodRate implements Feature {
     private Prices prices;
     private SkyblockState state;
     private InstantSource clock;
+    private Trackers trackers;
     private Tracker tracker;
     private Triggers triggers;
     private Alerts alerts;
@@ -125,7 +125,8 @@ public final class WoodRate implements Feature {
         prices = context.service(Prices.class);
         state = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
-        tracker = context.service(Trackers.class).tracker(Id.of("foraging_wood"));
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(Id.of("foraging_wood"));
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         card = context.own(values.publish(WoodCard.KEY));
@@ -169,7 +170,7 @@ public final class WoodRate implements Feature {
         context.on(SkillXpGained.class, event -> {
             if (!event.skill().equalsIgnoreCase("Foraging")) return;
             ledger.xp(clock.millis());
-            tracker.add("xp", event.gained());
+            tracker.count("xp", event.gained());
             publish();
         });
         context.on(MenuChanged.class, event -> menuSeen |= event.menu().isPresent());
@@ -248,7 +249,7 @@ public final class WoodRate implements Feature {
     }
 
     private void count(Map<String, Long> gains, String source) {
-        if (gains.isEmpty()) return;
+        if (gains.isEmpty() || trackers.paused()) return;
         long now = clock.millis();
         if (tracker.session("logs") == 0) clearSession();
         flush(now);
@@ -258,8 +259,8 @@ public final class WoodRate implements Feature {
             long before = progress(type);
             String target = settings.get(GOAL_TYPE);
             long oldGoal = progress(target);
-            tracker.add("logs", amount);
-            tracker.add(Woods.counter(type), amount);
+            tracker.count("logs", amount);
+            tracker.count(Woods.counter(type), amount);
             tracker.setLabel("wood_type", type);
             ledger.record(type, amount, now);
             pending.merge(type, new Batch(now, amount, source, progress(type)),

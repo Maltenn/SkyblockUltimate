@@ -8,7 +8,7 @@ import static io.github.maltenn.skyblockultimate.features.garden.GardenHud.compa
 record VisitorLogCard(long accepted, long total, long profit, boolean incomplete,
                       long brass, long refused, String last) {
     private static String signed(long amount) {
-        return (amount < 0 ? "-" : "+") + compact(Math.abs(amount));
+        return (amount < 0 ? "−" : "+") + compact(Math.abs(amount));
     }
 
     static String lastText(VisitorTally.Recent recent) {
@@ -17,24 +17,28 @@ record VisitorLogCard(long accepted, long total, long profit, boolean incomplete
     }
 
     Element hud() {
-        return Ui.card(Ui.row("Accepted", String.format(Locale.US, "%,d of %,d visits", accepted, total)),
+        return Ui.card(Ui.row("Accepted", String.format(Locale.US, "%,d · %,d all time", accepted, total)),
                 Ui.row("Profit", (incomplete ? "~" : "") + signed(profit), profit < 0 ? Tone.DANGER : Tone.SUCCESS),
                 Ui.row("Brass earned", compact(brass)), Ui.row("Refused", compact(refused)), Ui.row("Last visitor", last));
     }
 
     static Element panel(LogbookBook.Totals t) {
+        return panel(t, List.of());
+    }
+
+    static Element panel(LogbookBook.Totals t, List<Element> below) {
         boolean complete = t.pagesRead() == t.pages();
         var chip = complete ? Ui.chip("All pages", Tone.SUCCESS)
-                : Ui.chip(t.pagesRead() + "/" + t.pages() + " pages", Tone.WARNING);
+                : Ui.chip(t.pagesRead() + "/" + t.pages() + " pages", Tone.NEUTRAL);
         String rate = complete && t.visited() > 0 ? " · " + Math.round(t.accepted() * 100d / t.visited()) + "%" : "";
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Visited", number(t.visited())));
         rows.add(Ui.row("Accepted", number(t.accepted()) + rate));
-        rows.add(Ui.row("Not accepted", number(t.open())));
-        rows.add(Ui.row("Never accepted", number(t.never().size())));
+        if (!t.never().isEmpty()) rows.add(Ui.row("Never accepted", number(t.never().size())));
         t.never().stream().limit(3).forEach(name -> rows.add(Ui.hint(name)));
         // Nothing about charming for the many players who never did it.
         if (t.charmed() > 0) rows.add(Ui.row("Charmed", number(t.charmed()) + " of " + number(t.entries())));
+        rows.addAll(below);
         return Ui.card(Ui.header("Logbook", chip), rows);
     }
 

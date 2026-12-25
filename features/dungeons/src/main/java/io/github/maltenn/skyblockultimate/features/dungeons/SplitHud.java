@@ -47,14 +47,16 @@ final class SplitHud {
             }
             long difference = time - best;
             return Ui.row(live ? name + "  " + (time == 0 ? "0.00s" : format(time)) : name,
-                    SplitTime.signed(difference, true, "-") + "s vs best",
+                    SplitTime.signed(difference, true, "−") + "s vs best",
                     difference < 0 ? Tone.SUCCESS : difference > 0 ? Tone.DANGER : Tone.NEUTRAL);
         }
     }
 
     record Table(List<Row> rows, int current, long sum) {
-        Element card() {
+        /** Live split, the finished ones and the next. The details table replaces them, so no split shows twice. */
+        Element card(boolean expanded) {
             Row live = rows.get(current);
+            if (expanded) return Ui.card(live.compact(true), group(details()), Ui.row("Sum of best", format(sum)));
             List<Element> summary = new ArrayList<>();
             for (int i = 0; i < current; i++) {
                 summary.add(kept(COMPACT, rows.get(i), row -> row.compact(false)));
@@ -63,13 +65,17 @@ final class SplitHud {
                 Row next = rows.get(current + 1);
                 summary.add(Ui.row("Next · " + next.name(), "best " + format(next.best())));
             }
+            return Ui.card(live.compact(true), group(summary));
+        }
+
+        private List<Element> details() {
+            Row live = rows.get(current);
             List<Element> details = new ArrayList<>();
             details.add(Ui.row("Split / best", "Total / best"));
             for (int i = 0; i < rows.size(); i++) {
                 details.add(i == current ? live.detail() : kept(DETAIL, rows.get(i), Row::detail));
             }
-            // Group related rows so the details key can expand even a nine-stage Master run.
-            return Ui.card(live.compact(true), group(summary), group(details), Ui.row("Sum of best", format(sum)));
+            return details;
         }
     }
 
@@ -78,7 +84,7 @@ final class SplitHud {
     }
 
     private static String format(long millis) {
-        return millis <= 0 ? "–" : SplitTime.seconds(millis, true) + "s";
+        return millis <= 0 ? "–" : millis >= 60_000 ? KuudraSplitCard.clock(millis) : SplitTime.seconds(millis, true) + "s";
     }
 
     static Table snapshot(List<SplitCues.Step> steps, SplitRecords records, long[] marks, int index, long live) {
@@ -95,7 +101,7 @@ final class SplitHud {
                 .name("hud.dungeons.splits")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("dungeons.score")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 6, 1f))
-                .content(v -> v.get(TABLE).map(Table::card).orElse(Element.EMPTY))
+                .content(v -> v.get(TABLE).map(t -> t.card(v.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY))
                 .activity(TABLE)
                 .preview(TABLE, new Table(List.of(new Row("Blood open", 24500, 25000, 24500, 25000),
                         new Row("Blood clear", 31000, 30000, 55500, 55000),

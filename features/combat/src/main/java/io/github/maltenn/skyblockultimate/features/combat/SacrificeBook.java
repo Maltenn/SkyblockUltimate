@@ -69,6 +69,12 @@ final class SacrificeBook {
         else credit(item, amount * unit.getAsDouble());
     }
 
+    /** What the altar gave for this item so far, on average. */
+    OptionalDouble average(String item) {
+        double count = store.total("count:" + item);
+        return count > 0 ? OptionalDouble.of(store.total("essence:" + item) / count) : OptionalDouble.empty();
+    }
+
     private void add(String item, String key, double amount) {
         store.add(key, amount);
         store.add(key + ":" + item, amount);

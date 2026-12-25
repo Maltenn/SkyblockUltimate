@@ -34,5 +34,24 @@ class WorldShapeCategoryTest {
         assertThrows(IllegalArgumentException.class, () -> group.category("other"));
         group.category(null);
         assertNull(registry.tagged().getFirst().category());
+        assertFalse(registry.tagged().getFirst().living());
+        group.living();
+        assertTrue(registry.tagged().getFirst().living());
+    }
+
+    /** A guide sets its line again every few ticks. Only a line that moved may cost a new list. */
+    @Test
+    void theSameMarksAgainChangeNothing() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new WorldShapeRegistry(thread);
+        var group = registry.add(List.of(new Shape.Beam(new Vec3(0, 0, 0), -1)));
+        var before = registry.tagged();
+        group.set(List.of(new Shape.Beam(new Vec3(0, 0, 0), -1)));
+        assertSame(before, registry.tagged());
+        group.set(List.of(new Shape.Beam(new Vec3(0, 0, 1), -1)));
+        assertEquals(new Vec3(0, 0, 1), ((Shape.Beam) registry.shapes().getFirst()).base());
+        group.set(List.of());
+        assertEquals(List.of(), registry.shapes());
     }
 }

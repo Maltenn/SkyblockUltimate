@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import java.util.Arrays;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -94,7 +96,28 @@ public final class DianaMagicFind implements Feature {
         context.own(values.observe(DianaCreatures.RITUAL, ignored -> refresh()));
         for (var setting : List.of(HUD, SCOPE, ROWS, SHOW_MISSING, RECORD_LINE, SOUND, RARE))
             context.own(settings.onChange(setting, ignored -> refresh()));
+        context.own(context.service(ModCommands.class).add(context.featureId(), "magicfind", new Reset()));
         load();
+    }
+
+    /** Starts one reward over; the others keep their numbers. */
+    private final class Reset implements ModCommands.Command {
+        @Override
+        public String run(String input) {
+            var item = Arrays.stream(DianaMagicReward.values())
+                    .filter(r -> ("reset " + r.key).equalsIgnoreCase(input.strip())).findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("Use /sbu magicfind reset and a reward, like chimera"));
+            books.remove(item);
+            highlights.remove(item);
+            tracker.removeLabel(item.key);
+            refresh();
+            return item.title + " starts over";
+        }
+
+        @Override
+        public List<String> suggest(String typed) {
+            return Arrays.stream(DianaMagicReward.values()).map(r -> "reset " + r.key).toList();
+        }
     }
 
     private boolean active() {

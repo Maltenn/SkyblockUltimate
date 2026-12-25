@@ -4,12 +4,14 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.NightVision;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stale;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Local;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Spot;
+import io.github.maltenn.skyblockultimate.platform.WorldSignals;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import io.github.maltenn.skyblockultimate.core.render.StaleLinks;
 import io.github.maltenn.skyblockultimate.core.render.NightVisionRule;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.fog.FogRenderer;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ClearView;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Sky;
 import net.minecraft.world.effect.MobEffects;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Armor;
@@ -179,6 +181,7 @@ public final class RenderLimitHook {
     private static boolean hideFire;
     private static final IntOpenHashSet ARMOR_PLAYERS = new IntOpenHashSet(128);
     private static boolean hideArmor;
+    private static int armorOpacity;
     private static boolean armorPreview;
     private static int selfId;
     private static int selfMask;
@@ -250,7 +253,8 @@ public final class RenderLimitHook {
             case "blue" -> 0x509aff;
             case "red" -> 0xff4030;
             case "ember" -> 0xff8028;
-            default -> 0;
+            // Zero means the water colour of the biome, so black becomes almost black.
+            default -> rule.tint().startsWith("#") ? Math.max(1, Integer.parseInt(rule.tint().substring(1), 16)) : 0;
         };
         int next = see ? (((rule.opacity() * 255 + 50) / 100) << 24) | rgb : 0;
         if (next != lavaArgb) {
@@ -279,6 +283,7 @@ public final class RenderLimitHook {
     }
 
     public interface FireApplied {}
+    public interface FrostApplied {}
     public interface NightVisionApplied {}
     public interface CloudsApplied {}
     public interface SkyFogApplied {}
@@ -301,6 +306,17 @@ public final class RenderLimitHook {
 
     public static boolean fireHookApplied() {
         return !failed && FireApplied.class.isAssignableFrom(ScreenEffectRenderer.class);
+    }
+
+    private static int frostKept = 100;
+
+    public static boolean frostHookApplied() {
+        return !failed && FrostApplied.class.isAssignableFrom(Hud.class);
+    }
+
+    /** How strongly the frost around the screen is drawn, from how frozen the player is (0 to 1). */
+    public static float frost(float frozen) {
+        return failed ? frozen : frozen * frostKept / 100;
     }
 
     public static boolean flashHookApplied() {
@@ -371,6 +387,8 @@ public final class RenderLimitHook {
             cacheLava(inGame ? registry.current().lava() : Lava.NONE);
             rebuildLava(client);
             cacheFire(inGame ? registry.current().fire() : Fire.NONE);
+            frostKept = inGame ? registry.frost() : 100;
+            registry.reportFrost(frostHookApplied());
             boolean armorAvailable = armorHookApplied();
             int players = cacheArmor(client, inGame && armorAvailable ? registry.current().armor() : Armor.NONE);
             registry.reportArmor(armorAvailable, players);
@@ -380,6 +398,8 @@ public final class RenderLimitHook {
             if (nightVisionShown >= 0 && !client.player.hasEffect(MobEffects.NIGHT_VISION)) nightVisionShown = -1;
             registry.reportNightVision(nightVisionHookApplied(), nightVisionShown);
             nightVisionShown = -1;
+            clearView = inGame ? registry.clearView() : null;
+            if (clearView != null) particleIds();
             cacheCleanup(inGame ? registry.current() : Limits.NONE);
             cacheTrees(inGame ? registry.current().treeDebris() : TreeDebris.NONE);
             cacheIcons(inGame ? registry.current().statusIcons() : StatusIcons.NONE);
@@ -408,6 +428,7 @@ public final class RenderLimitHook {
                 hideStale = rule.active();
             }
             scanUnridden(client, inGame);
+            VeilHook.tick(registry, inGame);
             if (ticks % EVERY != 0) return;
             if ((rule.tags() || rule.models()) && staleAvailable()) scanStale(client, rule);
             registry.reportStale(staleAvailable(), staleHidden, staleNow);
@@ -419,14 +440,10 @@ public final class RenderLimitHook {
             }
             Limits now = inGame ? registry.current() : Limits.NONE;
             // Resolve ids once so a particle never needs to build an identifier string.
-            if (particleIds.isEmpty() && (now.otherHooks().particleRadius() > 0 || now.fishingFocus().radius() > 0
+            if ((now.otherHooks().particleRadius() > 0 || now.fishingFocus().radius() > 0
                     || !now.hiddenParticles().isEmpty() || now.particlePercent() < 100 || now.particles().active()
                     || !now.local().particles().isEmpty())) {
-                Map<ParticleType<?>, String> ids = new IdentityHashMap<>();
-                for (var type : BuiltInRegistries.PARTICLE_TYPE) {
-                    ids.put(type, String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(type)));
-                }
-                particleIds = ids;
+                particleIds();
             }
             if (!now.fishingFocus().equals(limits.fishingFocus())) {
                 LAST_PLAY.clear();
@@ -438,7 +455,7 @@ public final class RenderLimitHook {
             cacheLocal(now.local());
             boolean entityRules = distances || !now.local().players().isEmpty() || now.hideDecorativeStands() || now.hideOtherPlayers()
                     || now.nameTagDistance() > 0 || now.maxNameTags() > 0 || now.maxDamageNumbers() > 0
-                    || now.hideOtherBobbers() || now.hideChum() || now.maxItems() > 0;
+                    || now.hideOtherBobbers() || now.hideChum() || now.fishingFocus().hideOwnChum() || now.maxItems() > 0;
             if (!inGame || (!entityRules && !now.otherHooks().watch())) {
                 hidden = Set.of();
                 hiddenHooks = EMPTY;
@@ -475,6 +492,8 @@ public final class RenderLimitHook {
         }
     }
 
+    private static final EquipmentSlot[] SLOTS = EquipmentSlot.values();
+
     private static RenderPlan.Seen describe(Entity entity, LocalPlayer player, boolean distances) {
         if (entity == player) {
             return null;
@@ -491,11 +510,11 @@ public final class RenderLimitHook {
             Component name = stand.getCustomName();
             boolean wears = false;
             List<String> equipment = List.of();
-            for (EquipmentSlot slot : EquipmentSlot.values()) {
+            for (EquipmentSlot slot : SLOTS) {
                 var stack = stand.getItemBySlot(slot);
                 if (!stack.isEmpty()) {
                     wears = true;
-                    if (!limits.hideChum()) {
+                    if (!limits.hideChum() && !limits.fishingFocus().hideOwnChum()) {
                         break;
                     }
                     if (slot == EquipmentSlot.HEAD || slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) {
@@ -543,6 +562,7 @@ public final class RenderLimitHook {
             if (hideDeaths && hideDying(entity)) return false;
             if (hideStale && skipStale(entity)) return false;
             if (!UNRIDDEN.isEmpty() && skipUnridden(entity)) return false;
+            if (VeilHook.hides(entity)) return false;
         } catch (RuntimeException | LinkageError e) {
             fail(e);
             return true;
@@ -1108,10 +1128,22 @@ public final class RenderLimitHook {
     private static boolean cloudsSeen;
     private static boolean hideClouds;
     private static float skyScale = 1;
+    private static int skyRgb = -1;
+    private static org.joml.Vector3fc skyColor;
+
+    /** The chosen colour of the sky disc, or the island's own. */
+    public static org.joml.Vector3fc skyColor(org.joml.Vector3fc original) {
+        return skyColor == null || failed ? original : skyColor;
+    }
+
 
     private static void cacheSky(Sky rule) {
         hideClouds = rule.hideClouds();
         skyScale = rule.nightVisionPercent() / 100f;
+        if (rule.color() == skyRgb) return;
+        skyRgb = rule.color();
+        skyColor = skyRgb < 0 ? null : new org.joml.Vector3f((skyRgb >> 16 & 255) / 255f, (skyRgb >> 8 & 255) / 255f,
+                (skyRgb & 255) / 255f);
     }
 
     public static boolean cloudsAvailable() {
@@ -1163,11 +1195,13 @@ public final class RenderLimitHook {
     private static int cacheArmor(Minecraft client, Armor rule) {
         if (!rule.active()) {
             hideArmor = false;
+            armorOpacity = 0;
             if (!ARMOR_PLAYERS.isEmpty()) ARMOR_PLAYERS.clear();
             return 0;
         }
         int supported = HeadsApplied.class.isAssignableFrom(CustomHeadLayer.class) ? ~0 : ~ArmorRule.HEADS;
         selfId = client.player.getId();
+        armorOpacity = rule.opacity();
         boolean invisible = client.player.isInvisible();
         selfMask = ArmorRule.mask(rule, true, true, invisible, false) & supported;
         previewMask = ArmorRule.mask(rule, true, true, invisible, true) & supported;
@@ -1210,6 +1244,11 @@ public final class RenderLimitHook {
             fail(e);
             return false;
         }
+    }
+
+    /** Percent of an armor piece to draw instead of leaving it out, or 0. */
+    public static int fadedArmor(int id, EquipmentSlot slot) {
+        return armorOpacity > 0 && skipArmor(id, slot) ? armorOpacity : 0;
     }
 
     public static boolean skipHeads(int id) {
@@ -1268,6 +1307,32 @@ public final class RenderLimitHook {
         return true;
     }
 
+    private static void particleIds() {
+        if (!particleIds.isEmpty()) return;
+        Map<ParticleType<?>, String> ids = new IdentityHashMap<>();
+        for (var type : BuiltInRegistries.PARTICLE_TYPE) {
+            ids.put(type, String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(type)));
+        }
+        particleIds = ids;
+    }
+
+    private static ClearView clearView;
+
+    /** Whether a particle would be in the eyes of a player looking out of their own head. */
+    private static boolean inTheEyes(ParticleOptions options, double x, double y, double z) {
+        var rule = clearView;
+        if (rule == null || failed || Double.isNaN(x)) return false;
+        try {
+            var client = Minecraft.getInstance();
+            return client.options.getCameraType().isFirstPerson()
+                    && rule.hides(particleIds.getOrDefault(options.getType(), ""),
+                            client.gameRenderer.mainCamera().position().distanceToSqr(x, y, z));
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return false;
+        }
+    }
+
     /** False when the particle should not be created. */
     public static boolean mayCreate(ParticleOptions options) {
         return mayCreate(options, Double.NaN, 0, 0);
@@ -1281,6 +1346,7 @@ public final class RenderLimitHook {
             whipHidden++;
             return false;
         }
+        if (inTheEyes(options, x, y, z)) return false;
         Limits now = limits;
         try {
             var focus = now.fishingFocus();
@@ -1295,7 +1361,7 @@ public final class RenderLimitHook {
             }
             if (general) particlesSeen++;
             String type = particleIds.getOrDefault(options.getType(), "");
-            if (marked.length > 0 && RenderPlan.nearSpot(marked, type, x, y, z)) {
+            if (marked.length > 0 && RenderPlan.nearSpot(marked, type, WorldSignals.dustColor(options), x, y, z)) {
                 localParticles++;
                 return false;
             }

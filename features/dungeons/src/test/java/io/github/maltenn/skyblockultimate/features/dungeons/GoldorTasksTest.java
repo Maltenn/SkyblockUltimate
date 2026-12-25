@@ -84,7 +84,7 @@ class GoldorTasksTest {
         assertTrue(game.session().mobs().wanted());
         tags(true);
         assertTrue(card().contains("Section 1/4"));
-        assertTrue(card().contains("Terminal 14 m"));
+        assertTrue(card().contains("Terminal · 14 m"));
         assertEquals("terminal", values.get(NEAREST).orElseThrow());
         assertEquals(14.0, values.get(NEAREST_DISTANCE).orElseThrow());
         var shapes = game.services().worldShapes().shapes();
@@ -172,7 +172,7 @@ class GoldorTasksTest {
         see(first, third, later);
         assertEquals("Terminal 1", values.get(NEAREST_NAME).orElseThrow());
         assertEquals("terminal", values.get(NEAREST).orElseThrow());
-        assertTrue(card().contains("0/4 · open 1 3"), card());
+        assertTrue(card().contains("0/4 · open 1, 3"), card());
         for (int i = 1; i <= 3; i++) chat("Bob activated a terminal! (" + i + "/7)");
         chat("Bob activated a lever! (4/7)");
         chat("Bob activated a lever! (5/7)");
@@ -227,7 +227,7 @@ class GoldorTasksTest {
     void scopeAndResets(@TempDir Path dir) {
         setup(dir, false);
         chat("Bob activated a lever! (3/7)");
-        assertTrue(card().contains("Section ?"));
+        assertTrue(card().contains("Section not known"));
         assertTrue(values.get(SECTION).isEmpty());
         assertEquals(false, events.get("task_done").getFirst().get("by_you"));
         tags(true);
@@ -375,5 +375,31 @@ class GoldorTasksTest {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/22/26 m12AB"),
                 GameText.of(" \u23e3 The Catacombs (F7)"), GameText.of("Time Elapsed: 5s"))));
         clear();
+    }
+
+    @Test
+    void melody(@TempDir Path dir) {
+        setup(dir, false);
+        chat("Party > Bob: Melody 33%");
+        chat(START);
+        tags(true);
+        assertFalse(card().contains("Melody"), "said before the phase");
+        chat("Party > [MVP+] Bob: Melody 33%");
+        assertTrue(card().contains("Melody 1/3"));
+        chat("Party > Me: Melody 67%");
+        assertFalse(card().contains("2/3"), "you see your own");
+        chat("Bob activated a lever! (1/7)");
+        assertTrue(card().contains("Melody 1/3"));
+        chat("Bob activated a terminal! (2/7)");
+        assertFalse(card().contains("Melody"));
+        chat("Party > Bob: Melody Terminal start!");
+        assertTrue(card().contains("Melody"));
+        settings.set(MELODY, false);
+        assertFalse(card().contains("Melody"));
+        settings.set(MELODY, true);
+        now += 41_000;
+        tags(true);
+        assertFalse(card().contains("Melody"));
+        chat(END);
     }
 }

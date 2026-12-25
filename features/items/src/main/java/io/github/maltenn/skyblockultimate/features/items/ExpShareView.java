@@ -1,17 +1,50 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.AttributeLevels;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.features.items.ExpShareReading.Pet;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 record ExpShareView(List<Row> rows, List<String> missing, boolean kuudra) {
     enum State { EARNING, OFF, WAITING, ACTIVE, MAXED }
-    record Row(Pet pet, State state, int tenths) {}
+
+    /**
+     * Shared XP of one pet.
+     *
+     * @param perHour 0 while unknown
+     * @param rough until the menu has confirmed the formula once
+     * @param gained exact XP between the last two looks into the menu, 0 without
+     * @param nextLevel seconds, 0 while unknown
+     */
+    record Flow(long perHour, boolean rough, long gained, long gainedSeconds, long nextLevel) {
+        static final Flow NONE = new Flow(0, true, 0, 0, 0);
+
+        String rate() {
+            return (rough ? "~" : "") + Format.shortNumber(perHour);
+        }
+    }
+
+    record Row(Pet pet, State state, int tenths, Flow flow) {
+        Row(Pet pet, State state, int tenths) {
+            this(pet, state, tenths, Flow.NONE);
+        }
+    }
+
+    ExpShareView with(Function<Row, Flow> flows) {
+        return new ExpShareView(rows.stream().map(r -> new Row(r.pet, r.state, r.tenths, flows.apply(r))).toList(),
+                missing, kuudra);
+    }
+
+    long perHour() {
+        return rows.stream().mapToLong(r -> r.flow.perHour()).sum();
+    }
 
     static Optional<Integer> bonus(Optional<AttributeLevels> table) {
         return table.flatMap(levels -> {
@@ -54,6 +87,20 @@ record ExpShareView(List<Row> rows, List<String> missing, boolean kuudra) {
                 + "%";
     }
 
+    private void flow(List<Element> lines, Row row, boolean menu) {
+        Flow flow = row.flow;
+        if (flow.perHour() > 0) {
+            lines.add(menu ? Ui.row("Shared XP/h", flow.rate()) : Ui.row("Share rate", rate(row.tenths)));
+        }
+        if (flow.nextLevel() > 0) {
+            lines.add(Ui.row("Next level in", SkyblockCalendar.countdown(Duration.ofSeconds(flow.nextLevel()))));
+        }
+        if (menu && flow.gained() > 0) {
+            lines.add(Ui.row("Last " + SkyblockCalendar.countdown(Duration.ofSeconds(Math.max(1, flow.gainedSeconds()))),
+                    "+" + Format.shortNumber(flow.gained()) + " XP", Tone.SUCCESS));
+        }
+    }
+
     Element card(boolean menu, boolean details) {
         List<Element> lines = new ArrayList<>();
         boolean rates = false;
@@ -65,11 +112,11 @@ record ExpShareView(List<Row> rows, List<String> missing, boolean kuudra) {
                 case WAITING -> "Mayor unknown";
                 case ACTIVE -> "Active pet";
                 case MAXED -> menu ? rate(row.tenths) : "Maxed";
-                case EARNING -> rate(row.tenths);
+                case EARNING -> !menu && row.flow.perHour() > 0 ? row.flow.rate() + " XP/h" : rate(row.tenths);
             };
-            lines.add(Ui.row(pet.name() + " " + pet.level(), status,
-                    row.state == State.EARNING ? Tone.ACCENT : Tone.NEUTRAL));
+            lines.add(Ui.row(pet.name() + " Lvl " + pet.level(), status));
             rates |= row.state == State.EARNING || menu && row.state == State.MAXED;
+            if ((menu || details) && row.state == State.EARNING) flow(lines, row, menu);
             if (!menu) continue;
             if (row.state == State.MAXED) lines.add(Ui.value(pet.name() + " is maxed, slot wasted", Tone.WARNING));
             if (row.state == State.EARNING && !pet.boosted()) {

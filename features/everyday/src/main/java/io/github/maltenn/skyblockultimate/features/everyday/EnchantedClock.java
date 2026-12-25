@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -22,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -43,13 +45,14 @@ public final class EnchantedClock implements Feature {
     public static final Setting<Boolean> CARD = Setting.toggle(ID + ".card", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false).onlyIf(ALERT);
-    public static final Setting<Boolean> MINIONS = Setting.toggle(ID + ".minions", true);
-    public static final Setting<Boolean> FACTORY = Setting.toggle(ID + ".chocolate_factory", true);
-    public static final Setting<Boolean> FORGE = Setting.toggle(ID + ".forge", true);
-    public static final Setting<Boolean> AGING = Setting.toggle(ID + ".aging", true);
-    public static final Setting<Boolean> TRAINING = Setting.toggle(ID + ".pet_training", true);
-    public static final Setting<Boolean> SITTER = Setting.toggle(ID + ".pet_sitter", true);
-    public static final Setting<Boolean> GREENHOUSE = Setting.toggle(ID + ".greenhouse", true);
+    public static final Setting<Long> REPEAT = Setting.wholeNumber(ID + ".repeat_minutes", 0, 0, 60).more().onlyIf(ALERT);
+    public static final Setting<Boolean> MINIONS = Setting.toggle(ID + ".minions", true).more();
+    public static final Setting<Boolean> FACTORY = Setting.toggle(ID + ".chocolate_factory", true).more();
+    public static final Setting<Boolean> FORGE = Setting.toggle(ID + ".forge", true).more();
+    public static final Setting<Boolean> AGING = Setting.toggle(ID + ".aging", true).more();
+    public static final Setting<Boolean> TRAINING = Setting.toggle(ID + ".pet_training", true).more();
+    public static final Setting<Boolean> SITTER = Setting.toggle(ID + ".pet_sitter", true).more();
+    public static final Setting<Boolean> GREENHOUSE = Setting.toggle(ID + ".greenhouse", true).more();
 
     public static final ValueKey<Long> READY = ValueKey.of("everyday.clock_ready", Long.class);
     public static final ValueKey<String> NEXT = ValueKey.of("everyday.clock_next", String.class);
@@ -92,6 +95,9 @@ public final class EnchantedClock implements Feature {
     private final Map<String, ValuePublisher<Long>> timers = new LinkedHashMap<>();
     private String profile;
     private boolean running;
+    /** When a charge that still waits is named again, or 0. */
+    private static final Kept<long[]> AGAIN = new Kept<>(() -> new long[1]);
+    private Values values;
     private InstantSource clock;
     private Settings settings;
     private Alerts alerts;
@@ -108,7 +114,8 @@ public final class EnchantedClock implements Feature {
         alerts = ctx.service(Alerts.class);
         triggers = ctx.service(Triggers.class);
         tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
-        var values = ctx.service(Values.class);
+        values = ctx.service(Values.class);
+        AGAIN.open(ctx);
         ready = ctx.own(values.publish(READY));
         next = ctx.own(values.publish(NEXT));
         nextAt = ctx.own(values.publish(NEXT_AT));
@@ -150,7 +157,7 @@ public final class EnchantedClock implements Feature {
                 .placement(Placement.below(Id.of("everyday.beacon"), 4))
                 .content(v -> v.get(HudWidget.EXPANDED).orElse(false)
                         ? v.get(DETAILS).orElse(v.get(VIEW).orElse(Element.EMPTY)) : v.get(VIEW).orElse(Element.EMPTY))
-                .preview(VIEW, Ui.card("Enchanted Clock", Ui.row("Forge", "Ready"))).build()));
+                .preview(VIEW, Ui.card(Ui.row("Clock ready", "Forge", Tone.SUCCESS))).build()));
     }
 
     private void identify(String id) {
@@ -202,7 +209,29 @@ public final class EnchantedClock implements Feature {
         return true;
     }
 
+    /** Names the charges that still wait, every so often until they are used. The first line is not from here. */
+    private void remind() {
+        if (profile == null) return;
+        long wait = settings.get(REPEAT) * 60_000;
+        long[] next = AGAIN.of(values);
+        long now = clock.millis();
+        List<String> waiting = new ArrayList<>();
+        if (wait > 0 && settings.get(ALERT)) charges.forEach((name, charge) -> {
+            if (charge.state() == ClockCharge.State.READY && charge.told() && enabled(name)) waiting.add(name);
+        });
+        if (waiting.isEmpty()) {
+            next[0] = 0;
+        } else if (next[0] == 0 || next[0] > now + wait) {
+            next[0] = now + wait;
+        } else if (now >= next[0]) {
+            next[0] = now + wait;
+            alerts.line("Clock still ready · " + String.join(", ", waiting), 3);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+        }
+    }
+
     private void tick() {
+        remind();
         if (!running) return;
         publish();
         if (profile == null) return;
@@ -228,6 +257,7 @@ public final class EnchantedClock implements Feature {
         if (!news.isEmpty() && settings.get(ALERT)) {
             alerts.line("Enchanted Clock ready · " + String.join(", ", news), 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+            AGAIN.of(values)[0] = now + settings.get(REPEAT) * 60_000;
         }
     }
 
@@ -281,12 +311,12 @@ public final class EnchantedClock implements Feature {
             return;
         }
         List<Element> rows = new ArrayList<>();
-        if (!available.isEmpty()) rows.add(Ui.row("Ready", String.join(", ", available)));
-        if (first != null) rows.add(Ui.row(charging.getFirst(), IslandBeacon.duration(first.left(now))));
-        view.set(Ui.card(Ui.header("Enchanted Clock"), rows));
+        if (!available.isEmpty()) rows.add(Ui.row("Clock ready", String.join(", ", available), Tone.SUCCESS));
+        if (first != null) rows.add(Ui.row(charging.getFirst(), "in " + IslandBeacon.duration(first.left(now))));
+        view.set(Ui.card(Element.EMPTY, rows));
         rows.clear();
-        for (String name : available) rows.add(Ui.row(name, "Ready"));
-        for (String name : charging) rows.add(Ui.row(name, IslandBeacon.duration(charges.get(name).left(now))));
+        for (String name : available) rows.add(Ui.row(name, "Ready", Tone.SUCCESS));
+        for (String name : charging) rows.add(Ui.row(name, "in " + IslandBeacon.duration(charges.get(name).left(now))));
         rows.addAll(problems);
         details.set(Ui.card("Enchanted Clock", Element.column(Ui.ROW_GAP, rows)));
     }
@@ -313,7 +343,8 @@ public final class EnchantedClock implements Feature {
                     default -> date.format(LATER);
                 };
             }
-            lines.add(Ui.line(name + " · " + status));
+            lines.add(Ui.row(name, status, c.ready(now) ? Tone.SUCCESS
+                    : c.state() == ClockCharge.State.PROBLEM ? Tone.WARNING : Tone.NEUTRAL));
         });
         return lines.isEmpty() ? Element.EMPTY : Ui.card(Element.column(Ui.ROW_GAP, lines));
     }

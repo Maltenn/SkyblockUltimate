@@ -97,6 +97,40 @@ class CocoonsTest {
     }
 
     @Test
+    void holdsWarpsForARareMobOnly() {
+        chat(CAUGHT);
+        assertTrue(values.get(RARE).isEmpty());
+        chat("CAUGHT! You cocooned a Yeti!");
+        assertEquals("Yeti", values.get(RARE).orElseThrow());
+        chat(CAUGHT);
+        assertEquals("Yeti", values.get(RARE).orElseThrow(), "another catch does not free it");
+        now = now.plusSeconds(8);
+        game.ticks(20);
+        assertTrue(values.get(RARE).isEmpty());
+        chat("CAUGHT! You cocooned an Exalted Minos Inquisitor!");
+        assertEquals("Exalted Minos Inquisitor", values.get(RARE).orElseThrow());
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        assertTrue(values.get(RARE).isEmpty(), "left behind");
+        chat(CocoonPatterns.SLAYER.examples().getFirst());
+        assertEquals("Slayer boss", values.get(RARE).orElseThrow());
+        settings.set(WARP_GUARD, false);
+        assertTrue(values.get(RARE).isEmpty());
+        chat("CAUGHT! You cocooned a Yeti!");
+        assertTrue(values.get(RARE).isEmpty());
+    }
+
+    @Test
+    void aHatchedMobHoldsNothing() {
+        var yeti = new SeenEntity(1, SeenEntity.NAME_TAG, "[Lv175] Yeti 2,000\u2764", 1, 67, 0, 1, 2);
+        chat("CAUGHT! You cocooned a Yeti!");
+        read(yeti, BODY, HEAD);
+        assertTrue(values.get(RARE).isPresent());
+        now = now.plusSeconds(3);
+        read(yeti, BODY);
+        assertTrue(values.get(RARE).isEmpty());
+    }
+
+    @Test
     void slayerGrace() {
         var events = listen("slayer");
         chat(CocoonPatterns.SLAYER.examples().getFirst());
@@ -117,10 +151,10 @@ class CocoonsTest {
         read(HEAD);
         assertEquals(1L, values.get(COUNT).orElseThrow());
         assertEquals("abc", values.get(TEXTURE).orElseThrow());
-        label("Enderman 6.4s");
+        label("Enderman · 6.4s");
         now = now.plusSeconds(7);
         game.ticks(20);
-        label("Enderman hatching");
+        label("Enderman · hatching");
         SafeMarks.check(game, 0xFF5555, Tone.DANGER);
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "rift", null));
         chat(CAUGHT);
@@ -154,8 +188,18 @@ class CocoonsTest {
         settings.set(COCOON_TEXTURES, "foo, abc");
         settings.set(DEFAULT_HATCH, 70L);
         read(TAG, BODY, HEAD);
-        label("Crypt Ghoul 7.0s");
+        label("Crypt Ghoul · 7.0s");
         assertTrue(values.get(TEXTURE).isEmpty());
+    }
+
+    @Test
+    void onlyWhatTheQuestNeeds() {
+        assertTrue(Cocoons.wanted("Crypt Ghoul", null));
+        assertTrue(Cocoons.wanted("Mob", "Revenant Horror IV"));
+        assertFalse(Cocoons.wanted("Crypt Ghoul", "Revenant Horror IV"));
+        assertTrue(Cocoons.wanted("Revenant Champion", "Revenant Horror IV"));
+        assertFalse(Cocoons.wanted("Tarantula Beast", "Revenant Horror IV"));
+        assertTrue(Cocoons.wanted("Revenant Horror", "Revenant Horror IV"));
     }
 
     /** The player walks up to somebody's cocoon that has been there for four seconds. */
@@ -165,7 +209,7 @@ class CocoonsTest {
         settings.set(DEFAULT_HATCH, 70L);
         for (int i = 0; i < 3; i++) {
             read(TAG, BODY, new SeenEntity(10 + i, SeenEntity.HEAD, "texture:abc", 1, 64, 0, 1, 2, 80L));
-            label("Crypt Ghoul 3.0s");
+            label("Crypt Ghoul · 3.0s");
             now = now.plusSeconds(3);
             read(TAG, BODY);
         }

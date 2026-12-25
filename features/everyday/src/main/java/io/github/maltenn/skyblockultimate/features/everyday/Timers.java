@@ -56,6 +56,7 @@ public final class Timers implements Feature {
     public static final Setting<String> A_BEST = A.best;
     public static final Setting<String> A_START_ON = A.startOn;
     public static final Setting<String> A_STOP_ON = A.stopOn;
+    public static final Setting<String> A_LAP_ON = A.lapOn;
     public static final Setting<String> A_START_CHAT = A.startChat;
     public static final Setting<String> A_STOP_CHAT = A.stopChat;
     public static final Setting<Boolean> A_RESTART = A.restart;
@@ -72,6 +73,7 @@ public final class Timers implements Feature {
     public static final Setting<String> B_BEST = B.best;
     public static final Setting<String> B_START_ON = B.startOn;
     public static final Setting<String> B_STOP_ON = B.stopOn;
+    public static final Setting<String> B_LAP_ON = B.lapOn;
     public static final Setting<String> B_START_CHAT = B.startChat;
     public static final Setting<String> B_STOP_CHAT = B.stopChat;
     public static final Setting<Boolean> B_RESTART = B.restart;
@@ -88,6 +90,7 @@ public final class Timers implements Feature {
     public static final Setting<String> C_BEST = C.best;
     public static final Setting<String> C_START_ON = C.startOn;
     public static final Setting<String> C_STOP_ON = C.stopOn;
+    public static final Setting<String> C_LAP_ON = C.lapOn;
     public static final Setting<String> C_START_CHAT = C.startChat;
     public static final Setting<String> C_STOP_CHAT = C.stopChat;
     public static final Setting<Boolean> C_RESTART = C.restart;
@@ -157,7 +160,7 @@ public final class Timers implements Feature {
 
     private List<String> suggestions() {
         List<String> lines = new ArrayList<>(List.of("5m"));
-        for (String action : List.of("start", "pause", "finish", "reset")) {
+        for (String action : List.of("start", "pause", "lap", "finish", "reset")) {
             for (Slot slot : slots) {
                 boolean custom = !slot.display.equals(slot.spec.fallback);
                 lines.add(action + " " + (custom ? slot.display : slot.spec.letter));
@@ -191,6 +194,7 @@ public final class Timers implements Feature {
                 slot.reset("command");
                 yield slot.display + " reset";
             }
+            case LAP -> slot.lap("command");
             case LIST -> throw new IllegalStateException();
         };
     }
@@ -202,6 +206,7 @@ public final class Timers implements Feature {
         boolean starts = input.action() == TimerInput.Action.START;
         List<Slot> fitting = slots.stream().filter(slot -> {
             boolean busy = slot.clock.state() == RUNNING || slot.clock.state() == PAUSED;
+            if (input.action() == TimerInput.Action.LAP) return slot.clock.state() == RUNNING && slot.clock.mode() == STOPWATCH;
             if (!starts) return busy;
             return !busy && (input.seconds() == TimerInput.NONE || slot.clock.mode() == COUNTDOWN);
         }).toList();
@@ -209,7 +214,8 @@ public final class Timers implements Feature {
             throw new IllegalArgumentException(input.seconds() == TimerInput.NONE ? "All timers are running. Stop one: /sbu timer finish a"
                     : "No free countdown. Name one: /sbu timer start a " + TimerFormat.compact(input.seconds()));
         }
-        if (!starts && fitting.isEmpty()) throw new IllegalArgumentException("No timer is running. Start one: /sbu timer 5m");
+        if (!starts && fitting.isEmpty()) throw new IllegalArgumentException(
+                input.action() == TimerInput.Action.LAP ? "No stopwatch is running. Start one: /sbu timer start" : "No timer is running. Start one: /sbu timer 5m");
         if (!starts && fitting.size() > 1) throw new IllegalArgumentException("Which timer? Add a, b, c or its name");
         return fitting.getFirst();
     }
@@ -228,7 +234,7 @@ public final class Timers implements Feature {
         boolean needChat = false;
         for (Slot slot : slots) {
             slot.readInputs();
-            needTriggers |= slot.start != null || slot.stop != null;
+            needTriggers |= slot.start != null || slot.stop != null || slot.split != null;
             needChat |= !slot.startText.isEmpty() || !slot.stopText.isEmpty();
         }
         if (needTriggers && listening == null) listening = triggers.listenAll(this::trigger);
@@ -247,7 +253,9 @@ public final class Timers implements Feature {
         for (Slot slot : slots) {
             if (slot.spec.letter.equals(fields.get("slot")) || chain.contains(slot)) continue;
             boolean stop = id.equals(slot.stop);
-            if (stop || id.equals(slot.start)) {
+            // A stop or a start says more than a lap, so it wins when both are the same event.
+            boolean lap = !stop && id.equals(slot.split) && (slot.clock.state() == RUNNING || !id.equals(slot.start));
+            if (stop || lap || id.equals(slot.start)) {
                 List<Slot> path = new ArrayList<>(chain);
                 if (path.isEmpty() && id.value().startsWith("timers.")) {
                     for (Slot origin : slots) {
@@ -258,7 +266,8 @@ public final class Timers implements Feature {
                 context.scheduler().after(1, () -> {
                     chain = path;
                     try {
-                        slot.automatic(stop, "trigger");
+                        if (lap) slot.lap("trigger");
+                        else slot.automatic(stop, "trigger");
                     } finally {
                         chain = List.of();
                     }
@@ -320,7 +329,7 @@ public final class Timers implements Feature {
         final ValuePublisher<Long> seconds, runs, last, best;
         final ValuePublisher<Card> card;
         String label, kind, display, startText, stopText, invalid = "";
-        Id start, stop;
+        Id start, stop, split;
         long record = -1, previous = -1, shownSeconds = -1, shownUnit = -1;
         boolean improved, recent;
         Long clicked;
@@ -349,7 +358,7 @@ public final class Timers implements Feature {
             }
             context.own(settings.onChange(spec.name, ignored -> loadBest()));
             context.own(settings.onChange(spec.best, ignored -> loadBest()));
-            for (var key : List.of(spec.startOn, spec.stopOn, spec.startChat, spec.stopChat)) {
+            for (var key : List.of(spec.startOn, spec.stopOn, spec.lapOn, spec.startChat, spec.stopChat)) {
                 context.own(settings.onChange(key, ignored -> inputs()));
             }
             button(spec.toggle, () -> toggle("setting"));
@@ -389,10 +398,13 @@ public final class Timers implements Feature {
             String to = settings.get(spec.stopOn).strip();
             start = parse(from);
             stop = parse(to);
+            String on = settings.get(spec.lapOn).strip();
+            split = parse(on);
             startText = matchText(settings.get(spec.startChat));
             stopText = matchText(settings.get(spec.stopChat));
             invalid = !from.isEmpty() && start == null ? "No event is called \"" + from + "\""
-                    : !to.isEmpty() && stop == null ? "No event is called \"" + to + "\"" : "";
+                    : !to.isEmpty() && stop == null ? "No event is called \"" + to + "\""
+                    : !on.isEmpty() && split == null ? "No event is called \"" + on + "\"" : "";
             render(time.millis());
         }
 
@@ -492,6 +504,49 @@ public final class Timers implements Feature {
             fire("reset", Map.of("slot", spec.letter, "name", display, "source", source, "tenths", tenths));
         }
 
+        /** Ends a lap without stopping the run. The card and the finish line tell the times. */
+        String lap(String source) {
+            long now = time.millis();
+            if (clock.mode() == COUNTDOWN) return display + " counts down. Laps need a stopwatch";
+            if (clock.state() != RUNNING) return display + " is not running";
+            var took = clock.lap(now);
+            if (took.isEmpty()) return clock.laps().size() == TimerClock.MOST_LAPS ? "That was the last lap it keeps" : "";
+            List<Long> laps = clock.laps();
+            long before = laps.subList(0, laps.size() - 1).stream().mapToLong(Long::longValue).min().orElse(-1);
+            boolean fastest = before >= 0 && took.getAsLong() < before;
+            alerts.line("Lap " + laps.size() + "  " + TimerFormat.clock(took.getAsLong(), settings.get(TENTHS))
+                    + (before < 0 ? "" : "  " + difference(took.getAsLong() - before)), 3);
+            changed(now);
+            fire("lap", Map.of("slot", spec.letter, "name", display, "source", source, "lap", (long) laps.size(),
+                    "tenths", took.getAsLong() / 100, "total_tenths", clock.elapsed(now) / 100, "best", fastest));
+            return "";
+        }
+
+        /** Against the fastest lap before it, so one look says whether this one was better. */
+        private String difference(long millis) {
+            return (millis < 0 ? "−" : "+") + TimerFormat.clock(Math.abs(millis), settings.get(TENTHS));
+        }
+
+        /** One chat line after a run with laps; hover it for every lap. */
+        void tellLaps(String total) {
+            List<Long> laps = clock.laps();
+            if (laps.isEmpty()) return;
+            boolean tenths = settings.get(TENTHS);
+            long fastest = laps.stream().mapToLong(Long::longValue).min().orElse(0);
+            long average = laps.stream().mapToLong(Long::longValue).sum() / laps.size();
+            var each = new StringBuilder();
+            long at = 0;
+            for (int i = 0; i < laps.size(); i++) {
+                at += laps.get(i);
+                if (i > 0) each.append('\n');
+                each.append("Lap ").append(i + 1).append("  ").append(TimerFormat.clock(laps.get(i), tenths))
+                        .append("  at ").append(TimerFormat.clock(at, tenths));
+                if (laps.get(i) == fastest) each.append("  fastest");
+            }
+            alerts.chat(display + " " + total + " · " + laps.size() + " laps · fastest " + TimerFormat.clock(fastest, tenths)
+                    + " · average " + TimerFormat.clock(average, tenths), each.toString());
+        }
+
         void finish(String source) {
             if (clock.mode() == COUNTDOWN) {
                 if (clock.state() != IDLE || source.equals("setting")) reset(source);
@@ -519,6 +574,7 @@ public final class Timers implements Feature {
             changed(now);
             String text = TimerFormat.clock(result.getAsLong(), settings.get(TENTHS));
             alerts.line(display + " " + text, 3);
+            tellLaps(text);
             if (improved && settings.get(BEST_ALERT)) announce(display + " best " + text, Alerts.Sound.LEVEL_UP);
             fire("finished", Map.of("slot", spec.letter, "name", display, "source", source,
                     "tenths", previous, "best", improved, "previous_best_tenths", old));
@@ -582,6 +638,17 @@ public final class Timers implements Feature {
             return millis < 3600000 && settings.get(TENTHS) ? millis / 100 : millis / 1000 * 10;
         }
 
+        /** The newest three laps, newest first. */
+        List<Lap> laps(boolean tenths) {
+            List<Long> all = clock.laps();
+            long fastest = all.stream().mapToLong(Long::longValue).min().orElse(0);
+            List<Lap> out = new ArrayList<>();
+            for (int i = all.size() - 1; i >= 0 && out.size() < 3; i--) {
+                out.add(new Lap(i + 1, TimerFormat.clock(all.get(i), tenths), all.size() > 1 && all.get(i) == fastest));
+            }
+            return out;
+        }
+
         void render(long now) {
             if (display == null) return;
             boolean countdown = clock.mode() == COUNTDOWN;
@@ -600,7 +667,7 @@ public final class Timers implements Feature {
                     countdown ? clock.progress(now) : -1, warn,
                     countdown || record < 0 ? "" : TimerFormat.clock(record * 100, tenths),
                     countdown || previous < 0 ? "" : TimerFormat.clock(previous * 100, tenths),
-                    improved, invalid, recent);
+                    improved, invalid, recent, laps(tenths));
             if (!next.equals(shown)) {
                 shown = next;
                 card.set(next);
@@ -609,15 +676,17 @@ public final class Timers implements Feature {
     }
 
     private record Card(String name, TimerClock.State state, String time, float meter, boolean warn,
-                        String best, String last, boolean improved, String invalid, boolean recent) {}
+                        String best, String last, boolean improved, String invalid, boolean recent, List<Lap> laps) {}
+
+    private record Lap(int number, String time, boolean fastest) {}
 
     private static ValueKey<Card> cardKey(TimerSlot slot) {
         return ValueKey.of("timers." + slot.letter + "_card", Card.class);
     }
 
     private static Card preview(TimerSlot slot) {
-        return slot == A ? new Card(slot.fallback, RUNNING, "0:42.0", .7f, false, "", "", false, "", false)
-                : new Card(slot.fallback, RUNNING, "0:35.2", -1, false, "1:20.4", "", false, "", false);
+        return slot == A ? new Card(slot.fallback, RUNNING, "0:42.0", .7f, false, "", "", false, "", false, List.of())
+                : new Card(slot.fallback, RUNNING, "0:35.2", -1, false, "1:20.4", "", false, "", false, List.of());
     }
 
     private static boolean visible(TimerSlot slot, ValueReader reader) {
@@ -628,19 +697,20 @@ public final class Timers implements Feature {
     static Element content(TimerSlot slot, ValueReader reader) {
         Card c = reader.get(cardKey(slot)).orElse(null);
         if (c == null || !visible(slot, reader)) return Element.EMPTY;
+        // Name and time share one line. A running timer is seen running; the other states have their word.
         Element status = switch (c.state) {
-            case RUNNING -> Ui.value("Running", Tone.SUCCESS);
-            case PAUSED -> Ui.value("Paused", Tone.WARNING);
-            case DONE -> Ui.value("Done", Tone.ACCENT);
-            case IDLE -> Ui.value("Ready", Tone.NEUTRAL);
+            case RUNNING -> Ui.value(c.time, c.warn ? Tone.WARNING : Tone.NEUTRAL);
+            case PAUSED -> Ui.value(c.time + " · paused");
+            case DONE -> Ui.value(c.time + " · done", Tone.SUCCESS);
+            case IDLE -> Ui.value(c.time, Tone.NEUTRAL);
         };
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.value(c.time, Tone.ACCENT));
         if (c.meter >= 0) rows.add(Ui.meter(c.meter, c.warn ? Tone.WARNING : Tone.ACCENT));
-        if (!c.best.isEmpty()) rows.add(Ui.row("Best time", c.best, Tone.ACCENT));
+        for (Lap lap : c.laps) rows.add(Ui.row("Lap " + lap.number, lap.time, lap.fastest ? Tone.SUCCESS : Tone.NEUTRAL));
+        if (!c.best.isEmpty()) rows.add(Ui.row("Best time", c.best));
         if (!c.last.isEmpty()) rows.add(Ui.row("Last time", c.last, c.improved ? Tone.SUCCESS : Tone.NEUTRAL));
         if (!c.invalid.isEmpty()) rows.add(Ui.hint(c.invalid));
-        if (reader.get(HudWidget.HOVERED).orElse(false)) rows.add(Ui.hint("Click start · pause, double-click reset"));
+        if (reader.get(HudWidget.HOVERED).orElse(false)) rows.add(Ui.hint("Click: start or pause · double-click: reset"));
         return Ui.card(Ui.header(c.name, status), rows);
     }
 }

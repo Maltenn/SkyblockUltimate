@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -23,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.mining.CommissionPlaces.Spot;
 import io.github.maltenn.skyblockultimate.features.mining.CommissionTargets.Target;
@@ -92,6 +94,8 @@ public final class CommissionRoute implements Feature {
     private List<String> done = List.of();
     private List<Stop> plan = List.of();
     private List<String> missing = List.of();
+    /** A Royal Pigeon in the inventory hands commissions in from anywhere. */
+    private boolean carried;
     private Vec3 origin;
     private boolean arrived;
     private long lastDistance = -1;
@@ -105,7 +109,9 @@ public final class CommissionRoute implements Feature {
         waypoints = context.service(Waypoints.class);
         finished = context.service(Trackers.class).tracker(Commissions.TRACKER);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         path = context.own(context.service(WorldShapes.class).add(List.of()));
+        path.category(MarkerLook.HELPERS);
         trail = context.service(WalkedPaths.class).trail();
         ground = context.own(context.service(GuideLines.class).join(context.featureId(),
                 GuideLines.Rank.TASK, () -> lead(feet())));
@@ -142,6 +148,12 @@ public final class CommissionRoute implements Feature {
         for (Setting<?> setting : List.of(HAND_IN, PIGEON, RADIUS)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
+        context.on(InventorySnapshot.class, snapshot -> {
+            boolean now = snapshot.slots().values().stream().anyMatch(item -> item != null && item.id().equals("ROYAL_PIGEON"));
+            if (now == carried) return;
+            carried = now;
+            if (!done.isEmpty()) refresh();
+        });
         MiningTab.watch(context, "Commissions", widget -> update(widget.map(TabWidget::lines).orElse(List.of())));
         context.scheduler().every(10, this::sample);
     }
@@ -306,7 +318,7 @@ public final class CommissionRoute implements Feature {
                 }
             }
         }
-        var destinations = handIn();
+        var destinations = carried ? List.<Spot>of() : handIn();
         if (!destinations.isEmpty()) {
             for (String name : done) needs.add(new Need(RETURN, destinations, name + " DONE"));
         }
@@ -381,7 +393,7 @@ public final class CommissionRoute implements Feature {
                 String prefix = s.place() + " ";
                 String summary = s.commissions().stream().map(c -> c.startsWith(prefix) ? c.substring(prefix.length()) : c)
                         .collect(Collectors.joining(", "));
-                text.add(new Shape.Label(p.add(0, 2, 0), s.order() + " · " + s.place() + " · " + summary,
+                text.add(new Shape.Label(p.add(0, 2, 0), summary,
                         color, true, true));
             }
         }

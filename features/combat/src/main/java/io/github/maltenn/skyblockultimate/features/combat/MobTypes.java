@@ -166,7 +166,7 @@ public final class MobTypes implements Feature {
     }
 
     private Optional<Edit> rewrite(Tag tag) {
-        if (quiet || !settings.get(TAGS)) return Optional.empty();
+        if (quiet || !settings.get(TAGS) || SlayerCleanup.hides(tag.entityId())) return Optional.empty();
         try {
             StringBuilder key = new StringBuilder(tag.plain()).append('\0');
             for (var span : tag.spans()) {
@@ -253,10 +253,8 @@ public final class MobTypes implements Feature {
         List<Element> rows = new ArrayList<>();
         for (String name : names.get().split(", ")) {
             var type = MobType.valueOf(name.toUpperCase(Locale.ROOT));
-            rows.add(Ui.row(name, type.enchant().orElse("No enchantment"),
-                    type.enchant().isPresent() ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(Ui.row(name, type.enchant().orElse("No enchantment")));
         }
-        values.get(TARGET_ENCHANT).ifPresent(best -> rows.add(Ui.row("Best enchant", best)));
-        return Ui.card(Ui.row("Types", target == null ? values.get(MobHealth.TARGET_NAME).orElse("—") : target), rows);
+        return Ui.card(Ui.header(target == null ? values.get(MobHealth.TARGET_NAME).orElse("Mob types") : target), rows);
     }
 }

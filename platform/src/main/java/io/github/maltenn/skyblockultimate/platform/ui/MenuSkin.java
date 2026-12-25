@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
@@ -10,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GlyphSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -17,6 +19,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -47,13 +50,27 @@ public final class MenuSkin {
     private static final int SPELL_OFF = 0xFF342F25;
     /** The title colour of the game's light toasts. */
     private static final int TOAST_PURPLE = 0xFF500050;
+    /** The tutorial toast's bar: its track, going up, going back. */
+    private static final int TOAST_TRACK = 0xFFFFFFFF;
+    private static final int TOAST_DONE = 0xFF005500;
+    private static final int TOAST_BACK = 0xFF550000;
     private static final List<String> SPRITES = List.of("container/creative_inventory/", "recipe_book/",
             "container/villager/scroller", "container/stonecutter/", "container/loom/", "container/cartography_table/",
             "container/anvil/text_field", "container/enchanting_table/enchantment_slot", "container/beacon/button", "advancements/tab_", "friends/background");
+    /** The same in the game's menus only: a container's own slots have their wells already. */
+    private static final List<String> MENU_SPRITES = List.of("popup/background",
+            "statistics/header", "container/slot", "advancements/task_frame_unobtained", "advancements/goal_frame_unobtained",
+            "advancements/challenge_frame_unobtained");
+    /** The game's two quiet greys (a server's address, a field's name), dull on our blue. */
+    private static final int QUIET_GREY = 0xFF808080;
+    private static final int NAME_GREY = 0xFFA0A0A0;
     private static final List<String> TEXTURES = List.of("textures/gui/container/", "textures/gui/advancements/window",
             "textures/gui/recipe_book");
     private static final List<String> TOASTS = List.of("toast/advancement", "toast/recipe", "toast/system",
-            "toast/now_playing");
+            "toast/now_playing", "toast/tutorial");
+
+    /** Pictures whose own art the window's tint would turn black: they get a lighter one. */
+    private static final List<String> ART = List.of("recipe_book/page_");
 
     private enum Mode {
         /** Not one of the game's menus, or the look is off. */
@@ -127,6 +144,17 @@ public final class MenuSkin {
         }
         Mode now = font == client.font ? mode() : Mode.NONE;
         return now == Mode.MENU || now == Mode.CONTAINER ? menuFont(font) : font;
+    }
+
+    /**
+     * The font of a line we write ourselves beside a sign or over the chat field (a calculator
+     * answer, a price offer): ours wherever the words around it are ours.
+     */
+    public static Font hintFont(Font font) {
+        if (VanillaSkin.currentScreen() instanceof ChatScreen) {
+            return ChatStyle.smooth() ? menuFont(font) : font;
+        }
+        return font == Minecraft.getInstance().font && mode() != Mode.NONE ? menuFont(font) : font;
     }
 
     /** The font a toast is drawn in. */
@@ -229,6 +257,10 @@ public final class MenuSkin {
 
     /** The game's dark labels, light on our dark panels. */
     public static int textColor(int color) {
+        if (color == QUIET_GREY || color == NAME_GREY) {
+            return mode() == Mode.MENU
+                    ? theme(Mode.MENU).color(color == QUIET_GREY ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT_SECONDARY) : color;
+        }
         if (color != LABEL_GREY && color != SPELL && color != SPELL_OFF) {
             return color;
         }
@@ -246,7 +278,60 @@ public final class MenuSkin {
 
     /** The same for a sprite of the GUI atlas. */
     public static int sprite(Identifier sprite, int color) {
-        return tinted(sprite, SPRITES) ? tint(color) : color;
+        if (!tinted(sprite, SPRITES) && !(mode() == Mode.MENU && tinted(sprite, MENU_SPRITES))) {
+            return color;
+        }
+        return tint(color, ART.stream().anyMatch(sprite.getPath()::startsWith) ? ThemeTokens.TEXT_MUTED
+                : ThemeTokens.SURFACE_RAISED);
+    }
+
+    /**
+     * The parts of a container that carry a picture or a text, in our own shapes instead of a dark tint:
+     * the recipe book's buttons and the enchanting table's rows. {@code false} leaves the game's.
+     */
+    public static boolean part(Identifier sprite, int x, int y, int w, int h, GuiGraphicsExtractor graphics) {
+        String path = sprite.getPath();
+        boolean book = path.startsWith("recipe_book/button");
+        boolean furnace = path.startsWith("recipe_book/furnace_filter_");
+        boolean filter = furnace || path.startsWith("recipe_book/filter_");
+        boolean spell = path.startsWith("container/enchanting_table/enchantment_slot");
+        if (!(book || filter || spell) || mode() != Mode.CONTAINER) {
+            return false;
+        }
+        boolean lit = path.endsWith("_highlighted");
+        return ContainerStyle.paint(graphics, (out, theme) -> {
+            if (spell && path.endsWith("_disabled")) {
+                Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, x, y, w, h, 0, ThemeTokens.SURFACE_SUNKEN);
+                return;
+            }
+            Surfaces.control(out, theme, Surfaces.Kind.RAISED, x + 1, y + 1, w - 2, h - 2, 1, 0,
+                    theme.color(lit ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED));
+            if (filter && path.contains("filter_enabled")) {
+                out.strokeRect(x + 1, y + 1, w - 2, h - 2, 1, 0, theme.color(ThemeTokens.ACCENT));
+            }
+            if (!spell) {
+                String icon = book ? "minecraft:knowledge_book" : furnace ? "minecraft:furnace" : "minecraft:crafting_table";
+                float size = Math.min(16, h - 4);
+                out.item(icon, x + (w - size) / 2, y + (h - size) / 2, size);
+            }
+        });
+    }
+
+    /** The frame of a text field inside a container (the recipe book's search); {@code false} leaves the game's. */
+    public static boolean field(AbstractWidget field, boolean editing, GuiGraphicsExtractor graphics) {
+        if (mode() != Mode.CONTAINER) {
+            return false;
+        }
+        return ContainerStyle.paint(graphics, (out, theme) -> {
+            int x = field.getX();
+            int y = field.getY();
+            int w = field.getWidth();
+            int h = field.getHeight();
+            Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, x, y, w, h, 0, ThemeTokens.SURFACE_SUNKEN);
+            if (editing) {
+                out.fillRect(x, y + h - 1, w, 1, 0, theme.color(ThemeTokens.ACCENT));
+            }
+        });
     }
 
     /** After a texture was drawn: a container's window gets our wells over its grey slots. */
@@ -277,13 +362,39 @@ public final class MenuSkin {
 
     /** {@code color} times what turns the window grey into our panel colour. */
     private static int tint(int color) {
-        int panel = theme(mode()).color(ThemeTokens.SURFACE_RAISED);
+        return tint(color, ThemeTokens.SURFACE_RAISED);
+    }
+
+    private static int tint(int color, ColorRef grey) {
+        int panel = theme(mode()).color(grey);
         return color & 0xFF000000 | channel(color, panel, 16) | channel(color, panel, 8) | channel(color, panel, 0);
     }
 
     private static int channel(int color, int panel, int shift) {
         int value = (color >> shift & 0xFF) * (panel >> shift & 0xFF) / WINDOW_GREY;
         return Math.min(255, value) << shift;
+    }
+
+    /** Instead of a sprite of the game's menus: a text area's frame, a small picture button. {@code false} leaves the game's. */
+    public static boolean instead(Identifier sprite, int x, int y, int w, int h, GuiGraphicsExtractor graphics) {
+        String path = sprite.getPath();
+        if (mode() != Mode.MENU) {
+            return false;
+        }
+        VanillaSkin.Mark mark = path.startsWith("widget/locked_button") ? VanillaSkin.Mark.LOCKED
+                : path.startsWith("widget/unlocked_button") ? VanillaSkin.Mark.UNLOCKED
+                : path.startsWith("dialog/warning_button") ? VanillaSkin.Mark.WARNING : null;
+        if (mark != null) {
+            return VanillaSkin.markButton(mark, x, y, w, h, !path.endsWith("disabled"), path.endsWith("highlighted"), graphics);
+        }
+        return path.startsWith("widget/text_field")
+                && VanillaSkin.textArea(x, y, w, h, path.endsWith("highlighted"), graphics);
+    }
+
+    /** A title or group header a screen of the game writes itself; {@code false} leaves the game's. */
+    public static boolean title(Component text, int centre, int y, GuiGraphicsExtractor graphics) {
+        return mode() == Mode.MENU && (VanillaSkin.title(text, centre, y, graphics)
+                || VanillaSkin.heading(text, centre, y, graphics));
     }
 
     // ---- toasts ---------------------------------------------------------------------------------
@@ -298,11 +409,17 @@ public final class MenuSkin {
                 theme.color(ThemeTokens.SURFACE_RAISED)));
     }
 
-    /** The recipe toast's two dark lines on that panel. */
+    /** The dark lines of the recipe and tutorial toasts on that panel, and the tutorial's bar. */
     public static int toastColor(int color) {
         if (!VanillaSkin.enabled(null)) {
             return color;
         }
-        return VanillaSkin.theme().color(color == TOAST_PURPLE ? ThemeTokens.ACCENT_TEXT : ThemeTokens.TEXT);
+        return VanillaSkin.theme().color(switch (color) {
+            case TOAST_PURPLE -> ThemeTokens.ACCENT_TEXT;
+            case TOAST_TRACK -> ThemeTokens.SURFACE_SELECTED;
+            case TOAST_DONE -> ThemeTokens.ACCENT;
+            case TOAST_BACK -> ThemeTokens.DANGER;
+            default -> ThemeTokens.TEXT;
+        });
     }
 }

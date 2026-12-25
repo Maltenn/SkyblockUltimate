@@ -90,18 +90,24 @@ class MobTypesTest {
         assertTrue(edit(ZOMBIE).isPresent());
     }
 
+    private static final Edit LATER = Edit.text(List.of(new Span("later", 0, false)));
+
     @Test
     void firstEditWinsOnlyWhenOurTagIsEligible() {
         start(false);
         var registry = game.services().nameTagText();
-        try (var later = registry.add(Id.of("test.later"), tag -> Optional.of(Edit.hide()))) {
+        try (var later = registry.add(Id.of("test.later"), tag -> Optional.of(LATER))) {
             String livid = "﴾ \uE07B\uE073 Livid 7M❤ ﴿";
             location("dungeon");
-            assertTrue(edit(livid).orElseThrow().hidden());
+            assertEquals(LATER, edit(livid).orElseThrow());
             settings.set(MobTypes.DUNGEONS, true);
-            assertFalse(edit(livid).orElseThrow().hidden());
-            assertTrue(edit("1,234,567").orElseThrow().hidden());
+            assertFalse(LATER.equals(edit(livid).orElseThrow()));
+            assertEquals(LATER, edit("1,234,567").orElseThrow());
             later.refresh();
+            try (var hiding = registry.add(Id.of("test.hiding"), tag -> Optional.of(Edit.hide()))) {
+                assertTrue(edit(livid).orElseThrow().hidden(), "hiding wins over new text");
+                hiding.refresh();
+            }
         }
     }
 
@@ -159,10 +165,9 @@ class MobTypesTest {
         start(false);
         for (boolean mixed : List.of(false, true)) {
             read(ZOMBIE.replace("\uE084", mixed ? "\uE084\uE078" : "\uE084\uE081"));
-            assertEquals(Ui.card(Ui.row("Types", "—"), List.of(
-                    Ui.row("Undead", "Smite", Tone.ACCENT),
-                    Ui.row(mixed ? "Ender" : "Skeletal", mixed ? "Ender Slayer" : "Smite", Tone.ACCENT),
-                    Ui.row("Best enchant", mixed ? "Mixed" : "Smite"))), MobTypes.content(values));
+            assertEquals(Ui.card(Ui.header("Mob types"), List.of(
+                    Ui.row("Undead", "Smite"),
+                    Ui.row(mixed ? "Ender" : "Skeletal", mixed ? "Ender Slayer" : "Smite"))), MobTypes.content(values));
         }
     }
 }

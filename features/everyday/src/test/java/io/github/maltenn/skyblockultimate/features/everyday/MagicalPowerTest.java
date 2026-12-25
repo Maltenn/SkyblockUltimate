@@ -109,10 +109,10 @@ class MagicalPowerTest {
         assertEquals(126L, values.get(POINTS).orElseThrow());
         assertEquals("Strange New Power", values.get(POWER).orElseThrow());
         assertEquals(3L, values.get(UNASSIGNED).orElseThrow());
-        assertEquals(Ui.card(Ui.header("Accessory Power", Ui.value("1,263", Tone.ACCENT)), List.of(
+        assertEquals(Ui.card(Ui.header("Accessory Power", Ui.value("1,263")), List.of(
                 Ui.row("Unassigned", "3 points", Tone.WARNING),
-                Ui.row("Strange New Power", String.format(java.util.Locale.US, "×%.1f stats", PowerMath.multiplier(1263))),
-                Ui.hint("7 AP to next point"))), content(values));
+                Ui.row("Power", String.format(java.util.Locale.US, "Strange New Power · ×%.1f stats", PowerMath.multiplier(1263))),
+                Ui.row("To next point", "7 AP"))), content(values));
         chat("You selected the Bloody power for your Accessory Bag!");
         assertEquals("Bloody", values.get(POWER).orElseThrow());
         chat("Your selected power was set to Another Name!");
@@ -156,11 +156,11 @@ class MagicalPowerTest {
         now = now.plusSeconds(8 * 86400);
         game.ticks(20);
         assertEquals(192.0, values.get(AGE).orElseThrow());
-        assertEquals(Ui.card(Ui.header("Accessory Power", Ui.value("~0", Tone.ACCENT)), List.of(
-                Ui.row("No power", "×0.0 stats"), Ui.hint("Open Your Bags to refresh"))), content(values));
+        assertEquals(Ui.card(Ui.header("Accessory Power", Ui.value("~0")), List.of(
+                Ui.row("Power", "None · ×0.0 stats"), Ui.hint("Open Your Bags to refresh"))), content(values));
         game.kernel().settings().set(STALE_DAYS, 0L);
-        assertEquals(Ui.card(Ui.header("Accessory Power", Ui.value("0", Tone.ACCENT)), List.of(
-                Ui.row("No power", "×0.0 stats"), Ui.hint("10 AP to next point"))), content(values));
+        assertEquals(Ui.card(Ui.header("Accessory Power", Ui.value("0")), List.of(
+                Ui.row("Power", "None · ×0.0 stats"), Ui.row("To next point", "10 AP"))), content(values));
     }
 
     @Test
@@ -211,10 +211,10 @@ class MagicalPowerTest {
                 button(4, "Crit Damage", "Stat has: 20 points"), button(5, "Stats Tuning", "Unassigned Points: 1!"));
         assertEquals(1, fired("tuning_unassigned"));
         assertTrue(game.alerts().isEmpty());
-        assertEquals(Ui.card(Ui.header("Accessory Power", Ui.value("630", Tone.ACCENT)), List.of(
+        assertEquals(Ui.card(Ui.header("Accessory Power", Ui.value("630")), List.of(
                 Ui.row("Unassigned", "1 point", Tone.WARNING),
-                Ui.row("Bloody", String.format(java.util.Locale.US, "×%.1f stats", PowerMath.multiplier(630))),
-                Ui.row("Tuning", "34 Str · 20 CD · 7 CC"), Ui.hint("10 AP to next point"))), content(values));
+                Ui.row("Power", String.format(java.util.Locale.US, "Bloody · ×%.1f stats", PowerMath.multiplier(630))),
+                Ui.row("Tuning", "34 Str · 20 CD · 7 CC"), Ui.row("To next point", "10 AP"))), content(values));
     }
 
     private List<String> tooltip(String id, String lore, int upgrades) {
@@ -236,6 +236,17 @@ class MagicalPowerTest {
         assertTrue(tooltip("A", "LEGENDARY ACCESSORY", 0).isEmpty());
     }
 
+    @Test
+    void contactsCountForThePhoneCase() {
+        assertEquals(List.of("+8 Accessory Power · +4 if recombobulated · open your Abiphone to add contacts"),
+                tooltip("ABICASE", "RARE ACCESSORY", 0));
+        menu("Abiphone XIV Enormous Purple", button(51, "Contacts Directory", "Your contacts: 53/60"));
+        assertEquals(List.of("+34 Accessory Power · +4 if recombobulated"), tooltip("ABICASE", "RARE ACCESSORY", 0));
+        assertEquals(List.of("+8 Accessory Power · +4 if recombobulated"), tooltip("HAT", "RARE HATCESSORY", 0));
+        warp();
+        assertEquals(List.of("+34 Accessory Power · +4 if recombobulated"), tooltip("ABICASE_BLUE", "RARE ACCESSORY", 0));
+    }
+
     /** Hypixel opens a new connection on every island change. */
     private void warp() {
         game.accept(new Facts.Connection(true));
@@ -253,6 +264,21 @@ class MagicalPowerTest {
         warp();
         assertEquals(3L, values.get(UNASSIGNED).orElseThrow());
         assertEquals(1, fired("tuning_unassigned"));
+    }
+
+    @Test
+    void numbersInTheBag() {
+        var item = ItemReader.read(Map.of("id", "HEGEMONY_ARTIFACT"), "Example", List.of("LEGENDARY ACCESSORY"), 1).orElseThrow();
+        game.accept(new Facts.MenuOpened(9, io.github.maltenn.skyblockultimate.domain.fact.GameText.of("Accessory Bag (1/2)"), 54));
+        game.accept(new Facts.MenuContents(9, List.of()));
+        var menu = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class).menu();
+        var slots = game.services().slotOverlays();
+        assertTrue(slots.decoration(item, menu).flatMap(d -> d.corner()).isEmpty(), "off until asked for");
+        game.kernel().settings().set(SLOTS, true);
+        assertEquals("32", slots.decoration(item, menu).orElseThrow().corner().orElseThrow());
+        var special = ItemReader.read(Map.of("id", "A"), "Example", List.of("SPECIAL ACCESSORY"), 1).orElseThrow();
+        assertTrue(slots.decoration(special, menu).flatMap(d -> d.corner()).isEmpty(), "Special gives none");
+        assertTrue(slots.decoration(item, java.util.Optional.empty()).flatMap(d -> d.corner()).isEmpty());
     }
 
     /** The bag is read, then the new accessory is bought on another island. */

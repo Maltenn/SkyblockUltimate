@@ -220,7 +220,7 @@ class PestFinderTest {
         assertEquals("3", values.get(GUESS_PLOT).orElseThrow());
         assertEquals("plot", values.get(GUESS_KIND).orElseThrow());
         assertEquals(96L, values.get(GUESS_DISTANCE).orElseThrow());
-        assertTrue(GardenHud.content(values).toString().contains("Plot 3 · 96 blocks"));
+        assertTrue(GardenHud.content(values).toString().contains("Plot 3 · 96 m"));
         assertEquals(6, shapes().size());
         assertFalse(((Shape.Outline) shapes().get(4)).throughWalls());
         assertFalse(((Shape.Label) shapes().get(5)).throughWalls());
@@ -310,7 +310,7 @@ class PestFinderTest {
         assertEquals("5", values.get(NEXT_PLOT).orElseThrow());
         assertEquals(2L, values.get(NEXT_COUNT).orElseThrow());
         assertTrue(values.get(NEXT_EXACT).orElseThrow());
-        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Plot 13 · 1")));
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Plot 13 · 1 pest")));
         waitFor(60_000);
         assertFalse(values.get(NEXT_EXACT).orElseThrow());
         game.accept(new Facts.Chat(GameText.of("Profile ID: 12345678-1234-1234-1234-123456789abc"), false));
@@ -369,5 +369,27 @@ class PestFinderTest {
                     && board.lines().stream().map(line -> CleanText.clean(line.plain()).strip())
                     .anyMatch(line -> line.equals(example) && SIDEBAR.compiled().matcher(line).matches())));
         }
+    }
+
+    @Test
+    void thePestOfYourContestStandsOut() {
+        tab(2, "3");
+        var pests = new Facts.SeenEntity[]{tag(1, "Moth", 97), tag(2, "Rat", 98)};
+        move(96, pests);
+        assertEquals(1, colors().size());
+        try (var held = values.publish(SkyblockValues.HELD_ITEM)) {
+            held.set(new SkyblockItem("SKYMART_VACUUM", Optional.empty(), "", List.of("Now Playing: Wings of Harmony (Moth)"),
+                    1, Optional.empty(), "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(),
+                    Optional.empty(), Map.of()));
+            assertEquals("Moth", values.get(GardenStereo.PEST).orElseThrow());
+            move(95, pests);
+            assertEquals(Set.of(0xffffaa00, 0xff55ff55), colors());
+        }
+    }
+
+    private Set<Integer> colors() {
+        Set<Integer> found = new java.util.HashSet<>();
+        for (Shape shape : shapes()) if (shape instanceof Shape.Label label && !label.text().contains("Plot")) found.add(label.argb());
+        return found;
     }
 }

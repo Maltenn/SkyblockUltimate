@@ -57,6 +57,8 @@ public final class InventoryHud implements Feature {
     private InventorySnapshot latest;
     /** The main storage as last drawn. A stack that stayed the same keeps its cell. */
     private final SkyblockItem[] drawn = new SkyblockItem[MAIN];
+    /** Small enough that nine fit beside the hotbar at a full HD screen's own GUI scale. */
+    private static final int CELL = 12;
     private final Cell[] cells = new Cell[MAIN];
     private Subscription pending;
     private final Map<String, ValuePublisher<String>> armorIds = new HashMap<>();
@@ -73,12 +75,13 @@ public final class InventoryHud implements Feature {
         storage = context.own(values.publish(STORAGE));
         Hud hud = context.service(Hud.class);
         context.own(hud.add(HudWidget.builder(ID).name("Inventory")
-                .placement(Placement.screen(Anchor.BOTTOM_CENTER, 0, -56)).show(Show.ALWAYS)
+                .placement(Placement.screen(Anchor.BOTTOM_RIGHT, -8, -8)).show(Show.ALWAYS)
                 .content(this::inventory).preview(STORAGE, preview()).build()));
         context.own(settings.onChange(COMPACT, ignored -> hud.invalidate(Id.of(ID))));
-        armor = new Gear(context, ARMOR, "Armor", ARMOR_KEYS, Anchor.BOTTOM_LEFT, 6,
+        armor = new Gear(context, ARMOR, "Armor", ARMOR_KEYS, Placement.screen(Anchor.BOTTOM_LEFT, 8, -8),
                 List.of("SUPERIOR_DRAGON_HELMET", "SUPERIOR_DRAGON_CHESTPLATE", "SUPERIOR_DRAGON_LEGGINGS", "SUPERIOR_DRAGON_BOOTS"));
-        equipment = new Gear(context, EQUIPMENT, "Equipment", EQUIPMENT_KEYS, Anchor.BOTTOM_RIGHT, -6,
+        equipment = new Gear(context, EQUIPMENT, "Equipment", EQUIPMENT_KEYS,
+                new Placement(new Placement.Target.Widget(ARMOR.id()), Anchor.BOTTOM_RIGHT, Anchor.BOTTOM_LEFT, 4, 0, 1),
                 List.of("MOLTEN_NECKLACE", "DAVIDS_CLOAK", "IMPLOSION_BELT", "MANTICORE_CLAW"));
         for (String key : ARMOR_KEYS) {
             armorIds.put(key, context.own(values.publish(ValueKey.of("inventory." + key + "_id", String.class))));
@@ -156,14 +159,15 @@ public final class InventoryHud implements Feature {
         for (int start = 0; start < MAIN; start += 9) {
             Element[] row = new Element[9];
             for (int i = 0; i < row.length; i++) row[i] = cell(data.cells.get(start + i));
-            rows.add(Element.row(2, row));
+            // No gap: item pictures carry their own, and at 480 x 270 the card just fits beside the hotbar.
+            rows.add(Element.row(0, row));
         }
-        return Ui.card(count, Element.column(2, rows));
+        return Ui.card(count, Element.column(1, rows));
     }
 
     private static Element cell(Cell cell) {
-        if (cell == null || cell.icon.isEmpty()) return new Element.Spacer(16, 16);
-        var icon = new Element.ItemIcon(cell.icon, 16);
+        if (cell == null || cell.icon.isEmpty()) return new Element.Spacer(CELL, CELL);
+        var icon = new Element.ItemIcon(cell.icon, CELL);
         if (cell.count <= 1) return icon;
         return new Element.Stack(List.of(icon, Element.text(Integer.toString(cell.count))), Anchor.BOTTOM_RIGHT);
     }
@@ -186,21 +190,19 @@ public final class InventoryHud implements Feature {
 
     private final class Gear {
         private final Setting<String> mode;
-        private final String title;
         private final List<String> slots;
         private final ValuePublisher<Element> card;
         private Map<String, String> pieces = Map.of();
         private Subscription flash;
 
         Gear(FeatureContext context, Setting<String> mode, String title, List<String> slots,
-             Anchor anchor, int offset, List<String> sample) {
+             Placement place, List<String> sample) {
             this.mode = mode;
-            this.title = title;
             this.slots = slots;
             var key = ValueKey.of(mode.id().value() + ".card", Element.class);
             card = context.own(context.service(Values.class).publish(key));
             context.own(context.service(Hud.class).add(HudWidget.builder(mode.id().value()).settings(ID)
-                    .name(title).placement(Placement.screen(anchor, offset, -6)).show(Show.ALWAYS)
+                    .name(title).placement(place).show(Show.ALWAYS)
                     .content(v -> v.get(key).orElse(Element.EMPTY)).preview(key, draw(sample)).build()));
             context.own(settings.onChange(mode, ignored -> show()));
         }
@@ -240,7 +242,8 @@ public final class InventoryHud implements Feature {
         }
 
         private Element draw(List<String> ids) {
-            return Ui.card(Ui.line(title), Element.row(2, ids.stream()
+            // Four pieces say what they are: no title, so the row stays under the chat.
+            return Ui.card(Element.row(2, ids.stream()
                     .map(id -> cell(new Cell(id, 1))).toArray(Element[]::new)));
         }
     }

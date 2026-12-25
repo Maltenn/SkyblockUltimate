@@ -15,15 +15,15 @@ class BazaarFreshnessTest {
     }
 
     @Test void compactAgeAndWarning() {
-        assertEquals("<1m old", age(-10).chip());
-        assertEquals("<1m old", age(0).chip());
-        assertEquals("<1m old", age(59).chip());
-        assertEquals("1m old", age(60).chip());
+        assertEquals("Just now", age(-10).chip());
+        assertEquals("Just now", age(0).chip());
+        assertEquals("Just now", age(59).chip());
+        assertEquals("1m ago", age(60).chip());
         assertEquals(Tone.NEUTRAL, age(900).chipTone());
         assertEquals(Tone.WARNING, age(960).chipTone());
-        assertEquals("1h old", age(3600).chip());
-        assertEquals(">1d old", age(86401).chip());
-        assertEquals(">1d old", BazaarFreshness.at(Instant.EPOCH, null, NOW).display().chip());
+        assertEquals("1h ago", age(3600).chip());
+        assertEquals("Over 1d ago", age(86401).chip());
+        assertEquals("Over 1d ago", BazaarFreshness.at(Instant.EPOCH, null, NOW).display().chip());
     }
 
     private BazaarFreshness countdown(long seconds, boolean downloading, boolean failed) {

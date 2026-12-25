@@ -7,8 +7,11 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -17,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -30,8 +34,26 @@ import java.util.Set;
 public final class MobHighlight implements Feature {
     public static final Setting<String> NAMES = Setting.text("combat.mob_highlight.names", "");
     public static final Setting<String> COLOR = Setting.color("combat.mob_highlight.color", "FF55FF55");
+    /** The rare bosses that walk an area for whoever finds them. */
+    public static final Setting<Boolean> RARE = Setting.toggle("combat.mob_highlight.rare", true);
     static final int MAX = 30;
+    private static final int GOLD = 0xFFFFC857;
+    /** By island. Names from SkyHanni AreaMiniBossFeatures.kt and MobHighlight.kt. */
+    private static final Map<String, Set<String>> ROAMERS = Map.of(
+            "hub", Set.of("Golden Ghoul", "Old Wolf"),
+            "the_park", Set.of("Soul of the Alpha"),
+            "the_end", Set.of("Voidling Extremist"),
+            "crimson_isle", Set.of("Millennia-Aged Blaze"),
+            "crystal_hollows", Set.of("Boss Corleone"));
 
+    static boolean roamer(String name) {
+        for (var names : ROAMERS.values()) {
+            if (names.contains(name)) return true;
+        }
+        return false;
+    }
+
+    private Set<String> rare = Set.of();
     private Wanted wanted = Wanted.NONE;
     /** A crowd repeats a few names, so each is judged once while it shows. */
     private final TextMemo<Boolean> known = new TextMemo<>(name -> wanted.matches(name));
@@ -39,29 +61,40 @@ public final class MobHighlight implements Feature {
     @Override
     public void activate(FeatureContext context) {
         Settings settings = context.service(Settings.class);
+        Values values = context.service(Values.class);
         Mobs mobs = context.service(Mobs.class);
         WorldShapes.Handle boxes = context.own(context.service(WorldShapes.class).add(List.of()));
         // Reading entities costs time: only while there is a name to look for.
         Subscription[] need = {null};
         Runnable refresh = () -> {
             wanted = Wanted.of(settings.get(NAMES));
-            if (!wanted.isEmpty() && need[0] == null) {
+            rare = settings.get(RARE) ? ROAMERS.getOrDefault(Islands.id(
+                    values.get(SkyblockValues.ISLAND).orElse("")), Set.of()) : Set.of();
+            boolean idle = wanted.isEmpty() && rare.isEmpty();
+            if (!idle && need[0] == null) {
                 need[0] = mobs.need();
-            } else if (wanted.isEmpty() && need[0] != null) {
+            } else if (idle && need[0] != null) {
                 need[0].close();
                 need[0] = null;
                 boxes.set(List.of());
             }
         };
         refresh.run();
-        context.own(settings.onChange(NAMES, v -> refresh.run()));
+        // The next look at the mobs, a moment later, draws what is still wanted.
+        for (var setting : List.of(NAMES, RARE)) {
+            context.own(settings.onChange(setting, v -> {
+                boxes.set(List.of());
+                refresh.run();
+            }));
+        }
+        context.own(values.observe(SkyblockValues.ISLAND, v -> refresh.run()));
         context.own((Subscription) () -> {
             if (need[0] != null) {
                 need[0].close();
             }
         });
         context.on(MobsUpdated.class, e -> {
-            if (wanted.isEmpty()) return;
+            if (need[0] == null) return;
             known.begin(wanted, SpecialPatterns.CORRUPTED.compiled(), HighlightPatterns.MODIFIER.compiled());
             int color = ColorCode.of(settings.get(COLOR), COLOR);
             List<Shape> shapes = new ArrayList<>();
@@ -69,8 +102,10 @@ public final class MobHighlight implements Feature {
                 if (shapes.size() >= MAX) {
                     break;
                 }
-                if (mob.box().isPresent() && known.get(mob.name())) {
-                    shapes.add(new Shape.Outline(mob.box().get(), color, false, false));
+                if (mob.box().isEmpty()) continue;
+                boolean named = !wanted.isEmpty() && known.get(mob.name());
+                if (named || rare.contains(mob.name())) {
+                    shapes.add(new Shape.Outline(mob.box().get(), named ? color : GOLD, false, false));
                 }
             }
             boxes.set(shapes);

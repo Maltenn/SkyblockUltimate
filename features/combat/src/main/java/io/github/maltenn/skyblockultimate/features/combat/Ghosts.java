@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
@@ -79,6 +80,7 @@ public final class Ghosts implements Feature {
     public static final ValueKey<String> LEVEL = ValueKey.of("ghosts.bestiary_level", String.class);
     public static final ValueKey<String> SOURCE = ValueKey.of("ghosts.kill_source", String.class);
 
+    private HelmetDrops helmet;
     private Tracker tracker;
     private Settings settings;
     private SkyblockState state;
@@ -132,7 +134,8 @@ public final class Ghosts implements Feature {
         context.on(PurseChanged.class, this::purse);
         context.on(ChatReceived.class, this::sacks);
         ChatPatterns chat = context.service(ChatPatterns.class);
-        context.own(chat.on(context.featureId(), GhostPatterns.DROP, this::drop));
+        context.own(chat.on(context.featureId(), GhostPatterns.DROP,
+                match -> helmet.offer(match.group("item"), settled -> drop(match, settled.outcome().count(1)))));
         context.own(chat.on(context.featureId(), GhostPatterns.BAG, ignored -> bag()));
         context.own(chat.on(context.featureId(), GhostPatterns.COMBO, match ->
                 combo(Long.parseLong(match.group("combo").replace(",", "").replace(".", "")))));
@@ -146,6 +149,7 @@ public final class Ghosts implements Feature {
                 .preview(PROFIT_SESSION, 4100000L).preview(PPH, 2900000L).preview(UNPRICED, false)
                 .preview(XPH, 310000.0).preview(MF, 183.4).preview(BEST, 1187L).preview(LEVEL, "21")
                 .preview(COUNT, 29614L).preview(SOURCE, "bestiary").build()));
+        helmet = HelmetDrops.open(context);
     }
 
     private Runnable publishers(FeatureContext context) {
@@ -242,13 +246,13 @@ public final class Ghosts implements Feature {
     }
 
     private void kills(long n) {
-        tracker.add("kills", n);
+        tracker.count("kills", n);
         tracker.add("since_sorrow", n);
     }
 
     private void xp(SkillXpGained event) {
         if (!inMist || !GhostBook.combatXp(event.skill(), event.gained())) return;
-        tracker.add("combat_xp", event.gained());
+        tracker.count("combat_xp", event.gained());
         if (source() == GhostBook.Source.XP) {
             kills(1);
             estimatedSinceRead++;
@@ -261,26 +265,27 @@ public final class Ghosts implements Feature {
     }
 
     private OptionalDouble loot(String key, String item, long count) {
-        tracker.add(key, count);
+        tracker.count(key, count);
         var each = prices.idForName(item).map(prices::worthOf).orElse(OptionalDouble.empty());
-        if (each.isPresent()) tracker.add("profit", each.getAsDouble() * count);
-        else tracker.add("unpriced", 1);
+        if (each.isPresent()) tracker.count("profit", each.getAsDouble() * count);
+        else tracker.count("unpriced", 1);
         return each;
     }
 
-    private void drop(TextMatch match) {
-        if (!inMist) return;
+    private void drop(TextMatch match, long count) {
+        if (!inMist || count == 0) return;
         String item = match.group("item");
         long streak = Math.round(tracker.total("since_sorrow"));
-        var each = loot(counter(item), item, 1);
+        var each = loot(counter(item), item, count);
         Map<String, Object> fields = new HashMap<>();
         fields.put("item", item);
         fields.put("kills_since_sorrow", streak);
-        each.ifPresent(price -> fields.put("value", Math.round(price)));
+        fields.put("count", count);
+        each.ifPresent(price -> fields.put("value", Math.round(price * count)));
         if (match.group("mf") != null) {
             long mf = match.number("mf");
-            tracker.add("mf_sum", mf);
-            tracker.add("mf_drops", 1);
+            tracker.count("mf_sum", mf);
+            tracker.count("mf_drops", 1);
             fields.put("mf", mf);
         }
         boolean sorrow = item.equals("Sorrow");
@@ -290,10 +295,10 @@ public final class Ghosts implements Feature {
         }
         refresh.run();
         triggers.fire(Id.of("ghosts.drop"), Map.copyOf(fields));
-        if (each.orElse(0) >= settings.get(ALERT_VALUE)) {
-            String price = each.isPresent() ? SlayerProfit.compact(Math.round(each.getAsDouble()))
+        if (each.orElse(0) * count >= settings.get(ALERT_VALUE)) {
+            String price = each.isPresent() ? SlayerProfit.compact(Math.round(each.getAsDouble() * count))
                     + (prices.valuation() == Valuation.NPC ? " NPC" : "") : "no price";
-            String text = item + " " + price + (sorrow ? " · after " + streak + " kills" : "");
+            String text = (count > 1 ? count + "x " : "") + item + " " + price + (sorrow ? " · after " + streak + " kills" : "");
             voice.unlessTold(scheduler, OneVoice.drop(item), () -> alerts.line(text, 4));
         }
     }
@@ -323,14 +328,14 @@ public final class Ghosts implements Feature {
     }
 
     private void coins(long amount) {
-        tracker.add("coins", amount);
-        tracker.add("profit", amount);
+        tracker.count("coins", amount);
+        tracker.count("profit", amount);
         refresh.run();
     }
 
     private void bag() {
         if (!inMist) return;
-        tracker.add("bags", 1);
+        tracker.count("bags", 1);
         coins(1_000_000);
         triggers.fire(Id.of("ghosts.bag_of_cash"), Map.of());
         if (settings.get(BAG_ALERT)) {
@@ -361,7 +366,7 @@ public final class Ghosts implements Feature {
         boolean xp = values.get(SOURCE).orElse("").equals("xp");
         rows.add(Ui.row("Kills", (xp ? "~" : "") + number(values.get(KILLS).orElse(0L))
                 + hourly(values.get(KPH).orElse(0.0), false)));
-        rows.add(Ui.row("Since last Sorrow", number(values.get(SINCE).orElse(0L)) + " kills", Tone.ACCENT));
+        rows.add(Ui.row("Since last Sorrow", number(values.get(SINCE).orElse(0L)) + " kills"));
         values.get(DROPS).ifPresent(d -> rows.add(Ui.row("Drops", d)));
         rows.add(Ui.row("Kill coins", SlayerProfit.compact(values.get(COINS).orElse(0L))
                 + hourly(values.get(CPH).orElse(0L), true)));

@@ -162,7 +162,8 @@ public final class RenderPlan {
             return hidden;
         }
         Map<Role, List<Seen>> byRole = new EnumMap<>(Role.class);
-        Set<Integer> chum = limits.hideChum() ? chumIds(entities, self) : Set.of();
+        Set<Integer> chum = limits.hideChum() || limits.fishingFocus().hideOwnChum()
+                ? chumIds(entities, self, limits.hideChum(), limits.fishingFocus().hideOwnChum()) : Set.of();
         boolean distanceRules = limits.distances().active();
         for (Seen e : entities) {
             Role role = chum.contains(e.id()) ? Role.CHUM : role(e);
@@ -274,7 +275,13 @@ public final class RenderPlan {
 
     /** Whether a mark near this particle already says what it means. */
     public static boolean nearSpot(Spot[] spots, String type, double x, double y, double z) {
+        return nearSpot(spots, type, -1, x, y, z);
+    }
+
+    /** @param color RGB of a dust particle, -1 when it has none: a spot that asks for a colour leaves those alone */
+    public static boolean nearSpot(Spot[] spots, String type, int color, double x, double y, double z) {
         for (Spot s : spots) {
+            if (s.color() >= 0 && s.color() != color) continue;
             double dx = x - s.center().x(), dy = y - s.center().y(), dz = z - s.center().z();
             double horizontal = dx * dx + dz * dz;
             if (s.ringRadius() > 0) {
@@ -298,9 +305,9 @@ public final class RenderPlan {
         return head && sub;
     }
 
-    private static Set<Integer> chumIds(List<Seen> entities, String self) {
-        List<Seen> own = new ArrayList<>();
-        List<Seen> others = new ArrayList<>();
+    private static Set<Integer> chumIds(List<Seen> entities, String self, boolean hideOthers, boolean hideOwn) {
+        List<Seen> shown = new ArrayList<>();
+        List<Seen> gone = new ArrayList<>();
         List<Seen> parts = new ArrayList<>();
         Set<Integer> ids = new HashSet<>();
         for (Seen e : entities) {
@@ -309,11 +316,12 @@ public final class RenderPlan {
             }
             String name = plain(e.name());
             if (e.nameVisible() && TITLE.compiled().matcher(name).matches()) {
-                if (!self.isEmpty() && name.contains(self)) {
-                    own.add(e);
-                } else {
-                    others.add(e);
+                boolean own = !self.isEmpty() && name.contains(self);
+                if (own ? hideOwn : hideOthers) {
+                    gone.add(e);
                     ids.add(e.id());
+                } else {
+                    shown.add(e);
                 }
             } else if ((e.nameVisible() && COUNT.compiled().matcher(name).matches())
                     || (e.wearsSomething() && e.equipment().stream().anyMatch(RenderPlan::bucket))) {
@@ -322,7 +330,7 @@ public final class RenderPlan {
         }
         // Protect ambiguous parts when two buckets overlap.
         for (Seen part : parts) {
-            if (nearTitle(part, others) && !nearTitle(part, own)) {
+            if (nearTitle(part, gone) && !nearTitle(part, shown)) {
                 ids.add(part.id());
             }
         }

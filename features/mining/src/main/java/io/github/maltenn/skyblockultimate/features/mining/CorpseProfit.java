@@ -6,6 +6,7 @@ import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compa
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
@@ -39,6 +40,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -77,6 +80,8 @@ public final class CorpseProfit implements Feature {
 
     private record Bucket(ValuePublisher<Long> count, ValuePublisher<Long> profit, ValuePublisher<Long> average) {}
     private final Map<CorpseType, Bucket> buckets = new EnumMap<>(CorpseType.class);
+    private final Map<CorpseType, LootLog> logs = new EnumMap<>(CorpseType.class);
+    private LootLog log;
     private CorpseLoot reader = new CorpseLoot();
     private Tracker tracker;
     private Settings settings;
@@ -92,6 +97,14 @@ public final class CorpseProfit implements Feature {
     @Override
     public void activate(FeatureContext context) {
         tracker = context.service(Trackers.class).tracker(Id.of("mining_corpse"));
+        log = new LootLog(tracker, "log");
+        var kinds = new LinkedHashMap<String, LootLog>();
+        for (CorpseType type : CorpseType.values()) {
+            logs.put(type, new LootLog(tracker, "log_" + type.id()));
+            if (type != CorpseType.UNKNOWN) kinds.put(type.label(), logs.get(type));
+        }
+        context.own(context.service(ModCommands.class).add(context.featureId(), "corpses",
+                new LootCommand("corpses", "corpse", log, kinds)));
         context.own(tracker.onReset(this::publish));
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);
@@ -166,6 +179,11 @@ public final class CorpseProfit implements Feature {
     private void looted(CorpseLoot.Looted block) {
         var entry = CorpseLedger.quote(block, prices, settings.get(KEY_PRICE).equals("buy"), settings.get(POWDER_COINS));
         entry.recordTo(tracker);
+        boolean known = !entry.missingKey() && !entry.partial();
+        String best = entry.rewards().isEmpty() ? "" : entry.rewards().getFirst().name();
+        for (var book : List.of(log, logs.get(block.type()))) {
+            book.add(block.type().label(), block.items(), entry.profit(), known, best);
+        }
         String type = block.type().id();
         last.set(block.type().label() + " " + entry.net());
         lastProfit.set(entry.profit());
@@ -215,7 +233,7 @@ public final class CorpseProfit implements Feature {
         boolean uncharged = used > 0 && cost == 0 && missing == 0;
         String spent = used + " used · " + saved + " saved";
         keys.set(uncharged ? spent : spent + " · " + charge);
-        keyRow.set(uncharged ? spent : charge + " · " + saved + " saved");
+        keyRow.set((uncharged ? used + " used" : charge) + (saved > 0 ? " · " + saved + " saved" : ""));
         corpses.set(count);
         profit.set(Math.round(tracker.session("coins")));
         total.set(Math.round(tracker.total("coins")));
@@ -243,7 +261,7 @@ public final class CorpseProfit implements Feature {
         }
         rows.add(Ui.row("Key cost", values.get(KEY_ROW).orElse("")));
         rows.add(Ui.row("Powder value", signed(values.get(POWDER).orElse(0L))));
-        values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
+        values.get(TOP).ifPresent(s -> MiningTab.topRows(s, rows));
         for (CorpseType type : CorpseType.values()) {
             values.get(key(type, "average")).ifPresent(avg -> rows.add(Ui.row("Avg " + type.label(),
                     amount(avg, partial.profile().contains(type)))));

@@ -37,7 +37,7 @@ final class IceMarks {
             shapes.add(new Shape.Outline(slab, view.next(), false, false));
         }
         for (var turn : view.turns()) {
-            shapes.add(new Shape.Label(turn.add(0, .4, 0), "turn", 0xFFE0AF68, false, false));
+            shapes.add(new Shape.Label(turn.add(0, .4, 0), "Turn", 0xFFE0AF68, false, false));
         }
         if (!view.obstaclesRead()) {
             shapes.add(new Shape.Label(view.entry().add(0, .4, 0), "Not sure", 0xFFE0AF68, false, false));

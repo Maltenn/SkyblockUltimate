@@ -110,7 +110,7 @@ class RiftEffigiesTest {
         assertEquals(12, shapes.size());
         assertTrue(shapes.getFirst() instanceof Shape.Outline o && !o.throughWalls() && !o.filled());
         assertTrue(shapes.get(1) instanceof Shape.Label l && !l.throughWalls() && l.showDistance()
-                && l.text().equals("Effigy 1 01:05"));
+                && l.text().equals("Effigy 1 1m 5s"));
         game.accept(new Facts.Entities("Me", 146, 73, 95, List.of()));
         advance(5);
         advance(1);
@@ -141,6 +141,55 @@ class RiftEffigiesTest {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Stillgore Chateau"))));
         assertFalse(values.get(LINE).orElseThrow());
         assertEquals(12, game.services().worldShapes().shapes().size());
+    }
+
+    private void colors(String codes) {
+        var line = new StringBuilder("Effigies: ");
+        for (char code : codes.toCharArray()) line.append('§').append(code).append('⧯');
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("⏣ Stillgore Château"), GameText.of(line.toString()))));
+    }
+
+    private String label(int index) {
+        return game.services().worldShapes().shapes().stream().filter(Shape.Label.class::isInstance)
+                .map(shape -> ((Shape.Label) shape).text()).filter(text -> text.startsWith("Effigy " + index)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void theSidebarTellsAllSixFromFarAway() {
+        var back = listen(BACK);
+        var broken = listen(BREAK);
+        colors("7c777c");
+        assertEquals(4L, values.get(STANDING).orElseThrow());
+        assertEquals(2L, values.get(BROKEN).orElseThrow());
+        assertEquals("Effigy 1 break", label(1));
+        assertEquals("Effigy 2 within 20m 0s", label(2), "nobody saw when it broke");
+        assertTrue(back.isEmpty() && broken.isEmpty() && lines.isEmpty());
+        // Seen to break: now the time is known.
+        advance(60);
+        colors("cc777c");
+        assertEquals(List.of(Map.of("index", 1L, "respawn_seconds", 1200L)), broken);
+        assertEquals("Effigy 1 20m 0s", label(1));
+        // Its tag is more exact, and the sidebar that has not changed does not undo it.
+        tag("Respawn 3m0s (or click!)");
+        colors("cc777c");
+        assertEquals("Effigy 1 3m 0s", label(1));
+        // The estimate ran out, but the sidebar still shows it broken.
+        advance(200);
+        assertEquals("Effigy 1 soon", label(1));
+        assertTrue(back.isEmpty());
+        colors("7c777c");
+        assertEquals(List.of(Map.of("index", 1L, "seen", true)), back);
+        assertEquals(List.of("Effigy 1 is back"), lines);
+        // Another colour, or another number of them, is no reading.
+        colors("aaaaaa");
+        colors("ccc");
+        assertEquals(4L, values.get(STANDING).orElseThrow());
+        location("mini2B", RiftTime.ISLAND);
+        assertEquals(0L, values.get(STANDING).orElseThrow());
+        colors("777777");
+        assertEquals(6L, values.get(STANDING).orElseThrow());
+        assertEquals(1, lines.size());
     }
 
     @Test
@@ -210,12 +259,12 @@ class RiftEffigiesTest {
 
     @Test
     void theCardNamesEachEffigyOnlyAsFarAsSeen() {
-        String rest = " | #2  Not seen | #3  Not seen | #4  Not seen | #5  Not seen | #6  Not seen";
-        assertEquals("Effigies  none seen yet | #1  Not seen" + rest, card());
+        String rest = " | Not seen  #2 #3 #4 #5 #6";
+        assertEquals("Effigies  None seen yet | Walk near the effigies", card());
         tag("Break it!");
         assertEquals("Effigies  1/6 standing | #1  Break" + rest, card());
         tag("Respawn 1m 5s (or click!)");
-        assertEquals("Effigies  0/6 standing | #1  back in 01:05" + rest, card());
+        assertEquals("Effigies  0/6 standing | #1  Back in 1m 5s" + rest, card());
         game.accept(new Facts.Entities("Me", 146, 73, 95, List.of()));
         advance(66);
         assertEquals("Effigies  0/6 standing | #1  May be back" + rest, card());
@@ -223,7 +272,7 @@ class RiftEffigiesTest {
         assertEquals("", card(), "elsewhere in the Rift nothing is left to count");
         location("mini2B", RiftTime.ISLAND);
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Stillgore Château"))));
-        assertEquals("Effigies  none seen yet | #1  Not seen" + rest + " | New server: look at them again", card());
+        assertEquals("Effigies  None seen yet | Walk near the effigies | New server: look at them again", card());
         settings.set(HUD, false);
         assertFalse(offered());
         settings.set(HUD, true);

@@ -26,7 +26,7 @@ final class ProfitBasket {
         var result = book.accept(now, change, 0, Set.of(), credit && !compact);
         long count = (long) tracker.session(key);
         long delta = Math.max(-count, compact ? move.delta() : result.gainedDelta());
-        if (delta != 0) tracker.add(key, delta);
+        if (delta != 0 && !tracker.count(key, delta)) return 0;
         if (delta > 0) lastGain = now;
         return delta;
     }

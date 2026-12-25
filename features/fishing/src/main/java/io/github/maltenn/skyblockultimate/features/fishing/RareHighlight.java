@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -29,6 +30,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.fishing.SeaCreatureCatalog.Species;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -50,6 +52,7 @@ public final class RareHighlight implements Feature {
     public static final Setting<Long> DESPAWN_MINUTES = Setting.wholeNumber(PREFIX + "despawn_minutes", 6, 1, 15);
     public static final Setting<Long> MAX = Setting.wholeNumber(PREFIX + "max", 10, 1, 30).onlyIf(BOX);
     public static final Setting<String> MIN_RARITY = Setting.text(PREFIX + "min_rarity", "legendary").main();
+    public static final Setting<String> CREATURES = Setting.text(PREFIX + "creatures", "").more();
     public static final Setting<String> COLOR_EPIC = Setting.color(PREFIX + "color_epic", "FFAA00AA").onlyIf(BOX);
     public static final Setting<String> COLOR_LEGENDARY = Setting.color(PREFIX + "color_legendary", "FFFFAA00").onlyIf(BOX);
     public static final Setting<String> COLOR_MYTHIC = Setting.color(PREFIX + "color_mythic", "FFFF55FF").onlyIf(BOX);
@@ -101,6 +104,9 @@ public final class RareHighlight implements Feature {
             int count = counter.count(now, inline, true);
             if (allowed()) tracker.caught(species, count, now);
         });
+        SeaCreatureSpecies.cocoons(context, species -> {
+            if (allowed()) tracker.cocooned(species, clock.instant());
+        });
         context.on(MobsUpdated.class, event -> {
             if (need == null) return;
             Instant now = clock.instant();
@@ -116,6 +122,7 @@ public final class RareHighlight implements Feature {
             context.own(settings.onChange(setting, ignored -> draw(tracker.alive(clock.instant()))));
         }
         context.own(settings.onChange(MIN_RARITY, ignored -> configure()));
+        context.own(settings.onChange(CREATURES, ignored -> configure()));
         context.own(settings.onChange(DESPAWN_MINUTES, ignored -> configure()));
         configure();
         reset();
@@ -123,7 +130,7 @@ public final class RareHighlight implements Feature {
     }
 
     private void configure() {
-        tracker.configure(settings.get(MIN_RARITY), settings.get(DESPAWN_MINUTES));
+        tracker.configure(settings.get(MIN_RARITY), settings.get(DESPAWN_MINUTES), settings.get(CREATURES));
         tick();
     }
 
@@ -166,7 +173,7 @@ public final class RareHighlight implements Feature {
                 .ifPresentOrElse(seconds::set, seconds::clear);
         if (alive.isEmpty()) rows.clear();
         else rows.set(new Rows(alive.stream().limit(4)
-                .map(c -> new Row(c.species(), c.own(), c.health(), c.seconds(), c.immune())).toList()));
+                .map(c -> new Row(c.species(), c.own(), c.health(), c.seconds(), c.immune(), c.shield())).toList()));
         draw(alive);
         demand();
         tracker.drain().forEach(this::fire);
@@ -205,7 +212,9 @@ public final class RareHighlight implements Feature {
                 shapes.add(new Shape.Outline(box, color, false, false));
                 if (settings.get(LABEL)) {
                     Vec3 at = new Vec3(box.center().x(), box.max().y() + .25, box.center().z());
-                    String text = c.species().name() + "  " + immune(c.immune()) + (c.health().isPresent() ? health(c.health()) + "  " : "") + time(c.seconds())
+                    String text = c.species().name() + " · " + immune(c.immune())
+                            + (c.shield().isEmpty() ? "" : c.shield() + " · ")
+                            + (c.health().isPresent() ? health(c.health()) + " · " : "") + time(c.seconds()) + " left"
                             + (c.own() ? "" : " · other player");
                     shapes.add(new Shape.Label(at, text, color, false, false));
                 }
@@ -225,12 +234,12 @@ public final class RareHighlight implements Feature {
     }
 
     private static String time(long left) {
-        return left / 60 + (left % 60 < 10 ? ":0" : ":") + left % 60;
+        return SkyblockCalendar.countdown(Duration.ofSeconds(left));
     }
 
     /** Big hits are wasted until this runs out. */
     private static String immune(long seconds) {
-        return seconds > 0 ? "immune " + seconds + "s  " : "";
+        return seconds > 0 ? "Immune " + seconds + "s · " : "";
     }
 
     private static String health(OptionalLong hp) {
@@ -239,17 +248,14 @@ public final class RareHighlight implements Feature {
 
     // Only display fields participate in HUD invalidation, never movement or entity ids.
     private record Rows(List<Row> entries) {}
-    private record Row(Species species, boolean mine, OptionalLong hp, long left, long immune) {
+    private record Row(Species species, boolean mine, OptionalLong hp, long left, long immune, String shield) {
         Element element() {
-            Tone tone = !mine ? Tone.INFO : switch (species.rarity()) {
-                case "mythic" -> Tone.DANGER;
-                case "legendary" -> Tone.WARNING;
-                default -> Tone.NEUTRAL;
-            };
             String prefix = !mine ? "Other player" : hp.isPresent() ? health(hp) : "Yours";
-            if (immune > 0) return Ui.row(species.name(), "Immune " + immune + "s", Tone.INFO);
-            if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left", tone);
-            return Ui.row(species.name(), new Span(prefix + " · ", tone.text(), true),
+            if (immune > 0) return Ui.row(species.name(), "Immune " + immune + "s");
+            if (!shield.isEmpty()) return Ui.row(species.name(),
+                    Character.toUpperCase(shield.charAt(0)) + shield.substring(1), Tone.WARNING);
+            if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left");
+            return Ui.row(species.name(), new Span(prefix + " · ", Tone.NEUTRAL.text(), true),
                     new Span(time(left) + " left", Tone.WARNING.text(), true));
         }
     }
@@ -260,13 +266,13 @@ public final class RareHighlight implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(RareHighlight::content).activity(NEARBY).preview(NEARBY, 2L)
                 .preview(ROWS, new Rows(List.of(
-                        new Row(SeaCreatureCatalog.byKey("lord_jawbus").orElseThrow(), true, OptionalLong.of(12300000), 261, 0),
-                        new Row(SeaCreatureCatalog.byKey("thunder").orElseThrow(), false, OptionalLong.empty(), 182, 0))))
+                        new Row(SeaCreatureCatalog.byKey("lord_jawbus").orElseThrow(), true, OptionalLong.of(12300000), 261, 0, ""),
+                        new Row(SeaCreatureCatalog.byKey("thunder").orElseThrow(), false, OptionalLong.empty(), 182, 0, ""))))
                 .build();
     }
 
     static Element content(ValueReader values) {
-        return values.get(ROWS).map(rows -> Ui.card("Rare creatures", rows.entries().stream()
+        return values.get(ROWS).map(rows -> Ui.card(rows.entries().stream()
                 .map(Row::element).toArray(Element[]::new))).orElse(Element.EMPTY);
     }
 }

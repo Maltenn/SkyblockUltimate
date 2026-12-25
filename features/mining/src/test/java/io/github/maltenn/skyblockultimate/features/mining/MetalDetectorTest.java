@@ -252,11 +252,39 @@ class MetalDetectorTest {
         stand(TARGET.add(42.3, 0, 0), 42.3);
         long spots = values.get(MetalDetector.SPOTS).orElseThrow();
         assertEquals("narrowing", values.get(MetalDetector.STATE).orElseThrow());
-        assertTrue(panel().contains("Treasure " + spots + " possible spots · 1 reading\n"), panel());
+        assertTrue(panel().contains("Possible spots " + spots), panel());
         stand(TARGET.add(0, 0, 30), 30);
         stand(TARGET.add(0, 5, 0), 5);
         assertEquals("solved", values.get(MetalDetector.STATE).orElseThrow());
         assertTrue(panel().matches("(?s).*Treasure \\d+ m.*"), panel());
-        assertFalse(panel().contains("possible spots"), panel());
+        assertFalse(panel().contains("Possible spots"), panel());
+    }
+
+    @Test
+    void canStopOnceAllFourToolsAreFound() {
+        start(true);
+        harness.kernel().settings().set(MetalDetector.STOP, true);
+        List<String> inventory = new ArrayList<>(List.of("DWARVEN_LAPIS_SWORD", "DWARVEN_GOLD_HAMMER",
+                "DWARVEN_DIAMOND_AXE"));
+        harness.services().setInventory(match -> inventory.stream().map(MetalDetectorTest::item).anyMatch(match));
+        solve();
+        inventory.add("DWARVEN_EMERALD_HAMMER");
+        bar(5);
+        assertEquals("done", values.get(MetalDetector.STATE).orElseThrow());
+        assertTrue(values.get(MetalDetector.DISTANCE).isEmpty());
+        assertTrue(harness.services().worldShapes().shapes().isEmpty());
+        inventory.clear();
+        stand(TARGET.add(0, 0, 30), 30);
+        assertEquals(1L, values.get(MetalDetector.READINGS).orElseThrow());
+    }
+
+    @Test
+    void saysHowLongATreasureTook() {
+        start(true);
+        harness.kernel().settings().set(MetalDetector.CHAT, true);
+        solve();
+        now = 7500;
+        harness.accept(new Facts.Chat(GameText.of("You found Gemstone Powder with your Metal Detector!"), false));
+        assertTrue(harness.alerts().getLast().endsWith("Treasure found in 7s"), harness.alerts().toString());
     }
 }

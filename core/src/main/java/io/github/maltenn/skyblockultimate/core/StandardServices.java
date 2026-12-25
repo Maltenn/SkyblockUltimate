@@ -1,172 +1,184 @@
 package io.github.maltenn.skyblockultimate.core;
 
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
+import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
+import io.github.maltenn.skyblockultimate.api.command.CommandOffers;
+import io.github.maltenn.skyblockultimate.api.command.HelpOffers;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
+import io.github.maltenn.skyblockultimate.api.command.PromptKeys;
+import io.github.maltenn.skyblockultimate.api.command.RadialMenus;
+import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
+import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudLayer;
+import io.github.maltenn.skyblockultimate.api.hud.SidebarLines;
+import io.github.maltenn.skyblockultimate.api.item.InventoryParts;
+import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
+import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.MenuScale;
+import io.github.maltenn.skyblockultimate.api.item.MenuSearch;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
+import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.item.TooltipScroll;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.item.WornLooks;
+import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
+import io.github.maltenn.skyblockultimate.api.render.BlockOutlines;
+import io.github.maltenn.skyblockultimate.api.render.BodyFades;
+import io.github.maltenn.skyblockultimate.api.render.CameraGlides;
+import io.github.maltenn.skyblockultimate.api.render.CameraViews;
+import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
+import io.github.maltenn.skyblockultimate.api.render.CooldownShades;
+import io.github.maltenn.skyblockultimate.api.render.DropOutlines;
+import io.github.maltenn.skyblockultimate.api.render.DropSizes;
+import io.github.maltenn.skyblockultimate.api.render.FarTerrain;
+import io.github.maltenn.skyblockultimate.api.render.HeadSizes;
+import io.github.maltenn.skyblockultimate.api.render.HeldItems;
+import io.github.maltenn.skyblockultimate.api.render.HudFixes;
+import io.github.maltenn.skyblockultimate.api.render.ItemFlourish;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.render.ScreenEffects;
+import io.github.maltenn.skyblockultimate.api.render.Screenshots;
+import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
+import io.github.maltenn.skyblockultimate.api.render.SmoothSwaps;
+import io.github.maltenn.skyblockultimate.api.render.SocialPlayers;
+import io.github.maltenn.skyblockultimate.api.render.SteadyBlocks;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ElectionUpdated;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
-import io.github.maltenn.skyblockultimate.api.command.PromptKeys;
-import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
-import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
-import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
-import io.github.maltenn.skyblockultimate.core.command.ShareRegistry;
-import io.github.maltenn.skyblockultimate.api.world.Waypoints;
-import io.github.maltenn.skyblockultimate.api.event.EventPriority;
-import io.github.maltenn.skyblockultimate.api.price.*;
-import io.github.maltenn.skyblockultimate.core.price.BazaarTaxReader;
-import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
-import io.github.maltenn.skyblockultimate.api.item.MenuScale;
-import io.github.maltenn.skyblockultimate.core.item.MenuScaleRegistry;
-import io.github.maltenn.skyblockultimate.api.hud.HudLayer;
-import io.github.maltenn.skyblockultimate.core.hud.HeldLayerState;
-import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
-import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
-import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
-import io.github.maltenn.skyblockultimate.api.world.CameraInput;
-import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
-import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
-import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
-import io.github.maltenn.skyblockultimate.api.render.CameraViews;
-import io.github.maltenn.skyblockultimate.api.render.HudFixes;
-import io.github.maltenn.skyblockultimate.api.render.Screenshots;
-import io.github.maltenn.skyblockultimate.api.render.CameraGlides;
-import io.github.maltenn.skyblockultimate.api.render.FarTerrain;
-import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
-import io.github.maltenn.skyblockultimate.api.render.SocialPlayers;
-import io.github.maltenn.skyblockultimate.api.text.ChatPeek;
-import io.github.maltenn.skyblockultimate.api.text.ChatMotion;
-import io.github.maltenn.skyblockultimate.api.render.SteadyBlocks;
-import io.github.maltenn.skyblockultimate.api.item.InventoryParts;
-import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
-import io.github.maltenn.skyblockultimate.api.render.ScreenEffects;
-import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
-import io.github.maltenn.skyblockultimate.api.render.BlockOutlines;
-import io.github.maltenn.skyblockultimate.api.render.DropOutlines;
-import io.github.maltenn.skyblockultimate.api.render.DropSizes;
-import io.github.maltenn.skyblockultimate.api.render.HeldItems;
-import io.github.maltenn.skyblockultimate.api.render.SmoothSwaps;
-import io.github.maltenn.skyblockultimate.core.render.SmoothSwapRegistry;
-import io.github.maltenn.skyblockultimate.api.render.ItemFlourish;
-import io.github.maltenn.skyblockultimate.api.render.HeadSizes;
-import io.github.maltenn.skyblockultimate.api.render.CooldownShades;
-import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
-import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
-import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
-import io.github.maltenn.skyblockultimate.core.world.Footing;
-import io.github.maltenn.skyblockultimate.core.world.WalkedPathBook;
-import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
-import io.github.maltenn.skyblockultimate.api.world.GuideLines;
-import io.github.maltenn.skyblockultimate.core.world.GuideLineOrder;
-import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
-import io.github.maltenn.skyblockultimate.core.render.BlockLookRegistry;
-import io.github.maltenn.skyblockultimate.core.render.CameraViewRegistry;
-import io.github.maltenn.skyblockultimate.core.render.HudFixRegistry;
-import io.github.maltenn.skyblockultimate.core.render.ScreenshotRegistry;
-import io.github.maltenn.skyblockultimate.core.render.CameraGlideRegistry;
-import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
-import io.github.maltenn.skyblockultimate.core.render.SocialPlayerRegistry;
-import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
-import io.github.maltenn.skyblockultimate.core.text.ChatMotionRegistry;
-import io.github.maltenn.skyblockultimate.core.render.FarTerrainRegistry;
-import io.github.maltenn.skyblockultimate.core.render.SteadyBlockRegistry;
-import io.github.maltenn.skyblockultimate.core.render.ScreenEffectRegistry;
-import io.github.maltenn.skyblockultimate.core.render.ShulkerLookRegistry;
-import io.github.maltenn.skyblockultimate.core.render.BlockOutlineRegistry;
-import io.github.maltenn.skyblockultimate.core.render.DropOutlineRegistry;
-import io.github.maltenn.skyblockultimate.core.render.DropSizeRegistry;
-import io.github.maltenn.skyblockultimate.core.render.HeldItemRegistry;
-import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
-import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
-import io.github.maltenn.skyblockultimate.core.item.ItemLookRegistry;
-import io.github.maltenn.skyblockultimate.core.render.HeadSizeRegistry;
-import io.github.maltenn.skyblockultimate.core.render.CooldownShadeRegistry;
-import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
-import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
-import io.github.maltenn.skyblockultimate.api.Id;
-import io.github.maltenn.skyblockultimate.api.alert.Alerts;
-import io.github.maltenn.skyblockultimate.api.hud.Hud;
-import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
-import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
-import io.github.maltenn.skyblockultimate.api.item.MenuSearch;
-import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
-import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
-import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
-import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
-import io.github.maltenn.skyblockultimate.api.command.ModCommands;
-import io.github.maltenn.skyblockultimate.api.command.RadialMenus;
-import io.github.maltenn.skyblockultimate.api.item.Recipes;
-import io.github.maltenn.skyblockultimate.core.item.MenuButtonRegistry;
-import io.github.maltenn.skyblockultimate.core.command.ModCommandRegistry;
-import io.github.maltenn.skyblockultimate.core.command.RadialRegistry;
-import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
-import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
-import io.github.maltenn.skyblockultimate.api.text.TextInputs;
-import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.skyblock.PetHistory;
+import io.github.maltenn.skyblockultimate.api.skyblock.QuiverHistory;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatDisplay;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
-import io.github.maltenn.skyblockultimate.api.hud.SidebarLines;
+import io.github.maltenn.skyblockultimate.api.text.ChatMotion;
+import io.github.maltenn.skyblockultimate.api.text.ChatPeek;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
-import io.github.maltenn.skyblockultimate.api.item.Tooltips;
-import io.github.maltenn.skyblockultimate.api.item.TooltipScroll;
-import io.github.maltenn.skyblockultimate.api.world.NameTagText;
-import io.github.maltenn.skyblockultimate.core.world.NameTagTextRegistry;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.skyblock.PetHistory;
-import io.github.maltenn.skyblockultimate.core.storage.PetStore;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
-import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
-import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
-import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
-import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
-import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
-import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
-import io.github.maltenn.skyblockultimate.core.item.SignSuggestionRegistry;
-import io.github.maltenn.skyblockultimate.core.text.TextInputRegistry;
-import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
-import io.github.maltenn.skyblockultimate.core.text.ChatDisplayRegistry;
-import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
-import io.github.maltenn.skyblockultimate.core.hud.SidebarLineRegistry;
-import io.github.maltenn.skyblockultimate.core.text.DisplayMaskRegistry;
-import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
-import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
-import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
-import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
-import io.github.maltenn.skyblockultimate.api.item.WornLooks;
+import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
-import io.github.maltenn.skyblockultimate.api.skyblock.QuiverHistory;
-import io.github.maltenn.skyblockultimate.core.storage.QuiverStore;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
+import io.github.maltenn.skyblockultimate.api.world.BlockCube;
+import io.github.maltenn.skyblockultimate.api.world.BlockLine;
+import io.github.maltenn.skyblockultimate.api.world.CameraInput;
+import io.github.maltenn.skyblockultimate.api.world.ClickFaces;
+import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
+import io.github.maltenn.skyblockultimate.api.world.FacePlane;
+import io.github.maltenn.skyblockultimate.api.world.GroundBlocks;
+import io.github.maltenn.skyblockultimate.api.world.GroundItems;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.api.world.Look;
+import io.github.maltenn.skyblockultimate.api.world.MapPicture;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.PlayerVitals;
+import io.github.maltenn.skyblockultimate.api.world.ReeledItems;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
-import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
-import io.github.maltenn.skyblockultimate.api.world.GroundBlocks;
-import io.github.maltenn.skyblockultimate.core.world.GroundReader;
-import io.github.maltenn.skyblockultimate.api.event.Subscription;
-import java.util.Map;
-import java.util.Set;
-import io.github.maltenn.skyblockultimate.api.skyblock.Party;
-import java.util.Optional;
-import java.util.OptionalDouble;
-import io.github.maltenn.skyblockultimate.api.world.Look;
-import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
-import io.github.maltenn.skyblockultimate.api.world.VisibleBlock;
-import io.github.maltenn.skyblockultimate.api.world.BlockLine;
-import io.github.maltenn.skyblockultimate.api.world.ClickFaces;
-import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
-import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
-import io.github.maltenn.skyblockultimate.api.world.MapPicture;
-import io.github.maltenn.skyblockultimate.api.world.PlayerVitals;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
-import io.github.maltenn.skyblockultimate.api.world.BlockCube;
-import io.github.maltenn.skyblockultimate.api.world.FacePlane;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlock;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
+import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
+import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
+import io.github.maltenn.skyblockultimate.core.command.CommandOfferRegistry;
+import io.github.maltenn.skyblockultimate.core.command.HelpRegistry;
+import io.github.maltenn.skyblockultimate.core.command.ModCommandRegistry;
+import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
+import io.github.maltenn.skyblockultimate.core.command.RadialRegistry;
+import io.github.maltenn.skyblockultimate.core.command.ShareRegistry;
+import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
+import io.github.maltenn.skyblockultimate.core.hud.HeldLayerState;
+import io.github.maltenn.skyblockultimate.core.hud.SidebarLineRegistry;
+import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
+import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
+import io.github.maltenn.skyblockultimate.core.item.ItemLookRegistry;
+import io.github.maltenn.skyblockultimate.core.item.MenuButtonRegistry;
+import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
+import io.github.maltenn.skyblockultimate.core.item.MenuScaleRegistry;
+import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
+import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
+import io.github.maltenn.skyblockultimate.core.item.SignSuggestionRegistry;
+import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
+import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
+import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
+import io.github.maltenn.skyblockultimate.core.price.BazaarTaxReader;
+import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
+import io.github.maltenn.skyblockultimate.core.render.BlockLookRegistry;
+import io.github.maltenn.skyblockultimate.core.render.BlockOutlineRegistry;
+import io.github.maltenn.skyblockultimate.core.render.BodyFadeRegistry;
+import io.github.maltenn.skyblockultimate.core.render.CameraGlideRegistry;
+import io.github.maltenn.skyblockultimate.core.render.CameraViewRegistry;
+import io.github.maltenn.skyblockultimate.core.render.CooldownShadeRegistry;
+import io.github.maltenn.skyblockultimate.core.render.DropOutlineRegistry;
+import io.github.maltenn.skyblockultimate.core.render.DropSizeRegistry;
+import io.github.maltenn.skyblockultimate.core.render.FarTerrainRegistry;
+import io.github.maltenn.skyblockultimate.core.render.HeadSizeRegistry;
+import io.github.maltenn.skyblockultimate.core.render.HeldItemRegistry;
+import io.github.maltenn.skyblockultimate.core.render.HudFixRegistry;
+import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
+import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
+import io.github.maltenn.skyblockultimate.core.render.ScreenEffectRegistry;
+import io.github.maltenn.skyblockultimate.core.render.ScreenshotRegistry;
+import io.github.maltenn.skyblockultimate.core.render.ShulkerLookRegistry;
+import io.github.maltenn.skyblockultimate.core.render.SmoothSwapRegistry;
+import io.github.maltenn.skyblockultimate.core.render.SocialPlayerRegistry;
+import io.github.maltenn.skyblockultimate.core.render.SteadyBlockRegistry;
+import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
+import io.github.maltenn.skyblockultimate.core.storage.PetStore;
+import io.github.maltenn.skyblockultimate.core.storage.QuiverStore;
+import io.github.maltenn.skyblockultimate.core.text.ChatDisplayRegistry;
+import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
+import io.github.maltenn.skyblockultimate.core.text.ChatMotionRegistry;
+import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
+import io.github.maltenn.skyblockultimate.core.text.DisplayMaskRegistry;
+import io.github.maltenn.skyblockultimate.core.text.TextInputRegistry;
+import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
+import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
+import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
+import io.github.maltenn.skyblockultimate.core.world.Footing;
+import io.github.maltenn.skyblockultimate.core.world.GroundItemRegistry;
+import io.github.maltenn.skyblockultimate.core.world.GroundReader;
+import io.github.maltenn.skyblockultimate.core.world.GuideLineOrder;
+import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
+import io.github.maltenn.skyblockultimate.core.world.NameTagTextRegistry;
+import io.github.maltenn.skyblockultimate.core.world.ReeledItemRegistry;
+import io.github.maltenn.skyblockultimate.core.world.WalkedPathBook;
+import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
+import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import java.nio.file.Path;
 import java.time.InstantSource;
-import java.util.Objects;
-import java.util.concurrent.Executor;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 /**
@@ -212,7 +224,9 @@ public final class StandardServices {
     private final MenuButtonRegistry menuButtons;
     private final RadialRegistry radialMenus;
     private final ShareRegistry shareOffers;
+    private final HelpRegistry helpOffers;
     private final PromptRegistry promptKeys;
+    private final CommandOfferRegistry commandOffers;
     private final ModCommandRegistry modCommands;
     private ListEditor listEditor;
     private final RecipeRegistry recipes;
@@ -245,6 +259,9 @@ public final class StandardServices {
     private final BlockOutlineRegistry blockOutlines;
     private final DropOutlineRegistry dropOutlines;
     private final DropSizeRegistry dropSizes;
+    private final BodyFadeRegistry bodyFades;
+    private final ReeledItemRegistry reeledItems;
+    private final GroundItemRegistry groundItems;
     private final HeldItemRegistry heldItems;
     private final SmoothSwapRegistry smoothSwaps;
     private final ItemFlourishQueue itemFlourish;
@@ -283,6 +300,9 @@ public final class StandardServices {
             @Override public boolean available() { return maps.available(); }
         });
         services.register(VisibleBlocks.class, new VisibleBlocks() {
+            @Override public Optional<Vec3> landing(int range) {
+                return available() ? visible.landing(range) : Optional.empty();
+            }
             @Override public boolean available() { return visible.available(); }
             @Override public Optional<io.github.maltenn.skyblockultimate.api.world.EtherwarpHit> etherwarp(int range) {
                 return available() ? visible.etherwarp(range) : Optional.empty();
@@ -299,6 +319,9 @@ public final class StandardServices {
 
             @Override public Optional<FacePlane> facePlane(int max) {
                 return available() ? visible.facePlane(max) : Optional.empty();
+            }
+            @Override public Optional<FacePlane> cluster(int max) {
+                return available() ? visible.cluster(max) : Optional.empty();
             }
             @Override public Optional<BlockCube> cube(Vec3 corner, int low, int high) {
                 return available() ? visible.cube(corner, low, high) : Optional.empty();
@@ -350,6 +373,11 @@ public final class StandardServices {
             }
 
             @Override
+            public OptionalInt experienceLevel() {
+                return available() ? position.experienceLevel() : OptionalInt.empty();
+            }
+
+            @Override
             public boolean blinded() {
                 return available() && position.blinded();
             }
@@ -360,6 +388,11 @@ public final class StandardServices {
             }
 
             @Override
+            public Optional<String> biome() {
+                return available() ? position.biome() : Optional.empty();
+            }
+
+            @Override
             public Optional<Vec3> bobber() {
                 return available() ? position.bobber() : Optional.empty();
             }
@@ -367,6 +400,11 @@ public final class StandardServices {
             @Override
             public boolean sneaking() {
                 return available() && position.sneaking();
+            }
+
+            @Override
+            public boolean onGround() {
+                return available() && position.onGround();
             }
 
             @Override
@@ -440,6 +478,11 @@ public final class StandardServices {
             @Override
             public Subscription quiet(Map<String, Integer> rules) {
                 return sounds == null ? () -> {} : sounds.quiet(rules);
+            }
+
+            @Override
+            public Subscription quiet(Exact rule) {
+                return sounds == null ? () -> {} : sounds.quiet(rule);
             }
 
             @Override
@@ -576,9 +619,24 @@ public final class StandardServices {
         services.register(ShareOffers.class, shareOffers);
         kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> shareOffers.worldChanged());
         kernel.events().subscribe(OWNER, PartyChanged.class, EventPriority.NORMAL, ignored -> shareOffers.refresh());
+        helpOffers = new HelpRegistry(kernel.clientThread(), clock, kernel.scheduler().scopedTo(OWNER),
+                values.publish(HelpOffers.NEXT), line -> alerts.button(line.text(), line.button(), "/sbu do " + line.number()),
+                next -> triggers.fire(Id.of("help.sent"), Map.of("owner", next.owner().value(), "what", next.button())));
+        services.register(HelpOffers.class, helpOffers);
         promptKeys = new PromptRegistry(kernel.clientThread(), errors, clock, values.publish(PromptKeys.READY));
         services.register(PromptKeys.class, promptKeys);
         kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> promptKeys.worldChanged());
+        commandOffers = new CommandOfferRegistry(kernel.clientThread(), errors, clock, values.publish(CommandOffers.KEYS));
+        services.register(CommandOffers.class, commandOffers);
+        kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> commandOffers.worldChanged());
+        // A warp is a new connection, which posts no ServerChanged. Only the moment nothing is known counts:
+        // on arrival the features have started already, and what they offered then is about this server.
+        kernel.events().subscribe(OWNER, GameContextChanged.class, EventPriority.NORMAL, change -> {
+            if (change.current().onHypixel()) return;
+            shareOffers.worldChanged();
+            promptKeys.worldChanged();
+            commandOffers.worldChanged();
+        });
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors, kernel.features()::state,
                 () -> kernel.pause().paused());
         services.register(ModCommands.class, modCommands);
@@ -626,6 +684,9 @@ public final class StandardServices {
         blockOutlines = new BlockOutlineRegistry(kernel.clientThread(), values.publish(BlockOutlines.AVAILABLE));
         dropOutlines = new DropOutlineRegistry(kernel.clientThread());
         dropSizes = new DropSizeRegistry(kernel.clientThread());
+        bodyFades = new BodyFadeRegistry(kernel.clientThread());
+        reeledItems = new ReeledItemRegistry(kernel.clientThread());
+        groundItems = new GroundItemRegistry(kernel.clientThread());
         heldItems = new HeldItemRegistry(kernel.clientThread());
         smoothSwaps = new SmoothSwapRegistry(kernel.clientThread());
         itemFlourish = new ItemFlourishQueue(kernel.clientThread());
@@ -653,6 +714,9 @@ public final class StandardServices {
         services.register(BlockOutlines.class, blockOutlines);
         services.register(DropOutlines.class, dropOutlines);
         services.register(DropSizes.class, dropSizes);
+        services.register(BodyFades.class, bodyFades);
+        services.register(ReeledItems.class, reeledItems);
+        services.register(GroundItems.class, groundItems);
         services.register(HeldItems.class, heldItems);
         services.register(SmoothSwaps.class, smoothSwaps);
         services.register(ItemFlourish.class, itemFlourish);
@@ -660,6 +724,7 @@ public final class StandardServices {
         services.register(CooldownShades.class, cooldownShades);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
+        waypoints.follow(values);
         services.register(Waypoints.class, waypoints);
         paths = new WalkedPathBook(kernel.clientThread(), values, kernel.scheduler()::scopedTo, clock,
                 configDir.resolve("paths"), io, problems);
@@ -685,6 +750,11 @@ public final class StandardServices {
 
     public void setFooting(Footing source) {
         paths.setFooting(source);
+    }
+
+    /** Corrections to the ways that come with the mod, from the data repository. */
+    public void setWayFixes(java.util.List<io.github.maltenn.skyblockultimate.core.data.WayFix> fixes) {
+        paths.setWayFixes(fixes);
     }
 
     public void setVisibleBlocks(VisibleBlocks source) {
@@ -797,7 +867,10 @@ public final class StandardServices {
     public MenuButtonRegistry menuButtons() { return menuButtons; }
     public RadialRegistry radialMenus() { return radialMenus; }
     public ShareRegistry shareOffers() { return shareOffers; }
+
+    public HelpRegistry helpOffers() { return helpOffers; }
     public PromptRegistry promptKeys() { return promptKeys; }
+    public CommandOfferRegistry commandOffers() { return commandOffers; }
 
     public ModCommandRegistry modCommands() { return modCommands; }
 
@@ -904,9 +977,15 @@ public final class StandardServices {
 
     public DropOutlineRegistry dropOutlines() { return dropOutlines; }
 
+    public BodyFadeRegistry bodyFades() { return bodyFades; }
+
+    public ReeledItemRegistry reeledItems() { return reeledItems; }
+
     public DropSizeRegistry dropSizes() {
         return dropSizes;
     }
+
+    public GroundItemRegistry groundItems() { return groundItems; }
 
     public ItemFlourishQueue itemFlourish() {
         return itemFlourish;

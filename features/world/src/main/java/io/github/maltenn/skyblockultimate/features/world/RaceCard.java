@@ -50,12 +50,12 @@ record RaceCard(String name, long millis, int stop, int count, long best, Long d
         }
         if (best > 0 || details) {
             String session = details ? runs + (runs == 1 ? " run" : " runs") : "";
-            String value = best > 0 ? "Best " + (layer == 0 ? exact(best) : time(best)) : "";
-            rows.add(Ui.line(value + (best > 0 && details ? " · " : "") + session));
+            rows.add(best > 0 ? Ui.row("Best", (layer == 0 ? exact(best) : time(best)) + (details ? " · " + session : ""))
+                    : Ui.hint(session));
         }
         if (recording) rows.add(Ui.hint("Recording your way"));
         if (details && count > 0) {
-            rows.add(Ui.line(count + " checkpoints, " + source + (splits > 0 ? " · " + splits + " best splits" : "")));
+            rows.add(Ui.hint(count + " checkpoints, " + source + (splits > 0 ? " · " + splits + (splits == 1 ? " best split" : " best splits") : "")));
         }
         return Ui.card(Ui.header(name, Ui.value(time(millis) + "." + millis / 100 % 10)), rows);
     }

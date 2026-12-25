@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.core;
 
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -16,6 +18,11 @@ public final class ServiceRegistry {
         if (services.putIfAbsent(type, implementation) != null) {
             throw new IllegalStateException("service already registered: " + type.getName());
         }
+    }
+
+    /** Every service, for a test that looks for one held too long. */
+    public Collection<Object> all() {
+        return List.copyOf(services.values());
     }
 
     public <S> S get(Class<S> type) {

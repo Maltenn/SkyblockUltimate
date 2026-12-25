@@ -11,6 +11,7 @@ class SlotLabelPatternsTest {
     void examplesAndNearMisses() {
         var misses = Map.ofEntries(
                 Map.entry(SlotLabelPatterns.KUUDRA_KEY, "Hot Kuudra Key Fragment"),
+                Map.entry(SlotLabelPatterns.ACCESSORY_COUNTER, "Counter: None yet!"),
                 Map.entry(SlotLabelPatterns.DUNGEON_POTION, "Dungeon Potion"),
                 Map.entry(SlotLabelPatterns.RANCHER_SPEED, "Speed: +50"),
                 Map.entry(SlotLabelPatterns.EVOLVING_BONUS, "Current Bonus: +"),
@@ -47,7 +48,11 @@ class SlotLabelPatternsTest {
                 Map.entry(SlotLabelPatterns.BINGO_RANK, "You were the first to"),
                 Map.entry(SlotLabelPatterns.TOOLKIT, "Hunting Toolkit"),
                 Map.entry(SlotLabelPatterns.BREW_IDLE, "Orange Dye"),
-                Map.entry(SlotLabelPatterns.BREW_TIME, "Brewing Time: 20s"));
+                Map.entry(SlotLabelPatterns.BREW_TIME, "Brewing Time: 20s"),
+                Map.entry(SlotLabelPatterns.TAB_MENU, "Widgets"),
+                Map.entry(SlotLabelPatterns.TAB_PAGE, "Widget Settings"),
+                Map.entry(SlotLabelPatterns.TAB_STATE, "Currently: "),
+                Map.entry(SlotLabelPatterns.TAB_CLICK, "Click to edit!"));
         for (var pattern : SlotLabelPatterns.ALL) {
             assertTrue(pattern.examples().size() >= 2);
             for (String example : pattern.examples()) {

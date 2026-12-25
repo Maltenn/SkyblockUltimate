@@ -4,12 +4,14 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.link.Links;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.Instant;
 import java.time.InstantSource;
@@ -24,6 +26,9 @@ public final class Accessories implements Feature {
     public static final Setting<Long> BUDGET = Setting.wholeNumber("items.accessories.budget", 0, 0, 100_000_000_000L).main();
     public static final Setting<Boolean> RECOMB = Setting.toggle("items.accessories.include_recomb", true);
     public static final Setting<Long> ALERT = Setting.wholeNumber("items.accessories.alert_per_mp", 0, 0, Long.MAX_VALUE);
+    /** The kinds the card lists: every step, only new accessories, or only better versions of owned ones. */
+    public static final Setting<String> SHOW = Setting.choice("items.accessories.show", "all", "all", "new", "upgrades");
+    public static final Setting<String> CLICK = Setting.choice("items.accessories.click", "market", "market", "wiki");
     private static final ValueKey<Long> MP = ValueKey.of("accessory.magical_power", Long.class);
 
     private ValuePublisher<Long> missing;
@@ -37,6 +42,11 @@ public final class Accessories implements Feature {
     private ValuePublisher<Double> bestCoinsPerMp;
     private ValuePublisher<Long> planMp;
     private ValuePublisher<Double> planCost;
+    private ValuePublisher<Long> unenriched;
+    private Links links;
+    private final Map<Element, Object> parts = new IdentityHashMap<>();
+    private Element strip = Element.EMPTY;
+    private int start;
     private Values values;
     private Settings settings;
     private Prices prices;
@@ -85,6 +95,8 @@ public final class Accessories implements Feature {
         bestCoinsPerMp = ctx.own(values.publish(ValueKey.of("accessory.best_coins_per_mp", Double.class)));
         planMp = ctx.own(values.publish(ValueKey.of("accessory.plan_mp", Long.class)));
         planCost = ctx.own(values.publish(ValueKey.of("accessory.plan_cost", Double.class)));
+        unenriched = ctx.own(values.publish(ValueKey.of("accessory.not_enriched", Long.class)));
+        links = ctx.service(Links.class);
         owner = ctx.featureId();
         panels = ctx.service(MenuPanels.class);
         ctx.own((Subscription) this::removeHover);
@@ -109,9 +121,14 @@ public final class Accessories implements Feature {
         for (Setting<?> setting : List.of(PANEL, MARKS, ROWS, BUDGET)) {
             ctx.own(settings.onChange(setting, v -> display()));
         }
+        ctx.own(settings.onChange(SHOW, v -> {
+            start = 0;
+            display();
+            panels.refresh();
+        }));
         ctx.own(settings.onChange(RECOMB, v -> compute(false)));
+        ctx.own(panels.add(ctx.featureId(), this::panel, this::part));
         ctx.own(values.observe(BazaarTax.PERCENT, v -> compute(false)));
-        ctx.own(panels.add(ctx.featureId(), this::panel));
         ctx.own(ctx.service(SlotOverlays.class).addMenuSlots(ctx.featureId(), (slot, menu) ->
                 current(menu) ? Optional.ofNullable(marks.get(slot.slot())) : Optional.empty()));
         var state = ctx.service(SkyblockState.class);
@@ -165,6 +182,47 @@ public final class Accessories implements Feature {
         compute(false);
     }
 
+    private Optional<PanelPart> part(Element element) {
+        if (advice == null) return Optional.empty();
+        if (element == strip && strip != Element.EMPTY) return Optional.of(PanelPart.local(() -> settings.set(SHOW,
+                switch (settings.get(SHOW)) {
+                    case "all" -> "new";
+                    case "new" -> "upgrades";
+                    default -> "all";
+                })));
+        return Optional.ofNullable(switch (parts.get(element)) {
+            case AccessoryAdvice.Candidate c -> part(c);
+            case AccessoryCards.Part.MORE -> PanelPart.local(() -> {
+                start += settings.get(ROWS).intValue();
+                display();
+                panels.refresh();
+            });
+            case AccessoryCards.Part.PLAIN -> PanelPart.card(shift -> AccessoryCards.plain(advice)).at(
+                    advice.plain.keySet().stream().filter(p -> p.page() == currentPage).map(p -> p.slot()).toList());
+            case null, default -> null;
+        });
+    }
+
+    /** One click searches the market once, or asks to open the wiki page. The item lights up in the bag. */
+    private PanelPart part(AccessoryAdvice.Candidate c) {
+        String name = advice.wanted(c);
+        var choices = advice.details.getOrDefault(c.position(), List.of(c)).stream()
+                .filter(o -> (o.kind() == AccessoryAdvice.Kind.RECOMB) == (c.kind() == AccessoryAdvice.Kind.RECOMB)).toList();
+        var shown = choices.isEmpty() ? List.of(c) : choices;
+        var card = Optional.<PanelPart.Card>of(shift -> AccessoryCards.hover(shown, values.get(MP)));
+        List<Integer> slots = c.position().page() == currentPage ? List.of(c.position().slot()) : List.of();
+        if (advice.npc || settings.get(CLICK).equals("wiki") || !name.matches("[\\w' -]{2,60}")) {
+            return new PanelPart(Optional.empty(), Optional.empty(), Optional.of(() -> links.confirm(WikiUrls.build(
+                    settings.get(ItemWiki.DESTINATION), settings.get(ItemWiki.CUSTOM_PAGE), settings.get(ItemWiki.CUSTOM_SEARCH),
+                    new WikiTitles.WikiTarget(name, name)).page())), card, slots);
+        }
+        String id = c.kind() == AccessoryAdvice.Kind.RECOMB ? AccessoryAdvice.RECOMBOBULATOR : c.target();
+        boolean bazaar = prices.bazaarBuy(id).isPresent();
+        return new PanelPart(Optional.empty(), Optional.of(new MenuButtons.MenuButton("accessory_search",
+                bazaar ? "Bazaar" : "Search auctions", "minecraft:paper", (bazaar ? "bz " : "ahs ") + name,
+                MenuButtons.State.NORMAL, false)), Optional.empty(), card, slots);
+    }
+
     private Element panel(MenuContents contents) {
         if (contents.menu().filter(Accessories::bag).isEmpty()) {
             last = null;
@@ -205,13 +263,14 @@ public final class Accessories implements Feature {
         if (advice == null) {
             removeHover();
             for (var value : List.of(missing, upgradable, duplicates, freeSlots, pagesUnread, best, bestMp,
-                    bestCost, bestCoinsPerMp, planMp, planCost)) value.clear();
+                    bestCost, bestCoinsPerMp, planMp, planCost, unenriched)) value.clear();
             baseline = false;
             return;
         }
         if (book.complete()) missing.set((long) advice.missing); else missing.clear();
         upgradable.set((long) advice.upgradable);
         if (advice.duplicates.isEmpty()) duplicates.clear(); else duplicates.set((long) advice.duplicates.size());
+        if (advice.plain.isEmpty()) unenriched.clear(); else unenriched.set((long) advice.plain.size());
         if (book.slots.isPresent()) freeSlots.set((long) book.slots.get().free()); else freeSlots.clear();
         if (book.complete()) pagesUnread.clear(); else pagesUnread.set((long) book.count - book.pages.size());
         var top = advice.ranked.isEmpty() ? null : advice.ranked.getFirst();
@@ -263,9 +322,16 @@ public final class Accessories implements Feature {
             planMp.clear();
             planCost.clear();
         }
-        card = settings.get(PANEL) ? AccessoryCards.panel(advice, book, plan, settings.get(ROWS).intValue(), budget == 0)
-                : Element.EMPTY;
-        marks = AccessoryCards.marks(advice, currentPage, settings.get(MARKS).intValue());
+        // With one kind only there is nothing to switch, and a choice made earlier would show an empty card.
+        boolean mixed = advice.mixed();
+        var filter = mixed ? AccessoryAdvice.Filter.valueOf(settings.get(SHOW).toUpperCase(Locale.ROOT))
+                : AccessoryAdvice.Filter.ALL;
+        if (start >= advice.ranked(filter).size()) start = 0;
+        strip = mixed ? Ui.choices(List.of("All", "New", "Upgrades"), filter.ordinal()) : Element.EMPTY;
+        parts.clear();
+        card = settings.get(PANEL) ? AccessoryCards.panel(advice, book, plan, settings.get(ROWS).intValue(), budget == 0,
+                new AccessoryCards.Listing(filter, start, strip, parts)) : Element.EMPTY;
+        marks = AccessoryCards.marks(advice, currentPage, settings.get(MARKS).intValue(), filter);
         refreshHover();
     }
 }

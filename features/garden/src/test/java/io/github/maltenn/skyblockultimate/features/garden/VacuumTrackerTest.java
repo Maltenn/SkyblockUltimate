@@ -101,7 +101,7 @@ class VacuumTrackerTest {
         held.clear();
         game.kernel().events().post(new InventorySnapshot(Map.of()));
         assertTrue(card().toString().contains("Vacuum not in inventory"));
-        assertEquals(List.of("Vacuum ready · +200 Farming Fortune"), lines);
+        assertEquals(List.of("Vacuum ready · +200 Fortune"), lines);
         assertEquals(List.of(Map.of("pests", 444L, "fortune", 200L)), ready);
         assertEquals(List.of("title 4 pests!", "sound BELL"), game.alerts());
 
@@ -160,5 +160,15 @@ class VacuumTrackerTest {
         assertTrue(ended.isEmpty());
         tab(1, "INACTIVE");
         assertEquals(List.of(Map.of("pests", -1L)), ended);
+    }
+
+    @Test
+    void theBonusRunningOutIsOneLineWhenPestsWait() {
+        tab(1, "+200 8s");
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(VacuumReadTest.bag("a", 12));
+        tab(1, "INACTIVE");
+        tab(1, "INACTIVE");
+        assertEquals(List.of("Phillip's bonus is over · 12 pests to hand in"), lines);
     }
 }

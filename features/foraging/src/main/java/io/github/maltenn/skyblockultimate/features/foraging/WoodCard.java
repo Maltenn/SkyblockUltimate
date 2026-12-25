@@ -52,10 +52,9 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
                 .filter(item -> "AXE".equals(item.type())).isEmpty()) return Element.EMPTY;
 
         boolean reached = view.goal > 0 && view.current >= view.goal;
-        Tone tone = reached ? Tone.SUCCESS : paused ? Tone.NEUTRAL : Tone.ACCENT;
+        Tone tone = reached ? Tone.SUCCESS : Tone.NEUTRAL;
         long rate = reader.get(WoodRate.LOGS_PER_HOUR_LIVE).orElseGet(() -> reader.get(WoodRate.LOGS_PER_HOUR).orElse(0L));
         var lines = new ArrayList<Element>();
-        if (paused) lines.add(Ui.chip("Paused", Tone.NEUTRAL));
         record Row(Woods.Wood wood, long count) {}
         Woods.ALL.stream().map(w -> new Row(w, reader.get(WoodRate.KEYS.get(w.type()).session()).orElse(0L)))
                 .filter(row -> row.count > 0).sorted(Comparator.comparingLong(Row::count).reversed())
@@ -65,7 +64,7 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
                     lines.add(Ui.itemRow(row.wood.icon(), row.wood.name(), number(row.count) + " logs" + Ui.perHour(hourly, number(hourly))));
                 });
         if (view.coins) reader.get(WoodRate.WOOD_COINS_PER_HOUR)
-                .ifPresent(n -> lines.add(Ui.row("Income", number(n) + (view.partial ? "+" : "") + " coins/h", Tone.SUCCESS)));
+                .ifPresent(n -> lines.add(Ui.row("Profit/h", number(n) + (view.partial ? "+" : ""))));
         if (reader.get(HudWidget.EXPANDED).orElse(false)) {
             if (reader.get(FrogMask.SHOW_ROW).orElse(false)) {
                 String region = reader.get(FrogMask.REGION).orElse("");
@@ -73,23 +72,35 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, bool
                 if (!region.isEmpty() && seconds > 0) {
                     String time = seconds >= 60 ? seconds / 60 + "m"
                             : SkyblockCalendar.countdown(java.time.Duration.ofSeconds(seconds));
-                    lines.add(Ui.value("Frog Mask · " + region + " · " + time + " left",
+                    lines.add(Ui.row("Frog Mask", region + " · " + time + " left",
                             reader.get(FrogMask.ACTIVE).orElse(false) ? Tone.SUCCESS : Tone.NEUTRAL));
                 }
             }
             if (view.coins) {
-                reader.get(TreeGifts.COINS).ifPresent(n -> lines.add(Ui.row("Tree gifts", number(n) + " coins/h", Tone.SUCCESS)));
+                reader.get(TreeGifts.COINS).ifPresent(n -> lines.add(Ui.row("Tree gifts/h", number(n))));
                 reader.get(TreeGifts.UNPRICED).ifPresent(names -> lines.add(Ui.hint("No price: " + names)));
             }
+            reader.get(TreeGifts.WHISPERS_HOUR).ifPresent(hourly -> {
+                lines.add(Ui.row("Whispers/h", number(hourly)));
+                String next = reader.get(Hotf.CHEAPEST).orElse("");
+                long missing = reader.get(Hotf.CHEAPEST_COST).orElse(0L) - reader.get(Hotf.WHISPERS).orElse(Long.MAX_VALUE);
+                if (!next.isEmpty() && missing > 0) lines.add(Ui.hint(next + " in ~" + minutes(missing * 60.0 / hourly)));
+            });
             reader.get(TreeGifts.SHARES).ifPresent(rows -> rows.lines().forEach(row -> lines.add(Ui.hint(row))));
         }
-        if (view.xp) reader.get(WoodRate.XP_PER_HOUR).ifPresent(n -> lines.add(Ui.row("Foraging XP", number(n) + "/h")));
+        if (view.xp) reader.get(WoodRate.XP_PER_HOUR).ifPresent(n -> lines.add(Ui.row("Foraging XP/h", number(n))));
         if (view.goal > 0) {
-            lines.add(Ui.meter(Math.min(1f, (float) view.current / view.goal), tone));
+            lines.add(Ui.meter(Math.min(1f, (float) view.current / view.goal), reached ? tone : Tone.ACCENT));
             String eta = reader.get(WoodRate.WOOD_GOAL_SECONDS)
                     .map(s -> "About " + (s < 60 ? s + "s" : (s + 59) / 60 + "m") + " to ").orElse("");
             lines.add(Ui.hint((reached ? "Reached " : eta) + number(view.goal) + " " + name(view.target)));
         }
-        return Ui.card(rate > 0 ? Ui.header("Wood", Ui.value(number(rate) + " logs/h", tone)) : Ui.header("Wood"), lines);
+        if (rate == 0) return Ui.card(paused ? Ui.header("Wood", Ui.chip("Paused", Tone.NEUTRAL)) : Ui.header("Wood"), lines);
+        return Ui.card(Ui.header("Wood", Ui.value(number(rate) + " logs/h" + (paused ? " · paused" : ""), tone)), lines);
+    }
+
+    private static String minutes(double minutes) {
+        long all = (long) Math.ceil(minutes);
+        return all < 60 ? all + "m" : all / 60 + "h " + all % 60 + "m";
     }
 }

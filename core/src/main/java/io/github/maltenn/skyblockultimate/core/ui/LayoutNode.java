@@ -10,6 +10,8 @@ import java.util.List;
 public record LayoutNode(Element element, float width, float height, List<LayoutNode> children,
                          float[] childX, float[] childY) {
     static final float[] NONE = new float[0];
+    /** For one child at the top left. Shared: nobody writes into a node's arrays. */
+    static final float[] ORIGIN = {0};
 
     static LayoutNode leaf(Element element, float width, float height) {
         return new LayoutNode(element, width, height, List.of(), NONE, NONE);

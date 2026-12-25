@@ -6,7 +6,8 @@ import java.util.*;
 import java.util.function.Function;
 import static io.github.maltenn.skyblockultimate.features.items.NpcShopPatterns.*;
 
-record ShopTrade(SkyblockItem item, List<Cost> costs, boolean readable) {
+/** @param blocked the lore says the player cannot pay. Upgrade menus say so too, so only a priced item is a trade then */
+record ShopTrade(SkyblockItem item, List<Cost> costs, boolean readable, boolean blocked) {
     sealed interface Cost {}
     record Coins(double coins) implements Cost {}
     record Material(String name, Optional<String> key, long amount) implements Cost {}
@@ -19,18 +20,21 @@ record ShopTrade(SkyblockItem item, List<Cost> costs, boolean readable) {
         var lore = item.lore();
         int start = -1;
         boolean click = false;
+        boolean blocked = false;
         for (int i = 0; i < lore.size(); i++) {
             String line = lore.get(i).strip();
             if (ItemMatches.matches(EssencePatterns.LABEL, line, "Cost")) start = i + 1;
             if (ItemMatches.matches(CLICK, line, "Click")) click = true;
+            if (ItemMatches.matches(SHORT, line, "You can't")) blocked = true;
         }
-        if (!click || start < 0) return Optional.empty();
+        if (!click && !blocked || start < 0) return Optional.empty();
 
         var costs = new ArrayList<Cost>();
         boolean readable = true;
         for (int i = start; i < lore.size(); i++) {
             String line = lore.get(i).strip();
-            if (line.isEmpty() || ItemMatches.matches(CLICK, line, "Click")) break;
+            if (line.isEmpty() || ItemMatches.matches(CLICK, line, "Click")
+                    || ItemMatches.matches(SHORT, line, "You can't")) break;
             if (ItemPatterns.BITS_COST.compiled().matcher(line).matches()) return Optional.empty();
             try {
                 Cost cost = costLine(line, idForName);
@@ -40,7 +44,7 @@ record ShopTrade(SkyblockItem item, List<Cost> costs, boolean readable) {
                 readable = false;
             }
         }
-        return costs.isEmpty() && readable ? Optional.empty() : Optional.of(new ShopTrade(item, costs, readable));
+        return costs.isEmpty() && readable ? Optional.empty() : Optional.of(new ShopTrade(item, costs, readable, blocked));
     }
 
     private static Cost costLine(String line, Function<String, Optional<String>> idForName) {

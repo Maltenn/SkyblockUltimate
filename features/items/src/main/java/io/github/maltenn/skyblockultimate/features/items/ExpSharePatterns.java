@@ -14,6 +14,9 @@ final class ExpSharePatterns {
     static final TextPattern EMPTY = literal("empty", "No pet in slot");
     /** Source: SkyHanni MayorData.kt; OBSERVED */
     static final TextPattern PERK = literal("perk", "Sharing is Caring");
+    // OBSERVED: SkyHanni MayorData.kt (Pet XP Buff) and ElectionReadings (Frenzied Growth, its name since patch 0.28).
+    static final TextPattern BUFF = TextPattern.of("menu.exp_share.buff", "Pet XP Buff|Frenzied Growth",
+            "Pet XP Buff", "Frenzied Growth");
     /**
      * A favourite carries a star in front. Source: the names in our Pets menu recordings; VERIFIED there.
      * No recording or reference shows a favourite inside the Exp Sharing menu.

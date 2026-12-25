@@ -36,34 +36,39 @@ final class KeyCard {
     }
 
     private static String estimate(KeyBook.Plan p) {
-        if (p.material().approximate() || p.stars().approximate() || p.sacksUnknown()) return "~";
+        if (p.material().approximate() || p.stars().approximate()) return "~";
         return "";
     }
 
     private static Element rest(KeyBook.Plan p) {
-        return Ui.row("Buy the rest", estimate(p) + compact(p.buyCost()) + " coins");
+        return Ui.row("Buy rest", (sacksUnknown(p) ? "up to " : estimate(p)) + compact(p.buyCost()) + " coins");
+    }
+
+    /** Whether the sacks could still hold what is missing. */
+    private static boolean sacksUnknown(KeyBook.Plan p) {
+        return p.missingMaterial() > 0 && p.material().sacksUnknown() || p.missingStars() > 0 && p.stars().sacksUnknown();
     }
 
     static Element hud(KeyBook.Plan p, boolean hollow, boolean cost) {
         var rows = new ArrayList<Element>();
         var header = Ui.header("Keys", Ui.value(p.tier().label + " ×" + p.held(),
-                hollow && p.held() == 0 ? Tone.WARNING : Tone.ACCENT));
+                hollow && p.held() == 0 ? Tone.WARNING : Tone.NEUTRAL));
         if (p.affordable() > 0 && p.eligible()) {
-            rows.add(Ui.row("Can buy", estimate(p) + p.affordable() + (p.affordable() == 1 ? " key" : " keys"), Tone.SUCCESS));
+            rows.add(Ui.row("Can buy", estimate(p) + p.affordable(), Tone.SUCCESS));
         } else {
-            if (p.missingCoins() == null) rows.add(Ui.row("Coins", "purse not seen yet", Tone.WARNING));
-            else if (p.missingCoins() > 0) rows.add(Ui.row("Coins", compact(p.missingCoins()) + " missing", Tone.WARNING));
+            if (p.missingCoins() != null && p.missingCoins() > 0)
+                rows.add(Ui.row("Coins short", compact(p.missingCoins()), Tone.WARNING));
             if (p.faction() != null && p.missingMaterial() > 0)
-                rows.add(Ui.row(material(p), p.material().mark() + "/" + p.offer().material(), Tone.WARNING));
+                rows.add(Ui.row(material(p), p.material().mark() + "/" + p.offer().material()));
             if (p.missingStars() > 0)
-                rows.add(Ui.row("Nether Stars", p.stars().mark() + "/" + p.offer().stars(), Tone.WARNING));
+                rows.add(Ui.row("Stars", p.stars().mark() + "/" + p.offer().stars()));
             if (cost && p.buyCost() != null && p.buyCost() > 0) rows.add(rest(p));
         }
         if (p.repShort() != null && p.repShort() > 0) rows.add(Ui.row("Reputation", rep(p), Tone.WARNING));
-        if (p.faction() == null) rows.add(Ui.row("Faction", "open your Emissary"));
+        if (p.faction() == null) rows.add(Ui.row("Faction", "Open your Emissary"));
         else if (!p.offer().materialsRead()) rows.add(Ui.hint("Open your Emissary for your prices"));
         else if (p.repShort() == null) rows.add(Ui.hint("Turn on Reputation in /widget"));
-        if (p.sacksUnknown()) rows.add(Ui.hint("Open your sacks once to count them"));
+        if (sacksUnknown(p)) rows.add(Ui.hint("Open your sacks once to count them"));
         return Ui.card(header, rows);
     }
 
@@ -71,21 +76,21 @@ final class KeyCard {
         var rows = new ArrayList<Element>();
         for (var p : plans) {
             String status;
-            if (p.repShort() != null && p.repShort() > 0) status = "reputation " + rep(p);
-            else if (p.missingMaterial() > 0) status = "needs " + estimate(p) + p.missingMaterial() + " " + material(p);
-            else if (p.missingStars() > 0) status = "needs " + estimate(p) + p.missingStars()
-                    + (p.missingStars() == 1 ? " Nether Star" : " Nether Stars");
-            else if (p.missingCoins() == null) status = "purse not seen yet";
-            else if (p.missingCoins() > 0) status = "needs " + compact(p.missingCoins()) + " coins";
-            else if (!p.eligible()) status = "reputation not seen yet";
-            else status = "can buy " + estimate(p) + p.affordable();
-            Tone tone = p.tier().number == best ? Tone.SUCCESS
-                    : p.affordable() > 0 && p.eligible() ? Tone.NEUTRAL : Tone.WARNING;
-            rows.add(Ui.row(p.tier().label, p.held() + " held · " + status, tone));
+            if (p.repShort() != null && p.repShort() > 0) status = "Reputation " + rep(p);
+            else if (p.missingMaterial() > 0) status = "Needs " + estimate(p)
+                    + SlayerTracker.grouped(p.missingMaterial()) + " " + material(p);
+            else if (p.missingStars() > 0) status = "Needs " + estimate(p) + p.missingStars()
+                    + (p.missingStars() == 1 ? " star" : " stars");
+            else if (p.missingCoins() == null) status = "Purse not seen yet";
+            else if (p.missingCoins() > 0) status = "Needs " + compact(p.missingCoins()) + " coins";
+            else if (!p.eligible()) status = "Reputation not seen yet";
+            else status = "Can buy " + estimate(p) + p.affordable();
+            Tone tone = p.tier().number == best ? Tone.SUCCESS : Tone.NEUTRAL;
+            rows.add(Ui.row(p.tier().label, status + (p.held() > 0 ? " · " + p.held() + " held" : ""), tone));
         }
         if (cost && target.buyCost() != null && target.buyCost() > 0) rows.add(rest(target));
-        if (plans.stream().anyMatch(p -> !p.offer().materialsRead())) rows.add(Ui.hint("Usual prices · open your Emissary for yours"));
-        if (plans.stream().anyMatch(KeyBook.Plan::sacksUnknown)) rows.add(Ui.hint("Open your sacks once to count them"));
+        if (plans.stream().anyMatch(KeyCard::sacksUnknown)) rows.add(Ui.hint("Open your sacks once to count them"));
+        if (plans.stream().noneMatch(p -> p.offer().materialsRead())) rows.add(Ui.hint("Usual prices until you open your Emissary"));
         return Ui.card(Ui.header("Kuudra keys"), rows);
     }
 

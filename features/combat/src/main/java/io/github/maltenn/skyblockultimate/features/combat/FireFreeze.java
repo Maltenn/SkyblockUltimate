@@ -30,14 +30,18 @@ import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RegisterFeature(id = "combat.fire_freeze")
@@ -46,8 +50,10 @@ public final class FireFreeze implements Feature {
     private static final String PREFIX = "combat.fire_freeze.";
     private static final int CHARGE_COLOR = 0xFF64B9FF;
     private static final int FROZEN_COLOR = 0xFF83F5EF;
+    private static final int OTHER_COLOR = 0xB37FB2D9;
     public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "auto", "auto", "always", "off");
     public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
+    public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
     public static final Setting<Boolean> HUB_LABELS = Setting.toggle(PREFIX + "hub_labels", false).more().onlyIf(LABELS);
     public static final Setting<Double> DELAY_SECONDS = Setting.number(PREFIX + "delay_seconds", 5, 1, 10);
@@ -78,6 +84,8 @@ public final class FireFreeze implements Feature {
 
     private final FreezeCircle circle = new FreezeCircle();
     private final ProfessorCue cue = new ProfessorCue();
+    private final FreezeSounds others = new FreezeSounds();
+    private final Map<Vec3, List<Shape>> otherRings = new HashMap<>();
     private FeatureContext context;
     private Values values;
     private Settings settings;
@@ -85,13 +93,15 @@ public final class FireFreeze implements Feature {
     private Triggers triggers;
     private Alerts alerts;
     private Mobs mobs;
+    private Sounds sounds;
     private WorldShapes.Handle shapes;
     private List<Shape> drawn = List.of(), ring = List.of();
-    private Subscription need, ticking, wake;
+    private Subscription need, ticking, wake, listening;
     private ValuePublisher<Card> card;
     private ValuePublisher<String> phase;
     private ValuePublisher<Boolean> confirmed;
     private ValuePublisher<Long> lands, inside, frozen, shortest, ready, casts, professor;
+    private Set<String> immune = Set.of();
     private long castCount, castAt, trackedUntil, missedUntil;
     private boolean hasCast;
 
@@ -125,6 +135,9 @@ public final class FireFreeze implements Feature {
                 tick();
             }
         }));
+        sounds = context.service(Sounds.class);
+        context.own((Subscription) () -> listen(false));
+        context.on(SoundHeard.class, this::heard);
         context.own(values.observe(SkyblockValues.ISLAND, value -> reset()));
         context.own(values.observe(SkyblockValues.SERVER, value -> reset()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, value -> reset()));
@@ -132,7 +145,7 @@ public final class FireFreeze implements Feature {
             if (settings.get(SHOW).equals("always")) refresh();
         }));
         context.own(values.observe(AbilityCooldowns.COOLDOWNS, value -> readCooldown()));
-        for (var setting : List.of(SHOW, RING, LABELS, HUB_LABELS, DELAY_SECONDS, FREEZE_SECONDS, RADIUS,
+        for (var setting : List.of(SHOW, RING, OTHERS, LABELS, HUB_LABELS, DELAY_SECONDS, FREEZE_SECONDS, RADIUS,
                 HEIGHT, COOLDOWN_SECONDS, AGAIN_SECONDS, IMMUNE, PROFESSOR, PROFESSOR_SECONDS)) {
             context.own(settings.onChange(setting, value -> configure()));
         }
@@ -140,13 +153,15 @@ public final class FireFreeze implements Feature {
                 .name("hud.combat.fire_freeze").placement(Placement.below(Id.of("combat.ragnarock"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(FireFreeze::content)
-                .preview(CARD, new Card("Frozen", Tone.SUCCESS, .74f, 0, 0, 3, 74, "2s", -1)).build()));
+                .preview(CARD, new Card("7.4s left", Tone.NEUTRAL, .74f, 0, 0, 3, 74, "2s", -1)).build()));
         readCooldown();
         configure();
     }
 
     private void reset() {
         circle.clear();
+        others.clear();
+        otherRings.clear();
         cue.clear();
         hasCast = false;
         castCount = castAt = trackedUntil = missedUntil = 0;
@@ -160,10 +175,51 @@ public final class FireFreeze implements Feature {
     private long delay() { return Math.round(settings.get(DELAY_SECONDS) * 1000); }
     private long duration() { return Math.round(settings.get(FREEZE_SECONDS) * 1000); }
 
+    private void setup(FreezeCircle each) {
+        each.configure(delay(), duration(), settings.get(RADIUS), settings.get(HEIGHT), settings.get(AGAIN_SECONDS) * 1000);
+        each.immune(immune);
+    }
+
+    private void listen(boolean on) {
+        if (on == (listening != null)) return;
+        if (on) listening = sounds.watch(FreezeSounds.IDS);
+        else {
+            listening.close();
+            listening = null;
+        }
+    }
+
+    private void heard(SoundHeard sound) {
+        boolean charge = FreezeSounds.charge(sound);
+        if (sound.relative() || !charge && !FreezeSounds.landing(sound)) return;
+        if (circle.pending() && CrateSpot.distance(circle.centre(), sound.position()) <= FreezeSounds.OWN) {
+            // The first sound right after the click, then the falling ones, then the anvil.
+            if (circle.heard()) {
+                castCount++;
+                triggers.fire(Id.of("combat.fire_freeze_cast"), Map.of("confirmed", true, "island", island()));
+            }
+            circle.impactAt(sound.atMillis() + (charge ? FreezeSounds.left(sound.pitch()) : 0));
+            tick();
+            return;
+        }
+        if (!settings.get(OTHERS)) return;
+        if (charge) others.charge(sound, delay(), this::setup);
+        else if (!others.land(sound)) return;
+        if (need == null) need = context.own(mobs.need());
+        tick();
+    }
+
+    private boolean busy() { return circle.busy() || others.busy(); }
+
     private void configure() {
-        circle.configure(delay(), duration(), settings.get(RADIUS), settings.get(HEIGHT), settings.get(AGAIN_SECONDS) * 1000);
-        circle.immune(Arrays.stream(settings.get(IMMUNE).toLowerCase(Locale.ROOT).split(","))
-                .map(String::strip).filter(s -> !s.isEmpty()).collect(Collectors.toSet()));
+        immune = Arrays.stream(settings.get(IMMUNE).toLowerCase(Locale.ROOT).split(","))
+                .map(String::strip).filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+        setup(circle);
+        others.setup(this::setup);
+        otherRings.clear();
+        if (!settings.get(OTHERS)) others.clear();
+        // Our own circle also takes its impact from the sounds, so they are wanted for either reason.
+        listen(true);
         if (!settings.get(PROFESSOR)) cue.clear();
         else cue.adjust(clock.millis(), professorDelay());
         ring = List.of();
@@ -229,9 +285,11 @@ public final class FireFreeze implements Feature {
     private void tick() {
         long now = clock.millis();
         List<Mob> nearby = List.of();
-        if (circle.busy()) {
+        if (busy()) {
             nearby = mobs.nearby();
-            circle.observe(nearby.stream().map(m -> new FreezeCircle.Candidate(m.id(), m.name(), m.position())).toList(), now);
+            var candidates = nearby.stream().map(m -> new FreezeCircle.Candidate(m.id(), m.name(), m.position())).toList();
+            if (circle.busy()) circle.observe(candidates, now);
+            others.observe(candidates, now);
         }
         var landing = circle.landed();
         landing.ifPresent(hit -> missedUntil = hit.caught() == 0 ? hit.atMillis() + 2000 : 0);
@@ -261,11 +319,11 @@ public final class FireFreeze implements Feature {
     }
 
     private void schedule(long now, long remaining) {
-        if (!circle.busy() && need != null) {
+        if (!busy() && need != null) {
             need.close();
             need = null;
         }
-        if (circle.busy() || cue.active(now)) {
+        if (busy() || cue.active(now)) {
             if (wake != null) wake.close();
             wake = null;
             if (ticking == null) ticking = context.scheduler().every(2, this::tick);
@@ -325,18 +383,18 @@ public final class FireFreeze implements Feature {
         float meter = 0;
         if (circle.pending()) {
             status = circle.confirmed() ? "Charging" : "Maybe charging";
-            tone = Tone.WARNING;
+            tone = Tone.NEUTRAL;
             meter = 1 - (float) impact / delay();
         } else if (missed) {
             status = "Missed";
             tone = Tone.DANGER;
         } else if (count > 0) {
-            status = "Frozen";
-            tone = left <= settings.get(AGAIN_SECONDS) * 1000 ? Tone.DANGER : Tone.SUCCESS;
+            status = time(tenths(left)) + " left";
+            tone = left <= settings.get(AGAIN_SECONDS) * 1000 ? Tone.WARNING : Tone.NEUTRAL;
             meter = (float) left / duration();
         } else if (cueTime >= 0) {
             status = cueTime == 0 ? "Cast now" : "Cast in";
-            tone = cueTime == 0 ? Tone.SUCCESS : Tone.WARNING;
+            tone = cueTime == 0 ? Tone.SUCCESS : Tone.NEUTRAL;
         } else {
             status = seconds > 0 ? "Cooldown" : "Ready";
             tone = Tone.NEUTRAL;
@@ -347,19 +405,27 @@ public final class FireFreeze implements Feature {
 
     private void redraw(List<Mob> nearby, long now) {
         if (!circle.pending()) ring = List.of();
-        else if (settings.get(RING) && ring.isEmpty()) ring = makeRing(circle.centre(), settings.get(RADIUS));
-        if (!circle.busy() || !settings.get(LABELS) || (island().equals("hub") && !settings.get(HUB_LABELS))) {
-            draw(ring);
+        else if (settings.get(RING) && ring.isEmpty()) ring = makeRing(circle.centre(), settings.get(RADIUS), CHARGE_COLOR);
+        var next = new ArrayList<>(ring);
+        for (var other : others.charging()) {
+            if (settings.get(RING)) next.addAll(otherRings.computeIfAbsent(other.centre,
+                    at -> makeRing(at, settings.get(RADIUS), OTHER_COLOR)));
+            next.add(new Shape.Label(other.centre.add(0, 1.2, 0), "Freeze " + time(tenths(other.circle.impactIn(now))),
+                    OTHER_COLOR | 0xFF000000, false, false));
+        }
+        if (!others.busy()) otherRings.clear();
+        if (!busy() || !settings.get(LABELS) || (island().equals("hub") && !settings.get(HUB_LABELS))) {
+            draw(next);
             return;
         }
-        var next = new ArrayList<>(ring);
         var targets = circle.insideNow();
         for (var mob : nearby) {
-            long left = circle.frozenLeft(mob.id(), now);
-            if (left == 0 && !targets.contains(mob.id())) continue;
+            long left = Math.max(circle.frozenLeft(mob.id(), now), others.frozenLeft(mob.id(), now));
+            long impact = targets.contains(mob.id()) ? circle.impactIn(now) : others.inside(mob.id(), now).orElse(-1);
+            if (left == 0 && impact < 0) continue;
             Vec3 pos = mob.position();
             double y = mob.box().map(box -> box.max().y() + .5).orElse(pos.y() + 2.3);
-            String text = left > 0 ? "Frozen " + time(tenths(left)) : "Freeze in " + time(tenths(circle.impactIn(now)));
+            String text = left > 0 ? "Frozen " + time(tenths(left)) : "Freeze in " + time(tenths(impact));
             next.add(new Shape.Label(new Vec3(pos.x(), y, pos.z()), text,
                     left > 0 ? FROZEN_COLOR : CHARGE_COLOR, false, false));
         }
@@ -372,13 +438,13 @@ public final class FireFreeze implements Feature {
         shapes.set(drawn);
     }
 
-    private static List<Shape> makeRing(Vec3 centre, double radius) {
+    private static List<Shape> makeRing(Vec3 centre, double radius, int color) {
         var lines = new ArrayList<Shape>(32);
         Vec3 previous = centre.add(radius, .1, 0);
         for (int i = 1; i <= 32; i++) {
             double angle = Math.TAU * (i % 32) / 32;
             Vec3 point = centre.add(radius * Math.cos(angle), .1, radius * Math.sin(angle));
-            lines.add(new Shape.Line(previous, point, CHARGE_COLOR, false));
+            lines.add(new Shape.Line(previous, point, color, false));
             previous = point;
         }
         return List.copyOf(lines);
@@ -396,17 +462,17 @@ public final class FireFreeze implements Feature {
         Element render() {
             var rows = new ArrayList<Element>();
             if (impact > 0) {
-                rows.add(Ui.meter(meter, Tone.WARNING));
-                rows.add(Ui.row("Lands in", time(impact), Tone.WARNING));
+                rows.add(Ui.meter(meter));
+                rows.add(Ui.row("Lands in", time(impact)));
                 rows.add(Ui.row("In circle", inside + (inside == 1 ? " mob" : " mobs"), Tone.NEUTRAL));
             }
             if (count > 0) {
-                if (impact == 0) rows.add(Ui.meter(meter, tone));
-                rows.add(Ui.row("Frozen", count + (count == 1 ? " mob · " : " mobs · ") + time(left) + " left", tone));
+                if (impact == 0) rows.add(HealthLabel.meter(meter, tone));
+                rows.add(Ui.row("Frozen", count + (count == 1 ? " mob" : " mobs")));
             }
             if (!cooldown.isEmpty()) rows.add(Ui.row("Ready in", cooldown, Tone.NEUTRAL));
             if (cue >= 0) rows.add(Ui.row("Professor", cue == 0 ? "Cast now" : "Cast in " + time(cue),
-                    cue == 0 ? Tone.SUCCESS : Tone.WARNING));
+                    cue == 0 ? Tone.SUCCESS : Tone.NEUTRAL));
             return Ui.card(Ui.header("Fire Freeze", Ui.value(status, tone)), rows);
         }
     }

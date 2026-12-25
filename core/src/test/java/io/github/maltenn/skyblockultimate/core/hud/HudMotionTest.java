@@ -1,0 +1,233 @@
+package io.github.maltenn.skyblockultimate.core.hud;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.ListChange;
+import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** How cards come, go, grow and change, frame by frame on a held clock. */
+class HudMotionTest {
+    private static final Id CARD = Id.of("test.card");
+    private static final int FRAME = 10;
+
+    private final AnimationClock clock = new AnimationClock();
+    private final HudSpace space = new HudSpace(400, 300, 2, 1);
+    private final List<String> errors = new ArrayList<>();
+    private HudRuntime hud;
+    private Element content = Element.EMPTY;
+
+    @BeforeEach
+    void setUp() {
+        ClientThread thread = new ClientThread();
+        thread.bindToCurrentThread();
+        hud = new HudRuntime(new ValueRegistry(thread), new HudLayout(), new FixedWidthMeasurer(), Themes.MODERN,
+                (owner, during, error) -> errors.add(owner + " " + during + ": " + error), thread, clock);
+    }
+
+    private void add(Anchor anchor) {
+        hud.add(HudWidget.builder(CARD.value()).show(Show.ALWAYS).rows(2)
+                .placement(Placement.screen(anchor, 0, 0)).content(v -> content).build());
+    }
+
+    private void say(Element next) {
+        content = next;
+        hud.invalidate(CARD);
+    }
+
+    private static Element card(String... values) {
+        List<Element> rows = new ArrayList<>();
+        for (String value : values) {
+            rows.add(Ui.line(value));
+        }
+        return Ui.card(rows.getFirst(), rows.subList(1, rows.size()));
+    }
+
+    private List<String> frame() {
+        RecordingPainter painter = new RecordingPainter();
+        hud.frame(painter, space, Map.of(), null);
+        assertEquals(List.of(), errors);
+        return painter.calls;
+    }
+
+    private void rest() {
+        for (int i = 0; i < 100; i++) {
+            clock.advanceMillis(50);
+            frame();
+        }
+        assertFalse(hud.animating());
+    }
+
+    /** Where the card's own transform puts it. */
+    private static float[] at(List<String> calls) {
+        String[] xy = calls.stream().filter(c -> c.startsWith("transform")).findFirst().orElseThrow().split(" ")[1].split(",");
+        return new float[] {Float.parseFloat(xy[0]), Float.parseFloat(xy[1])};
+    }
+
+    private static String text(List<String> calls, String text) {
+        return calls.stream().filter(c -> c.startsWith("text " + text)).findFirst().orElseThrow(() -> new AssertionError(text + " in " + calls));
+    }
+
+    private static float textY(List<String> calls, String text) {
+        String[] parts = text(calls, text).split(" ");
+        return Float.parseFloat(parts[parts.length - 2].split(",")[1]);
+    }
+
+    @Test
+    void aCardComesInFromItsSideAndSettlesWithoutGoingBack() {
+        for (Anchor anchor : List.of(Anchor.TOP_LEFT, Anchor.TOP_RIGHT)) {
+            setUp();
+            content = card("One");
+            add(anchor);
+            frame();
+            clock.advanceMillis(FRAME);
+            boolean left = anchor == Anchor.TOP_LEFT;
+            float first = at(frame())[0];
+            float last = first;
+            for (int ms = 0; ms < 300; ms += FRAME) {
+                clock.advanceMillis(FRAME);
+                float x = at(frame())[0];
+                assertTrue(left ? x >= last : x <= last, anchor + ": " + last + " then " + x);
+                last = x;
+            }
+            float travel = Math.abs(last - first);
+            assertTrue(travel > 4 && travel <= Motion.SLIDE_CARD, anchor + " travelled " + travel);
+            assertEquals(hud.drawnRects().get(CARD).x(), last, 0.001f);
+            assertFalse(hud.animating());
+        }
+    }
+
+    @Test
+    void aCardInTheMiddleRisesInstead() {
+        content = card("One");
+        add(Anchor.CENTER);
+        frame();
+        clock.advanceMillis(FRAME);
+        float[] first = at(frame());
+        rest();
+        float[] last = at(frame());
+        assertEquals(last[0], first[0]);
+        assertTrue(first[1] > last[1]);
+    }
+
+    @Test
+    void aLineMoreUnrollsAndALineLessCloses() {
+        content = card("One");
+        add(Anchor.TOP_LEFT);
+        rest();
+        float small = hud.drawnRects().get(CARD).height();
+        say(card("One", "Two"));
+        float last = clipHeight(frame());
+        assertEquals(small + 2, last, 0.6f, "starts at the size it had, with its outline");
+        float full = hud.drawnRects().get(CARD).height();
+        assertTrue(full > small);
+        for (int ms = 0; ms < 150; ms += FRAME) {
+            clock.advanceMillis(FRAME);
+            float now = clipHeight(frame());
+            assertTrue(now >= last && now <= full + 2, last + " then " + now);
+            last = now;
+        }
+        rest();
+        assertTrue(frame().stream().noneMatch(c -> c.startsWith("clip")), "nothing is cut at rest");
+        say(card("One"));
+        assertEquals(full + 2, clipHeight(frame()), 0.6f);
+        clock.advanceMillis(60);
+        assertTrue(clipHeight(frame()) < full + 2);
+        rest();
+        assertEquals(small, hud.drawnRects().get(CARD).height());
+    }
+
+    private static float clipHeight(List<String> calls) {
+        String clip = calls.stream().filter(c -> c.startsWith("clip")).findFirst().orElseThrow();
+        return Float.parseFloat(clip.substring(clip.indexOf('x') + 1));
+    }
+
+    @Test
+    void aNewValueRisesAndACountdownStaysStill() {
+        content = card("Kills 1");
+        add(Anchor.TOP_LEFT);
+        rest();
+        float home = textY(frame(), "Kills 1");
+        say(card("Kills 2"));
+        assertEquals(home + Motion.RISE, textY(frame(), "Kills 2"), 0.001f, "the true number from the first frame");
+        clock.advanceMillis(80);
+        float later = textY(frame(), "Kills 2");
+        assertTrue(later > home && later < home + Motion.RISE);
+        rest();
+        assertEquals(home, textY(frame(), "Kills 2"), 0.001f);
+        say(card("Kills 3"));
+        frame();
+        for (int i = 4; i < 9; i++) {
+            for (int ms = 0; ms < 1000; ms += 100) {
+                clock.advanceMillis(100);
+                frame();
+            }
+            say(card("Kills " + i));
+            assertEquals(home, textY(frame(), "Kills " + i), 0.001f, "changes every second: it only changes");
+        }
+        assertTrue(ListChange.CALM_MS > 2000);
+    }
+
+    @Test
+    void aMeterEasesFromWhatIsShown() {
+        content = Ui.card(Ui.line("Fuel"), Ui.meter(0.2f, Tone.SUCCESS));
+        add(Anchor.TOP_LEFT);
+        rest();
+        float before = meter(frame());
+        say(Ui.card(Ui.line("Fuel"), Ui.meter(0.8f, Tone.SUCCESS)));
+        assertEquals(before, meter(frame()), 0.01f);
+        clock.advanceMillis(60);
+        float half = meter(frame());
+        assertTrue(half > before);
+        say(Ui.card(Ui.line("Fuel"), Ui.meter(0.1f, Tone.SUCCESS)));
+        assertEquals(half, meter(frame()), 0.01f, "turned around where it was");
+        clock.advanceMillis(60);
+        assertTrue(meter(frame()) < half);
+        rest();
+        assertTrue(meter(frame()) < before);
+    }
+
+    private static float meter(List<String> calls) {
+        String color = String.format(java.util.Locale.ROOT, "#%08X", Themes.MODERN.color(Tone.SUCCESS.color()));
+        String fill = calls.stream().filter(c -> c.startsWith("fill") && c.endsWith(color)).findFirst()
+                .orElseThrow(() -> new AssertionError(color + " in " + calls));
+        String size = fill.split(" ")[2];
+        return Float.parseFloat(size.substring(0, size.indexOf('x')));
+    }
+
+    @Test
+    void withReducedMotionEverythingIsThereAtOnce() {
+        clock.setReducedMotion(true);
+        content = card("One");
+        add(Anchor.TOP_RIGHT);
+        frame();
+        assertEquals(hud.drawnRects().get(CARD).x(), at(frame())[0], 0.001f);
+        float home = textY(frame(), "One");
+        clock.advanceMillis(100);
+        say(card("Two", "Three"));
+        List<String> calls = frame();
+        assertTrue(calls.stream().noneMatch(c -> c.startsWith("clip")));
+        assertEquals(home, textY(calls, "Two"), 0.001f);
+        assertFalse(hud.animating());
+    }
+}

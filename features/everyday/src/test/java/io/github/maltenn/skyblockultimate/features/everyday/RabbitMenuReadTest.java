@@ -35,8 +35,32 @@ class RabbitMenuReadTest {
                     head(2, "Missing", "You cannot find this rabbit until you"),
                     head(3, "Go Back", "Duplicates Found: 0"),
                     new MenuItem(4, "minecraft:glass_pane", Optional.empty(), 1, "Pane", List.of("Duplicates Found: 9")))));
-            assertEquals(List.of(new RabbitMenuRead.Head("Test", Rarity.COMMON, true, 1024L),
-                    new RabbitMenuRead.Head("Missing", null, false, 0L)), read.heads());
+            assertEquals(List.of(new RabbitMenuRead.Head("Test", Rarity.COMMON, true, 1024L, null),
+                    new RabbitMenuRead.Head("Missing", null, false, 0L, null)), read.heads());
         }
+    }
+
+    /** SkyHanni: a missing rabbit is a dye, and its lines are wrapped. */
+    @Test
+    void whatAMissingRabbitIsTiedTo() {
+        var read = RabbitMenuRead.read(new Menu("unknown", "(3/17) Hoppity's Collection", Optional.empty(), 54, List.of(
+                dye(1, "Eisen", "Deep Caverns Resident", "", "You have not found this rabbit yet!"),
+                dye(2, "Miner", "You cannot find this rabbit until you", "meet the requirement.", "",
+                        "✖ Requirement 3/15", "Find 15 unique egg", "locations in the Deep", "Caverns.", "",
+                        "Current Hotspot: The End"),
+                dye(3, "Kiwi Kiss", "✖ Requirement 651/1,000", "Reach something else.", "",
+                        "You have not found this rabbit yet!"),
+                head(4, "Pearl", "The End Resident", "Duplicates Found: 2"))));
+        assertEquals(3, read.page());
+        assertEquals(17, read.pages());
+        assertEquals(List.of(new RabbitMenuRead.Tie("Deep Caverns", null, null, 0, 0),
+                new RabbitMenuRead.Tie(null, "The End", "Deep Caverns", 3, 15)),
+                read.heads().subList(0, 2).stream().map(RabbitMenuRead.Head::tie).toList());
+        assertNull(read.heads().get(2).tie());
+        assertNull(read.heads().get(3).tie(), "a found rabbit needs no island");
+    }
+
+    private MenuItem dye(int slot, String name, String... lore) {
+        return new MenuItem(slot, "minecraft:gray_dye", Optional.empty(), 1, name, List.of(lore));
     }
 }

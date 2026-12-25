@@ -2,6 +2,7 @@
 farm area guide > world.areas
 where is the graveyard > world.areas
 navigate to npc > world.areas
+unexplored area names > world.areas
 barn treasure hunter > world.barn_clues
 hungry hiker food > world.barn_clues
 change block highlight color > world.block_outline
@@ -21,6 +22,7 @@ crown of avarice coins > world.diana_crown
 crown of greed > world.diana_crown
 best diana armor > world.diana_gear
 mythos set upgrade > world.diana_gear
+missing magic find sources > world.diana_gear
 compare diana events > world.diana_history
 diana last year profit > world.diana_history
 king minos hits > world.diana_info
@@ -32,6 +34,7 @@ chimera magic find > world.diana_magic_find
 inquisitor alert > world.diana_rare
 inq highlight > world.diana_rare
 rare diana mob > world.diana_rare
+inquisitor loot share party > world.diana_rare
 inquisitor chance > world.diana_rates
 diana odds > world.diana_rates
 share inquisitor > world.diana_share
@@ -46,6 +49,8 @@ rift souls > world.enigma_souls
 fairy soul waypoints > world.fairy_souls
 spider den relics > world.relics
 missing relics > world.relics
+christmas presents lobby > world.lobby_hunt
+present waypoints > world.lobby_hunt
 missing fairy souls > world.fairy_souls
 glowing mushroom cave > world.glowing_mushrooms
 navigate to waypoint > world.guide_line
@@ -57,6 +62,7 @@ where is the chocolate egg > world.hoppity_eggs
 hoppity egg waypoints > world.hoppity_eggs
 easter egg finder > world.hoppity_eggs
 next egg timer > world.hoppity_eggs
+unique egg locations left > world.hoppity_eggs
 mcgrubber burger > world.mcgrubber
 upside down parkour > world.mirror_routes
 mirrorverse lava maze > world.mirror_routes
@@ -82,6 +88,7 @@ wilted berberis farming > world.rift_berberis
 blobbercyst > world.rift_blobbercysts
 mirrorverse craft room > world.rift_crafting
 rift punchcard > world.rift_crafting
+unpunched players > world.rift_crafting
 rift larva hook > world.rift_creatures
 odonata bottle > world.rift_creatures
 crux kills left > world.rift_crux
@@ -105,6 +112,10 @@ living metal snake > world.rift_snake
 living metal armor progress > world.rift_suit
 how long left in the rift > world.rift_time
 rift timer > world.rift_time
+rift zone minimum time > world.rift_time
+temporal pillar > world.rift_pillar
+avoid big enderman in the rift > world.rift_pillar
+wooden buttons soul > world.rift_buttons
 timite aging > world.rift_timite
 obsolite timer > world.rift_timite
 split or steal cooldown > world.rift_ubik
@@ -127,9 +138,13 @@ tia relay quest > world.tia_relays
 gunther rift race > world.races
 hoppity abiphone > world.hoppity_call
 rabbit the fish > world.hoppity_fish
+prevent closing egg > world.hoppity_fish
 spade reminder > world.diana_burrows
 spade reminder distance > world.diana_burrows
 spade reminder sound > world.diana_burrows
+shiny pig > world.shiny_pigs
+year of the pig > world.shiny_pigs
+shiny orb > world.shiny_pigs
 get me to the blacksmith > world.areas
 outline around the block im looking at > world.block_outline
 send my position to the party > world.coord_share
@@ -158,3 +173,14 @@ volt ring > world.rift_volt
 beginner tutorial > world.guides
 how to start skyblock > world.guides
 new player guide > world.guides
+which islands have missing fairy souls > world.fairy_souls
+visit all bells > world.areas
+shaft route > world.ordered_route
+diana friends whitelist > world.diana_lobby
+loot share range ring > world.diana_rare
+hide burrows while inquisitor is alive > world.diana_burrows
+no spade particles > world.diana_burrows
+siamese lynx > world.diana_info
+hide players around inquisitor > world.diana_rare
+line to shared inquisitor > world.diana_share
+all eggs out > world.hoppity_eggs

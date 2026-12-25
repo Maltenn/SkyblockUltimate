@@ -2,13 +2,27 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.StringJoiner;
+import java.util.function.ToLongFunction;
 
 record SafariCard(long captured, long kinds, String search, String sparkling, String nearest, Area area) {
     /** What is left to catch in the biome the player is in. */
-    record Area(String biome, String left) {}
+    record Area(String biome, String left) {
+        /** What is left in each biome, for the way out of the centre. */
+        static Area everywhere(ToLongFunction<SafariCritter.Biome> count) {
+            var parts = new StringJoiner(" · ");
+            for (var biome : SafariCritter.Biome.values()) {
+                long left = count.applyAsLong(biome);
+                if (left > 0) parts.add(biome.display + " " + left);
+            }
+            return new Area("Left", parts.length() == 0 ? "nothing, all caught" : parts.toString());
+        }
+    }
 
     static final ValueKey<SafariCard> KEY = ValueKey.of("foraging.safari_card", SafariCard.class);
 
@@ -26,7 +40,7 @@ record SafariCard(long captured, long kinds, String search, String sparkling, St
     }
 
     static String hiding(long seconds, long places) {
-        String time = (seconds >= 60 ? seconds / 60 + "m " : "") + seconds % 60 + "s";
+        String time = SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
         return "hiding " + time + (places == 0 ? "" : " · " + places + (places == 1 ? " place" : " places") + " left");
     }
 
@@ -34,8 +48,9 @@ record SafariCard(long captured, long kinds, String search, String sparkling, St
         var card = reader.get(KEY).orElse(null);
         if (card == null) return Element.EMPTY;
         var rows = new ArrayList<Element>();
-        if (card.search != null) rows.add(Ui.row("Hideyho", card.search, Tone.ACCENT));
-        if (card.sparkling != null) rows.add(Ui.row("Sparkling", card.sparkling, Tone.WARNING));
+        // First: a closed card shows one row under its title, and a sparkling critter does not stay.
+        if (card.sparkling != null) rows.add(Ui.row("Sparkling", card.sparkling));
+        if (card.search != null) rows.add(Ui.row("Hideyho", card.search));
         if (card.nearest != null) rows.add(Ui.row("Nearest new", card.nearest));
         if (card.area != null) rows.add(Ui.row(card.area.biome, card.area.left));
         rows.add(Ui.row("Caught this run", card.kinds + (card.kinds == 1 ? " kind" : " kinds")));

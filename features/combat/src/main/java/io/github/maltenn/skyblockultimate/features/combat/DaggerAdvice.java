@@ -17,13 +17,16 @@ final class DaggerAdvice {
             "(?i).*\\bAttuned: (?<attunement>Ashen|Auric|Spirit|Crystal)\\b.*", "Attuned: Spirit", "Attuned: Ashen");
 
     enum Attunement {
-        ASHEN(DaggerLine.FIREDUST), AURIC(DaggerLine.FIREDUST),
-        SPIRIT(DaggerLine.TWILIGHT), CRYSTAL(DaggerLine.TWILIGHT);
+        /** The game writes Ashen in dark grey, which is lost against the isle's ground: ours is lighter. */
+        ASHEN(DaggerLine.FIREDUST, 0xFF8A8A8A), AURIC(DaggerLine.FIREDUST, 0xFFFFFF55),
+        SPIRIT(DaggerLine.TWILIGHT, 0xFFFFFFFF), CRYSTAL(DaggerLine.TWILIGHT, 0xFF55FFFF);
 
         final DaggerLine line;
+        final int argb;
 
-        Attunement(DaggerLine line) {
+        Attunement(DaggerLine line, int argb) {
             this.line = line;
+            this.argb = argb;
         }
 
         String key() {
@@ -32,6 +35,16 @@ final class DaggerAdvice {
 
         String label() {
             return name().charAt(0) + key().substring(1);
+        }
+
+        /** Close to the colour of the word above the boss, but Ashen light enough to see in the dark. */
+        int color() {
+            return switch (this) {
+                case ASHEN -> 0xFF8C8C8C;
+                case AURIC -> 0xFFFFD84A;
+                case SPIRIT -> 0xFFFFFFFF;
+                case CRYSTAL -> 0xFF55FFFF;
+            };
         }
 
         Attunement other() {

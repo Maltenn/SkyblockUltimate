@@ -131,6 +131,56 @@ class MuseumTest {
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 
+    private static SkyblockItem sword(boolean donated, String... lore) {
+        return new SkyblockItem("X", Optional.empty(), "Sword", List.of(lore), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(),
+                donated ? Map.of("donated_museum", true) : Map.of());
+    }
+
+    private Optional<String> sell(boolean flagged) {
+        return game.services().itemGuard().check(sword(flagged), ItemGuard.Action.SELL);
+    }
+
+    @Test void asksOnceBeforeAMissingItemIsSold(@TempDir Path folder) {
+        start(folder);
+        game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("items.protection.enabled", true), false);
+        assertTrue(sell(false).isEmpty(), "page never seen");
+        page(false);
+        assertTrue(sell(true).isEmpty(), "donated");
+        assertTrue(sell(false).orElse("").contains("Museum"), game.errors().toString());
+        warp("dynamic");
+        assertTrue(sell(false).isEmpty(), "asked once");
+    }
+
+    @Test void rowsSearchTheAuctionHouse(@TempDir Path folder) {
+        start(folder);
+        page(false);
+        var panels = game.services().menuPanels();
+        var found = new LinkedHashSet<PanelPart>();
+        for (float y = 0; y < 60; y += 2) panels.partAt(20, y).ifPresent(found::add);
+        assertEquals(1, found.size());
+        assertEquals("ahs Sword", found.iterator().next().click().orElseThrow().command());
+    }
+
+    private List<String> museumLines(String... lore) {
+        return game.services().tooltips().lines(sword(false, lore)).stream().map(TooltipLine::text)
+                .filter(text -> text.startsWith("Museum") || text.startsWith("Donating")).toList();
+    }
+
+    @Test void warnsBeforeADearItemIsBound(@TempDir Path folder) {
+        start(folder);
+        assertTrue(page(false));
+        assertEquals(1, museumLines().size());
+        game.prices().lowestBin("X", 420_000_000);
+        assertEquals("Donating makes it soulbound · worth 420M", museumLines().getLast());
+        warp("dynamic");
+        assertEquals(2, museumLines().size());
+        assertEquals(1, museumLines("* Co-op Soulbound *").size());
+        game.kernel().settings().set(Museum.RESALE, 0L);
+        assertEquals(1, museumLines().size());
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
     /** After a restart of the game the saved pages are there before the prices are. */
     @Test void theValueFollowsThePrices(@TempDir Path folder) {
         start(folder);
@@ -179,5 +229,15 @@ class MuseumTest {
         assertEquals(1L, game.session().values().get(MISSING).orElseThrow());
         assertTrue(events.isEmpty());
         assertEquals(List.of(), game.errors());
+    }
+
+    @Test void completeCategoriesAreGreen(@TempDir Path folder) {
+        start(folder);
+        for (String percent : List.of("99.5", "100")) {
+            home(percent);
+            var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+            var mark = game.services().slotOverlays().menuSlotDecoration(menu.items().getLast(), menu);
+            assertEquals(percent.equals("100") ? Museum.COMPLETE : Optional.empty(), mark);
+        }
     }
 }

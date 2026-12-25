@@ -52,6 +52,8 @@ spirit mask > dungeons.invincibility
 phoenix pet saved me timer > dungeons.invincibility
 kuudra best time > dungeons.kuudra_records
 kuudra runs history > dungeons.kuudra_records
+dungeon run history > dungeons.run_log
+runs per hour dungeon > dungeons.run_log
 kuudra splits > dungeons.kuudra_splits
 kuudra phase times > dungeons.kuudra_splits
 spirit leap classes > dungeons.leap
@@ -87,6 +89,7 @@ secret waypoints > dungeons.room_marks
 where are the secrets in this room > dungeons.room_marks
 share a pack of room waypoints > dungeons.room_marks
 secret routes > dungeons.room_marks
+boss room waypoints per phase > dungeons.room_marks
 secret tracker item > dungeons.secret_tracker
 room name > dungeons.rooms
 what room am i in > dungeons.rooms
@@ -151,6 +154,9 @@ three weirdos > dungeons.weirdos
 which npc is lying chest > dungeons.weirdos
 rng meter no drop selected > dungeons.rng_meter
 terminal click sound > dungeons.term_sounds
+how many leaped to me > dungeons.leap_count
+leap counter > dungeons.leap_count
+who is on melody > dungeons.terminal_hud
 which chest should i open > dungeons.chest_profit
 croesus full > dungeons.croesus
 where is the next door > dungeons.door_keys
@@ -171,3 +177,4 @@ what lever do i pull > dungeons.water_board
 turn arrows device > dungeons.arrow_align
 who is dead before leaping > dungeons.leap
 catacombs best times > dungeons.stats
+mark a locked chest > dungeons.room_marks

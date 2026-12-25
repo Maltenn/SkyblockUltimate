@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -10,11 +11,13 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalLong;
 
 record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost, OptionalDouble rewardValue,
         OptionalDouble profit, boolean npc) {
@@ -113,37 +116,49 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
     }
 
     Element panel(VisitorOffer offer, Optional<Exchange> exchange, boolean order, long minimum) {
+        return panel(offer, exchange, order, minimum, OptionalLong.empty());
+    }
+
+    /** @param farm seconds to farm the whole request yourself, empty when that is not known */
+    Element panel(VisitorOffer offer, Optional<Exchange> exchange, boolean order, long minimum, OptionalLong farm) {
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row(order ? "Cost · buy order" : "Cost · instant buy", coins(cost), Tone.ACCENT));
-        for (Line line : requests) {
-            rows.add(row(line, false));
+        String price = order ? "Cost by order" : "Cost";
+        if (requests.size() == 1 && !requests.getFirst().item().missing()) {
+            rows.add(Ui.row(price, coins(cost)));
+        } else {
+            if (cost.isPresent() && requests.size() > 1) rows.add(Ui.row(price, coins(cost)));
+            for (Line line : requests) {
+                rows.add(row(line, false));
+            }
         }
-        rows.add(Ui.row("Rewards", coins(rewardValue) + (npc ? " NPC" : ""), Tone.ACCENT));
+        // One priced reward is its own total.
+        if (rewardValue.isPresent() && rewards.size() > 1) {
+            rows.add(Ui.row(npc ? "Rewards at NPC prices" : "Rewards", coins(rewardValue)));
+        }
+        farm.ifPresent(seconds -> rows.add(Ui.row("Farm it yourself",
+                "~" + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)))));
         for (Line line : rewards) {
             rows.add(row(line, line.rare(minimum)));
         }
         if (offer.brass() > 0) {
-            exchange.ifPresent(best -> rows.add(Ui.row("Brass for " + best.item(),
-                    String.format(Locale.US, "%,.2f coins each", best.rate()))));
+            exchange.ifPresent(best -> rows.add(Ui.hint("Brass best spent on " + best.item())));
+            cost.ifPresent(paid -> rows.add(Ui.row("Brass from this visitor",
+                    String.format(Locale.US, "%,.2f coins each", paid / offer.brass()))));
         }
-        if (profit.isEmpty()) {
-            rows.add(Ui.row("Profit", "Price missing", Tone.WARNING));
-        } else {
-            double net = profit.getAsDouble();
-            rows.add(Ui.row(npc ? "Profit · NPC prices" : "Profit", String.format(Locale.US, "%+,.0f", net),
-                    net < 0 ? Tone.DANGER : Tone.SUCCESS));
-        }
+        profit.ifPresent(net -> rows.add(Ui.row(npc ? "Profit at NPC prices" : "Profit",
+                (net < 0 ? "−" : "+") + GardenHud.compact(Math.round(Math.abs(net))),
+                net < 0 ? Tone.DANGER : Tone.SUCCESS)));
         return Ui.card(Ui.header(offer.name()), rows);
     }
 
     private static Element row(Line line, boolean rare) {
         var item = line.item();
         String label = item.name() + (item.count() > 1 ? String.format(Locale.US, " ×%,d", item.count()) : "");
-        String marker = rare ? "Rare · " : item.missing() ? "Missing · " : "";
-        return Ui.row(marker + label, coins(line.value()), marker.isEmpty() ? Tone.NEUTRAL : Tone.WARNING);
+        String marker = item.missing() ? "Missing · " : "";
+        return Ui.row(marker + label, coins(line.value()), rare || item.missing() ? Tone.WARNING : Tone.NEUTRAL);
     }
 
     private static String coins(OptionalDouble value) {
-        return value.isEmpty() ? "No price" : String.format(Locale.US, "%,.0f", value.getAsDouble());
+        return value.isEmpty() ? "No price" : GardenHud.compact(Math.round(value.getAsDouble()));
     }
 }

@@ -101,7 +101,7 @@ class FarmStartTest {
         assertTrue(values.get(CARD).isEmpty());
         gap();
         assertEquals(0, shapes());
-        assertTrue(FarmStartCard.content(values).toString().contains("at start"));
+        assertTrue(FarmStartCard.content(values).toString().contains("At start"));
         move(15, -96);
         assertEquals(5, shapes());
         assertEquals(1, ends.size());

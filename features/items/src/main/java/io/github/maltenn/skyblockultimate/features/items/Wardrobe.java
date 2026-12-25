@@ -14,17 +14,20 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.InstantSource;
 import io.github.maltenn.skyblockultimate.features.items.SetBook.Kind;
 import java.util.*;
+import java.util.stream.IntStream;
 
 @RegisterFeature(id = "items.wardrobe")
 public final class Wardrobe implements Feature, MenuButtons.Provider {
     private static final String ID = "items.wardrobe";
     static final Setting<Boolean> ENABLED = Setting.toggle(ID + ".enabled", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
+    public static final Setting<String> VIEW = Setting.choice(ID + ".view", "page", "page", "all").onlyIf(PANEL);
     public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(ID + ".panel_rows", 12, 4, 27).onlyIf(PANEL);
     public static final Setting<Boolean> HIDE_EMPTY = Setting.toggle(ID + ".hide_empty", true).onlyIf(PANEL);
     public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(ID + ".hide_locked", true).more().onlyIf(PANEL);
@@ -71,6 +74,8 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     private Kind kind;
     private List<SkyblockItem> priced;
     private Element panel;
+    /** Switches between this page on models and the list of every page. */
+    private Element strip = Element.EMPTY;
     private List<MenuButton> buttons;
     private int reads;
 
@@ -120,9 +125,13 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
             context.own(settings.onChange(setting, ignored -> invalidate()));
         }
         context.own(settings.onChange(PANEL_ROWS, ignored -> invalidate()));
+        context.own(settings.onChange(VIEW, ignored -> invalidate()));
         panels = context.service(MenuPanels.class);
         for (var setting : List.of(HOVER, MODEL, STATS, VALUES)) {
-            context.own(settings.onChange(setting, ignored -> panels.refresh())); // the card under the pointer follows
+            context.own(settings.onChange(setting, ignored -> {
+                if (setting == MODEL) invalidate();
+                panels.refresh(); // the card under the pointer follows
+            }));
         }
         context.own(this::closeHover);
         context.on(MenuChanged.class, event -> read(event.menu().orElse(null)));
@@ -257,7 +266,10 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
         }
         if (panel == null) {
             rows = new IdentityHashMap<>();
-            panel = WardrobePanel.overview(book, kind, SetBook.page(current), favourites, settings, rows);
+            boolean models = kind == ARMOR && settings.get(MODEL) && looks.available();
+            strip = models ? Ui.choices(List.of("Page", "All"), settings.get(VIEW).equals("page") ? 0 : 1) : Element.EMPTY;
+            panel = WardrobePanel.overview(book, kind, SetBook.page(current), favourites, settings, rows, strip,
+                    models && settings.get(VIEW).equals("page") ? this::worn : null);
         }
         return panel;
     }
@@ -297,9 +309,16 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     }
 
     private Optional<PanelPart> part(Element element) {
+        if (strip != Element.EMPTY && element == strip) {
+            return Optional.of(PanelPart.local(() -> settings.set(VIEW, settings.get(VIEW).equals("page") ? "all" : "page")));
+        }
         var set = rows.get(element);
-        return set == null || !set.usable() || !settings.get(HOVER) ? Optional.empty()
-                : Optional.of(PanelPart.card(shift -> card(set, shift)));
+        if (set == null || !set.usable() || !settings.get(HOVER)) return Optional.empty();
+        var part = PanelPart.card(shift -> card(set, shift));
+        // Point at the set's own column, where a click puts it on.
+        return Optional.of(IntStream.range(0, WardrobeBook.WIDTH).filter(col -> book.column(kind, col) == set).findFirst()
+                .stream().mapToObj(col -> part.at(IntStream.rangeClosed(0, 4).mapToObj(row -> col + row * WardrobeBook.WIDTH)
+                        .toList())).findFirst().orElse(part));
     }
 
     private Element card(WardrobeBook.StoredSet set, boolean shift) {
@@ -325,7 +344,7 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
             int p = page;
             boolean favourite = book.known(ARMOR).stream().anyMatch(s -> s.page() == p && favourites.favourite(ARMOR, s.number()));
             boolean equipped = book.equipped(ARMOR).filter(s -> s.page() == p).isPresent();
-            String text = page + (equipped ? " ✓" : "") + (favourite ? " ★" : "");
+            String text = "Page " + page + (equipped ? " · Worn" : favourite ? " · Favorite" : "");
             result.add(new MenuButton("wardrobe_" + page, text, "minecraft:leather_chestplate", "wd " + page,
                     page == SetBook.page(current) ? MenuButtons.State.CURRENT : MenuButtons.State.NORMAL, false));
         }

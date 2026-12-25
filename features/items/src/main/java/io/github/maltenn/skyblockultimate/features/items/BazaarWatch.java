@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -59,6 +60,8 @@ public final class BazaarWatch implements Feature {
     public static final Setting<Long> STALE_HOURS = Setting.wholeNumber(ID + ".stale_hours", 24, 1, 168);
     public static final Setting<Long> EXPIRE_WARN_HOURS = Setting.wholeNumber(ID + ".expire_warn_hours", 12, 0, 72);
     public static final Setting<Boolean> REMIND_ON_JOIN = Setting.toggle(ID + ".remind_on_join", true);
+    public static final Setting<Boolean> HIDE_OWNER = Setting.toggle(ID + ".hide_owner", false).more();
+    public static final Setting<Boolean> HIDE_PARTNERS = Setting.toggle(ID + ".hide_partners", false).more();
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
 
     public static final ValueKey<Long> OPEN = ValueKey.of("items.bazaar_orders_open", Long.class);
@@ -122,6 +125,8 @@ public final class BazaarWatch implements Feature {
                 profile != null && settings.get(PANEL) && contents.menu().filter(BazaarWatch::orders).isPresent()
                         ? panel() : Element.EMPTY));
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
+        var names = new OrderNames(settings, context.service(Party.class));
+        context.own(context.service(Tooltips.class).hideMenuLore(context.featureId(), names::hidden));
         var chat = context.service(ChatPatterns.class);
         for (var pattern : OrderPatterns.CHAT) context.own(chat.on(context.featureId(), pattern, this::chat));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::identify, this::reset)));
@@ -144,6 +149,7 @@ public final class BazaarWatch implements Feature {
         book = new OrderBook();
         recentUntil = 0;
         for (var value : List.of(open, claimable, outbid, stale, coins, offers, read)) value.clear();
+        buying.clear();
         card.clear();
         buying.clear();
         happening.clear();
@@ -232,7 +238,7 @@ public final class BazaarWatch implements Feature {
         triggers.fire(Id.of("items.bazaar_order_filled"), Map.of("side", o.side(), "item", o.product,
                 "amount", o.amount, "price", Double.isFinite(o.price) ? o.price : "?"));
         if (settings.get(ALERT_FILLED)) {
-            alert((o.buy ? "Buy order" : "Sell offer") + " filled · " + o.amount + "x " + o.product);
+            alert((o.buy ? "Buy order" : "Sell offer") + " filled · " + o.product + " ×" + o.amount);
         }
     }
 
@@ -332,8 +338,8 @@ public final class BazaarWatch implements Feature {
                         && o.filled == line.filled() && o.owner.equals(line.owner().orElse(""))).findFirst())
                 .map(o -> {
                     long now = clock.millis();
-                    String progress = o.filled == 0 ? "no fills yet" : "last fill " + OrderCard.age(now - o.progressAt) + " ago";
-                    return List.of(new TooltipLine("Placed " + OrderCard.age(now - o.placedAt) + " ago · " + progress,
+                    String progress = o.filled == 0 ? "no fills yet" : "last fill " + OrderCard.ago(now - o.progressAt);
+                    return List.of(new TooltipLine("Placed " + OrderCard.ago(now - o.placedAt) + " · " + progress,
                             TooltipLine.GRAY));
                 }).orElse(List.of());
     }

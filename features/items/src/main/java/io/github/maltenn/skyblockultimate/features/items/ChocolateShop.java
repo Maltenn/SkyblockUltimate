@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
@@ -10,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -20,7 +23,7 @@ import static io.github.maltenn.skyblockultimate.features.items.ChocolateRates.*
 import static io.github.maltenn.skyblockultimate.features.items.ChocolateRead.Kind;
 
 @RegisterFeature(id = "items.chocolate_shop")
-public final class ChocolateShop implements Feature, ItemGuard.Guard {
+public final class ChocolateShop implements Feature, ItemGuard.Guard, Tooltips.ShiftProvider {
     private static final String ID = "items.chocolate_shop";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 15).onlyIf(PANEL);
@@ -29,6 +32,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
     public static final Setting<Long> WARN_PERCENT = Setting.wholeNumber(ID + ".warn_percent", 50, 1, 100);
     public static final Setting<Boolean> GUARD = Setting.toggle(ID + ".guard", false);
     public static final Setting<Long> GUARD_PERCENT = Setting.wholeNumber(ID + ".guard_percent", 0, 0, 100);
+    public static final Setting<Boolean> YEARLY = Setting.toggle(ID + ".yearly_line", true);
     public static final Setting<Long> ESTIMATE_MINUTES = Setting.wholeNumber(ID + ".estimate_minutes", 30, 0, 240);
 
     public static final ValueKey<Long> BALANCE = ValueKey.of("items.chocolate_balance", Long.class);
@@ -72,6 +76,8 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
     private Subscription slots, panels;
     private Map<Integer, SlotDecoration> marks = Map.of();
     private Element card = Element.EMPTY;
+    private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
+    private Alerts alerts;
     private Optional<ChocolateWallet.Estimate> shown = Optional.empty();
 
     @Override
@@ -85,6 +91,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
         overlays = context.service(SlotOverlays.class);
+        alerts = context.service(Alerts.class);
         var values = context.service(Values.class);
         balance = context.own(values.publish(BALANCE));
         production = context.own(values.publish(PRODUCTION));
@@ -108,7 +115,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
                 .preview(BALANCE, 55500000000L).preview(PRODUCTION, 31700.0).preview(BEST, "Supreme Chocolate Bar")
                 .preview(RATE, 4200.0).preview(WORTH, 233000000.0).build()));
         context.own(context.service(ItemGuard.class).add(owner, this));
-        context.own(context.service(Tooltips.class).addWithShift(owner, this::tooltip));
+        context.own(context.service(Tooltips.class).addWithShift(owner, this));
         context.own(context.service(ChatPatterns.class).on(owner, ChocolatePatterns.BOUGHT,
                 m -> bought(m.group("item"), m.group("amount"))));
         context.on(MenuChanged.class, e -> {
@@ -125,7 +132,9 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         state.menu().ifPresent(this::readFactory);
-        panels = context.service(MenuPanels.class).add(owner, this::panel);
+        panels = context.service(MenuPanels.class).add(owner, this::panel, e -> Optional.ofNullable(parts.get(e)));
+        settings.get(YEARLY);
+        context.scheduler().every(100, this::yearly);
         context.own(() -> {
             close();
             panels.close();
@@ -204,7 +213,27 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
     private void refresh(FeatureContext context) {
         reprice();
         panels.close();
-        panels = context.service(MenuPanels.class).add(owner, this::panel);
+        panels = context.service(MenuPanels.class).add(owner, this::panel, e -> Optional.ofNullable(parts.get(e)));
+    }
+
+    /** Hoppity's own shop starts over every hunt. One line for who shopped there before, once a year. */
+    private void yearly() {
+        if (profile == null || state.menu().isPresent() || !settings.get(YEARLY)) return;
+        var now = clock.instant();
+        if (!SkyblockEvent.HOPPITYS_HUNT.current(now).isActive(now)) return;
+        long year = SkyblockCalendar.at(now).year();
+        long visited = year("hoppity_year");
+        if (visited == 0 || visited >= year || year("hoppity_told") >= year) return;
+        tracker.setLabel("hoppity_told", Long.toString(year));
+        alerts.line("Hoppity's shop in the Hub has new rabbits", 4);
+    }
+
+    private long year(String label) {
+        try {
+            return Long.parseLong(tracker.label(label).orElse("0"));
+        } catch (NumberFormatException damaged) {
+            return 0;
+        }
     }
 
     private ChocolateRates rates() {
@@ -295,6 +324,8 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
         available = count;
         kind = next;
         placed = products;
+        if (kind == Kind.HOPPITY && profile != null)
+            tracker.setLabel("hoppity_year", Integer.toString(SkyblockCalendar.at(clock.instant()).year()));
         if (hasChocolate) {
             page = List.copyOf(products.values());
             if (profile != null) tracker.setLabel("page", ChocolateRates.encode(page));
@@ -332,8 +363,12 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
         open.set(shop);
         if (hoppity) toBuy.set(available);
         put(affordable, shown.map(current::affordable));
+        parts.clear();
+        var wallet = shown;
         card = settings.get(PANEL) ? ChocolateCards.panel(current, shown, settings.get(ROWS),
-                prices.valuation() == Valuation.NPC, hoppity, available, focus) : Element.EMPTY;
+                prices.valuation() == Valuation.NPC, hoppity, available, focus, (row, line) -> parts.put(line,
+                        PanelPart.card(shift -> ChocolateCards.breakdown(row, current, wallet)).at(slots(row.product()))))
+                : Element.EMPTY;
         if (!fired && current.rows().stream().anyMatch(r -> r.rate().isPresent())) {
             fired = true;
             var fields = new HashMap<String, Object>();
@@ -346,6 +381,12 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
             });
             triggers.fire(Id.of("items.chocolate_shop_read"), fields);
         }
+    }
+
+    /** Where it lies in the open shop; the amount menu has other slots. */
+    private List<Integer> slots(Product product) {
+        if (kind == Kind.OPTIONS) return List.of();
+        return placed.entrySet().stream().filter(e -> e.getValue() == product).map(Map.Entry::getKey).toList();
     }
 
     private Optional<Row> find(SkyblockItem item) {
@@ -361,10 +402,28 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
                 .map(e -> rates().quote(Product.from(e, prices)));
     }
 
-    private List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
-        if (!settings.get(TOOLTIP) || kind != Kind.SHOP && kind != Kind.HOPPITY) return List.of();
-        return find(item).map(r -> ChocolateCards.tooltip(r, ranking, estimate(), settings.get(WARN_PERCENT)))
-                .orElse(List.of());
+    @Override
+    public List<TooltipLine> lines(SkyblockItem item, boolean shift) {
+        return tips() ? find(item).map(this::tooltip).orElse(List.of()) : List.of();
+    }
+
+    /** Trades without a SkyBlock id are known by their text alone. */
+    @Override
+    public List<TooltipLine> iconLines(List<String> lore, boolean shift) {
+        if (!tips() || last == null || lore.isEmpty()) return List.of();
+        return last.menu().orElseThrow().items().stream().filter(icon -> icon.lore().equals(lore))
+                .map(icon -> placed.get(icon.slot())).filter(Objects::nonNull).findFirst()
+                .flatMap(product -> ranking.rows().stream()
+                        .filter(r -> r.product() == product && product.readable()).findFirst())
+                .map(this::tooltip).orElse(List.of());
+    }
+
+    private boolean tips() {
+        return settings.get(TOOLTIP) && (kind == Kind.SHOP || kind == Kind.HOPPITY);
+    }
+
+    private List<TooltipLine> tooltip(Row row) {
+        return ChocolateCards.tooltip(row, ranking, estimate(), settings.get(WARN_PERCENT));
     }
 
     @Override

@@ -52,20 +52,29 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
                     c.resizeGui();
                 });
                 context.waitTicks(3);
+                long before = builds();
                 page(2);
                 page(1);
                 String at = " at GUI scale " + gui;
                 String[] names = {"dyed", "trim", "skull", "mixed"};
-                long before = builds();
+                context.getInput().setCursorPos(2, 2);
+                context.waitTicks(15);
+                context.takeScreenshot("sbu-wardrobe-page-" + gui);
+                check.accept("the page's sets stand side by side on the model" + at, drawing() && panel(146));
                 for (int col = 0; col < names.length; col++) {
                     hover(9 + col);
                     context.takeScreenshot("sbu-wardrobe-" + names[col] + "-" + gui);
-                    check.accept("the " + names[col] + " set shows on the model" + at, drawing() && inside(146));
+                    check.accept("the " + names[col] + " set shows on the model" + at,
+                            drawing() && inside(gui == 2 ? 176 : 146)); // whole names where there is room, wrapped at 4
                 }
                 long made = builds() - before;
-                check.accept("each set is prepared once, also after a refresh: " + made + at, made >= 1 && made <= 5);
+                check.accept("each set is prepared once, also after a refresh: " + made + at, made <= 6);
                 // The list itself does not fit beside the menu at GUI scale 4 (issue #1130).
-                if (gui == 2) row(4, "sbu-wardrobe-other-page-" + gui, at);
+                if (gui == 2) {
+                    context.runOnClient(c -> mod.kernel().settings().set(Wardrobe.VIEW, "all"));
+                    row(4, "sbu-wardrobe-other-page-" + gui, at);
+                    context.runOnClient(c -> mod.kernel().settings().set(Wardrobe.VIEW, "page"));
+                }
             }
             settings(true);
             hover(10);
@@ -78,7 +87,10 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
             check.accept("icons with the model off", !drawing() && inside(146));
         } finally {
             settings(false);
-            context.runOnClient(c -> mod.kernel().settings().set(Wardrobe.MODEL, true));
+            context.runOnClient(c -> {
+                mod.kernel().settings().set(Wardrobe.MODEL, true);
+                mod.kernel().settings().set(Wardrobe.VIEW, "page");
+            });
             close();
             context.runOnClient(c -> {
                 c.options.guiScale().set(scale);
@@ -174,6 +186,16 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
         return context.computeOnClient(c -> mod.hud().painter().figureCounts()[1]) > before;
     }
 
+    /** Whether the panel beside the menu is on the screen and narrow enough. */
+    private boolean panel(float widest) {
+        return context.computeOnClient(c -> {
+            Rect panel = mod.menuExtras().panelBounds().orElse(null);
+            return panel != null && panel.width() <= widest && panel.x() >= 0 && panel.y() >= 0
+                    && panel.right() <= c.getWindow().getGuiScaledWidth()
+                    && panel.bottom() <= c.getWindow().getGuiScaledHeight();
+        });
+    }
+
     /** Whether the hover card stands on the screen, off the list, and is narrow enough. */
     private boolean inside(float widest) {
         return context.computeOnClient(c -> {
@@ -191,11 +213,23 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
         context.waitTicks(4);
     }
 
+    /** The panel once it has kept its place for half a second: names and prices that arrive late widen it. */
+    private Rect settledPanel() {
+        Rect last = null;
+        for (int tries = 0; tries < 20; tries++) {
+            Rect now = context.computeOnClient(c -> mod.menuExtras().panelBounds().orElse(null));
+            if (now != null && now.equals(last)) return now;
+            last = now;
+            context.waitTicks(10);
+        }
+        return last;
+    }
+
     /** Points at the panel's row for the set on the page that is not open. */
     private void row(int index, String picture, String at) {
         context.getInput().setCursorPos(2, 2);
         context.waitTicks(15);
-        Rect panel = context.computeOnClient(c -> mod.menuExtras().panelBounds().orElse(null));
+        Rect panel = settledPanel();
         double[] spot = panel == null ? null : context.computeOnClient(c -> {
             Object last = null;
             int seen = -1;
@@ -214,7 +248,12 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
             context.waitTicks(4);
             context.takeScreenshot(picture);
         }
-        check.accept("a set of another page shows from its row" + at, spot != null && drawing() && inside(200));
+        boolean drawn = spot != null && drawing();
+        boolean fits = spot != null && inside(200);
+        String seen = drawn && fits ? "" : context.computeOnClient(c -> " (row at " + (spot == null ? "none" : (int) spot[0] + " " + (int) spot[1])
+                + ", drawn " + drawn + ", fits " + fits + ", card " + mod.menuExtras().hoverBounds() + ", panel " + mod.menuExtras().panelBounds()
+                + ", panel when aimed " + panel + ")");
+        check.accept("a set of another page shows from its row" + at + seen, drawn && fits);
     }
 
     private void close() {

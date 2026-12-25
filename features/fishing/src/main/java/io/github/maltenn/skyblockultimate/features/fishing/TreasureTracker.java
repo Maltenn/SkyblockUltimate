@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
@@ -28,6 +29,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -76,6 +78,9 @@ public final class TreasureTracker implements Feature {
     private InstantSource clock;
     private Tracker tracker;
     private TreasureLog log;
+    private HelmetDrops helmet;
+    /** Dye lines the helmet has not answered yet. */
+    private int undecided;
     private static final Setting<Boolean> ENABLED = Setting.toggle("fishing.treasure.enabled", true);
     /** The streaks and last catch outlive the restart that every island change brings. */
     private static final AcrossWarps<TreasureLog.Run> RUN = new AcrossWarps<>(TreasureLog.Run::new);
@@ -155,16 +160,28 @@ public final class TreasureTracker implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), TreasurePatterns.TREASURE, this::caught));
         context.own(chat.on(context.featureId(), TreasurePatterns.DYE, match -> {
-            if ("Treasure Dye".equals(match.group("dye"))) dye(TreasureLog.Source.CHAT);
+            if (!"Treasure Dye".equals(match.group("dye"))) return;
+            Instant at = clock.instant();
+            undecided++;
+            helmet.offer("Treasure Dye", settled -> {
+                undecided--;
+                long count = settled.outcome().count(1);
+                if (count > 0) dye(TreasureLog.Source.CHAT, at, count);
+            });
         }));
         context.on(ItemGained.class, gain -> {
-            if (gain.count() > 0 && DYE_ID.equals(gain.id())) dye(TreasureLog.Source.ITEM);
+            // While the helmet decides, its answer counts the dye.
+            if (undecided == 0 && gain.count() > 0 && DYE_ID.equals(gain.id())) {
+                dye(TreasureLog.Source.ITEM, clock.instant(), 1);
+            }
         });
         context.scheduler().every(20, () -> {
             if (previousReels != 0 || previousCatches != 0) refresh();
         });
         publish();
         context.own(context.service(Hud.class).add(widget()));
+        undecided = 0;
+        helmet = HelmetDrops.open(context);
     }
 
     private void caught(TextMatch match) {
@@ -192,10 +209,10 @@ public final class TreasureTracker implements Feature {
         if (grade == TreasureGrade.OUTSTANDING && settings.get(ALERT_OUTSTANDING)) alert("Outstanding catch!");
     }
 
-    private void dye(TreasureLog.Source source) {
+    private void dye(TreasureLog.Source source, Instant at, long count) {
         checkReset();
-        log.dye(clock.instant(), source).ifPresent(drop -> {
-            long amount = Math.round(prices.valuation() == Valuation.NPC ? prices.worthOf(DYE_ID).orElse(0)
+        log.dye(at, source, count).ifPresent(drop -> {
+            long amount = count * Math.round(prices.valuation() == Valuation.NPC ? prices.worthOf(DYE_ID).orElse(0)
                     : prices.lowestBin(DYE_ID).orElseGet(() -> prices.averageBin(DYE_ID, 1).orElse(0)));
             if (FishingProfit.unknown(prices, amount)) tracker.add(UNPRICED, 1);
             log.credit(amount);
@@ -267,8 +284,8 @@ public final class TreasureTracker implements Feature {
         }
         boolean profile = settings.get(SHOW).equals("profile");
         long reels = amount("reels", profile);
-        String percent = reels < 20 ? reels + (reels == 1 ? " reel" : " reels") : String.format(Locale.ROOT, "%.1f%% of reels",
-                100.0 * amount("matched", profile) / reels);
+        String percent = reels < 20 ? "" : String.format(Locale.ROOT, "%.1f",
+                100.0 * amount("matched", profile) / reels).replace(".0", "") + "% of reels";
         long hourly = Math.round(tracker.perHour("value"));
         String money = settings.get(SHOW_VALUE) ? FishingProfit.amount(amount("value", profile),
                 amount(UNPRICED, profile) > 0)
@@ -276,8 +293,9 @@ public final class TreasureTracker implements Feature {
         card.set(new Card(percent, amount("good", profile) + " good · " + amount("great", profile)
                 + " great · " + amount("outstanding", profile) + " outstanding", money,
                 log.streak() + " in a row · best " + (profile ? log.bestProfile() : log.bestSession()),
-                "any " + log.dryAny() + " · great " + log.dryGreat() + " · outstanding " + log.dryOutstanding() + " reels",
-                threshold > 0 && log.dryAny() >= threshold, amount("dye", profile) + " found · " + log.dryDye() + " reels since",
+                log.dryAny() + " · great " + log.dryGreat() + " · outstanding " + log.dryOutstanding(),
+                threshold > 0 && log.dryAny() >= threshold, (amount("dye", profile) > 0 ? amount("dye", profile) + " found · " + log.dryDye() + " reels since"
+                : "None in " + log.dryDye() + " reels"),
                 since.count() == 0 ? null : odds(since.percent(), log.dyeOneIn())));
     }
 
@@ -295,9 +313,9 @@ public final class TreasureTracker implements Feature {
                 .happening(reader -> reader.get(CARD).isPresent())
                 .content(TreasureTracker::content)
                 .preview(FishingTracker.ACTIVE, true)
-                .preview(CARD, new Card("12.0% of reels", "8 good · 3 great · 1 outstanding", "420k · 950k/h",
-                        "2 in a row · best 4", "any 0 · great 8 · outstanding 43 reels", false,
-                        "0 found · 100 reels since", "under 0.1% by now · 1 in 9.1k"))
+                .preview(CARD, new Card("12% of reels", "8 good · 3 great · 1 outstanding", "420k · 950k/h",
+                        "2 in a row · best 4", "0 · great 8 · outstanding 43", false,
+                        "None in 100 reels", "under 0.1% by now · 1 in 9.1k"))
                 .build();
     }
 
@@ -308,9 +326,9 @@ public final class TreasureTracker implements Feature {
         rows.add(Ui.row("Catches", view.grades()));
         if (view.value() != null) rows.add(Ui.row("Profit", view.value()));
         rows.add(Ui.row("Streak", view.streak()));
-        rows.add(Ui.row("Since last", view.dry(), view.warning() ? Tone.WARNING : Tone.NEUTRAL));
+        rows.add(Ui.row("Reels since last", view.dry(), view.warning() ? Tone.WARNING : Tone.NEUTRAL));
         rows.add(Ui.row("Dye", view.dye()));
         if (view.odds() != null) rows.add(Ui.row("Dye chance", view.odds()));
-        return Ui.card(Ui.header("Treasure", Ui.value(view.share())), rows);
+        return Ui.card(view.share().isEmpty() ? Ui.header("Treasure") : Ui.header("Treasure", Ui.value(view.share())), rows);
     }
 }

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites;
@@ -82,6 +83,9 @@ class PlayerListsTest {
         list.set(id, "hours", "12");
         assertEquals("12 hours after it is done", entry(list, id).detail());
         refused(list, id, "hours", "200", "1 to 168");
+        list.set(id, "hours", "30 m");
+        assertEquals("30 minutes after it is done", entry(list, id).detail());
+        list.set(id, "hours", "12h");
         refused(list, id, "count", "many", "whole number");
         refused(list, id, "label", "", "name");
         list.set(id, "reset", "once");
@@ -125,6 +129,8 @@ class PlayerListsTest {
         refused(list, "own 0", "target", "trade Bob", "give items away");
         refused(list, "own 0", "name", "crypt", "taken");
 
+        refused(list, "own 0", "target", "visit {name}", "{number} or {text}");
+        refused(list, "own 0", "name", "{number}", "where the number goes");
         list.set("own 1", "on", "false");
         assertFalse(entry(list, "own 1").on());
         list.set("own 1", "name", "tomb");
@@ -137,7 +143,7 @@ class PlayerListsTest {
         list.remove("own 0");
         assertEquals("/tomb", entry(list, "own 0").name());
         assertTrue(AliasCommand.run(settings.get(WarpAlias.CUSTOM), settings.get(WarpAlias.OFF), "list").message()
-                .startsWith("Yours: /tomb → /warp hub (off)"));
+                .startsWith("Yours: /tomb runs /warp hub (off)"));
         list.show("Ready-made", false);
         assertFalse(settings.get(WarpAlias.BUILT_IN));
         assertFalse(entry(list, "crypt").shown());
@@ -219,6 +225,23 @@ class PlayerListsTest {
         steady(list);
         assertEquals("1", list.move("0", 1));
         assertEquals(List.of("dog", "red apple"), names(list));
+        assertEquals("2", list.add(Map.of("find", "bird", "replace", "wing")));
+        list.set("0", "group", "Animals");
+        list.set("2", "group", "Animals");
+        assertEquals(List.of("red apple", "dog", "bird"), names(list), "a group stands together");
+        assertEquals("1", list.move("1", 1), "a rule stays in its group");
+        assertEquals("2", list.move("0", 1));
+        assertEquals(List.of("red apple", "bird", "dog"), names(list));
+        list.show("Animals", false);
+        assertFalse(entry(list, "0").on() || entry(list, "0").shown() || entry(list, "1").on());
+        assertEquals("dog", store.preview(TextRewrites.Place.CHAT, "dog"));
+        list.set("0", "on", "true");
+        assertTrue(entry(list, "2").shown() && !entry(list, "2").on(), "one rule is in use");
+        refused(list, "0", "group", "x".repeat(25), "24");
+        list.remove("2");
+        list.remove("0");
+        list.add(Map.of("find", "dog", "replace", "cat"));
+        list.move("1", -1);
         list.remove("0");
         assertEquals(List.of("red apple"), names(list));
     }
@@ -238,7 +261,7 @@ class PlayerListsTest {
     @Test
     void navCommandsStartFromTheButtonsShown() {
         settings.set(QuickNav.LAYOUT, "side");
-        var saved = NavCommand.run(NavList.saved(settings), "remove pets").saved();
+        var saved = NavCommand.run(NavList.saved(settings), "remove pets", KeyShare::risk).saved();
         settings.set(QuickNav.BUTTONS, saved);
         assertEquals(List.of("Storage", "Wardrobe", "Sacks", "Auction House", "Bazaar", "Island", "Hub"),
                 names(new NavList(settings)));

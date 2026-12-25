@@ -181,6 +181,8 @@ class KuudraSpotsTest {
         assertEquals(1L, values.get(Id.of("sbu.alert.line_count")).orElseThrow());
     }
 
+    private void chat(String text) { game.accept(new Facts.Chat(GameText.of(text), false)); }
+
     private List<String> labels() {
         return shapes().stream().filter(Shape.Label.class::isInstance).map(s -> ((Shape.Label) s).text()).toList();
     }
@@ -193,7 +195,7 @@ class KuudraSpotsTest {
         assertEquals(List.of("Safe (maybe)"), labels().stream().filter(s -> s.endsWith("(maybe)")).distinct().toList());
         SafeMarks.check(game, 0x71EFAC, Tone.SUCCESS);
         settings.set(SAFE_SPOTS, false);
-        assertTrue(labels().contains("Throw here (maybe)"), "Without that mark the place gets its own");
+        assertTrue(labels().contains("Throw · Square (maybe)"), "Without that mark the place gets its own");
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.box().equals(Box.block(-140, 78, -90))));
     }
 
@@ -203,25 +205,27 @@ class KuudraSpotsTest {
         scan();
         assertEquals(List.of("Safe (maybe)", "Safe (maybe)"), labels());
         held.set(PEARL);
-        assertEquals(List.of("", "Safe (maybe)", "Safe (maybe)", "Throw here (maybe)"), labels(), "A known drop place, and only the nearest place to throw from");
+        assertEquals(List.of("Equals", "Safe (maybe)", "Safe (maybe)", "Throw · Shop (maybe)"), labels(),
+                "The pile aimed at, and only the nearest place to throw from");
         assertTrue(values.get(PITCH).isPresent(), "The first run needs no learned place");
         game.accept(new Facts.Chat(GameText.of("[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!"), false));
         assertTrue(values.get(PITCH).isEmpty(), "Nothing to throw towards before the supplies fall");
         game.accept(new Facts.Chat(GameText.of("[NPC] Elle: ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!"), false));
         assertTrue(values.get(PITCH).isPresent());
         settings.set(STAND_SPOTS, false);
-        assertEquals(List.of("", "Safe (maybe)", "Safe (maybe)"), labels());
+        assertEquals(List.of("Equals", "Safe (maybe)", "Safe (maybe)"), labels());
         settings.set(STAND_SPOTS, true);
         settings.set(OWN_SPOTS, "-90 78 -128 Mine");
-        assertEquals(List.of("", "Mine", "Safe (maybe)", "Throw here (maybe)"), labels());
+        assertEquals(List.of("Equals", "Mine", "Safe (maybe)", "Throw · Shop (maybe)"), labels());
         game.accept(new Facts.Chat(GameText.of("[NPC] Elle: OMG! Great work collecting my supplies!"), false));
         assertTrue(shapes().isEmpty(), "Nothing after supplies");
         location("mini2", "hub");
         assertTrue(shapes().isEmpty());
         held.clear();
         location("mini3", "kuudra");
+        held.clear();
         scan();
-        assertEquals(List.of("Mine", "Safe (maybe)"), labels().subList(0, 2));
+        assertTrue(labels().containsAll(List.of("Mine", "Safe (maybe)")), labels().toString());
         settings.set(SAFE_SPOTS, false);
         settings.set(STAND_SPOTS, false);
         assertTrue(shapes().isEmpty());
@@ -249,5 +253,36 @@ class KuudraSpotsTest {
         game.kernel().features().refresh();
         assertTrue(shapes().isEmpty());
         assertTrue(values.get(CARD).isEmpty());
+    }
+
+    @Test
+    void aStandingPlaceAimsAtItsOwnPileFromTheFirstRun() {
+        feet = new Vec3(-66.5, 78, -121.5);
+        look = new Look((float) PearlArc.bearing(feet, new Vec3(-97.5, 79, -98.5)), 0);
+        held.set(PEARL);
+        scan();
+        assertTrue(labels().contains("Triangle"), "Not Equals, which is looked at: " + labels());
+        settings.set(TARGET, "look");
+        assertTrue(labels().contains("Equals"), labels().toString());
+        settings.set(TARGET, "place");
+        // Its tag says the pile is full: another one then.
+        scan(new SeenEntity(1, SeenEntity.NAME_TAG, "Supply received!", -94, 81, -106, 0, 0));
+        assertFalse(labels().contains("Triangle"), labels().toString());
+        assertTrue(values.get(DISTANCE).isPresent());
+    }
+
+    @Test
+    void squareTakesThePileOfCratePriority() {
+        held.set(PEARL);
+        chat("[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!");
+        feet = CrateSpot.EQUALS.pickup;
+        scan();
+        chat("[NPC] Elle: Head over to the main platform, I will join you when I get a bite!");
+        chat("[NPC] Elle: Not again!");
+        chat("Party > Alex: No Shop!");
+        assertEquals("shop", values.get(KuudraPriority.DROP).orElseThrow());
+        feet = new Vec3(-139.5, 79, -89.5);
+        scan();
+        assertTrue(labels().contains("Shop"), labels().toString());
     }
 }

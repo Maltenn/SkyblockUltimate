@@ -91,11 +91,15 @@ class CommissionRouteTest {
         assertEquals(List.of("1 Lava Springs", "2 Royal Mines"), markers());
         var label = (Shape.Label) harness.services().worldShapes().shapes().getFirst();
         assertTrue(label.throughWalls() && label.showDistance());
-        assertEquals("1 · Lava Springs · Mithril 42%, Titanium 10%", label.text());
+        assertEquals("Mithril 42%, Titanium 10%", label.text());
         waypoints.put(MINES, new Waypoint("King", 25, 100, 0, -1));
         tab("Royal Mines Titanium: 10%", "Lava Springs Mithril: DONE");
         assertEquals(List.of("1 Hand in", "2 Royal Mines"), markers());
         assertTrue(values.get(RETURNING).orElseThrow());
+        pigeon(true);
+        assertEquals(List.of("1 Royal Mines"), markers());
+        pigeon(false);
+        assertEquals(List.of("1 Hand in", "2 Royal Mines"), markers());
         settings.set(PIGEON, true);
         assertEquals(List.of("1 Royal Mines"), markers());
         location(MiningTab.CRYSTAL_HOLLOWS);
@@ -189,5 +193,13 @@ class CommissionRouteTest {
         harness.ticks(10);
         assertEquals(List.of("arrived", "changed"), events);
         assertEquals("Lava Springs", values.get(NEXT).orElseThrow());
+    }
+
+    private void pigeon(boolean carried) {
+        var item = new io.github.maltenn.skyblockultimate.api.item.SkyblockItem("ROYAL_PIGEON", java.util.Optional.empty(),
+                "Royal Pigeon", List.of(), 1, java.util.Optional.empty(), "", false, java.util.Optional.empty(), 0, 0, false,
+                java.util.Map.of(), java.util.Map.of(), List.of(), java.util.Optional.empty(), java.util.Map.of());
+        harness.kernel().events().post(new io.github.maltenn.skyblockultimate.api.item.InventorySnapshot(
+                carried ? java.util.Map.of(8, item) : java.util.Map.of()));
     }
 }

@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ui.*;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
@@ -102,7 +103,7 @@ class ChocolateShopTest {
         assertEquals(100.0, values.get(PRODUCTION).orElseThrow());
         var shop = menu("Chocolate Shop", cheap, bar, icon("Milestone", "Chocolate Spent: 1,500"));
         String text = panel(shop);
-        assertTrue(text.contains("Chocolate Shop") && text.contains("Your chocolate") && text.contains("buys 5"), text);
+        assertTrue(text.contains("Chocolate Shop") && text.contains("Balance worth") && text.contains("buys 5"), text);
         assertEquals(SlotDecoration.text("4.2k", SlotText.GREEN), mark(shop, 1).orElseThrow());
         assertEquals(bar.name(), values.get(BEST).orElseThrow());
         assertEquals(4200, values.get(RATE).orElseThrow(), 0.001);
@@ -144,6 +145,8 @@ class ChocolateShopTest {
         var shop = menu("Chocolate Shop", bar, cheap, loss, unknown, big);
         panel(shop);
         assertEquals(List.of("4.2k coins per million chocolate · best"), lines(bar));
+        assertEquals(lines(bar), game.services().tooltips().iconLines(bar.lore(), false).stream()
+                .map(TooltipLine::text).toList(), "a button without a SkyBlock id");
         assertTrue(lines(cheap).getFirst().endsWith("18% of best"));
         assertTrue(lines(loss).containsAll(List.of("Loses 1.2M coins on resale", "Uses 60% of your chocolate")));
         assertTrue(lines(unknown).contains("No resale value"));
@@ -159,6 +162,7 @@ class ChocolateShopTest {
         assertTrue(mark(shop, 0).isEmpty());
         settings.set(TOOLTIP, false);
         assertTrue(lines(loss).isEmpty());
+        assertTrue(game.services().tooltips().iconLines(bar.lore(), false).isEmpty());
     }
 
     @Test
@@ -252,5 +256,45 @@ class ChocolateShopTest {
         assertTrue(mark(mixed, 1).isPresent());
         assertFalse(lines(bar).stream().anyMatch(s -> s.startsWith("Resale") || s.startsWith("Per Chocolate")));
         assertTrue(lines(coins).stream().anyMatch(s -> s.startsWith("Resale")));
+    }
+
+    @Test
+    void rowsExplainTheirRateAndPointAtTheirSlot() {
+        factory();
+        panel(menu("Chocolate Shop", cheap, bar, loss));
+        var panels = game.services().menuPanels();
+        var layout = new ElementLayout(new FixedWidthMeasurer());
+        var found = new LinkedHashMap<List<Integer>, String>();
+        for (float y = 0; y < 100; y += 2) panels.partAt(20, y).ifPresent(part -> {
+            panels.card(part, false, Themes.MODERN, layout);
+            var canvas = new TextCanvas(240, 120);
+            panels.hoverDrawList().replay(canvas);
+            found.put(part.slots(), canvas.toString());
+        });
+        assertEquals(List.of(List.of(11), List.of(10), List.of(12)), List.copyOf(found.keySet()));
+        assertTrue(found.get(List.of(11)).contains("You can buy") && found.get(List.of(11)).contains("Gain"),
+                found.toString());
+        assertTrue(found.get(List.of(12)).contains("Loss"), found.toString());
+    }
+
+    @Test
+    void hoppitysShopIsRemindedOnceAYear() {
+        var shown = new ArrayList<String>();
+        values.observe(Id.of("sbu.alert.line"), v -> v.ifPresent(text -> shown.add(text.toString())));
+        now = SkyblockCalendar.startOf(400, new SkyblockDate(SkyblockDate.Season.EARLY_SPRING, 3));
+        profile(1);
+        game.ticks(100);
+        assertTrue(shown.isEmpty(), "never shopped there");
+        game.accept(new Facts.MenuOpened(1, GameText.of("Hoppity"), 54));
+        panel(menu("Hoppity", cheap));
+        game.accept(new Facts.MenuClosed(1));
+        game.ticks(100);
+        assertTrue(shown.isEmpty(), "seen this year");
+        now = SkyblockCalendar.startOf(401, new SkyblockDate(SkyblockDate.Season.WINTER, 3));
+        game.ticks(100);
+        assertTrue(shown.isEmpty(), "no hunt");
+        now = SkyblockCalendar.startOf(402, new SkyblockDate(SkyblockDate.Season.EARLY_SPRING, 1));
+        game.ticks(300);
+        assertEquals(1, shown.size());
     }
 }

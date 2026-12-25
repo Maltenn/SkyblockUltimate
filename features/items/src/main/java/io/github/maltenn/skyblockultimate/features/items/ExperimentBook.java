@@ -58,6 +58,20 @@ final class ExperimentBook {
         };
     }
     void bits(long amount) { store.add("bits", amount); }
+    /** Playing time of one game, from its board opening to its last card. */
+    void played(ExperimentTask task, long millis) {
+        store.add("millis", millis);
+        store.add("millis." + task.id(), millis);
+    }
+
+    long seconds() { return store.total("millis") / 1000; }
+
+    /** Profit per hour of play this session, 0 before five minutes: Bits and bottles are bought in one go. */
+    long perHour() {
+        long millis = store.session("millis");
+        return millis < 300_000 ? 0 : Math.round(sessionProfit() * 3_600_000.0 / millis);
+    }
+
     void unclaimed() { store.add("unclaimed", 1); }
     long costs() { return store.total("costs"); }
     long bits() { return store.total("bits"); }

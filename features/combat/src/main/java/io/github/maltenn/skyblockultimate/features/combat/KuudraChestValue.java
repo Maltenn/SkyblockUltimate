@@ -15,7 +15,12 @@ final class KuudraChestValue {
             "Aurora Staff", "RUNIC_STAFF", "Hellstorm Wand", "HELLSTORM_STAFF",
             "Dusty Travel Scroll to the Kuudra Skull", "NETHER_FORTRESS_BOSS_TRAVEL_SCROLL");
 
-    record Options(boolean essence, double bonus, String keyCost, boolean compare, ItemUpgrades upgrades) {
+    record Options(boolean essence, double bonus, String keyCost, boolean compare, ItemUpgrades upgrades,
+                   boolean kismet, KuudraFavorites favorites) {
+        Options(boolean essence, double bonus, String keyCost, boolean compare, ItemUpgrades upgrades) {
+            this(essence, bonus, keyCost, compare, upgrades, true, KuudraFavorites.NONE);
+        }
+
         Options(boolean essence, double bonus, String keyCost) {
             this(essence, bonus, keyCost, false, null);
         }
@@ -26,11 +31,14 @@ final class KuudraChestValue {
             return rounded > 0 ? rounded : null;
         }
     }
-    record Line(String name, long coins, Salvage salvage) {}
+    record Line(String name, long coins, Salvage salvage, boolean favorite) {}
     record Result(Chest chest, List<Line> lines, List<String> missing, Long value, Long cost,
-                  String source, Long net, boolean npc, Long salvageNet, boolean estimated) {
+                  String source, Long net, boolean npc, Long salvageNet, boolean estimated, long kismet) {
         boolean complete() { return net != null; }
-        boolean best(long best) { return complete() && net == best; }
+        /** The feather is spent either way, so it says nothing about which chest to open. */
+        long gain() { return net + kismet; }
+        boolean best(long best) { return complete() && gain() == best; }
+        List<Line> favorites() { return lines.stream().filter(Line::favorite).toList(); }
     }
 
     static double bonus(PetReading pet) {
@@ -108,6 +116,7 @@ final class KuudraChestValue {
         boolean estimated = false;
         for (var drop : chest.drops()) {
             if (drop.essence() != null && !options.essence()) continue;
+            boolean favorite = options.favorites().has(drop.name());
             if (drop.count() <= 0) {
                 missing.add(drop.name());
                 continue;
@@ -118,10 +127,10 @@ final class KuudraChestValue {
             String key = stack ? drop.stack().id() : prices.idForName(drop.name()).orElseGet(() -> fallback(drop));
             var unit = stack ? prices.worth(drop.stack()) : key == null ? OptionalDouble.empty() : prices.worthOf(key);
             var salvage = options.compare() && gear ? salvage(drop, key, prices, options.upgrades()) : null;
-            String label = drop.name() + (drop.count() > 1 ? " x" + drop.count() : "");
+            String label = drop.name() + (drop.count() > 1 ? " ×" + String.format(java.util.Locale.ROOT, "%,d", drop.count()) : "");
             if (unit.isEmpty()) {
                 missing.add(drop.name());
-                if (salvage != null) lines.add(new Line(label, 0, salvage));
+                if (salvage != null || favorite) lines.add(new Line(label, 0, salvage, favorite));
                 continue;
             }
             double amount = unit.getAsDouble() * drop.count();
@@ -131,14 +140,14 @@ final class KuudraChestValue {
             }
             total += amount;
             long sale = Math.round(amount);
-            if (sale != 0 || salvage != null) lines.add(new Line(label, sale, salvage));
+            if (sale != 0 || salvage != null || favorite) lines.add(new Line(label, sale, salvage, favorite));
             // Pet and shard bonuses are only confirmed for direct drops.
             if (sale > 0 && salvage != null && salvage.coins() != null && salvage.coins() > sale) {
                 gain += salvage.value() - amount;
                 estimated |= salvage.estimate();
             }
         }
-        lines.sort(Comparator.comparingLong(Line::coins).reversed());
+        lines.sort(Comparator.comparing(Line::favorite).thenComparingLong(Line::coins).reversed());
         Long value = missing.isEmpty() && !chest.drops().isEmpty() ? Math.round(total) : null;
         boolean npc = prices.valuation() == Valuation.NPC;
         Long cost = null;
@@ -158,9 +167,17 @@ final class KuudraChestValue {
             }
         }
         if (cost == null) missing.add("Kuudra Key");
-        Long net = value == null || cost == null ? null : value - cost;
-        Long bestUse = net != null && Math.round(total + gain) > value ? Math.round(total + gain) - cost : null;
+        long kismet = 0;
+        if (options.kismet() && chest.rerolled()) {
+            var feather = prices.worthOf("KISMET_FEATHER");
+            if (feather.isPresent()) kismet = Math.round(feather.getAsDouble());
+            // Without a market nobody paid coins for it, and the chest still has its worth.
+            else if (!npc) missing.add("Kismet Feather");
+        }
+        Long net = value == null || cost == null || !missing.isEmpty() ? null : value - cost - kismet;
+        Long bestUse = net != null && Math.round(total + gain) > value
+                ? Math.round(total + gain) - cost - kismet : null;
         return new Result(chest, List.copyOf(lines), List.copyOf(missing), value, cost, source, net, npc,
-                bestUse, estimated);
+                bestUse, estimated, kismet);
     }
 }

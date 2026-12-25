@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
@@ -99,7 +100,7 @@ class JerryMarkerTest {
         assertEquals(3L, values.get(JerryMarker.HITS).orElseThrow());
         assertEquals(12.0, values.get(JerryMarker.DISTANCE).orElseThrow());
         assertEquals("ahead", values.get(JerryMarker.DIRECTION).orElseThrow());
-        assertEquals(Ui.card(Ui.row("Green Jerry", "12 m ↑ ahead", Tone.NEUTRAL),
+        assertEquals(Ui.card(Ui.row("Green Jerry", "12 m ahead", Tone.NEUTRAL),
                 Ui.row("Hits", "3", Tone.NEUTRAL), Element.EMPTY), JerryMarker.content(values));
     }
 
@@ -147,12 +148,13 @@ class JerryMarkerTest {
         settings.set(JerryMarker.OTHERS, false);
         empty();
         scan("Me's Golden Jerry 7 Hits", "Me's Blue Jerry 1 Hit");
-        assertTrue(shapes().contains(new Shape.Beam(new Vec3(0, 64, 12), 0xFFFFAA00)));
-        assertEquals(Ui.card(Ui.row("Golden Jerry", "12 m ↑ ahead", Tone.WARNING),
-                Ui.row("Hits", "7", Tone.NEUTRAL), Ui.hint("More 1")), JerryMarker.content(values));
+        assertTrue(shapes().contains(new Shape.Outline(Box.around(new Vec3(0, 64, 12), .3, 5), 0x59FFAA00, true, false)),
+                "walls hide a mob, also a golden one");
+        assertEquals(Ui.card(Ui.row("Golden Jerry", "12 m ahead", Tone.WARNING),
+                Ui.row("Hits", "7", Tone.NEUTRAL), Ui.hint("1 more")), JerryMarker.content(values));
         settings.set(JerryMarker.OUTLINE, false);
         assertEquals(3, shapes().size());
-        assertTrue(shapes().stream().noneMatch(Shape.Outline.class::isInstance));
+        assertTrue(shapes().stream().noneMatch(s -> s instanceof Shape.Outline o && !o.filled()));
         settings.set(JerryMarker.BEAM, false);
         assertEquals(2, shapes().size());
         settings.set(JerryMarker.LINE, false);
@@ -223,7 +225,7 @@ class JerryMarkerTest {
         scan("Me's Green Jerry 0 Hits");
         assertNotSame(original, shapes());
         assertEquals(11.5, values.get(JerryMarker.DISTANCE).orElseThrow());
-        assertEquals(Ui.card(Ui.row("Green Jerry", "12 m ↑ ahead", Tone.NEUTRAL),
+        assertEquals(Ui.card(Ui.row("Green Jerry", "12 m ahead", Tone.NEUTRAL),
                 Element.EMPTY, Element.EMPTY), JerryMarker.content(values));
     }
 }

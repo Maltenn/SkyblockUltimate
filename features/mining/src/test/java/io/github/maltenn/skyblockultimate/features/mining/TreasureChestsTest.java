@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
@@ -112,7 +113,7 @@ class TreasureChestsTest {
         assertTrue(shapes().stream().noneMatch(this::walls));
         assertEquals(2.0, values.get(NEAREST).orElseThrow());
         advance(50);
-        assertEquals("Treasure chest: 10s left", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        assertEquals("Treasure chest · 10s left", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
         read(2);
         advance(1);
         assertEquals(1, ending.size());
@@ -196,6 +197,43 @@ class TreasureChestsTest {
         assertFalse(muted(ChestSounds.FOUND, 1, 1));
         chat("TREASURE CHEST LOCKPICKED!");
         assertFalse(muted(ChestSounds.ORB, 1, 1));
+    }
+
+    @Test
+    void theLidOfATimedChestStartsTheChordBeforeTheChatLine() {
+        capture();
+        settings.set(QUIET_OPENING, true);
+        discover(2);
+        assertFalse(heard(ChestSounds.OPEN, 1, 4.5));
+        assertTrue(heard(ChestSounds.OPEN, 1, 2.5));
+        assertTrue(muted(ChestSounds.ORB, 1.4920635f, 1));
+        chat("TREASURE CHEST LOCKPICKED!");
+        assertFalse(muted(ChestSounds.ORB, 1.4920635f, 1), "the chat line of the same chest does not start it again");
+        assertTrue(muted(ChestSounds.ORB, 1, 1));
+        now += 5_000;
+        assertFalse(heard(ChestSounds.OPEN, 1, 2.5), "the chest is no longer timed");
+    }
+
+    @Test
+    void aChestThatAppearsWhereThePlayerMinedMutesItsChimeOnce() {
+        capture();
+        read();
+        settings.set(QUIET_DISCOVERY, true);
+        game.kernel().events().post(new BlockChanged("minecraft:stone", "minecraft:chest", new Vec3(2, 70, 9), now));
+        assertFalse(muted(ChestSounds.FOUND, 1, 1), "someone else's chest");
+        game.kernel().events().post(new BlockBroken("minecraft:stone", new Vec3(2, 70, 9), now));
+        now += 200;
+        game.kernel().events().post(new BlockChanged("minecraft:air", "minecraft:chest", new Vec3(2, 70, 9), now));
+        assertTrue(muted(ChestSounds.FOUND, 1, 1));
+        game.services().chatFilter().decide(FOUND);
+        chat(FOUND);
+        assertFalse(muted(ChestSounds.FOUND, 1, 1), "a level up right after stays audible");
+    }
+
+    private boolean heard(String id, float pitch, double x) {
+        var play = new SoundHeard(id, pitch, 1, new Vec3(x, 70.5, 9.5), false, now);
+        game.kernel().events().post(play);
+        return stopped == play;
     }
 
     private SoundHeard stopped;
@@ -343,10 +381,27 @@ class TreasureChestsTest {
         discover(2);
         advance(20);
         String text = MiningTest.plain(MiningHud.content(values));
-        assertTrue(text.contains("Treasure chests 1 to open · next gone in 40s"), text);
+        assertTrue(text.contains("Treasure chests 1 open · 40s left"), text);
         read();
         chat("TREASURE CHEST LOCKPICKED!");
         text = MiningTest.plain(MiningHud.content(values));
         assertFalse(text.contains("Treasure chests"), text);
+    }
+
+    @Test
+    void aLineLeadsToTheChestThatEndsFirstOnceThereAreTwo() {
+        discover(2);
+        assertTrue(shapes().stream().noneMatch(Shape.Lead.class::isInstance));
+        advance(5);
+        game.kernel().events().post(new BlockBroken("minecraft:stone", new Vec3(4, 70, 9), now));
+        chat(FOUND);
+        read(2, 4);
+        advance(1);
+        var lead = shapes().stream().filter(Shape.Lead.class::isInstance).map(Shape.Lead.class::cast).toList();
+        assertEquals(1, lead.size());
+        assertEquals(2.5, lead.getFirst().to().x());
+        settings.set(LEAD, false);
+        advance(1);
+        assertTrue(shapes().stream().noneMatch(Shape.Lead.class::isInstance));
     }
 }

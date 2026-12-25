@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -47,6 +48,7 @@ final class SlotLabels {
             int floor = headFloor(id);
             if (floor > 0) return number(floor, id.startsWith("DIAMOND_") ? AQUA : GOLD);
         }
+        if (COUNTERS.containsKey(id) && settings.get(SlotText.COUNTERS)) return counter(item);
         return settings.get(SlotText.EDITION) ? edition(item) : Optional.empty();
     }
 
@@ -58,8 +60,26 @@ final class SlotLabels {
             return Optional.of(SlotDecoration.corner(EnchantShort.of(enchant),
                     enchant.startsWith("ultimate_") ? PINK : WHITE));
         }
+        String sack = settings.get(SlotText.SACK_NAME) ? sackName(item.id()) : "";
+        if (!sack.isEmpty()) {
+            return Optional.of(SlotDecoration.corner(sack, item.id().contains("ENCHANTED_") ? PINK : WHITE));
+        }
         return settings.get(SlotText.TOOLKIT_MARK) && lore(TOOLKIT, item.lore()) != null
                 ? Optional.of(SlotDecoration.corner("\u2752", RED)) : Optional.empty();
+    }
+
+    /** Two letters for a sack, different for every kind: {@code LARGE_ENCHANTED_FISHING_SACK} is {@code Fi}. */
+    static String sackName(String id) {
+        if (!id.endsWith("_SACK") || id.endsWith("INK_SACK") || id.equals("POCKET_SACK_IN_A_SACK")) return "";
+        String kind = id.substring(0, id.length() - 5)
+                .replaceFirst("^(?:BEGINNER|SMALL|MEDIUM|EXTRA_LARGE|LARGE)_", "").replaceFirst("^ENCHANTED_", "");
+        return switch (kind) {
+            case "LAVA_FISHING" -> "La";
+            case "BRONZE_TROPHY_FISHING", "SILVER_TROPHY_FISHING" -> "TF";
+            case "BRONZE_TROPHY_FROG", "SILVER_TROPHY_FROG" -> "Fr";
+            case "WITCH" -> "Wt";
+            default -> kind.length() < 2 ? "" : kind.charAt(0) + kind.substring(1, 2).toLowerCase(java.util.Locale.ROOT);
+        };
     }
 
     // SkyHanni ItemDisplayOverlayFeatures.kt: a gold or diamond boss head shows its floor.
@@ -87,6 +107,26 @@ final class SlotLabels {
     private static final Set<String> EVOLVING_IDS = Set.of("NEW_BOTTLE_OF_JYRRE",
             "DARK_CACAO_TRUFFLE", "DISCRITE", "MOBY_DUCK", "ROSEWATER_FLASK", "NOT_VERY_MOLDY_BREAD",
             "TRAINING_WEIGHTS", "BOTTLE_OF_JYRRE");
+
+    /** Accessories that count something, with the count their bonus stops growing at (0: it never does). */
+    private static final Map<String, Integer> COUNTERS = Map.ofEntries(
+            Map.entry("BLOOD_GOD_CREST", 1_000_000), Map.entry("BLOOD_GOD_SIGIL", 1_000_000),
+            Map.entry("RUNEBOOK", 1_000), Map.entry("GENERAL_MEDALLION", 10_000), Map.entry("PULSE_RING", 0),
+            Map.entry("SOULFLOW_PILE", 0), Map.entry("SOULFLOW_BATTERY", 0), Map.entry("SOULFLOW_SUPERCELL", 0),
+            Map.entry("ARCHAEOLOGIST_COMPASS", 0), Map.entry("BEASTMASTER_CREST_COMMON", 0),
+            Map.entry("BEASTMASTER_CREST_UNCOMMON", 0), Map.entry("BEASTMASTER_CREST_RARE", 0),
+            Map.entry("BEASTMASTER_CREST_EPIC", 0), Map.entry("BEASTMASTER_CREST_LEGENDARY", 0));
+
+    /** Finished counters have nothing left to say. A long way to a goal is a percentage. */
+    private static Optional<SlotDecoration> counter(SkyblockItem item) {
+        Matcher line = lore(ACCESSORY_COUNTER, item.lore());
+        if (line == null) return Optional.empty();
+        int count = count(line, "count");
+        int goal = line.group("goal") == null ? COUNTERS.get(item.id()) : count(line, "goal");
+        if (goal > 0 && count >= goal) return Optional.empty();
+        if (line.group("goal") != null && goal >= 100) return text(count * 100L / goal + "%", WHITE);
+        return number(count, item.id().startsWith("SOULFLOW_") ? AQUA : WHITE);
+    }
 
     private static Optional<SlotDecoration> star(String id) {
         int tier = switch (id) {
@@ -192,6 +232,8 @@ final class SlotLabels {
     private static final TitleMatch CHOOSE_PET_TITLE = new TitleMatch(CHOOSE_PET);
     private static final TitleMatch BINGO_CARD_TITLE = new TitleMatch(BINGO_CARD);
     private static final TitleMatch GUIDE_TITLE = new TitleMatch(GUIDE);
+    private static final TitleMatch TAB_TITLE = new TitleMatch(TAB_MENU);
+    private static final TitleMatch TAB_PAGE_TITLE = new TitleMatch(TAB_PAGE);
 
     private static final IconLabels FAMILIES = new IconLabels(
             List.of(BESTIARY_KILLS, LEVEL_SUFFIX, BESTIARY_COMPLETE), SlotLabels::family);
@@ -204,6 +246,12 @@ final class SlotLabels {
         if (settings.get(SlotText.GUIDE_MARKS)) {
             Matcher guide = GUIDE_TITLE.anchored(title) ? match(GUIDE, title) : null;
             if (guide != null) return guide(slot, guide.start("stones") >= 0);
+        }
+        if (settings.get(SlotText.TAB_WIDGETS)) {
+            if (TAB_TITLE.anchored(title)) return widget(lore(TAB_STATE, slot.lore()));
+            if (TAB_PAGE_TITLE.anchored(title)) {
+                return widget(slot.lore().isEmpty() ? null : match(TAB_CLICK, slot.lore().getLast()));
+            }
         }
         if (settings.get(SlotText.DUNGEON_LEVELS)
                 && DUNGEON_MENU_TITLE.anchored(title)) return dungeon(slot);
@@ -313,6 +361,10 @@ final class SlotLabels {
         if (!stones) return Optional.empty();
         Matcher line = lore(STONE_LEARNED, slot.lore());
         return line == null ? Optional.empty() : mark(line.start("yes") >= 0);
+    }
+
+    private static Optional<SlotDecoration> widget(Matcher state) {
+        return state == null ? Optional.empty() : mark(state.start("on") >= 0);
     }
 
     private static Optional<SlotDecoration> mark(boolean done) {

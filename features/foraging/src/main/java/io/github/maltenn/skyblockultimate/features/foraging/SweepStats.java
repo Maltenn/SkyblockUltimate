@@ -69,6 +69,7 @@ public final class SweepStats implements Feature {
     public static final ValueKey<Double> EXPECTED_HELIX = ValueKey.of("foraging.sweep_expected_helix", Double.class);
     public static final ValueKey<Double> NEXT_FIG = ValueKey.of("foraging.sweep_next_fig", Double.class);
     public static final ValueKey<Double> NEXT_MANGROVE = ValueKey.of("foraging.sweep_next_mangrove", Double.class);
+    public static final ValueKey<Double> NEXT_HELIX = ValueKey.of("foraging.sweep_next_helix", Double.class);
     public static final ValueKey<Double> TOUGHNESS = ValueKey.of("foraging.sweep_toughness", Double.class);
     public static final ValueKey<Double> LOGS = ValueKey.of("foraging.sweep_logs", Double.class);
     public static final ValueKey<Double> LOGS_BASE = ValueKey.of("foraging.sweep_logs_base", Double.class);
@@ -94,6 +95,7 @@ public final class SweepStats implements Feature {
     private ValuePublisher<Double> expectedHelix;
     private ValuePublisher<Double> nextFig;
     private ValuePublisher<Double> nextMangrove;
+    private ValuePublisher<Double> nextHelix;
     private ValuePublisher<Double> toughness;
     private ValuePublisher<Double> logs;
     private ValuePublisher<Double> logsBase;
@@ -155,6 +157,7 @@ public final class SweepStats implements Feature {
         expectedHelix = context.own(values.publish(EXPECTED_HELIX));
         nextFig = context.own(values.publish(NEXT_FIG));
         nextMangrove = context.own(values.publish(NEXT_MANGROVE));
+        nextHelix = context.own(values.publish(NEXT_HELIX));
         toughness = context.own(values.publish(TOUGHNESS));
         logs = context.own(values.publish(LOGS));
         logsBase = context.own(values.publish(LOGS_BASE));
@@ -205,8 +208,9 @@ public final class SweepStats implements Feature {
             if (!event.text().equals(matched)) block.unrelated(clock.millis()).ifPresent(this::finish);
             matched = null;
         });
-        context.own(context.service(ChatFilter.class).add(context.featureId(), line ->
-                settings.get(COMPACT_CHAT) && matches(line) ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
+        context.own(context.service(ChatFilter.class).add(context.featureId(), ChatFilter.Filter.named(
+                ChatFilter.Kind.of("Sweep details", settings, COMPACT_CHAT), line ->
+                settings.get(COMPACT_CHAT) && matches(line) ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP)));
         context.scheduler().every(1, () -> {
             long now = clock.millis();
             var expired = block.expire(now);
@@ -376,6 +380,7 @@ public final class SweepStats implements Feature {
             expectedHelix.clear();
             nextFig.clear();
             nextMangrove.clear();
+            nextHelix.clear();
             curve.clear();
         } else {
             double amount = current.get();
@@ -398,6 +403,7 @@ public final class SweepStats implements Feature {
             classic = "Other trees about " + fmt(Math.min(35, amount)) + (woods.length() == 0 ? "" : " · " + woods);
             set(nextFig, SweepCurve.nextLog("fig", amount));
             set(nextMangrove, SweepCurve.nextLog("mangrove", amount));
+            set(nextHelix, SweepCurve.nextLog("helix", amount));
             curve.set(lines.toString());
         }
         refresh();
@@ -544,10 +550,8 @@ public final class SweepStats implements Feature {
         if (card.axeOnly() && card.recent() == null && !axe(r)) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         double amount = r.get(SWEEP).orElseThrow();
-        rows.add(Ui.row("Sweep", fmt(amount), Tone.NEUTRAL));
-        r.get(HOTF).ifPresent(level -> rows.add(Ui.hint("Heart of the Forest +" + level + r.get(HOTF_NEXT_COST)
-                .map(cost -> " · +1 for about " + (cost >= 1000 ? fmt(cost / 1000.0) + "k" : cost) + " Whispers")
-                .orElse(""))));
+        // The last swing comes first: a closed card shows two lines.
+        lastSwing(card.recent(), rows);
         if (r.get(Lottery.SHOW).orElse(false) && axe(r)) {
             if (r.get(Lottery.STATE).orElse("").equals("stale")) {
                 rows.add(Ui.row("Lottery", "New day, open /hotf", Tone.NEUTRAL));
@@ -559,40 +563,43 @@ public final class SweepStats implements Feature {
                 }));
             }
         }
-        var last = card.recent();
-        if (last != null && last.logs() != null) {
-            String base = last.baseLogs() == null ? null : fmt(last.baseLogs());
-            rows.add(Ui.row(name(last.tree()), fmt(last.logs()) + (base == null ? "" : " of " + base) + " logs",
-                    last.wrongStyle() ? Tone.DANGER : last.clean() ? Tone.SUCCESS : Tone.WARNING));
-            Double before = last.baseLogs();
-            for (var p : last.penalties()) {
-                Tone tone = p.reason().equals("style") ? Tone.DANGER : Tone.WARNING;
-                rows.add(Ui.chip(label(p), tone));
-                if (before != null) rows.add(Ui.hint(fmt(Math.max(0, before - p.logsAfter())) + " logs lost"));
-                before = p.logsAfter();
-            }
-            if (!last.tip().isEmpty()) rows.add(Ui.hint(last.tip()));
-        }
         String confidence = r.get(CURVE).orElse("");
         var expected = new StringJoiner(" · ");
         r.get(EXPECTED_FIG).ifPresent(n -> expected.add("Fig " + mark(confidence, "fig") + fmt(n)));
         r.get(EXPECTED_MANGROVE).ifPresent(n -> expected.add("Mangrove " + mark(confidence, "mangrove") + fmt(n)));
         // Out of reach at first: no "0" beside every Galatea reading.
         r.get(EXPECTED_HELIX).filter(n -> n > 0).ifPresent(n -> expected.add("Helix " + mark(confidence, "helix") + fmt(n)));
-        rows.add(Ui.row("Logs per swing", expected.toString(), confidence.contains("mismatch") ? Tone.WARNING : Tone.INFO));
-        if (!card.classic().isEmpty()) rows.add(Ui.hint(card.classic()));
+        rows.add(Ui.row("Logs per swing", expected.toString(), confidence.contains("mismatch") ? Tone.WARNING : Tone.NEUTRAL));
+        if (!card.classic().isEmpty()) rows.add(Ui.row("Other trees", card.classic().substring("Other trees ".length())));
         String type = r.get(TreeProgress.TYPE).or(() -> r.get(TREE)).orElse("fig");
         if (Set.of("fig", "mangrove", "helix").contains(type)) {
             SweepCurve.nextLog(type, amount).ifPresent(next -> {
                 double previous = SweepCurve.threshold(type, SweepCurve.expected(type, amount).orElseThrow()).orElseThrow();
                 rows.add(Ui.row("Next log at", mark(confidence, type) + fmt(next) + " Sweep", Tone.NEUTRAL));
-                rows.add(Ui.meter((float) ((amount - previous) / (next - previous)), Tone.INFO));
+                rows.add(Ui.meter((float) ((amount - previous) / (next - previous))));
             });
         }
+        r.get(HOTF).ifPresent(level -> rows.add(Ui.row("Heart of the Forest", "+" + level + " Sweep")));
+        r.get(HOTF_NEXT_COST).ifPresent(cost -> rows.add(Ui.row("Next +1 Sweep",
+                "about " + (cost >= 1000 ? fmt(cost / 1000.0) + "k" : cost) + " Whispers")));
         rows.add(Ui.row("Swings", r.get(SWINGS).orElse(0L) + r.get(CLEAN_PERCENT)
                 .map(n -> " · " + n + "% without a penalty").orElse(""), Tone.NEUTRAL));
-        r.get(LOGS_LOST).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Lost this session", fmt(n) + " logs", Tone.WARNING)));
-        return Ui.card(rows.toArray(Element[]::new));
+        r.get(LOGS_LOST).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Lost this session", fmt(n) + " logs")));
+        return Ui.card(Ui.header("Sweep", Ui.value(fmt(amount))), rows);
+    }
+
+    private static void lastSwing(SweepSwing last, List<Element> rows) {
+        if (last == null || last.logs() == null) return;
+        String base = last.baseLogs() == null ? "" : "/" + fmt(last.baseLogs());
+        rows.add(Ui.row(name(last.tree()), fmt(last.logs()) + base + " logs",
+                last.wrongStyle() ? Tone.DANGER : last.clean() ? Tone.NEUTRAL : Tone.WARNING));
+        for (var p : last.penalties()) {
+            String text = label(p);
+            int amount = text.lastIndexOf(' ');
+            rows.add(Ui.row(text.substring(0, amount), text.substring(amount + 1),
+                    p.reason().equals("style") ? Tone.DANGER : Tone.WARNING));
+        }
+        if (!last.tip().isEmpty()) rows.add(Ui.hint(last.tip()));
     }
 
     private static String mark(String confidence, String type) {

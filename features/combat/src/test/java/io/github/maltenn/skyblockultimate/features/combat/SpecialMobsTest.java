@@ -103,7 +103,7 @@ class SpecialMobsTest {
         assertEquals(1, spots.size());
         assertEquals("runic", spots.getFirst().get("kind"));
         assertEquals(1L, values.get(SpecialMobs.RUNIC_NEAR).orElseThrow());
-        assertEquals(Ui.card(Ui.row("Runic near", "1", Tone.ACCENT), Ui.row("Corrupted near", "0"),
+        assertEquals(Ui.card(Ui.row("Runic near", "1"), Ui.row("Corrupted near", "0"),
                 Ui.row("Nearest", "Runic Zombie · 12 m"), Ui.row("Kills", "0 runic · 0 corrupted"),
                 Ui.row("Runes dropped", "0")), SpecialMobs.content(values));
     }
@@ -228,5 +228,29 @@ class SpecialMobsTest {
         assertTrue(drops.isEmpty());
         assertEquals(1, spots.size());
         assertEquals(2, game.alerts().size());
+    }
+
+    private void wear() {
+        game.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void theArchfiendHelmetDoublesOrDeletesARune() {
+        wear();
+        chat(DROP);
+        assertTrue(drops.isEmpty(), "waits for the helmet");
+        chat("WOMP WOMP! You just DELETED a ◆ End Rune I!");
+        game.ticks(10);
+        assertTrue(drops.isEmpty());
+        assertEquals(0L, values.get(SpecialMobs.RUNES_DROPPED).orElseThrow());
+        chat("VERY RARE DROP!  (2x Pestilence Rune I)");
+        chat("JACKPOT! You just DOUBLED a ◆ Pestilence Rune I x2!");
+        assertEquals(4L, drops.getFirst().get("count"));
+        assertEquals(4L, values.get(SpecialMobs.RUNES_DROPPED).orElseThrow());
+        chat(DROP);
+        game.ticks(10);
+        assertEquals(5L, values.get(SpecialMobs.RUNES_DROPPED).orElseThrow());
     }
 }

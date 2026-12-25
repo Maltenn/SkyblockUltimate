@@ -23,6 +23,7 @@ public final class RoomMarks implements Feature {
     public static final Setting<Boolean> SECRETS = Setting.toggle(PREFIX + "secrets", true);
     public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
     public static final Setting<Boolean> HIDE_TAKEN = Setting.toggle(PREFIX + "hide_taken", true);
+    public static final Setting<Boolean> LOCKED = Setting.toggle(PREFIX + "locked", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 64).more();
     public static final Setting<Boolean> BUILT_IN = Setting.toggle(PREFIX + "built_in", true);
@@ -43,6 +44,8 @@ public final class RoomMarks implements Feature {
         final Set<RoomMark.Spot> taken = new HashSet<>();
         /** Where the player stood and took nothing: a teammate was there before. The way leads past these. */
         final Set<RoomMark.Spot> passed = new HashSet<>();
+        /** Corners of chests that said they are locked, until a lever opens something in the room. */
+        final Set<Vec3> locked = new HashSet<>();
         /** Secrets found by the whole team, as the action bar shows them for the room. */
         final Map<String, Integer> found = new HashMap<>();
         boolean ended;
@@ -50,6 +53,7 @@ public final class RoomMarks implements Feature {
 
     /** The reach of a hand from the eyes. */
     private static final double BESIDE = 4.5;
+    private static final int LOCKED_COLOR = 0xFFFF5555;
     /** The action bar still shows the room before this long. */
     private static final long SETTLE_MS = 1500;
     private static final KeptRun<Run> RUN = new KeptRun<>();
@@ -65,7 +69,7 @@ public final class RoomMarks implements Feature {
     private PlayerPosition player;
     private Mobs mobs;
     private Sounds sounds;
-    private WorldShapes.Handle shapes, way;
+    private WorldShapes.Handle shapes, way, locks;
     private RoomRoutes routes;
     private final RouteRecorder recorder = new RouteRecorder();
     private final RouteGuide guide = new RouteGuide();
@@ -87,6 +91,8 @@ public final class RoomMarks implements Feature {
     private ValuePublisher<Long> onRoute;
     private ValuePublisher<Long> marks, known, left;
     private RoomInfo room;
+    /** The boss fight in progress. There is no other room then. */
+    private BossRoom.Place boss;
     private String saved, server;
     private SecretSignals signals;
     private int hold = 350;
@@ -98,7 +104,9 @@ public final class RoomMarks implements Feature {
 
     @Override public void activate(FeatureContext context) {
         live = true;
+        BossRoom.READING.join(context);
         RUN.open(context);
+        boss = context.service(Values.class).get(BossRoom.PLACE).orElse(null);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
@@ -111,6 +119,7 @@ public final class RoomMarks implements Feature {
         known = context.own(values.publish(KNOWN));
         left = context.own(values.publish(LEFT));
         way = context.own(context.service(WorldShapes.class).add(List.of()));
+        locks = context.own(context.service(WorldShapes.class).add(List.of()));
         drawn = List.of();
         lead = null;
         lines = context.service(GuideLines.class);
@@ -139,13 +148,21 @@ public final class RoomMarks implements Feature {
             refresh();
         }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "room",
-                new RoomMarkCommand(book, () -> room, player, context.service(ClipboardText.class), time, this::save, context.service(ListEditor.class), this::list, routes)));
+                new RoomMarkCommand(book, () -> boss == null ? room : new RoomInfo(boss.room(), "boss", "", Set.of(), BossRoom.FRAME),
+                        () -> boss, m -> boss == null || fits(m), player, context.service(ClipboardText.class), time, this::save, context.service(ListEditor.class), this::list, routes)));
         context.own(() -> live = false);
         context.own(this::release);
-        for (var setting : List.of(PLACED, SECRETS, LEARN, HIDE_TAKEN, LABELS, RANGE, ROUTE, BUILT_IN))
+        for (var setting : List.of(PLACED, SECRETS, LEARN, HIDE_TAKEN, LOCKED, LABELS, RANGE, ROUTE, BUILT_IN))
             context.own(settings.onChange(setting, _ -> refresh()));
         context.own(values.observe(DungeonRooms.INFO, _ -> updateRoom()));
         context.own(values.observe(DungeonMap.ROOM_STATE, _ -> updateRoom()));
+        context.own(values.observe(BossRoom.PLACE, next -> {
+            boss = next.orElse(null);
+            updateRoom();
+        }));
+        context.own(values.observe(Teammates.MY_CLASS, _ -> {
+            if (boss != null) refresh();
+        }));
         context.on(SidebarChanged.class, e -> sidebar(e.sidebar()));
         context.on(ConnectionSample.class, sample -> {
             if (sample.fresh() || !sample.pings().isEmpty()) hold = SecretSignals.holdMillis(sample.pings());
@@ -163,6 +180,8 @@ public final class RoomMarks implements Feature {
                 .forEach((pattern, kind) -> context.own(chat.on(context.featureId(), pattern, _ -> {
                     if (listening) accept(signals.line(kind, time.millis()));
                     if (listening && kind.equals("searched")) searched();
+                    if (listening && kind.equals("locked")) locked();
+                    if (listening && kind.equals("lever_opened")) unlocked();
                 })));
         context.own(chat.on(context.featureId(), SecretSignals.REFILL, m -> {
             if (signals != null) signals.refilled(m.group("item"), time.millis());
@@ -191,7 +210,7 @@ public final class RoomMarks implements Feature {
             draw(true);
         });
         context.scheduler().every(10, () -> {
-            if (room != null && room.frame() != null) draw(false);
+            if (boss != null || room != null && room.frame() != null) draw(false);
         });
     }
 
@@ -236,7 +255,7 @@ public final class RoomMarks implements Feature {
     }
 
     private void updateRoom() {
-        var next = run.ended || !"dungeon".equals(Islands.id(values.get(SkyblockValues.ISLAND).orElse("")))
+        var next = run.ended || boss != null || !"dungeon".equals(Islands.id(values.get(SkyblockValues.ISLAND).orElse("")))
                 ? null : values.get(DungeonRooms.INFO).orElse(null);
         if (room != null && (next == null || !room.name().equals(next.name())
                 || Collections.disjoint(room.cells(), next.cells()))) {
@@ -267,7 +286,7 @@ public final class RoomMarks implements Feature {
     private void refresh() {
         boolean wanted = started && room != null && (settings.get(LEARN)
                 || ((settings.get(SECRETS) || settings.get(PLACED)) && settings.get(HIDE_TAKEN))
-                || settings.get(ROUTE));
+                || settings.get(ROUTE) || settings.get(LOCKED));
         if (wanted != listening) {
             listening = wanted;
             if (!wanted) {
@@ -293,6 +312,11 @@ public final class RoomMarks implements Feature {
             known.clear();
             left.clear();
             onRoute.clear();
+            if (boss != null) {
+                var now = book.inRoom(boss.room()).stream().filter(this::fits).filter(book::shown).toList();
+                marks.set((long) now.size());
+                warps = now.stream().anyMatch(RoomMark::warp);
+            }
         } else {
             long placed = 0;
             warps = false;
@@ -316,9 +340,12 @@ public final class RoomMarks implements Feature {
             onRoute.set(routes.secrets(room.name()));
         }
         publishPlaces();
+        drawLocks();
         draw(true);
         follow();
     }
+
+    private boolean fits(RoomMark m) { return m.fits(boss, values.get(Teammates.MY_CLASS).orElse("")); }
 
     private List<RoomMark> all() {
         var all = new ArrayList<>(mine());
@@ -408,7 +435,7 @@ public final class RoomMarks implements Feature {
                 secrets++;
                 if (!taken) left++;
             }
-            if (!taken && !run.passed.contains(m.spot())) open.put(new RoomGoal(step, room.frame().toWorld(m.position())), m);
+            if (!taken && !run.passed.contains(m.spot()) && !run.locked.contains(room.frame().toWorld(m.position()))) open.put(new RoomGoal(step, room.frame().toWorld(m.position())), m);
         }
         count = secrets - left + 1 + "/" + secrets;
         return open;
@@ -460,7 +487,7 @@ public final class RoomMarks implements Feature {
     }
 
     private void draw(boolean dirty) {
-        Vec3 feet = room == null || room.frame() == null ? null : player.feet().orElse(null);
+        Vec3 feet = boss == null && (room == null || room.frame() == null) ? null : player.feet().orElse(null);
         if (!dirty && (feet == null ? lastFeet == null : lastFeet != null && feet.distanceTo(lastFeet) < 2)) return;
         lastFeet = feet;
         if (feet == null) {
@@ -469,7 +496,10 @@ public final class RoomMarks implements Feature {
         }
         var options = new RoomMarkShapes.Options(settings.get(PLACED), settings.get(SECRETS),
                 settings.get(LABELS), settings.get(HIDE_TAKEN), settings.get(RANGE).intValue(), warping);
-        shapes.set(RoomMarkShapes.draw(all(), room.frame(), feet, options, run.taken, green, book::shown, lead));
+        // Nothing in a boss room is a secret that can be taken.
+        shapes.set(boss != null ? RoomMarkShapes.draw(book.inRoom(boss.room()).stream().filter(this::fits).toList(),
+                BossRoom.FRAME, feet, options, Set.of(), false, book::shown, null)
+                : RoomMarkShapes.draw(all(), room.frame(), feet, options, run.taken, green, book::shown, lead));
     }
 
     private void click(BlockUsed event) {
@@ -487,10 +517,32 @@ public final class RoomMarks implements Feature {
         if (clicked == null || room == null || room.frame() == null || time.millis() - clickedAt > SecretSignals.CONFIRM_MS) return;
         Vec3 local = room.frame().toRelative(clicked);
         var ours = ours("chest", local);
-        boolean done = book.learn(room.name(), "chest", local, run.taken, false).isPresent();
+        boolean done = run.locked.remove(clicked);
+        done |= book.learn(room.name(), "chest", local, run.taken, false).isPresent();
         done |= book.take(room.name(), "chest", local, run.taken);
         if (ours != null) done |= run.taken.add(ours.spot());
         if (done) refresh();
+    }
+
+    /** The way leads elsewhere until the chest opens. It stays an open secret. */
+    private void locked() {
+        if (clicked == null || room == null || time.millis() - clickedAt > SecretSignals.CONFIRM_MS) return;
+        if (run.locked.add(clicked)) refresh();
+    }
+
+    /** Which chest the lever opens is not said, so every one of this room is worth a look again. */
+    private void unlocked() {
+        if (room != null && run.locked.removeIf(chest -> room.cells().contains(RoomGrid.cell(chest)))) refresh();
+    }
+
+    private void drawLocks() {
+        var marks = new ArrayList<Shape>();
+        if (room != null && listening && !green && settings.get(LOCKED)) for (var chest : run.locked) {
+            if (!room.cells().contains(RoomGrid.cell(chest))) continue;
+            marks.add(new Shape.Outline(new Box(chest, chest.add(1, 1, 1)).grow(.02), LOCKED_COLOR, false, false));
+            marks.add(new Shape.Label(chest.add(.5, 1.25, .5), "Locked", LOCKED_COLOR, false, false));
+        }
+        locks.set(marks);
     }
 
     /** Counts only for the player who took the key. */
@@ -521,6 +573,7 @@ public final class RoomMarks implements Feature {
                     && block.distanceTo(clicked) <= 3) continue;
             boolean learning = settings.get(LEARN);
             String kind = kind(find.kind());
+            if (kind.equals("chest") && run.locked.remove(block)) refresh();
             if (learning) recorder.reach(kind, block, time.millis());
             if (room.frame() == null) {
                 if (waiting.size() < 8) waiting.add(new SecretSignals.Chime(find.kind(), find.confirmed(), block));

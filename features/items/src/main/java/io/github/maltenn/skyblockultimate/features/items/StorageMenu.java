@@ -206,7 +206,7 @@ final class StorageMenu implements ClientMenus.Model {
         if (words.isBlank()) {
             store.pages().forEach(page -> pages.add(page(page, Optional.empty())));
             summary = pages.isEmpty() ? "Nothing seen yet" : StoragePanel.pages(pages.size()) + " · "
-                    + store.pages().stream().mapToInt(StoragePage::free).sum() + " free";
+                    + store.free() + " free";
         } else {
             var found = finder.find(words.strip(), places);
             var elsewhere = places.find(words.strip());
@@ -232,7 +232,7 @@ final class StorageMenu implements ClientMenus.Model {
         }
         if (bag > 0) {
             if (!drawnRift) press(UNREAD, ACCESSORY_BAG);
-            pages.add(new ItemPages.Page(UNREAD, Kind.ACCESSORIES.label, (bag > 1 ? bag + " pages n" : "Page n") + "ever opened",
+            pages.add(new ItemPages.Page(UNREAD, Kind.ACCESSORIES.label, bag + " unopened",
                     Tone.NEUTRAL, 0, List.of(), Optional.empty(), drawnRift ? "Not from the Rift" : ""));
         }
         actions.put(VIEW, () -> view(false));
@@ -290,6 +290,7 @@ final class StorageMenu implements ClientMenus.Model {
         String closed = opens ? "" : switch (kind) {
             case CARRIED -> "You have it with you";
             case CHESTS -> "Outlined at home";
+            case HUNTAXE -> "Absorbed by your Huntaxe";
             default -> "Not from the Rift";
         };
         return ItemPages.Page.list(slot, kind.label, count(section.count(), section.exact()), Tone.NEUTRAL, rows, closed,
@@ -315,6 +316,10 @@ final class StorageMenu implements ClientMenus.Model {
         return switch (thing.kind()) {
             case SACKS -> open("Sacks", "minecraft:bundle", "sacks");
             case ACCESSORIES -> ACCESSORY_BAG;
+            case TOOLKIT -> open("Hunting Toolkit", "minecraft:lead", "huntingtoolkit");
+            case HUNTING_BOX -> open("Hunting Box", "minecraft:prismarine_shard", "huntingbox");
+            // No command opens it: it is a button of the Huntaxe.
+            case HUNTAXE -> Press.NONE;
             case WARDROBE -> thing.armor() ? open("Wardrobe page " + thing.page(), "minecraft:leather_chestplate",
                     "wd " + thing.page()) : open("Equipment", "minecraft:iron_chestplate", "equipment");
             default -> open("Equipment", "minecraft:iron_chestplate", "equipment");
@@ -372,7 +377,7 @@ final class StorageMenu implements ClientMenus.Model {
             lore.add(thing.seenMillis() < 0 ? "§6Not known when it was seen" : (old(thing) ? "§6" : "§7") + "Seen "
                     + StoragePanel.ago(drawnAt - thing.seenMillis()));
         }
-        if (!thing.exact()) lore.add("§6The count can be off, open the sack to be sure");
+        if (!thing.exact()) lore.add("§6The count can be off, open the " + (thing.kind() == Kind.SACKS ? "sack" : "box") + " to be sure");
         if (match.worth() > 0) lore.add("§7Worth §6" + Format.coins(match.worth()));
         return new ItemTip(thing.icon(), thing.tip().getFirst(), lore);
     }
@@ -388,7 +393,7 @@ final class StorageMenu implements ClientMenus.Model {
         }
         long age = Math.max(0, drawnAt - page.seenMillis());
         String about = found.map(places -> places.size() + " found")
-                .orElseGet(() -> page.full() ? "Full" : page.free() + " free");
+                .orElseGet(() -> page.room());
         return new ItemPages.Page(place(id), id.label(), about + " · " + StorageCard.age(age),
                 age > StorageBrowser.stale(settings) ? Tone.WARNING : Tone.NEUTRAL, page.size(), known.items, found,
                 closed(id));
@@ -396,7 +401,7 @@ final class StorageMenu implements ClientMenus.Model {
 
     /** Why no press opens it, or nothing. */
     private String closed(PageId id) {
-        return id.open().isPresent() && !drawnRift ? "" : id.kind() == StorageLayout.Kind.RIFT ? "Opens in the Rift" : "Not from the Rift";
+        return id.open().isPresent() && !drawnRift ? "" : StorageLayout.elsewhere(id);
     }
 
     @Override public Optional<ItemTip> tip(int page, int place) {
@@ -425,6 +430,7 @@ final class StorageMenu implements ClientMenus.Model {
             case ENDER -> 0;
             case BACKPACK -> 9;
             case RIFT -> 27;
+            case VAULT -> 29;
         };
     }
 
@@ -448,7 +454,7 @@ final class StorageMenu implements ClientMenus.Model {
             everyPage();
         } else {
             about(List.of("§7" + StoragePanel.pages(store.pages().size()) + " · "
-                    + store.pages().stream().mapToInt(StoragePage::free).sum() + " slots free"));
+                    + store.free() + " slots free"));
         }
     }
 

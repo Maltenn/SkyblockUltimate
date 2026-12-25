@@ -17,6 +17,13 @@ public final class SkyblockValues {
     @Experimental
     public static final ValueKey<Boolean> LIMBO = ValueKey.of("hypixel.limbo", Boolean.class);
 
+    /**
+     * The kind of Hypixel lobby the player is in, from the location packet's lobby name without its number: {@code lobby}
+     * for the main lobby, {@code bedwarslobby}, {@code swlobby} and so on. Absent in games, in Limbo and on SkyBlock.
+     */
+    @Experimental
+    public static final ValueKey<String> LOBBY = ValueKey.of("hypixel.lobby", String.class);
+
     /** On Hypixel from hello to disconnect, even outside SkyBlock. The sidebar can also confirm Alpha. */
     public static final ValueKey<Boolean> ALPHA = ValueKey.of("skyblock.alpha", Boolean.class);
     /** Lowercase Hypixel environment from hello to disconnect, including time outside SkyBlock. */
@@ -51,6 +58,9 @@ public final class SkyblockValues {
     public static final ValueKey<Boolean> TIME_VISIBLE = ValueKey.of("skyblock.time_visible", Boolean.class);
     /** Server id from the sidebar's first line, for example {@code m1A}. */
     public static final ValueKey<String> SERVER = ValueKey.of("skyblock.server", String.class);
+    /** Layout of the Glacite Mineshaft you are in, as the sidebar writes it after the server id: {@code JASP_1}. */
+    @Experimental
+    public static final ValueKey<String> MINESHAFT_LAYOUT = ValueKey.of("skyblock.mineshaft_layout", String.class);
     /** The current objective text under the sidebar's {@code Objective} header. */
     public static final ValueKey<String> OBJECTIVE = ValueKey.of("skyblock.objective", String.class);
     /** Profile game mode shown in the sidebar: {@code Ironman}, {@code Stranded} or {@code Bingo}; absent on a normal profile. */
@@ -84,6 +94,9 @@ public final class SkyblockValues {
     public static final ValueKey<Long> FAIRY_SOULS = ValueKey.of("skyblock.fairy_souls", Long.class);
     /** Bank balance as the tab list shows it, often abbreviated, for example {@code 1.2B}. */
     public static final ValueKey<String> BANK = ValueKey.of("skyblock.bank", String.class);
+    /** The player's own account beside a co-op's {@link #BANK}, as the tab list shows it. Absent without a second amount. */
+    @Experimental
+    public static final ValueKey<String> PERSONAL_BANK = ValueKey.of("skyblock.personal_bank", String.class);
 
     // From the action bar.
     /** Number of stacks shown for the active armor bonus. */

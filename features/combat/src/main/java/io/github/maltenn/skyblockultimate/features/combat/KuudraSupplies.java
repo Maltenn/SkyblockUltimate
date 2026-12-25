@@ -25,9 +25,11 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -42,6 +44,7 @@ public final class KuudraSupplies implements Feature {
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false).onlyIf(MARKERS);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALERT_DONE = Setting.toggle(PREFIX + "alert_done", true);
+    public static final Setting<String> TIMES = Setting.choice(PREFIX + "times", "after", "after", "live", "off");
     public static final Setting<String> COLOR_PILE = Setting.color(PREFIX + "color_pile", "FFFFAA00").onlyIf(MARKERS);
     public static final Setting<String> COLOR_TARGET = Setting.color(PREFIX + "color_target", "FF55FFFF").onlyIf(MARKERS);
     public static final Setting<String> COLOR_DROP = Setting.color(PREFIX + "color_drop", "FF55FF55").onlyIf(DROP_SPOTS);
@@ -54,13 +57,18 @@ public final class KuudraSupplies implements Feature {
     public static final ValueKey<Double> DISTANCE = ValueKey.of("combat.kuudra_target_distance", Double.class);
     static final ValueKey<String> SELF = ValueKey.of("combat.kuudra_self", String.class);
     private static final ValueKey<Boolean> VISIBLE = ValueKey.of("combat.kuudra_supplies_visible", Boolean.class);
+    record Times(List<SupplyTimes.Row> rows) {}
+    static final ValueKey<Times> SHOWN_TIMES = ValueKey.of("combat.kuudra_supply_times", Times.class);
     private static final Map<Values, SupplyRun.Arena> SESSIONS = new WeakHashMap<>();
 
     private ValuePublisher<String> phase;
     private ValuePublisher<Long> done, total, piles;
     private ValuePublisher<Boolean> carrying, visible;
     private ValuePublisher<Double> distance;
+    private ValuePublisher<Times> shownTimes;
+    private final SupplyTimes times = new SupplyTimes();
     private Settings settings;
+    private Values values;
     private Triggers triggers;
     private Mobs mobs;
     private Subscription watch;
@@ -73,7 +81,7 @@ public final class KuudraSupplies implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         run = new SupplyRun(SESSIONS.computeIfAbsent(values, ignored -> new SupplyRun.Arena(CrateSpot.drops())));
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
@@ -91,6 +99,8 @@ public final class KuudraSupplies implements Feature {
         carrying = context.own(values.publish(CARRYING));
         distance = context.own(values.publish(DISTANCE));
         visible = context.own(values.publish(VISIBLE));
+        shownTimes = context.own(values.publish(SHOWN_TIMES));
+        context.own(settings.onChange(TIMES, ignored -> showTimes()));
         var name = context.own(values.publish(SELF));
         context.on(MobsUpdated.class, event -> {
             if (!event.self().equals(self)) {
@@ -104,9 +114,12 @@ public final class KuudraSupplies implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), KuudraPatterns.ELLE, match -> {
             String line = match.group("text");
-            if (last == SupplyRun.Phase.DONE && KuudraPrePatterns.START.compiled().matcher(line).matches()) {
-                run = new SupplyRun(SESSIONS.get(values));
-                completed = false;
+            if (KuudraPrePatterns.START.compiled().matcher(line).matches()) {
+                times.start(clock.millis());
+                if (last == SupplyRun.Phase.DONE) {
+                    run = new SupplyRun(SESSIONS.get(values));
+                    completed = false;
+                }
             }
             run.elle(line, KuudraPatterns.tier(values));
             refresh();
@@ -124,9 +137,13 @@ public final class KuudraSupplies implements Feature {
             long count = match.number("count");
             long outOf = match.number("total");
             boolean mine = run.recovered(player, count, outOf, self);
+            long now = clock.millis();
+            times.recovered(count, player, mine, now);
             refresh();
-            triggers.fire(Id.of("combat.kuudra_supply_recovered"), Map.of(
+            var data = new HashMap<String, Object>(Map.of(
                     "player", player, "count", count, "total", outOf, "self", mine));
+            times.seconds(now).ifPresent(since -> data.put("seconds", since));
+            triggers.fire(Id.of("combat.kuudra_supply_recovered"), Map.copyOf(data));
             if (!completed && last == SupplyRun.Phase.BUILD) {
                 completed = true;
                 if (settings.get(ALERT_DONE)) alerts.notice("minecraft:chest", "Supplies done", 3);
@@ -137,6 +154,7 @@ public final class KuudraSupplies implements Feature {
                 .name("Kuudra supplies").placement(Placement.below(Id.of("combat.kuudra_poison"), 4))
                 .show(Show.ALWAYS).content(KuudraSupplies::content)
                 .preview(VISIBLE, true).preview(PHASE, "supplies").preview(DONE, 3L).preview(TOTAL, 6L)
+                .preview(SHOWN_TIMES, new Times(List.of()))
                 .preview(CARRYING, true).preview(DISTANCE, 15.2).build()));
     }
 
@@ -145,8 +163,22 @@ public final class KuudraSupplies implements Feature {
         watch = null;
     }
 
+    private void showTimes() {
+        String mode = settings.get(TIMES);
+        var phase = run.snapshot().phase();
+        boolean show = phase == SupplyRun.Phase.BUILD && !mode.equals("off")
+                || phase == SupplyRun.Phase.SUPPLIES && mode.equals("live");
+        if (!show || times.rows().isEmpty()) shownTimes.clear();
+        else shownTimes.set(new Times(times.rows()));
+    }
+
     private int color(Setting<String> key) {
         return ColorCode.of(settings.get(key), key);
+    }
+
+    /** The drop Crate priority asks for, when it asks for one. */
+    private Vec3 wanted() {
+        return values.get(KuudraPriority.DROP).map(CrateSpot::parse).flatMap(spot -> spot.drop).orElse(null);
     }
 
     private SupplyGuide.Options options() {
@@ -163,13 +195,14 @@ public final class KuudraSupplies implements Feature {
         } else stopWatching();
 
         phase.set(current.id);
+        showTimes();
         done.set(state.delivered());
         total.set(state.total());
         piles.set((long) state.piles().size());
         carrying.set(state.carrying());
         visible.set(settings.get(HUD) && (current != SupplyRun.Phase.FUEL || settings.get(FUEL)));
         var player = current.hauling() ? mobs.player().orElse(null) : null;
-        var guide = player == null ? SupplyGuide.EMPTY : SupplyGuide.draw(state, player, options());
+        var guide = player == null ? SupplyGuide.EMPTY : SupplyGuide.draw(state, player, options(), wanted());
         // New shapes make the whole world's list again, so only hand over what differs.
         if (!guide.shapes().equals(drawn)) {
             drawn = guide.shapes();
@@ -190,13 +223,21 @@ public final class KuudraSupplies implements Feature {
         if (!reader.get(VISIBLE).orElse(false)
                 || !(fuel || phase.equals("build") || phase.equals("supplies"))) return Element.EMPTY;
         boolean carrying = reader.get(CARRYING).orElse(false);
-        Tone tone = carrying ? Tone.WARNING : phase.equals("build") ? Tone.SUCCESS : Tone.NEUTRAL;
+        Tone tone = phase.equals("build") ? Tone.SUCCESS : Tone.NEUTRAL;
         String count = fuel ? reader.get(PILES).orElse(0L).toString()
                 : reader.get(DONE).orElse(0L) + "/" + reader.get(TOTAL).orElse(6L);
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Phase", phase.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + phase.substring(1)));
-        rows.add(Ui.row("Nearest crate", reader.get(DISTANCE).map(d -> d + " m").orElse("Not seen")));
-        if (carrying) rows.add(Ui.row("Carrying", "Yes"));
+        if (phase.equals("build")) rows.add(Ui.row("Phase", "Build"));
+        var times = reader.get(SHOWN_TIMES).map(Times::rows).orElse(List.of());
+        // Nothing is left to fetch while the times show after the last supply.
+        if (times.isEmpty() || !phase.equals("build")) {
+            rows.add(Ui.row("Nearest crate", reader.get(DISTANCE).map(d -> d + " m").orElse("Not seen")));
+        }
+        if (carrying) rows.add(Ui.line("Carrying a crate"));
+        for (var time : times) {
+            rows.add(Ui.row(time.mine() ? "You" : time.player(), FightRecords.time(time.millis()),
+                    time.mine() ? Tone.ACCENT : Tone.NEUTRAL));
+        }
         return Ui.card(Ui.header(fuel ? "Fuel" : "Supplies", Ui.value(count, tone)), rows);
     }
 }

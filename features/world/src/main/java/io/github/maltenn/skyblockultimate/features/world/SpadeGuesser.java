@@ -135,7 +135,7 @@ final class SpadeGuesser {
                 if (guess == null) hintUntil = packet.atMillis() + 10_000;
                 return true;
             }
-            var next = new SpadeGuess(new ArrowChain(blocks), "arrow", shape.size(), packet.atMillis());
+            var next = new SpadeGuess(ArrowChain.onGrass(blocks, HubTerrain.hub()), "arrow", shape.size(), packet.atMillis());
             if (next.confirm(tracker.burrows()) == null) {
                 replace(next, null, false, packet.atMillis());
                 announce(guess, position.feet().orElse(ray.origin()), alert);
@@ -162,6 +162,13 @@ final class SpadeGuesser {
             trail.answer();
             if (guess == null || !correction && foreign(guess)) return false;
             clear(correction ? "found" : "replaced");
+            return true;
+        }
+        if (exact && chains.ranOut(new SpadeCurve.Fit(cast.stop.x(), cast.stop.y(), cast.stop.z()), packet.atMillis())) {
+            // Nothing is left to dig there. The next cast points at a new burrow. What another running chain needs stays.
+            trail.answer();
+            if (guess != null && (correction || !chains.running(guess.owner))) clear("expired");
+            hintUntil = packet.atMillis() + 10_000;
             return true;
         }
         replace(next, base, correction, packet.atMillis());
@@ -219,6 +226,20 @@ final class SpadeGuesser {
     /** Every active guess has the same id, so whoever remembers it must forget it here. */
     void onClear(Runnable listener) { cleared = listener; }
 
+    private Runnable silent = () -> {};
+    private int silentCasts;
+
+    /** Runs when three casts in a row, each given its full time, left no trail at all. */
+    void onSilent(Runnable listener) { silent = listener; }
+
+    /** The other blocks the arrow of this stop may point at, at most twelve. */
+    List<SpadeCurve.Fit> others(Burrow b) {
+        SpadeGuess at = of(b);
+        if (at == null || at.chain == null) return List.of();
+        var blocks = at.chain.blocks();
+        return blocks.subList(1, Math.min(13, blocks.size()));
+    }
+
     private void display(SpadeGuess next) {
         hintUntil = 0;
         if (guess != null) guess.close();
@@ -243,7 +264,11 @@ final class SpadeGuesser {
 
     void refresh(List<Burrow> known, Vec3 player, long since, long now) {
         if (dust != null && shape.finished(now)) closeDust();
-        if (trail != null && trail.finished(now)) close();
+        if (trail != null && trail.finished(now)) {
+            silentCasts = trail.count() > 0 ? 0 : silentCasts + 1;
+            close();
+            if (silentCasts == 3) silent.run();
+        }
         previous = since < 0 ? null : position.look()
                 .map(view -> TrailFit.lookFromAngles(view.yaw(), view.pitch())).orElse(null);
         long held = particles.available() ? since : -1;
@@ -296,6 +321,10 @@ final class SpadeGuesser {
             var first = chain.current();
             if ("disproven".equals(reason)) chain.advance();
             boolean pruned = chain.prune(mobs.areas());
+            if (chain.size() == 0 && chain.rest() != null) {
+                chain.close();
+                chain = chain.rest();
+            }
             if (chain.size() == 0 || first != chain.current()) {
                 drop(at, reason == null ? "invalid" : reason);
                 if (chain.size() == 0) {
@@ -322,9 +351,14 @@ final class SpadeGuesser {
     boolean hint(long now) { return guess == null && now < hintUntil; }
     boolean arrow() { return guess != null && guess.chain != null; }
 
+    /** The guess behind a stop of {@link #stops}. */
+    private SpadeGuess of(Burrow b) {
+        for (SpadeGuess other : parked) if (other.parked() == b) return other;
+        return guess;
+    }
+
     String suffix(Burrow b) {
-        SpadeGuess at = guess;
-        for (SpadeGuess other : parked) if (other.parked() == b) at = other;
+        SpadeGuess at = of(b);
         if (at == null || at.chain == null || at.chain.size() <= 1) return "";
         int index = at.chain.index();
         return " " + index + "/" + (index + at.chain.size() - 1);

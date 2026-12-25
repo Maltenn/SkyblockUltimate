@@ -73,6 +73,39 @@ class RoomMarkCodeTest {
         assertEquals(Map.of("Route", 2), friend.packs(), "a newer copy joins the first");
     }
 
+    @Test void bossMarksKeepPhaseAndClass() throws IOException {
+        var book = new RoomMarkBook();
+        book.place("Floor 7 boss", new Vec3(73, 221, 14), "Stand", "mark", "storm");
+        var mark = book.all().getFirst();
+        book.replace(mark, mark.by("healer"));
+        book.place("Floor 7 boss", new Vec3(-5, 64, 90), "Always");
+        book.place("Altar", new Vec3(1, -50, 3), "");
+        var again = new RoomMarkBook();
+        again.load(book.save());
+        assertEquals(book.all(), again.all());
+        var read = RoomMarkCode.read(RoomMarkCode.write(book.all()));
+        assertEquals(0, read.skipped());
+        var friend = new RoomMarkBook();
+        assertEquals(3, friend.merge(read.marks(), true));
+        assertEquals("Storm · Healer", friend.all().getFirst().when());
+        String rows = "Floor 7 boss|1|70|1||mark|A||||nophase|\nFloor 7 boss|2|70|1||mark|A||||storm|bard\n"
+                + "Altar|3|0|1||mark|A||||storm|\nFloor 7 boss|4|400|1||mark|A||||storm|\nFloor 5 boss|5|70|1||mark|A|||||tank";
+        read = RoomMarkCode.read(pack(rows).replace("SBU-DR1:", "SBU-DR2:"));
+        assertEquals(4, read.skipped());
+        assertEquals("tank", read.marks().getFirst().cls());
+        var full = new RoomMarkBook();
+        for (int i = 0; i < 100; i++) full.place("Floor 7 boss", new Vec3(i, 70, 0), "");
+        assertThrows(IllegalArgumentException.class, () -> full.place("Floor 7 boss", new Vec3(100, 70, 0), ""));
+    }
+
+    @Test void codesFromOlderVersionsStillLoad() {
+        assertEquals("Étage", RoomMarkCode.read("SBU-DR1:eJxzzClJLKoxrNE1NagxrjncWZKYngoATiMHyA").marks().getFirst().label());
+        var styled = RoomMarkCode.read("SBU-DR2:eJxzzClJLKoxrNE1NagxrvEqzS2oSS3JSC0qTywqqAnKLy1JrXFzMwWCmqT8ipri3MScHAD0ihOG").marks().getFirst();
+        assertEquals("box", styled.look().shape());
+        assertEquals("Route", styled.pack());
+        assertFalse(styled.limited());
+    }
+
     @Test void badStyledRowsAreCounted() throws IOException {
         String rows = "Altar|1|0|0||mark|A|||\nAltar|2|0|0||mark|A|red||\nAltar|3|0|0||door|A|||\nAltar|4|0|0||mark||||\n"
                 + "Altar|5|0|0||mark|A||cone|\nAltar|6|0|0|\nAltar|7|0|0||mark|A|||large|x";

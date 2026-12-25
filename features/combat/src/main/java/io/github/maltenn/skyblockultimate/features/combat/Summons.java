@@ -36,6 +36,7 @@ public final class Summons implements Feature {
     public static final Setting<String> SOUL_TEXTURES = Setting.text(PREFIX + "soul_textures", "").onlyIf(SOUL_LABELS);
     public static final Setting<Boolean> SOUL_GUESS = Setting.toggle(PREFIX + "soul_guess", true).more().onlyIf(SOUL_LABELS);
     public static final Setting<Boolean> COMPACT_CHAT = Setting.toggle(PREFIX + "compact_chat", false);
+    public static final Setting<Boolean> HIDE_TAGS = Setting.toggle(PREFIX + "hide_tags", false).more();
     public static final Setting<Boolean> SHORT_TAGS = Setting.toggle(PREFIX + "short_tags", false).more();
 
     public static final ValueKey<Long> COUNT = ValueKey.of("summons.count", Long.class);
@@ -120,6 +121,7 @@ public final class Summons implements Feature {
         display(context);
         context.own(settings.onChange(COMPACT_CHAT, ignored -> display(context)));
         context.own(settings.onChange(SHORT_TAGS, ignored -> display(context)));
+        context.own(settings.onChange(HIDE_TAGS, ignored -> display(context)));
         context.own((Subscription) this::closeDisplay);
 
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.summons").hiddenByDefault()
@@ -324,7 +326,7 @@ public final class Summons implements Feature {
             rows.add(Ui.meter(row.fraction, row.tone));
         }
         if (card.souls > 0) rows.add(Ui.row("Souls to take", card.souls + " near"));
-        return Ui.card(Ui.header("Summons", Ui.chip(card.rows.size() + " alive", Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Summons", Ui.chip(card.rows.size() + " alive", Tone.NEUTRAL)), rows);
     }
 
     private void closeDisplay() {
@@ -336,8 +338,9 @@ public final class Summons implements Feature {
 
     private void display(FeatureContext context) {
         closeDisplay();
-        if (settings.get(COMPACT_CHAT)) filter = context.service(ChatFilter.class).add(context.featureId(), Summons::compact);
-        if (settings.get(SHORT_TAGS)) tags = context.service(NameTagText.class).add(context.featureId(), this::shorten);
+        if (settings.get(COMPACT_CHAT)) filter = context.service(ChatFilter.class).add(context.featureId(),
+                ChatFilter.Filter.named(ChatFilter.Kind.of("Summon messages", settings, COMPACT_CHAT), Summons::compact));
+        if (settings.get(SHORT_TAGS) || settings.get(HIDE_TAGS)) tags = context.service(NameTagText.class).add(context.featureId(), this::shorten);
     }
 
     private static ChatFilter.Decision compact(String line) {
@@ -355,6 +358,7 @@ public final class Summons implements Feature {
         if (owner == null) return Optional.empty();
         var match = SummonPatterns.TAG.compiled().matcher(tag.plain());
         if (!match.matches() || !owner.equalsIgnoreCase(match.group("owner"))) return Optional.empty();
+        if (settings.get(HIDE_TAGS)) return Optional.of(NameTagText.Edit.hide());
         int start = match.start("owner");
         int end = match.start("name");
         if (tag.plain().length() - (end - start) > 64) return Optional.empty();

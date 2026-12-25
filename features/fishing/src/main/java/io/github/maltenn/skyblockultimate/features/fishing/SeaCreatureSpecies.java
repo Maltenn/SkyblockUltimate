@@ -13,13 +13,13 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -32,6 +32,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -40,7 +41,7 @@ import java.util.stream.Collectors;
 @RegisterFeature(id = "fishing.species")
 public final class SeaCreatureSpecies implements Feature {
     public static final Id TRACKER = Id.of("sea_creature_species");
-    public static final Setting<Long> ROWS = Setting.wholeNumber("fishing.species.rows", 3, 1, 8);
+    public static final Setting<Long> ROWS = Setting.wholeNumber("fishing.species.rows", 2, 1, 8);
     public static final Setting<Boolean> COUNT_DOUBLE = Setting.toggle("fishing.species.count_double", true);
     public static final Setting<Boolean> FIRST_ALERT = Setting.toggle("fishing.species.first_alert", false);
     public static final ValueKey<Long> TOTAL = ValueKey.of("fishing.species_total", Long.class);
@@ -50,10 +51,13 @@ public final class SeaCreatureSpecies implements Feature {
     public static final ValueKey<Long> LAST_TOTAL = ValueKey.of("fishing.species_last_total", Long.class);
     public static final ValueKey<Long> LAST_PER_HOUR = ValueKey.of("fishing.species_last_per_hour", Long.class);
     public static final ValueKey<String> TOP = ValueKey.of("fishing.species_top", String.class);
+    /** For the details of the card: how many of each and their share of the catches in that area. */
+    static final ValueKey<Shares> SHARES = ValueKey.of("fishing.species_shares", Shares.class);
     public static final ValueKey<String> CATEGORIES = ValueKey.of("fishing.species_categories", String.class);
     public static final ValueKey<Long> SEEN = ValueKey.of("fishing.species_seen", Long.class);
     public static final ValueKey<Long> KNOWN = ValueKey.of("fishing.species_known", Long.class);
     public static final ValueKey<Long> DOUBLE_HOOKS = ValueKey.of("fishing.species_double_hooks", Long.class);
+    public static final ValueKey<Long> COCOONED_COUNT = ValueKey.of("fishing.species_cocooned", Long.class);
     public static final ValueKey<String> DROUGHT = ValueKey.of("fishing.species_drought", String.class);
 
     /** Source: no reference; UNVERIFIED (reported wording, not read by any reference mod; playtest step fishing.compact_catch) */
@@ -74,6 +78,14 @@ public final class SeaCreatureSpecies implements Feature {
      */
     static final Map<Species, TextPattern> PATTERNS = SeaCreatureCatalog.all().stream()
             .collect(Collectors.toUnmodifiableMap(Function.identity(), SeaCreatureSpecies::pattern));
+    /** Nine features listen to every species: they hand in this one list. */
+    static final List<TextPattern> LINES = List.copyOf(PATTERNS.values());
+    private static final Map<Id, Species> BY_LINE = PATTERNS.entrySet().stream()
+            .collect(Collectors.toUnmodifiableMap(entry -> entry.getValue().key(), Map.Entry::getKey));
+
+    static Species species(TextMatch line) {
+        return BY_LINE.get(line.pattern().key());
+    }
 
     private final SpeciesCounter counter = new SpeciesCounter();
     private Tracker tracker;
@@ -90,11 +102,21 @@ public final class SeaCreatureSpecies implements Feature {
     private ValuePublisher<Long> lastTotal;
     private ValuePublisher<Long> lastPerHour;
     private ValuePublisher<String> top;
+    private ValuePublisher<Shares> shares;
     private ValuePublisher<String> categories;
     private ValuePublisher<Long> seen;
     private ValuePublisher<Long> known;
     private ValuePublisher<Long> doubleHooks;
+    private ValuePublisher<Long> cocooned;
     private ValuePublisher<String> drought;
+
+    /**
+     * Your own weapon turned the creature into a cocoon, a second body hatches from it.
+     * Source: Feesh SeaCreaturesCocoonPublisher.kt, SkyHanni CocoonAPI.kt, SBO; OBSERVED
+     */
+    static final TextPattern COCOONED = TextPattern.anchored("chat.fishing.cocooned", "You cocooned",
+            "CAUGHT! You cocooned an? (?<name>.{2,40})!",
+            "CAUGHT! You cocooned a Lord Jawbus!", "CAUGHT! You cocooned an Alligator!");
 
     private static TextPattern pattern(Species species) {
         return pattern("chat.fishing.species.", species);
@@ -137,15 +159,23 @@ public final class SeaCreatureSpecies implements Feature {
         lastTotal = context.own(values.publish(LAST_TOTAL));
         lastPerHour = context.own(values.publish(LAST_PER_HOUR));
         top = context.own(values.publish(TOP));
+        shares = context.own(values.publish(SHARES));
         categories = context.own(values.publish(CATEGORIES));
         seen = context.own(values.publish(SEEN));
         known = context.own(values.publish(KNOWN));
         doubleHooks = context.own(values.publish(DOUBLE_HOOKS));
+        cocooned = context.own(values.publish(COCOONED_COUNT));
         drought = context.own(values.publish(DROUGHT));
         known.set((long) SeaCreatureCatalog.all().size());
         settings.get(FIRST_ALERT);
         settings.get(COUNT_DOUBLE);
         listen(context, counter, clock, this::caught);
+        cocoons(context, species -> {
+            tracker.add("cocooned", 1);
+            publish();
+            triggers.fire(Id.of("fishing.creature_cocooned"), Map.of("species", species.key(),
+                    "name", species.name(), "rarity", species.rarity()));
+        });
         context.own(settings.onChange(ROWS, ignored -> publish()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
             counter.cancel();
@@ -158,7 +188,8 @@ public final class SeaCreatureSpecies implements Feature {
         context.own(values.observe(SkyblockValues.BOBBER_LIQUID, ignored -> {
             if (recent == null) publish();
         }));
-        // Tracker resets have no event. Only refresh rates between catches.
+        context.own(tracker.onReset(this::publish));
+        // Only refresh rates between catches.
         context.scheduler().every(20, () -> {
             if (tracker.session("total") != values.get(TOTAL).orElse(0L)) publish();
             else if (recent != null) rates();
@@ -172,8 +203,13 @@ public final class SeaCreatureSpecies implements Feature {
             BiConsumer<Species, Boolean> caught) {
         ChatPatterns chat = context.service(ChatPatterns.class);
         pair(context, counter, clock);
-        PATTERNS.forEach((species, pattern) -> context.own(chat.on(context.featureId(), pattern,
-                match -> caught.accept(species, match.group("double") != null))));
+        context.own(chat.onAny(context.featureId(), LINES,
+                match -> caught.accept(species(match), match.group("double") != null)));
+    }
+
+    static void cocoons(FeatureContext context, Consumer<Species> cocooned) {
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), COCOONED,
+                match -> SeaCreatureCatalog.byName(match.group("name")).ifPresent(cocooned)));
     }
 
     static void pair(FeatureContext context, SpeciesCounter counter, InstantSource clock) {
@@ -192,16 +228,16 @@ public final class SeaCreatureSpecies implements Feature {
         boolean first = tracker.total(species.counter()) == 0;
         // A position for ordinary species avoids updating every common counter on every catch.
         String position = "position." + species.key();
-        long since = first ? -1 : Math.round(species.rare() ? tracker.total("since." + species.key())
+        long since = first ? -1 : Math.round(species.rare() ? tracker.total(species.since())
                 : tracker.total("total") - tracker.total(position));
         tracker.add(species.counter(), count);
         tracker.add("category." + species.category(), count);
         tracker.add("total", count);
         if (count == 2) tracker.add("double_hooks", 1);
         for (Species other : SeaCreatureCatalog.all()) {
-            if (other.rare()) tracker.add("since." + other.key(), count);
+            if (other.rare()) tracker.add(other.since(), count);
         }
-        if (species.rare()) tracker.replace("since." + species.key(), 0);
+        if (species.rare()) tracker.replace(species.since(), 0);
         else tracker.replace(position, tracker.total("total"));
         tracker.setLabel("last", species.key());
         publish();
@@ -226,8 +262,13 @@ public final class SeaCreatureSpecies implements Feature {
     private void publish() {
         long session = Math.round(tracker.session("total"));
         total.set(session);
+        cocooned.set(Math.round(tracker.session("cocooned")));
         doubleHooks.set(Math.round(tracker.session("double_hooks")));
-        seen.set(SeaCreatureCatalog.all().stream().filter(s -> tracker.total(s.counter()) > 0).count());
+        long caught = 0;
+        for (Species species : SeaCreatureCatalog.all()) {
+            if (tracker.total(species.counter()) > 0) caught++;
+        }
+        seen.set(caught);
         recent = session == 0 ? null : tracker.label("last").flatMap(SeaCreatureCatalog::byKey).orElse(null);
         String category = "";
         if (recent == null) {
@@ -250,15 +291,23 @@ public final class SeaCreatureSpecies implements Feature {
         breakdown(category);
     }
 
+    record Shares(List<Share> rows) {}
+
+    record Share(String name, long count, long percent) {}
+
     private record Entry(String name, long count) {
         String display() {
             return name + " " + count;
         }
     }
 
-    private static String ranked(List<Entry> entries, long limit) {
+    private static List<Entry> first(List<Entry> entries, long limit) {
         return entries.stream().sorted(Comparator.comparingLong(Entry::count).reversed().thenComparing(Entry::name))
-                .limit(limit).map(Entry::display).collect(Collectors.joining(" · "));
+                .limit(limit).toList();
+    }
+
+    private static String ranked(List<Entry> entries, long limit) {
+        return first(entries, limit).stream().map(Entry::display).collect(Collectors.joining(" · "));
     }
 
     private void breakdown(String category) {
@@ -276,12 +325,19 @@ public final class SeaCreatureSpecies implements Feature {
             long count = Math.round(tracker.session(species.counter()));
             if (count > 0) leaders.add(new Entry(species.name(), count));
             if (species.rare() && tracker.total(species.counter()) > 0) {
-                long gap = Math.round(tracker.total("since." + species.key()));
+                long gap = Math.round(tracker.total(species.since()));
                 if (longest == null || gap > longest.count()) longest = new Entry(species.name(), gap);
             }
         }
-        if (leaders.isEmpty()) top.clear();
-        else top.set(ranked(leaders, settings.get(ROWS)));
+        if (leaders.isEmpty()) {
+            top.clear();
+            shares.clear();
+        } else {
+            long all = leaders.stream().mapToLong(Entry::count).sum();
+            top.set(ranked(leaders, settings.get(ROWS)));
+            shares.set(new Shares(first(leaders, settings.get(ROWS)).stream()
+                    .map(e -> new Share(e.name(), e.count(), Math.round(100.0 * e.count() / all))).toList()));
+        }
         if (longest == null) drought.clear();
         else drought.set(longest.display());
     }
@@ -294,7 +350,7 @@ public final class SeaCreatureSpecies implements Feature {
                 .activity(FishingTracker.ACTIVE, TOTAL, DOUBLE_HOOKS)
                 .preview(FishingTracker.ACTIVE, true)
                 .preview(TOTAL, 77L).preview(SEEN, 31L).preview(KNOWN, (long) SeaCreatureCatalog.all().size())
-                .preview(TOP, "Squid 42 · Night Squid 12 · Sea Walker 9")
+                .preview(TOP, "Squid 42 · Night Squid 12")
                 .preview(CATEGORIES, "Water 63 · Crimson 14").preview(DROUGHT, "Water Hydra 412")
                 .preview(DOUBLE_HOOKS, 4L).preview(LAST, "Night Squid").preview(LAST_TOTAL, 37L)
                 .build();
@@ -305,14 +361,21 @@ public final class SeaCreatureSpecies implements Feature {
             return Element.EMPTY;
         }
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Most caught", values.get(TOP).orElse("")));
+        var shares = values.get(HudWidget.EXPANDED).orElse(false) ? values.get(SHARES).orElse(null) : null;
+        if (shares == null) rows.add(Ui.row("Most caught", values.get(TOP).orElse("")));
+        else for (Share each : shares.rows()) rows.add(Ui.row(each.name(), each.count() + " · " + each.percent() + "%"));
         rows.add(Ui.row("Caught by area", values.get(CATEGORIES).orElse("")));
         values.get(DROUGHT).ifPresent(text -> {
             long gap = Long.parseLong(text.substring(text.lastIndexOf(' ') + 1));
-            rows.add(Ui.row("Longest without", text + " catches", gap > 500 ? Tone.WARNING : Tone.NEUTRAL));
+            rows.add(Ui.row("Longest without", text + " catches"));
         });
-        values.get(DOUBLE_HOOKS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Double Hooks", n.toString())));
-        values.get(LAST).ifPresent(name -> rows.add(Ui.hint("Last  " + name + " · " + values.get(LAST_TOTAL).orElse(0L) + " caught")));
-        return Ui.card(Ui.header("Species", Ui.value(values.get(SEEN).orElse(0L) + "/" + values.get(KNOWN).orElse(0L) + " found")), rows);
+        values.get(DOUBLE_HOOKS).filter(n -> n > 0).ifPresent(n -> {
+            // A Double Hook is one catch that counts twice in the total.
+            long catches = values.get(TOTAL).orElse(0L) - n;
+            rows.add(Ui.row("Double Hooks", n + (catches >= n ? " · " + Math.round(100.0 * n / catches) + "%" : "")));
+        });
+        values.get(COCOONED_COUNT).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Cocooned", n.toString())));
+        values.get(LAST).ifPresent(name -> rows.add(Ui.row("Last", name + " · " + values.get(LAST_TOTAL).orElse(0L) + " caught")));
+        return Ui.card(Ui.header("Sea Creatures", Ui.value(values.get(SEEN).orElse(0L) + "/" + values.get(KNOWN).orElse(0L) + " found")), rows);
     }
 }

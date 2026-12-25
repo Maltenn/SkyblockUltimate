@@ -61,6 +61,11 @@ public final class AbilityCooldowns implements Feature {
     private static final ValueKey<Long> PICK_LEFT = ValueKey.of("mining.ability_left", Long.class);
     private static final ValueKey<Card> CARD = ValueKey.of("cooldowns.card", Card.class);
 
+    /** Percent, from the teammates of a dungeon run. */
+    private static final ValueKey<Long> MAGE = ValueKey.of("dungeon.team_mage_reduction", Long.class);
+    /** A Mage waits as long as anyone for these. Source: SkyHanni ItemAbility.kt */
+    private static final java.util.Set<String> NOT_REDUCED = java.util.Set.of(
+            "Wither Impact", "Wither Shield", "Speed Boost", "Soulcry");
     private static final String CHICKEN_HEAD = "CHICKEN_HEAD";
     private static final String EGG = "Egg";
     /** From the hat's lore, which names no ability that {@link AbilityLore} could read. */
@@ -146,9 +151,10 @@ public final class AbilityCooldowns implements Feature {
             if (wearsChickenHead()) begin(EGG, now -> book.confirm(EGG, CHICKEN_HEAD, EGG_SECONDS, now));
         }));
         // Hidden lines still reach the pattern above, so the timer runs either way.
-        context.own(context.service(ChatFilter.class).add(context.featureId(), line ->
+        context.own(context.service(ChatFilter.class).add(context.featureId(), ChatFilter.Filter.named(
+                ChatFilter.Kind.of("Chicken Head egg", settings, HIDE_EGG_CHAT), line ->
                 settings.get(HIDE_EGG_CHAT) && CooldownPatterns.EGG.compiled().matcher(line).matches()
-                        && wearsChickenHead() ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
+                        && wearsChickenHead() ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP)));
         context.own(values.observe(PICK, ignored -> updatePickaxe()));
         context.own(values.observe(PICK_LEFT, ignored -> updatePickaxe()));
         context.own(settings.onChange(INCLUDE_PICKAXE, ignored -> updatePickaxe()));
@@ -211,12 +217,14 @@ public final class AbilityCooldowns implements Feature {
     }
 
     private void use(SkyblockItem item, AbilityLore.Ability ability, CooldownBook.Source source) {
-        begin(ability.name(), now -> book.start(ability.name(), item.id(), ability.cooldownSeconds(), now, source));
+        begin(ability.name(), now -> book.start(ability.name(), item.id(), ability.cooldownSeconds(), now, source,
+                !NOT_REDUCED.contains(ability.name())));
     }
 
     private void begin(String ability, LongFunction<Entry> start) {
         long now = clock.millis();
         book.dungeon(values.get(SkyblockValues.ISLAND).orElse("").equals("dungeon"));
+        book.mage(values.get(MAGE).orElse(0L));
         Entry previous = book.current(ability);
         if (previous != null && previous.readyMillis() <= now) {
             // Settle a cycle that ended between scheduler ticks before replacing it.
@@ -235,6 +243,7 @@ public final class AbilityCooldowns implements Feature {
     private void correct(SkyblockItem item, double seconds) {
         long now = clock.millis();
         book.dungeon(values.get(SkyblockValues.ISLAND).orElse("").equals("dungeon"));
+        book.mage(values.get(MAGE).orElse(0L));
         var cooling = book.active(now).stream().filter(e -> e.itemId().equals(item.id())).toList();
         String name;
         if (cooling.size() == 1) name = cooling.getFirst().ability();
@@ -322,10 +331,10 @@ public final class AbilityCooldowns implements Feature {
 
     private record Row(String name, long left, long total) {
         void append(List<Element> body) {
-            Tone tone = left <= 0 ? Tone.SUCCESS : left <= 3000 ? Tone.WARNING : Tone.NEUTRAL;
+            Tone tone = left <= 0 ? Tone.SUCCESS : Tone.NEUTRAL;
             String time = left <= 0 ? "Ready" : "in " + ActiveEffects.shortTime((left + 999) / 1000);
             body.add(Ui.row(name, time, tone));
-            body.add(Ui.meter(left <= 0 ? 1f : 1f - (float) left / total, tone));
+            body.add(Ui.meter(left <= 0 ? 1f : 1f - (float) left / total, left <= 0 ? Tone.SUCCESS : Tone.ACCENT));
         }
     }
 

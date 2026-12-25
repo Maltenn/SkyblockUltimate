@@ -220,7 +220,7 @@ class QuizTest {
         assertEquals(List.of(Decision.KEEP, Decision.KEEP, Decision.KEEP, wrong("  ⓒ 82")),
                 burst("  How many Fairy Souls are in the Hub?", "  ⓐ 80", "  ⓑ 81", "  ⓒ 82"));
         assertEquals("unsure", values.get(STATE).orElseThrow());
-        assertTrue(harness.alerts().getLast().endsWith("Quiz: unsure, ⓐ or ⓑ"));
+        assertTrue(harness.alerts().getLast().endsWith("Quiz: not sure, ⓐ or ⓑ"));
         burst(NEXT);
         assertTrue(burst("  Who invented clouds?", "  ⓐ Rick", "  ⓑ Pat", "  ⓒ Bob").stream().allMatch(Decision::keeps));
         assertEquals("unknown", values.get(STATE).orElseThrow());

@@ -31,9 +31,120 @@ public interface RenderLimits {
         }
     }
 
+    /**
+     * Particles not to draw right in front of the eyes, in first person only.
+     *
+     * @param particles full particle ids such as {@code minecraft:bubble}
+     * @param radius blocks around the camera, above 0 and at most 16
+     */
+    @Experimental
+    record ClearView(Set<String> particles, double radius) {
+        public ClearView {
+            particles = Set.copyOf(particles);
+            if (!(radius > 0) || radius > 16) throw new IllegalArgumentException("Radius must be above 0 and at most 16");
+        }
+
+        public boolean hides(String particle, double distanceSquared) {
+            return distanceSquared <= radius * radius && particles.contains(particle);
+        }
+    }
+
+    /** Applies until closed. Particle observers still see every particle. Unsupported platforms draw all of them. */
+    @Experimental
+    default Subscription clearView(ClearView rule) { return () -> {}; }
+
     /** Thin confirmed dust lines after particle observers. Unsupported platforms keep all dust. */
     @Experimental
     default Subscription hideWhipTrails(WhipTrails rule) { return () -> {}; }
+
+    /** Least of its own strength a faded body keeps. Below it the game would drop most of its pixels. */
+    int FAINTEST = 15;
+
+    /**
+     * Bodies in the way of something the player looks at. Never the player, and never anything the game
+     * itself does not draw: an invisible body stays invisible. Drawn the same way as {@link BodyFades}, with
+     * what they wear and hold; unlike those, real players can be named here and bodies can be left out.
+     * Where both name one body, the fainter stands.
+     *
+     * @param bodies  entity ids of living bodies to draw see-through
+     * @param opacity percent of a body that stays, {@link #FAINTEST} to 99, or 0 to leave the bodies out
+     * @param clear   places where some kinds of entity are not drawn
+     */
+    @Experimental
+    record Veil(Set<Integer> bodies, int opacity, Set<Clear> clear) {
+        public static final Veil NONE = new Veil(Set.of(), 0, Set.of());
+
+        public Veil {
+            bodies = Set.copyOf(bodies);
+            clear = Set.copyOf(clear);
+            if (opacity != 0 && (opacity < FAINTEST || opacity > 99)) {
+                throw new IllegalArgumentException("Opacity must be 0 or " + FAINTEST + " to 99");
+            }
+        }
+
+        public boolean active() { return !bodies.isEmpty() || !clear.isEmpty(); }
+    }
+
+    /**
+     * @param types  entity type ids, such as {@code minecraft:fireball}
+     * @param center middle of the place
+     * @param radius blocks around it, above 0 and at most 32
+     */
+    @Experimental
+    record Clear(Set<String> types, Vec3 center, double radius) {
+        public Clear {
+            types = Set.copyOf(types);
+            Objects.requireNonNull(center, "center");
+            if (!(radius > 0) || radius > 32) throw new IllegalArgumentException("Radius must be above 0 and at most 32");
+        }
+    }
+
+    /** A veil that follows a fight. */
+    @Experimental
+    interface VeilHandle extends Subscription {
+        void set(Veil veil);
+    }
+
+    /** A veil of this feature, empty until it is set. Unsupported platforms draw everything as usual. */
+    @Experimental
+    default VeilHandle veil() {
+        return new VeilHandle() {
+            @Override
+            public void set(Veil veil) {}
+
+            @Override
+            public void close() {}
+        };
+    }
+
+    /** Whether bodies can be drawn see-through. Without it they are drawn as usual. */
+    @Experimental
+    default boolean veilAvailable() { return false; }
+
+    /**
+     * Keeps the distance haze of the air at least this many blocks away until the subscription is closed.
+     * The haze at the edge of the render distance stays, and so do the fog of a boss fight, blindness, darkness,
+     * water, lava and powder snow. The farthest request wins.
+     */
+    @Experimental
+    default Subscription clearAir(int blocks) { return () -> {}; }
+
+    /** Whether the air fog hook applied. */
+    @Experimental
+    default boolean clearAirAvailable() { return false; }
+
+    /**
+     * Fades the frost around the screen of a freezing player until the subscription is closed. The lowest open
+     * request wins. Unsupported platforms keep the frost.
+     *
+     * @param opacity percent of the game's own strength to keep, 0 to 100
+     */
+    @Experimental
+    default Subscription fadeFrost(int opacity) { return () -> {}; }
+
+    /** Whether the hook for {@link #fadeFrost} applied. */
+    @Experimental
+    default boolean frostAvailable() { return false; }
 
     /**
      * Entities to leave undrawn while nobody rides them.
@@ -59,6 +170,20 @@ public interface RenderLimits {
     /** Draws ender dragons in their own colours while they are hit, without the red flash, until closed. */
     @Experimental
     default Subscription hideDragonTint() { return () -> {}; }
+
+    /**
+     * Does not draw the flames on burning mobs, players and other entities until the subscription is closed.
+     * The flames on your own screen are {@link Fire}. Unsupported platforms keep all flames.
+     */
+    @Experimental
+    default Subscription hideEntityFire() { return () -> {}; }
+
+    /**
+     * Draws the player's own name tag in third person, as other players' names are drawn, until the subscription
+     * is closed. Not in menus, with the HUD hidden or while invisible.
+     */
+    @Experimental
+    default Subscription showOwnName() { return () -> {}; }
 
     /**
      * Skips client work of which nothing can be seen, until the subscription is closed. Unlike limits
@@ -373,10 +498,22 @@ public interface RenderLimits {
         }
     }
 
-    /** Real players only. Head selects armor models, heads selects skulls and worn blocks. */
+    /**
+     * Real players only. Head selects armor models, heads selects skulls and worn blocks.
+     * @param opacity percent of the armor that stays visible, 0 hides it. Worn heads are always hidden whole
+     */
     @Experimental
     record Armor(boolean others, boolean self, boolean head, boolean chest, boolean legs, boolean feet,
-            boolean heads, boolean keepPreviews) {
+            boolean heads, boolean keepPreviews, int opacity) {
+        public Armor(boolean others, boolean self, boolean head, boolean chest, boolean legs, boolean feet,
+                boolean heads, boolean keepPreviews) {
+            this(others, self, head, chest, legs, feet, heads, keepPreviews, 0);
+        }
+
+        public Armor {
+            if (opacity < 0 || opacity > 90) throw new IllegalArgumentException("Invalid armor opacity");
+        }
+
         public static final Armor NONE = new Armor(false, false, false, false, false, false, false, true);
 
         public boolean active() {
@@ -443,18 +580,26 @@ public interface RenderLimits {
     default boolean cloudsAvailable() { return false; }
     default boolean skyFogAvailable() { return false; }
 
-    /** Cloud visibility and the share of Night Vision retained in air fog. */
+    /**
+     * Cloud visibility, the share of Night Vision retained in air fog and the colour of the sky above the horizon.
+     * @param color RGB, or -1 for the island's own sky
+     */
     @Experimental
-    record Sky(boolean hideClouds, int nightVisionPercent) {
+    record Sky(boolean hideClouds, int nightVisionPercent, int color) {
+        public Sky(boolean hideClouds, int nightVisionPercent) {
+            this(hideClouds, nightVisionPercent, -1);
+        }
+
         public static final Sky NONE = new Sky(false, 100);
 
         public Sky {
             if (nightVisionPercent < 0 || nightVisionPercent > 100) {
                 throw new IllegalArgumentException("Invalid sky brightness");
             }
+            if (color < -1 || color > 0xFFFFFF) throw new IllegalArgumentException("Invalid sky colour");
         }
 
-        public boolean active() { return hideClouds || nightVisionPercent < 100; }
+        public boolean active() { return hideClouds || nightVisionPercent < 100 || color >= 0; }
     }
 
     /** Last drawn percent, or -1 without an effect or active rule. */
@@ -515,9 +660,14 @@ public interface RenderLimits {
      * @param radius blocks around the point or rim, above 0 and at most 32
      * @param ringRadius horizontal ring radius, zero for a single point
      * @param types particle ids such as {@code minecraft:firework}, empty for every type
+     * @param color RGB a dust particle must have, -1 for any
      */
     @Experimental
-    record Spot(Vec3 center, double radius, Set<String> types, double ringRadius) {
+    record Spot(Vec3 center, double radius, Set<String> types, double ringRadius, int color) {
+        public Spot(Vec3 center, double radius, Set<String> types, double ringRadius) {
+            this(center, radius, types, ringRadius, -1);
+        }
+
         public Spot(Vec3 center, double radius, Set<String> types) {
             this(center, radius, types, 0);
         }
@@ -541,9 +691,15 @@ public interface RenderLimits {
      * @param radius protected distance in blocks from the bobber, zero disables filtering
      * @param sounds sound ids to thin outside the radius
      * @param soundGapMs minimum time between plays per id, zero mutes distant sounds
+     * @param hideOwnChum skip the player's own bucket stands and labels
      */
-    record FishingFocus(Set<String> particles, double radius, Set<String> sounds, int soundGapMs) {
+    record FishingFocus(Set<String> particles, double radius, Set<String> sounds, int soundGapMs, boolean hideOwnChum) {
         public static final FishingFocus NONE = new FishingFocus(Set.of(), 0, Set.of(), 0);
+
+        /** Keeps the player's own bucket visible. */
+        public FishingFocus(Set<String> particles, double radius, Set<String> sounds, int soundGapMs) {
+            this(particles, radius, sounds, soundGapMs, false);
+        }
 
         public FishingFocus {
             particles = Set.copyOf(particles);
@@ -832,7 +988,8 @@ public interface RenderLimits {
 
         public Lava {
             if (opacity < 10 || opacity > 100) throw new IllegalArgumentException("Lava opacity must be 10 to 100");
-            if (!Set.of("ember", "red", "blue", "water").contains(tint) && (see || !tint.isEmpty())) {
+            if (!Set.of("ember", "red", "blue", "water").contains(tint) && !tint.matches("#[0-9a-f]{6}")
+                    && (see || !tint.isEmpty())) {
                 throw new IllegalArgumentException("Unknown lava tint");
             }
         }
