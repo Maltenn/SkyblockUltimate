@@ -293,6 +293,18 @@ class GuidesTest {
     }
 
     @Test
+    void aBossThatDiesAtOnceIsNotWaitedFor() {
+        type("first slayer");
+        chat("[NPC] Bartender: Hello!");
+        menu("Slayer");
+        chat("  SLAYER QUEST STARTED!");
+        assertEquals("Kill zombies", step());
+        sidebar("Slayer Quest", "Revenant Horror I", "Boss slain!");
+        chat("  NICE! SLAYER BOSS SLAIN!");
+        assertEquals("Reach Combat V", step());
+    }
+
+    @Test
     void theZoneACharmOpensEndsItsStep() {
         warp("rift", 1);
         type("the rift's timecharms");
