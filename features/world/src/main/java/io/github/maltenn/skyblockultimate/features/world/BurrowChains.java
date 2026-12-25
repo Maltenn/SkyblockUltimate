@@ -183,7 +183,7 @@ final class BurrowChains {
         return b.kind() == BurrowKind.START ? null : nearest(b.x(), b.y(), b.z(), 0, 0, MATCH * MATCH);
     }
 
-    /** Burrows lie close together. Of the found ones, a step belongs to the closest only (SBO ChainTracker.kt isChainEnd). */
+    /** Burrows lie close together. Of the found ones that match a step, it belongs to the closest only (SBO ChainTracker.kt isChainEnd). */
     Step stepAt(Burrow b, List<Burrow> shown) {
         Step step = stepAt(b);
         if (step == null || b.kind() == BurrowKind.GUESS) return step;
@@ -191,7 +191,7 @@ final class BurrowChains {
         for (int i = 0; i < shown.size(); i++) {
             Burrow other = shown.get(i);
             if (other.kind() != BurrowKind.START && other.kind() != BurrowKind.GUESS
-                    && step.distanceSquared(other.x(), other.y(), other.z()) < distance) return null;
+                    && step.distanceSquared(other.x(), other.y(), other.z()) < distance && stepAt(other) == step) return null;
         }
         return step;
     }

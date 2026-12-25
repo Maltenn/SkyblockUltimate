@@ -38,6 +38,18 @@ class BurrowChainsTest {
         assertTrue(book.stepAt(other, List.of(other)).end());
     }
 
+    @Test void aBurrowOfAnotherStepTakesNoStepAway() {
+        book.dug(3, 4, new Vec3(50, 70, 0), 0);
+        book.linkArrow(List.of(new SpadeCurve.Fit(0, 70, 0)), 50);
+        book.dug(1, 4, new Vec3(90, 70, 0), 100);
+        book.linkArrow(List.of(new SpadeCurve.Fit(8, 70, 0)), 150);
+        var mine = found(-6, BurrowKind.TREASURE);
+        var other = found(5, BurrowKind.MOB);
+        var all = List.of(mine, other);
+        assertEquals(2, book.stepAt(other, all).step());
+        assertTrue(book.stepAt(mine, all).end(), "the closer one belongs to the other chain");
+    }
+
     @Test void candidatesAdvanceAndFinish() {
         var start = book.dug(1, 4, origin, 0);
         assertTrue(start.started());

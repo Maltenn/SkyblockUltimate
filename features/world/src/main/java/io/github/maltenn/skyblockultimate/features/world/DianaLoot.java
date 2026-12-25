@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
@@ -213,6 +214,10 @@ public final class DianaLoot implements Feature {
             if (window.pickup(clock.millis())) pickup(e);
             else if (clock.millis() - deathAt <= 1000) early.add(e);
         });
+        // A craft that went to the inventory is in no sack line.
+        context.on(InventoryShifted.class, e -> e.net().forEach((key, count) -> {
+            if (count > 0) window.takeCrafted(DianaDrops.own(key), count, clock.millis());
+        }));
         context.on(ChatReceived.class, this::sacks);
         context.on(PurseChanged.class, e -> {
             if (!active()) return;

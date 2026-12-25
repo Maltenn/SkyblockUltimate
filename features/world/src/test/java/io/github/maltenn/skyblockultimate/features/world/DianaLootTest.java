@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.world.DianaLoot.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
@@ -327,6 +328,19 @@ class DianaLootTest {
                 "+11 Enchanted Ancient Claw (Combat Sack)", "-1600 Ancient Claw (Combat Sack)");
         assertEquals(22000, value("profit"));
         assertEquals(2, drops.size());
+    }
+
+    @Test
+    void supercraftedClawsInTheInventoryDoNotSwallowALaterDrop() {
+        kill();
+        game.prices().lowestBin("ENCHANTED_ANCIENT_CLAW", 2000);
+        chat("You Supercrafted Enchanted Ancient Claw x10!");
+        game.kernel().events().post(new InventoryShifted(Map.of("ENCHANTED_ANCIENT_CLAW", 10)));
+        now += 8000;
+        kill();
+        game.kernel().events().post(new ItemGained("ENCHANTED_ANCIENT_CLAW", "ENCHANTED_ANCIENT_CLAW", "Enchanted Ancient Claw", 1));
+        assertEquals(2000, value("profit"));
+        assertEquals(1, drops.size());
     }
 
     @Test
