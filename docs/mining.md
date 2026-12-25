@@ -310,7 +310,8 @@ shows `Daily bonus 3/4 · resets in 5h 12m` beside your commissions and drops th
 that day; then the row waits for the first one. Values `mining.daily_commissions`, `_left`, `_reset` (seconds), `_partial`; event `mining.daily_commissions_full`.
 
 Not proven live: whether the bonus counts at completion or at the hand-in, the lore of started commissions (only `0%` has a
-reference), whether an Abiphone must be in the inventory, and the words of a bad signal from Queen Mismyla. Her call stays on the key
+reference), whether an Abiphone must be in the inventory, the words of a bad signal
+from Queen Mismyla, and whether the scrambled letters in one from Fred are the real ones (the wiki has his four sentences). Her call stays on the key
 anyway until the commission is handed in.
 
 ## Commission route (#362)

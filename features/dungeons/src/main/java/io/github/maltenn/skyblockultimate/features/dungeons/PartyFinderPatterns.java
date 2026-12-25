@@ -32,6 +32,9 @@ final class PartyFinderPatterns {
     static final TextPattern BLOCKED = TextPattern.of("lore.dungeon.pf_blocked",
             "^(?:Requires .+|You don't meet the requirement!|Complete previous floor first!)$",
             "Requires a Class at Level 25!", "You don't meet the requirement!", "Complete previous floor first!");
+    /** Source: SkyHanni DungeonFinderFeatures.kt ineligible; OBSERVED */
+    static final TextPattern PREVIOUS = TextPattern.of("lore.dungeon.pf_previous",
+            "^Complete previous floor first!$", "Complete previous floor first!");
     /** Source: SkyHanni DungeonFinderFeatures.kt carry; OBSERVED */
     static final TextPattern CARRY = TextPattern.of("lore.dungeon.pf_carry",
             "(?i)^.*\\b(?:carr?(?:y|ies)|comp|to cata \\d{2})\\b.*$",
@@ -46,6 +49,12 @@ final class PartyFinderPatterns {
     /** Source: SkyHanni DungeonFinderFeatures.kt detect.dungeon.class; OBSERVED */
     static final TextPattern SELECTOR = TextPattern.of("lore.dungeon.class_selector",
             "^View and select a dungeon class\\.$", "View and select a dungeon class.");
+    /** Source: Skyblocker CatacombsLevelAdder.java (Dungeoneering); OBSERVED */
+    static final TextPattern LEVELS = TextPattern.of("menu.dungeon.dungeoneering", "^Dungeoneering.*$", "Dungeoneering");
+    /** Source: Skyblocker CatacombsLevelAdder.java (Dungeoneering, slot 12 and slots 29 to 33); OBSERVED */
+    static final TextPattern OWN_LEVEL = TextPattern.of("menu.dungeon.own_level",
+            "^(?:(?:The )?(?<cata>Catacombs)|(?<cls>" + CLASSES + ")) (?<level>\\d{1,2}|[IVXL]+)(?: ✯)?$",
+            "Catacombs XXX", "The Catacombs 24", "Mage XX ✯", "Archer 23");
     /** Source: SkyHanni DungeonFinderFeatures.kt get.dungeon.class; OBSERVED */
     static final TextPattern SELECTED = TextPattern.of("lore.dungeon.selected_class",
             "^Currently Selected: (?<cls>" + CLASSES + ")$", "Currently Selected: Mage");

@@ -47,6 +47,27 @@ class CatalogItemUpgradesTest {
                 upgrades.starCosts("X"));
     }
 
+    /** Fields as SkyHanni EliteItemResourceJson.kt and NeuEssenceCostJson.kt read them. */
+    @Test
+    void theCatacombsLevelOfAConvertedItem() throws Exception {
+        var catalog = ItemCatalog.parse("""
+                {"items":[
+                  {"id":"ASPECT_OF_THE_DRAGON","material":"DIAMOND_SWORD","catacombs_requirements":[
+                    {"type":"DUNGEON_SKILL","dungeon_type":"CATACOMBS","level":12}]},
+                  {"id":"SPIRIT_MASK","material":"SKULL_ITEM","catacombs_requirements":[
+                    {"type":"DUNGEON_TIER","dungeon_type":"MASTER_CATACOMBS","tier":4},
+                    {"type":"DUNGEON_SKILL","dungeon_type":"CATACOMBS","level":15}]},
+                  {"id":"ODD","material":"STICK","catacombs_requirements":[{"type":"DUNGEON_SKILL","level":"x"}, 3]},
+                  {"id":"STICK","material":"STICK"}]}
+                """.getBytes(StandardCharsets.UTF_8));
+        assertEquals(0, catalog.skipped());
+        var upgrades = new CatalogItemUpgrades(() -> catalog);
+        assertEquals(12, upgrades.catacombsLevel("aspect_of_the_dragon").orElseThrow());
+        assertEquals(15, upgrades.catacombsLevel("SPIRIT_MASK").orElseThrow());
+        assertTrue(upgrades.catacombsLevel("ODD").isEmpty());
+        assertTrue(upgrades.catacombsLevel("STICK").isEmpty());
+    }
+
     private static UpgradeCost gems(String id, int amount) {
         return new UpgradeCost(UpgradeCost.Kind.ITEM, id, amount);
     }

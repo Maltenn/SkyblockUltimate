@@ -6,8 +6,8 @@ import io.github.maltenn.skyblockultimate.features.dungeons.TeleportPads.Pad;
 import java.util.*;
 
 final class TeleportMarks {
-    record View(Set<Pad> used, Set<Pad> candidates, TeleportLog.Answer answer,
-                Optional<Pad> start, Optional<Pad> end, int good, int wrong) {}
+    record View(Set<Pad> used, Set<Pad> candidates, TeleportLog.Answer answer, Optional<Pad> next,
+                Optional<Pad> start, Optional<Pad> end, boolean known, int good, int wrong) {}
 
     private final WorldShapes.Handle handle;
     private View previous;
@@ -33,12 +33,17 @@ final class TeleportMarks {
         } else {
             int faded = (view.good & 0xffffff) | ((view.good >>> 25) << 24);
             for (Pad pad : view.candidates) {
+                if (view.next.filter(pad::equals).isPresent()) continue;
                 shapes.add(outline(pad, faded, false));
                 shapes.add(label(pad, "?", view.good, false));
             }
         }
+        view.next.ifPresent(pad -> {
+            shapes.add(outline(pad, view.good, false));
+            shapes.add(label(pad, "next", view.good, false));
+        });
         view.start.ifPresent(p -> shapes.add(label(p, "start", view.good, false)));
-        view.end.ifPresent(p -> shapes.add(label(p, "end ?", view.good, false)));
+        view.end.ifPresent(p -> shapes.add(label(p, view.known ? "end" : "end ?", view.good, false)));
         handle.set(List.copyOf(shapes));
     }
 

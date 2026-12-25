@@ -2143,7 +2143,8 @@ bar leaves the estimate running. A second click during a confirmed burn only res
 the timer if confirmed. A mana line alone can start a burn while you hold the wand.
 
 Hold the Gyrokinetic Wand to preview a flat ring just above the first surface you
-aim at. A miss clears it. A known cooldown dims it to grey. Both rings respect walls.
+aim at. A miss clears it. While Gravity Storm cools down the ring is grey: the cast is known by its
+sound (SkyHanni), as the action bar no longer has a mana line for it (Odin). Both rings respect walls.
 The card below Fire Freeze shows the remaining burn time and separate visible mob
 counts. Gyro appears on the card when at least one mob is in range. Counts use the
 nearest point of each body or its feet when only a name tag is available.
@@ -2629,7 +2630,8 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
   use the table, including for a quest joined midway. SLASHED Pricing or manual half price
   halves the estimate once. Riftstalker costs Motes and contributes zero coin fees.
 - Mob coins are an estimate. Small purse gains during a shown quest can include unrelated
-  income. Open menus, gains above the cap and the two seconds after a kill are excluded.
+  income. Open menus, gains above the cap, the two seconds after a kill and the 1 or 5 coins a
+  talisman pays each minute are excluded.
 
 **Values** use the `slayer.` prefix.
 
@@ -3192,8 +3194,8 @@ SeaCreatureFights and RareCreatures remain unchanged.
 
 On by default, without a sound. When a party member's mod writes a rare catch to the party, a notice says who, what and
 how far: `Finch caught Thunder · 24 m`, `River caught 2x Yeti`, `Finch cocooned Water Hydra`. It reads the lines of Feesh,
-SkyHanni, RFU and our own share key. Only species marked rare in the catch catalog count, so a joke like "I caught a cold!"
-stays chat. Nothing is ever sent.
+SkyHanni, RFU and our own share key. Only species marked rare in the catch catalog count, and the Vanquisher, which Feesh
+shares in the same words, so a joke like "I caught a cold!" stays chat. Nothing is ever sent.
 
 - The distance is to your friend, when they are drawn in your lobby, or to the place in our own share line.
 - A friend in another lobby gets a small line instead of a notice: there is nothing to run to yet.

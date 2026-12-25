@@ -44,6 +44,7 @@ final class KuudraRecordBook {
         }
     }
 
+    List<KuudraRecordRun> newest(int count) { return recent.stream().limit(count).toList(); }
     void miss() { unfinished++; }
     void offer(long coins) { recent.set(0, recent.getFirst().offered(coins)); }
     long unfinished() { return unfinished; }

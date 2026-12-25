@@ -25,6 +25,7 @@ final class MapDoors {
     private String level = "";
     private MapLayout layout;
     private List<Door> doors = List.of();
+    private List<Door> opened = List.of();
     private final Set<Door> gone = new HashSet<>();
     private boolean agrees;
 
@@ -32,7 +33,7 @@ final class MapDoors {
         if (next == null) {
             picture = null;
             layout = null;
-            doors = List.of();
+            doors = opened = List.of();
             agrees = false;
             return;
         }
@@ -47,11 +48,13 @@ final class MapDoors {
         level = floor;
         // No layout while the arrow is between two squares, in a doorway or inside a big room. One map keeps its grid.
         layout = MapLayout.find(next, floor).orElse(layout);
-        if (layout == null) {
-            doors = List.of();
+        if (layout == null || !MapLayout.showsRooms(next)) {
+            doors = opened = List.of();
             return;
         }
-        doors = read(MapDecoder.decode(next, layout));
+        var grid = MapDecoder.decode(next, layout);
+        doors = read(grid);
+        opened = opened(grid);
         gone.retainAll(doors);
         int here = MapMarks.feet(feet);
         if (here < 0 || !inner(feet.x()) || !inner(feet.z())) return;
@@ -73,13 +76,42 @@ final class MapDoors {
                 case BLOOD -> Kind.BLOOD;
                 default -> null;
             };
-            if (kind == null) return;
-            boolean down = edge % 2 == 1;
-            Vec3 room = RoomGrid.centre(edge / 2, FLOOR);
-            Vec3 min = room.add(down ? -1 : 15, 0, down ? 15 : -1);
-            found.add(new Door(kind, new Box(min, min.add(SIDE, HEIGHT, SIDE))));
+            if (kind != null && !passed(grid, edge)) found.add(door(kind, edge));
         });
         return List.copyOf(found);
+    }
+
+    /** Doors the map shows without a lock. Their kind says nothing. */
+    private static List<Door> opened(MapDecoder grid) {
+        var found = new ArrayList<Door>();
+        grid.edges().forEach((edge, type) -> {
+            if (type != MapColors.Edge.JOIN && passed(grid, edge)) found.add(door(Kind.WITHER, edge));
+        });
+        return found;
+    }
+
+    /**
+     * Somebody has been on both sides of a Wither door, so it is open whatever colour the map still has there. Not said
+     * of Blood, which may be red on the map before anyone went in. UNVERIFIED.
+     */
+    private static boolean passed(MapDecoder grid, int edge) {
+        if (grid.edges().get(edge) == MapColors.Edge.BLOOD) return false;
+        var a = grid.tiles().get(edge / 2);
+        var b = grid.tiles().get(edge / 2 + (edge % 2 == 1 ? 6 : 1));
+        return a != null && b != null && a.discovered() && b.discovered();
+    }
+
+    private static Door door(Kind kind, int edge) {
+        boolean down = edge % 2 == 1;
+        Vec3 room = RoomGrid.centre(edge / 2, FLOOR);
+        Vec3 min = room.add(down ? -1 : 15, 0, down ? 15 : -1);
+        return new Door(kind, new Box(min, min.add(SIDE, HEIGHT, SIDE)));
+    }
+
+    /** Scanned doors without those that teammates opened while the player was away from them. */
+    List<Door> locked(List<Door> known) {
+        if (!agrees || opened.isEmpty() || known.isEmpty()) return known;
+        return known.stream().filter(seen -> opened.stream().noneMatch(door -> same(new Door(seen.kind(), door.box()), seen))).toList();
     }
 
     /** The blocks win: a place in reach without any door block has no door, whatever the map still shows. */

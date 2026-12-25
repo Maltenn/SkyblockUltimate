@@ -132,7 +132,7 @@ class WarpTest {
 
     @Test
     void theFullCroesusIsSaidOnce() {
-        for (int i = 0; i < 60; i++) game.services().triggers().fire(Id.of("dungeon.run_finished"), Map.of("floor", "F7"));
+        for (int i = 0; i < 60; i++) game.services().triggers().fire(DungeonStats.BOSS_DEFEATED, Map.of("floor", "F7"));
         long said = game.alerts().stream().filter(a -> a.contains("Croesus")).count();
         assertEquals(1, said);
         warp("mini2A", "dungeon_hub");

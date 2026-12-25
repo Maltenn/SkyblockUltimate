@@ -29,9 +29,13 @@ enum ZooPet {
     BLUE_WHALE("Blue Whale", 10_000_000, 8, "ENCHANTED_COOKED_FISH", "Enchanted Cooked Cod"),
     TIGER("Tiger", 15_000_000, 1024, "ENCHANTED_RAW_CHICKEN", "Enchanted Raw Chicken");
 
-    /** Source: SkyHanni CalendarApi.kt event-line; OBSERVED. Days that are over have no countdown. */
-    static final TextPattern DAY = TextPattern.of("menu.calendar.zoo_day", ".+: Traveling Zoo(?: \\(\\d+h\\))?",
-            "All day: Traveling Zoo (40h)", "All day: Traveling Zoo");
+    /**
+     * Source: SkyHanni CalendarApi.kt event-line; OBSERVED. Days that are over have no countdown. The minutes and
+     * seconds of a near day are from the festival lines of the live recording 2026-12-14.
+     */
+    static final TextPattern DAY = TextPattern.of("menu.calendar.zoo_day", ".+: Traveling Zoo(?: \\([\\dhms ]+\\))?",
+            "All day: Traveling Zoo (40h)", "All day: Traveling Zoo (04h 36m 05s)", "All day: Traveling Zoo (16m 15s)",
+            "All day: Traveling Zoo");
     private static final String EVENT = SkyblockEvent.TRAVELING_ZOO.displayName();
     private static final long HALF_YEAR = SkyblockCalendar.DAYS_PER_YEAR / 2;
 

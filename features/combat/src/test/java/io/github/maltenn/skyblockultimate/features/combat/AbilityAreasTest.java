@@ -154,6 +154,10 @@ class AbilityAreasTest {
         cooldowns.set(new AbilityCooldowns(List.of(new AbilityCooldowns.Entry("Gyro", "GYROKINETIC_WAND", 0, 1000))));
         game.ticks(1);
         assertEquals(0x7F999999, first().argb());
+        cooldowns.set(new AbilityCooldowns(List.of(
+                new AbilityCooldowns.Entry("Cells Alignment", "GYROKINETIC_WAND", 0, 500))));
+        game.ticks(1);
+        assertEquals(0xFF62D6FF, first().argb(), "the other ability of the wand is not the pull");
         cooldowns.clear();
         game.ticks(1);
         assertEquals(0xFF62D6FF, first().argb());

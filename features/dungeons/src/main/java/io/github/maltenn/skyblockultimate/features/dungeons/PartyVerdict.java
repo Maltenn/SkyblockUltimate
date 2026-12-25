@@ -27,7 +27,8 @@ record PartyVerdict(Status status, Set<DungeonClass> missing, int copies, int ow
         if (!party.blocked().isEmpty()) status = Status.BLOCKED;
         else if (copies > 0) status = Status.DUPLICATE;
         else if (selected != null && party.open() && !party.members().isEmpty()
-                && party.dungeonMinimum() == 0 && (party.classMinimum() == 0 || level >= party.classMinimum())) {
+                && (party.dungeonMinimum() == 0 || own.catacombs() >= party.dungeonMinimum())
+                && (party.classMinimum() == 0 || level >= party.classMinimum())) {
             status = Status.MATCH;
         }
         return new PartyVerdict(status, missing, copies, level);

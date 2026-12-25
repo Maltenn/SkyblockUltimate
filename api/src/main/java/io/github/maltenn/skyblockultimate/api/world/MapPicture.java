@@ -16,6 +16,11 @@ public record MapPicture(int mapId, long version, byte[] colors, List<MapMarker>
         return Byte.toUnsignedInt(colors[java.util.Objects.checkIndex(x, 128) + 128 * java.util.Objects.checkIndex(y, 128)]);
     }
 
+    /** Whether only the markers can be different, so that nothing drawn has to be read again. */
+    public boolean sameColors(MapPicture other) {
+        return mapId == other.mapId && java.util.Arrays.equals(colors, other.colors);
+    }
+
     @Override public byte[] colors() { return colors.clone(); }
     @Override public boolean equals(Object other) {
         return other instanceof MapPicture p && mapId == p.mapId && version == p.version;
