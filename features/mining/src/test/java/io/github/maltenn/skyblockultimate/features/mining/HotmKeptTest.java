@@ -105,6 +105,7 @@ class HotmKeptTest {
         Menu menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
         var panels = game.services().menuPanels();
         var canvas = new TextCanvas(160, 120);
+        panels.refresh(); // a card stays while the pointer rests on one icon
         panels.hover(menu, menu.item(slot).orElseThrow(), false, Themes.MODERN, layout);
         panels.hoverDrawList().replay(canvas);
         return canvas.toString();
