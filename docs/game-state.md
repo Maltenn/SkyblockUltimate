@@ -708,7 +708,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.sacks.hover_more` | observed | SkyHanni SackApi.kt · `and 2 other items` |
 | `chat.fold.travel` | verified | testkit recordings/live; SkyHanni ChatFilter.kt · `Warping you to the Garden...`, `This menu has been throttled! Please slow down...` (seen live), spawn-point and visit notes |
 | `chat.fold.presence` | verified | testkit recordings/live; SkyHanni ChatFilter.kt · `Friend > Name joined.`, `Guild > Name left.`, `You earned 12 GEXP + 6 Event EXP from playing SkyBlock!` (seen live) |
-| `chat.fishing.loot` | observed | SkyHanni FishingProfitTracker.kt, ChatFilter.kt, RareDropMessages.kt, AttributeShardsData.kt · `GOOD CATCH! You found a Fish Bait.`, U+E025 coin, pet and shard catches · `You caught a Raw Fish!`, `GOOD CATCH! You caught 4x Enchanted Raw Fish!`, `GREAT CATCH! You caught 133,431 Coins!` |
+| `chat.fishing.loot` | observed | SkyHanni FishingProfitTracker.kt, ChatFilter.kt, RareDropMessages.kt, AttributeShardsData.kt · `GOOD CATCH! You found a Fish Bait.`, U+E025 coin, pet and shard catches · `You caught a Raw Fish!`, `GOOD CATCH! You caught 4x Enchanted Raw Fish!`, `GREAT CATCH! You caught 133,431 Coins!`. Without a grade also a Pocket Black Hole's shard, Feesh ShardsCaughtPublisher.kt: `You caught x4 Carrot King Shards!` |
 | `actionbar.health` | verified | testkit recordings/live · `5,580/5,205\ue010` (health and maximum, with Hypixel's glyph) |
 | `actionbar.defense` | verified | testkit recordings/live · `924\ue008` |
 | `actionbar.rift_time` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `7m32s\ue020 Left`, `45s\ue020 Left`, `7m 32sф Left`, `12m 0sф`. Record glyphs, spacing, suffix, times above an hour, paused colour and visibility, Gunther's race, Colosseum and paused drain rates, and feature activation on `rift`. |
@@ -2671,7 +2671,7 @@ the boss. Slot 4 of a page holds its summary. The line is gone once nothing wait
 | `menu.combat.boss_collection` | verified | `Kuudra Collection`, `The Professor Collection` · live recording 2026-12-14 |
 | `menu.combat.boss_collection_rewards` | verified | `Kuudra I Rewards` · live recording 2026-12-14 |
 | `menu.combat.boss_collection_icon` | verified | `Kuudra I`, `Bonzo` (no tier before the first) · live recording 2026-12-14 |
-| `menu.combat.boss_collection_unclaimed` | verified | `You have 3 unclaimed rewards!` · live recording 2026-12-14. Singular from SkyHanni CFInventory.kt, not seen here |
+| `menu.combat.boss_collection_unclaimed` | verified | `You have 3 unclaimed rewards!`, `You have 1 unclaimed reward!` · live recording 2026-12-14 |
 
 ## Blood room (#438)
 
