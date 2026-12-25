@@ -500,4 +500,41 @@ class PacksTest {
         me.packs.undo();
         assertFalse(me.packs.updated(next));
     }
+
+    @Test
+    void aHiddenWaypointStaysHidden() {
+        full();
+        me.waypoints.replace("hub", List.of(point("Bank", 50), point("Mine", 51).shown(false)));
+        friend.waypoints.replace("park", List.of(point("Tree", 1).shown(false)));
+        var before = me.waypoints.all();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        assertFalse(me.waypoints.savedOn("park").getFirst().shown(), "as at the maker's");
+        me.packs.compare(true);
+        assertEquals(before, me.waypoints.all());
+        me.packs.compare(false);
+        assertFalse(me.waypoints.savedOn("hub").getLast().shown());
+        me.packs.undo();
+        assertEquals(before, me.waypoints.all());
+    }
+
+    /** In a mineshaft the list to see holds more than the one all mineshafts share. */
+    @Test
+    void aLayoutsOwnWaypointsStayItsOwn() {
+        String shafts = "glacite_mineshafts";
+        var thread = new io.github.maltenn.skyblockultimate.core.ClientThread();
+        thread.bindToCurrentThread();
+        var values = new io.github.maltenn.skyblockultimate.core.value.ValueRegistry(thread);
+        me.waypoints.follow(values);
+        me.waypoints.replace(shafts, List.of(point("Exit", 1)));
+        me.waypoints.replace(shafts + "/TOPA_1", List.of(point("Vein", 2)));
+        values.publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.MINESHAFT_LAYOUT).set("TOPA_1");
+        assertEquals(2, me.waypoints.savedOn(shafts).size());
+        friend.waypoints.replace(shafts, List.of(point("Ladder", 3)));
+        var before = me.waypoints.all();
+        me.packs.add(me.packs.plan(ok(code())), EnumSet.of(Part.PLACES));
+        assertEquals(List.of("Exit", "Ladder"), me.waypoints.all().get(shafts).stream().map(Waypoint::name).toList());
+        me.packs.undo();
+        assertEquals(before, me.waypoints.all());
+    }
 }

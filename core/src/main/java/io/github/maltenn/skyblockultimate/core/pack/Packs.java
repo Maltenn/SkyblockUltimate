@@ -296,13 +296,18 @@ public final class Packs {
                 + " of yours";
     }
 
+    /** The list as it is stored. In a mineshaft {@code savedOn} adds what belongs to that layout alone. */
+    private List<Waypoint> saved(String island) {
+        return waypoints.all().getOrDefault(island, List.of());
+    }
+
     /** The lists as they will be, only for islands where something changes. */
     private Map<String, List<Waypoint>> places(Pack pack, Map<Part, String> notes, Map<String, PackPlan.Moves> moves) {
         if (pack.places().isEmpty()) return Map.of();
         var out = new LinkedHashMap<String, List<Waypoint>>();
         int added = 0, replaced = 0;
         for (var island : pack.places().entrySet()) {
-            var mine = waypoints.savedOn(island.getKey());
+            var mine = saved(island.getKey());
             var theirs = new ArrayList<>(island.getValue());
             var routes = RouteNames.routes(theirs);
             var next = new ArrayList<Waypoint>();
@@ -519,7 +524,7 @@ public final class Packs {
         if (before.has("rules")) out.add("rules", rulesNow(before.getAsJsonObject("rules").keySet()));
         if (before.has("places")) {
             var lists = new LinkedHashMap<String, List<Waypoint>>();
-            before.getAsJsonObject("places").keySet().forEach(island -> lists.put(island, waypoints.savedOn(island)));
+            before.getAsJsonObject("places").keySet().forEach(island -> lists.put(island, saved(island)));
             out.add("places", PackCode.places(lists));
         }
         return out;
@@ -625,7 +630,7 @@ public final class Packs {
         if (parts.contains(Part.RULES)) out.add("rules", rulesNow(plan.rules().stream().map(r -> r.rule().name()).toList()));
         if (parts.contains(Part.PLACES)) {
             var old = new LinkedHashMap<String, List<Waypoint>>();
-            plan.places().keySet().forEach(island -> old.put(island, waypoints.savedOn(island)));
+            plan.places().keySet().forEach(island -> old.put(island, saved(island)));
             out.add("places", PackCode.places(old));
             out.add("places_after", PackCode.places(plan.places()));
         }
@@ -743,7 +748,7 @@ public final class Packs {
                     var names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
                     back.forEach(w -> names.add(w.name()));
                     added.getOrDefault(island, List.of()).forEach(w -> names.add(w.name()));
-                    waypoints.savedOn(island).stream().filter(w -> !names.contains(w.name())).forEach(back::add);
+                    saved(island).stream().filter(w -> !names.contains(w.name())).forEach(back::add);
                 }
                 waypoints.replace(island, back);
             }
