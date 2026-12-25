@@ -14,7 +14,7 @@ final class IslandNames {
             case "the_park" -> "The Park";
             case "galatea" -> "Galatea";
             case "torrhus_canyon" -> "Torrhus Canyon";
-            case "gold_mine" -> "Gold Mine";
+            case "gold_mine" -> "Golemforge";
             case "deep_caverns" -> "Deep Caverns";
             case "dwarven_mines" -> "Dwarven Mines";
             case "crystal_hollows" -> "Crystal Hollows";

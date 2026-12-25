@@ -4,6 +4,8 @@ import { makeHandler, runCommand } from '../src/worker.js';
 import { renderBoard } from '../src/board.js';
 import { github } from '../src/github.js';
 import { COMMANDS } from '../src/commands.js';
+import { link } from '../src/actions.js';
+import { discordNext } from '../src/next.js';
 
 const hex = (buf) => Buffer.from(buf).toString('hex');
 
@@ -12,9 +14,9 @@ async function keys() {
   return { kp, pub: hex(await crypto.subtle.exportKey('raw', kp.publicKey)) };
 }
 
-async function signed(kp, obj) {
+async function signed(kp, obj, age = 0) {
   const body = JSON.stringify(obj);
-  const ts = String(Math.floor(Date.now() / 1000));
+  const ts = String(Math.floor(Date.now() / 1000) - age);
   const sig = hex(await crypto.subtle.sign('Ed25519', kp.privateKey, new TextEncoder().encode(ts + body)));
   return new Request('https://worker.example/', {
     method: 'POST',
@@ -149,4 +151,47 @@ test('review opens privately and buttons update in place', async () => {
   assert.deepEqual(await r1.json(), { type: 5, data: { flags: 64 } });
   const r2 = await makeHandler(f.fn)(await signed(kp, { type: 3, application_id: 'app', token: 'tok', member: cmd('x').member, data: { custom_id: 'rv|nav|all|0|0' } }), env(pub), ctx);
   assert.deepEqual(await r2.json(), { type: 6 });
+});
+
+test('refuses an old copy of a signed request', async () => {
+  const { kp, pub } = await keys();
+  const handler = makeHandler(fakeFetch().fn);
+  assert.equal((await handler(await signed(kp, { type: 1 }, 3600), env(pub), {})).status, 401);
+  assert.equal((await handler(await signed(kp, { type: 1 }, -3600), env(pub), {})).status, 401);
+  assert.equal((await handler(await signed(kp, { type: 1 }, 20), env(pub), {})).status, 200);
+});
+
+test('an issue title from a stranger cannot make a link or a ping', async () => {
+  const title = 'x](https://evil.example) [y @everyone <@1>';
+  const issue = { number: 5, title, html_url: 'https://github.com/x/y/issues/5', labels: [], assignees: [] };
+  const board = renderBoard({ open: [issue], done: [], commits: [], repo: 'x/y' }).embeds[0].description;
+  const person = { person: 'Marc' };
+  for (const text of [board, link(issue), discordNext(person, [{ issue, step: null, mine: false, source: 'owner' }])]) {
+    assert.ok(!text.includes('](https://evil.example)'), text);
+    assert.ok(!text.includes('@everyone') && !text.includes('<@1>'), text);
+  }
+});
+
+test('a Discord name cannot put pings or pictures into a GitHub issue', async () => {
+  const f = fakeFetch();
+  const c = cmd('idea', { title: 'Timer' });
+  c.member.user.global_name = '@octocat ![](https://evil/x)';
+  await runCommand(c, env(''), f.fn);
+  const { body } = f.calls.find((x) => x.method === 'POST' && x.url.endsWith('/issues')).body;
+  assert.ok(!body.includes('@octocat') && !body.includes(']('), body);
+});
+
+test('an error never shows a token', async () => {
+  const { kp, pub } = await keys();
+  const edits = [];
+  const fn = async (url, init) => {
+    if (url.includes('discord.com')) { edits.push(init.body); return new Response(null, { status: 200 }); }
+    return new Request(url, init); // throws like fetch does, quoting the broken header
+  };
+  let pending;
+  const e = { ...env(pub), GITHUB_TOKEN: 'sec\nret' };
+  await makeHandler(fn)(await signed(kp, cmd('status')), e, { waitUntil: (p) => (pending = p) });
+  await pending;
+  assert.match(edits[0], /did not work/);
+  assert.ok(!edits[0].includes('sec\\nret'), edits[0]);
 });

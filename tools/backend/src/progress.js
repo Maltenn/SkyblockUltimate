@@ -10,6 +10,7 @@
 // The server cannot see the game. It checks that the quest exists in the signed catalogue, can be
 // proven, fits how it was seen, that its prerequisites are done, and rate-caps live completions.
 
+import { requireAccount } from './accounts.js';
 import { requireSession } from './auth.js';
 import { questCatalogue } from './datarepo.js';
 import { HttpError, json, normalizeUuid, now, readJson } from './http.js';
@@ -24,45 +25,51 @@ function numbers(env) {
   return { questXp, xpPerLevel: questXp * perLevel };
 }
 
+async function requireProfile(env, uuid, profileId) {
+  const known = await env.DB.prepare('SELECT game_mode FROM profiles WHERE uuid = ?1 AND profile_id = ?2').bind(uuid, profileId).first();
+  if (!known) throw new HttpError(404, 'no_profile', 'register the profile first (PUT /v1/profiles/:id)');
+  return known.game_mode;
+}
+
 async function context(request, env, profileRaw) {
   const me = await requireSession(request, env);
   const profileId = normalizeUuid(profileRaw);
   if (!profileId) throw new HttpError(400, 'bad_profile_id');
-  const known = await env.DB.prepare('SELECT game_mode FROM profiles WHERE uuid = ?1 AND profile_id = ?2').bind(me.uuid, profileId).first();
-  if (!known) throw new HttpError(404, 'no_profile', 'register the profile first (PUT /v1/profiles/:id)');
+  const mode = await requireProfile(env, me.uuid, profileId);
   const catalogue = await questCatalogue(env);
   if (!catalogue || catalogue.quests.size === 0) throw new HttpError(503, 'no_catalogue', 'no quests published yet');
-  return { me, profileId, catalogue, mode: known.game_mode };
+  return { me, profileId, catalogue, mode };
 }
 
+/** Only these can be stored; anything else, also a word from newer data, is the player's own tick. */
+const provable = (quest) => quest.proof === 'state' || quest.proof === 'live';
+
 /** The quest's own list plus the step before it in its chain. */
-function directly(catalogue, quest) {
-  const ids = [...quest.requires];
+function before(catalogue, quest) {
+  const ids = new Set(quest.requires);
   if (quest.chain && quest.step > 1) {
     for (const q of catalogue.quests.values()) {
-      if (q.chain === quest.chain && q.step === quest.step - 1) ids.push(q.id);
+      if (q.chain === quest.chain && q.step === quest.step - 1) ids.add(q.id);
     }
   }
   return ids;
 }
 
 /**
- * What must be stored before this quest. A quest that never can be (the player ticks it, or it is hidden in this
- * profile's game mode) would block everything after it, so what it needs itself counts in its place.
+ * What must be done first. A quest only the player can tick, or one hidden in this profile's game mode, is never
+ * stored, so waiting for it would block everything behind it for good: what comes before that quest counts instead.
  */
 function prerequisites(catalogue, quest, mode) {
   const needed = new Set();
   const seen = new Set([quest.id]);
-  const visit = (q) => {
-    for (const id of directly(catalogue, q)) {
-      if (seen.has(id)) continue;
-      seen.add(id);
-      const before = catalogue.quests.get(id);
-      if (before && (before.proof === 'self' || before.skipOn?.includes(mode))) visit(before);
-      else needed.add(id);
-    }
-  };
-  visit(quest);
+  const open = [...before(catalogue, quest)];
+  for (const id of open) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const q = catalogue.quests.get(id);
+    if (q && (!provable(q) || q.skipOn?.includes(mode))) open.push(...before(catalogue, q));
+    else needed.add(id);
+  }
   return [...needed];
 }
 
@@ -109,14 +116,16 @@ export async function complete(request, env, profileRaw, questIdRaw) {
   if (!QUEST_ID.test(questIdRaw)) throw new HttpError(404, 'unknown_quest');
   const quest = catalogue.quests.get(questIdRaw);
   if (!quest) throw new HttpError(404, 'unknown_quest');
-  if (quest.proof === 'self') throw new HttpError(422, 'not_provable', 'the player ticks this one in the mod; it is not stored or counted');
+  if (!provable(quest)) throw new HttpError(422, 'not_provable', 'the player ticks this one in the mod; it is not stored or counted');
   const { via } = await readJson(request);
   if (via !== 'live' && via !== 'sync') throw new HttpError(400, 'bad_via');
   if (via === 'sync' && quest.proof !== 'state') throw new HttpError(422, 'live_only', 'this quest can only be seen as it happens');
 
-  const already = await env.DB.prepare('SELECT via, at FROM quest_done WHERE uuid = ?1 AND profile_id = ?2 AND quest_id = ?3')
-    .bind(me.uuid, profileId, quest.id)
-    .first();
+  const stored = () =>
+    env.DB.prepare('SELECT via, at FROM quest_done WHERE uuid = ?1 AND profile_id = ?2 AND quest_id = ?3')
+      .bind(me.uuid, profileId, quest.id)
+      .first();
+  const already = await stored();
   if (already) return json({ questId: quest.id, via: already.via, at: already.at });
 
   const needed = prerequisites(catalogue, quest, mode);
@@ -131,18 +140,24 @@ export async function complete(request, env, profileRaw, questIdRaw) {
     if (missing.length) return json({ error: 'requires', message: 'complete these first', missing }, 409);
   }
 
+  // The limit and the profile are part of the insert: requests that arrive together could all pass a check made
+  // before it, and the profile may have been deleted since.
   const t = now();
-  if (via === 'live') {
-    const recent = await env.DB.prepare(
-      "SELECT COUNT(*) AS n FROM quest_done WHERE uuid = ?1 AND profile_id = ?2 AND via = 'live' AND at > ?3",
-    )
-      .bind(me.uuid, profileId, t - 3600_000)
-      .first('n');
-    if (recent >= LIVE_PER_HOUR) throw new HttpError(429, 'too_fast');
-  }
-  // The same completion can arrive twice at once (a retry after a slow answer): the first one stands.
-  await env.DB.prepare('INSERT INTO quest_done (uuid, profile_id, quest_id, via, at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO NOTHING')
-    .bind(me.uuid, profileId, quest.id, via, t)
-    .run();
-  return json({ questId: quest.id, via, at: t }, 201);
+  const added = await env.DB.prepare(
+    `INSERT INTO quest_done (uuid, profile_id, quest_id, via, at) SELECT ?1, ?2, ?3, ?4, ?5
+     WHERE EXISTS (SELECT 1 FROM profiles WHERE uuid = ?1 AND profile_id = ?2)
+       AND (?4 <> 'live' OR (SELECT COUNT(*) FROM quest_done
+                             WHERE uuid = ?1 AND profile_id = ?2 AND via = 'live' AND at > ?6) < ${LIVE_PER_HOUR})
+     ON CONFLICT DO NOTHING
+     RETURNING at`,
+  )
+    .bind(me.uuid, profileId, quest.id, via, t, t - 3600_000)
+    .first();
+  if (added) return json({ questId: quest.id, via, at: t }, 201);
+  // Nothing stored: the same completion came in twice at once, the profile or account is gone, or the limit is reached.
+  const twin = await stored();
+  if (twin) return json({ questId: quest.id, via: twin.via, at: twin.at });
+  await requireAccount(env, me.uuid);
+  await requireProfile(env, me.uuid, profileId);
+  throw new HttpError(429, 'too_fast');
 }

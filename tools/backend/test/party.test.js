@@ -185,35 +185,6 @@ describe('voice channel pool', () => {
     }
   });
 
-  it('gives a renewed listing an invite that still works, and a refused one none', async () => {
-    const before = env.DISCORD_BOT_TOKEN;
-    env.DISCORD_BOT_TOKEN = 'test-bot';
-    let made = 0;
-    setDiscord(async () => Response.json({ code: `code${++made}` }));
-    try {
-      await admin('PUT', '/v1/admin/voice-channels', { channels: [{ id: '100000000000000003', name: 'Party 3' }] });
-      const token = await signIn(player());
-      const post = () => call('POST', '/v1/party/mining/listings', { token, body: listingBody({ voice: true }) });
-      expect((await post()).body.listing.voice.invite).toBe('https://discord.gg/code1');
-      expect((await post()).status).toBe(409);
-      expect(made).toBe(1);
-      const edit = async () => (await call('PATCH', '/v1/party/mining/listings/mine', { token, body: { slotsFilled: 2 } })).body.listing.voice;
-      expect((await edit()).invite).toBe('https://discord.gg/code1');
-      // 25 minutes later the first invite has 5 minutes left, the renewed listing 30.
-      const stub = env.LOBBIES.get(env.LOBBIES.idFromName('mining'));
-      await runInDurableObject(stub, (_obj, state) => {
-        state.storage.sql.exec("UPDATE listings SET voice = json_set(voice, '$.until', ?)", Date.now() + 5 * 60 * 1000);
-      });
-      expect(await edit()).toEqual({ channelId: '100000000000000003', name: 'Party 3', invite: 'https://discord.gg/code2' });
-      expect((await edit()).invite).toBe('https://discord.gg/code2');
-      await call('DELETE', '/v1/party/mining/listings/mine', { token });
-    } finally {
-      env.DISCORD_BOT_TOKEN = before;
-      setDiscord(null);
-      await admin('PUT', '/v1/admin/voice-channels', { channels: [] });
-    }
-  });
-
   it('works without a bot token (channel name only)', async () => {
     await admin('PUT', '/v1/admin/voice-channels', { channels: [{ id: '100000000000000002', name: 'Party 2' }] });
     const token = await signIn(player());

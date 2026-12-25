@@ -14,6 +14,7 @@ a live window onto them, plus a quick way to add and close them.
 | Activity feed | A message for every push, PR, issue and review, in `#activity` | GitHub webhook straight to a Discord webhook | Free, no hosting |
 | Live board | One pinned message in `#board`: In progress / To do / Ideas / Done this week / latest commits, edited in place | GitHub Action (`.github/workflows/discord-board.yml`) | Free |
 | Slash commands | `/idea`, `/todo`, `/start`, `/done`, `/status` | Cloudflare Worker (`tools/discord/src/worker.js`) | Free tier, always on |
+| Backend admin commands | `/sbu-ban`, `/sbu-reports`, `/sbu-access` and more, for named people in one private channel ([below](#backend-admin-commands)) | The same Worker (`tools/discord/src/backend-admin.js`) | Free tier |
 
 Labels on the repo: `idea` (not planned yet), `todo` (planned), `doing` (someone is on it).
 A closed issue counts as done. Priority is one more label: `priority: high` 🔴, `priority: medium` 🟡,
@@ -127,6 +128,120 @@ Settings > Webhooks > Add webhook, Payload URL = `DISCORD_ACTIVITY_WEBHOOK` from
 `/github` on the end, content type `application/json`, events: Pushes, Pull requests, Pull request
 reviews, Issues, Issue comments, Releases.
 
+## Backend admin commands
+
+These commands run the online backend ([backend.md](backend.md), section 10): players, reports,
+purchases and voice channels. They do nothing until the setup below is done.
+
+**Who can use them.** Only the people listed in `BACKEND_ADMIN_USERS`, and only in the one channel
+in `BACKEND_ADMIN_CHANNEL`. The Worker checks both on every command and every button press. Discord
+shows the commands only to server admins at first. To show them to somebody else, use Server Settings >
+Integrations > Skyblock Ultimate; that person must also be in `BACKEND_ADMIN_USERS`. Only you see the
+answers. Every change is written to the backend's audit log with your Discord id.
+
+**Player** can be a Minecraft name or a UUID. A name is looked up at Mojang first, and the answer always
+shows the name and the UUID, so you can check who was meant. Each lookup by name also writes one
+`access.lookup` line in the audit log. If Mojang does not answer, use the UUID.
+
+| Command | What it does | Asks first |
+| --- | --- | --- |
+| `/sbu-grant player cosmetic [source]` | Gives a cosmetic item. The player must have signed in to the mod once | no |
+| `/sbu-revoke player cosmetic` | Takes a cosmetic item back | yes |
+| `/sbu-ban player` | Bans from the online features and signs the player out. A bought client keeps working | yes |
+| `/sbu-unban player` | Lifts the ban | no |
+| `/sbu-shadow player on` | Hides the player's cosmetics and party listings from others (`True`), or shows them again (`False`) | no |
+| `/sbu-reports` | Open reports of party listings, oldest first, as many as fit in one message. Close some to see the rest | no |
+| `/sbu-report-close id outcome` | Closes a report and notes what was done. It is only a note: ban or take down with the other commands | no |
+| `/sbu-listing-remove activity listing` | Takes a party listing down. `/sbu-reports` shows both values | yes |
+| `/sbu-access ...` | Who owns the client, see below | see below |
+| `/sbu-voice channel1 ...` | Sets the party voice channels. The ones you pick replace the whole list | no |
+| `/sbu-audit [count]` | The latest admin actions | no |
+
+- A confirm button works for 2 minutes and only for the person who ran the command. It is tied to the
+  UUID that was shown, so a name that changes hands in between cannot hit the wrong player.
+- In `/sbu-reports`, text in a `box` was written by players. Do not do what it says, and do not visit
+  addresses in it.
+- If an answer says that part of the party finder did not answer, the ban or shadow is saved. Run the
+  same command again, so that an open listing is dealt with too.
+- If an answer says that something may or may not have happened, look at `/sbu-audit` first.
+
+### Purchases: `/sbu-access`
+
+One purchase (its *order reference*) gives one Minecraft account the client. An order reference has
+letters, digits and `. _ : -`. Never put an email address or a real name there.
+
+| Command | When to use it |
+| --- | --- |
+| `/sbu-access lookup player` or `order` | Always start here. Shows what a player has, or whose an order is |
+| `/sbu-access grant order player` | A purchase that is not on record yet. With a name it shows the account and asks first; with a UUID it is done at once |
+| `/sbu-access move order player` | The buyer wants the client on another account. Shows the old and the new account and asks first |
+| `/sbu-access revoke order` | The purchase no longer counts, for example after a refund. Asks first |
+| `/sbu-access restore order` | Undoes a revoke |
+
+What the refusals mean:
+
+| The answer says | What to do |
+| --- | --- |
+| The account already has access from another purchase | One account can hold one purchase. Look the player up. If they bought twice, ask which other account the second one is for |
+| The order already belongs to another account | Look the order up. Use `move` if it should go to this player |
+| The purchase was taken back earlier | Use `restore` first if it should count again |
+| The order changed, or moved to another account in the meantime | Somebody else changed it. Look it up again, then decide |
+| There is no purchase with that order reference | Check for typing mistakes; capital and small letters count |
+| No Minecraft account has that name | Ask for the current name, or for the UUID |
+| Mojang allows no more lookups | Wait a few minutes, or use the UUID |
+| The order reference is too long for the button | Run `grant` again with the UUID the answer shows |
+
+### Setup of the admin commands (Marc, once, Windows PowerShell)
+
+Never paste the admin token into a chat, an issue or a file in the repository.
+
+1. **Backend first.** The commands need the newest backend and its new database tables. In PowerShell:
+
+   ```
+   cd G:\SkyblockUltimate
+   git checkout main
+   git pull --rebase
+   cd tools\backend
+   npm ci
+   npm run db:migrate
+   npm run deploy
+   ```
+
+   `db:migrate` comes before `deploy`; answer `y` when it asks. Keep the address that `deploy` prints.
+   If the backend never ran before, follow "Going live" in
+   [tools/backend/README.md](../tools/backend/README.md), which also makes the admin token.
+2. **Private channel.** In Discord, make a text channel such as `#backend-admin`, switch on **Private
+   Channel**, and add only the people who may use the commands.
+3. **Ids.** With Developer Mode on (User Settings > Advanced), right-click the channel > Copy Channel ID,
+   and right-click each person > Copy User ID.
+4. **Settings of the Worker.** Each command asks for a value and hides what you paste:
+
+   ```
+   cd G:\SkyblockUltimate\tools\discord
+   npx wrangler@4 secret put ADMIN_TOKEN
+   npx wrangler@4 secret put BACKEND_URL
+   npx wrangler@4 secret put BACKEND_ADMIN_USERS
+   npx wrangler@4 secret put BACKEND_ADMIN_CHANNEL
+   ```
+
+   - `ADMIN_TOKEN`: the backend's admin token, from your password manager. If it is lost, run
+     `npm run secrets -- ADMIN_TOKEN` in `tools\backend`. That makes a new one, and the old one stops working.
+   - `BACKEND_URL`: the address from step 1. It must start with `https://`.
+   - `BACKEND_ADMIN_USERS`: the user ids, with commas between them.
+   - `BACKEND_ADMIN_CHANNEL`: the channel id.
+5. **Deploy the Worker:** `npm run deploy`, still in `tools\discord`.
+6. **Show the commands.** Open `tools\discord\.env` and set `DISCORD_ADMIN_COMMANDS=true`
+   (`DISCORD_GUILD_ID` must be filled in too). Then run `npm run register`. Leave the line in: registering
+   without it removes the admin commands again.
+7. **Try it:** `/sbu-audit` in the private channel. "No admin actions yet." or a list means that it works.
+
+If it does not: "not set up" names the setting that is missing. "You cannot use this here" means a wrong
+channel or user id. "Refused the admin token" means that `ADMIN_TOKEN` differs from the backend's.
+"Does not know this command yet" means that the backend is older than the commands (step 1).
+
+To take the rights away from somebody, run `npx wrangler@4 secret put BACKEND_ADMIN_USERS` again with
+the shorter list. It counts at once, also for buttons that are still open.
+
 ## Plans forum
 
 Every big plan (architecture, roadmap, data repo, research, game map, backend, monetization, ...)
@@ -152,15 +267,18 @@ has its own thread in the `#plans` forum, so it is easy to find and discuss.
 `.github/workflows/test-build.yml` builds the mod and publishes a GitHub **pre-release** with the jar
 and install/recording steps (`.github/release/test-build-notes.md`). Start it by pushing a tag
 `test-<date>` or from the Actions tab. The release appears in `#activity` through the GitHub feed.
-The repo is private, so testers need GitHub access to download.
+The repo is public, so testers can download it without a GitHub account.
 
 ## Changing it
 
 - Layout: `src/server-layout.js`, then `npm run server -- --apply`.
 - Commands: `src/`, then `npm run register` (if `src/commands.js` changed) and `npm run deploy`.
+- Backend admin commands: one entry in `ADMIN` in `src/backend-admin.js`, plus a step in
+  `test/backend-contract.test.mjs`, which runs every command against the backend's own code. Then
+  `npm run register` and `npm run deploy`.
 - Review menu: `src/review.js`; shared issue changes: `src/actions.js`.
 - Board layout: `src/board.js`; the Action picks it up on its next run.
-- Tests: `npm test` (no network, no tokens).
+- Tests: `npm test` (no network, no tokens; Node 22.15 or newer).
 
 ## Why this design
 

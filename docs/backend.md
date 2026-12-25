@@ -159,8 +159,9 @@ for Hypixel, not a plan. Players can hide API data, so "not visible" means "unve
   manifest at start and daily.
 - **Who wears what:** `POST /v1/equipped {uuids: [≤100]}` returns ids for mod users only.
   The mod calls it when players come into view, debounced about 2 s; caches positives 5 min,
-  negatives 10 min; keeps its answers when the player warps, since every island is a new connection; backs off on 429. The answer is cached at the edge,
-  so most calls never reach D1 (this is the biggest cost lever).
+  negatives 10 min; keeps its answers when the player warps, since every island is a new connection; backs off on 429.
+  The server does not cache the answer: a ban or privacy delete could not be cleared from every data centre, and it would
+  save only cheap D1 reads. The mod's own cache is what saves calls.
 - **Unlocks:** from mod level and achievements, checked against the server's account record, so a
   client cannot equip what it has not unlocked (although the level itself is only as honest as
   section 4).
@@ -240,7 +241,10 @@ for Hypixel, not a plan. Players can hide API data, so "not visible" means "unve
 - Rate limits per UUID: one open listing, about 5 edits a minute, report limits; Cloudflare
   rate-limiting rules per IP.
 - Admin tools as Discord slash commands in a private channel on the existing Worker: `/sbu-ban`,
-  `/sbu-unban`, `/sbu-shadow`, `/listing-remove`, `/reports`, `/lookup`. Every action logged.
+  `/sbu-unban`, `/sbu-shadow`, reports, listing removal and purchases. Every action logged. Built, not registered yet:
+  [discord.md](discord.md#backend-admin-commands).
+- Requests of a shadow-flagged player are stored but never shown. The privacy export gives the day of a handled report,
+  not its time or outcome.
 
 ## 11. Phased plan
 
@@ -304,10 +308,11 @@ moderate: D1 is SQLite, only the Durable Object code would need rewriting.
 ## 15. Built so far (2026-12-14, issue #90)
 
 Code: [tools/backend](../tools/backend/README.md), with the API reference and Marc's go-live steps.
-76 tests run inside the Workers runtime with `npm test` (CI: `.github/workflows/backend.yml`).
+562 tests run inside the Workers runtime with `npm test` (CI: `.github/workflows/backend.yml`).
 
 - **Sign-in** as in section 3: server-issued 40-hex nonce, single use, 60 s, bound to the name, at
-  most 5 a minute per name; UUID from Mojang's `hasJoined`; HMAC session tokens for 12 h, ended at
+  most 5 a minute per name and address (never per name alone: that let anybody lock a player out). Nonces are signed, not
+  stored; only used ones are kept until they end; UUID from Mojang's `hasJoined`; HMAC session tokens for 12 h, ended at
   once by logout, a ban or a privacy delete (a per-account session generation).
 - **Accounts and profiles:** SkyBlock profiles registered per account (at most 12).
 - **Quest progress** (issue #108, after #77): per profile, checked against the quest catalogue that the
@@ -326,12 +331,30 @@ Code: [tools/backend](../tools/backend/README.md), with the API reference and Ma
   listings renewed by edits, alarm expiry, hibernating WebSockets (`snapshot`, `listing.upsert`,
   `listing.remove`, `join.request` to the leader only), "Ask to join" requests, preset tags,
   filtered notes. Fixed voice pool (decision 6.4) leased per listing with a unique Discord invite
-  (`max_uses` = party size, renewed with the listing) when a bot token is set; the cron frees leases that ran out.
+  (`max_uses` = party size) when a bot token is set; the cron frees leases that ran out.
 - **Privacy:** export, delete (including open listings), leaderboard opt-in off by default;
   accounts unused for 18 months are deleted by the cron; banned or shadow-flagged accounts keep a
   bare uuid marker so deleting cannot undo moderation.
 - **Admin:** grants, bans and shadow flags, the voice pool, an audit log (`ADMIN_TOKEN`).
 - **Off switch:** `BACKEND_ENABLED`.
+
+### Hardened (2026-12-24, issues #101, #102, #700)
+
+Nine review and build passes, then an independent second review; every fault was first shown by a failing test. **Not deployed:**
+Marc migrates and deploys (README, "Updating a running backend").
+
+- **Rate limits**: sign-in per IP address, everything else per account, through Cloudflare's rate limiting bindings.
+  Approximate, per Cloudflare location. The address is only a counter key, never stored.
+- **Party finder safety**: one open listing per player over all activities; the Discord invite goes only to the leader and
+  the players they accept; limits on edits, listings, requests and sockets; notes, tiers and requirement names pass a filter for
+  contact details and a word list in ten languages, which still needs native speakers. A ban or shadow flag reaches open listings.
+- **Reports** with preset reasons and a copy of the note; kept a year at most.
+- **Client ownership** (#700): one record per purchase (order reference, uuid, dates, taken back or not), at most one active
+  per account. It says nothing about a store. The record outlives a privacy delete and 18 months without use, and the answers say
+  so. The launcher does not ask yet; the real gate has to be a check on each download, which is not built.
+- **Privacy**: a delete that meets a failure can be repeated; writes that were under way leave nothing behind; the export
+  names what it leaves out. The admin log keeps its lines, with the uuid, for two years.
+- **Quest catalogue**: downloads have limits, and an older, empty or damaged release never replaces a good one.
 
 ### The mod side (2026-12-23, issue #99)
 
@@ -362,13 +385,17 @@ fake server on the same PC (`BackendClientTest`), never yet against the Worker o
   feature watches, on SkyBlock, never invisible players or NPCs, and not with "See others' cosmetics" off), and
   `PartyFinder.load(activity)` with the value `party.listings` (one snapshot; live updates come with #100).
 
+- **Waiting and deleting (2026-12-24):** a `Retry-After` may be seconds or a date, counts for an hour at most, and also stops
+  commands already queued. After a delete that was not confirmed, nothing is sent by itself until it is, or until the player
+  switches online features off.
+
 To turn it on: deploy (tools/backend/README.md), the privacy notice and #102, then put the address in
 `BackendAddress.ADDRESS` (all of this is Marc's decision) and take "Not open yet: nothing is sent" out of the feature's description.
 
 Not built yet (follow-up issues): the cosmetics renderer, the finder screen with its WebSocket (#100),
-progress sync from the mod, Discord slash commands for the admin API, unlocking
-cosmetics from mod levels, leaderboards, a cosmetics manifest in SkyblockUltimate-Data with assets on R2, Cloudflare
-rate-limiting rules, a word list for notes, and the privacy notice.
+progress sync from the mod, unlocking
+cosmetics from mod levels, leaderboards, a cosmetics manifest in SkyblockUltimate-Data with assets on R2, the
+store and its connection to the purchase records, and the finished privacy notice.
 
 ## Sources
 

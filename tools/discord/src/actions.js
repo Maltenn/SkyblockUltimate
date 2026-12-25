@@ -1,12 +1,13 @@
 // The changes Discord can make to an issue. Shared by the slash commands and the /review menu.
 import { LABELS, PRIORITIES, labelNames } from './github.js';
+import { plain } from './text.js';
 
 const without = (names, drop) => names.filter((n) => !drop.includes(n));
 const uniq = (a) => [...new Set(a)];
 const STAGES = [LABELS.idea.name, LABELS.todo.name, LABELS.doing.name];
 const PRIORITY_NAMES = Object.values(PRIORITIES).map((p) => p.name);
 
-export const link = (issue) => `[#${issue.number} ${issue.title}](<${issue.html_url}>)`;
+export const link = (issue) => `[#${issue.number} ${plain(issue.title)}](<${issue.html_url}>)`;
 
 export async function setPriority(gh, number, level) {
   const issue = await gh.getIssue(number);
