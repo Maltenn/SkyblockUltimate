@@ -1,6 +1,7 @@
 # words a player types > feature id
 fishing overlay > fishing.tracker
 fishing profit > fishing.tracker
+bait costs > fishing.tracker
 fishing tracker > fishing.tracker
 fish bite sound > fishing.bite
 !!! when fish bites > fishing.bite

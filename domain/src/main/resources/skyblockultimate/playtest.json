@@ -4062,7 +4062,8 @@
           "judge": [
             "Bobber timer counts up",
             "Bite alert comes on the bite",
-            "Catch, species, bait cards right"
+            "Catch, species, bait cards right",
+            "Bait used goes up by one a cast, sack loot counts once"
           ],
           "features": [
             "fish-bobber",
