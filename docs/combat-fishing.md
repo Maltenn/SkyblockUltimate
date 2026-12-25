@@ -3257,7 +3257,8 @@ deaths arriving after that match can skew a sample.
 
 ### Cocoons (`combat.cocoon`)
 
-A cocooned Slayer boss gets a small line, since it is about to come back. Titles and bells for it
+A cocooned Slayer boss gets a small line, since it is about to come back. The sidebar drops the quest meanwhile: for ten
+seconds the returning boss is the same one, with no second "Boss spawned!" and no new fight time. Titles and bells for it
 and for your own catches are switches. Nothing goes to party chat.
 Outside the Rift, labels above nearby stands show the mob and remaining time, then **hatching**
 if the stand stays longer. Walls hide labels. The card counts up to eight within 32 blocks,

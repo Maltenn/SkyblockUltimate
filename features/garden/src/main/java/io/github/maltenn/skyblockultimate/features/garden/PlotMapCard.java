@@ -35,8 +35,6 @@ final class PlotMapCard {
     private static final float INNER = 14;
     private static final float SPRAY_HEIGHT = 2;
     private static final float GAP = 2;
-    /** What the plain Sprayonator gives. A longer spray shows a full bar until then. */
-    private static final float FULL_SPRAY_SECONDS = 30 * 60;
 
     private PlotMapCard() {}
 
@@ -83,7 +81,7 @@ final class PlotMapCard {
                 }
                 tiles.add(new Tile(cell, number, name, info.icon().orElse("minecraft:lime_stained_glass_pane"),
                         info.icon().isPresent(), info.state() == State.LOCKED, standing, pests, exact,
-                        left > 0 ? Math.min(1, left / FULL_SPRAY_SECONDS) : -1,
+                        left > 0 ? spray.share(now) : -1,
                         "§bPlot " + number + (name.equals(number) ? "" : " · " + name), List.copyOf(lore)));
             }
         }

@@ -3447,7 +3447,7 @@ a game to its end, at most ten minutes a game. A claim's hover says how long tha
 `items.experiment_seconds_total` and `items.experiment_profit_per_hour`.
 
 All three tasks add dry XP. Only Superpairs adds attempts, split by stake. Revealing
-an ultra-rare book alerts once per board and name. Winning it ends the streak including
+an ultra-rare book, Experiment the Fish or the Colossal Experience Bottle Upgrade alerts once per board and name. Winning it ends the streak including
 the winning attempt and XP. A miss increments the missed count and keeps the streak.
 Experiment the Fish and Colossal Experience Bottle Upgrade also end it, even without
 a market price. The tracker saves the longest completed streak, stake counts, last

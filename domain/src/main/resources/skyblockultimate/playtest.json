@@ -5187,6 +5187,7 @@
           "judge": [
             "Chat line matches chat.combat.cocoon_caught",
             "Slayer line matches chat.combat.cocoon_slayer",
+            "No second Boss spawned title when it hatches",
             "Label shows the right mob and a sane timer",
             "Hatch seconds near the measured value",
             "Note cocoon.texture from /sbu status or the widget",

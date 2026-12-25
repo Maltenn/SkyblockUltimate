@@ -90,13 +90,13 @@ final class CompactorReading {
         return Status.UNKNOWN;
     }
 
-    // UNVERIFIED Skyblocker hints. SkyHanni disagrees, so never filter entries or infer vacancies.
+    // After the 2026 size increase, from SkyHanni PersonalCompactorOverlay.kt; not seen live, so never filter entries by it.
     private static OptionalInt capacity(int tier) {
         return switch (tier) {
-            case 4000 -> OptionalInt.of(1);
-            case 5000 -> OptionalInt.of(3);
-            case 6000 -> OptionalInt.of(7);
-            case 7000 -> OptionalInt.of(12);
+            case 4000 -> OptionalInt.of(7);
+            case 5000 -> OptionalInt.of(14);
+            case 6000 -> OptionalInt.of(21);
+            case 7000 -> OptionalInt.of(28);
             default -> OptionalInt.empty();
         };
     }

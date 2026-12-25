@@ -23,7 +23,7 @@ class CompactorReadingTest {
                 "personal_compact_99999999999":"BAD","personal_deletor_4":"BAD","PERSONAL_DELETOR_ACTIVE":1
                 """)).orElseThrow();
         assertEquals(new Device(Kind.COMPACTOR, 4000, List.of(new Entry(0, "ICE"), new Entry(2, "COAL"),
-                new Entry(11, "RARE_DROP")), Status.ON, OptionalInt.of(1)), device);
+                new Entry(11, "RARE_DROP")), Status.ON, OptionalInt.of(7)), device);
         assertEquals("Rare Drop", words(device.entries().getLast().skyblockId()));
     }
 
@@ -60,7 +60,7 @@ class CompactorReadingTest {
     @Test
     void tiers() {
         assertTrue(read(item("STONE", "")).isEmpty());
-        Map.of(4000, 1, 5000, 3, 6000, 7, 7000, 12, 8000, -1).forEach((tier, hint) -> {
+        Map.of(4000, 7, 5000, 14, 6000, 21, 7000, 28, 8000, -1).forEach((tier, hint) -> {
             var device = read(item("PERSONAL_DELETOR_" + tier, "")).orElseThrow();
             assertEquals(hint.intValue(), device.capacity().orElse(-1));
             assertEquals(Status.UNKNOWN, device.status());

@@ -42,6 +42,11 @@ final class SprayTable {
         return MINUTES.getOrDefault(id, 30);
     }
 
+    /** The shortest whole spray that can still have this long left. */
+    static long fullSeconds(long left) {
+        return MINUTES.values().stream().mapToLong(minutes -> minutes * 60L).filter(full -> full >= left).min().orElse(left);
+    }
+
     static List<String> pestsFor(String material) {
         return TARGETS.stream().filter(t -> t.material.equalsIgnoreCase(material)).map(Target::pest).toList();
     }
