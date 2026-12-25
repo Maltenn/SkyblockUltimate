@@ -288,7 +288,7 @@ class DragonProfitTest {
         chat("☬ Jarre07 placed a Summoning Eye! (1/8)");
         game.ticks(10);
         assertTrue(values.get(CARD).isEmpty(), "somebody else's dragon, and no eye to place");
-        game.kernel().events().post(new InventorySnapshot(Map.of(0, NpcAskBookTest.stack("Summoning Eye", "SUMMONING_EYE", 1))));
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, NpcAskBookTest.stack("SUMMONING_EYE", "Summoning Eye", 1))));
         game.ticks(10);
         String card = values.get(CARD).orElseThrow().toString();
         for (String part : List.of("Altar 1/8", "Usually ~#2", "~2 eyes", "~3 eyes")) assertTrue(card.contains(part), card);

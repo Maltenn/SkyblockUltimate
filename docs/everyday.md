@@ -532,7 +532,13 @@ because that chest stands on the server you left. The candy rows disappear when 
 at the first reading and reset when points fall. The final score and rank stay visible
 for five minutes and are saved as `last_candy` and `last_position` for a known profile.
 
-Under `everyday.spooky`, `title`, `hud` and the `candy` rows start on. Set `sound` to
+**The next bracket and the night.** With candy in the footer the card leads with the points to the next bracket and the pace
+that takes in the time left (`To Gold: 110 · 3/min`), then when the spooky mobs are out: they come from 7 pm to 7 am and
+drop most of the candy. The night is counted from the SkyBlock clock and ends with the festival. The six brackets (100, 1,000,
+1,500, 1,750, 2,000 and 5,000 points) are from the Minecraft Wiki only: compare them with the reward line of one festival.
+We do not say which bracket still owes you its SkyBlock XP, since no text we know shows it.
+
+Under `everyday.spooky`, `title`, `hud` and the `candy` rows start on, with bracket and night among them. Set `sound` to
 `bell` (default), `ping`, `rare` or `off`. Set `window_seconds` from 5 to 120.
 `party_only` starts off and limits only the title and sound.
 

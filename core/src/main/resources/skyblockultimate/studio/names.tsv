@@ -2851,6 +2851,7 @@ spooky.final_position	Your place at the end
 spooky.gain	Last candy points gained
 spooky.gap	Seconds between two Party Chests
 spooky.last_chest	Last Party Chest
+spooky.night	Seconds until the spooky mobs come, below zero while they are out
 spooky.party_chests	Party Chests in this festival
 spooky.seconds_left	Festival time left
 spooky.since_chest	Seconds since the last Party Chest
