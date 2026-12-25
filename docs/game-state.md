@@ -496,7 +496,6 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.minion.fuel_specialty` | observed | Skysoft items.json · `Specialty: Nether Wart` |
 | `chat.items.eyedrops_empty` | observed | SkyHanni MinionFeatures.kt · `You applied the eyedrops on the minion and ran out!` |
 | `menu.minion.max_storage` | unverified | no reference · `Max Storage: 1,024` |
-| `menu.minion.held_coins` | observed | SkyHanni MinionFeatures.kt, Skyblocker ChestValue.java · `Held Coins: 151,389` |
 | `chat.minion.picked_up` | observed | SkyHanni MinionFeatures.kt (minion.chat.pickup) · `You picked up a minion!`, also with more text behind it |
 | `menu.crafted_minions.tier` | observed | Skyblocker profileviewer2/widgets/MinionWidget.java (rebuilds the Crafted Minions lore line "✔ Tier I" / "✖ Tier II"), SkyOcean MinionStorage.kt (counts the ✔ lines of each Crafted Minions head) (audit 2026-12-21) · `✔ Tier I`, `✖ Tier XI` |
 | `tab.minions.entry` | observed | Skyblocker tabhud/widget/MinionWidget.java (MINION_PATTERN, icons keyed by the bare name) (audit 2026-12-21) · `2x Snow Minion XI [BLOCKED]` |

@@ -48,7 +48,7 @@ record MinionStorageReading(String name, int tier, Map<String, Long> stored, lon
     static long heldCoins(Menu menu) {
         return menu.item(HOPPER).stream().flatMap(item -> item.lore().stream())
                 .map(line -> MinionPatterns.HELD_COINS.compiled().matcher(line)).filter(java.util.regex.Matcher::matches)
-                .mapToLong(match -> MinionPatterns.number(match.group("coins"))).findFirst().orElse(PlacedMinion.NONE);
+                .flatMapToLong(match -> MinionPatterns.coins(match.group("coins")).stream()).findFirst().orElse(PlacedMinion.NONE);
     }
 
     Optional<String> mainItem() {
