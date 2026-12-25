@@ -155,6 +155,7 @@ public final class SlayerProfit implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         values = context.service(Values.class);
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);

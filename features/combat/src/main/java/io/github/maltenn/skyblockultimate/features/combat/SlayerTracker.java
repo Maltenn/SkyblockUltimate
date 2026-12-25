@@ -159,8 +159,7 @@ public final class SlayerTracker implements Feature {
         Settings settings = context.service(Settings.class);
         Triggers triggers = context.service(Triggers.class);
         ChatPatterns chat = context.service(ChatPatterns.class);
-        ValuePublisher<String> boss = context.own(values.publish(BOSS));
-        ValuePublisher<String> progress = context.own(values.publish(PROGRESS));
+        SlayerSidebar.READING.join(context);
         ValuePublisher<Long> session = context.own(values.publish(SESSION));
         ValuePublisher<Long> perHour = context.own(values.publish(PER_HOUR));
         ValuePublisher<Long> average = context.own(values.publish(AVERAGE));
@@ -190,13 +189,9 @@ public final class SlayerTracker implements Feature {
             rng.sidebar(quest);
             spawn.sidebar(quest);
             if (quest.isEmpty()) {
-                boss.clear();
-                progress.clear();
                 bossUp = false;
                 return;
             }
-            boss.set(quest.get().boss());
-            progress.set(quest.get().progress());
             if (kept.questStart == null) {
                 kept.questStart = clock.instant();
             }

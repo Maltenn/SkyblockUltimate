@@ -2268,6 +2268,8 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
   shows while the HUD details key (Left Alt) is held and in the editor. It fades after 10 s
   without quest progress, a kill, a new quest, a boss hit or a drop (design-system.md, "When active").
 - A title and a warning sound when the boss spawns (setting `combat.slayer.spawn_alert`).
+- `slayer.boss`, `slayer.progress` and `slayer.xp_current` stay when the card is off, as the other slayer
+  features follow your quest through them.
 - Values for your own widgets and rules: `slayer.boss`, `slayer.progress`, `slayer.bosses_session`,
   `slayer.bosses_per_hour`, `slayer.average_seconds`. Triggers: `slayer.boss_spawned` (field `boss`)
   and `slayer.boss_slain` (fields `boss`, `seconds`). Kill counts are kept per profile (tracker

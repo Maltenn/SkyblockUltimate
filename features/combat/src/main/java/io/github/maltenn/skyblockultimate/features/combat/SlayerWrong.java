@@ -106,6 +106,7 @@ public final class SlayerWrong implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         owner = context.featureId();
         settings = context.service(Settings.class);
         values = context.service(Values.class);

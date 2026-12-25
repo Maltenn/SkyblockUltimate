@@ -53,6 +53,7 @@ public final class HealingMelon implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         news = TOLD.open(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
