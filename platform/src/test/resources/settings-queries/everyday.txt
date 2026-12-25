@@ -17,6 +17,8 @@ new year cake bag > everyday.cakes
 cake reminder > everyday.cakes
 math in chat > everyday.calculator
 calculator sign > everyday.calculator
+math in gfs > everyday.calculator
+square root > everyday.calculator
 f5 skip front view > everyday.camera_views
 third person > everyday.camera_views
 carnival tickets > everyday.carnival
@@ -146,6 +148,7 @@ tab widget > everyday.tab_widgets
 time tower > everyday.time_tower
 chocolate factory boost > everyday.time_tower
 stopwatch > everyday.timers
+lap times > everyday.timers
 countdown > everyday.timers
 to do list > everyday.todos
 daily reminder > everyday.todos
@@ -195,10 +198,10 @@ summer rewards reminder > everyday.chat_filter
 tree is regenerating message > everyday.chat_filter
 hide frog is exhausted > everyday.chat_filter
 hide jacob messages > everyday.chat_filter
-hide lottery buff > everyday.chat_filter
+hide lottery message > everyday.chat_filter
 whoa slow down there > everyday.chat_filter
 legacy items message > everyday.chat_filter
-no pests message > everyday.chat_filter
+slow down message > everyday.chat_filter
 hide snow cannon > everyday.chat_filter
 mining speed boost spam > everyday.chat_filter
 you tipped players message > everyday.chat_filter

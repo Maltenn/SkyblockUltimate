@@ -3886,6 +3886,7 @@ zealots.since_eye	Zealots since the last eye
 !summons.low	One of your summons has low health
 !summons.spawned	You call a summon
 !timers.finished	One of your timers is done
+!timers.lap	One of your timers ends a lap
 !timers.paused	You pause one of your timers
 !timers.reset	You reset one of your timers
 !timers.started	One of your timers starts

@@ -312,7 +312,7 @@ final class FilterPatterns {
             "[NPC] Swoop: Wow! I forgot to tell you, monsters around here can only take damage from Axes!",
             "[NPC] Feast Chef Ted: Thanks for the donation! I've added a Kernel to your purse.");
     /** Source: Skyblocker LotteryFilter.java and BeekeeperFilter.java, SkyHanni ChatFilter.kt; OBSERVED */
-    static final TextPattern HOTF_BUFFS = TextPattern.of("chat.filter.hotf_buffs",
+    static final TextPattern HOTF_BUFFS = TextPattern.of("chat.filter.forest_perks",
             "(?:New day! Your (?:Lottery|Beekeeper) buff changed!"
                     + "|New buff: Gain .+ (?:Fig Fortune|Mangrove Fortune|Helix Fortune|Sweep)\\."
                     + "|New buff: .*(?:Honeyhives?|Honeycomb|Critter|Trees lathered).*\\."

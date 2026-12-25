@@ -514,7 +514,7 @@ public final class StudioPage extends Component {
         memory.rules = true;
         String name = free(one.name(), RuleDraft.LONGEST_NAME);
         if (put(() -> content.putRule(new Rule(name, true, one.when(), one.condition(), one.title(), one.chat(), one.sound(),
-                one.cooldownSeconds(), one.hide(), one.replace(), one.line(), one.toast(), one.soundChoice())))) {
+                one.cooldownSeconds(), one.hide(), one.replace(), one.line(), one.toast(), one.soundChoice(), one.look())))) {
             memory.rule = name;
         }
         added("Added and on");
@@ -862,6 +862,23 @@ public final class StudioPage extends Component {
         text(rows, "title", "Big text", "Middle of the screen");
         text(rows, "line", "Small line", "Above the hotbar");
         text(rows, "toast", "Card", "Corner of the screen");
+        if (!rule.text("toast").isEmpty()) {
+            var heading = keep("textheading", () -> new TemplateField("Card title", "The name of the rule", rule.heading, this::valueName, text -> {
+                rule.heading = text;
+                changed();
+            }, this::commit));
+            rows.add(row("Card title", new Cell(heading, 0), new Cell(value("textheading", heading, false), -1)));
+            rows.add(row("Picture", new Cell(keep("icon", () -> new PlainField("Picture on the card", "Item, such as hopper", rule.icon, 64, text -> {
+                rule.icon = text;
+                changed();
+            }, this::commit)), 0)));
+        }
+        if (rule.shows()) {
+            rows.add(row("Stays", new Cell(keep("stays", () -> new PlainField("Seconds it stays", "3", rule.stays, 2, text -> {
+                rule.stays = text;
+                changed();
+            }, this::commit)), 48), new Cell(keep("staysseconds", () -> new Caption("seconds on screen")), -1)));
+        }
         text(rows, "chat", "Chat note", "Only you see it");
         rows.add(row("Sound", new Cell(keep("sound", () -> new PickButton("Sound", () -> rule.sound == null ? "" : words(rule.sound), "None",
                 () -> host.pickSound(rule.name, () -> rule.sound == null ? "" : rule.sound.spec(), spec -> {
@@ -895,8 +912,11 @@ public final class StudioPage extends Component {
 
     private void text(List<Form.Row> rows, String action, String label, String where) {
         var field = keep("text" + action, () -> new TemplateField(label, where, rule.text(action), this::valueName, text -> {
+            boolean before = rule.shows(), card = !rule.text("toast").isEmpty();
             rule.texts.put(action, text);
-            changed();
+            // How it shows can only be asked once something does.
+            if (rule.shows() != before || !rule.text("toast").isEmpty() != card) rebuilt();
+            else changed();
         }, this::commit));
         rows.add(row(label, new Cell(field, 0), new Cell(value("text" + action, field, false), -1)));
     }

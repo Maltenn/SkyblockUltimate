@@ -614,6 +614,36 @@ class StudioPageTest {
     }
 
     @Test
+    void aCardAsksForItsTitlePictureAndTime() {
+        content.putRule(RuleSpec.parse("r", "chat x do chat y"));
+        open(true);
+        for (String only : List.of("textheading", "icon", "stays")) assertNull(page.control(only), only);
+        click(page.control("texttoast"));
+        type("Got it");
+        assertEquals("Got it", ((TextField) page.control("texttoast")).state().text(), "the new rows do not take the keys");
+        click(page.control("textheading"));
+        type("Mine");
+        click(page.control("icon"));
+        type("two words");
+        page.commit();
+        assertEquals("The picture is one item id, such as hopper", page.message());
+        key(Key.END);
+        for (int i = 0; i < 9; i++) key(Key.BACKSPACE);
+        type("hopper");
+        click(page.control("stays"));
+        type("40");
+        page.commit();
+        assertEquals("Stays is 1 to 30 seconds", page.message());
+        key(Key.END);
+        key(Key.BACKSPACE);
+        key(Key.BACKSPACE);
+        type("9");
+        key(Key.TAB);
+        assertEquals("r: when chat contains \"x\", chat \"y\", toast \"Got it\", heading \"Mine\", icon hopper, for 9 s",
+                content.rules().getFirst().describe());
+    }
+
+    @Test
     void aWaitingEditStaysWhenACommandChangesAnotherField() {
         content.putRule(RuleSpec.parse("r", "chat x do title y"));
         content.putWidget(widget("one", "a"));
@@ -889,7 +919,7 @@ class StudioPageTest {
     void aRowDoesNotMoveAwayBetweenPressAndRelease() {
         content.putRule(RuleSpec.parse("drop", "chat \"RARE\" do title x"));
         open(true);
-        root.resize(new Rect(0, 0, 480, 230));
+        root.resize(new Rect(0, 0, 480, 248));
         draw();
         float cut = page.control("name").parent().bounds().bottom();
         Rect at = page.control("valuetextchat").bounds();

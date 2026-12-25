@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.OptionalDouble;
 
 /** A bounded expression reader. The cursor always points into the original, untrimmed text. */
@@ -9,20 +10,46 @@ final class Expression {
     record Value(double value) implements Result {}
     record Failure(String reason, int position) implements Result {}
 
+    private enum Function {
+        SQRT, FLOOR, CEIL, ROUND, ABS, LOG, LN, SIN, COS, TAN;
+
+        double of(double value) {
+            return switch (this) {
+                case SQRT -> Math.sqrt(value);
+                case FLOOR -> Math.floor(value);
+                case CEIL -> Math.ceil(value);
+                case ROUND -> Math.rint(value) == value ? value : Math.floor(value + .5);
+                case ABS -> Math.abs(value);
+                case LOG -> Math.log10(value);
+                case LN -> Math.log(value);
+                case SIN -> Math.sin(Math.toRadians(value));
+                case COS -> Math.cos(Math.toRadians(value));
+                case TAN -> Math.tan(Math.toRadians(value));
+            };
+        }
+    }
+
     private final String text;
     private final OptionalDouble ans;
+    private final OptionalDouble purse;
     private int cursor;
     private int depth;
     private int percentEnd = -1;
 
-    private Expression(String text, OptionalDouble ans) {
+    private Expression(String text, OptionalDouble ans, OptionalDouble purse) {
         this.text = text;
         this.ans = ans;
+        this.purse = purse;
     }
 
     static Result evaluate(String text, OptionalDouble ans) {
+        return evaluate(text, ans, OptionalDouble.empty());
+    }
+
+    /** @param purse the coins {@code purse} stands for, when they are known */
+    static Result evaluate(String text, OptionalDouble ans, OptionalDouble purse) {
         if (text.length() > 256) return new Failure("too long", 256);
-        Expression reader = new Expression(text, ans);
+        Expression reader = new Expression(text, ans, purse);
         try {
             double value = reader.sum();
             reader.spaces();
@@ -107,6 +134,20 @@ final class Expression {
         if (word("ans")) {
             if (ans.isEmpty()) throw new Invalid("no answer yet", start);
             return finite(ans.getAsDouble(), start);
+        }
+        if (word("purse")) {
+            if (purse.isEmpty()) throw new Invalid("purse not known", start);
+            return finite(purse.getAsDouble(), start);
+        }
+        for (Function function : Function.values()) {
+            if (!word(function.name().toLowerCase(Locale.ROOT))) continue;
+            spaces();
+            int at = cursor;
+            if (peek() != '(') throw new Invalid("expected '('", at);
+            double inside = atom();
+            if (function == Function.SQRT && inside < 0) throw new Invalid("root of a negative", at);
+            if ((function == Function.LOG || function == Function.LN) && inside <= 0) throw new Invalid("log needs more than 0", at);
+            return finite(function.of(inside), at);
         }
         if (!digit(cursor) && !(peek() == '.' && digit(cursor + 1))) throw unexpected();
         return number();

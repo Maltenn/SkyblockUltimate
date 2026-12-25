@@ -1038,6 +1038,11 @@ If the box refuses a result, the hint adds `· too long` and vanilla handles the
   `-2^2` gives −4 and `2^3^2` gives 512.
 - `50%` is 0.5. Try `5m - 10%` for 4,500,000 or `15% of 2m` for 300,000.
   `ans*2` doubles the last applied answer, even across chat and signs.
+- `purse` is the coins in your purse, so `purse/2` on a bid sign works. `sqrt`, `floor`, `ceil`, `round`,
+  `abs`, `log`, `ln`, `sin`, `cos` and `tan` (degrees) take brackets: `sqrt(16)`.
+- `/sbu calc 2.5m / 4` answers in chat, sends nothing and can sit on a command key.
+- `/gfs enchanted coal 3*64` offers `/gfs enchanted coal 192` on Enter. A second Enter sends it. This works for
+  `/gfs` and `/getfromsacks` only, rounds as on signs and leaves a line with a plain number alone.
 - Expressions allow 256 characters and 32 nested groups. Warnings give a reason and a
   zero-based position in the expression, excluding the chat prefix. A warning offers no edit.
 
@@ -1048,20 +1053,21 @@ the same `everyday.calculator.` prefix and take effect on the next edit.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `chat` | on | Show chat hints. Slash commands are always excluded. |
+| `chat` | on | Show chat hints. Slash commands are excluded. |
 | `chat_prefix` | `=` | One to three characters. Other lengths fall back to `=`. |
 | `chat_auto` | off | Also show valid math with a digit and an operator or suffix. Ignore errors in ordinary chat. |
 | `chat_replace` | `result` | Insert the plain result, the full `equation` with grouped digits, or choose `off` for preview only. |
 | `signs` | on | Offer edits on number signs. |
 | `sign_round` | `down` | Round the inserted amount `down`, to `nearest` or `up`. Results outside 0 through 999,999,999,999,999 have no edit. |
+| `commands` | on | Work out the amount at the end of `/gfs` and `/getfromsacks`. |
 | `short_form` | on | Add a compact figure for magnitudes of at least 10,000. |
 
 ### Values and rules
 
 `calculator.last` holds the numeric answer before display or sign rounding.
 `calculator.last_text` holds the equation, for example `2.5m/4 = 625,000`.
-Both clear on deactivation. The `calculator.applied` trigger carries `where` (`chat` or
-`sign`), `expression` as typed without the prefix, and numeric `result`. Previews alone
+Both clear on deactivation. The `calculator.applied` trigger carries `where` (`chat`,
+`sign` or `command`), `expression` as typed without the prefix, and numeric `result`. Previews alone
 do not update these. The feature infers acceptance when the next matching field text
 equals the offered edit, so pasting that exact text can also count.
 
@@ -1084,9 +1090,8 @@ each numeric sign already accepts `k` or `m`. Verify that Enter fills the sign w
 or closing it, that 15 digits fit, and that Enter on a chat expression replaces without
 sending. Check placement against the chat sheet and other mods' chat interfaces.
 
-Outside this release are `/sbu calc` and a hint health line in `/sbu status` (both need
-command changes), argument math in `/gfs`, `/bz` and other commands (completion changes),
-automatic edits on sign close, functions such as `sqrt` and `sin`, item prices, named
+Outside this release are a hint health line in `/sbu status`, argument math in commands other
+than `/gfs`, automatic edits on sign close, item prices, named
 memories, a history list and a HUD widget.
 
 ## Active effects (#283)
@@ -1264,7 +1269,7 @@ Existing settings carry over. Changes apply to the next line.
 | `trees` | Trees that regrow or are too tough | Any | No |
 | `hunting` | Side comments of a catch, never the catch | Any | No |
 | `npc_tips` | Jacob’s contest and accessory lines, Feast Chef Ted’s thanks, Swoop’s axe hint | Any | No |
-| `hotf_buffs` | Daily Lottery and Beekeeper buffs | Any | No |
+| `forest_perks` | Daily Lottery and Beekeeper buffs | Any | No |
 | `blocked_actions` | Slow down, please wait, not in combat, not salvageable, no Pests | Any | No |
 | `snow_cannon` | Who mounted a Snow Cannon | Any | No |
 | `pickaxe_ability` | Pickaxe ability used, expired and available | Any | No |
@@ -2147,12 +2152,18 @@ In `/sbu settings timers`, press `toggle` for the same single-click action,
 does not save a best.
 
 **Typed or on a key.** `/sbu timer` lists the three timers. `/sbu timer 4m` starts the first free
-countdown, and `start`, `pause`, `finish` and `reset` take a letter or the timer's own name:
+countdown, and `start`, `pause`, `lap`, `finish` and `reset` take a letter or the timer's own name:
 `/sbu timer start b 90s`, `/sbu timer pause gem run`. Lengths read `90s`, `4m`, `1h30m`, `4:00` or
 `1:02:03`. A length turns the slot into a countdown and stays its setting. `pause` also resumes.
 Leave the slot out when only one timer runs. Two running timers ask which one you mean, and a
 running countdown is never taken over unless you name it. Any of these can go on a command key,
 for example `/sbu key set 1 sbu timer pause a`.
+
+**Laps.** `/sbu timer lap` (or `split`) ends a lap of the running stopwatch, up to 99. One line gives its time
+and the difference to the fastest lap before it, the card keeps the newest three with the fastest in
+green, and after the run one chat line gives the fastest and the average. Hover it for every lap and its
+split. Set `lap_on` to a trigger to take laps by themselves, such as
+`dungeon.blood_spawned` for a split of the whole run. Laps survive a warp and clear with the next run.
 
 To time the blood room, set C's `start_on` to `dungeon.blood_spawned` and
 `stop_on` to `dungeon.blood_cleared`. To start B after another countdown,
@@ -2175,6 +2186,7 @@ Under `everyday.timers.a.`, `.b.` or `.c.` choose the following.
 | `name`, `mode` | Blank names use Timer A, B or C. A and C start as `stopwatch`, B as `countdown`. Changing mode resets the run. |
 | `seconds`, `warn_seconds`, `repeat` | Length is 1–86400 seconds, initially 60, from the next fresh start. Warning is 0–3600 seconds before zero, initially 0 (off). Repeat starts off. |
 | `best` | Choose `fastest` (default), `longest` or `off`. Stopwatch runs under one second never qualify. Bests are separate by profile, name and kind. Returning to an earlier name restores its best. |
+| `lap_on` | Enter a trigger ID that ends a lap of a running stopwatch. |
 | `start_on`, `stop_on` | Enter a trigger ID. Invalid names show a hint. A stop finishes a stopwatch or resets a countdown. |
 | `start_chat`, `stop_chat` | Match part of a chat line, ignoring case. Text shorter than three characters and lines starting with `[SBU]` are ignored. |
 | `restart` | Off by default. Turn on to let another matching start replace a running attempt. All four automatic inputs start blank. |
@@ -2200,6 +2212,7 @@ Every trigger carries `slot` and `name`. When present, `source` is `click`,
 | --- | --- |
 | `timers.started` | `mode`, `seconds` (length or 0), `resumed`, `source` |
 | `timers.paused`, `timers.reset` | `tenths`, `source` |
+| `timers.lap` | `lap` (its number), `tenths`, `total_tenths`, `best` (faster than every lap before it), `source` |
 | `timers.finished` | Stopwatch `tenths`, `best`, `previous_best_tenths` (−1 if absent), `source` |
 | `timers.warning` | `seconds_left` |
 | `timers.zero` | `seconds`, `repeat` |
@@ -2207,7 +2220,7 @@ Every trigger carries `slot` and `name`. When present, `source` is `click`,
 **Outside this release.** A chat-field hint via `TextInputs` would risk
 sending the text to the server on a second Enter. Automatic starts match
 trigger names only. Rules can filter fields such as dungeon floor but cannot
-start timers. Laps, split lists, extra slots, mining scores (blocks or powder),
+start timers. Extra slots, mining scores (blocks or powder),
 resuming after a game restart and party sharing are out of scope. Sharing
 would always require a player action.
 
@@ -2901,6 +2914,10 @@ in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server respons
 | Jerry's Workshop | `jerry`, `winter`, `workshop` |
 | The Rift | `rift` |
 | Backwater Bayou | `bayou`, `backwater` |
+
+On the Garden three names mean something nearer: `/home` sends `/warp garden`, `/barn` sends
+`/tptoplot barn` and `/tp 5` or `/tp <plot name>` sends `/tptoplot` with that plot. `off home` or `off barn`
+switches one off on every island, and an alias of your own by that name wins.
 
 ### Commands and settings
 

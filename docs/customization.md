@@ -1586,7 +1586,8 @@ Broodmother rules receive `broodmother.stage` (`stage`, `previous`, `exact`, `so
   `contains`, `and`, `or`, `not`, brackets, numbers, `"text"`, `true`, `false`.
 - **Do**: `title "text"`, `chat "text"`, `sound <cue>|game:<id>|file:<name>|none [volume] [pitch]`, `cooldown <seconds>`,
   `bar "text"` (three seconds above the action bar), `toast "text"` (five seconds with the
-  rule name as heading),
+  rule name as heading), `heading "text"` and `icon <item id>` for that card, `for <seconds>` (1 to 30, how
+  long the texts stay),
   and for chat rules `hide` (the line is not shown) or `replace "text"` (shown as this text
   instead). Hidden and replaced lines still reach every feature and the other rules; only what you
   see changes. A rule can hide a line and still play a sound for it.

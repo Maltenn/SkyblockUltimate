@@ -15,6 +15,33 @@ import java.util.List;
 import org.junit.jupiter.api.io.TempDir;
 
 class WarpAliasTest {
+    @Test void nearerOnTheGarden(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, Instant::now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        var registry = game.services().commandAliases();
+        var line = Id.of("sbu.alert.line");
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        assertEquals("warp home", registry.replace("home", "").orElseThrow());
+        assertTrue(registry.replace("tp", " 5").isEmpty(), "only on the Garden");
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        assertEquals("warp garden", registry.replace("home", "").orElseThrow());
+        assertEquals("tptoplot barn", registry.names().get("barn"));
+        assertEquals("tptoplot 5", registry.replace("tp", " 5").orElseThrow());
+        assertEquals("tptoplot Melon Patch", registry.replace("TP", " Melon Patch").orElseThrow());
+        assertTrue(registry.replace("tp", "").isEmpty());
+        assertTrue(registry.replace("tp", " @p ~ ~ ~").isEmpty());
+        registry.used(new Use("tp 5", "tptoplot 5"));
+        assertEquals("/tp 5 → /tptoplot 5", game.session().values().get(line).orElseThrow());
+        var settings = game.kernel().settings();
+        settings.set(WarpAlias.OFF, "home");
+        assertTrue(registry.replace("home", "").isEmpty());
+        settings.set(WarpAlias.CUSTOM, "barn warp barn");
+        assertEquals("warp barn", registry.replace("barn", "").orElseThrow(), "your own wins");
+        settings.set(WarpAlias.BUILT_IN, false);
+        assertTrue(registry.replace("tp", " 5").isEmpty());
+        assertEquals(List.of(), game.errors());
+    }
+
     @Test void lifecycle(@TempDir Path folder) {
         var game = ReplayHarness.withServices(folder, Instant::now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));

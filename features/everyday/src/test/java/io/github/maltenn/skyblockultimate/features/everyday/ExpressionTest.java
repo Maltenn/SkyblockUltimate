@@ -85,4 +85,17 @@ class ExpressionTest {
         failure("1".repeat(257), "too long", 256);
         failure("2 + ,", "unexpected ','", 4);
     }
+
+    @Test
+    void functionsAndPurse() {
+        value("sqrt(16)", 4);
+        value("2 sqrt (16)^2".replace("2 ", "2*"), 32);
+        value("FLOOR(2.7)+ceil(2.1)+round(2.5)+abs(-4)", 12);
+        value("log(1000)+ln(1)+sin(30)+cos(0)+tan(0)", 4.5);
+        failure("sqrt 4", "expected '('", 5);
+        failure("sqrt(-1)", "root of a negative", 4);
+        failure("ln(0)", "log needs more than 0", 2);
+        failure("purse/2", "purse not known", 0);
+        assertEquals(new Expression.Value(500), Expression.evaluate("purse/2", OptionalDouble.empty(), OptionalDouble.of(1000)));
+    }
 }

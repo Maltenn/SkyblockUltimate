@@ -109,7 +109,7 @@ public final class ChatFilters implements Feature {
     public static final Category TREES = category("trees", false, FilterPatterns.TREES);
     public static final Category HUNTING = category("hunting", false, FilterPatterns.HUNTING);
     public static final Category NPC_TIPS = category("npc_tips", false, FilterPatterns.NPC_TIPS);
-    public static final Category HOTF_BUFFS = category("hotf_buffs", false, FilterPatterns.HOTF_BUFFS);
+    public static final Category HOTF_BUFFS = category("forest_perks", false, FilterPatterns.HOTF_BUFFS);
     public static final Category BLOCKED_ACTIONS = category("blocked_actions", false, FilterPatterns.BLOCKED_ACTIONS);
     public static final Category SNOW_CANNON = category("snow_cannon", false, FilterPatterns.SNOW_CANNON);
     public static final Category PICKAXE_ABILITY = category("pickaxe_ability", false, FilterPatterns.PICKAXE_ABILITY);
