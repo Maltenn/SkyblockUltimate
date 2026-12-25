@@ -1414,6 +1414,26 @@ class DianaBurrowsTest {
     }
 
     @Test
+    void theFreeFacesWaitForARareMobToo() {
+        start(true);
+        sight();
+        target = feet.add(3, 0, 0);
+        treasure();
+        assertTrue(shapes().stream().anyMatch(Shape.Quad.class::isInstance));
+        settings.set(DianaShare.LABELS, false);
+        settings.set(DianaShare.LINE, false);
+        settings.set(Setting.toggle("world.chat_coords.enabled", true), false);
+        settings.set(RARE_FOCUS, true);
+        game.kernel().services().get(io.github.maltenn.skyblockultimate.api.trigger.Triggers.class).fire(
+                Id.of("world.chat_marker_added"), Map.of("sender", "Bob", "channel", "party",
+                        "note", "Minos Inquisitor", "x", 84, "y", 64, "z", 0));
+        assertTrue(values.get(DianaShare.NEAREST).isPresent());
+        assertEquals(List.of(), shapes());
+        settings.set(DianaShare.RECEIVE, false);
+        assertTrue(shapes().stream().anyMatch(Shape.Quad.class::isInstance));
+    }
+
+    @Test
     void otherArrowBlocksOnRequest() {
         beginArrow();
         arrow(new Vec3(1, 0, 0), GREEN);

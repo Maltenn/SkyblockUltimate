@@ -639,7 +639,7 @@ public final class DianaBurrows implements Feature {
             next.set(first.kind().value);
             distance.set(Math.round(first.centre().distanceTo(player)));
         }
-        if (held && settings.get(OPEN_FACES) && !all.isEmpty()) {
+        if (held && settings.get(OPEN_FACES) && !all.isEmpty() && !rare()) {
             var markers = order;
             faces.refresh(all, player, guesser.radius(), b -> {
                 var step = chains.stepAt(b);

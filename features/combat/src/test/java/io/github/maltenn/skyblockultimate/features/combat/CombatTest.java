@@ -602,6 +602,11 @@ class CombatTest {
         assertTrue(harness.services().chatFilter().decide(line).hide());
         harness.kernel().services().get(Settings.class).set(SlayerTracker.RNG_QUIET, false);
         assertFalse(harness.services().chatFilter().decide(line).hide());
+        harness.kernel().services().get(Settings.class).set(SlayerTracker.RNG_QUIET, true);
+        harness.accept(sidebar());
+        assertTrue(harness.services().chatFilter().decide(line).hide(), "the reward of the quest just ended");
+        now = now.plusSeconds(20);
+        assertFalse(harness.services().chatFilter().decide(line).hide(), "the card no longer counts it");
     }
 
     @Test
