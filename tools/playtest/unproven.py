@@ -15,7 +15,8 @@ The table is docs/audits/2026-12-24/text/unproven.tsv, tab separated:
     python tools/playtest/unproven.py --settled proven.txt     drop proven keys (one per line; # starts a comment)
     python tools/playtest/unproven.py --settle chat.npc.sold   the same for keys typed here
 
---add leaves out keys the table already has. With --add and --settled together, a key in both is dropped.
+--add leaves out keys the table already has. With --add and --settled together, the proven keys go first, so an added row
+can name what is still open about a key (its Master Mode form, for example). Give each batch once, then set stop by hand.
 """
 
 import argparse
@@ -110,6 +111,7 @@ def add(rows, files, steps):
                 continue
             row = dict(zip(COLUMNS, cells + [""]))
             row["key"] = ", ".join(fresh)
+            row["check"] = re.sub(r",? (with (a )?recording on|while recording)$", "", cells[6].rstrip("."))
             row["step"] = full_step(cells[7], steps)
             known.update(fresh)
             rows.append(row)
@@ -243,10 +245,11 @@ def main(argv=None):
     stops, rows = read_table(TABLE)
     steps = read_steps()
     if args.add or args.settled or args.settle:
-        added = add(rows, args.add, steps)
         before = len(rows)
         rows, unknown = settle(rows, args.settle + (read_keys(args.settled) if args.settled else []))
-        print(f"{added} rows added, {before - len(rows)} settled, {len(unknown)} settled keys were not in the table")
+        settled = before - len(rows)
+        added = add(rows, args.add, steps)
+        print(f"{added} rows added, {settled} settled, {len(unknown)} settled keys were not in the table")
         write_table(TABLE, stops, rows)
     found = problems(stops, rows, steps)
     for line in found:

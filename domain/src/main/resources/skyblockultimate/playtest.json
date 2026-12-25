@@ -672,7 +672,8 @@
             "Talk to an Auction Master",
             "Click Auctions Browser",
             "Hover three items",
-            "Preview a BIN cost, then back out"
+            "Preview a BIN cost, then back out",
+            "If you want an item anyway, bid on it"
           ],
           "judge": [
             "Each tooltip shows lowest BIN",
@@ -939,7 +940,8 @@
             "Ctrl+F, type an enchant and level: sharpness 6",
             "Press a line of the list beside the menu",
             "Type /sbu storage and an item you also have in a sack",
-            "In the Rift: open Rift Storage, both pages"
+            "In the Rift: open Rift Storage, both pages",
+            "Open a backpack with a star in its title"
           ],
           "judge": [
             "One press opens the page it names",
@@ -1250,7 +1252,7 @@
             "Use its ability three times",
             "If you have a bow, shoot it",
             "If owned, cast Fire Freeze and Ragnarock",
-            "If owned, cast Fire Veil and aim the Gyro wand",
+            "If owned, cast Fire Veil and both Gyro wand abilities",
             "Hover the Ragnarock Axe for its full lore",
             "If owned, click a 50% mana ability without enough mana"
           ],
@@ -1292,7 +1294,8 @@
             "Type /crypt, then /hub, then /sbu alias list",
             "Type /atoll, /torrhus and /springs",
             "Type /wasteland, /scarleton and /dragontail",
-            "Answer a prompt that is not YES or NO, or costs coins"
+            "Answer a prompt that is not YES or NO, or costs coins",
+            "If a server restart is announced, stay and see the alert"
           ],
           "judge": [
             "Answer 625,000 shows while typing",
@@ -1319,7 +1322,8 @@
             "everyday.chat_bridge",
             "everyday.warp_alias",
             "everyday.chat_confirm",
-            "world.warp_suggest"
+            "world.warp_suggest",
+            "everyday.chat_alerts"
           ]
         },
         {
@@ -3155,7 +3159,8 @@
             "Stand in fire with performance.fire on, then off",
             "Keep going until the boss spawns",
             "Kill the boss, pick up the loot",
-            "Afterwards, let Maddox call you on the Abiphone"
+            "Afterwards, let Maddox call you on the Abiphone",
+            "Tier V Wolf: look at Time left and every miniboss"
           ],
           "judge": [
             "A small line came just before spawn",
@@ -3307,7 +3312,8 @@
             "Take the Hub portal to The End",
             "Go to the Dragon's Nest (not the Hideout)",
             "Kill five Zealots",
-            "In the Bruiser Hideout, kill one Bruiser"
+            "In the Bruiser Hideout, kill one Bruiser",
+            "If a special Zealot comes, pick up its Summoning Eye"
           ],
           "judge": [
             "Zealot card counts your kills, not other players'",
@@ -3759,7 +3765,8 @@
             "Fight your boss with other players near",
             "Listen before, during and after the fight",
             "Look at other bosses and full-health mobs",
-            "Move in and out of range of your Demonlord"
+            "Move in and out of range of your Demonlord",
+            "Mute wolf sounds and fight one Wolf boss"
           ],
           "judge": [
             "Line sounds go quiet only in your fight",
@@ -4235,7 +4242,8 @@
           ],
           "enable": [
             "fishing.sea_creatures",
-            "fishing.rare_highlight"
+            "fishing.rare_highlight",
+            "fishing.species"
           ],
           "optional": true
         },
@@ -4805,7 +4813,8 @@
             "Use a Wishing Compass",
             "Find a chest with the Metal Detector near a Keeper",
             "Record a party structure coordinate share",
-            "Check a party Jungle Temple share makes one marker"
+            "Check a party Jungle Temple share makes one marker",
+            "Find a crystal, keep it unplaced and press Tab"
           ],
           "judge": [
             "Nucleus card tracks crystals",
@@ -5053,7 +5062,8 @@
           "where": "Crystal Hollows",
           "todo": [
             "Add Mining Speed to Stats in /tab and open /hotm",
-            "Aim a drill at Jade, then use Mining Speed Boost"
+            "Aim a drill at Jade, then use Mining Speed Boost",
+            "Aim at Ruby, Topaz and one 0.27 gem; time one block"
           ],
           "judge": [
             "Gem name matches the glass colour",
@@ -7209,7 +7219,8 @@
             "F4+: give the Wizard his crystal ball",
             "Open a reward chest, check the profit card",
             "Kill a secret bat yourself",
-            "F6 or F7: kill the Mimic, look at its name"
+            "F6 or F7: kill the Mimic, look at its name",
+            "Revive a teammate if one dies"
           ],
           "judge": [
             "Score card = end screen score",
@@ -7586,7 +7597,8 @@
             "Record Three Weirdos clues and the result",
             "Do any puzzle room you meet",
             "Compare the puzzle panel with the tab list",
-            "Quiz: vote once in a party, keep the options in view"
+            "Quiz: vote once in a party, keep the options in view",
+            "If the Blaze puzzle fails, look at the puzzle panel"
           ],
           "judge": [
             "The solver's answer was correct",
@@ -7835,7 +7847,8 @@
             "Fight the four Guardians, look at tags and sidebar",
             "Kill one early and watch it come back",
             "Stand far from one Guardian for a while",
-            "Stay for The Professor's own health"
+            "Stay for The Professor's own health",
+            "With a Fire Freeze Staff, cast it on the cue"
           ],
           "judge": [
             "Card shows all four and the total",
@@ -7850,7 +7863,8 @@
             "dungeon-guardian"
           ],
           "enable": [
-            "dungeons.guardians"
+            "dungeons.guardians",
+            "combat.fire_freeze"
           ],
           "optional": true
         },
@@ -8274,7 +8288,8 @@
             "Look at the Dropship during its attack",
             "Finish the run and stay 20 s after KUUDRA DOWN",
             "Open the Paid Chest before you leave",
-            "Note Elle's lines for supplies done and the stun"
+            "Note Elle's lines for supplies done and the stun",
+            "Stay for the question to queue again"
           ],
           "judge": [
             "Supply spots are marked",
@@ -8310,7 +8325,8 @@
             "combat.cells_alignment",
             "combat.kuudra_danger",
             "dungeons.kuudra_splits",
-            "dungeons.kuudra_records"
+            "dungeons.kuudra_records",
+            "everyday.chat_confirm"
           ],
           "optional": true
         },
