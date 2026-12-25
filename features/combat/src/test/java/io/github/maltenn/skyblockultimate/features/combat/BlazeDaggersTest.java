@@ -96,7 +96,7 @@ class BlazeDaggersTest {
         assertEquals("crystal", values.get(BlazeDaggers.DAGGER_MODE).orElseThrow());
         assertEquals("switch", values.get(BlazeDaggers.ACTION).orElseThrow());
         String card = SlayerTracker.content(values).toString();
-        assertTrue(card.contains("SPIRIT · 6") && card.contains("Right-click: Spirit"));
+        assertTrue(card.contains("Spirit · 6 hits") && card.contains("Right-click: Spirit"));
         assertFalse(card.contains("Phase"));
         assertEquals("SPIRIT", values.get(BossHighlight.PHASE).orElseThrow());
         held.set(item("MAWDUST_DAGGER", "Attuned: Spirit"));
@@ -123,7 +123,7 @@ class BlazeDaggersTest {
         mobs("Other", "ASHEN ♨8", null);
         cleared();
         mobs("Other", "ASHEN ♨8", "Shield CRYSTAL");
-        assertTrue(SlayerTracker.content(values).toString().contains("CRYSTAL"));
+        assertTrue(SlayerTracker.content(values).toString().contains("Crystal"));
         assertTrue(values.get(BlazeDaggers.HITS_LEFT).isEmpty());
         assertEquals(List.of(), harness.alerts());
         assertEquals("hit", changes.getFirst().get("action"));

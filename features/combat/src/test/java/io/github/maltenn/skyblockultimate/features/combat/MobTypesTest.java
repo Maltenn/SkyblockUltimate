@@ -159,10 +159,9 @@ class MobTypesTest {
         start(false);
         for (boolean mixed : List.of(false, true)) {
             read(ZOMBIE.replace("\uE084", mixed ? "\uE084\uE078" : "\uE084\uE081"));
-            assertEquals(Ui.card(Ui.row("Types", "—"), List.of(
-                    Ui.row("Undead", "Smite", Tone.ACCENT),
-                    Ui.row(mixed ? "Ender" : "Skeletal", mixed ? "Ender Slayer" : "Smite", Tone.ACCENT),
-                    Ui.row("Best enchant", mixed ? "Mixed" : "Smite"))), MobTypes.content(values));
+            assertEquals(Ui.card(Ui.header("Mob types"), List.of(
+                    Ui.row("Undead", "Smite"),
+                    Ui.row(mixed ? "Ender" : "Skeletal", mixed ? "Ender Slayer" : "Smite"))), MobTypes.content(values));
         }
     }
 }

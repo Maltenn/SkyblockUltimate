@@ -140,7 +140,7 @@ public final class FireFreeze implements Feature {
                 .name("hud.combat.fire_freeze").placement(Placement.below(Id.of("combat.ragnarock"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(FireFreeze::content)
-                .preview(CARD, new Card("Frozen", Tone.SUCCESS, .74f, 0, 0, 3, 74, "2s", -1)).build()));
+                .preview(CARD, new Card("7.4s left", Tone.NEUTRAL, .74f, 0, 0, 3, 74, "2s", -1)).build()));
         readCooldown();
         configure();
     }
@@ -325,18 +325,18 @@ public final class FireFreeze implements Feature {
         float meter = 0;
         if (circle.pending()) {
             status = circle.confirmed() ? "Charging" : "~Charging";
-            tone = Tone.WARNING;
+            tone = Tone.NEUTRAL;
             meter = 1 - (float) impact / delay();
         } else if (missed) {
             status = "Missed";
             tone = Tone.DANGER;
         } else if (count > 0) {
-            status = "Frozen";
-            tone = left <= settings.get(AGAIN_SECONDS) * 1000 ? Tone.DANGER : Tone.SUCCESS;
+            status = time(tenths(left)) + " left";
+            tone = left <= settings.get(AGAIN_SECONDS) * 1000 ? Tone.WARNING : Tone.NEUTRAL;
             meter = (float) left / duration();
         } else if (cueTime >= 0) {
             status = cueTime == 0 ? "Cast now" : "Cast in";
-            tone = cueTime == 0 ? Tone.SUCCESS : Tone.WARNING;
+            tone = cueTime == 0 ? Tone.SUCCESS : Tone.NEUTRAL;
         } else {
             status = seconds > 0 ? "Cooldown" : "Ready";
             tone = Tone.NEUTRAL;
@@ -396,17 +396,17 @@ public final class FireFreeze implements Feature {
         Element render() {
             var rows = new ArrayList<Element>();
             if (impact > 0) {
-                rows.add(Ui.meter(meter, Tone.WARNING));
-                rows.add(Ui.row("Lands in", time(impact), Tone.WARNING));
+                rows.add(Ui.meter(meter));
+                rows.add(Ui.row("Lands in", time(impact)));
                 rows.add(Ui.row("In circle", inside + (inside == 1 ? " mob" : " mobs"), Tone.NEUTRAL));
             }
             if (count > 0) {
-                if (impact == 0) rows.add(Ui.meter(meter, tone));
-                rows.add(Ui.row("Frozen", count + (count == 1 ? " mob · " : " mobs · ") + time(left) + " left", tone));
+                if (impact == 0) rows.add(HealthLabel.meter(meter, tone));
+                rows.add(Ui.row("Frozen", count + (count == 1 ? " mob" : " mobs")));
             }
             if (!cooldown.isEmpty()) rows.add(Ui.row("Ready in", cooldown, Tone.NEUTRAL));
             if (cue >= 0) rows.add(Ui.row("Professor", cue == 0 ? "Cast now" : "Cast in " + time(cue),
-                    cue == 0 ? Tone.SUCCESS : Tone.WARNING));
+                    cue == 0 ? Tone.SUCCESS : Tone.NEUTRAL));
             return Ui.card(Ui.header("Fire Freeze", Ui.value(status, tone)), rows);
         }
     }

@@ -103,7 +103,7 @@ class SpecialMobsTest {
         assertEquals(1, spots.size());
         assertEquals("runic", spots.getFirst().get("kind"));
         assertEquals(1L, values.get(SpecialMobs.RUNIC_NEAR).orElseThrow());
-        assertEquals(Ui.card(Ui.row("Runic near", "1", Tone.ACCENT), Ui.row("Corrupted near", "0"),
+        assertEquals(Ui.card(Ui.row("Runic near", "1"), Ui.row("Corrupted near", "0"),
                 Ui.row("Nearest", "Runic Zombie · 12 m"), Ui.row("Kills", "0 runic · 0 corrupted"),
                 Ui.row("Runes dropped", "0")), SpecialMobs.content(values));
     }

@@ -162,7 +162,7 @@ class KuudraHealthTest {
         assertTrue(content(values).toString().contains(Ui.row("Phase", "DPS").toString()));
         settings.set(supplies, false);
         game.kernel().features().refresh();
-        assertTrue(content(values).toString().contains(Ui.row("Phase", "-").toString()));
+        assertTrue(content(values).toString().contains(Ui.row("Phase", "–").toString()));
         settings.set(supplies, true);
         game.kernel().features().refresh();
         assertEquals(Element.EMPTY, content(values));

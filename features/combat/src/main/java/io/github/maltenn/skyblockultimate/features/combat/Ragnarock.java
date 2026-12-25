@@ -321,15 +321,14 @@ public final class Ragnarock implements Feature {
             var rows = new ArrayList<Element>();
             Element status = switch (phase) {
                 case CHANNEL -> {
-                    rows.add(Ui.meter(progress, Tone.WARNING));
+                    rows.add(Ui.meter(progress));
                     rows.add(Ui.hint(hit ? "Don't get hit · hit taken" : "Don't get hit"));
-                    yield Ui.value("Channel", Tone.WARNING);
+                    yield Ui.value("Channel");
                 }
                 case ACTIVE -> {
                     rows.add(Ui.row("Strength", gain, Tone.SUCCESS));
-                    rows.add(Ui.meter(1 - progress, Tone.SUCCESS));
-                    rows.add(Ui.row("Buff left", seconds + "s", Tone.SUCCESS));
-                    yield Ui.value("Active", Tone.SUCCESS);
+                    rows.add(Ui.meter(1 - progress));
+                    yield Ui.value(seconds + "s left");
                 }
                 case CANCELLED -> Ui.value("Cancelled", Tone.DANGER);
                 case IDLE -> Ui.value(cooldown.isEmpty() ? "Ready" : "Cooldown", Tone.NEUTRAL);

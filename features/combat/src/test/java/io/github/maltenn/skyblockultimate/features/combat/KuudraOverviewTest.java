@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -72,7 +73,7 @@ class KuudraOverviewTest {
         assertEquals(4L, values.get(SECONDS).orElseThrow());
         elle(KuudraPatterns.SUPPLIES);
         chat("Alex recovered one of Elle's supplies! (3/6)");
-        assertTrue(card().toString().contains("Supplies 3/6"));
+        assertTrue(card().toString().contains(Ui.row("Supplies", "3/6").toString()));
         elle(KuudraPatterns.COLLECTED);
         assertTrue(card().toString().contains("Build"));
         elle(KuudraPatterns.READY);
@@ -134,7 +135,8 @@ class KuudraOverviewTest {
                 .preview(STEP, "build").preview(KuudraBuild.PERCENT, 45L).preview(KuudraBuild.ETA, 12L)
                 .preview(KuudraBuild.STUN_TARGET, 60L).preview(KuudraBuild.HELPERS, 0L);
         String build = KuudraOverviewCard.content(preview.build().previewReader()).toString();
-        for (String part : List.of("Ballista 45%", "12s", "Stunner leaves at 60%")) assertTrue(build.contains(part));
+        for (Element row : List.of(Ui.row("Ballista", "45%"), Ui.row("Done in", "12s"),
+                Ui.row("Stunner leaves", "at 60%"))) assertTrue(build.contains(row.toString()), build);
         assertFalse(build.contains("Helpers"));
         var fight = preview.preview(STEP, "lair").preview(KuudraHealth.PERCENT, 42.5)
                 .preview(KuudraHealth.DPS, 1_500_000L).preview(KuudraHealth.TIME_TO_KILL, 13L).build();
@@ -151,7 +153,7 @@ class KuudraOverviewTest {
             delta.set(-2.5);
             pace.set(90.5);
             assertTrue(card().toString().contains("-2.5s"));
-            assertTrue(card().toString().contains("90.5s"));
+            assertTrue(card().toString().contains("~1:31"));
         }
         assertFalse(card().toString().contains("Pace"));
         chat("KUUDRA DOWN!");

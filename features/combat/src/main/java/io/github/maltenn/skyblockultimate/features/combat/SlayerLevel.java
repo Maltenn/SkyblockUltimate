@@ -380,10 +380,12 @@ public final class SlayerLevel implements Feature {
         values.get(LEFT).ifPresent(remaining -> {
             long count = values.get(BOSSES).orElse(-1L);
             boolean near = count > 0 && count <= values.get(WARNING).orElse(1L);
-            rows.add(Ui.row("To slayer level " + (level + 1), SlayerTracker.shortNumber(remaining) + " XP"
-                    + (count < 0 ? "" : " · ~" + bossLabel(count)), near ? Tone.WARNING : Tone.NEUTRAL));
+            Tone tone = near ? Tone.WARNING : Tone.NEUTRAL;
+            rows.add(Ui.row("To slayer level " + (level + 1), SlayerTracker.shortNumber(remaining) + " XP", tone));
             values.get(PERCENT).ifPresent(p -> rows.add(Ui.meter(p.floatValue() / 100f, Tone.ACCENT)));
-            values.get(ETA).ifPresent(time -> rows.add(Ui.row("Level " + (level + 1) + " in", duration(time))));
+            String eta = (count < 0 ? "" : "~" + bossLabel(count))
+                    + values.get(ETA).map(time -> (count < 0 ? "" : " · ") + duration(time)).orElse("");
+            if (!eta.isEmpty()) rows.add(Ui.row("Level " + (level + 1) + " in", eta, tone));
         });
     }
 }

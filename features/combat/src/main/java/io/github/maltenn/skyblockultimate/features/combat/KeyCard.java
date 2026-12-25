@@ -43,26 +43,26 @@ final class KeyCard {
     private static Element rest(KeyBook.Plan p) {
         boolean unknown = p.missingMaterial() > 0 && p.material().sacksUnknown()
                 || p.missingStars() > 0 && p.stars().sacksUnknown();
-        return Ui.row("Buy rest", estimate(p) + compact(p.buyCost()) + (unknown ? " ?" : p.mark()));
+        return Ui.row("Buy rest", estimate(p) + compact(p.buyCost()) + " coins" + (unknown ? " ?" : p.mark()));
     }
 
     static Element hud(KeyBook.Plan p, boolean hollow, boolean cost) {
         var rows = new ArrayList<Element>();
         var header = Ui.header("Keys", Ui.value(p.tier().label + " ×" + p.held(),
-                hollow && p.held() == 0 ? Tone.WARNING : Tone.ACCENT));
+                hollow && p.held() == 0 ? Tone.WARNING : Tone.NEUTRAL));
         if (p.affordable() > 0 && p.eligible()) {
             rows.add(Ui.row("Can buy", estimate(p) + p.affordable() + p.mark(), Tone.SUCCESS));
         } else {
             if (p.missingCoins() == null) rows.add(Ui.row("Coins", "?", Tone.WARNING));
-            else if (p.missingCoins() > 0) rows.add(Ui.row("Coins", "-" + compact(p.missingCoins()) + p.mark(), Tone.WARNING));
+            else if (p.missingCoins() > 0) rows.add(Ui.row("Coins short", compact(p.missingCoins()) + p.mark(), Tone.WARNING));
             if (p.faction() != null && p.missingMaterial() > 0)
-                rows.add(Ui.row(material(p), p.material().mark() + "/" + p.offer().material() + p.mark(), Tone.WARNING));
+                rows.add(Ui.row(material(p), p.material().mark() + "/" + p.offer().material() + p.mark()));
             if (p.missingStars() > 0)
-                rows.add(Ui.row("Stars", p.stars().mark() + "/" + p.offer().stars() + p.mark(), Tone.WARNING));
+                rows.add(Ui.row("Stars", p.stars().mark() + "/" + p.offer().stars() + p.mark()));
             if (cost && p.buyCost() != null && p.buyCost() > 0) rows.add(rest(p));
         }
         if (p.repShort() != null && p.repShort() > 0) rows.add(Ui.row("Rep", rep(p), Tone.WARNING));
-        if (p.faction() == null) rows.add(Ui.row("Faction", "open your Emissary"));
+        if (p.faction() == null) rows.add(Ui.row("Faction", "Open your Emissary"));
         else if (!p.offer().materialsRead()) rows.add(Ui.hint("Open your Emissary for your prices"));
         else if (p.repShort() == null) rows.add(Ui.row("Rep", "turn on the Reputation tab widget"));
         return Ui.card(header, rows);
@@ -78,11 +78,10 @@ final class KeyCard {
             else if (p.missingStars() > 0) status = "needs " + estimate(p) + p.missingStars()
                     + (p.stars().sacksUnknown() ? "? stars" : " stars");
             else if (p.missingCoins() == null) status = "coins ?";
-            else if (p.missingCoins() > 0) status = "-" + compact(p.missingCoins()) + " coins";
+            else if (p.missingCoins() > 0) status = "needs " + compact(p.missingCoins()) + " coins";
             else if (!p.eligible()) status = "rep ?";
             else status = "buy " + estimate(p) + p.affordable();
-            Tone tone = p.tier().number == best ? Tone.SUCCESS
-                    : p.affordable() > 0 && p.eligible() ? Tone.NEUTRAL : Tone.WARNING;
+            Tone tone = p.tier().number == best ? Tone.SUCCESS : Tone.NEUTRAL;
             rows.add(Ui.row(p.tier().label, p.held() + " held · " + status + p.mark(), tone));
         }
         if (cost && target.buyCost() != null && target.buyCost() > 0) rows.add(rest(target));

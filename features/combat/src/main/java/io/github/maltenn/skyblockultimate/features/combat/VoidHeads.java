@@ -451,12 +451,12 @@ public final class VoidHeads implements Feature {
         if (reader.get(AIM).isEmpty()) {
             rows.add(Ui.row("Cleared in", round(reader.get(LAST_CLEAR).orElseThrow()) + "s · best "
                     + round(reader.get(BEST_CLEAR).orElseThrow()) + "s"));
-            return Ui.card(Ui.header("Heads", Ui.value("0", Tone.ACCENT)), rows);
+            return Ui.card(Ui.header("Heads", Ui.value("Clear", Tone.SUCCESS)), rows);
         }
         var percent = reader.get(DPS_PERCENT);
         long limit = settings.get(WARN_PERCENT);
         Tone tone = limit > 0 && percent.orElse(0.0) >= limit ? Tone.DANGER
-                : count >= settings.get(WARN_COUNT) ? Tone.WARNING : Tone.ACCENT;
+                : count >= settings.get(WARN_COUNT) ? Tone.WARNING : Tone.NEUTRAL;
         if (percent.isPresent() && reader.get(DPS).isPresent()) {
             rows.add(Ui.row("Damage taken", damage(reader.get(DPS).orElseThrow()) + " · "
                     + Math.round(percent.get()) + "% of HP", tone));
@@ -479,7 +479,7 @@ public final class VoidHeads implements Feature {
         else rows.add(Ui.row(action, cue, tone));
         if (!compact || rows.isEmpty()) rows.add(Ui.row("Oldest", reader.get(OLDEST).orElse(0.0) + "s old"));
         if (!cue.isEmpty()) {
-            rows.add(Ui.meter(reader.get(GAZE).orElse(0.0).floatValue(), tone));
+            rows.add(HealthLabel.meter(reader.get(GAZE).orElse(0.0), tone));
         }
         return Ui.card(Ui.header("Heads", Ui.value(summary, tone)), rows);
     }

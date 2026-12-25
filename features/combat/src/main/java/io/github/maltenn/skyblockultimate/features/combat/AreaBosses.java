@@ -355,7 +355,7 @@ public final class AreaBosses implements Feature {
         if (show.brood) values.get(Broodmother.STAGE).or(() -> values.get(BROOD_STAGE)).ifPresent(stage -> {
             if (stage.equals("alive")) {
                 rows.add(Ui.row("Broodmother", "Alive" + Broodmother.health(
-                        values.get(Broodmother.HP), values.get(Broodmother.MAX_HP)), Tone.DANGER));
+                        values.get(Broodmother.HP), values.get(Broodmother.MAX_HP)), Tone.SUCCESS));
             } else {
                 var measured = values.get(Broodmother.LATEST);
                 long latest = measured.or(() -> values.get(LATEST)).orElse(0L);
@@ -368,13 +368,13 @@ public final class AreaBosses implements Feature {
         });
         if (show.arachne) values.get(ARACHNE_STATE).ifPresent(state -> rows.add(switch (state) {
             case "summoning" -> Ui.row("Arachne", "in ~" + duration(values.get(ARACHNE_SECONDS).orElse(0L)), Tone.WARNING);
-            case "alive" -> Ui.row("Arachne", "Alive", Tone.DANGER);
+            case "alive" -> Ui.row("Arachne", "Alive", Tone.SUCCESS);
             default -> Ui.row("Arachne", "Down", Tone.NEUTRAL);
         }));
         if (show.protector) values.get(PROTECTOR_STAGE).filter(stage -> !stage.equals("0")).ifPresent(stage -> {
             String location = values.get(EndProtector.LOCATION).map(label -> " · " + label).orElse("");
             rows.add(switch (stage) {
-                case "alive" -> Ui.row("Protector", "Alive" + location, Tone.DANGER);
+                case "alive" -> Ui.row("Protector", "Alive" + location, Tone.SUCCESS);
                 case "imminent" -> Ui.row("Protector", "Imminent" + location, Tone.WARNING);
                 default -> Ui.row("Protector", "Stage " + stage + "/5" + location, Tone.NEUTRAL);
             });
@@ -383,7 +383,7 @@ public final class AreaBosses implements Feature {
         if (show.dragon && (eyes > 0 || ("combat_3".equals(values.get(SkyblockValues.ISLAND).orElse(""))
                 && "Dragon's Nest".equals(values.get(SkyblockValues.AREA).orElse(""))))) {
             rows.add(switch (values.get(DRAGON_STATE).orElse("waiting")) {
-                case "alive" -> Ui.row("Dragon", values.get(KIND).filter(k -> !k.isEmpty()).orElse("Alive"), Tone.DANGER);
+                case "alive" -> Ui.row("Dragon", values.get(KIND).filter(k -> !k.isEmpty()).orElse("Alive"), Tone.SUCCESS);
                 case "down" -> Ui.row("Dragon", "Down", Tone.NEUTRAL);
                 default -> Ui.row("Dragon", eyes + "/8 eyes", eyes == 8 ? Tone.WARNING : Tone.NEUTRAL);
             });

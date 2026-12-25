@@ -382,7 +382,7 @@ public final class Bloodfiend implements Feature {
             rows.add(Ui.row("Twinclaws", values.get(TWINCLAWS_SECONDS).map(n -> "in " + n + "s").orElse("Now"), Tone.DANGER));
         }
         if (values.get(STEAK).orElse(false)) rows.add(Ui.row("Steak", "Ready", Tone.SUCCESS));
-        else values.get(STEAK_HP).ifPresent(hp -> rows.add(Ui.row("Steak", "Ready in " + hp + " HP", Tone.WARNING)));
+        else values.get(STEAK_HP).ifPresent(hp -> rows.add(Ui.row("Steak", "Ready in " + hp + " HP")));
         String distance = values.get(EFFECT_DISTANCE).map(d -> " · " + d + " m").orElse("");
         long water = values.get(SPRINGS).orElse(0L) + values.get(EFFECTS_GUESSED).orElse(0L);
         long blood = values.get(ICHORS).orElse(0L);

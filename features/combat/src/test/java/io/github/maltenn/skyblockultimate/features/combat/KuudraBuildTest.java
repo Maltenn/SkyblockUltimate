@@ -74,7 +74,7 @@ class KuudraBuildTest {
         assertFalse(content(values).toString().contains("×2"));
         chat(KuudraFreshPatternsTest.OWN);
         String card = content(values).toString();
-        assertTrue(card.contains("Fresh") && card.contains("You 10s") && card.contains("×2"));
+        assertTrue(card.contains("Fresh") && card.contains("You 10s") && !card.contains("×2"));
         settings.set(KuudraFresh.ROW, false);
         assertFalse(content(values).toString().contains("Fresh"));
         settings.set(KuudraFresh.ROW, true);

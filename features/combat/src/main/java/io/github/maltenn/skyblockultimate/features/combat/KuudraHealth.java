@@ -264,11 +264,12 @@ public final class KuudraHealth implements Feature {
         }
         var rows = new ArrayList<Element>();
         var pct = reader.get(PERCENT);
-        var header = Ui.header("Kuudra");
+        String name = reader.get(TIER).map(n -> "Kuudra T" + n).orElse("Kuudra");
+        var header = Ui.header(name);
         if (pct.isPresent()) {
             double value = pct.get();
             Tone tone = HealthLabel.tone(value);
-            header = Ui.header("Kuudra", Ui.value(Math.round(value) + "% HP", tone));
+            header = Ui.header(name, Ui.value(Math.round(value) + "% HP", tone));
             rows.add(Ui.meter((float) (value / 100), tone));
             rows.add(Ui.row("Health", numbers(reader), tone));
             reader.get(DPS).ifPresent(speed -> rows.add(Ui.row("Team damage/s", HealthLabel.number(speed))));
@@ -280,9 +281,8 @@ public final class KuudraHealth implements Feature {
             case "fuel" -> "DPS";
             case "boss" -> "Lair";
             case "done" -> "Done";
-            default -> "-";
+            default -> "–";
         }));
-        reader.get(TIER).ifPresent(n -> rows.add(Ui.row("Tier", "T" + n)));
         if (!reader.get(SEEN).orElse(false)) rows.add(Ui.hint("Out of sight"));
         return Ui.card(header, rows);
     }

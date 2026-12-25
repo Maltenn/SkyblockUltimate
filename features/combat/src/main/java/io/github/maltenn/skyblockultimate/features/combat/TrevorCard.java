@@ -1,6 +1,9 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
@@ -13,20 +16,33 @@ record TrevorCard(String rarity, String zone, boolean inside, Long zoneDistance,
 
     Element render() {
         var rows = new ArrayList<Element>();
-        if (!rarity.isEmpty()) rows.add(Ui.row("Hunt", rarity, Tone.ACCENT));
+        if (animal != null) rows.add(Ui.row("Animal", animal + distance(animalDistance), Tone.SUCCESS));
         if (!zone.isEmpty()) {
-            if (inside) rows.add(Ui.row("In zone", zone, Tone.SUCCESS));
+            if (inside) rows.add(Ui.row("In zone", zone, Tone.NEUTRAL));
             else rows.add(Ui.row("Go to", zone + distance(zoneDistance), Tone.NEUTRAL));
         }
-        if (animal != null) rows.add(Ui.row("Animal", animal + distance(animalDistance), Tone.SUCCESS));
-        if (height != null) rows.add(Ui.row("Height", "~" + height + " m", Tone.NEUTRAL));
-        if (spotDistance != null) rows.add(Ui.row("Spot", "~" + spotDistance + " m", Tone.ACCENT));
+        // Once the animal is in sight the estimates only repeat it.
+        if (animal == null && height != null) rows.add(Ui.row("Height", "~" + height + " m", Tone.NEUTRAL));
+        if (animal == null && spotDistance != null) rows.add(Ui.row("Spot", "~" + spotDistance + " m", Tone.NEUTRAL));
         if (seconds != null && seconds > 0) {
             rows.add(Ui.row("Time", seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "")
                     + seconds % 60 + " left", Tone.NEUTRAL));
         }
         if (pelts > 0) rows.add(Ui.row("Pelts", "+" + pelts + Ui.perHour(rate, Long.toString(rate)), Tone.SUCCESS));
-        return Ui.card(Ui.header("Trevor hunt"), rows);
+        return Ui.card(rarity.isEmpty() ? Ui.header("Trevor hunt")
+                : Ui.header("Trevor hunt", rarityWord()), rows);
+    }
+
+    /** Trevor's five ranks go up like the first five item rarities, and wear their colours. */
+    private Element rarityWord() {
+        var rank = switch (rarity) {
+            case "Untrackable" -> Rarity.UNCOMMON;
+            case "Undetected" -> Rarity.RARE;
+            case "Endangered" -> Rarity.EPIC;
+            case "Elusive" -> Rarity.LEGENDARY;
+            default -> Rarity.COMMON;
+        };
+        return Element.text(new Span(rarity, ColorRef.rgb(rank.rgb()), true));
     }
 
     private static String distance(Long blocks) {

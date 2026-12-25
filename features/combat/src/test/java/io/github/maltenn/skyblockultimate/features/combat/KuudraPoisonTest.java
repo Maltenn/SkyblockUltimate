@@ -92,7 +92,7 @@ class KuudraPoisonTest {
         assertEquals(2, warnings.size());
         assertEquals("missing", warnings.getLast().get("state"));
         snapshot(40);
-        tone(Tone.SUCCESS);
+        tone(Tone.NEUTRAL);
         snapshot(31);
         assertEquals(3, warnings.size());
         assertEquals(1, checks.size());

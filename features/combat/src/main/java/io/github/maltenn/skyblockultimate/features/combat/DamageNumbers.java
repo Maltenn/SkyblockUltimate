@@ -250,10 +250,9 @@ public final class DamageNumbers implements Feature {
             return Ui.hint("Hit something");
         }
         List<Element> rows = new ArrayList<>();
-        values.get(CRIT_PERCENT).ifPresent(n -> rows.add(Ui.row("Crit hits", n + "%",
-                n >= 50 ? Tone.WARNING : Tone.NEUTRAL)));
+        values.get(CRIT_PERCENT).ifPresent(n -> rows.add(Ui.row("Crit hits", n + "%")));
         values.get(BIGGEST).ifPresent(n -> rows.add(Ui.row("Biggest hit", HealthLabel.number(n), Tone.NEUTRAL)));
-        values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best hit ever", HealthLabel.number(n), Tone.SUCCESS)));
-        return Ui.card(Ui.header("Damage/s", Ui.value(HealthLabel.number(rate.get()), Tone.INFO)), rows);
+        values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best hit ever", HealthLabel.number(n), Tone.NEUTRAL)));
+        return Ui.card(Ui.header("Damage/s", Ui.value(HealthLabel.number(rate.get()))), rows);
     }
 }

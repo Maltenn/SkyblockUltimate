@@ -138,7 +138,7 @@ class BestiaryTest {
         tab("Bat 1: 15/20");
         tab("Bat 1: 16/20");
         assertEquals(1, events.size());
-        assertEquals("Bat: 5 kills to tier 2", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Bat · 5 kills to tier 2", values.get(Id.of("sbu.alert.line")).orElseThrow());
         tab("Bat 2: MAX");
         assertEquals(16, values.get(KILLS).orElseThrow());
         assertTrue(values.get(BestiaryCard.CARD).orElseThrow().family().complete());
