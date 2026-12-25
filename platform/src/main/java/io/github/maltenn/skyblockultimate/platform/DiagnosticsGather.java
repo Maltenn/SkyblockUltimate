@@ -32,6 +32,7 @@ import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.BodyFadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
+import io.github.maltenn.skyblockultimate.platform.render.BreakCrackHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldStillHook;
@@ -197,6 +198,7 @@ final class DiagnosticsGather {
         flag(result, "See-through mobs", BodyFadeHook::available);
         flag(result, "Reeled-in items", () -> mod.services().reeledItems().available());
         flag(result, "Dropped items", () -> mod.services().groundItems().available());
+        flag(result, "Block cracks", BreakCrackHook::available);
         flag(result, "Dropped item outlines", DropOutlineHook::available);
         flag(result, "First-person held item", HeldItemHook::available);
         flag(result, "Still held item", HeldStillHook::available);

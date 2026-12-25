@@ -240,6 +240,41 @@ class FishingProfitTest {
         profit(200);
     }
 
+    @Test
+    void sumsUpEachKindAndLeavesOneOut() {
+        replay.warp("mini1A", "hub", "One", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        replay.prices().bazaar("RAW_FISH", 100, 50);
+        chat("GOOD CATCH! You caught 4x Raw Fish!");
+        assertTrue(values.get(FishingTracker.GROUPS).isEmpty(), "one kind says nothing the profit does not");
+        chat("GOOD CATCH! You caught 500 Coins!");
+        assertEquals("Coins 500 \u00B7 Fish 200", values.get(FishingTracker.GROUPS).orElseThrow());
+        replay.warp("mini2B", "hub", "One", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        assertEquals("Coins 500 \u00B7 Fish 200", values.get(FishingTracker.GROUPS).orElseThrow());
+
+        replay.kernel().settings().set(FishingTracker.COUNT_FISH, false);
+        chat("GOOD CATCH! You caught 4x Raw Fish!");
+        profit(700);
+        replay.kernel().settings().set(FishingTracker.COUNT_FISH, true);
+        chat("GOOD CATCH! You caught 1x Raw Fish!");
+        profit(750);
+        replay.warp("mini3A", "hub", "Two", "691d6a3b-23ea-4541-80b5-771facc73b12");
+        assertTrue(values.get(FishingTracker.GROUPS).isEmpty(), "another profile");
+    }
+
+    @Test
+    void everyCatchHasItsKind() {
+        assertEquals(CatchGroup.FISH, CatchGroup.of("RAW_FISH"));
+        assertEquals(CatchGroup.FISH, CatchGroup.of("MAGMA_FISH_GOLD"));
+        assertEquals(CatchGroup.FISH, CatchGroup.of("LOTUS_SILVER"));
+        assertEquals(CatchGroup.TROPHIES, CatchGroup.of("BULLFROG_GOLD"));
+        assertEquals(CatchGroup.TROPHIES, CatchGroup.of("BLOBFISH_BRONZE"));
+        assertEquals(CatchGroup.CREATURES, CatchGroup.of("BABY_YETI;4"));
+        assertEquals(CatchGroup.SHARDS, CatchGroup.of("SHARD_COD"));
+        assertEquals(CatchGroup.GEAR, CatchGroup.of("SLUG_BOOTS"));
+        assertEquals(CatchGroup.OTHER, CatchGroup.of("COAL"));
+        assertEquals(CatchGroup.OTHER, CatchGroup.of("SOMETHING_NEW"));
+    }
+
     private void sacks(int seconds, String... rows) {
         replay.accept(new Facts.Chat(GameText.of("[Sacks] +9 items. (Last " + seconds + "s.)"), false,
                 List.of("Added items:\n" + String.join("\n", rows) + "\n\nThis message can be disabled.")));

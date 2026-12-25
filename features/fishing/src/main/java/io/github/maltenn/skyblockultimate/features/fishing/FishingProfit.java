@@ -150,6 +150,7 @@ final class FishingProfit {
     private final ValuePublisher<Long> rate;
     private final ValuePublisher<Long> lifetime;
     private final ValuePublisher<String> top;
+    private final ValuePublisher<String> groups;
     private final ValuePublisher<Long> unpriced;
     private final Runnable activity;
     private double ranked = -1;
@@ -202,6 +203,7 @@ final class FishingProfit {
         rate = context.own(values.publish(FishingTracker.PROFIT_PER_HOUR));
         lifetime = context.own(values.publish(FishingTracker.LIFETIME));
         top = context.own(values.publish(FishingTracker.TOP));
+        groups = context.own(values.publish(FishingTracker.GROUPS));
         unpriced = context.own(values.publish(FishingTracker.UNPRICED));
         context.own(settings.onChange(FishingTracker.BAIT_COSTS, ignored -> publish()));
         ChatPatterns chat = context.service(ChatPatterns.class);
@@ -353,7 +355,7 @@ final class FishingProfit {
         if ((shards || name.endsWith(" Shard")) && !match.text().contains(" CATCH! ") && !inWindow() && !hasSpawn()) return;
         window();
         if (name.equalsIgnoreCase("Coins")) {
-            credit("Coins", (int) count, 1);
+            credit("Coins", CatchGroup.COINS, (int) count, 1);
         } else if (!FishingLoot.petName(name)) { // The pet itself says its rarity.
             // "You caught x2 Loch Emperor Shards!"
             String one = shards ? name.substring(0, name.length() - 1) : name;
@@ -473,7 +475,7 @@ final class FishingProfit {
             tracker.count(UNPRICED, count);
             publish();
         }
-        credit(name, count, unit);
+        credit(name, CatchGroup.of(key), count, unit);
         return unit;
     }
 
@@ -571,6 +573,7 @@ final class FishingProfit {
             if (coins > 0) {
                 tracker.count(COINS, -coins);
                 tracker.count("item." + credit.name, -coins);
+                tracker.count(CatchGroup.of(credit.key).counter, -coins);
                 costs.earned(-coins);
             } else if (tracker.session(UNPRICED) >= same) {
                 tracker.count(UNPRICED, -same);
@@ -597,15 +600,16 @@ final class FishingProfit {
                 .map(String::strip).filter(part -> !part.isEmpty()).toList();
     }
 
-    private void credit(String name, int count, double unit) {
+    private void credit(String name, CatchGroup group, int count, double unit) {
         double amount = count * unit;
-        if (!Double.isFinite(amount) || amount <= 0) return;
+        if (!Double.isFinite(amount) || amount <= 0 || !group.counted(settings)) return;
         if (!leftOut.isEmpty()) {
             String lower = name.toLowerCase(Locale.ROOT);
             for (String part : leftOut) if (lower.contains(part)) return;
         }
         tracker.count(COINS, amount);
         tracker.count("item." + name, amount);
+        tracker.count(group.counter, amount);
         costs.earned(amount);
         ranked = -1;
         publish();
@@ -644,13 +648,24 @@ final class FishingProfit {
         ranked = tracker.session(COINS);
         if (ranked == 0) {
             top.clear();
+            groups.clear();
         } else {
+            groups();
             top.set(tracker.sessionCounters().stream().filter(k -> k.startsWith("item."))
                     .sorted(Comparator.comparingDouble(tracker::session).reversed()
                             .thenComparing(Comparator.naturalOrder()))
                     .limit(3).map(k -> k.substring(5) + " " + compact(Math.round(tracker.session(k))))
                     .collect(Collectors.joining(" \u00B7 ")));
         }
+    }
+
+    /** The sums per kind, once there is more than one to compare. */
+    private void groups() {
+        var sums = Arrays.stream(CatchGroup.values()).filter(group -> tracker.session(group.counter) >= 1)
+                .sorted(Comparator.comparingDouble((CatchGroup group) -> tracker.session(group.counter)).reversed())
+                .map(group -> group.label + " " + compact(Math.round(tracker.session(group.counter)))).toList();
+        if (sums.size() > 1) groups.set(String.join(" \u00B7 ", sums));
+        else groups.clear();
     }
 
     /** {@code +} marks a total that misses catches without an NPC price. With nothing else in it, it is unknown. */

@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.item.ItemLost;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -223,6 +225,10 @@ public final class SlayerProfit implements Feature {
         context.own(chat.on(context.featureId(), DROP,
                 m -> helmet.offer(m.group("item").strip(), settled -> chatDrop(m, settled.outcome()))));
         context.on(ChatReceived.class, this::sacks);
+        context.on(ItemGained.class, this::pickup);
+        context.on(ItemLost.class, item -> {
+            if (looting()) kept.book.left(item.name(), item.count(), clock.millis());
+        });
         context.on(PurseChanged.class, this::purse);
         context.scheduler().every(20, () -> {
             sync();
@@ -365,23 +371,55 @@ public final class SlayerProfit implements Feature {
         publish();
     }
 
+    /** Whether loot can belong to a quest: one is on, or one just ended. */
+    private boolean looting() {
+        return !key.isEmpty() || kept.book.awaitingLoot();
+    }
+
+    /** Boss loot without a sack for it comes with no message at all. */
+    private void pickup(ItemGained gain) {
+        if (!looting()) {
+            return;
+        }
+        sync();
+        var each = prices.worthOf(gain.priceKey());
+        var entry = kept.book.pickedUp(gain.name(), gain.count(), each.orElse(0), clock.millis(), !key.isEmpty());
+        if (entry != null && entry.count() > 0) {
+            loot("profit_drops", entry, gain.name(), each.isPresent());
+            publish();
+        }
+    }
+
+    private void takeBack(String item, long count) {
+        for (var entry : kept.book.fromSack(item, count, clock.millis())) {
+            if (SlayerLoot.token(entry.family(), item)) {
+                tracker.count("tokens_" + entry.family(), entry.count());
+            }
+            add("profit_drops", entry);
+        }
+    }
+
     private void sacks(ChatReceived event) {
         if (event.hover().isEmpty() || !state.compiled(SackPatterns.SUMMARY).matcher(event.text()).matches()) {
             return;
         }
         sync();
-        if (key.isEmpty() && !kept.book.awaitingLoot()) {
+        if (!looting()) {
             return;
         }
         var pattern = state.compiled(SackPatterns.ROW);
         for (String part : event.hover()) {
             for (String line : part.split("\\n")) {
                 var row = pattern.matcher(line);
-                if (!row.matches() || !row.group("delta").startsWith("+")) {
+                if (!row.matches()) {
                     continue;
                 }
                 String item = row.group("item").strip();
                 long count = Long.parseLong(row.group("delta").replace(",", ""));
+                if (count < 0) {
+                    takeBack(item, -count);
+                    continue;
+                }
                 var each = prices.idForName(item).map(prices::worthOf).orElse(OptionalDouble.empty());
                 var entry = kept.book.sackRow(item, count, each.orElse(0), clock.millis(),
                         !key.isEmpty(), settings.get(SACK_ITEMS).equals("all"));
