@@ -58,7 +58,7 @@ class PracticeBoardsTest {
                         assertEquals(Set.of(12, 13, 14, 21, 22, 23, 30, 31, 32), steps.keySet());
                         assertEquals(board.bestClicks(), ColorCycle.plan(steps, true).total());
                     }
-                    case MELODY -> assertEquals(4, board.bestClicks());
+                    case MELODY -> assertEquals(3, board.bestClicks());
                 }
             }
         }

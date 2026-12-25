@@ -7649,7 +7649,7 @@
             "Do a Color or Same Color terminal",
             "Look at Arrow Align and compare the click numbers",
             "Finish each terminal kind once, one of them twice",
-            "Do a Melody terminal and note its menu title"
+            "Do a Melody terminal, note its menu title and rows"
           ],
           "judge": [
             "The right items are marked",
@@ -7658,11 +7658,13 @@
             "Terminal time matches the video, menu open to chat line",
             "Hear accepted clicks, one finish and gate and Core notes",
             "Melody title matches menu.dungeon.terminal_melody",
+            "Melody button: amber one step ahead, green on time",
             "Section time restarts when the counter is full"
           ],
           "features": [
             "dungeon-terminal-text",
             "dungeon-terminal-color",
+            "dungeon-terminal-melody",
             "dungeon-arrow",
             "dungeon-term-times"
           ],
@@ -7671,6 +7673,7 @@
             "dungeons.terminal_order",
             "dungeons.terminal_color",
             "dungeons.terminal_same_color",
+            "dungeons.terminal_melody",
             "dungeons.arrow_align",
             "dungeons.term_sounds",
             "dungeons.term_times"

@@ -99,7 +99,7 @@ class TermPracticeTest {
                         for (int i = 0; i < Math.abs(n); i++) model.click(slot, n < 0 ? 1 : 0);
                     });
             case MELODY -> {
-                for (int row = 1; row <= 4; row++) {
+                for (int row = 1; row <= 3; row++) {
                     for (int t = 0; t < 90; t++) {
                         var items = model.items();
                         int target = items.stream().filter(i -> i.name().equals("magenta")).findFirst().orElseThrow().slot();

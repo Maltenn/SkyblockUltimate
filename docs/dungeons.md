@@ -228,14 +228,26 @@ not know yet how the dungeon tab list splits into widgets):
 | `Crypts: 2`, `Team Deaths: 1`, `Completed Rooms: 18` | tab | bonus, skill |
 | `Water Board: [✔]` / `[✖]` / `[✦]` | tab | puzzles solved, failed, open |
 
-Score = skill + exploration + speed + bonus, the community formula from the wiki (marked "Confirm"
-there), assuming the boss dies and open puzzles count as failed:
+Score = skill + exploration + speed + bonus, as if the Blood room and the boss were done now and open puzzles
+failed. Rooms, puzzles and the Entrance follow Skyblocker (`DungeonScore.java`) and Odin (`DungeonUtils.kt`), which
+players compare with the real score every day; speed follows the wiki (marked "Confirm" there):
 
-- skill = 100 − 2 per death − 14 per failed or open puzzle (min 20)
-- exploration = 60 × rooms cleared + 40 × secrets found / the floor's secret requirement
+- rooms = (`Completed Rooms` + the Blood room and the boss while they are not counted yet) / total. The total is
+  `Completed Rooms` / `Cleared %`. After "You have proven yourself" or the boss's greeting the pending room stays until
+  the tab list counts it, at most 6 s.
+- skill = 20 + 80 × rooms − 10 per failed or open puzzle − 2 per death (20 to 100). The wiki's 14 per puzzle already
+  contains the room that stays open, so 14 would count that room twice.
+- exploration = 60 × rooms + 40 × secrets found / the floor's secret requirement
 - speed = 100 until the floor's allowance + 8 minutes, then the wiki's steps
-- bonus = crypts (max 5) + Mimic (2 on F6/F7/M6/M7) + Prince (1) + Bat (1) + 10 while Paul's EZPZ is active (mayor, minister
-  or borrowed by Jerry; as Skyblocker counts it, not checked live)
+- bonus = crypts (max 5) + Mimic (2 on F6/F7/M6/M7) + Prince (1) + Bat (1) + 10 while Paul's EZPZ is active (mayor, minister or borrowed by Jerry)
+- Entrance: 70 % of each part and full speed for 20 minutes (Skyblocker), so no S there.
+
+`Secrets +6` is what S+ still needs once every room and open puzzle is done: five crypts and the Mimic save seven of the
+40 secret points. When S+ is out of reach it shows the secrets for full points.
+
+**Not verified yet.** Compare one run's last score with `Team Score` (issue #1016). The first death with a Spirit pet
+costs one point less, which we cannot see. The speed steps differ from Skyblocker's by up to two points in overtime on F7.
+The sidebar's own number after `Cleared:` is not used: what it counts is not known.
 
 HUD widget `dungeons.score`, no title (the sidebar shows the floor and the run time): `Score 287 S`
 and `Secrets +6` (amber while secrets are missing) on the HUD; crypts, deaths, puzzles, full speed,
@@ -782,9 +794,27 @@ gives the number, and today's pane count. Capture a wrong click to see whether c
 the screen closes or both. Check for a reopen after each click and confirm `skyblock.island`
 reads `dungeon` in the boss room.
 
-Color, Lights On and Melody have separate rows. The progress HUD and
+Color, Lights On and Melody have their own sections. The progress HUD and
 `activated a terminal! (n/7)` tracking belong to `dungeon-terminal-hud`. Moving the local title
 into `MenuTypes` or `TerminalMenu.Kind` can wait until more terminals exist. No reset sound or chat.
+
+## Melody terminal (`dungeons.terminal_melody`)
+
+In "Click the button on time!" the button of the row you play turns amber one step before the click counts and green
+while it counts, so your eye stays where the mouse is. The cell under the marked column is tinted too. On by default.
+Slots are only marked. Clicks are never sent, held back or timed for you.
+
+The board is read from the panes, not from fixed slots: magenta marks the column, lime is the moving pane, lime
+terracotta the button (Odin `MelodyHandler.kt`). When those disagree for a moment between two rows, nothing is marked.
+The pane turns around on columns 1 and 5, so one step tells where it is heading.
+
+Setting `get_ready` (on): the amber step. Value `dungeon.terminal_melody_step`: `wait`, `next` or `now`. Trigger
+`dungeon.terminal_opened` with `terminal = melody`.
+
+Odin tints the moving pane and the button only while it counts. No solver was found in Skyblocker or SkyHanni.
+
+**Not verified yet.** Record one Melody terminal: item ids, rows, how long a step lasts, and whether green arrives early
+enough at your ping.
 
 ## Lights On terminal (`dungeons.terminal_lights`, #463)
 
@@ -915,7 +945,7 @@ pane ids, grid size, cycle order and whether right clicks step back. Check wheth
 click resets or closes the menu, whether each click reopens it, whether a final snapshot
 arrives before close and whether `skyblock.island` reads `dungeon` in the boss room.
 
-Separate work covers Melody (`dungeon-terminal-melody`), the HUD and
+Separate features cover Melody (`dungeons.terminal_melody`), the HUD and
 `activated a terminal! (n/7)` (`dungeon-terminal-hud`), times (`dungeon-term-times`) and
 practice (`dungeon-term-practice`). Click blocking and prediction are excluded. These titles
 stay outside `MenuTypes` and `TerminalMenu.Kind`.
@@ -2439,10 +2469,6 @@ for a new best at that step. Both give `steps` and `height` in blocks.
 - Measure heights by step and tune `ready_steps` to reach the F7 crystals.
 - Confirm Maxor's entry and “Pathetic Maxor” bracket the crystal phase on F7 and M7.
 
-## Next (part 2)
-
-Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.
-
 ## Puzzle status (`dungeons.puzzle_status`)
 
 **Architect's First Draft** (`draft`, on by default) adds one local line per newly failed
@@ -2692,12 +2718,12 @@ Esc abandons the run and drops pending clicks.
 - **Color** uses 28 items. SILVER means light gray. Select each matching item once.
 - **Same color** cycles nine panes forward on left click and backward on right click.
 - **Melody** advances when a button click takes effect while lime is aligned with the target.
-  There are four playable rows between two marker rows.
+  There are three playable rows between two marker rows, as in Odin.
 
 The first five use the live readers on local `Menu` snapshots. Order uses the next stack,
 Panes uses `PaneSolver` with `SINGLE`, the two selection boards use remaining matches and
 Same color uses the shortest two-way `ColorCycle` plan. Generation rejects solved boards and
-requires a plan. Melody checks alignment locally and needs four hits. The start menu shows
+requires a plan. Melody checks alignment locally and needs three hits. The start menu shows
 last, best, median and the latest clicks used versus optimal in this session. Wrong clicks
 stay quiet. Click Reset bests twice within three seconds to clear practice history.
 

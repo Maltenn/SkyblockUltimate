@@ -842,7 +842,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 
 | ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
 |---|---|---|---|---|---|---|---|
-| dungeon-score | Live dungeon score and projected rank | SB | done | high | S | done | Existing calculation needs validation against recorded runs. |
+| dungeon-score | Live dungeon score and projected rank | SB | done | high | S | done | Existing calculation needs validation against recorded runs. 2026-12-24: rooms, puzzles, Entrance and Paul as in Skyblocker and Odin. |
 | dungeon-threshold | S and S+ score alerts | SB | done | high | S | done | Dedicated 270 and 300 score triggers. |
 | dungeon-secrets | Secrets needed, crypts and death counts | SH/SB | done | high | S | done | Includes projected remaining secret requirements. |
 | dungeon-time | Run duration and speed score estimate | SB | done | high | S | done | Shows remaining full-speed scoring time. |
@@ -876,6 +876,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-terminal-order | Terminal number order display | SB | missing | high | M | done | PR #426. #414. Worker started 2026-12-17 13:10. |
 | dungeon-terminal-color | Color and same-color terminal guidance | SB | missing | high | M | done | PR #493. Done 2026-12-17. Needs recording. #482. Started 2026-12-17 15:33. `dungeons.terminal_color` and `dungeons.terminal_same_color`; fewest-clicks target; no api change. |
 | dungeon-terminal-text | Starts With terminal guidance | SB | missing | high | S | done | #324, PR #335 (batch, local gate). Needs recording. |
+| dungeon-terminal-melody | Melody terminal timing marks | Odin | missing | med | S | done | 2026-12-24, `dungeons.terminal_melody`. Needs recording. |
 | dungeon-terminal-lights | Lights On terminal solution | SB | missing | high | M | done | #463. Done 2026-12-17, PR #470. Panes chest terminal; learns one-pane vs cross clicks. Needs recording. |
 | dungeon-terminal-hud | F7 terminal progress and locations | SH/SB | missing | high | L | done | PR #766 (#758), `dungeons.terminal_hud` (Goldor tasks). In-sight markers only; needs recording (early devices, gate order, floating names). Track phases, devices and remaining terminals. Beyond this: docs/mods/Odin.md. |
 | dungeon-simon | Simon Says sequence display | SB | missing | high | M | done | #446. Done 2026-12-17, PR #461. Adds experimental BlockChanged/BlockUsed/BlockChanges and an optional ClientLevel hook. Needs recording. |
