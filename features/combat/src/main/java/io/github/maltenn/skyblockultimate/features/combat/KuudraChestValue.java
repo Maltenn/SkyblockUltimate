@@ -14,10 +14,6 @@ final class KuudraChestValue {
     private static final Map<String, String> ITEMS = Map.of(
             "Aurora Staff", "RUNIC_STAFF", "Hellstorm Wand", "HELLSTORM_STAFF",
             "Dusty Travel Scroll to the Kuudra Skull", "NETHER_FORTRESS_BOSS_TRAVEL_SCROLL");
-    private static final Map<String, String> BOOKS = Map.of(
-            "Strong Vitality", "STRONG_MANA", "Vivacious Vitality", "FEROCIOUS_MANA",
-            "Hardened Vitality", "HARDENED_MANA", "Vampiric Vitality", "MANA_VAMPIRE",
-            "Fatal Tempo", "ULTIMATE_FATAL_TEMPO", "Inferno", "ULTIMATE_INFERNO");
 
     record Options(boolean essence, double bonus, String keyCost, boolean compare, ItemUpgrades upgrades) {
         Options(boolean essence, double bonus, String keyCost) {
@@ -53,14 +49,13 @@ final class KuudraChestValue {
 
     private static String fallback(Drop drop) {
         if (drop.essence() != null) return "ESSENCE_" + id(drop.essence());
-        if (drop.shard() != null) return "SHARD_" + id(drop.shard());
+        if (drop.shard() != null) return ProductNames.shard(drop.shard());
         if (matches(TEETH, drop.name())) return "KUUDRA_TEETH";
         if (matches(PEARL, drop.name())) return "HEAVY_PEARL";
         var book = LineMatcher.once(BOOK, drop.name());
         if (book == null) return ITEMS.get(drop.name());
         var level = BestiaryNumber.tier(book.group("level"));
-        String name = book.group("name");
-        return level.isEmpty() ? null : "ENCHANTMENT_" + BOOKS.getOrDefault(name, id(name)) + "_" + level.getAsInt();
+        return level.isEmpty() ? null : ProductNames.book(book.group("name"), level.getAsInt());
     }
 
     // UNVERIFIED: Odin Vesuvius.kt. Only for base armor missing from Hypixel's salvage data.

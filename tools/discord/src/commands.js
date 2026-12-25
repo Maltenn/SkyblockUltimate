@@ -1,4 +1,6 @@
 // Slash command definitions, registered once with scripts/register-commands.mjs.
+import { ADMIN_COMMANDS } from './backend-admin.js';
+
 const STRING = 3, INTEGER = 4;
 
 const PRIORITY = {
@@ -75,3 +77,13 @@ export const COMMANDS = [
   },
   { name: 'status', description: 'Show the current board: in progress, to do, ideas, done this week' },
 ];
+
+/**
+ * What to register. Discord replaces the whole list each time, so the admin commands must be asked
+ * for on every run (DISCORD_ADMIN_COMMANDS=true in .env). They never go to every server.
+ */
+export function commandsToRegister({ guild, admin } = {}) {
+  if (String(admin ?? '').trim().toLowerCase() !== 'true') return COMMANDS;
+  if (!guild) throw new Error('Admin commands need DISCORD_GUILD_ID: they may only exist in your own server.');
+  return [...COMMANDS, ...ADMIN_COMMANDS];
+}

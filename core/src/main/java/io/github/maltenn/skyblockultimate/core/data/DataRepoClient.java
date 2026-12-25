@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.data;
 
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -81,12 +82,12 @@ public final class DataRepoClient {
         current = bundled;
         try {
             Path dir = config.cacheDir();
-            byte[] indexBytes = Files.readAllBytes(dir.resolve(INDEX));
+            byte[] indexBytes = read(dir.resolve(INDEX), DataLimits.MAX_INDEX_BYTES);
             byte[] signature = readOptional(dir.resolve(SIGNATURE));
             DataIndex index = DataIndex.parse(indexBytes);
             if (index.sequence() > bundled.sequence()) {
                 verify(indexBytes, signature);
-                byte[] bundle = Files.readAllBytes(dir.resolve(BUNDLE));
+                byte[] bundle = read(dir.resolve(BUNDLE), DataLimits.MAX_BUNDLE_DOWNLOAD);
                 current = GameDataParser.parse(BundleCodec.decode(index, bundle), index.sequence(),
                         GameData.Origin.CACHE, bundled);
             }
@@ -148,9 +149,16 @@ public final class DataRepoClient {
         verifier.verify(indexBytes, signature);
     }
 
+    /** A damaged cache can be any size, and this runs while the game starts. */
+    private static byte[] read(Path file, int limit) throws IOException {
+        try (InputStream in = Files.newInputStream(file)) {
+            return BundleCodec.readLimited(in, limit);
+        }
+    }
+
     private static byte[] readOptional(Path file) throws IOException {
         try {
-            return Files.readAllBytes(file);
+            return read(file, DataLimits.MAX_INDEX_BYTES);
         } catch (NoSuchFileException e) {
             return new byte[0];
         }

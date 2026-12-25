@@ -86,6 +86,11 @@ final class BossClock {
         String normalized = word.toLowerCase(Locale.ROOT).replace("!", "");
         String stage = switch (normalized) {
             case "1", "2", "3", "4", "5" -> normalized;
+            // The game's own words, in the order ProtectorStage uses.
+            case "resting" -> "0";
+            case "dormant" -> "1";
+            case "agitated" -> "2";
+            case "disturbed" -> "3";
             case "imminent", "awakening" -> "imminent";
             case "alive", "summoned" -> "alive";
             default -> null;
@@ -193,7 +198,7 @@ final class BossClock {
         if ("spawning".equals(dragon)) return DRAGON;
         if ("imminent".equals(protector)) return PROTECTOR;
         boolean progressing = "waiting".equals(dragon) && eyes > 0;
-        if (protector != null && !"alive".equals(protector)
+        if (protector != null && !"alive".equals(protector) && !"0".equals(protector)
                 && (!progressing || Integer.parseInt(protector) * 8 >= eyes * 5)) return PROTECTOR;
         return progressing ? DRAGON : null;
     }
