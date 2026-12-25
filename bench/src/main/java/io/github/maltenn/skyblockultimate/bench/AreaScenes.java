@@ -148,8 +148,8 @@ final class AreaScenes {
         menu("confirm fusion", "Confirm Fusion", "foraging.fusion_repeats", 3, (i, version) -> i == 2
                 ? icon(i, "Condor", "Condor NEW SHARD") : icon(i, name(i), "Required to fuse: " + (2 + version % 5)));
         menu("fusion box", "Fusion Box", () -> game.services().slotOverlays().menuSlotDecoration(
-                current().orElseThrow().item(0).orElseThrow(), current().orElseThrow()), ICONS, (i, version) ->
-                icon(i, name(i) + " Shard", "Echo " + roman(1 + i % 9) + " (Combat)", "", "Grants a made up bonus to",
+                current().orElseThrow().item(9).orElseThrow(), current().orElseThrow()), ICONS, (i, version) ->
+                icon(i + 9, name(i) + " Shard", "Echo " + roman(1 + i % 9) + " (Combat)", "", "Grants a made up bonus to",
                         "everything you do.", "", "Owned: " + version * 3 % 9 + " Shards", "", "Click to select!"));
     }
 

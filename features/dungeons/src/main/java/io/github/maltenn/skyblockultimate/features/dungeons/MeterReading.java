@@ -44,10 +44,19 @@ record MeterReading(String drop, long score, long goal) {
         String drop = null;
         long score = -1;
         long goal = -1;
+        boolean named = false;
         for (String line : item.lore()) {
+            if (named && !line.isBlank()) {
+                drop = line.strip();
+                named = false;
+            } else if (MeterPatterns.HEADER.compiled().matcher(line).matches()) {
+                // Only a floor icon. The menu has a "Reset RNG Drop" button with the same header.
+                named = MeterPatterns.ICON.compiled().matcher(item.name()).matches();
+            }
             if (MeterPatterns.EMPTY.compiled().matcher(line).matches()) drop = "";
             if (MeterPatterns.SELECTED.compiled().matcher(line).matches() && !item.name().isBlank()) drop = item.name();
             var pair = MeterPatterns.SCORE.compiled().matcher(line);
+            if (!pair.matches()) pair = MeterPatterns.PROGRESS.compiled().matcher(line);
             if (pair.matches()) {
                 score = number(pair.group("score"));
                 goal = number(pair.group("goal"));

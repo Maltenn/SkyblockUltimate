@@ -7,7 +7,8 @@ the questions for Lucas (#1365) stay open and none of them is answered here.
 ## What the card says
 
 "Wait" is the time from the line until the boss can be hit. The times are the ones SkyHanni counts down on its damage
-indicator (`MobFinder.kt`, commit 38124de), except Thorn's, which is the wiki's.
+indicator (`MobFinder.kt`, commit 38124de), except Thorn's, which is the wiki's. Since 0.27.2 (October 2026) bosses talk for a shorter
+time when everyone in the party has cleared the floor; whether these times are the long or the short ones needs a recording.
 
 | Floor | Starts on | Wait | Normal | Master |
 | --- | --- | --- | --- | --- |

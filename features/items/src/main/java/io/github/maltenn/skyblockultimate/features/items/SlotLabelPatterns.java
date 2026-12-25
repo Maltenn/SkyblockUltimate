@@ -134,7 +134,8 @@ final class SlotLabelPatterns {
                     + "|(?<upgrading>currently upgrading|click to instantly upgrade|upgrading(?:[.]{3}|: .+)?|in progress)"
                     + "|(?<claimable>claimable|click to claim(?: upgrade)?))!?",
             "Currently upgrading!", "Click to instantly upgrade!", "Maxed out!", "MAXED!", "Upgrading...", "Click to claim!");
-    /** Source: Skyblocker CatacombsLevelAdder.java (Dungeoneering, Dungeon Classes, Ready Up); OBSERVED */
+    /** Source: Skyblocker CatacombsLevelAdder.java (Dungeoneering, Dungeon Classes, Ready Up); VERIFIED
+     * Dungeoneering in 2026-12-14_09-51-05.jsonl, OBSERVED the others */
     static final TextPattern DUNGEON_MENU = TextPattern.of(
             "menu.slot_label.dungeon_menu",
             "(?:Dungeoneering|Dungeon Classes|Ready Up|(?:The )?Catacombs)",
@@ -144,11 +145,11 @@ final class SlotLabelPatterns {
             "menu.slot_label.class_level", "[Lvl ",
             "\\[Lvl (?<level>[0-9]{1,3})\\] (?:Mage|Healer|Berserk(?:er)?|Archer|Tank|(?:The )?Catacombs)",
             "[Lvl 30] Archer", "[Lvl 22] Mage");
-    /** Source: Skyblocker CatacombsLevelAdder.java; OBSERVED */
+    /** Source: Skyblocker CatacombsLevelAdder.java; VERIFIED "The Catacombs 24" in 2026-12-14_09-51-05.jsonl */
     static final TextPattern CATACOMBS = TextPattern.anchored(
             "menu.slot_label.catacombs", " ",
             "(?:(?:The )?Catacombs(?: Level:)?|Mage|Healer|Berserk(?:er)?|Archer|Tank) (?<level>" + LEVEL + ")(?: ✯)?",
-            "Mage XX ✯", "Archer 23", "Catacombs XXX", "The Catacombs Level: 24");
+            "Mage XX ✯", "Archer 23", "Catacombs XXX", "The Catacombs 24", "The Catacombs Level: 24");
     /** Source: SkyHanni BestiaryApi.kt; OBSERVED */
     static final TextPattern LEVEL_SUFFIX = TextPattern.anchored(
             "menu.slot_label.level_suffix", " ",

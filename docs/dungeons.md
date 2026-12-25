@@ -3549,7 +3549,7 @@ Enable `empty_line` for a quiet "Breaker empty" when charges drop to zero.
 The first reading after changing islands stays quiet. `hide_lines` (off) hides the four chat lines
 about blocks it cannot break, the ones Skyblocker filters.
 
-Use `/sbu record` to capture the full lore, glyph, any recharge line, mining at
+The recorded lore says two charges come back each second. Use `/sbu record` to capture mining at
 zero, the chat response and the timing of lore updates during mining and refill.
 
 ## Next dungeon

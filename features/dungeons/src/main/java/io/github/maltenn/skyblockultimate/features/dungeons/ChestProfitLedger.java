@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.Collection;
@@ -37,8 +38,6 @@ final class ChestProfitLedger {
             Map.entry("Watcher Disc", "DUNGEON_DISC_3"),
             Map.entry("Old Disc", "DUNGEON_DISC_4"),
             Map.entry("Necron Disc", "DUNGEON_DISC_5"));
-    private static final Set<String> ULTIMATE = Set.of("BANK", "COMBO", "NO_PAIN_NO_GAIN", "WISDOM",
-            "LAST_STAND", "REND", "LEGION", "SWARM", "ONE_FOR_ALL", "SOUL_EATER");
     private static final Set<String> UNSOLD = Set.of("DUNGEON_DISC_1", "DUNGEON_DISC_2", "DUNGEON_DISC_3",
             "DUNGEON_DISC_4", "DUNGEON_DISC_5", "MAXOR_THE_FISH", "STORM_THE_FISH", "GOLDOR_THE_FISH",
             "ULTIMATE_NO_PAIN_NO_GAIN", "ULTIMATE_COMBO", "ULTIMATE_BANK", "ULTIMATE_JERRY");
@@ -149,12 +148,11 @@ final class ChestProfitLedger {
         String id;
         if (drop.stack() != null) id = market.stackKey(drop);
         else if (book.matches()) {
-            String enchant = key(book.group("name"));
             int level = Roman.parse(book.group("level")).orElse(0);
             if (level == 0) return unknown;
-            id = "ENCHANTMENT_" + (ULTIMATE.contains(enchant) ? "ULTIMATE_" : "") + enchant + "_" + level;
+            id = ProductNames.book(book.group("name"), level);
         } else if (essence.matches()) id = "ESSENCE_" + key(essence.group(1));
-        else if (shard.matches()) id = "SHARD_" + key(shard.group("name"));
+        else if (shard.matches()) id = ProductNames.shard(shard.group("name"));
         else if (ChestProfitReader.matches(ChestProfitPatterns.PET, name)) {
             double low = Math.min(market.price("SPIRIT;3"), market.price("SPIRIT;4"));
             return low < 0 ? unknown : new Line(drop.label(), low * drop.count(), Status.MINIMUM);
