@@ -2,10 +2,11 @@
 
 > **Topic:** the Greenhouse plot on the Garden: unlock, growth and water, every mutation, first layouts, the Crop Analyzer, Garden Chips, Sowdust and profit · **Area file:** [farming-garden.md](../farming-garden.md#greenhouse-and-mutations-dec-2025-update-024) (from before August 2026: its yields, unique bonus and decay notes are old) · Related guides: [garden.md](garden.md), [jacobs-contests.md](jacobs-contests.md), [npc-quests.md](npc-quests.md), [making-money.md](making-money.md)
 > **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08), which only renamed Copper to **Brass** here. The rules in force come from **0.27.2** (2026-10-06: decay, water, unique bonus), the crop amounts from **2026-08-20**, the crop NPC prices from **0.27.3** (2026-11-17).
+> **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
-> - Minecraft Wiki (whole pages): [Greenhouse](https://hypixelskyblock.minecraft.wiki/w/Greenhouse) (rev 904428), [Mutations](https://hypixelskyblock.minecraft.wiki/w/Mutations) (882636), [Crop Analyzer](https://hypixelskyblock.minecraft.wiki/w/Crop_Analyzer) (891677), [Garden Chips](https://hypixelskyblock.minecraft.wiki/w/Garden_Chips) (891870), [Sowdust](https://hypixelskyblock.minecraft.wiki/w/Sowdust) (904286), [Watering Cans](https://hypixelskyblock.minecraft.wiki/w/Watering_Cans) (884483), [Dead Plant](https://hypixelskyblock.minecraft.wiki/w/Dead_Plant) (880606), [Flora Shard](https://hypixelskyblock.minecraft.wiki/w/Flora_Shard) (903463), [Ethereal Vine](https://hypixelskyblock.minecraft.wiki/w/Ethereal_Vine) (881089), [SkyBlock Levels/Tasks](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels/Tasks) (891108), and the pages of 25 single mutations (879986 to 903786).
-> - Patch notes, searched for Greenhouse words: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [2026-10-13](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_13) (857519), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [2026-09-01](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/September_1) (829692), [2026-08-20](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_20) (821784), [2026-02-17](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/February_17) (818903), [2026-02-04](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/February_4) (818902), [2026-02-02](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/February_2) (758494), and others in the history table.
-> - Fandom (used for the quest, menu costs and older history): [Greenhouse](https://hypixel-skyblock.fandom.com/wiki/Greenhouse) (rev 624660, 2026-05-14), [Mutations](https://hypixel-skyblock.fandom.com/wiki/Mutations) (624999), [Crop Analyzer](https://hypixel-skyblock.fandom.com/wiki/Crop_Analyzer) (624586), [Garden Chips](https://hypixel-skyblock.fandom.com/wiki/Garden_Chips) (624687), [Sam](https://hypixel-skyblock.fandom.com/wiki/Sam) (624339), [The Desk/UI](https://hypixel-skyblock.fandom.com/wiki/The_Desk/UI) (619462), [0.24 notes](https://hypixel-skyblock.fandom.com/wiki/Changelog/2025/December_15) (611413).
+> - Minecraft Wiki, by page name (revision): [Greenhouse](https://hypixelskyblock.minecraft.wiki/w/Greenhouse) (904428), [Mutations](https://hypixelskyblock.minecraft.wiki/w/Mutations) (882636), [Crop Analyzer](https://hypixelskyblock.minecraft.wiki/w/Crop_Analyzer) (891677), [Garden Chips](https://hypixelskyblock.minecraft.wiki/w/Garden_Chips) (891870), [Sowdust](https://hypixelskyblock.minecraft.wiki/w/Sowdust) (904286), Watering Cans (884483), Dead Plant (880606), Flora Shard (903463), Ethereal Vine (881089), Rosewater Flask (894250), Enchanted Clock (900254), Better Advertising (895018), Dragonfly (899215), Tater, Cropie, Squash and Fermento Armor (893594, 893593, 893592, 881184), SkyBlock Levels/Tasks (891108), and the pages of 25 single mutations (879986 to 903786).
+> - Patch notes, searched for Greenhouse words: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [2026-10-13](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_13) (857519), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), and the smaller patches in the history table (2026-02-02 758494, 02-04 818902, 02-17 818903, 03-18 818911, 03-31 803312, 07-20 783172, 08-20 821784, 09-01 829692, 10-28 865250).
+> - Fandom (quest, menu costs, older history): [Greenhouse](https://hypixel-skyblock.fandom.com/wiki/Greenhouse) (624660, 2026-05-14), Mutations (624999), Crop Analyzer (624586), Garden Chips (624687), Sam (624339), The Desk/UI (619462), 0.24 notes (611413).
 > - Videos: **[v]** [Jimbo, complete Greenhouse guide](https://www.youtube.com/watch?v=S2IZCWZ5ORc) (2026-10-23, Ironman, after 0.27.2, before the 0.27.3 price cut); **[d]** [Dan Jongma, money after 0.27.2](https://www.youtube.com/watch?v=_APPP-JcKuU) (2026-10-19).
 > - Profit: [SkyLayouts](https://skylayouts.io/) (a player's calculator, read 2026-12-24). Item text and recipes: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT, 2026-12-24).
 > - Lines marked *(ours)* are our own sums, checked with a script, or our advice.
@@ -15,11 +16,11 @@
 1. **Unlock at Garden VII.** Accept the **Carpenter's** visitor offer, give his blueprint to **Sam**, bring her 64 Enchanted Oak
    Logs and 128 Enchanted Sand, then turn a plot into a Greenhouse at the Desk. Her tutorial gives you a watering can and the
    Plant Diagnostics Tool.
-2. **Grow Gloomgourds first.** Plant pumpkins and melons, leave farmland empty between them. Pumpkins add a bonus roll that can
+2. **Grow Gloomgourds first.** Plant pumpkins and melons, leave farmland empty between them, and water them at once: new plants start dry. Pumpkins add a bonus roll that can
    drop **Ethereal Vines**, and you need 90 vines to open the whole plot. [v 04:08]
 3. **Open every slot, then grow all the common mutations** and keep some of each. [v 05:41]
-4. **Finish Beth's quest and analyze one of each new mutation.** The first of each kind pays a large Brass bonus, and the nine
-   Commons and one Chocoberry cost only about 220,000 coins in all *(ours)*, and ten kinds reach milestone II.
+4. **Finish Beth's quest and analyze one of each new mutation.** The first of each kind pays a large Brass bonus. The nine
+   Commons and one Chocoberry cost only 220,000 coins together, pay about 2,860 Brass and reach milestone II *(ours)*.
 5. **Spend that Brass on Growth Speed**, then on the next watering can. Every cycle that ends sooner brings mutations, vines and
    chips sooner *(ours)*.
 6. **Buy the second Greenhouse** (100 vines, 10 Compost Bundles). Run the Composter early: the bundles take longer than the vines. [v 07:14]
@@ -88,18 +89,20 @@ helper beside it before that. Short names used below:
 | **Y** +20% yield, **Y+** +30% yield | **y-** -20% yield |
 | **X** +20% Farming XP, **X+** +30% | **x-** -20% Farming XP |
 | **W** keeps water 50% better, **W+** 100% | **w-** water drains 30% faster |
-| **Im** ignores bad effects, **Sp** passes its own effects on, **Bo** bonus drops | |
+| **Im** ignores bad effects, **Sp** passes on the effects it gets from others, **Bo** bonus drops | |
 
-**Water.** Most growing plants lose about 20 points of water per cycle on a scale from +100 to -100. Below 0 a stage may fail. At
+**Water.** Most growing plants lose about 20 points of water per cycle on a scale from +100 to -100. New plants start at 0, so water them right after planting. Below 0 a stage may fail. At
 -100 the plant stops: it does not grow, spread, give effects or count as a unique crop until you water it, but it no longer dies.
-Unhelped, a full plant reaches 0 after five cycles and stops after ten *(ours)*. The wiki lists a bug: water effects are ignored
+Unhelped, a full plant reaches 0 after five cycles and stops after ten; one that was never watered stops after five *(ours)*.
+Thunderling, Chorus Fruit, PlantBoy Advance, Zombud, All-in Aloe, Phantomleaf and Jerryflower need no water. The wiki lists a bug: water effects are ignored
 while your Garden is not loaded.
 
-**Decay.** A plant dies only when **both** its timer (3 days for base crops and most others, 5 or 6 for some) **and** its mutation value have
-run out. The value is how many mutations it must help to make: 12 for base crops, 10 for Commons, Coalroot and Chocoberry, 8 for
+**Decay.** A plant dies only when **both** its timer (3 days for base crops and most others, 5 or 6 for some, 10 for Godseed and Jerryflower) **and** its mutation value have
+run out. If only the timer is done, it adds another 24 hours, again and again. The value is how many mutations it must help to make: 12 for base crops, 10 for Commons, Coalroot and Chocoberry, 8 for
 most other Uncommons and Rares, 6 for Fleshtrap and most Epics. Plants of the same kind in one Greenhouse share one pool, so replant them together.
 One [Snoozling](#every-mutation) can therefore serve eight mutations. Magic Jellybean never decays, and Fleshtrap has no timer.
-A decayed plant becomes a **Dead Plant**. Keep some: Witherbloom and Zombud need them.
+A decayed plant becomes a **Dead Plant**. Keep some in the sack: Witherbloom and Zombud need them.
+Placed Dead Plants decay too (3 days, value 10) and leave nothing behind.
 
 ## Base crops
 
@@ -183,7 +186,7 @@ have, choose the mutation and it fills the plot [v 04:45]. SkyLayouts shows fini
 | **Common** | | | | | | |
 | Ashwreath | 2 Nether Wart, 2 fire; soul sand | 0 | Y+ x- | 270 | 250 + 5 | For Cindershade, Coalroot, Blastberry |
 | Choconut | 2 Cocoa | 0 | Im | 200 | 250 + 5 | For Chocoberry, Creambloom, Turtlellini |
-| Dustgrain | 2 Wheat | 0 | Y | 250 | 250 + 5 | Keep 8 for a visitor upgrade |
+| Dustgrain | 2 Wheat | 0 | Y | 250 | 250 + 5 | Keep 8, with 8 Ashwreath and 8 Scourroot, for Better Advertising III |
 | Gloomgourd | 1 Pumpkin, 1 Melon | 0 | W Bo | 182 | 250 + 5 | Best first mutation |
 | Lonelily | nothing in the 8 slots | 0 | Bo | 2,601 | 250 + 25 | 6% chance. Dirt works too |
 | Scourroot | 1 Potato, 1 Carrot | 0 | Im X | 332 | 250 + 5 | |
@@ -203,9 +206,9 @@ have, choose the mutation and it fills the plot [v 04:45]. SkyLayouts shows fini
 | Chloronite | 6 Coalroot, 2 Thornshade | 10 | Im | 4,608 | 750 + 20 | Harvest with mining gear [v 09:33]. 5 for the Sundial |
 | Do-not-eat-shroom | 4 Veilshroom, 4 Scourroot | 8 | Y+ w- | 3,448 | 750 + 120 | Harvest blinds you for a moment |
 | Fleshtrap | 4 Cindershade, 4 Lonelily | 14 | Bo | 2,524 | 750 + 180 | Feed it meat. Enchanted raw meat adds +20% drop, up to +100% |
-| Magic Jellybean | 5 Cane, 3 Duskbloom; sand | 12 to 120 | X+ y- | 4,200 | 750 + 80 | One more drop per 12 stages, up to 10x. Ten blocks high |
+| Magic Jellybean | 5 Cane, 3 Duskbloom; sand | 12 to 120 | X+ y- | 4,200 | 750 + 80 | One more drop per 12 stages, up to 10x. Better Advertising V takes 8 |
 | Noctilume (2x2) | 6 Duskbloom, 6 Lonelily | 4 | Sp W+ y- | 6,625 | 750 + 150 | Wants day or night in turn: change it at the Desk |
-| Snoozling (3x3) | 4 Creambloom; 3 each: Dustgrain, Witherbloom, Duskbloom, Thornshade | 20 | Bo | 27,825 | 750 + 300 | Right-click to wake it at stages 5, 10, 15 |
+| Snoozling (3x3) | 4 Creambloom; 3 each: Dustgrain, Witherbloom, Duskbloom, Thornshade | 20 | Bo | 27,825 | 750 + 300 | Right-click to wake it at stages 5, 10, 15. Clear any Lonelily that grows in its 3 x 3 |
 | Soggybud | 2 Melon, 2 Gloomgourd | 10 | W | 960 | 750 + 30 | Drinks from its neighbours, not from the can |
 | Turtlellini | 4 Soggybud, 4 Choconut | 0 | W Im | 400 | 750 + 120 | Rare since August 2026 |
 | **Epic** | | | | | | |
@@ -223,7 +226,7 @@ have, choose the mutation and it fills the plot [v 04:45]. SkyLayouts shows fini
 | Glasscorn (2x2) | 6 Startlevine, 6 Chloronite; sand | 8 | Im W+ y- | 18,000 | 1,500 + 2,000 | Harvest at stage 7 or 8. One more stage resets it |
 | Godseed (3x3) | every good effect at its top tier | 40 | all good ones | 10,796 | 500 + 500 | Not needed for the Rose Dragon |
 | Jerryflower | plant a Fertilized Jerryseed | 10 | none | 0 | 250 + 10 | Give it 10 Move Jerry at stage 5 |
-| Phantomleaf | 4 Chorus Fruit, 4 Shellfruit; soul sand | 15 | X Im | 9,750 | 1,500 + 1,500 | Hides for 60 s. A wrong click loses it |
+| Phantomleaf | 4 Chorus Fruit, 4 Shellfruit; soul sand | 15 | X Im | 9,750 | 1,500 + 1,500 | Hides in another plant for 60 s, so keep some planted. A wrong click loses it |
 | Timestalk | 4 Stoplight, 2 Chorus, 2 Shellfruit; end stone | 14 | W+ X+ y- | 9,450 | 4,000 + 9,500 | Harvesting spawns a clone: kill it to get the plant |
 
 **Big plants count per slot they touch.** Two Snoozlings are enough where six Snoozling slots are asked, and one can fill two slots.
@@ -259,7 +262,7 @@ on the right. Mass Analyze skips the puzzle and gives 1 Brass more per mutation;
 One of every mutation pays 34,000 Brass in first-time bonuses and 26,860 in normal rewards *(ours)*, before the Synthesis Chip (up to +40%) and
 a Rose Dragon (up to +20%). **Repeat analysis is a coin sink:** 2,000 coins per Brass plus the plant.
 
-**Flora Shard** (since 0.27.2). You get one for each 3,333 Brass earned here, not by luck. Each attribute level counts as one unique crop.
+**Flora Shard** (since 0.27.2). You get one for each 3,333 Brass earned here, not by luck. Using it needs **Hunting XX**. Each attribute level counts as one unique crop.
 Level X takes 24 shards, or 80,000 Brass, and then you need no filler crops at all.
 
 ## Upgrades and their order
@@ -269,8 +272,7 @@ Level X takes 24 shards, or 80,000 Brass, and then you need no filler crops at a
 | Brass | 50 | 100 | 200 or 250 | 500 | 1,000 | 2,000 | 3,000 | 4,000 | 5,000 |
 | Compost | 5 | 5 | 5 | 5 | 1 bundle | 2 bundles | 3 bundles | 4 bundles | 5 bundles |
 
-Both lines cost the same, about 15,850 Brass each. The Minecraft Wiki says 200 for tier III, the menu copied on Fandom in March says 250. Compost amounts are from
-that menu too. Every tier gives 5 SkyBlock XP.
+Each line costs about 15,850 Brass. Tier III is 200 on the Minecraft Wiki, 250 in a menu copied on Fandom in March, which is also the source for the compost. Every tier gives 5 SkyBlock XP.
 
 | Watering can | Price | Holds | Flow | Area |
 | --- | --- | --- | --- | --- |
@@ -291,7 +293,8 @@ Each can needs the one before it and its milestone above.
 5. Plant Yield last. Since 2026-10-13 it raises only the crops, not the mutation items or vines, so it needs fortune behind it.
 
 **Time skips.** A Rosewater Flask (Wild Rose VI) kept for 300 hours becomes a Filled one: +4 stages in the Greenhouse you stand in, with a 2-hour co-op cooldown,
-and +1 Farming Fortune for each of the first five. The Enchanted Clock also moves the Greenhouse since September 2026.
+and +1 Farming Fortune for each of the first five. A Time Pocket halves the wait. A flask never pushes a
+Cheesebite past its next rat stage. The Enchanted Clock skips 1 hour of Greenhouse time every 48 hours, if you use it in the Garden.
 
 ## Garden Chips and Sowdust
 
@@ -311,7 +314,7 @@ Epic (level 15), 16 more for Legendary (level 20), so **21 chips** in all. Level
 | Mechamind | +15 / 30 / 50% tool XP | Anita, 1 Gold medal |
 | Hypercharge | temporary fortune buffs 30 / 60 / 100% stronger | Visitor offers, 2% |
 | Quickdraw | visitor timer -15 / 30 / 50% when you farm | Visitor offers, 2% |
-| Vermin Vaporizer | +30 / 60 / 100 Bonus Pest Chance | Dragonfly pest, 1% |
+| Vermin Vaporizer | +30 / 60 / 100 Bonus Pest Chance | Dragonfly pest, 2% |
 | Rarefinder | +15 / 30 / 50 Overbloom | Farming crops, 1 in 200,000 |
 
 **Which first** *(ours)*: Cropshot always works. Farm contests: [Overdrive](jacobs-contests.md). Many repeat analyses: Synthesis. **Evergreen does little for a mutation
@@ -337,12 +340,11 @@ about 13 visits a day, so expect much less. "NPC" sells everything to the shop; 
 | Soggybud | 19.8M | 61.6M | 0.13M | Lives on the Bazaar price |
 
 - **Cheap Commons earn about half of the best layouts for almost no money.** That is where to begin *(ours)*.
-- A high market number means many mutation items sold each day. Look at the Bazaar order depth before you build it.
-- Without fortune the crops are worth little. At 0 fortune a Gloomgourd's crops give 182 coins, but the bonus roll is the same for everybody.
+- A high market number means many mutation items sold each day. Check Bazaar order depth first.
 - Hypixel has cut this income in March, August and November 2026 and said in 0.27.3 that it still makes too many coins. Do not
   build an 80M layout for the long run.
-- Tater, Cropie, Squash, Fermento or Helianthus Armor can drop its rare crop from Greenhouse harvests, up to 12% per plant on the Tater and Cropie sets.
-  Wear your best fortune set and hold the tool for that crop.
+- A full farming armor set adds a rare crop roll to every plant you harvest here: Tater 20% Cropie, Cropie Armor 12% Squash, Squash Armor 2.8% Fermento,
+  Fermento Armor 1.6% Helianthus. Fermento and Helianthus Armor also roll for all the sets below them.
 
 ## The long goal: Sundial and Rose Dragon
 
@@ -369,10 +371,10 @@ The phases follow [v 04:05 to 25:50]. That player gives the counts for one Ironm
 | --- | --- | --- |
 | 2025-12-15 | 0.24 | Greenhouse, mutations, Sowdust, chips, three flower crops |
 | 2026-02-02 | patch | Simple mutations need fewer plants (Dustgrain 2 wheat, Soggybud 2 + 2); Lonelily more likely; Shellfruit crops cut to a fifth |
-| 2026-02-04 / 02-17 | patch | Offline grace period, then changed so watered plants keep growing; warning before breaking unripe mutations; Delicate no longer blocks harvests |
+| 2026-02-17 | patch | Plants that spread while you are offline stop before they dry out; Delicate no longer blocks harvests |
 | 2026-03-18 | patch | Most Common mutations halved |
 | 2026-03-31 | 0.24.3 | Effects lock when a plant is grown; layout previews |
-| 2026-07-22 | 0.26.1 | Pests spawn in Greenhouses; Rarefinder down to 50 Overbloom |
+| 2026-07-22 | 0.26.1 | Pests spawn in Greenhouses (read in the alpha notes); Rarefinder down to 50 Overbloom |
 | 2026-08-20 | patch | All crop amounts reworked (Ashwreath halved, Snoozling and Stoplight far up); base crops decay after 72 h |
 | 2026-09-01 | 0.27.1 | Enchanted Clock works on the Greenhouse |
 | **2026-10-06** | **0.27.2** | **Minimum mutation values; dry plants stop instead of dying; unique bonus full at 10 crops, but cut to +25% speed and +25% yield; Flora Shard; Sanity Check; Mass Analyze toggle; failed PlantBoy, Stoplight and Thunderling no longer cost the plant or its stages** |
@@ -388,14 +390,11 @@ The phases follow [v 04:05 to 25:50]. That player gives the counts for one Ironm
 - **Stage alerts that matter:** Snoozling asleep at 5, 10 and 15, Cheesebite's rat at 4 and 7, Glasscorn at 7, Jellybean at each twelfth stage, Aloe at the stage the player chose.
 - **Layout helper:** for an empty slot, count the eight neighbours against the recipe table. For effects count only the four sides.
 - **Analyzer list:** which mutations are still missing, sorted by cost, with coins to the next milestone (tiers 1, 10, 15, 20, 30, 40).
-- Quest proof (Lucas): DNA milestones, upgrade tiers and plot limit are all shown in menus.
+- Quest proof: DNA milestones, upgrade tiers and plot limit are all shown in menus.
 
 ## Open questions
 
-1. **Tier III price** of the two upgrades: 200 or 250 Brass. It changes nothing in the order.
-2. **Exact water numbers.** The wiki marks its drain formula as unconfirmed, and Water Retain is +50% in one table and +30% in another.
-3. **The shape of the ten starting slots** was not found. The video only shows that eight Gloomgourd spots are possible early on.
-4. **Glasscorn stages:** 9 in the wiki's list, 8 on its own page. The page also says that waiting past 8 resets it; the video says it dies. [v 24:05]
-5. **Unique crops:** the patch notes say ten; SkyLayouts' help page still says twelve.
-6. **Which visitor upgrade tier takes which mutations:** the wiki's own page is marked as needing rework.
-7. **Profit** rests on one calculator. A session with real harvests at known fortune would settle the formula and the bonus drop rates.
+1. **Exact water numbers.** The wiki marks its drain formula as unconfirmed, and Water Retain is +50% in one table and +30% in another.
+2. **The shape of the ten starting slots** was not found. The video only shows that eight Gloomgourd spots are possible early on.
+3. **Glasscorn after stage 8:** its wiki page says it goes back to stage 1; the video says it dies [v 24:05]. Cut it at 7 or 8 either way.
+4. **Profit** rests on one calculator. A session with real harvests at known fortune would settle the formula and the bonus drop rates.

@@ -2,10 +2,11 @@
 
 > **Topic:** getting to The End, farming Summoning Eyes, when to place them and when to sell them, dragon loot rules, the End Stone Protector, Ender Nodes and the Draconic Altar · **Area file:** [combat-slayers.md](../combat-slayers.md) (its End section has many numbers from before 0.27) · Related guides: [slayers.md](slayers.md) (Voidgloom Seraph), [pets.md](pets.md), [gear-progression.md](gear-progression.md), [fairy-souls.md](fairy-souls.md), [npc-quests.md](npc-quests.md), [magic-find-pet-growth.md](magic-find-pet-growth.md)
 > **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08). The fixes of 2026-12-15 do not touch The End.
+> **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW), searched for The End, not read line by line: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (rev 900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (rev 878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [0.27](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_4) (rev 807306).
-> - MCW pages: [The End](https://hypixelskyblock.minecraft.wiki/w/The_End) (rev 902300), [Dragon's Nest](https://hypixelskyblock.minecraft.wiki/w/Dragon%27s_Nest) (902280), [Ender Dragon](https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon) (904346, edited today; its loot part says it needs confirmation), [Ender Dragon Pet](https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon_Pet) (904357), [Summoning Eye](https://hypixelskyblock.minecraft.wiki/w/Summoning_Eye) (901622), [Zealot](https://hypixelskyblock.minecraft.wiki/w/Zealot) (899300), [Special Zealot](https://hypixelskyblock.minecraft.wiki/w/Special_Zealot) (899811), [Zealot Bruiser](https://hypixelskyblock.minecraft.wiki/w/Zealot_Bruiser) (899207), [Pity](https://hypixelskyblock.minecraft.wiki/w/Pity) (900411), [End Stone Protector](https://hypixelskyblock.minecraft.wiki/w/End_Stone_Protector) (901782), [Enderman](https://hypixelskyblock.minecraft.wiki/w/Enderman) (899115), [Endermite](https://hypixelskyblock.minecraft.wiki/w/Endermite) (895957), [Voidling Fanatic](https://hypixelskyblock.minecraft.wiki/w/Voidling_Fanatic) (895963), [Voidling Extremist](https://hypixelskyblock.minecraft.wiki/w/Voidling_Extremist) (895964), [Void Sepulture](https://hypixelskyblock.minecraft.wiki/w/Void_Sepulture) (791346), [Ender Node](https://hypixelskyblock.minecraft.wiki/w/Ender_Node) (881053), [Draconic Altar](https://hypixelskyblock.minecraft.wiki/w/Draconic_Altar) (880722), [Dragon Essence](https://hypixelskyblock.minecraft.wiki/w/Dragon_Essence) (891710), [Guber](https://hypixelskyblock.minecraft.wiki/w/Guber) (881671), [How to Obtain a Summoning Eye](https://hypixelskyblock.minecraft.wiki/w/Tutorial:How_to_Obtain_a_Summoning_Eye) (576968, April 2025, old).
-> - Fandom, older, for tactics and disputes: [Dragon Fights Guide](https://hypixel-skyblock.fandom.com/wiki/Tutorial:Dragon_Fights_Guide) (rev 615842, 2026-02-07), [Ender Dragon](https://hypixel-skyblock.fandom.com/wiki/Ender_Dragon) (620171), [Zealot](https://hypixel-skyblock.fandom.com/wiki/Zealot) (613290), [Zealot Bruiser](https://hypixel-skyblock.fandom.com/wiki/Zealot_Bruiser) (621096), [Ender Nodes](https://hypixel-skyblock.fandom.com/wiki/Ender_Nodes) (624684), [Voidling Fanatic](https://hypixel-skyblock.fandom.com/wiki/Voidling_Fanatic) (624655), [Voidling Extremist](https://hypixel-skyblock.fandom.com/wiki/Voidling_Extremist) (596732), [End Stone Protector](https://hypixel-skyblock.fandom.com/wiki/End_Stone_Protector) (614041) and its [Strategies](https://hypixel-skyblock.fandom.com/wiki/End_Stone_Protector/Strategies) (600476), [Dragon's Nest](https://hypixel-skyblock.fandom.com/wiki/Dragon%27s_Nest) (493918), [Void Sepulture](https://hypixel-skyblock.fandom.com/wiki/Void_Sepulture) (449650), [Lone Adventurer](https://hypixel-skyblock.fandom.com/wiki/Lone_Adventurer) (616648).
+> - MCW pages, by their own names: [The End](https://hypixelskyblock.minecraft.wiki/w/The_End) (rev 902300), [Dragon's Nest](https://hypixelskyblock.minecraft.wiki/w/Dragon%27s_Nest) (902280), [Ender Dragon](https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon) (904346; its loot part says it needs confirmation, but quotes Hypixel staff of 2026-12-23), [Ender Dragon Pet](https://hypixelskyblock.minecraft.wiki/w/Ender_Dragon_Pet) (904357), [Summoning Eye](https://hypixelskyblock.minecraft.wiki/w/Summoning_Eye) (901622), [Zealot](https://hypixelskyblock.minecraft.wiki/w/Zealot) (899300), Special Zealot (899811), Zealot Bruiser (899207), [Pity](https://hypixelskyblock.minecraft.wiki/w/Pity) (900411), [End Stone Protector](https://hypixelskyblock.minecraft.wiki/w/End_Stone_Protector) (901782), Enderman (899115), Endermite (895957), Voidling Fanatic (895963), Voidling Extremist (895964), Void Sepulture (791346), Ender Node (881053), [Draconic Altar](https://hypixelskyblock.minecraft.wiki/w/Draconic_Altar) (880722), Dragon Essence (891710), Lone Adventurer (893845), Enderman Pet (902935), Nest Endermite (895965), Voidgloom Seraph (900305), Gazer Shard (881423), Guber (881671).
+> - Fandom, older, for tactics and disputes: Dragon Fights Guide (rev 615842, 2026-02-07), Ender Dragon (620171), Zealot (613290), Zealot Bruiser (621096), Ender Nodes (624684), Voidling Fanatic (624655), Voidling Extremist (596732), End Stone Protector (614041) and its Strategies (600476), Dragon's Nest (493918), Void Sepulture (449650), Lone Adventurer (616648).
 > - Item stats, recipes and drops: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT, commit d4765041, 2026-12-24). Places: [SkyHanni-REPO](https://github.com/hannibal002/SkyHanni-REPO) (MIT, commit cf1cf3a, 2026-12-22).
 > - Prices: Summoning Eye from [sky.coflnet.com](https://sky.coflnet.com), 2026-12-24 at 23:55 UTC. Dragon armor and Aspect of the Dragons from [gear-progression.md](gear-progression.md) (2026-12-24). Not reached: YouTube, and all other End prices.
 >
@@ -19,7 +20,7 @@
 4. **Use a Legendary Enderman pet** (+25% Special Zealots). Once you hold Combat XX and enough damage, move to the Zealot Bruisers: better odds and far less competition.
 5. **Sell the eyes.** An eye is worth about 1.2M coins. Placing it in a dragon normally loses most of that money.
 6. **Join other people's dragons.** Hit the dragon once and you get loot. Damage alone can win helmet, leggings and boots.
-7. **If you do place eyes, place as few as your damage rank needs:** 1 if you are sure to be first, 3 if you are third, 4 if you are not in the top three.
+7. **If you do place eyes, place as few as your damage rank needs:** 1 if you are sure to be first, 2 if you are second, 3 if you are third, 4 if you are not in the top three.
 8. **Hit the End Stone Protector** when it rises. Kill 100 Zealots in that lobby first.
 
 ## Getting there and getting around
@@ -32,13 +33,12 @@
 | Zealot Bruiser Hideout | Combat XX | by pad from the Void Slate | Zealot Bruisers |
 | Void Sepulture | Combat XXV | pad at -562 7 -314 | Voidling Fanatics and Extremists, Voidgloom Seraph quests |
 
-- **Fast travel:** `/warp end`. `/warp drag`, `/warp dragon` and `/warp dragons` go into the Nest, `/warp void` to the Sepulture, each once you own its scroll. How to get the scrolls: [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md).
+- **Fast travel:** `/warp end`. `/warp drag`, `/warp dragon` and `/warp dragons` go into the Nest, `/warp void` to the Sepulture, each once you own its scroll. The scrolls to the Nest and the Sepulture also need the MVP+ rank. How to get them: [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md).
 - **Remnant of the Eye** saves you from one death, only in The End and **not in the Void Sepulture**. The Pearl Dealer sells it for 200,000 coins. Every eye you place in a dragon also turns into one.
 - **Pads in the Nest:** the spikes Bedrock Point, The Peak, Obsidian Rock, End Spire, Endertower and Dragon's View are linked by teleport pads. Most give a good view of the whole arena.
-- **"Dragon's Lair" is something else.** It is a place in the Crystal Hollows where the Golden Dragon Egg is sold.
 - **Fairy Souls:** 12, of which 2 are on the Nest walls. Coordinates in [fairy-souls.md](fairy-souls.md#the-end-12).
 
-**Weather** (since 0.27.2) runs from xx:35 to xx:55 every hour. Two of three times it is a Wispfall: +25 Mining Fortune, +5 Combat Wisdom, +1 Tracking. Every third is a Voidstorm: +50 Mining Fortune, +10 Combat Wisdom, +2.5 Tracking, and Superior Dragons are 1% more likely. Farm in those 20 minutes and take your breaks outside them *(ours)*.
+**Weather** (since 0.27.2) runs from xx:35 to xx:55 every hour. Two of three are a Wispfall: +25 Mining Fortune, +5 Combat Wisdom, +1 Tracking. Every third is a Voidstorm: +50 Mining Fortune, +10 Combat Wisdom, +2.5 Tracking, and Superior Dragons are 1% more likely. Farm in those 20 minutes and take your breaks outside them *(ours)*.
 
 ## First visit: free gear in a good order
 
@@ -51,7 +51,7 @@
 
 - **The full armor gives 180 Health and 340 Defense here** (90 and 170 elsewhere), plus 30 Health and 20 Defense from each equipment piece *(ours, from the item data)*. All need Combat XII and are Co-op Soulbound, so you cannot buy them.
 - **Endermen get stronger the lower they stand:** 4,500, 6,000 and 9,000 health. Start at the top. They are neutral until you hit them, look at their heads, or throw a normal Ender Pearl. Silent Pearls (8 for 1,200 coins, Pearl Dealer) do not anger them.
-- **Talk to the Lone Adventurer** (-524.5 101 -275.5). He sells the Void Sword for 200,000 coins: 125 Damage and +20 Strength for each piece of Ender Armor you wear. His quest ends with a **Dragon Shortbow**. All steps are in [npc-quests.md](npc-quests.md).
+- **Talk to the Lone Adventurer** (-524.5 101 -275.5). After 5 Enderman kills he offers the Void Sword once, for 200,000 coins (later Rusty in the Gold Mine has it): 125 Damage and +20 Strength for each piece of Ender Armor you wear. His quest ends with a **Dragon Shortbow**. All steps are in [npc-quests.md](npc-quests.md).
 - **Guber's End Race** (-494.5 121 -241.5) gives the Pig's Foot under 48 seconds. Also in [npc-quests.md](npc-quests.md).
 
 ## Zealots and Summoning Eyes
@@ -65,10 +65,10 @@
 | Special Zealot | 13,000 | 1,250 | 109 | 1 Enchanted | always |
 | Voidling Fanatic | 750,000 (Fandom: 1.5M) | 3,500 | 274 | 16, and 10% Enchanted | 1 in 2,500 |
 | Voidling Extremist | 8,000,000 | 13,500 | 457 | 32, and 20% Enchanted | 1 in 1,250 |
-| Voidgloom Seraph II, III, IV | see [slayers.md](slayers.md) | | | | 1% each |
+| Voidgloom Seraph II, III, IV | see [slayers.md](slayers.md) | | | | 1% each, from Enderman Slayer II |
 
-- **Special Zealot:** you hear a Wither sound, see a title, and chat says that a special Zealot has spawned nearby. The eye is always yours, even if somebody else kills it. If your inventory is full it goes to the stash. The eye itself ignores Magic Find.
-- **Kill it before a dragon dies.** MCW's Zealot page says that every Zealot in the Nest, special ones too, vanishes when a dragon is defeated. The dragon page says that Special Zealots stopped vanishing in August 2023 (0.19.3). Do not test it with your eye.
+- **Special Zealot:** you hear a Wither sound, see a title, and chat says that a special Zealot has spawned nearby. The eye is always yours, even if somebody else kills it; only the Attribute Shard goes to the killer. If your inventory is full it goes to the stash. The eye itself ignores Magic Find.
+- **Kill it before a dragon dies.** Special Zealots should survive that since 0.19.3 (2023), but MCW's Zealot page still says they vanish. Do not test it with your eye.
 - 2% of Zealots carry an Ender Chest. Those drop one more item: 2 Enchanted Ender Pearls, Enchanted End Stone, Enchanted Obsidian, a Crystal Fragment or an Enchanted Eye of Ender.
 
 ### Your real odds
@@ -83,17 +83,17 @@ After 400 kills of Zealots and Bruisers together without a Special Zealot, the n
 | Bruisers, nothing else | 1 in 380 | 248 | 65% |
 | Bruisers with pet and Zealuck V | 1 in 276 | 212 | 77% |
 
-- So the pity gives a beginner most of the benefit, and the pet and perks add only about 15% on top. **Do not wait for perfect gear.**
-- **Tracking** raises the chance by its value in percent. The Gazer Shard (Zealot Tracker) gives Tracking for Special Zealots only.
-- **Older rules, not confirmed today:** Fandom lists +11% when a Zealot needs more than one hit, higher odds after 420, 630 and 840 dry kills, and +15% on Bruisers at Enderman Slayer IX. The pity now comes before the first dry step. MCW still tells the hit bonus in its history, but no longer in its table of multipliers.
+- The pet and perks add only about 15% on top of the pity. **Do not wait for perfect gear.**
+- **Tracking** raises the chance by its value in percent (Fandom). The Gazer Shard (Zealot Tracker) gives 0.5 to 5 Tracking for Special Zealots only.
+- **Older bonuses, not confirmed today:** Fandom lists +11% when a Zealot needs more than one hit, and +15% on Bruisers at Enderman Slayer IX. MCW's current table has neither.
 
 ### Where and how
 
 1. **Nest first.** Zealots stand at 16 fixed spots and a wave comes every 11 seconds. That is at most about 5,200 kills an hour for the whole lobby *(ours)*, so a full lobby splits few Zealots among many players. Change the lobby when you see more players than Zealots.
 2. **One hit per Zealot is the goal.** You need 13,000 damage with a critical hit every time, 65,000 for Bruisers. Movement comes second: an Aspect of the End and as much Speed as you can control.
-3. **Weapon:** any fast melee weapon. The Aspect of the Dragons (225 Damage, 100 Strength, Combat XVIII, about 1.2M) is the classic one. Mages can use abilities with a wide area. **Normal bows do not work**, the Zealot teleports away. The Juju Shortbow and the Terminator do, and so do magic shots such as the Frozen Scythe.
-4. **Pet:** Enderman. Since 0.28 it only drops as Common (0.05% to 0.1% from Endermen, more on the lower levels), and the Zealot perk needs Legendary. How to raise it: [pets.md](pets.md). If you cannot one-hit yet, a damage pet brings more eyes *(ours)*.
-5. **Bruisers at Combat XX:** from the Void Slate by pad. They count for the same pity, and by Fandom also for the Protector.
+3. **Weapon:** any fast melee weapon. The Aspect of the Dragons (225 Damage, 100 Strength, Combat XVIII, about 1.2M) is the classic one. Mages can use abilities with a wide area. **Normal bows do not work**, the Zealot teleports away. The Juju Shortbow (Enderman Slayer V) and the Terminator (VII) do, and so do magic shots such as the Frozen Scythe.
+4. **Pet:** Enderman. Since 0.28 it only drops as Common (0.05% to 0.1% from Endermen, more on the lower levels), and the Zealot perk needs Legendary. Kat takes 900,000 coins, 48 Enchanted and 72 Absolute Ender Pearls and a little over 8 days for that *(ours)*; see [pets.md](pets.md). If you cannot one-hit yet, a damage pet brings more eyes *(ours)*.
+5. **Bruisers at Combat XX:** from the Void Slate by pad. They count for the same pity. Whether they count for the Protector is not written anywhere we read.
 6. **Stop when a dragon is up.** The gate closes, no waves come while the egg is gone, and dragon Zealots attack on sight.
 
 ### What it earns (eye price of 2026-12-24)
@@ -107,7 +107,7 @@ An eye cost 1.23M to buy at once and brought 1.18M when sold at once. With the p
 | 1,000 | 4.3 | 5.0M |
 | 1,500 | 6.4 | 7.6M |
 
-Count your own kills for ten minutes before you compare this with other methods in [making-money.md](making-money.md). Use a sell offer when you are not in a hurry. The old tutorial's 332 kills per eye is out of date.
+Count your own kills for ten minutes before you compare this with other methods in [making-money.md](making-money.md). Use a sell offer when you are not in a hurry.
 
 ## Dragons
 
@@ -125,7 +125,7 @@ Count your own kills for ten minutes before you compare this with other methods 
 | Protector | 16% | 9M | 85 | takes less damage |
 | Old | 16% | 15M | 18 | slow, longest fight |
 | Wise | 16% | 9M | 25 | 2,200 damage, more fireballs and lightning |
-| Unstable | 16% | 9M | 25 | hurts you when close, may explode on death; drops the Nest scroll |
+| Unstable | 16% | 9M | 25 | 3,000 damage when close, may explode on death for 2,000; drops the Nest scroll |
 | Young | 16% | 7.5M | 18 | flies highest and fastest; aim well ahead; drops the Dragon Scale |
 | Strong | 16% | 9M | 25 | rush and contact 20% stronger |
 | **Superior** | **4%** | 12M | 30 | a bit of everything; drops the Dragon Horn |
@@ -139,7 +139,7 @@ Count your own kills for ten minutes before you compare this with other methods 
 | Lightning | 1,700 and 200 true damage | stand under any block |
 | Touching it | 2,000 plus half your health | keep your distance |
 
-The true damage was a share of your health until the middle of 2026. High health helps much more now.
+The true damage was a share of your health until 2026-07-22 (0.26.1). High health helps much more now.
 
 **Gear:** a shortbow with Dragon Tracer. The Dragon Shortbow has Dragon Tracer V built in, deals 15% more to dragons, and is enough for a start. Later comes the Juju Shortbow, then the Terminator. Melee only pays while the dragon hangs still, about 6 seconds during fireballs. Many hits beat big hits: by the rule of March 2021 a single hit above 0.4% of the dragon's health is cut hard (Fandom, not mentioned on the current page). Stand high on a spike. Zealots cannot reach you there.
 
@@ -157,7 +157,7 @@ Less than 1 damage counts as 10. The game rolls from the top of this list down, 
 
 | Item | Quality | Base chance | From |
 | --- | --- | --- | --- |
-| Legendary Ender Dragon pet | 500 (disputed, 450 before) | 0.025% per own eye | all |
+| Legendary Ender Dragon pet | 500 (450 in older guides) | 0.025% per own eye | all |
 | Power VII book | 450 | 1% | Superior |
 | Epic Ender Dragon pet | 449 | 0.125% per own eye | all |
 | Dragon Horn | 448 | 30% | Superior |
@@ -170,7 +170,7 @@ Less than 1 damage counts as 10. The game rolls from the top of this list down, 
 | Boots | 290 | 30% | all |
 | Travel Scroll to Dragon's Nest | 250 | 35% | Unstable |
 
-What is left of your quality becomes fragments (22 each), then Enchanted Ender Pearls (15) and Ender Pearls (5). On top, everybody gets pearls by place, 5 Dragon Essence (10 from a Superior), and at 125 quality a Draconic Shard. Magic Find raises the drop chances.
+What is left of your quality becomes fragments (22 each), then Enchanted Ender Pearls (15) and Ender Pearls (5). On top, everybody gets pearls by place, 5 Dragon Essence (10 from a Superior), and at 125 quality a Draconic Shard. A Pearlescent Dye (0.002%, Superior 0.008%) needs no quality. Magic Find raises the drop chances.
 
 ### How many eyes to place
 
@@ -186,7 +186,7 @@ The fewest own eyes that are always enough, even if your damage is far behind th
 | 9 to 10 | 2 for boots, 3 for helmet | 3 | 4 | 4 | 5 |
 | 11 and lower | 3 | 3 | 4 | 4 | 5 |
 
-**Four eyes and one hit** open everything except perhaps the Legendary pet. More eyes than your place needs only raise the four chances that count your eyes: Aspect, Claw and the two pets.
+**Four eyes and one hit** open everything except the Legendary pet, which needs one of the first eight places. More eyes than your place needs only raise the four chances that count your eyes: Aspect, Claw and the two pets.
 
 **With 4 eyes and enough quality,** one dragon that is not Superior and not Young gives you, without Magic Find *(ours)*: a piece of armor 61%, an Aspect of the Dragons 12%, a Claw 7%, an Epic pet 0.5%, a Legendary pet 0.1%, only fragments and pearls 19%. An Unstable adds the scroll to the end of the list.
 
@@ -197,7 +197,7 @@ The fewest own eyes that are always enough, even if your damage is far behind th
 Place eyes when:
 
 - you want the first kill of each kind for SkyBlock XP: 25 each and 50 for a Superior, 200 in all. You only need to hit those dragons, not pay for them;
-- you want an Ender Dragon pet for yourself and can lose the money. That is a lottery ticket: 1 in 800 per eye for the Epic. Put on Magic Find before the dragon dies;
+- you want an Ender Dragon pet for yourself and can lose the money. That is a lottery ticket: 1 in 800 per eye for the Epic, and Kat asks 400M coins (less with pet levels) and 8 more eyes to make it Legendary. Put on Magic Find before the dragon dies;
 - you play Ironman and need the armor.
 
 **Superior by force.** Each recombobulated eye among the eight raises the Superior chance: 12.5% with one, then 12.5% more for each, up to 100% with eight. A Recombobulator costs about 10M, many times the price of an eye, so nobody does this for profit. Two things recombobulate dropped eyes for free: Dragon Piper (5%) and the Special Upgrades attribute (0.5% to 5%). An Auto Recombobulator works on eyes too. Keep such eyes apart and use them together *(ours)*.
@@ -221,12 +221,12 @@ It has 5M health, 150 Defense and 1,200 damage, and gives 2,325 Combat XP. It ch
 | Drop | Quality | Chance |
 | --- | --- | --- |
 | Tier Boost Core | 250 | 0.2% |
-| Protection VII book | 240 | 1% (added 2026-12-07; the game data still says 0.2%) |
-| End Stone Protector Shard | 240 | 100% |
+| Protection VII book | 240 | 1% (added 2026-12-07) |
+| End Stone Protector Shard | 240 | 100% (Fandom reported a bug with it in January) |
 | Enchanted End Stone | none | 10, 7, 4, then 2 or 1 by place |
 | Crystal Fragment | none | 2 for the first place, 1 for places 2 to 5 |
 
-- **With 100 Zealot kills the first three places always have 250.** The fourth needs half of the first place's damage, the sixth to eighth must match it *(ours)*.
+- **With 100 Zealot kills the first three places always have 250.** The fourth needs half of the first place's damage, the fifth 80% of it, the sixth to eighth must match it *(ours)*.
 - Only one player per boss can win a Core, and probably the book too.
 - **The Golem pet and the End Stone Rose are gone since 0.28.** Older guides list them as the main reason to come.
 
@@ -236,10 +236,10 @@ Voidgloom quests only work in The End, and Tier I needs Sven Packmaster IV. The 
 
 | Tier | Combat XP | Endermen (67) | Zealots (109) | Bruisers (172) | Fanatics (274) |
 | --- | --- | --- | --- | --- | --- |
-| I | 2,750 | 41 | 25 | 16 | 10 |
-| II | 6,600 | 99 | 61 | 38 | 24 |
-| III | 11,000 | 164 | 101 | 64 | 40 |
-| IV | 22,000 | 328 | 202 | 128 | 80 |
+| I | 2,750 | 42 | 26 | 16 | 11 |
+| II | 6,600 | 99 | 61 | 39 | 25 |
+| III | 11,000 | 165 | 101 | 64 | 41 |
+| IV | 22,000 | 329 | 202 | 128 | 81 |
 
 - **Tier I on Zealots or Bruisers, Tier III and up in the Void Sepulture** *(ours)*. On Zealots you collect eyes on the way.
 - **Never fight a Seraph in the Nest while somebody fills the altar.** When a dragon dies, every mob in the Nest disappears, your boss too. The lower part of the Sepulture may be hit as well (MCW, unconfirmed).
@@ -279,7 +279,7 @@ Tyzzo's altar in the Void Slate destroys an item for Dragon Essence. There is a 
 | End Stone Bow, Obsidian Chestplate | 3 | mostly enchanted blocks, Eye about 1% |
 
 - **An eye is not a reason to sacrifice.** With the 45% it is about 2.2% per dragon piece, 1 in 46 *(ours)*.
-- **Compare with the shops first.** Since 0.27.3 an NPC pays 5,000 coins for the End Stone Bow, the Obsidian Chestplate and the Ender Monocle. Ender Armor cannot be traded, so spare pieces belong in the altar *(ours)*.
+- **Spare Ender pieces, End Stone Bows and Obsidian Chestplates belong in the altar** *(ours)*. An NPC pays 5,000 coins for each since 0.27.3. The altar gives 3 essence, the same value again as an average share of an eye (about 5,300 coins), and pearls or blocks. That average hides much luck: take the 5,000 if you need coins now.
 - **Ritual Residue** and Mite Gel make the Draconic Talisman, Ring and Artifact (+2%, +3%, +5% damage to dragons), the Dragonfade Cloak and the Dragonfuse Glove.
 
 **Tyzzo's shop: what to buy** *(order is ours)*
@@ -294,15 +294,15 @@ Tyzzo's altar in the Void Slate destroys an item for Dragon Essence. There is a 
 
 ## Bestiary
 
-Zealots, Bruisers and Special Zealots share one family. A family's tier gives as much SkyBlock XP as its number.
+Zealots, Bruisers and Special Zealots share one family. Every tier gives 1 SkyBlock XP.
 
-| Family | Tiers | Kills for the last tier | SkyBlock XP in all *(ours)* |
+| Family | Tiers | Kills for the last tier | SkyBlock XP in all |
 | --- | --- | --- | --- |
-| Zealot | 25 | 10,000 | 325 |
-| Voidling Fanatic | 25 | 10,000 | 325 |
-| Voidling Extremist | 15 | 1,000 | 120 |
-| End Stone Protector | 20 | 100 | 210 |
-| Dragon | 15 | 250 | 120 |
+| Zealot | 25 | 10,000 | 25 |
+| Voidling Fanatic | 25 | 10,000 | 25 |
+| Voidling Extremist | 15 | 1,000 | 15 |
+| End Stone Protector | 20 | 100 | 20 |
+| Dragon | 15 | 250 | 15 |
 
 The first tiers are quick: 10 dragon tiers need 25 kills, 10 Zealot tiers need 30.
 
@@ -310,20 +310,18 @@ The first tiers are quick: 10 dragon tiers need 25 kills, 10 Zealot tiers need 3
 
 | Date | Patch | Change |
 | --- | --- | --- |
-| 2026-12-08 | 0.28 | Enderman pets drop only as Common; Ender Dragon pet per eye 0.1% to 0.125% (Epic) and 0.02% to 0.025% (Legendary); Endermite pet reworked around Mining Fortune; Protector loses Golem pet and End Stone Rose, gains Protection VII (12-07) |
-| 2026-11-17 | 0.27.3 | New drop tables: Zealot 4 pearls, Bruiser 8, Fanatic 16; Fanatics can drop eyes, Extremists twice as often; Ender Dragon pet chances doubled; pet, Superior Armor and Horn lose Magic Find; `/warp dragon`; 5,000 coin NPC prices for the End junk drops |
+| 2026-12-08 | 0.28 | Enderman pets drop only as Common; Ender Dragon pet per eye 0.1% to 0.125% (Epic) and 0.02% to 0.025% (Legendary); Endermite pet reworked around Mining Fortune; Protector loses Golem pet and End Stone Rose, gains Protection VII, and Superior Dragons gain Power VII (both 12-07) |
+| 2026-11-17 | 0.27.3 | New drop tables: Zealot 4 pearls, Bruiser 8, Fanatic 16; Fanatics can drop eyes, Extremists twice as often; Ender Dragon pet chances doubled; pet, Superior Armor and Horn lose Magic Find; `/warp dragon`; NPC price 5,000 coins for the End junk drops (raised) and Ender pieces (10,000 before) |
 | 2026-10-06 | 0.27.2 | Pity for Special Zealots; mob levels redone (Zealot 40 to 109 Combat XP, dragons 300 to about 2,500); weather; Draconic Altar for several players at once; slayer minibosses weaker; Enderman pet +50 Combat Wisdom |
 | 2026-08-04 | 0.27 | Recombobulated eyes raise the Superior chance step by step; Dragon Piper changed to 5% recombobulated eyes; dragon Bestiary cut to 250 kills |
-| 2026-06-10 | alpha date | Dragon true damage fixed at 550 and 200 instead of 55% and 20% of your health |
+| 2026-07-22 | 0.26.1 | Dragon true damage fixed at 550 and 200 instead of 55% and 20% of your health |
 | 2025-09-02 | 0.23.4 | Quality needs changed: Epic pet 449, Aspect 447, Horn 448 |
 | 2024-09-17 | 0.20.6 | Special Zealots have a name tag and full Zealot health (2,000 before) |
-| 2024-07-02 | 0.20.3 | Primal Dragons from the alpha server put on hold |
-| 2022-10-19 | 0.16 | Void Slate, Bruiser Hideout, Draconic Altar, new Ender Node drops |
 
 ## For the mod
 
 - **Zealots card** (`combat.zealots`): expected eyes still use 1 per 420. With the pity, 259 is the right average, and the useful number is **kills left to the pity (400)**. Bruisers and Zealots share one counter.
-- **Dragon weight** (`combat.dragon_profit`): check the Legendary pet at 500 instead of 450, and the new Power VII at 450 from Superiors.
+- **Dragon weight** (`combat.dragon_profit`): the Legendary pet needs 500 instead of 450 (Hypixel staff, 2026-12-23), and the new Power VII at 450 from Superiors.
 - **Protector result** (`combat.end_protector`): the hover still names the Golem pets (235 and 220). Now it is Core 250, Protection VII and the shard 240.
 - **At the altar,** one line would help: "2nd place: 2 eyes are enough", from the table above and the player's usual place.
 - **Quest ideas (Lucas):** "Dressed for the void" (all 8 Ender pieces), "First eye", "Seven dragons" (one hit on each kind), "Earthquake" (100 Zealots and a Protector in one lobby).
@@ -331,11 +329,8 @@ The first tiers are quick: 10 dragon tiers need 25 kills, 10 Zealot tiers need 3
 
 ## Open questions
 
-1. **Legendary Ender Dragon pet: 500 or 450 quality?** Two MCW pages edited on 2026-12-24 say 500. MCW itself still writes that 4 eyes and 1 damage open the whole table, which is only 470 for a low place. Until it is settled, use the 500 column.
-2. **Order and "one major item":** MCW says one major item per dragon, but marks the whole loot part as needing confirmation. The older Fandom guide has other weights and says some items do not reduce it.
-3. **Old Zealot bonuses:** is the two-hit bonus still there, and what became of the old steps at 420, 630 and 840?
-4. **Voidling Fanatic health:** 750,000 (MCW, December) or 1.5M (Fandom, May). No patch note for the change was found.
-5. **Protector Shard:** a guaranteed drop at 240 quality (MCW), or only without much weight, as a bug note on Fandom said in January?
-6. **Crystals:** six at 12 places (MCW) or five at 10 (Fandom). MCW lists all 12 coordinates.
-7. **Prices:** no current price for the Ender Dragon pets, Claw, Horn, Scale, fragments, Mite Gel or Dragon Essence was read, so altar and node profits have no numbers here.
-8. **Kills per hour** at each gear level are not measured. No video was read. The mod's own Zealot tracker can give real numbers.
+1. **"One major item per dragon":** MCW says so, but marks the loot part as needing confirmation.
+2. **Old Zealot bonuses:** is the two-hit bonus still there? One hit per kill is faster either way.
+3. **Voidling Fanatic health:** 750,000 (MCW, December) or 1.5M (Fandom, May). No patch note for a change was found.
+4. **Prices:** none read for the Ender Dragon pets, Claw, Horn, Scale, fragments, Mite Gel or Dragon Essence, so altar and node profits have no numbers here.
+5. **Kills per hour** at each gear level are not measured, and no video was read. The mod's own Zealot tracker can give real numbers.

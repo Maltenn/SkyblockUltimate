@@ -2,10 +2,12 @@
 
 > **Topic:** the parts of SkyBlock that test your hands and not your gear: what each gives, how to pass it, and which are worth your time · **Area files:** [crimson-kuudra-rift.md](../crimson-kuudra-rift.md#dojo-master-tao--235108-597), [skills-collections-progression.md](../skills-collections-progression.md#melodys-harp) · Related guides: [crimson-isle.md](crimson-isle.md) (faction quests), [npc-quests.md](npc-quests.md) (how each quest starts), [rift.md](rift.md), [accessories.md](accessories.md), [crystal-hollows.md](crystal-hollows.md)
 > **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08) and the fixes of 2026-12-15. The 0.27.2, 0.27.3 and 0.28 notes name neither the Dojo, the Harp nor a race. The last changes were small fixes in May 2026.
+> **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
-> - Minecraft Wiki (MCW), read whole with revision ids: [Dojo](https://hypixelskyblock.minecraft.wiki/w/Dojo) (813102), [Belts](https://hypixelskyblock.minecraft.wiki/w/Belts) (879912), [Master Tao](https://hypixelskyblock.minecraft.wiki/w/Master_Tao) (882419), [Harp](https://hypixelskyblock.minecraft.wiki/w/Harp) (730722), [Personal Harp](https://hypixelskyblock.minecraft.wiki/w/Personal_Harp) (901301), [Melody](https://hypixelskyblock.minecraft.wiki/w/Melody) (901300), [Race](https://hypixelskyblock.minecraft.wiki/w/Race) (881986), [End Race](https://hypixelskyblock.minecraft.wiki/w/End_Race) (881026), [Woods Race](https://hypixelskyblock.minecraft.wiki/w/Woods_Race) (822034), [Chicken Race](https://hypixelskyblock.minecraft.wiki/w/Chicken_Race) (822056), [Rift Race](https://hypixelskyblock.minecraft.wiki/w/Rift_Race) (814557), [Dungeon Hub Race](https://hypixelskyblock.minecraft.wiki/w/Dungeon_Hub_Race) (888483), [Gunther](https://hypixelskyblock.minecraft.wiki/w/Gunther) (881675), [Obscure Ending](https://hypixelskyblock.minecraft.wiki/w/Obscure_Ending) (882743), [Silky Lichen](https://hypixelskyblock.minecraft.wiki/w/Silky_Lichen) (898309), [Pig's Foot](https://hypixelskyblock.minecraft.wiki/w/Pig%27s_Foot) (899663), [Parkour Start/End](https://hypixelskyblock.minecraft.wiki/w/Parkour_Start/End) (892878). Parts of: [SkyBlock Levels/Tasks](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels/Tasks) (891108, 2026-12-06), [Quests](https://hypixelskyblock.minecraft.wiki/w/Quests) (898035), [Trials of Fire](https://hypixelskyblock.minecraft.wiki/w/Trials_of_Fire) (888957), Guber (881671), Gustave (881678).
+> - Minecraft Wiki (MCW), read whole with revision ids: [Dojo](https://hypixelskyblock.minecraft.wiki/w/Dojo) (813102), [Belts](https://hypixelskyblock.minecraft.wiki/w/Belts) (879912), [Master Tao](https://hypixelskyblock.minecraft.wiki/w/Master_Tao) (882419), [Harp](https://hypixelskyblock.minecraft.wiki/w/Harp) (730722), [Personal Harp](https://hypixelskyblock.minecraft.wiki/w/Personal_Harp) (901301), [Melody](https://hypixelskyblock.minecraft.wiki/w/Melody) (901300), [Race](https://hypixelskyblock.minecraft.wiki/w/Race) (881986), [End Race](https://hypixelskyblock.minecraft.wiki/w/End_Race) (881026), [Woods Race](https://hypixelskyblock.minecraft.wiki/w/Woods_Race) (822034), [Chicken Race](https://hypixelskyblock.minecraft.wiki/w/Chicken_Race) (822056), [Rift Race](https://hypixelskyblock.minecraft.wiki/w/Rift_Race) (814557), [Dungeon Hub Race](https://hypixelskyblock.minecraft.wiki/w/Dungeon_Hub_Race) (888483), [Gunther](https://hypixelskyblock.minecraft.wiki/w/Gunther) (881675), [Obscure Ending](https://hypixelskyblock.minecraft.wiki/w/Obscure_Ending) (882743), [Silky Lichen](https://hypixelskyblock.minecraft.wiki/w/Silky_Lichen) (898309), [Pig's Foot](https://hypixelskyblock.minecraft.wiki/w/Pig%27s_Foot) (899663), [Parkour Start/End](https://hypixelskyblock.minecraft.wiki/w/Parkour_Start/End) (892878). Parts of: [SkyBlock Levels/Tasks](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels/Tasks) (891108, 2026-12-06), [Quests](https://hypixelskyblock.minecraft.wiki/w/Quests) (898035), [Trials of Fire](https://hypixelskyblock.minecraft.wiki/w/Trials_of_Fire) (888957), Guber (881671), Gustave (881678), Gulliver (881673), Rusty (897162).
 > - Patch notes on MCW, searched for these topics: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), 2026-12-15 (900593), and the older ones under "What changed when".
-> - Fandom: Dojo (511736), Master Tao/UI (495011), Harp (612860), Personal Harp (612760), Melody (616014), Melody/UI (622998), End Race (624829), Woods Race (597321), Dungeon Hub Race (388562), Chicken Race (550721), Trials of Fire (615896).
+> - Fandom: Dojo (511736), Master Tao/UI (495011), Harp (612860), Personal Harp (612760), Melody (616014), Melody/UI (622998), End Race (624829), Woods Race (597321), Dungeon Hub Race (388562), Chicken Race (550721), Trials of Fire (615896), Cheetah Talisman (471707).
+> - Hypixel staff on ping: [Q&A summary](https://hypixel.net/threads/hypixel-skyblock-q-a-summary.6106101/) (2026-06-15, most of it read).
 > - Dojo practice: `[a]` [Dojo Black Belt Guide, S in every test](https://www.youtube.com/watch?v=iSccJPOzrUo) (2022-11-17), `[b]` [The easiest way to get Black Belt](https://www.youtube.com/watch?v=0I5C9eIBrks) (2023-01-08; only minutes could be read), `[S]` [SkyKings Dojo guide](https://skykings.net/guides/dojo) (2026-12-15). Harp practice: `[c]` [Make The Harp A Lot Easier](https://www.youtube.com/watch?v=ZC54w7DxhEQ) (2024-08-05). The videos are old. No later patch note we found changes how the tests work.
 > - Data: SkyHanni-REPO `constants/Belts.json` and `DungeonHubRaces.json` (MIT), NotEnoughUpdates-REPO `items/` (MIT), and our own [game-state.md](../../game-state.md#dojo). Lines marked *(ours)* are our own sums or advice.
 
@@ -16,7 +18,7 @@
    90% is needed for full marks since August 2025, not 100%.
 3. **Get all 11 songs to 90%** for 26 Intelligence, 140 SkyBlock XP and **Melody's Hair**, an Epic accessory.
 4. **Run the four races that give accessories:** Dungeon Hub (Cheetah Talisman), End (Pig's Foot), Woods (Wolf Paw) and, in winter,
-   Chicken (Frozen Chicken).
+   Chicken (Frozen Chicken; Jerry's Workshop is open all December).
 5. **Go to the Dojo with Combat XXII.** Master Tao's White Belt needs 0 points and gives 20 SkyBlock XP, so collect it even if you never take a test.
 6. **Black Belt needs 7,000 points over seven tests.** That is an average of 1,000, and points above 1,000 count. Push Mastery far
    over 1,000 to pay for your worst test.
@@ -56,7 +58,7 @@ Put your things in the Ender Chest, backpacks or wardrobe **before** you walk up
 
 ### Ranks and belts
 
-Ranks go in steps of 200 points: D from 200, C 400, B 600, A 800, **S 1,000** (from SkyHanni's code, no wiki lists them).
+Ranks go in steps of 200 points: D from 200, C 400, B 600, A 800, **S 1,000** (both wikis confirm only the S; the rest is from SkyHanni's code).
 A rank matters for the faction questline (D or better in Force, Stamina and Mastery) and for the daily Dojo quest. The belts look only at points.
 
 | Belt | Total points | Combat XP | SkyBlock XP | Stats | Damage taken |
@@ -70,7 +72,7 @@ A rank matters for the faction questline (D or better in Force, Stamina and Mast
 
 - **Claim in the menu:** Master Tao, Challenges, then the gold block.
 - **Keep your belt.** Since January 2024 the next belt is an upgrade, and he asks for the one you own. Rusty (-3.5 76 -272.5)
-  sells back the belts you have claimed.
+  sells back only your highest one, for 1,000,000 coins (White) up to 6,000,000 (Black).
 - All belts are Co-op Soulbound. The Combat XP comes with each belt, so claim early if you still level Combat.
 - **Where to stop:** Blue is a good stop for most players *(ours)*. Brown and Black add 250 XP, but need 850 or more
   in every test on average.
@@ -221,12 +223,14 @@ Times in seconds, goal 1 to goal 4:
 | No Abilities | 100, 80, 60, **45** | 120, 100, 80, **60** | 210, 160, 120, **85** |
 | Nothing at all | 160, 135, 110, **90** | 140, 120, 100, **90** | 240, 180, 140, **100** |
 
-- **For the talismans take "Anything", one way.** Pearls, a grappling hook and a teleport sword are all allowed. Bring enough mana. There is no fall damage in the Dungeon Hub, so drop
+- **For the talismans take "Anything", one way.** Pearls, a grappling hook and a teleport sword are all allowed. Fandom suggests Young Dragon Armor and 350 Speed with a hook or an
+  Aspect of the End. Bring enough mana. There is no fall damage in the Dungeon Hub, so drop
   straight down where you can.
 - **Without teleport items take "Nothing at all", one way.** Your walking speed stops counting at 130%, so gear does not matter.
 - **Rabbit Potions still work** in "Nothing at all". The extra jump skips ladders and vines, above all on the climb back from the Ruins.
-- **How fast is that?** Measured along SkyHanni's walking routes *(ours)*: Ruins about 328 blocks, 5.5 blocks a second for the last goal; Crystal Core 301, 6.7; Mushrooms 333, 7.4.
-  Plain sprinting at 130% is 7.3. So the **Ruins are the easy one**, and the Mushrooms need sprint-jumps the whole way.
+- **How fast is that?** Sprinting at the 130% cap covers about 7.3 blocks a second on flat ground. Measured along SkyHanni's walking routes, without the
+  height *(ours)*, the last goal of "Nothing at all" needs 4.6 to the Ruins (275 blocks), 5.2 to the Crystal Core (232) and 6.1 to the Mushrooms (276).
+  So the **Ruins forgive the most** and the Mushrooms the least.
 - **The way** *(ours, from the same routes)*: Core and Mushrooms begin alike, over the high ledge near 2 91 -62 and down to about -26 61 -20. They split below: the Core turns past
   -2 27 -33, the Mushrooms run south past -10 11 55. The Ruins go the other way first, over -12 98 41, then down and west past -59 69 -17.
 - A pearl thrown just before the finish can carry into the next race. The wiki itself calls that an exploit. Leave it.
@@ -246,14 +250,15 @@ Guber, -495 121 -242. Start at -502 121 -241, run to -774 101 -299, and back.
 - All pearls are off. A **Grappling Hook alone is enough for 48 seconds** (both wikis). An Aspect of the End or of the Void with much Intelligence is faster, and both together are best.
 - Young Dragon Armor for speed takes you through the first three goals.
 - **Stay away from the edge of the Dragon's Nest** half way. Falling in ends the race.
-- A trick that sends you back to spawn after the checkpoint exists. MCW calls it illegitimate; do not count on it.
-- During the Great Spook, finish it with Blindness on the whole way for the Obscure Ending, which buys the Great Spook Necklace.
+- Both wikis name a trick that sends you back to spawn after the checkpoint, and Fandom's Pig's Foot page calls it illegitimate. Do not count on it.
+- During the Great Spook, finish it in any time with a Blindness I Potion active the whole way, then talk to Guber for the Obscure Ending, which buys the Great Spook Necklace.
 
 ### The Woods Race
 
 Gustave, -363.5 89 44.5; the plate is at -385 89 52. Goals: 2 minutes (Polished Pebble), 1 minute (Hunter Knife), **32 seconds (Wolf Paw)**, 18 seconds (Silky Lichen, 5 SkyBlock XP).
 
 - You must have opened the Jungle Island first.
+- Run to the far side of The Park **and back**. That is what Gustave says; the wiki's quest page has the finish on the Jungle Island.
 - Pearls are off, an Aspect of the End is not. Without one, use a Grappling Hook, a Speed potion and a Rogue Sword.
 - **Stop at the Wolf Paw** unless you like racing. The Lichen is only for the Silk-Edge Sword and the 5 XP.
 
@@ -269,6 +274,7 @@ Gulliver, 68 105 33, Jerry's Workshop. **Talk to Frosty first**, or the race end
 | 4 | 104 s | Jingle Bells, 5 SkyBlock XP |
 
 - You ride a chicken through rings. It flies forward by itself: **do not hold W**, and tap the jump key only when you need height.
+- Set particles to the maximum, or the rings are hard to see. A ring you miss must be flown through before the next one counts.
 - Cut the corners and touch the edge of each ring. A jump at the wrong height costs the most.
 - Touching the ground, sneaking or teleporting ends it. The first time you reach a checkpoint the race also ends, so four good runs are the least.
 - The last goal leaves less than a second for mistakes.
@@ -309,8 +315,8 @@ Passing within one block of a plate is enough. An Aspect of the Leech gets you o
 | 2025-09-02 | | Rusty and the Personal Harp accept 90% too |
 | 2026-05-06 | | The SkyBlock Guide menu shows 90% songs as done |
 
-**Announced, not live:** in November 2024 the team wrote that it wants a milder Test of Control. In August 2026 it promised help for players with high ping in the Dojo. No patch note
-since then names either, so a lag-bound player can wait with Swiftness and Control.
+**Do not wait for a fix for lag.** In June 2026 Hypixel's staff said they look for ways to improve parts that depend on ping, the Dojo among them, but may not find
+good ones. No patch note since then changes the Dojo.
 
 ## For the mod
 
@@ -324,11 +330,8 @@ since then names either, so a lag-bound player can wait with Swiftness and Contr
 ## Open questions
 
 1. **Personal Harp XP:** 48 for each song (MCW tasks page, and the 2023 total of 236 only fits with 48) against 35 (both wikis' song pages). We use 48. The SkyBlock Guide menu settles it.
-2. **Dojo ranks:** the 200-point steps come from one mod's code. No wiki shows them. How exactly each test opens the next, and when the White Belt is
-   handed over (Master Tao speaks of a "little gift" at the first talk), needs a recording.
-3. **Points per second** in Stamina, the Discipline penalty and the Swiftness gaps come from SkyKings; the -16 also from a video. Not measured by us.
-4. **Woods Race:** the quest page says it ends on top of the Jungle Island, while Gustave's own words say there **and back**.
-5. **Obscure Ending:** any time with Blindness (MCW, newer) against 42 seconds (Fandom).
-6. **90% date:** MCW's Melody page says 2025-07-22. Those notes do not mention it; the notes of 2025-08-05 do.
-7. **SkyBlock XP** for the Rift Race and the Dungeon Hub Races: no page lists any.
-8. **How much one bad click costs** on the Harp is not written anywhere.
+2. **Dojo:** how each test opens the next, and whether the "little gift" at Master Tao's first talk is the White Belt, needs a recording. So do the ranks below S.
+3. **Dojo points:** the 9 a second in Stamina, the Discipline penalty and the Swiftness gaps come from SkyKings (the -16 also from a video). Not measured by us.
+4. **Woods Race:** whether the clock stops at the start plate, see above.
+5. **SkyBlock XP** for the Rift Race and the Dungeon Hub Races: no page lists any.
+6. **How much one bad click costs** on the Harp is not written anywhere.

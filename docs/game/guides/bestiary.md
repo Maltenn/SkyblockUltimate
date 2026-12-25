@@ -2,10 +2,11 @@
 
 > **Topic:** how families, brackets, tiers and milestones work, every kill threshold, the rewards after 0.27.3, and a route from the first milestone to the last · **Area files:** [combat-slayers.md](../combat-slayers.md#bestiary), [skills-collections-progression.md](../skills-collections-progression.md#bestiary) (both still hold the kill caps from before August 2026) · Related guides: [skyblock-level.md](skyblock-level.md), [magic-find-pet-growth.md](magic-find-pet-growth.md), [diana.md](diana.md), [hunting.md](hunting.md), [garden.md](garden.md), [dragons-and-the-end.md](dragons-and-the-end.md)
 > **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08). The fixes of 2026-12-15 do not touch the Bestiary.
+> **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW), searched for the Bestiary: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [08-24](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_24) (823335), [08-19](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_19) (821607), [0.27](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_4) (807306).
 > - MCW, the system: [Bestiary](https://hypixelskyblock.minecraft.wiki/w/Bestiary) (903790, edited 2026-12-23), [SkyBlock Levels/Tasks](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels/Tasks) (891108, 2026-12-06), [Beastslayer's Codex](https://hypixelskyblock.minecraft.wiki/w/Beastslayer%27s_Codex) (902826), [Grandma Wolf Pet](https://hypixelskyblock.minecraft.wiki/w/Grandma_Wolf_Pet) (898214), [Bramass Beastslayer](https://hypixelskyblock.minecraft.wiki/w/Bramass_Beastslayer) (880122), [Health](https://hypixelskyblock.minecraft.wiki/w/Health) (899935), [Farming Fortune](https://hypixelskyblock.minecraft.wiki/w/Farming_Fortune) (895012), [Brown Bandana](https://hypixelskyblock.minecraft.wiki/w/Brown_Bandana) (893900), and about 45 mob pages; the ones that decide a number are named with their revision where they are used.
-> - Data: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT, commit d4765041, 2026-12-24), `constants/bestiary.json`: every bracket and cap. It was compared family by family with the MCW table; the five differences are in "Open questions".
+> - Data: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT, commit d4765041, 2026-12-24), `constants/bestiary.json`: every bracket and cap. It was compared family by family with the MCW table; they differ on five families, where we follow the mob pages on MCW (see "Where every family ends").
 > - Fandom, older: [Bestiary](https://hypixel-skyblock.fandom.com/wiki/Bestiary) (625029, 2026-08-13, caps from before 0.27), [0.19.2 notes](https://hypixel-skyblock.fandom.com/wiki/Changelog/2023/August_1) (452019) for kill credit, [Bramass Beastslayer](https://hypixel-skyblock.fandom.com/wiki/Bramass_Beastslayer) (609393).
 > - Videos, for practice only, both older than the 2026 cuts: `[A mm:ss]` [25 tips](https://www.youtube.com/watch?v=_olPRpJq-Vs) (2023-08-11), `[B mm:ss]` [saving hours](https://www.youtube.com/watch?v=M5rqMPH_RwY) (2025-06-06). No guide video from after August 2026 turned up.
 >
@@ -13,14 +14,14 @@
 
 ## The short version
 
-1. **Talk to Bramass Beastslayer** at -271 113 -196, on top of the hill in the Spider's Den, outside Grandma's House. Kills from before that still count.
+1. **Talk to Bramass Beastslayer** at -271 113 -196, on top of the hill in the Spider's Den, outside Grandma's House. Kills from before that still count. **Talk to Grandma Wolf too**, on the top floor of the house (-281 122 -190): her pet is free and helps without being out.
 2. **Open `/bestiary` (or `/be`).** Every family has its own counter and its own end. A tier is a tier: the first tier of a rare boss is worth as much SkyBlock XP as the last tier of Zealots.
 3. **Go wide, not deep.** Most families give their first five tiers for 7 to 20 kills. The cheapest 1,000 tiers of the game cost about 1,400 kills in all; the last 600 or so cost most of the other half a million *(ours)*.
 4. **Never leave a new mob after one kill.** Stay for 7 to 10. That is the whole trick until milestone 50.
 5. **Raise the mob you already farm.** Each tier gives +3 Magic Find and +3 Strength against it. Since 0.27.3 the low tiers are the good ones.
 6. **Use shared kills:** in the Catacombs and in Kuudra some or all mobs count for the whole party.
 7. **Claim milestones** in the menu, bottom right. They hold Combat XP and wait until you take them.
-8. **Fetch the two gifts:** the Grandma Wolf Pet grows at milestones 5, 10, 15 and 20, and Bramass gives the Beastslayer's Codex at milestone 50.
+8. **Come back to the hill:** Grandma Wolf upgrades the pet at milestones 5, 10, 15 and 20, and Bramass gives the Beastslayer's Codex at milestone 50.
 
 ## How it works
 
@@ -51,6 +52,8 @@
 | Everywhere in the Garden | | +0.4 Farming Fortune | |
 | Coins from this family | +2% | +2% | none |
 | Extra experience orbs | +0.5 | +0.5 | +0.5 |
+
+Queen Ant is a mix: Hunting Fortune as for a critter, but coins instead of Hunting XP (MCW 899809).
 
 The bonus adds up, so tier 10 means +30 Magic Find, tier 15 +45 and tier 25 +75. The table on MCW shows these running totals in every row; its SkyBlock XP
 column is a running total too. Tier 25 is **25 XP in all**, not 25 more.
@@ -88,13 +91,13 @@ Combat Wisdom does not raise this XP. Pet XP boosts do count for the pet, so **h
 
 | What | Needs | Gives |
 | --- | --- | --- |
-| Grandma Wolf Pet | milestone 5, 10, 15, 20 for Uncommon, Rare, Epic, Legendary | Combat Wisdom and coins for kill combos, without being out. Talk to her again after each step. She lives next to Bramass |
-| Beastslayer's Codex | milestone 50, then every 50 up to 300 | An accessory from Common to Mythic. Free Magical Power at each step. Mythic: +6 Strength, +5 Intelligence, +4 Crit Damage, +3 Ability Damage, +2 Tracking, +1 Magic Find. Keep it in the inventory when you pass a step |
+| Grandma Wolf Pet | nothing for Common; milestone 5, 10, 15, 20 for Uncommon, Rare, Epic, Legendary | Combat Wisdom and coins for kill combos, without being out. Talk to her again after each step. She lives on the top floor of the house beside Bramass |
+| Beastslayer's Codex | milestone 50, then every 50 up to 300 | An accessory from Common to Mythic. Free Magical Power at each step. Mythic: +6 Strength, +5 Intelligence, +4 Crit Damage, +3 Ability Damage, +2 Tracking, +1 Magic Find. It has to be in your inventory to upgrade. Lost: Rusty sells it back for 1,000,000 coins |
 | Daedalus Blade | tiers of all twelve mythological families | +1% damage and +0.1 Magic Find per tier against them, +1.5% and +0.2 with fragments: [diana.md](diana.md) |
 | Hedgehog Pet, Legendary | pest tiers | +0.7 Farming Fortune per tier on pests, up to 157.5 |
 | Brown Bandana (pet item) | pest tiers | +0.2 Bonus Pest Chance per tier, up to 45 *(ours)*. Zombuddy and Timestalk Clone do not count |
 | Pig Pet, Legendary at level 100 | Shiny Pig tiers | up to +75 Potato Fortune |
-| SkyBlock Guide | milestones 1, 10, 150, 200, 300 | Goals of its stages. The XP shown there fits the tiers and milestones themselves, so do not count it twice *(ours)* |
+| SkyBlock Guide | milestones 1, 10, 100, 150, 200, 300 | Goals of its stages, one each from Amateur to Master (Fandom, 2024). The XP shown there fits the tiers and milestones themselves, so do not count it twice *(ours)* |
 
 ## Kills for every tier
 
@@ -157,7 +160,7 @@ The order needs little gear at the start and more later. Kills are what you need
 | 4. Spider's Den | Flint Skeleton, Spider Jockey, Splitter, Voracious and Weaver Spider, 75 each | 10 | 50 | 375 | 10 |
 | 5. Spider's Den, on the side | Dasher Spider and Silverfish, 200 each | 7 | 14 | 400 | 11 |
 | 6. Spider's Den, small bosses | Broodmother 20, Arachne's Keeper 25 | 10 | 20 | 45 | 13 |
-| 7. Deep Caverns | Five ore mobs, 200 each; Sneaky Creeper 50 | 5 (end) | 30 | 1,050 | 16 |
+| 7. Deep Caverns (since 0.28 after Chapter III of the Golemforge) | Five ore mobs, 200 each; Sneaky Creeper 50 | 5 (end) | 30 | 1,050 | 16 |
 | 8. Private Island | Zombie, Skeleton, Spider, Creeper, Enderman, Witch, Slime, Bat, **50 each** | 5 (end) | 40 | 400 | 20 |
 | 9. Hub again, stronger | Old Wolf 30, Golden Ghoul 75 | 10 | 20 | 105 | 22 |
 | 10. The End | Enderman, Endermite, Seer, Obsidian Defender 20 each, Zealot 30 | 10 | 50 | 110 | 27 |
@@ -191,7 +194,7 @@ The fewest kills that can reach a milestone, if you always took the cheapest nex
 
 | Milestone | 20 | 50 | 100 | 150 | 200 | 250 | 300 | 350 | 400 | 450 | 513 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Kills | 200 | 500 | 1,413 | 2,714 | 4,817 | 7,317 | 12,487 | 21,742 | 43,027 | 91,807 | 567,877 |
+| Kills | 200 | 500 | 1,413 | 2,714 | 4,817 | 7,317 | 12,487 | 21,742 | 43,027 | 91,807 | 544,377 |
 
 Nobody plays exactly like that, because events and bosses take their time. But it shows the shape: **the Codex at Mythic (300) is a goal for everybody, the end is a goal for years.**
 
@@ -211,18 +214,18 @@ Nobody plays exactly like that, because events and bosses take their time. But i
 | --- | --- |
 | Slime, Private Island | Spawns only below Y 30, but also in light. A lit platform down there gives slimes and nothing else (MCW 883686) |
 | Crypt Ghoul | 15 spots in the Hub Crypts, up to two mobs each, every 14 seconds |
-| Flint Skeleton | It drops a bone. Do not pick it up: after five seconds a new one rises from it (MCW 891855) |
+| Flint Skeleton | It drops a bone. Do not walk over it: after five seconds a new one rises from it (MCW 891855) |
 | Silverfish | Each Splitter Spider leaves two. Killing 75 Splitters gives 150 of your 200 on the way |
 | Rain Slime | Only while it rains or storms in the Spider's Den, at the foot of the hill |
 | Broodmother | Top of the Spider Mound, 2.5 minutes after the last one died. 3,000 Health, and one hit takes 5% at most |
 | Arachne's Keeper | Back after one minute, at one of nine places in the Burrow. Set waypoints |
-| Arachne | Four Arachne's Callings for the weak form, one crystal for the strong one. Both bring broods. Hit one that others summon |
-| Sneaky Creeper | Invisible until you are close, in the Hidden Cavern. **Take off an Intimidation Ring or better**, or they never show themselves (MCW 896177) |
+| Arachne | Four Arachne's Callings for the weak form, one crystal for the strong one. Both bring broods. Magic and arrows do nothing to her or them, so use melee. Hit one that others summon |
+| Sneaky Creeper | Since 0.28 in secret caverns behind a cracked wall, one on each layer. Invisible until it attacks you. **Take off an Intimidation Ring or better**, or they never show themselves (MCW 896177) |
 | Endermite | Comes from Seers, and from End Stone broken with anything but a Stonk |
-| Zealot | 16 every 11 seconds. The Nest is empty while a dragon is out |
+| Zealot | 16 every 11 seconds. When a dragon dies they all vanish, and no wave comes until the Dragon Egg is back |
 | Glacite Walker | 16 every 11 seconds at the Great Ice Wall |
-| Golden and Diamond Goblin, Powder Ghast | Rare finds while mining: Luck of the Cave raises all three. Goblin Eggs also give the goblins. A Powder Ghast cannot be hit in melee and leaves after a minute |
-| Star Sentry | Stands around a Fallen Star in the Dwarven Mines |
+| Golden and Diamond Goblin, Powder Ghast | Rare finds while mining: Luck of the Cave raises all three. Goblin Eggs also give the goblins. Goblins run away, vanish after 30 seconds, and only the player who brought them can kill them. A Powder Ghast needs a bow and leaves a minute after the last hit |
+| Star Sentry | Stands around a Fallen Star in the Dwarven Mines. Every hit does 1 damage and it takes 10, so attack speed counts and not strength |
 | Key Guardian | 75 seconds to 2 minutes, only while a player moves inside the tower. In between, run to Bal through a tunnel of your own `[A 9:04]` |
 | Butterfly | Fairy Grotto. Kills were not counted until the fix of 2026-10-27 |
 | Littlefoot | 1 in 100 mobs in a Glacite Mineshaft, sure in the shaft with his den |
@@ -233,15 +236,18 @@ Nobody plays exactly like that, because events and bosses take their time. But i
 | Fishing | Fish with friends close together, so that everybody can hit every catch `[A 2:39]`. Do not kill rare ones in one hit. Use the bait of the event |
 | Lunar Moth | Only in traps with Moondew as bait |
 | Zombuddy, Timestalk Clone | From harvesting the Zombud and Timestalk mutations |
-| Tewtil | Cannot be hurt. Feed it three Trophy Frogs |
+| Tewtil | Cannot be hurt. Feed it three Trophy Frogs, but not Gold or Diamond ones: 150 frogs for the whole family *(ours)* |
 | Queen Ant | 1 in 40 per ant from an anthill. Only a Vacuum hurts her, and only after her ants are dead |
-| Shiny Pig | Only in the Year of the Pig |
+| Hidden Jerry | Comes while you gain Skill XP. The profile needs 4 hours of playtime. It runs, so shoot it with a bow |
+| Poochtergeist, Restless Spirit | Restless Cave in the Moonglade Marsh |
+| Shiny Pig | Only in the Year of the Pig, next from 2027-01-20: [events-calendar.md](events-calendar.md) |
 
 Our notes leave out a few tricks from the videos that rely on bugs. The caps are low enough today.
 
 ## Where every family ends
 
 Number of kills for the last tier. Families in italics are done after 50 kills or fewer.
+The data file is behind on five: Hub Guardian ends at 250 (not 500), Water Hydra at 50 (not 250), Soul of the Alpha and Poochtergeist at 400 (not 1,000), Honeyhog at 125 (not 100).
 
 | Place | Families | Tiers | Kills for all |
 | --- | --- | --- | --- |
@@ -299,7 +305,7 @@ families (-15) and gave the Hub Guardian five tiers fewer, which makes exactly t
 | 2026-11-17 | 0.27.3 | Strength and Magic Find now 3 per tier. The words for how rare a drop is are gone from the drop lists. Daedalus Blade cut to 0.1 and 0.2 Magic Find per tier |
 | 2026-12-08 | 0.28 | Restless Spirit and Poochtergeist in the Marsh. Pack Spirit, Howling Spirit and the new Wild Spirit are one family. New names: Hub Guardian (was Guardian Defender, now 250 kills instead of 500), Outpost Protector (was Deep Sea Protector), Water Hydra to the Mythic bracket |
 
-**Gone from the list** compared with the older Fandom table: Night Squid and Sea Guardian. Inkling and Manta Ray are new there. We found no patch line that says who replaced whom.
+**Gone from the list** since 0.25: Night Squid became Inkling, and Sea Guardian became Jumpin' Jack (MCW 882700, 883495).
 
 ## For the mod
 
@@ -307,15 +313,14 @@ families (-15) and gave the Hub Guardian five tiers fewer, which makes exactly t
 - **"Two more" hint:** when a player is about to leave an island and a family there is one to three kills from a tier. Quiet otherwise.
 - **Milestone planner:** "Milestone 50 is 83 tiers away: Garden 60, The End 23", from the menu readings. Say the reward (Codex) and not the percent.
 - **Unclaimed milestone rewards**, with a reminder to take the right pet out first.
-- **Sneaky Creeper check:** say so once when the player is in the Hidden Cavern with an Intimidation Ring or better.
+- **Sneaky Creeper check:** say so once when the player is in a Hidden Cavern with an Intimidation Ring or better.
 - **Boss hits on the Crimson Isle:** a short list of the five bosses, ticked off when the player has dealt damage to the living one.
 - **Quest steps** (progression, Lucas's design): talk to Bramass, first family finished, milestone 5 and Grandma Wolf, milestone 50 and the Codex.
 
 ## Open questions
 
-1. **Health per milestone.** MCW's Bestiary page, Fandom and a reward tooltip in the preview picture of video A (2023) say +1. MCW's Health page says +2. We use +1; the claim menu settles it.
-2. **Data against wiki.** For five families the two disagree, and we took the wiki each time: Hub Guardian (250 kills, not 500), Water Hydra (50, not 250), Soul of the Alpha and Poochtergeist (400, not 1,000), Honeyhog (Common bracket, not Uncommon). For the first four a dated line on the mob page or the 0.28 rarity change fits. Honeyhog rests on the table alone.
-3. **Is Bramass still needed?** The 0.19.2 notes say the menu has no requirement; both wikis ask you to talk to him first. It costs one walk.
-4. **Standing still:** how long until kills stop counting, minutes or an hour.
-5. **Which floors hold which Catacombs family** is not listed here; the wiki pages give levels, not a table by floor.
-6. **Kills per hour** are only known from videos made before the 2026 changes, so the route counts kills and not time.
+1. **Health per milestone.** MCW's Bestiary page, Fandom and a reward tooltip in the preview picture of video A (2023) say +1. MCW's Health page says +2, but its total is built on the old list. We use +1; the claim menu settles it.
+2. **Is Bramass still needed?** The 0.19.2 notes say the menu has no requirement; both wikis ask you to talk to him first. It costs one walk.
+3. **Standing still:** how long until kills stop counting, minutes or an hour.
+4. **Which floors hold which Catacombs family** is not listed here; the wiki pages give levels, not a table by floor.
+5. **Kills per hour** are only known from videos made before the 2026 changes, so the route counts kills and not time.
