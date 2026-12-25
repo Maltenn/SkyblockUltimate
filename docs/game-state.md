@@ -313,6 +313,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.combat.vampire_mania` | observed | `MANIA` · Skyblocker ManiaIndicator.java · matched · Retained and tested |
 | `mob.combat.vampire_steak` | observed | `Bloodfiend III 312/1,800❤ ҉`, `☠ Bloodfiend V 580/3,000❤ ҉` · SkyHanni VampireSlayerFeatures.kt (steak-health), Skyblocker StakeIndicator.java · matched · Retained and tested |
 | `mob.combat.atoned_boom` | observed | `Boom!` · SkyHanni DamageIndicatorManager.kt · matched · Retained and tested |
+| `mob.combat.packmaster_state` | observed | `Vulnerable (2s) 1 03:18`, `Vulnerable (5s) Protected (80%) 03:49`, `03:58` · SkyHanni WolfSlayerFeatures.kt (timer-stand) · matched · Icons around the stacks are allowed, not seen |
+| `mob.wolf_chief` | observed | `Warrior Wolf`, `Ranger Wolf`, `Howling Wolf`, `Explosive Wolf` · SkyHanni WolfSlayerFeatures.kt (minion-name) · matched · Domain catalogue. Skull and owner line, but not the boss |
 | `chat.combat.tarantula_hatchlings` | observed | `You need to kill the Broodfather's hatchlings before it can be damaged again!` · SkyHanni SlayerSpiderFeatures.kt · matched · Whole line |
 | `mob.combat.tarantula_sac_shoot` | observed | `SHOOT ME!`, `Shoot me!` · SkyHanni SpiderEggSacHighlighter.kt · matched · Whole tag, case-insensitive |
 | `mob.combat.tarantula_sac_timer` | observed | `5s 1/3`, `12s 3/4` · SkyHanni SpiderEggSacHighlighter.kt · matched · Whole tag, meaning of the a/b numbers unverified |
@@ -2446,7 +2448,7 @@ requires registration in the domain catalogue.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `name.combat.slayer_fight_timer` | unverified | Standalone countdown on your boss in minutes and seconds, such as `02:41`, `0:09` or `10:00`. · no reference · Record `slayer_fight` |
+| `name.combat.slayer_fight_timer` | observed | Countdown on your boss, such as `03:58`, also behind a wolf boss's state as in `Vulnerable (2s) 1 03:18` · SkyHanni WolfSlayerFeatures.kt · fixed · `0:09` and `10:00` not seen, record `slayer_fight` |
 
 ## Auction comparison (#413)
 

@@ -3697,6 +3697,32 @@
           "optional": true
         },
         {
+          "id": "packmaster",
+          "title": "Packmaster Soul",
+          "where": "Hub Ruins or Howling Cave, tier V Sven quest",
+          "todo": [
+            "Start a tier V Sven quest and /sbu record start",
+            "Watch which wolf the boss goes into, then kill it",
+            "Hit the boss while it is open, below 66% and 33% too",
+            "Smash its Bloodfrenzy with a wolf sword once"
+          ],
+          "judge": [
+            "Possessed sits on the right wolf, also below 66%",
+            "Boss health and Time left never jump to a wolf",
+            "Hit the boss counts the seconds of the tag",
+            "Bloodfrenzy matches the tag; note its icons"
+          ],
+          "features": [
+            "slayer-wolf"
+          ],
+          "enable": [
+            "combat.packmaster",
+            "combat.slayer",
+            "combat.boss_highlight"
+          ],
+          "optional": true
+        },
+        {
           "id": "tarantula",
           "title": "Tarantula hatchlings and Egg Sacs",
           "where": "Spider's Den, tier IV or V Spider quest",

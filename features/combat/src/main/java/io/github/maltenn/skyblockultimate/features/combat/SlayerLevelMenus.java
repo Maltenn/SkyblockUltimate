@@ -29,8 +29,8 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
     /** Source: SkyHanni SlayerType.kt, Skyblocker SlayerType.java; OBSERVED */
     static final TextPattern TITLE = TextPattern.of("menu.combat.slayer_boss",
             "Revenant Horror|Tarantula Broodfather|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord"
-                    + "|(?:Riftstalker )?Bloodfiend|Atoned Horror|Conjoined Brood",
-            "Revenant Horror", "Atoned Horror", "Conjoined Brood", "Bloodfiend");
+                    + "|(?:Riftstalker )?Bloodfiend|Atoned Horror|Conjoined Brood|Packmaster Soul",
+            "Revenant Horror", "Atoned Horror", "Conjoined Brood", "Packmaster Soul", "Bloodfiend");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern PROGRESS = TextPattern.anchored("menu.combat.slayer_level_progress", " Slayer XP to LVL ",
             SlayerLevel.WORD + " Slayer XP to LVL (?<next>\\d): (?<xp>" + SlayerLevel.NUMBER

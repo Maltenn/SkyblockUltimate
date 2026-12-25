@@ -209,6 +209,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
 | [Healing Melon](combat-fishing.md#healing-melon-combatmelon) | Low hearts, best heal and total melons | `combat.melon` with `enabled`, `hearts`, `where`, `title`, `sound`, `without_melon`, `repeat_seconds` |
 | [Atoned Horror explosion](combat-fishing.md#atoned-horror-explosion-combatrevenant) | Charge countdown, blast ring and back-off warning | `combat.revenant` with `enabled`, `title`, `sound`, `back_off`, `label`, `ring`, `radius`, `boom_tenths`, `learn`, `color_danger`, `color_safe` |
+| [Packmaster Soul](combat-fishing.md#packmaster-soul-combatpackmaster) | The possessed wolf, when to hit and Bloodfrenzy | `combat.packmaster` with `enabled`, `mark`, `color`, `vulnerable_alert`, `frenzy_alert` |
 | [Tarantula](combat-fishing.md#tarantula-broodfather-combattarantula) | Invulnerable phase, your Egg Sacs and the tier V phase | `combat.tarantula` with `enabled`, `title`, `sound`, `outline`, `egg_sacs`, `sac_alert`, `sac_range` |
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
@@ -2055,6 +2056,7 @@ with commas. Leave both lists empty to allow guesses.
 | `effect` | First appearance in a group, with nearest `kind` (`spring`, `ichor` or `effect`), total `count` and `guessed` |
 
 Under `slayer.revenant_`, read `state`, `booms`, `boom_seconds`, `boom_length`, `boom_learned`, `boom_distance`, `boom_inside`, `boom_last` and `boom_gap`. Triggers are `boom` (`seconds`, `distance`, `inside`, `index`) and `boom_end` (`lasted`, `measured`, `inside`).
+Under `slayer.packmaster_`, read `phase` (1 to 3), `state` (`seen`, `possessing` or `vulnerable`), `wolf`, `vulnerable_seconds`, `protected` (percent) and `bloodfrenzy`. Triggers are `possessed` (`wolf`), `vulnerable` (`seconds`, `protected`) and `bloodfrenzy` (`stacks`, at your warning limit and back at 0).
 Under `slayer.tarantula_`, read `tier`, `phase`, `invulnerable`, `invulnerable_seconds`, `last_invulnerable`, `egg_sacs` and `egg_sac_seconds`. Triggers are `invulnerable` (`tier`), `vulnerable` (`lasted`, `reason`), `egg_sac` (`count`, `total`, `seconds`) and `conjoined` (`tier`).
 
 ### Healing Melon rules

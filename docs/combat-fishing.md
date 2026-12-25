@@ -2551,6 +2551,39 @@ reads early enough to warn.
 **Not done yet.** Advance predictions, TNT circles (no TNT entity read), a TNT-safe spot,
 tier III/IV Enrage, other players’ bosses and party messages.
 
+#### Packmaster Soul (`combat.packmaster`)
+
+Patch 0.28 gave the wolf line a tier V, the Packmaster Soul: 60M health and four Alpha Chiefs (Warrior, Ranger,
+Howling and Explosive Wolf). It sits in one of them, without a body of its own. Killing that wolf leaves the boss open to
+damage, killing another one hurts you and shields the boss. On your own quest the Slayer card says what to do now:
+
+- **Kill** names the possessed wolf, which also gets an outline and a "Possessed" label. Never through walls, and no name
+  until the mod is fairly sure.
+- **Hit the boss** counts the seconds in which it takes damage, with the protection it has left.
+- **Phase** 1 to 3: it possesses wolves, turns invisible in between from 66%, attacks itself from 33%.
+- **Bloodfrenzy** counts its stacks, also on tiers I to IV if the tag shows them. With an Edible Mace, Shaman Sword or Pooch
+  Sword in hand the row adds "right-click", which takes half of them away.
+
+**How it knows.** The boss's name tag floats on while its body is gone. The wolf closest under it (1.5 blocks sideways), soul
+particles at a wolf and attacks only a possessed wolf makes (Evoker fangs, three quick spits, a teleport) add up. An
+explosion at an Explosive Wolf that has not teleported rules that one out. Old evidence fades within a second, and a wolf that
+the boss only passes does not take over the mark.
+
+**Settings** under `combat.packmaster`: `mark` on, `color` FF55FFFF. Both warnings start off: `vulnerable_alert` (title
+and ping) and `frenzy_alert` (stacks from 1 to 20, one small line and a ping, 0 is off).
+
+**Everything else for slayers knows tier V too:** 1,500 Slayer XP, 100,000 coins, the fight record, minibosses Follower Soul
+and Primal Soul, and the time left when the tag also carries the boss's state. The chiefs wear the boss's skull and your name;
+they no longer count as your boss, so its health and outline stay right.
+
+**Values and triggers** use `slayer.packmaster_`. See [customization](customization.md).
+
+**Not verified yet.** Names, tag and sound ids come from SkyHanni (WolfSlayerFeatures.kt), the rest from the boss's own item
+text in NotEnoughUpdates-REPO. Record one tier V fight: the whole state tag with its glyphs, whether the tag stays over the
+wolf in phase 2, and whether tiers I to IV show the stacks.
+
+**Not done yet.** Muting the Wolf Repellent, a line to the boss, and telling a possessed Warrior Wolf by its speed.
+
 #### Tarantula Broodfather (`combat.tarantula`)
 
 In Spider’s Den or the Crimson Isle, the Slayer card adds rows only during your own
@@ -7489,7 +7522,6 @@ list or HUD card, world border labels and sharing.
   each miniboss and which rider or mount box belongs to Primordial Jockey. Check the exact
   `SLAYER MINI-BOSS <name> has spawned!` wording, whether only the spawner gets it and the
   delay between chat and the name tag.
-- Fairy soul waypoints need the fairy soul locations as a data set in SkyblockUltimate-Data.
 - **Unverified (#329)**. Record higher-tier fights with `/sbu record`. Check the carried block,
   flying helmet and real placed `minecraft:beacon` versus a display entity, explosion timing,
   local `BlockBroken` on a clear, landings beyond 12 blocks from the boss, decorative beacons,
