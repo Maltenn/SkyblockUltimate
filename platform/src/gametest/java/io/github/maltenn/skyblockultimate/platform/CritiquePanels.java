@@ -44,11 +44,11 @@ import net.minecraft.world.item.ItemStack;
 /**
  * What our features draw beside and on SkyBlock's own menus: panels, marks, labels, guides and tooltip
  * parts, one picture for each menu ({@code -PsbuCritique}). The menus stand in {@code critique/menus.txt};
- * the ones marked {@code rec} there come from the live recordings of {@code testkit}. A line in the log says
+ * the ones marked {@code rec} there come from the live recording of {@code testkit}. A line in the log says
  * what each picture shows, with NOTHING where no feature drew anything.
  */
 final class CritiquePanels {
-    private static final String RECORDINGS = "/critique/recordings/";
+    private static final String RECORDING = "/critique/menus.jsonl.gz";
     private static final Pattern BUY = Pattern.compile("Buy price: ([0-9,.]+) coins");
     private static final Pattern SELL = Pattern.compile("Sell price: ([0-9,.]+) coins");
     private static final Pattern PET_LEVEL = Pattern.compile(".*\\[Lvl ([0-9]+)] (.+?)(?: \u2726)?");
@@ -323,7 +323,7 @@ final class CritiquePanels {
         if (sheets != null) return;
         recorded = new HashMap<>();
         recordedSlots = new HashMap<>();
-        for (String file : List.of("2026-12-14-guide-1.jsonl", "2026-12-14-guide-2.jsonl", "2026-12-14-menus.jsonl.gz")) record(file);
+        record();
         List<Sheet> read = new ArrayList<>();
         try (var in = new BufferedReader(new InputStreamReader(
                 CritiquePanels.class.getResourceAsStream("/critique/menus.txt"), StandardCharsets.UTF_8))) {
@@ -435,11 +435,10 @@ final class CritiquePanels {
 
     // ---- the recordings ----
 
-    private static void record(String file) {
+    private static void record() {
         var titles = new HashMap<Integer, String>();
-        try (var raw = CritiquePanels.class.getResourceAsStream(RECORDINGS + file);
-                var in = new BufferedReader(new InputStreamReader(file.endsWith(".gz") ? new GZIPInputStream(raw) : raw,
-                        StandardCharsets.UTF_8))) {
+        try (var in = new BufferedReader(new InputStreamReader(new GZIPInputStream(
+                CritiquePanels.class.getResourceAsStream(RECORDING)), StandardCharsets.UTF_8))) {
             for (String line = in.readLine(); line != null; line = in.readLine()) {
                 if (!line.contains("\"menu_")) continue;
                 switch (FactCodec.decode(line).fact()) {

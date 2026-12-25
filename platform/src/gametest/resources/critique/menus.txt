@@ -112,7 +112,68 @@
 31 barrier: §cClose
 32 hopper: §aClaim All Coins
 
-== auctions | Auctions Browser | rec hover=12
+== auctions | Auctions Browser | hover=12
+0 golden_sword: §aWeapons
+| §eClick to view items!
+9 diamond_chestplate: §aArmor
+| §eClick to view items!
+18 emerald *: §aAccessories
+| §aCurrently browsing!
+27 player_head: §aConsumables
+| §eClick to view items!
+11 player_head #WOLF_RING: §9Wolf Ring
+| §8§m-----------------
+| §7Seller: §a[VIP] Tern_
+| §7Buy it now: §6590,000 coins
+|
+| §7Ends in: §e5h
+12 iron_sword #HYPERION *: §dHeroic Hyperion
+| §8§m-----------------
+| §7Seller: §b[MVP] Quillfin
+| §7Buy it now: §6985,000,000 coins
+|
+| §7Ends in: §e1d
+13 player_head #PRECURSOR_EYE: §6Precursor Eye
+| §8§m-----------------
+| §7Seller: §7Corvid
+| §7Buy it now: §636,500,000 coins
+|
+| §7Ends in: §e9h 12m
+14 bow #RUNAANS_BOW: §6Runaan's Bow
+| §8§m-----------------
+| §7Seller: §b[MVP§c+§b] Moss_Lantern
+| §7Buy it now: §64,900,000 coins
+|
+| §7Ends in: §e41m
+15 diamond_sword #LIVID_DAGGER: §5Livid Dagger
+| §8§m-----------------
+| §7Seller: §7Corvid
+| §7Top bid: §67,100,000 coins
+| §7Bids: §a14 bids
+|
+| §7Ends in: §e6m 12s
+47 anvil: §aReset Settings
+| §eClick to reset!
+48 oak_sign: §aSearch
+| §7Find items by name, type, lore or
+| §7enchants.
+49 arrow: §aGo Back
+50 hopper: §aSort
+| §7Highest Bid
+| §7Lowest Price
+| §b▶ Ending soon
+| §7Random
+51 ender_eye: §aItem Tier
+| §f▶ No filter
+| §7Common
+| §7Uncommon
+| §8And 7 more options
+52 gold_ingot: §aBIN Filter
+| §7Show All
+| §b▶ BIN Only
+| §7Auctions Only
+53 arrow: §aNext Page
+| §7(1/743)
 == auction-bin | BIN Auction View | hover=13
 13 iron_sword #HYPERION *: §dHeroic Hyperion
 | §7Damage: §c+260
@@ -326,7 +387,24 @@
 49 barrier: §cClose
 == stats | Stats & Equipment | rec hover=14
 == loadouts | (1/3) Loadouts | rec hover=14
-== equipment-sets | (1/2) Equipment Sets | rec hover=10
+== equipment-sets | (1/2) Equipment Sets | hover=10
+10 paper #MOLTEN_NECKLACE: §5Strengthened Molten Necklace
+| §5§lEPIC NECKLACE
+19 paper #MOLTEN_CLOAK: §5Strengthened Molten Cloak
+| §5§lEPIC CLOAK
+28 paper #MOLTEN_BELT: §5Strengthened Molten Belt
+| §5§lEPIC BELT
+37 paper #MOLTEN_BRACELET: §5Strengthened Molten Bracelet
+| §5§lEPIC BRACELET
+12 paper #LOTUS_NECKLACE: §9Blooming Lotus Necklace
+| §9§lRARE NECKLACE
+21 paper #LOTUS_CLOAK: §9Blooming Lotus Cloak
+| §9§lRARE CLOAK
+30 paper #LOTUS_BELT: §9Blooming Lotus Belt
+| §9§lRARE BELT
+39 paper #LOTUS_BRACELET: §9Blooming Lotus Bracelet
+| §9§lRARE BRACELET
+49 barrier: §cClose
 == tuning-template | Stat Tuning Template | rec once
 == storage | Storage | rec hover=9
 == ender-chest | Ender Chest (1/5) | rec
@@ -605,7 +683,33 @@ own 11 bow #MACHINE_GUN_BOW {"baseStatBoostPercentage":22}: §5Machine Gun Short
 53 arrow: §aNext Page
 == rabbit-fish | Chocolate Lunch Egg | once
 22 player_head: §6Rabbit the Fish
-== museum | Your Museum | rec hover=20
+== museum | Your Museum | hover=20
+4 gold_block: §6Your Museum
+| §7Donate items to your Museum!
+19 diamond_sword: §aWeapons
+| §7Items Donated: §b31.2%
+| §b48§3/§b154
+|
+| §eClick to view!
+21 diamond_chestplate: §aArmor Sets
+| §7Items Donated: §b44.9%
+| §b71§3/§b158
+|
+| §eClick to view!
+23 emerald: §aRarities
+| §7Items Donated: §b52.4%
+| §b152§3/§b290
+|
+| §eClick to view!
+25 cake: §aSpecial Items
+| §7Special Items Donated: §b14
+|
+| §eClick to view!
+40 gold_ingot: §6Museum Rewards
+| §7Milestone: §e11§6/§e30
+|
+| §eClick to view!
+49 barrier: §cClose
 == museum-weapons | Museum ➜ Weapons |
 10 iron_sword #ASPECT_OF_THE_END: §aAspect of the End
 | §7Donated: §aYes
@@ -659,8 +763,48 @@ own 11 bow #MACHINE_GUN_BOW {"baseStatBoostPercentage":22}: §5Machine Gun Short
 | §7Your current bid: §62,500,500 Coins
 | §7Your current position: §e#2,004
 49 barrier: §cClose
-== harp | Harp - Hymn to the Joy | rec
-== bits-shop | Community Shop | rec
+== harp | Harp - Hymn to the Joy | rows=6
+0-8,9-17,18-26,27-35 gray_stained_glass_pane: §f
+1 pink_wool: §dNote
+11 yellow_wool: §eNote
+21 lime_wool: §aNote
+29 yellow_wool: §eNote
+37 pink_terracotta: §dD
+38 yellow_terracotta: §eE
+39 lime_terracotta: §aF
+40 green_terracotta: §2G
+41 purple_terracotta: §5A
+42 blue_terracotta: §9B
+43 light_blue_terracotta: §bC
+38 quartz_block: §eE
+== bits-shop | Community Shop | hover=11
+4 emerald: §aSkyBlock Gems
+11 diamond #BITS_TALISMAN: §bBits Talisman
+| §7Cost
+| §b15,000 Bits
+|
+| §eClick to trade!
+12 cookie #GOD_POTION_2: §cGod Potion
+| §7Cost
+| §b1,500 Bits
+|
+| §eClick to trade!
+13 paper #KISMET_FEATHER: §9Kismet Feather
+| §7Cost
+| §b1,350 Bits
+|
+| §eClick to trade!
+14 paper #HOT_POTATO_BOOK: §5Hot Potato Book
+| §7Cost
+| §b80 Bits
+|
+| §eClick to trade!
+31 golden_helmet: §aCommunity Shop
+| §7Fame Rank: §eCouncilor
+33 diamond: §bBits
+| §7Bits Purse: §b28,314
+| §7Bits Available: §b12,000
+49 barrier: §cClose
 == cookie | Booster Cookie | rec hover=15
 == quicknav | SkyBlock Menu | rec hover=20
 == calendar | Calendar and Events | rec hover=11
@@ -740,7 +884,36 @@ chat: Autopet equipped your [Lvl 100] Griffin! VIEW RULE
 15 clock: §9Ultrasequencer
 49 barrier: §cClose
 
-== croesus | Croesus | rec island=dungeon_hub hover=10
+== croesus | Croesus | island=dungeon_hub hover=10
+10 player_head: §cThe Catacombs
+| §7Floor: §aFloor VII
+|
+| §cNo chests opened yet!
+|
+| §eClick to view chests!
+11 player_head: §cThe Catacombs
+| §7Floor: §aFloor VI
+|
+| §7Opened Chest: §fWood
+| §9Dungeon Chest Key
+|
+| §eClick to view chests!
+12 player_head: §cMaster Mode The Catacombs
+| §7Floor: §aFloor V
+|
+| §7Opened Chest: §6Gold
+| §cNo more chests to open!
+13 player_head: §cThe Catacombs
+| §7Floor: §aFloor VII
+|
+| §cNo more chests to open!
+14 player_head: §6Kuudra's Hollow
+| §7Tier: §6Infernal Tier
+|
+| §cNo chests opened yet!
+|
+| §eClick to view chests!
+49 barrier: §cClose
 == croesus-run | Master Catacombs - Floor V | island=dungeon_hub hover=14
 10 player_head: §fWood
 | §7Contents
@@ -825,8 +998,62 @@ chat: Autopet equipped your [Lvl 100] Griffin! VIEW RULE
 |
 | §cNOT SELECTED
 49 barrier: §cClose
-== party-finder | Party Finder | rec island=dungeon_hub hover=10
-== dungeon-gate | Catacombs Gate | rec island=dungeon_hub once
+== party-finder | Party Finder | island=dungeon_hub hover=10
+10 player_head: §6Moss_Lantern's Party
+| §7Dungeon: §bMaster Mode The Catacombs
+| §7Floor: §bFloor VII
+|
+| §7§7Note: §ffast clears, know your spot
+|
+| §7Class Level Required: §b30
+| §7Dungeon Level Required: §b36
+|
+| §fMembers:
+|  §bMoss_Lantern§f: §eMage §b(§e42§b)
+|  §bQuillfin§f: §eArcher §b(§e39§b)
+|  §bTern_§f: §eTank §b(§e35§b)
+|  §8Empty
+|  §8Empty
+|
+| §eClick to join!
+11 player_head: §6Corvid's Party
+| §7Dungeon: §bThe Catacombs
+| §7Floor: §bFloor VII
+|
+| §7Dungeon Level Required: §b24
+|
+| §fMembers:
+|  §bCorvid§f: §eHealer §b(§e31§b)
+|  §8Empty
+|  §8Empty
+|  §8Empty
+|  §8Empty
+|
+| §cRequires Catacombs Level 24!
+12 player_head: §6Saltmarsh's Party
+| §7Dungeon: §bThe Catacombs
+| §7Floor: §bFloor VI
+|
+| §fMembers:
+|  §bSaltmarsh§f: §eBerserk §b(§e28§b)
+|  §bPebblewick§f: §eBerserk §b(§e27§b)
+|  §bHollyhock§f: §eMage §b(§e25§b)
+|  §bThistle§f: §eTank §b(§e26§b)
+|  §8Empty
+|
+| §eClick to join!
+45 redstone_block: §cStart a Queue
+46 emerald_block: §aRefresh
+49 barrier: §cClose
+50 nether_star: §aSearch Settings
+== dungeon-gate | Catacombs Gate | island=dungeon_hub once
+13 player_head: §aFloor VII
+| §7Boss: §cNecron
+|
+| §eClick to enter!
+45 player_head: §aSelect a class
+| §7Currently Selected: §bMage
+49 barrier: §cClose
 == leap | Spirit Leap | island=dungeon on=dungeons.leap.numbers rows=4
 tab: [212] Moss_Lantern (Mage XLII)
 tab: [188] Quillfin (Archer XXXIX)
@@ -892,9 +1119,79 @@ tab: [201] Corvid (Healer XXXI)
 19 slime_ball: §fSlimeball
 20-25 carrot: §fCarrot
 
-== slayer | Slayer | rec
-== slayer-boss | Revenant Horror | rec hover=12
-== slayer-meter | Revenant Horror RNG Meter | rec hover=11
+== slayer | Slayer |
+10 rotten_flesh: §c☠ §2Revenant Horror
+| §7Abhorrent Zombie stuck
+| §7between life and death.
+|
+| §7Zombie Slayer: §eLVL 7
+|
+| §eClick to view boss!
+11 cobweb: §c☠ §4Tarantula Broodfather
+| §7Spider Slayer: §eLVL 6
+|
+| §eClick to view boss!
+12 mutton: §c☠ §fSven Packmaster
+| §7Wolf Slayer: §eLVL 3
+|
+| §eClick to view boss!
+13 ender_pearl: §c☠ §5Voidgloom Seraph
+| §7Enderman Slayer: §eLVL 5
+|
+| §eClick to view boss!
+14 blaze_powder: §c☠ §6Inferno Demonlord
+| §7Blaze Slayer: §eLVL 2
+|
+| §eClick to view boss!
+15 redstone: §c☠ §4Riftstalker Bloodfiend
+| §c✖ Doesn't exist here!
+31 barrier: §cClose
+== slayer-boss | Revenant Horror | hover=14
+11 rotten_flesh: §cRevenant Horror III
+| §7Reward: §d100 Zombie Slayer XP
+|   §8+ Boss drops
+|
+| §7Cost to start: §610,000 coins
+|
+| §eClick to slay!
+12 rotten_flesh x4: §cRevenant Horror IV
+| §7Reward: §d500 Zombie Slayer XP
+|   §8+ Boss drops
+|
+| §7Cost to start: §650,000 coins
+|
+| §eClick to slay!
+14 rotten_flesh x5: §cRevenant Horror V
+| §7Reward: §d1,500 Zombie Slayer XP
+|   §8+ Boss drops
+|
+| §7Cost to start: §6100,000 coins
+|
+| §eClick to slay!
+28 gold_block: §dBoss Leveling Rewards
+| §7Zombie Slayer XP to LVL 8: §d276,544§5/§d400,000
+|
+| §eClick to view rewards!
+34 gold_nugget: §aRNG Meter
+| §eClick to view!
+49 barrier: §cClose
+== slayer-meter | Revenant Horror RNG Meter | hover=11
+10 enchanted_book: §9Smite VII
+| §7Odds: §9Rare §7(§a0.8%§7)
+| §7Slayer XP: §d8,500§5/§d114,000
+|
+| §eClick to select!
+11 diamond #SCYTHE_BLADE: §6Scythe Blade
+| §7Odds: §5Extraordinary §7(§a0.04%§7)
+| §7Slayer XP: §d218,500§5/§d1.2M
+|
+| §a§lSELECTED
+12 player_head #WARDEN_HEART: §6Warden Heart
+| §7Odds: §cRNGesus Incarnate §7(§a0.01%§7)
+| §7Slayer XP: §d218,500§5/§d4.6M
+|
+| §eClick to select!
+49 barrier: §cClose
 == slayer-rewards | Wolf Slayer LVL Rewards |
 10 lime_stained_glass_pane: §aWolf Slayer LVL I
 | §aClaimed
@@ -1008,7 +1305,30 @@ tab: [201] Corvid (Healer XXXI)
 | §7Status: §c§lCHARGING
 | §7On cooldown: §e41 minutes
 49 barrier: §cClose
-== hubs | SkyBlock Hub Selector | rec
+== hubs | SkyBlock Hub Selector |
+10 green_terracotta: §aSkyBlock Hub #1
+| §7Players: 12/80
+| §8Server: mini12A
+|
+| §eClick to connect!
+11 green_terracotta: §aSkyBlock Hub #2
+| §7Players: 17/80
+| §8Server: mini70C
+|
+| §cAlready connected!
+12 yellow_terracotta: §eSkyBlock Hub #3
+| §7Players: 54/80
+|
+| §eClick to connect!
+13 red_terracotta: §cSkyBlock Hub #4
+| §7Players: 80/80
+|
+| §cThis server is full!
+14 green_terracotta: §aSkyBlock Hub #5
+| §7Players: 3/80
+|
+| §eClick to connect!
+49 barrier: §cClose
 == raffle | Raffle Tasks |
 10-14 book: §aRaffle Task
 | §7Complete any slayer quest.
@@ -1147,14 +1467,97 @@ own 9 paper x37 #AGATHA_COUPON: §9Agatha Coupon
 33 lime_terracotta: §aFusion
 | §eClick to fuse!
 49 barrier: §cClose
-== hotf | Heart of the Forest | rec island=foraging_2 hover=4
+== hotf | Heart of the Forest | island=foraging_2 hover=22
+4 player_head: §5Heart of the Forest
+| §7Tokens of the Forest: §53
+|
+| §7Tier §a4§8/7
+|
+| §7Forest Whispers: §325,271
+13 emerald: §aSweep
+| §7Level 22§8/50
+|
+| §7Grants §a+22 §2∮ Sweep§7.
+|
+| §7Cost
+| §32,412 Forest Whispers
+|
+| §eLeft-click to upgrade!
+| §a§lENABLED
+22 emerald: §aStrength Boost
+| §7Level 12§8/50
+|
+| §7Cost
+| §31,204 Forest Whispers
+|
+| §eLeft-click to upgrade!
+| §a§lENABLED
+24 diamond: §aAxe Toss
+| §7Pickaxe Ability
+|
+| §a§lSELECTED!
+31 coal: §cDamage Boost
+| §7Cost
+| §52 Tokens of the Forest
+|
+| §c§lLOCKED
+49 barrier: §cClose
 
 == desk | Desk | rec island=garden
 == plots | Configure Plots | rec island=garden hover=13
 == crop-milestones | Crop Milestones | rec island=garden hover=12
 == garden-levels | Garden Levels | rec island=garden
-== composter | Composter | rec island=garden hover=13
-== composter-upgrades | Composter Upgrades | rec island=garden hover=20
+== composter | Composter | island=garden hover=13
+0-8 lime_stained_glass_pane: §aOrganic Matter
+9-12,14-17 black_stained_glass_pane: §f
+13 bone_meal x12 #COMPOST: §aCollect Compost
+| §7Compost Available: §a12
+|
+| §7Next Compost: §b4m 12s
+|
+| §eClick to collect!
+22 player_head: §aComposter Upgrades
+| §eClick to view upgrades!
+46 wheat_seeds: §aOrganic Matter
+| §214,220.4§8/§240,000
+50 player_head: §2Fuel
+| §231,480.5§8/§2100,000
+49 barrier: §cClose
+== composter-upgrades | Composter Upgrades | island=garden hover=20
+20 redstone: §aComposter Speed V
+| §7Increases the speed of the Composter
+| §7by §a100%§7.
+|
+| §7Upgrade Cost:
+| §c100 Brass
+| §9Enchanted Hay Bale §8x64
+|
+| §eClick to upgrade!
+21 diamond: §aMulti Drop III
+| §7Upgrade Cost:
+| §c100 Brass
+| §9Enchanted Sugar Cane §8x32
+|
+| §eClick to upgrade!
+22 coal: §aFuel Cap II
+| §7Upgrade Cost:
+| §c100 Brass
+| §9Enchanted Baked Potato §8x64
+|
+| §cYou don't have enough Brass!
+23 wheat_seeds: §aOrganic Matter Cap II
+| §7Upgrade Cost:
+| §c100 Brass
+| §aEnchanted Seeds §8x320
+|
+| §eClick to upgrade!
+24 gold_ingot: §aCost Reduction I
+| §7Upgrade Cost:
+| §c100 Brass
+| §aEnchanted Melon §8x256
+|
+| §eClick to upgrade!
+49 barrier: §cClose
 == skymart | SkyMart | rec island=garden hover=11
 == anita | Anita | rec island=garden hover=11
 == brass-shop | SkyMart Pests | island=garden hover=12
