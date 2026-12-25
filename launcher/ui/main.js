@@ -137,6 +137,7 @@ function icons() {
     el.style.setProperty("--ic", `url(${c.toDataURL()})`);
     el.style.setProperty("--w", `${c.width}rem`);
     el.style.setProperty("--h", `${c.height}rem`);
+    el.setAttribute("aria-hidden", "true");
   }
 }
 
@@ -192,40 +193,125 @@ const duration = (ms) => {
 };
 let startedAt = 0;
 
-/* ---- state ---- */
-/** A failed download comes as "https://host/a/long/path: reason"; this says it in words. */
-function plain(error) {
-  const said = String(error);
-  const [, host, why] = /^(?:download of \S+ failed: )?https?:\/\/([^/:\s]+)\S*: (.*)$/s.exec(said) || [];
-  if (!host || /checksum|JSON|at line \d/.test(why)) return said;
-  return /^HTTP \d+$/.test(why) ? `${host} has a problem (${why}). Try again later.` : `Can't reach ${host}. Check your connection.`;
+/* ---- what the player reads: one plain sentence, the raw error under Details ---- */
+/** Common failures in words, each with what the button next to it does. The first match wins. */
+const FAILURES = [
+  [/still running/i, "The game is still running. Close it first."],
+  [/sign-in has expired|Sign in first|Invalid session/i, "Sign in again to play.", "signin"],
+  [/Sign-in was cancelled/i, "Sign-in was cancelled.", "signin"],
+  [/Sign-in timed out/i, "Sign-in took too long. Try again.", "signin"],
+  [/Still working on the files/i, "Still working. Wait a moment."],
+  [/disk is full|no space left|StorageFull|QuotaExceeded|os error (28|39|112)\b/i, "Your disk is full. Free some space, then try again.", "retry"],
+  [/arrived damaged|checksum|hash mismatch|sha-?1 /i, "A download arrived damaged. Try again.", "retry"],
+  [/isn't signed by us|signature/i, "The mod list failed its safety check. Try again later.", "retry"],
+  [/Java didn't start|java(\.exe)?: (No such file|not found)|os error 193\b/i, "Java didn't start. Repair the files, then play.", "repair"],
+  [/Java arguments/i, "A Java argument is wrong. Check Settings.", "settings"],
+  [/in use or protected|permission denied|access is denied|os error (5|13|32)\b/i, "A file is locked. Close the game or other launchers, then try again.", "retry"],
+  [/timed? ?out|timeout/i, "The connection timed out. Try again.", "retry"],
+  [/busy or down|\((408|429|5\d\d)\)|HTTP 5\d\d/i, "The server is busy. Try again in a few minutes.", "retry"],
+  [/doesn't have this file|\((404|410)\)/i, "A file is missing on the server. Try again later.", "retry"],
+  [/Can't reach|internet|dns|resolve|lookup|No such host|connection (refused|reset|closed)|network|os error 1100[14]\b/i, "No internet. Check your connection.", "retry"],
+  [/Nothing (published|to install) yet/i, "Nothing to install yet. The first release is on its way."],
+  [/too old for the current mods/i, "This launcher is too old. Get the newest one."],
+];
+/** {text, act}: the sentence for the player and the action that fits, from a raw error. */
+function friendly(error) {
+  const said = String(error ?? "");
+  for (const [re, text, act] of FAILURES) if (re.test(said)) return { text, act: act || null };
+  // Already one plain sentence (the core crate writes most so): keep it. Else say less, Details has it.
+  const short = said.length <= 90 && !/[\\/]{2}|[A-Z]:\\|\n|\{|os error/.test(said);
+  return { text: short ? said : "Something went wrong.", act: "retry" };
 }
-function show(text, tone = "") {
+const ACTS = { retry: "Try again", repair: "Repair", settings: "Settings", signin: "Sign in", log: "Game log" };
+let retry = null; // what "Try again" does: the last thing that failed
+/** A message under the panel. `opts.act`/`opts.raw` add the action and the Details toggle. */
+function show(text, tone = "", opts = {}) {
   const el = $("result");
-  el.textContent = tone === "bad" ? plain(text) : text;
-  el.title = el.textContent === text ? "" : text;
-  el.hidden = !text;
+  el.textContent = text;
   el.className = tone;
+  const act = opts.act && ACTS[opts.act] ? opts.act : null;
+  $("note-act").hidden = !act;
+  if (act) { $("note-act").textContent = ACTS[act]; $("note-act").dataset.act = act; }
+  const raw = opts.raw && opts.raw !== text ? opts.raw : "";
+  $("note-more").hidden = !raw;
+  $("details").textContent = raw;
+  $("note-do").hidden = !act && !raw;
+}
+/** An error in the panel, in words, with a way on. `again` is what Try again repeats. */
+function oops(error, again = null) {
+  const said = String(error);
+  const { text, act } = friendly(said);
+  retry = again;
+  show(text, "bad", { act: act === "retry" && !again ? null : act, raw: said });
 }
 /** An error where the player looks: in Settings while it is open, else in the panel. */
 function fail(error) {
-  if (!$("settings-dialog").open) return show(String(error), "bad");
-  $("repair-result").textContent = plain(error);
+  if (!$("settings-dialog").open) return oops(error);
+  $("repair-result").textContent = friendly(error).text;
   $("repair-result").title = String(error);
   $("repair-result").classList.add("bad");
 }
+$("note-more").addEventListener("click", () => { $("details-copy").textContent = "Copy"; openDialog($("details-dialog")); });
+$("details-copy").addEventListener("click", () => {
+  navigator.clipboard.writeText($("details").textContent).then(() => { $("details-copy").textContent = "Copied"; }, () => {});
+});
+$("note-act").addEventListener("click", () => {
+  const act = $("note-act").dataset.act;
+  if (act === "retry" && retry) retry();
+  else if (act === "repair") { openDialog($("settings-dialog"), $("play")); $("repair").click(); }
+  else if (act === "settings") $("settings").click();
+  else if (act === "signin") { show(""); if (state && !state.account) signIn(); }
+  else if (act === "log") invoke("open_log").catch(oops);
+});
+
 function progress(done, total) {
   const bar = $("progress");
   if (!bar.children.length) for (let i = 0; i < 10; i++) bar.append(document.createElement("i"));
   const f = total ? (10 * done) / total : 0.5;
   [...bar.children].forEach((b, i) => { b.className = i < Math.floor(f) ? "on" : i < f || (i === Math.floor(f) && !total) ? "part" : ""; });
+  if (total) bar.setAttribute("aria-valuenow", String(Math.round((100 * done) / total)));
+  else bar.removeAttribute("aria-valuenow");
+}
+
+/* ---- download speed and time left, from the bytes the launcher received and the step's done/total ---- */
+let samples = [], sampleStep = "", rateShown = 0;
+function resetRate() { samples = []; sampleStep = ""; $("rate").hidden = true; $("rate").textContent = ""; }
+const mbps = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB/s` : `${Math.max(1, Math.round(b / 1e3))} KB/s`);
+const left = (s) => (s < 60 ? `${Math.max(5, Math.ceil(s / 5) * 5)} s left` : `${Math.ceil(s / 60)} min left`);
+function rate({ step, done, total, bytes }) {
+  const now = performance.now();
+  if (step !== sampleStep) { samples = []; sampleStep = step; }
+  samples.push({ now, bytes: Number(bytes) || 0, frac: total ? done / total : 0 });
+  while (samples.length > 2 && now - samples[0].now > 5000) samples.shift();
+  if (now - rateShown < 500) return;
+  rateShown = now;
+  const first = samples[0], dt = (now - first.now) / 1000;
+  if (dt < 1.5 || !/^Downloading/.test(step)) return void ($("rate").hidden = true);
+  const speed = (samples.at(-1).bytes - first.bytes) / dt;
+  const pace = (samples.at(-1).frac - first.frac) / dt;
+  const parts = [];
+  if (speed > 0) parts.push(mbps(speed));
+  if (pace > 0 && total) parts.push(left((1 - samples.at(-1).frac) / pace));
+  $("rate").textContent = parts.join(" · ");
+  $("rate").hidden = !parts.length;
 }
 
 /** What the player may press now; a refresh in the middle of an install must not unlock it. */
 function lock() {
   $("play").disabled = !!busy || !state?.ownAvailable
     || (!running && !state.account && state.microsoft.status !== "ready" && !state.devBuild);
+  $("play").setAttribute("aria-busy", String(!!busy));
   $("repair").disabled = !!busy || running;
+  $("sign-out").disabled = !!busy || running;
+  $("note-act").disabled = !!busy;
+  $("play-label").textContent = playLabel();
+  $("play-key").hidden = !(state?.account && !state.installed && !running && !busy);
+}
+/** Sign in, Install, Play, in that order; what it is doing while it works. */
+function playLabel() {
+  if (busy === "play") return state?.installed ? "Starting…" : "Installing…";
+  if (!state) return "Play";
+  return running ? "Stop" : !state.account ? "Sign in to play" : state.installed ? "Play" : "Install";
 }
 let asked = 0;
 async function refresh() {
@@ -244,9 +330,6 @@ async function refresh() {
   showMemory(state.settings.memoryMb || 4096);
   showOptions();
   $("dev").hidden = !state.devBuild;
-  const label = running ? "Stop" : !state.account ? "Sign in to play" : state.installed ? "Play" : "Install";
-  $("play-label").textContent = label;
-  $("play-key").hidden = !(state.account && !state.installed && !running);
   $("play-key").textContent = "First run";
   $("play").classList.toggle("stop", running);
   lock();
@@ -309,6 +392,7 @@ function fileRow(f) {
 }
 
 let loading = false;
+let offline = false; // the last mod list came from the saved copy
 /** `again` after an update: the list may have changed since the launcher opened. */
 async function loadContent(again = false) {
   if ((content && !again) || loading) return;
@@ -316,9 +400,14 @@ async function loadContent(again = false) {
   const list = $("files");
   try {
     const m = await invoke("load_manifest");
+    $("content-hint").textContent = m.offline ? `Offline · Minecraft ${m.minecraft}` : `Minecraft ${m.minecraft}`;
+    offline = !!m.offline;
+    if (offline && !busy && !running && !$("result").textContent) {
+      show(state?.installed ? "Offline: your installed version is ready." : "Offline. Connect to install.", "", state?.installed ? {} : { act: "retry" });
+      retry = () => { show(""); content = null; loadContent(); };
+    }
     if (content && JSON.stringify(content) === JSON.stringify(m.files)) return;
     content = m.files;
-    $("content-hint").textContent = `Minecraft ${m.minecraft}`;
     countMods();
     list.replaceChildren();
     for (const kind of ["mod", "module", "dependency", "performance"]) {
@@ -342,7 +431,7 @@ async function loadContent(again = false) {
       why.textContent = "The first release is on its way.";
     } else {
       t.textContent = "Couldn't load the mods";
-      why.textContent = plain(said);
+      why.textContent = friendly(said).text;
     }
     empty.title = said;
     empty.append(t, why);
@@ -358,7 +447,7 @@ async function signIn() {
   if (signingIn) return void invoke("sign_in_microsoft").catch(() => {});
   if (state.microsoft.status !== "ready") {
     $("offline-dialog").returnValue = ""; // Escape keeps the answer of the last time
-    $("offline-dialog").showModal();
+    openDialog($("offline-dialog"));
     return;
   }
   signingIn = true;
@@ -371,7 +460,7 @@ async function signIn() {
   }
   signingIn = false;
   // The kept account may have come back and started something meanwhile.
-  if (!busy && !running) show(said, "bad");
+  if (!busy && !running) said ? oops(said, signIn) : show("");
   await refresh();
 }
 
@@ -391,7 +480,7 @@ $("settings").addEventListener("click", () => {
   $("jvm").classList.remove("bad");
   $("jvm-state").textContent = "";
   if (state) showOptions();
-  $("settings-dialog").showModal();
+  openDialog($("settings-dialog"));
 });
 
 /* ---- the rest of Settings ---- */
@@ -460,7 +549,7 @@ $("repair").addEventListener("click", async () => {
     out.textContent = r.conflicts.length ? `${fixed || "Every file checked."} ${skipped(r)}`
       : fixed ? `${fixed} All good now.` : "Every file checked. All good.";
   } catch (err) {
-    out.textContent = plain(err);
+    out.textContent = friendly(err).text;
     out.title = String(err);
     out.classList.add("bad");
   } finally {
@@ -470,17 +559,35 @@ $("repair").addEventListener("click", async () => {
   }
 });
 $("folder").addEventListener("click", () => invoke("open_folder").catch(fail));
-$("mods").addEventListener("click", () => { $("mods-dialog").showModal(); loadContent(); });
+$("mods").addEventListener("click", () => { openDialog($("mods-dialog")); loadContent(); });
 $("sign-out").addEventListener("click", async () => {
-  await invoke("sign_out").catch((e) => show(String(e), "bad"));
+  if (busy || running) return;
+  await invoke("sign_out").catch((e) => oops(e));
+  show("");
   await refresh();
+  $("play").focus(); // the button that was pressed is gone
 });
 
-$("play").addEventListener("click", async () => {
+/* Dialogs close with Esc (the browser does that) and give focus back to what opened them. */
+function openDialog(d, from = document.activeElement) {
+  if (d.open) return;
+  d.opener = from;
+  d.showModal();
+}
+for (const d of document.querySelectorAll("dialog")) {
+  d.addEventListener("close", () => {
+    const back = d.opener && d.opener.isConnected && !d.opener.hidden ? d.opener : $("play");
+    d.opener = null;
+    back.focus();
+  });
+}
+
+$("play").addEventListener("click", play);
+async function play() {
   if (!state || busy) return;
   if (running) {
     stopping = true;
-    await invoke("stop_game").catch((e) => { stopping = false; show(String(e), "bad"); });
+    await invoke("stop_game").catch((e) => { stopping = false; oops(e); });
     return;
   }
   if (!state.account) return signIn();
@@ -489,6 +596,7 @@ $("play").addEventListener("click", async () => {
   busy = "play";
   lock();
   progress(0, 0);
+  resetRate();
   $("progress").hidden = false;
   show(first ? "Installing…" : "Getting ready…");
   try {
@@ -498,23 +606,25 @@ $("play").addEventListener("click", async () => {
       if (r.conflicts.length) lines.push(skipped(r));
       show(lines.join("\n"), "good");
     } else {
-      const { notUpdated } = await invoke("play");
+      const { notUpdated, offline: away } = await invoke("play");
       if (exits === before) { // else it is gone already, and game-exit said why
         running = true;
         startedAt = Date.now();
-        if (notUpdated) show(`Playing without the update. ${plain(notUpdated)}`);
-        else show("Playing", "good");
+        offline = !!away;
+        if (notUpdated) show(`Playing without the update. ${friendly(notUpdated).text}`, "", { raw: notUpdated });
+        else show(offline ? "Offline: playing your installed version" : "Playing", "good");
       }
     }
   } catch (e) {
-    show(String(e), "bad");
+    oops(e, play);
   } finally {
     busy = "";
     $("progress").hidden = true;
+    resetRate();
     await refresh();
     loadContent(true);
   }
-});
+}
 
 $("offline-cancel").addEventListener("click", () => $("offline-dialog").close());
 $("offline-dialog").addEventListener("close", async () => {
@@ -522,7 +632,7 @@ $("offline-dialog").addEventListener("close", async () => {
   try {
     await invoke("sign_in_offline", { name: $("offline-name").value });
   } catch (e) {
-    show(String(e), "bad");
+    oops(e);
   }
   await refresh();
 });
@@ -534,7 +644,9 @@ listen("install-progress", ({ payload }) => {
     return;
   }
   progress(payload.done, payload.total);
-  if (payload.step && payload.step !== "Done") show(payload.step);
+  rate(payload);
+  // Only a new step is announced; counting files would talk all the time.
+  if (payload.step && payload.step !== "Done" && $("result").textContent !== payload.step) show(payload.step);
 });
 
 listen("game-exit", async ({ payload }) => {
@@ -545,8 +657,12 @@ listen("game-exit", async ({ payload }) => {
   const d = stopping ? null : payload.diagnosis;
   stopping = false;
   if (d) {
-    const more = d.suspects.length > 1 ? `\nAlso: ${d.suspects.slice(1, 4).join(", ")}` : "";
-    show(d.summary + more, "bad");
+    // The diagnosis is the sentence; what to blame and the report are the details.
+    const raw = [d.suspects.length && `Suspects: ${d.suspects.slice(0, 4).join(", ")}`, d.report && `Crash report: ${d.report}`, payload.code != null && `Exit code ${payload.code}`]
+      .filter(Boolean).join("\n");
+    retry = null;
+    const text = d.summary.replace(/^Crashed( \(exit code -?\d+\))?\./, "The game crashed.");
+    show(text, "bad", { act: /memory|Settings/i.test(d.summary) ? "settings" : "log", raw });
   } else {
     show("");
   }

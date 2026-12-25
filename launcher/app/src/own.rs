@@ -44,15 +44,22 @@ pub struct Prepared {
 
 /// One of Mojang's or Fabric's lists, kept at `saved`. With a SHA-1 a matching copy needs no network.
 /// Without one the server is asked first, and the copy is used when it is down or answers nonsense:
-/// a game that is installed starts without them.
-fn json(fetcher: &dyn Fetcher, url: &str, sha1: Option<&str>, saved: &Path) -> Result<(Vec<u8>, Value), String> {
+/// a game that is installed starts without them. `offline` (our own list could not be had either) uses
+/// a saved copy without asking, so a PC without internet does not wait on every list in turn.
+fn json(
+    fetcher: &dyn Fetcher,
+    url: &str,
+    sha1: Option<&str>,
+    saved: &Path,
+    offline: bool,
+) -> Result<(Vec<u8>, Value), String> {
     let read = || {
         let bytes = std::fs::read(saved).ok()?;
         let value = serde_json::from_slice(&bytes).ok()?;
         Some((bytes, value))
     };
     let right = |bytes: &[u8]| sha1.is_none_or(|h| sha1_hex(bytes).eq_ignore_ascii_case(h));
-    if sha1.is_some()
+    if (sha1.is_some() || offline)
         && let Some(copy) = read().filter(|(bytes, _)| right(bytes))
     {
         return Ok(copy);
@@ -81,25 +88,27 @@ fn save(path: &Path, bytes: &[u8]) -> Result<(), String> {
 }
 
 /// Downloads (or checks) the client, libraries, assets and Java runtime for `minecraft` with
-/// Fabric `loader`. `progress(step, done, total)`.
+/// Fabric `loader`. `offline`: saved lists are used without asking (see [`json`]). `progress(step, done, total)`.
 pub fn prepare(
     paths: &Paths,
     fetcher: &dyn Fetcher,
     minecraft: &str,
     loader: &str,
+    offline: bool,
     progress: &(dyn Fn(&str, usize, usize) + Sync),
 ) -> Result<Prepared, String> {
     let ctx = RuleContext::current();
     progress("Checking Minecraft", 0, 0);
     let versions = paths.shared.join("versions");
-    let (_, list) = json(fetcher, mojang::VERSION_MANIFEST, None, &versions.join("version_manifest_v2.json"))?;
+    let (_, list) = json(fetcher, mojang::VERSION_MANIFEST, None, &versions.join("version_manifest_v2.json"), offline)?;
     let (url, sha1) = mojang::version_url(&list, minecraft).map_err(|e| e.to_string())?;
     let vanilla_path = versions.join(minecraft).join(format!("{minecraft}.json"));
-    let (vanilla_bytes, _) = json(fetcher, &url, Some(&sha1), &vanilla_path)?;
+    let (vanilla_bytes, _) = json(fetcher, &url, Some(&sha1), &vanilla_path, offline)?;
     let vanilla: VersionFile = serde_json::from_slice(&vanilla_bytes).map_err(|e| e.to_string())?;
 
     let fabric_path = versions.join(format!("fabric-{loader}-{minecraft}.json"));
-    let (fabric_bytes, _) = json(fetcher, &targets::fabric_profile_url(minecraft, loader), None, &fabric_path)?;
+    let (fabric_bytes, _) =
+        json(fetcher, &targets::fabric_profile_url(minecraft, loader), None, &fabric_path, offline)?;
     let fabric: VersionFile = serde_json::from_slice(&fabric_bytes).map_err(|e| e.to_string())?;
     let mut version = launch::merge(&fabric, &vanilla);
     version.inherits_from = Some(minecraft.to_string());
@@ -108,17 +117,17 @@ pub fn prepare(
     let asset_index = version.asset_index.clone().ok_or("no asset index")?;
     let index_path = paths.shared.join(format!("assets/indexes/{}.json", asset_index.id));
     let index_url = asset_index.url.as_deref().ok_or("no asset index URL")?;
-    let (_, index) = json(fetcher, index_url, asset_index.sha1.as_deref(), &index_path)?;
+    let (_, index) = json(fetcher, index_url, asset_index.sha1.as_deref(), &index_path, offline)?;
     items.extend(mojang::asset_items(&index).map_err(|e| e.to_string())?);
     mojang::download_all(&paths.shared, &items, fetcher, 12, &|d, t| progress("Downloading game", d, t))
         .map_err(|e| e.to_string())?;
 
     let component = version.java_version.as_ref().map(|j| j.component.clone()).unwrap_or("java-runtime-epsilon".into());
     progress("Checking Java", 0, 0);
-    let (_, all) = json(fetcher, mojang::JAVA_RUNTIMES, None, &paths.runtimes.join("all.json"))?;
+    let (_, all) = json(fetcher, mojang::JAVA_RUNTIMES, None, &paths.runtimes.join("all.json"), offline)?;
     let platform = mojang::java_platform(ctx.os, &ctx.arch);
     let (murl, msha) = mojang::java_manifest_url(&all, platform, &component).map_err(|e| e.to_string())?;
-    let (_, runtime) = json(fetcher, &murl, Some(&msha), &paths.runtimes.join(format!("{component}.json")))?;
+    let (_, runtime) = json(fetcher, &murl, Some(&msha), &paths.runtimes.join(format!("{component}.json")), offline)?;
     let runtime_dir = paths.runtimes.join(&component);
     let java_items = mojang::java_items(&runtime).map_err(|e| e.to_string())?;
     mojang::download_all(&runtime_dir, &java_items, fetcher, 12, &|d, t| progress("Downloading Java", d, t))
@@ -127,14 +136,15 @@ pub fn prepare(
 }
 
 /// The game with the mods that are already there, for when an update did not arrive: the server of one new
-/// jar is down, the network went away halfway, or the new list is no good. `None` when there is no whole set.
+/// jar is down, the network went away halfway, or the new list is no good. Saved lists do. `None` when there is
+/// no whole set.
 pub fn prepare_installed(
     paths: &Paths,
     fetcher: &dyn Fetcher,
     progress: &(dyn Fn(&str, usize, usize) + Sync),
 ) -> Option<Prepared> {
     let set = GameDir::new(&paths.game_dir).complete()?;
-    prepare(paths, fetcher, &set.minecraft, &set.fabric_loader, progress).ok()
+    prepare(paths, fetcher, &set.minecraft, &set.fabric_loader, true, progress).ok()
 }
 
 /// How the player wants the game started (Settings sheet).
@@ -251,7 +261,7 @@ mod tests {
     fn an_installed_game_starts_while_the_servers_are_down() {
         let dir = tempfile::tempdir().unwrap();
         let paths = Paths::new(&dir.path().join("Jörg Müller"));
-        let prepare = |f: &MemoryFetcher| prepare(&paths, f, "26.4", "0.20.1", &|_, _, _| {});
+        let prepare = |f: &MemoryFetcher| prepare(&paths, f, "26.4", "0.20.1", false, &|_, _, _| {});
 
         let offline = MemoryFetcher::new();
         assert!(prepare(&offline).is_err(), "the first install needs them");
@@ -292,7 +302,7 @@ mod tests {
             ContentManifest::parse_unsigned(text.to_string().as_bytes()).unwrap()
         };
         let install = |m: &ContentManifest, f: &MemoryFetcher| -> Result<Prepared, String> {
-            let prepared = prepare(&paths, f, &m.minecraft, &m.fabric_loader, &|_, _, _| {})?;
+            let prepared = prepare(&paths, f, &m.minecraft, &m.fabric_loader, false, &|_, _, _| {})?;
             let selection = modules::select(m, &Default::default(), &NoAccess).unwrap();
             let plan = game.plan(&selection, m.serial).map_err(|e| e.to_string())?;
             let managed = game.apply(&plan, f, &mut |_, _| {}).map_err(|e| e.to_string())?;
@@ -330,6 +340,20 @@ mod tests {
         std::fs::remove_dir(game.mods().join("sodium-1.jar")).unwrap();
         install(&set("0.21.0", "2"), &new).unwrap();
         assert_eq!(main_class(&MemoryFetcher::new()).as_deref(), Some("NewKnot"));
+    }
+
+    #[test]
+    fn offline_uses_the_saved_lists_without_asking() {
+        let dir = tempfile::tempdir().unwrap();
+        let paths = Paths::new(dir.path());
+        prepare(&paths, &servers(), "26.4", "0.20.1", false, &|_, _, _| {}).unwrap();
+        let again = servers();
+        prepare(&paths, &again, "26.4", "0.20.1", true, &|_, _, _| {}).unwrap();
+        assert!(again.requested().is_empty(), "asked {:?}", again.requested());
+        // Without a saved copy it still asks.
+        std::fs::remove_file(paths.runtimes.join("all.json")).unwrap();
+        prepare(&paths, &again, "26.4", "0.20.1", true, &|_, _, _| {}).unwrap();
+        assert_eq!(again.requested().len(), 1);
     }
 
     #[test]

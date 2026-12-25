@@ -8,7 +8,7 @@ mod own;
 mod secrets;
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use base64::Engine;
@@ -159,6 +159,8 @@ struct AppState {
     data_dir: PathBuf,
     settings: Mutex<Settings>,
     fetcher: Arc<dyn Fetcher>,
+    /// Bytes every answer brought since the launcher started; the page turns it into a download speed.
+    received: Arc<AtomicU64>,
     microsoft: MicrosoftAuth,
     account: Mutex<Option<Account>>,
     manifest: Mutex<Option<ContentManifest>>,
@@ -211,7 +213,8 @@ impl AppState {
 }
 
 /// Reads `file://` URLs from disk in debug builds (dev manifests); everything else goes to HTTP.
-struct AppFetcher(HttpFetcher);
+/// Counts the bytes that arrive, for the speed under the progress blocks.
+struct AppFetcher(HttpFetcher, Arc<AtomicU64>);
 
 impl Fetcher for AppFetcher {
     fn send(&self, request: &Request) -> Result<Vec<u8>, FetchError> {
@@ -222,7 +225,25 @@ impl Fetcher for AppFetcher {
             let path = if cfg!(windows) { path.to_string() } else { format!("/{path}") };
             return std::fs::read(&path).map_err(|e| FetchError::Network { url: url.clone(), message: e.to_string() });
         }
-        self.0.send(request)
+        let body = self.0.send(request)?;
+        self.1.fetch_add(body.len() as u64, Ordering::Relaxed);
+        Ok(body)
+    }
+}
+
+/// Notes whether any request failed: an answer that still came then came from the copy on disk.
+struct Watched<'a> {
+    inner: &'a dyn Fetcher,
+    failed: AtomicBool,
+}
+
+impl Fetcher for Watched<'_> {
+    fn send(&self, request: &Request) -> Result<Vec<u8>, FetchError> {
+        let answer = self.inner.send(request);
+        if answer.is_err() {
+            self.failed.store(true, Ordering::Relaxed);
+        }
+        answer
     }
 }
 
@@ -303,6 +324,8 @@ struct ManifestView {
     minecraft: String,
     fabric_loader: String,
     files: Vec<FileView>,
+    /// The server could not be asked: this is the last list that came, checked again against its signature.
+    offline: bool,
 }
 
 #[derive(Serialize)]
@@ -318,12 +341,14 @@ struct FileView {
     needs: Vec<String>,
 }
 
-fn fetch_manifest(state: &AppState) -> Result<ContentManifest, String> {
+/// The signed mod list, and whether it is the saved copy because the server could not be asked.
+/// The copy is kept with its signature and checked again each time (`fetch_or_saved`); nothing unsigned is used.
+fn fetch_manifest(state: &AppState) -> Result<(ContentManifest, bool), String> {
     if cfg!(debug_assertions)
         && let Some(path) = std::env::var_os("SBU_DEV_MANIFEST")
     {
         let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", PathBuf::from(&path).display()))?;
-        return ContentManifest::parse_unsigned(&bytes).map_err(|e| e.to_string());
+        return ContentManifest::parse_unsigned(&bytes).map(|m| (m, false)).map_err(|e| e.to_string());
     }
     let keys = TrustedKeys::parse(CONTENT_KEYS).map_err(|e| e.to_string())?;
     if keys.is_empty() {
@@ -339,14 +364,20 @@ fn fetch_manifest(state: &AppState) -> Result<ContentManifest, String> {
     };
     let url = format!("{MANIFEST_BASE}{channel}/launcher-{channel}.json");
     let cache = state.data_dir.join("content").join(format!("launcher-{channel}.json"));
-    ContentManifest::fetch_or_saved(state.fetcher.as_ref(), &url, &cache, &keys, last_serial)
+    let watched = Watched { inner: state.fetcher.as_ref(), failed: AtomicBool::new(false) };
+    let manifest = ContentManifest::fetch_or_saved(&watched, &url, &cache, &keys, last_serial)?;
+    // A validly signed list for another channel must not stand in for this one.
+    if manifest.channel != channel {
+        return Err(format!("The {channel} mod list is for \"{}\".", manifest.channel));
+    }
+    Ok((manifest, watched.failed.load(Ordering::Relaxed)))
 }
 
 #[tauri::command]
 async fn load_manifest(app: tauri::AppHandle) -> Result<ManifestView, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
-        let manifest = fetch_manifest(&state)?;
+        let (manifest, offline) = fetch_manifest(&state)?;
         let choices = state.settings.lock().unwrap().choices.clone();
         let view = ManifestView {
             channel: manifest.channel.clone(),
@@ -366,6 +397,7 @@ async fn load_manifest(app: tauri::AppHandle) -> Result<ManifestView, String> {
                     enabled: !f.optional || choices.enabled.get(&f.id).copied().unwrap_or(f.default_on),
                 })
                 .collect(),
+            offline,
         };
         *state.manifest.lock().unwrap() = Some(manifest);
         Ok(view)
@@ -428,6 +460,8 @@ struct Progress {
     step: String,
     done: usize,
     total: usize,
+    /// Bytes received since the launcher started (see `AppState::received`).
+    bytes: u64,
 }
 
 #[derive(Serialize)]
@@ -441,6 +475,8 @@ struct InstallReport {
     conflicts: Vec<String>,
     skipped: Vec<Skipped>,
     next_step: String,
+    /// No server could be asked; the installed files were used as they are.
+    offline: bool,
 }
 
 #[tauri::command]
@@ -456,17 +492,20 @@ async fn install(app: tauri::AppHandle) -> Result<InstallReport, String> {
     .map_err(|e| e.to_string())?
 }
 
+fn emit_progress(app: &tauri::AppHandle, step: &str, done: usize, total: usize) {
+    let bytes = app.state::<AppState>().received.load(Ordering::Relaxed);
+    let _ = app.emit("install-progress", Progress { step: step.into(), done, total, bytes });
+}
+
 fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
     let state = app.state::<AppState>();
-    let progress = |step: &str, done: usize, total: usize| {
-        let _ = app.emit("install-progress", Progress { step: step.into(), done, total });
-    };
+    let progress = |step: &str, done: usize, total: usize| emit_progress(app, step, done, total);
     let settings = state.settings.lock().unwrap().clone();
     let target = settings.target.ok_or("Choose where to install first.")?;
     // Asked for every time: the launcher may have been open for days.
-    let manifest = match fetch_manifest(&state) {
-        Ok(manifest) => manifest,
-        Err(e) => state.manifest.lock().unwrap().clone().ok_or(e)?,
+    let (manifest, offline) = match fetch_manifest(&state) {
+        Ok(fetched) => fetched,
+        Err(e) => (state.manifest.lock().unwrap().clone().ok_or(e)?, true),
     };
     *state.manifest.lock().unwrap() = Some(manifest.clone());
     let detected = state.detected(&settings);
@@ -504,6 +543,7 @@ fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
                 state.fetcher.as_ref(),
                 &manifest.minecraft,
                 &manifest.fabric_loader,
+                offline,
                 &|step, done, total| progress(step, done, total),
             )?;
             *state.prepared.lock().unwrap() = Some(prepared);
@@ -524,6 +564,7 @@ fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
         conflicts: vec![],
         skipped: selection.skipped.clone(),
         next_step,
+        offline,
     };
     for action in &plan.actions {
         match action {
@@ -561,6 +602,8 @@ struct GameExit {
 #[serde(rename_all = "camelCase")]
 struct Started {
     pid: u32,
+    /// Started from the installed files without asking any server (the page says "Offline").
+    offline: bool,
     /// Why the update did not arrive, when the game was started with what was already installed.
     not_updated: Option<String>,
 }
@@ -582,17 +625,15 @@ async fn play(app: tauri::AppHandle) -> Result<Started, String> {
             std::thread::sleep(Duration::from_millis(100));
         }
         let account = account_for_play(&app)?;
-        let not_updated = match install_blocking(&app) {
-            Ok(_) => None,
+        let (offline, not_updated) = match install_blocking(&app) {
+            Ok(report) => (report.offline, None),
             Err(why) => {
-                let progress = |step: &str, done: usize, total: usize| {
-                    let _ = app.emit("install-progress", Progress { step: step.into(), done, total });
-                };
+                let progress = |step: &str, done: usize, total: usize| emit_progress(&app, step, done, total);
                 let Some(installed) = own::prepare_installed(&paths, state.fetcher.as_ref(), &progress) else {
                     return Err(why);
                 };
                 *state.prepared.lock().unwrap() = Some(installed);
-                Some(why)
+                (false, Some(why))
             }
         };
         let settings = state.settings.lock().unwrap().clone();
@@ -634,7 +675,7 @@ async fn play(app: tauri::AppHandle) -> Result<Started, String> {
                 });
             }
         }
-        Ok(Started { pid, not_updated })
+        Ok(Started { pid, offline, not_updated })
     })
     .await
     .map_err(|e| e.to_string())?
@@ -890,14 +931,18 @@ fn main() {
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
             let settings = Settings::load(&data_dir.join("settings.json"));
-            let fetcher: Arc<dyn Fetcher> =
-                Arc::new(AppFetcher(HttpFetcher::new(&format!("SkyblockUltimateLauncher/{VERSION}"))));
+            let received = Arc::new(AtomicU64::new(0));
+            let fetcher: Arc<dyn Fetcher> = Arc::new(AppFetcher(
+                HttpFetcher::new(&format!("SkyblockUltimateLauncher/{VERSION}")),
+                received.clone(),
+            ));
             let microsoft =
                 MicrosoftAuth::new(MSA_CLIENT_ID.map(str::to_string), loopback::REDIRECT_URI, fetcher.clone());
             app.manage(AppState {
                 data_dir,
                 settings: Mutex::new(settings),
                 fetcher,
+                received,
                 microsoft,
                 account: Mutex::new(None),
                 manifest: Mutex::new(None),
@@ -939,6 +984,17 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failed_request_is_noted() {
+        use sbu_launcher_core::fetch::MemoryFetcher;
+        let inner = MemoryFetcher::new().with("https://a/x", "ok");
+        let watched = Watched { inner: &inner, failed: AtomicBool::new(false) };
+        watched.get("https://a/x").unwrap();
+        assert!(!watched.failed.load(Ordering::Relaxed));
+        assert!(watched.get("https://a/y").is_err());
+        assert!(watched.failed.load(Ordering::Relaxed));
+    }
 
     #[test]
     fn dates() {

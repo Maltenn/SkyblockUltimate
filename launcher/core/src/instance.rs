@@ -87,8 +87,12 @@ pub enum InstallError {
     Unreadable { file: String, program: String },
     #[error("{id}: {source}")]
     Fetch { id: String, source: FetchError },
-    #[error("{id}: the download arrived damaged ({what}). Nothing was changed; try again.")]
+    #[error("{id}: the download arrived damaged twice ({what}). Nothing was changed; try again.")]
     Mismatch { id: String, what: String },
+    #[error("{id}: the file name {file:?} is not allowed in mods/. Nothing was changed.")]
+    UnsafeName { id: String, file: String },
+    #[error(transparent)]
+    NoSpace(#[from] files::NoSpace),
 }
 
 fn io_err(path: &Path) -> impl FnOnce(io::Error) -> InstallError + '_ {
@@ -172,6 +176,10 @@ impl GameDir {
         let mut actions = Vec::new();
         for sel in &selection.install {
             let f = &sel.file;
+            // The manifest checks this too; a selection built any other way must not reach outside `mods/`.
+            if !safe_file_name(&f.file) {
+                return Err(InstallError::UnsafeName { id: f.id.clone(), file: f.file.clone() });
+            }
             let path = mods.join(&f.file);
             let on_disk = match fs::read(&path) {
                 Ok(bytes) => Some(sha512_hex(&bytes)),
@@ -219,6 +227,15 @@ impl GameDir {
         }
         let before = self.managed()?;
         let total = plan.downloads();
+        let need = plan
+            .actions
+            .iter()
+            .filter_map(|a| match a {
+                Action::Download { selected } => Some(selected.file.size),
+                _ => None,
+            })
+            .sum();
+        files::room_for(&mods, need)?;
         let mut done = 0;
 
         // 1. Download and verify everything into hidden temporary files (Fabric ignores them).
@@ -226,21 +243,31 @@ impl GameDir {
         for action in &plan.actions {
             if let Action::Download { selected } = action {
                 let f = &selected.file;
+                if !safe_file_name(&f.file) {
+                    return Err(InstallError::UnsafeName { id: f.id.clone(), file: f.file.clone() });
+                }
                 let request = Request::Get { url: f.url.clone(), bearer: selected.bearer.clone() };
-                let bytes =
-                    fetcher.send(&request).map_err(|source| InstallError::Fetch { id: f.id.clone(), source })?;
-                if bytes.len() as u64 != f.size {
-                    return Err(InstallError::Mismatch {
-                        id: f.id.clone(),
-                        what: format!("size {} != {}", bytes.len(), f.size),
-                    });
-                }
-                if !f.expected().matches(&bytes) {
-                    return Err(InstallError::Mismatch { id: f.id.clone(), what: "sha512".into() });
-                }
+                // A damaged download is asked for once more: a proxy or a busy mirror may cut one.
+                let mut second = false;
+                let bytes = loop {
+                    let bytes =
+                        fetcher.send(&request).map_err(|source| InstallError::Fetch { id: f.id.clone(), source })?;
+                    let damage = if bytes.len() as u64 != f.size {
+                        Some(format!("{} instead of {} bytes", bytes.len(), f.size))
+                    } else if !f.expected().matches(&bytes) {
+                        Some("wrong SHA-512".into())
+                    } else {
+                        None
+                    };
+                    match damage {
+                        None => break bytes,
+                        Some(_) if !second => second = true,
+                        Some(what) => return Err(InstallError::Mismatch { id: f.id.clone(), what }),
+                    }
+                };
                 let tmp = mods.join(format!(".{}.part", f.file));
                 staged.0.push((tmp.clone(), mods.join(&f.file)));
-                fs::write(&tmp, &bytes).map_err(io_err(&tmp))?;
+                files::write_part(&tmp, &bytes, false).map_err(io_err(&tmp))?;
                 done += 1;
                 progress(done, total);
             }
@@ -572,5 +599,91 @@ mod tests {
         drop(held);
         game.apply(&game.plan(&next, 2).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
         assert_eq!(names(&game), ["sodium-1.1.0.jar"]);
+    }
+
+    #[test]
+    fn a_damaged_or_cut_mod_is_downloaded_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = GameDir::new(dir.path());
+        let fetcher = MemoryFetcher::new()
+            .with("https://example.invalid/sodium-1.0.0.jar", b"sodium jar".to_vec())
+            .with("https://example.invalid/lithium-1.0.0.jar", b"lithium jar".to_vec());
+        let set = selection(vec![sel("sodium", "1.0.0", b"sodium jar"), sel("lithium", "1.0.0", b"lithium jar")]);
+        game.apply(&game.plan(&set, 1).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+
+        fs::write(game.mods().join("sodium-1.0.0.jar"), b"sodium").unwrap(); // cut off
+        fs::write(game.mods().join("lithium-1.0.0.jar"), b"lithium JAR").unwrap(); // same size, changed
+        let plan = game.plan(&set, 1).unwrap();
+        assert_eq!(plan.downloads(), 2, "our own damaged jars are repaired, not called conflicts");
+        game.apply(&plan, &fetcher, &mut |_, _| {}).unwrap();
+        assert_eq!(fs::read(game.mods().join("sodium-1.0.0.jar")).unwrap(), b"sodium jar");
+        assert_eq!(fs::read(game.mods().join("lithium-1.0.0.jar")).unwrap(), b"lithium jar");
+        assert!(game.plan(&set, 1).unwrap().is_noop());
+    }
+
+    /// The first answer is cut off, the second is whole.
+    struct CutOnce(MemoryFetcher, std::sync::atomic::AtomicBool);
+
+    impl Fetcher for CutOnce {
+        fn send(&self, request: &Request) -> Result<Vec<u8>, FetchError> {
+            let mut body = self.0.send(request)?;
+            if !self.1.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                body.truncate(1);
+            }
+            Ok(body)
+        }
+    }
+
+    #[test]
+    fn a_download_cut_once_is_asked_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = GameDir::new(dir.path());
+        let memory = MemoryFetcher::new().with("https://example.invalid/sodium-1.0.0.jar", b"s1".to_vec());
+        let fetcher = CutOnce(memory, Default::default());
+        let set = selection(vec![sel("sodium", "1.0.0", b"s1")]);
+        game.apply(&game.plan(&set, 1).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+        assert_eq!(fetcher.0.requested().len(), 2);
+        assert_eq!(names(&game), ["sodium-1.0.0.jar"]);
+
+        let wrong = MemoryFetcher::new().with("https://example.invalid/lithium-1.0.0.jar", b"l2".to_vec());
+        let next = selection(vec![sel("lithium", "1.0.0", b"l1")]);
+        let err = game.apply(&game.plan(&next, 2).unwrap(), &wrong, &mut |_, _| {}).unwrap_err();
+        assert_eq!(wrong.requested().len(), 2);
+        assert_eq!(
+            err.to_string(),
+            "lithium: the download arrived damaged twice (wrong SHA-512). Nothing was changed; try again."
+        );
+        assert_eq!(names(&game), ["sodium-1.0.0.jar"]);
+    }
+
+    #[test]
+    fn a_selected_file_name_cannot_leave_mods() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = GameDir::new(dir.path().join("game"));
+        for bad in ["../evil.jar", "/tmp/evil.jar", "C:evil.jar", "\\\\server\\evil.jar", "sub/evil.jar", ".hidden.jar"]
+        {
+            let mut s = sel("evil", "1", b"x");
+            s.file.file = bad.into();
+            let err = game.plan(&selection(vec![s.clone()]), 1).unwrap_err();
+            assert!(matches!(err, InstallError::UnsafeName { .. }), "{bad}: {err}");
+            let plan = Plan { actions: vec![Action::Download { selected: s }], serial: 1 };
+            let fetcher = MemoryFetcher::new();
+            assert!(matches!(game.apply(&plan, &fetcher, &mut |_, _| {}), Err(InstallError::UnsafeName { .. })));
+            assert!(fetcher.requested().is_empty());
+        }
+        assert!(!dir.path().join("evil.jar").exists());
+    }
+
+    #[test]
+    fn an_update_that_cannot_fit_changes_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = GameDir::new(dir.path());
+        let mut huge = sel("sodium", "1.0.0", b"s1");
+        huge.file.size = u64::MAX / 4;
+        let fetcher = MemoryFetcher::new().with("https://example.invalid/sodium-1.0.0.jar", b"s1".to_vec());
+        let err = game.apply(&game.plan(&selection(vec![huge]), 1).unwrap(), &fetcher, &mut |_, _| {}).unwrap_err();
+        assert!(matches!(err, InstallError::NoSpace(_)), "{err}");
+        assert!(fetcher.requested().is_empty());
+        assert!(names(&game).is_empty());
     }
 }
