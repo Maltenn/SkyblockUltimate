@@ -1370,14 +1370,16 @@
             "Walk away from a party member, then back",
             "Promote a member to moderator, then to leader",
             "Have one member switch servers, then leave the party",
-            "Turn on performance.armor next to a friend"
+            "Turn on performance.armor next to a friend",
+            "Set Hide other players to Everywhere for a moment"
           ],
           "judge": [
             "The card lists everyone with the right leader",
             "Distance and mark change near 30 blocks",
             "Roles update after promote and demote",
             "Away and leave show without /party list",
-            "Friend's armor gone, skull helmet stays; NPCs as before"
+            "Friend's armor gone, skull helmet stays; NPCs as before",
+            "Hidden players take their pets along; yours never blinks"
           ],
           "features": [
             "hud-party",

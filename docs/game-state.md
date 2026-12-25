@@ -1118,6 +1118,9 @@ never mob matching. Older recordings simply lack these entries.
 horizontal facing in `health` for `Mobs.blockFacing` (0 north, 1 east, 2 south, 3 west).
 Older recordings leave missing fields null. Both reads are optional.
 
+`render.pet_tag` in `RenderPlan` (observed, SkyHanni PetNametag.kt) matches a pet's floating name: `[Lv99] Ammonite`,
+`[Lv100] Endermite ✦`. A mob's tag goes on with health or hits, or has icons before the name.
+
 ## Foraging plants (#638)
 
 | Pattern | Confidence | Expected text or form |
