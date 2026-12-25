@@ -7,7 +7,7 @@ Read again with the recordings and the reference mods open: every line round 1 c
 | --- | --- |
 | Patterns whose expression changed | 18, plus 5 new ones: each run over all recordings and reference strings, before and after. None lost a line it matched before |
 | Labels raised to VERIFIED in the changed files | 169: each has a line in a recording that it matches |
-| Labels raised to OBSERVED | the named file opened for a sample of 12 (DNA Analyzer, Kloon, Autopet, Myth the Fish, the dye, mining ability, Volt and Odonata skins): all true |
+| Labels raised to OBSERVED | the named file opened for a sample of 8 (DNA Analyzer, Autopet rules, Myth the Fish, the dye, mining ability, Carnival prompt, Volt and Odonata skins): all true |
 | Tables compared with their source | enchantment ids (142 books) and top levels (all of `Enchants.json`), shard product ids (325), reforge stones and fees, head skins, the three warp lists |
 | Faults fixed | 3 |
 | Not proven, new | 2 lines in the shared list |
