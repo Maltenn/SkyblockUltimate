@@ -221,7 +221,8 @@ Recorded on Minecraft 26.4 with a large tour of menus (hub, garden, Crimson Isle
 - **Icons are no longer text characters.** The sidebar area icon (`⏣`) and the garden's pest icon
   now arrive as private-use glyphs from Hypixel's resource-pack font (for example `\ue067`), which
   cleaning removes. The old `sidebar.area` pattern therefore matched nothing; the area is now read
-  as the line right after the time (`sidebar.area_after_time`). The action bar shows the same
+  as the line right after the time, or the line with the glyph (`\ue067`, in the Rift `\ue020`, whose
+  sidebar shows no time), through `sidebar.area_after_time`. A blank area line leaves the area as it was. The action bar shows the same
   change: health and defence numbers arrive without `❤` or `❈ Defense`, so action-bar readers must
   not rely on those characters.
 - **While a server loads, the tab list is plain player names** with no `Players (n)` or `Info`
@@ -264,7 +265,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.lore.shortbow` | observed | Skysoft ShortbowCooldownHider.kt · `Shortbow: Instantly shoots!` |
 | `item.name_stars` | observed | Skyblocker ItemUtilsTest.java · `Withered Dark Claymore ✪✪✪✪✪➎` |
 | `mob.keeper` | observed | Skyblocker MetalDetector.java · `Keeper of Lapis` |
-| `sidebar.guest_title` | observed | SkyHanni HypixelLocationApi.kt and Skyblocker Utils.java check the GUEST suffix. The full example `SKYBLOCK GUEST` needs a recording. |
+| `sidebar.guest_title` | observed | SkyHanni HypixelLocationApi.kt and Skyblocker Utils.java check the GUEST suffix, SkyHanni HypixelData.kt and Skysoft Waypoints.kt GUEST anywhere. The full example `SKYBLOCK GUEST` needs a recording. |
 | `sidebar.plain_title` | observed | SBO World.kt · `SKYBLOCK` |
 | `tab.pet.header` | verified | testkit recordings/live; SkyHanni TabWidget.kt · `Pet` |
 | `sidebar.server` | verified | testkit recordings/live · `12/14/26 m1A` |
@@ -670,6 +671,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.channel.private_from` | observed | SkyHanni PlayerChatManager.kt · `From [MVP+] Name: Boop!` |
 | `chat.channel.private_to` | observed | SkyHanni PlayerChatManager.kt · `To [MVP+] Name: danke` |
 | `chat.channel.public` | observed | SkyHanni PlayerChatManager.kt · `[264] [MVP+] Name: text`, `[12] Name: hello`, `Name: text`, Odin TemporaryWaypoints.kt · `[271] Name ቾ: hi` |
+| `chat.channel.speaker` | observed | SkyHanni DungeonChatFilter.kt, PhantomleafSolver.kt, HideyhoFinder.kt, Skyblocker Trivia.java · `[BOSS]`, `[MOB]`, `[CROP]` and `[STATUE]` lines (shown under System) |
 | `chat.channel.npc` | observed | SkyHanni CrystalNucleusChatFilter.kt · `[NPC] Jacob: Welcome to the Garden!`, `[NPC] Bazaar Agent: Hello!` (its own kind for the NPC dialogue box, #179; shown under System) |
 | `chat.keep.party_invite` | observed | SkyHanni AcceptLastPartyInvite.kt · `[MVP+] Name has invited you to join their party!` |
 | `chat.keep.trade_request` | unverified | no reference · `[VIP] Name has sent you a trade request. Click here to accept!` |
@@ -1804,7 +1806,7 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
 | `foraging.shards.hunt` | observed | SkyHanni AttributeShardsData.kt. `LASSO! You caught x2 Hideonleaf Shards!` Also matches `You caught x2 Bal Shards!`. |
-| `foraging.shards.fishing` | observed | SkyHanni AttributeShardsData.kt. `GREAT CATCH! You caught Water Snake Shard x3!` Includes U+E025 and other catch qualities. |
+| `foraging.shards.fishing` | observed | SkyHanni AttributeShardsData.kt. `GREAT CATCH! You caught Water Snake Shard x3!` Includes U+E025 and other catch qualities, and the doubled article in `You caught an a Shinyfish Shard!`. |
 | `foraging.shards.loot_share` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `LOOT SHARE! You received 2x Birries Shards for assisting Finch!` Also accepts the from-player ending. |
 | `foraging.shards.charm` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `CHARM! You charmed the Haggard and received 1 Haggard Shard!` The reward can differ from the charmed creature. |
 | `foraging.shards.capture` | observed | SkyHanni AttributeShardsData.kt. `CAPTURE! You found the Hideyho, and as a reward they gave you 4x Hideyho Shard!` Also matches the caught/gained and he/she/it variants. |
@@ -3056,7 +3058,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `menu.combat.slayer_line_level` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `menu.combat.slayer_tier_locked` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `chat.combat.slayer_miniboss_spawned` | live recording 2026-12-17, Skyblocker SlayerMinibossSpawnFilter.java, Skysoft SlayerQuestState.kt | VERIFIED | fixed 2026-12-25 | The live line is `MINIBOSS! An Atoned Champion spawned!`; anchor `MINI` |
-| `chat.combat.slayer_drop` | Skyblocker RareDropSpecialEffects.java and SkyBlockIcons.java, SkyHanni RareDropMessages.kt | OBSERVED | fixed | Keep book names and comma counts. Accept optional %, ✯ or U+E01A |
+| `chat.combat.slayer_drop` | Skyblocker RareDropSpecialEffects.java and SkyBlockIcons.java, SkyHanni RareDropMessages.kt | OBSERVED | fixed | Keep book names and comma counts. Accept optional %, ✯ or U+E01A. "You dug out" and "You dropped" lines are no mob drops |
 | `chat.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Scale fractional k/M values |
 | `menu.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | matched | Retained and tested |
 | `menu.combat.slayer_rng_selected` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Allow decoration while excluding NOT SELECTED |
@@ -4185,10 +4187,15 @@ The domain catalogue has no feature registration hook for remote corrections.
 ## Private island chest observations
 
 `skyblock.guest` is absent until a nonblank sidebar title arrives for this world.
-SkyHanni checks for the suffix GUEST in HypixelLocationApi.kt. A Guests tab widget says
+SkyHanni HypixelData.kt looks for GUEST anywhere in it, since a mode symbol can follow. A Guests tab widget says
 nothing about the viewer. Only `dynamic` (`private_island` via `Islands.id`) and a false
 guest flag permit reads, checks or marks. Co-op members are expected to qualify. Verify
 this and the full guest title with the optional island chest playtest.
+
+A visit has the same live mode as the player's own island or Garden. A feature that reads, saves or announces
+the state of that place rests on a visit: `@RegisterFeature(islands = ..., ownOnly = true)`, or `Islands.own(values, id)`
+where it also runs elsewhere. The tab list can arrive two ticks before the title, so on these two islands the session
+holds it until the title is there, two seconds at most. `OwnGardenScopeTest` asks every new Garden feature to decide.
 
 `BlockUsed.otherHalf` follows chest type and facing. The next menu within three seconds
 must have type `storage_chest` and 27 or 54 slots matching that state. Ordinary chests

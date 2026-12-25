@@ -106,4 +106,21 @@ class FeatureManagerHealthTest {
         org.junit.jupiter.api.Assertions.assertSame(registry, got.get(2));
         org.junit.jupiter.api.Assertions.assertSame(got.get(1), got.get(3));
     }
+
+    /** The HUD editor starts features everywhere, but may not take a visited Garden for the player's own. */
+    @Test
+    void anOwnGardenFeatureRestsOnAVisitAlsoInTheEditor() {
+        var descriptor = new FeatureDescriptor(id, Scope.own("garden"), RulesRating.SAFE, true, () -> ctx -> {});
+        var manager = new Kernel(List.of(new ModuleDescriptor(Id.of("garden"), Set.of(), List.of(descriptor))),
+                (owner, during, error) -> logged.add(owner)).features();
+        var garden = GameContext.skyblock("garden");
+        manager.setContext(garden);
+        assertEquals(FeatureState.ACTIVE, manager.health().getFirst().state());
+        manager.setContext(garden.visiting(true));
+        assertNotEquals(FeatureState.ACTIVE, manager.health().getFirst().state());
+        manager.setEverywhere(true);
+        assertNotEquals(FeatureState.ACTIVE, manager.health().getFirst().state());
+        manager.setContext(GameContext.skyblock("hub"));
+        assertEquals(FeatureState.ACTIVE, manager.health().getFirst().state());
+    }
 }

@@ -55,6 +55,7 @@ public final class MayorPanel implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        MayorPerks.READING.join(context);
         var session = new Session(context);
         var settings = context.service(Settings.class);
         CalendarNotes.add(context, (menu, item) -> settings.get(CALENDAR)
@@ -117,12 +118,23 @@ public final class MayorPanel implements Feature {
     }
 
     /** What the calendar said about Jerry's rotation. True on every server until the next step. */
-    private static final class Borrowed {
+    static final class Borrowed {
         Instant learnedAt;
         String mayor = "";
+
+        void learn(String name, Instant now) {
+            learnedAt = now;
+            mayor = name;
+        }
+
+        /** Whether Jerry has moved on to the next mayor since. */
+        boolean over(Term term, Instant now) {
+            long elapsed = now.getEpochSecond() - term.start().getEpochSecond();
+            return learnedAt != null && learnedAt.isBefore(term.start().plusSeconds(elapsed / STEP * STEP));
+        }
     }
 
-    private static final AcrossWarps<Borrowed> BORROWED = new AcrossWarps<>(Borrowed::new);
+    static final AcrossWarps<Borrowed> BORROWED = new AcrossWarps<>(Borrowed::new);
 
     /** One activation. The HUD observes formatted data so long countdowns do not rebuild every second. */
     private static final class Session {
@@ -131,7 +143,6 @@ public final class MayorPanel implements Feature {
         private final InstantSource clock;
         private final Triggers triggers;
         private final Settings settings;
-        private final PerkFlags flags;
         private final ValuePublisher<Card> card;
         private final ValuePublisher<Boolean> happening, known, open;
         private final ValuePublisher<String> name, perks, minister, perk, borrowed, leader, special;
@@ -158,7 +169,6 @@ public final class MayorPanel implements Feature {
             clock = context.service(InstantSource.class);
             triggers = context.service(Triggers.class);
             settings = context.service(Settings.class);
-            flags = new PerkFlags(context);
             card = context.own(values.publish(CARD));
             happening = context.own(values.publish(SHOW));
             name = publish("mayor.name", String.class);
@@ -188,8 +198,7 @@ public final class MayorPanel implements Feature {
 
         void learn(String mayor) {
             // The menu can arrive before the initial HTTP response. Keep only this step's evidence.
-            borrowing.learnedAt = clock.instant();
-            borrowing.mayor = mayor;
+            borrowing.learn(mayor, clock.instant());
             dirty = true;
             update();
         }
@@ -212,7 +221,7 @@ public final class MayorPanel implements Feature {
             long elapsed = now.getEpochSecond() - term.start().getEpochSecond();
             long nextStep = jerry ? elapsed / STEP : -1;
             boolean rotated = !handover && step >= 0 && nextStep >= 0 && nextStep != step;
-            if (borrowing.learnedAt != null && borrowing.learnedAt.isBefore(term.start().plusSeconds(elapsed / STEP * STEP))) {
+            if (borrowing.over(term, now)) {
                 borrowing.mayor = "";
                 borrowing.learnedAt = null;
                 dirty = true;
@@ -287,7 +296,6 @@ public final class MayorPanel implements Feature {
             perk.set(ministerPerk);
             String extra = step >= 0 ? borrowing.mayor : "";
             borrowed.set(extra);
-            flags.update(data, extra);
             var shares = voting ? ElectionReadings.leaders(data == null ? List.of() : data.candidates(), tab)
                     : List.<ElectionReadings.Share>of();
             leaders = shares.stream().map(ElectionReadings.Share::display).collect(Collectors.joining("   "));

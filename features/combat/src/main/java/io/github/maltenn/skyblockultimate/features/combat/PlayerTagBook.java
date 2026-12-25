@@ -30,6 +30,7 @@ final class PlayerTagBook {
     private final Map<String, Entry> ids = new HashMap<>();
     private final Map<String, Entry> names = new HashMap<>();
     private final List<String> problems = new ArrayList<>();
+    private final List<String> unread = new ArrayList<>();
 
     static void checkName(String name) {
         boolean valid = !name.isEmpty() && name.length() <= 16;
@@ -52,11 +53,13 @@ final class PlayerTagBook {
                 if (parts.length != 4) throw new IllegalArgumentException("a part is missing");
                 var entry = new Entry(parts[0], parts[1], parts[3], parts[2]);
                 if (book.ids.containsKey(entry.uuid()) || entry.uuid().isEmpty() && book.byName(entry.name()) != null) {
-                    throw new IllegalArgumentException("this player is in the list twice");
+                    book.problems.add("Line " + line + " of the saved tags is left out: this player is in the list twice");
+                    continue;
                 }
                 book.replace(null, entry);
             } catch (IllegalArgumentException e) {
                 book.problems.add("Line " + line + " of the saved tags is left out: " + e.getMessage());
+                book.unread.add(row);
             }
         }
         return book;
@@ -65,6 +68,14 @@ final class PlayerTagBook {
     String save() {
         var saved = new StringJoiner("\n");
         for (Entry e : entries) saved.add(e.name() + "|" + e.uuid() + "|" + e.colour() + "|" + e.note());
+        return saved.toString();
+    }
+
+    /** For the settings: with the lines that could not be read, so a typing mistake never costs the player a note. */
+    String saveAll() {
+        var saved = new StringJoiner("\n");
+        if (!entries.isEmpty()) saved.add(save());
+        for (String row : unread) saved.add(row);
         return saved.toString();
     }
 

@@ -33,6 +33,7 @@ public final class EndermanSounds implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         active = context.own(values.publish(ACTIVE));

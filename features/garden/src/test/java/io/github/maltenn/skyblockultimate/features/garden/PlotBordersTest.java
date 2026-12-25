@@ -200,4 +200,25 @@ class PlotBordersTest {
         assertEquals(0, press());
         press(); // leave the shared memory as it was
     }
+
+    private void sidebar(String title, String plot) {
+        game.accept(new Facts.Scoreboard(GameText.of(title), List.of(GameText.of("8:50am"), GameText.of("Plot - " + plot))));
+        game.ticks(4);
+    }
+
+    @Test
+    void aVisitedGardenDoesNotRenameTheOwnPlots() {
+        profile(1);
+        move(-96, 0);
+        sidebar("SKYBLOCK", "Beans");
+        location("hub");
+        location("garden");
+        move(-96, 0);
+        sidebar("SKYBLOCK GUEST", "Theirs");
+        assertEquals("Beans", values.get(NAME).orElseThrow());
+        location("hub");
+        location("garden");
+        move(-96, 0);
+        assertEquals("Beans", values.get(NAME).orElseThrow());
+    }
 }

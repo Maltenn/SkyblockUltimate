@@ -69,7 +69,7 @@ public final class RareRoom implements Feature {
         context.own(settings.onChange(SHARE, on -> {
             if (!on) offers.clear();
         }));
-        context.on(ProfileChanged.class, ignored -> {
+        ProfileSwitch.on(context, () -> {
             signal = new RareRoomSignal();
             signal.sidebar(DungeonText.lines(game.sidebar()));
             reset();

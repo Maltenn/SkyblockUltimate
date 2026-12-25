@@ -58,8 +58,13 @@ class DianaLootTest {
     }
 
     private void dig() { chat("You dug out a Griffin Burrow! (1/4)"); }
+    private MobDied death() {
+        var death = new MobDied(1, "Minos Hunter", OptionalLong.empty(), List.of(), true);
+        game.kernel().events().post(death);
+        return death;
+    }
     private void kill() {
-        game.kernel().events().post(new MobDied(1, "Minos Hunter", OptionalLong.empty(), List.of(), true));
+        game.kernel().events().post(new KillCredited(death(), KillCredited.Proof.HIT));
     }
     private void pickup() {
         game.kernel().events().post(new ItemGained("GRIFFIN_FEATHER", "GRIFFIN_FEATHER", "Griffin Feather", 1));
@@ -80,6 +85,46 @@ class DianaLootTest {
         game.ticks(20);
         assertEquals("Looting VII", drops.getFirst().get("item"), drops.toString());
         assertEquals(9000, value("profit"));
+    }
+
+    /** Ten players hunt on the same Hub: their mobs die in sight all the time. */
+    @Test
+    void anotherPlayersKillIsNeitherTimeNorMoney() {
+        dig();
+        now += 10000;
+        death();
+        pickup();
+        game.kernel().events().post(new PurseChanged(0, 50000));
+        now += 2000;
+        sack();
+        assertEquals(0, value("profit"));
+        assertEquals(List.of(), drops);
+        assertEquals(List.of(), coins);
+    }
+
+    @Test
+    void aLootShareFromAnotherPlayersKillStillCountsInTheSack() {
+        dig();
+        now += 10000;
+        death();
+        game.services().triggers().fire(Id.of("fishing.lootshare_received"), Map.of());
+        now += 8000;
+        sack();
+        assertEquals(20, value("profit"));
+    }
+
+    @Test
+    void aBowKillCreditedLateKeepsItsCoinsAndPickups() {
+        dig();
+        now += 10000;
+        var death = death();
+        pickup();
+        game.kernel().events().post(new PurseChanged(0, 50000));
+        now += 900;
+        game.kernel().events().post(new KillCredited(death, KillCredited.Proof.COMBAT_XP));
+        assertEquals(50500, value("profit"));
+        assertEquals(1, drops.size());
+        assertEquals("scavenger", coins.getLast().get("kind"));
     }
 
     @Test

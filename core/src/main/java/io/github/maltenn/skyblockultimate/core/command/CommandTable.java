@@ -402,6 +402,7 @@ public final class CommandTable {
             cmd("mouselock", Group.PLAY, "Hold the camera still while farming").also("lock", "mouse", "camera")
                     .needs("garden.mouse_lock", "in the Garden").form("", "Lock, or unlock"),
             cmd("protect", Group.PLAY, "Lock the held item").also("lockitem", "unlock")
+                    .needs("items.protection", SKYBLOCK)
                     .form("", "Never drop, sell or salvage it, or allow it again"),
             cmd("practice", Group.PLAY, "Practice F7 terminals").also("terminal", "terminals", "f7", "simulator")
                     .needs("dungeons.term_practice", "")

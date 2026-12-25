@@ -99,6 +99,7 @@ public final class ExperimentProfit implements Feature {
         panels = context.service(MenuPanels.class);
         pricer = new RewardPricer(context.service(Prices.class));
         var tracker = context.service(Trackers.class).tracker(Id.of("experiments"));
+        context.own(tracker.onReset(this::sync));
         var store = new ExperimentBook.Store() {
             public void add(String key, long n) { tracker.add(key, n); }
             public void replace(String key, long n) { tracker.replace(key, n); }

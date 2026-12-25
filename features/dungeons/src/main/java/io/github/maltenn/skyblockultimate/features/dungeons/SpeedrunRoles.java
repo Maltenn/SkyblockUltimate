@@ -70,6 +70,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
     }
 
     @Override public void activate(FeatureContext context) {
+        DungeonClock.READING.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);

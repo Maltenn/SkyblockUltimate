@@ -129,7 +129,10 @@ public final class SpiritLeap implements Feature {
     private void subscribeChat(FeatureContext context) {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(owner, DungeonCallouts.KEY_OBTAINED,
-                match -> roster.key(match.group("player"), match.group("key"))));
+                match -> roster.key(match.group("player"), match.group("key"), clock.millis())));
+        context.own(chat.on(owner, DungeonCallouts.KEY_PICKED, match -> {
+            if (match.group("key").equals("Wither")) roster.unnamedWither(clock.millis());
+        }));
         context.own(chat.on(owner, DoorPatterns.WITHER_DOOR_OPEN, match -> roster.witherUsed(match.group("player"))));
         context.own(chat.on(owner, SplitCues.OPEN, match -> roster.bloodUsed()));
         context.own(chat.on(owner, DungeonCallouts.DEATH, match -> {

@@ -63,6 +63,7 @@ public final class Volcano implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        FishingActivity.READING.join(context);
         scheduler = context.scheduler();
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);

@@ -2020,7 +2020,7 @@ Boolean `everyday.cake_claimed` is available during the celebration. Rules can u
 `everyday.cake_added` (`year`, `place`) after each place's initial read and
 `everyday.cake_claimed` (`year`) on the first claim that year.
 
-Jerry's Workshop fires `winter.closing` (`seconds`) with the warning,
+Jerry's Workshop fires `winter.closing` (`seconds`) at the warning time, also with the warning off,
 `winter.reindrake` (`player`, `double`, `own`) even for muted catches and
 `winter.wave` (`wave`) on a wave increase while participating.
 
@@ -2191,7 +2191,7 @@ Zero numbers and unavailable readings are absent. No trigger fires on baseline.
 | `carnival.game_started` | game |
 | `carnival.game_ended` | game, score, tokens, best (Boolean) |
 | `carnival.goal_done` | goal, game |
-| `carnival.tickets_ready` | None, fires with reminder |
+| `carnival.tickets_ready` | None, fires once a day, also with the reminder off |
 
 ## Catacombs RNG meter
 

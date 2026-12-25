@@ -127,6 +127,11 @@ public final class TreasureChests implements Feature {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         context.own(this::disarm);
         tracker = context.service(Trackers.class).tracker(context.featureId());
+        context.own(tracker.onReset(() -> {
+            rewards = new ChestReward();
+            reading = false;
+            publish(clock.millis());
+        }));
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         settings = context.service(Settings.class);
@@ -146,12 +151,7 @@ public final class TreasureChests implements Feature {
         for (var pattern : List.of(ChestPatterns.OPENED, ChestPatterns.LOOT, ChestPatterns.REWARD, ChestPatterns.END)) {
             context.own(chat.on(context.featureId(), pattern, this::rewardLine));
         }
-        context.own(triggers.listen(Id.of("mining.chests_reset"), ignored -> {
-            tracker.resetSession();
-            rewards = new ChestReward();
-            reading = false;
-            publish(clock.millis());
-        }));
+        context.own(triggers.listen(Id.of("mining.chests_reset"), ignored -> tracker.resetSession()));
         context.scheduler().every(20, this::tick);
     }
 

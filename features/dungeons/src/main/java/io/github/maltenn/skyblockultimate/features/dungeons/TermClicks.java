@@ -23,11 +23,16 @@ final class TermClicks {
 
     private record Click(int number, int slot, int button, MenuItem before) {}
 
+    /** {@code answered}: the server opened the screen again and nothing else had changed. */
+    private record Shiny(int number, MenuItem item, boolean answered) {}
+
     private final TermKind kind;
     private final List<Click> waiting = new ArrayList<>();
     /** Items that always glint look the same after a click, so the click itself is all we know. */
-    private final Map<Integer, MenuItem> shiny = new HashMap<>();
+    private final Map<Integer, Shiny> shiny = new HashMap<>();
     private Menu server;
+    /** The board before the server opened the screen again, until the new one is whole. */
+    private Menu asked;
     private long last;
     private int number;
     /** Highest number of an answered click. The server answers in order, so an older one still waiting is lost. */
@@ -42,10 +47,19 @@ final class TermClicks {
         waiting.clear();
         shiny.clear();
         passed = -1;
+        asked = null;
+    }
+
+    /** The server opened the same terminal again, which is how it answers a click it took. */
+    void reopened() {
+        if (asked == null) asked = server;
     }
 
     /** The board is the server's own, with nothing of ours in it. */
-    boolean settled() { return waiting.isEmpty() && shiny.isEmpty(); }
+    boolean settled() { return waiting.isEmpty() && shiny.values().stream().allMatch(Shiny::answered); }
+
+    /** No click is left that could still turn out to be lost. */
+    boolean idle() { return waiting.isEmpty() && shiny.isEmpty(); }
 
     /** A board as the server has it. One without items is a menu that is still opening. */
     void server(Menu menu) {
@@ -56,12 +70,36 @@ final class TermClicks {
         if (waiting.stream().noneMatch(this::lost)) passed = -1;
         shiny.entrySet().removeIf(e -> {
             var now = seen.get(e.getKey());
-            return now != null && !now.itemId().equals(e.getValue().itemId());
+            return now != null && !now.itemId().equals(e.getValue().item().itemId());
         });
+        if (asked != null && whole(menu)) {
+            answer(asked, menu);
+            asked = null;
+        }
         // A clicked item without its mark: the terminal went back to its start.
         if (server != null && server.items().stream().filter(TerminalMenu::clicked).map(i -> seen.get(i.slot()))
                 .anyMatch(now -> now != null && !TerminalMenu.clicked(now))) shiny.clear();
         server = menu;
+    }
+
+    /** One answer is one click: another item's new mark, or else the oldest one whose mark cannot show. */
+    private void answer(Menu before, Menu now) {
+        boolean other = now.items().stream().filter(TerminalMenu::clicked)
+                .anyMatch(item -> before.item(item.slot()).filter(old -> !TerminalMenu.clicked(old)).isPresent());
+        if (other) shiny.values().removeIf(click -> !click.answered());
+        else shiny.entrySet().stream().filter(e -> !e.getValue().answered())
+                .min(Comparator.comparingInt(e -> e.getValue().number()))
+                .ifPresent(e -> e.setValue(new Shiny(e.getValue().number(), e.getValue().item(), true)));
+    }
+
+    /**
+     * False while the items still arrive from the top, which our live recordings show for a tick in some menus. Terminals
+     * are framed with black panes, so without the last one a part is missing, and it would look like a lost or a
+     * finished one.
+     */
+    static boolean whole(Menu menu) {
+        return menu.item(0).filter(i -> i.itemId().equals("minecraft:black_stained_glass_pane")).isEmpty()
+                || menu.item(menu.slots() - 1).isPresent();
     }
 
     private void answer(int slot, MenuItem now) {
@@ -99,7 +137,7 @@ final class TermClicks {
         MenuItem item = view.item(slot).orElse(null);
         if (item == null) return false;
         if (kind == TermKind.STARTS_WITH && TerminalMenu.NATIVE_GLINT.contains(item.itemId())) {
-            shiny.put(slot, item);
+            shiny.put(slot, new Shiny(number++, item, false));
         } else if (predict) {
             waiting.add(new Click(number++, slot, button, server.item(slot).orElse(item)));
         } else return false;
@@ -167,7 +205,7 @@ final class TermClicks {
         for (var click : waiting) items.putIfAbsent(click.slot(), click.before());
         for (var click : waiting) items.computeIfPresent(click.slot(), (slot, item) -> turned(item, click.button()));
         // Readers cannot tell a clicked item that always glints, so it stands in as a plain one that does.
-        shiny.forEach((slot, item) -> items.put(slot, as(item, "minecraft:book", true)));
+        shiny.forEach((slot, click) -> items.put(slot, as(click.item(), "minecraft:book", true)));
         return new Menu(server.type(), server.title(), server.titleDetail(), server.slots(),
                 items.values().stream().sorted(Comparator.comparingInt(MenuItem::slot)).toList());
     }

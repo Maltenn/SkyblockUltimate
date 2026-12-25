@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -111,6 +112,19 @@ public final class CardSwitches implements Settings {
     @Override
     public <T> Subscription onChange(Setting<T> setting, Consumer<? super T> listener) {
         return settings.onChange(setting, listener);
+    }
+
+    /** Puts back what the player has now: for a card its switch, for another setting what is stored. */
+    public Runnable remember(Setting<?> setting) {
+        if (cards.containsKey(setting.id())) {
+            return put(setting);
+        }
+        return settings instanceof SettingsStore store ? store.remember(setting) : put(setting);
+    }
+
+    private <T> Runnable put(Setting<T> setting) {
+        T now = get(setting);
+        return () -> set(setting, now);
     }
 
     private boolean shown(Id widget) {

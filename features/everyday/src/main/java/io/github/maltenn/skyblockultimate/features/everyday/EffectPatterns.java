@@ -14,7 +14,7 @@ final class EffectPatterns {
     private static final String HINT = "(?: Press TAB or type /effects to view your active effects!)?";
     /** Source: SkyHanni EffectApi.kt; OBSERVED */
     static final TextPattern GOD = TextPattern.anchored("effects.god_potion", "God Potion grants",
-            ".*God Potion grants you powers for " + TIME + "!" + HINT,
+            "[^:]*God Potion grants you powers for " + TIME + "!" + HINT,
             "GULP! God Potion grants you powers for 28h 48m!",
             "GULP! The God Potion grants you powers for 28h 48m!",
             "SIP! The God Potion grants you powers for 28h 48m!",
@@ -40,7 +40,7 @@ final class EffectPatterns {
             "You cleared all of your active effects!" + HINT, "You cleared all of your active effects!");
     /** Source: SkyHanni EffectApi.kt (hot-chocolate-mixin-consume); OBSERVED */
     static final TextPattern MIXIN = TextPattern.anchored("effects.mixin_extended", " have been extended by ",
-            ".*The effects of the (?<name>.+? Mixin) have been extended by " + TIME + "!.*",
+            "[^:]*The effects of the (?<name>.+? Mixin) have been extended by " + TIME + "!.*",
             "SCHLURP! The effects of the Hot Chocolate Mixin have been extended by 86h 24m! They will pause if your God Potion expires.",
             "SCHLURP! The effects of the Zombie Brain Mixin have been extended by 86h 24m!");
     /** Source: no reference; UNVERIFIED */

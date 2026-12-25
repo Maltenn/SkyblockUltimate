@@ -56,7 +56,13 @@ public final class KuudraPoison implements Feature {
     private Map<String, Long> counts;
     private boolean hollow;
     private boolean awaitingSnapshot;
-    private boolean warnedLow, warnedMissing, warnedArrows;
+    private Warned warned;
+
+    /** What was already said, so that a warp does not say it again. */
+    private static final class Warned {
+        private boolean low, missing, arrows;
+    }
+    private static final WarpMemory<Warned> WARNED = new WarpMemory<>(Warned::new, WarpMemory.TRANSFER_MILLIS);
 
     @Override
     public void activate(FeatureContext context) {
@@ -64,6 +70,7 @@ public final class KuudraPoison implements Feature {
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
+        warned = WARNED.open(context, fresh -> warned = fresh);
         total = context.own(values.publish(TOTAL));
         toxic = context.own(values.publish(TOXIC));
         twilight = context.own(values.publish(TWILIGHT));
@@ -125,19 +132,21 @@ public final class KuudraPoison implements Feature {
         twilight.set(check.twilight());
         state.set(check.state());
 
+        // Each run hears about its arrows, also when the quiver is read after the arrival check.
+        if (arrival) warned.arrows = false;
         // Refill even off-bow re-arms the next drop. A partial refill from zero isn't a new low.
-        if (check.state().equals("ok")) warnedLow = false;
-        if (check.total() > 0) warnedMissing = false;
-        if (check.arrows().isPresent() && !check.arrowsLow()) warnedArrows = false;
+        if (check.state().equals("ok")) warned.low = false;
+        if (check.total() > 0) warned.missing = false;
+        if (check.arrows().isPresent() && !check.arrowsLow()) warned.arrows = false;
         if (!active) return;
         boolean missing = check.total() == 0;
         boolean shortage = !check.state().equals("ok");
-        boolean alreadyWarned = missing ? warnedMissing : warnedLow;
+        boolean alreadyWarned = missing ? warned.missing : warned.low;
         boolean poisonAlert = shortage && (arrival || !alreadyWarned);
-        boolean arrowAlert = hollow && check.arrowsLow() && (arrival || !warnedArrows);
-        if (shortage) warnedLow = true;
-        if (missing) warnedMissing = true;
-        if (hollow && check.arrowsLow()) warnedArrows = true;
+        boolean arrowAlert = hollow && check.arrowsLow() && (arrival || !warned.arrows);
+        if (shortage) warned.low = true;
+        if (missing) warned.missing = true;
+        if (hollow && check.arrowsLow()) warned.arrows = true;
         // With the arrival check off the first snapshot only establishes the baseline.
         if (arrival && !settings.get(PRERUN_CHECK)) return;
         if (arrival || poisonAlert || arrowAlert) report(check, arrival, poisonAlert, arrowAlert);

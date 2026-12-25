@@ -44,6 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 @RegisterFeature(id = "items.sack_pins")
 public final class SackPins implements Feature {
@@ -88,6 +89,11 @@ public final class SackPins implements Feature {
     private PinBoard board = new PinBoard();
     /** Rates cover up to an hour of changes. */
     private static final AcrossWarps<PinBoard> BOARDS = new AcrossWarps<>(PinBoard::new);
+    /** The counts go on here while Sack contents is off and saves none. */
+    private static final class Mirror { private SackBook book; }
+    private static final AcrossWarps<Mirror> MIRRORS = new AcrossWarps<>(Mirror::new);
+    private final List<SackMessage.Early> early = new ArrayList<>();
+    private SkyblockState state;
     private Values values;
 
     public SackPins() {}
@@ -99,6 +105,7 @@ public final class SackPins implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
+        state = context.service(SkyblockState.class);
         saved = context.service(Trackers.class).tracker(Id.of("items.sack_contents"));
         values = context.service(Values.class);
         value = context.own(values.publish(VALUE));
@@ -127,12 +134,13 @@ public final class SackPins implements Feature {
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.own(triggers.listen(Id.of("items.sacks_forget"), ignored -> {
             if (board != null) board.forget();
+            MIRRORS.of(values).book = null;
             reset(profile);
         }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUMMARY, m -> summary = m));
         context.on(ChatReceived.class, this::receive);
         context.on(MenuChanged.class, e -> e.menu().ifPresent(this::menu));
-        context.service(SkyblockState.class).menu().ifPresent(this::menu);
+        state.menu().ifPresent(this::menu);
         context.on(PricesUpdated.class, ignored -> {
             if (shown != null) refresh(Map.of());
         });
@@ -145,6 +153,7 @@ public final class SackPins implements Feature {
     private void reset(String id) {
         profile = id;
         summary = null;
+        early.clear();
         shown = null;
         book = new SackBook();
         board = new PinBoard();
@@ -153,8 +162,19 @@ public final class SackPins implements Feature {
 
     private void identify(String id) {
         if (id.equals(profile)) return;
+        var waiting = List.copyOf(early);
         reset(id);
         board = BOARDS.of(values, id);
+        var mirror = MIRRORS.of(values, id);
+        if (mirror.book != null && !settings.get(SackBook.SAVED)) book = mirror.book;
+        else restore();
+        mirror.book = book;
+        refresh(Map.of());
+        for (var one : waiting) apply(one.summary(), one.hover(), one.millis());
+        state.menu().ifPresent(this::menu);
+    }
+
+    private void restore() {
         SackCodec.decodeMeta(saved.label("sacks").orElse(""), saved.label("meta").orElse("0")).ifPresent(meta -> {
             for (String slug : meta.slugs()) {
                 saved.label("sack." + slug).flatMap(s -> SackCodec.decode(slug, s))
@@ -162,7 +182,6 @@ public final class SackPins implements Feature {
             }
             book.lastUnaccountedMillis = meta.lastUnaccountedMillis();
         });
-        refresh(Map.of());
     }
 
     private void menu(Menu menu) {
@@ -176,10 +195,14 @@ public final class SackPins implements Feature {
     private void receive(ChatReceived event) {
         TextMatch match = summary;
         summary = null;
-        if (profile == null || match == null || !match.text().equals(event.text())) return;
-        var hover = SackMessage.readable(event.hover()) ? event.hover() : List.<String>of();
+        if (match == null || !match.text().equals(event.text())) return;
+        if (profile == null) early.add(new SackMessage.Early(match, event.hover(), clock.millis()));
+        else apply(match, event.hover(), clock.millis());
+    }
+
+    private void apply(TextMatch match, List<String> rows, long now) {
+        var hover = SackMessage.readable(rows) ? rows : List.<String>of();
         var message = SackMessage.parse(match, hover, prices, "market");
-        long now = clock.millis();
         Map<String, Long> before = new HashMap<>();
         for (var row : message.rows()) {
             // A newly recognised id can replace a name-only key in the same update.
@@ -250,15 +273,22 @@ public final class SackPins implements Feature {
         text.set(names.toString());
         render(rows, off ? "" : (partial && total == 0 ? "no price" : Format.coins(total) + (partial ? "+" : "")) + sourceLabel());
         if (deltas.isEmpty()) return;
+        List<News> news = new ArrayList<>();
         for (var row : rows) {
             if (row.filled() || row.entry().isEmpty()) continue;
             var e = row.entry().get();
             Long delta = deltas.get(e.key());
-            if (delta != null) moved(row.pin(), e, delta);
+            if (delta != null) moved(row.pin(), e, delta, news);
         }
+        // One message can move several pins, and there is one line above the action bar.
+        if (news.size() == 1) alerts.line(news.getFirst().what() + " · " + news.getFirst().stock(), 3);
+        else if (!news.isEmpty()) alerts.line(news.stream().limit(3).map(News::what).collect(Collectors.joining(" · "))
+                + (news.size() > 3 ? " · +" + (news.size() - 3) + " more" : ""), 3);
     }
 
-    private void moved(PinList.Pin pin, SackBook.Entry e, long delta) {
+    private record News(String what, String stock) {}
+
+    private void moved(PinList.Pin pin, SackBook.Entry e, long delta, List<News> news) {
         String id = e.id().orElse("");
         long n = e.amount(), previous = n - delta;
         long goal = pin.goal().orElse(-1), mark = pin.low().orElse(-1);
@@ -269,12 +299,12 @@ public final class SackPins implements Feature {
         String stock = certain ? SackCard.number(n) : amount(e);
         if (previous < goal && n >= goal) {
             triggers.fire(Id.of("items.sack_pin_goal"), Map.of("item", e.name(), "item_id", id, "amount", n, "goal", goal));
-            if (settings.get(GOAL_ALERT)) alerts.line(e.name() + " goal reached · " + stock, 3);
+            if (settings.get(GOAL_ALERT)) news.add(new News(e.name() + " goal reached", stock));
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
         if (previous >= mark && n < mark) {
             triggers.fire(Id.of("items.sack_pin_low"), Map.of("item", e.name(), "item_id", id, "amount", n, "low", mark));
-            if (settings.get(LOW_ALERT)) alerts.line(e.name() + " low · " + stock + " left", 3);
+            if (settings.get(LOW_ALERT)) news.add(new News(e.name() + " low", stock + " left"));
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
         }
     }

@@ -180,6 +180,34 @@ class SpiritLeapTest {
         assertEquals("?", decoration(state.menu().orElseThrow(), 10).orElseThrow().text().orElseThrow());
     }
 
+    /** Any teammate can use a key, whoever picked it up. */
+    @Test
+    void aDoorTakesTheKeyOfWhoeverHasOne() {
+        floor("F6");
+        chat("Player1 has obtained Wither Key!");
+        chat("A Wither Key was picked up!");
+        open("Spirit Leap");
+        assertTrue(panel().contains("Wither key"), panel());
+        chat("Player2 opened a WITHER door!");
+        for (int i = 0; i < 20; i++) game.services().menuPanels().tick();
+        assertFalse(panel().contains("Wither key"), panel());
+    }
+
+    @Test
+    void aKeyWithoutANameIsUsedBeforeSomeoneElses() {
+        floor("F6");
+        chat("Player1 has obtained Wither Key!");
+        now = now.plusSeconds(5);
+        chat("A Wither Key was picked up!");
+        open("Spirit Leap");
+        chat("Player2 opened a WITHER door!");
+        for (int i = 0; i < 20; i++) game.services().menuPanels().tick();
+        assertTrue(panel().contains("Wither key"), panel());
+        chat("Player2 opened a WITHER door!");
+        for (int i = 0; i < 20; i++) game.services().menuPanels().tick();
+        assertFalse(panel().contains("Wither key"), panel());
+    }
+
     private void floor(String floor) {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(
                 GameText.of("The Catacombs (" + floor + ")"), GameText.of("Time Elapsed: 1m 12s"))));

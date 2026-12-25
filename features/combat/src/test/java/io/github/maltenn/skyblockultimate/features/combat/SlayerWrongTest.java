@@ -286,4 +286,20 @@ class SlayerWrongTest {
         assertTrue(decoration(menu, 10).isEmpty());
         assertTrue(decoration(main, 10).isEmpty());
     }
+
+    @Test
+    void killsAfterAnUnclaimedBossHaveNoQuest() {
+        settings.set(SlayerRewards.QUEST_REMINDER, false);
+        quest(100);
+        chat("NICE! SLAYER BOSS SLAIN!");
+        harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Graveyard"),
+                GameText.of("Slayer Quest"), GameText.of("Revenant Horror IV"), GameText.of("Boss slain!"))));
+        advance(6);
+        kill("Crypt Ghoul", 2, true);
+        advance(3);
+        assertEquals(Optional.of("no_quest"), values.get(SlayerWrong.STATE));
+        assertEquals(1, events.size());
+        assertEquals("slain", events.getFirst().get("reason"));
+    }
+
 }

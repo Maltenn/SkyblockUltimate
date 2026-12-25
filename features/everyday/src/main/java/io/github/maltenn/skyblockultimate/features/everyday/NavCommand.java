@@ -13,14 +13,6 @@ public final class NavCommand {
 
     private NavCommand() {}
 
-    private static int position(String text) {
-        try {
-            return Integer.parseInt(text);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Say which place: /sbu nav move pets 1");
-        }
-    }
-
     public static Result run(String saved, String input) {
         var book = new NavBook(saved);
         String[] args = input.strip().split("\\s+", 3);
@@ -68,6 +60,11 @@ public final class NavCommand {
             default -> throw new IllegalArgumentException("Change your menu buttons with /sbu nav edit, or see /sbu nav list");
         }
         return new Result("Menu buttons saved", book.json(), null);
+    }
+
+    private static int position(String text) {
+        if (!text.matches("[0-9]{1,4}")) throw new IllegalArgumentException("Say which place: /sbu nav move pets 1");
+        return Integer.parseInt(text);
     }
 
     /** A button of the player's own: it knows its menu or island when the command is one of ours or a warp. */

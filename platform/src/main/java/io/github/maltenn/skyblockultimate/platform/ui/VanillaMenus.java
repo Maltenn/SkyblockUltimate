@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 import io.github.maltenn.skyblockultimate.core.ui.ContainerLook;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
@@ -612,8 +613,15 @@ public final class VanillaMenus {
         }
     }
 
-    /** {@code garden} to {@code Garden}, {@code dwarven_mines} to {@code Dwarven Mines}. */
-    static String islandName(String id) {
+    /** An island as players know it, from Hypixel's own mode: {@code combat_3} is The End. */
+    static String islandName(String mode) {
+        String id = Islands.id(mode);
+        switch (id) {
+            case "spiders_den": return "Spider's Den";
+            case "jerrys_workshop": return "Jerry's Workshop";
+            case "kuudras_hollow": return "Kuudra's Hollow";
+            default: break;
+        }
         StringBuilder out = new StringBuilder();
         for (String word : id.replace('-', '_').split("_")) {
             if (word.isEmpty()) {

@@ -206,4 +206,13 @@ class TimeTowerTest {
         advance(1800);
         assertEquals(2, events.stream().filter("everyday.time_tower_full3"::equals).count());
     }
+
+    @Test
+    void oneChargeIsNotCharges() {
+        menu("Charges: 2/3", "Status: INACTIVE");
+        close();
+        chat(TowerPatterns.ACTIVATED.examples().getFirst());
+        advance(3600);
+        assertTrue(game.alerts().contains("chat [SBU] Time Tower ended: 1 charge left"), game.alerts().toString());
+    }
 }

@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.hud.CardSwitches;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetCatalog;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
@@ -125,7 +126,7 @@ public final class SettingsPage {
     private final IconButton close;
     private final ScrollList list;
     private final QuietButton undoButton;
-    private final Deque<Step> undo = new ArrayDeque<>();
+    private final Deque<Undo> undo = new ArrayDeque<>();
     private List<Item> items = List.of();
     private List<SettingsCatalog.Row> rows = List.of();
     private String area;
@@ -528,9 +529,9 @@ public final class SettingsPage {
 
     /** Undoes the last change of this session. */
     public void undo() {
-        Step last = undo.poll();
+        Undo last = undo.poll();
         if (last != null) {
-            last.restore();
+            last.restore().run();
             if (last.switches()) {
                 featuresChanged.run();
             }
@@ -1066,36 +1067,14 @@ public final class SettingsPage {
 
     // ---- changes and undo -----------------------------------------------------------------------
 
-    /** One press of Undo. */
-    private sealed interface Step {
-        void restore();
-
-        /** Whether a feature goes on or off with it. */
-        boolean switches();
-    }
-
-    private record Undo<T>(Settings settings, Setting<T> setting, T old) implements Step {
-        @Override
-        public void restore() {
-            settings.set(setting, old);
+    /** One press of Undo: one setting, or a feature that was put back to default as a whole. */
+    private record Undo(List<Setting<?>> settings, Runnable restore) {
+        boolean switches() {
+            return settings.stream().anyMatch(SettingsPage::isSwitch);
         }
 
-        @Override
-        public boolean switches() {
-            return isSwitch(setting);
-        }
-    }
-
-    /** A feature that was put back to default as a whole. */
-    private record UndoAll(List<Undo<?>> parts) implements Step {
-        @Override
-        public void restore() {
-            parts.forEach(Undo::restore);
-        }
-
-        @Override
-        public boolean switches() {
-            return parts.stream().anyMatch(Undo::switches);
+        boolean only(Setting<?> setting) {
+            return settings.equals(List.of(setting));
         }
     }
 
@@ -1103,8 +1082,14 @@ public final class SettingsPage {
         return setting.id().value().endsWith(".enabled");
     }
 
-    private <T> Undo<T> undoOf(Setting<T> setting) {
-        return new Undo<>(settings, setting, settings.get(setting));
+    /** Undo puts back what was stored, not what a remote switch-off showed in its place. */
+    private <T> Undo undoOf(Setting<T> setting) {
+        T old = settings.get(setting);
+        return new Undo(List.of(setting), switch (settings) {
+            case SettingsStore store -> store.remember(setting);
+            case CardSwitches cards -> cards.remember(setting);
+            default -> () -> settings.set(setting, old);
+        });
     }
 
     private boolean isChanged(Setting<?> setting) {
@@ -1127,9 +1112,9 @@ public final class SettingsPage {
     }
 
     private void resetAll(List<Setting<?>> changed) {
-        List<Undo<?>> parts = new ArrayList<>();
-        changed.forEach(s -> parts.add(undoOf(s)));
-        UndoAll step = new UndoAll(List.copyOf(parts));
+        List<Runnable> parts = new ArrayList<>();
+        changed.forEach(s -> parts.add(undoOf(s).restore()));
+        Undo step = new Undo(List.copyOf(changed), () -> parts.forEach(Runnable::run));
         undo.push(step);
         changed.forEach(settings::reset);
         if (step.switches()) {
@@ -1152,8 +1137,8 @@ public final class SettingsPage {
         if (Objects.equals(old, value)) {
             return;
         }
-        if (!(undo.peek() instanceof Undo<?> top && top.setting().equals(setting))) {
-            undo.push(new Undo<>(settings, setting, old));
+        if (undo.isEmpty() || !undo.peek().only(setting)) {
+            undo.push(undoOf(setting));
         }
         settings.set(setting, value);
         afterValueChange(setting);
@@ -1228,13 +1213,20 @@ public final class SettingsPage {
                 if (Swatch.parse(settings.get(s)).isPresent()) {
                     yield field(label, settings.get(s), 9, c -> c == '#' || Character.digit(c, 16) >= 0, v -> {
                         if (Swatch.parse(v).isPresent()) {
-                            change(s, v);
+                            change(s, colour(s, v));
                         }
                     });
                 }
-                yield field(label, settings.get(s), MAX_TEXT, c -> c >= ' ', v -> change(s, v));
+                yield field(label, settings.get(s), MAX_TEXT, c -> c >= ' ', v -> change(s, colour(s, v)));
             }
         };
+    }
+
+    /** Features read a colour as plain hex digits. One pasted with its # loses it, unless the setting itself is written so. */
+    private static String colour(Setting<String> setting, String text) {
+        String plain = text.strip();
+        return plain.startsWith("#") && !setting.defaultValue().startsWith("#") && Swatch.parse(plain).isPresent()
+                ? plain.substring(1) : text;
     }
 
     private static TextField field(String label, String value, int max, java.util.function.IntPredicate allowed,

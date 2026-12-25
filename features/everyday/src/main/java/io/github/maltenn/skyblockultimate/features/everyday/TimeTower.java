@@ -200,7 +200,7 @@ public final class TimeTower implements Feature {
         if (expired) {
             triggers.fire(Id.of(ID + "_expired"), Map.of("charges", count));
             if (settings.get(EXPIRED_ALERT)) {
-                alert("Time Tower ended", Alerts.Sound.PING, "Time Tower ended: " + count + " charges left");
+                alert("Time Tower ended", Alerts.Sound.PING, "Time Tower ended: " + count + (count == 1 ? " charge left" : " charges left"));
             }
         }
         if (charge) {

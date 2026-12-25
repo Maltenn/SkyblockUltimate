@@ -187,6 +187,48 @@ pub fn delete_token(store: &dyn SecretStore, key: &str) -> Result<(), String> {
     store.delete(key)
 }
 
+/// What became of signing back in with the saved token.
+#[derive(Debug)]
+pub enum Restored {
+    SignedIn(Box<Account>),
+    /// Nothing is saved, or it does not count any more (and is forgotten now).
+    Nothing,
+    /// The servers cannot be reached, are busy or said no; the token is kept for the next try.
+    NotNow(FetchError),
+    /// Another answer, like an account without the game: kept, but trying again does not help.
+    Refused(AuthError),
+}
+
+/// Signs back in with the refresh token saved under `key`. Only Microsoft's own no forgets it.
+pub fn restore(provider: &dyn AccountProvider, store: &dyn SecretStore, key: &str) -> Restored {
+    let Some(token) = load_token(store, key) else { return Restored::Nothing };
+    let stub = Account {
+        kind: provider.kind(),
+        name: String::new(),
+        uuid: String::new(),
+        xuid: None,
+        access_token: String::new(),
+        expires_at: 0,
+        refresh_token: Some(token),
+        skin_url: None,
+    };
+    match provider.refresh(&stub) {
+        Ok(account) => Restored::SignedIn(Box::new(account)),
+        Err(AuthError::Expired) => {
+            let _ = delete_token(store, key);
+            Restored::Nothing
+        }
+        Err(AuthError::Fetch(e)) => Restored::NotNow(e),
+        Err(e) => Restored::Refused(e),
+    }
+}
+
+/// Seconds before try number `n` (from 0) to sign back in: quickly at first, then every five minutes for as long
+/// as the launcher is open.
+pub fn restore_wait(n: usize) -> u64 {
+    [0, 10, 30, 60, 120].get(n).copied().unwrap_or(300)
+}
+
 #[derive(Default)]
 pub struct MemorySecrets(std::sync::Mutex<std::collections::HashMap<String, String>>);
 
@@ -537,6 +579,33 @@ mod tests {
         }
         let refreshed = ms.refresh(&account).unwrap();
         assert_eq!(refreshed.refresh_token.as_deref(), Some("r1"));
+    }
+
+    #[test]
+    fn the_saved_sign_in_is_kept_until_microsoft_refuses_it() {
+        let try_with = |fetcher: MemoryFetcher| {
+            let store = MemorySecrets::default();
+            save_token(&store, "k", "saved").unwrap();
+            let auth = MicrosoftAuth::new(Some("id".into()), "http://localhost:1/callback", Arc::new(fetcher));
+            let result = restore(&auth, &store, "k");
+            (result, load_token(&store, "k").is_some())
+        };
+        let answers = || {
+            MemoryFetcher::new()
+                .with(MS_TOKEN, r#"{"access_token":"ms"}"#)
+                .with(XBL_AUTH, r#"{"Token":"xbl"}"#)
+                .with(XSTS_AUTH, r#"{"Token":"x","DisplayClaims":{"xui":[{"uhs":"h"}]}}"#)
+                .with(MC_LOGIN, r#"{"access_token":"mc","expires_in":86400}"#)
+                .with(MC_ENTITLEMENTS, r#"{"items":[{"name":"game_minecraft"}]}"#)
+                .with(MC_PROFILE, r#"{"id":"u","name":"Player"}"#)
+        };
+        assert!(matches!(try_with(answers()), (Restored::SignedIn(a), true) if a.name == "Player"));
+        assert!(matches!(try_with(answers().with_status(MC_LOGIN, 503, "")), (Restored::NotNow(_), true)));
+        assert!(matches!(try_with(answers().with_status(MS_TOKEN, 429, "")), (Restored::NotNow(_), true)));
+        assert!(matches!(try_with(answers().with(MC_ENTITLEMENTS, "{}")), (Restored::Refused(_), true)));
+        let no = answers().with_status(MS_TOKEN, 400, r#"{"error":"invalid_grant"}"#);
+        assert!(matches!(try_with(no), (Restored::Nothing, false)));
+        assert!([5, 6, 500].iter().all(|n| restore_wait(*n) == 300), "it never gives up");
     }
 
     #[test]

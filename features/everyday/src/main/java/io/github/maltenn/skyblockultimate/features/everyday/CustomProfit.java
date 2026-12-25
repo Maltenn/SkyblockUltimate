@@ -316,6 +316,7 @@ public final class CustomProfit implements Feature {
         ProfitBasket basket;
         final ValuePublisher<Double> amount, rate, total;
         final ValuePublisher<Long> items;
+        final Subscription resets;
         List<Row> rows = List.of();
         double coins;
         int missing;
@@ -331,6 +332,11 @@ public final class CustomProfit implements Feature {
             rate = values.publish(ValueKey.of(prefix + "per_hour", Double.class));
             total = values.publish(ValueKey.of(prefix + "total", Double.class));
             items = values.publish(ValueKey.of(prefix + "items", Long.class));
+            resets = tracker.onReset(() -> {
+                basket.partial = false;
+                price();
+                CustomProfit.this.refresh();
+            });
         }
 
         // Dropping an item hides its history until re-added. Keep its key for a later delete.
@@ -384,6 +390,7 @@ public final class CustomProfit implements Feature {
             rate.close();
             total.close();
             items.close();
+            resets.close();
         }
     }
 }

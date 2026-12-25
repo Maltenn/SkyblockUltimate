@@ -12,9 +12,11 @@ import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.features.foraging.HiveBook.Hive;
+import java.time.Instant;
 import java.time.InstantSource;
 import java.util.*;
 
@@ -336,7 +338,7 @@ public final class Honeyhives implements Feature {
         long previous = -1;
         if (position != null) {
             observe(book.nearest(position, 1).orElse(null), now, true);
-            previous = book.loot(position, percent, now);
+            previous = book.loot(position, percent(), now);
             touch(position, now);
             dirty = true;
         }
@@ -344,7 +346,7 @@ public final class Honeyhives implements Feature {
         var fields = coordinates(position);
         fields.put("matched", matched);
         fields.put("since_last", previous < 0 ? -1L : (now - previous) / 1000);
-        fields.put("fast", percent > 0);
+        fields.put("fast", percent() > 0);
         triggers.fire(Id.of("foraging.honeyhive_looted"), fields);
         update();
     }
@@ -381,6 +383,11 @@ public final class Honeyhives implements Feature {
         dirty = true;
         triggers.fire(Id.of("foraging.beekeeper_buff"), Map.of("perk", perk, "refill_fast", percent > 0));
         update();
+    }
+
+    /** How much faster hives refill today. The perk rolls anew every SkyBlock day, and offline nobody says so. */
+    private int percent() {
+        return DailyRoll.chatDay(Instant.ofEpochMilli(buffTime)) < SkyblockCalendar.dayIndex(clock.instant()) ? 0 : percent;
     }
 
     private record Countdown(Hive hive, long seconds, double distance, boolean empty) {
@@ -454,8 +461,9 @@ public final class Honeyhives implements Feature {
         all.set(last);
         if (closest == null) nearest.clear();
         else nearest.set(Math.round(closest.distance * 10) / 10.0);
-        refill.set(new HiveTimer(base, percent).refillMillis(percent > 0) / 1000);
-        fast.set(percent > 0);
+        int fastBy = percent();
+        refill.set(new HiveTimer(base, fastBy).refillMillis(fastBy > 0) / 1000);
+        fast.set(fastBy > 0);
         looted.set(session);
         queens.set(procs);
         scan.set(watch == null ? "off_island" : limited ? "scan_limited" : "ok");
@@ -467,7 +475,7 @@ public final class Honeyhives implements Feature {
             if (procs > 0) hint.add("Queen Bee " + procs);
             boolean dailyHint = values.get(Lottery.BEE_STATE).isPresent() && settings.get(Lottery.BEEKEEPER);
             if (dailyHint) values.get(Lottery.BEE).ifPresent(hint::add);
-            int percent = dailyHint ? 0 : this.percent;
+            int percent = dailyHint ? 0 : fastBy;
             if (percent > 0) hint.add("Beekeeper +" + percent + "%");
             String direction = closest == null ? "" : CritterCard.direction(here, closest.hive.position(), player.look());
             card.set(new HiveCard(count, size, direction, goal != null,

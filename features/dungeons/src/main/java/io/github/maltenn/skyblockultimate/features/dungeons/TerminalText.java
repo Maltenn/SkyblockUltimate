@@ -99,7 +99,7 @@ public final class TerminalText implements Feature {
         terminal.set("starts_with");
         letter.set(initial);
         left.set(remaining);
-        if (!opened) {
+        if (!opened && view.complete()) {
             opened = true;
             triggers.fire(Id.of("dungeon.terminal_opened"),
                     Map.of("terminal", "starts_with", "letter", initial, "left", remaining));

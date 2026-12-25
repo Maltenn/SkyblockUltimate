@@ -6,6 +6,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.StringJoiner;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * Ids of enchantments and shards by the name the game shows. Hypixel renamed many of them and kept the old id, and
@@ -15,6 +18,10 @@ import java.util.StringJoiner;
 @Experimental
 public final class ProductNames {
     private ProductNames() {}
+
+    /** An order in "Your Bazaar Orders" is named after its side, a dungeon reward after its count. */
+    private static final Pattern SHARD_ITEM = Pattern.compile("(?:BUY |SELL )?(?<name>\\S.*?) Shard(?: x[\\d,]+)?");
+    private static final Pattern COLOURS = Pattern.compile("§.");
 
     /** Name as an id to the id the game uses, only where they differ. */
     private static final Map<String, String> ENCHANTMENTS = new HashMap<>(Map.ofEntries(
@@ -45,8 +52,12 @@ public final class ProductNames {
 
     /** An enchantment's id, {@code Turbo-Cacti} to {@code turbo_cactus}. An ultimate one starts with {@code ultimate_}. */
     public static String enchantment(String name) {
-        String key = name.strip().toLowerCase(Locale.ROOT).replace("'", "").replace(' ', '_').replace('-', '_');
+        String key = key(name);
         return ENCHANTMENTS.getOrDefault(key, key);
+    }
+
+    private static String key(String name) {
+        return name.strip().toLowerCase(Locale.ROOT).replaceAll("['’]", "").replace(' ', '_').replace('-', '_');
     }
 
     /** The price key of a book with one enchantment, {@code Looting}, 5 to {@code ENCHANTMENT_LOOTING_NEW_5}. */
@@ -93,6 +104,33 @@ public final class ProductNames {
         int space = text.lastIndexOf(' ');
         int level = space <= 0 ? 0 : level(text.substring(space + 1));
         return level == 0 ? Optional.empty() : Optional.of(book(text.substring(0, space), level));
+    }
+
+    /** The product of a shard item: its data does not say which shard it is, only its name does. */
+    public static Optional<String> shardItem(String itemName) {
+        var match = SHARD_ITEM.matcher(plain(itemName));
+        return !match.matches() || match.group("name").equals("Attribute") ? Optional.empty()
+                : Optional.of(shard(match.group("name")));
+    }
+
+    /**
+     * The shard or book with this display name, only when {@code listed} knows the product. A new ultimate enchantment
+     * is found although no table here names it.
+     */
+    public static Optional<String> find(String displayName, Predicate<String> listed) {
+        String name = plain(displayName);
+        if (name.endsWith(" Shard") || name.contains(" Shard x")) return shardItem(name).filter(listed);
+        Optional<String> guess = guess(name);
+        if (guess.isEmpty() || listed.test(guess.get())) return guess;
+        // An old product can still be the only one listed, as Looting III was.
+        String text = name.startsWith("Enchanted Book (") ? name.substring(16, name.length() - 1) : name;
+        int space = text.lastIndexOf(' ');
+        String plain = key(text.substring(0, space)).toUpperCase(Locale.ROOT) + "_" + level(text.substring(space + 1));
+        return Stream.of("ENCHANTMENT_" + plain, "ENCHANTMENT_ULTIMATE_" + plain).filter(listed).findFirst();
+    }
+
+    private static String plain(String name) {
+        return (name.indexOf('§') < 0 ? name : COLOURS.matcher(name).replaceAll("")).strip();
     }
 
     /** I to X, or 1 to 10; 0 for anything else. */

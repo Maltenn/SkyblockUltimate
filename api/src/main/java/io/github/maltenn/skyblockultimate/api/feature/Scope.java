@@ -33,4 +33,10 @@ public interface Scope {
         }
         return context -> context.island().filter(set::contains).isPresent();
     }
+
+    /** The same, but not while visiting another player's island or Garden. */
+    static Scope own(String... islands) {
+        Scope scope = islands(islands);
+        return context -> !context.visiting() && scope.matches(context);
+    }
 }

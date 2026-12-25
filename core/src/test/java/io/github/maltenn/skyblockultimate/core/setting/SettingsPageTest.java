@@ -33,6 +33,10 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
+import io.github.maltenn.skyblockultimate.core.hud.CardSwitches;
+import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
+import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
+import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -762,6 +766,28 @@ class SettingsPageTest {
         assertEquals(names, store.get(CROPS));
     }
 
+    /** The features read RRGGBB: with the # they fell back to their default while the row showed the chosen colour. */
+    @Test
+    void aColourTypedWithAHashIsStoredTheWayFeaturesReadIt() {
+        Setting<String> set = Setting.text("marks.one.color", "7C74FF");
+        Setting<String> empty = Setting.text("marks.one.color_next", "");
+        catalog = new SettingsCatalog(List.of(new ModuleDescriptor(Id.of("marks"), Set.of(),
+                List.of(feature("marks.one", set.main(), empty.main())))), (key, fallback) -> fallback);
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "marks");
+        UiRoot root = open(page, 700, 400);
+        page.openFeature("marks.one");
+        root.render(new RecordingPainter());
+        for (int i = 0; i < 2; i++) {
+            TextField field = find(root, TextField.class, i + 1);
+            click(root, field.bounds().right() - 2, field.bounds().centerY());
+            root.key(key(Key.END));
+            for (int n = 0; n < 6; n++) root.key(key(Key.BACKSPACE));
+            "#FF0000".chars().forEach(c -> root.typed((char) c));
+        }
+        assertEquals("FF0000", store.get(set));
+        assertEquals("FF0000", store.get(empty));
+    }
+
     @Test
     void theEverydayButtonsFitBesideTheSearchAndOpenTheirPages() {
         catalog = new SettingsCatalog(List.of(new ModuleDescriptor(Id.of("everyday"), Set.of(), List.of(feature("everyday.clock")))),
@@ -845,6 +871,27 @@ class SettingsPageTest {
         assertEquals(6L, store.get(PEST_AT));
         assertFalse(store.get(PEST_ALERT));
         assertFalse(page.canUndo());
+    }
+
+    /** A feature the kill switch holds off shows "off"; Undo must not store that as the player's choice. */
+    @Test
+    void undoPutsBackThePlayersOwnChoiceUnderARemoteSwitchOff() {
+        Setting<Boolean> pests = Setting.toggle("garden.pests.enabled", true);
+        ClientThread thread = new ClientThread();
+        thread.bindToCurrentThread();
+        HudRuntime hud = new HudRuntime(new ValueRegistry(thread), new HudLayout(), new FixedWidthMeasurer(5, 9), Themes.MODERN,
+                (owner, during, error) -> { }, thread);
+        for (boolean chosen : new boolean[] {false, true}) {
+            if (chosen) store.set(pests, true);
+            store.override(pests, false);
+            SettingsPage page = new SettingsPage(catalog, chosen ? new CardSwitches(store, hud, () -> { }) : store,
+                    refreshed::incrementAndGet, "Garden");
+            UiRoot root = open(page, 480, 270);
+            click(root, find(root, Toggle.class, 0));
+            page.undo();
+            store.clearOverride(pests);
+            assertTrue(store.get(pests), "the player never switched it off");
+        }
     }
 
     private static final Setting<Long> COINS = Setting.wholeNumber("money.alert.coins", 100_000, 0, Long.MAX_VALUE);

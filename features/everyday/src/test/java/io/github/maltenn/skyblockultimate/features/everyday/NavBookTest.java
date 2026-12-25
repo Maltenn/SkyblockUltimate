@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import static org.junit.jupiter.api.Assertions.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class NavBookTest {
@@ -54,5 +55,13 @@ class NavBookTest {
             assertTrue(said.contains("/sbu nav "), said);
         }
         assertEquals("", NavCommand.run(saved, "reset").saved());
+    }
+
+    @Test
+    void aWrongPositionIsExplained() {
+        for (String edit : List.of("move pets", "move pets abc", "move pets -1", "move pets 99999999999", "move pets \u0663")) {
+            assertEquals("Say which place: /sbu nav move pets 1",
+                    assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", edit)).getMessage(), edit);
+        }
     }
 }

@@ -161,7 +161,7 @@ public final class DianaBurrows implements Feature {
     static final ValueKey<Long> FLY_SPEED = ValueKey.of("diana.fly_speed", Long.class);
     static final ValueKey<Long> TRAVEL_TRIPS = ValueKey.of("diana.travel_trips", Long.class);
     private ValuePublisher<Long> seconds, savingSeconds, speed, trips;
-    private Tracker travel;
+    private Tracker travel, warps;
     private TravelTimes times;
     private final TripWatch trip = new TripWatch();
     private Subscription sampling, landingWatch;
@@ -194,6 +194,7 @@ public final class DianaBurrows implements Feature {
         faces = new BurrowFaces(context, values);
         drawn = List.of();
         travel = context.service(Trackers.class).tracker(Id.of("diana_travel"));
+        warps = context.service(Trackers.class).tracker(WarpSuggest.PROFILE);
         seconds = context.own(values.publish(ROUTE_SECONDS));
         savingSeconds = context.own(values.publish(SAVING_SECONDS));
         speed = context.own(values.publish(FLY_SPEED));
@@ -313,6 +314,7 @@ public final class DianaBurrows implements Feature {
                 ROUTE_WARP_MIN, ROUTE_GAIN, ROUTE_MIN_GAIN, CHAIN_END_LAST, IGNORE_HEIGHT,
                 WarpSuggest.LEARNED, WarpSuggest.LANDINGS))
             context.own(settings.onChange(setting, ignored -> configure()));
+        context.own(values.observe(WarpSuggest.LOCKS, ignored -> configure()));
         loadTimes();
     }
 
@@ -369,7 +371,7 @@ public final class DianaBurrows implements Feature {
                 settings.get(ROUTE_WARP_MIN), settings.get(ROUTE_GAIN), settings.get(ROUTE_MIN_GAIN),
                 settings.get(CHAIN_END_LAST), 30, time ? times : null, settings.get(ROUTE_AGE_FREE).intValue(),
                 time && settings.get(ROUTE_AGE) ? settings.get(ROUTE_AGE_DOUBLE).intValue() : 0);
-        var book = LandingBook.decode(settings.get(WarpSuggest.LEARNED));
+        var book = LandingBook.load(settings, warps);
         book.manual(settings.get(WarpSuggest.LANDINGS));
         // A warp the player types counts too, or it would pass for a very fast flight.
         warpPoints = HubLandings.all(book);

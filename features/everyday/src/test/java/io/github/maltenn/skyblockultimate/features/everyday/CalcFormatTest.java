@@ -28,4 +28,14 @@ class CalcFormatTest {
         assertEquals("Cannot work it out: signs take 0 to 999 trillion", CalcFormat.sign(-.1, "up", true).label());
         assertTrue(CalcFormat.sign(1e15, "down", false).replacement().isEmpty());
     }
+
+    /** 4.35 * 100 is 434.99999999999994 to the computer. The player typed 435. */
+    @Test
+    void signIsNotOneOffFromBinaryFractions() {
+        assertEquals(Optional.of("435"), CalcFormat.sign(4.35 * 100, "down", true).replacement());
+        assertEquals(Optional.of("9430"), CalcFormat.sign(8200 * 1.15, "down", true).replacement());
+        assertEquals(Optional.of("110"), CalcFormat.sign(100 * 1.1, "up", true).replacement());
+        assertEquals(Optional.of("434"), CalcFormat.sign(434.9999, "down", true).replacement());
+        assertEquals(Optional.of("436"), CalcFormat.sign(435.0001, "up", true).replacement());
+    }
 }

@@ -32,7 +32,7 @@ public final class PlayerTagCommand {
         if (note.equalsIgnoreCase("off")) {
             if (old == null) return new Result(noTag(name), null);
             book.replace(old, null);
-            return new Result("Removed the tag of " + name, book.save());
+            return new Result("Removed the tag of " + name, book.saveAll());
         }
         String colour = old == null ? PlayerTagColours.DEFAULT : old.colour();
         String[] action = note.split("\\s+", 2);
@@ -42,7 +42,7 @@ public final class PlayerTagCommand {
         }
         if (colour.isEmpty()) throw new IllegalArgumentException("Which color? Example: /sbu tag " + name + " color aqua");
         book.replace(old, new PlayerTagBook.Entry(name, old == null ? "" : old.uuid(), note, colour));
-        return new Result("Tagged " + name, book.save());
+        return new Result("Tagged " + name, book.saveAll());
     }
 
     private static String noTag(String name) {

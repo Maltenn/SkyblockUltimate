@@ -61,7 +61,10 @@ public final class MagicalPower implements Feature {
     private static final ValueKey<Long> DAYS = ValueKey.of("accessory.stale_days", Long.class);
 
     private static final AcrossWarps<Set<String>> WARNED = new AcrossWarps<>(HashSet::new);
+    /** Profiles whose power was read in this game: the next reading can be compared, also after a warp. */
+    private static final AcrossWarps<Set<String>> READ = new AcrossWarps<>(HashSet::new);
     private Set<String> warned;
+    private Set<String> read;
     // Until the profile id arrives, keep changes (including removals) away from the previous tracker.
     private final Map<String, String> pending = new HashMap<>();
     private String profile;
@@ -98,6 +101,7 @@ public final class MagicalPower implements Feature {
         tracker = context.service(Trackers.class).tracker(owner);
         values = context.service(Values.class);
         warned = WARNED.of(values);
+        read = READ.of(values);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
@@ -161,7 +165,8 @@ public final class MagicalPower implements Feature {
 
     private void identify(String id) {
         profile = id;
-        liveBaseline = id != null && pending.containsKey("mp");
+        if (id != null && pending.containsKey("mp")) read.add(id);
+        liveBaseline = id != null && read.contains(id);
         if (id != null) pending.forEach(this::save);
         pending.clear();
         lastMp = number("mp");
@@ -208,6 +213,7 @@ public final class MagicalPower implements Feature {
         boolean dungeon = values.get(SkyblockValues.ISLAND).filter("dungeon"::equals).isPresent();
         if (r.mp() != null && !dungeon) {
             liveBaseline = true;
+            if (profile != null) read.add(profile);
             lastMp = r.mp();
             readAt = clock.millis();
             save("mp", lastMp);
@@ -279,7 +285,7 @@ public final class MagicalPower implements Feature {
         if (remaining != null && remaining > 0 && profile != null && warned.add(profile)) {
             triggers.fire(Id.of("accessory.tuning_unassigned"), Map.of("points", remaining));
             if (settings.get(UNASSIGNED_ALERT)) {
-                alerts.notice("minecraft:ender_pearl", remaining + " tuning points unassigned", 2);
+                alerts.notice("minecraft:ender_pearl", remaining + (remaining == 1 ? " tuning point" : " tuning points") + " unassigned", 2);
                 alerts.sound(Alerts.Sound.BELL);
             }
         }

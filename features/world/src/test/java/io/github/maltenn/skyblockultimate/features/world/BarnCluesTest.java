@@ -247,6 +247,33 @@ class BarnCluesTest {
     }
 
     @Test
+    void aTripForTheFoodKeepsBothUntilTheyExpire() throws IOException {
+        start(true);
+        String id = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini1A", "farming_1", "Apple", id);
+        chat(CAVE);
+        chat(ASK);
+        game.warp("mini2B", "hub", "Apple", id);
+        empty();
+        now = now.plusSeconds(300);
+        game.warp("mini3C", "farming_1", "Apple", id);
+        assertEquals("42 70 0", values.get(TARGET).orElseThrow());
+        assertTrue(hud(false).contains("Steak"), hud(false));
+        assertEquals(1, hints.size());
+        assertEquals(1, wants.size());
+        // The ten minutes run on while away.
+        game.warp("mini2B", "hub", "Apple", id);
+        now = now.plusSeconds(301);
+        game.warp("mini3C", "farming_1", "Apple", id);
+        assertTrue(values.get(FOOD).isEmpty());
+        assertEquals("Gorge cave", values.get(PLACE).orElseThrow());
+        // Another profile was asked nothing.
+        game.warp("mini3C", "farming_1", "Pear", "00000000-0000-0000-0000-000000000002");
+        empty();
+        assertTrue(lines.isEmpty());
+    }
+
+    @Test
     void travelSwitchesAndDisable() throws IOException {
         start(true);
         chat(CAVE);
@@ -257,13 +284,12 @@ class BarnCluesTest {
         empty();
         location("mini3C", "farming_1");
         game.ticks(40);
-        empty();
+        // The food is bought elsewhere: what the two asked is still there, and not told again.
+        assertEquals("Gorge cave", values.get(PLACE).orElseThrow());
+        assertEquals("Steak", values.get(FOOD).orElseThrow());
+        assertEquals(1, waypoints.on("farming_1").size());
         assertEquals(1, hints.size());
         assertEquals(1, wants.size());
-        chat(CAVE);
-        chat(ASK);
-        location("mini4D", "farming_1");
-        empty();
         chat(CAVE);
         chat(ASK);
         settings.set(CARD, false);
