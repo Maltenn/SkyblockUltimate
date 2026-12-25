@@ -19,9 +19,10 @@ final class MinionStorageCard {
      * @param plain whether the speed is the tier's own, without boosts
      * @param unread whether a chest beside the minion was not opened lately
      * @param unknown whether nothing tells the XP of what it makes
+     * @param mainItems its main item alone per hour, without second drops
      */
     record Around(Optional<String> makes, boolean plain, Optional<MinionChests.Chest> chest, boolean unread,
-                  boolean unknown) {}
+                  boolean unknown, double mainItems) {}
 
     /** Marks a number that rests on the bundled table, without the player's boosts. */
     private static String base(boolean base) {
@@ -53,7 +54,7 @@ final class MinionStorageCard {
         }
         if (output.itemsPerHour() > 0) {
             mainRate.ifPresent(r -> rows.add(Ui.row("XP rate",
-                    "~" + shortNumber(output.itemsPerHour() / units * r.xpPerItem()) + " " + r.skill() + " XP/h" + base(r.base()))));
+                    "~" + shortNumber(around.mainItems() / units * r.xpPerItem()) + " " + r.skill() + " XP/h" + base(r.base()))));
         }
         around.chest().ifPresent(chest -> rows.add(chestRow(chest)));
         if (around.unread()) rows.add(Ui.hint("Open its chest to count it"));

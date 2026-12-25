@@ -310,8 +310,13 @@ public final class MinionStorage implements Feature {
         double units = main.flatMap(id -> product.map(raw -> form(id).per(form(raw)).orElse(1))).orElse(1.0);
         double yield = settings.get(ITEMS_PER_ACTION);
         if (yield <= 0) yield = product.map(ProductionEstimate::yield).orElse(1.0);
-        var output = ProductionEstimate.of(shown, yield, turbo, reading.name().equals("Inferno Minion")
+        var alone = ProductionEstimate.of(shown, yield, turbo, reading.name().equals("Inferno Minion")
                 ? ignored -> OptionalDouble.empty() : this::unitPrice, main, units);
+        var family = product.or(() -> main).map(this::form);
+        var others = ProductionEstimate.INSTEAD.contains(reading.name()) || family.isEmpty() ? Map.<String, Double>of()
+                : ProductionEstimate.beside(reading.stored(), id -> form(id).per(family.get()));
+        double mainItems = alone.itemsPerHour();
+        var output = alone.with(others, this::unitPrice);
         var beside = chests.own(now);
         var stored = new HashMap<>(reading.stored());
         beside.ifPresent(c -> c.stored().forEach((id, count) -> stored.merge(id, count, Long::sum)));
@@ -341,7 +346,7 @@ public final class MinionStorage implements Feature {
             show(MinionStorageCard.panel(shown, estimate, output, mainRate.filter(this::hourly), units,
                     turbo, new MinionStorageCard.Around(product.filter(id -> stored.isEmpty())
                             .map(id -> ShoppingListBook.name(prices, id)), plain, beside, chests.unread(now),
-                            mainRate.isEmpty())));
+                            mainRate.isEmpty(), mainItems)));
         }
         hover(MinionStorageReading::storageId);
         if (reading.full()) {
