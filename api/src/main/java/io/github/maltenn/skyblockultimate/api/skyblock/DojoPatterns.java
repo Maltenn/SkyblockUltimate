@@ -47,7 +47,7 @@ public final class DojoPatterns {
 
     /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt dojopoints (negative UNVERIFIED, no reference example); OBSERVED */
     public static final TextPattern POINTS = TextPattern.of("sidebar.combat.dojo_points",
-            "Points: (?<points>-?\\d{1,9}(?:,\\d{3}){0,2})(?: \\((?<gain>[+-]\\d{1,9}(?:,\\d{3}){0,2})\\))?",
+            "Points: (?<points>-?\\d{1,9}(?:,\\d{3}){0,2})(?: \\((?<gain>[+-]\\d{1,9}(?:,\\d{3}){0,2})\\)| .*)?",
             "Points: 0",
             "Points: 10 (+10)",
             "Points: 20 (-10)",
@@ -56,7 +56,7 @@ public final class DojoPatterns {
 
     /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt dojotime (minutes UNVERIFIED); OBSERVED */
     public static final TextPattern TIME = TextPattern.of("sidebar.combat.dojo_time",
-            "Time: (?<time>(?:\\d+m )?\\d+s|\\d+m)(?: \\((?<extra>\\d+s)\\))?",
+            "Time: (?<time>(?:\\d+m )?\\d+s|\\d+m)(?: \\((?<extra>\\d+s)\\)| .*)?",
             "Time: 20s",
             "Time: 7s (0s)",
             "Time: 1m 30s");

@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 class SoulBookTest {
     @Test void canonicalProgressAndReset() {
         var book = new SoulBook();
-        book.tab(5);
         book.report("hub", new GuideMenuRead.Count(1, 3), 23, DATA);
         assertEquals(1, book.before("hub"));
         assertEquals(0, book.unlisted("hub", DATA));
@@ -29,7 +28,10 @@ class SoulBookTest {
         var restored = SoulBook.decode(book.encode(), DATA);
         assertEquals(book.encode(), restored.encode());
         assertEquals(3, restored.found("hub"));
-        assertEquals(5, restored.overall());
+        assertEquals(4, restored.overall());
+        assertFalse(restored.here("hub", 4, 3, 26, DATA), "more than there are: another island's line");
+        assertTrue(restored.here("hub", 2, 3, 26, DATA));
+        assertFalse(restored.here("hub", 2, 3, 27, DATA), "nothing new");
         restored.reset("hub");
         assertEquals(0, restored.found("hub"));
         assertEquals(1, restored.found("jerrys_workshop"));

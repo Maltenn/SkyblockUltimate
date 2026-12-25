@@ -28,7 +28,7 @@ dwarves,mines dmines,dwarven_mines,Dwarven Mines,false
 forge,,dwarven_mines,Forge,false
 basecamp,base camp glacite tunnel tunnels gt,dwarven_mines,Base Camp,false
 crystals,hollows ch,crystal_hollows,Crystal Hollows,false
-nucleus,cn nuc crystal_nucleus,crystal_hollows,Crystal Nucleus,false
+nucleus,cn nuc,crystal_hollows,Crystal Nucleus,false
 spider,spiders,spiders_den,Spider's Den,false
 top,nest mound,spiders_den,Spider's Nest,true
 arachne,,spiders_den,Arachne,true

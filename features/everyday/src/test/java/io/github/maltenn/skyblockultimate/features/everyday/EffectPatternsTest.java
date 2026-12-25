@@ -46,6 +46,29 @@ class EffectPatternsTest {
                 "Spelunker V 01:23", "Cookie Buff:", "3d"));
         assertEquals(10, footer.count());
         assertEquals(Map.of("Spelunker", 83L), footer.times());
+        // Live recording 2026-12-14, the whole footer without its blank lines.
+        var live = EffectPatterns.readFooter(List.of("Active Effects", "You have a God Potion active! 4 days",
+                "You have 1 non-god effects.", "Use \"/effects\" to see them!", "Celestial Mason Jar I 8h",
+                "Cookie Buff", "12 days, 10 hours", "Upgrades", "Ender Chest Pages IV 5 Days",
+                "Ranks, Boosters & MORE! STORE.HYPIXEL.NET"));
+        assertEquals(1, live.count());
+        assertEquals(Map.of("God Potion", 345600L, "Celestial Mason Jar", 28800L), live.times());
+        assertEquals(Map.of("God Potion", 97200L), EffectPatterns.readFooter(List.of("Active Effects",
+                "You have a God Potion active! 1 Day, 3 Hours")).times());
+    }
+
+    /** The footer of the live recordings (2026-12-14 and -17), without its blank lines as the tab list hands it on. */
+    @Test
+    void liveFooterNamesTheGodPotionInWords() {
+        var footer = EffectPatterns.readFooter(List.of("Active Effects", "You have a God Potion active! 4 days",
+                "You have 1 non-god effects.", "Use \"/effects\" to see them!", "Celestial Mason Jar I 7h", "Cookie Buff",
+                "9 days, 4 hours", "Upgrades", "Ender Chest Pages IV 2 Days", "Ranks, Boosters & MORE! STORE.HYPIXEL.NET"));
+        assertEquals(1, footer.count());
+        assertEquals(Map.of("God Potion", 345600L, "Celestial Mason Jar", 25200L), footer.times());
+        assertEquals(Map.of("God Potion", 97200L), EffectPatterns.readFooter(List.of("Active Effects",
+                "You have a God Potion active! 1 Day, 3 Hours", "Use \"/effects\" to see the effects!")).times());
+        assertEquals(Map.of(), EffectPatterns.readFooter(List.of("Active Effects",
+                "No effects active. Drink Potions or splash them on the", "ground to buff yourself!")).times());
     }
 
     @Test
