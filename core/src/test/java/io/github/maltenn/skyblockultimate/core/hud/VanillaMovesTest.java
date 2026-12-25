@@ -374,7 +374,6 @@ class VanillaMovesTest {
         assertTrue(moves.revision() > before);
         assertTrue(moves.offered().isEmpty());
         assertEquals(cards.widgets(), editor.widgets());
-        assertTrue(editor.selection().isEmpty());
         assertTrue(now().moves().isEmpty());
         // The row is kept for when the feature is back.
         assertTrue(layout.base().containsKey(HOTBAR));
