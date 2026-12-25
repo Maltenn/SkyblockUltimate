@@ -298,7 +298,7 @@ public final class WaypointStore implements Waypoints {
 
     /** A mark from a newer version shows in full instead of losing the place. */
     private static Waypoint.Mark mark(JsonObject o) {
-        if (o.has("mark")) {
+        if (o.has("mark") && o.get("mark").isJsonPrimitive()) {
             for (var mark : Waypoint.Mark.values()) {
                 if (mark.name().equalsIgnoreCase(o.get("mark").getAsString())) return mark;
             }

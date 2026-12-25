@@ -175,4 +175,84 @@ class AccessoriesTest {
         }
         return new Menu("accessory_bag", "Accessory Bag", Optional.empty(), 54, slots);
     }
+
+    private static <T> Optional<T> value(ReplayHarness game, String key, Class<T> type) {
+        return game.session().values().get(ValueKey.of("accessory." + key, type));
+    }
+
+    private ReplayHarness play(InstantSource clock) {
+        var game = ReplayHarness.withServices(folder, clock, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.kernel().services().register(ItemUpgrades.class, AccessoryAdviceTest.ITEMS);
+        game.prices().name("A", "First").name("B", "Second").lowestBin("A", 600).lowestBin("B", 900);
+        game.warp("mini1", "hub", "Apple", APPLE);
+        return game;
+    }
+
+    private static final String APPLE = "00000000-0000-0000-0000-000000000001";
+
+    @Test void theBagIsRememberedThroughAWarp() {
+        var game = play(InstantSource.system());
+        open(game, 1, "First");
+        game.warp("mini2", "garden", "Apple", APPLE);
+        assertEquals("First", value(game, "best", String.class).orElseThrow());
+        assertEquals(1L, value(game, "pages_unread", Long.class).orElseThrow());
+        assertTrue(value(game, "missing", Long.class).isEmpty(), "half a bag does not say how many are missing");
+        open(game, 2, "Second");
+        assertEquals(2L, value(game, "missing", Long.class).orElseThrow());
+        assertTrue(value(game, "pages_unread", Long.class).isEmpty());
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test void theBudgetReplacesThePurse() {
+        var game = play(InstantSource.system());
+        open(game, 1, "First");
+        open(game, 2, "Second");
+        assertTrue(value(game, "plan_mp", Long.class).isEmpty(), "no purse on the sidebar yet");
+        game.kernel().settings().set(Accessories.BUDGET, 700L);
+        assertEquals(3L, value(game, "plan_mp", Long.class).orElseThrow());
+        assertEquals(600., value(game, "plan_cost", Double.class).orElseThrow());
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Purse: 2,000"))));
+        assertEquals(3L, value(game, "plan_mp", Long.class).orElseThrow());
+        game.kernel().settings().set(Accessories.BUDGET, 0L);
+        assertEquals(6L, value(game, "plan_mp", Long.class).orElseThrow());
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test void aCheapUpgradeIsAnnouncedOnceAnHour() {
+        var now = new java.util.concurrent.atomic.AtomicReference<>(java.time.Instant.ofEpochSecond(100_000));
+        var game = play(now::get);
+        var alerts = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("accessory.cheap_mp"), alerts::add);
+        game.kernel().settings().set(Accessories.ALERT, 100L);
+        open(game, 1, "First");
+        price(game, 300);
+        assertEquals(List.of("First"), alerts.stream().map(a -> a.get("name")).toList());
+        // A price that jumps around the limit, also after a warp.
+        price(game, 600);
+        price(game, 300);
+        game.warp("mini2", "garden", "Apple", APPLE);
+        price(game, 600);
+        price(game, 300);
+        assertEquals(1, alerts.size());
+        now.set(now.get().plusSeconds(3600));
+        price(game, 600);
+        price(game, 300);
+        assertEquals(2, alerts.size());
+        assertEquals(List.of(), game.errors());
+    }
+
+    private static void price(ReplayHarness game, double coins) {
+        game.prices().lowestBin("A", coins);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+    }
+
+    @Test void anEmptyBagSaysNothing() {
+        var game = play(InstantSource.system());
+        var menu = new Menu("accessory_bag", "Accessory Bag", Optional.empty(), 54, List.of());
+        var panels = game.services().menuPanels();
+        panels.update(new MenuContents(Optional.of(menu), List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        assertTrue(value(game, "missing", Long.class).isEmpty());
+        assertTrue(value(game, "best", String.class).isEmpty());
+        assertEquals(List.of(), game.errors());
+    }
 }

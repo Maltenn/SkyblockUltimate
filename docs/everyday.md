@@ -3021,6 +3021,7 @@ traded says so. It works for `/crypt` and `/warp crypt`, not for a warp from a c
 | Galatea | `galatea`, `moonglade`, `murkwater`, `murk`, `loch` |
 | Torrhus Canyon | `torrhus`, `torrhus_canyon`, `canyon`, `spring`, `springs` |
 | Lotus Atoll | `atoll`, `lotus` |
+| Safari | `safari` |
 | Gold Mine | `gold`, `golem`, `golemforge` |
 | Deep Caverns | `deep`, `deeper` |
 | Dwarven Mines | `dwarves`, `mines`, `dmines`, `forge`, `basecamp`, `base`, `camp`, `glacite`, `tunnel`, `tunnels`, `gt` |

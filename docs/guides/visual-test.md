@@ -46,17 +46,10 @@ default is one line in `core/ui/Themes.java` plus the default in `platform/ui/Ap
 
 ## The client game test on a Linux machine without a graphics card
 
-Works in a cloud container that may reach Fabric's and Mojang's hosts (2026-12-21). Minecraft 26.4
-refuses a software Vulkan device and SDL finds no GLX visual under Xvfb, so ask for EGL:
+`tools/cloud/setup.sh` installs what it needs (Java 25, a software graphics driver, a virtual display) and
+`tools/cloud/gametest.sh` runs it: [testing.md](../testing.md#the-game-test). By hand, the game needs
+`LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 SDL_VIDEO_X11_FORCE_EGL=1` and `xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX"`.
+If the log says "Failed to create backend OpenGL" or "Couldn't find matching GLX visual", the client waits forever: stop it.
 
-```
-apt-get install -y libgl1-mesa-dri libegl-mesa0 libegl1 libgl1 libgles2 xvfb
-export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1
-xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" ./gradlew :platform:runClientGameTest -PsbuNotes
-```
-
-The short `-PsbuSlots` run also checks vanilla crosshair and attack indicator positions, camera views and heart rows.
-`-PsbuSlots` (slot marks, menu panels, shops, Garden map, share and prompt keys, sound picker) takes about 2.5 minutes,
-`-PsbuNotes` takes about a minute, `-PsbuEditor` (every activity in the HUD editor, no cards overlapping) about 90
-seconds. If the log says "Failed to create backend OpenGL", the client waits
-forever on an error window: stop it.
+Short runs: `-PsbuSlots` (slot marks, menu panels, shops, Garden map, keys, crosshair, camera, hearts; 2.5 minutes),
+`-PsbuNotes` (1 minute), `-PsbuEditor` (every activity in the HUD editor, no cards overlapping; 90 seconds).

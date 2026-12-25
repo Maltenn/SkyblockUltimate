@@ -31,7 +31,7 @@ public final class Shurikens implements Feature {
     private static final String PREFIX = "combat.shuriken.";
     public static final Setting<String> NAMES = Setting.text(PREFIX + "names",
             "Minos Champion, Revenant Horror, Atoned Horror, Tarantula Broodfather, Conjoined Brood, "
-            + "Sven Packmaster, Voidgloom Seraph, Inferno Demonlord, Bloodfiend, Titanoboa, Frog Prince, "
+            + "Sven Packmaster, Packmaster Soul, Voidgloom Seraph, Inferno Demonlord, Bloodfiend, Titanoboa, Frog Prince, "
             + "Nessie, Giant Isopod, Grim Reaper, Yeti, Great White Shark, The Loch Emperor, Reindrake, "
             + "Plhlegblast, Thunder, Wiki Tiki, Lord Jawbus, Ragnarok");
     public static final Setting<Boolean> MISSING = Setting.toggle(PREFIX + "missing", true);

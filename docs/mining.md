@@ -1051,11 +1051,11 @@ multiplier on strength. Derived entries extrapolate the ore rule.
 | Tungsten | `clay` in Dwarven Mines or mineshafts, also `cobblestone` in Glacite areas | 5,600 | 9 | 60× derived | data |
 | Umber | `terracotta`, `brown_terracotta`, `red_sandstone`, `smooth_red_sandstone` in Glacite areas | 5,600 | 9 | 60× derived | data |
 | Glacite | `packed_ice` in Dwarven Mines or mineshafts | 6,000 | 9 | 60× derived | data |
-| Ruby | Red | 2,300 | 6 | 60× derived | data |
+| Ruby | Red | 2,500 | 6 | 60× derived | data |
 | Amber, Jade, Sapphire, Amethyst, Opal | Orange, lime, light blue, purple, white respectively | 3,000 | 7 | 60× derived | data |
-| Topaz | Yellow | 3,800 | 8 | 60× derived | data |
-| Jasper | Magenta | 4,800 | 9 | 60× derived | data |
-| Onyx, Aquamarine, Citrine, Peridot | Black, blue, brown, green respectively | 5,200 | 9 | 60× derived | data |
+| Topaz | Yellow | 3,500 | 8 | 60× derived | data |
+| Jasper | Magenta | 4,000 | 9 | 60× derived | data |
+| Onyx, Aquamarine, Citrine, Peridot | Black, blue, brown, green respectively | 4,000 | 9 | 60× derived | data |
 
 Gem colours apply to both stained glass and stained glass panes. The data names Ruby to
 Topaz in all deep mines, Jasper in the Hollows and mineshafts, Opal in mineshafts and

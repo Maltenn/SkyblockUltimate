@@ -194,4 +194,12 @@ class HoppityAlertsTest {
         assertEquals(0, mark(1));
         assertEquals("fish_leftLunch", events.getLast());
     }
+
+    @Test void theTitleIsYourChoice() {
+        var settings = game.kernel().settings();
+        settings.set(HoppityCall.TITLE, true);
+        settings.set(HoppityCall.SOUND, true);
+        chat(HEADER);
+        assertEquals(List.of("title Hoppity is calling", "sound PING"), game.alerts());
+    }
 }

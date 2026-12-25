@@ -174,7 +174,7 @@ public final class GameSession {
         patterns.observed("SkyHanni CompactStarlynSisters.kt", StarlynPatterns.POINTS, StarlynPatterns.BEST,
                 StarlynPatterns.PREVIOUS, StarlynPatterns.CLAIM, StarlynPatterns.COLLECTION, StarlynPatterns.SWEEP,
                 StarlynPatterns.RECORD, StarlynPatterns.KEEP);
-        patterns.observed("SkyHanni ScoreboardPattern.kt agathas-contest / miriasContestPattern", StarlynPatterns.TIMER);
+        patterns.observed("SkyHanni 9.8.0 ScoreboardPattern.kt agathas-contest / miriasContestPattern", StarlynPatterns.TIMER);
         patterns.observed("SkyHanni TabWidget.kt", StarlynPatterns.WIDGET);
         patterns.observed("SkyHanni PowderMiningChatFilter.kt", PayoutPatterns.FOUND, PayoutPatterns.OPENED,
                 PayoutPatterns.LOOT, PayoutPatterns.REWARD, PayoutPatterns.PICKED, PayoutPatterns.LOOTED, PayoutPatterns.POWER);
@@ -208,10 +208,10 @@ public final class GameSession {
         patterns.observed("Skyblocker DojoManager.java TEST_OF_PATTERN", DojoPatterns.TEST);
         patterns.observed("Skyblocker DojoManager.java CHALLENGE_FINISHED_REGEX", DojoPatterns.END);
         patterns.observed("Skyblocker Area.java DOJO", DojoPatterns.AREA);
-        patterns.observed("SkyHanni ScoreboardPattern.kt dojochallenge", DojoPatterns.CHALLENGE);
-        patterns.observed("SkyHanni ScoreboardPattern.kt dojodifficulty", DojoPatterns.DIFFICULTY);
-        patterns.observed("SkyHanni ScoreboardPattern.kt dojopoints", DojoPatterns.POINTS);
-        patterns.observed("SkyHanni ScoreboardPattern.kt dojotime", DojoPatterns.TIME);
+        patterns.observed("SkyHanni 9.8.0 ScoreboardPattern.kt dojochallenge", DojoPatterns.CHALLENGE);
+        patterns.observed("SkyHanni 9.8.0 ScoreboardPattern.kt dojodifficulty", DojoPatterns.DIFFICULTY);
+        patterns.observed("SkyHanni 9.8.0 ScoreboardPattern.kt dojopoints", DojoPatterns.POINTS);
+        patterns.observed("SkyHanni 9.8.0 ScoreboardPattern.kt dojotime", DojoPatterns.TIME);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventoryName", DojoPatterns.MENU);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.name", DojoPatterns.TEST_ITEM);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.rank", DojoPatterns.RANK);
@@ -219,8 +219,8 @@ public final class GameSession {
         patterns.unverified(DojoPatterns.PROTECTION);
         patterns.observed("SkyHanni damageindicator/MobFinder.kt (handleChat)", DungeonBossPatterns.DEATH);
         patterns.observed("Skyblocker Area.java, SkyHanni RiftApi.kt", DancePatterns.AREA);
-        patterns.observed("SkyHanni DanceRoomHelperConfig.kt (title wording)", DancePatterns.START, DancePatterns.CHEER);
-        patterns.unverified(DancePatterns.STEP);
+        patterns.observed("SkyHanni DanceRoomHelperConfig.kt (title wording)", DancePatterns.CHEER);
+        patterns.unverified(DancePatterns.START, DancePatterns.STEP);
         io.github.maltenn.skyblockultimate.domain.command.CompletionLearner.register(patterns);
         patterns.observed("SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt", SackPatterns.SUMMARY);
         patterns.observed("SkyHanni HubSelectorCapacityHighlight.kt", HubPatterns.PLAYERS);
@@ -251,7 +251,7 @@ public final class GameSession {
         patterns.observed("Skyblocker EssenceShopPrice.java", EssencePatterns.COST);
         patterns.observed("SkyHanni LoreCostUtils.kt", EssencePatterns.LABEL);
         patterns.observed("Skyblocker EssenceShopAdder.java / SkyHanni EssenceShopHelper.kt", EssencePatterns.DONE);
-        patterns.unverified(EssencePatterns.TAB);
+        patterns.observed("SkyHanni CurrencyApi.kt", EssencePatterns.TAB);
         patterns.observed("SkyHanni GardenLevelDisplay.kt", GardenIconPatterns.NEXT, GardenIconPatterns.BAR,
                 GardenIconPatterns.GAIN);
         // Seen on a Garden at its highest level, in Desk, Farming Skill and Garden Levels. No mod matches the icon line.

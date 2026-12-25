@@ -175,7 +175,7 @@ public final class ItemKeys {
         var stack = hovered.slot().getItem();
         var plain = ItemBridge.plain(stack);
         return !jump.test(new ItemKeyPressed("bazaar", bridge.read(stack), plain.name(), plain.lore(),
-                Optional.of(GameTexts.plain(screen.getTitle()))));
+                Optional.of(GameTexts.title(screen.getTitle()))));
     }
 
     private boolean allowKey(Screen screen, KeyEvent key) {
@@ -221,7 +221,7 @@ public final class ItemKeys {
         if (hovered == null || !hovered.slot().hasItem()) {
             if (hovered != null && action.equals("recipe")) return !emptyRecipe.getAsBoolean();
             if (!action.equals("history")) return true;
-            String title = GameTexts.plain(screen.getTitle());
+            String title = GameTexts.title(screen.getTitle());
             if (!AuctionComparePatterns.SEARCH_TITLE.compiled().matcher(title).matches()) return true;
             post.accept(new ItemKeyPressed(action, Optional.empty(), "", List.of(), Optional.of(title)));
             return false;
@@ -237,7 +237,7 @@ public final class ItemKeys {
                 || stack.is(net.minecraft.world.item.Items.GLASS_PANE)) return false;
         var plain = ItemBridge.plain(stack);
         post.accept(new ItemKeyPressed(action, bridge.read(stack), plain.name(), plain.lore(),
-                Optional.of(GameTexts.plain(screen.getTitle()))));
+                Optional.of(GameTexts.title(screen.getTitle()))));
         return false;
     }
 }

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import static io.github.maltenn.skyblockultimate.features.combat.KuudraProfit.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
@@ -457,5 +458,50 @@ class KuudraProfitTest {
         var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
         return game.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu)
                 .filter(d -> d.highlight().isPresent()).isPresent();
+    }
+
+    @Test
+    void aChestClaimedBeforeTheProfileIsKnownIsSavedOnce() {
+        profile.clear();
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 m1A"),
+                GameText.of(" ⏣ Kuudra's Hollow (T5) "))));
+        stock(true);
+        open("Paid", "Click to open!");
+        stock(false);
+        assertEquals(1, claims.size());
+        var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("combat.kuudra_profit"));
+        assertNull(KuudraLedger.load(tracker).stats(KeyTier.INFERNAL), "nobody's yet");
+        profile.set("first");
+        assertEquals(new KuudraLedger.Stats(1, 991_980, 991_980), KuudraLedger.load(tracker).stats(KeyTier.INFERNAL));
+        assertEquals(991_980L, values.get(SESSION).orElseThrow());
+        assertEquals(1L, values.get(SESSION_RUNS).orElseThrow());
+        profile.clear();
+        profile.set("first");
+        assertEquals(new KuudraLedger.Stats(1, 991_980, 991_980), KuudraLedger.load(tracker).stats(KeyTier.INFERNAL));
+    }
+
+    private String card(boolean expanded) {
+        var details = values.publish(io.github.maltenn.skyblockultimate.api.hud.HudWidget.EXPANDED);
+        details.set(expanded);
+        String text = io.github.maltenn.skyblockultimate.core.ui.ElementText.of(
+                game.hud().widget(Id.of("combat.kuudra_profit")).content().apply(values));
+        details.close();
+        return text;
+    }
+
+    @Test
+    void theCardShowsTheChestThenTheLifetime() {
+        assertEquals("", card(true));
+        stock(true);
+        open("Paid", "Click to open!");
+        stock(false);
+        String text = card(false);
+        for (String part : List.of("Kuudra · T5", "+991.98k", "Chest  4M", "Key  −3.01M", "Session  +991.98k · 1 run"))
+            assertTrue(text.contains(part), part + " in " + text);
+        assertFalse(text.contains("Lifetime"), text);
+        text = card(true);
+        assertTrue(text.contains("Lifetime  +991.98k | Best  +991.98k"), text);
+        settings.set(CARD, false);
+        assertEquals("", card(true));
     }
 }

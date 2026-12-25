@@ -31,7 +31,7 @@ final class MiningPatterns {
             "Glacite Collector", "Tungsten Collector", "Umber Collector", "Peridot Gemstone Collector",
             "Aquamarine Gemstone Collector", "Citrine Gemstone Collector", "Onyx Gemstone Collector");
 
-    /** Source: Skyblocker SkyMallFilter.java; OBSERVED */
+    /** Source: Skyblocker SkyMallFilter.java, SkyHanni HotxPatterns.kt; OBSERVED */
     static final TextPattern BUFF_KIND = TextPattern.of("mining.sky_mall_kind",
             "(?i).*(?<kind>goblin|titanium|cooldown|powder|mining fortune|mining speed).*",
             "Gain +100⸕ Mining Speed.", "Gain +50☘ Mining Fortune.", "Gain +15% more Powder while mining.",

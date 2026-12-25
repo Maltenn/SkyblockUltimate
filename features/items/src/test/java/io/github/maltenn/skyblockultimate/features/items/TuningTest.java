@@ -233,4 +233,47 @@ class TuningTest {
         open(maxwell(item(20, "Stats Tuning", "Your tuning:", "+50.1 Attack Speed")));
         assertEquals("~+50.1 Attack Speed", values.get(BONUS).orElseThrow());
     }
+
+    @Test void aWarpKeepsTheSplitAndSaysNothing() {
+        open(stats(strength(34), summary(3), load(13)));
+        game.accept(new Facts.MenuClosed(1));
+        game.warp("mini2", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(34L, values.get(ASSIGNED).orElseThrow());
+        assertEquals(3L, values.get(UNSPENT).orElseThrow());
+        assertEquals("+68 ❁ Strength", values.get(BONUS).orElseThrow());
+        open(stats(strength(40), summary(0), load(14)));
+        assertTrue(changes.isEmpty(), "the first reading after a warp is only compared with later ones");
+        assertTrue(selections.isEmpty());
+        open(stats(strength(41), summary(0), load(14)));
+        assertEquals(1, changes.size());
+    }
+
+    @Test void nothingSpentYet() {
+        open(stats(item(10, "❁ Strength", "Stat has: 0 points", "You have: 1,347 + 0 ❁"), summary(9)));
+        assertEquals(0L, values.get(ASSIGNED).orElseThrow());
+        assertEquals(9L, values.get(UNSPENT).orElseThrow());
+        assertTrue(values.get(TOP).isEmpty());
+        assertTrue(values.get(BONUS).isEmpty());
+        String text = draw(-1);
+        assertTrue(text.contains("9 unspent") && text.contains("0/9"), text);
+        assertFalse(text.contains("0 pts"), text);
+    }
+
+    @Test void allSpentAndMoreThanTheTotal() {
+        open(stats(strength(34), summary(0)));
+        assertTrue(draw(-1).contains("All spent"));
+        // The total is older than the split: the free points are unknown, never negative.
+        values.publish(ValueKey.of("accessory.tuning_points", Long.class)).set(30L);
+        assertEquals(0L, values.get(UNSPENT).orElseThrow());
+        assertFalse(values.get(EXACT).orElseThrow());
+        assertTrue(draw(-1).contains("~All spent"));
+    }
+
+    @Test void aMenuWithoutItemsChangesNothing() {
+        open(stats(strength(34), summary(3)));
+        open(stats());
+        assertEquals(34L, values.get(ASSIGNED).orElseThrow());
+        assertFalse(draw(-1).contains("Strength"));
+        assertTrue(changes.isEmpty());
+    }
 }

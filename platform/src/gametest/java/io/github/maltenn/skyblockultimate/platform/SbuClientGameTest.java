@@ -7,6 +7,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.platform.GameTestParts.Section;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
@@ -114,12 +115,14 @@ import net.minecraft.world.item.component.DyedItemColor;
  * fails the run.
  */
 public final class SbuClientGameTest implements FabricClientGameTest {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("sbu-gametest");
     private final List<String> failures = new ArrayList<>();
     private final List<String> report = new ArrayList<>();
 
     @Override
     public void runTest(ClientGameTestContext context) {
         SkyblockUltimateClient mod = mod();
+        Pace.watch();
         // The first-launch tour would open over the first world; its own section below opens it.
         context.runOnClient(client -> mod.kernel().settings().set(Looks.WELCOME_SEEN, true));
         String language = System.getProperty("sbu.gametest.language");
@@ -200,335 +203,417 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return;
         }
         featureCards(context, mod);
-        titleScreen(context, mod);
+        if (GameTestParts.title()) {
+            titleScreen(context, mod);
+        }
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60); // let the world load and the HUD settle
-            context.runOnClient(client -> {
-                var played = new java.util.ArrayList<String>();
-                var listener = mod.services().alerts().listen(new SoundLibrary.Listener() {
-                    public void played(SoundChoice choice) { played.add(choice.spec()); }
-                    public void missing(String name, String route) { played.add("missing"); }
-                    public void rescanned(long files) {}
-                });
-                try {
-                    client.getConnection().sendCommand("sbu sound list");
-                    client.getConnection().sendCommand("sbu sound play game:entity.experience_orb.pickup 60% 1.5");
-                    client.getConnection().sendCommand("sbu sound play file:../unsafe.ogg");
-                    check("sound preview accepts game id and rejects traversal",
-                            played.equals(List.of("game:minecraft:entity.experience_orb.pickup 0.6 1.5")));
-                } finally {
-                    listener.close();
-                }
-                Sounds sounds = mod.kernel().services().get(Sounds.class);
-                check("sound quiet available", sounds.quietAvailable());
-                String flap = "minecraft:entity.phantom.flap";
-                String ambient = "minecraft:entity.phantom.ambient";
-                long flaps = sounds.quieted(Set.of(flap));
-                long cries = sounds.quieted(Set.of(ambient));
-                var player = client.player;
-                var view = mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.PlayerPosition.class);
-                float pitch = player.getXRot();
-                try {
-                    player.setXRot(90);
-                    check("aim hits ground at feet", view.aim(24).orElseThrow().distanceTo(view.feet().orElseThrow()) < .01);
-                    player.setXRot(-90);
-                    check("aim misses sky", view.aim(24).isEmpty());
-                } finally {
-                    player.setXRot(pitch);
-                }
-                Runnable beat = () -> client.getSoundManager().play(new SimpleSoundInstance(
-                        SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 1, 1, player.getRandom(),
-                        player.getX(), player.getY(), player.getZ()));
-                try (var _ = sounds.quiet(Map.of(flap, 0, ambient, 60_000))) {
-                    for (int i = 0; i < 2; i++) {
-                        beat.run();
-                        client.getSoundManager().play(new SimpleSoundInstance(
-                                SoundEvents.PHANTOM_AMBIENT, SoundSource.HOSTILE, 1, 1, player.getRandom(),
-                                player.getX(), player.getY(), player.getZ()));
-                    }
-                    check("sound quiet mutes listed id", sounds.quieted(Set.of(flap)) == flaps + 2);
-                    check("sound quiet thins with gap", sounds.quieted(Set.of(ambient)) == cries + 1);
-                }
-                beat.run();
-                check("sound quiet released on close", sounds.quieted(Set.of(flap)) == flaps + 2);
-                var previousLocation = mod.session().location();
-                var legs = net.minecraft.world.entity.EquipmentSlot.LEGS;
-                var previousLeggings = player.getItemBySlot(legs);
-                try {
-                    mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", null));
-                    var profitLists = io.github.maltenn.skyblockultimate.api.setting.Setting.text(
-                            "everyday.custom_profit.trackers", "");
-                    String previousLists = mod.kernel().settings().get(profitLists);
-                    String previousClipboard = client.keyboardHandler.getClipboard();
-                    try {
-                        mod.kernel().settings().set(profitLists, """
-                                [{"id":"sample","name":"Sample","items":{"COAL":"inherit"},"price":"sell","places":{}}]
-                                """);
-                        client.getConnection().sendCommand("sbu profit price Sample Coal 25");
-                        check("custom profit command changes local list",
-                                mod.kernel().settings().get(profitLists).contains("\"COAL\":\"25\""));
-                        client.getConnection().sendCommand("sbu profit copy Sample");
-                        check("profit code on clipboard", client.keyboardHandler.getClipboard().startsWith("sbu-profit1:"));
-                        client.getConnection().sendCommand("sbu profit paste");
-                        check("profit paste finds a free name", mod.kernel().settings().get(profitLists).contains("Sample 2"));
-                        check("My profit accepts clicks", mod.hud().runtime().click(Id.of("everyday.custom_profit")));
-                    } finally {
-                        mod.kernel().settings().set(profitLists, previousLists);
-                        client.keyboardHandler.setClipboard(previousClipboard);
-                    }
-                    String pants = "MUSIC_PANTS";
-                    player.setItemSlot(legs, skyblockItem(Items.LEATHER_LEGGINGS, pants, "Stereo Pants"));
-                    check("worn sound hook available", sounds.quietWornAvailable());
-                    var center = net.minecraft.world.phys.Vec3.atCenterOf(player.blockPosition());
-                    java.util.function.DoubleConsumer harp = offset -> client.getSoundManager().play(
-                            new SimpleSoundInstance(SoundEvents.NOTE_BLOCK_HARP.value(), SoundSource.BLOCKS,
-                                    1, 1, player.getRandom(), center.x() + offset, center.y(), center.z()));
-                    long before = sounds.quietedWorn(pants);
-                    var rule = new Sounds.WornSource(Set.of("block.note_block.harp"), pants, 5, false, true);
-                    try (var _ = sounds.quietWorn(rule)) {
-                        harp.accept(0);
-                        check("worn harp muted", sounds.quietedWorn(pants) == before + 1);
-                        harp.accept(.25);
-                        harp.accept(12);
-                        check("off-centre and distant harps play", sounds.quietedWorn(pants) == before + 1);
-                    }
-                    harp.accept(0);
-                    check("worn filter released", sounds.quietedWorn(pants) == before + 1);
-                } finally {
-                    player.setItemSlot(legs, previousLeggings);
-                    previousLocation.ifPresentOrElse(mod.session()::accept,
-                            () -> mod.session().accept(new Facts.Connection(true)));
-                }
-                client.getConnection().sendCommand("sbu diagnostics copy");
-                String reportText = client.keyboardHandler.getClipboard();
-                check("diagnostics copied full report", reportText.startsWith("Skyblock Ultimate")
-                        && reportText.contains("== Versions =="));
-                check("diagnostics hid account name", !reportText.contains(client.getUser().getName()));
-            });
-            for (String command : List.of(
-                    "bossbar add sbu:test \"" + BOSS_EVENT + "\"",
-                    "bossbar set sbu:test players @a",
-                    "effect give @a minecraft:speed 300 0",
-                    "effect give @a minecraft:slowness 300 0")) {
-                world.getServer().runCommand(command);
+            for (Section section : GameTestParts.chosen(sections(context, world, mod))) {
+                run(context, world, mod, section);
             }
-            sidebar(world, SIDEBAR);
-            context.waitTicks(10);
-            world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     "
-                    + "§b-150 Mana (§6Wither Impact§b)     §b1290/1290✎ Mana\"");
-            // The Rift's dance room (SkyHanni DanceRoomHelper.kt).
-            world.getServer().runCommand("title @a subtitle \"§aKeep it up!\"");
-            world.getServer().runCommand("title @a title \"§aMove!\"");
-            context.waitTicks(10);
-
-            VanillaLayout.State state = context.computeOnClient(client -> mod.hud().vanilla().state());
-            report.add("measured: " + state);
-            check("boss bar counted", state.bossBars() == 1);
-            check("sidebar lines counted", state.sidebarLines() == SIDEBAR.size());
-            check("sidebar width measured", state.sidebarWidth() > 0);
-            // Round 5: potion effects are never displayed by default, so they take no room either.
-            check("hidden effects take no room", state.beneficialEffects() == 0 && state.harmfulEffects() == 0);
-            check("potion effects are hidden by default", VanillaStyle.effectsHidden());
-            context.computeOnClient(client -> {
-                mod.kernel().settings().set(VanillaStyle.POTION_EFFECTS, true);
-                return null;
-            });
-            context.waitTicks(3);
-            VanillaLayout.State shown = context.computeOnClient(client -> mod.hud().vanilla().state());
-            check("good and bad effects counted when shown", shown.beneficialEffects() == 1 && shown.harmfulEffects() == 1);
-            context.takeScreenshot("sbu-r5-effects-shown");
-            context.computeOnClient(client -> {
-                mod.kernel().settings().reset(VanillaStyle.POTION_EFFECTS);
-                return null;
-            });
-            context.waitTicks(3);
-            context.takeScreenshot("sbu-r5-effects-hidden");
-            check("action bar measured", state.actionBarWidth() > 0);
-            check("title and subtitle measured", state.titleWidth() > 0 && state.subtitleWidth() > 0);
-            check("vanilla measurement never failed", mod.hud().vanilla().failures() == 0);
-            Map<VanillaElement, Rect> rects = context.computeOnClient(client ->
-                    mod.hud().vanilla().at(client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight()));
-            check("every vanilla element has a position", rects.size() == VanillaElement.values().length);
-            report.add("rects: " + rects);
-
-            long framesBefore = mod.hud().frames();
-            context.waitTicks(10);
-            check("HUD draws in the world", mod.hud().frames() > framesBefore);
-            report.add("item list: " + mod.items().status());
-            check("SkyBlock item read from a stack's custom data",
-                    context.computeOnClient(client -> SelfTest.readsSkyblockItem(mod)));
-            realDefaults(context, world, mod);
-            context.computeOnClient(client -> {
-                mod.hud().runtime().wake();
-                return null;
-            });
-            appearanceChoices(context, mod);
-            context.computeOnClient(client -> {
-                mod.hud().runtime().wake();
-                return null;
-            });
-            roundTwo(context, mod);
-            quickNav(context, world, mod, false);
-            pestWarpKey(context, mod);
-            warpAliases(context, mod);
-            huntrapGuard(context, world, mod);
-            dnaGuard(context, world, mod);
-            capeGuard(context, world, mod);
-            signPrice(context, mod);
-            priceHistory(context, world, mod);
-            new PracticeGameTest(context, world, mod, this::check).run();
-            new ProfileGameTest(context, mod, this::check).run();
-            new CityProjectGameTest(context, world, mod, this::check).run();
-            new RecipeBookGameTest(context, world, mod, this::check).run();
-            new InventoryTidyGameTest(context, world, mod, this::check).run();
-            new ItemLookGameTest(context, world, mod, this::check).run();
-            new HeadSizeGameTest(context, world, mod, this::check).run();
-            new ShortbowOverlayGameTest(context, world, mod, this::check).run();
-            new SmoothSwapGameTest(context, world, mod, this::check).run();
-            new ItemsHelpGameTest(context, world, mod, this::check).run();
-            new StorageGameTest(context, world, mod, this::check).run();
-            new InputGameTest(context, world, mod, this::check, report::add).run();
-            new RoomCleanupGameTest(context, world, mod, this::check).run();
-            new HorsezookaGameTest(context, mod, this::check).run();
-            new DungeonSightGameTest(context, world, mod, this::check).run();
-            new RoomMarksGameTest(context, world, mod, this::check).run();
-            new BarsGameTest(context, world, mod, this::check).run();
-            new ListsGameTest(context, mod, this::check).run();
-            new NewScreensGameTest(context, world, mod, this::check).run();
-            new StudioGameTest(context, mod, this::check).run();
-            new OnlineGameTest(context, mod, this::check).run();
-            new AreaListGameTest(context, mod, this::check).run();
-            new WalkedPathGameTest(context, world, mod, this::check).run();
-            new EtherwarpGameTest(context, world, mod, this::check).run();
-            new WorldMarksGameTest(context, world, mod, this::check).run();
-            new MouseLockGameTest(context, world, mod, this::check, report::add).run();
-            new ZoomGameTest(context, world, mod, this::check, report::add).run();
-            new CameraViewGameTest(context, mod, this::check).run();
-            new HeldItemGameTest(context, world, mod, this::check).run();
-            new SmoothTeleportGameTest(context, world, mod, this::check).run();
-            new FarTerrainGameTest(context, world, mod, this::check, report::add).run();
-            new HudFixGameTest(context, world, mod, this::check).run();
-            DungeonMapGameTest.run(context, world, mod, this::check);
-            SteadyCropsGameTest.run(context, world, mod, this::check);
-            new IslandChestsGameTest(context, world, mod, this::check).run();
-            BlockOutlineGameTest.run(context, world, mod, this::check);
-            ShulkerColorsGameTest.run(context, world, mod, this::check);
-            SocialPlayersGameTest.run(context, mod, this::check);
-            DropSizeGameTest.run(context, world, mod, this::check);
-            SaveAnimationGameTest.run(context, world, mod, this::check);
-            FeverEffectsGameTest.run(context, mod, this::check);
-            new HudLayerGameTest(context, world, mod, this::check, report::add).run();
-            new RadialGameTest(context, world, mod, this::check, report::add).run();
-            new NotesGameTest(context, world, mod, this::check).run();
-            ScreenshotGameTest.run(context, mod, this::check);
-            new SlotMarksGameTest(context, world, mod, this::check).run();
-            menus(context, world, mod);
-            pauseMenu(context, mod);
-            waypointTransfer(context, mod);
-            guideLine(context, mod);
-
-            // World shapes (waypoint beam, box and label) a few blocks in front of the player.
-            WorldShapeRenderer.drawAnywhere = true;
-            long shapeFramesBefore = WorldShapeRenderer.frames();
-            WorldShapes.Handle shapes = context.computeOnClient(client -> {
-                var p = client.player.position();
-                Waypoint w = new Waypoint("Test", (int) Math.floor(p.x) + 3, (int) Math.floor(p.y), (int) Math.floor(p.z) + 3,
-                        0xFF55FFFF);
-                return mod.services().worldShapes().add(List.of(
-                        new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), true, true),
-                        new Shape.Beam(w.center(), w.argb()),
-                        new Shape.Label(w.center().add(0, 1.5, 0), w.name(), w.argb(), true, true)));
-            });
-            context.waitTicks(10);
-            check("world shapes draw", WorldShapeRenderer.frames() > shapeFramesBefore);
-            check("world shapes never failed", WorldShapeRenderer.failures() == 0);
-            frameShot(context, "sbu-gametest-world-shapes");
-            context.computeOnClient(client -> {
-                shapes.close();
-                return null;
-            });
-            // A label one block away, and a pet's own picture instead of the plain pet head (#763).
-            WorldShapes.Handle near = context.computeOnClient(client -> {
-                var look = client.player.getLookAngle();
-                var eye = client.player.getEyePosition().add(look.x * 1.5, look.y * 1.5, look.z * 1.5);
-                return mod.services().worldShapes().add(List.of(new Shape.Label(
-                        new io.github.maltenn.skyblockultimate.api.world.Vec3(eye.x, eye.y, eye.z), "Hideonleaf",
-                        0xFF55FF55, true, true)));
-            });
-            check("a pet's picture is learned from the pet", context.computeOnClient(client -> {
-                boolean learned = SelfTest.learnsPetSkin(mod);
-                mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.alert.Alerts.class)
-                        .notice("PET:GUARDIAN", "Guardian", 2);
-                return learned;
-            }));
-            context.waitTicks(10);
-            frameShot(context, "sbu-gametest-near-label-and-pet");
-            context.computeOnClient(client -> {
-                near.close();
-                return null;
-            });
-            context.waitTicks(60); // the pop-up is gone before the editor checks which cards overlap
-            WorldShapeRenderer.drawAnywhere = false;
-
-            context.computeOnClient(client -> {
-                // As a new player: the first open shows the hint and the list at the side (round 11).
-                mod.kernel().settings().reset(HudEditorScreen.HINT_SEEN);
-                mod.kernel().settings().reset(HudEditorScreen.DRAWER_OPEN);
-                return null;
-            });
-            context.setScreen(() -> new HudEditorScreen(mod.hud()));
-            context.waitTicks(10);
-            boolean editorOpen = context.computeOnClient(client -> client.gui.screen() instanceof HudEditorScreen);
-            check("HUD editor opens in a world", editorOpen);
-            check("the first open shows the list at the side", context.computeOnClient(client ->
-                    editorScreen(client) != null && editorScreen(client).chrome().widgetListOpen()));
-            check("the first open marks the hint as seen", context.computeOnClient(client ->
-                    mod.kernel().settings().get(HudEditorScreen.HINT_SEEN)));
-            check("the editor never lists the mod's own panels", context.computeOnClient(client -> {
-                var e = editorScreen(client).editor();
-                return !e.widgets().contains(Id.of("sbu.data_notices")) && !e.widgets().contains(Id.of("sbu.recording_guide"))
-                        && editorScreen(client).chrome().buttons().stream()
-                                .noneMatch(b -> b.target() != null && b.target().value().startsWith("sbu.")
-                                        && !b.target().value().startsWith("sbu.alert"));
-            }));
-            context.getInput().setCursorPos(0, 0);
-            context.takeScreenshot("sbu-gametest-editor-first-open");
-            activities(context, mod);
-            hudEditor(context, mod);
-            tabWidgets(context, mod);
-            carpets(context, mod);
-            islandSky(context, mod);
-            axeTrail(context, mod);
-            whipTrails(context, mod);
-            context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
-                    mod.hud().kernel(), mod.hud(), ""));
-            context.waitTicks(10);
-            context.takeScreenshot("sbu-gametest-settings");
-            context.setScreen(() -> null);
-            context.waitTicks(3);
-            settingsScreen(context, mod);
-            context.setScreen(() -> null);
-            context.waitTicks(5);
-            context.computeOnClient(client -> {
-                resetLayout(mod);
-                mod.hud().runtime().preview(java.util.Set.of());
-                return null;
-            });
-            gameUi(context, world);
-            chat(context, world);
-            chatHistory(context, world);
-            npcDialogue(context, world);
-            looks(context, world, mod);
-            motion(context, world, mod);
-            new TooltipGameTest(context, world, mod, this::check).run(false);
-            armorColor(context, mod);
-            new TooltipScrollGameTest(context, world, mod, this::check).run();
-            new MenuScaleGameTest(context, world, mod, this::check).run();
         }
         write();
         if (!failures.isEmpty()) {
             throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
         }
+    }
+
+    /**
+     * The full run, cut into sections that each work alone: {@link #scene} is all they may count on. Together the parts
+     * of {@code -PsbuPart} run them all.
+     */
+    private List<Section> sections(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        return List.of(
+                new Section("sounds", 1, () -> soundsAndCommands(context, mod)),
+                new Section("vanilla_hud", 3, () -> vanillaHud(context, world, mod)),
+                new Section("real_defaults", 45, () -> realDefaults(context, world, mod)),
+                new Section("appearance_choices", 8, () -> appearanceChoices(context, mod)),
+                new Section("round_two", 24, () -> roundTwo(context, mod)),
+                new Section("quick_nav", 7, () -> quickNav(context, world, mod, false)),
+                new Section("pest_warp_key", 2, () -> pestWarpKey(context, mod)),
+                new Section("share_key", 9, () -> new ShareKeyGameTest(context, mod, this::check).run()),
+                new Section("prompt_key", 20, () -> new PromptKeyGameTest(context, world, mod, this::check).run()),
+                new Section("warp_aliases", 4, () -> warpAliases(context, mod)),
+                new Section("huntrap_guard", 6, () -> huntrapGuard(context, world, mod)),
+                new Section("dna_guard", 2, () -> dnaGuard(context, world, mod)),
+                new Section("cape_guard", 3, () -> capeGuard(context, world, mod)),
+                new Section("sign_price", 1, () -> signPrice(context, mod)),
+                new Section("price_history", 6, () -> priceHistory(context, world, mod)),
+                new Section("practice", 18, () -> new PracticeGameTest(context, world, mod, this::check).run()),
+                new Section("profile", 1, () -> new ProfileGameTest(context, mod, this::check).run()),
+                new Section("city_project", 3, () -> new CityProjectGameTest(context, world, mod, this::check).run()),
+                new Section("recipe_book", 1, () -> new RecipeBookGameTest(context, world, mod, this::check).run()),
+                new Section("inventory_tidy", 4, () -> new InventoryTidyGameTest(context, world, mod, this::check).run()),
+                new Section("item_look", 6, () -> new ItemLookGameTest(context, world, mod, this::check).run()),
+                new Section("head_size", 3, () -> new HeadSizeGameTest(context, world, mod, this::check).run()),
+                new Section("shortbow_overlay", 1, () -> new ShortbowOverlayGameTest(context, world, mod, this::check).run()),
+                new Section("smooth_swap", 3, () -> new SmoothSwapGameTest(context, world, mod, this::check).run()),
+                new Section("items_help", 13, () -> new ItemsHelpGameTest(context, world, mod, this::check).run()),
+                new Section("storage", 189, () -> new StorageGameTest(context, world, mod, this::check).run()),
+                new Section("wardrobe", 26, () -> new WardrobeGameTest(context, world, mod, this::check).run()),
+                new Section("input", 66, () -> new InputGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("room_cleanup", 10, () -> new RoomCleanupGameTest(context, world, mod, this::check).run()),
+                new Section("sight", 22, () -> new SightGameTest(context, world, mod, this::check).run()),
+                new Section("leash", 12, () -> new LeashGameTest(context, world, mod, this::check).run()),
+                new Section("horsezooka", 2, () -> new HorsezookaGameTest(context, mod, this::check).run()),
+                new Section("dungeon_sight", 16, () -> new DungeonSightGameTest(context, world, mod, this::check).run()),
+                new Section("room_marks", 9, () -> new RoomMarksGameTest(context, world, mod, this::check).run()),
+                new Section("bars", 38, () -> new BarsGameTest(context, world, mod, this::check).run()),
+                new Section("lists", 43, () -> new ListsGameTest(context, mod, this::check).run()),
+                new Section("new_screens", 60, () -> new NewScreensGameTest(context, world, mod, this::check).run()),
+                new Section("studio", 55, () -> new StudioGameTest(context, mod, this::check).run()),
+                new Section("online", 1, () -> new OnlineGameTest(context, mod, this::check).run()),
+                new Section("area_list", 11, () -> new AreaListGameTest(context, mod, this::check).run()),
+                new Section("walked_path", 40, () -> new WalkedPathGameTest(context, world, mod, this::check).run()),
+                new Section("etherwarp", 3, () -> new EtherwarpGameTest(context, world, mod, this::check).run()),
+                new Section("world_marks", 24, () -> new WorldMarksGameTest(context, world, mod, this::check).run()),
+                new Section("mouse_lock", 4, () -> new MouseLockGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("zoom", 4, () -> new ZoomGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("camera_view", 3, () -> new CameraViewGameTest(context, mod, this::check).run()),
+                new Section("held_item", 12, () -> new HeldItemGameTest(context, world, mod, this::check).run()),
+                new Section("smooth_teleport", 2, () -> new SmoothTeleportGameTest(context, world, mod, this::check).run()),
+                new Section("far_terrain", 84, () -> new FarTerrainGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("hud_fix", 1, () -> new HudFixGameTest(context, world, mod, this::check).run()),
+                new Section("dungeon_map", 2, () -> DungeonMapGameTest.run(context, world, mod, this::check)),
+                new Section("steady_crops", 10, () -> SteadyCropsGameTest.run(context, world, mod, this::check)),
+                new Section("island_chests", 2, () -> new IslandChestsGameTest(context, world, mod, this::check).run()),
+                new Section("block_outline", 2, () -> BlockOutlineGameTest.run(context, world, mod, this::check)),
+                new Section("shulker_colors", 2, () -> ShulkerColorsGameTest.run(context, world, mod, this::check)),
+                new Section("social_players", 1, () -> SocialPlayersGameTest.run(context, mod, this::check)),
+                new Section("drop_size", 8, () -> DropSizeGameTest.run(context, world, mod, this::check)),
+                new Section("save_animation", 3, () -> SaveAnimationGameTest.run(context, world, mod, this::check)),
+                new Section("fever_effects", 2, () -> FeverEffectsGameTest.run(context, mod, this::check)),
+                new Section("hud_layer", 11, () -> new HudLayerGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("radial", 11, () -> new RadialGameTest(context, world, mod, this::check, report::add).run()),
+                new Section("notes", 14, () -> new NotesGameTest(context, world, mod, this::check).run()),
+                new Section("screenshot", 1, () -> ScreenshotGameTest.run(context, mod, this::check)),
+                new Section("slot_marks", 119, () -> new SlotMarksGameTest(context, world, mod, this::check).run()),
+                new Section("menus", 16, () -> menus(context, world, mod)),
+                new Section("pause_menu", 38, () -> pauseMenu(context, mod)),
+                new Section("waypoint_transfer", 1, () -> waypointTransfer(context, mod)),
+                new Section("guide_line", 1, () -> guideLine(context, mod)),
+                new Section("world_shapes", 5, () -> worldShapes(context, mod)),
+                new Section("editor", 41, () -> editor(context, mod)),
+                new Section("tab_widgets", 3, () -> tabWidgets(context, mod)),
+                new Section("carpets", 7, () -> carpets(context, mod)),
+                new Section("island_sky", 2, () -> islandSky(context, mod)),
+                new Section("axe_trail", 1, () -> axeTrail(context, mod)),
+                new Section("whip_trails", 1, () -> whipTrails(context, mod)),
+                new Section("settings", 56, () -> settings(context, mod)),
+                new Section("game_ui", 36, () -> gameUi(context, world)),
+                new Section("chat", 15, () -> chat(context, world)),
+                new Section("chat_history", 3, () -> chatHistory(context, world)),
+                new Section("npc_dialogue", 157, () -> npcDialogue(context, world)),
+                new Section("looks", 103, () -> looks(context, world, mod)),
+                new Section("motion", 115, () -> motion(context, world, mod)),
+                new Section("tooltips", 18, () -> new TooltipGameTest(context, world, mod, this::check).run(false)),
+                new Section("armor_color", 1, () -> armorColor(context, mod)),
+                new Section("tooltip_scroll", 13, () -> new TooltipScrollGameTest(context, world, mod, this::check).run()),
+                new Section("menu_scale", 16, () -> new MenuScaleGameTest(context, world, mod, this::check).run()));
+    }
+
+    /** One section on a fresh scene. A section that stops half-way is a failure, and the others still run. */
+    private void run(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod, Section section) {
+        long start = System.nanoTime();
+        int failed = failures.size();
+        LOG.info("SECTION {}", section.name());
+        scene(context, world, mod);
+        try {
+            section.run().run();
+        } catch (RuntimeException | AssertionError e) {
+            LOG.error("{} stopped", section.name(), e);
+            check(section.name() + " runs to its end (" + e + ")", false);
+            context.waitTick(); // a game that is gone stops the test here
+        }
+        String time = String.format(java.util.Locale.ROOT, "TIME %s %.1f s", section.name(), (System.nanoTime() - start) / 1e9);
+        report.add(time);
+        LOG.info(time);
+        if (failures.size() > failed) {
+            report.add("in " + section.name() + ": " + failures.subList(failed, failures.size()));
+        }
+    }
+
+    /** What every section starts from: standing in the Garden with its sidebar, no screen open, the three usual cards. */
+    private void scene(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        context.setScreen(() -> null);
+        for (String command : List.of("title @a clear", "gamemode creative @a", "effect clear @a",
+                "title @a actionbar \"§c1450/1450❤     §b1290/1290✎ Mana\"")) {
+            world.getServer().runCommand(command);
+        }
+        sidebar(world, SIDEBAR);
+        context.runOnClient(client -> {
+            // Taking the creative inventory away by setScreen leaves its container open, unlike a player's Escape.
+            if (client.player.containerMenu != client.player.inventoryMenu) {
+                client.player.closeContainer();
+            }
+            mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "garden", "Garden"));
+            // The test pauses the game between steps, which the connection card reads as a server
+            // stall: its card is happening here, never in play. It is not one of the default cards.
+            mod.kernel().settings().set(io.github.maltenn.skyblockultimate.features.everyday.ConnectionMonitor.HUD, false);
+            // Not the editor's first open: its hint and drawer would lie over the cards.
+            mod.kernel().settings().set(HudEditorScreen.HINT_SEEN, true);
+            mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false);
+            resetLayout(mod);
+            mod.hud().runtime().preview(Set.of(CLOCK, SKILL, GARDEN));
+            mod.hud().runtime().wake();
+        });
+        context.waitTicks(5);
+    }
+
+    /** Sounds, the ground under the crosshair, custom profit lists and the diagnostics, all by command. */
+    private void soundsAndCommands(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        context.runOnClient(client -> {
+            var played = new java.util.ArrayList<String>();
+            var listener = mod.services().alerts().listen(new SoundLibrary.Listener() {
+                public void played(SoundChoice choice) { played.add(choice.spec()); }
+                public void missing(String name, String route) { played.add("missing"); }
+                public void rescanned(long files) {}
+            });
+            try {
+                client.getConnection().sendCommand("sbu sound list");
+                client.getConnection().sendCommand("sbu sound play game:entity.experience_orb.pickup 60% 1.5");
+                client.getConnection().sendCommand("sbu sound play file:../unsafe.ogg");
+                check("sound preview accepts game id and rejects traversal",
+                        played.equals(List.of("game:minecraft:entity.experience_orb.pickup 0.6 1.5")));
+            } finally {
+                listener.close();
+            }
+            Sounds sounds = mod.kernel().services().get(Sounds.class);
+            check("sound quiet available", sounds.quietAvailable());
+            String flap = "minecraft:entity.phantom.flap";
+            String ambient = "minecraft:entity.phantom.ambient";
+            long flaps = sounds.quieted(Set.of(flap));
+            long cries = sounds.quieted(Set.of(ambient));
+            var player = client.player;
+            var view = mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.PlayerPosition.class);
+            float pitch = player.getXRot();
+            try {
+                player.setXRot(90);
+                check("aim hits ground at feet", view.aim(24).orElseThrow().distanceTo(view.feet().orElseThrow()) < .01);
+                player.setXRot(-90);
+                check("aim misses sky", view.aim(24).isEmpty());
+            } finally {
+                player.setXRot(pitch);
+            }
+            Runnable beat = () -> client.getSoundManager().play(new SimpleSoundInstance(
+                    SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 1, 1, player.getRandom(),
+                    player.getX(), player.getY(), player.getZ()));
+            try (var _ = sounds.quiet(Map.of(flap, 0, ambient, 60_000))) {
+                for (int i = 0; i < 2; i++) {
+                    beat.run();
+                    client.getSoundManager().play(new SimpleSoundInstance(
+                            SoundEvents.PHANTOM_AMBIENT, SoundSource.HOSTILE, 1, 1, player.getRandom(),
+                            player.getX(), player.getY(), player.getZ()));
+                }
+                check("sound quiet mutes listed id", sounds.quieted(Set.of(flap)) == flaps + 2);
+                check("sound quiet thins with gap", sounds.quieted(Set.of(ambient)) == cries + 1);
+            }
+            beat.run();
+            check("sound quiet released on close", sounds.quieted(Set.of(flap)) == flaps + 2);
+            var previousLocation = mod.session().location();
+            var legs = net.minecraft.world.entity.EquipmentSlot.LEGS;
+            var previousLeggings = player.getItemBySlot(legs);
+            try {
+                mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", null));
+                var profitLists = io.github.maltenn.skyblockultimate.api.setting.Setting.text(
+                        "everyday.custom_profit.trackers", "");
+                String previousLists = mod.kernel().settings().get(profitLists);
+                String previousClipboard = client.keyboardHandler.getClipboard();
+                try {
+                    mod.kernel().settings().set(profitLists, """
+                            [{"id":"sample","name":"Sample","items":{"COAL":"inherit"},"price":"sell","places":{}}]
+                            """);
+                    client.getConnection().sendCommand("sbu profit price Sample Coal 25");
+                    check("custom profit command changes local list",
+                            mod.kernel().settings().get(profitLists).contains("\"COAL\":\"25\""));
+                    client.getConnection().sendCommand("sbu profit copy Sample");
+                    check("profit code on clipboard", client.keyboardHandler.getClipboard().startsWith("sbu-profit1:"));
+                    client.getConnection().sendCommand("sbu profit paste");
+                    check("profit paste finds a free name", mod.kernel().settings().get(profitLists).contains("Sample 2"));
+                    check("My profit accepts clicks", mod.hud().runtime().click(Id.of("everyday.custom_profit")));
+                } finally {
+                    mod.kernel().settings().set(profitLists, previousLists);
+                    client.keyboardHandler.setClipboard(previousClipboard);
+                }
+                String pants = "MUSIC_PANTS";
+                player.setItemSlot(legs, skyblockItem(Items.LEATHER_LEGGINGS, pants, "Stereo Pants"));
+                check("worn sound hook available", sounds.quietWornAvailable());
+                var center = net.minecraft.world.phys.Vec3.atCenterOf(player.blockPosition());
+                java.util.function.DoubleConsumer harp = offset -> client.getSoundManager().play(
+                        new SimpleSoundInstance(SoundEvents.NOTE_BLOCK_HARP.value(), SoundSource.BLOCKS,
+                                1, 1, player.getRandom(), center.x() + offset, center.y(), center.z()));
+                long before = sounds.quietedWorn(pants);
+                var rule = new Sounds.WornSource(Set.of("block.note_block.harp"), pants, 5, false, true);
+                try (var _ = sounds.quietWorn(rule)) {
+                    harp.accept(0);
+                    check("worn harp muted", sounds.quietedWorn(pants) == before + 1);
+                    harp.accept(.25);
+                    harp.accept(12);
+                    check("off-centre and distant harps play", sounds.quietedWorn(pants) == before + 1);
+                }
+                harp.accept(0);
+                check("worn filter released", sounds.quietedWorn(pants) == before + 1);
+            } finally {
+                player.setItemSlot(legs, previousLeggings);
+                previousLocation.ifPresentOrElse(mod.session()::accept,
+                        () -> mod.session().accept(new Facts.Connection(true)));
+            }
+            client.getConnection().sendCommand("sbu diagnostics copy");
+            String reportText = client.keyboardHandler.getClipboard();
+            check("diagnostics copied full report", reportText.startsWith("Skyblock Ultimate")
+                    && reportText.contains("== Versions =="));
+            check("diagnostics hid account name", !reportText.contains(client.getUser().getName()));
+        });
+    }
+
+    /** The game's own HUD parts are measured, and our HUD draws beside them. */
+    private void vanillaHud(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        for (String command : List.of(
+                "bossbar add sbu:test \"" + BOSS_EVENT + "\"",
+                "bossbar set sbu:test players @a",
+                "effect give @a minecraft:speed 300 0",
+                "effect give @a minecraft:slowness 300 0")) {
+            world.getServer().runCommand(command);
+        }
+        sidebar(world, SIDEBAR);
+        context.waitTicks(10);
+        world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     "
+                + "§b-150 Mana (§6Wither Impact§b)     §b1290/1290✎ Mana\"");
+        // The Rift's dance room (SkyHanni DanceRoomHelper.kt).
+        world.getServer().runCommand("title @a subtitle \"§aKeep it up!\"");
+        world.getServer().runCommand("title @a title \"§aMove!\"");
+        context.waitTicks(10);
+
+        VanillaLayout.State state = context.computeOnClient(client -> mod.hud().vanilla().state());
+        report.add("measured: " + state);
+        check("boss bar counted", state.bossBars() == 1);
+        check("sidebar lines counted", state.sidebarLines() == SIDEBAR.size());
+        check("sidebar width measured", state.sidebarWidth() > 0);
+        // Round 5: potion effects are never displayed by default, so they take no room either.
+        check("hidden effects take no room", state.beneficialEffects() == 0 && state.harmfulEffects() == 0);
+        check("potion effects are hidden by default", VanillaStyle.effectsHidden());
+        context.computeOnClient(client -> {
+            mod.kernel().settings().set(VanillaStyle.POTION_EFFECTS, true);
+            return null;
+        });
+        context.waitTicks(3);
+        VanillaLayout.State shown = context.computeOnClient(client -> mod.hud().vanilla().state());
+        check("good and bad effects counted when shown", shown.beneficialEffects() == 1 && shown.harmfulEffects() == 1);
+        context.takeScreenshot("sbu-r5-effects-shown");
+        context.computeOnClient(client -> {
+            mod.kernel().settings().reset(VanillaStyle.POTION_EFFECTS);
+            return null;
+        });
+        context.waitTicks(3);
+        context.takeScreenshot("sbu-r5-effects-hidden");
+        check("action bar measured", state.actionBarWidth() > 0);
+        check("title and subtitle measured", state.titleWidth() > 0 && state.subtitleWidth() > 0);
+        check("vanilla measurement never failed", mod.hud().vanilla().failures() == 0);
+        Map<VanillaElement, Rect> rects = context.computeOnClient(client ->
+                mod.hud().vanilla().at(client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight()));
+        check("every vanilla element has a position", rects.size() == VanillaElement.values().length);
+        report.add("rects: " + rects);
+
+        long framesBefore = mod.hud().frames();
+        context.waitTicks(10);
+        check("HUD draws in the world", mod.hud().frames() > framesBefore);
+        report.add("item list: " + mod.items().status());
+        check("SkyBlock item read from a stack's custom data",
+                context.computeOnClient(client -> SelfTest.readsSkyblockItem(mod)));
+    }
+
+    /** A waypoint's beam, box and label, and a pet's own picture. */
+    private void worldShapes(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        // World shapes (waypoint beam, box and label) a few blocks in front of the player.
+        WorldShapeRenderer.drawAnywhere = true;
+        long shapeFramesBefore = WorldShapeRenderer.frames();
+        WorldShapes.Handle shapes = context.computeOnClient(client -> {
+            var p = client.player.position();
+            Waypoint w = new Waypoint("Test", (int) Math.floor(p.x) + 3, (int) Math.floor(p.y), (int) Math.floor(p.z) + 3,
+                    0xFF55FFFF);
+            return mod.services().worldShapes().add(List.of(
+                    new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), true, true),
+                    new Shape.Beam(w.center(), w.argb()),
+                    new Shape.Label(w.center().add(0, 1.5, 0), w.name(), w.argb(), true, true)));
+        });
+        context.waitTicks(10);
+        check("world shapes draw", WorldShapeRenderer.frames() > shapeFramesBefore);
+        check("world shapes never failed", WorldShapeRenderer.failures() == 0);
+        frameShot(context, "sbu-gametest-world-shapes");
+        context.computeOnClient(client -> {
+            shapes.close();
+            return null;
+        });
+        // A label one block away, and a pet's own picture instead of the plain pet head (#763).
+        WorldShapes.Handle near = context.computeOnClient(client -> {
+            var look = client.player.getLookAngle();
+            var eye = client.player.getEyePosition().add(look.x * 1.5, look.y * 1.5, look.z * 1.5);
+            return mod.services().worldShapes().add(List.of(new Shape.Label(
+                    new io.github.maltenn.skyblockultimate.api.world.Vec3(eye.x, eye.y, eye.z), "Hideonleaf",
+                    0xFF55FF55, true, true)));
+        });
+        check("a pet's picture is learned from the pet", context.computeOnClient(client -> {
+            boolean learned = SelfTest.learnsPetSkin(mod);
+            mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.alert.Alerts.class)
+                    .notice("PET:GUARDIAN", "Guardian", 2);
+            return learned;
+        }));
+        context.waitTicks(10);
+        frameShot(context, "sbu-gametest-near-label-and-pet");
+        context.computeOnClient(client -> {
+            near.close();
+            return null;
+        });
+        context.waitTicks(60); // the pop-up is gone before the editor checks which cards overlap
+        WorldShapeRenderer.drawAnywhere = false;
+    }
+
+    /** The HUD editor as a new player finds it, its activities, and dragging a card. */
+    private void editor(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        context.computeOnClient(client -> {
+            // As a new player: the first open shows the hint and the list at the side (round 11).
+            mod.kernel().settings().reset(HudEditorScreen.HINT_SEEN);
+            mod.kernel().settings().reset(HudEditorScreen.DRAWER_OPEN);
+            return null;
+        });
+        context.setScreen(() -> new HudEditorScreen(mod.hud()));
+        context.waitTicks(10);
+        boolean editorOpen = context.computeOnClient(client -> client.gui.screen() instanceof HudEditorScreen);
+        check("HUD editor opens in a world", editorOpen);
+        check("the first open shows the list at the side", context.computeOnClient(client ->
+                editorScreen(client) != null && editorScreen(client).chrome().widgetListOpen()));
+        check("the first open marks the hint as seen", context.computeOnClient(client ->
+                mod.kernel().settings().get(HudEditorScreen.HINT_SEEN)));
+        check("the editor never lists the mod's own panels", context.computeOnClient(client -> {
+            var e = editorScreen(client).editor();
+            return !e.widgets().contains(Id.of("sbu.data_notices")) && !e.widgets().contains(Id.of("sbu.recording_guide"))
+                    && editorScreen(client).chrome().buttons().stream()
+                            .noneMatch(b -> b.target() != null && b.target().value().startsWith("sbu.")
+                                    && !b.target().value().startsWith("sbu.alert"));
+        }));
+        context.getInput().setCursorPos(0, 0);
+        context.takeScreenshot("sbu-gametest-editor-first-open");
+        activities(context, mod);
+        hudEditor(context, mod);
+        context.setScreen(() -> null);
+    }
+
+    /** The settings screen, and clicks on it. */
+    private void settings(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                mod.hud().kernel(), mod.hud(), ""));
+        context.waitTicks(10);
+        context.takeScreenshot("sbu-gametest-settings");
+        context.setScreen(() -> null);
+        context.waitTicks(3);
+        settingsScreen(context, mod);
+        context.setScreen(() -> null);
+        context.waitTicks(5);
+        context.computeOnClient(client -> {
+            resetLayout(mod);
+            mod.hud().runtime().preview(java.util.Set.of());
+            return null;
+        });
     }
 
     /**
@@ -771,6 +856,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private void slotsOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
+            RecipeBookGameTest.names(context, mod, this::check);
             new SlotMarksGameTest(context, world, mod, this::check).run();
             new ShareKeyGameTest(context, mod, this::check).run();
             new ShortbowOverlayGameTest(context, world, mod, this::check).run();
@@ -1358,11 +1444,15 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the Garden features add their cards", context.computeOnClient(client ->
                 hud.widgets().containsAll(List.of(CLOCK, SKILL, GARDEN))));
         report.add("HUD widgets on the Garden: " + context.computeOnClient(client -> hud.widgets()));
-        context.computeOnClient(client -> {
+        context.runOnClient(client -> {
             resetLayout(mod);
-            return null;
+            hud.preview(Set.of());
         });
-        context.waitTicks(20);
+        // The cards the scene woke rest again after ten quiet seconds; one that never does fails below.
+        for (long end = System.nanoTime() + 30_000_000_000L; System.nanoTime() < end
+                && !context.computeOnClient(client -> hud.drawnRects().isEmpty()); ) {
+            context.waitTicks(10);
+        }
         Map<Id, Rect> idle = context.computeOnClient(client -> hud.drawnRects());
         report.add("idle HUD cards: " + idle);
         check("idle on the Garden the HUD is empty (" + idle.keySet() + ")", idle.isEmpty());
@@ -4301,7 +4391,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(3);
 
-        // A screen in front: Escape is the screen's (it closes), the dialogue waits behind it.
+        // A screen in front: Escape is the screen's (it closes), the dialogue waits behind it. On a fresh line,
+        // which cannot have run out of time by itself on a slow machine.
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitTicks(1);
         int waiting = context.computeOnClient(client -> host.model().number());
         context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
         context.waitTicks(3);
@@ -4317,6 +4410,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         report.add("dialogue key hook: " + (hooked ? "applied" : "missing"));
         check("Escape closes the whole dialogue without pausing", context.computeOnClient(client ->
                 !host.model().open() && client.gui.screen() == null));
+        context.setScreen(() -> null); // a pause menu opened by mistake must not take the next keys and quit
         context.waitTicks(5);
         check("the hotbar comes back when the box closes",
                 !context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.coversHotbar()));
@@ -5660,7 +5754,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private void check(String name, boolean ok) {
         report.add((ok ? "PASS " : "FAIL ") + name);
         // Also to the log, so a run that ends early still shows how far it got.
-        org.slf4j.LoggerFactory.getLogger("sbu-gametest").info("{} {}", ok ? "PASS" : "FAIL", name);
+        LOG.info("{} {}", ok ? "PASS" : "FAIL", name);
         if (!ok) {
             failures.add(name);
         }
@@ -5673,6 +5767,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             iris.ifPresent(probe -> report.add("SHADERS " + probe.summary()));
             IrisProbe.warnings().forEach(line -> report.add("SHADERS log: " + line));
         }
+        report.add("skins: " + StandInSkins.status());
         Path file = FabricLoader.getInstance().getGameDir().resolve("sbu-gametest.txt");
         List<String> lines = new ArrayList<>();
         lines.add(failures.isEmpty() ? "PASS" : "FAIL " + failures.size());

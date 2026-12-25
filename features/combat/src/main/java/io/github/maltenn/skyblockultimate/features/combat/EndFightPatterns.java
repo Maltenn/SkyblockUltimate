@@ -25,7 +25,7 @@ final class EndFightPatterns {
 
     // The Protector example is ours, based on the reference's boss alternation. The heart is either
     // the old glyph or Hypixel's private-use health icon (SkyHanni SkyblockStat.HEALTH, U+E010).
-    /** Source: SkyHanni ScoreboardPattern.kt (bosshp) and DragonFeatures.kt (scoreboard dragon); OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt (bosshp) and DragonFeatures.kt (scoreboard dragon); OBSERVED */
     static final TextPattern BOSS_HP = TextPattern.of("sidebar.combat.end_boss_hp",
             "(?<boss>Protector|Dragon) HP: (?<hp>[\\d,]+(?:\\.\\d+)?) ?[❤\\x{e000}-\\x{f8ff}]?",
             "Protector HP: 4,600,000 ❤",
@@ -35,7 +35,7 @@ final class EndFightPatterns {
             "Dragon HP: 2,317,156",
             "Dragon HP: 8,612,684");
 
-    /** Source: SkyHanni ScoreboardPattern.kt (bossdamage); OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt (bossdamage); OBSERVED */
     static final TextPattern DAMAGE = TextPattern.of("sidebar.combat.end_damage",
             "Your Damage: (?<damage>[\\d,]+(?:\\.\\d+)?)",
             "Your Damage: 0",

@@ -112,6 +112,7 @@ final class BarsGameTest {
             context.waitTicks(8);
 
             sent.clear();
+            sequenceTime(3000L); // the presses take long on a slow machine
             chord(shift, InputConstants.KEY_R);
             check.accept("half a sequence sends nothing " + sent, sent.isEmpty());
             press(InputConstants.KEY_T);
@@ -120,6 +121,7 @@ final class BarsGameTest {
             context.setScreen(() -> null);
             context.waitTicks(8);
             sent.clear();
+            sequenceTime(200L);
             chord(shift, InputConstants.KEY_R);
             context.waitTicks(30);
             press(InputConstants.KEY_T);
@@ -170,6 +172,7 @@ final class BarsGameTest {
             context.takeScreenshot("sbu-keys-entry");
         } finally {
             context.runOnClient(c -> {
+                mod.kernel().settings().clearOverride(KeyBook.SEQUENCE_MS);
                 for (int n = 1; n <= 3; n++) key(n, "", "");
             });
             context.setScreen(() -> null);
@@ -271,6 +274,15 @@ final class BarsGameTest {
         }
     }
 
+    /** Whether it becomes true within five seconds of the game. */
+    private boolean soon(java.util.function.BooleanSupplier what) {
+        for (int i = 0; i < 100; i++) {
+            if (context.computeOnClient(c -> what.getAsBoolean())) return true;
+            context.waitTick();
+        }
+        return false;
+    }
+
     private void health() {
         mob(5, 0.5, "Zombie", "1.2k", "2k");
         mob(5, 3.5, "Zombie", "300", "2k");
@@ -284,8 +296,7 @@ final class BarsGameTest {
             SbuClientGameTest.frameShot(context, "sbu-health-bars");
             // Losing health makes the nearest one the target.
             run("data modify entity @e[tag=sbu_bars,type=armor_stand,x=5,y=151.6,z=0.5,distance=..1,limit=1] CustomName set value \"[Lv90] Zombie 800/2k❤\"");
-            context.waitTicks(20);
-            check.accept("the mob that lost health is the target", client(() ->
+            check.accept("the mob that lost health is the target", soon(() ->
                     service(Values.class).get(MobHealth.TARGET_HEALTH).orElse(0L) == 800));
             SbuClientGameTest.frameShot(context, "sbu-health-target");
             context.runOnClient(c -> Looks.choose(settings, "lite"));
@@ -402,6 +413,10 @@ final class BarsGameTest {
         } catch (ReflectiveOperationException e) {
             throw new AssertionError("The Bazaar history changed shape", e);
         }
+    }
+
+    private void sequenceTime(long millis) {
+        context.runOnClient(c -> mod.kernel().settings().override(KeyBook.SEQUENCE_MS, millis));
     }
 
     private void chord(int modifier, int key) {

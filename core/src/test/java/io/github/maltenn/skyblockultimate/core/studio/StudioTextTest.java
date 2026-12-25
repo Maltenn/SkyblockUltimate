@@ -117,4 +117,21 @@ class StudioTextTest {
         assertEquals(3, Names.match(piles, "combat.kuudra"));
         assertEquals(-1, Names.match(piles, "garden"));
     }
+
+    @Test
+    void unitsCoordinatesAndCountsReadAsWords() {
+        String feature = "fishing.shoal";
+        for (String[] pair : new String[][]{{"progress_percent", "Progress in %"}, {"spot_x", "X coordinate of spot"}, {"y", "Y coordinate"},
+                {"creature_count", "Number of creatures"}, {"catches_total", "Catches in total"}, {"delay_ms", "Delay in milliseconds"},
+                {"spot_distance", "Distance to spot in blocks"}}) {
+            assertEquals(pair[1], Names.derived("fishing.shoal_" + pair[0], feature, "Fish shoals", Kind.NUMBER), pair[0]);
+        }
+        for (String[] pair : new String[][]{{"boss_time_left_seconds", "Boss time left"}, {"time_left_seconds", "Time left"},
+                {"since_seconds", "Time since the last one"}, {"last_catch_ago_seconds", "Time since last catch"},
+                {"next_seconds", "Time to the next one"}, {"rod_ready_seconds", "Time until rod is ready"},
+                {"boss_spawn_seconds", "Time to boss spawn"}, {"seconds", "Time"}}) {
+            assertEquals(pair[1], Names.derived("fishing.shoal_" + pair[0], feature, "Fish shoals", Kind.TIME), pair[0]);
+        }
+        assertEquals("Fish shoals levels up", NameWords.event("fishing.shoal_level_up", feature, "Fish shoals"));
+    }
 }

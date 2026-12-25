@@ -41,10 +41,10 @@ final class PromptPatterns {
                     + "(?:(?:click here to |would you like to |do you want to )?(?:re-?queue|queue again)(?: for (?<what>[^\\[!?:]+?))?[!?:.]?\\s*)?"
                     + "(?<choices>\\[(?:(?:click (?:here )?to )?(?:re-?queue|queue again)(?: for [^\\]]+)?|click here)])\\s*$",
             "Queue again for Kuudra? [Requeue]", "Requeue for The Catacombs? [Click here]");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: SkyHanni AcceptLastPartyInvite.kt ("has invited you to join their party!"); OBSERVED. The other words: no reference. */
     static final TextPattern INVITE = TextPattern.of("chat.prompt.invite",
-            "(?i)party invit(?:e|ation)|join the party|trade request|duel (?:request|invite)",
-            "party invitation", "join the party", "trade request", "duel invite");
+            "(?i)(?:.*has )?invited you to join(?: .*)?|party invit(?:e|ation)|join the party|trade request|duel (?:request|invite)",
+            "[MVP+] Name has invited you to join their party!", "party invitation", "join the party", "trade request", "duel invite");
     /** Source: SkyHanni GardenVisitorChat.kt; OBSERVED */
     static final TextPattern SPEAKER = TextPattern.of("chat.prompt.npc", "\\[NPC] .+", "[NPC] Trevor: Ready?");
     /** Source: SkyHanni PlayerChatManager.kt; OBSERVED */
@@ -70,7 +70,7 @@ final class PromptPatterns {
     // Only ever asks for a second press, so it is wide on purpose.
     /** Source: no reference; UNVERIFIED */
     static final TextPattern COSTLY = TextPattern.of("chat.prompt.costly",
-            "(?i)\\b(?:coins?|trad(?:e|es|ing)|bits|gems|motes|copper|costs?|price|pay|paid|buy|purchase|sell|sold|spend|"
+            "(?i)\\b(?:coins?|trad(?:e|es|ing)|bits|gems|motes|brass|copper|costs?|price|pay|paid|buy|purchase|sell|sold|spend|"
                     + "donate|sacrifice|delete|destroy|reset|remove|lose|give|exchange|swap|fee)\\b|\\d[\\d,.]*\\s*[kmb]\\b",
             "coins", "trade", "Trade", "bits", "buy", "sell", "500k", "1.5M", "2,000 k");
     static final List<TextPattern> ALL = List.of(YES_NO, OPTIONS, CALL, REQUEUE);

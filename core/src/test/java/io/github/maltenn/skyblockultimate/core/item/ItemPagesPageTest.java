@@ -351,4 +351,86 @@ class ItemPagesPageTest {
         key(Key.UP);
         assertTrue(page.field().isFocused(), "a title that does nothing is no stop");
     }
+
+    private Rect bar() {
+        return draw().stream().filter(c -> c.matches("fill \\S+ 3x\\S+ .*")).map(c -> c.split(" ")).map(c -> {
+            String[] at = c[1].split(","), size = c[2].split("x");
+            return new Rect(Float.parseFloat(at[0]), Float.parseFloat(at[1]), 3, Float.parseFloat(size[1]));
+        }).filter(r -> r.x() > page.pageRect(2).right()).findFirst().orElseThrow();
+    }
+
+    @Test
+    void theScrollbarIsDraggedAndOpensNoPage() {
+        open(480, 270, storage(27));
+        Rect bar = bar();
+        float x = bar.centerX(), y = bar.y() + 2;
+        root.pointerDown(new PointerEvent(x, y, PointerEvent.LEFT, 0));
+        assertEquals(0, page.scroll(), "taking it moves nothing");
+        root.pointerMove(new PointerEvent(x - 200, y + 40, -1, 0));
+        float part = page.scroll();
+        assertTrue(part > 0);
+        assertEquals(y + 40, bar().y() + 2, 1, "it follows the pointer, also beside the bar");
+        assertTrue(page.tip().isEmpty(), "no tooltip on the way");
+        root.pointerMove(new PointerEvent(x, 5000, -1, 0));
+        root.pointerUp(new PointerEvent(x, 5000, PointerEvent.LEFT, 0));
+        float end = page.scroll();
+        assertTrue(end > part);
+        root.pointerMove(new PointerEvent(x, y, -1, 0));
+        assertEquals(end, page.scroll(), "let go");
+        root.pointerDown(new PointerEvent(x, bar.y() + 1, PointerEvent.LEFT, 0));
+        root.pointerUp(new PointerEvent(x, bar.y() + 1, PointerEvent.LEFT, 0));
+        assertEquals(0, page.scroll(), "a click above it goes there");
+        assertTrue(asked.isEmpty(), asked.toString());
+    }
+
+    @Test
+    void thePageKeysAndHomeAndTheSearchKey() {
+        open(480, 270, storage(27));
+        key(Key.PAGE_DOWN);
+        float once = page.scroll();
+        assertTrue(once > 100 && once < 270, once + "");
+        key(Key.TAB);
+        assertTrue(page.pageRect(0).bottom() < page.keyRect().orElseThrow().y(), "Tab starts at what is in view");
+        key(Key.HOME);
+        assertEquals("§bItem 0/0", page.tip().orElseThrow().name());
+        assertEquals(0, page.scroll());
+        key(Key.LEFT);
+        assertEquals("§bItem 0/0", page.tip().orElseThrow().name(), "nothing before the first");
+        key(Key.RIGHT);
+        key(Key.LEFT);
+        assertEquals("§bItem 0/0", page.tip().orElseThrow().name());
+        root.key(new KeyEvent(Key.TAB, Modifiers.SHIFT));
+        assertTrue(page.field().isFocused());
+        key(Key.TAB);
+        root.key(new KeyEvent(Key.F, Modifiers.CTRL));
+        assertTrue(page.field().isFocused());
+        root.typed('a');
+        key(Key.TAB);
+        root.typed('b');
+        key(Key.TAB);
+        key(Key.BACKSPACE);
+        assertEquals("search a", asked.getLast(), "Backspace on a slot goes on with the words");
+        key(Key.PAGE_UP);
+        assertEquals(0, page.scroll());
+    }
+
+    @Test
+    void theWheelGlidesToWhereItWasTurned() {
+        open(480, 270, storage(27));
+        clock.setReducedMotion(false);
+        float top = page.pageRect(0).y();
+        draw();
+        root.scroll(240, 150, -2);
+        assertEquals(80, page.scroll());
+        draw();
+        clock.advanceTo(time += 30_000_000);
+        draw();
+        float between = page.pageRect(0).y();
+        assertTrue(between < top && between > top - 80, "on its way: " + between);
+        for (int i = 0; i < 40; i++) {
+            clock.advanceTo(time += 30_000_000);
+            draw();
+        }
+        assertEquals(top - 80, page.pageRect(0).y(), 0.5);
+    }
 }

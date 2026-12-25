@@ -355,4 +355,18 @@ class TreasureChestsTest {
         idle();
         assertEquals(2L, values.get(EXPIRED_SESSION).orElseThrow());
     }
+
+    @Test
+    void thePanelCountsOpenChestsAndTheFirstToGo() {
+        String before = MiningTest.plain(MiningHud.content(values));
+        assertFalse(before.contains("Treasure chests"), before);
+        discover(2);
+        advance(20);
+        String text = MiningTest.plain(MiningHud.content(values));
+        assertTrue(text.contains("Treasure chests 1 open · next ends in 40s"), text);
+        read();
+        chat("TREASURE CHEST LOCKPICKED!");
+        text = MiningTest.plain(MiningHud.content(values));
+        assertFalse(text.contains("Treasure chests"), text);
+    }
 }

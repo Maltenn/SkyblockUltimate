@@ -28,6 +28,14 @@ class BlockTableTest {
     }
 
     @Test
+    void gemstonesSincePatch0273() {
+        var strengths = java.util.Map.of("red", 2500L, "orange", 3000L, "yellow", 3500L, "magenta", 4000L,
+                "white", 3000L, "black", 4000L, "blue", 4000L, "brown", 4000L, "green", 4000L);
+        strengths.forEach((colour, strength) -> assertEquals(strength, BlockTable.lookup(
+                "minecraft:" + colour + "_stained_glass", "mineshaft", "").orElseThrow().strength(), colour));
+    }
+
+    @Test
     void locationDecides() {
         assertEquals("Hard Stone", name("stone", "crystal_hollows", ""));
         assertEquals("Stone", name("stone", "mining_1", ""));

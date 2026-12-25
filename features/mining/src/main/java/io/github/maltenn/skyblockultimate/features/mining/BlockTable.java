@@ -10,8 +10,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Strengths and Breaking Power from docs/game/mining.md, Fandom snapshot 2026-12-14. Which block stands for what
- * on which island comes from the NotEnoughUpdates item data repository (data/mining/block_table.LICENSE.txt).
+ * Strengths and Breaking Power from docs/game/mining.md, Fandom snapshot 2026-12-14; gemstones as of
+ * patch 0.27.3 from SkyHanni-REPO constants/Mining.json (c9d52b4). Which block stands for what on which island
+ * comes from the NotEnoughUpdates item data repository (data/mining/block_table.LICENSE.txt).
  */
 final class BlockTable {
     enum Category { STONE, ORE, MITHRIL, TITANIUM, GEMSTONE, GLACITE_METAL, GLACITE, OTHER }
@@ -82,18 +83,18 @@ final class BlockTable {
         add(rows, "Blue Mithril", DEEP, 1500, 4, Category.MITHRIL, "light_blue_wool");
         add(rows, "Titanium", METALS, 2000, 5, Category.TITANIUM, "polished_diorite");
         add(rows, "Glacite", METALS, 6000, 9, Category.GLACITE, "packed_ice");
-        gem(rows, Gem.Type.RUBY, "red", 2300, 6, DEEP);
+        gem(rows, Gem.Type.RUBY, "red", 2500, 6, DEEP);
         gem(rows, Gem.Type.AMBER, "orange", 3000, 7, DEEP);
         gem(rows, Gem.Type.JADE, "lime", 3000, 7, DEEP);
         gem(rows, Gem.Type.SAPPHIRE, "light_blue", 3000, 7, DEEP);
         gem(rows, Gem.Type.AMETHYST, "purple", 3000, 7, DEEP);
-        gem(rows, Gem.Type.TOPAZ, "yellow", 3800, 8, DEEP);
-        gem(rows, Gem.Type.JASPER, "magenta", 4800, 9, STONES);
+        gem(rows, Gem.Type.TOPAZ, "yellow", 3500, 8, DEEP);
+        gem(rows, Gem.Type.JASPER, "magenta", 4000, 9, STONES);
         gem(rows, Gem.Type.OPAL, "white", 3000, 7, Set.of("mineshaft", "crimson_isle"));
-        gem(rows, Gem.Type.ONYX, "black", 5200, 9, METALS);
-        gem(rows, Gem.Type.AQUAMARINE, "blue", 5200, 9, METALS);
-        gem(rows, Gem.Type.CITRINE, "brown", 5200, 9, METALS);
-        gem(rows, Gem.Type.PERIDOT, "green", 5200, 9, METALS);
+        gem(rows, Gem.Type.ONYX, "black", 4000, 9, METALS);
+        gem(rows, Gem.Type.AQUAMARINE, "blue", 4000, 9, METALS);
+        gem(rows, Gem.Type.CITRINE, "brown", 4000, 9, METALS);
+        gem(rows, Gem.Type.PERIDOT, "green", 4000, 9, METALS);
         return List.copyOf(rows);
     }
 

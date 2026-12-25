@@ -90,6 +90,13 @@ public final class SlotText implements Feature {
                     return fill;
                 }
             }
+            // Icons of item collections carry the item's id (live recording 2026-12-14), so they come here.
+            if (menu.isPresent() && menu.get().type().equals("collection_category")) {
+                Optional<SlotDecoration> tier = icon(item.name(), item.lore(), menu.get(), settings);
+                if (tier.isPresent()) {
+                    return tier;
+                }
+            }
             return decorate(item, settings, prices);
         }));
         context.own(overlays.addIcons(context.featureId(), (name, lore, menu) -> icon(name, lore, menu, settings)));

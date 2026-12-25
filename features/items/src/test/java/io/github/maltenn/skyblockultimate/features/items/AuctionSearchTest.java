@@ -311,4 +311,74 @@ class AuctionSearchTest {
         var list = MenuFocusRulesTest.list();
         assertEquals(List.of("Crystal Helmet", "Enchanted Book"), SearchNames.of(SearchPlace.AUCTION, names, list).all());
     }
+
+    @Test
+    void goingBackToTheResultsIsNotANewSearch() {
+        open("Auctions Browser");
+        close();
+        open("Auctions: \"hyperion\"");
+        open("BIN Auction View");
+        open("Auctions: \"hyperion\"");
+        assertEquals(1, events.size(), "back from an auction");
+        assertEquals(Optional.of(1L), game.session().values().get(ValueKey.of("items.ah_search_count", Long.class)));
+        close();
+        sign("bow");
+        open("Auctions: \"bow\"");
+        assertEquals(2, events.size());
+        close();
+        sign("bow");
+        open("Auctions: \"bow\"");
+        assertEquals(3, events.size(), "searched again from the sign");
+    }
+
+    @Test
+    void theHistoryHoldsEachSearchOnceAndDropsTheOldest() {
+        settings.set(HISTORY, 2L);
+        for (String term : List.of("ligma", "aaa", "LIGMA")) {
+            open("Auctions: \"" + term + "\"");
+            close();
+        }
+        assertEquals("LIGMA; aaa", settings.get(RECENT));
+        open("Auctions: \"bow\"");
+        assertEquals("bow; LIGMA", settings.get(RECENT));
+        // Hypixel puts the quotes of an exact search inside its own.
+        open("Auctions: \"\"sugoma\"\"");
+        assertEquals("sugoma; bow", settings.get(RECENT));
+    }
+
+    @Test
+    void theHistoryIsThereAfterAWarp() {
+        open("Auctions: \"hyperion\"");
+        close();
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertTrue(sign("").isEmpty(), "a sign without an auction menu before it");
+        open("Auctions Browser");
+        close();
+        assertEquals("hyperion", sign("").orElseThrow().replacement().orElseThrow());
+    }
+
+    @Test
+    void anUnknownTermOffersNothing() {
+        open("Auctions Browser");
+        close();
+        assertTrue(sign("").isEmpty(), "no search yet");
+        assertTrue(choices("", "^^^^", "Enter query", "").isEmpty());
+        assertTrue(sign("#1").isEmpty());
+        assertTrue(sign("zzz").isEmpty());
+        assertTrue(choices("zzz", "^^^^", "Enter query", "").isEmpty());
+        assertTrue(hint(List.of("zzz", "^^^^", "Enter query", ""), 3).isEmpty(), "not the query line");
+    }
+
+    @Test
+    void namesAreFoundByWordsInAnyOrder() {
+        var names = SearchNames.of(SearchPlace.AUCTION, new io.github.maltenn.skyblockultimate.testkit.FixedPrices()
+                .name("AOTE", "Aspect of the End").name("AOTD", "Aspect of the Dragons").name("BOW", "Bow of the Aspects")
+                .name("H", "Hyperion").name("H2", "Hyperion"), MenuFocusRulesTest.list());
+        assertEquals(List.of("Aspect of the End"), names.find("end asp", List.of(), 5));
+        assertEquals(List.of("Hyperion"), names.find("HYP", List.of("Hyperion"), 5), "one row for one name");
+        assertEquals(List.of("Aspect of the End", "Aspect of the Dragons"), names.find("aspect", List.of(), 2),
+                "names that start with it first, then the shorter ones");
+        assertEquals(List.of("Aspect of the Dragons"), names.find("ragons", List.of(), 5));
+        assertEquals(List.of(), names.find("aspect bow hyperion", List.of(), 5));
+    }
 }

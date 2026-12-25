@@ -13,7 +13,7 @@ final class KuudraFreshPatterns {
     /** Source: Odin KuudraUtils.kt partyFreshRegex; OBSERVED. Also accepts mixed case,
      * an optional final exclamation mark and a profile symbol after the name. */
     static final TextPattern PARTY = TextPattern.anchored("chat.combat.kuudra_fresh_party", "Party > ",
-            "^Party > (?:\\[[^\\]]*])? ?(?<player>\\w{1,16})(?: ?\\p{S})?: (?i:fresh)!?$",
+            "^Party > (?:\\[[^\\]]*])? ?(?<player>\\w{1,16})(?: ?[\\p{S}ቾ])?: (?i:fresh)!?$",
             "Party > [MVP+] Alex: FRESH", "Party > Alex: FRESH", "Party > [VIP]Alex: FRESH",
-            "Party > [MVP++] Alex ✦: FRESH", "Party > Alex: Fresh!");
+            "Party > [MVP++] Alex ✦: FRESH", "Party > [MVP+] Alex ቾ: FRESH", "Party > Alex: Fresh!");
 }

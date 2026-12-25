@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.core.ui.*;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -178,13 +179,13 @@ class DianaGearTest {
         game.kernel().events().post(new InventorySnapshot(Map.of(3, item)));
     }
 
-    private static Menu hovering(String name) {
+    private static Menu hovering(String name, String... lore) {
         return new Menu("storage", "Chest", Optional.empty(), 27,
-                List.of(new MenuItem(0, "minecraft:stone", Optional.empty(), 1, name, List.of())));
+                List.of(new MenuItem(0, "minecraft:stone", Optional.empty(), 1, name, List.of(lore))));
     }
 
-    private String hoverCard(String name) {
-        var menu = hovering(name);
+    private String hoverCard(String name, String... lore) {
+        var menu = hovering(name, lore);
         var panels = game.services().menuPanels();
         panels.refresh();
         panels.hover(menu, menu.items().getFirst(), false, Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
@@ -347,5 +348,36 @@ class DianaGearTest {
         assertTrue(panel.contains("Entering combat"), panel);
         assertFalse(panel.contains("Hephaestus"), panel);
         assertFalse(draw("MYTHOS_CLOAK").contains("Autopet"));
+    }
+
+    @Test void armorIsReadAsItIsWornAndForgottenWhenTakenOff() {
+        values.publish(ACTIVE).set(true);
+        values.publish(DianaCreatures.SPADE).set(true);
+        var helmet = values.publish(SkyblockValues.ARMOR_HELMET);
+        long before = values.get(UNKNOWN).orElseThrow();
+        helmet.set(DianaGearReadTest.item("MYTHOS_HELMET", "HELMET", "Magic Find: +4"));
+        assertTrue(values.get(UNKNOWN).orElseThrow() < before);
+        assertTrue(hoverCard("MYTHOS_HELMET").contains("+4 · item"), hoverCard("MYTHOS_HELMET"));
+        helmet.clear();
+        assertEquals(before, values.get(UNKNOWN).orElseThrow());
+        assertEquals("", hoverCard("MYTHOS_HELMET").strip());
+    }
+
+    @Test void theStatsMenuExplainsItsOwnLines() {
+        values.publish(ACTIVE).set(true);
+        values.publish(DianaCreatures.SPADE).set(true);
+        var skills = new MenuItem(10, "minecraft:paper", Optional.empty(), 1, "Skills", List.of(" +19\uE01A Combat Skill"));
+        var tasks = new MenuItem(11, "minecraft:paper", Optional.empty(), 1, "Tasks", List.of("✔ Diana's Favor (3/3)"));
+        game.accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.MenuOpened(1,
+                io.github.maltenn.skyblockultimate.domain.fact.GameText.of("Magic Find ➜ Flat Bonuses"), 54));
+        game.accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.MenuContents(1,
+                java.util.stream.Stream.of(skills, tasks).map(i -> new io.github.maltenn.skyblockultimate.domain.fact.SlotItem(
+                        i.slot(), i.itemId(), null, 1, io.github.maltenn.skyblockultimate.domain.fact.GameText.of(i.name()),
+                        i.lore().stream().map(io.github.maltenn.skyblockultimate.domain.fact.GameText::of).toList())).toList()));
+        String favor = hoverCard("Tasks", "✔ Diana's Favor (3/3)");
+        assertTrue(favor.contains("Diana's Favor 3") && favor.contains("mf"), favor);
+        assertEquals("", hoverCard("Tasks", "✖ Elusive Hunter (0/2)").strip());
+        String skill = hoverCard("Magic Find/Combat Skill");
+        assertTrue(skill.contains("Flat Bonuses") && skill.contains("+19 · menu"), skill);
     }
 }

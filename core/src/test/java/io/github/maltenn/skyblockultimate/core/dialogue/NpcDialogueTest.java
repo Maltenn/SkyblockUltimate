@@ -215,4 +215,54 @@ class NpcDialogueTest {
         assertTrue(d.open());
         assertTrue(d.offer("Guide", "Look around.", 4000));
     }
+
+    private List<String> calls(io.github.maltenn.skyblockultimate.core.ui.Theme theme, double now) {
+        var painter = new io.github.maltenn.skyblockultimate.core.ui.RecordingPainter();
+        DialogueView.paint(painter, theme, new FixedWidthMeasurer(), d, 480, 270, "Enter", now, false);
+        return painter.calls;
+    }
+
+    @Test
+    void aLongTalkCountsItsLinesInNumbers() {
+        for (int i = 1; i <= 8; i++) d.offer("Farmer Jon", "Line " + i, i);
+        assertTrue(calls(Themes.MODERN, 20).stream().noneMatch(c -> c.startsWith("text 1/8")), "a mark for each");
+        d.offer("Farmer Jon", "Line 9", 9);
+        assertTrue(calls(Themes.MODERN, 20).stream().anyMatch(c -> c.startsWith("text 1/9 ")));
+    }
+
+    @Test
+    void aLineOfThreeRowsIsTypedRowByRow() {
+        String line = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen";
+        d.offer("Farmer Jon", line, 0);
+        List<String> rows = DialogueView.wrap(line, DialogueView.Layout.of(480, 270).text().width(), new FixedWidthMeasurer());
+        assertEquals(3, rows.size());
+        double now = 0;
+        while (d.typedChars(now) <= rows.getFirst().length()) now += 10;
+        List<String> early = calls(Themes.MODERN, now);
+        assertTrue(early.stream().anyMatch(c -> c.startsWith("text " + rows.getFirst())), early.toString());
+        assertTrue(early.stream().noneMatch(c -> c.contains(rows.getLast())), "the last row is not there yet");
+        List<String> late = calls(Themes.MODERN, 60_000);
+        assertTrue(late.stream().anyMatch(c -> c.startsWith("text " + rows.getLast() + " ")), late.toString());
+    }
+
+    @Test
+    void everyLookDrawsTheTextAndKeysAndStaysInsideTheWell() {
+        d.offer("Farmer Jon", "Hello", 0);
+        var layout = DialogueView.Layout.of(480, 270);
+        for (var theme : List.of(Themes.MODERN, Themes.LITE, Themes.VANILLA)) {
+            assertTrue(calls(theme, 10_000).stream().anyMatch(c -> c.startsWith("text Hello ")));
+            assertTrue(calls(theme, 10_000).stream().anyMatch(c -> c.startsWith("text Enter ")));
+            var over = new io.github.maltenn.skyblockultimate.core.ui.RecordingPainter();
+            DialogueView.paintPortraitOverlay(over, theme, layout);
+            assertEquals(theme == Themes.VANILLA, over.calls.isEmpty(), "vanilla adds nothing over the figure");
+            for (String c : over.calls) {
+                if (!c.startsWith("fill ")) continue;
+                String[] at = c.split(" ")[1].split(","), size = c.split(" ")[2].split("x");
+                float x = Float.parseFloat(at[0]), y = Float.parseFloat(at[1]);
+                var well = layout.portrait();
+                assertTrue(x >= well.x() && x + Float.parseFloat(size[0]) <= well.right() && y >= well.y()
+                        && y + Float.parseFloat(size[1]) <= well.bottom() + 0.01f, c + " in " + well);
+            }
+        }
+    }
 }

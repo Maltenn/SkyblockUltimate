@@ -1,14 +1,18 @@
 package io.github.maltenn.skyblockultimate.core.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -103,5 +107,99 @@ class WorldTest {
         loaded.loadJson(store.toJson().replace("outline", "something newer"));
         assertEquals(Waypoint.Mark.FULL, loaded.on("hub").getFirst().mark());
         assertEquals(List.of(), problems);
+    }
+
+    private WaypointStore store(Path file, List<String> problems) {
+        return new WaypointStore(thread, file, Runnable::run, problems::add);
+    }
+
+    @Test
+    void aDamagedWaypointFileComesBackFromItsBackupOrIsReported(@TempDir Path dir) throws IOException {
+        List<String> problems = new ArrayList<>();
+        Path file = dir.resolve("waypoints.json");
+        WaypointStore first = store(file, problems);
+        first.put("hub", new Waypoint("Bank", 1, 70, -3, 0xFF55FFFF));
+        first.flush();
+        first.put("hub", new Waypoint("Desk", 0, 72, 0, 0xFFFF5555));
+        first.flush();
+        Files.writeString(file, "{\"version\":1,\"isl");
+        WaypointStore loaded = store(file, problems);
+        loaded.load();
+        assertEquals(List.of("Bank"), loaded.on("hub").stream().map(Waypoint::name).toList(), "the save before the last");
+        assertEquals(List.of(), problems);
+
+        Files.writeString(dir.resolve("waypoints.json.bak"), "[]");
+        loaded = store(file, problems);
+        loaded.load();
+        assertEquals(List.of(), loaded.on("hub"));
+        assertEquals(1, problems.size(), "both copies damaged is said");
+
+        problems.clear();
+        store(dir.resolve("never.json"), problems).load();
+        assertEquals(List.of(), problems, "a first start is no problem");
+    }
+
+    @Test
+    void oneBadWaypointDoesNotTakeTheOthers() {
+        List<String> problems = new ArrayList<>();
+        WaypointStore store = store(folder.resolve("waypoints.json"), problems);
+        String good = "{\"name\":\"Bank\",\"x\":1,\"y\":70,\"z\":-3,\"color\":\"FF55FFFF\"";
+        store.loadJson("{\"islands\":{\"hub\":[5,{\"name\":\"NoPlace\"}," + good.replace("FF55FFFF", "blue") + "},"
+                + good + ",\"mark\":{\"shape\":\"round\"}}],\"garden\":\"gone\",\"rift\":[null]}}");
+        assertEquals(List.of(new Waypoint("Bank", 1, 70, -3, 0xFF55FFFF)), store.on("hub"));
+        assertEquals(4, problems.size());
+        assertFalse(store.toJson().contains("rift"));
+        store.loadJson("{\"islands\":[]}");
+        assertEquals(List.of(), store.on("hub"));
+    }
+
+    @Test
+    void temporaryPlacesAreShownButNeverSaved() {
+        WaypointStore store = store(folder.resolve("waypoints.json"), new ArrayList<>());
+        int[] changes = {0};
+        store.onChange(() -> changes[0]++);
+        var place = new Waypoint("Here", 1, 70, -3, 0xFF55FFFF);
+        Subscription one = store.temporary("hub", place);
+        Subscription two = store.temporary("hub", place);
+        assertEquals(2, store.on("hub").size());
+        assertEquals(List.of(), store.on("garden"));
+        assertEquals(List.of(), store.savedOn("hub"));
+        assertFalse(store.toJson().contains("Here"));
+        one.close();
+        one.close();
+        assertEquals(List.of(place), store.on("hub"), "a second close leaves the other feature's place");
+        assertEquals(3, changes[0]);
+        two.close();
+        assertEquals(List.of(), store.on("hub"));
+    }
+
+    @Test
+    void severalAreAddedTogetherOrNotAtAll() {
+        WaypointStore store = store(folder.resolve("waypoints.json"), new ArrayList<>());
+        var bank = new Waypoint("Bank", 1, 70, -3, 0xFF55FFFF);
+        var desk = new Waypoint("Desk", 0, 72, 0, 0xFFFF5555);
+        store.put("hub", bank);
+        assertFalse(store.append("hub", List.of(desk, new Waypoint("BANK", 5, 70, 5, -1))));
+        assertFalse(store.append("hub", List.of(desk, new Waypoint("desk", 5, 70, 5, -1))), "twice in the list itself");
+        assertEquals(List.of(bank), store.on("hub"));
+        assertTrue(store.append("hub", List.of(desk)));
+        assertEquals(List.of(bank, desk), store.on("hub"));
+        assertFalse(store.remove("garden", "Bank"));
+        assertFalse(store.remove("hub", "Nowhere"));
+    }
+
+    @Test
+    void aSaveWaitsUntilTheChangesHaveSettled(@TempDir Path dir) {
+        Path file = dir.resolve("waypoints.json");
+        WaypointStore store = store(file, new ArrayList<>());
+        store.put("hub", new Waypoint("Bank", 1, 70, -3, 0xFF55FFFF));
+        for (int i = 0; i < 39; i++) store.tick();
+        store.put("hub", new Waypoint("Bank", 2, 70, -3, 0xFF55FFFF));
+        for (int i = 0; i < 39; i++) store.tick();
+        assertFalse(Files.exists(file));
+        store.tick();
+        WaypointStore loaded = store(file, new ArrayList<>());
+        loaded.load();
+        assertEquals(2, loaded.on("hub").getFirst().x());
     }
 }

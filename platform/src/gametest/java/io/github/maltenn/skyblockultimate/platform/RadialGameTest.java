@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 
 final class RadialGameTest {
@@ -102,9 +103,13 @@ final class RadialGameTest {
             });
             expect("Escape cancels", "storage", "pets");
             context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+            context.waitTicks(3);
+            // In creative mode the game puts its own creative screen there; either one is the inventory.
+            var inventory = context.computeOnClient(c -> c.gui.screen());
             context.getInput().pressKey(R);
             context.waitTicks(3);
-            check.accept("inventory keeps R", context.computeOnClient(c -> c.gui.screen() instanceof InventoryScreen)
+            check.accept("inventory keeps R", inventory instanceof AbstractContainerScreen<?>
+                    && context.computeOnClient(c -> c.gui.screen()) == inventory
                     && sent.equals(List.of("storage", "pets")));
             context.setScreen(() -> null);
             context.runOnClient(c -> settings.override(Radial.SLICES, FOUR.replace("warp garden", "warp hub")));

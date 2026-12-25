@@ -66,7 +66,7 @@ public final class FireFreeze implements Feature {
     public static final Setting<Boolean> AGAIN_ALERT = Setting.toggle(PREFIX + "again_alert", true).more();
     public static final Setting<String> IMMUNE = Setting.text(PREFIX + "immune", "Manticore");
     public static final Setting<Boolean> PROFESSOR = Setting.toggle(PREFIX + "professor", true);
-    public static final Setting<Double> PROFESSOR_SECONDS = Setting.number(PREFIX + "professor_seconds", 6, 0, 15);
+    public static final Setting<Double> PROFESSOR_SECONDS = Setting.number(PREFIX + "professor_seconds", 3, 0, 15);
     public static final Setting<Boolean> PROFESSOR_ALERT = Setting.toggle(PREFIX + "professor_alert", true);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
