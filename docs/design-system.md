@@ -226,7 +226,8 @@ so the white knob keeps 3 : 1 and the ink 4.5 : 1), `glow` and `key_light`; list
 measures), **Text only** (no card or edge, HUD text straight over the world with a shadow; harder
 to read over snow), **Font** (*smooth* Inter or the *game* font), **Ambient motion** (the colour
 loops of section 7.1; on by default) and **Reduce motion** (every duration 0 and the loops frozen
-at phase 0; off by default). Switching "Custom look" off returns to the built-in `modern`.
+at phase 0; off by default) and **Color-blind safe colors** ([accessibility.md](accessibility.md); off by default).
+Switching "Custom look" off returns to the built-in `modern`; those last two still count then.
 The settings screen follows a change at once.
 
 **Looks** (issue #191, [themes.md](themes.md)): one choice over these settings. Choosing a look

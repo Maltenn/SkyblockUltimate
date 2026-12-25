@@ -119,6 +119,21 @@ class HudEditorTest {
 
     /** Its feature was switched off in the settings, or by the kernel, while the editor was open. */
     @Test
+    void everyCardIsReachedWithoutAMouse() {
+        Set<Id> reached = new java.util.HashSet<>();
+        for (int i = 0; i < editor.rects().size(); i++) {
+            assertTrue(editor.key(new KeyEvent(Key.PAGE_DOWN, Modifiers.NONE)));
+            assertEquals(1, editor.selection().size());
+            reached.addAll(editor.selection());
+        }
+        assertEquals(editor.rects().keySet(), reached);
+        Id last = editor.selection().iterator().next();
+        editor.key(new KeyEvent(Key.PAGE_DOWN, Modifiers.NONE));
+        editor.key(new KeyEvent(Key.PAGE_UP, Modifiers.NONE));
+        assertEquals(Set.of(last), editor.selection());
+    }
+
+    @Test
     void aSelectedCardThatIsGoneIsLetGo() {
         editor.rects();
         editor.select(purse, bits);

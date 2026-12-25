@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -51,10 +52,24 @@ class ThemeContrastTest {
             for (Themes.Accent accent : Themes.ACCENTS) {
                 Theme theme = base.derive(Id.of(base.id().value() + "_" + accent.name()),
                         base == Themes.LITE ? Themes.flatAccentColors(accent) : Themes.accentColors(accent), Map.of());
-                check(theme, base.id().value() + "/" + accent.name(), failures);
+                String name = base.id().value() + "/" + accent.name();
+                check(theme, name, failures);
+                check(SafeColors.apply(theme, true), name + "/safe colours", failures);
+                check(HighContrast.apply(theme, true), name + "/high contrast", failures);
+                check(HighContrast.apply(SafeColors.apply(theme, true), true), name + "/both", failures);
             }
         }
         assertTrue(failures.isEmpty(), "contrast failures:\n" + String.join("\n", failures));
+    }
+
+    @Test
+    void highContrastIsOnlyThereWhenAskedFor() {
+        for (Theme theme : Themes.ALL) {
+            assertSame(theme, HighContrast.apply(theme, false));
+            assertEquals(255, HighContrast.apply(theme, true).color(ThemeTokens.HUD_BACKGROUND) >>> 24);
+            Theme noCards = theme.derive(Id.of("bare"), Map.of(Id.of("hud_background"), 0), Map.of());
+            assertEquals(0, HighContrast.apply(noCards, true).color(ThemeTokens.HUD_BACKGROUND), "no card stays no card");
+        }
     }
 
     @Test
