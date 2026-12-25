@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -239,6 +240,24 @@ class SettingNeedsTest {
         root.focus(null);
         assertEquals("123456", field.valueText());
         assertFalse(drawn(root).contains("No such color"));
+    }
+
+    @Test
+    void aSolidColorShowsSixDigits() {
+        List<String> changes = new ArrayList<>();
+        ColorField color = new ColorField("Color", "FF123456", "FFFF5555", changes::add);
+        assertEquals("123456", color.field().state().text());
+        UiRoot root = new UiRoot(color, new UiContext(new FixedWidthMeasurer(5, 9), Themes.MODERN, clock,
+                new Clipboard.Memory()));
+        root.resize(new Rect(0, 0, 640, 360));
+        root.render(new RecordingPainter());
+        root.focus(color.field());
+        type(root, "abcdef");
+        assertEquals("FFabcdef", changes.getLast(), "stored with its FF");
+        type(root, "80abcdef");
+        assertEquals("80abcdef", color.value());
+        root.focus(null);
+        assertEquals("80abcdef", color.field().state().text(), "a see-through one shows all of it");
     }
 
     @Test

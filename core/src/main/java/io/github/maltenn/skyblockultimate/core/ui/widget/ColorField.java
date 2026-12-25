@@ -97,9 +97,20 @@ public final class ColorField extends Component {
             boolean name = !code.isEmpty() && !code.matches("#?[0-9A-Fa-f]+");
             // Written like the default: some readers take the plain digits only.
             if (code.startsWith("#") && !standard.startsWith("#")) code = code.substring(1);
-            use(name ? ColorCode.code(ColorCode.of(code, 0), standard) : code);
+            use(name ? ColorCode.code(ColorCode.of(code, 0), standard)
+                    : solid(standard) && code.length() == 6 ? "FF" + code : code);
         }
         repaint();
+    }
+
+    /** Whether a code is eight plain digits of a color nothing shines through. */
+    private static boolean solid(String code) {
+        return code.length() == 8 && code.regionMatches(true, 0, "FF", 0, 2);
+    }
+
+    /** The code as it is shown: a solid color goes without its first FF, like everywhere else. */
+    private String digits() {
+        return solid(standard) && solid(value) ? value.substring(2) : value;
     }
 
     private void use(String code) {
@@ -113,7 +124,7 @@ public final class ColorField extends Component {
         Choice choice = choices.get(index);
         sound(UiSound.CLICK);
         use(choice.rgb().isEmpty() ? "" : ColorCode.code(choice.rgb().getAsInt(), standard));
-        field.state().setText(value);
+        field.state().setText(digits());
         repaint();
     }
 
@@ -132,7 +143,7 @@ public final class ColorField extends Component {
     /** "Red" or the code. */
     private String spoken() {
         int at = current();
-        return at >= 0 ? choices.get(at).name() : value;
+        return at >= 0 ? choices.get(at).name() : digits();
     }
 
     /** Opens the named colors under (or over) the swatch. */
@@ -256,7 +267,7 @@ public final class ColorField extends Component {
     private final class Field extends TextField {
         Field() {
             super(standard.isEmpty() ? "Usual" : "", new TextEditState(LONGEST, c -> c >= ' '), ColorField.this::typed);
-            state().setText(value);
+            state().setText(digits());
         }
 
         @Override
@@ -273,8 +284,8 @@ public final class ColorField extends Component {
         /** Left with something that is no color, or with a name: show the code that counts. */
         @Override
         protected void onBlur() {
-            if (!state().text().equals(value)) {
-                state().setText(value);
+            if (!state().text().equals(digits())) {
+                state().setText(digits());
                 repaint();
             }
         }
