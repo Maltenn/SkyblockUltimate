@@ -157,4 +157,16 @@ class FortuneTest {
         profile(1);
         assertEquals(506.6, values.get(UNIVERSAL).orElseThrow());
     }
+
+    @Test void aTabListBeforeTheProfileIdStaysLive() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("garden");
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, java.util.stream.Stream.of(
+                "Info", "Stats:", " Farming Fortune: \uE051297", " Wheat Fortune: \uE051123").map(GameText::of).toList()));
+        assertEquals(297, values.get(UNIVERSAL).orElseThrow());
+        profile(2);
+        assertEquals(297, values.get(UNIVERSAL).orElseThrow());
+        assertEquals(420, values.get(CROPS.get("Wheat")).orElseThrow());
+    }
 }
