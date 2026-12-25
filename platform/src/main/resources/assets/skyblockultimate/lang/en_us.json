@@ -207,7 +207,7 @@
   "skyblockultimate.setting.combat.shuriken.tagged": "Star at a mob that has one",
   "skyblockultimate.setting.combat.shuriken.tagged.words": "tagged stars",
   "skyblockultimate.setting.combat.shuriken.range": "Distance, blocks",
-  "skyblockultimate.setting.combat.shuriken.color_missing": "No shuriken color",
+  "skyblockultimate.setting.combat.shuriken.color_missing": "Color without a shuriken",
   "skyblockultimate.setting.combat.shuriken.color_tagged": "Star color",
   "skyblockultimate.feature.combat.slayer_level": "Slayer level",
   "skyblockultimate.feature.combat.slayer_level.desc": "XP and bosses to your next slayer level.",
@@ -1043,6 +1043,5 @@
   "skyblockultimate.setting.performance.hud_fixes.center": "Center crosshair and attack indicator",
   "skyblockultimate.setting.performance.hud_fixes.back": "Show crosshair in back view",
   "skyblockultimate.setting.performance.hud_fixes.steady": "Steady vanilla hearts",
-  "skyblockultimate.setting.performance.hud_fixes.compact": "Extra hearts as a gold count",
-  "skyblockultimate.setting.fishing.bite.title_text.desc": "At most 24 letters."
+  "skyblockultimate.setting.performance.hud_fixes.compact": "Extra hearts as a gold count"
 }

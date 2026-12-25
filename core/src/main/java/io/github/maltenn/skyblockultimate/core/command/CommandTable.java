@@ -256,7 +256,7 @@ public final class CommandTable {
                     .form("", "Open the collection log").form("<words>", "Open it with a search", "zealot")
                     .form("add <item>", "Mark a drop you already had", "add summoning eye")
                     .form("remove <item>", "Unmark one", "remove summoning eye")
-                    .form("kc <source> <kills>", "Set a kill count", "kc zealot 1200"),
+                    .form("kc <boss> <kills>", "Set a kill count", "kc revenant 1532"),
             cmd("pv", Group.TRACK, "Your skills, net worth and more").also("networth", "stats", "skills")
                     .needs("everyday.profile", SKYBLOCK)
                     .form("", "Open the profile viewer").form("list", "Name your profiles")

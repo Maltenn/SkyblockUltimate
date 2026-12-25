@@ -194,7 +194,7 @@ reaper scythe cooldown > everyday.cooldowns
 great explorer chest > mining.treasure_chests
 shark counter > fishing.species
 hide boop > everyday.chat_filter
-item list > items.recipe_book
+neu item list > items.recipe_book
 ah underbid > items.ah_undercut
 copy underbid price > items.ah_undercut
 hide players hub > performance.limits

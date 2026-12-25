@@ -6321,7 +6321,7 @@
           "judge": [
             "Offer shows cost and profit",
             "Stock panel have/need = sacks + inventory",
-            "Buy list shows only what is missing",
+            "Shopping list shows only what is missing",
             "Craft counts crops once and lists only missing ingredients",
             "Visitor log counts one accepted and one refused",
             "Logbook panel says when pages are missing",
