@@ -9,8 +9,10 @@ import java.util.OptionalDouble;
 /**
  * The whole collection log of the current profile, for the log screen ({@code /sbu log}) and the
  * values. Rebuilt after every change; immutable.
+ *
+ * @param pins {@code <source id>/<item id>} of each drop the player pinned
  */
-public record CollectionView(List<Tab> tabs, int filled, int size) {
+public record CollectionView(List<Tab> tabs, int filled, int size, java.util.Set<String> pins) {
     public static final ValueKey<CollectionView> VIEW = ValueKey.of("collection.view", CollectionView.class);
 
     /** One slot. {@code count} is 0 while it is still empty. */
@@ -77,6 +79,6 @@ public record CollectionView(List<Tab> tabs, int filled, int size) {
             tabs.add(new Tab("Discovered", List.of(new Source("discovered", "Not in the log yet", "", 0, false,
                     List.copyOf(found)))));
         }
-        return new CollectionView(List.copyOf(tabs), filled, size);
+        return new CollectionView(List.copyOf(tabs), filled, size, java.util.Set.copyOf(book.pins()));
     }
 }
