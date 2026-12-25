@@ -190,3 +190,6 @@ witches stew ingredients > everyday.witch_stew
 year of the witch stews > everyday.witch_stew
 am i standing in water > everyday.in_water
 stranded in water > everyday.in_water
+highlight my name in chat > everyday.chat_words
+sound when someone says my name > everyday.chat_words
+chat keyword > everyday.chat_words

@@ -2978,6 +2978,7 @@ zealots.since_eye	Zealots since the last eye
 !carnival.goal_done	You reach a Carnival goal
 !carnival.tickets_ready	You can get new Carnival tickets
 !chat.bridge_message	A message comes from the Discord bridge
+!chat.word_seen	Someone writes one of your chat words
 !chat_channel.changed	Your chat channel changes
 !chat_channel.private_expiring	Your private chat ends soon
 !chat_compact.bestiary	A Bestiary message is made shorter

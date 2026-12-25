@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTagList;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasList;
+import io.github.maltenn.skyblockultimate.features.everyday.ChatWordList;
+import io.github.maltenn.skyblockultimate.features.everyday.ChatWords;
 import io.github.maltenn.skyblockultimate.features.everyday.NavList;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Radial;
@@ -27,6 +29,7 @@ final class PlayerLists {
             WarpAlias.CUSTOM.id().value(), settings -> new AliasList(settings, KeyShare::risk, AliasHost::declared),
             QuickNav.BUTTONS.id().value(), NavList::new,
             Radial.SLICES.id().value(), RadialList::new,
+            ChatWords.WORDS.id().value(), ChatWordList::new,
             PlayerTags.ENTRIES.id().value(), PlayerTagList::new);
 
     private PlayerLists() {}
