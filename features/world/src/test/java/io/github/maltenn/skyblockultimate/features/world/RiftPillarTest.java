@@ -46,10 +46,12 @@ class RiftPillarTest {
     @AfterEach
     void clean() { assertEquals(List.of(), game.errors()); }
 
-    private void pillar(Vec3 at) {
+    private void pillar(Vec3 at) { pillar(7, at); }
+
+    private void pillar(int id, Vec3 at) {
         game.accept(new Facts.Entities("Me", feet.x(), feet.y(), feet.z(), at == null ? List.of() : List.of(
-                new SeenEntity(7, SeenEntity.MOB, "minecraft:enderman", at.x(), at.y(), at.z(), .6, 2.9),
-                new SeenEntity(8, SeenEntity.NAME_TAG, "Temporal Pillar 100,000/100,000❤", at.x(), at.y() + 3, at.z(), 0, 0))));
+                new SeenEntity(id, SeenEntity.MOB, "minecraft:enderman", at.x(), at.y(), at.z(), .6, 2.9),
+                new SeenEntity(id + 100, SeenEntity.NAME_TAG, "Temporal Pillar 100,000/100,000❤", at.x(), at.y() + 3, at.z(), 0, 0))));
         game.ticks(1);
     }
 
@@ -80,6 +82,20 @@ class RiftPillarTest {
         now += 6000;
         game.ticks(40);
         assertEquals(before, way());
+    }
+
+    @Test
+    void onePillarWarnsOnce() {
+        pillar(WOODS.add(8, 0, 0));
+        assertEquals(1, lines.size());
+        // Behind a corner for longer than its place is remembered and the line stays up: the same line again would count.
+        pillar(null);
+        now += 15_000;
+        game.ticks(100);
+        pillar(WOODS.add(6, 0, 0));
+        assertEquals(1, lines.size());
+        pillar(9, WOODS.add(-6, 0, 0));
+        assertEquals(2, lines.size(), "another pillar");
     }
 
     @Test

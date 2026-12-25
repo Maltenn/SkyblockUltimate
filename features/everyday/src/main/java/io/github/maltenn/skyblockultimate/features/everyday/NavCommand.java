@@ -2,16 +2,18 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Platform handles clipboard I/O and commits the result only after validation. */
+/** Platform handles clipboard I/O, supplies the import check of the command keys and commits the result only after validation. */
 public final class NavCommand {
     public record Result(String message, String saved, String share) {}
 
     private NavCommand() {}
 
-    public static Result run(String saved, String input) {
+    public static Result run(String saved, String input, Function<String, Optional<String>> risk) {
         var book = new NavBook(saved);
         String[] args = input.strip().split("\\s+", 3);
         String id = args.length > 1 ? args[1] : "";
@@ -25,7 +27,10 @@ public final class NavCommand {
             case "share" -> { return new Result("Click to copy navigation", null, book.share()); }
             case "import" -> {
                 if (args.length != 2) throw new IllegalArgumentException("Use import <string> or import clipboard");
-                book = NavBook.importShare(id);
+                book = NavBook.importShare(id, risk);
+                String skipped = book.problems().isEmpty() ? "" : "\n" + String.join("\n", book.problems());
+                if (book.buttons().isEmpty() && !skipped.isEmpty()) return new Result("Navigation unchanged" + skipped, null, null);
+                return new Result("Navigation updated" + skipped, book.json(), null);
             }
             case "reset" -> { return new Result("Navigation reset", "", null); }
             case "remove" -> book.remove(id);

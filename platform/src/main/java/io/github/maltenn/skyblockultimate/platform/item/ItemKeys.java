@@ -102,12 +102,16 @@ public final class ItemKeys {
         return grab.test(new ItemKeyPressed("sack", bridge.read(stack), plain.name(), plain.lore(), title), fill);
     }
 
-    /** The key may be bound to a letter, so it is off while the player types: a name field, the recipe book, JEI or REI. */
+    /** Any of our keys may be bound to a letter, so all are off while the player types: a name field, the recipe book, JEI or REI. */
     private static boolean typing(Screen screen) {
-        return screen.getFocused() instanceof EditBox
-                || screen instanceof InventoryPartsHook.ScreenAccess book
-                        && book.sbu$book() instanceof InventoryPartsHook.BookAccess search && search.sbu$typing()
-                || RecipeAccess.viewerTyping();
+        if (screen.getFocused() instanceof EditBox) return true;
+        try {
+            return screen instanceof InventoryPartsHook.ScreenAccess book
+                    && book.sbu$book() instanceof InventoryPartsHook.BookAccess search && search.sbu$typing()
+                    || RecipeAccess.viewerTyping();
+        } catch (RuntimeException | LinkageError missing) {
+            return false;
+        }
     }
 
     /** One press, at most one command, however long the key is held. */
@@ -292,7 +296,7 @@ public final class ItemKeys {
     }
 
     private boolean allowKey(Screen screen, KeyEvent key) {
-        if (screen.getFocused() instanceof EditBox) return true; // typing a name, as in an anvil
+        if (typing(screen)) return true;
         try {
             if (slotAvailable() && lock.matches(key) && slotsEnabled.getAsBoolean()) {
                 var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
@@ -324,7 +328,7 @@ public final class ItemKeys {
             return true;
         }
         try {
-            if (sack != null && sack.matches(key) && sackEnabled.getAsBoolean() && !typing(screen))
+            if (sack != null && sack.matches(key) && sackEnabled.getAsBoolean())
                 return openSack(screen, key.hasShiftDown() || Minecraft.getInstance().hasShiftDown());
         } catch (RuntimeException | LinkageError missing) {
             sack = null;

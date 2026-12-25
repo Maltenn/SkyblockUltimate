@@ -2082,8 +2082,7 @@ No saved countdown is restored after a warp.
 
 | Pattern | Confidence | Source and plain example |
 | --- | --- | --- |
-| `world.egg_places.title` | OBSERVED | SkyHanni HoppityCollectionStats.kt page.current · `(1/17) Hoppity's Collection` |
-| `world.egg_places.requirement` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.requirement.met and .notmet.amount · `✔ Requirement`, `✖ Requirement 6/20` |
+| `menu.hoppity.requirement_met` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.requirement.met · `✔ Requirement` |
 | `world.egg_places.island` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.requirement.location, its lines joined · `Find 15 unique egg locations in the Deep Caverns.` |
 | `chat.hoppity.egg_spawned` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.spawned and ChatFilter.kt hoppity-egg-appear · `HOPPITY'S HUNT A Chocolate Lunch Egg has appeared!` |
 | `chat.hoppity.egg_found` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.found · `HOPPITY'S HUNT You found a Chocolate Lunch Egg on a ledge next to the stairs up!` |
@@ -4311,7 +4310,6 @@ Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 cha
 | `menu.everyday.hoppity_rarity` | UNVERIFIED | no reference · `COMMON RABBIT` |
 | `menu.everyday.hoppity_milestones` | OBSERVED | SkyHanni HoppityApi.kt inventory.misc · `Chocolate Factory Milestones` |
 | `menu.everyday.hoppity_requirement` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.requirement.notmet.amount · `✖ Requirement 6/20` |
-| `menu.everyday.hoppity_egg_locations` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.requirement.location, lines joined · `Find 15 unique egg locations in the Deep Caverns.` |
 | `menu.everyday.hoppity_resident` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.requirement.resident · `The Farming Islands Resident` |
 | `menu.everyday.hoppity_hotspot` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.hotspot · `Current Hotspot: The End` |
 

@@ -15,8 +15,10 @@ import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Avoided;
 import java.time.InstantSource;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The Temporal Pillar, a big enderman that takes all your Rift Time. While one is in sight every guide line leads around
@@ -31,7 +33,7 @@ public final class RiftPillar implements Feature {
     static final String NAME = "Temporal Pillar";
     /** SkyHanni keeps its ways out of 7 blocks; one more for what the pillar moves before we say so again. */
     static final double RADIUS = 8;
-    private static final double MOVED = 1, NEAR = 10, AWAY = 20;
+    private static final double MOVED = 1, NEAR = 10;
     /** Behind a corner it is still there. */
     static final long REMEMBERED = 10_000;
 
@@ -43,7 +45,8 @@ public final class RiftPillar implements Feature {
     private PlayerPosition player;
     private Alerts alerts;
     private WalkedPaths.Dangers dangers;
-    private boolean warned;
+    /** Each pillar is news once, also when it was out of sight for longer than we remember its place. */
+    private final Set<Integer> warned = new HashSet<>();
 
     @Override
     public void activate(FeatureContext context) {
@@ -61,32 +64,25 @@ public final class RiftPillar implements Feature {
 
     private void read(List<Mob> mobs) {
         long now = clock.millis();
-        double nearest = Double.POSITIVE_INFINITY;
-        boolean moved = false;
+        boolean moved = false, news = false;
         Vec3 feet = null;
         for (Mob mob : mobs) {
             if (!mob.name().equals(NAME)) continue;
             if (feet == null) feet = player.feet().orElse(null);
-            if (feet != null) nearest = Math.min(nearest, mob.position().distanceTo(feet));
+            if (feet != null && mob.position().distanceTo(feet) <= NEAR) news |= warned.add(mob.id());
             Seen last = pillars.get(mob.id());
             boolean same = last != null && last.at().distanceTo(mob.position()) <= MOVED;
             moved |= !same;
             pillars.put(mob.id(), new Seen(same ? last.at() : mob.position(), now));
         }
         if (moved) tell();
-        if (nearest <= NEAR && !warned) {
-            warned = true;
-            if (settings.get(WARN)) alerts.line(NAME + " close · it takes your Rift Time", 4);
-        }
+        if (news && settings.get(WARN)) alerts.line(NAME + " close · it takes your Rift Time", 4);
     }
 
     private void forget() {
         if (pillars.isEmpty()) return;
         long now = clock.millis();
         if (pillars.values().removeIf(seen -> now - seen.when() >= REMEMBERED)) tell();
-        player.feet().ifPresent(feet -> {
-            if (pillars.values().stream().noneMatch(seen -> seen.at().distanceTo(feet) < AWAY)) warned = false;
-        });
     }
 
     private void tell() {
