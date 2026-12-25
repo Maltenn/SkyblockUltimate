@@ -8185,6 +8185,10 @@ minutes without an arrival end a way you asked for. It is the ordinary guide lin
 The 16 steps are `data/world/island_ways.csv`: places from the `jump_pad` nodes of SkyHanni-REPO's island graphs (MIT), conditions from
 [our guide](game/guides/islands-and-travel-scrolls.md). Rebuild with `python tools/world/build_island_ways.py <SkyHanni-REPO folder> <commit>`. The pad from the Park to
 Galatea is on no map we know, so that step ends at Jungle Island. No place and no condition is checked live.
+The three steps through the mines (pad to the Golemforge, pad to the Deep Caverns, Rhys) were compared on 2026-12-25 with the map since
+patch 0.28: the source's graphs name the Golemforge, its lifts and Smelter Sienna, Rhys stands where our [descent](#races-and-the-deep-caverns-descent-worldraces)
+ends, and all three are within two blocks of the places in [our travel guide](game/guides/islands-and-travel-scrolls.md). A test holds
+that. Our recordings never go to those two islands, so that is still not a live check.
 
 **On the way.** Every 20 ticks the guide checks for an entrance at least 15 blocks closer, on foot where a way is known. It
 switches quietly. Entering the named area from any side ends the line immediately. At an NPC or another place the line ends by

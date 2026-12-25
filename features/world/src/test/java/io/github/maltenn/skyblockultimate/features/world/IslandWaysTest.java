@@ -99,6 +99,25 @@ class IslandWaysTest {
         assertEquals(List.of(), IslandWays.to("garden"));
     }
 
+    /**
+     * Patch 0.28 rebuilt the mines. The three steps through them are for the new map: Rhys is where our descent ends, and all
+     * three are where the wiki pages of 0.28 put them (docs/game/guides/islands-and-travel-scrolls.md, "How to get there").
+     */
+    @Test
+    void theStepsThroughTheMinesAreOfTheNewMap() {
+        var rhys = IslandWays.to("dwarven_mines").getLast();
+        assertEquals(List.of("gold_mine", "deep_caverns", "dwarven_mines"),
+                IslandWays.to("dwarven_mines").stream().map(IslandWays.Way::island).toList());
+        assertEquals(3, DescentWay.BUNDLED.size());
+        for (var way : DescentWay.BUNDLED) {
+            var end = way.route().stops().getLast().waypoint();
+            assertTrue(rhys.at().distance(new Vec3(end.x(), end.y(), end.z())) <= 3, "the descent ends at " + end);
+        }
+        assertTrue(IslandWays.to("gold_mine").getLast().at().distance(new Vec3(-1, 65, -190)) <= 2, "pad beside Smelter Sienna");
+        assertTrue(IslandWays.to("deep_caverns").getLast().at().distance(new Vec3(-12, 92, -317)) <= 2, "pad in the Golemforge");
+        assertTrue(rhys.at().distance(new Vec3(-39.5, 12, -409.5)) <= 2, "Rhys in the Diamond Reserve");
+    }
+
     @Test
     void whatOpensAnIsland() {
         var end = IslandWays.to("the_end").getLast();
