@@ -156,4 +156,21 @@ class HotmCostTest {
         harness.accept(new Facts.MenuContents(1, icons));
         return harness.kernel().services().get(SkyblockState.class).menu().orElseThrow();
     }
+
+    /** Blue Cheese Goblin Omelette: every perk is shown one level above the paid one, its price is not. */
+    @Test
+    void aLevelLentByTheOmeletteIsNotPaid() {
+        var perk = HotmPerk.read("Mining Speed", List.of("Level 3/5", "Cost: 64 Mithril Powder"));
+        var plan = HotmCosts.plan(perk);
+        assertEquals("", plan.mismatch());
+        assertEquals(27, plan.spent());
+        assertEquals(64, plan.next().amount());
+        assertEquals(3, perk.level(), "the perk works at the level shown");
+        var last = HotmPerk.read("Mining Speed", List.of("Level 5/5", "Cost: 216 Mithril Powder"));
+        assertFalse(last.maxed());
+        assertEquals(27 + 64 + 125, HotmCosts.plan(last).spent());
+        assertEquals(216, HotmCosts.plan(last).toMax());
+        assertTrue(HotmPerk.read("Mining Speed", List.of("Level 5/5")).maxed());
+        assertTrue(HotmPerk.read("Mining Speed", List.of("Level 6/5")).maxed());
+    }
 }

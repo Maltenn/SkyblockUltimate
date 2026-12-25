@@ -118,8 +118,9 @@ record HotmPerk(String name, int level, int max, State state, boolean selected, 
         }
     }
 
+    /** A perk that still has a price is not at its maximum: an omelette lends the last level. */
     boolean maxed() {
-        return level > 0 && level >= max && state != State.LOCKED;
+        return cost == null && level > 0 && level >= max && state != State.LOCKED;
     }
 
     // Save the observed price with the rank. Older profile labels contain only the summary.

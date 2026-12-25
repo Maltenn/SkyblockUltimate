@@ -1012,6 +1012,7 @@ power wording appears and whether dungeon accessories count double in these menu
 | --- | --- |
 | `menu.magical_power.total` | verified · `Accessory Power: 1,290` on Accessory Bag · live recording 2026-12-14, SkyHanni MaxwellApi.kt (`Accessory Power: 419`) · old name `Magical Power: 1,263` |
 | `menu.magical_power.selected` | observed · `Selected Power: Bloody` · SkyHanni MaxwellApi.kt |
+| `menu.magical_power.loadout_current` | verified · `Current: Hurtful` on Power Stone in the Loadouts menu · live recording 2026-12-14 |
 | `menu.magical_power.locked` | observed · `Requires 250 Redstone Collection!` · SkyHanni MaxwellApi.kt |
 | `menu.magical_power.breakdown_total` | observed · `Total: 419 Accessory Power`, old name `Total: 419 Magical Power`, on Accessories Breakdown · SkyHanni MaxwellApi.kt |
 | `menu.magical_power.power_selected` | observed · `Power is selected!` as the final lore line · SkyHanni MaxwellApi.kt |

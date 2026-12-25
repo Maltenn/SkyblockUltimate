@@ -244,6 +244,13 @@ public final class MagicalPower implements Feature {
         if (r.power() != null || r.locked() && !dungeon) {
             lastPower = r.power();
             save("power", lastPower);
+            if (menu.type().equals("loadouts") && oldPower != null && !oldPower.equals(lastPower) && !split.isEmpty()) {
+                // The loadout brought its own tuning too, which this menu does not split by stat.
+                stale = true;
+                save("stale", true);
+                free = null;
+                save("unassigned", null);
+            }
         }
         if (r.points() != null && !dungeon) {
             if (!r.points().equals(points)) free = null;

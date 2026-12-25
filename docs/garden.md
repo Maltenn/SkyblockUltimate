@@ -894,7 +894,7 @@ The milestone goal and Sowdust also work with Farming rate off.
 
 - **Pest cooldown.** The card counts down between tab list updates and says **Can spawn** at the end.
   Turn on `alert` for one notice and a soft sound per spawn, `lead_seconds` (10) before pests can come,
-  in time for pest gear. It waits until you break crops, stays quiet at MAX PESTS and does not repeat
+  in time for pest gear. It waits until you break crops, stays quiet at MAX PESTS (also when only the count of 8 is shown) and does not repeat
   after a warp or when you change gear. The tab list rounds down to whole minutes at times: then the card
   shows its text and no early warning comes until seconds are known. `repeat_seconds` (0, off) says it again as
   a small line while you farm, until you open the Wardrobe or a pest comes.
