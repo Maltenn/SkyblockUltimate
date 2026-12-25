@@ -804,4 +804,23 @@ class HudRuntimeTest {
         frame(null);
         assertEquals(90, hud.drawnRects().get(id).x());
     }
+
+    /** With the first card of the right column away the next one keeps the column's margin. */
+    @Test
+    void aCardUnderAHiddenFirstOneKeepsTheRightMargin() {
+        Id top = Id.of("test.top");
+        Id under = Id.of("test.under");
+        hud.add(text(top, Placement.screen(Anchor.TOP_RIGHT, -8, 8)).build());
+        hud.add(text(under, Placement.below(top, 4)).build());
+        frame(null);
+        float edge = hud.drawnRects().get(top).right();
+        assertEquals(edge, hud.drawnRects().get(under).right());
+        layout.put(null, top, hud.defaultLayout(top).withHidden(true));
+        frame(null);
+        assertEquals(edge, hud.drawnRects().get(under).right());
+        // The same when the player placed the hidden one.
+        layout.put(null, top, WidgetLayout.of(Placement.screen(Anchor.TOP_RIGHT, -20, 30)).withHidden(true));
+        frame(null);
+        assertEquals(380, hud.drawnRects().get(under).right());
+    }
 }
