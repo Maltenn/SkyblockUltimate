@@ -20,6 +20,9 @@ final class EggSpots {
     /** {@link #visited} by island, or null after a change. */
     private Map<String, List<Vec3>> visitedPlaces;
 
+    /** {@link #counts()}, or null after a change. */
+    private Map<String, String> counted;
+
     private static final Pattern ISLAND = Pattern.compile("[a-z0-9_]+");
 
     /** Parsed once. A warp restarts the feature, and every restart loads. */
@@ -64,28 +67,35 @@ final class EggSpots {
 
     /** An own exact find replaces the bundled place beside it. An approximate one only marks it, with the player's note. */
     private void addBundled() {
-        Map<Spot, Spot> places = new LinkedHashMap<>();
-        Bundled.SPOTS.forEach(place -> places.put(place, place));
+        List<Spot> places = new ArrayList<>(Bundled.SPOTS);
         for (Spot own : List.copyOf(spots)) {
             Spot place = near(own, Bundled.SPOTS);
             if (place == null) continue;
             spots.remove(own);
-            Spot now = places.get(place);
+            int index = Bundled.SPOTS.indexOf(place);
+            Spot now = places.get(index);
             Spot at = own.approximate ? now : own;
             String name = own.name.isBlank() ? now.name : own.name;
             Spot merged = new Spot(at.island, at.x, at.y, at.z, name, false);
-            places.put(place, merged);
+            places.set(index, merged);
             if (visited.contains(own.key())) visited.add(merged.key());
             if (visited.contains(now.key())) visited.add(merged.key());
         }
         // Another profile's find dropped its own row of this one. What this profile stood at still counts.
         var stood = places(visited);
         for (Spot own : spots) stood.getOrDefault(own.island, new ArrayList<>()).remove(own.point());
-        places.forEach((place, now) -> {
-            if (stood.getOrDefault(place.island, List.of()).stream().anyMatch(at -> at.distanceTo(place.point()) <= 6))
-                visited.add(now.key());
-        });
-        spots.addAll(places.values());
+        for (int i = 0; !stood.isEmpty() && i < places.size(); i++) {
+            Spot place = Bundled.SPOTS.get(i);
+            var near = stood.get(place.island);
+            if (near == null) continue;
+            Vec3 point = place.point();
+            for (Vec3 at : near) {
+                if (at.distanceTo(point) > 6) continue;
+                visited.add(places.get(i).key());
+                break;
+            }
+        }
+        spots.addAll(places);
     }
 
     private void read(String text) {
@@ -134,6 +144,7 @@ final class EggSpots {
         }
         visited.add(s.key());
         visitedPlaces = null;
+        counted = null;
         return new Change(s, old == null, first);
     }
 
@@ -159,6 +170,7 @@ final class EggSpots {
 
     /** Found out of known, for islands with a find. */
     Map<String, String> counts() {
+        if (counted != null) return counted;
         Map<String, long[]> counts = new TreeMap<>();
         for (Spot spot : spots) {
             long[] count = counts.computeIfAbsent(spot.island, ignored -> new long[2]);
@@ -169,7 +181,7 @@ final class EggSpots {
         counts.forEach((island, count) -> {
             if (count[0] > 0) result.put(island, count[0] + "/" + count[1]);
         });
-        return result;
+        return counted = Collections.unmodifiableMap(result);
     }
     String marks() { return String.join(";", visited); }
     /** Only the player's own: a bundled place stays free to be corrected. */

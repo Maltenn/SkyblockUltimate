@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.bench;
 
 import io.github.maltenn.skyblockultimate.core.CostMeter;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -116,6 +117,14 @@ final class Budget {
             Map.entry("soul found", new Limit(700, 36_000)),
             Map.entry("souls frame", new Limit(100, 10_500)));
 
+    /**
+     * For {@link Warps}: what one feature may take to stop and start again on an island, all of it in one frame. The
+     * costliest took 111,000 bytes on 2026-12-25 (a card for each of 24 remembered tab list sections), the next 80,000.
+     */
+    static final Limit WARP = new Limit(12_000, 140_000);
+    /** What a feature may take of a warp on average, over all that start: 5,000 to 5,900 bytes on 2026-12-25. */
+    static final int WARP_EACH = 7_500;
+
     /** Work of one feature that already cost far more than the rest. Make it cheaper and drop its line; add none. */
     record Own(String work, String owner) {
     }
@@ -131,13 +140,30 @@ final class Budget {
         over(LIMITS, shares, out);
         over(SCENES, shares, out);
         over(AREAS, shares, out);
+        shares.owners().keySet().stream().filter(Warps::isWarp).forEach(work -> {
+            over(Map.of(work, WARP), shares, out);
+            long each = (long) shares.owners().get(work).stream().filter(Budget::onClientThread)
+                    .mapToLong(CostMeter.Cost::bytes).average().orElse(0) / shares.counts().get(work);
+            if (each > WARP_EACH) {
+                out.add(String.format(Locale.ROOT, "all features, each \"%s\": %,d bytes a feature of %,d",
+                        work, each, WARP_EACH));
+            }
+        });
         return out;
+    }
+
+    /** Files are loaded and saved on a thread of their own in the game. Here everything runs on one. */
+    static boolean onClientThread(CostMeter.Cost cost) {
+        return !cost.owner().equals(ReplayHarness.BACKGROUND);
     }
 
     private static void over(Map<String, Limit> limits, Bench.Shares shares, List<String> out) {
         limits.forEach((work, common) -> {
             long count = shares.counts().getOrDefault(work, 0L);
             for (CostMeter.Cost cost : shares.owners().getOrDefault(work, List.of())) {
+                if (!onClientThread(cost)) {
+                    continue;
+                }
                 Limit limit = OWN.getOrDefault(new Own(work, cost.owner().toString()), common);
                 double micros = cost.nanos() / 1e3 / count;
                 long bytes = cost.bytes() / count;

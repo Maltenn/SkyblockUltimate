@@ -55,7 +55,27 @@ public final class ProfileViewer implements Feature {
     /** The capture holds news the book does not have yet, last read at {@code changedAt}. */
     private boolean waiting;
     private long changedAt;
-    private final List<String> ids = new ArrayList<>();
+
+    /** A value the sheet is made of. @param netOnly for the net worth alone, not shown as a row */
+    private record Read(String name, Id id, boolean netOnly) { }
+    private static final List<Read> READS = reads();
+
+    private static List<Read> reads() {
+        var names = new ArrayList<>(HEADERS.keySet());
+        names.addAll(WARDROBE_FIELDS.keySet());
+        names.addAll(List.of("skyblock.profile_mode", "skyblock.held_item", "items.sack_stock",
+                "collection.filled", "collection.size", "pet.name", "pet.level", "pet.rarity", "pet.item",
+                "skill.last", "skill.xp_per_hour", "skill.next_level_seconds"));
+        ARMOR.forEach(k -> names.add("skyblock.armor_" + k));
+        EQUIPMENT.forEach(k -> names.add("items.equipment_" + k));
+        for (String k : List.of("zombie", "spider", "wolf", "enderman", "blaze", "vampire")) names.add("slayer.level." + k);
+        for (String k : List.of("archer", "berserk", "mage", "healer", "tank")) names.add("dungeons.class_level_" + k);
+        var reads = new ArrayList<Read>();
+        for (String name : names) reads.add(new Read(name, Id.of(name), false));
+        for (String name : List.of("items.storage_stock", "items.storage_base_value", "items.museum_value",
+                "wardrobe.slot")) reads.add(new Read(name, Id.of(name), true));
+        return List.copyOf(reads);
+    }
 
     public static List<String> names(Settings settings) { return ProfileCommand.names(settings.get(SHEETS)); }
 
@@ -88,27 +108,16 @@ public final class ProfileViewer implements Feature {
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(k -> {
             values.get(SkyblockValues.PROFILE).ifPresent(this::select);
         })));
-        ids.addAll(HEADERS.keySet());
-        ids.addAll(WARDROBE_FIELDS.keySet());
-        ids.addAll(List.of("skyblock.profile_mode", "skyblock.held_item", "items.sack_stock",
-                "collection.filled", "collection.size", "pet.name", "pet.level", "pet.rarity", "pet.item",
-                "skill.last", "skill.xp_per_hour", "skill.next_level_seconds"));
-        ARMOR.forEach(k -> ids.add("skyblock.armor_" + k));
-        EQUIPMENT.forEach(k -> ids.add("items.equipment_" + k));
-        for (String k : List.of("zombie", "spider", "wolf", "enderman", "blaze", "vampire")) ids.add("slayer.level." + k);
-        for (String k : List.of("archer", "berserk", "mage", "healer", "tank")) ids.add("dungeons.class_level_" + k);
-        var netOnly = List.of("items.storage_stock", "items.storage_base_value", "items.museum_value", "wardrobe.slot");
-        ids.addAll(netOnly);
         values.get(SkyblockValues.PROFILE).ifPresent(this::select);
-        for (String id : ids) {
-            var key = Id.of(id);
-            if (capture != null) values.get(key).ifPresent(v -> {
-                if (!netOnly.contains(id)) capture.value(id, v, clock.millis());
+        for (var read : READS) {
+            String id = read.name;
+            if (capture != null) values.get(read.id).ifPresent(v -> {
+                if (!read.netOnly) capture.value(id, v, clock.millis());
                 net.value(id, v, true);
             });
-            ctx.own(values.observe(key, value -> {
+            ctx.own(values.observe(read.id, value -> {
                 if (!ready()) return;
-                if (!netOnly.contains(id)) capture.value(id, value.orElse(null), clock.millis());
+                if (!read.netOnly) capture.value(id, value.orElse(null), clock.millis());
                 net.value(id, value.orElse(null), false);
                 changed();
             }));
@@ -161,7 +170,7 @@ public final class ProfileViewer implements Feature {
         if (screen != null) screen.close();
         if (!key.equals(fallback)) book.forget(fallback);
         inventory = null;
-        boolean first = capture == null;
+        boolean first = capture == null, listed = book.lists(key, name);
         // A name-only sheet from an earlier join is older than the sheet its ID will bring. Do not mix it in.
         boolean nameOnly = key.equals(fallback);
         book.select(key, name, nameOnly ? ProfileSheet.empty("", "")
@@ -169,7 +178,8 @@ public final class ProfileViewer implements Feature {
         net.select(key, identifying, book.current().mode(), nameOnly);
         restore(early);
         if (first) present();
-        save();
+        // Its next save comes on its own. Only a new profile's name is wanted at once: /sbu pv offers it.
+        if (!listed) save();
     }
 
     /**
@@ -177,11 +187,11 @@ public final class ProfileViewer implements Feature {
      * this connection. Values of other features may still be the previous profile's until the ID arrives.
      */
     private void present() {
-        for (String id : ids) {
-            if (id.startsWith("skyblock.")) {
-                values.get(Id.of(id)).ifPresent(v -> {
-                    capture.value(id, v, clock.millis());
-                    net.value(id, v, true);
+        for (var read : READS) {
+            if (read.name.startsWith("skyblock.")) {
+                values.get(read.id).ifPresent(v -> {
+                    capture.value(read.name, v, clock.millis());
+                    net.value(read.name, v, true);
                 });
             }
         }

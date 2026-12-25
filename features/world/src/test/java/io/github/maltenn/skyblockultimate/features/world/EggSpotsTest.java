@@ -11,6 +11,7 @@ class EggSpotsTest {
         var a = EggSpots.load("", "");
         assertTrue(a.counts().isEmpty());
         assertTrue(a.learn(new EggSpots.Spot("hub", 1, 2, 3, "near stairs", true)).added());
+        assertEquals("1/19", a.counts().get("hub"), "counted again after a find");
         var b = EggSpots.load(a.export(), "");
         var result = b.learn(new EggSpots.Spot("hub", 4, 2, 3, "", false));
         assertFalse(result.added());

@@ -20,11 +20,10 @@ final class DiagnosticsSession {
     private final SkyblockUltimateClient mod;
     private final ArrayDeque<Component> pending = new ArrayDeque<>();
     private long skyblockStart;
-    private final List<SettingsCatalog.Row> settings;
+    private List<SettingsCatalog.Row> settings;
 
     DiagnosticsSession(SkyblockUltimateClient mod) {
         this.mod = mod;
-        settings = catalog(mod);
         var count = mod.session().values().publish(ValueKey.of("sbu.failed_features", Long.class));
         count.set(0L);
         mod.kernel().features().onFailure(id -> {
@@ -44,7 +43,6 @@ final class DiagnosticsSession {
         });
     }
 
-    // Resolve the static setting suppliers once, outside the command's client frame.
     private static List<SettingsCatalog.Row> catalog(SkyblockUltimateClient mod) {
         try {
             return new SettingsCatalog(mod.kernel().modules(), (key, fallback) -> fallback).rows("");
@@ -54,7 +52,12 @@ final class DiagnosticsSession {
         }
     }
 
+    /**
+     * Read with the first report, not while the game starts: it loads the class of every feature in one go. The
+     * title screen has done most of that by then, a little per tick ({@code FeatureManager.introduce}).
+     */
     List<SettingsCatalog.Row> settings() {
+        if (settings == null) settings = catalog(mod);
         return settings;
     }
 

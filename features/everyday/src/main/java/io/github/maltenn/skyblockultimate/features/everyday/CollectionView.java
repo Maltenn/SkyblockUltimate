@@ -99,8 +99,17 @@ public record CollectionView(List<Tab> tabs, int filled, int size) {
     }
 
     private static Source source(CollectionCatalog catalog, CollectionBook book, CollectionCatalog.Source source) {
-        var items = new ArrayList<Item>(source.items().size());
-        for (var slot : catalog.slots(source)) {
+        return new Source(source.id(), source.name(), source.count().map(CollectionCatalog.Count::label).orElse(""),
+                book.kills(source.id()), source.count().isPresent(), items(catalog, book, source));
+    }
+
+    private static List<Item> items(CollectionCatalog catalog, CollectionBook book, CollectionCatalog.Source source) {
+        var slots = catalog.slots(source);
+        boolean any = false;
+        for (var slot : slots) any |= book.slot(slot.key()).isPresent();
+        if (!any) return catalog.untouched(source);
+        var items = new ArrayList<Item>(slots.size());
+        for (var slot : slots) {
             var entry = book.slot(slot.key());
             if (entry.isEmpty()) {
                 items.add(slot.empty());
@@ -111,8 +120,7 @@ public record CollectionView(List<Tab> tabs, int filled, int size) {
             items.add(new Item(item.id(), item.name(), item.chance(), e.count(), e.firstMs(), e.firstKc(),
                     e.lastMs(), e.lastKc()));
         }
-        return new Source(source.id(), source.name(), source.count().map(CollectionCatalog.Count::label).orElse(""),
-                book.kills(source.id()), source.count().isPresent(), List.copyOf(items));
+        return List.copyOf(items);
     }
 
     private static CollectionView finished(List<Tab> tabs, CollectionCatalog catalog, CollectionBook book,

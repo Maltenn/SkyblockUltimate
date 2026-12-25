@@ -136,6 +136,25 @@ class BudgetTest {
         assertEquals(List.of(), Budget.over(shares), "Over budget in a made-up scene: docs/own-cost.md");
     }
 
+    /** Everything stops and starts again within one frame, on each of Hypixel's islands. */
+    @Test
+    void noFeatureCostsMoreThanItsBudgetAtAWarp() {
+        Bench.Shares shares = Warps.shares(folder, 3);
+        assertEquals(Warps.ISLANDS.size(), shares.owners().keySet().stream().filter(Warps::isWarp).count());
+        assertTrue(shares.owners().get("warp to garden").stream()
+                .anyMatch(cost -> cost.owner().toString().equals("garden.farm_start")), "the meter names who starts");
+        assertEquals(List.of(), Budget.over(shares), "Over budget at a warp. Read bundled data once, compile "
+                + "expressions once, make what a menu needs when it opens: docs/own-cost.md");
+    }
+
+    @Test
+    void aFeatureThatStartsWastefullyIsOverBudgetAtAWarp() {
+        var waste = new FeatureDescriptor(Id.of("test.waste"), Scope.skyblock(), RulesRating.SAFE, true,
+                () -> context -> everyExpression());
+        var shares = Warps.shares(folder, 1, new ModuleDescriptor(Id.of("test"), Set.of(), List.of(waste)));
+        assertTrue(Budget.over(shares).stream().anyMatch(line -> line.startsWith("test.waste, each \"warp to hub\"")));
+    }
+
     /** Reads every stack again on each change, looks at lore while drawing, and does heavy work for each mob update. */
     private static void wasteful(FeatureContext context) {
         context.on(InventorySnapshot.class, snapshot -> read(snapshot.slots().values()));

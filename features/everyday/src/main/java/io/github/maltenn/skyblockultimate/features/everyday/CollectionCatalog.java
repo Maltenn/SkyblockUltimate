@@ -77,6 +77,8 @@ final class CollectionCatalog {
 
     private final List<Tab> tabs;
     private final Map<String, List<Slot>> bySource = new HashMap<>();
+    /** By source: its items while the player has none of them, as most sources stay. */
+    private final Map<String, List<CollectionView.Item>> untouched = new HashMap<>();
     private final Map<String, List<Slot>> byName = new HashMap<>();
     private final Map<String, List<Slot>> byId = new HashMap<>();
     private final Map<String, Source> sources = new HashMap<>();
@@ -99,6 +101,7 @@ final class CollectionCatalog {
                     }
                 }
                 bySource.put(source.id(), List.copyOf(slots));
+                untouched.put(source.id(), slots.stream().map(Slot::empty).toList());
             }
         }
         size = n;
@@ -175,6 +178,10 @@ final class CollectionCatalog {
         return bySource.get(source.id());
     }
 
+    List<CollectionView.Item> untouched(Source source) {
+        return untouched.get(source.id());
+    }
+
     int size() {
         return size;
     }
@@ -201,6 +208,10 @@ final class CollectionCatalog {
         return List.of();
     }
 
+    private static final Pattern COLOUR = Pattern.compile("§.");
+    private static final Pattern MARKS = Pattern.compile("[\\p{Co}◆✪✦]");
+    private static final Pattern SPACES = Pattern.compile("\\s+");
+    private static final Pattern SIGNS = Pattern.compile("[^\\p{L}\\p{N} ]");
     private static final Set<String> RARITIES = Set.of("common", "uncommon", "rare", "epic", "legendary", "mythic");
 
     /**
@@ -208,8 +219,9 @@ final class CollectionCatalog {
      * (...)" wrapper, the {@code ◆} rune mark, a pet's level or rarity and the word "Pet".
      */
     static List<String> keys(String name) {
-        String plain = Normalizer.normalize(name, Normalizer.Form.NFKC).replaceAll("§.", "")
-                .replaceAll("[\\p{Co}◆✪✦]", "").toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").strip();
+        String plain = Normalizer.normalize(name, Normalizer.Form.NFKC);
+        plain = MARKS.matcher(COLOUR.matcher(plain).replaceAll("")).replaceAll("").toLowerCase(Locale.ROOT);
+        plain = SPACES.matcher(plain).replaceAll(" ").strip();
         if (plain.startsWith("enchanted book (") && plain.endsWith(")")) {
             plain = plain.substring("enchanted book (".length(), plain.length() - 1).strip();
         }
@@ -225,6 +237,6 @@ final class CollectionCatalog {
     }
 
     private static String squash(String text) {
-        return text.replaceAll("[^\\p{L}\\p{N} ]", "").replaceAll("\\s+", " ").strip();
+        return SPACES.matcher(SIGNS.matcher(text).replaceAll("")).replaceAll(" ").strip();
     }
 }
