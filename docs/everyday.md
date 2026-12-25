@@ -1309,8 +1309,8 @@ sending `/pickupstash` clears the amounts until the next reminder. The `items` s
 
 **Live check pending.** Record Hypixel's command tree, any red arguments and server suggestions
 to merge. Check names versus IDs, spaces and amount placement for `/bz` and `/gfs`, IDs for
-`/viewrecipe` and name spelling for `/call`. Capture locked and unlocked Fast Travel lore,
-Abiphone item names, sack menu titles and stored counts, and tab player levels and ranks.
+`/viewrecipe` and name spelling for `/call`. Capture sack menu titles and stored counts, and tab player
+levels and ranks.
 Check `/f list` and `/g list` teach the names, and which of the subcommands Hypixel already suggests by itself.
 For `/viewstash`, check both words and that opening the stash
 clears the amount (menu title `View Stash`).
