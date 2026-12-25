@@ -392,6 +392,9 @@ public final class CommandTable {
                     .form("remove <tracker>", "Delete it", "remove Mushrooms")
                     .form("share <tracker>", "Copy it for a friend", "share Mushrooms")
                     .form("import", "Add the tracker you copied"),
+            cmd("shops", Group.TRACK, "What you bought from and sold to NPCs").also("trades", "purchases", "shophistory")
+                    .needs("items.npc_history", SKYBLOCK).same(Map.of("list", "", "reset", "clear"))
+                    .form("", "Your last trades").form("<item>", "Only this item", "bait").form("clear", "Forget them all"),
             cmd("buy", Group.TRACK, "What you still have to buy").also("shopping", "shoppinglist", "buylist", "materials")
                     .needs("items.shopping_list", SKYBLOCK).same(Map.of("share", "copy", "list", "", "reset", "clear"))
                     .form("", "Show the list").form("<item>", "Add or remove an item", "Enchanted Iron")

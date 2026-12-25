@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 361 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 362 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 82 texts, 43 of them among the 64 that most players meet.
+14 stops, about 67 minutes. It can settle 83 texts, 44 of them among the 65 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -126,7 +126,7 @@ stays silent or shows something wrong. One walk with the recorder on settles the
 For looking things up; the walk needs none of it. Most players first, then what is on by default. The name in
 brackets is the playtest step for it: `/sbu playtest start <area> full` leads through all steps of an area.
 
-### Every player, in the first hours (12, 1 off by default)
+### Every player, in the first hours (13, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -138,6 +138,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Minion storage | Minion Chest, or how the title of such a chest reads | Open a storage chest beside a minion (`hub.minion_text`) | The chest's contents are not added to the minion's storage |
 | Supercraft maximum | ✖ in front of an ingredient you lack | Open a recipe you cannot craft and hover Supercraft (`hub.supercraft`) | The card does not name the missing ingredient |
 | Players in each hub | Already connected! | Open the Hub Selector in a hub and hover your own hub (`hub.hub_occupancy`) | The hub you stand in is not marked |
+| Shop history | Whether the line names an item just as its slot does | Buy one thing from an NPC, then run /sbu shops (`hub.npc_shop`) | The list says cost not read for that item |
 | Fairy Souls | SOUL! You found a Fairy Soul! / You have already found that Fairy Soul! | Click one new and one old Fairy Soul (`world.fairy_souls`) | A found soul stays marked |
 | Area guide | Copper Mine, Golemheart Mine, Iron Mine, Piglin's Den, Redstone Caverns, Southern Reaches | Walk through the Gold Mine and the Deep Caverns (`mining.deep_caverns`) | The way there does not end when you arrive |
 | Races and parkours | [NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu! / the title Lift / areas Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve | Go down the Deep Caverns and talk to the Lift Operator, best on a profile without the lift (`mining.deep_caverns`) | The descent guide does not start or stays on a layer |

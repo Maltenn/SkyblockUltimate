@@ -11,7 +11,7 @@ features use, and how every piece of game text stays correctable without a relea
 - `chat.npc.sold` (OBSERVED, SkyHanni NpcDayLimitTracker.kt and Skysoft
   ProfitTrackerItemTracking.kt) and `chat.npc.buyback` (OBSERVED, Feesh
   InventoryItemPickupPublisher.kt) require a whole confirmation including the stack
-  count and coin amount. Both capture `coins` with optional thousands separators.
+  count and coin amount. Both capture `item`, `amount` and `coins` with optional thousands separators.
   Player quotes, Bazaar trades and auctions have different prefixes. The existing
   `menu.npc_shop` sell or buyback slot identifies where to show the total.
 ## Enchanted Clock
@@ -1392,6 +1392,7 @@ domain catalogue. The lore keys are local to `everyday.auctions`.
 | `chat.auction.bid_placed` | unverified | no reference · `Bid of 1,000,000 coins placed for Hyperion!` |
 | `chat.auction.outbid` | observed | SkyHanni AuctionOutbidWarning.kt · `[Auction] [MVP++] Alex outbid you by 59,083 coins for Firedust Dagger CLICK` |
 | `chat.npc.sold` | observed | SkyHanni NpcDayLimitTracker.kt and Skysoft ProfitTrackerItemTracking.kt · `You sold Evergreen Chip x64 for 9,600,000 Coins!` |
+| `chat.npc.bought` | observed | SkyHanni NpcTradeApi.kt and HoppityEggsManager.kt, Feesh InventoryItemPickupPublisher.kt · `You bought Treasure Bait x16!` |
 | `chat.npc.buyback` | observed | Feesh InventoryItemPickupPublisher.kt · `You bought back Lily Pad x64 for 640 Coins!` |
 | `chat.auction.sold` | observed | SkyHanni ShortenCoins.kt · `[Auction] Alex bought Atmospheric Filter for 2,650,000 coins CLICK` |
 | `chat.auction.collected` | observed | SkyHanni PurseApi.kt · `You collected 1,732,500 coins from selling [Lvl 18] Griffin to [VIP+] Alex in an auction!` |
@@ -4001,6 +4002,7 @@ The tower's temporary contribution uses the source in `part` plus Everyday's act
 | `lore.chocolate_factory.produces` | verified | Recording 2026-12-14_09-51-05 and Skyblocker CPS_INCREASE_PATTERN · `Rabbit Bro is a Board Member. They are on the Board of Rabbits and produce +230 Chocolate per second!` |
 | `lore.chocolate_factory.coach` | verified | Recording 2026-12-14_09-51-05 and Skyblocker MULTIPLIER_INCREASE_PATTERN · `by granting +0.2x Chocolate per second!` |
 | `lore.chocolate_factory.tower_boost` | verified | Recording 2026-12-14_09-51-05 and Skyblocker TIME_TOWER_MULTIPLIER_PATTERN · `When active, this ancient building increases the production of your Chocolate Factory by +2.2x for 1h.` |
+| `lore.chocolate_factory.place` | OBSERVED | SkyHanni CFDataLoader.kt leaderboard.place · `You are #5,139 in all-time Chocolate.` |
 | `lore.chocolate_factory.barn` | verified | Recording 2026-12-14_09-51-05 and SkyHanni CFDataLoader.kt barn.amount · `Your Barn: 386/398 Rabbits` |
 | `lore.chocolate_factory.upgrade` | verified | Recording 2026-12-14_09-51-05 and SkyHanni CFApi.kt item.lore.upgrade · `UPGRADE ➜ Rabbit Barn CXCI` |
 | `lore.chocolate_factory.next_rate` | unverified | Skyblocker ChocolateFactorySolver.java, no example strings · `+231 Chocolate per second` |

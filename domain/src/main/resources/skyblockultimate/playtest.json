@@ -3042,7 +3042,8 @@
             "Look at the Resale card and the numbers on the slots",
             "Hover a trade, then hold Shift",
             "Hover a stacked entry if the shop has one",
-            "Open an Essence Shop, hover a perk, click Instant buy"
+            "Open an Essence Shop, hover a perk, click Instant buy",
+            "Buy one thing, sell one, then run /sbu shops"
           ],
           "judge": [
             "Each trade shows a profit or a clear no price",
@@ -3050,13 +3051,15 @@
             "Stacked entries count the whole stack",
             "A tick and the buy count match what you hold",
             "All levels adds up; the Bazaar opens on that essence",
-            "Slot numbers do not cover anything else"
+            "Slot numbers do not cover anything else",
+            "Shop history has both, with the right cost"
           ],
           "features": [
             "price-npc-shops"
           ],
           "enable": [
-            "items.npc_shop"
+            "items.npc_shop",
+            "items.npc_history"
           ],
           "optional": true
         },
@@ -7994,13 +7997,15 @@
             "Turn on the pest warning, then /sbu cropgoal wheat 30",
             "Open every page of your Accessory Bag",
             "Farm until pests spawn twice, look at Tab near the end",
-            "Hold Left Alt while farming, then pause for a minute"
+            "Hold Left Alt while farming, then pause for a minute",
+            "Turn on Show how often pests come"
           ],
           "judge": [
             "Countdown matches Tab, one warning per spawn",
             "With Say it again on, it stops at the Wardrobe",
             "Goal time looks right",
-            "Filter perk matches your item, no line without one"
+            "Filter perk matches your item, no line without one",
+            "Your cooldown fits the time Tab counts down"
           ],
           "features": [
             "farm-pest-cooldown",
@@ -8849,14 +8854,16 @@
             "Hover Extra Farming Fortune at Anita",
             "Carry Zorro's Cape, claim in Your Contests",
             "Wear the cape and open it again",
-            "In a Grand Feast, open the baker's shop"
+            "In a Grand Feast, open the baker's shop",
+            "Turn on Flash the taskbar too, wait in another window"
           ],
           "judge": [
             "Marked days have your crops, boosted is right",
             "Contest times match the calendar",
             "Anita's next tier matches her price",
             "The claim asks once, and not with the cape on",
-            "Kernels and their prices match the shop"
+            "Kernels and their prices match the shop",
+            "The icon flashes until you are back in the game"
           ],
           "features": [
             "farm-contest-calendar",
@@ -12160,7 +12167,8 @@
             "Activate the Time Tower and reopen /cf",
             "Hover Chocolate Production",
             "Click a Chocolate Shop item you cannot pay yet, hover it",
-            "Close /cf and wait for the card to show you can buy"
+            "Close /cf and wait for the card to show you can buy",
+            "Turn on Say when my place changes, open /cf an hour later"
           ],
           "judge": [
             "Best upgrade matches the lowest payback",
@@ -12170,7 +12178,8 @@
             "The clicked shop item has a gold frame and a reminder time",
             "Note the lines after PROMOTE and UPGRADE word for word",
             "Note the Time Tower line in the multiplier breakdown",
-            "Note how an unemployed rabbit's hire line reads"
+            "Note how an unemployed rabbit's hire line reads",
+            "One line with the place the Factory shows"
           ],
           "features": [
             "hoppity-factory"

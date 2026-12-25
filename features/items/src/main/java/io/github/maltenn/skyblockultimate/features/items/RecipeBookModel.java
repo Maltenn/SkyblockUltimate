@@ -47,8 +47,8 @@ final class RecipeBookModel implements ClientMenus.Model {
     private String typed;
     private Map<String, RecipeBookNow.Row> now = Map.of();
     private RecipeBookNow.Sort sort = RecipeBookNow.Sort.PROFIT;
-    /** Whether "Can craft now" also lists what needs parts crafted first. Only a view: it crafts and sends nothing. */
-    private boolean steps;
+    /** Whether "Can craft now" also lists what needs parts made first. Only a view: it crafts and sends nothing. */
+    private RecipeBookNow.Reach reach = RecipeBookNow.Reach.READY;
 
     /** @param sources where the item comes from instead of its recipes */
     private record Page(RecipeBookCommand request, List<String> keys, String key, int number, boolean sources) {
@@ -131,9 +131,15 @@ final class RecipeBookModel implements ClientMenus.Model {
         render();
     }
 
+    /** The Forge has recipes of its own, which the crafting filter would leave out. */
+    private RecipeBookCommand wide(RecipeBookCommand request) {
+        return reach != RecipeBookNow.Reach.FORGE ? request
+                : new RecipeBookCommand(request.query(), false, null, "", false, true);
+    }
+
     /** Read again each time the list is made; it does not move below the pointer while it is open. */
     private List<String> craftable(RecipeBookCommand request) {
-        now = RecipeBookNow.list(index.find(request).keys(), details, sort, steps);
+        now = RecipeBookNow.list(index.find(wide(request)).keys(), details, sort, reach);
         return List.copyOf(now.keySet());
     }
 
@@ -195,9 +201,10 @@ final class RecipeBookModel implements ClientMenus.Model {
                 String key = page.keys.get(i);
                 if (request.now()) {
                     var row = now.get(key);
+                    var opens = wide(request);
                     item(i - start, key, row.times() * row.recipe().outputs().getFirst().count(), row.lore(), () -> {
-                        select(key, request);
-                        page = page.at(Math.max(0, index.rows(key, false, request.kind()).indexOf(row.recipe())));
+                        select(key, opens);
+                        page = page.at(Math.max(0, index.rows(key, false, opens.kind()).indexOf(row.recipe())));
                         render();
                     });
                     continue;
@@ -221,8 +228,8 @@ final class RecipeBookModel implements ClientMenus.Model {
                     sort = sort.next();
                     open(request);
                 });
-                button(48, "crafting_table", steps ? "With parts to craft first" : "Only what is ready", () -> {
-                    steps = !steps;
+                button(48, "crafting_table", reach.label, () -> {
+                    reach = reach.next();
                     open(request);
                 });
                 button(47, "hopper", "Show every recipe", () -> filter(false, null, false));

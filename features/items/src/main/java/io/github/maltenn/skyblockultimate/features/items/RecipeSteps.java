@@ -3,7 +3,10 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -27,8 +30,11 @@ final class RecipeSteps {
      */
     record Plan(long times, Map<String, Long> used, List<Step> crafts) {}
 
-    /** @param made how many items come out, not how many crafts it takes */
-    record Step(String key, long made, Set<String> from) {}
+    /**
+     * @param made how many items come out, not how many crafts it takes
+     * @param forge how long one job in the Forge takes, null for a craft
+     */
+    record Step(String key, long made, Set<String> from, Duration forge) {}
 
     private static final class State {
         /** Taken from what is held; below zero for what an earlier craft left over. */
@@ -60,7 +66,8 @@ final class RecipeSteps {
                 }
                 var from = new HashSet<>(other.from());
                 from.addAll(step.from());
-                var both = new Step(step.key(), other.made() + step.made(), from);
+                var both = new Step(step.key(), other.made() + step.made(), from,
+                        other.forge() == null ? step.forge() : other.forge());
                 if (early) crafts.set(i, both);
                 else {
                     crafts.remove(i);
@@ -75,15 +82,20 @@ final class RecipeSteps {
     private final Recipes recipes;
     private final ToLongFunction<String> stock;
     private final Set<String> locked;
+    private final boolean forge;
     private final Map<String, Long> held = new HashMap<>();
     private final Set<String> path = new HashSet<>();
     private int budget;
 
-    /** @param locked upper case ids whose recipe the player has not unlocked */
-    RecipeSteps(Recipes recipes, ToLongFunction<String> stock, Set<String> locked) {
+    /**
+     * @param locked upper case ids whose recipe the player has not unlocked
+     * @param forge whether a part may come out of the Forge, when it cannot be crafted
+     */
+    RecipeSteps(Recipes recipes, ToLongFunction<String> stock, Set<String> locked, boolean forge) {
         this.recipes = recipes;
         this.stock = stock;
         this.locked = locked;
+        this.forge = forge;
     }
 
     static Map<String, Long> parts(Recipe recipe) {
@@ -142,8 +154,12 @@ final class RecipeSteps {
         if (depth == 0 || locked.contains(key.toUpperCase(Locale.ROOT))) return false;
         path.add(key);
         try {
-            for (var recipe : recipes.producing(key)) {
-                if (recipe.kind() != RecipeKind.CRAFTING || recipe.coins() > 0 || recipe.inputs().isEmpty()) continue;
+            var makers = new ArrayList<>(recipes.producing(key));
+            // A craft is there at once, the Forge takes hours.
+            if (forge) makers.sort(Comparator.comparing(recipe -> recipe.kind() != RecipeKind.CRAFTING));
+            for (var recipe : makers) {
+                boolean forged = forge && recipe.kind() == RecipeKind.FORGE;
+                if (recipe.kind() != RecipeKind.CRAFTING && !forged || recipe.coins() > 0 || recipe.inputs().isEmpty()) continue;
                 long each = recipe.outputs().getFirst().count();
                 long missing = count - left;
                 long crafts = Math.ceilDiv(missing, each);
@@ -156,7 +172,8 @@ final class RecipeSteps {
                 if (!made) continue;
                 // All that was held goes in, and what the last craft makes too many is there for the next part.
                 trial.used.merge(key, left - (crafts * each - missing), Long::sum);
-                trial.add(new Step(key, crafts * each, parts(recipe).keySet()));
+                trial.add(new Step(key, crafts * each, parts(recipe).keySet(),
+                        forged ? recipe.time().orElse(Duration.ZERO) : null));
                 state.become(trial);
                 return true;
             }
@@ -173,7 +190,10 @@ final class RecipeSteps {
                 lines.add("and " + (plan.crafts().size() - 4) + " more");
                 break;
             }
-            lines.add((lines.isEmpty() ? "First " : "Then ") + craft.made() + "\u00D7 " + name.apply(craft.key()));
+            boolean forged = craft.forge() != null;
+            lines.add((lines.isEmpty() ? "First " : "Then ") + (forged ? "forge " : "") + craft.made() + "\u00D7 "
+                    + name.apply(craft.key()) + (forged && !craft.forge().isZero()
+                            ? " \u00B7 " + SkyblockCalendar.countdown(craft.forge()) + (craft.made() > 1 ? " each" : "") : ""));
         }
         return lines;
     }
