@@ -32,6 +32,7 @@ On by default on SkyBlock. Nothing changes until you add a rule. Try
 show a green Pear. “Red apples” stays as written. Use `/sbu replace where 1 chat,tooltip`
 to limit the first rule to those two places. See the [command guide](customization.md#text-replacements).
 `/sbu replace edit` opens the same rules in the [editor](ui-toolkit.md#editor-for-the-players-own-lists): add, change, order, switch off and delete.
+Give rules a **Group** there to keep them together under one heading, whose switch turns them all on or off.
 
 The first matching position wins, then the longest phrase there, then list order.
 Replacement text is never matched again. The start of a match supplies its colour,
