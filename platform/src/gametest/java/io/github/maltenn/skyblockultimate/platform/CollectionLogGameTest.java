@@ -1,7 +1,10 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.core.collection.CollectionLogPage;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.features.everyday.CollectionView;
 import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
@@ -15,7 +18,12 @@ import net.minecraft.client.Minecraft;
 /** {@code /sbu log}: tabs, sources, search, wheel and closing by mouse and keyboard, in each look. */
 record CollectionLogGameTest(ClientGameTestContext context, SkyblockUltimateClient mod, BiConsumer<String, Boolean> check) {
     void run() {
-        // The log opens once the profile is known, which on a fast PC is a moment after the scene.
+        // The log is closed between two profiles, which is how a section before this one may leave it.
+        context.runOnClient(c -> {
+            if (mod.session().values().get(SkyblockValues.PROFILE_ID).isEmpty()) {
+                mod.session().accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000923"), false));
+            }
+        });
         context.waitFor(c -> mod.session().values().get(CollectionView.VIEW).isPresent(), 200);
         var settings = mod.kernel().settings();
         String look = context.computeOnClient(c -> Looks.current(settings));
