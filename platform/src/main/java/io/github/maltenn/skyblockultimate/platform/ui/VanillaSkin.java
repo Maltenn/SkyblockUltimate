@@ -230,6 +230,11 @@ public final class VanillaSkin {
         }
     }
 
+    /** The label we show in place of the game's own, or null. */
+    static String shortLabel(AbstractWidget widget) {
+        return SHORT.get(widget);
+    }
+
     /** How wide the label is that {@code widget} shows. */
     static float labelWidth(AbstractWidget widget) {
         return MEASURER.width(SHORT.getOrDefault(widget, widget.getMessage().getString()), TextStyle.BODY);

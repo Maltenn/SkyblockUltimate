@@ -1366,6 +1366,11 @@ to 10–120 (default 30). With both type alerts and kill counting off, this feat
 its mob subscription. Changing server, island or profile clears pending alerts and last readings.
 Streaks and lifetime counts belong to the profile.
 
+`edge` (8 blocks, 0 is off) says **Edge in 8 blocks** before you run into the bedrock around the island. One small
+line per approach, only while you mine and have come at least three blocks straight ahead in the last four seconds.
+It is worked out from the island's fixed size (blocks 202 to 823) and your own position. No block is read. Go six blocks
+further back than the warning and the next approach counts again.
+
 All values and triggers below use the `mining.` prefix.
 
 - Values include `worm_cooldown` (seconds, absent until a spawn), `worm_last`, `worms_session`,

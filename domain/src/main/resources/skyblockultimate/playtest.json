@@ -98,6 +98,22 @@
           "optional": true
         },
         {
+          "id": "own_view",
+          "title": "Dye particles and NPCs",
+          "where": "Hub Bazaar, wearing a Sludge, Spirit or Spooky dye",
+          "todo": [
+            "Look around in first person, then in third person",
+            "Stand near the Bazaar while others stand in it"
+          ],
+          "judge": [
+            "Dye particles are away from your eyes, not in third person",
+            "Nobody covers the NPC, your party stays, clicks still work"
+          ],
+          "features": ["perf-dye-particles", "perf-quiet-npcs"],
+          "enable": ["performance.dye_particles", "performance.quiet_npcs"],
+          "optional": true
+        },
+        {
           "id": "item_slot_facts",
           "title": "Pet and calendar slots",
           "where": "Hub, GUI scale 4",
@@ -1049,11 +1065,13 @@
           "judge": [
             "A suggested price appears",
             "Tab fills the price in the right line",
-            "Under the sign: what you keep, as on the button"
+            "Under the sign: what you keep, as on the button",
+            "With a price far under the lowest BIN the button asks once"
           ],
           "features": [
             "ah-undercut",
-            "ah-outbid"
+            "ah-outbid",
+            "bin-price-guard"
           ],
           "enable": [
             "items.ah_undercut",
@@ -1120,6 +1138,25 @@
             "items.bazaar_flip",
             "items.bazaar_graph"
           ]
+        },
+        {
+          "id": "order_guard",
+          "title": "A mistyped order",
+          "todo": [
+            "Open a cheap product, Create Buy Order, any amount",
+            "Custom price: ten times the price it shows",
+            "Hover the confirm button, click it once, then go back",
+            "The same with a sell offer at a tenth of the price",
+            "Pin the product on the panel, open it from another page"
+          ],
+          "judge": [
+            "A red line says what it costs more than buying now",
+            "The first click is held with that reason in chat",
+            "An order at the usual price asks nothing",
+            "Pinned line opens the product with one click"
+          ],
+          "features": ["bazaar-order-guard", "bazaar-pins"],
+          "enable": ["items.order_guard", "items.bazaar_pins"]
         },
         {
           "id": "npc_limit",
@@ -1669,6 +1706,7 @@
             "Open the Auction House, then the Bazaar",
             "At Create Auction, click a dimmed arrow, then a book",
             "Open your Accessory Bag and Sack of Sacks",
+            "Left-click a sack once, then right-click it",
             "Open the Sack of Sacks with more than one page of sacks",
             "Note the exact title of page 2",
             "Open an NPC shop, Salvage, a bag, Stats & Equipment",
@@ -1679,13 +1717,15 @@
           "judge": [
             "Only items the menu can't take are dimmed",
             "Hover shows one short reason",
+            "A left click on a sack only warns, a right click opens it",
             "Clicks still work, other slot marks still show"
           ],
           "features": [
             "item-menu-focus"
           ],
           "enable": [
-            "items.menu_focus"
+            "items.menu_focus",
+            "items.sack_guard"
           ]
         },
         {
@@ -3980,6 +4020,7 @@
           ],
           "judge": [
             "No marks before you opened the guide",
+            "Numbers in the guide are the souls each island lacks",
             "Marks only on souls you miss",
             "Line leads to the nearest missing soul",
             "A soul is there, within a block of the mark",
@@ -4011,16 +4052,19 @@
           "todo": [
             "Go to the Graveyard in the Hub",
             "Go down to the Crypts, hit a Crypt Ghoul",
-            "Look at one you hit"
+            "Look at one you hit",
+            "Own a Spirit Sceptre or Implosion? Hit several"
           ],
           "judge": [
             "Health bar matches the name tag",
             "Damage numbers are compact",
-            "Target card follows that mob"
+            "Target card follows that mob",
+            "Note the chat line of the ability hit"
           ],
           "features": [
             "combat-health",
             "combat-damage",
+            "combat-last-hit",
             "combat-highlight",
             "perf-damage"
           ],
@@ -4681,9 +4725,11 @@
             "Box fills lightly once the dagger matches",
             "Other players' demons stay unmarked",
             "Fire pillars warned in time",
-            "Pillar hit count runs below 8, down to 1 hit"
+            "Pillar hit count runs below 8, down to 1 hit",
+            "Vengeance reaches 0 as the second hit lands"
           ],
           "features": [
+            "slayer-vengeance",
             "slayer-blaze-attune",
             "slayer-blaze-fire"
           ],
@@ -5054,7 +5100,8 @@
           "todo": [
             "Cocoon a mob, watch the label",
             "Cocoon your slayer boss",
-            "Ask a friend to cocoon one near you"
+            "Ask a friend to cocoon one near you",
+            "Cocoon a rare mob, press a warp key once"
           ],
           "judge": [
             "Chat line matches chat.combat.cocoon_caught",
@@ -5063,7 +5110,8 @@
             "Hatch seconds near the measured value",
             "Note cocoon.texture from /sbu status or the widget",
             "Others' cocoons show after the texture is learned",
-            "Own cocoon kills stay out of dig shares"
+            "Own cocoon kills stay out of dig shares",
+            "The key asks first, a second press warps"
           ],
           "features": [
             "combat-cocoon"
@@ -5546,12 +5594,14 @@
             "Reel some bites just after 20s, note the first Slugfish",
             "Let a friend's mod write a rare catch to the party",
             "Hold a big hit until a fresh Thunder is not immune",
+            "Fight a Lord Jawbus past 60% and kill his followers",
             "Turn on Hide players at my bobber in a busy spot"
           ],
           "judge": [
             "Slugfish never bites before the card says so",
             "Party notice names friend, creature and distance once",
             "First damage lands when the immune text ends",
+            "Jawbus: followers counted, hurt again as the shield ends",
             "Strangers at the bobber vanish, party stays"
           ],
           "features": [
@@ -5560,6 +5610,7 @@
             "fish-dye-meter",
             "fish-frog-lotus",
             "fish-spawn-immunity",
+            "fish-jawbus-shield",
             "fish-hide-near-bobber"
           ],
           "enable": [
@@ -8744,7 +8795,7 @@
             "Set your crops in Jacob's contest",
             "Open the calendar, then two of its months",
             "Hover Extra Farming Fortune at Anita",
-            "Carry Zorro's Cape, open Your Contests",
+            "Carry Zorro's Cape, claim in Your Contests",
             "Wear the cape and open it again",
             "In a Grand Feast, open the baker's shop"
           ],
@@ -8752,7 +8803,7 @@
             "Marked days have your crops, boosted is right",
             "Contest times match the calendar",
             "Anita's next tier matches her price",
-            "The cape hint is gone once you wear it",
+            "The claim asks once, and not with the cape on",
             "Kernels and their prices match the shop"
           ],
           "features": [
@@ -8993,6 +9044,7 @@
             "Best chest and profit look right",
             "Key and Kismet show as costs",
             "K on a rerolled run still to open",
+            "+1 leaves a run whose chests are not worth a key",
             "Reroll turns red only on a chest worth keeping",
             "Rare reward notice once, with chest and value"
           ],
@@ -10061,6 +10113,29 @@
           ]
         },
         {
+          "id": "ichor_pool",
+          "title": "Ichor Pool",
+          "where": "Kuudra, with a Hollow Wand",
+          "optional": true,
+          "todo": [
+            "Cast Ichor Pool, then walk out of it and back in",
+            "Press the Share key while the line is offered"
+          ],
+          "judge": [
+            "Ring sits on the edge of the pool",
+            "Time reaches 0 as the pool goes",
+            "Note whether it lies at your feet or your aim",
+            "The party line goes out once, on your press"
+          ],
+          "features": [
+            "combat-ichor-pool"
+          ],
+          "enable": [
+            "combat.ability_areas",
+            "everyday.share"
+          ]
+        },
+        {
           "id": "healing_pool",
           "title": "Wisp healing pool",
           "where": "Crimson Isle",
@@ -10298,6 +10373,36 @@
             "combat.kuudra_keys"
           ],
           "optional": true
+        },
+        {
+          "id": "kuudra_stunner",
+          "title": "Kuudra stunner",
+          "where": "Kuudra T3 or higher, as the stunner",
+          "optional": true,
+          "todo": [
+            "Watch the card from Elle's start line",
+            "Buy Human Cannonball and use it",
+            "Look at the three pods inside Kuudra",
+            "Break one and finish the run",
+            "First turn on Who did what in Kuudra overview"
+          ],
+          "judge": [
+            "Supplies in ends as the supplies appear",
+            "Building in ends as you can build",
+            "Swallowed in ends as you are inside",
+            "Boxes sit on the pods and go after one breaks",
+            "Note the purchase line and the 3, 2, 1",
+            "Supplies, fuel, pods and deaths match the chat"
+          ],
+          "features": [
+            "kuudra-stun",
+            "kuudra-start-clocks",
+            "kuudra-breakdown"
+          ],
+          "enable": [
+            "combat.kuudra_overview",
+            "combat.kuudra_supplies"
+          ]
         },
         {
           "id": "kuudra-overview",

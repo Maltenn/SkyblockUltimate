@@ -72,7 +72,9 @@ class SimpleEventBusTest {
         only.close();
         bus.post(new Ping());
         assertFalse(bus.hasSubscribers(Ping.class));
+        assertEquals(0, bus.subscribers(Ping.class));
         on(EventPriority.values()[0], "again");
+        assertEquals(1, bus.subscribers(Ping.class));
         bus.post(new Ping());
         assertEquals(List.of("again"), log);
     }

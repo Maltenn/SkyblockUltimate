@@ -3,8 +3,11 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
 import io.github.maltenn.skyblockultimate.core.keys.KeyGate;
+import io.github.maltenn.skyblockultimate.core.keys.WarpHold;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 
@@ -13,18 +16,38 @@ public final class CommandSend {
     private final KeyGate gate;
     private final BooleanSupplier onHypixel;
     private final Logger log;
+    private final WarpHold hold = new WarpHold();
+    private final Supplier<Optional<String>> held;
+    private final Consumer<String> ask;
     Consumer<String> sink = command -> Minecraft.getInstance().player.connection.sendCommand(command);
 
-    CommandSend(Settings settings, BooleanSupplier onHypixel, Logger log) {
+    /**
+     * @param held a rare mob of the player's in a cocoon, which a warp would leave behind
+     * @param ask shows one line
+     */
+    CommandSend(Settings settings, BooleanSupplier onHypixel, Supplier<Optional<String>> held, Consumer<String> ask, Logger log) {
         gate = new KeyGate(() -> settings.get(KeyBook.MIN_GAP));
         this.onHypixel = onHypixel;
+        this.held = held;
+        this.ask = ask;
         this.log = log;
     }
 
     public boolean send(String command, String source, String suffix) {
+        return send(command, source, suffix, false);
+    }
+
+    /** @param confirmed whether the player was already asked about this one */
+    public boolean send(String command, String source, String suffix, boolean confirmed) {
         String text = CommandKeys.normalize(command);
-        if (text.isEmpty() || !onHypixel.getAsBoolean() || Minecraft.getInstance().player == null
-                || !gate.allow(System.currentTimeMillis())) return false;
+        if (text.isEmpty() || !onHypixel.getAsBoolean() || Minecraft.getInstance().player == null) return false;
+        long now = System.currentTimeMillis();
+        var mob = held.get();
+        if (!confirmed && hold.stop(text, mob, now)) {
+            ask.accept(mob.orElseThrow() + " cocooned · press again to warp");
+            return false;
+        }
+        if (!gate.allow(now)) return false;
         sink.accept(text);
         log.info("{} sent /{}{}", source, text, suffix);
         return true;

@@ -11,7 +11,7 @@ import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 
 class ShoppingListPlanTest {
-    final RecipeRegistry recipes = new RecipeRegistry(Runnable::run);
+    RecipeRegistry recipes = new RecipeRegistry(Runnable::run);
     final FixedPrices prices = new FixedPrices().bazaar("WHEAT", 2, 1);
     final Map<String, Long> held = new HashMap<>();
 

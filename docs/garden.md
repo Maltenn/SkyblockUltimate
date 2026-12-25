@@ -1885,8 +1885,8 @@ Zorro's Cape can add a medal, decided when you claim. While a contest with a med
 **Your Contests** and the cape is not on, a small panel says so and the claim buttons get a `!`.
 It is quiet for players who were never seen with the cape, when nothing waiting has a medal, and
 when the cloak slot is not known. The cape counts as yours for 90 days after it was last worn,
-carried or seen in storage. `garden.contest_cape.stop` (off) also stops the first click on a
-claim. Clicking again within three seconds claims without the cape.
+carried or seen in storage. `garden.contest_cape.stop` (on) also asks at the first click on a
+claim. Clicking again within three seconds claims without the cape, and it does not ask again until you reopen the menu.
 
 Not verified: the `Bulk Claim` button beside a waiting contest, and the cloak read after a swap.
 

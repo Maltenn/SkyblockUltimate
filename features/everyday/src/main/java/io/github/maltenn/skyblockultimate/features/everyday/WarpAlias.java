@@ -78,12 +78,15 @@ public final class WarpAlias implements Feature, CommandAliases.Provider {
         context.own(registry.add(context.featureId(), this));
         context.own(registry.onUsed(context.featureId(), use -> {
             asked(use.sent());
-            String name = use.typed().toLowerCase(Locale.ROOT);
-            boolean plot = name.startsWith("tp ") && use.sent().startsWith("tptoplot ");
-            if (plot) name = "tp";
-            else if (!use.sent().equals(active.get(name))) return;
+            int space = use.typed().indexOf(' ');
+            String word = space < 0 ? use.typed() : use.typed().substring(0, space);
+            String rest = space < 0 ? "" : use.typed().substring(space);
+            if (!book.lookup(word, rest, island).equals(Optional.of(use.sent()))) return;
+            String name = word.toLowerCase(Locale.ROOT);
             last.set(name);
-            if (seen.add(name) && settings.get(HINT)) alerts.line("/" + use.typed().toLowerCase(Locale.ROOT) + " → /" + use.sent(), 3);
+            if (seen.add(AliasBook.entry(word)) && settings.get(HINT)) {
+                alerts.line("/" + name + rest + " → /" + use.sent(), 3);
+            }
             triggers.fire(Id.of("everyday.warp_alias_used"), Map.of("alias", name, "command", use.sent()));
         }));
     }

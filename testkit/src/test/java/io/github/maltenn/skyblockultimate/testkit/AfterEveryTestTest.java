@@ -29,10 +29,16 @@ import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
+import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -144,6 +150,95 @@ class AfterEveryTestTest {
         assertDoesNotThrow(() -> AfterEveryTest.check(game));
         game.accept(new Facts.Chat(GameText.of("You are playing on profile: Pear"), false));
         assertTrue(game.session().values().get(PLACE).isEmpty());
+    }
+
+    private static final AcrossWarps<AtomicReference<Object>> KEPT = new AcrossWarps<>(AtomicReference::new);
+    private static final AcrossWarps<AtomicReference<Object>> SOUND = new AcrossWarps<>(AtomicReference::new);
+    private static final AtomicReference<Object> LAST = new AtomicReference<>();
+
+    /** The path to what the feature left behind. */
+    private String held(Feature feature) {
+        var game = game(feature);
+        return assertThrows(AssertionError.class, () -> AfterEveryTest.check(game)).getMessage();
+    }
+
+    @Test
+    @NoWarpAfter("keeps its feature on purpose")
+    void keepingALambdaOfTheFeatureFails() {
+        class Boss implements Feature {
+            private long health = 5;
+
+            @Override
+            public void activate(FeatureContext context) {
+                LongSupplier left = () -> health;
+                KEPT.of(context.service(Values.class)).set(Map.of("boss", List.of(left)));
+            }
+        }
+        String message = held(new Boss());
+        assertTrue(message.contains("AfterEveryTestTest.KEPT > kept > value > [boss] > [] > "), message);
+        assertTrue(message.contains(" is AfterEveryTestTest$1Boss"), message);
+    }
+
+    @Test
+    @NoWarpAfter("keeps its context on purpose")
+    void keepingTheContextFails() {
+        String message = held(context -> KEPT.of(context.service(Values.class)).set((Runnable) context::scheduler));
+        assertTrue(message.contains("ActiveContext"), message);
+    }
+
+    @Test
+    @NoWarpAfter("keeps the settings on purpose")
+    void keepingAServiceFails() {
+        String message = held(context -> {
+            Settings settings = context.service(Settings.class);
+            BooleanSupplier on = () -> settings.get(Setting.toggle("test.boss.on", true));
+            KEPT.of(context.service(Values.class)).set(on);
+        });
+        assertTrue(message.contains("SettingsStore"), message);
+    }
+
+    @Test
+    @NoWarpAfter("keeps its context on purpose")
+    void aStaticFieldThatHoldsTheContextFails() {
+        try {
+            String message = held(context -> LAST.set(new Object[] {context}));
+            assertTrue(message.contains("AfterEveryTestTest.LAST > value > [] is "), message);
+        } finally {
+            LAST.set(null); // seen from every other test here
+        }
+    }
+
+    @Test
+    void keepingPlainDataAndABareSubscriptionPasses() {
+        assertDoesNotThrow(() -> AfterEveryTest.check(game(context -> {
+            var values = context.service(Values.class);
+            var runs = new AtomicLong();
+            var data = new HashMap<String, Object>(Map.of("runs", runs, "names", List.of("Boss")));
+            data.put("itself", data);
+            // Waits for the next island while the feature is off, as Thunder Sparks does.
+            context.own(() -> data.put("leaving",
+                    values.observe(SkyblockValues.ISLAND, island -> runs.incrementAndGet())));
+            SOUND.of(values).set(data);
+        })));
+    }
+
+    @Test
+    @NoWarpAfter("keeps a subscription of the feature on purpose")
+    void keepingASubscriptionMadeWhileTheFeatureRunsFails() {
+        String message = held(context -> {
+            var values = context.service(Values.class);
+            KEPT.of(values).set(context.own(values.observe(SkyblockValues.ISLAND, island -> { })));
+        });
+        assertTrue(message.contains("ActiveContext"), message);
+    }
+
+    @Test
+    void keptStatesAreLookedForInEveryModule() {
+        var looked = KeptStates.looked(game(context -> { })).stream().map(Class::getName).toList();
+        for (String area : List.of("everyday", "items", "combat", "fishing", "world", "garden", "dungeons",
+                "performance", "mining", "foraging", "social")) {
+            assertTrue(looked.stream().anyMatch(name -> name.contains(".features." + area + ".")), area);
+        }
     }
 
     private static final ValueKey<Long> RUNS = ValueKey.of("test.runs", Long.class);

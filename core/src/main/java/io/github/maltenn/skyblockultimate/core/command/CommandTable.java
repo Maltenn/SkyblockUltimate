@@ -202,7 +202,10 @@ public final class CommandTable {
             cmd("storage", Group.FIND, "Search everything you own").also("backpack", "enderchest", "sacks", "items")
                     .needs("items.storage", SKYBLOCK)
                     .form("", "Open the storage screen")
-                    .form("<item>", "Open it with a search", "enchanted iron"),
+                    .form("<item>", "Open it with a search", "enchanted iron")
+                    .form("tag <words>", "Your own words for the held item", "tag fishing set")
+                    .form("tag", "Clear the held item's words")
+                    .form("tags", "Edit your item tags"),
             cmd("recipe", Group.FIND, "How to make an item, and what it is for").also("recipes", "craft", "forge")
                     .needs("items.recipe_book", "")
                     .form("", "Open the recipe book")
@@ -299,6 +302,9 @@ public final class CommandTable {
                     .form("", "Show them").form("<time>", "Count down", "4m")
                     .form("start <timer> <time>", "Start timer a, b or c", "start a 4m")
                     .form("pause", "Pause, or go on").form("lap", "Note a lap").form("finish", "Stop it").form("reset", "Set it back"),
+            cmd("safari", Group.TRACK, "What your last Safari visits brought").also("critter", "critters")
+                    .needs("foraging.safari_runs", SKYBLOCK)
+                    .form("", "Your last visits"),
             cmd("collection", Group.TRACK, "How far to the next collection tier").also("collections", "tier", "tiers")
                     .needs("everyday.collections", SKYBLOCK).same(Map.of("clear", "off", "list", ""))
                     .form("", "The closest ones").form("<collection>", "Follow one", "Wheat")
@@ -324,6 +330,13 @@ public final class CommandTable {
                     .form("done", "The one that rang is done").form("snooze", "Remind me again later")
                     .form("snooze <time>", "Again after that time", "snooze 10m")
                     .form("remove <number>", "Take one away", "remove 1"),
+            cmd("alert", Group.TRACK, "Tell me when a price is reached").also("alerts", "pricealert")
+                    .needs("items.price_alerts", SKYBLOCK).same(Map.of("add", "%s"))
+                    .form("", "List them").form("list", "List them").form("edit", "Open the editor")
+                    .form("<item> below <price>", "When buying gets this cheap", "booster cookie below 9m")
+                    .form("<item> above <price>", "When selling gives this much", "hyperion above 900m")
+                    .form("remove <item>", "Take its alerts away", "remove booster cookie")
+                    .form("clear", "Remove all"),
             cmd("todo", Group.TRACK, "Your to-do list").also("tasks", "todos", "daily", "dailies")
                     .needs("everyday.todos", HYPIXEL)
                     .form("", "Show it").form("list", "Show it").form("edit", "Open the editor")
@@ -418,10 +431,10 @@ public final class CommandTable {
                     .form("share", "Copy all for a friend").form("share <key numbers>", "Copy some", "share 1 2")
                     .form("import", "Look at the keys you copied").form("import confirm", "Take them")
                     .form("import cancel", "Leave them out"),
-            cmd("alias", Group.LISTS, "Short commands, such as /crypt").also("aliases", "shortcut", "command")
+            cmd("alias", Group.LISTS, "Short commands, such as /crypt or /b 3").also("aliases", "shortcut", "command")
                     .needs("everyday.warp_alias", SKYBLOCK).same(Map.of("clear", "reset"))
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
-                    .form("add <short word> <command>", "Make one", "add cg warp garden")
+                    .form("add <short word> <command>", "Make one. {number} or {text} is what you type behind it", "add cg warp garden")
                     .form("remove <short word>", "Take yours away", "remove cg")
                     .form("on <short word>", "Use it", "on crypt").form("off <short word>", "Do not use it", "off crypt")
                     .form("reset", "Only the built-in ones again"),
@@ -530,6 +543,8 @@ public final class CommandTable {
             cmd("note", Group.TROUBLE, "Save a remark with a picture").also("feedback", "remark", "screenshot")
                     .form("", "Open the note box").form("<text>", "Save it now", "the clock is too big"),
             cmd("notes", Group.TROUBLE, "Open the folder with your notes").form("", "Say how many there are"),
+            cmd("recent", Group.TROUBLE, "What the mod told you lately").also("missed", "said")
+                    .form("", "Open the list, with switches to turn an alert off"),
             cmd("update", Group.TROUBLE, "Is there a newer version?").also("version", "upgrade", "download")
                     .form("", "Check, with a link").form("notes", "What the last updates changed"),
             cmd("notices", Group.TROUBLE, "News and warnings from us").also("news")

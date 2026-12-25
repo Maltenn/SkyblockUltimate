@@ -7,19 +7,17 @@ import java.util.stream.Stream;
 
 /** Milliseconds in route order. Zero means missing. History holds cumulative marks, newest first. */
 final class SplitRecords {
-    private final Tracker tracker;
     private final String floor;
     final long[] segments;
     final long[] cumulative;
 
     SplitRecords(Tracker tracker, String floor, int size) {
-        this.tracker = tracker;
         this.floor = floor;
-        segments = read("segments", size);
-        cumulative = read("cumulative", size);
+        segments = read(tracker, "segments", size);
+        cumulative = read(tracker, "cumulative", size);
     }
 
-    private long[] read(String key, int size) {
+    private long[] read(Tracker tracker, String key, int size) {
         try {
             long[] data = Arrays.stream(tracker.label(floor + "." + key).orElse("").split(","))
                     .mapToLong(Long::parseLong).toArray();
@@ -51,7 +49,8 @@ final class SplitRecords {
         return now > 0 && (previous == 0 || now < previous) ? now : previous;
     }
 
-    void save(long[] marks) {
+    /** The tracker is handed in: a kept run holds its records, and must hold no service. */
+    void save(Tracker tracker, long[] marks) {
         long[] times = segments.clone();
         long[] totals = cumulative.clone();
         for (int i = 0; i < marks.length; i++) {

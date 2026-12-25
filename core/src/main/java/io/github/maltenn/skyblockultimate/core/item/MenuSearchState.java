@@ -1,8 +1,11 @@
 package io.github.maltenn.skyblockultimate.core.item;
 
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.MenuSearch;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.UnaryOperator;
 
 /**
  * The text and focus of the menu search box, kept between menus. The platform feeds it typed
@@ -20,7 +23,9 @@ public final class MenuSearchState implements MenuSearch {
     private long closedAtNanos = -1;
     /** Words that wait for the menu a command just asked for. */
     private boolean awaited;
-    private ItemSearch search = ItemSearch.parse("");
+    /** The player's own words for an item id, from the feature that keeps them. */
+    private UnaryOperator<String> tags = id -> "";
+    private ItemSearch search = ItemSearch.parse("", this::tagsOf);
     private BooleanSupplier shown = () -> true;
     private Runnable listener = () -> { };
 
@@ -48,7 +53,23 @@ public final class MenuSearchState implements MenuSearch {
 
     @Override
     public Filter filter(String words) {
-        return ItemSearch.parse(words);
+        return ItemSearch.parse(words, this::tagsOf);
+    }
+
+    private String tagsOf(String id) {
+        return tags.apply(id);
+    }
+
+    @Override
+    public Subscription tags(Id owner, UnaryOperator<String> words) {
+        tags = words;
+        listener.run();
+        return () -> {
+            if (tags == words) {
+                tags = id -> "";
+                listener.run();
+            }
+        };
     }
 
     @Override
@@ -130,7 +151,7 @@ public final class MenuSearchState implements MenuSearch {
 
     private void changed() {
         String before = search.text();
-        search = ItemSearch.parse(text.toString());
+        search = ItemSearch.parse(text.toString(), this::tagsOf);
         if (!search.text().equals(before)) listener.run();
     }
 }

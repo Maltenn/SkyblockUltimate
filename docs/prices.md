@@ -192,6 +192,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
 | [Bazaar market panel](#bazaar-market-panel-itemsbazaar_graph) | Product prices, download age and refresh, history, depth, weekly volume and a Shift summary | `bazaar_graph.*` |
 | [`items.bazaar_key`](#bazaar-key-itemsbazaar_key) | F8 over an item opens its Bazaar page, or searches the auctions | `bazaar_key.auction` |
+| [`items.sack_guard`](#sack-of-sacks-guard-itemssack_guard) | Asks for a second left click before a sack leaves the Sack of Sacks (off by default) | (one switch) |
 | [`items.sack_key`](#sack-key-itemssack_key) | F7 over an item, or with it in hand, takes it from your sacks | `sack_key.amount`, `.hint` |
 | [`items.supercraft_loss`](#supercraft-loss-guard-itemssupercraft_loss) | Asks for a second click when the materials sell for far more than the result | `supercraft_loss.min_loss`, `.min_percent`, `.allow` |
 | [`items.compact_recipe`](#compact-recipe-key-itemscompact_recipe) | A key over a material opens the recipe of its enchanted or compact form | (key in Controls) |
@@ -607,7 +608,27 @@ Rules can read `items.ah_undercut_price`, `items.ah_undercut_lowest_bin`, `items
 another 30 seconds, ending early on another menu or context change. During that window any sign
 can show the offer. Check the sign before pressing Tab. Only the player confirms with Done.
 
+### One more click for a BIN far from the market
+
+A click on **Create BIN Auction** is held once, through the item guard every other protection uses ("Kept Create BIN
+Auction: lowest BIN is 6.4M, you ask 630k. Click again within 3s to click it."), when the price you typed is:
+
+- below `ask_percent` (default 50, 0 is off) of the market and at least 100k under it. The market is the lower of the
+  lowest BIN and the three-day usual price, so one overpriced listing does not make a fair price look like a mistake;
+- under what an NPC pays for it, by at least 100k;
+- under about half of what its own upgrades are worth on top (stars, books, gems), with the same floor;
+- ten times over the highest of those and the fee to list is at least 100k: a zero too many costs the fee
+  ("you ask 96M and pay 1.9M to list"). Never for pets or upgraded items, whose price no list knows.
+
+It says the two numbers and nothing else. The same click again within three seconds goes through; nothing is ever
+blocked for good. **Quiet when it cannot know:** no lowest BIN, prices older than six hours, a price it cannot read,
+or less than 100k at stake.
+
 ### Not done yet
+
+The guard reads the button's name ("Create BIN Auction") and the price from a "Item price: N coins" line on the
+button or the price icon. Both are OBSERVED from one mod each and in none of our recordings: a different text means
+the guard stays silent, never that it asks wrongly. Classic auctions are not guarded (a low starting bid is normal).
 
 Record both menu titles, the listing slot (possibly 13) and its SkyBlock ID. Capture the sign
 lines (logged once at debug level), confirm Tab edits the correct line and check acceptance
@@ -2286,6 +2307,14 @@ playtest step `storage-search`), and the Hunting Toolkit and Huntaxe menus: no r
 SkyHanni and SkyOcean. A Huntaxe menu with more than one other item is not read, since that is a recipe or an upgrade
 (optional step `hunting-tools`).
 
+### Your own tags
+
+Hold an item and type `/sbu storage tag fishing set`: every search now finds it by "fishing" and "set" as well, in
+storage, sacks, the wardrobe, island chests and the search box of any menu. A tag belongs to the item's SkyBlock id,
+so every copy has it wherever it lies. `/sbu storage tag` alone clears the held item's tags and `/sbu storage tags`
+opens the list editor, which also takes an item by name. Tags are words to search by (`fishing -rod` works); they are
+never drawn on items. Up to 200 items (`items.storage.tags`). The experimental `MenuSearch.tags` is the hook.
+
 ## Last storage page (`items.last_storage`)
 
 `/last` opens the Ender Chest page or backpack you used last, `/last 2` the one before it, so pressing that again swaps between
@@ -2890,7 +2919,10 @@ Under `items.slot_text.`, the item switches are `master_star`, `master_skull`, `
 `dungeon_potion`, `ranchers_speed`, `evolving`, `prehistoric_egg`, `larva_hook` and `vacuum_pests`.
 Menu switches are `skyblock_level`, `bestiary_tier`, `upgrade_tier`, `stats_tuning`, `guide_marks`,
 `community_upgrades`, `dungeon_levels`, `chip_level`, `essence_shop`, `essence_owned`, `autopet_level`,
-`bingo_rank` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name`, `sack_name` and `toolkit`. Bazaar books
+`bingo_rank` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name`, `sack_name`, `toolkit` and `counters`
+(accessories that count: Blood God Crest and Sigil, Runebook, General's Medallion, Pulse Ring, Soulflow Pile, Battery and Supercell,
+Archaeologist's Compass, and Beastmaster Crests as a percentage of the next tier; it goes when the bonus is full. Lines from the live
+recording of 2026-12-14). Bazaar books
 share `book_level` and `book_name`. Only `community_upgrades`
 defaults off pending tab verification. Set `ranchers_cap` from 100 to 1,000 (default 400).
 Menu changes take effect immediately. Item and icon caches refresh within 20 ticks.
@@ -3434,6 +3466,14 @@ This feature only displays information. Craft plans now check presets. Sign fill
 is still pending. There are no buy commands. The [sack key](#sack-key-itemssack_key),
 the [loss guard](#supercraft-loss-guard-itemssupercraft_loss) and **Can craft now** in the [recipe book](#recipe-book) cover the rest.
 
+## Sack of Sacks guard (items.sack_guard)
+
+In the Sack of Sacks a right click opens a sack and a left click takes it out. With this on, the first left click only says so; the
+same click again within 3 seconds goes through. Right clicks, shift-clicks, number keys and putting a sack in are never held back.
+Off by default: it changes what a click does, and some players take sacks out on purpose. It knows the menu by its exact title and a
+sack by its `Right Click to open!` line, both from the live recording of 2026-12-14; anything else is left alone. It does not know
+whether a sack holds items: the menu does not say. Playtest step `menu_focus`.
+
 ## Buy list (items.shopping_list)
 
 Search settings for **Buy list** and set **What you want to craft** to e.g. `Hyperion:1; Enchanted Hay Bale:1k`.
@@ -3448,6 +3488,11 @@ the sacks are unknown, so you may need less. The meter tracks reserved units as 
 Ready means no materials are missing. Done means the finished items are in hand.
 
 The most expensive purchases come first. Set `price` to `instant` (default) or `order`.
+An item no coins buy shows what a shop asks instead, such as Bits, Brass, Motes, North Stars or Purple Candy (`ShopOffer`,
+prices from the shipped recipes, not checked live); the coin total then leaves it out. The sum per currency stands below, with what you
+have when the sidebar or tab list told (Bits, Brass, Motes, North Stars, Gems). Offers that ask for several things, or shops that take
+different currencies, still say Gather. On Ironman, Stranded and Bingo such offers show for every item no shop sells for coins.
+The [crafting helper](#manual-crafting-guide) names the same price for a missing ingredient.
 Orders bid 0.1 above the highest bid. An ≈ marks a fallback to the sell quote plus 0.1
 or the instant price. AH uses clean BIN where available, then lowest BIN. Forge and Gather
 have no price. Missing prices suppress the affected total. NPC valuation on Ironman,
@@ -4217,6 +4262,62 @@ crafting recipe of this item alone, that gives fewer than it takes and that the 
 there). With several, the one from 160 wins, then the one that takes most: Carrot leads to Enchanted Carrot, not to the candy.
 On 2026-12-24 that gave 217 materials a form. Forge recipes are left out. Not verified live: the command over a sack row.
 
+## Bazaar order check (`items.order_guard`)
+
+On the page that confirms a custom buy order or sell offer, one more click is asked when the order is worse than
+trading at once:
+
+- a buy order that costs more than buying the same amount right now, "costs 20.7M more than buying now";
+- a sell offer that gives less than selling right now, "gives 2M less than selling now".
+
+"Right now" walks the orders that are waiting (`Prices.bazaarBook`), so a large order is compared with what it would
+really pay, not with the best price times the amount; what lies beyond the known depth counts at the order's own
+price, which can only make the check quieter. It asks when the loss is at least `percent` (default 10) of the trade
+**and** at least `min_loss` coins (default 100k). An order at or near the market, which is nearly every order, never
+asks. The same line stands in red in the button's tooltip, so the mistake is seen before the click.
+
+The question goes through the item guard: "Kept Buy Order: costs 20.7M more than buying now. Click again within 3s to
+click it." It never blocks. **Quiet when it cannot know:** Bazaar prices older than five minutes, a product we cannot
+name, a line it cannot read. `items.bulk_sell` guards the two "sell everything" buttons; this one guards your own price.
+
+| Setting | Default | What |
+| --- | --- | --- |
+| `items.order_guard.percent` | 10 | Ask when the order is worse than trading at once by this share |
+| `items.order_guard.min_loss` | 100,000 | and by at least this many coins |
+
+### Not verified yet
+
+The titles "Confirm Buy Order" and "Confirm Sell Offer", the button names "Buy Order" and "Sell Offer" and the lore
+lines "Price per unit:", "Order: 64x Name" and "Selling: 64x Name" are OBSERVED from BtrBz only; our recordings stop
+before this page. A wrong text means no question. Playtest step `bazaar`.
+
+## Price alerts (`items.price_alerts`)
+
+`/sbu alert booster cookie below 9m` tells you once, with a small notice and a ping, when Booster Cookies can be
+bought for 9M or less: "Booster Cookie is 8.9M". `above` is for selling. On the Bazaar "below" watches what one costs
+at once and "above" what a sale gives at once; everything else watches its lowest BIN. With a Bazaar product page
+open, `/sbu alert below 9m` is enough. The answer names the price now and, with enough of our own samples, the week's
+low and high: "Alert: Booster Cookie below 9M · now 9.4M · week 8.8M to 10.1M".
+
+`/sbu alert` lists them, `/sbu alert edit` opens the shared list editor, `/sbu alert remove <item>` and
+`/sbu alert clear` take them away. Up to 30, one for each item and side.
+
+An alert speaks when the price arrives and not again until it has left by 2% and come back; a warp, a restart or the
+same price six hours later is no news. An alert whose price is already there when it is set says so once.
+Rules can use the trigger `items.price_alert` (fields `item`, `item_id`, `price`, `target`, `side`).
+
+No game text is read. Prices come from the service the mod already polls, so an alert fires only while you play, and
+a lowest BIN can be minutes old: it tells you to look, it does not promise the price is still there.
+
+## Pinned Bazaar products (`items.bazaar_pins`)
+
+Open a product in the Bazaar and click **Pin this product** on the panel beside it. From then on every Bazaar page
+has a panel **Pinned**: each product with what one costs now and how that moved since yesterday (from our own samples;
+no percent until there are enough). Hovering a line shows buy and sell price and a price alert set for it; a click
+opens the product with one `/bz <name>`, as typing it would. Up to 12; **Edit** reorders and removes them. Until
+something is pinned, only a product page shows the panel, with that one line. Books and shards, whose names a command
+cannot carry, are shown without a click.
+
 ## Price history link (items.price_history)
 
 Bind **Look up hovered item price history** in Controls. It starts unbound because Minecraft
@@ -4272,6 +4373,15 @@ aimed side, or the way you look when you aim at a top or bottom. The line model 
 (`BuildersWandPreview.java`). It also draws blocks buried in a wall. Ours stops at the first one you
 cannot see and shows a plus.
 
+### Block Zapper
+
+Hold `BLOCK_ZAPPER` and aim at a block: red boxes go around the connected blocks of the same type, with **12 blocks in view**. The
+zapper takes up to 164, also ones you cannot see, so the count only speaks of what is in view, and we never say that something is
+hidden. At 164 the label says **164 blocks, the most** without boxes, as nobody knows which ones go first. Chests, crops and
+prismarine get no mark, terracotta goes one by one (both from the Minecraft Wiki,
+[private-island.md](game/guides/private-island.md)). The zapper also refuses blocks that no player placed and minions: the client cannot
+tell those apart. Setting `items.wand_preview.zapper` (on). Not played yet: whether diagonal neighbours count as connected.
+
 The preview refreshes on a new target, every four ticks on the same block and on the tick
 after a block use. At 241 visible cells or 600 rays, only the label `241+ blocks` remains.
 It signals an incomplete scan. A narrow strip can exhaust the rays before 241 cells.
@@ -4303,6 +4413,18 @@ and whether the state or just the block type must match. Check visited and co-op
 Garden plot borders and whether vanilla crosshair reach matches the wand's reach.
 For the ruler, check side faces (its lore speaks of the top of a block), whether it needs the same
 state or only the same block to collect, and that both lines end at the plot's border.
+
+## Off and done marks (items.menu_state)
+
+- **Off:** in a menu with at least three switches, such as **Toggle Potion Effects**, the ones that are off get a red
+  background. A page with one switch among other icons stays as it is.
+- **Done:** a finished task or category gets a small green check in the corner: Ways to Level Up, its category pages, the
+  chapters of the SkyBlock Guide. Open ones get nothing. The list of the tasks with the most XP left stays with
+  [SkyBlock XP left](everyday.md#skyblock-xp-left-everydaylevel_tasks).
+
+It goes by the icon's own line ("Click to enable!", "Total Progress: 100%"), recorded live, so new menus with the same words
+work too. **Not recorded:** the Toggle Potion Effects menu itself; SkyblockTweaks reads the same line there. Settings: `off`
+and `done`, both on.
 
 ## Menu focus (items.menu_focus)
 

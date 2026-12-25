@@ -185,7 +185,8 @@ public final class SeaCreatureSpecies implements Feature {
         context.own(values.observe(SkyblockValues.BOBBER_LIQUID, ignored -> {
             if (recent == null) publish();
         }));
-        // Tracker resets have no event. Only refresh rates between catches.
+        context.own(tracker.onReset(this::publish));
+        // Only refresh rates between catches.
         context.scheduler().every(20, () -> {
             if (tracker.session("total") != values.get(TOTAL).orElse(0L)) publish();
             else if (recent != null) rates();

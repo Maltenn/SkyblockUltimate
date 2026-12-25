@@ -1,0 +1,168 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.Told;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
+import io.github.maltenn.skyblockultimate.features.items.AlertList.Alert;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.StringJoiner;
+
+/**
+ * Tells the player once when a price they named is reached, on the Bazaar or as lowest BIN. It only reads
+ * the prices the mod downloads anyway, so it speaks while the game runs and never buys or sells.
+ */
+@RegisterFeature(id = "items.price_alerts")
+public final class PriceAlerts implements Feature, ModCommands.Command {
+    private static final String ID = "items.price_alerts";
+    public static final Setting<String> LIST = Setting.text(ID + ".list", "");
+    private static final String HELP = "No alerts yet. Try /sbu alert booster cookie below 9m";
+    /** A warp restarts the feature while the price is still there. */
+    private static final Told TOLD = new Told(Duration.ofHours(6));
+
+    private Settings settings;
+    private Prices prices;
+    private Alerts alerts;
+    private Triggers triggers;
+    private SkyblockState state;
+    private ListEditor editor;
+    private Told.News news;
+    private List<Alert> list = List.of();
+    private final Set<String> met = new HashSet<>();
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        prices = context.service(Prices.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        state = context.service(SkyblockState.class);
+        editor = context.service(ListEditor.class);
+        news = TOLD.open(context);
+        met.clear();
+        list = AlertList.parse(settings.get(LIST));
+        context.own(settings.onChange(LIST, text -> {
+            list = AlertList.parse(text);
+            check();
+        }));
+        context.on(PricesUpdated.class, ignored -> check());
+        context.own(context.service(ModCommands.class).add(context.featureId(), "alert", this));
+        check();
+    }
+
+    private void check() {
+        var keys = new HashSet<String>();
+        var reached = new ArrayList<String>();
+        for (Alert alert : list) {
+            // With the target: a changed alert is a new one.
+            String key = alert.key() + alert.target();
+            keys.add(key);
+            var price = AlertList.price(alert.id(), alert.below(), prices);
+            if (price.isEmpty() || !(price.getAsDouble() > 0)) continue;
+            double now = price.getAsDouble();
+            if (alert.met(now)) {
+                // Said before this warp: the same news, not a new one. Asked each time, so it stays fresh while the price stays.
+                boolean old = news.again(key);
+                if (!met.add(key) || old) continue;
+                String name = AlertList.name(alert.id(), prices);
+                reached.add(name + " is " + Format.coins(now));
+                triggers.fire(Id.of("items.price_alert"), Map.of("item", name, "item_id", alert.id(),
+                        "price", now, "target", alert.target(), "side", alert.below() ? "below" : "above"));
+            } else if (alert.left(now)) {
+                // Also when it was reached before a warp, which this activation knows only through the news.
+                met.remove(key);
+                news.over(key);
+            }
+        }
+        met.retainAll(keys);
+        if (reached.isEmpty()) return;
+        var text = new StringJoiner(" · ");
+        reached.stream().limit(2).forEach(text::add);
+        if (reached.size() > 2) text.add("+" + (reached.size() - 2) + " more");
+        alerts.toast("Price alert", text.toString(), 6);
+        alerts.sound(Alerts.Sound.PING);
+    }
+
+    @Override
+    public List<String> suggest(String typed) {
+        return List.of("list", "edit", "remove ", "clear", "booster cookie below 9m");
+    }
+
+    @Override
+    public String run(String input) {
+        String text = input.strip();
+        int space = text.indexOf(' ');
+        String action = space < 0 ? text : text.substring(0, space);
+        String rest = space < 0 ? "" : text.substring(space + 1).strip();
+        switch (action) {
+            case "", "list" -> { return list(); }
+            case "edit" -> {
+                if (!editor.open(new AlertEditList(settings, prices))) throw new IllegalArgumentException("The editor cannot open right now");
+                return "";
+            }
+            case "clear" -> {
+                if (!rest.isEmpty()) throw new IllegalArgumentException("That removes every alert. For one: /sbu alert remove " + rest);
+                int count = list.size();
+                settings.set(LIST, "");
+                return count == 0 ? HELP : "Removed " + count + (count == 1 ? " alert" : " alerts");
+            }
+            case "remove" -> {
+                if (list.isEmpty()) throw new IllegalArgumentException(HELP);
+                String id = AlertList.item(rest, prices);
+                var kept = list.stream().filter(alert -> !alert.id().equals(id)).toList();
+                if (kept.size() == list.size()) {
+                    throw new IllegalArgumentException("No alert for " + AlertList.name(id, prices) + ". See /sbu alert list");
+                }
+                settings.set(LIST, AlertList.save(kept));
+                return "Removed the alert for " + AlertList.name(id, prices);
+            }
+            default -> { return add(text); }
+        }
+    }
+
+    private String add(String text) {
+        var typed = AlertList.typed(text);
+        String id = typed.item().isEmpty() ? open() : AlertList.item(typed.item(), prices);
+        var alert = new Alert(id, typed.below(), typed.target());
+        var now = AlertList.price(id, alert.below(), prices);
+        settings.set(LIST, AlertList.save(AlertList.with(list, alert)));
+        var line = new StringJoiner(" · ");
+        line.add("Alert: " + AlertList.name(id, prices) + " " + alert.words());
+        line.add(now.isPresent() ? "now " + Format.coins(now.getAsDouble()) : "no price yet");
+        AlertList.week(id, alert.below(), prices).ifPresent(line::add);
+        return line.toString();
+    }
+
+    /** The product of the open Bazaar page. */
+    private String open() {
+        return state.menu().filter(menu -> BazaarMenus.view(menu).page() == BazaarMenus.Page.PRODUCT)
+                .flatMap(menu -> BazaarMenus.productId(menu, prices))
+                .orElseThrow(() -> new IllegalArgumentException("Say which item: /sbu alert booster cookie below 9m"));
+    }
+
+    private String list() {
+        if (list.isEmpty()) return HELP;
+        var lines = new StringJoiner("\n");
+        for (Alert alert : list) {
+            var now = AlertList.price(alert.id(), alert.below(), prices);
+            lines.add(AlertList.name(alert.id(), prices) + " " + alert.words()
+                    + (now.isPresent() ? " · now " + Format.coins(now.getAsDouble()) : " · no price yet"));
+        }
+        return lines.toString();
+    }
+}

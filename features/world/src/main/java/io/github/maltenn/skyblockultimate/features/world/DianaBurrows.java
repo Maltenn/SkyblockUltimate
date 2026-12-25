@@ -223,9 +223,9 @@ public final class DianaBurrows implements Feature {
         nextStep = context.own(values.publish(CHAIN_NEXT_STEP));
         nextLength = context.own(values.publish(CHAIN_NEXT_LENGTH));
         nextEnd = context.own(values.publish(CHAIN_NEXT_END));
-        chains.onFailure((chain, reason) -> context.service(Triggers.class).fire(CHAIN_FAILED,
-                Map.of("reason", reason, "index", chain.index(), "length", chain.length(), "active", chains.active())));
-        chains.onTargets(this::saveChains);
+        context.own(chains.onFailure((chain, reason) -> context.service(Triggers.class).fire(CHAIN_FAILED,
+                Map.of("reason", reason, "index", chain.index(), "length", chain.length(), "active", chains.active()))));
+        context.own(chains.onTargets(this::saveChains));
         castFrom = context.own(values.publish(CAST_FROM));
         reminder = new SpadeReminder(context, this::recommendSpade);
         guesser.onCast(advice::cast);

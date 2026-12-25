@@ -205,6 +205,7 @@ public final class CardIcons {
             Map.entry("foraging.quests", new Icon("minecraft:writable_book", 0x7BE87B)),
             Map.entry("foraging.safari", new Icon("minecraft:spyglass", 0x9ECE6A)),
             Map.entry("foraging.shard_goals", new Icon("minecraft:target", 0xF7768E)),
+            Map.entry("foraging.safari_runs", new Icon("minecraft:clock", 0x9ECE6A)),
             Map.entry("foraging.shards", new Icon("minecraft:prismarine_shard", 0x8FE6FF)),
             Map.entry("foraging.sweep", new Icon("minecraft:iron_axe", 0xDFE4FF)),
             Map.entry("foraging.tree_progress", new Icon("minecraft:oak_log", 0xC98D4E)),

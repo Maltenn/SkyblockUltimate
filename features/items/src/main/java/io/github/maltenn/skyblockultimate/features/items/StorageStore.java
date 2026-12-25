@@ -28,11 +28,13 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.NavigableSet;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -55,6 +57,8 @@ final class StorageStore {
     private final NavigableMap<PageId, StoragePage> pages = new TreeMap<>();
     private final NavigableSet<PageId> unseen = new TreeSet<>();
     private final Map<PageId, Long> visits = new HashMap<>();
+    /** Who uses the services below. The last one to stop lets go of them: what is kept must hold no service. */
+    private final Set<Id> users = new HashSet<>();
     private Tracker tracker;
     private Triggers triggers;
     private InstantSource clock;
@@ -97,8 +101,20 @@ final class StorageStore {
         store.clock = context.service(InstantSource.class);
         store.game = context.service(SkyblockState.class);
         store.prices = context.service(Prices.class);
+        Id user = context.featureId();
+        if (store.users.add(user)) context.own(() -> store.leave(user));
         values.get(SkyblockValues.PROFILE_ID).ifPresentOrElse(store::identify, store::hide);
         return store;
+    }
+
+    private void leave(Id user) {
+        users.remove(user);
+        if (!users.isEmpty()) return;
+        tracker = null;
+        triggers = null;
+        clock = null;
+        game = null;
+        prices = null;
     }
 
     /** Whether it is known whose pages these are. */

@@ -89,6 +89,40 @@ public final class RenderLimitRegistry implements RenderLimits {
 
     public void reportFrost(boolean available) { frostAvailable = available; }
 
+    private final List<ClearView> viewRules = new ArrayList<>();
+    private ClearView view;
+
+    @Override
+    public Subscription clearView(ClearView rule) {
+        thread.check("RenderLimits.clearView");
+        viewRules.add(Objects.requireNonNull(rule));
+        rebuildView();
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                viewRules.remove(rule);
+                rebuildView();
+            }
+        };
+    }
+
+    private void rebuildView() {
+        var particles = new HashSet<String>();
+        double radius = 0;
+        for (var rule : viewRules) {
+            particles.addAll(rule.particles());
+            radius = Math.max(radius, rule.radius());
+        }
+        view = particles.isEmpty() ? null : new ClearView(particles, radius);
+    }
+
+    /** The rules of all features together, or null without one. */
+    public ClearView clearView() { return view; }
+
     private int dragonTints;
 
     @Override

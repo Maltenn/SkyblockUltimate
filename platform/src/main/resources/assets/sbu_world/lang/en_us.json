@@ -340,6 +340,8 @@
   "skyblockultimate.setting.world.fairy_souls.max_markers": "Most markers at once",
   "skyblockultimate.setting.world.fairy_souls.through_walls_range": "See through walls within, blocks",
   "skyblockultimate.setting.world.fairy_souls.show_found": "Show souls you have",
+  "skyblockultimate.setting.world.fairy_souls.guide_marks": "Missing souls in the guide",
+  "skyblockultimate.setting.world.fairy_souls.guide_marks.desc": "A number on each island in the Fairy Souls Guide you have not finished.",
   "skyblockultimate.setting.world.fairy_souls.find_line": "Line when you find one",
   "skyblockultimate.setting.world.fairy_souls.import": "Import from Skyblocker",
   "skyblockultimate.setting.world.fairy_souls.import.desc": "Paste the text of config/skyblocker/found_fairy_souls.json.",

@@ -1,0 +1,161 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import static io.github.maltenn.skyblockultimate.features.foraging.SafariRuns.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class SafariRunsTest {
+    private static final String PROFILE = "11111111-1111-1111-1111-111111111111";
+    private static final String OTHER = "22222222-2222-2222-2222-222222222222";
+    private static final String MINE = "CAPTURE! You caught a Strongarm and gained 2x Strongarm Shard!";
+    private static final String THEIRS = "LOOT SHARE! You received an Areita Shard from Finch catching an Areita!";
+    @TempDir Path folder;
+    private long now = 1_000_000;
+    private ReplayHarness game;
+    private Values values;
+    private final List<Map<String, Object>> ended = new ArrayList<>();
+
+    @BeforeEach void start() {
+        launch();
+        warp("mini1B", "foraging_3", PROFILE);
+    }
+
+    private void launch() {
+        var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
+                m.features().stream().filter(f -> Set.of(Id.of("foraging.safari_runs"), Id.of("foraging.shards"))
+                        .contains(f.id())).toList()));
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        game.services().triggers().listen(Id.of("foraging.safari_ended"), ended::add);
+        game.prices().bazaar("SHARD_STRONGARM", 6_000, 5_000).bazaar("SHARD_AREITA", 4_000, 3_000);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+    }
+
+    @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
+
+    private void warp(String server, String mode, String profile) {
+        game.warp(server, mode, "Apple", profile);
+        game.ticks(20);
+    }
+
+    private void chat(String line) { game.accept(new Facts.Chat(GameText.of(line), false)); }
+
+    private void pass(long seconds) {
+        now += seconds * 1000;
+        game.ticks(20);
+    }
+
+    private String history() { return game.services().modCommands().run("safari").text(); }
+
+    private List<String> lines() { return game.said().stream().filter(line -> line.contains("Safari: ")).toList(); }
+
+    @Test void aVisitFromTheGateToTheLine() {
+        assertTrue(values.get(SafariVisitCard.KEY).isEmpty());
+        warp("mini2B", "safari", PROFILE);
+        chat(MINE);
+        chat(MINE);
+        chat(THEIRS);
+        pass(724);
+        assertEquals(2L, values.get(GROUP_KINDS).orElseThrow());
+        assertEquals(724L, values.get(SECONDS).orElseThrow());
+        assertEquals(23_000L, values.get(COINS).orElseThrow());
+        String card = SafariVisitCard.render(values).toString();
+        assertTrue(card.contains("2 kinds") && card.contains("Caught by you") && card.contains("1 of 9") && card.contains("12m 4s"), card);
+        assertTrue(ended.isEmpty());
+
+        now += 5_000;
+        warp("mini3B", "foraging_3", PROFILE);
+        assertEquals(List.of(Map.of("kinds", 2L, "own", 1L, "seconds", 724L, "value", 23_000L)), ended);
+        assertEquals(1, lines().size());
+        assertTrue(lines().getFirst().contains("Safari: 2 kinds (1 yours) in 12m 4s, shards worth 23k"), lines().getFirst());
+        assertTrue(values.get(SafariVisitCard.KEY).isEmpty());
+        assertEquals(1L, values.get(VISITS).orElseThrow());
+        assertEquals("Safari visits: 1 · about 2 kinds each\nJust now: 2 kinds (1 yours) in 12m 4s, shards worth 23k", history());
+    }
+
+    @Test void shardsElsewhereAndEmptyVisitsAreNoVisit() {
+        chat(THEIRS);
+        warp("mini2B", "safari", PROFILE);
+        pass(30);
+        chat("You caught x2 Cinderbat Shards!");
+        warp("mini3B", "hub", PROFILE);
+        assertTrue(ended.isEmpty());
+        assertTrue(lines().isEmpty());
+        assertTrue(history().startsWith("No Safari visit yet"));
+    }
+
+    @Test void anotherServerIsAnotherVisitAndAReconnectIsNot() {
+        warp("mini2B", "safari", PROFILE);
+        chat(MINE);
+        pass(60);
+        warp("mini2B", "safari", PROFILE);
+        chat(THEIRS);
+        assertEquals(2L, values.get(GROUP_KINDS).orElseThrow());
+        assertTrue(ended.isEmpty());
+        warp("mini4B", "safari", PROFILE);
+        assertEquals(1, ended.size());
+        assertEquals(0L, values.get(GROUP_KINDS).orElseThrow());
+    }
+
+    @Test void aClosedGameEndsTheVisitWithoutALine() {
+        warp("mini2B", "safari", PROFILE);
+        chat(MINE);
+        game.services().flush();
+        now += 3_600_000;
+        launch();
+        warp("mini9B", "hub", PROFILE);
+        assertEquals(1, ended.size());
+        assertTrue(lines().isEmpty());
+        assertTrue(history().contains("1h ago: 1 kind in 0s, shards worth 10k"), history());
+    }
+
+    @Test void profilesKeepTheirOwnVisits() {
+        warp("mini2B", "safari", PROFILE);
+        chat(MINE);
+        warp("mini3B", "hub", OTHER);
+        assertTrue(ended.isEmpty());
+        assertEquals(0L, values.get(VISITS).orElseThrow());
+        warp("mini4B", "hub", PROFILE);
+        assertEquals(1, ended.size());
+        assertEquals(1L, values.get(VISITS).orElseThrow());
+    }
+
+    @Test void theLineCanBeOff() {
+        game.kernel().services().get(Settings.class).set(SUMMARY, false);
+        warp("mini2B", "safari", PROFILE);
+        chat(MINE);
+        warp("mini3B", "hub", PROFILE);
+        assertEquals(1, ended.size());
+        assertTrue(lines().isEmpty());
+    }
+
+    @Test void theLogKeepsThirtyAndNamesWhatNeverCame() {
+        var log = new SafariLog();
+        for (int i = 0; i < 35; i++) log.add(SafariVisit.begin(i).caught("Wumpa", true, -1).caught("Foxtrot", false, 10));
+        assertEquals(SafariLog.KEPT, log.visits().size());
+        assertEquals(log.visits(), SafariLog.decode(log.encode()).visits());
+        String text = log.text(35, 100);
+        assertTrue(text.startsWith("Safari visits: 35 · about 2 kinds each"), text);
+        assertTrue(text.endsWith("Not caught in the last 30 visits: Doomspiral, Macaw, Gemzie, Billygoat, Chuckwalla, Fluffling and 29 more"), text);
+        assertTrue(SafariLog.decode("damaged\n1|0|0||\nx|2|3||\n5|9|-7|Foxtrot|").visits()
+                .equals(List.of(new SafariVisit(5, 9, -1, Set.of("Foxtrot"), Set.of()))));
+        assertFalse(SafariVisitCard.render(SafariVisitCard.widget().previewReader()).toString().isEmpty());
+    }
+}

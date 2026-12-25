@@ -185,6 +185,8 @@ daily reminder > everyday.todos
 edit to do list > everyday.todos
 short warp > everyday.warp_alias
 /crypt > everyday.warp_alias
+cookie ends soon > everyday.bits
+short backpack command > everyday.warp_alias
 rain > everyday.weather
 when does it rain > everyday.weather
 jerrys workshop > everyday.winter
@@ -310,5 +312,7 @@ turn off alert sounds > everyday.sounds
 next fire sale > everyday.fire_sale
 scroll chat while moving > everyday.chat_peek
 position in queue > everyday.queue
+accidentally disconnected > everyday.leave_confirm
+confirm before leaving > everyday.leave_confirm
 minister > everyday.mayor
 low on arrows > everyday.quiver

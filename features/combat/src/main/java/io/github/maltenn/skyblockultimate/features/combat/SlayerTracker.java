@@ -416,6 +416,7 @@ public final class SlayerTracker implements Feature {
                     shield.get().equals("immune") ? Tone.DANGER : Tone.INFO));
             values.get(BlazeDaggers.ADVICE).ifPresent(text -> rows.add(Ui.row("Dagger", text,
                     DaggerAdvice.Advice.tone(values.get(BlazeDaggers.ACTION).orElse("")))));
+            Vengeance.rows(rows, values);
         } else if (health.isPresent()) {
             values.get(BossHighlight.PHASE).ifPresent(p -> rows.add(Ui.row("Phase", p, Tone.WARNING)));
         }

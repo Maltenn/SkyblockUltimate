@@ -135,6 +135,16 @@ priority, supply counts, ballista progress and boss damage from the existing com
 features. Splits adds the signed split difference and projected run time when available.
 Under `combat.kuudra_overview.`, `hud` and `route` start on. Turn on `alert_step` for
 one short line per step change.
+**Short waits and the stunner.** `clocks` (on) counts down on the card, one at a time: **Supplies in** (8.9 s after
+Elle's start line, gone as soon as she says they fell), **Building in** (5.1 s after she thanks you) and, only after
+your own `You purchased Human Cannonball!`, **Swallowed in**. That one starts at the titles 3, 2 and 1 (95, 75 and
+55 ticks) and is corrected when your view goes dark (9 ticks left). All count server ticks, so lag makes them wait too.
+`pods` marks the three pods while you are inside Kuudra on T3 and up, until one is destroyed: `any` (default), `left`,
+`middle` or `right` (that one green with the block to aim at, the others pale) or `off`. Marks do not show through walls.
+**Who did what.** With `recap` on (off by default) the card stays for 20 seconds after the run and lists supplies, fuel
+cells, pods and deaths per player, you first. It counts from Elle's start line and stays on your screen: nothing goes to chat.
+Widgets can read `combat.kuudra_countdown` (seconds) and `combat.kuudra_countdown_to` (`supplies`, `build` or
+`swallowed`). Lengths and pod places come from Athen (BSD-3-Clause) and IQ (Apache-2.0); none is checked live.
 
 Every route opens with `pre`, `supplies` and `build`. Basic and Hot go to `dps`.
 Burning and Fiery combine stun and damage under `stun` unless chat confirms
@@ -2266,6 +2276,10 @@ that respect walls. The nearest turns green and says **Heal** at or below the
 health threshold. Unknown health leaves the rings cyan. Step inside any pool
 to hide the label and dim that ring. No card, sound or automatic alert.
 
+**Ichor Pool** (`ichor`, on): the Hollow Wand's `Casting Spell: Ichor Pool!` puts a ring of 8 blocks where you stand,
+with the seconds left of 20 above it. Cast again on the same spot, the time starts again. The ring turns pale while you are in it. In Kuudra your place is offered on the
+[Share key](everyday.md#share-key-everydayshare) for 8 seconds as `Ichor pool casted at -101 79 -106`, and that line from a
+teammate (Athen writes it too) puts a ring there, within 100 blocks. Nothing is sent by itself. Radius and time are the wand's text.
 The pet check reads the summoned name (`pet.combat.extinguish_wisp`, SkyHanni
 `GeorgeHelper.kt` and Skysoft `pets.json`). Frost, Glacial and Subzero Wisps
 have Extinguish. Droplet does not. Until the pet is known, detection stays on.
@@ -2282,6 +2296,7 @@ All keys use `combat.ability_areas.` and apply immediately.
 | `pool_line` | off | While **Heal** shows, a line from the crosshair to that pool |
 | `pool_range`, `pool_low` | 24, 60 | Centre distance in blocks (8–48) and health percentage for **Heal** (0–100, zero disables it) |
 | `pool_color`, `pool_low_color` | FF55FFFF, FF55FF7F | Normal and highlighted ring colours, RGB or ARGB hex. Invalid colours fall back to defaults |
+| `ichor`, `ichor_color` | on, FFFFC83D | Ichor Pool rings with their time, and the ring's colour |
 | `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
 | `gyro_radius`, `gyro_reach` | 10, 24 | Radius (2–20 blocks) and aim range (4–48 blocks) |
 | `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
@@ -2299,6 +2314,8 @@ values disappear. Turning off counting also removes both counts.
 `combat.fire_veil_ended` carries `seconds` on expiry. Island, server and profile
 changes clear the preview silently.
 
+`combat.ichor_pool_seconds` is the time left of the Ichor Pool you stand in, else of the one that lasts longest.
+`combat.ichor_pool_inside` is true while you stand in one. Both disappear with the last pool.
 `combat.healing_pools` counts all pools in range (up to six), even when only
 three are drawn. `combat.healing_pool_distance` gives the nearest centre distance
 in blocks rounded to tenths. `combat.healing_pool_inside` is true within 1.5
@@ -2313,6 +2330,7 @@ Record both radii, Fire Veil duration and the exact `Fire Veil` mana line
 whether it centres on a block or the surface hit, and whether a wall hit drops
 to the ground (Skyblocker `GyroOverlay.java`).
 
+Ichor Pool: whether it lies at your feet or where you aim, and its cast line (Athen `IchorPool.kt`, IQ).
 **Wisp pools need a screen recording** of the optional Crimson Isle step.
 `/sbu record` omits particles. Skysoft `HealingPoolLine.kt` is the only packet
 reference. Check for 12 evenly spaced long-distance cloud packets at radius
@@ -3207,9 +3225,14 @@ limited to 2–15 seconds. Lifetimes outside 1–30 seconds are discarded, and s
 read more than 20 ticks after it appeared: its timer starts from its real age. A disappearance counts
 as a hatch only when a same-name mob appears within three blocks within one second.
 
+While a rare mob of yours (rare sea creatures, Diana's rare mobs) or your slayer boss is in a cocoon, our own
+command keys, the wheel and quick navigation ask before a warp: press the same one again within five
+seconds. Commands you type always go, and so do buttons that already asked. The hold ends when the mob hatches, a second after it
+should have, or when you leave. A warp behind your own `/sbu alias` word is not recognized.
+
 #### Settings
 
-`hud`, `labels`, `others` and `guess` default on, `own_title`, `own_sound`, `slayer_title` and
+`hud`, `labels`, `others`, `guess` and `warp_guard` (the question before a warp) default on, `own_title`, `own_sound`, `slayer_title` and
 `slayer_sound` off. `warn_names` filters own warnings by comma-separated, case-insensitive parts of
 names. Empty allows all. Paste confirmed textures into `cocoon_textures` separated by commas.
 `default_hatch` sets the initial estimate in tenths of a second (64 by default, 20–150).
@@ -3217,7 +3240,8 @@ names. Empty allows all. Paste confirmed textures into `cocoon_textures` separat
 #### Values and triggers
 
 Read `cocoon.count`, `cocoon.last_name`, `cocoon.session` (own catches), `cocoon.hatch_seconds`,
-`cocoon.texture` (first learned candidate) and `cocoon.slayer` (true for six seconds).
+`cocoon.texture` (first learned candidate), `cocoon.slayer` (true for six seconds) and `cocoon.rare` (the mob that
+holds your warp keys).
 Rules receive `cocoon.caught` (`name`), `cocoon.slayer` and `cocoon.hatched` (`name`, `seconds`).
 
 #### Not verified yet
@@ -3271,6 +3295,12 @@ time. No game text, equipment guesses or server requests are involved.
   someone else's that turns up at full health within 20 blocks once you have been here two seconds. A hit that takes health
   ends it early. The Fights card says the same. Nessie's second immunity at half health is left out: nothing readable says
   when it ends.
+- **Lord Jawbus's shield.** While his followers live he takes no damage: the name above him and the card say
+  `shielded · 2 followers`, then `shield ends ~2s` once the last one is dead. A follower counts when first seen within
+  8 blocks of him, and goes to the nearest Jawbus. One that leaves your sight more than 30 blocks away promises nothing.
+  The Fights card also names the next shield five percent of health ahead (`shield near 40M`). The three shields at
+  60, 40 and 20 percent are the Minecraft Wiki's; the Fandom wiki speaks of every fifth, so 80 percent is not named.
+  The follower's name is from Feesh. Marks and the two seconds are not checked live.
 - The clock starts when first seen. The six-minute estimate is unverified, especially for
   creatures already nearby. Set `despawn_minutes` from 1 to 15. Your creatures get one
   warning with a minute left. Timers can continue out of sight, but boxes disappear immediately.
@@ -3960,6 +3990,10 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
   - A demon is yours when its `Spawned by` line says so. Without that line, the nearest Demonlord within
     8 blocks at first sight decides, remembered for the fight. A demon no Demonlord of yours was near
     stays unmarked, and the card and its alerts do not follow it either. Whether demons carry an owner line is not recorded.
+  **Vengeance** (`vengeance`, on): your first hit with a fire dagger on a new Ashen or Auric shield starts six
+  seconds in server ticks, on your own boss only. Burning Vengeance strikes again then only if the shield has changed,
+  so the row says `break shield` with the time until it has, and just the time after that. Values are
+  `slayer.blaze_vengeance` (seconds) and `slayer.blaze_vengeance_ready`. Delay from Athen (BSD-3-Clause) and both wikis.
 - **Time to kill**: your damage per second on the boss over the last 5 s (from its shown health;
   healing or a new phase starts over) and the seconds left at that rate, shown as `~8s` after the
   health. Values `slayer.boss_dps`, `slayer.boss_time_to_kill`.
@@ -4165,6 +4199,11 @@ splash ids once within `dps_range` (8 blocks, adjustable from 2 to 32), includin
 Nearby players' hits and numeric holograms may count too. This measures nearby splashes across
 mobs. Target measures one mob's health drops. The card disappears after five quiet seconds.
 
+**Ability hits.** The game's line `Your Implosion hit 3 enemies for 1,234,567.8 damage.` adds a row for five seconds:
+the ability, its damage and mobs, and from the second hit on the average and best of that ability this session. It also shows
+the card alone when the mobs stood too far away to count. The totals last over warps and go with a profile switch or
+`/sbu tracker reset`. The **Chat filter** can hide the line itself. Values: `combat.ability_hit`, `combat.ability_hit_mobs`,
+`combat.ability_hit_damage`, `combat.ability_hit_average` and `combat.ability_hit_best`.
 - Rules can read `combat.damage_dps` (sum divided by five, or by elapsed seconds
   while the first hit is one to five seconds old), `combat.damage_hits` and `combat.damage_crit_percent` (at least five hits). Changing
   islands clears this window. `combat.damage_last` is the largest new hit in the latest read.
@@ -4569,6 +4608,9 @@ a location. Where the Guide counts more souls on an island than the list holds, 
 and a new soul more than 10 blocks from every listed place raises that island's count at once. Where the list already has as many
 as the Guide, such a soul came from fishing or a visitor, so only the tab list's overall count moves. A completed Guide entry clears the whole island. A partial count leaves uncertain
 locations visible. A repeat click can confirm a location silently.
+
+In the Fairy Souls Guide menu each place with missing souls carries their number (`guide_marks`, on), Miscellaneous too; a finished
+one stays plain.
 
 Settings start with `world.fairy_souls.`. Defaults are `hunting_only`, `markers` and
 `route` on, `show_found` and `find_line` off, `max_markers` 3 (1–40), `route_length` 1 (1–10) and

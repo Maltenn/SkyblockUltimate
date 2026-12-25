@@ -183,7 +183,7 @@ public final class KuudraSplits implements Feature {
         boolean done = run.index == run.marks.length;
         if (done) {
             finishedAt = now;
-            records.save(run.marks);
+            records.save(tracker, run.marks);
             clearLive();
             last.set(run.last() / 1000.0);
         }
