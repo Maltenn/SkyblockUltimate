@@ -70,7 +70,7 @@ public final class ShopUpgrades implements Feature {
     record Card(List<Line> lines) {
         Element draw() {
             return lines.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Shop upgrades"), lines.stream()
-                    .map(l -> Ui.row(l.name, l.time, l.ready ? Tone.SUCCESS : Tone.NEUTRAL)).toList());
+                    .map(l -> Ui.row(l.name, l.ready ? l.time : l.time + " left", l.ready ? Tone.SUCCESS : Tone.NEUTRAL)).toList());
         }
     }
 
