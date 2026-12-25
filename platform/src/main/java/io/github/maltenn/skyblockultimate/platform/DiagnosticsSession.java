@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
@@ -8,6 +9,7 @@ import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.ClickEvent;
@@ -20,11 +22,11 @@ final class DiagnosticsSession {
     private final SkyblockUltimateClient mod;
     private final ArrayDeque<Component> pending = new ArrayDeque<>();
     private long skyblockStart;
-    private final List<SettingsCatalog.Row> settings;
+    private final List<Setting<?>> settings;
 
     DiagnosticsSession(SkyblockUltimateClient mod) {
         this.mod = mod;
-        settings = catalog(mod);
+        settings = settings(mod);
         var count = mod.session().values().publish(ValueKey.of("sbu.failed_features", Long.class));
         count.set(0L);
         mod.kernel().features().onFailure(id -> {
@@ -44,17 +46,19 @@ final class DiagnosticsSession {
         });
     }
 
-    // Resolve the static setting suppliers once, outside the command's client frame.
-    private static List<SettingsCatalog.Row> catalog(SkyblockUltimateClient mod) {
+    // Resolve the static setting suppliers once, outside the command's client frame. Only the settings are kept: the
+    // rows with their names are thrown away again.
+    private static List<Setting<?>> settings(SkyblockUltimateClient mod) {
         try {
-            return new SettingsCatalog(mod.kernel().modules(), (key, fallback) -> fallback).rows("");
+            return new SettingsCatalog(mod.kernel().modules(), (key, fallback) -> fallback).rows("").stream()
+                    .<Setting<?>>map(SettingsCatalog.Row::setting).filter(Objects::nonNull).toList();
         } catch (RuntimeException | LinkageError | AssertionError e) {
             mod.recentProblems().add("diagnostics", "settings", "unavailable: " + e.getClass().getSimpleName());
             return List.of();
         }
     }
 
-    List<SettingsCatalog.Row> settings() {
+    List<Setting<?>> settings() {
         return settings;
     }
 
