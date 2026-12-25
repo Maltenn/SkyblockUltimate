@@ -48,6 +48,16 @@ class McGrubberTest extends VerminReplay {
     }
 
     @Test
+    void theFirstOrbTellsTheBurgers() {
+        chat("ORB! Picked up +105 Motes!");
+        assertTrue(harness.session().values().get(McGrubber.STACKS).isEmpty(), "no time, so another kind of orb");
+        chat("ORB! Picked up +105 Motes, recovered +2ф Rift Time!");
+        assertEquals(2L, get(McGrubber.STACKS));
+        chat("You have 3 Grubber Stacks");
+        assertEquals(3L, get(McGrubber.STACKS));
+    }
+
+    @Test
     void orbIsEvidenceOnly() {
         chat("You have 3 Grubber Stacks");
         chat("ORB! Picked up +10 Motes!");

@@ -74,8 +74,9 @@ public final class McGrubber implements Feature {
             if (!waiting && book.chat(Integer.parseInt(match.group("stacks")))) publish(true);
         }));
         context.own(chat.on(context.featureId(), MotesPatterns.ORB, match -> {
-            if (!waiting && inRift() && book.orb(MotesPatterns.amount(match.group("amount"))))
-                tracker.setLabel("orb_seen", book.labels().get("orb_seen"));
+            // The orbs of Enigma's Crib give no time and do not grow with burgers.
+            if (!waiting && inRift() && match.text().contains("Rift Time")
+                    && book.orb(MotesPatterns.amount(match.group("amount")))) publish(true);
         }));
         context.own(values.observe(RiftMotes.BONUS, bonus -> bonus.ifPresent(this::bonus)));
         // A confirmed zero may equal the initial placeholder, so no value change fires.
