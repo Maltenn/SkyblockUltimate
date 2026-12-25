@@ -63,6 +63,9 @@ public interface SlotOverlays {
     @Experimental
     record Guide(String picture, SlotDecoration mark) {}
 
+    /** The corner every main text is drawn in. Bottom right unless a feature says otherwise. */
+    default void textCorner(SlotCorner corner) { }
+
     Subscription add(Id owner, Provider provider);
 
     /**

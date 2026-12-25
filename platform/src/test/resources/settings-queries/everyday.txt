@@ -4,6 +4,7 @@ custom profit tracker > everyday.custom_profit
 test server stats separate > everyday.alpha_notice
 someone outbid me > everyday.auctions
 my auction sold > everyday.auctions
+highlight sold and expired auctions > everyday.auctions
 ah alerts > everyday.auctions
 afk limbo > everyday.away
 how long was i in limbo > everyday.away

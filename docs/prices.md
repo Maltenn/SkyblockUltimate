@@ -2731,8 +2731,9 @@ Menu changes take effect immediately. Item and icon caches refresh within 20 tic
 
 The top-left corner is `SlotDecoration.corner`, drawn at three quarters of the text size. A stack keeps
 its count bottom right and our label top left, so the corner text is then left out. An overlay that only
-fills the corner leaves the main text and the tint to the next feature. A position setting is still
-missing. Book names follow one rule (`EnchantShort`: the first three letters of one word, else the
+fills the corner leaves the main text and the tint to the next feature. `corner` (More) moves every label
+to another corner: bottom right (default), top left, top right or bottom left. With the label top left the
+small text goes bottom right, and a stack then shows no small text. Not seen in the game yet. Book names follow one rule (`EnchantShort`: the first three letters of one word, else the
 initials, `T` plus the crop for Turbo books) with a small table for clashes; a test keeps all 144 known
 enchantments apart. A new enchantment gets a name by the rule and could clash until it is added.
 
@@ -3250,7 +3251,7 @@ and `done` for the whole list. The small line lasts three seconds. Warps reset t
 tooltip clearance and sack read timing using the Buy list playtest.
 
 **Adding an item.** In a recipe menu click **Add to buy list** beside it, and again to take it off. Or bind
-**Hovered item on buy list** (Controls, unbound) and press it over any item in a menu, a Forge recipe's too. Or type `/sbu buy Enchanted Bread 64`; the same again takes it off, `/sbu buy` reads the list,
+**Hovered item on buy list** (Controls, unbound) and press it over any item in a menu, a Forge recipe's too. Or type `/sbu buy Enchanted Bread 64`; another amount changes it, the same again takes it off, `/sbu buy` reads the list,
 `/sbu buy clear` empties it and `/sbu buy copy` puts what is left on the clipboard, one item a line.
 
 **Forge.** Goals plan through Forge recipes as well as crafting, with the time of each: `Forge 2x Refined Diamond · 8h each`.

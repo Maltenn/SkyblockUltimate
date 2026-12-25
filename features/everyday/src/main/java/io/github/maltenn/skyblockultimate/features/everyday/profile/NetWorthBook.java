@@ -239,17 +239,23 @@ final class NetWorthBook {
             default -> null;
         };
         String detail = menu.titleDetail().orElse("1/1");
+        int first = 0;
         if (c == null) {
             var bag = NetWorthPatterns.BAG.compiled().matcher(menu.title());
             if (!bag.matches()) return false;
             c = bag.group("bag").equals("Potion Bag") ? POTION_BAG : FISHING_BAG;
+            // The Bait Bag counts with the Fishing Bag but keeps pages of its own, or each would replace the other.
+            if (bag.group("bag").equals("Bait Bag")) first = BAIT_PAGES;
             if (bag.group("page") != null) detail = bag.group("page") + "/" + bag.group("count");
             else if (bag.group("lastpage") != null) detail = bag.group("lastpage") + "/" + bag.group("lastcount");
         }
-        return menu(contents, menu, c, detail, now);
+        return menu(contents, menu, c, detail, first, now);
     }
 
-    private boolean menu(MenuContents contents, Menu menu, Category c, String detail, long now) {
+    /** The Bait Bag's pages start after this many of the Fishing Bag. */
+    private static final int BAIT_PAGES = 50;
+
+    private boolean menu(MenuContents contents, Menu menu, Category c, String detail, int first, long now) {
         if (menu.items().isEmpty() || c == PETS && menu.title().contains("\"")) return false;
         // The Forge's pet choice has the same title, without the title icon (SkyHanni PetStorageApi.kt mainMenuInventory).
         if (c == PETS && menu.item(4).filter(icon -> icon.name().strip().equals("Pets")).isEmpty()) return false;
@@ -259,7 +265,7 @@ final class NetWorthBook {
             page = Integer.parseInt(detail.substring(0, slash));
             count = Integer.parseInt(detail.substring(slash + 1));
         } catch (IllegalArgumentException | IndexOutOfBoundsException invalid) { return false; }
-        if (page < 1 || page > count || count > 99) return false;
+        if (page < 1 || page > count || count > (c == FISHING_BAG ? BAIT_PAGES : 99)) return false;
         int width = c == WARDROBE ? 9 : 1;
         var columns = new ArrayList<List<Stack>>();
         for (int i = 0; i < width; i++) columns.add(new ArrayList<>());
@@ -274,9 +280,11 @@ final class NetWorthBook {
             if (slot.slot() < menu.slots() - 9) columns.get(slot.slot() % width).add(stack(item));
         }
         if (full.hasNext()) return false;
-        boolean changed = pages.keySet().removeIf(p -> p.category == c && p.index > count * width);
+        int end = c == FISHING_BAG ? first + BAIT_PAGES : Integer.MAX_VALUE;
+        boolean changed = pages.keySet().removeIf(p -> p.category == c && p.index > first + count * width
+                && p.index <= end);
         for (int i = 0; i < width; i++) {
-            changed |= put(c, (page - 1) * width + i + 1, now, columns.get(i), null);
+            changed |= put(c, first + (page - 1) * width + i + 1, now, columns.get(i), null);
         }
         return changed;
     }

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotBackground;
+import io.github.maltenn.skyblockultimate.api.item.SlotCorner;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -660,13 +661,19 @@ public final class ItemHooks {
         if (decoration.highlight().isPresent()) {
             graphics.fill(x, y, x + 16, y + 16, decoration.highlight().getAsInt());
         }
-        // A stack's own text already sits top left.
-        if (decoration.corner().isPresent() && (count <= 1 || decoration.text().isEmpty())) {
+        ItemHooks hooks = installed;
+        SlotCorner main = (hooks == null ? SlotCorner.BOTTOM_RIGHT : hooks.overlays.textCorner()).main(count > 1);
+        // A bar takes the two rows the letters would stand in, so they move above it.
+        int bottom = stack.isBarVisible() ? BAR_ROWS : 0;
+        var second = decoration.text().isEmpty() ? Optional.of(SlotCorner.TOP_LEFT) : SlotCorner.second(main, count > 1);
+        if (decoration.corner().isPresent() && second.isPresent()) {
             SlotTextFit fit = SlotTextFit.of(decoration.corner().get(), font::width);
             float scale = Math.min(CORNER_SCALE, fit.scale());
+            float left = second.get().left() ? x : x + 17 - font.width(fit.text()) * scale;
+            float top = second.get().top() ? y : y + 18 - bottom - font.lineHeight * scale;
             graphics.pose().pushMatrix();
             try {
-                graphics.pose().translate(x, y);
+                graphics.pose().translate(left, top);
                 graphics.pose().scale(scale, scale);
                 graphics.text(font, fit.text(), 0, 0, 0xFF000000 | decoration.cornerRgb(), true);
             } finally {
@@ -676,13 +683,12 @@ public final class ItemHooks {
         if (decoration.text().isPresent()) {
             String text = decoration.text().get();
             int color = 0xFF000000 | decoration.textRgb();
-            // Bottom right like the stack count; stacks keep their count there, so ours goes top left.
+            // Bottom right like the stack count unless the player chose another corner; stacks keep their
+            // count there, so ours then goes top left.
             // Never wider than the slot (#505): wide labels shrink, and past half size they are cut.
             SlotTextFit fit = SlotTextFit.of(text, font::width);
-            float left = count > 1 ? x : x + 17 - fit.width(font::width);
-            // A bar takes the two rows the letters would stand in, so they move above it.
-            int bottom = stack.isBarVisible() ? BAR_ROWS : 0;
-            float top = count > 1 ? y : y + 18 - bottom - font.lineHeight * fit.scale();
+            float left = main.left() ? x : x + 17 - fit.width(font::width);
+            float top = main.top() ? y : y + 18 - bottom - font.lineHeight * fit.scale();
             if (fit.scale() == 1f) {
                 graphics.text(font, fit.text(), Math.round(left), Math.round(top), color, true);
             } else {

@@ -15,4 +15,12 @@ class ShoppingListBookTest {
         assertEquals(List.of(new ShoppingListBook.Goal("BALE", 1002)), book.goals());
         assertEquals(List.of("Unknown item: ghost"), book.errors());
     }
+
+    @Test void anAmountOnAListedItemChangesItInPlace() {
+        String text = "Big Bale:64; BREAD";
+        assertEquals(Optional.of("Big Bale:128; BREAD:1"), ShoppingListBook.resize(text, "BALE", "Big Bale", 128));
+        assertEquals(Optional.of("Big Bale:64; BREAD:7"), ShoppingListBook.resize(text, "BREAD", "Bread", 7));
+        assertEquals(Optional.empty(), ShoppingListBook.resize(text, "BALE", "Big Bale", 64), "the same again toggles");
+        assertEquals(Optional.empty(), ShoppingListBook.resize(text, "WHEAT", "Wheat", 5), "not listed");
+    }
 }
