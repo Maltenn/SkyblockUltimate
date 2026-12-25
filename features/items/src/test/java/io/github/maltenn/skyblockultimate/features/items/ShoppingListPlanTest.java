@@ -24,7 +24,7 @@ class ShoppingListPlanTest {
     private Recipe recipe(String output, String input, long n) {
         return new Recipe("make_" + output, output.equals("FORGED") ? RecipeKind.FORGE : RecipeKind.CRAFTING,
                 List.of(new RecipeStack(input, n, 0)), List.of(new RecipeStack(output, 1, 0)), 0,
-                Optional.empty(), Optional.empty(), Optional.empty());
+                output.equals("FORGED") ? Optional.of(java.time.Duration.ofMinutes(450)) : Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     ShoppingListPlan.Inputs inputs(int depth) {
@@ -62,7 +62,11 @@ class ShoppingListPlanTest {
 
     @Test void unknownForgeAndGather() {
         var result = plan("Forged; Raw");
-        assertEquals(ShoppingListPrice.Route.FORGE, result.find("FORGED").price().route());
+        assertEquals(2, result.find("RAW").units(), "the Forge recipe's own materials");
+        assertTrue(result.targets().getFirst().details().contains("Forge 1× Forged · 7h 30m"),
+                result.targets().getFirst().details().toString());
+        var flat = inputs(0).plan(ShoppingListBook.resolve("Forged", "", prices, recipes));
+        assertEquals(ShoppingListPrice.Route.FORGE, flat.find("FORGED").price().route());
         assertEquals(ShoppingListPrice.Route.GATHER, result.find("RAW").price().route());
         assertEquals(-1, result.cost());
         assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("no price: Raw"));

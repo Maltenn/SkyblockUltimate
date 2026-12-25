@@ -169,6 +169,7 @@ class SupercraftMaxTest {
         assertTrue(values.get(LOCKED).orElseThrow());
         assertTrue(values.get(ESTIMATE).orElseThrow());
         assertEquals("~Max 2 crafts · 8 items · recipe locked", tips(false, lock).getFirst().text());
+        game.kernel().settings().set(ShoppingList.MENU, false);
         String panel = draw(menu, -1);
         for (String label : List.of("Items", "Limit", "Next craft", "Cost", "Sacks", "Locked")) {
             assertTrue(panel.contains(label), panel);

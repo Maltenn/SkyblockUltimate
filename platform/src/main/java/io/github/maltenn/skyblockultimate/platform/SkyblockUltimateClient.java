@@ -450,6 +450,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         itemKeys.pinning(() -> session.context().onSkyblock()
                 && kernel.features().state(Id.of("items.sack_pins")) == FeatureState.ACTIVE && !menuExtras.searchFocused());
+        itemKeys.buying(() -> session.context().onSkyblock()
+                && kernel.features().state(Id.of("items.shopping_list")) == FeatureState.ACTIVE && !menuExtras.searchFocused());
         itemKeys.register(keyCategory);
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);

@@ -10,6 +10,7 @@ accessory.free_slots	Free slots in your bag
 accessory.magical_power	Magical Power
 accessory.missing	Accessories you do not have
 accessory.mp_to_next_point	Magical Power to the next tuning point
+accessory.not_enriched	Accessories without an enrichment
 accessory.pages_unread	Bag pages not read yet
 accessory.plan_cost	Price of the whole plan
 accessory.plan_mp	Magical Power of the whole plan

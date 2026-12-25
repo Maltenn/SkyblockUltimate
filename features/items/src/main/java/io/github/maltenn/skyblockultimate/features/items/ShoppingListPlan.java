@@ -45,12 +45,24 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
         void reserve(String key, long count) { remaining.put(key, get(key) - count); }
     }
 
+    private static final Set<RecipeKind> KINDS = Set.of(RecipeKind.CRAFTING, RecipeKind.FORGE);
+
+    /** "Craft 3× Enchanted Bread", or "Forge 2× Refined Diamond · 8h each". */
+    private static String step(Recipe recipe, long batches, String name) {
+        if (recipe == null || recipe.kind() != RecipeKind.FORGE) return "Craft " + batches + "× " + name;
+        long minutes = recipe.time().map(java.time.Duration::toMinutes).orElse(0L);
+        String time = minutes <= 0 ? "" : " · " + (minutes >= 60 ? minutes / 60 + "h" : "")
+                + (minutes % 60 > 0 ? (minutes >= 60 ? " " : "") + minutes % 60 + "m" : "") + (batches > 1 ? " each" : "");
+        return "Forge " + batches + "× " + name + time;
+    }
+
     record Inputs(Recipes recipes, Prices prices, CraftCosts costs, Function<String, CraftPlanner.Stock> stock,
                   boolean orders, int depth) {
         ShoppingListPlan plan(ShoppingListBook book) {
             var pool = new Pool(stock);
             var quotes = new HashMap<String, ShoppingListPrice>();
             var outputs = new HashMap<String, String>();
+            var makers = new HashMap<String, Recipe>();
             var missing = new LinkedHashMap<String, Long>();
             var targets = new ArrayList<Target>();
             var errors = new ArrayList<>(book.errors());
@@ -62,16 +74,19 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
                 try {
                     var comparison = RecipePlan.compare(recipes, goal.key(), goal.amount(), pool,
                             id -> quotes.computeIfAbsent(id, k -> {
-                                for (var r : recipes.producing(k)) outputs.put(r.id(), k);
+                                for (var r : recipes.producing(k)) {
+                                    outputs.put(r.id(), k);
+                                    makers.put(r.id(), r);
+                                }
                                 return ShoppingListPrice.read(prices, recipes, k);
-                            }).unit(orders), depth);
+                            }).unit(orders), depth, KINDS);
                     RecipePlan plan = comparison.plan();
                     if (comparison.overflow() && plan.craftCost() < 0) throw new ArithmeticException();
                     long next = units;
                     for (long n : plan.rawMissing().values()) next = Math.addExact(next, n);
                     var details = new ArrayList<String>();
-                    plan.crafts().forEach((id, batches) -> details.add("Craft " + batches + "× "
-                            + name(prices, outputs.getOrDefault(id, id))));
+                    plan.crafts().forEach((id, batches) -> details.add(step(makers.get(id), batches,
+                            name(prices, outputs.getOrDefault(id, id)))));
                     plan.rawMissing().forEach((id, count) -> details.add(count + "× " + name(prices, id)));
                     double saving = -1;
                     if (!npc && comparison.productionCost() > 0 && plan.rawMissing().containsKey(goal.key())) {
