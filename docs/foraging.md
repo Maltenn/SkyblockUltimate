@@ -592,12 +592,12 @@ The usual range and labels apply. Set `color` to `lotum=55D6A0` to use the defau
 Roaming Lotums never teach spots, get beams or announce sightings. The spot settings
 below apply to all six other local kinds.
 
-With `lotum_line` set to `clicked` (default), left-click a marked Lotum to follow it.
+With `lotum_line` set to `clicked` (default), left- or right-click a marked Lotum to follow it.
 The last one hit gets a light fill, a depth-tested line and the first distance and arrow
 on the Critters card. The nearest values still measure the closest frog. The line disappears
 as soon as the frog leaves view. It can resume for the same body within three seconds.
-A Lotum shard gain, warp or 30 seconds since the last hit ends tracking.
-Use `nearest` for right-click catches, since only left-clicks are reported. Choose `off`
+A Lotum shard gain, warp or 30 seconds since the last click ends tracking.
+Use `nearest` for the closest one instead. Choose `off`
 to keep marks without a line.
 
 ### Spots

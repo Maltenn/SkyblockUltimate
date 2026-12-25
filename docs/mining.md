@@ -67,7 +67,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.mineshaft_marks` | Glacite Mineshaft | [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), exit, ladder and seen corpses |
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
 | `mining.gem_profit` | Crystal Hollows, Dwarven Mines and mineshafts | [Gemstone profit](#gemstone-profit-348), active and live rates, Pristine share and sell tiers |
-| `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (Sky Mall, fuel tanks and pets included); the `Pickaxe Ability` widget is read too. A small line without a sound when ready |
+| `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (fuel tanks and pets included; a Sky Mall day is taken out of what is learned and put on the countdown only while it lasts); the `Pickaxe Ability` widget is read too. A small line without a sound when ready |
 | `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert off by default, chat and card say it), `… STARTED!` / `… ENDED!`, elapsed time. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
 | `mining.goblins` | mining islands | Dwarven raid panel, alerts and Superprotectrons. Personal Golden and Diamond Goblin countdown and distance on all three islands. |
 
@@ -500,7 +500,8 @@ confirms the column. The check follows the lowest block seen there as you descen
 Both markers show distance and hide within eight blocks.
 
 An unnamed, visible stand must wear a known helmet and pass two consecutive line-of-sight
-reads before its corpse gets a marker. Looting it also establishes discovery. Only then can
+reads before its corpse gets a marker. A right click on it finds it at once, and the loot that follows is
+counted for the clicked corpse, not the nearest one. Looting it also establishes discovery. Only then can
 a marker show through walls. Blue Lapis is free. Gold Umber, gray Tungsten and aqua Vanguard
 carry a key hint. The loot header selects the nearest matching type within six blocks.
 If Frozen Corpses shows more looted for that type, only a single remaining seen candidate
@@ -515,7 +516,11 @@ Without a server ID, discoveries stay in memory until identification.
 
 Under `mining.mineshaft_marks.`, `enabled`, `corpses`, `through_walls`, `exit`, `ladder` and
 `all_found_line` default on. Set `looted` to `dim` (gray check with normal occlusion),
-`show` (full marker with check) or `hide`. No card, chat posts or automatic sharing.
+`show` (full marker with check) or `hide`. No card and no chat posts.
+
+In a party, a corpse you just found waits 30 seconds on the **Share key** as
+`x: 1, y: 81, z: 0 | (Tungsten Corpse)`, the form SkyHanni and Skyblocker read. Only your key press sends it, and
+nothing shows while no Share key is bound (`share`, on).
 
 Values under `mining.mineshaft_` include `corpses_found`, `corpses_looted`, `corpses_total`
 (widget required), `corpses_left` (zero when all found, absent for unknown or inconsistent totals), `corpse_next` and `corpse_distance`
@@ -532,8 +537,8 @@ visibility, base plate, name, equipped item IDs and changes after loot. Check ta
 one row per corpse, whether a teleport follows the first feet read, and whether `ServerChanged`
 fires between the Tunnels and shaft.
 
-**Not done yet** — Click-to-mark needs an entity-click event. Inventory and sack key reminders and Organ Donor mute are separate work. Coordinate sharing
-and received waypoints stay with `world.coord_share` and `world.chat_coords`. Unseen corpse
+**Not done yet** — Inventory and sack key reminders and Organ Donor mute are separate work. Received
+waypoints stay with `world.coord_share` and `world.chat_coords`. Unseen corpse
 locations are deliberately excluded.
 
 ## Glacite cold (#214)
@@ -846,8 +851,9 @@ All alerts are local. Nothing is sent to the server.
 
 Rules and custom widgets can use these values anywhere. This release adds no
 stand-alone widget, Lottery tracker or `/sbu playtest` step. It leaves the
-everyday chat filter and domain fold unchanged. Powder rates and learned
-pickaxe cooldowns have no new adjustment for Sky Mall.
+everyday chat filter and domain fold unchanged. Powder rates are measured, so a
+powder day is in them already. The pickaxe ability countdown takes off a cooldown
+day's 20% and drops it when the day ends.
 
 ### Not verified yet
 
@@ -966,6 +972,8 @@ The feature is SAFE and on by default. It reads the vanilla crosshair every two 
 in the Gold Mine, Deep Caverns, Dwarven Mines (including Glacite Tunnels), Crystal
 Hollows, Glacite Mineshafts, The End and Crimson Isle. Looking away keeps the last
 reading for three seconds. Hold Left Alt for applied bonuses and the optional ping estimate. An unknown block shows its vanilla id for recording.
+On ores, Mithril, Titanium, Umber and Tungsten, while the game shows a Precision Mining spot, **On the precision
+spot** gives the ticks with its +30% Mining Speed (`mining.break_precision_ticks`). It appears only when it saves a tick.
 No scan, chat or server command is sent. Add Mining Speed to Stats in `/tab` yourself.
 Open `/hotm` once for perk levels. Missing relevant perks leave a partial estimate.
 A low Breaking Power line replaces ticks with the required BP. Without readable BP,
@@ -1924,7 +1932,7 @@ hook with `performance.particles` hiding them.
 
 ### Not in this run
 
-Breakpoint speed calculations stay unchanged pending a recording. No aim
+Breakpoints shows the ticks on the spot beside the plain ones. No aim
 line, crosshair movement, sound, chat or input. A future packet-only hook
 could exclude locally created particles.
 

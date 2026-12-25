@@ -5322,6 +5322,7 @@
             "Enter a Glacite Mineshaft, note where you land",
             "Climb down the ladder, walk 10 blocks away",
             "Find every corpse, loot one with a key",
+            "Right-click a corpse the moment you see it",
             "Relog into the same shaft if you can",
             "Leave through the exit"
           ],
@@ -5330,6 +5331,7 @@
             "Ladder marker snaps to the ladder bottom",
             "Corpses marked only after you saw them",
             "Looted corpse dims with a check",
+            "A clicked corpse is marked at once",
             "Left count and the all-found line match the tab",
             "Note if looted stands vanish or change"
           ],
@@ -6541,11 +6543,13 @@
           "todo": [
             "Carry two different baits, e.g. Dung and Tasty Cheese",
             "Open a placed trap",
+            "Click Get 64 on the trap menu if it shows",
             "Hover the baits in the trap and in your inventory"
           ],
           "judge": [
             "Panel beside the menu lists each bait and its pests",
             "Bait for your crop is tinted and marked as target",
+            "The bait arrives from the sacks",
             "In trap chip matches the trap's bait. Log its slot",
             "Log what an empty bait slot shows"
           ],
@@ -6794,6 +6798,7 @@
             "Fever start and end lines are picked up",
             "Countdown ends with the real fever",
             "Drop lines are counted with their tier",
+            "Feast starts and changes crops when the card says",
             "In-season crops match the menu",
             "Melon Slice and mushrooms count as their crop",
             "Next-season times match the All Crops lore"
@@ -6920,6 +6925,7 @@
             "Card fortune matches the tab number",
             "Menu panel lists all 13 crops",
             "Breakdown rows add up, Other is small",
+            "Reforges and Gems match the brackets on the items",
             "Pests line shows only with a penalty"
           ],
           "features": ["farm-fortune"],
