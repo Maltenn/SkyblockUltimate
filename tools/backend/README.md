@@ -72,7 +72,9 @@ Errors are `{error, message}` with a fitting status.
 | `PUT /v1/profiles/:profileId {cuteName?, gameMode?}` | Session. Registers or touches a SkyBlock profile (at most 12) |
 | `DELETE /v1/profiles/:profileId` | Session |
 | `GET /v1/privacy/export` | Session. Everything kept about the caller (`/sbu privacy export`) |
-| `DELETE /v1/privacy/account` | Session. Deletes the account, profiles, unlocks, equipped items and party listings (`/sbu privacy delete`). Answers 200 with a note when a purchase record is kept, otherwise 204. A ban or shadow marker stays, with the uuid only |
+| `DELETE /v1/privacy/account` | Session. Deletes the account, profiles, unlocks, equipped items and party listings (`/sbu privacy delete`). Answers 200 with `{kept, note}` when a purchase record or a ban stays, otherwise 204. A ban or shadow marker stays, with the uuid only |
+| `POST /v1/privacy/export {name, nonce}` | The same export after a Mojang join, without a session or an account; also works for banned players. The mod uses this one |
+| `POST /v1/privacy/delete {name, nonce}` | The same delete after a Mojang join; also works for banned players and does not lift the ban. The mod uses this one |
 | `PUT /v1/privacy/leaderboard {optIn}` | Session. Off by default |
 
 **Quest progress** (per profile; quests come from the signed `datasets/quests/v1` of SkyblockUltimate-Data)

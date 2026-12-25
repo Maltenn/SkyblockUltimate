@@ -27,6 +27,9 @@ export async function limit(limiter, key) {
   }
 }
 
+/** Rare calls of one account. Areas count apart: a busy party leader can still delete their account. */
+export const limitRare = (env, area, uuid) => limit(env.ACCOUNT_RARE, `${area} ${uuid}`);
+
 /**
  * Who is calling, for callers without a session: the IP address Cloudflare saw (a client cannot set this header
  * itself). An IPv6 connection owns a whole /64 network, so the network is the caller. Null outside Cloudflare.
