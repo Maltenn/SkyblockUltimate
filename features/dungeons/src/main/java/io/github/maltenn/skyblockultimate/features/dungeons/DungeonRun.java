@@ -31,11 +31,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.function.Supplier;
 
 /**
  * Live dungeon score (roadmap area 10, feature 1): floor, time, score estimate and rank, secrets
  * still needed, crypts, deaths, puzzles, and how long full speed points last. Reads the sidebar and
- * the tab list every half second. Alerts once when the run reaches S (270) and S+ (300). Its card is
+ * the tab list every half second. The score counts the Blood room and the boss ahead. Alerts once when the run reaches S (270) and S+ (300). Its card is
  * the one dungeon card: the other dungeon features join it with what matters now ({@link DungeonCard}).
  *
  * <p>Publishes {@code dungeon.floor}, {@code dungeon.seconds}, {@code dungeon.score},
@@ -65,13 +66,34 @@ public final class DungeonRun implements Feature {
         private boolean sPlusAlerted;
         private boolean bloodDone;
         private String stage;
+        private Finished blood;
+        private Finished boss;
+
+        /** Rooms the score counts ahead: the Blood room and, except on the Entrance, the boss. */
+        int pendingRooms(String floor, int rooms, long now) {
+            if (boss != null && boss.counted(rooms, now)) return 0;
+            int left = blood == null || !blood.counted(rooms, now) ? 1 : 0;
+            return floor.equals("E") ? left : left + 1;
+        }
     }
+
+    /** A room was just done or entered. The tab list counts it a few seconds later (Skyblocker waits 5.5 s). */
+    private record Finished(int rooms, long at) {
+        boolean counted(int now, long millis) {
+            return now > rooms || millis - at >= 6_000;
+        }
+    }
+
+    /** Paul's perk adds 10 points (Skyblocker DungeonScore.java, Odin DungeonUtils.kt). */
+    private static final ValueKey<Boolean> EZPZ = ValueKey.of("mayor.perk.ezpz.active", Boolean.class);
 
     private static final KeptRun<Progress> RUN = new KeptRun<>();
     private Progress progress = new Progress();
     private Values values;
     private InstantSource time;
     private Runnable showStage = () -> { };
+    private final TabScore tabScore = new TabScore();
+    private Supplier<TabList> tab;
 
     @Override
     public void activate(FeatureContext context) {
@@ -82,6 +104,7 @@ public final class DungeonRun implements Feature {
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
         SkyblockState state = context.service(SkyblockState.class);
+        tab = state::tabList;
         ValuePublisher<String> floorValue = context.own(values.publish(FLOOR));
         ValuePublisher<Long> seconds = context.own(values.publish(SECONDS));
         ValuePublisher<Long> score = context.own(values.publish(SCORE));
@@ -97,6 +120,7 @@ public final class DungeonRun implements Feature {
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), DungeonCallouts.BLOOD_DONE, m -> {
             progress.bloodDone = true;
+            progress.blood = finished();
             showStage.run();
         }));
         context.own(chat.on(context.featureId(), SplitCues.ENTRY, m -> stage("boss")));
@@ -109,7 +133,6 @@ public final class DungeonRun implements Feature {
         };
         context.on(SidebarChanged.class, change -> updateClock(DungeonText.lines(change.sidebar())));
         updateClock(DungeonText.lines(state.sidebar()));
-        var tabScore = new TabScore();
         Runnable read = () -> {
             List<String> side = DungeonText.lines(state.sidebar());
             String floor = clock.floor();
@@ -117,7 +140,8 @@ public final class DungeonRun implements Feature {
                 return;
             }
             long now = clock.seconds();
-            int specialBonus = values.get(DungeonSpecial.BONUS_POINTS).orElse(0L).intValue();
+            int specialBonus = values.get(DungeonSpecial.BONUS_POINTS).orElse(0L).intValue()
+                    + (values.get(EZPZ).orElse(false) ? 10 : 0);
             tabScore.read(state.tabList());
             var cleared = DungeonText.percent(side, DungeonText.CLEARED);
             floorValue.set(floor);
@@ -133,7 +157,7 @@ public final class DungeonRun implements Feature {
             }
             var p = tabScore.puzzles;
             var r = new DungeonScore.Run(floor, now, cleared.orElse(0), tabScore.rooms,
-                    tabScore.percent.orElse(0), tabScore.secrets, tabScore.crypts, tabScore.deaths,
+                    progress.pendingRooms(floor, tabScore.rooms, time.millis()), tabScore.percent.orElse(0), tabScore.secrets, tabScore.crypts, tabScore.deaths,
                     p.failed(), p.open(), specialBonus);
             int total = DungeonScore.of(r).total();
             score.set((long) total);
@@ -210,7 +234,13 @@ public final class DungeonRun implements Feature {
 
     private void stage(String name) {
         progress.stage = name;
+        if (progress.boss == null) progress.boss = finished();
         showStage.run();
+    }
+
+    private Finished finished() {
+        tabScore.read(tab.get());
+        return new Finished(tabScore.rooms, time.millis());
     }
 
     /** Keep only tab-derived inputs. Time, clearance and special bonuses can change independently. */
@@ -293,7 +323,7 @@ public final class DungeonRun implements Feature {
         values.get(SCORE).ifPresent(n -> core.add(Ui.row("Score", n + values.get(RANK).map(r -> " " + r).orElse(""),
                 n >= 300 ? Tone.SUCCESS : Tone.NEUTRAL)));
         if (!boss) {
-            values.get(SECRETS_NEEDED).ifPresent(n -> core.add(n == 0 ? Ui.row("Secrets", "all", Tone.SUCCESS)
+            values.get(SECRETS_NEEDED).ifPresent(n -> core.add(n == 0 ? Ui.row("Secrets", "enough", Tone.SUCCESS)
                     : Ui.row("Secrets", n + " more")));
         }
         Element facts = DungeonCard.facts(values, boss);
