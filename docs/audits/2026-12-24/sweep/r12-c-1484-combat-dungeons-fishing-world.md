@@ -11,7 +11,7 @@ Read from the code, not played.
 | `Sacrifice` | "Show profit" was dimmed with the card off, but the estimate beside the altar uses it. | Not dimmed. `StillCountsTest` |
 | `LavaView` | The reverse: the own color does nothing without seeing through lava, and only the tint beside it said so. | Both say so. `LavaViewTest` |
 
-Every test was seen failing before its fix.
+Every test was seen failing before its fix, except the one case of a Fishing card that was off.
 
 ## Settings that went away here
 
@@ -25,7 +25,8 @@ Compared by script, old ids against new. Three are gone: `dungeons.breaker.slot`
 - **Colors:** all former readers against `ColorCode`. Codes with 6 or 8 digits read as before, with the same alpha for six digits (slayer rewards and
   Rift Guide keep theirs). Some that fell back to the default (`#`, names, 8 digits for doors) now count. An empty old value gives the default.
 - The new defaults in place of an empty text are the colors that were drawn before.
-- All 271 settings in these four areas that name another one were compared with where they are read.
+- The 271 settings in these four areas that name another one: every line that reads one was listed by script and looked at; the code around it
+  was opened only where the line left a doubt.
 
 ## Open
 
