@@ -2106,6 +2106,16 @@ mining.call	Who is worth a call now
 mining.call_forge	~Fred can be called for the Forge
 mining.call_hand_in	~Queen Mismyla can take the commission
 mining.call_why	Why that call is worth it
+mining.chest_loot_chests	Chests with loot this session
+mining.chest_loot_chests_per_hour	Chests per hour
+mining.chest_loot_chests_total	Chests in total
+mining.chest_loot_coins	Loot this session in coins
+mining.chest_loot_parts	Robot parts you have
+mining.chest_loot_parts_missing	Robot parts missing
+mining.chest_loot_per_chest	Coins per chest
+mining.chest_loot_per_hour	Loot per hour in coins
+mining.chest_loot_recent	~A chest was opened just now
+mining.chest_loot_total	Loot in total in coins
 mining.chests_ending	Seconds until the next chest is gone
 mining.chests_expired_session	Chests missed this session
 mining.chests_found_session	Chests found this session
@@ -2242,6 +2252,8 @@ mining.hollows_map_search_explored	Explored part of this zone in %
 mining.hollows_next	Next zone
 mining.hollows_next_distance	Distance to the next zone in blocks
 mining.hollows_next_side	Direction of the next zone
+mining.hollows_pass_low	Your Crystal Hollows pass ends soon
+mining.hollows_pass_minutes	Minutes left on your Crystal Hollows pass
 mining.hollows_wanted	Zones your commissions need
 mining.hollows_zone	Zone you are in
 mining.hotm_ability	Ability you chose
@@ -3816,6 +3828,8 @@ zealots.since_eye	Zealots since the last eye
 !mining.hollows_locations_learned	A Crystal Hollows place is found
 !mining.hollows_locations_received	A player shares a Crystal Hollows place
 !mining.hollows_map_search_changed	Another part of the Hollows is advised
+!mining.hollows_pass_bought	You buy a Crystal Hollows pass
+!mining.hollows_pass_low	Your Crystal Hollows pass ends soon
 !mining.hollows_zone_entered	You enter another Crystal Hollows zone
 !mining.hotm_ability_changed	You choose another pickaxe ability
 !mining.hotm_reset	You reset the Heart of the Mountain

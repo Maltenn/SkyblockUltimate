@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -101,6 +102,7 @@ final class SlotMarksGameTest {
             superpairs();
             tiaRelays();
             fossils();
+            scrapButton();
             chestReveal();
             equipment();
             garden();
@@ -327,6 +329,81 @@ final class SlotMarksGameTest {
         });
         check.accept("fossil board " + name + " has its marks and card at GUI scale " + gui + " " + seen, seen.isEmpty());
         close();
+    }
+
+    /** The button before a dig: on the screen, off the menu, one command for one click, and gone during a dig. */
+    private void scrapButton() {
+        var settings = mod.kernel().settings();
+        var reader = Setting.toggle("items.sack_contents.enabled", true);
+        var sent = new java.util.ArrayList<String>();
+        var sink = context.computeOnClient(c -> {
+            var before = mod.commandKeys().sender.sink;
+            mod.commandKeys().sender.sink = sent::add;
+            // The test supplies the sacks.
+            settings.override(reader, false);
+            mod.kernel().features().refresh();
+            return before;
+        });
+        island("mining_3", "Dwarven Mines");
+        world.getServer().runCommand("gamemode survival @a");
+        world.getServer().runCommand("clear @a");
+        var stock = context.computeOnClient(c -> mod.session().values().publish(SackStock.STOCK));
+        try {
+            context.runOnClient(c -> stock.set(new SackStock(List.of(
+                    new SackStock.Entry("Suspicious Scrap", java.util.Optional.of("SUSPICIOUS_SCRAP"), 1_234, true, 1)))));
+            carry(0, SbuClientGameTest.skyblockItem(Items.IRON_NUGGET, "SUSPICIOUS_SCRAP", "§9Suspicious Scrap", "§9§lRARE"));
+            var chest = new SimpleContainer(54);
+            chest.setItem(31, plain(Items.EMERALD, "§aStart Excavator"));
+            for (int gui : List.of(2, 3, 4)) {
+                context.runOnClient(c -> {
+                    c.options.guiScale().set(gui);
+                    c.resizeGui();
+                });
+                context.waitTicks(20);
+                openMenu(chest, "Fossil Excavator");
+                context.waitTicks(25);
+                String at = " at GUI scale " + gui;
+                Rect button = context.computeOnClient(c -> mod.menuButtons.bounds("scrap_fetch").orElse(null));
+                check.accept("the scrap button stands beside the excavator" + at, button != null && context.computeOnClient(c -> {
+                    var frame = io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.frame(c.gui.screen());
+                    return button.x() >= 0 && button.y() >= 0 && button.right() <= c.getWindow().getGuiScaledWidth()
+                            && button.bottom() <= c.getWindow().getGuiScaledHeight()
+                            && (frame == null || !frame.intersects(button));
+                }));
+                if (button != null) {
+                    sent.clear();
+                    context.getInput().setCursorPos(button.centerX() * gui, button.centerY() * gui);
+                    context.waitTicks(3);
+                    context.takeScreenshot("sbu-scrap-button-" + gui);
+                    context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                    context.waitTicks(4);
+                    check.accept("one click takes scrap once " + sent + at, sent.equals(List.of("gfs SUSPICIOUS_SCRAP 63")));
+                    context.waitTicks(4);
+                    check.accept("and the button waits for it" + at, context.computeOnClient(c ->
+                            mod.menuButtons.bounds("scrap_fetch").isEmpty()));
+                }
+                close();
+                // The button is back five seconds after a click that brought nothing.
+                context.waitTicks(110);
+            }
+            var dig = new SimpleContainer(54);
+            dig.setItem(31, plain(Items.STAINED_GLASS_PANE.brown(), "§6Dirt"));
+            openMenu(dig, "Fossil Excavator");
+            check.accept("no scrap button during a dig", context.computeOnClient(c ->
+                    mod.menuButtons.bounds("scrap_fetch").isEmpty()));
+            close();
+        } finally {
+            context.runOnClient(c -> {
+                stock.close();
+                mod.commandKeys().sender.sink = sink;
+                settings.clearOverride(reader);
+                c.options.guiScale().set(3);
+                c.resizeGui();
+            });
+            world.getServer().runCommand("clear @a");
+            world.getServer().runCommand("gamemode creative @a");
+            island("hub", "Hub");
+        }
     }
 
     private void chestReveal() {

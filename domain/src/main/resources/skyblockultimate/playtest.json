@@ -5747,6 +5747,78 @@
           "optional": true
         },
         {
+          "id": "chest-loot",
+          "title": "Chest loot",
+          "where": "Crystal Hollows",
+          "todo": [
+            "Record with /sbu record",
+            "Add the Chest loot card in /sbu hud",
+            "Open five treasure chests, then one structure chest",
+            "Hold the details key"
+          ],
+          "judge": [
+            "Chests counts each treasure chest once",
+            "Item counts match the chat",
+            "Structure chest is not counted",
+            "Robot parts match your bag and sacks"
+          ],
+          "features": [
+            "mine-treasure"
+          ],
+          "enable": [
+            "mining.chest_loot"
+          ],
+          "optional": true
+        },
+        {
+          "id": "hollows-pass",
+          "title": "Crystal Hollows pass",
+          "where": "Dwarven Mines, a profile without the free pass",
+          "todo": [
+            "Record with /sbu record",
+            "Try to enter the Crystal Hollows without a pass",
+            "Follow the marker to Gwendolyn and buy one",
+            "Open Fast Travel and hover the Crystal Hollows",
+            "Hold the details key"
+          ],
+          "judge": [
+            "Marker stands on Gwendolyn",
+            "Marker goes after buying",
+            "Hollows pass row starts at 6h",
+            "With the free pass nothing ever shows",
+            "Capture Hypixel's own warning before the end"
+          ],
+          "features": [
+            "mine-pass-renew"
+          ],
+          "enable": [
+            "mining.hollows_pass"
+          ],
+          "optional": true
+        },
+        {
+          "id": "scrap-fetch",
+          "title": "Scrap from sacks",
+          "where": "Fossil Research Center, Dwarven Mines",
+          "todo": [
+            "Keep scrap in the sacks only",
+            "Open the Fossil Excavator, click the button",
+            "Start a dig and look for the button"
+          ],
+          "judge": [
+            "Scrap arrives, the menu stays open",
+            "Button goes once scrap is carried",
+            "No button during a dig"
+          ],
+          "features": [
+            "mine-fossil"
+          ],
+          "enable": [
+            "mining.scrap_fetch"
+          ],
+          "optional": true
+        },
+        {
           "id": "fossil-profit",
           "title": "Fossil excavation profit",
           "where": "Fossil Research Center, Dwarven Mines",

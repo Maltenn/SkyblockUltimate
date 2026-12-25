@@ -100,3 +100,9 @@ mute metal detector > mining.quiet
 organ donor pings > mining.quiet
 ironman gemstone profit > mining.gem_profit
 ironman corpse profit > mining.corpse_profit
+powder chest loot tracker > mining.chest_loot
+robot parts from chests > mining.chest_loot
+crystal hollows pass time left > mining.hollows_pass
+gwendolyn > mining.hollows_pass
+get scrap from sacks > mining.scrap_fetch
+suspicious scrap gfs > mining.scrap_fetch

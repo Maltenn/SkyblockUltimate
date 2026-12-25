@@ -254,6 +254,7 @@ public final class CardIcons {
             Map.entry("mining.tunnels_map", new Icon("minecraft:filled_map", 0x8FE6FF)),
             Map.entry("mining.area_walls", new Icon("minecraft:oak_fence", 0xC98D4E)),
             Map.entry("mining.breakpoints", new Icon("minecraft:diamond_pickaxe", 0x8FE6FF)),
+            Map.entry("mining.chest_loot", new Icon("minecraft:chest", 0xFFD166)),
             Map.entry("mining.corpse_profit", new Icon("minecraft:iron_helmet", 0x6FD8FF)),
             Map.entry("mining.flowstate", new Icon("minecraft:prismarine_crystals", 0x8FE6FF)),
             Map.entry("mining.forge", new Icon("minecraft:anvil", 0xFF9F43)),

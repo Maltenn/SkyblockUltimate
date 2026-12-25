@@ -393,6 +393,17 @@ class OneLineTest {
         assertEquals(List.of(route), drawn(guides));
     }
 
+    /** Beside the mines' warp: no mapped way leads from the Glacite Tunnels to Gwendolyn. */
+    @Test
+    void theWayToGwendolyn() {
+        warp("mining_3", new Vec3(-48.5, 200, -121.5));
+        var pass = guide("mining.hollows_pass", "HollowsPass", Rank.SEARCH, 0x9BE28F,
+                () -> chat("You do not have an active Crystal Hollows pass!"));
+        var guides = List.of(byHand(), souls(), pass);
+        pairs(guides);
+        breaksAndWarps(pass, guides.get(1));
+    }
+
     private Guide commission() {
         return new Guide("mining.commission_route", "CommissionRoute", Rank.TASK, 0x7FB2FF,
                 () -> tab("Info", "Area: Dwarven Mines", "Commissions:",
