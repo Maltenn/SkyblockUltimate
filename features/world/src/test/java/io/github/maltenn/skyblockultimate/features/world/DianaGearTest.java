@@ -433,7 +433,7 @@ class DianaGearTest {
         var sources = DianaSources.load(tracker);
         assertFalse(sources.known("Magic Find") || sources.known("Tracking"));
         assertEquals(17, DianaSources.ALL.size());
-        for (String table : List.of("diana_gear", "diana_sources"))
+        for (String table : List.of("diana_gear", "diana_rates", "diana_sources"))
             assertNotNull(DianaSources.class.getResource("/data/world/" + table + ".LICENSE.txt"), table);
         for (var source : DianaSources.ALL) if (source.perk()) assertTrue(DianaGearTable.DATA.containsKey(source.id()));
     }
@@ -463,7 +463,7 @@ class DianaGearTest {
                         i.slot(), i.itemId(), null, 1, io.github.maltenn.skyblockultimate.domain.fact.GameText.of(i.name()),
                         i.lore().stream().map(io.github.maltenn.skyblockultimate.domain.fact.GameText::of).toList())).toList()));
         String favor = hoverCard("Tasks", "✔ Diana's Favor (3/3)");
-        assertTrue(favor.contains("Diana's Favor 3") && favor.contains("mf"), favor);
+        assertTrue(favor.contains("Diana's Favor 3") && favor.contains("mf") && !favor.contains("SBO"), favor);
         assertEquals("", hoverCard("Tasks", "✖ Elusive Hunter (0/2)").strip());
         String skill = hoverCard("Magic Find/Combat Skill");
         assertTrue(skill.contains("Flat Bonuses") && skill.contains("+19 · menu"), skill);

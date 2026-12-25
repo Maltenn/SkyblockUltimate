@@ -34,8 +34,7 @@ record DianaGearCard(String name, String detail) {
     static Element perk(String name, String id, int level) {
         var fact = DianaGearTable.DATA.get(id).getFirst();
         double amount = fact.amount() * level / Character.digit(fact.per().charAt(0), 10);
-        return Ui.card("Diana gear", Ui.row(name + " " + level, "~+" + number(amount) + " " + fact.stat()),
-                Ui.hint(fact.source()));
+        return Ui.card("Diana gear", Ui.row(name + " " + level, "~+" + number(amount) + " " + fact.stat()));
     }
 
     static Element hover(Piece p, String slot, DianaGearPlan plan, String state, Long power,
@@ -51,14 +50,14 @@ record DianaGearCard(String name, String detail) {
         if (p.chain() > 0) rows.add(Ui.row("Chain", p.chain() + " burrows · item"));
         if (p.mythos()) {
             if (p.level() > 0) rows.add(Ui.row("Unearthed", p.level() + "/8 · item"));
-            rows.add(Ui.hint("2x armor stats in the Hub · live lore · set gain unknown"));
+            rows.add(Ui.hint("2x armor stats in the Hub · set gain unknown"));
         }
         for (var f : DianaGearTable.DATA.getOrDefault(p.id(), List.of())) {
             if (f.stat().equals("mf") && (p.mf() != null || menuM != null || crown != null)
                     || f.stat().equals("tracking") && (p.tracking() != null || menuT != null)
                     || f.stat().equals("chain") && p.chain() != -1) continue;
             if (f.amount() == null) {
-                rows.add(Ui.hint(f.source()));
+                rows.add(Ui.row(f.stat(), "unknown"));
                 continue;
             }
             int multiplier = switch (f.per()) {
@@ -68,22 +67,20 @@ record DianaGearCard(String name, String detail) {
             };
             String per = f.per().isEmpty() || multiplier > 0 ? "" : " / " + f.per();
             rows.add(Ui.row(f.stat(), "~" + number(f.amount() * Math.max(1, multiplier)) + per));
-            rows.add(Ui.hint(f.source()));
         }
-        if (p.chain() < -1) rows.add(Ui.hint("~" + -p.chain() + " burrows · Erudite · Fandom"));
+        if (p.chain() < -1) rows.add(Ui.hint("~" + -p.chain() + " burrows · Erudite"));
         if (!p.held().isEmpty()) rows.add(Ui.hint(p.held()));
-        if (p.held().equals("FOUR_EYED_FISH")) rows.add(Ui.hint("~+5 MF · +2,000 coins per burrow · live lore"));
+        if (p.held().equals("FOUR_EYED_FISH")) rows.add(Ui.hint("~+5 MF · +2,000 coins per burrow"));
         if (p.blade() && p.looting() >= 6) {
             var book = DianaGearTable.DATA.get("ENCHANTMENT_LOOTING_" + p.looting());
-            if (book != null) rows.add(Ui.row("Looting " + p.looting(), "~+" + number(book.getFirst().amount())
-                    + " MF · " + book.getFirst().source()));
+            if (book != null) rows.add(Ui.row("Looting " + p.looting(), "~+" + number(book.getFirst().amount()) + " MF"));
         }
         if (p.id().equals("GRIFFIN;4")) rows.add(Ui.hint("King of Kings · Legendary amount unknown"));
         if (power != null && power > 0) rows.add(Ui.row("Magical Power", power.toString()));
         for (var row : plan.rows()) if (row.slot().equals(slot) || row.id().equals(p.id())) {
             var card = of(row);
             rows.add(Ui.row(card.name(), card.detail()));
-            rows.add(Ui.hint(row.source()));
+            if (!row.note().isEmpty()) rows.add(Ui.hint(row.note()));
             if (Double.isFinite(row.value())) rows.add(Ui.hint(DianaCrownCard.compact(Math.round(row.value())) + " coins per +1%"));
         }
         rows.addAll(more);

@@ -6663,7 +6663,7 @@ King Minos minimums still need a Mythic follow-up.
 Stats & Equipment and Magic Find or Tracking ➜ Flat Bonuses. Turn the pages
 of the Attribute Menu and hold the blade once. During the ritual, the first
 three menu types show upgrades and the next missing reading. Hover a piece
-for its contribution, source and next step. The local profile book remembers
+for its contribution and next step. The local profile book remembers
 when it saw worn, carried and stored pieces. A stored piece counts as owned.
 Revisit menus after changes. Old storage sightings can suppress advice after a sale.
 The age and “stale” cover worn pieces, Griffin, blade and attributes, not chests. Gear seen in the Rift is ignored.
