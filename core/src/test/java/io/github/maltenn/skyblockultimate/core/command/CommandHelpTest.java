@@ -132,6 +132,7 @@ class CommandHelpTest {
         assertEquals("Bob off", CommandHelp.translate("tag", "remove Bob"));
         assertEquals("Bob nice tank", CommandHelp.translate("tag", "add Bob nice tank"));
         assertEquals("* off", CommandHelp.translate("tag", "clear"));
+        assertEquals("* off confirm", CommandHelp.translate("tag", "clear confirm"));
         assertEquals("delete My Farm", CommandHelp.translate("profit", "Remove My Farm"));
         assertEquals("", CommandHelp.translate("hollows", "list"));
         assertEquals("tank", CommandHelp.translate("nothing", "tank"));

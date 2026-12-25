@@ -25,7 +25,10 @@ class PlayerTagCommandTest {
         var removed = run(saved, "name off");
         assertEquals("Removed the tag of Name", removed.message());
         assertEquals("Name has no tag. Add one: /sbu tag Name carry", run(removed.saved(), "Name").message());
-        assertEquals("", run(saved, "* off").saved());
+        assertNull(run(saved, "* off").saved(), "asks first");
+        assertTrue(run(saved, "* off").message().endsWith("To do it: /sbu tag clear confirm"));
+        assertEquals("No player tags to remove", run("", "* off").message());
+        assertEquals("", run(saved, "* off confirm").saved());
     }
 
     @Test

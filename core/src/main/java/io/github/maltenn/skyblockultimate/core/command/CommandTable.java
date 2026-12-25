@@ -368,7 +368,8 @@ public final class CommandTable {
                     .same(Map.of("add", "%s", "remove", "%s off", "clear", "* off"))
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
                     .form("add <player> <note>", "Write one", "add Notch good tank")
-                    .form("remove <player>", "Take it away", "remove Notch").form("clear", "Remove all"),
+                    .form("remove <player>", "Take it away", "remove Notch")
+                    .form("clear", "Remove all, after asking").form("clear confirm", "Really remove all"),
             cmd("replace", Group.LISTS, "Show other words in game text").also("replacement", "text")
                     .needs("everyday.text_replace", SKYBLOCK)
                     .form("edit", "Open the editor").form("list", "List your rules")
