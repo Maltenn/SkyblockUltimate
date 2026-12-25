@@ -137,6 +137,17 @@ class SlayerMinibossesTest {
         assertTrue(values.get(SlayerMinibosses.OWN).isEmpty());
     }
 
+    /** Recording 2026-12-17, Revenant Horror V in the Hub: the line has no "SLAYER" and says "An". */
+    @Test
+    void theLiveSpawnLineIsTheOwnMiniboss() {
+        quest("Revenant Horror V");
+        harness.accept(new Facts.Chat(GameText.of("MINIBOSS! An Atoned Champion spawned!"), false));
+        assertEquals(List.of("title Atoned Champion"), harness.alerts().stream().filter(a -> !a.startsWith("sound")).toList());
+        assertEquals(true, spawns.getFirst().get("own"));
+        harness.accept(new Facts.Chat(GameText.of("SLAYER BOSS! The Atoned Horror spawned!"), false));
+        assertEquals(1, spawns.size(), "the boss is no miniboss");
+    }
+
     @Test
     void lateChatClaimsOnlyNearestRecentBodyAndTimesDeathFromFirstRead() {
         quest(QUEST);

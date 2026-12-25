@@ -288,7 +288,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.combat.magma_health` | observed | SkyHanni ScoreboardPattern.kt · Boss Health header |
 | `sidebar.combat.magma_last` | observed | SkyHanni ScoreboardPattern.kt · remaining health out of 10M |
 | `sidebar.footer_alpha` | observed | SkyHanni ScoreboardPattern.kt footer and Feesh WorldUtils.kt readIsOnAlpha · `alpha.hypixel.net` |
-| `sidebar.combat.slayer_progress` | observed | `(1,777/10k) Combat` (live, 2026-12-14-guide-1.jsonl), `(1,200/2,400) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) · SkyHanni SlayerApi.kt, SlayerBossSpawnSoon.kt · fixed 2026-12-21: unit `Combat(?: XP)?` (#507) |
+| `sidebar.combat.slayer_progress` | observed | `(1,777/10k) Combat` (live, 2026-12-14-guide-1.jsonl), `(1,200/2,400) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) · SkyHanni SlayerApi.kt, SlayerBossSpawnSoon.kt · fixed 2026-12-21: unit `Combat(?: XP)?` (#507); 2026-12-25: the cut form `(660/6.6k) Combat X` (live recording 2026-12-17) |
 | `sidebar.combat.kuudra_tier` | observed | `Kuudra's Hollow (T5)` (T1 to T5 in parentheses anywhere in the area line) · SkyHanni KuudraApi.kt · matched · Retained and tested |
 | `mob.combat.hellion_shield` | observed | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) · Skyblocker AttunementColors.java, SkyHanni DamageIndicatorManager.kt · matched · Retained and tested |
 | `mob.combat.hellion_immune` | observed | `IMMUNE` · Skyblocker AttunementColors.java · matched · Retained and tested |
@@ -3034,7 +3034,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `menu.combat.slayer_tier_reward` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `menu.combat.slayer_line_level` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `menu.combat.slayer_tier_locked` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
-| `chat.combat.slayer_miniboss_spawned` | Skyblocker SlayerMinibossSpawnFilter.java, Skysoft SlayerQuestState.kt | OBSERVED | fixed 2026-12-21 | Also `SLAYER MINIBOSS! The X spawned!`; anchor `SLAYER MINI` |
+| `chat.combat.slayer_miniboss_spawned` | live recording 2026-12-17, Skyblocker SlayerMinibossSpawnFilter.java, Skysoft SlayerQuestState.kt | VERIFIED | fixed 2026-12-25 | Live it reads `MINIBOSS! An Atoned Champion spawned!`, without `SLAYER`; the older forms still match; anchor `MINI` |
 | `chat.combat.slayer_drop` | Skyblocker RareDropSpecialEffects.java and SkyBlockIcons.java, SkyHanni RareDropMessages.kt | OBSERVED | fixed | Keep book names and comma counts. Accept optional %, ✯ or U+E01A |
 | `chat.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Scale fractional k/M values |
 | `menu.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | matched | Retained and tested |

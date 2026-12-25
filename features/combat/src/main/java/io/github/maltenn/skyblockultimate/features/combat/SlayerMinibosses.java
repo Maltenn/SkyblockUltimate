@@ -53,12 +53,15 @@ public final class SlayerMinibosses implements Feature {
     static final int MAX = 8;
     private static final long WINDOW_MS = 3000;
     /**
-     * Two live forms: Skyblocker's "SLAYER MINI-BOSS ... has spawned!" and Skysoft's
+     * Live (recording 2026-12-17): "MINIBOSS! An Atoned Champion spawned!", without "SLAYER". Older forms that
+     * reference mods read: Skyblocker's "SLAYER MINI-BOSS ... has spawned!" and Skysoft's
      * "SLAYER MINIBOSS! The ... spawned!".
-     * Source: Skyblocker SlayerMinibossSpawnFilter.java, Skysoft SlayerQuestState.kt; OBSERVED
+     * Source: recording 2026-12-17 (not committed), Skyblocker SlayerMinibossSpawnFilter.java, Skysoft
+     * SlayerQuestState.kt; VERIFIED
      */
-    static final TextPattern SPAWN = TextPattern.anchored("chat.combat.slayer_miniboss_spawned", "SLAYER MINI",
-            "^\\s*SLAYER MINI-?BOSS!? (?:The )?(?<name>[^:]+?) (?:has )?spawned!\\s*$",
+    static final TextPattern SPAWN = TextPattern.anchored("chat.combat.slayer_miniboss_spawned", "MINI",
+            "^\\s*(?:SLAYER )?MINI-?BOSS!? (?:The |An? )?(?<name>[^:]+?) (?:has )?spawned!\\s*$",
+            "MINIBOSS! An Atoned Champion spawned!", "MINIBOSS! A Revenant Sycophant spawned!",
             "SLAYER MINI-BOSS Voidcrazed Maniac has spawned!", "SLAYER MINI-BOSS Revenant Sycophant has spawned!",
             "SLAYER MINIBOSS! The Revenant Sycophant spawned!", "SLAYER MINIBOSS! The Kindleheart Demon spawned!");
 

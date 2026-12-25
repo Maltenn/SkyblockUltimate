@@ -21,6 +21,12 @@ class SlayerTrackerTest {
         assertEquals(new SlayerTracker.Progress(1_777, 10_000, false), quest.amount().orElseThrow());
     }
 
+    /** Recording 2026-12-17, Voidgloom Seraph II: the sidebar cut the line in the middle of "XP". */
+    @Test
+    void combatLineCutInsideXpGivesProgress() {
+        assertEquals(new SlayerTracker.Progress(660, 6_600, false), quest(" (660/6.6k) Combat X").amount().orElseThrow());
+    }
+
     @Test
     void killsAndFullXpLinesStillParse() {
         assertEquals(new SlayerTracker.Progress(722, 1_048, true), quest("722/1,048 Kills").amount().orElseThrow());
