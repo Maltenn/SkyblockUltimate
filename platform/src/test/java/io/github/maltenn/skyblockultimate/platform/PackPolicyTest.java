@@ -60,6 +60,16 @@ class PackPolicyTest {
         }
     }
 
+    /** Each of these stops a click that costs the player items or coins. */
+    @Test
+    void noGuardIsTakenOff() {
+        for (String feature : List.of("items.order_guard.", "items.supercraft_loss.", "items.bulk_sell.", "items.ah_undercut.", "items.sack_guard.",
+                "items.quick_craft.", "foraging.huntrap_guard.")) {
+            assertTrue(ALL.stream().anyMatch(s -> s.id().value().startsWith(feature)), feature);
+            assertEquals(List.of(), ALL.stream().filter(PackPolicy::travels).map(s -> s.id().value()).filter(id -> id.startsWith(feature)).toList());
+        }
+    }
+
     @Test
     void mostSettingsTravel() {
         for (String id : List.of("garden.pests.enabled", "performance.preset")) assertTrue(travels(id), id);

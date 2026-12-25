@@ -537,4 +537,25 @@ class PacksTest {
         me.packs.undo();
         assertEquals(before, me.waypoints.all());
     }
+
+    /** An older version let a pack change this guard. Going back still turns it on again. */
+    @Test
+    void aBackupBringsBackWhatNoPackMayChangeNow() throws Exception {
+        full();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        try (var files = Files.list(me.backups)) {
+            Path file = files.findFirst().orElseThrow();
+            JsonObject before = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            before.getAsJsonObject("settings").addProperty(PackHome.GUARD.id().value(), true);
+            Files.writeString(file, before.toString());
+        }
+        var again = new PackHome(me.backups.getParent());
+        again.packs.compare(true);
+        assertEquals(true, again.settings.own(PackHome.GUARD));
+        again.packs.compare(false);
+        assertEquals(false, again.settings.own(PackHome.GUARD));
+        again.packs.undo();
+        assertEquals(true, again.settings.own(PackHome.GUARD));
+    }
 }

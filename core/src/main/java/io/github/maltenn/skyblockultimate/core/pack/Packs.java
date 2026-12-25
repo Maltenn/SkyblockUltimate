@@ -119,6 +119,13 @@ public final class Packs {
         return out;
     }
 
+    /** Every setting by id. The player's own backup comes back whole, also what no pack may carry any more. */
+    private Map<String, Setting<?>> every() {
+        var out = new HashMap<String, Setting<?>>();
+        for (var row : catalog.get().rows("")) if (row.setting() != null) out.putIfAbsent(row.setting().id().value(), row.setting());
+        return out;
+    }
+
     /** The player's setup: what differs from a fresh install, and nothing about the player. */
     public Made make() {
         var stays = new ArrayList<String>();
@@ -509,10 +516,10 @@ public final class Packs {
         JsonObject out = new JsonObject();
         if (before.has("settings")) {
             JsonObject values = new JsonObject();
-            var known = known();
+            var every = every();
             for (String id : before.getAsJsonObject("settings").keySet()) {
-                if (!known.containsKey(id)) continue;
-                Setting<?> setting = known.get(id).row().setting();
+                Setting<?> setting = every.get(id);
+                if (setting == null) continue;
                 Object own = settings.own(setting);
                 values.add(id, own.equals(setting.defaultValue()) ? JsonNull.INSTANCE : json(own));
             }
@@ -704,11 +711,10 @@ public final class Packs {
     /** Each part on its own: one that fails does not keep the others from coming back. Whether all did. */
     private boolean restore(JsonObject before) {
         boolean whole = part(before, "settings", old -> {
-            var known = known();
+            var every = every();
             old.getAsJsonObject().entrySet().forEach(e -> {
-                Known here = known.get(e.getKey());
-                if (here == null) return;
-                Setting<?> setting = here.row().setting();
+                Setting<?> setting = every.get(e.getKey());
+                if (setting == null) return;
                 if (e.getValue().isJsonNull()) settings.reset(setting);
                 else LookPreset.decode(setting, e.getValue()).ifPresent(value -> set(setting, value));
             });

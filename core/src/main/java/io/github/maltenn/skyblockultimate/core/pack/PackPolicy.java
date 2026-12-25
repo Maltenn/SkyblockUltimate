@@ -23,7 +23,7 @@ public final class PackPolicy {
             "everyday.streamer_mode.", "combat.player_tags.", "chat.history.", "everyday.profile.",
             // A friend's setup never takes the guard off this player's items.
             "items.protection.", "items.protect_use.", "items.slot_lock.", "items.dungeon_salvage.", "items.quick_craft.",
-            "items.sack_guard.", "foraging.huntrap_guard.",
+            "items.sack_guard.", "items.order_guard.", "items.supercraft_loss.", "items.bulk_sell.", "items.ah_undercut.", "foraging.huntrap_guard.",
             "garden.contest_cape.",
             "everyday.chat_confirm.",
             // Goes as its own part, with the look the player had kept.
