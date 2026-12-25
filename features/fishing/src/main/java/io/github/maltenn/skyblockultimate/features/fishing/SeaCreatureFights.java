@@ -334,6 +334,7 @@ public final class SeaCreatureFights implements Feature {
             double pct = fight.percent();
             String detail = (fight.own() ? "" : "Other · ") + compact(fight.health())
                     + (fight.maximum().isPresent() ? "/" + compact(fight.maximum()) : "") + " HP";
+            if (fight.immune() > 0) detail += " · immune " + fight.immune() + "s";
             if (fight.firstHit().isPresent()) detail += " · " + fight.seconds(now) + "s in";
             return new Row(fight.species().name(), detail, target ? Math.round(pct) : -1);
         }

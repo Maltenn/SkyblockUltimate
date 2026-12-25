@@ -32,6 +32,21 @@ class TooltipRegistryTest {
     }
 
     @Test
+    void menuWritersShareAnIconInLoreOrder() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new TooltipRegistry(thread, (owner, during, error) -> fail(error));
+        var icon = new MenuItem(5, "minecraft:paper", Optional.empty(), 1, "Event", List.of("Starts in: 44h", "Lasts 1h"));
+        var menu = new Menu("calendar", "Calendar and Events", Optional.empty(), 54, List.of(icon));
+        var end = new Tooltips.MenuLine(1, new TooltipLine("Lion", TooltipLine.GOLD));
+        var time = new Tooltips.MenuLine(0, new TooltipLine("Fri 9 PM", TooltipLine.GRAY));
+        var last = new Tooltips.MenuLine(1, new TooltipLine("Last", TooltipLine.GRAY));
+        registry.addMenu(Id.of("test.pet"), (m, i) -> List.of(end));
+        registry.addMenu(Id.of("test.time"), (m, i) -> List.of(time, last));
+        assertEquals(List.of(time, end, last), registry.menuLines(menu, icon));
+    }
+
+    @Test
     void menuWriterSwitchedOffByItsOwnErrorLeavesTheOthers() {
         var thread = new ClientThread();
         thread.bindToCurrentThread();

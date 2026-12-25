@@ -11,6 +11,11 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -40,6 +45,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -56,6 +62,9 @@ public final class TrophyFrogs implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 6);
     public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact");
 
+    public static final Setting<Boolean> LOTUS_TOOLTIP = Setting.toggle(PREFIX + "lotus_tooltip", true);
+
+    static final ValueKey<Long> HELD_LOTUS = ValueKey.of("trophy_frog.held_lotus", Long.class);
     static final ValueKey<Long> CELLS = ValueKey.of("trophy_frog.cells", Long.class);
     static final ValueKey<Long> FOUND = ValueKey.of("trophy_frog.found", Long.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("trophy_frog.total", Long.class);
@@ -69,6 +78,7 @@ public final class TrophyFrogs implements Feature {
     static final ValueKey<Boolean> HUD_ENABLED = ValueKey.of("trophy_frog.hud_enabled", Boolean.class);
 
     private ValuePublisher<Long> cells;
+    private ValuePublisher<Long> heldLotus;
     private ValuePublisher<Long> found;
     private ValuePublisher<Long> total;
     private ValuePublisher<Long> sessionNew;
@@ -85,6 +95,7 @@ public final class TrophyFrogs implements Feature {
     private FrogDedupe dedupe;
     private final Map<String, Long> pending = new HashMap<>();
     private Tracker tracker;
+    private Prices prices;
     private Settings settings;
     private Alerts alerts;
     private InstantSource clock;
@@ -101,6 +112,8 @@ public final class TrophyFrogs implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
+        prices = context.service(Prices.class);
+        heldLotus = context.own(values.publish(HELD_LOTUS));
         cells = context.own(values.publish(CELLS));
         found = context.own(values.publish(FOUND));
         total = context.own(values.publish(TOTAL));
@@ -133,6 +146,9 @@ public final class TrophyFrogs implements Feature {
         context.own(context.service(MenuPanels.class).add(owner, contents ->
                 settings.get(MENU_PANEL) && contents.menu().filter(menus::relevant).isPresent()
                         ? FrogMenus.panel(book) : Element.EMPTY));
+        settings.get(LOTUS_TOOLTIP);
+        context.own(context.service(Tooltips.class).addWithShift(owner, (item, shift) ->
+                settings.get(LOTUS_TOOLTIP) ? tooltip(item, shift) : List.of()));
         context.own(context.service(Hud.class).add(widget()));
         context.scheduler().every(20, this::freshness);
     }
@@ -204,7 +220,29 @@ public final class TrophyFrogs implements Feature {
         return suffix == null ? 1 : Math.max(1, Long.parseLong(suffix));
     }
 
+    /** Every caught tier is already in the collection, so a frog in the bag is only worth its Lotus. */
+    private List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
+        var variant = FrogCatalog.byItemId(item.id()).orElse(null);
+        if (variant == null) return List.of();
+        long lotus = (long) variant.frog().lotus(variant.tier()) * (shift ? item.count() : 1);
+        var price = prices.valuation() == Valuation.NPC ? prices.worthOf("LOTUS") : prices.bazaarSell("LOTUS");
+        var coins = price.isPresent() ? OptionalDouble.of(price.getAsDouble() * lotus) : OptionalDouble.empty();
+        return List.of(new TooltipLine("Ribery: " + lotus + " Lotus" + TrophyInventory.estimate(coins, 1),
+                TooltipLine.GRAY));
+    }
+
+    private void held(InventorySnapshot snapshot) {
+        long lotus = 0;
+        for (int slot = 0; slot < 36; slot++) {
+            var item = snapshot.slots().get(slot);
+            var variant = item == null ? null : FrogCatalog.byItemId(item.id()).orElse(null);
+            if (variant != null) lotus += (long) variant.frog().lotus(variant.tier()) * item.count();
+        }
+        heldLotus.set(lotus);
+    }
+
     private void inventory(InventorySnapshot snapshot) {
+        held(snapshot);
         if (!settings.get(ITEM_FALLBACK)) return;
         for (int slot = 0; slot < 36; slot++) {
             var item = snapshot.slots().get(slot);
@@ -313,7 +351,7 @@ public final class TrophyFrogs implements Feature {
                 .content(TrophyFrogs::content).activity(CELLS, LAST_NEW)
                 .preview(SkyblockValues.ISLAND, "galatea").preview(FishingTracker.ACTIVE, true)
                 .preview(HUD_ENABLED, true).preview(CELLS, 19L).preview(FOUND, 7L)
-                .preview(MISSING, "Common Frog · Leap Frog · Bullfrog").preview(SYNCED, true)
+                .preview(MISSING, "Common Frog · Leap Frog · Bullfrog").preview(SYNCED, true).preview(HELD_LOTUS, 96L)
                 .preview(LAST_NEW, "Cave Frog GOLD").build();
     }
 
@@ -332,6 +370,8 @@ public final class TrophyFrogs implements Feature {
             });
         }
         v.get(LAST_NEW).ifPresent(text -> rows.add(Ui.row("Last new", VolcanoCard.tierWords(text))));
+        long lotus = v.get(HELD_LOTUS).orElse(0L);
+        if (lotus > 0) rows.add(Ui.row("In your bag", lotus + " Lotus"));
         if (!v.get(SYNCED).orElse(false)) rows.add(Ui.hint("Open the frog collection to sync"));
         return Ui.card(Ui.header("Trophy Frogs", Ui.value(count + "/48 tiers")), rows);
     }

@@ -105,6 +105,19 @@ class RareHighlightTest {
     }
 
     @Test
+    void aFreshThunderSaysHowLongItTakesNoDamage() {
+        chat(SeaCreatureCatalog.byKey("thunder").orElseThrow().messages().getFirst());
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(2, Facts.SeenEntity.MOB, null, 2, 64, 0, .6, 2.9),
+                new Facts.SeenEntity(3, Facts.SeenEntity.NAME_TAG, "[Lv100] Thunder 20M/20M❤", 2, 67.4, 0, .5, 1.975))));
+        assertEquals("Thunder · Immune 5s · 20M HP · 6m 00s left", ((Shape.Label) shapes().getLast()).text());
+        assertEquals(Ui.card(Ui.row("Thunder", "Immune 5s")), RareHighlight.content(values));
+        now = now.plusSeconds(5);
+        game.ticks(20);
+        assertEquals("Thunder · 20M HP · 5m 55s left", ((Shape.Label) shapes().getLast()).text());
+    }
+
+    @Test
     void othersAlertOnceAndDrawingIsIndependent() {
         values.publish(SkyblockValues.BOBBER_TENTHS).set(1L);
         assertTrue(game.session().mobs().wanted());
