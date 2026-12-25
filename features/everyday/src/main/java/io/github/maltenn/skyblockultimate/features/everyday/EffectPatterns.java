@@ -72,6 +72,12 @@ final class EffectPatterns {
     private static final TextPattern HEADER = TextPattern.of("effects.footer_header", "Active Effects:?(?: \\(\\d+\\))?", "Active Effects:",
             "Active Effects",
             "Active Effects: (2)");
+    /** Source: SkyHanni JyrreTimer.kt event.winter.drank.jyrre; OBSERVED. The stat icon is a font glyph. */
+    static final TextPattern JYRRE = TextPattern.anchored("effects.jyrre_consumed", "Refined Bottle of Jyrre",
+            "You consumed an? Refined Bottle of Jyrre and gained \\+?(?<amount>\\d{1,4})[^\\w\\s]? Intelligence for " + TIME + "!",
+            "You consumed a Refined Bottle of Jyrre and gained +300 Intelligence for 60m!",
+            "You consumed a Refined Bottle of Jyrre and gained +300✎ Intelligence for 60m!",
+            "You consumed a Refined Bottle of Jyrre and gained +300\uE003 Intelligence for 60m!");
     private static final String WORDS = "\\d{1,4} (?:days?|hours?|minutes?|seconds?)";
     /**
      * The footer's own line for the God Potion, in words and not as "God Potion: 4d".
@@ -103,7 +109,7 @@ final class EffectPatterns {
             "SALT: Your (?<name>.+?) has expired!",
             "SALT: Your Lushlilac has expired!");
     static final List<TextPattern> ALL = List.of(GOD, GAINED, GUMMY, CLEARED, MIXIN, EXPIRED,
-            MOBY_DUCK_CONSUMED, MOBY_DUCK_EXPIRING, MOBY_DUCK_EXPIRED, SALT_EXPIRED,
+            JYRRE, MOBY_DUCK_CONSUMED, MOBY_DUCK_EXPIRING, MOBY_DUCK_EXPIRED, SALT_EXPIRED,
             REMAINING, ACTIVE, INFINITE, TAB, COUNT, HEADER, GOD_FOOTER, FOOTER_HINT);
     /** Source: SkyHanni EffectApi.kt; OBSERVED */
     private static final TextPattern UNIT = TextPattern.of("effects.unit", "(\\d+)([dhms])", "12h");
@@ -134,6 +140,8 @@ final class EffectPatterns {
 
     static String name(String raw) {
         String clean = TIER.compiled().matcher(EverydayText.clean(raw)).replaceFirst("");
+        // Chat, tab and menu may each name the bottle another way. It is one effect.
+        if (clean.contains("Jyrre")) return EffectBook.JYRRE;
         return clean.equals("God Potion") ? clean : POTION.compiled().matcher(clean).replaceFirst("");
     }
 

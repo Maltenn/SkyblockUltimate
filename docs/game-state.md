@@ -521,6 +521,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.city.fight` | observed | SkyHanni SlayerApi.kt · `Slay the boss!` |
 | `menu.calendar.day` | observed | SkyHanni CalendarApi.kt · `Day 3`. The stack count as day remains UNVERIFIED. |
 | `menu.calendar.timer` | observed | Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt and recorded menus · `Starts in: 44h`, `Ends in: 23h`, `All day: Traveling Zoo (40h)` |
+| `menu.calendar.zoo_day` | observed | SkyHanni CalendarApi.kt · `All day: Traveling Zoo (40h)`, or without a countdown |
 | `menu.calendar` | verified | testkit recordings/live · `Calendar and Events` |
 | `menu.stash` | observed | Skyblocker ChestValue.java · `View Stash` |
 | `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel` · Skyblocker FastTravelMenu.java |
@@ -1213,6 +1214,10 @@ Record a Jerry term to check the examples and the five-second duplicate window.
 | `chat.gift.reward_stack` | `2x Cryopowder Shard`, `Cryopowder Shard x2` | UNVERIFIED · no reference |
 | `chat.gift.north_stars` | `EXTRA! +1 North Star` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.northstars |
 | `chat.gift.unique` | `+1 Unique Gift given! To oBlazin!` | OBSERVED · SkyHanni UniqueGiftingOpportunitiesFeatures.kt event.winter.uniquegifts.gifted.colorless |
+| `mob.gift.sign` | `ꤥ` | OBSERVED · SkyHanni UniqueGiftingOpportunitiesFeatures.kt HAS_GIFTED_NAMETAG (green before your first gift, red after it) |
+| `chat.beach_ball.start` | `BOUNCE BONANZA! Keep the Bouncy Beach Ball in the air for as long as you can by bouncing it on your head!` | OBSERVED · SkyHanni BeachBallTracker.kt event.year-of-the-seal.beach-ball-tracker.start |
+| `chat.beach_ball.result` | `INSANE! You kept the Bouncy Beach Ball in the air for 187 bounces and earned 20 Fishy Treats!` | OBSERVED · SkyHanni BeachBallTracker.kt event.year-of-the-seal.beach-ball-tracker.result.normal |
+| `chat.beach_ball.giant_result` | `AW MAN! The Giant Bouncy Beach Ball was kept in the air for 0 bounces and 0 unique players have participated, rewarding you with 5 extra Fishy Treats!` | OBSERVED · SkyHanni BeachBallTracker.kt event.year-of-the-seal.beach-ball-tracker.result.giant |
 | `chat.gift.refunded` | `oBlazin disconnected, gift refunded!` | OBSERVED · SkyHanni GiftProfitTracker.kt spamPatterns (our example name) |
 | `chat.gift.wrong_player` | `This gift is for oBlazin, sorry!` | OBSERVED · SkyHanni GiftProfitTracker.kt spamPatterns (our example name) |
 | `menu.gift.generow` | `Generow` | OBSERVED · SkyHanni UniqueGiftCounter.kt event.winter.uniqugifts.counter.amount |
@@ -1437,6 +1442,7 @@ See the [source table](#everyday-pattern-sources) and [Active effects](everyday.
 | `effects.god_potion` | observed · `GULP! God Potion grants you powers for 28h 48m!` · SkyHanni EffectApi.kt |
 | `effects.gained` | observed · `You drank an Agility Potion for 3m!` or `BUFF! You have gained Agility IV!` with optional TAB hint · SkyHanni CompactSplashPotionMessage.kt |
 | `effects.cleared`, `effects.expired` | `You cleared all of your active effects!` or `Your Pest Repellent effect has expired!` |
+| `effects.jyrre_consumed` | observed · `You consumed a Refined Bottle of Jyrre and gained +300 Intelligence for 60m!`, with a stat icon after the number · SkyHanni JyrreTimer.kt |
 | `effects.moby_duck_consumed` | observed · `You consumed a Moby-Duck: Collector's Edition and gained +30☯ Fishing Wisdom for 60m!` · Feesh ConsumablesPublishers.kt |
 | `effects.moby_duck_expiring` | observed · `Moby-Duck expires in 60s` · Feesh ConsumablesTimer.kt |
 | `effects.moby_duck_expired` | observed · `Moby-Duck has expired!` · Feesh ConsumablesTimer.kt |
@@ -2783,6 +2789,13 @@ The counter first reads the custom-data attribute `collected_coins` (SkyHanni
 | `chat.fishing.loot_share` | observed | SBO DianaState.kt · `LOOT SHARE You received loot for assisting Finch!` accepts a header exclamation and optional rank before `player`. Named loot and optional final exclamation supported. Excludes foraging shards. |
 | `chat.fishing.lootshare_call` | unverified | no reference · `Party > [MVP+] Finch: Lootshare!` or `Party > Finch: LS`. Optional rank, short call at the start of the message, case-insensitive with space or hyphen variants. Check real party wording. |
 
+| `chat.fishing.party_catch_feesh` | observed | Feesh RareCatchAlert.kt, RareCatchMessage.kt · `Party > [MVP++] Finch: --> A YETI has spawned <--`, `was cocooned`, `DOUBLE HOOK! Two YETIs have spawned` |
+| `chat.fishing.party_catch_skyhanni` | observed | SkyHanni SeaCreatureFeatures.kt, Feesh RareCatchAlert.kt · `Party > Finch: DOUBLE HOOK: I caught a Yeti!` |
+| `chat.fishing.party_cocoon_skyhanni` | observed | SkyHanni SeaCreatureCocoonWarning.kt · `Party > Finch: My Yeti has been cocooned!` |
+| `chat.fishing.party_catch_rfu` | observed | Feesh RareCatchAlert.kt · `Party > Finch: WOAH! A Water Hydra just surfaced! (Double Hook) Catch #334 after 18m 30s!`, `was cocooned!` |
+| `chat.fishing.party_catch_ours` | ours | the shipped template of `fishing.share_key.catch_template` · `Party > Finch: Thunder (legendary) at Blazing Volcano \| x: -512, y: 91, z: -640` |
+| `tab.fishing.slugfish_quest` | observed | SkyHanni CrimsonIsleReputationHelper.kt · `✖ Slugfish x1` |
+
 ## Warp suggestions (#464)
 
 | Pattern | Confidence | Expected text or form |
@@ -3545,6 +3558,7 @@ Block IDs and timing await a recording.
 | `menu.garden.logbook` | OBSERVED | SkyHanni LogBookStats.kt and Skyblocker VisitorLookup.java · `(10/11) Visitor's Logbook` |
 | `menu.garden.logbook_visited` | OBSERVED | SkyHanni LogBookStats.kt · `Times Visited: 22` |
 | `menu.garden.logbook_accepted` | OBSERVED | SkyHanni LogBookStats.kt · `Offers Accepted: 21` |
+| `menu.garden.visitor_charmed` | OBSERVED | SkyHanni GardenCharmedVisitors.kt · `This Visitor has been Charmed! ❤` |
 
 The thousands example `1,204` is ours for both counters. Refusal chat, tab lag,
 partial request changes and never-met entries remain UNVERIFIED (no reference).
@@ -4035,6 +4049,11 @@ keys need recordings. The shared Time Left line is read only alongside a game ti
 | `menu.everyday.carnival_goal_done` | OBSERVED | SkyHanni CarnivalGoal.kt complete | `COMPLETE` |
 | `chat.everyday.carnival_goal` | OBSERVED | SkyHanni CarnivalGoal.kt chat | `Play 3 games of Fruit Digging.` |
 | `chat.everyday.carnival_goals_complete` | UNVERIFIED | no reference | `CARNIVAL GOALS COMPLETE` |
+| `menu.everyday.carnival_perks` | OBSERVED | SkyHanni CarnivalShopHelper.kt carnival.overviewinventories | `Souvenir Shop`, `Carnival Perks` |
+| `menu.everyday.carnival_perk` | OBSERVED | SkyHanni EssenceShopHelper.kt essence.upgrade | `Forbidden Speed III` |
+| `menu.everyday.carnival_tokens_item` | OBSERVED | SkyHanni CurrencyApi.kt carnivaltoken.item | `Carnival Tokens` |
+| `menu.everyday.carnival_tokens_owned` | OBSERVED | SkyHanni CurrencyApi.kt carnivaltoken.amount | `Your Tokens: 2,136` |
+| `menu.everyday.carnival_perk_cost` | OBSERVED | SkyHanni SkyblockCurrency.kt and LoreCostUtils.kt | `Cost: 1,000 Carnival Tokens` |
 
 | Game data, all UNVERIFIED until playtest | Source |
 | --- | --- |
@@ -4297,3 +4316,13 @@ but no example strings, so the examples are ours and each source says "pattern o
 | `lore.island_npcs.location` | observed | `Location: [12, 100, 7]`; signs and thousands separators are ours |
 | `lore.island_npcs.set` | observed | `Click to set the location of this NPC!` |
 | `lore.island_npcs.spawn` | observed | `location!`, the last line of a wrapped sentence |
+
+### Farming alerts
+
+| Pattern | Confidence | Source · example |
+| --- | --- | --- |
+| `tab.garden.visitor_queue_full` | observed | SkyHanni GardenVisitorTimer.kt and our recording of 2026-12-14 · `Queue Full!` |
+| `tab.garden.pest_cooldown` | observed | SkyHanni PestSpawnTimer.kt · `READY`, `1m 58s`, `1m`, `58s`, `MAX PESTS` (the last also in our recording) |
+| `sidebar.garden.sowdust` | observed | SkyHanni ScoreboardPattern.kt and our live recording · `Sowdust: 116,235,794`, `Sowdust: 30.1M (+798)` |
+| `item.garden.filter_season` | observed | Our recording of 2026-12-14 · `✦ Winter`, `✧ Spring` |
+| `item.garden.filter_perk` | observed | Our recording of 2026-12-14 · `Grants +25 Farming Fortune.`, `Earn +5% Brass from Visitors.` |

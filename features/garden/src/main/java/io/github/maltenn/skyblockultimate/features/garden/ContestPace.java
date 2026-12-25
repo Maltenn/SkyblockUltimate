@@ -10,6 +10,8 @@ final class ContestPace {
     static final List<String> CROPS = List.of("Wheat", "Carrot", "Potato", "Pumpkin", "Melon",
             "Mushroom", "Cactus", "Sugar Cane", "Nether Wart", "Cocoa Beans", "Sunflower", "Moonflower", "Wild Rose");
 
+    static final int MINUTES = 20;
+
     static String crop(String raw) {
         String name = ContestRead.clean(raw.strip());
         if (name.equals("Melon Slice")) return "Melon";
@@ -41,6 +43,16 @@ final class ContestPace {
 
     static long needed(long goal, long count, long seconds) {
         return seconds <= 0 || count >= goal ? 0 : (long) Math.ceil((goal - count) * 60.0 / seconds);
+    }
+
+    /**
+     * The farming fortune that turns a measured pace into {@code goal} crops within one contest. Drops grow with
+     * 100 plus the fortune (docs/game/farming-garden.md), so breaking the same blocks again needs no table of
+     * base drops, and missed blocks are in the pace already. 0 when the pace or its fortune is not known.
+     */
+    static long fortune(long goal, long pace, long fortune) {
+        if (goal <= 0 || pace <= 0 || fortune <= 0) return 0;
+        return Math.max(1, (long) Math.ceil((100.0 + fortune) * goal / (pace * MINUTES) - 100));
     }
 
     static long project(long count, long pace, long seconds) {

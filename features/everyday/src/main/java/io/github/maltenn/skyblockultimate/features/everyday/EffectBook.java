@@ -10,6 +10,8 @@ import java.util.Set;
 /** Absolute deadlines except for suspended mixins, whose time is a remaining duration. */
 final class EffectBook {
     static final String MOBY_DUCK = "Moby-Duck";
+    /** Hypixel's short name for the effect of a Refined Bottle of Jyrre. */
+    static final String JYRRE = "Refined Jyrre";
     // Feesh observed server lag beyond the estimate. Wait for the game's expiry announcement.
     static final long GRACE_MS = 300_000;
     static final String SMOLDERING = "Smoldering Polarization";
@@ -52,7 +54,8 @@ final class EffectBook {
         }
         if (reading.full()) {
             smolderingKnown = true;
-            List.copyOf(timers.keySet()).stream().filter(n -> !reading.times().containsKey(n))
+            // Nobody has recorded whether /effects lists the bottle, so its absence there proves nothing.
+            List.copyOf(timers.keySet()).stream().filter(n -> !reading.times().containsKey(n) && !n.equals(JYRRE))
                     .forEach(this::remove);
         }
         reading.times().forEach((name, seconds) -> {

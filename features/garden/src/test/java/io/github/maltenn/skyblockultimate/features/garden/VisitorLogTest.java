@@ -174,6 +174,45 @@ class VisitorLogTest {
         assertFalse(panel(true).contains("Last seen"));
     }
 
+    private void vinyl(String name, String last) {
+        tab(name);
+        game.accept(new Facts.MenuOpened(1, GameText.of(name), 54));
+        game.accept(new Facts.MenuContents(1, List.of(
+                new SlotItem(29, "minecraft:clay", null, 1, GameText.of("Accept Offer"),
+                        java.util.stream.Stream.of("ITEMS REQUIRED", "Enchanted Hay Bale x2", "Rewards:", "+5 Bits")
+                                .map(GameText::of).toList()),
+                new SlotItem(48, "minecraft:clay", null, 1, GameText.of(last), List.of()))));
+    }
+
+    @Test void charmedVisitorsAreRememberedAndTheOthersCanBeMarked() {
+        var settings = game.kernel().settings();
+        settings.set(VisitorLog.MARK_UNCHARMED, true);
+        vinyl("Sam", "This Visitor has been Charmed! ❤");
+        vinyl("Duke", "Play a Vinyl");
+        show("Visitor's Logbook", "Sam", "Times Visited: 3", "Offers Accepted: 2");
+        var slots = game.services().slotOverlays();
+        var menu = state.menu().orElseThrow();
+        assertTrue(slots.menuSlotDecoration(menu.items().getFirst(), menu).isEmpty());
+        assertTrue(panel(false).contains("Charmed"));
+        assertTrue(panel(false).contains("1 of 1"));
+        show("Visitor's Logbook", "Duke", "Times Visited: 3", "Offers Accepted: 2");
+        menu = state.menu().orElseThrow();
+        assertTrue(slots.menuSlotDecoration(menu.items().getFirst(), menu).isPresent());
+        assertFalse(panel(false).contains("Charmed"));
+        settings.set(VisitorLog.MARK_UNCHARMED, false);
+        assertTrue(slots.menuSlotDecoration(menu.items().getFirst(), menu).isEmpty());
+        // The other profile has charmed nobody, and coming back brings Sam back.
+        chat(PROFILE + "2");
+        show("Visitor's Logbook", "Sam", "Times Visited: 3", "Offers Accepted: 2");
+        assertFalse(panel(false).contains("Charmed"));
+        chat(PROFILE + "1");
+        show("Visitor's Logbook", "Sam", "Times Visited: 4", "Offers Accepted: 2");
+        assertTrue(panel(false).contains("Charmed"));
+        vinyl("Sam", "Play a Vinyl");
+        show("Visitor's Logbook", "Sam", "Times Visited: 3", "Offers Accepted: 2");
+        assertFalse(panel(false).contains("Charmed"));
+    }
+
     @Test void bookAndSwitches() {
         chat("OFFER ACCEPTED with Duke (UNCOMMON)");
         var visited = ValueKey.of("garden.logbook_visited", Long.class);

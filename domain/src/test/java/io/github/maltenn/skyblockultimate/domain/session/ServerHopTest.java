@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.session;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
@@ -39,5 +40,29 @@ class ServerHopTest {
         assertEquals("m13DV", session.values().get(SkyblockValues.SERVER).orElseThrow());
         location("lobby3", "MAIN");
         assertTrue(session.values().get(SkyblockValues.SERVER).isEmpty());
+    }
+
+    @Test void aTabListThatCameFirstIsReadOnceTheLocationIsKnown() {
+        var state = kernel.services().get(SkyblockState.class);
+        session.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"), GameText.of("Pet:"),
+                GameText.of(" [Lvl 100] Bee"))));
+        assertTrue(state.tabList().widget("Pet").isEmpty());
+        location("mini1A", "SKYBLOCK");
+        assertTrue(state.tabList().widget("Pet").isPresent());
+        location("lobby3", "MAIN");
+        assertTrue(state.tabList().widget("Pet").isEmpty());
+        session.accept(new Facts.Connection(false));
+        location("mini1A", "SKYBLOCK");
+        assertTrue(state.tabList().widget("Pet").isEmpty(), "the list of the connection before is gone");
+    }
+
+    @Test void limboIsLeftWithTheNextServer() {
+        location("limbo", null);
+        assertEquals(true, session.values().get(SkyblockValues.LIMBO).orElseThrow());
+        location("mini1A", "SKYBLOCK");
+        assertTrue(session.values().get(SkyblockValues.LIMBO).isEmpty());
+        location("limbo", null);
+        session.accept(new Facts.Connection(false));
+        assertTrue(session.values().get(SkyblockValues.LIMBO).isEmpty());
     }
 }

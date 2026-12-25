@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 class MuseumTest {
     private static final ValueKey<Long> MISSING = ValueKey.of("items.museum_missing", Long.class);
     private ReplayHarness game;
+    private List<MuseumEntry> catalog = MuseumChainsTest.ITEMS;
     private final List<Map<String, Object>> events = new ArrayList<>();
 
     private void profile(int number) {
@@ -71,7 +73,7 @@ class MuseumTest {
             public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
             public Optional<Prestige> prestige(String id) { return Optional.empty(); }
             public Optional<String> previousTier(String id) { return Optional.empty(); }
-            public List<MuseumEntry> museumEntries() { return MuseumChainsTest.ITEMS; }
+            public List<MuseumEntry> museumEntries() { return catalog; }
         });
         game.prices().name("X", "Sword").lowestBin("X", 120);
         warp("hub");
@@ -110,5 +112,55 @@ class MuseumTest {
         profile(1);
         assertEquals(0L, values.get(MISSING).orElseThrow());
         assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    /** After a restart of the game the saved pages are there before the prices are. */
+    @Test void theValueFollowsThePrices(@TempDir Path folder) {
+        start(folder);
+        var values = game.session().values();
+        var worth = ValueKey.of("items.museum_value", Double.class);
+        page(true);
+        assertEquals(120.0, values.get(worth).orElseThrow());
+        game.prices().lowestBin("X", 500);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertEquals(500.0, values.get(worth).orElseThrow());
+        assertEquals(List.of(), game.errors());
+    }
+
+    /** Hypixel's item list can arrive after the profile did. */
+    @Test void theSavedPagesWaitForTheItemList(@TempDir Path folder) {
+        start(folder);
+        page(false);
+        catalog = List.of();
+        game.warp("mini9", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        var values = game.session().values();
+        assertTrue(values.get(MISSING).isEmpty());
+        assertFalse(tip(false));
+        catalog = MuseumChainsTest.ITEMS;
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(1L, values.get(MISSING).orElseThrow());
+        assertTrue(tip(false));
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test void thePanelTooltipAndOtherMenus(@TempDir Path folder) {
+        start(folder);
+        assertFalse(tip(false), "nothing is known before the Museum was opened");
+        assertTrue(page(false));
+        assertEquals("Sword · 120 · +4 XP", game.session().values()
+                .get(ValueKey.of("items.museum_cheapest", String.class)).orElseThrow());
+        game.kernel().settings().set(Museum.TOOLTIP, false);
+        assertFalse(tip(false));
+        game.kernel().settings().set(Museum.PANEL, false);
+        assertFalse(page(false));
+        game.kernel().settings().set(Museum.PANEL, true);
+        home("37.5");
+        // Another player's Museum teaches nothing about ours.
+        game.accept(new Facts.MenuOpened(3, GameText.of("Alex's Museum"), 54));
+        game.accept(new Facts.MenuContents(3, List.of(new SlotItem(10, "minecraft:stick", "X", 1,
+                GameText.of("Sword"), List.of()))));
+        assertEquals(1L, game.session().values().get(MISSING).orElseThrow());
+        assertTrue(events.isEmpty());
+        assertEquals(List.of(), game.errors());
     }
 }
