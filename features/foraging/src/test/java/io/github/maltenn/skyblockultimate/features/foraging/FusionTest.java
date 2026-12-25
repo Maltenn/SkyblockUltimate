@@ -268,7 +268,7 @@ class FusionTest {
     @Test void fusionBoxListsWhatIsWorthRepeating() {
         box();
         confirm();
-        assertTrue(draw(-1, false).contains("counts one until"));
+        assertTrue(draw(-1, false).contains("Counts one until"));
         page("Fusion Box");
         String view = draw(-1, false);
         assertTrue(view.contains("×7 · +700"), view);
@@ -281,8 +281,8 @@ class FusionTest {
         assertFalse(draw(21, false).contains("Birries"));
         confirm();
         assertEquals(300, values.get(PROFIT).orElseThrow());
-        assertTrue(draw(-1, false).contains("x2"));
-        assertFalse(draw(-1, false).contains("counts one until"));
+        assertTrue(draw(-1, false).contains("×2"));
+        assertFalse(draw(-1, false).contains("Counts one until"));
         game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
         page("Fusion Box");
         assertTrue(draw(-1, false).contains("×6 · +1.8k"));

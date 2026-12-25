@@ -66,7 +66,7 @@ describe('deleting an account at the wrong moment', () => {
       const p = player();
       const token = await signIn(p);
       const on = duringLobby('forget', () => admin('POST', '/v1/admin/flags', { uuid: p.uuid, [flag]: true }));
-      expect((await callOn(on, 'DELETE', '/v1/privacy/account', { token })).status).toBe(204);
+      expect((await callOn(on, 'DELETE', '/v1/privacy/account', { token })).status).toBe(flag === 'banned' ? 200 : 204);
       expect(await row(p.uuid), flag).toMatchObject({ name: '', flags: bit, created: 0, last_seen: 0 });
     }
   });
