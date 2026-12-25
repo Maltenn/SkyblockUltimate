@@ -323,7 +323,8 @@ public final class RoomMarks implements Feature {
         if (inside && settings.get(LEARN)) recorder.feet(feet, time.millis());
         List<Shape> next = List.of();
         // The way to another room, or a line the player asked for, goes first.
-        if (inside && room.frame() != null && !green && settings.get(ROUTE) && !values.get(SpeedrunRoles.LINE_SHOWN).orElse(false) && !lines.outranked(GuideLines.Rank.CHOSEN)) {
+        if (inside && room.frame() != null && !green && settings.get(ROUTE) && !values.get(SpeedrunRoles.LINE_SHOWN).orElse(false)
+                && !values.get(DoorKeys.LINE_SHOWN).orElse(false) && !lines.outranked(GuideLines.Rank.CHOSEN)) {
             var route = routes.get(room.name());
             if (route != null) next = guide.draw(route, room.frame(), feet, run.visited.getOrDefault(room.name(), Set.of()),
                     run.last.getOrDefault(room.name(), -1));

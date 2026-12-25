@@ -57,6 +57,9 @@ public final class DoorKeys implements Feature {
     private final List<Door> approached = new ArrayList<>();
     private DoorBook book = new DoorBook();
     private MapDoors far = new MapDoors();
+    /** Set while the line to a door is drawn. */
+    static final ValueKey<Boolean> LINE_SHOWN = ValueKey.of("dungeons.door_line", Boolean.class);
+    private ValuePublisher<Boolean> line;
     private KeyLedger ledger = new KeyLedger();
     private List<KeyStand> stands = List.of();
     private boolean finished;
@@ -92,6 +95,7 @@ public final class DoorKeys implements Feature {
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
         handle = context.own(context.service(WorldShapes.class).add(List.of()));
+        line = context.own(values.publish(LINE_SHOWN));
         wither = context.own(values.publish(WITHER_KEYS));
         blood = context.own(values.publish(BLOOD_KEY));
         step = context.own(values.publish(KEY_STEP));
@@ -251,6 +255,8 @@ public final class DoorKeys implements Feature {
         if (!shapes.equals(drawn)) {
             drawn = shapes;
             handle.set(shapes);
+            if (shapes.stream().anyMatch(Shape.Line.class::isInstance)) line.set(true);
+            else line.clear();
         }
     }
 }
