@@ -15,7 +15,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
-import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -54,6 +53,10 @@ public final class BankInterest implements Feature {
 
     static final long SEASON_SECONDS = 3L * SkyblockCalendar.DAYS_PER_MONTH * SkyblockCalendar.DAY_SECONDS;
 
+    private record Payout(long coins, String account, boolean away, long at) {}
+
+    /** What came while joining, before the profile was known: the counters still belong to the one before. */
+    private final List<Payout> early = new ArrayList<>();
     private InstantSource clock;
     private Values values;
     private Settings settings;
@@ -73,9 +76,17 @@ public final class BankInterest implements Feature {
         last = context.own(values.publish(LAST));
         total = context.own(values.publish(TOTAL));
 
-        context.own(context.service(ChatPatterns.class).on(context.featureId(), BankPatterns.INTEREST, match ->
-                paid(match, triggers)));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignored -> publish())));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), BankPatterns.INTEREST, match -> {
+            var payout = new Payout(Math.round(BankPatterns.coins(match.group("coins")).orElse(0)),
+                    match.group("account"), match.group("away") != null, clock.instant().getEpochSecond());
+            if (values.get(SkyblockValues.PROFILE_ID).isPresent()) paid(payout, triggers);
+            else early.add(payout);
+        }));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignored -> {
+            early.forEach(payout -> paid(payout, triggers));
+            early.clear();
+            publish();
+        })));
         project(context.service(SkyblockState.class).tabList().widget("Profile"));
         context.on(TabWidgetChanged.class, change -> {
             if (change.name().equals("Profile")) project(change.widget());
@@ -109,21 +120,22 @@ public final class BankInterest implements Feature {
     }
 
     /** A solo and a co-op account each send a line, seconds apart. The last payout is the sum of both. */
-    private void paid(TextMatch match, Triggers triggers) {
-        long coins = Math.round(BankPatterns.coins(match.group("coins")).orElse(0));
+    private void paid(Payout payout, Triggers triggers) {
+        long coins = payout.coins();
         if (coins <= 0) return;
-        long now = clock.instant().getEpochSecond();
-        boolean same = now - number("paid_at") < 60;
+        boolean same = payout.at() - number("paid_at") < 60;
         tracker.setLabel("last", Long.toString(same ? number("last") + coins : coins));
-        tracker.setLabel("paid_at", Long.toString(now));
+        tracker.setLabel("paid_at", Long.toString(payout.at()));
         tracker.add("interest", coins);
         publish();
-        triggers.fire(Id.of("bank.interest"), Map.of("coins", coins, "account", match.group("account"),
-                "away", match.group("away") != null));
+        triggers.fire(Id.of("bank.interest"), Map.of("coins", coins, "account", payout.account(),
+                "away", payout.away()));
     }
 
     private void remind(long left, Alerts alerts) {
         if (!settings.get(REMIND) || left > settings.get(REMIND_MINUTES) * 60) return;
+        // The note about this payout is in the profile's own counters.
+        if (values.get(SkyblockValues.PROFILE_ID).isEmpty()) return;
         long purse = values.get(SkyblockValues.PURSE).orElse(0L);
         if (purse <= 0 || purse < settings.get(MIN_PURSE)) return;
         // Once per payout, also after a warp.
