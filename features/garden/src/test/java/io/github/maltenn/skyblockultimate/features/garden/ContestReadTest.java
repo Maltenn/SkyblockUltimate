@@ -48,4 +48,11 @@ class ContestReadTest {
         assertTrue(icon(DATE, CLAIM).isEmpty());
         assertTrue(icon(DATE, CROP, "Your score: 9223372036854775808").isEmpty());
     }
+
+    @Test void aContestUnderFinneganGetsAPlus() {
+        var e = icon(DATE, CROP, "You placed in the GOLD bracket!").orElseThrow();
+        assertEquals("G", ContestCards.mark(e, true, false, false).orElseThrow().text().orElseThrow());
+        assertEquals("G+", ContestCards.mark(e, true, false, true).orElseThrow().text().orElseThrow());
+        assertEquals(Optional.empty(), ContestCards.mark(e, false, false, true));
+    }
 }

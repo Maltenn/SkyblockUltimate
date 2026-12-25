@@ -83,7 +83,12 @@ record ContestCards(ContestTally tally, ContestBook book) {
     }
 
     static Optional<SlotDecoration> mark(Entry entry, boolean text, boolean tint) {
-        var label = text ? entry.bracket().map(b -> b.name().substring(0, 1))
+        return mark(entry, text, tint, false);
+    }
+
+    /** A plus behind the letter is a contest under Finnegan. */
+    static Optional<SlotDecoration> mark(Entry entry, boolean text, boolean tint, boolean boosted) {
+        var label = text ? entry.bracket().map(b -> b.name().substring(0, 1) + (boosted ? "+" : ""))
                 .or(() -> entry.score().isPresent() ? Optional.of("-") : Optional.empty()) : Optional.<String>empty();
         var color = tint && entry.claimable() ? OptionalInt.of(0x8056DF94) : OptionalInt.empty();
         return label.isEmpty() && color.isEmpty() ? Optional.empty()

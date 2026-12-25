@@ -84,6 +84,11 @@ final class ContestRead {
         return Map.copyOf(result);
     }
 
+    /** Finnegan was mayor, so more players got each medal. */
+    static boolean boosted(MenuItem item) {
+        return item.lore().stream().anyMatch(line -> BOOSTED.compiled().matcher(line).matches());
+    }
+
     static Optional<Entry> read(MenuItem item) {
         var name = DATE.compiled().matcher(item.name());
         if (!name.matches()) return Optional.empty();

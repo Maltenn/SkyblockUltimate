@@ -1390,6 +1390,7 @@ garden.contest_last	Last contest
 garden.contest_likely_new	Contests that may have a reward
 garden.contest_now_collected	Crops collected
 garden.contest_now_crop	Contest crop
+garden.contest_now_fortune_missing	Fortune missing for the medal
 garden.contest_now_need_per_min	Crops per minute needed
 garden.contest_now_pace	Crops per minute now
 garden.contest_now_placement	Your placement

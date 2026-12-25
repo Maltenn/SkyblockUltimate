@@ -194,4 +194,29 @@ class ContestMedalsTest {
             assertEquals(100000, values.get(SCORE).orElseThrow());
         }
     }
+
+    /** 100 + fortune scales the crops, so twice the pace at 300 needs 400 more. */
+    @Test void missingFortuneComesFromTheOwnPace() {
+        assertEquals(400, ContestPace.moreFortune(300, 2));
+        assertEquals(0, ContestPace.moreFortune(300, 1));
+        assertEquals(0, ContestPace.moreFortune(-1, 2));
+        settings.set(Setting.toggle("garden.fortune.enabled", true), false);
+        game.kernel().features().refresh();
+        var fortune = values.publish(Fortune.CROPS.get("Wheat"));
+        fortune.set(900.0);
+        history();
+        farm("Collected 100");
+        now = now.plusSeconds(60);
+        farm("Collected 4,100");
+        assertEquals(4000, values.get(PACE).orElseThrow());
+        double times = values.get(NEED).orElseThrow() / 4000.0;
+        assertTrue(times > 1);
+        assertEquals((long) Math.ceil(1000 * (times - 1)), values.get(FORTUNE).orElseThrow());
+        // 123,000 crops in twenty minutes are 6,150 a minute, 1.5375 times the pace.
+        assertTrue(panel().contains("+538 fortune"), panel());
+        fortune.clear();
+        now = now.plusSeconds(10);
+        farm("Collected 4,700");
+        assertTrue(values.get(FORTUNE).isEmpty());
+    }
 }

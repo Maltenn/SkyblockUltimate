@@ -43,6 +43,14 @@ final class ContestPace {
         return seconds <= 0 || count >= goal ? 0 : (long) Math.ceil((goal - count) * 60.0 / seconds);
     }
 
+    /**
+     * Farming Fortune missing for a rate {@code times} the player's own. Drops grow with 100 + fortune, so the
+     * player's measured rate at the measured fortune is enough: no table of base drops or assumed speed.
+     */
+    static long moreFortune(double fortune, double times) {
+        return times <= 1 || fortune < 0 || !Double.isFinite(times) ? 0 : (long) Math.ceil((100 + fortune) * (times - 1));
+    }
+
     static long project(long count, long pace, long seconds) {
         return Math.round(count + pace * (double) seconds / 60);
     }
