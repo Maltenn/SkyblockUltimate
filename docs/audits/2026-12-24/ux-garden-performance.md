@@ -61,3 +61,8 @@ About 280 setting texts, about 100 card and message texts, and 48 new searches (
 - Fewer potion icons: "Potion effects can hide them all" could be read as a warning. It says which switch hides every icon.
 
 Read and left: the card is titled "Crowded fishing spot" while the feature is "Hide bobbers in crowds"; the title has no room for it.
+## Second reader
+
+- Garden texts: no fault that needed a change. Distances say "blocks" here and "m" on the world, mining and fishing cards.
+- `/sbu terrain` answers with `clear`, the word the help shows.
+- Farming speed showed "?, aim for ?" before the first reading; it says "unknown".

@@ -108,6 +108,10 @@ public final class CommandHelp {
         }
         var found = search(text);
         if (found.size() == 1) return forms(found.getFirst());
+        if (found.isEmpty()) {
+            var first = CommandTable.of(text.split("\\s+", 2)[0]);
+            if (first.isPresent()) return forms(first.get());
+        }
         var lines = new ArrayList<Line>();
         found.forEach(e -> lines.add(row(e)));
         if (found.isEmpty()) {
@@ -290,7 +294,7 @@ public final class CommandHelp {
         List<String> typed = input.isBlank() ? List.of() : List.of(input.strip().split("\\s+"));
         boolean fixed = entry.forms().stream().noneMatch(form -> form.open() && form.fixed().isEmpty());
         if (fixed && !typed.isEmpty() && entry.forms().stream().map(Form::fixed)
-                .noneMatch(words -> !words.isEmpty() && words.getFirst().equals(typed.getFirst()))) {
+                .noneMatch(words -> !words.isEmpty() && words.getFirst().equalsIgnoreCase(typed.getFirst()))) {
             return Optional.of(wrong(word + " " + input));
         }
         boolean needs = false;

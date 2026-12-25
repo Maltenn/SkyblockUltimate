@@ -20,6 +20,7 @@ class TodoCommandTest {
 
     @Test void commands() {
         assertEquals("daily", edit("add test My task").find("test").reset());
+        assertEquals("Shouted", edit("LABEL test Shouted").find("test").label());
         assertEquals("New label", edit("label test New label").find("test").label());
         assertEquals(5, edit("reset test daily 5").find("test").hour());
         assertEquals(0, edit("reset test daily").find("test").hour());

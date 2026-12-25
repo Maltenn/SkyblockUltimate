@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.features.everyday.RadialBook.Entry;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -18,7 +19,8 @@ public final class RadialCommand {
         String[] args = edit.strip().split("\\s+", 3);
         String id = args.length > 1 ? args[1] : "";
         String value = args.length > 2 ? args[2] : "";
-        switch (args[0]) {
+        String op = args[0].toLowerCase(Locale.ROOT);
+        switch (op) {
             case "", "list" -> {
                 var text = new StringBuilder(book.entries.isEmpty()
                         ? "The wheel is empty. Add one: " + EXAMPLE : "Shortcut wheel, change it with /sbu radial edit");
@@ -31,12 +33,16 @@ public final class RadialCommand {
             }
             case "share" -> { return new Result("Click to copy your wheel", null, book.share()); }
             case "import" -> {
-                if (args.length != 2) throw new IllegalArgumentException("Copy a shared code, then /sbu radial import clipboard");
+                if (args.length != 2) throw new IllegalArgumentException("Copy a shared code, then /sbu radial import");
                 book = RadialBook.read(id, risk);
                 if (book.entries.isEmpty() && !book.problems.isEmpty())
                     return new Result("Nothing changed" + notes(book), null, null);
             }
-            case "reset" -> { return new Result("The wheel is back to the first set", "", null); }
+            case "reset" -> {
+                if (args.length > 1) throw new IllegalArgumentException(
+                        "This brings back the built-in wheel: /sbu radial reset. To take one away: /sbu radial remove " + id);
+                return new Result("The wheel is back to the first set", "", null);
+            }
             case "add" -> {
                 String[] parts = value.split("\\s+", 2);
                 if (parts.length != 2) throw new IllegalArgumentException("Try " + EXAMPLE);
@@ -61,7 +67,7 @@ public final class RadialCommand {
                 while (i < book.entries.size() && !book.entries.get(i).id().equals(id)) i++;
                 if (i == book.entries.size()) throw new IllegalArgumentException("No shortcut called \"" + id + "\". See /sbu radial list");
                 var old = book.entries.remove(i);
-                switch (args[0]) {
+                switch (op) {
                     case "remove" -> { }
                     case "move" -> {
                         int pos;
@@ -72,10 +78,10 @@ public final class RadialCommand {
                     }
                     default -> {
                         List<String> names = value.isEmpty() ? List.of() : List.of(value.split("[,\\s]+"));
-                        book.entries.add(i, new Entry(id, args[0].equals("label") ? value : old.label(),
-                                args[0].equals("icon") ? value : old.icon(), old.command(),
-                                args[0].equals("only") ? names : old.islands(),
-                                args[0].equals("hide") ? names : old.hide()));
+                        book.entries.add(i, new Entry(id, op.equals("label") ? value : old.label(),
+                                op.equals("icon") ? value : old.icon(), old.command(),
+                                op.equals("only") ? names : old.islands(),
+                                op.equals("hide") ? names : old.hide()));
                     }
                 }
             }

@@ -2573,7 +2573,7 @@ Use `/sbu nav list` to see the order. After `/sbu nav`, use `add <id> <icon> <co
 An empty island list clears that filter. Try `/sbu nav add equipment minecraft:iron_chestplate equipment Equipment`
 and raise `max_buttons` to 15. Use a SkyBlock item ID or `minecraft:` ID. Commands take one word
 or `warp <destination>` here. For other arguments use the editor.
-`/sbu nav share` gives a clickable copy link. Use `/sbu nav import clipboard` or
+`/sbu nav share` gives a clickable copy link. Use `/sbu nav import` or
 `/sbu nav import <string>` to replace the list. Only import trusted layouts and review the commands
 with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact JSON.
 
@@ -3229,7 +3229,7 @@ Use `/sbu radial list` to see ids and skipped entries. With eight slots full, fr
 
 Quote multiword commands. Omit the island list to clear a filter. `/sbu radial reset` restores
 defaults. Click the reply to `/sbu radial share` to copy an `sbu-radial1:` code (Base64 JSON).
-`/sbu radial import clipboard` or `/sbu radial import <code>` replaces the wheel after validation.
+`/sbu radial import` or `/sbu radial import <code>` replaces the wheel after validation.
 Invalid codes leave it alone. Invalid entries and commands flagged by Command keys are named and skipped.
 
 `everyday.radial_count` counts slices offered here, even when closed. `everyday.radial_used` fires

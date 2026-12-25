@@ -44,7 +44,7 @@ final class AttributeCard {
         if (c.read() < c.pages()) return c.read() + " of " + c.pages() + " pages read" + (c.filtered() ? " · clear the menu's filter" : "");
         if (c.filtered()) return "Clear the menu's filter to see all";
         if (c.advanced() == AttributeRead.Advanced.OFF || c.advanced() == AttributeRead.Advanced.LOCKED)
-            return "Advanced Mode lists the missing ones";
+            return "Turn on Advanced Mode to see missing ones";
         if (p.maxed() == p.all()) return "";
         if (p.usingBox() && !p.boxRead()) return "Open your Hunting Box to count shards";
         if (p.usingBox() && p.boxMinutes() >= staleHours * 60) return "Hunting Box read " + p.boxMinutes() / 60 + "h ago";

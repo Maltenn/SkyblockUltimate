@@ -53,6 +53,8 @@ class NavBookTest {
             String said = assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", wrong), wrong).getMessage();
             assertTrue(said.contains("/sbu nav "), said);
         }
-        assertEquals("", NavCommand.run(saved, "reset").saved());
+        String kept = saved;
+        assertThrows(IllegalArgumentException.class, () -> NavCommand.run(kept, "reset pets"));
+        assertEquals("", NavCommand.run(saved, "Reset").saved());
     }
 }

@@ -55,4 +55,17 @@ class HighlightCommandTest {
             assertEquals("wolf", saved);
         }
     }
+
+    @Test
+    void aMistypedVerbKeepsTheList() {
+        saved = "zealot, wolf";
+        for (String input : List.of("ad ghast", "Addd ghast", "remov wolf", "remvoe wolf", "delete wolf", "claer", "lsit")) {
+            assertTrue(type(input).startsWith("Did you mean /sbu highlight "), input);
+            assertEquals("zealot, wolf", saved, input);
+        }
+        assertEquals("To take one off: /sbu highlight remove wolf. To mark none: /sbu highlight clear", type("clear wolf"));
+        assertEquals("zealot, wolf", saved);
+        type("Lost Adventurer");
+        assertEquals("Lost Adventurer", saved);
+    }
 }

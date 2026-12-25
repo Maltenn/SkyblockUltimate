@@ -525,7 +525,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Warp suggestions](combat-fishing.md#warp-suggestions-worldwarp_suggest-464) | Suggested warp, blocks saved, target and distance | `world.warp_suggest` with `.hud`, `.hud_learning`, `.target`, `.use_markers`, `.min_saving`, `.warp_cost` and `.chat_hint` |
 | [Ordered route](combat-fishing.md#ordered-routes-worldordered_route-513) | Next stop, distance, lap, best time, pace and skipped stops | `world.ordered_route` with `.hud`, `.route`, `.start`, `.jump`, `.reverse`, `.loop` and `.radius` |
 | [Races and Deep Caverns](combat-fishing.md#races-and-the-deep-caverns-descent-worldraces) | Dungeon Hub and Gunther timers, best splits, recorded routes and the way down the Deep Caverns | `world.races` with `.hide_players` (Gunther only, on), `.enabled`, `.hud`, `.guide`, `.ahead`, `.radius`, `.finish_radius`, `.spacing`, `.learn`, `.record`, `.result_line`, `.descent`, `.color_target`, `.color_ahead` |
-| [Walked paths](combat-fishing.md#walked-paths-worldwalked_paths) | Guide lines, the commission route and gem veins follow ground you have walked, else ready-made paths. `/sbu paths` tells how much is known here, `/sbu paths forget` deletes this island's | `world.walked_paths.enabled` (one switch for all), `.mapped` (ready-made paths) |
+| [Walked paths](combat-fishing.md#walked-paths-worldwalked_paths) | Guide lines, the commission route and gem veins follow ground you have walked, else ready-made paths. `/sbu paths` tells how much is known here, `/sbu paths clear` deletes this island's | `world.walked_paths.enabled` (one switch for all), `.mapped` (ready-made paths) |
 | [Block outline](combat-fishing.md#block-outline-worldblock_outline) | Style the selected block on SkyBlock, off by default | `world.block_outline` with `.color`, `.fill_color`, `.strength`, `.fill_strength`, `.width`, `.smooth`, `.when` and `.ids` |
 | [Waypoint look](combat-fishing.md#waypoint-look-worldwaypoint_style) | Opacity, fade, distance, beam, box and labels for waypoints, per category | `world.waypoint_style` with `.opacity`, `.fade_near`, `.fade_far`, `.max_distance`, `.beam`, `.beam_height`, `.beam_hide_near`, `.box`, `.labels`, `.distance_text`, `.label_size`, `.label_far`, `.label_hide_near`, `.label_opacity`, `.label_shadow`, `.line_width`, `.through_walls` and one override per category (`.personal`, `.route`, `.race`, `.diana`, `.shared`, `.helpers`) |
 | [Breakpoints](mining.md#tick-breakpoints-miningbreakpoints-467) | Target ticks, seconds, speed gap, bonuses and BP warning | `mining.breakpoints` with `.hud`, `.tool_only`, `.speed_override`, `.professional`, `.lapidary`, `.strong_arm`, `.ping_ticks` and `.alert_breakpoint` |
@@ -1639,7 +1639,7 @@ the command saved by `set` runs instead. Existing keys keep that command as thei
 /sbu key set <n> <command>
 /sbu key when <n> <condition> do <command>
 /sbu key remove <n> <i>
-/sbu key move <n> <from> <to>
+/sbu key move <n> <position> <new position>
 /sbu key test <n>
 /sbu key combo <n> <keys|off>
 /sbu key edit
@@ -1731,7 +1731,7 @@ one line of at most 256 characters without controls or `§`.
 
 **Sharing.** Click the local `SBU-KEYS1:` line to copy the selected keys, or all
 non-empty keys if you omit the numbers. For strings that exceed the 256-character
-chat limit, copy the string and use `/sbu key import clipboard` to preview it locally.
+chat limit, copy the string and use `/sbu key import` to preview it locally.
 Review the contents before sharing because
 the string includes your command arguments. Settings presets never change keys.
 The separate key import previews replacements, skipped commands and errors. Check
@@ -1767,7 +1767,7 @@ Use `/sbu nav list` to see the order. After `/sbu nav`, use `add <id> <icon> <co
 An empty island list clears that filter. Try `/sbu nav add equipment minecraft:iron_chestplate equipment Equipment`
 and raise `max_buttons` to 15. Use a SkyBlock item ID or `minecraft:` ID. Commands take one word
 or `warp <destination>` here. For other arguments use the JSON setting.
-`/sbu nav share` gives a clickable copy link. Use `/sbu nav import clipboard` or
+`/sbu nav share` gives a clickable copy link. Use `/sbu nav import` or
 `/sbu nav import <string>` to replace the list. Only import trusted layouts and review the commands
 with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact JSON.
 

@@ -369,7 +369,7 @@ public final class WarpSuggest implements Feature {
         widget = name == null ? null : context.service(Hud.class).add(HudWidget.builder("world.warp_suggest")
                 .name("Warp suggestions").happening(reader -> true).content(reader -> {
                     String id = reader.get(SUGGESTION).orElse("");
-                    if (id.isEmpty()) return Ui.card("Warp", Ui.hint("No known warp helps here. Each warp you use is learned"));
+                    if (id.isEmpty()) return Ui.card("Warp", Ui.hint("No known warp is closer. Using one learns it"));
                     return Ui.card("Warp", Ui.row("/warp " + id, "saves " + reader.get(SAVING).orElse(0L) + " m",
                             Tone.SUCCESS), Ui.hint(widgetTarget + " · " + reader.get(DISTANCE).orElse(0L) + " m"));
                 }).preview(SUGGESTION, "castle").preview(SAVING, 180L).preview(DISTANCE, 215L).build());

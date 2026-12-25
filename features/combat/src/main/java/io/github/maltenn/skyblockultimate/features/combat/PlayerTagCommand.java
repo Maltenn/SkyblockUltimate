@@ -23,6 +23,8 @@ public final class PlayerTagCommand {
         if (name.equals("*") && parts.length == 2 && parts[1].equalsIgnoreCase("off")) {
             return new Result("Removed all tags", "");
         }
+        if (name.equals("*")) throw new IllegalArgumentException(
+                "To remove all tags: /sbu tag clear. To remove one: /sbu tag remove Steve");
         PlayerTagBook.checkName(name);
         var old = book.named(name);
         if (parts.length == 1) return new Result(old == null ? noTag(name) + ". Add one: /sbu tag " + name + " carry"

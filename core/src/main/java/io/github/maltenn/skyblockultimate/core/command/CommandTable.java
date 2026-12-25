@@ -58,14 +58,16 @@ public final class CommandTable {
             return syntax.contains("<");
         }
 
-        /** {@code a name and a command}. */
+        /** {@code a name and a command}, {@code a task and how often}. */
         String needs() {
             var parts = new ArrayList<String>();
             for (int at = syntax.indexOf('<'); at >= 0; at = syntax.indexOf('<', at + 1)) {
                 String part = syntax.substring(at + 1, syntax.indexOf('>', at));
-                parts.add(part.endsWith("s") ? part : (("aeiou".indexOf(part.charAt(0)) >= 0) ? "an " : "a ") + part);
+                boolean plain = part.endsWith("s") || part.contains(" or ") || part.matches("(what|when|how)\\b.*");
+                parts.add(plain ? part : ("aeiou".indexOf(part.charAt(0)) >= 0 ? "an " : "a ") + part);
             }
-            return String.join(" and ", parts);
+            int last = parts.size() - 1;
+            return last < 1 ? parts.getFirst() : String.join(", ", parts.subList(0, last)) + " and " + parts.get(last);
         }
 
         /** What a click fills in: everything up to the first thing the player types. */
@@ -102,6 +104,17 @@ public final class CommandTable {
 
         Entry same(Map<String, String> usual) {
             return new Entry(word, group, does, feature, place, forms, other, usual);
+        }
+
+        /** Whether a name can follow the word at once: then {@code clear water} may be a waypoint. */
+        boolean namesFirst() {
+            return forms.stream().anyMatch(f -> f.open() && f.fixed().isEmpty());
+        }
+
+        /** Whether something can follow this verb. */
+        boolean moreAfter(String verb) {
+            return forms.stream().anyMatch(f -> !f.fixed().isEmpty() && f.fixed().getFirst().equals(verb)
+                    && (f.open() || f.fixed().size() > 1));
         }
     }
 
@@ -228,7 +241,8 @@ public final class CommandTable {
                     .needs("mining.hollows_veins", HOLLOWS)
                     .same(Map.of("list", "count", "share", "copy", "remove", "forget nearest"))
                     .form("", "How many you know").form("share", "Copy them as waypoints")
-                    .form("remove", "Forget the nearest").form("clear", "Forget all"),
+                    .form("remove", "Forget the nearest")
+                    .form("clear", "Forget all; it asks first").form("clear confirm", "Really forget all"),
             cmd("room", Group.FIND, "Your marks in this dungeon room").also("rooms", "secrets")
                     .needs("dungeons.room_marks", "in a dungeon").same(Map.of("list", "", "share", "copy"))
                     .form("", "This room and its marks").form("edit", "Open the editor")
@@ -307,7 +321,7 @@ public final class CommandTable {
                     .form("share", "Copy the year you see").form("close", "Close them"),
             cmd("crown", Group.TRACK, "Crown of Avarice counters").also("avarice")
                     .needs("world.diana_crown", "in the Hub").same(Map.of("clear", "reset"))
-                    .form("reset session", "Since you joined").form("reset term", "This Diana event")
+                    .form("reset session", "Since you joined").form("reset event", "This Diana event")
                     .form("reset profile", "Everything"),
             cmd("perk", Group.TRACK, "Powder goal for a HotM perk").also("hotm", "powder", "goal")
                     .needs("mining.hotm_cost", SKYBLOCK).same(Map.of("remove", "clear"))
@@ -325,7 +339,7 @@ public final class CommandTable {
                     .form("when <key number> <condition>", "Something else in some places",
                             "when 1 skyblock.island == \"garden\" do warp hub")
                     .form("remove <key number> <variant number>", "Take one of those away", "remove 1 1")
-                    .form("move <key number> <from> <to>", "Change their order", "move 1 2 1")
+                    .form("move <key number> <position> <new position>", "Change their order", "move 1 2 1")
                     .form("test <key number>", "Say what it would send now", "test 1")
                     .form("clear <key number>", "Empty a key", "clear 1")
                     .form("share", "Copy all for a friend").form("share <key numbers>", "Copy some", "share 1 2")
@@ -481,7 +495,12 @@ public final class CommandTable {
         String rest = parts.length > 1 ? parts[1] : "";
         String own = entry.verbs().get(verb);
         if (own == null) return input;
-        if (own.contains("%s")) return rest.isEmpty() ? input : own.replace("%s", rest);
+        if (own.contains("%s")) {
+            if (rest.isEmpty()) return input;
+            // Taking a note away needs only the name: more words would become a new note.
+            return own.replace("%s", own.equals("%s") ? rest : rest.split("\\s+", 2)[0]);
+        }
+        if (!rest.isEmpty() && entry.namesFirst() && !entry.moreAfter(verb) && !entry.moreAfter(own)) return input;
         return (own + " " + rest).strip();
     }
 

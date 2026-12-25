@@ -3078,7 +3078,7 @@
             "Line leads to the nearest missing soul",
             "A soul is there, within a block of the mark",
             "Line moves on after you left the second mark",
-            "Details say 18 are not on our list",
+            "Details say 18 are in places we do not know",
             "Card counts up by one after the click",
             "No line or trigger after the warp",
             "Note the exact chat lines and the menu lore"
@@ -4903,7 +4903,7 @@
           "title": "Zone borders",
           "where": "Crystal Hollows",
           "todo": [
-            "Show the Zone border card in /sbu hud",
+            "Show the Zone borders card in /sbu hud",
             "Cross from one zone to another, wait 3 s each side",
             "Go down into the Magma Fields and back up",
             "Walk in and out of the Nucleus on all four sides",
@@ -5233,7 +5233,7 @@
             "Talk to him again"
           ],
           "judge": [
-            "Row after midnight ET names the right item with a ?",
+            "Row after midnight ET names the right item after \"probably\"",
             "Our line after his riddle has item, amount and your count",
             "Row goes away after the hand-in",
             "His second answer is the come-back line"
@@ -5264,7 +5264,7 @@
             "The row shows it, and goes away once he is fed",
             "The marker sits on him while you carry the fossil",
             "Nothing is said twice after the warp",
-            "Tomorrow: the row has the right fossil with a ?"
+            "Tomorrow: the row has \"probably\" and the right fossil"
           ],
           "features": [
             "mine-muncher"
@@ -5291,7 +5291,7 @@
             "Warp to the Hub and back"
           ],
           "judge": [
-            "Card only in Dwarven Mines, with ~until HotM opens",
+            "Card only in Dwarven Mines, with \"at least\" until HotM opens",
             "Mining XP matches the Your Skills level and counter",
             "Mithril collection matches your own Co-op line",
             "Weight rises while mining and per hour appears",
@@ -6402,7 +6402,7 @@
           ],
           "judge": [
             "Offer shows cost and profit",
-            "Stock panel have/need = sacks + inventory",
+            "What you have: have/need = sacks + inventory",
             "Shopping list shows only what is missing",
             "Craft counts crops once and lists only missing ingredients",
             "Visitor log counts one accepted and one refused",
@@ -6689,7 +6689,7 @@
           ],
           "judge": [
             "Do purse steps follow blocks or counter gains?",
-            "Check seeds, both mushrooms, rare crops and the est. marks"
+            "Check seeds, both mushrooms, rare crops and the estimated marks"
           ],
           "features": ["farm-income-sources"],
           "enable": ["garden.farming", "garden.hud", "garden.bps"],
@@ -9343,7 +9343,7 @@
           "judge": [
             "No loot share row before your first hit",
             "Percent rises only with your own hits",
-            "LOOT SHARE line in chat after ~Secured",
+            "LOOT SHARE line in chat after \"Likely safe\"",
             "Note if loot came although the row was below 100%",
             "Your own rare mob shows no loot share row"
           ],

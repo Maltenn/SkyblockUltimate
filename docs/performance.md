@@ -915,7 +915,7 @@ for chained jumps, thin walls, chunk edges and crowds with Smart skip enabled.
 
 Off by default. Hypixel sends only the chunks near you and the game forgets the rest. With this on, ground you have seen
 stays in view: 16 chunks far by default, 8 to 32 with **Distance, chunks**. `/sbu terrain` says how much is remembered,
-`/sbu terrain forget` deletes all of it.
+`/sbu terrain clear` deletes all of it.
 
 The idea is [Bobby's](https://github.com/Johni0702/bobby) (by johni0702, LGPL-3.0-or-later). The code is our own (#1278).
 
