@@ -352,7 +352,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.hollows_npc` | observed | Golden Dragon, Odawa and Xalx prefixes (Skyblocker MiningLocationLabel.java) |
 | `mob.mining.corleone` | observed | Boss Corleone (SkyHanni MobHighlight.kt) |
 | `tab.mining.corpse_status` | observed | SkyHanni CorpseFinder.kt · Frozen Corpses widget · ` Lapis: NOT LOOTED`, ` Tungsten: LOOTED` |
-| `tab.mining.crystal_status` | observed | Skyblocker WishingCompassSolver.java · Crystals widget values such as `✔ Placed`, `✖ Not Found`, `✔ Found` |
+| `tab.mining.crystal_status` | observed | Skyblocker WishingCompassSolver.java · Crystals widget values such as `✔ Placed`, `✖ Not Found`, `✔ Found`, `✖ Not Placed` |
 | `chat.mining.compass_nothing` | observed | `The Wishing Compass can't seem to locate anything!` · Skyblocker WishingCompassSolver.java |
 | `chat.mining.campfire` | observed | `The warmth of the campfire reduced your ❄ Cold to 0!` · SkyHanni MiningApi.kt |
 | `chat.mining.frozen` | observed | ` ☠ You froze to death.` · SkyHanni MiningApi.kt |

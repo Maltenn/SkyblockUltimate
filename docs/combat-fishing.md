@@ -2076,7 +2076,7 @@ All keys below use `combat.fire_freeze.` and take effect immediately.
 | `cooldown_seconds`, `confirm_ms` | 10, 1500 | Fallback cooldown (1–60 s) and mana confirmation window (0–5000 ms) |
 | `again_seconds`, `again_alert` | 5, on | Remind once per batch at 0–15 seconds left (0 disables). Toggle the local “Freeze again” alert. |
 | `immune` | `Manticore` | Comma-separated names, case-insensitive. Bosses count unless listed. |
-| `professor`, `professor_seconds`, `professor_alert` | on, 6.0, on | Dungeon cue, delay in tenths (0–15 s) and “Cast Fire Freeze” alert |
+| `professor`, `professor_seconds`, `professor_alert` | on, 3.0, on | Dungeon cue, delay in tenths (0–15 s) and “Cast Fire Freeze” alert |
 | `title`, `sound` | off, on | Use a title instead of a line and play a ping |
 
 #### Values and triggers
@@ -2095,7 +2095,7 @@ alignment, horizontal radius, vertical reach, label height on tall mobs, and the
 5 s delay, 10 s freeze and 10 s cooldown. Check immunity for Manticore, dungeon bosses
 and Guardians. We restart a second freeze from its impact. Check whether it extends
 the first instead. On F3/M3 verify the exact Professor line and best cast delay.
-The 5/10/10 timings and 6.0 s Professor delay remain adjustable estimates.
+The 5/10/10 timings and 3.0 s Professor delay (Odin, 2026-10-24) remain adjustable estimates.
 
 #### Not in this run
 
