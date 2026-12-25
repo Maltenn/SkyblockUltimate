@@ -124,6 +124,15 @@ class DiagnosticsReportTest {
     }
 
     @Test
+    void aColorSettingShowsColorsOnly() {
+        settings.add(SettingLine.from(Setting.color("ring", "FF55FF55"), "FFAA0000", false));
+        settings.add(SettingLine.from(Setting.color("glow", ""), "private stuff", false));
+        assertTrue(report().fullText().contains("ring = FFAA0000 (default FF55FF55)"));
+        assertTrue(report().fullText().contains("glow = <text, 13 chars>"));
+        assertFalse(report().fullText().contains("private"));
+    }
+
+    @Test
     void fixedChoicesRemainUsefulAndAddressesCannotBeServerLabels() {
         settings.add(SettingLine.from(Setting.choice("style", "wide", "wide", "small"), "small", false));
         assertTrue(report().fullText().contains("style = small (default wide)"));
