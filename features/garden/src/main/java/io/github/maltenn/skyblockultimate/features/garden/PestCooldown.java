@@ -29,6 +29,7 @@ public final class PestCooldown implements Feature {
     public static final ValueKey<Long> MEASURED = ValueKey.of("garden.pest_cooldown_measured", Long.class);
     public static final ValueKey<Boolean> PACE_SHOWN = ValueKey.of("garden.hud_pest_pace_visible", Boolean.class);
     public static final ValueKey<Long> READY_IN = ValueKey.of("garden.pest_ready_in", Long.class);
+    private static final int MAX_PESTS = 8;
     private static final Id SOON = Id.of("garden.pest_ready_soon");
     private static final long FARMING = 10_000;
     private static final Kept<PestClock> KEPT = new Kept<>(PestClock::new);
@@ -120,7 +121,9 @@ public final class PestCooldown implements Feature {
             }
             alive = count.get();
         }
-        widget.value("Cooldown").ifPresentOrElse(text -> pests.read(text, now), pests::unknown);
+        // The cooldown line is missing at times. A full garden is full without it.
+        boolean full = count.filter(n -> n >= MAX_PESTS).isPresent();
+        widget.value("Cooldown").ifPresentOrElse(text -> pests.read(text, now), full ? pests::full : pests::unknown);
         if (!known()) return;
         pace.cooldown(pests.left(now), now).ifPresent(seconds -> {
             tracker.setLabel("cooldown", Long.toString(seconds));

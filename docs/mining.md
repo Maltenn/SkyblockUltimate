@@ -1292,6 +1292,8 @@ afford. Turn it off with `mining.hotm_cost.tooltip` (default on). `mining.hotm_c
 shows it. Affording spends the current balances on that perk alone, including
 currency changes for Core, and does not check prerequisites. When the menu asks for
 another price than our table the card says so and counts the later levels as an estimate.
+A Blue Cheese Goblin Omelette shows every perk one level higher: when the price is that of the level shown, the
+level below it counts as the paid one, and a perk that still has a price is not marked as maxed (not seen live).
 
 - `mining.hotm_spent_<type>` and `mining.hotm_to_max_<type>` include Core for
   `mithril`, `gemstone` and `glacite`. Visit every page. Numeric totals stay unset
