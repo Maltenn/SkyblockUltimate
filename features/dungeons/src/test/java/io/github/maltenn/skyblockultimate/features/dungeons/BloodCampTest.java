@@ -272,6 +272,18 @@ class BloodCampTest {
     }
 
     @Test
+    void theGreetingIsTheZeroHoweverLongTheDoorWasOpen() {
+        chat("The BLOOD DOOR has been opened!");
+        now = 9000;
+        watcher(OPEN);
+        assertEquals(20.5, values.get(KILL_IN).orElseThrow());
+        assertEquals(0.0, values.get(SECONDS).orElseThrow());
+        now = 12000;
+        watcher(OPEN);
+        assertEquals(17.5, values.get(KILL_IN).orElseThrow(), 1e-9);
+    }
+
+    @Test
     void withoutHisLineTheCallComesInTheEnd() {
         var kills = listen("kill_now");
         watcher(OPEN);

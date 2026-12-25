@@ -40,9 +40,10 @@ final class BloodPhase {
         state = State.OPEN;
     }
 
+    /** Everything the Watcher does is timed from here, however long the door was open before somebody walked in. */
     void greeting(long now) {
         open(now);
-        if (!greeted && state == State.OPEN && now >= start && now - start <= 5000) {
+        if (!greeted && state == State.OPEN && now >= start) {
             greeted = true;
             start = now;
         }

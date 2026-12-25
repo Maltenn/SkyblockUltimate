@@ -20,6 +20,8 @@ chest opening animation > dungeons.chest_reveal
 case opening dungeon > dungeons.chest_reveal
 class milestone 3 > dungeons.class_milestone
 milestone dungeon > dungeons.class_milestone
+where are the crypts > dungeons.crypts
+five crypts dungeon > dungeons.crypts
 hide healer orbs > dungeons.cleanup
 annoying soulweaver skulls > dungeons.cleanup
 hide dungeon clutter > dungeons.cleanup

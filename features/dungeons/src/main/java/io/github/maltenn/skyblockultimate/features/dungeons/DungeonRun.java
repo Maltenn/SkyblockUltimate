@@ -183,7 +183,7 @@ public final class DungeonRun implements Feature {
                         BlazeOrder.STATE, BlazeOrder.SHOW, BlazeOrder.DIRECTION, BlazeOrder.SOURCE,
                         BlazeOrder.LEFT, BlazeOrder.TOTAL, PersonalSecrets.MY_SECRETS, PersonalSecrets.MY_SOURCE,
                         PersonalSecrets.MY_SHARE, PersonalSecrets.PARTY_SIZE, PersonalSecrets.SHOW,
-                        DungeonCard.STAGE, DungeonCard.BLOOD_DONE)
+                        DungeonCard.STAGE, DungeonCard.BLOOD_DONE, Crypts.HINT)
                 .preview(PersonalSecrets.MY_SECRETS, 14L)
                 .preview(PersonalSecrets.MY_SOURCE, "estimate")
                 .preview(PersonalSecrets.MY_SHARE, 37L)

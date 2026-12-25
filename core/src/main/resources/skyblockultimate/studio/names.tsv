@@ -576,6 +576,8 @@ dungeon.croesus_finished	Finished runs on this page
 dungeon.croesus_next_expiry_seconds	Time until the next chest is lost
 dungeon.croesus_unclaimed	Runs with a free chest left
 dungeon.crypts	Crypts opened
+dungeon.crypts_here	Crypts left in this room
+dungeon.crypts_room	Nearest other room with crypts left
 dungeon.deaths	Deaths
 dungeon.device_at	Device you are at
 dungeon.device_state	State of the device

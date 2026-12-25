@@ -1327,20 +1327,23 @@ star, no kill, no part in **Last ✯**, no alert, trigger or card.
 The head is known by its skin, from [Skyblocker](https://github.com/SkyblockerMod/Skyblocker)'s
 `HeadTextures.java` (LGPL-3.0-or-later, commit `a82a6ab4`, `fel_head.LICENSE.txt`).
 
+**Secret bats** in sight within `range` get the outline of a starred mob and the word **Bat** (switch `bats`). They have no name tag, so we look for
+bat bodies with 100 health, or 200 under Derpy. The bats of a Spirit Sceptre have less. A mark only: no star, kill, alert or trigger.
+
 ### Values and rules
 
 - `dungeon.starred_near` and `dungeon.starred_last` give the current count and hint
   condition. `dungeon.miniboss_near` is the closest name and clears when none is near.
 - `dungeon.starred_kills` and `dungeon.miniboss_kills` count observed deaths regardless
-  of who landed the hit. Missing IDs expire after 10 seconds. Leaving the island,
-  changing floors or restarting Time Elapsed resets the run.
+  of who landed the hit. Missing IDs expire after 10 seconds. Another run or floor
+  resets the count, a disconnect does not.
 - `dungeon.starred_killed` gives `kind`, `name`, `kills` for that kind and `last`
   immediately before death. Kinds are `starred`, `miniboss`, `fel` and `danger`.
 - `dungeon.miniboss_seen` gives `name`, `distance` in blocks and `health` when known.
 
 ### Settings
 
-Under `dungeons.starred.`, `outline`, `labels`, `minibosses`, `fels`, `last_hint`,
+Under `dungeons.starred.`, `outline`, `labels`, `minibosses`, `fels`, `bats`, `last_hint`,
 `hud` and `alert_miniboss` start on. The optional notice `sound` starts off.
 `range` defaults to 24 blocks (4–64) for counts, the nearest miniboss, notices and sleeping Fels.
 `danger_names` takes comma-separated exact names ignoring case. `danger_health`
@@ -1362,9 +1365,21 @@ the skin as a head item, whether the box sits on the head (it is tall enough for
 full-size and a small stand, because the read does not say which it is), whether the
 mark reads well in a dark room, and whether one second bridges the waking.
 
-Untagged bats need an untagged body read. Also outside this work are a crosshair line, room counts
+The bats' health agrees with SkyHanni's `MobFilter.kt` (100 for a secret bat, 6 for a sceptre's) and needs the same live check. Outside this work are a crosshair line, room counts
 from `dungeon-map`, Livid finder, boss-phase mobs, a sound-based Shadow Assassin
 jump warning and changes to `combat.boss_highlight`.
+
+## Crypts left (`dungeons.crypts`)
+
+Behind the crypt count on the dungeon card: **Crypts 2/5 · 3 here** in a room that has some, and once Blood is done
+**Crypts 2/5 · Altar 3** for the nearest room you have been in with some left. It ends at five, which is all the score counts, and in the boss room.
+
+How many a room has comes from the room list (Odin, BSD-3-Clause, `rooms.csv`), so [Dungeon rooms](#dungeon-rooms-dungeonsrooms) has to be on. Nothing is said about
+a room before you stood in it, and no crypt is marked: the only list of places we know is GPL. A crypt opened while you are in a room
+with crypts counts as one of them, so with a team the rest can be off by one or two. A disconnect keeps the rooms.
+
+Rules read `dungeon.crypts_here` (0 in a room without any) and `dungeon.crypts_room`. Both are absent when no more crypts are needed.
+Not verified yet: the room list's numbers against the game (`Admin` has 34), playtest step `blood_camp`.
 
 ## Shadow Assassin jumps (`dungeons.shadow_assassin`)
 
@@ -1414,53 +1429,62 @@ Kuudra and other border uses are outside this feature.
 
 ## Blood room (`dungeons.blood`, #438)
 
-The Blood card starts on the door or the Watcher's greeting. A greeting within five seconds
-replaces the door timestamp. Each summon counts once, including “Let's see how you can handle
-this.” That line starts the kill countdown. We measure the delay from the greeting in server
-ticks: a count of every [heartbeat](game-state.md#server-heartbeats-503) since then, or the
-world counter and heartbeat windows when that is not available. The card shows lag above
-0.2 s. A `~` on Move means we had to use client time.
+The Blood card starts on the door. The Watcher's greeting is the zero for everything after it, however long the
+door was open before. All times below are server ticks: a count of every [heartbeat](game-state.md#server-heartbeats-503),
+or the world counter and heartbeat windows when that is not available. When neither is, our own clock goes on
+from the last known tick, and the times say so with a wider margin.
 
-**The first room on a floor** uses starting values, marked as such: **Kill in about 12s** counts down to 410 server
-ticks after the greeting, when the Watcher moves, and slows down with the server. A head's stop is 16.1 blocks from its start and its
-mob stands 78 ticks after the first step, 11.9 blocks and 38 ticks after the Watcher's line. The time beside a stop has a `~`.
-The numbers are those of [Odin](https://github.com/odtheking/Odin) (BSD-3-Clause, commit `925f0863`, `BloodTimes.java`), the same on
-every floor, and not checked in the game by us. The first room we measure on a floor replaces them there. Without the greeting,
-for example when you arrive late, the card says **Learning**.
+**What the Watcher does, and what the card says.**
 
-Stay near the room so the client can see the
-moving heads. On later visits, **Kill in** counts down to the expected first landing. A local
-line gives the estimate and **Kill blood** appears a little early. The box, line and label
-mark a moving head's expected stop and respect walls. We use movement near the Watcher or,
-without a tag, near your position at open (first available mob read). The first second of
-movers forms wave one. Two still reads after a block of travel, or a moving head disappearing,
-count as arrival. Nothing remains drawn for a missing head.
+| Phase | Card |
+| --- | --- |
+| Door open, no greeting yet | Wait for the Watcher |
+| He fetches the first mobs, which must live | Kill in about 12s, **Next** with the next three mobs, **Mobs out** 3/~16 |
+| He is quiet although his time is up | Wait for his line |
+| "Let's see how you can handle this." | Kill in 2.1s, then **Kill blood** a little early |
+| He works again | **Next** and **Mobs out** |
+| "That will be enough for now." | Kill the rest, **Mobs left**, the usual end |
 
-After spawning ends, **Left** counts nearby living tags around the opening position, excluding
-the Watcher and known teammates. It can include unrelated mobs or miss distant ones. **Done**
-estimates total clear time from open. The card stays for five seconds after success.
-Only Callouts announces spawn end and clear. Splits keeps the segment bests.
+**When to kill the first ones.** The first room on a floor counts to 410 ticks after the greeting (Odin). On some floors he
+talks longer, and mobs killed before his line spoil the skip, so the call never comes before the line. Without any line it comes
+after 36 seconds, the latest move in the table of OdinLegacy. From the second room on we count to this floor's own time: we watch
+the Watcher stand still, say his line and set off, and keep the median of the last ten rooms. If his line comes so late that less than two seconds
+would be left, the shortest pause seen there is used. The call is dropped once he works again.
+[Players' advice](https://hypixel.net/threads/how-to-consistently-dialogue-skip.5775146/) (2024) is the same: let the first four live, wait for this line, then kill.
 
-The profile tracker `dungeons.blood` keeps ten successful rooms per `<floor>.history`, separating
-Entrance, normal and Master floors. We predict milliseconds from the move line to first landing
-using the current delay plus the median historical difference between that interval and delay.
-With three measured runs and varying delays we refit a least-squares line instead. Each wave
-uses its own median travel distance. Partial clears contribute observed spawn and clear times
-and summon counts only. Failure, leaving, profile or floor changes and a restarted run discard
-unfinished observations.
+**Each head.** A head counts from its first step inside the Blood room, or within `radius` of the Watcher while the player has not
+stood in the room. Before the line it flies 16.1 blocks in 78 ticks, after it 11.9 in 38 (Odin). Once two rooms on a floor agree on other numbers, those are used.
+The stop lies on the line from its start through its latest place, so it gets better with every look. The time counts from the first step, and the place corrects it: a head
+further on than the clock says started earlier, one that lags more than four ticks behind was held up. So a stall or a lost packet moves the
+time instead of ending the flight. Marks read `1 · 1.9s ±0.2s`, numbered by which mob stands up first. The margin is 3 ticks (OdinLegacy: flights vary from 37 to 41),
+more for a head first seen on its way, without the server's clock, or after lag. A head has landed when it disappears late in its flight or lies still for ten ticks.
+All marks respect walls, and nothing is drawn for a head we no longer see.
+
+**How many.** 9 in the Entrance and one more per floor, "9 + (floorTier)" as a Hypixel developer wrote on 2026-10-06
+([wiki](https://hypixelskyblock.minecraft.wiki/w/The_Watcher)). Odin and others read the boss bar as 8 plus the floor, so the total has a `~`.
+**Mobs out** is the larger of his summon lines and the heads seen flying. After spawning ends, **Mobs left** counts living tags in the
+room (or around the opening position), without the Watcher and known teammates.
+
+No class, Mayor perk or item is known to change his pace. Hypixel sped up his spawning and talking on
+[2026-09-30](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/September_30), for everybody. Odin's numbers are from December 2026.
+
+The profile tracker `dungeons.blood` keeps ten successful rooms per `<floor>.history`, separating Entrance, normal and Master
+floors. Rows from before 2026-12-24 timed the first landing instead of the Watcher, which never worked: the first mobs stand before his line. Only
+their clear time still counts. Failure, a profile or floor change and a new run discard an unfinished room. A disconnect keeps it.
+Only Callouts announces spawn end and clear. Splits keeps the segment bests. The card stays for five seconds after success.
 
 ### Values and rules
 
 All values start with `dungeon.blood_`. `phase` is `open`, `spawning`, `spawned`, `done` or
-`failed` and clears on reset. `seconds` counts from open, `summons` and `left` are counts,
-`move_delay` and `lag` are seconds, `kill_in` clears at landing and `done_in` counts down to
-the floor median, stopping at zero.
+`failed` and clears on reset. `seconds` counts from the greeting, `summons` and `left` are counts,
+`move_delay` (greeting to his line) and `lag` are seconds, `kill_in` clears when the first mobs may be killed and
+`done_in` counts down to the floor median, stopping at zero.
 
 | Trigger | Fields |
 | --- | --- |
 | `dungeon.blood_move` | `delay`, `lag`, `predicted` in seconds (zero without a prediction), `source` learned/default/none, `timing` server/client |
 | `dungeon.blood_kill_now` | `wave`, `source` |
-| `dungeon.blood_cleared` | `floor`, `seconds`, `spawn_seconds` (zero if missing), `summons`, `predicted_error` in ms when both landing and prediction are known (positive means late) |
+| `dungeon.blood_cleared` | `floor`, `seconds`, `spawn_seconds` (zero if missing), `summons`, `predicted_error` in ms when we saw him set off (positive means later than we said) |
 
 ### Settings
 
@@ -1472,12 +1496,13 @@ ping to the title (off). `lead_ms` defaults to 250 (0–2000), `radius` to 20 bl
 
 ### Not verified yet
 
-Use `/sbu record` standing in Blood on two floors. Check exact Watcher wording and order,
-whether “handle this” occurs every run and when, unnamed head visibility during travel,
-paths and stop distances per wave, the Watcher's name tag, dungeon `gameTime` packet rate,
-summons per floor and whether `MobDied` fires for Blood mobs.
+Playtest step `blood_camp`. Use `/sbu record` standing in Blood on two floors. Check exact Watcher wording and order,
+whether “handle this” occurs every run and when, on which floors it comes after 410 ticks, whether he stands still for a second
+around it, unnamed head visibility during travel, stop distances and times before and after the line, his name tag,
+dungeon `gameTime` packet rate, mobs per floor and whether `MobDied` fires for Blood mobs. The simulations in `BloodMotionTest` prove
+the arithmetic (four rotations, both speeds, 37 to 41 ticks, lost packets, a stall), not Hypixel's numbers.
 
-Outside #438 are shipped defaults per floor (need recordings), skin hash
+Outside #438 are shipped defaults per floor (need recordings), the Watcher's boss bar (the api does not read boss bars), skin hash
 identification, predicting the next case from the Watcher's position, Wandering Soul alerts,
 party sharing and changes to Callouts or Splits. No blood skip, automated input or server messages.
 
