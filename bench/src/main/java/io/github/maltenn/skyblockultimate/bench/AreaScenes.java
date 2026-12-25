@@ -81,7 +81,7 @@ final class AreaScenes {
     }
 
     void play() {
-        nameObservers();
+        nameObservers(game);
         shardMenus();
         treesAndBestiary();
         dungeonMenus();
@@ -94,12 +94,18 @@ final class AreaScenes {
         souls();
     }
 
-    /** From the next warp on, a feature that watches a value is charged for what it does with it. */
-    private void nameObservers() {
-        ((ValueRegistry) game.session().values()).guardWith(new CallbackGuard() {
+    /** From the next warp on, a feature that watches a value or a trigger is charged for what it does with it. */
+    static void nameObservers(ReplayHarness game) {
+        CallbackGuard features = game.kernel().features();
+        ((ValueRegistry) game.session().values()).guardWith(named(features));
+        game.services().triggers().guardWith(named(CallbackGuard.NONE));
+    }
+
+    private static CallbackGuard named(CallbackGuard inner) {
+        return new CallbackGuard() {
             @Override
             public <T> Consumer<? super T> guard(String during, Consumer<? super T> callback) {
-                Consumer<? super T> guarded = game.kernel().features().guard(during, callback);
+                Consumer<? super T> guarded = inner.guard(during, callback);
                 Id owner = owner(callback.getClass());
                 return value -> {
                     Id before = CostMeter.enter(owner);
@@ -110,7 +116,7 @@ final class AreaScenes {
                     }
                 };
             }
-        });
+        };
     }
 
     private static Map<String, Id> features() {
@@ -195,12 +201,12 @@ final class AreaScenes {
         });
     }
 
-    private interface Icon {
+    interface Icon {
         SlotItem at(int slot, int version);
     }
 
     /** An open menu in which each repaint changes one icon. The others say the same in new objects, as from the server. */
-    private void menu(String name, String title, String reached, int icons, Icon icon) {
+    void menu(String name, String title, String reached, int icons, Icon icon) {
         menu(name, title, () -> value(reached), icons, icon);
     }
 
@@ -517,11 +523,11 @@ final class AreaScenes {
     }
 
     /** Plays the steps, the first ones uncounted, and makes sure the feature behind {@code reached} followed them. */
-    private void scene(String reached, int steps, IntConsumer play) {
+    void scene(String reached, int steps, IntConsumer play) {
         scene(reached, () -> value(reached), steps, play);
     }
 
-    private void scene(String name, Supplier<Optional<?>> reached, int steps, IntConsumer play) {
+    void scene(String name, Supplier<Optional<?>> reached, int steps, IntConsumer play) {
         Set<Object> values = new HashSet<>();
         for (int step = 0; step < steps; step++) {
             scenes.counted = step >= Scenes.SETTLE;
@@ -540,7 +546,7 @@ final class AreaScenes {
         return game.session().values().get(Id.of(id));
     }
 
-    private static List<SeenEntity> crowd(int step, int mobs, int hurt, int starred, String name) {
+    static List<SeenEntity> crowd(int step, int mobs, int hurt, int starred, String name) {
         return crowd(0, step, mobs, hurt, starred, name);
     }
 
@@ -558,11 +564,11 @@ final class AreaScenes {
         return seen;
     }
 
-    private Facts.Entities entities(List<SeenEntity> seen) {
+    Facts.Entities entities(List<SeenEntity> seen) {
         return new Facts.Entities("Player", scenes.feet.x(), scenes.feet.y(), scenes.feet.z(), seen);
     }
 
-    private static Facts.TabList tab(String... lines) {
+    static Facts.TabList tab(String... lines) {
         List<GameText> entries = new ArrayList<>(texts("               Info"));
         entries.addAll(texts(lines));
         return new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries);
@@ -580,7 +586,7 @@ final class AreaScenes {
         return new SlotItem(slot, "minecraft:player_head", null, 1, GameText.of(name), texts(lore));
     }
 
-    private static List<GameText> texts(String... lines) {
+    static List<GameText> texts(String... lines) {
         return Arrays.stream(lines).map(GameText::of).toList();
     }
 }

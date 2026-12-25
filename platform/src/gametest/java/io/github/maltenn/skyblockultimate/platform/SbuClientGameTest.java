@@ -195,6 +195,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             crowdOnly(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.marks")) {
+            marksOnly(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.setup")) {
             setupOnly(context, mod);
             return;
@@ -910,10 +914,30 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     /** {@code -PsbuTerrain}: only ground that stays in view after the server drops it (docs/performance.md). */
     private void terrainOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        if ("cost".equals(System.getProperty("sbu.gametest.terrain.part"))) {
+            terrainCost(context, mod);
+            return;
+        }
         FarTerrainGameTest.wakeBobby(context);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new FarTerrainGameTest(context, world, mod, this::check, report::add).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuTerrain=cost}: what far terrain costs, on ordinary terrain. */
+    private void terrainCost(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var worlds = context.worldBuilder().adjustSettings(settings -> {
+            settings.setWorldType(settings.getNormalPresetList().getFirst());
+            settings.setSeed("1374");
+        });
+        try (TestSingleplayerContext world = worlds.create()) {
+            context.waitTicks(60);
+            new FarTerrainCostTest(context, world, mod, this::check, report::add).run();
         }
         write();
         if (!failures.isEmpty()) {
@@ -926,6 +950,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new CrowdGameTest(context, world, mod, this::check, report::add).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuMarks}: only what our marks and an ordinary world cost (docs/own-cost.md). */
+    private void marksOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            new MarksGameTest(context, world, mod, this::check, report::add).run();
         }
         write();
         if (!failures.isEmpty()) {
@@ -1050,6 +1086,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             }
         }
         write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
     }
 
     private static final boolean COST = Boolean.getBoolean("sbu.gametest.cost");
@@ -1057,6 +1096,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     /** The website's picture, or with {@code -PsbuCost} what a frame of it costs. */
     private void shot(ClientGameTestContext context, String look, String scene) {
         if (COST) {
+            if (scene.equals("hud")) {
+                check("rectangles lie where they were drawn, " + look, context.computeOnClient(
+                        client -> UiCost.rectangles(client, mod().hud().painter())));
+            }
             UiCost.measure(context, look + " " + scene, report);
         }
         context.takeScreenshot("sbu-website-" + look + "-" + scene);

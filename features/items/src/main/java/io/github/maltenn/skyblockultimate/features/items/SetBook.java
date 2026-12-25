@@ -153,6 +153,11 @@ final class SetBook {
     }
 
     static SetInfo parse(Kind kind, Menu menu, MenuItem item, int page) {
+        return parse(kind, menu, item, page, true);
+    }
+
+    /** @param full false for the number and state alone: a slot mark needs no more, and is asked for every slot */
+    static SetInfo parse(Kind kind, Menu menu, MenuItem item, int page, boolean full) {
         if (kind == Kind.LOADOUTS) {
             String name = item.name().strip();
             var match = LoadoutPatterns.LOCKED.compiled().matcher(name);
@@ -179,6 +184,7 @@ final class SetBook {
                 else if (!has(item, LoadoutPatterns.EQUIP) && hinted) state = State.EQUIPPED;
                 else state = State.READY;
             }
+            if (!full) return new SetInfo(number, state, "", Optional.empty(), page);
             String helmet = field(item, "Helmet");
             String pet = petName(item);
             String label = helmet.isEmpty() ? pet : pet.isEmpty() ? helmet : helmet + " · " + pet;
@@ -202,7 +208,7 @@ final class SetBook {
             };
         };
         int number = positive(match.group("number"));
-        if (state == State.READY || state == State.EQUIPPED) {
+        if (full && (state == State.READY || state == State.EQUIPPED)) {
             for (int offset = 36; offset > 0; offset -= 9) {
                 var piece = menu.item(item.slot() - offset).filter(i -> !pane(i) && !i.name().isBlank());
                 if (piece.isPresent()) {
@@ -218,11 +224,17 @@ final class SetBook {
     }
 
     private static boolean has(MenuItem item, TextPattern pattern) {
-        return item.lore().stream().anyMatch(line -> pattern.compiled().matcher(line.strip()).matches());
+        var matcher = pattern.compiled().matcher("");
+        for (String line : item.lore()) {
+            if (matcher.reset(line.strip()).matches()) return true;
+        }
+        return false;
     }
 
     private static String field(MenuItem item, String key) {
         for (String line : item.lore()) {
+            // The field is part of the line, so most lines need no pattern.
+            if (!line.contains(key)) continue;
             var label = ItemPatterns.LABEL.compiled().matcher(line.strip());
             if (!label.matches() || !key.equals(label.group("field"))) continue;
             String value = label.group("value").strip();

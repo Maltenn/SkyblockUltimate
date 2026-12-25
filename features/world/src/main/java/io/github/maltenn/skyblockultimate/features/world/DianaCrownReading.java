@@ -20,8 +20,8 @@ record DianaCrownReading(String uuid, long coins, OptionalDouble magicFind, Sour
         var bonus = OptionalDouble.empty();
         for (String line : item.lore()) {
             if (!afterCoins) {
-                var match = DianaCrownPatterns.COINS.compiled().matcher(line);
-                if (!match.matches()) continue;
+                var match = LineMatch.of(DianaCrownPatterns.COINS, line);
+                if (match == null) continue;
                 afterCoins = true;
                 if (attribute.isEmpty()) {
                     try {
@@ -31,8 +31,8 @@ record DianaCrownReading(String uuid, long coins, OptionalDouble magicFind, Sour
                     }
                 }
             } else {
-                var match = DianaCrownPatterns.MAGIC_FIND.compiled().matcher(line);
-                if (!match.matches()) continue;
+                var match = LineMatch.of(DianaCrownPatterns.MAGIC_FIND, line);
+                if (match == null) continue;
                 double mf = Double.parseDouble(match.group("mf"));
                 if (Double.isFinite(mf)) bonus = OptionalDouble.of(mf);
                 break;

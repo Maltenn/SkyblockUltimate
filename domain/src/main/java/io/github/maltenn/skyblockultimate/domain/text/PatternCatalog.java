@@ -5,10 +5,12 @@ import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -51,6 +53,8 @@ public final class PatternCatalog {
     private final Map<Id, Entry> entries = new LinkedHashMap<>();
     private final Map<Id, TextPattern> effective = new LinkedHashMap<>();
     private final Map<Id, PatternOverride> overrides = new LinkedHashMap<>();
+    /** The last matcher of each pattern asked for through {@link #match}. */
+    private final Map<Id, Matcher> matchers = new HashMap<>();
     private Predicate<Id> disabled = key -> false;
 
     /** Matches no text: what a reader sees for a pattern the kill switch turned off. */
@@ -79,6 +83,24 @@ public final class PatternCatalog {
     public Pattern compiled(TextPattern declared) {
         TextPattern current = get(declared);
         return disabled.test(declared.key()) ? NOTHING : current.compiled();
+    }
+
+    /**
+     * Matches a whole text with the expression in force, without a new matcher per text: the readers try most
+     * expressions on every line of the sidebar, tab list and action bar.
+     *
+     * @return the match, or null if there is none. It is only valid until the next call for the same pattern.
+     */
+    public Matcher match(TextPattern declared, String text) {
+        Pattern inForce = compiled(declared);
+        Matcher matcher = matchers.get(declared.key());
+        if (matcher == null || matcher.pattern() != inForce) { // new, or corrected or switched off meanwhile
+            matcher = inForce.matcher(text);
+            matchers.put(declared.key(), matcher);
+        } else {
+            matcher.reset(text);
+        }
+        return matcher.matches() ? matcher : null;
     }
 
     /** Whether the kill switch turned this pattern off. */
