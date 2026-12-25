@@ -119,6 +119,7 @@ class VisitorWorldTest {
         assertTrue(hidden(3));
         assertFalse(hidden(6));
         assertEquals(2, game.services().worldShapes().shapes().size());
+        assertTrue(game.services().worldShapes().tagged().getFirst().living(), "no look shows a visitor through walls");
         show("Space Helmet", "Missing items!");
         assertEquals(List.of("Waiting", "Space Helmet", "New to you"), labels());
         assertEquals("Spaceman: Space Helmet", values.get(RARE).orElseThrow());

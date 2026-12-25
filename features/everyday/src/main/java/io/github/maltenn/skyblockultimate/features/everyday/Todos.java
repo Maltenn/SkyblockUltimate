@@ -97,6 +97,8 @@ public final class Todos implements Feature {
     private static final long SETTLE_MILLIS = 3_000;
     private long settled;
     private boolean looked;
+    /** Whether the tab list was filled in at that look: a section that comes later is new then. */
+    private boolean sections;
     private SkyblockState state;
     private ZoneId zone;
     private boolean invalidZone;
@@ -259,6 +261,7 @@ public final class Todos implements Feature {
     private void look() {
         if (looked || time.millis() < settled) return;
         looked = true;
+        sections = !state.tabList().widgets().isEmpty();
         if (reads(TodoWords.Where.SIDEBAR)) note(TodoWords.Where.SIDEBAR, "", state.sidebar().lines());
         if (reads(TodoWords.Where.TAB)) {
             for (var widget : state.tabList().widgets()) note(TodoWords.Where.TAB, widget.name(), lines(widget));
@@ -303,6 +306,7 @@ public final class Todos implements Feature {
             if (lower == null) lower = lines.stream().map(line -> line.toLowerCase(Locale.ROOT)).toList();
             boolean there = lower.stream().anyMatch(text::in);
             Boolean before = shown.put(task.id() + "|" + part, there);
+            if (before == null && where == TodoWords.Where.TAB && looked && sections) before = false;
             if (there && before != null && !before && time.millis() >= settled) mark(task, true, where.name().toLowerCase(Locale.ROOT));
         }
     }

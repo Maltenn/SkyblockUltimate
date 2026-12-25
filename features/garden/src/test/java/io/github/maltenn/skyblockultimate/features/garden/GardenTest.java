@@ -46,13 +46,14 @@ class GardenTest {
     @TempDir
     Path folder;
 
+    private Instant time = Instant.parse("2026-12-14T12:00:00Z");
     private ReplayHarness harness;
     private Values values;
 
     @BeforeEach
     void start() {
         List<ModuleDescriptor> modules = new GeneratedModule().modules();
-        harness = ReplayHarness.withServices(folder, (InstantSource) () -> Instant.parse("2026-12-14T12:00:00Z"),
+        harness = ReplayHarness.withServices(folder, (InstantSource) () -> time,
                 modules.toArray(ModuleDescriptor[]::new));
         values = harness.kernel().services().get(Values.class);
     }
@@ -253,6 +254,26 @@ class GardenTest {
         harness.ticks(20);
         assertTrue(plain(GardenHud.content(values)).contains("Next one due in"), plain(GardenHud.content(values)));
         assertEquals(120L, values.get(Visitors.BEHIND_IN).orElse(-1L).longValue());
+    }
+
+    /** Whoever is due behind a full queue comes at once, often before the tab list shows a free place. */
+    @Test
+    void somebodyNewInAQueueThatStayedFullStartsTheWaitAgain() {
+        enterGarden();
+        queue(3, "10m");
+        queue(4, "2m");
+        queue(5, "Queue Full!");
+        harness.ticks(20);
+        var timer = values.get(Visitors.BEHIND_IN);
+        time = time.plusSeconds(121);
+        harness.ticks(20);
+        assertEquals(Optional.of(0L), values.get(Visitors.BEHIND_IN));
+        harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("               Info"),
+                GameText.of("Area: Garden"), GameText.of("Visitors: (5)"), GameText.of(" Visitor B"),
+                GameText.of(" Visitor C"), GameText.of(" Visitor D"), GameText.of(" Visitor E"),
+                GameText.of(" Visitor Z"), GameText.of(" Next Visitor: Queue Full!"))));
+        harness.ticks(20);
+        assertEquals(timer, values.get(Visitors.BEHIND_IN));
     }
 
     /** The names of the widget: Skyblocker JacobsContestWidget.java. The running header: SkyHanni GardenNextJacobContest.kt. */

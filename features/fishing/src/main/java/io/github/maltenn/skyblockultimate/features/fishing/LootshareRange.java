@@ -448,7 +448,7 @@ public final class LootshareRange implements Feature {
                     : s.inside() ? "In range" : "Too far", tone));
             rows.add(Ui.row(s.species().name(), blocks(remaining) + (remaining >= 0 ? " m to spare" : " m too far")));
             rows.add(Ui.meter((float) Math.min(1, s.distance() / c.radius()), s.own() ? Tone.ACCENT : tone));
-            if (s.percent() >= 0) rows.add(Ui.row("Your damage", Math.round(s.percent()) + "%"));
+            if (s.percent() >= 0) rows.add(Ui.row("Health", Math.round(s.percent()) + "%"));
         } else if (c.shared() + c.missed() == 0) rows.add(Ui.hint("Waiting for the loot message"));
         if (c.visible() > 1) rows.add(Ui.row("Creatures in range", c.inside() + "/" + c.visible()));
         if (c.shared() + c.missed() > 0) rows.add(Ui.row("This session", c.shared() + " shared · " + c.missed() + " missed"));

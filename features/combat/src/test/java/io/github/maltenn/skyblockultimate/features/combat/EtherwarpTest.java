@@ -137,6 +137,34 @@ class EtherwarpTest {
     }
 
     @Test
+    void theShortJumpLeavesNothingBehindAndHasItsOwnColour() {
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            public boolean available() { return true; }
+            public Optional<Vec3> landing(int range) { return Optional.of(new Vec3(5, 63, 5)); }
+            public Optional<EtherwarpHit> etherwarp(int reach) {
+                var box = Box.block(2, 3, 4);
+                return Optional.of(outcome == EtherwarpHit.Outcome.UNKNOWN
+                        ? new EtherwarpHit(outcome, sneak, null, null, null, 0)
+                        : new EtherwarpHit(outcome, sneak, box.min(), box, box.min(), 12.5));
+            }
+        });
+        game.kernel().settings().set(Etherwarp.SHORT, true);
+        equip(Map.of("id", "ASPECT_OF_THE_VOID", "ethermerge", 1));
+        assertEquals(1, shapes().size());
+        sneak = true;
+        outcome = EtherwarpHit.Outcome.UNKNOWN;
+        game.ticks(1);
+        assertEquals(List.of(), shapes(), "sneaking aims an Etherwarp, so the short jump's block is wrong");
+        outcome = EtherwarpHit.Outcome.NO_ROOM;
+        game.ticks(1);
+        assertEquals(Tone.WARNING, game.services().worldShapes().tagged().getFirst().target());
+        sneak = false;
+        game.ticks(1);
+        assertEquals(1, shapes().size());
+        assertNull(game.services().worldShapes().tagged().getFirst().target());
+    }
+
+    @Test
     void shortJumpShowsItsBlockOnlyWhenAsked() {
         int[] asked = {0};
         game.services().setVisibleBlocks(new VisibleBlocks() {

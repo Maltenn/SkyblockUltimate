@@ -564,11 +564,17 @@ class CombatTest {
 
     @Test
     void lineToYourBossOnlyWhenAsked() {
+        var view = new OpenView();
+        harness.services().setVisibleBlocks(view);
         harness.accept(bossNear("Me", "2.4M"));
         assertEquals(1, harness.services().worldShapes().shapes().size());
         harness.kernel().services().get(Settings.class).set(BossHighlight.LINE, true);
         harness.accept(bossNear("Me", "2.3M"));
         assertTrue(harness.services().worldShapes().shapes().stream().anyMatch(Shape.Lead.class::isInstance));
+        view.wall = true;
+        harness.accept(bossNear("Me", "2.2M"));
+        assertTrue(harness.services().worldShapes().shapes().stream().noneMatch(Shape.Lead.class::isInstance),
+                "the near end would point at a boss behind a wall");
     }
 
     @Test

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.item.PriceCard;
@@ -74,6 +75,27 @@ class PriceCardsTest {
         }
         var renamed = ItemReader.read(ItemReader.parseJson("{\"id\":\"WHEAT\"}"), "Renamed", List.of("COMMON"), 1).orElseThrow();
         assertEquals(6, cards.card(renamed).orElseThrow().coins(), "a real item says its rarity");
+    }
+
+    /** Goods the Bazaar shows without a rarity line, under another name than the item list has for their id. */
+    @Test
+    void goodsNamedOtherwiseKeepTheirPrice() {
+        prices.name("ENCHANTED_BOOK", "Enchanted Book").bazaar("ENCHANTMENT_ULTIMATE_WISE_5", 90, 80);
+        var book = ItemReader.read(ItemReader.parseJson("{\"id\":\"ENCHANTED_BOOK\",\"enchantments\":{\"ultimate_wise\":5}}"),
+                "Ultimate Wise V", List.of("Common commodity"), 1).orElseThrow();
+        assertEquals(90, cards.card(book).orElseThrow().coins());
+        assertFalse(PriceTooltips.lines(book, prices, settings).isEmpty());
+        prices.name("WHEAT", "Wheat").bazaar("WHEAT", 6, 4);
+        for (String name : List.of("BUY Wheat", "SELL Wheat")) {
+            var order = ItemReader.read(ItemReader.parseJson("{\"id\":\"WHEAT\"}"), name,
+                    List.of("Order amount: 64x", "Price per unit: 5 coins"), 1).orElseThrow();
+            assertEquals(6, cards.card(order).orElseThrow().coins(), name);
+        }
+        prices.name("ROUGH_JADE_GEM", "\uE053 Rough Jade Gemstone").bazaar("ROUGH_JADE_GEM", 14, 2);
+        for (String name : List.of("Rough Jade Gemstone", "\u2618 Rough Jade Gemstone")) {
+            var gem = ItemReader.read(ItemReader.parseJson("{\"id\":\"ROUGH_JADE_GEM\"}"), name, List.of(), 1).orElseThrow();
+            assertEquals(14, cards.card(gem).orElseThrow().coins(), name);
+        }
     }
 
     @Test

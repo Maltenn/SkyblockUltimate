@@ -235,11 +235,17 @@ public final class WorldShapeRenderer {
         onTop(Gizmos.line(vec(guide.start(feet)), vec(guide.end(feet)), afterSky(color), width), throughWalls);
     }
 
+    /** The player's look for a group; walls hide what is alive in every look. */
+    private MarkerLook look(WorldShapeRegistry.Tagged group) {
+        MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
+        return group.living() ? MarkerMath.living(look) : look;
+    }
+
     /** Dark rims under every line first, so a bend of a path does not put one on the piece before it. */
-    private void rims(List<WorldShapeRegistry.Tagged> all) {
+    void rims(List<WorldShapeRegistry.Tagged> all) {
         for (int i = 0; i < all.size(); i++) {
             var group = all.get(i);
-            MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
+            MarkerLook look = look(group);
             float width = MarkerMath.width(look, LEAD_WIDTH) + RIM_WIDTH;
             var batch = group.shapes();
             for (int k = 0; k < batch.size(); k++) {
@@ -280,8 +286,7 @@ public final class WorldShapeRenderer {
             int left = 0;
             for (int i = 0; i < all.size(); i++) {
                 var group = all.get(i);
-                MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
-                if (group.living()) look = MarkerMath.living(look);
+                MarkerLook look = look(group);
                 var batch = group.shapes();
                 for (int k = 0; k < batch.size(); k++) {
                     if (!sight.sees(batch.get(k), look)) {

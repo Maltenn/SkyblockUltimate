@@ -123,6 +123,7 @@ public final class Etherwarp implements Feature {
         if (status != null) clear();
         if (Objects.equals(next, floor)) return;
         floor = next;
+        mark.visibleTarget(null); // Not in the colour of the last Etherwarp.
         mark.set(next == null ? List.of()
                 : List.of(new Shape.Outline(Box.block((int) next.x(), (int) next.y(), (int) next.z()), 0x9974b9ff,
                         false, false)));
@@ -147,7 +148,6 @@ public final class Etherwarp implements Feature {
             else clear();
             return;
         }
-        floor = null;
         String next = switch (hit.outcome()) {
             case TOO_FAR -> "Too far";
             case NO_ROOM -> "No room";
@@ -158,6 +158,7 @@ public final class Etherwarp implements Feature {
             clear();
             return;
         }
+        floor = null;
         if (next.equals(status) && hit.equals(last)) return;
         last = hit;
         status = next;

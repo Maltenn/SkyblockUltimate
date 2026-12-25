@@ -164,6 +164,20 @@ class NetWorthBookTest {
         assertEquals(20 + 40 + 10 + 50 + 700, NetWorth.compute(book.holdings(), ten, false, true, 5).total());
     }
 
+    @Test void theBaitBagOfAnOlderFileIsNotCountedTwice() {
+        var prices = new FixedPrices();
+        var bait = NetWorthTest.item("BAIT", null, List.of(), Map.of());
+        var items = page("x", "1/1", bait).menu().orElseThrow().items();
+        var old = new NetWorthBook(prices);
+        // Before, the Bait Bag was saved as page one of the Fishing Bag.
+        old.menu(new MenuContents(Optional.of(new Menu("", "Fishing Bag", Optional.empty(), 54, items)), List.of(bait)), 30);
+        String json = old.save(NetWorth.compute(old.holdings(), s -> OptionalDouble.of(2), false, true, 5));
+        assertEquals(1, NetWorthBook.load(prices, json).holdings().get(FISHING_BAG).items().size());
+        var book = NetWorthBook.load(prices, json.replace(",\"baitPages\":true", ""));
+        book.menu(new MenuContents(Optional.of(new Menu("", "Bait Bag", Optional.empty(), 54, items)), List.of(bait)), 40);
+        assertEquals(1, book.holdings().get(FISHING_BAG).items().size());
+    }
+
     @Test void codecAndBadData() {
         var prices = new FixedPrices();
         var book = new NetWorthBook(prices);

@@ -71,10 +71,12 @@ final class SpadeGuesser {
         triggers = context.service(Triggers.class);
     }
 
-    void use(ItemUsed use) {
+    /** {@code dig}: the click is on a burrow, so no trail follows. */
+    void use(ItemUsed use, boolean dig) {
         if (trail != null && trail.doubleClick(use.atMillis())) return;
         if (recent == null) recent = new SpadeTrail.Recent();
         trail = new SpadeTrail(use, previous, recent);
+        digging = dig;
         if (watch == null) watch = particles.watchSent(Set.of(BurrowParticles.TREASURE));
     }
 
@@ -129,6 +131,7 @@ final class SpadeGuesser {
         if (dust != null && BurrowParticles.DUST.equals(packet.type())) {
             var ray = shape.accept(packet);
             if (ray == null) return false;
+            silentCasts = 0;
             closeDust();
             var blocks = ArrowLine.candidates(ray);
             if (blocks.isEmpty()) {
@@ -143,6 +146,7 @@ final class SpadeGuesser {
             return true;
         }
         if (trail == null || !trail.accept(packet)) return false;
+        silentCasts = 0;
         Vec3 feet = position.feet().orElse(null);
         if (feet == null) return false;
         boolean correction = guess != null && trail.owns(guess);
@@ -228,6 +232,7 @@ final class SpadeGuesser {
 
     private Runnable silent = () -> {};
     private int silentCasts;
+    private boolean digging;
 
     /** Runs when three casts without a known burrow, each given its full time, left no trail at all. */
     void onSilent(Runnable listener) { silent = listener; }
@@ -265,8 +270,8 @@ final class SpadeGuesser {
     void refresh(List<Burrow> known, Vec3 player, long since, long now) {
         if (dust != null && shape.finished(now)) closeDust();
         if (trail != null && trail.finished(now)) {
-            // The spade shows nothing while a burrow it could point at is close (SkyHanni DianaFixChat.kt).
-            boolean open = guess == null && parked.isEmpty() && known.isEmpty();
+            // The spade shows nothing while a burrow it could point at is close (SkyHanni DianaFixChat.kt), nor for a dig.
+            boolean open = guess == null && parked.isEmpty() && known.isEmpty() && !digging;
             if (trail.count() > 0) silentCasts = 0;
             else if (open) silentCasts++;
             close();
@@ -386,6 +391,7 @@ final class SpadeGuesser {
         closeDust();
         hintUntil = 0;
         if (trail != null) trail.answer();
+        digging = true;
         if (listen) {
             if (shape == null) shape = new ArrowShape();
             shape.begin(block, player, now);

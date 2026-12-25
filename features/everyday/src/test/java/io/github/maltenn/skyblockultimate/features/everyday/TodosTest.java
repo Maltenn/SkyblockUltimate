@@ -198,6 +198,35 @@ class TodosTest {
         assertThrows(IllegalArgumentException.class, () -> edit("chat fuel tab: ab"));
     }
 
+    private void tab(String... lines) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, Stream.of(lines).map(GameText::of).toList()));
+    }
+
+    @Test void theHeadingOfATabSectionCounts() {
+        edit("add fiesta Fiesta");
+        edit("chat fiesta tab: Mining Fiesta");
+        tab("Info", "Event: Jacob's Contest", " Ends In: 5m");
+        advance(4);
+        tab("Info", "Event: Mining Fiesta", " Ends In: 1h");
+        assertEquals(List.of("todos.done", "todos.all_done"), events);
+    }
+
+    @Test void aTabSectionThatOnlyComesWithItsTextCounts() {
+        edit("add sale Fire Sale");
+        edit("count sale 3");
+        edit("chat sale tab: Blazing Fury");
+        tab("Info", "Skills: Farming 50");
+        advance(4);
+        String[] sale = {"Info", "Skills: Farming 50", "Fire Sales: (1)", " Blazing Fury: 5m"};
+        tab(sale);
+        assertEquals(List.of("todos.done"), events);
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        tab(sale);
+        advance(4);
+        tab(sale);
+        assertEquals(1, events.size(), "a warp starts over");
+    }
+
     @Test void aTextThatComesRightAfterTheTaskWasAddedCounts() {
         var title = GameText.of("SKYBLOCK");
         game.accept(new Facts.Scoreboard(title, List.of(GameText.of("Slayer Quest"), GameText.of(" Slay the boss!"))));
