@@ -79,6 +79,7 @@ midas price paid > items.details
 pet candy used > items.details
 dungeon item quality > items.dungeon_quality
 50/50 > items.dungeon_quality
+skeleton master chestplate > items.dungeon_quality
 what can i salvage > items.dungeon_salvage
 junk dungeon drops > items.dungeon_salvage
 duplicate enchants > items.enchant_duplicates
