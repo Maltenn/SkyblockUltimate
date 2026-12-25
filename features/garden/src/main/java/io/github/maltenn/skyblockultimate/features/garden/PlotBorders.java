@@ -50,6 +50,7 @@ public final class PlotBorders implements Feature {
     private static final int FLOOR_Y = 66; // Unverified until a position recording.
     private static final String PREFIX = "garden.plots.";
     public static final Setting<String> BORDERS = Setting.choice(PREFIX + "borders", "off", "edge", "current", "all", "off");
+    public static final Setting<Boolean> SPRAYONATOR = Setting.toggle(PREFIX + "sprayonator", true);
     public static final Setting<Long> EDGE_BLOCKS = Setting.wholeNumber(PREFIX + "edge_blocks", 6, 1, 48);
     public static final Setting<Long> HEIGHT = Setting.wholeNumber(PREFIX + "height", 12, 2, 40);
     public static final Setting<String> LABELS = Setting.choice(PREFIX + "labels", "off", "off", "current", "nearby", "all");
@@ -69,6 +70,7 @@ public final class PlotBorders implements Feature {
     private ValuePublisher<String> name, preset, side, across;
     private ValuePublisher<PlotBook.Plots> plots;
     private boolean[] pressed;
+    private boolean spraying;
     private ValuePublisher<Long> number, edge, unlocked;
     private PlotBook book;
     private View view;
@@ -106,9 +108,16 @@ public final class PlotBorders implements Feature {
             configure(settings);
             alerts.line("Plot borders: " + view.borders(), 1.5);
         });
+        spraying = false;
+        ctx.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
+            boolean holding = item.filter(i -> SprayTable.isSprayonator(i.id())).isPresent();
+            if (holding == spraying) return;
+            spraying = holding;
+            configure(settings);
+        }));
         configure(settings);
         ctx.own(settings.onChange(BORDERS, ignored -> pressed[0] = false)); // a new choice counts as chosen
-        for (Setting<?> setting : List.of(BORDERS, EDGE_BLOCKS, HEIGHT, LABELS, DETAILS, NEIGHBOUR,
+        for (Setting<?> setting : List.of(BORDERS, SPRAYONATOR, EDGE_BLOCKS, HEIGHT, LABELS, DETAILS, NEIGHBOUR,
                 BUILD_LIMIT, THROUGH, COLOR, EDGE_COLOR, LOCKED_COLOR)) {
             ctx.own(settings.onChange(setting, ignored -> configure(settings)));
         }
@@ -130,7 +139,10 @@ public final class PlotBorders implements Feature {
     }
 
     private void configure(Settings s) {
-        view = new View(borders(s.get(BORDERS), pressed[0]), s.get(EDGE_BLOCKS), s.get(HEIGHT), s.get(LABELS),
+        String borders = borders(s.get(BORDERS), pressed[0]);
+        // A spray covers the whole plot you stand in, so that is what the tool shows.
+        if (spraying && s.get(SPRAYONATOR) && !borders.equals("all")) borders = "current";
+        view = new View(borders, s.get(EDGE_BLOCKS), s.get(HEIGHT), s.get(LABELS),
                 s.get(DETAILS), s.get(NEIGHBOUR), s.get(THROUGH), color(s.get(COLOR), COLOR),
                 color(s.get(EDGE_COLOR), EDGE_COLOR), color(s.get(LOCKED_COLOR), LOCKED_COLOR),
                 s.get(BUILD_LIMIT));

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -150,5 +151,33 @@ class BestCropTest {
         tab("Wheat 46: MAX");
         assertTrue(BestCrop.widget().content().apply(values).toString().contains("All crops maxed"));
         assertTrue(values.get(BestCrop.BEST).isEmpty());
+    }
+
+    @Test
+    void mostCoinsPerHourFollowsThePrices() {
+        settings.set(BestCrop.MODE, "coins");
+        menu(1800);
+        tab("Wheat 0: 50%");
+        assertTrue(panel(), "without a price the order by tier stands in");
+        harness.prices().npc("WHEAT", 40).npc("CARROT_ITEM", 3);
+        harness.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals("Wheat", values.get(BestCrop.BEST).orElseThrow());
+        long wheat = values.get(BestCrop.COINS).orElseThrow();
+        assertTrue(BestCrop.widget().content().apply(values).toString().contains("coins/h"));
+        harness.prices().bazaar("CARROT_ITEM", 60, 50);
+        harness.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals("Carrot", values.get(BestCrop.BEST).orElseThrow());
+        assertTrue(values.get(BestCrop.COINS).orElseThrow() > wheat);
+        assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
+    void eachCropOfTheMenuSaysWhatIsLeftToTheLastTier() {
+        menu(1800);
+        var menu = harness.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        var lines = harness.services().tooltips().menuLines(menu, menu.items().getFirst());
+        assertEquals(1, lines.size());
+        assertTrue(lines.getFirst().line().text().startsWith("To tier 46: "), lines.toString());
+        assertEquals("", BestCrop.average(Map.of("Wheat", 5L)));
     }
 }

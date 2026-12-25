@@ -30,6 +30,7 @@ public final class GardenIconPatterns {
     public static final TextPattern TAB = TextPattern.of("garden.level.tab",
             " *Garden Level: (?<level>" + LEVEL + ")", " Garden Level: XV", "Garden Level: 15");
 
+    public static final TextPattern TOOLKIT = TextPattern.of("menu.garden.toolkit", "Farming Toolkit", "Farming Toolkit");
     public static final TextPattern STEREO = TextPattern.of("garden.stereo.menu", "Stereo Harmony", "Stereo Harmony");
     public static final TextPattern PLAYING = TextPattern.anchored("garden.stereo.playing", "Now Playing: ",
             "Now Playing: (?<disc>.+?)(?: \\([^()]+\\))?", "Now Playing: Wings of Harmony (Moth)", "Now Playing: None");

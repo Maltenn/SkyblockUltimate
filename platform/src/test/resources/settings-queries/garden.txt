@@ -136,3 +136,8 @@ zorros cape claim > garden.contest_cape
 max extra farming fortune cost > garden.anita_plan
 how many medals for anita fortune > garden.anita_plan
 what to buy with kernels > garden.shops
+best money crop > garden.best_crop
+composter timer outside the garden > garden.composter_away
+contest summary > garden.contest_medals
+farming toolkit icons > garden.tool
+outline plot with sprayonator > garden.plots

@@ -216,6 +216,17 @@ final class CropMilestones {
         }
     }
 
+    /** The crop a milestone icon stands for, without its tier. */
+    static Optional<String> crop(String icon) {
+        Matcher m = GardenPatterns.ICON.compiled().matcher(GardenTab.name(icon));
+        String crop = m.matches() ? canonical(m.group(1)) : canonical(icon.strip());
+        return MilestoneTable.CROPS.containsKey(crop) ? Optional.of(crop) : Optional.empty();
+    }
+
+    long count(String crop) {
+        return counts.getOrDefault(crop, -1L);
+    }
+
     Optional<MilestoneTable.Progress> progress(String crop) {
         Long count = counts.get(crop);
         return count == null ? Optional.empty() : Optional.of(known(crop, count));

@@ -6553,6 +6553,7 @@
           "judge": [
             "BPS and crop rate are believable",
             "Milestone card = Crop Milestones",
+            "Hover a crop there: the line to tier 46 is believable",
             "Slot tiers show for Roman item names (Wheat XXIII)",
             "Wrong tool warning fires",
             "Weight card total is close to elitebot.dev for this profile"
@@ -6593,6 +6594,7 @@
           ],
           "judge": [
             "Offer shows cost and profit",
+            "Queue full in and the next one due look right",
             "Stock panel have/need = sacks + inventory",
             "Shopping list shows only what is missing",
             "Craft counts crops once and lists only missing ingredients",
@@ -6674,7 +6676,8 @@
             "One upgrade is marked as the fastest payback",
             "Both Composter cards fit beside the menu",
             "Text of a max tier or locked upgrade (unknown)",
-            "Cheapest input is suggested"
+            "Cheapest input is suggested",
+            "A click on an input gets it or opens the Bazaar"
           ],
           "features": [
             "farm-composter",
@@ -7184,6 +7187,7 @@
             "Bracket numbers match your past contests",
             "One small line when a bracket is reached",
             "No line again after the island change",
+            "One chat line when the contest is over",
             "Note the sidebar Collected and bracket lines",
             "Note the tab Top % line"
           ],

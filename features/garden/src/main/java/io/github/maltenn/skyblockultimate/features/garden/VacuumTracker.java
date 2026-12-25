@@ -142,6 +142,12 @@ public final class VacuumTracker implements Feature {
             triggers.fire(Id.of("garden.pest_bonus_started"), Map.of("fortune", next.fortune(), "seconds", next.seconds()));
         } else if (previous == PestBonus.State.ACTIVE && next.state() == PestBonus.State.INACTIVE) {
             triggers.fire(Id.of("garden.pest_bonus_ended"), Map.of("pests", bag.pests().orElse(-1)));
+            long waiting = bag.pests().orElse(0);
+            // With a full bag the ready line follows by itself.
+            if (waiting > 0 && !VacuumNotice.ready(waiting, next, settings.get(GOAL)) && settings.get(ALERT)) {
+                alerts.line("Phillip's bonus is over · " + waiting + (waiting == 1 ? " pest" : " pests")
+                        + " to hand in", 3);
+            }
         }
     }
 

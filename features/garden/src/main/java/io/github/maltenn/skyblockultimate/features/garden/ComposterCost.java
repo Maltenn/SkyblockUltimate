@@ -8,8 +8,11 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -25,6 +28,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -81,6 +85,7 @@ public final class ComposterCost implements Feature {
     private Alerts alerts;
     private Triggers triggers;
     private Element panel = Element.EMPTY;
+    private Map<Element, PanelPart> parts = Map.of();
     private boolean menuOpen;
     private ComposterQuote quote;
     /** The profile's tracker, once the profile is known. */
@@ -129,7 +134,11 @@ public final class ComposterCost implements Feature {
             refresh();
         }));
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
-                contents.menu().filter(ComposterCost::isComposter).isPresent() ? panel : Element.EMPTY));
+                contents.menu().filter(ComposterCost::isComposter).isPresent() ? panel : Element.EMPTY,
+                element -> Optional.ofNullable(parts.get(element))));
+        context.own(values.observe(SackStock.STOCK, ignored -> {
+            if (menuOpen) refresh();
+        }));
         context.on(MenuChanged.class, event -> menu(event.menu()));
         context.on(PricesUpdated.class, event -> reprice());
         context.own(settings.onChange(INPUT, ignored -> reprice()));
@@ -276,8 +285,15 @@ public final class ComposterCost implements Feature {
             profitPerHour.clear();
         }
         if (menuOpen) {
-            panel = quote.panel(levels.known(), settings.get(TOP).intValue(), organicGap, fuelGap, hourly, profit);
+            var clicks = new IdentityHashMap<Element, PanelPart>();
+            panel = quote.panel(levels.known(), settings.get(TOP).intValue(), organicGap, fuelGap, hourly, profit,
+                    this::stored, prices.valuation() == Valuation.MARKET, clicks);
+            parts = clicks;
         }
+    }
+
+    private long stored(String id) {
+        return values.get(SackStock.STOCK).flatMap(stock -> stock.forItem(id)).map(SackStock.Entry::amount).orElse(0L);
     }
 
     private void updateRun(ComposterMath math, long matter, long fuel) {

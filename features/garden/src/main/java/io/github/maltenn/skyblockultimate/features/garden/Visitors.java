@@ -4,14 +4,19 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +37,11 @@ public final class Visitors implements Feature {
     public static final Setting<Boolean> ARRIVAL_ALERT = Setting.toggle("garden.visitors.arrival_alert", false);
     public static final ValueKey<Boolean> FULL = ValueKey.of("garden.visitor_queue_full", Boolean.class);
 
+    public static final ValueKey<Long> FULL_IN = ValueKey.of("garden.visitors_full_in", Long.class);
+    public static final ValueKey<Long> BEHIND_IN = ValueKey.of("garden.visitor_behind_in", Long.class);
+    private static final Kept<VisitorClock> CLOCKS = new Kept<>(VisitorClock::new);
+
+    private VisitorClock timer;
     private List<String> last;
     private boolean wasFull;
 
@@ -45,8 +55,31 @@ public final class Visitors implements Feature {
         ValuePublisher<String> names = context.own(values.publish(NAMES));
         ValuePublisher<String> next = context.own(values.publish(NEXT));
         ValuePublisher<Boolean> full = context.own(values.publish(FULL));
+        ValuePublisher<Long> fullIn = context.own(values.publish(FULL_IN));
+        ValuePublisher<Long> behindIn = context.own(values.publish(BEHIND_IN));
+        InstantSource clock = context.service(InstantSource.class);
+        Tracker tracker = context.service(Trackers.class).tracker(context.featureId());
         last = null;
         wasFull = false;
+        CLOCKS.open(context);
+        Runnable profile = () -> {
+            timer = CLOCKS.of(values);
+            timer.arrived();
+            if (values.get(SkyblockValues.PROFILE_ID).isPresent()) timer.learn(Math.round(tracker.total("interval")),
+                    Math.round(tracker.total("places")));
+        };
+        profile.run();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> profile.run()));
+        context.scheduler().every(20, () -> {
+            boolean ready = timer.tick(clock.millis(), values.get(BlocksPerSecond.BPS).orElse(0.0));
+            // Beyond a minute whole minutes are enough, an estimate is no countdown.
+            set(values, FULL_IN, fullIn, timer.fullIn());
+            set(values, BEHIND_IN, behindIn, timer.behindIn());
+            if (ready && last != null) {
+                triggers.fire(Id.of("garden.visitor_behind"), Map.of("waiting", (long) last.size()));
+                if (settings.get(FULL_ALERT)) alerts.line("Another visitor is due · make room in the queue", 3);
+            }
+        });
 
         GardenTab.watch(context, "Visitors", widget -> {
             if (widget.isEmpty()) {
@@ -65,6 +98,12 @@ public final class Visitors implements Feature {
             coming.ifPresentOrElse(next::set, next::clear);
             boolean isFull = coming.filter(GardenPatterns.QUEUE_FULL.compiled().asMatchPredicate()).isPresent();
             full.set(isFull);
+            long before = timer.interval() * 100 + timer.places();
+            timer.read(n, coming.map(text -> GardenTab.seconds(text).orElse(-1)).orElse(-1L), isFull, clock.millis());
+            if (before != timer.interval() * 100 + timer.places() && values.get(SkyblockValues.PROFILE_ID).isPresent()) {
+                tracker.replace("interval", timer.interval());
+                tracker.replace("places", timer.places());
+            }
             if (last != null) {
                 for (String name : waiting) {
                     if (!last.contains(name)) {
@@ -84,5 +123,10 @@ public final class Visitors implements Feature {
             // The tab list can leave this line out for a moment: that is no free place.
             if (coming.isPresent()) wasFull = isFull;
         });
+    }
+
+    private static void set(Values values, ValueKey<Long> key, ValuePublisher<Long> out, long seconds) {
+        if (seconds < 0) out.clear();
+        else out.set(seconds > 60 ? Math.ceilDiv(seconds, 60) * 60 : seconds);
     }
 }

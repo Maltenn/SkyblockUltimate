@@ -176,6 +176,9 @@ public final class GardenHud implements Feature {
                     : Ui.row("To tier " + (tier + 1), String.format(Locale.ROOT, "%,d crops", left) + eta));
             values.get(FarmingRate.PERCENT).ifPresent(p -> lines.add(Ui.meter(p.floatValue() / 100)));
         });
+        values.get(FarmingRate.MUSHROOM_TIER).ifPresent(tier -> lines.add(Ui.row("Mushroom to tier " + tier,
+                values.get(FarmingRate.MUSHROOM_ETA).map(s -> SkyblockCalendar.countdown(Duration.ofSeconds(s)) + " left")
+                        .orElse(""))));
         values.get(MilestoneAlert.GOAL_TIER).ifPresent(goal -> lines.add(Ui.row("To goal " + goal,
                 String.format(Locale.ROOT, "%,d crops", values.get(MilestoneAlert.GOAL_LEFT).orElse(0L))
                         + values.get(MilestoneAlert.GOAL_ETA)
@@ -191,6 +194,12 @@ public final class GardenHud implements Feature {
             lines.add(Ui.row("Visitors", full ? n + " · full" : Long.toString(n), full ? Tone.WARNING : Tone.NEUTRAL));
             if (!full) {
                 values.get(Visitors.NEXT).ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
+                values.get(Visitors.FULL_IN).ifPresent(s -> lines.add(Ui.row("Queue full in",
+                        "~" + SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
+            } else {
+                values.get(Visitors.BEHIND_IN).ifPresent(s -> lines.add(s == 0
+                        ? Ui.row("Next visitor", "Waiting for room", Tone.WARNING)
+                        : Ui.row("Next one due in", "~" + SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
             }
         });
         values.get(PestFinder.NEXT_PLOT).ifPresentOrElse(name -> {

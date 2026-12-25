@@ -161,4 +161,14 @@ class VacuumTrackerTest {
         tab(1, "INACTIVE");
         assertEquals(List.of(Map.of("pests", -1L)), ended);
     }
+
+    @Test
+    void theBonusRunningOutIsOneLineWhenPestsWait() {
+        tab(1, "+200 8s");
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(VacuumReadTest.bag("a", 12));
+        tab(1, "INACTIVE");
+        tab(1, "INACTIVE");
+        assertEquals(List.of("Phillip's bonus is over · 12 pests to hand in"), lines);
+    }
 }
