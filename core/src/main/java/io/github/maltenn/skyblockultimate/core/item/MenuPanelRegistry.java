@@ -98,7 +98,8 @@ public final class MenuPanelRegistry implements MenuPanels {
 
     private final ClientThread thread;
     private final ErrorSink errors;
-    private final List<Entry> providers = new ArrayList<>();
+    /** Replaced, never changed: a provider may come or go while they are asked. */
+    private List<Entry> providers = List.of();
     private final DrawList drawList = new DrawList();
     private MenuContents built;
     private Theme builtTheme;
@@ -134,10 +135,14 @@ public final class MenuPanelRegistry implements MenuPanels {
         thread.check("MenuPanels.add");
         Entry entry = new Entry(Objects.requireNonNull(owner), Objects.requireNonNull(provider),
                 Objects.requireNonNull(partProvider));
-        providers.add(entry);
+        var more = new ArrayList<>(providers);
+        more.add(entry);
+        providers = List.copyOf(more);
         dirty = true;
         return () -> {
-            providers.remove(entry);
+            var fewer = new ArrayList<>(providers);
+            fewer.remove(entry);
+            providers = List.copyOf(fewer);
             dirty = true;
         };
     }
@@ -326,7 +331,7 @@ public final class MenuPanelRegistry implements MenuPanels {
             movedIn = title;
             moved.clear();
         }
-        for (Entry entry : List.copyOf(providers)) {
+        for (Entry entry : providers) {
             Id self = CostMeter.enter(entry.owner());
             try {
                 Element panel = entry.provider().panel(contents);

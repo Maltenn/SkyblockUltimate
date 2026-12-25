@@ -274,7 +274,7 @@ class FossilSolverTest {
         assertEquals(0, place >> best() & 1);
         assertTrue(card().contains("Fossil here 0%"), card());
         settings.set(FossilSolver.AVOID, false);
-        assertTrue(card().contains("need 7"), card());
+        assertTrue(card().contains("needs 7"), card());
     }
 
     /** The colours of the panes without a tooltip: brown is dirt, white fossil, black empty. */

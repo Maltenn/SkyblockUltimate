@@ -125,7 +125,7 @@ class RecipeBookModelTest {
         open("");
         menu.click(46, 0);
         assertEquals("BLADE", slot(0).skyblockId().orElseThrow());
-        assertEquals("2x Blade", slot(0).name());
+        assertEquals("2× Blade", slot(0).name());
         // Two blades at a 500 offer against six gems sold at 90, both after 1.25% tax.
         assertEquals(List.of("2 crafts", "Profit 454.2"), slot(0).lore());
         assertEquals(1, listed());

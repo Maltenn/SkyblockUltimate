@@ -191,10 +191,10 @@ class NpcShopProfitTest {
         assertTrue(text.contains("Coins per Fishy Treat") && text.contains("30k") && text.contains("20k"), text);
         assertFalse(text.contains("Best per") || text.contains("Per Fishy Treat") || text.contains("+"), text);
         // 480k / 16 = 30k beats (7.28M - 2M - 160k) / 256 = 20k, though the stone's profit is ten times the bag's.
-        // The ring's own price is unknown.
-        var order = List.of("Seal's Treat Bag", "Cod Minion", "Tidal I", "Seal Ring");
+        // The ring's own price is unknown, so it is only counted.
+        var order = List.of("Seal's Treat Bag", "Cod Minion", "Tidal I");
         for (int i = 1; i < order.size(); i++) assertTrue(text.indexOf(order.get(i - 1)) < text.indexOf(order.get(i)), text);
-        assertTrue(text.contains("no price"), text);
+        assertTrue(text.contains("1 without a price") && !text.contains("Seal Ring"), text);
         assertTrue(lines(stone, false).contains("Per Fishy Treat: 20k · sells 500"), lines(stone, false).toString());
         game.prices().npc("STONE", 1000000);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
