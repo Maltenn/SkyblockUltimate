@@ -100,8 +100,11 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
         triggers = context.service(Triggers.class);
         overlays = context.service(SlotOverlays.class);
         goal = new FactoryGoal(context, tracker, () -> refresh(false));
+        var state = context.service(SkyblockState.class);
         context.on(MenuClick.class, click -> {
-            if (open != null && plan != null) goal.click(click, ranking());
+            if (plan == null) return;
+            if (open != null) goal.click(click, ranking());
+            else state.menu().ifPresent(menu -> goal.click(click, menu, ranking()));
         });
         var values = context.service(Values.class);
         best = context.own(values.publish(BEST));
@@ -158,7 +161,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
         }));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
-        context.service(SkyblockState.class).menu().ifPresent(this::read);
+        state.menu().ifPresent(this::read);
         context.scheduler().every(20, () -> {
             if (plan != null) refresh(false);
             goal.tick(open != null);
@@ -231,6 +234,7 @@ public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
         }
         open = menu;
         barn.read(menu, reading);
+        goal.allTime(menu);
         if (!baseline && plan != null) bought(reading);
         if (!warned && reading.upgrades().stream().anyMatch(FactoryRead.Upgrade::mismatch)) {
             warned = true;

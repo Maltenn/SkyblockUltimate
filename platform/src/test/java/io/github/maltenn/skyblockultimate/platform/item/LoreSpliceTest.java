@@ -71,6 +71,23 @@ class LoreSpliceTest {
     }
 
     @Test
+    void hiddenMenuLinesGoAndAddedOnesKeepTheirPlace() {
+        var lore = List.of("Order amount: 50x", "", "Vendors:", "10x Ann", "", "By: Me");
+        var hidden = new java.util.BitSet();
+        hidden.set(2, 6);
+        var age = new Tooltips.MenuLine(0, new TooltipLine("Age", TooltipLine.GRAY));
+        var last = new Tooltips.MenuLine(5, new TooltipLine("Last", TooltipLine.GRAY));
+        var lines = new ArrayList<>(List.of("BUY Wheat"));
+        lines.addAll(lore);
+        lines.add("tail");
+        LoreSplice.menuLines(lines, lore, List.of(age, last), hidden, s -> s, TooltipLine::text);
+        assertEquals(List.of("BUY Wheat", "Order amount: 50x", "Age", "", "Last", "tail"), lines);
+        var other = new ArrayList<>(List.of("BUY Wheat", "Something else"));
+        LoreSplice.menuLines(other, lore, List.of(), hidden, s -> s, TooltipLine::text);
+        assertEquals(2, other.size(), "unknown lore stays whole");
+    }
+
+    @Test
     void exactMatchAfterTitleAndReverseSplice() {
         var lines = new ArrayList<>(List.of("a", "a", "b", "c", "tail"));
         var lore = List.of("a", "b", "c");

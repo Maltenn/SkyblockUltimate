@@ -1071,7 +1071,7 @@
             "Click Buy Instantly",
             "Then Manage Orders",
             "Hover stack and fill options, then open the price sign",
-            "Back out and check a co-op order owner and a book",
+            "Check co-op owner, book and Hide who traded with my orders",
             "Place a cheap buy order, then cancel it",
             "Click Reorder, press Tab in both signs",
             "Do the same with a sell offer",
@@ -12001,6 +12001,7 @@
             "Promote the suggested upgrade once",
             "Activate the Time Tower and reopen /cf",
             "Hover Chocolate Production",
+            "Click a Chocolate Shop item you cannot pay yet, hover it",
             "Close /cf and wait for the card to show you can buy"
           ],
           "judge": [
@@ -12008,6 +12009,7 @@
             "Gain per second matches the lore change after promoting",
             "No panel, marks or card on a fully maxed factory",
             "One line when an upgrade becomes affordable, no repeat",
+            "The clicked shop item has a gold frame and a reminder time",
             "Note the lines after PROMOTE and UPGRADE word for word",
             "Note the Time Tower line in the multiplier breakdown",
             "Note how an unemployed rabbit's hire line reads"
