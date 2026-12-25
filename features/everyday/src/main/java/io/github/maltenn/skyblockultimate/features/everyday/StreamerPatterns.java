@@ -45,7 +45,7 @@ final class StreamerPatterns {
 
     // ProfileIcons can insert a badge. ChatLayoutPlan can shorten or omit the channel,
     // reorder the name, and strip level brackets before wrapping.
-    private static final String BODY = "(?: [♲Ⓑ☀])?: (?<message>.+)";
+    private static final String BODY = "(?: [♲Ⓑ☀⚒ቾ])?: (?<message>.+)";
     private static final String LAYOUT = "(?!(?:Server|From stash|SB Level): )(?!(?:[^:]*\\[(?:NPC|BOSS)]))"
             + "(?:[A-Za-z0-9_]{1,16}|\\[[^:\\[\\]]+]|[^\\w\\s:])"
             + "(?: (?:[A-Za-z0-9_]{1,16}|\\[[^:\\[\\]]+]|[^\\w\\s:])){0,7}";

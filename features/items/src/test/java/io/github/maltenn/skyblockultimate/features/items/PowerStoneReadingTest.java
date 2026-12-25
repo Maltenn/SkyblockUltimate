@@ -44,6 +44,16 @@ class PowerStoneReadingTest {
         assertTrue(r.powers().getLast().locked());
     }
 
+    @Test void stonePowersAndNegativeStats() {
+        var r = read(maxwell(item(10, "Vitamin Life", "Grandiose Stone Power", "Stats:", "-324\uE010 Health",
+                "+100\uE008 Defense"), item(11, "Bloody", "Master Stone Power"))).orElseThrow();
+        assertEquals(2, r.powers().size());
+        assertEquals("Grandiose", r.powers().getFirst().tier().orElseThrow());
+        assertEquals(-324, r.powers().getFirst().stats().get("health").amount());
+        assertEquals(100, r.powers().getFirst().stats().get("defense").amount());
+        assertTrue(r.powers().getLast().locked());
+    }
+
     @Test void guidePages() {
         for (String prefix : List.of("", "(1/2) ")) {
             var entries = read(guide(prefix, entry(1, "A", "9x Fang", true), entry(2, "B", "Rock", false),

@@ -46,6 +46,7 @@ final class VisitorStay {
                     case "farming xp", "farming experience" -> "farming_xp";
                     case "mithril powder" -> "mithril";
                     case "gemstone powder" -> "gemstone";
+                    case "pelt" -> "pelts";
                     default -> match.group("kind").toLowerCase(Locale.ROOT);
                 };
                 GardenTab.number(match.group("amount")).ifPresent(n -> bonuses.merge(key, n, Long::sum));

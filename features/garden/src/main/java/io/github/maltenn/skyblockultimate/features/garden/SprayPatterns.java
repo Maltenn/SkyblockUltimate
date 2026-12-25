@@ -14,11 +14,11 @@ final class SprayPatterns {
     static final TextPattern WASHED = TextPattern.anchored("chat.garden.spray_washed", "SPLASH!",
             "SPLASH! Your Garden was cleared of all active Sprayonator effects!",
             "SPLASH! Your Garden was cleared of all active Sprayonator effects!");
-    /** Source: SkyHanni NonGodPotEffect.kt; OBSERVED */
+    /** Source: SkyHanni NonGodPotEffect.kt (an icon follows "YUM!"); OBSERVED */
     static final TextPattern DRANK = TextPattern.anchored("chat.garden.repellent", "YUM!",
             "YUM! .*Pests will now spawn (?<factor>\\d+)x less while you break crops for the next (?<time>[0-9dhms ]+)!",
-            "YUM! Pests will now spawn 4x less while you break crops for the next 60m!",
-            "YUM!  Pests will now spawn 2x less while you break crops for the next 60m!",
+            "YUM! \uE018 Pests will now spawn 4x less while you break crops for the next 60m!",
+            "YUM! \uE018 Pests will now spawn 2x less while you break crops for the next 60m!",
             "YUM!  Pests will now spawn 4x less while you break crops for the next 60m!");
     /** Source: SkyHanni GardenPlotApi.kt; OBSERVED */
     static final TextPattern SPRAY = TextPattern.of("tab.garden.spray",
@@ -32,7 +32,7 @@ final class SprayPatterns {
     /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed), SkyHanni GardenPlotApi.kt; VERIFIED */
     static final TextPattern MENU_PLOT = TextPattern.anchored("menu.garden.plot", "Plot - ",
             "Plot - (?<plot>.+)", "Plot - 4");
-    /** Source: SkyHanni PestApi.kt; OBSERVED */
+    /** Source: live recording 2026-12-14, SkyHanni PestApi.kt; VERIFIED */
     static final TextPattern PLOT = TextPattern.of("sidebar.garden.plot", "Plot - (?<plot>.+?)(?: +x[0-9]+)?",
             "Plot - 12", "Plot - 22a", "Plot - 4  x1", "Plot - 3");
 

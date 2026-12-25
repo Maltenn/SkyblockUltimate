@@ -36,9 +36,9 @@ public final class TabPatterns {
                     + "|Frozen Corpses|Scrap|Event Trackers|Agatha's Contest|Miria's Contest|\\w+ Beacon"
                     + "|Salts|\\w+ Whispers|Cookie Buff|Dungeons|Bingo|Shards|Tracker Mobs"
                     + "|Good to know|Shen|Advertisement|Puzzles|Player Stats|Shard Traps|Starborn Temple|Pity|Pickaxe Ability"
-                    + "|Dungeon (?:Stats|Buffs|Deaths|Downed|Puzzles|Discoveries|Player [1-5]))",
+                    + "|Dungeon (?:Stats|Buffs))",
             "Mining Event", "Good to know", "Pity", "Dragon spawned!", "Egg respawning!",
-            "Thunder", "Puzzles", "Pickaxe Ability", "Dungeon Deaths", "Dungeon Player 1", "Area", "Skills", "Commissions", "Jacob's Contest");
+            "Thunder", "Puzzles", "Pickaxe Ability", "Dungeon Stats", "Area", "Skills", "Commissions", "Jacob's Contest");
 
     /** Source: live recording 2026-12-14; SkyHanni TabWidget.kt; VERIFIED */
     public static final TextPattern AREA = TextPattern.of(

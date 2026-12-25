@@ -43,7 +43,27 @@ class CraftedMinionsTest {
         assertEquals(1, CraftedMinions.nextSlot(4).orElseThrow().remaining());
         assertEquals(10, CraftedMinions.nextSlot(5).orElseThrow().remaining());
         assertEquals(150, CraftedMinions.nextSlot(149).orElseThrow().at());
-        assertTrue(CraftedMinions.nextSlot(650).isEmpty());
-        assertTrue(CraftedMinions.nextSlot(651).isEmpty());
+        assertEquals(700, CraftedMinions.nextSlot(650).orElseThrow().at());
+        assertTrue(CraftedMinions.nextSlot(700).isEmpty());
+    }
+
+    /** Live recording 2026-12-14: the head of the menu has the whole count on every page, and the next slot. */
+    @Test
+    void theMenusOwnCountWins() {
+        var head = slot(4, "Crafted Minions", "This menu shows all of the unique", "minions that you have crafted so far.", "",
+                "Crafted minions: 668/798", "Minion limit: 31/33", "",
+                "Craft 32 more unique minions to unlock", "your 32nd slot.");
+        var first = CraftedMinions.read(new Menu("crafted_minions", "(1/3) Crafted Minions", Optional.empty(), 54,
+                List.of(head, slot(10, "Cobblestone Minion", "✔ Tier I", "✔ Tier II", "✖ Tier III"))));
+        var data = CraftedMinions.EMPTY.merge(first);
+        assertFalse(data.complete());
+        assertTrue(data.counted());
+        assertEquals(668, data.uniqueCrafts());
+        assertEquals(new CraftedMinions.Milestone(700, 32), data.nextSlot().orElseThrow());
+        // A page without the head keeps what was read; without any head the pages seen are counted.
+        assertEquals(668, data.merge(page(2, "Gold", "✔ Tier I")).uniqueCrafts());
+        var counted = CraftedMinions.EMPTY.merge(page(1, "Snow", "✔ Tier I"));
+        assertFalse(counted.counted());
+        assertEquals(new CraftedMinions.Milestone(5, 4), counted.nextSlot().orElseThrow());
     }
 }
