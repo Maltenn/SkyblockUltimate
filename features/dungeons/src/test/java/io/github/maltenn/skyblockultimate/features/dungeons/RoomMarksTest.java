@@ -840,4 +840,9 @@ class RoomMarksTest {
         assertEquals(1, shapes().stream().filter(Shape.Label.class::isInstance).map(Shape.Label.class::cast)
                 .filter(l -> l.position().equals(two.add(.5, 1.6, .5)) && l.text().equals("2/4 Chest")).count(), shapes().toString());
     }
+
+    @Test void aCodeWithMoreRoutesThanRoomsHoldIsNotRead() {
+        clipboard = RoomMarkCode.pack("SBU-RT1:", "a\n".repeat(130_000));
+        assertTrue(command("route import").startsWith("More than "), command("route import"));
+    }
 }
