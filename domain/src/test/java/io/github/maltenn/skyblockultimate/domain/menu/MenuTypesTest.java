@@ -38,6 +38,20 @@ class MenuTypesTest {
         }
     }
 
+    /** Titles from our own recordings and the reference mods: the arrow alone does not make a Bazaar menu. */
+    @Test
+    void otherMenusWithAnArrowAreNoBazaarPage() {
+        for (String title : List.of("Stats ➜ Crit Damage", "Crit Damage ➜ Flat Bonuses", "Strength ➜ Additive Buffs",
+                "(1/2) Health ➜ Flat Bonuses", "Tasks ➜ Essence Shop", "(1/3) Guide ➜ Professional",
+                "The Hex ➜ Reforges", "Core ➜ Bank Upgrades", "Foraging ➜ Minions", "Mining ➜ Rock Milestones")) {
+            assertEquals(Optional.empty(), recognise(title).map(MenuTypes.Recognised::type), title);
+        }
+        for (String title : List.of("Mining ➜ Cobblestone", "Cobblestone ➜ Instant Buy", "Oddities ➜ Essence",
+                "Oddities ➜ Events", "(1/4) Enchantments ➜ Normal Enc", "Combat ➜ The End")) {
+            assertEquals("bazaar_item", recognise(title).orElseThrow().type(), title);
+        }
+    }
+
     MenuTypesTest() {
         MenuTypes.register(catalog);
     }

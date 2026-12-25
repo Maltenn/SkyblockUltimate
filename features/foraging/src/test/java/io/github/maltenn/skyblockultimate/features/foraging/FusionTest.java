@@ -100,18 +100,18 @@ class FusionTest {
     }
 
     private void box() {
-        open("Hunting Box", icon(7, "Cinderbat Shard", "Agility IV (Combat)", "Owned: 37 Shards"),
-                icon(8, "Birries", "Wisdom X [Foraging]", "Owned: 16 Shards"));
+        open("Hunting Box", icon(19, "Cinderbat Shard", "Agility IV (Combat)", "Owned: 37 Shards"),
+                icon(20, "Birries", "Wisdom X [Foraging]", "Owned: 16 Shards"));
     }
 
     private void confirm() {
-        open("Confirm Fusion", icon(7, "Cinderbat", "Required to fuse: 5"),
-                icon(8, "Birries", "Required to fuse: 2"), icon(2, "?", "Bolt NEW SHARD"));
+        open("Confirm Fusion", icon(19, "Cinderbat", "Required to fuse: 5"),
+                icon(20, "Birries", "Required to fuse: 2"), icon(2, "?", "Bolt NEW SHARD"));
     }
 
     private void page(String title) {
-        open(title, icon(7, "Cinderbat", "Agility IV (Combat)"), icon(8, "Birries", "Wisdom X [Foraging]"),
-                icon(9, "Bolt", "Owned: 1 Shard"));
+        open(title, icon(19, "Cinderbat", "Agility IV (Combat)"), icon(20, "Birries", "Wisdom X [Foraging]"),
+                icon(21, "Bolt", "Owned: 1 Shard"));
     }
 
     @Test void previewAndRepeats() {
@@ -141,8 +141,8 @@ class FusionTest {
         chat(LINE);
         assertEquals(600, values.get(PROFIT_SESSION).orElseThrow());
         assertEquals(4, values.get(SHARDS_SESSION).orElseThrow());
-        assertEquals("5", mark(7).orElseThrow().text().orElseThrow());
-        assertTrue(mark(9).isEmpty());
+        assertEquals("5", mark(19).orElseThrow().text().orElseThrow());
+        assertTrue(mark(21).isEmpty());
         assertTrue(draw(-1, false).contains("1 not learned yet"));
         confirm();
         assertTrue(draw(-1, false).contains("5 of 27"));
@@ -161,11 +161,11 @@ class FusionTest {
     }
 
     @Test void readingOneBoxPageKeepsTheOthersAdjusted() {
-        open("(1/2) Hunting Box", icon(7, "Cinderbat Shard", "Agility IV (Combat)", "Owned: 37 Shards"));
-        open("(2/2) Hunting Box", icon(8, "Birries", "Wisdom X [Foraging]", "Owned: 16 Shards"));
+        open("(1/2) Hunting Box", icon(19, "Cinderbat Shard", "Agility IV (Combat)", "Owned: 37 Shards"));
+        open("(2/2) Hunting Box", icon(20, "Birries", "Wisdom X [Foraging]", "Owned: 16 Shards"));
         confirm();
         chat(LINE);
-        open("(2/2) Hunting Box", icon(8, "Birries", "Wisdom X [Foraging]", "Owned: 14 Shards"));
+        open("(2/2) Hunting Box", icon(20, "Birries", "Wisdom X [Foraging]", "Owned: 14 Shards"));
         confirm();
         String view = draw(-1, false);
         assertTrue(view.contains("5 of 32"), view);
@@ -193,9 +193,9 @@ class FusionTest {
         assertEquals(1, values.get(FUSIONS_TOTAL).orElseThrow());
         assertEquals(1, values.get(FUSIONS_SESSION).orElseThrow());
         page("Fusion Box");
-        assertTrue(mark(7).isPresent());
+        assertTrue(mark(19).isPresent());
         settings.set(SLOT_TEXT, false);
-        assertTrue(mark(7).isEmpty());
+        assertTrue(mark(19).isEmpty());
         chat(LINE);
         game.services().triggers().fire(Id.of("foraging.fusion_reset"), Map.of());
         assertEquals(0, values.get(FUSIONS_SESSION).orElseThrow());
@@ -208,12 +208,12 @@ class FusionTest {
         assertFalse(draw(-1, false).contains("Birries"));
         settings.set(PANEL, false);
         assertFalse(draw(-1, false).contains("Results"));
-        assertTrue(draw(7, false).contains("Owned"));
+        assertTrue(draw(19, false).contains("Owned"));
         settings.set(REQUIRE_SHIFT, true);
-        assertFalse(draw(7, false).contains("Owned"));
-        assertTrue(draw(7, true).contains("Owned"));
+        assertFalse(draw(19, false).contains("Owned"));
+        assertTrue(draw(19, true).contains("Owned"));
         settings.set(HOVER, false);
-        assertFalse(draw(7, true).contains("Owned"));
+        assertFalse(draw(19, true).contains("Owned"));
         confirm();
         settings.set(Setting.toggle("foraging.fusion.enabled", true), false);
         game.kernel().features().refresh();
@@ -231,21 +231,21 @@ class FusionTest {
         assertTrue(values.get(PROFIT).isEmpty());
         assertTrue(draw(-1, false).contains("no market"));
         assertEquals(1, reads.size());
-        open("Fusion Box", icon(7, "Cinderbat", "Owned: 5,000 Shards"), icon(8, "Birries", "Owned: 1 Shard"));
-        assertEquals("999+", mark(7).orElseThrow().text().orElseThrow());
-        assertEquals("0", mark(8).orElseThrow().text().orElseThrow());
+        open("Fusion Box", icon(19, "Cinderbat", "Owned: 5,000 Shards"), icon(20, "Birries", "Owned: 1 Shard"));
+        assertEquals("999+", mark(19).orElseThrow().text().orElseThrow());
+        assertEquals("0", mark(20).orElseThrow().text().orElseThrow());
     }
 
     @Test void standaloneAndQuiet() {
         settings.set(Setting.toggle("foraging.hunting_box.enabled", true), false);
         game.kernel().features().refresh();
-        open("Confirm Fusion", icon(8, "?", "Bolt"));
+        open("Confirm Fusion", icon(20, "?", "Bolt"));
         assertTrue(values.get(OPEN).isEmpty());
         assertFalse(draw(-1, false).contains("Fusion"));
         confirm();
         assertTrue(values.get(REPEATS).isEmpty());
         assertTrue(draw(-1, false).contains("owned ?"));
-        open("Confirm Fusion", icon(8, "Birries", "Owned: 7 Shards", "Required to fuse: 2"));
+        open("Confirm Fusion", icon(20, "Birries", "Owned: 7 Shards", "Required to fuse: 2"));
         assertEquals(3, values.get(REPEATS).orElseThrow());
         assertTrue(draw(-1, false).contains("output not read"));
     }
@@ -262,6 +262,6 @@ class FusionTest {
         now = now.plusSeconds(11);
         chat("PURE REPTILE");
         assertEquals(0, values.get(REPTILES_SESSION).orElseThrow());
-        assertEquals("6", mark(7).orElseThrow().text().orElseThrow());
+        assertEquals("6", mark(19).orElseThrow().text().orElseThrow());
     }
 }

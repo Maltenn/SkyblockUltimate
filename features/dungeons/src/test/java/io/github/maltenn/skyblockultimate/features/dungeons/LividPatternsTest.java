@@ -12,7 +12,7 @@ class LividPatternsTest {
             for (String line : pattern.examples()) assertTrue(pattern.compiled().matcher(line).matches(), line);
         }
         var tag = LividPatterns.TAG.compiled();
-        for (String line : List.of("Livid", "﴾ Livid ﴿", "Livid 7M❤", "[Livid 6.1M/7M❤]")) {
+        for (String line : List.of("Livid", "﴾ Livid ﴿", "Livid 7M❤", "Livid 7M\uE010", "[Livid 6.1M/7M❤]")) {
             assertTrue(tag.matcher(line).matches(), line);
         }
         for (String line : List.of("Livid Dagger", "☠ Livid 7M❤", "✯ Livid 7M❤", "Bob: Livid")) {
