@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -69,7 +70,7 @@ class SupplyGuideTest {
         var piles = IntStream.range(0, 40).mapToObj(i -> PLAYER.add(i, 0, 0)).toList();
         var run = new SupplyRun.Snapshot(SupplyRun.Phase.SUPPLIES, 0, 6, false, piles, List.of(), Optional.empty());
         assertEquals(12, SupplyGuide.draw(run, PLAYER, options(false, true)).shapes().size());
-        assertEquals(0xFF55FFFF, SupplyGuide.color("bad", "FF55FFFF"));
-        assertEquals(0x12345678, SupplyGuide.color("12345678", "FF55FFFF"));
+        assertEquals(0xFF55FFFF, ColorCode.of("bad", KuudraSupplies.COLOR_TARGET));
+        assertEquals(0x12345678, ColorCode.of("12345678", KuudraSupplies.COLOR_TARGET));
     }
 }

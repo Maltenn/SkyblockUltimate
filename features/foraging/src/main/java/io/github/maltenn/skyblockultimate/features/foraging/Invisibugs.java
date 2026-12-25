@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
 import java.util.*;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 
 @RegisterFeature(id = "foraging.invisibug", islands = {"galatea", "foraging_2"},
         rating = RulesRating.GREY, enabledByDefault = false)
@@ -31,7 +32,7 @@ public final class Invisibugs implements Feature {
     /** Ping with trail alerts. */
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     /** Sparkle marker colour in RRGGBB. */
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFBB9AF7");
     public static final ValueKey<Long> NEARBY = ValueKey.of("foraging.invisibugs_nearby", Long.class);
     public static final ValueKey<Double> DISTANCE = ValueKey.of("foraging.invisibug_nearest_distance", Double.class);
 
@@ -132,8 +133,7 @@ public final class Invisibugs implements Feature {
     }
 
     private static int parseColor(String text) {
-        String hex = text.strip();
-        return hex.matches("[a-fA-F0-9]{6}") ? 0xFF000000 | Integer.parseInt(hex, 16) : 0xFFBB9AF7;
+        return 0xFF000000 | ColorCode.of(text, COLOR);
     }
 
     private void refresh() {

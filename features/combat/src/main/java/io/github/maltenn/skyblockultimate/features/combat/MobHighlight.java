@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
@@ -28,7 +29,7 @@ import java.util.Set;
 @RegisterFeature(id = "combat.mob_highlight")
 public final class MobHighlight implements Feature {
     public static final Setting<String> NAMES = Setting.text("combat.mob_highlight.names", "");
-    public static final Setting<String> COLOR = Setting.text("combat.mob_highlight.color", "FF55FF55");
+    public static final Setting<String> COLOR = Setting.color("combat.mob_highlight.color", "FF55FF55");
     static final int MAX = 30;
 
     private Wanted wanted = Wanted.NONE;
@@ -62,7 +63,7 @@ public final class MobHighlight implements Feature {
         context.on(MobsUpdated.class, e -> {
             if (wanted.isEmpty()) return;
             known.begin(wanted, SpecialPatterns.CORRUPTED.compiled(), HighlightPatterns.MODIFIER.compiled());
-            int color = BossHighlight.color(settings.get(COLOR));
+            int color = ColorCode.of(settings.get(COLOR), COLOR);
             List<Shape> shapes = new ArrayList<>();
             for (Mob mob : e.mobs()) {
                 if (shapes.size() >= MAX) {

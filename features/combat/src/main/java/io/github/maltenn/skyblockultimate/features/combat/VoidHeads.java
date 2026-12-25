@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -54,8 +55,8 @@ public final class VoidHeads implements Feature {
     public static final Setting<Long> GAZE_TENTHS = Setting.wholeNumber(PREFIX + "gaze_tenths", 5, 2, 20);
     public static final Setting<Long> AIM_TOLERANCE_TENTHS =
             Setting.wholeNumber(PREFIX + "aim_tolerance_tenths", 20, 0, 100);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FFE0AF68");
-    public static final Setting<String> AIM_COLOR = Setting.text(PREFIX + "aim_color", "FF9ECE6A");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFE0AF68");
+    public static final Setting<String> AIM_COLOR = Setting.color(PREFIX + "aim_color", "FF9ECE6A");
 
     public static final ValueKey<Long> DPS = ValueKey.of("slayer.void_heads_dps", Long.class);
     public static final ValueKey<Double> DPS_PERCENT = ValueKey.of("slayer.void_heads_dps_percent", Double.class);
@@ -414,9 +415,9 @@ public final class VoidHeads implements Feature {
             return;
         }
         var next = new ArrayList<Shape>(live.size() + 1);
-        int highlight = BossHighlight.color(settings.get(AIM_COLOR));
+        int highlight = ColorCode.of(settings.get(AIM_COLOR), AIM_COLOR);
         if (labels) {
-            int color = BossHighlight.color(settings.get(COLOR));
+            int color = ColorCode.of(settings.get(COLOR), COLOR);
             for (var skull : live) {
                 boolean selected = skull == target;
                 String text = selected ? "Look " + progress + "%"

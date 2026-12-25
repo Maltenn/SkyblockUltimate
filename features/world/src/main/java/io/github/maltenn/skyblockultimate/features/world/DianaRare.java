@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -64,9 +65,9 @@ public final class DianaRare implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 64);
     public static final Setting<String> EXTRA_NAMES = Setting.text(PREFIX + "extra_names", "");
-    public static final Setting<String> COLOR_OWN = Setting.text(PREFIX + "color_own", "");
-    public static final Setting<String> COLOR_MAYBE = Setting.text(PREFIX + "color_maybe", "");
-    public static final Setting<String> COLOR_OTHER = Setting.text(PREFIX + "color_other", "");
+    public static final Setting<String> COLOR_OWN = Setting.color(PREFIX + "color_own", "FF7AA2F7");
+    public static final Setting<String> COLOR_MAYBE = Setting.color(PREFIX + "color_maybe", "FFBB9AF7");
+    public static final Setting<String> COLOR_OTHER = Setting.color(PREFIX + "color_other", "FFE0AF68");
 
     private static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<String> KIND = ValueKey.of("diana.rare_kind", String.class);
@@ -430,9 +431,9 @@ public final class DianaRare implements Feature {
         boolean label = settings.get(LABELS);
         if (box == null && !label) return;
         int colour = switch (e.owner()) {
-            case OWN -> colour(COLOR_OWN, 0xFF7AA2F7);
-            case MAYBE -> colour(COLOR_MAYBE, 0xFFBB9AF7);
-            case OTHER -> colour(COLOR_OTHER, 0xFFE0AF68);
+            case OWN -> colour(COLOR_OWN);
+            case MAYBE -> colour(COLOR_MAYBE);
+            case OTHER -> colour(COLOR_OTHER);
         };
         Vec3 feet = mob.position();
         double top = mob.box().isPresent() ? mob.box().get().max().y() : feet.y();
@@ -442,14 +443,8 @@ public final class DianaRare implements Feature {
                 total == null ? null : total.progress()));
     }
 
-    private int colour(Setting<String> setting, int fallback) {
-        String hex = settings.get(setting).strip();
-        if ((hex.length() != 6 && hex.length() != 8) || hex.startsWith("+")) return fallback;
-        try {
-            return Integer.parseUnsignedInt(hex, 16) | (hex.length() == 6 ? 0xFF000000 : 0);
-        } catch (NumberFormatException invalid) {
-            return fallback;
-        }
+    private int colour(Setting<String> setting) {
+        return ColorCode.of(settings.get(setting), setting);
     }
 
     private static String hp(long current, long max) {

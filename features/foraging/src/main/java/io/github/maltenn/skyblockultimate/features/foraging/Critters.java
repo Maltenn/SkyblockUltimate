@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
 import java.util.*;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.features.foraging.CritterSight.Sighting;
@@ -377,8 +378,9 @@ public final class Critters implements Feature {
         colors.clear();
         for (String pair : text.split(",")) {
             String[] parts = pair.split("=", -1);
-            if (parts.length != 2 || !parts[1].strip().matches("[a-fA-F0-9]{6}")) continue;
-            CritterKind.byName(parts[0].replace('_', ' ')).ifPresent(k -> colors.put(k, 0xFF000000 | Integer.parseInt(parts[1].strip(), 16)));
+            if (parts.length != 2) continue;
+            ColorCode.parse(parts[1]).ifPresent(color ->
+                    CritterKind.byName(parts[0].replace('_', ' ')).ifPresent(k -> colors.put(k, 0xFF000000 | color)));
         }
     }
 

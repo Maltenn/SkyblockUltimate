@@ -40,9 +40,9 @@ public final class DoorKeys implements Feature {
     public static final Setting<Boolean> LABELS = Setting.toggle("dungeons.door_keys.labels", true);
     public static final Setting<Boolean> GUIDE_LINE = Setting.toggle("dungeons.door_keys.guide_line", true);
     public static final Setting<Long> GUIDE_RANGE = Setting.wholeNumber("dungeons.door_keys.guide_range", 48, 8, 128);
-    public static final Setting<String> COLOR_READY = Setting.text("dungeons.door_keys.color_ready", "5B8CFF");
-    public static final Setting<String> COLOR_LOCKED = Setting.text("dungeons.door_keys.color_locked", "FFB347");
-    public static final Setting<String> COLOR_KEY = Setting.text("dungeons.door_keys.color_key", "C38CFF");
+    public static final Setting<String> COLOR_READY = Setting.color("dungeons.door_keys.color_ready", "5B8CFF");
+    public static final Setting<String> COLOR_LOCKED = Setting.color("dungeons.door_keys.color_locked", "FFB347");
+    public static final Setting<String> COLOR_KEY = Setting.color("dungeons.door_keys.color_key", "C38CFF");
 
     public static final ValueKey<Long> WITHER_KEYS = ValueKey.of("dungeon.wither_keys", Long.class);
     public static final ValueKey<Boolean> BLOOD_KEY = ValueKey.of("dungeon.blood_key", Boolean.class);

@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -29,9 +30,9 @@ public final class Plants implements Feature {
     public static final Setting<Long> LABELS = Setting.wholeNumber(PREFIX + "labels", 3, 0, 10);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", false);
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
-    public static final Setting<String> LUSHLILAC_COLOR = Setting.text(PREFIX + "lushlilac_color", "FF55FF");
-    public static final Setting<String> SEA_LUMIES_COLOR = Setting.text(PREFIX + "sea_lumies_color", "55FFFF");
-    public static final Setting<String> VEILSHROOM_COLOR = Setting.text(PREFIX + "veilshroom_color", "AA00AA");
+    public static final Setting<String> LUSHLILAC_COLOR = Setting.color(PREFIX + "lushlilac_color", "FF55FF");
+    public static final Setting<String> SEA_LUMIES_COLOR = Setting.color(PREFIX + "sea_lumies_color", "55FFFF");
+    public static final Setting<String> VEILSHROOM_COLOR = Setting.color(PREFIX + "veilshroom_color", "AA00AA");
 
     public static final ValueKey<Long> NEARBY = ValueKey.of("foraging.plants_nearby", Long.class);
     public static final ValueKey<Long> LUSH = ValueKey.of("foraging.lushlilacs_nearby", Long.class);
@@ -246,9 +247,9 @@ public final class Plants implements Feature {
 
     private void draw(List<Shape> draw, PlantSpots.Spot spot, int rank, long labels) {
         int color = colors.computeIfAbsent(spot.kind(), kind -> switch (kind) {
-            case LUSHLILAC -> color(LUSHLILAC_COLOR, 0xFFFF55FF);
-            case SEA_LUMIES -> color(SEA_LUMIES_COLOR, 0xFF55FFFF);
-            case RUBY_VEILSHROOM -> color(VEILSHROOM_COLOR, 0xFFAA00AA);
+            case LUSHLILAC -> color(LUSHLILAC_COLOR);
+            case SEA_LUMIES -> color(SEA_LUMIES_COLOR);
+            case RUBY_VEILSHROOM -> color(VEILSHROOM_COLOR);
         });
         int fill = 0x55000000 | (color & 0xFFFFFF);
         draw.add(new Shape.Outline(Box.block(spot.x(), spot.y(), spot.z()).grow(.002), fill, true, false));
@@ -263,13 +264,7 @@ public final class Plants implements Feature {
         }
     }
 
-    private int color(Setting<String> setting, int fallback) {
-        String hex = settings.get(setting).strip();
-        if (hex.length() != 6 && hex.length() != 8) return fallback;
-        for (int i = 0; i < hex.length(); i++) {
-            if (Character.digit(hex.charAt(i), 16) < 0) return fallback;
-        }
-        int value = Integer.parseUnsignedInt(hex, 16);
-        return hex.length() == 6 ? value | 0xFF000000 : value;
+    private int color(Setting<String> setting) {
+        return ColorCode.of(settings.get(setting), setting);
     }
 }

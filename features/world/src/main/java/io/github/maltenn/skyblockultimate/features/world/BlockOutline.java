@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.render.BlockOutlines;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -16,8 +17,8 @@ import java.util.Set;
 @RegisterFeature(id = "world.block_outline", enabledByDefault = false)
 public final class BlockOutline implements Feature {
     private static final String PREFIX = "world.block_outline.";
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "62D6FF");
-    public static final Setting<String> FILL_COLOR = Setting.text(PREFIX + "fill_color", "408AFF");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "62D6FF");
+    public static final Setting<String> FILL_COLOR = Setting.color(PREFIX + "fill_color", "408AFF");
     public static final Setting<Long> STRENGTH = Setting.wholeNumber(PREFIX + "strength", 100, 0, 100);
     public static final Setting<Long> FILL = Setting.wholeNumber(PREFIX + "fill_strength", 0, 0, 100);
     public static final Setting<Double> WIDTH = Setting.number(PREFIX + "width", 3, .5, 8);
@@ -88,11 +89,6 @@ public final class BlockOutline implements Feature {
     }
 
     private int rgb(Setting<String> key) {
-        String text = settings.get(key).strip();
-        if (text.startsWith("#")) text = text.substring(1);
-        if ((text.length() == 6 || text.length() == 8) && text.chars().allMatch(c -> Character.digit(c, 16) >= 0)) {
-            return Integer.parseUnsignedInt(text, 16) & 0xffffff;
-        }
-        return Integer.parseInt(key.defaultValue(), 16);
+        return ColorCode.of(settings.get(key), key) & 0xffffff;
     }
 }

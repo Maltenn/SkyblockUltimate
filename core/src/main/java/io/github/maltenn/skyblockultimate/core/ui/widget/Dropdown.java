@@ -376,16 +376,7 @@ public final class Dropdown extends Component {
                 out.text(names.apply(options.get(i)), r.x() + 6, ty, style,
                         theme.color(current || i == hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
                 if (current) {
-                    // The check, drawn: a short and a long stroke.
-                    int accent = theme.color(ThemeTokens.ACCENT_TEXT);
-                    float cx = r.right() - 12;
-                    float cy = r.y() + 6;
-                    for (float t = 0; t <= 2.0001f; t += 0.5f) {
-                        out.fillRect(cx + t, cy + 1 + t, 1, 1, 0, accent);
-                    }
-                    for (float t = 0; t <= 4.0001f; t += 0.5f) {
-                        out.fillRect(cx + 2 + t, cy + 3 - t, 1, 1, 0, accent);
-                    }
+                    Marks.check(out, r.right() - 12, r.y() + 6, theme.color(ThemeTokens.ACCENT_TEXT));
                 }
             }
             out.popClip();

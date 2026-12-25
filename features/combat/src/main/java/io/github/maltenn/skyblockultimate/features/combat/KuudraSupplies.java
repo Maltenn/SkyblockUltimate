@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -41,9 +42,9 @@ public final class KuudraSupplies implements Feature {
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALERT_DONE = Setting.toggle(PREFIX + "alert_done", true);
-    public static final Setting<String> COLOR_PILE = Setting.text(PREFIX + "color_pile", "FFFFAA00");
-    public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF55FFFF");
-    public static final Setting<String> COLOR_DROP = Setting.text(PREFIX + "color_drop", "FF55FF55");
+    public static final Setting<String> COLOR_PILE = Setting.color(PREFIX + "color_pile", "FFFFAA00");
+    public static final Setting<String> COLOR_TARGET = Setting.color(PREFIX + "color_target", "FF55FFFF");
+    public static final Setting<String> COLOR_DROP = Setting.color(PREFIX + "color_drop", "FF55FF55");
 
     public static final ValueKey<String> PHASE = ValueKey.of("combat.kuudra_phase", String.class);
     public static final ValueKey<Long> DONE = ValueKey.of("combat.kuudra_supplies_done", Long.class);
@@ -144,7 +145,7 @@ public final class KuudraSupplies implements Feature {
     }
 
     private int color(Setting<String> key) {
-        return SupplyGuide.color(settings.get(key), key.defaultValue());
+        return ColorCode.of(settings.get(key), key);
     }
 
     private SupplyGuide.Options options() {

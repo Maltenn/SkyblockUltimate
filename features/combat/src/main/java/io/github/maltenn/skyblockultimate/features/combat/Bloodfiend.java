@@ -36,9 +36,9 @@ public final class Bloodfiend implements Feature {
     /** Killer Spring bare hashes from slayer.vampire_last_head_texture, comma-separated without the texture: prefix. */
     public static final Setting<String> SPRING_TEXTURES = Setting.text(PREFIX + "spring_textures", "");
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
-    public static final Setting<String> OUTLINE_COLOR = Setting.text(PREFIX + "outline_color", "FFFF5555");
-    public static final Setting<String> STEAK_COLOR = Setting.text(PREFIX + "steak_color", "FF55FF55");
-    public static final Setting<String> EFFECT_COLOR = Setting.text(PREFIX + "effect_color", "FFFFAA00");
+    public static final Setting<String> OUTLINE_COLOR = Setting.color(PREFIX + "outline_color", "FFFF5555");
+    public static final Setting<String> STEAK_COLOR = Setting.color(PREFIX + "steak_color", "FF55FF55");
+    public static final Setting<String> EFFECT_COLOR = Setting.color(PREFIX + "effect_color", "FFFFAA00");
 
     public static final ValueKey<String> PHASE = ValueKey.of("slayer.vampire_phase", String.class);
     public static final ValueKey<String> LAST_HEAD_TEXTURE = ValueKey.of("slayer.vampire_last_head_texture", String.class);
@@ -298,7 +298,8 @@ public final class Bloodfiend implements Feature {
     private void effects(Mob boss, int level, boolean ready) {
         var draw = new ArrayList<Shape>();
         if (settings.get(OUTLINE)) {
-            int color = BossHighlight.color(settings.get(ready ? STEAK_COLOR : OUTLINE_COLOR));
+            var key = ready ? STEAK_COLOR : OUTLINE_COLOR;
+            int color = ColorCode.of(settings.get(key), key);
             boss.box().ifPresent(box -> draw.add(new Shape.Outline(box.grow(.1), color, false, false)));
         }
         var heads = mobs.heads();
@@ -320,7 +321,7 @@ public final class Bloodfiend implements Feature {
         for (var head : heads) byId.put(head.id(), head);
         var current = new HashSet<Integer>();
         long blood = 0, water = 0, unknown = 0;
-        int color = BossHighlight.color(settings.get(EFFECT_COLOR));
+        int color = ColorCode.of(settings.get(EFFECT_COLOR), EFFECT_COLOR);
         boolean guess = ichor.replace(",", "").isBlank() && spring.replace(",", "").isBlank();
         HeadStand newest = null;
         String nearest = null;

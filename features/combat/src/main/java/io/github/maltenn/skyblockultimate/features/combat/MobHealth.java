@@ -57,9 +57,9 @@ public final class MobHealth implements Feature {
     public static final Setting<Boolean> OWN_BOSS = Setting.toggle(PREFIX + "own_boss", false);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", false);
     public static final Setting<Long> LOW_PERCENT = Setting.wholeNumber(PREFIX + "low_percent", 0, 0, 99);
-    public static final Setting<String> COLOR_HIGH = Setting.text(PREFIX + "color_high", "FF55FF55");
-    public static final Setting<String> COLOR_MID = Setting.text(PREFIX + "color_mid", "FFFFFF55");
-    public static final Setting<String> COLOR_LOW = Setting.text(PREFIX + "color_low", "FFFF5555");
+    public static final Setting<String> COLOR_HIGH = Setting.color(PREFIX + "color_high", "FF55FF55");
+    public static final Setting<String> COLOR_MID = Setting.color(PREFIX + "color_mid", "FFFFFF55");
+    public static final Setting<String> COLOR_LOW = Setting.color(PREFIX + "color_low", "FFFF5555");
 
     public static final ValueKey<String> TARGET_NAME = ValueKey.of("combat.target_name", String.class);
     public static final ValueKey<Long> TARGET_LEVEL = ValueKey.of("combat.target_level", Long.class);

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Shape.Label;
 import io.github.maltenn.skyblockultimate.api.world.Shape.Outline;
@@ -86,9 +87,9 @@ class PlotShapesTest {
 
     @Test
     void colors() {
-        assertEquals(0xff5599ff, PlotBorders.color("broken", PlotBorders.COLOR));
-        assertEquals(0xffabcdef, PlotBorders.color("abcdef", PlotBorders.COLOR));
-        assertEquals(0x80223344, PlotBorders.color("80223344", PlotBorders.COLOR));
+        assertEquals(0xff5599ff, ColorCode.of("broken", PlotBorders.COLOR));
+        assertEquals(0xffabcdef, ColorCode.of("abcdef", PlotBorders.COLOR));
+        assertEquals(0x80223344, ColorCode.of("80223344", PlotBorders.COLOR));
     }
 
     @Test

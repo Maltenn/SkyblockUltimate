@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -62,7 +63,7 @@ public final class Vanquisher implements Feature {
     public static final Setting<Boolean> PARTY_ALERT = Setting.toggle(ID + ".party_alert", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
-    public static final Setting<String> COLOR = Setting.text(ID + ".color", "").more();
+    public static final Setting<String> COLOR = Setting.color(ID + ".color", "FFF7768E").more();
     public static final Setting<Boolean> SHARE = Setting.toggle(ID + ".share", true);
     public static final Setting<String> TOKEN = Setting.text(ID + ".token", "!vq").more();
     public static final Setting<Boolean> SHARE_OTHERS = Setting.toggle(ID + ".share_others", true).more();
@@ -407,13 +408,6 @@ public final class Vanquisher implements Feature {
         return Optional.of(new Hint(label, Tone.SUCCESS, filled));
     }
 
-    private static int color(String text) {
-        if ((text.length() == 6 || text.length() == 8) && text.chars().allMatch(c -> Character.digit(c, 16) >= 0)) {
-            return Integer.parseUnsignedInt(text, 16) | (text.length() == 6 ? 0xFF000000 : 0);
-        }
-        return 0xFFF7768E;
-    }
-
     private static String hp(Tracked mob) {
         return mob.health().isPresent() ? CompactNumber.format(mob.health().getAsLong(), 3) : "";
     }
@@ -430,7 +424,7 @@ public final class Vanquisher implements Feature {
                     ? ((own ? "Your Vanquisher " : "Vanquisher ") + hp(tracked)).stripTrailing() : "";
             Vec3 p = mob.position();
             marks.add(new Mark(mob.id(), (long) Math.floor(p.x()), (long) Math.floor(p.y()), (long) Math.floor(p.z()),
-                    own ? color(settings.get(COLOR)) : 0xFFBB9AF7, settings.get(OUTLINE), label));
+                    own ? ColorCode.of(settings.get(COLOR), COLOR) : 0xFFBB9AF7, settings.get(OUTLINE), label));
             bodies.add(mob);
         }
         if (marks.equals(drawn)) return;

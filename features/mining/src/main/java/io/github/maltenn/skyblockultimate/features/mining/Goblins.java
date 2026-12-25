@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.feature.Told;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
@@ -30,7 +31,6 @@ import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -45,10 +45,10 @@ public final class Goblins implements Feature {
     public static final Setting<Long> GOAL_KILLS = Setting.wholeNumber(ID + ".goal_kills", 25, 0, 500);
     public static final Setting<Long> ENDING_SECONDS = Setting.wholeNumber(ID + ".ending_seconds", 30, 0, 120);
     public static final Setting<Boolean> SUPERPROTECTRON = Setting.toggle(ID + ".superprotectron", true);
-    public static final Setting<String> SUPERPROTECTRON_COLOR = Setting.text(ID + ".superprotectron_color", "FFFFD54F");
+    public static final Setting<String> SUPERPROTECTRON_COLOR = Setting.color(ID + ".superprotectron_color", "FFFFD54F");
     public static final Setting<Boolean> OWN_GOBLIN = Setting.toggle(ID + ".own_goblin", true);
-    public static final Setting<String> GOBLIN_COLOR = Setting.text(ID + ".goblin_color", "FF4CAF50");
-    public static final Setting<String> DIAMOND_COLOR = Setting.text(ID + ".diamond_color", "FF4DD0E1");
+    public static final Setting<String> GOBLIN_COLOR = Setting.color(ID + ".goblin_color", "FF4CAF50");
+    public static final Setting<String> DIAMOND_COLOR = Setting.color(ID + ".diamond_color", "FF4DD0E1");
     public static final Setting<Boolean> LINE = Setting.toggle(ID + ".line", false);
     public static final Setting<Long> DESPAWN_SECONDS = Setting.wholeNumber(ID + ".despawn_seconds", 30, 10, 120);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
@@ -351,7 +351,7 @@ public final class Goblins implements Feature {
         List<Shape> next = new ArrayList<>();
         long count = 0;
         if (highlight) {
-            int color = argb(settings.get(SUPERPROTECTRON_COLOR), SUPERPROTECTRON_COLOR.defaultValue());
+            int color = ColorCode.of(settings.get(SUPERPROTECTRON_COLOR), SUPERPROTECTRON_COLOR);
             protectrons.begin(GoblinPatterns.SUPERPROTECTRON.compiled());
             for (Mob mob : nearby) {
                 if (mob.box().isEmpty() || !protectrons.get(mob.name())) continue;
@@ -372,7 +372,7 @@ public final class Goblins implements Feature {
             goblinOwnSeconds.set(seconds);
             goblinOwnShow.set(settings.get(HUD));
             var setting = "Diamond".equals(own.kind()) ? DIAMOND_COLOR : GOBLIN_COLOR;
-            int color = argb(settings.get(setting), setting.defaultValue());
+            int color = ColorCode.of(settings.get(setting), setting);
             mark(next, mob, color, mob.name() + " · " + seconds + "s");
             position.feet().ifPresentOrElse(feet -> {
                 goblinOwnDistance.set(Math.round(feet.distanceTo(mob.position())));
@@ -388,17 +388,5 @@ public final class Goblins implements Feature {
             double height = mob.box().map(box -> box.max().y() - mob.position().y()).orElse(2.0);
             next.add(new Shape.Label(mob.position().add(0, height + 0.3, 0), label, color, false, false));
         }
-    }
-
-    static int argb(String text, String fallback) {
-        String hex = text.strip();
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        try {
-            if (hex.length() == 6) return 0xFF000000 | HexFormat.fromHexDigits(hex);
-            if (hex.length() == 8) return HexFormat.fromHexDigits(hex);
-        } catch (IllegalArgumentException ignored) {
-            // Invalid user colour.
-        }
-        return HexFormat.fromHexDigits(fallback);
     }
 }

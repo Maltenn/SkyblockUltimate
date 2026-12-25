@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.features.items.MinionHelper.*;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -18,7 +19,6 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -87,9 +87,7 @@ final class OpenedMinions {
         if (timer == null) timer = context.scheduler().every(5, () -> {
             if (clock.millis() - opened.firstEntry().getValue() >= settings.get(MARK_SECONDS) * 1000) draw();
         });
-        String hex = settings.get(MARK_COLOR);
-        int rgb = hex.length() == 6 && hex.chars().allMatch(HexFormat::isHexDigit)
-                ? HexFormat.fromHexDigits(hex) : 0x55BBFF;
+        int rgb = ColorCode.of(settings.get(MARK_COLOR), MARK_COLOR) & 0xFFFFFF;
         var marks = new ArrayList<Shape>(opened.size());
         for (Vec3 feet : opened.keySet()) {
             int alpha = marks.size() == opened.size() - 1 ? 0xFF : 0x80;

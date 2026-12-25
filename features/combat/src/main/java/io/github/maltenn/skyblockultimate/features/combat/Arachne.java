@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -42,9 +43,9 @@ public final class Arachne implements Feature {
     public static final Setting<Boolean> OUTLINE_BROOD = Setting.toggle("combat.arachne.outline_brood", true).more();
     public static final Setting<Boolean> HIDE_BROOD_TAGS = Setting.toggle("combat.arachne.hide_brood_tags", false);
     public static final Setting<Boolean> OUTLINE_KEEPERS = Setting.toggle("combat.arachne.outline_keepers", true).more();
-    public static final Setting<String> ARACHNE_COLOR = Setting.text("combat.arachne.arachne_color", "FFFF5555");
-    public static final Setting<String> BROOD_COLOR = Setting.text("combat.arachne.brood_color", "FFFFAA00");
-    public static final Setting<String> KEEPER_COLOR = Setting.text("combat.arachne.keeper_color", "FF5555FF");
+    public static final Setting<String> ARACHNE_COLOR = Setting.color("combat.arachne.arachne_color", "FFFF5555");
+    public static final Setting<String> BROOD_COLOR = Setting.color("combat.arachne.brood_color", "FFFFAA00");
+    public static final Setting<String> KEEPER_COLOR = Setting.color("combat.arachne.keeper_color", "FF5555FF");
     public static final Setting<Long> RANGE = Setting.wholeNumber("combat.arachne.range", 48, 8, 96);
     public static final Setting<Boolean> TRACER = Setting.toggle("combat.arachne.tracer", false);
     /** Also show mobs and the altar timer behind walls. */
@@ -362,7 +363,7 @@ public final class Arachne implements Feature {
             }
             if (mob.box().isEmpty() || shapes.size() >= 30) continue;
             Box box = mob.box().get();
-            int argb = BossHighlight.color(settings.get(color));
+            int argb = ColorCode.of(settings.get(color), color);
             if (settings.get(outline)) shapes.add(new Shape.Outline(box, argb, false, walls));
             if (boss == mob && shapes.size() < 30 && settings.get(TRACER)) {
                 shapes.add(new Shape.Line(player, box.center(), argb, walls));

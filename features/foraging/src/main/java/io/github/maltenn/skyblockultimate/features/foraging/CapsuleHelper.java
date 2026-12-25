@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -43,7 +44,7 @@ public final class CapsuleHelper implements Feature {
     private static final String MASTER = "MASTERFUL_CRITTER_CAPSULE";
     public static final Setting<Boolean> MARKER = Setting.toggle(PREFIX + "marker", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "");
     /** Used while {@link #COLOR} is blank. */
     public static final Setting<Boolean> RARITY_COLORS = Setting.toggle(PREFIX + "rarity_colors", true).more();
     public static final Setting<Boolean> CROSSHAIR_LINE = Setting.toggle(PREFIX + "crosshair_line", false);
@@ -347,10 +348,8 @@ public final class CapsuleHelper implements Feature {
         }
 
         private int color(String critter) {
-            String hex = settings.get(COLOR).strip();
-            if (hex.length() == 6 && hex.chars().allMatch(c -> Character.digit(c, 16) >= 0)) {
-                return 0xFF000000 | Integer.parseInt(hex, 16);
-            }
+            var chosen = ColorCode.parse(settings.get(COLOR));
+            if (chosen.isPresent()) return 0xFF000000 | chosen.getAsInt();
             return (settings.get(RARITY_COLORS) ? SafariCritter.color(critter) : Optional.<Integer>empty())
                     .orElse(CritterKind.BIRRIES.argb());
         }

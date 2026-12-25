@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -36,7 +37,7 @@ public final class GuideLine implements Feature {
     public static final Setting<Boolean> CLEAR = Setting.toggle(PREFIX + "clear_on_arrival", true);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
     public static final Setting<Boolean> WALLS = Setting.toggle(PREFIX + "through_walls", true);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FF7AA2F7");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FF7AA2F7");
     public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> FOLLOW = Setting.toggle(PREFIX + "follow_chat", false);
@@ -140,7 +141,7 @@ public final class GuideLine implements Feature {
     }
 
     private void restyle() {
-        int color = HexColor.parse(settings.get(COLOR), COLOR.defaultValue());
+        int color = ColorCode.of(settings.get(COLOR), COLOR);
         style = new GuideLineShapes(color, settings.get(WALLS), settings.get(BEAM));
         drawnHeight = Double.NaN;
         if (track != null) player.feet().ifPresent(this::draw);

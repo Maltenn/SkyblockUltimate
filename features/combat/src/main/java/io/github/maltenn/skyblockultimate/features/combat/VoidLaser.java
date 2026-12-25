@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -43,7 +44,7 @@ public final class VoidLaser implements Feature {
     /** Float the countdown above your boss. */
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
     /** Countdown text colour in ARGB. */
-    public static final Setting<String> LABEL_COLOR = Setting.text(PREFIX + "label_color", "FF7DCFFF");
+    public static final Setting<String> LABEL_COLOR = Setting.color(PREFIX + "label_color", "FF7DCFFF");
     /** Initial length in tenths of a second. */
     public static final Setting<Long> LASER_TENTHS = Setting.wholeNumber(PREFIX + "laser_tenths", 80, 40, 150);
     /** Use the median of measured lasers. */
@@ -277,7 +278,7 @@ public final class VoidLaser implements Feature {
         String text = "Laser " + display(left, snapshot.source() == LaserPhase.Source.HEALTH,
                 snapshot.index(), snapshot.total());
         shapes.set(List.of(new Shape.Label(boss.position().add(0, height + .6, 0), text,
-                BossHighlight.color(settings.get(LABEL_COLOR)), false, false)));
+                ColorCode.of(settings.get(LABEL_COLOR), LABEL_COLOR), false, false)));
     }
 
     static String display(double left, boolean estimate, long index, long total) {

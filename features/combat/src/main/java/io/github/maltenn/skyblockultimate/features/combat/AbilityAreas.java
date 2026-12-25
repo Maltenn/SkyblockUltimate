@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.AbilityUsed;
@@ -60,15 +61,15 @@ public final class AbilityAreas implements Feature {
     public static final Setting<Boolean> COUNT = Setting.toggle(PREFIX + "count", true);
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Boolean> HIDE_FLAMES = Setting.toggle(PREFIX + "hide_flames", false);
-    public static final Setting<String> VEIL_COLOR = Setting.text(PREFIX + "veil_color", "FFFFA340");
-    public static final Setting<String> VEIL_ENDING_COLOR = Setting.text(PREFIX + "veil_ending_color", "FFFF4646");
-    public static final Setting<String> GYRO_COLOR = Setting.text(PREFIX + "gyro_color", "FF62D6FF");
+    public static final Setting<String> VEIL_COLOR = Setting.color(PREFIX + "veil_color", "FFFFA340");
+    public static final Setting<String> VEIL_ENDING_COLOR = Setting.color(PREFIX + "veil_ending_color", "FFFF4646");
+    public static final Setting<String> GYRO_COLOR = Setting.color(PREFIX + "gyro_color", "FF62D6FF");
     public static final Setting<Boolean> POOL = Setting.toggle(PREFIX + "pool", true);
     public static final Setting<Long> POOL_RANGE = Setting.wholeNumber(PREFIX + "pool_range", 24, 8, 48);
     public static final Setting<Long> POOL_LOW = Setting.wholeNumber(PREFIX + "pool_low", 60, 0, 100);
     public static final Setting<Boolean> POOL_ANY_PET = Setting.toggle(PREFIX + "pool_any_pet", false).more();
-    public static final Setting<String> POOL_COLOR = Setting.text(PREFIX + "pool_color", "FF55FFFF");
-    public static final Setting<String> POOL_LOW_COLOR = Setting.text(PREFIX + "pool_low_color", "FF55FF7F");
+    public static final Setting<String> POOL_COLOR = Setting.color(PREFIX + "pool_color", "FF55FFFF");
+    public static final Setting<String> POOL_LOW_COLOR = Setting.color(PREFIX + "pool_low_color", "FF55FF7F");
 
     public static final ValueKey<Long> FIRE_VEIL_TENTHS = ValueKey.of("combat.fire_veil_tenths", Long.class);
     public static final ValueKey<Boolean> FIRE_VEIL_CONFIRMED = ValueKey.of("combat.fire_veil_confirmed", Boolean.class);
@@ -181,8 +182,7 @@ public final class AbilityAreas implements Feature {
     }
 
     private int color(Setting<String> key) {
-        String text = settings.get(key);
-        return SupplyGuide.color(text.length() == 6 ? "FF" + text : text, key.defaultValue());
+        return ColorCode.of(settings.get(key), key);
     }
 
     private void configure() {

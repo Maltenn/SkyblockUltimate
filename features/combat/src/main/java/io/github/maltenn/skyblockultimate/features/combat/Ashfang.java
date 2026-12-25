@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -47,11 +48,11 @@ public final class Ashfang implements Feature {
     public static final Setting<Boolean> ORB_SOUND = Setting.toggle(ID + ".orb_sound", false);
     public static final Setting<Long> ORB_WARN = Setting.wholeNumber(ID + ".orb_warn", 4, 2, 8);
     public static final Setting<Boolean> KILL_LINE = Setting.toggle(ID + ".kill_line", true).more();
-    public static final Setting<String> SOUL_COLOR = Setting.text(ID + ".soul_color", "FF55FF55");
-    public static final Setting<String> ORB_COLOR = Setting.text(ID + ".orb_color", "FFFF5555");
-    public static final Setting<String> FOLLOWER_COLOR = Setting.text(ID + ".follower_color", "FF8A8A8A");
-    public static final Setting<String> UNDERLING_COLOR = Setting.text(ID + ".underling_color", "FFFF5555");
-    public static final Setting<String> ACOLYTE_COLOR = Setting.text(ID + ".acolyte_color", "FF5599FF");
+    public static final Setting<String> SOUL_COLOR = Setting.color(ID + ".soul_color", "FF55FF55");
+    public static final Setting<String> ORB_COLOR = Setting.color(ID + ".orb_color", "FFFF5555");
+    public static final Setting<String> FOLLOWER_COLOR = Setting.color(ID + ".follower_color", "FF8A8A8A");
+    public static final Setting<String> UNDERLING_COLOR = Setting.color(ID + ".underling_color", "FFFF5555");
+    public static final Setting<String> ACOLYTE_COLOR = Setting.color(ID + ".acolyte_color", "FF5599FF");
     public static final Setting<String> SOUL_TEXTURES = Setting.text(ID + ".soul_textures", "");
     public static final Setting<String> ORB_TEXTURES = Setting.text(ID + ".orb_textures", "");
 
@@ -203,7 +204,7 @@ public final class Ashfang implements Feature {
         baseline = false;
     }
 
-    private int color(Setting<String> key) { return BossHighlight.color(settings.get(key)); }
+    private int color(Setting<String> key) { return ColorCode.of(settings.get(key), key); }
 
     private void save(String counter) {
         tracker.add(counter, 1);

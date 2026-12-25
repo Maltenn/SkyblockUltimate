@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -41,9 +42,9 @@ public final class DianaInfo implements Feature {
     public static final Setting<String> FREEZE_SKIP = Setting.text(PREFIX + "freeze_skip", "manticore");
     public static final Setting<Boolean> FREEZE_ALERT = Setting.toggle(PREFIX + "freeze_alert", true).more();
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
-    public static final Setting<String> COLOR_HITS = Setting.text(PREFIX + "color_hits", "");
-    public static final Setting<String> COLOR_FROZEN = Setting.text(PREFIX + "color_frozen", "");
-    public static final Setting<String> COLOR_WARNING = Setting.text(PREFIX + "color_warning", "");
+    public static final Setting<String> COLOR_HITS = Setting.color(PREFIX + "color_hits", "FF7DCFFF");
+    public static final Setting<String> COLOR_FROZEN = Setting.color(PREFIX + "color_frozen", "FF89DDFF");
+    public static final Setting<String> COLOR_WARNING = Setting.color(PREFIX + "color_warning", "FFFF9E64");
 
     static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<String> NAME = ValueKey.of("diana.info_name", String.class);
@@ -322,20 +323,13 @@ public final class DianaInfo implements Feature {
         if (parts.size() < 2 && f.missing) parts.add("No shuriken");
         if (parts.size() < 2 && f.low) parts.add("Low health");
         if (parts.isEmpty()) return;
-        int color = f.phase != Phase.FIGHT ? color(COLOR_HITS, 0xFF7DCFFF)
-                : !countdown.isEmpty() ? color(COLOR_FROZEN, 0xFF89DDFF) : color(COLOR_WARNING, 0xFFFF9E64);
+        int color = f.phase != Phase.FIGHT ? color(COLOR_HITS)
+                : !countdown.isEmpty() ? color(COLOR_FROZEN) : color(COLOR_WARNING);
         labels.add(new Shape.Label(f.position.add(0, .75, 0), String.join(" · ", parts), color, false, false));
     }
 
-    private int color(Setting<String> setting, int fallback) {
-        String hex = settings.get(setting).strip();
-        if (hex.length() != 6 && hex.length() != 8 || hex.startsWith("+")) return fallback;
-        try {
-            int value = Integer.parseUnsignedInt(hex, 16);
-            return hex.length() == 6 ? value | 0xFF000000 : value;
-        } catch (NumberFormatException invalid) {
-            return fallback;
-        }
+    private int color(Setting<String> setting) {
+        return ColorCode.of(settings.get(setting), setting);
     }
 
     // Counts, health and seconds flow through reactive values, including the editor preview.

@@ -195,7 +195,7 @@ public final class LookPreset {
             case WHOLE_NUMBER -> primitive.isNumber() && primitive.getAsDouble() == Math.rint(primitive.getAsDouble())
                     ? primitive.getAsLong() : null;
             case NUMBER -> primitive.isNumber() ? primitive.getAsDouble() : null;
-            case TEXT, CHOICE -> primitive.isString() ? primitive.getAsString() : null;
+            case TEXT, CHOICE, COLOR -> primitive.isString() ? primitive.getAsString() : null;
         };
         return value == null ? Optional.empty() : setting.validate(setting.valueType().cast(value));
     }

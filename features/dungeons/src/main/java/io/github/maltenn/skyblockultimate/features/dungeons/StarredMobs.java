@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
@@ -56,10 +57,10 @@ public final class StarredMobs implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.starred.hud", true);
     public static final Setting<Boolean> ALERT_MINIBOSS = Setting.toggle("dungeons.starred.alert_miniboss", true);
     public static final Setting<Boolean> SOUND = Setting.toggle("dungeons.starred.sound", false);
-    public static final Setting<String> COLOR_STARRED = Setting.text("dungeons.starred.color_starred", "");
-    public static final Setting<String> COLOR_MINIBOSS = Setting.text("dungeons.starred.color_miniboss", "");
-    public static final Setting<String> COLOR_FEL = Setting.text("dungeons.starred.color_fel", "");
-    public static final Setting<String> COLOR_DANGER = Setting.text("dungeons.starred.color_danger", "");
+    public static final Setting<String> COLOR_STARRED = Setting.color("dungeons.starred.color_starred", "FFE0AF68");
+    public static final Setting<String> COLOR_MINIBOSS = Setting.color("dungeons.starred.color_miniboss", "FFF7768E");
+    public static final Setting<String> COLOR_FEL = Setting.color("dungeons.starred.color_fel", "FFBB9AF7");
+    public static final Setting<String> COLOR_DANGER = Setting.color("dungeons.starred.color_danger", "FFFF9E64");
 
     public static final ValueKey<Long> STARRED_NEAR = ValueKey.of("dungeon.starred_near", Long.class);
     public static final ValueKey<Boolean> STARRED_LAST = ValueKey.of("dungeon.starred_last", Boolean.class);
@@ -282,23 +283,12 @@ public final class StarredMobs implements Feature {
 
     private int color(Kind kind) {
         return switch (kind) {
-            case STARRED -> parse(settings.get(COLOR_STARRED), 0xFFE0AF68);
-            case MINIBOSS -> parse(settings.get(COLOR_MINIBOSS), 0xFFF7768E);
-            case FEL -> parse(settings.get(COLOR_FEL), 0xFFBB9AF7);
-            case DANGER -> parse(settings.get(COLOR_DANGER), 0xFFFF9E64);
+            case STARRED -> ColorCode.of(settings.get(COLOR_STARRED), COLOR_STARRED);
+            case MINIBOSS -> ColorCode.of(settings.get(COLOR_MINIBOSS), COLOR_MINIBOSS);
+            case FEL -> ColorCode.of(settings.get(COLOR_FEL), COLOR_FEL);
+            case DANGER -> ColorCode.of(settings.get(COLOR_DANGER), COLOR_DANGER);
             case NONE -> 0;
         };
-    }
-
-    private static int parse(String text, int fallback) {
-        if (text.length() != 6 && text.length() != 8) return fallback;
-        int result = text.length() == 6 ? 255 : 0;
-        for (int i = 0; i < text.length(); i++) {
-            int digit = Character.digit(text.charAt(i), 16);
-            if (digit < 0) return fallback;
-            result = result * 16 + digit;
-        }
-        return result;
     }
 
     private static String label(Mob mob, Kind kind, boolean last) {

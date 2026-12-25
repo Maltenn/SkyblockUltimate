@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import org.junit.jupiter.api.Test;
 
@@ -32,8 +33,8 @@ class LineMatchTest {
     }
 
     @Test void coloursWithAndWithoutOpacity() {
-        assertEquals(0xFF7AA2F7, HexColor.parse(" #7aa2f7 ", "FFFFFF"));
-        assertEquals(0x807AA2F7, HexColor.parse("807AA2F7", "FFFFFF"));
-        assertEquals(0xFFFFFFFF, HexColor.parse("blue", "FFFFFF"));
+        assertEquals(0xFF7AA2F7, ColorCode.of(" #7aa2f7 ", OrderedRoute.COLOR_TARGET));
+        assertEquals(0x807AA2F7, ColorCode.of("807AA2F7", OrderedRoute.COLOR_TARGET));
+        assertEquals(0xFF66FF99, ColorCode.of("blurry", OrderedRoute.COLOR_TARGET));
     }
 }

@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -30,8 +31,8 @@ public final class KuudraBuild implements Feature {
     public static final Setting<Boolean> DONE_ALERT = Setting.toggle(PREFIX + "done_alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<String> COLOR_LOW = Setting.text(PREFIX + "color_low", "FFFF8A65");
-    public static final Setting<String> COLOR_HIGH = Setting.text(PREFIX + "color_high", "FF6EE7B7");
+    public static final Setting<String> COLOR_LOW = Setting.color(PREFIX + "color_low", "FFFF8A65");
+    public static final Setting<String> COLOR_HIGH = Setting.color(PREFIX + "color_high", "FF6EE7B7");
 
     public static final ValueKey<Long> PERCENT = ValueKey.of("combat.kuudra_build_percent", Long.class);
     public static final ValueKey<Boolean> ESTIMATE = ValueKey.of("combat.kuudra_build_estimate", Boolean.class);
@@ -260,8 +261,7 @@ public final class KuudraBuild implements Feature {
     }
 
     private int color(Setting<String> setting) {
-        String text = settings.get(setting).trim();
-        return SupplyGuide.color(text.length() == 6 ? "FF" + text : text, setting.defaultValue());
+        return ColorCode.of(settings.get(setting), setting);
     }
 
     private int ramp(int n) {

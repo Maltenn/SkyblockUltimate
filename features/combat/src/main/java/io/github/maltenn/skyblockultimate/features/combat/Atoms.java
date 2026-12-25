@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -32,9 +33,9 @@ public final class Atoms implements Feature {
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
     public static final Setting<Boolean> GIVES = Setting.toggle(PREFIX + "labels_gives", true).more();
     public static final Setting<Boolean> PAIR = Setting.toggle(PREFIX + "pair", true).more();
-    public static final Setting<String> COLOR_EXE = Setting.text(PREFIX + "color_exe", AtomKind.EXE.color);
-    public static final Setting<String> COLOR_WAI = Setting.text(PREFIX + "color_wai", AtomKind.WAI.color);
-    public static final Setting<String> COLOR_ZEE = Setting.text(PREFIX + "color_zee", AtomKind.ZEE.color);
+    public static final Setting<String> COLOR_EXE = Setting.color(PREFIX + "color_exe", AtomKind.EXE.color);
+    public static final Setting<String> COLOR_WAI = Setting.color(PREFIX + "color_wai", AtomKind.WAI.color);
+    public static final Setting<String> COLOR_ZEE = Setting.color(PREFIX + "color_zee", AtomKind.ZEE.color);
     static final ValueKey<String> NEAREST = ValueKey.of("combat.atom_nearest", String.class);
     static final ValueKey<Double> DISTANCE = ValueKey.of("combat.atom_distance", Double.class);
 
@@ -174,17 +175,11 @@ public final class Atoms implements Feature {
     }
 
     private int color(AtomKind kind) {
-        String hex = settings.get(switch (kind) {
+        var key = switch (kind) {
             case EXE -> COLOR_EXE;
             case WAI -> COLOR_WAI;
             case ZEE -> COLOR_ZEE;
-        }).strip();
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        try {
-            if (hex.length() == 6 || hex.length() == 8) return 0xff000000 | Integer.parseUnsignedInt(hex, 16);
-        } catch (NumberFormatException ignored) {
-            // Keep the default while editing.
-        }
-        return Integer.parseUnsignedInt(kind.color, 16);
+        };
+        return 0xFF000000 | ColorCode.of(settings.get(key), key);
     }
 }

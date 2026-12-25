@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -37,7 +38,7 @@ public final class ThunderSparks implements Feature {
     private static final double BOX_LIFT = 0.0; // unverified: held skull height
     private static final String THUNDER = SeaCreatureCatalog.byKey("thunder").orElseThrow().name();
     private static final String PREFIX = "fishing.thunder_sparks.";
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FFFFE36E");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFFFE36E");
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
     public static final Setting<Long> LABEL_RANGE = Setting.wholeNumber(PREFIX + "label_range", 16, 4, 48);
     public static final Setting<Long> PICKUP_RANGE = Setting.wholeNumber(PREFIX + "pickup_range", 3, 1, 6);
@@ -214,7 +215,7 @@ public final class ThunderSparks implements Feature {
     }
 
     private void draw(List<SparkWatch.Spark> live) {
-        int color = parseColor(settings.get(COLOR));
+        int color = ColorCode.of(settings.get(COLOR), COLOR) & 0xffffff;
         long range = settings.get(LABELS) ? settings.get(LABEL_RANGE) : -1;
         List<Shape> result = new ArrayList<>();
         for (var spark : live) {
@@ -226,16 +227,5 @@ public final class ThunderSparks implements Feature {
             }
         }
         shapes.set(result);
-    }
-
-    private static int parseColor(String text) {
-        String hex = text.strip();
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        try {
-            if (hex.length() == 8 || hex.length() == 6) return Integer.parseUnsignedInt(hex, 16) & 0xffffff;
-        } catch (NumberFormatException ignored) {
-            // Keep the default while the user edits the setting.
-        }
-        return Integer.parseUnsignedInt(COLOR.defaultValue(), 16) & 0xffffff;
     }
 }

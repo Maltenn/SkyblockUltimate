@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -36,9 +37,9 @@ public final class KuudraDanger implements Feature {
     public static final Setting<Long> KUUDRA_RANGE = Setting.wholeNumber(PREFIX + "kuudra_range", 6, 0, 32);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<String> COLOR_LOW = Setting.text(PREFIX + "color_low", "FFFFCD65");
-    public static final Setting<String> COLOR_HIGH = Setting.text(PREFIX + "color_high", "FFFF687A");
-    public static final Setting<String> COLOR_DROPSHIP = Setting.text(PREFIX + "color_dropship", "FFFF9E64");
+    public static final Setting<String> COLOR_LOW = Setting.color(PREFIX + "color_low", "FFFFCD65");
+    public static final Setting<String> COLOR_HIGH = Setting.color(PREFIX + "color_high", "FFFF687A");
+    public static final Setting<String> COLOR_DROPSHIP = Setting.color(PREFIX + "color_dropship", "FFFF9E64");
 
     public static final ValueKey<Long> LEVEL = ValueKey.of(ID + "_level", Long.class);
     public static final ValueKey<Long> TILE_COUNT = ValueKey.of(ID + "_tiles", Long.class);
@@ -282,8 +283,7 @@ public final class KuudraDanger implements Feature {
     }
 
     private int color(Setting<String> setting) {
-        String text = settings.get(setting);
-        return SupplyGuide.color(text.length() == 6 ? "FF" + text : text, setting.defaultValue());
+        return ColorCode.of(settings.get(setting), setting);
     }
 
     private static int ramp(int low, int high, int level) {

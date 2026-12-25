@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -35,7 +36,7 @@ public final class EnderNodes implements Feature {
     private static final String PREFIX = "combat.ender_nodes.";
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
     public static final Setting<Boolean> FILLED = Setting.toggle(PREFIX + "filled", false);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FFC77DFF");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFC77DFF");
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 32);
     public static final Setting<Long> HOLD = Setting.wholeNumber(PREFIX + "hold", 5, 2, 15);
     public static final Setting<Boolean> TRACKER = Setting.toggle(PREFIX + "tracker", true);
@@ -187,9 +188,7 @@ public final class EnderNodes implements Feature {
     }
 
     private void draw(List<Vec3> corners) {
-        String hex = settings.get(COLOR);
-        int argb = hex.length() == 8 && hex.chars().allMatch(ch -> Character.digit(ch, 16) >= 0)
-                ? Integer.parseUnsignedInt(hex, 16) : 0xFFC77DFF;
+        int argb = ColorCode.of(settings.get(COLOR), COLOR);
         boolean fill = settings.get(FILLED);
         if (shown.equals(corners) && (shown.isEmpty() || color == argb && filled == fill)) return;
         shown = corners;

@@ -21,8 +21,8 @@ public final class SilverfishPath implements Feature {
     public static final Setting<Boolean> MARKS = Setting.toggle("dungeons.silverfish.marks", true);
     public static final Setting<Boolean> FULL_PATH = Setting.toggle("dungeons.silverfish.full_path", true);
     public static final Setting<Boolean> HIT_MARKS = Setting.toggle("dungeons.silverfish.hit_marks", true);
-    public static final Setting<String> COLOR_NEXT = Setting.text("dungeons.silverfish.color_next", "");
-    public static final Setting<String> COLOR_LATER = Setting.text("dungeons.silverfish.color_later", "");
+    public static final Setting<String> COLOR_NEXT = Setting.color("dungeons.silverfish.color_next", "FF9ECE6A");
+    public static final Setting<String> COLOR_LATER = Setting.color("dungeons.silverfish.color_later", "FF7AA2F7");
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.silverfish_state", String.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.silverfish_pushes_left", Long.class);
@@ -287,8 +287,8 @@ public final class SilverfishPath implements Feature {
             return;
         }
         marks.update(new SilverfishMarks.View(board, plan.pushes(), settings.get(FULL_PATH),
-                settings.get(HIT_MARKS), PuzzleSupport.color(settings.get(COLOR_NEXT), 0xFF9ECE6A),
-                PuzzleSupport.color(settings.get(COLOR_LATER), 0xFF7AA2F7)));
+                settings.get(HIT_MARKS), ColorCode.of(settings.get(COLOR_NEXT), COLOR_NEXT),
+                ColorCode.of(settings.get(COLOR_LATER), COLOR_LATER)));
     }
 
     private Card view() {

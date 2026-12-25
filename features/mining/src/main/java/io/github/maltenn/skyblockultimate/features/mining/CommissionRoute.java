@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -31,7 +32,6 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,8 +60,8 @@ public final class CommissionRoute implements Feature {
     public static final Setting<Boolean> PIGEON = Setting.toggle(ID + ".pigeon", false);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Long> RADIUS = Setting.wholeNumber(ID + ".arrive_radius", 12, 4, 48);
-    public static final Setting<String> COLOR = Setting.text(ID + ".color", "FF7FB2FF");
-    public static final Setting<String> COLOR_HAND_IN = Setting.text(ID + ".color_hand_in", "FF66FF99");
+    public static final Setting<String> COLOR = Setting.color(ID + ".color", "FF7FB2FF");
+    public static final Setting<String> COLOR_HAND_IN = Setting.color(ID + ".color_hand_in", "FF66FF99");
     static final Setting<String> LEARNED = Setting.text(ID + ".learned", "");
 
     private Settings settings;
@@ -382,15 +382,6 @@ public final class CommissionRoute implements Feature {
     }
 
     private int color(Setting<String> setting) {
-        String hex = settings.get(setting).strip();
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        if (hex.length() == 6 || hex.length() == 8) {
-            try {
-                return HexFormat.fromHexDigits(hex) | (hex.length() == 6 ? 0xff000000 : 0);
-            } catch (IllegalArgumentException ignored) {
-                // Use the setting's default.
-            }
-        }
-        return HexFormat.fromHexDigits(setting.defaultValue());
+        return ColorCode.of(settings.get(setting), setting);
     }
 }

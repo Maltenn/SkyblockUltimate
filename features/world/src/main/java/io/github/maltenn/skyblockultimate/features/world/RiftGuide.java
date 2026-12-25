@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -49,7 +50,7 @@ public final class RiftGuide implements Feature {
     public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 3, 1, 8);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "50BB9AF7");
 
     static final ValueKey<Long> DONE = ValueKey.of("world.rift_guide_done", Long.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("world.rift_guide_total", Long.class);
@@ -246,19 +247,13 @@ public final class RiftGuide implements Feature {
         marks = null;
     }
 
-    private static int color(String text) {
-        String hex = text.strip();
-        if (!HexColor.valid(hex)) return 0x50BB9AF7;
-        return Integer.parseUnsignedInt(hex.length() == 6 ? "50" + hex : hex, 16);
-    }
-
     private void refresh() {
         detailPage = 0;
         publish();
         close();
         if (values.get(SkyblockValues.ISLAND).filter(RiftTime.ISLAND::equals).isEmpty()) return;
         if (settings.get(MENU_MARKS) && !annotations.isEmpty()) {
-            int argb = color(settings.get(COLOR));
+            int argb = ColorCode.of(settings.get(COLOR), COLOR, 0x50);
             marks = context.service(SlotOverlays.class).addMenuSlots(context.featureId(), (item, menu) -> {
                 if (context.service(SkyblockState.class).menu().orElse(null) != menu) return Optional.empty();
                 return Optional.ofNullable(annotations.get(item.slot())).map(text -> new SlotDecoration(

@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -41,9 +42,9 @@ public final class KuudraSpots implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALIGNED_SOUND = Setting.toggle(PREFIX + "aligned_sound", false).more();
     public static final Setting<Boolean> LANDING_LINE = Setting.toggle(PREFIX + "landing_line", true);
-    public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF60DBFF");
-    public static final Setting<String> COLOR_AIM = Setting.text(PREFIX + "color_aim", "E0FFCB62");
-    public static final Setting<String> COLOR_SAFE = Setting.text(PREFIX + "color_safe", "FF71EFAC");
+    public static final Setting<String> COLOR_TARGET = Setting.color(PREFIX + "color_target", "FF60DBFF");
+    public static final Setting<String> COLOR_AIM = Setting.color(PREFIX + "color_aim", "E0FFCB62");
+    public static final Setting<String> COLOR_SAFE = Setting.color(PREFIX + "color_safe", "FF71EFAC");
 
     public static final ValueKey<Double> DISTANCE = ValueKey.of("combat.kuudra_pearl_distance", Double.class);
     public static final ValueKey<Double> PITCH = ValueKey.of("combat.kuudra_pearl_pitch", Double.class);
@@ -331,7 +332,7 @@ public final class KuudraSpots implements Feature {
     }
 
     private int color(Setting<String> key) {
-        return SupplyGuide.color(settings.get(key), key.defaultValue());
+        return ColorCode.of(settings.get(key), key);
     }
 
     private void draw(Vec3 feet, boolean showSafe, boolean held) {

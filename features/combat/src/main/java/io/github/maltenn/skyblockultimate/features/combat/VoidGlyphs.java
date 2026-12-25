@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.feature.Told;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -52,9 +53,9 @@ public final class VoidGlyphs implements Feature {
     public static final Setting<Long> LINK_RANGE = Setting.wholeNumber("combat.void_glyph.link_range", 12, 4, 24);
     public static final Setting<Boolean> MARKER = Setting.toggle("combat.void_glyph.marker", true);
     public static final Setting<Boolean> LINE = Setting.toggle("combat.void_glyph.line", true).more();
-    public static final Setting<String> GLYPH_COLOR = Setting.text("combat.void_glyph.glyph_color", "FFFF3355");
+    public static final Setting<String> GLYPH_COLOR = Setting.color("combat.void_glyph.glyph_color", "FFFF3355");
     public static final Setting<Boolean> SHOW_SKULLS = Setting.toggle("combat.void_glyph.skulls", true);
-    public static final Setting<String> SKULL_COLOR = Setting.text("combat.void_glyph.skull_color", "FFFFAA00");
+    public static final Setting<String> SKULL_COLOR = Setting.color("combat.void_glyph.skull_color", "FFFFAA00");
     public static final Setting<String> EXTRA_TEXTURES = Setting.text("combat.void_glyph.skull_textures", "");
     public static final Setting<Boolean> SKULL_GUESS = Setting.toggle("combat.void_glyph.skull_guess", true).more();
     public static final Setting<Boolean> SKULL_ALERT = Setting.toggle("combat.void_glyph.skull_alert", false).more();
@@ -311,7 +312,7 @@ public final class VoidGlyphs implements Feature {
         var draw = new ArrayList<Shape>();
         if (snapshot != null && !snapshot.state().equals("none")) drawGlyphs(draw, now);
         if (settings.get(SHOW_SKULLS) && !live.isEmpty()) {
-            int color = BossHighlight.color(settings.get(SKULL_COLOR));
+            int color = ColorCode.of(settings.get(SKULL_COLOR), SKULL_COLOR);
             for (var skull : live) {
                 var p = skull.position().add(0, SKULL_OFFSET, 0);
                 draw.add(new Shape.Outline(Box.around(p, .7, .7), color, false, false));
@@ -322,7 +323,7 @@ public final class VoidGlyphs implements Feature {
     }
 
     private void drawGlyphs(List<Shape> draw, long now) {
-        int color = BossHighlight.color(settings.get(GLYPH_COLOR));
+        int color = ColorCode.of(settings.get(GLYPH_COLOR), GLYPH_COLOR);
         if (settings.get(MARKER)) {
             for (var glyph : snapshot.glyphs()) {
                 var p = glyph.block();

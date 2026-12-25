@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -50,8 +51,8 @@ public final class Races implements Feature {
     public static final Setting<String> RECORD = Setting.choice(PREFIX + "record", "off", "off", "next_run").more();
     public static final Setting<Boolean> RESULT_LINE = Setting.toggle(PREFIX + "result_line", true);
     public static final Setting<String> DESCENT = Setting.choice(PREFIX + "descent", "auto", "auto", "always", "off").more();
-    public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF66FF99");
-    public static final Setting<String> COLOR_AHEAD = Setting.text(PREFIX + "color_ahead", "FFFFD166");
+    public static final Setting<String> COLOR_TARGET = Setting.color(PREFIX + "color_target", "FF66FF99");
+    public static final Setting<String> COLOR_AHEAD = Setting.color(PREFIX + "color_ahead", "FFFFD166");
 
     public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", true);
 
@@ -488,7 +489,7 @@ public final class Races implements Feature {
     }
 
     private int color(Setting<String> setting) {
-        return HexColor.parse(settings.get(setting), setting.defaultValue());
+        return ColorCode.of(settings.get(setting), setting);
     }
 
     private void follow(Vec3 center) {

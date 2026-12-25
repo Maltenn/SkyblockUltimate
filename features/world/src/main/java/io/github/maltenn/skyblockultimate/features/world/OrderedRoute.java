@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -58,9 +59,9 @@ public final class OrderedRoute implements Feature {
     public static final Setting<Boolean> AIM_LINE = Setting.toggle(PREFIX + "aim_line", false).more();
     public static final Setting<Boolean> SNEAK_AIM = Setting.toggle(PREFIX + "sneak_aim", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF66FF99");
-    public static final Setting<String> COLOR_AHEAD = Setting.text(PREFIX + "color_ahead", "FFFFD166");
-    public static final Setting<String> COLOR_BEHIND = Setting.text(PREFIX + "color_behind", "FF7AA2F7");
+    public static final Setting<String> COLOR_TARGET = Setting.color(PREFIX + "color_target", "FF66FF99");
+    public static final Setting<String> COLOR_AHEAD = Setting.color(PREFIX + "color_ahead", "FFFFD166");
+    public static final Setting<String> COLOR_BEHIND = Setting.color(PREFIX + "color_behind", "FF7AA2F7");
 
     static final ValueKey<Long> ROUTES = ValueKey.of("ordered_route.routes", Long.class);
     static final ValueKey<String> NAME = ValueKey.of("ordered_route.name", String.class);
@@ -534,7 +535,7 @@ public final class OrderedRoute implements Feature {
     }
 
     private int color(Setting<String> setting) {
-        return HexColor.parse(settings.get(setting), setting.defaultValue());
+        return ColorCode.of(settings.get(setting), setting);
     }
 
     private void redraw() {

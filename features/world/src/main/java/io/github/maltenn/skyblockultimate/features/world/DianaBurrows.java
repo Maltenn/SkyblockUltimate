@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -63,18 +64,18 @@ public final class DianaBurrows implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
-    public static final Setting<String> COLOR_START = Setting.text(PREFIX + "color_start", "");
-    public static final Setting<String> COLOR_MOB = Setting.text(PREFIX + "color_mob", "");
-    public static final Setting<String> COLOR_TREASURE = Setting.text(PREFIX + "color_treasure", "");
-    public static final Setting<String> COLOR_UNKNOWN = Setting.text(PREFIX + "color_unknown", "");
+    public static final Setting<String> COLOR_START = Setting.color(PREFIX + "color_start", "FF9ECE6A");
+    public static final Setting<String> COLOR_MOB = Setting.color(PREFIX + "color_mob", "FFF7768E");
+    public static final Setting<String> COLOR_TREASURE = Setting.color(PREFIX + "color_treasure", "FFE0AF68");
+    public static final Setting<String> COLOR_UNKNOWN = Setting.color(PREFIX + "color_unknown", "FFC0CAF5");
 
     public static final Setting<Boolean> ARROW = Setting.toggle(PREFIX + "arrow", true).more();
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
-    public static final Setting<String> GUESS_COLOR = Setting.text(PREFIX + "guess_color", "");
+    public static final Setting<String> GUESS_COLOR = Setting.color(PREFIX + "guess_color", "FFB18CFF");
 
     public static final Setting<Boolean> CHAIN_STEP = Setting.toggle(PREFIX + "chain_step", true).more();
     public static final Setting<Boolean> CHAIN_END = Setting.toggle(PREFIX + "chain_end", true).more();
-    public static final Setting<String> COLOR_CHAIN_END = Setting.text(PREFIX + "color_chain_end", "");
+    public static final Setting<String> COLOR_CHAIN_END = Setting.color(PREFIX + "color_chain_end", "FF7DCFFF");
     static final int CHAIN_END_COLOUR = 0xFF7DCFFF;
 
     static final ValueKey<Long> CHAINS_ACTIVE = ValueKey.of("diana.chains_active", Long.class);
@@ -756,21 +757,14 @@ public final class DianaBurrows implements Feature {
     }
 
     private int colour(BurrowKind kind, boolean end) {
-        boolean highlight = end && settings.get(CHAIN_END);
-        int fallback = highlight ? CHAIN_END_COLOUR : kind.colour;
-        String hex = settings.get(highlight ? COLOR_CHAIN_END : switch (kind) {
+        var key = end && settings.get(CHAIN_END) ? COLOR_CHAIN_END : switch (kind) {
             case START -> COLOR_START;
             case MOB -> COLOR_MOB;
             case TREASURE -> COLOR_TREASURE;
             case UNKNOWN -> COLOR_UNKNOWN;
             case GUESS -> GUESS_COLOR;
-        }).strip();
-        if (hex.length() != 6 && hex.length() != 8) return fallback;
-        try {
-            return Integer.parseUnsignedInt(hex, 16) | (hex.length() == 6 ? 0xFF000000 : 0);
-        } catch (NumberFormatException invalid) {
-            return fallback;
-        }
+        };
+        return ColorCode.of(settings.get(key), key);
     }
 
     private void updateWidget(boolean visible, String message) {

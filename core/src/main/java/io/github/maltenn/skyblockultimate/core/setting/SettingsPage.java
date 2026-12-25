@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
+import io.github.maltenn.skyblockultimate.core.ui.widget.ColorField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Dropdown;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
@@ -28,7 +29,6 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Slider;
-import io.github.maltenn.skyblockultimate.core.ui.widget.Swatch;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
@@ -107,6 +107,8 @@ public final class SettingsPage {
     static final float GUIDE_RESULT = 8;
     /** More settings than this and short switches stand in two columns. */
     static final int MANY_OPTIONS = 5;
+    /** How much of its control shows on a setting that counts for nothing now. It still works. */
+    private static final float IDLE = 0.5f;
     /** The longest name and line that fit half a row. */
     private static final int HALF_LABEL = 20;
     private static final int HALF_LINE = 28;
@@ -118,6 +120,7 @@ public final class SettingsPage {
 
     private final SettingsCatalog catalog;
     private final Settings settings;
+    private final SettingNeeds needs;
     private final Runnable featuresChanged;
     private final List<SettingsCatalog.Area> areas;
     private final Sheet sheet;
@@ -168,6 +171,7 @@ public final class SettingsPage {
         this.settings = Objects.requireNonNull(settings);
         this.featuresChanged = Objects.requireNonNull(featuresChanged);
         this.areas = catalog.areas();
+        this.needs = new SettingNeeds(catalog);
         TextEditState state = new TextEditState(64, c -> c >= ' ');
         this.search = new TextField("Search", state, this::search).hint("/").searchGlass();
         this.close = new IconButton(() -> onClose.run());
@@ -653,7 +657,7 @@ public final class SettingsPage {
             case Section s -> SECTION_STEP;
             case Results r -> RESULTS_STEP;
             case FeatureItem f -> f.row().description().isEmpty() ? ROW_STEP + 2 : FEATURE_STEP;
-            case OptionItem o -> o.row().description().isEmpty() ? ROW_STEP + 2 : FEATURE_STEP;
+            case OptionItem o -> optionHeight(o.row());
             case OptionPair p -> sheet.narrow ? optionHeight(p.left()) + optionHeight(p.right())
                     : Math.max(optionHeight(p.left()), optionHeight(p.right()));
             case MoreItem m -> ROW_STEP + 2;
@@ -661,8 +665,18 @@ public final class SettingsPage {
         };
     }
 
-    private static float optionHeight(SettingsCatalog.Row row) {
-        return row.description().isEmpty() ? ROW_STEP + 2 : FEATURE_STEP;
+    private float optionHeight(SettingsCatalog.Row row) {
+        return twoLine(row) ? FEATURE_STEP : ROW_STEP + 2;
+    }
+
+    /** Whether a line stands under the name: what it does, or why it counts for nothing now. */
+    private boolean twoLine(SettingsCatalog.Row row) {
+        return !row.description().isEmpty() || row.kind() == SettingsCatalog.Kind.OPTION && why(row).isPresent();
+    }
+
+    /** "Needs Play a sound": why a setting counts for nothing now, if it does. */
+    private java.util.Optional<String> why(SettingsCatalog.Row row) {
+        return needs.why(row, settings);
     }
 
     /**
@@ -1155,10 +1169,45 @@ public final class SettingsPage {
         if (!(undo.peek() instanceof Undo<?> top && top.setting().equals(setting))) {
             undo.push(new Undo<>(settings, setting, old));
         }
+        Map<String, Float> before = optionHeights();
         settings.set(setting, value);
         afterValueChange(setting);
+        resize(before);
         sheet.relayout(); // Undo appears with the first change
         sheet.repaint();
+    }
+
+    /** How tall the settings in the list are now, by key. */
+    private Map<String, Float> optionHeights() {
+        Map<String, Float> out = new HashMap<>();
+        for (Item item : items) {
+            if (item instanceof OptionItem || item instanceof OptionPair) {
+                out.put(item.key(), fullHeight(item));
+            }
+        }
+        return out;
+    }
+
+    /** Settings that began or ceased to need another one gain or lose a line: their rows grow or shrink to it. */
+    private void resize(Map<String, Float> before) {
+        Map<String, float[]> sizes = new HashMap<>();
+        for (Item item : items) {
+            Float old = before.get(item.key());
+            if (old != null && old != fullHeight(item)) {
+                sizes.put(item.key(), new float[] {old / fullHeight(item), 1});
+            }
+        }
+        if (sizes.isEmpty()) {
+            return;
+        }
+        UiContext ctx = sheet.context;
+        float duration = ctx == null ? 0 : ctx.theme().number(ThemeTokens.DURATION_EXPAND, 0);
+        if (anim == null && duration > 0 && !ctx.clock().reducedMotion()) {
+            Map<String, float[]> turns = new HashMap<>();
+            openKeys(items).forEach(key -> turns.put(key, new float[] {1, 1}));
+            anim = new Anim(ctx.clock().now(), duration, sizes, turns);
+        }
+        list.refreshHeights();
     }
 
     private <T> void reset(Setting<T> setting) {
@@ -1225,14 +1274,11 @@ public final class SettingsPage {
             }
             case TEXT -> {
                 Setting<String> s = (Setting<String>) setting;
-                if (Swatch.parse(settings.get(s)).isPresent()) {
-                    yield field(label, settings.get(s), 9, c -> c == '#' || Character.digit(c, 16) >= 0, v -> {
-                        if (Swatch.parse(v).isPresent()) {
-                            change(s, v);
-                        }
-                    });
-                }
                 yield field(label, settings.get(s), MAX_TEXT, c -> c >= ' ', v -> change(s, v));
+            }
+            case COLOR -> {
+                Setting<String> s = (Setting<String>) setting;
+                yield new ColorField(label, settings.get(s), s.defaultValue(), v -> change(s, v));
             }
         };
     }
@@ -2509,7 +2555,7 @@ public final class SettingsPage {
         }
 
         private boolean twoLine() {
-            return !model.description().isEmpty();
+            return SettingsPage.this.twoLine(model);
         }
 
         @Override
@@ -2527,6 +2573,10 @@ public final class SettingsPage {
                 SettingsCatalog.Row owner = model.feature() == null ? null : findFeature(model.feature().id().value());
                 return "Off while " + (owner == null ? "" : owner.label()) + " is off";
             }
+            String why = featureRow ? "" : why(model).orElse("");
+            if (!why.isEmpty()) {
+                return why;
+            }
             // A feature's description is on its own row already (round 7, level 2).
             return featureRow && nested ? "" : model.description();
         }
@@ -2537,8 +2587,24 @@ public final class SettingsPage {
                 return nested && openable && isOpen(model) && !featureOn(model) ? "Off. Turn it on to change these settings"
                         : model.description();
             }
+            if (control instanceof NumberField field && !field.fits()) {
+                return "Not set: type a number, " + SettingText.range(model.setting());
+            }
+            if (control instanceof ColorField field && !field.fits()) {
+                return "No such color. Try red or FF5555";
+            }
+            return description();
+        }
+
+        /** Whether what is typed does not fit. */
+        private boolean wrong() {
             return control instanceof NumberField field && !field.fits()
-                    ? "Not set: type a number, " + SettingText.range(model.setting()) : description();
+                    || control instanceof ColorField color && !color.fits();
+        }
+
+        /** Whether this setting counts for nothing now, because another one is off. */
+        private boolean blocked() {
+            return !featureRow && enabled() && why(model).isPresent();
         }
 
         private String key() {
@@ -2674,6 +2740,7 @@ public final class SettingsPage {
                     d.requestFocus();
                     d.open();
                 }
+                case ColorField c -> c.open();
                 default -> control.requestFocus();
             }
             return true;
@@ -2726,17 +2793,18 @@ public final class SettingsPage {
             }
             float labelX = labelX();
             float room = control.bounds().x() - 8 - (changed() ? 16 : 0) - labelX;
-            int color = theme.color(!on && !openable ? ThemeTokens.TEXT_DISABLED
+            boolean idle = blocked();
+            boolean wrong = wrong();
+            int color = theme.color((!on || idle) && !openable ? ThemeTokens.TEXT_DISABLED
                     : open ? ThemeTokens.ACCENT_TEXT
                     : hot || focusWithin() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
             TextStyle style = featureRow && nested ? TextStyle.MEDIUM : TextStyle.BODY;
             float lineY = lineTop();
             boolean resetHot = isHovered() && resetRect.contains(lastX, lastY) && resettable();
-            drawLabel(out, ctx, fit(ctx, resetHot ? resetHint() : model.label(), style, room), labelX, textY(ctx, lineY, ROW_HEIGHT, style), style,
+            drawLabel(out, ctx, fit(ctx, resetHot ? resetHint() : wrong && !twoLine() ? line() : model.label(), style, room), labelX, textY(ctx, lineY, ROW_HEIGHT, style), style,
                     color);
             if (twoLine()) {
                 String desc = fit(ctx, line(), TextStyle.CAPTION, control.bounds().x() - 20 - labelX);
-                boolean wrong = control instanceof NumberField field && !field.fits();
                 out.text(desc, labelX, Math.round(lineY + ROW_HEIGHT - 3), TextStyle.CAPTION,
                         theme.color(!on ? ThemeTokens.TEXT_DISABLED : wrong ? ThemeTokens.WARNING : ThemeTokens.TEXT_MUTED),
                         TextShadow.NONE);
@@ -2747,14 +2815,10 @@ public final class SettingsPage {
                 out.text(glyph, Math.round(resetRect.centerX() - gw / 2), textY(ctx, lineY, ROW_HEIGHT, TextStyle.BODY),
                         TextStyle.BODY, theme.color(resetHot ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
             }
-            if (!featureRow && control instanceof TextField field && Swatch.parse(field.state().text()).isPresent()) {
-                int argb = Swatch.parse(field.state().text()).getAsInt();
-                Rect f = field.bounds();
-                out.strokeRect(f.x() - 15, f.y() + 2, 12, 12, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
-                out.fillRect(f.x() - 14, f.y() + 3, 10, 10, 0, argb | 0xFF000000);
-                Surfaces.bevel(out, theme, f.x() - 14, f.y() + 3, 10, 10, false);
-            }
+            float solid = out.fade(1);
+            out.fade(blocked() ? solid * IDLE : solid);
             control.paint(out, ctx);
+            out.fade(solid);
             if (chevron && openable) {
                 float openness = anim == null ? (open ? 1 : 0) : anim.openness("f:" + model.feature().id().value());
                 chevron(out, theme, b.right() - 4 - 5, lineY + ROW_HEIGHT / 2, nested ? openness : 0,
