@@ -113,6 +113,7 @@ public final class PicturesScreen extends PageScreen<PicturesPage> {
         public void delete(Picture picture) {
             screen.work("Not deleted", () -> {
                 Files.delete(picture.file());
+                screen.onClient(() -> screen.forget(picture.file()));
                 screen.list(null);
                 return "Deleted";
             });
@@ -204,7 +205,15 @@ public final class PicturesScreen extends PageScreen<PicturesPage> {
         void take(Shown shown);
     }
 
+    /** An edited copy made later can get the same name again. */
+    private void forget(Path file) {
+        asked.remove(file);
+        Shown old = small.remove(file);
+        if (old != null) old.close();
+    }
+
     private void load(Path file, int width, Taker taker) {
+        if (closed) return; // the worker takes nothing more
         worker.execute(() -> {
             if (closed) return;
             NativeImage image = null;
@@ -235,7 +244,10 @@ public final class PicturesScreen extends PageScreen<PicturesPage> {
             Shown shown = small.get(tile.picture().file());
             if (shown == null) {
                 if (asked.add(tile.picture().file())) {
-                    load(tile.picture().file(), SMALL, made -> small.put(tile.picture().file(), made));
+                    load(tile.picture().file(), SMALL, made -> {
+                        Shown old = small.put(tile.picture().file(), made);
+                        if (old != null) old.close();
+                    });
                 }
             } else {
                 Rect room = tile.rect();
@@ -251,7 +263,9 @@ public final class PicturesScreen extends PageScreen<PicturesPage> {
     }
 
     private void prepare() {
-        for (Iterator<Map.Entry<Path, Shown>> it = small.entrySet().iterator(); small.size() > KEPT && it.hasNext(); ) {
+        // Letting go of one that is in sight would load it again and again.
+        int kept = Math.max(KEPT, page().tiles().size());
+        for (Iterator<Map.Entry<Path, Shown>> it = small.entrySet().iterator(); small.size() > kept && it.hasNext(); ) {
             var oldest = it.next();
             asked.remove(oldest.getKey());
             oldest.getValue().close();
