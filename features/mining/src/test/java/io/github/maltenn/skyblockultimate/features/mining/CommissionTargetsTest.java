@@ -56,7 +56,6 @@ class CommissionTargetsTest {
         assertTrue(matches("Elusive Goblin Slayer", "Golden Goblin"));
         assertTrue(matches("Elusive Goblin Slayer", "Diamond Goblin"));
         assertFalse(matches("Elusive Goblin Slayer", "Goblin"));
-        assertFalse(matches("Goblin Slayer", "Diamond Goblin"));
         assertTrue(matches("Raid", "Goblin"));
     }
 

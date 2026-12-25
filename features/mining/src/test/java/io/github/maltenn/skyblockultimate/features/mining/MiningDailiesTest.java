@@ -295,7 +295,7 @@ class MiningDailiesTest {
         assertTrue(game.alerts().isEmpty());
         left.set(29L);
         game.ticks(40);
-        assertEquals(1, game.alerts().size());
+        assertEquals(2, game.alerts().size(), "one notice and its sound");
         assertTrue(game.alerts().getFirst().contains("Raffle ends in 29s · 2 more tickets or no reward"));
         assertEquals(List.of(Map.of("seconds", 29L, "tickets", 8L)), ending);
         sidebar("Tickets: 12 (21%)", "Pool: 57");

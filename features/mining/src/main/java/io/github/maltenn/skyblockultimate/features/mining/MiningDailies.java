@@ -78,6 +78,7 @@ public final class MiningDailies implements Feature {
 
     private static final Told TOLD = new Told(Duration.ofMinutes(10));
     private Told.News news;
+    private SkyblockState game;
     private boolean raffleWarned;
     private ValuePublisher<Long> raffleTickets;
     private ValuePublisher<Boolean> raffleShow;
@@ -128,6 +129,7 @@ public final class MiningDailies implements Feature {
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         position = context.service(PlayerPosition.class);
+        game = context.service(SkyblockState.class);
         news = TOLD.open(context);
         raffleWarned = false;
         raffleTickets = context.own(values.publish(RAFFLE_TICKETS));
@@ -172,7 +174,6 @@ public final class MiningDailies implements Feature {
         context.own(chat.on(context.featureId(), DailyPatterns.ATTENDED, match -> attended(number(match.group("count")))));
         context.own(chat.on(context.featureId(), DailyPatterns.DON_FULL, ignored -> full()));
 
-        var game = context.service(SkyblockState.class);
         context.own(values.observe(MiningEvents.EVENT, ignored -> {
             updateEvent();
             sidebar(game.sidebar());
@@ -206,6 +207,8 @@ public final class MiningDailies implements Feature {
         else cultMeetings.clear();
         arrivalSeconds = 0;
         refresh();
+        // The profile can become known after the sidebar was read.
+        if (raffle()) sidebar(game.sidebar());
     }
 
     private void save(DailyState next) {

@@ -171,7 +171,7 @@ class ForgeAdviceTest {
 
     private static void tab(ReplayHarness game, String... rows) {
         var all = new ArrayList<>(List.of("               Info", "Area: Dwarven Mines", "Forges:"));
-        all.addAll(List.of(rows));
+        for (String row : rows) all.add(" " + row);
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, all.stream().map(GameText::of).toList()));
         game.ticks(20);
     }
