@@ -12,7 +12,7 @@ class WarpListTest {
     @Test
     void namesAreUniqueAndResolveOnTheirOwnIsland() {
         var list = WarpList.BUNDLED;
-        assertEquals(44, list.all().size());
+        assertEquals(47, list.all().size());
         var names = new HashSet<String>();
         for (var row : list.all()) {
             assertTrue(names.add(row.id()));
@@ -26,6 +26,9 @@ class WarpListTest {
         assertEquals(list.on("dwarven_mines"), list.on("mining_3"));
         assertTrue(list.resolve("Castle").orElseThrow().epic());
         assertFalse(list.resolve("cn").orElseThrow().epic());
+        assertEquals(list.on("torrhus_canyon"), list.on("foraging_3"));
+        assertEquals("lotus_atoll", list.resolve("lotus").orElseThrow().island());
+        assertEquals("the_end", list.resolve("sepulture").orElseThrow().island());
         Map.of("hub", "hub", "castle", "hub", "forge", "dwarven_mines", "nucleus", "crystal_hollows",
                 "smold", "crimson_isle", "garden", "garden").forEach((id, island) ->
                 assertEquals(island, list.resolve(id).orElseThrow().island()));

@@ -307,8 +307,9 @@ class AreaPlacesTest {
         settings.set(WarpSuggest.LEARNED, "wizard_tower LOCKED;hub LOCKED;museum -40 70 -80 1;castle -250 130 45 1");
         assertEquals("Trade Center is on another island · /warp stonks", run("trade center"));
         assertEquals("Alda is on another island · /warp " + nearer("Alda"), run("alda"));
+        assertEquals("Torrhus Springs is on another island · /warp spring", run("torrhus springs"));
         // No warp known to us: at least where it is.
-        assertEquals("Torrhus Springs (torrhus_canyon) is on another island", run("torrhus springs"));
+        assertEquals("Cavern Biome (safari) is on another island", run("cavern biome"));
     }
 
     private static String nearer(String name) {
