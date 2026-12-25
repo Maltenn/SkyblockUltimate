@@ -15,6 +15,8 @@ import net.minecraft.client.Minecraft;
 /** {@code /sbu log}: tabs, sources, search, wheel and closing by mouse and keyboard, in each look. */
 record CollectionLogGameTest(ClientGameTestContext context, SkyblockUltimateClient mod, BiConsumer<String, Boolean> check) {
     void run() {
+        // The log opens once the profile is known, which on a fast PC is a moment after the scene.
+        context.waitFor(c -> mod.session().values().get(CollectionView.VIEW).isPresent(), 200);
         var settings = mod.kernel().settings();
         String look = context.computeOnClient(c -> Looks.current(settings));
         int scale = context.computeOnClient(c -> c.options.guiScale().get());

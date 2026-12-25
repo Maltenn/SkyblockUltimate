@@ -102,6 +102,10 @@ record ChatCopyGameTest(ClientGameTestContext context, TestSingleplayerContext w
 
     /** Clicks the first shown line that has this text, and gives what is on the clipboard then. */
     private String clicked(String text, int modifier, boolean left) {
+        return clicked(text, modifier, left, true);
+    }
+
+    private String clicked(String text, int modifier, boolean left, boolean again) {
         context.runOnClient(c -> c.keyboardHandler.setClipboard("untouched"));
         double[] at = place(text);
         check.accept("\"" + text + "\" is on screen", at != null);
@@ -114,7 +118,13 @@ record ChatCopyGameTest(ClientGameTestContext context, TestSingleplayerContext w
                     at[1] / c.getWindow().getGuiScale(), new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT, modifier)), false));
         }
         context.waitTick();
-        return clipboard();
+        String copied = clipboard();
+        // Windows shares one clipboard: while another program holds it, a copy is lost. Then the click is made again.
+        if (copied.equals("untouched") && !left && again) {
+            context.waitTicks(10);
+            return clicked(text, modifier, false, false);
+        }
+        return copied;
     }
 
     private void press(double x, double y, int button) {
