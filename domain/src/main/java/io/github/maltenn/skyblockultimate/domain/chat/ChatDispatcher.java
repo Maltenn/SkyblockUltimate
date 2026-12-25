@@ -9,8 +9,10 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
-import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -34,9 +36,19 @@ public final class ChatDispatcher implements ChatPatterns {
     private final ErrorSink errors;
     private final Map<Id, Group> groups = new HashMap<>();
     private final Map<Id, PatternOverride> overrides = new HashMap<>();
+    /** Patterns with their valid override: checking one compiles it, and features ask again on every island. */
+    private final Map<Id, Corrected> corrected = new HashMap<>();
+
+    private record Corrected(TextPattern declared, TextPattern pattern) {
+    }
+
     private Predicate<Id> disabled = key -> false;
     /** The groups to match, or {@code null} after a change: an island change makes hundreds at once. */
     private Group[] snapshot;
+    private static final Registration[] NONE = {};
+    /** By the list itself, not by what it holds: comparing would cost as much as registering. */
+    private final Map<List<TextPattern>, PatternSet> sets = new IdentityHashMap<>();
+    private long nextSequence;
 
     public ChatDispatcher(ClientThread clientThread, ErrorSink errors) {
         this.clientThread = Objects.requireNonNull(clientThread);
@@ -46,32 +58,73 @@ public final class ChatDispatcher implements ChatPatterns {
     @Override
     public Subscription on(Id owner, TextPattern pattern, Consumer<? super TextMatch> handler) {
         clientThread.check("ChatPatterns.on");
-        Registration registration =
-                new Registration(Objects.requireNonNull(owner), pattern, Objects.requireNonNull(handler));
+        Registration registration = register(owner, handler);
+        Group group = group(pattern);
+        group.registrations = with(group.registrations, registration);
+        return () -> {
+            clientThread.check("Subscription.close");
+            if (registration.active) {
+                registration.active = false;
+                group.registrations = without(group.registrations, registration);
+                dropIfUnused(group);
+            }
+        };
+    }
+
+    @Override
+    public Subscription onAny(Id owner, List<TextPattern> patterns, Consumer<? super TextMatch> handler) {
+        clientThread.check("ChatPatterns.onAny");
+        Registration registration = register(owner, handler);
+        PatternSet set = sets.get(patterns);
+        if (set == null) {
+            set = new PatternSet(patterns.stream().map(this::group).toArray(Group[]::new));
+            if (Arrays.stream(set.groups).anyMatch(group -> group.set != null)) {
+                return ChatPatterns.super.onAny(owner, patterns, handler); // shares patterns with another list
+            }
+            for (Group group : set.groups) {
+                group.set = set;
+            }
+            sets.put(patterns, set);
+        }
+        set.registrations = with(set.registrations, registration);
+        PatternSet joined = set;
+        return () -> {
+            clientThread.check("Subscription.close");
+            if (registration.active) {
+                registration.active = false;
+                joined.registrations = without(joined.registrations, registration);
+                if (joined.registrations.length == 0) {
+                    sets.remove(patterns);
+                    for (Group group : joined.groups) {
+                        group.set = null;
+                        dropIfUnused(group);
+                    }
+                }
+            }
+        };
+    }
+
+    private Registration register(Id owner, Consumer<? super TextMatch> handler) {
+        return new Registration(Objects.requireNonNull(owner), Objects.requireNonNull(handler), nextSequence++);
+    }
+
+    private Group group(TextPattern pattern) {
         Group group = groups.get(pattern.key());
         if (group == null) {
             group = new Group(pattern, effective(pattern));
             groups.put(pattern.key(), group);
+            snapshot = null;
         } else if (!group.declared.regex().equals(pattern.regex())) {
             throw new IllegalArgumentException("pattern key " + pattern.key() + " is used for two expressions");
         }
-        group.add(registration);
-        snapshot = null;
-        Group joined = group;
-        return () -> remove(joined, registration);
+        return group;
     }
 
-    private void remove(Group group, Registration registration) {
-        clientThread.check("Subscription.close");
-        if (!registration.active) {
-            return;
-        }
-        registration.active = false;
-        group.remove(registration);
-        if (group.registrations.length == 0) {
+    private void dropIfUnused(Group group) {
+        if (group.registrations.length == 0 && group.set == null) {
             groups.remove(group.declared.key());
+            snapshot = null;
         }
-        snapshot = null;
     }
 
     /**
@@ -97,6 +150,7 @@ public final class ChatDispatcher implements ChatPatterns {
     public Map<Id, String> setRemote(Map<Id, PatternOverride> newOverrides, Predicate<Id> isDisabled) {
         clientThread.check("ChatDispatcher.setRemote");
         overrides.clear();
+        corrected.clear();
         overrides.putAll(newOverrides);
         disabled = Objects.requireNonNull(isDisabled);
         Map<Id, String> rejected = new HashMap<>();
@@ -131,7 +185,7 @@ public final class ChatDispatcher implements ChatPatterns {
                 continue;
             }
             TextMatch match = new TextMatch(group.declared, plainText, matcher.toMatchResult());
-            for (Registration registration : group.registrations) {
+            for (Registration registration : group.listeners()) {
                 if (registration.active) {
                     Id before = CostMeter.enter(registration.owner);
                     try {
@@ -161,7 +215,15 @@ public final class ChatDispatcher implements ChatPatterns {
 
     private TextPattern effectiveOrThrow(TextPattern declared) {
         PatternOverride override = overrides.get(declared.key());
-        return override == null ? declared : declared.withOverride(override);
+        if (override == null) {
+            return declared;
+        }
+        Corrected known = corrected.get(declared.key());
+        if (known == null || known.declared != declared) {
+            known = new Corrected(declared, declared.withOverride(override));
+            corrected.put(declared.key(), known);
+        }
+        return known.pattern;
     }
 
     private Group[] snapshot() {
@@ -175,7 +237,10 @@ public final class ChatDispatcher implements ChatPatterns {
     private static final class Group {
         final TextPattern declared;
         TextPattern effective;
-        Registration[] registrations = new Registration[0];
+        /** Who asked for this pattern alone. */
+        Registration[] registrations = NONE;
+        /** Who asked for a list with this pattern in it, or {@code null}. */
+        PatternSet set;
         private Matcher matcher;
 
         Group(TextPattern declared, TextPattern effective) {
@@ -192,29 +257,64 @@ public final class ChatDispatcher implements ChatPatterns {
             return matcher.reset(text);
         }
 
-        void add(Registration registration) {
-            List<Registration> list = new ArrayList<>(List.of(registrations));
-            list.add(registration);
-            registrations = list.toArray(Registration[]::new);
+        /** Both kinds in the order they came. */
+        Registration[] listeners() {
+            if (set == null) {
+                return registrations;
+            }
+            if (registrations.length == 0) {
+                return set.registrations;
+            }
+            Registration[] all = Arrays.copyOf(registrations, registrations.length + set.registrations.length);
+            System.arraycopy(set.registrations, 0, all, registrations.length, set.registrations.length);
+            Arrays.sort(all, Comparator.comparingLong(registration -> registration.sequence));
+            return all;
         }
+    }
 
-        void remove(Registration registration) {
-            List<Registration> list = new ArrayList<>(List.of(registrations));
-            list.remove(registration);
-            registrations = list.toArray(Registration[]::new);
+    /** A list of patterns that features share, see {@link #onAny}. */
+    private static final class PatternSet {
+        final Group[] groups;
+        Registration[] registrations = NONE;
+
+        PatternSet(Group[] groups) {
+            this.groups = groups;
         }
+    }
+
+    // The arrays are replaced, never mutated, so a handler may add and close registrations.
+
+    private static Registration[] with(Registration[] all, Registration added) {
+        Registration[] next = Arrays.copyOf(all, all.length + 1);
+        next[all.length] = added;
+        return next;
+    }
+
+    /** {@code gone} is in {@code all}: each is taken out once. */
+    private static Registration[] without(Registration[] all, Registration gone) {
+        if (all.length == 1) {
+            return NONE;
+        }
+        Registration[] next = new Registration[all.length - 1];
+        int to = 0;
+        for (Registration registration : all) {
+            if (registration != gone) {
+                next[to++] = registration;
+            }
+        }
+        return next;
     }
 
     private static final class Registration {
         final Id owner;
-        final TextPattern pattern;
         final Consumer<? super TextMatch> handler;
+        final long sequence;
         boolean active = true;
 
-        Registration(Id owner, TextPattern pattern, Consumer<? super TextMatch> handler) {
+        Registration(Id owner, Consumer<? super TextMatch> handler, long sequence) {
             this.owner = owner;
-            this.pattern = pattern;
             this.handler = handler;
+            this.sequence = sequence;
         }
     }
 }
