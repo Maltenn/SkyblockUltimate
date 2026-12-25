@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.regex.Matcher;
 
 /**
  * Getting to the next floor: the level it needs and the clears left, today's bonus clears, a level check at Malik and
@@ -154,7 +155,10 @@ public final class NextFloor implements Feature {
         for (var item : menu.items()) {
             var own = PartyFinderPatterns.OWN_LEVEL.compiled().matcher(item.name().strip());
             if (!own.matches() || own.group("cata") == null) continue;
-            book.menu(OwnClasses.number(own.group("level")));
+            int level = OwnClasses.number(own.group("level"));
+            item.lore().stream().map(line -> ProgressPatterns.MASTERY.compiled().matcher(line.strip())).filter(Matcher::matches)
+                    .findFirst().ifPresentOrElse(m -> book.menu(level, Double.parseDouble(m.group("percent"))),
+                            () -> book.menu(level));
             publish();
             return;
         }

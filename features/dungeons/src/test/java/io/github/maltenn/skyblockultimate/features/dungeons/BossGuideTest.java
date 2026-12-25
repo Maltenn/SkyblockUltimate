@@ -225,6 +225,16 @@ class BossGuideTest {
         assertEquals("Kill Bonzo", next(), "that is another class");
     }
 
+    @Test void theArchersUltimateHasTwoNames() {
+        for (String name : List.of("Rapid Fire", "Machine Gun Bow")) {
+            var hint = new ClassHint();
+            var ready = BossGuidePatterns.ULTIMATE_READY.compiled().matcher(name + " is ready to use! Press DROP to activate it!");
+            assertTrue(ready.matches());
+            hint.ready(ready.group("ability"));
+            assertEquals("Use " + name, hint.next(DungeonClass.ARCHER, true, true, 0, 100, 0));
+        }
+    }
+
     @Test void wishForLowTeammates() {
         team("Healer");
         board("F6", "2m 0s", "[M] Player1 10,000❤", "[T] Player3 10,000❤");
