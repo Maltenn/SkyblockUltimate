@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier.Classified;
+import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,21 @@ class ChatClassifierTest {
 
     ChatClassifierTest() {
         ChatPatterns.register(catalog);
+    }
+
+    @Test
+    void badgesAroundThePlayerNameKeepTheChannel() {
+        // Faction after the name: Odin ChatCommands.kt and TemporaryWaypoints.kt. Emblems: live tab list 2026-12-17.
+        assertEquals(ChatChannel.PARTY, channel("Party > [MVP+] Player1 \u127e: hi"));
+        assertEquals(ChatChannel.PARTY, channel("Co-op > Player1 \u2692: hi"));
+        assertEquals(ChatChannel.PUBLIC, channel("[271] Player1 \u127e: hi"));
+        assertEquals(ChatChannel.PUBLIC, channel("[480] \u30c4 [MVP+] Player1: hi"));
+        assertEquals(ChatChannel.PUBLIC, channel("[480] \ud83d\udd25 [MVP+] Player1: hi"));
+        assertEquals(ChatChannel.PUBLIC, channel("[480] \ue07f [MVP+] Player1: hi"));
+    }
+
+    private ChatChannel channel(String line) {
+        return classifier.classify(CleanText.clean(line).strip()).channel();
     }
 
     @Test
@@ -165,6 +181,17 @@ class ChatClassifierTest {
         check("Warping...\nYour INVENTORY IS FULL!", ChatChannel.SYSTEM, null, true);
         check("Warping...\nSomething else", ChatChannel.SYSTEM, null, false);
         check("--------\nWarping...\n--------", ChatChannel.SYSTEM, ChatFold.LOBBY, false);
+    }
+
+    /** A Mage's badge is a letter, a Barbarian's a symbol; Ironman co-ops carry theirs in front. */
+    @Test
+    void badgesKeepAChannelLineInItsChannel() {
+        for (String badge : List.of("ቾ", "⚒")) {
+            check("Party > [MVP+] Name " + badge + ": RARE DROP! lol", ChatChannel.PARTY, null, false);
+            check("Co-op > Name " + badge + ": hi", ChatChannel.PARTY, null, false);
+            check("[264] [MVP+] Name " + badge + ": hi", ChatChannel.PUBLIC, null, false);
+        }
+        check("Co-op > ♲ [MVP+] Name: !since chim", ChatChannel.PARTY, null, false);
     }
 
     @Test

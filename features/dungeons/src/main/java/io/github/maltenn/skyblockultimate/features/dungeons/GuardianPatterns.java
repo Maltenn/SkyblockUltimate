@@ -14,7 +14,7 @@ final class GuardianPatterns {
 
     /**
      * Source: Skyblocker GuardianHealth.java for "<kind> Guardian <health>"; OBSERVED, minimal matching examples.
-     * UNVERIFIED: the four kinds, see SIDEBAR.
+     * The four kinds are the sidebar's (see SIDEBAR).
      */
     static final TextPattern TAG = TextPattern.of("mob.dungeon.f3_guardian",
             PREFIX + KIND + " Guardian " + TAG_HP + "\\s*$",
@@ -23,10 +23,7 @@ final class GuardianPatterns {
     static final TextPattern PROFESSOR = TextPattern.of("mob.dungeon.f3_professor",
             PREFIX + "﴾" + ICONS + "The Professor " + TAG_HP + "\\s*﴿\\s*$",
             "﴾ The Professor 3M❤ ﴿", "﴾ The Professor 600M❤ ﴿");
-    /**
-     * UNVERIFIED: written after SkyHanni ScoreboardPattern.kt floor3guardians, which our copy (10.0) does not have, so
-     * it could not be read again on 2026-12-24. No other reference reads these lines.
-     */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt floor3guardians; OBSERVED */
     static final TextPattern SIDEBAR = TextPattern.of("sidebar.dungeon.f3_guardian",
             "^\\s*-\\s+" + KIND + "(?:\\s+" + HP + ")?\\s*❤?\\s*$",
             "- Chaos 1", "- Healthy 1.2M❤", "- Laser 850k", "- Reinforced");

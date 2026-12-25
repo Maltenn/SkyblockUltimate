@@ -80,9 +80,13 @@ public final class NucleusPatterns {
             "Party > [MVP++] Erin ✦: Fairy Grotto 512 70 512",
             "Party > Dan: x: 512, y: 70, z: 512 | Odawa",
             "Party > [MVP+] name: Khazad-dum 734 64 712", "Party > name: x: 734, y: 64, z: 712 Jungle Temple");
-    /** Source: Skyblocker WishingCompassSolver.java ("✖ Not Found" only); OBSERVED. Found/Placed forms unverified. */
+    /**
+     * Source: Skyblocker WishingCompassSolver.java ("✖ Not Found") and SkyblockAPI CrystalType.kt ("✖ Not Placed": held,
+     * not placed yet); OBSERVED. Found and Placed have no reference.
+     */
     public static final TextPattern STATUS = TextPattern.of("tab.mining.crystal_status",
-            "(?i)[✔✖✓✗]?\\s*(?<status>Placed|Not Found|Missing|Found)", "✔ Placed", "✖ Not Found", "✔ Found");
+            "(?i)[✔✖✓✗]?\\s*(?<status>Not Placed|Placed|Not Found|Missing|Found)", "✔ Placed", "✖ Not Found", "✔ Found",
+            "✖ Not Placed");
     public static final List<TextPattern> ALL = List.of(HEADER, NAME, PLACED, KEEPER, BUNDLE, NPC, SHARE, STATUS, EXPLORE, VAULT, PROFESSOR);
 
     private NucleusPatterns() {}

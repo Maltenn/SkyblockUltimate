@@ -199,6 +199,12 @@ Read the last one before picking up anything the other side started.
   Pictures of every screen in every look at one size: `:platform:runClientGameTest -PsbuCritique=<GUI scale>`
   ([self-critique](docs/design/overhaul/self-critique.md)); add new screens to `CritiqueSheets`.
 
+- **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
+  [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:
+  [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py`; add a row for new unproven text). Ids of renamed books and shards:
+  `api.item.ProductNames`. Lore keeps icons behind numbers, menus split a label and its value over two lines, the sidebar cuts long lines.
+  SkyHanni dropped its sidebar patterns after 9.8.0: use that tag.
+
 - **Setup tour (#691, 2026-12-21):** three looks, then an optional self-guided tour with a live sample
   screen (`WelcomeScreen`, `TourPanel`, `TourStage`). Every new look setting goes into `Looks.known()` and
   `presets/style-builder.json`: [docs/style-builder.md](docs/style-builder.md), section 0. Styles can be

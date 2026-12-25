@@ -45,10 +45,10 @@ final class MeterPatterns {
     static final TextPattern STORED = TextPattern.of("menu.dungeon.meter_stored",
             "(?:Stored (?:Dungeon )?Score|Dungeon Score): (?<score>" + NUMBER + ")", "Stored Score: 1,234");
 
-    /** Source: no reference (Odin DungeonQueue.kt reads chat only); UNVERIFIED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt queued; OBSERVED. The master form is UNVERIFIED. */
     static final TextPattern QUEUE = TextPattern.of("sidebar.dungeon.meter_queue",
             "Queued: (?<master>MM )?The Catacombs", "Queued: The Catacombs");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt queuetier; OBSERVED */
     static final TextPattern TIER = TextPattern.of("sidebar.dungeon.meter_tier",
             "(?:Tier: )?Floor (?<tier>[IV]+)", "Tier: Floor VI", "Floor I");
 

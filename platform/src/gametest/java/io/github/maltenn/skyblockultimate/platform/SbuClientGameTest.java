@@ -855,6 +855,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private void slotsOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
+            RecipeBookGameTest.names(context, mod, this::check);
             new SlotMarksGameTest(context, world, mod, this::check).run();
             new ShareKeyGameTest(context, mod, this::check).run();
             new ShortbowOverlayGameTest(context, world, mod, this::check).run();

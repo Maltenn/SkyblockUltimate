@@ -1,6 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
-/** Hypixel sidebar colours from SkyHanni ScoreboardPattern.kt. */
+/** Hypixel sidebar colours from SkyHanni 9.8.0 ScoreboardPattern.kt. */
 enum ProfileMode {
     IRONMAN("♲", 0xAAAAAA, "Ironman"),
     BINGO("Ⓑ", 0x5555FF, "Bingo"),

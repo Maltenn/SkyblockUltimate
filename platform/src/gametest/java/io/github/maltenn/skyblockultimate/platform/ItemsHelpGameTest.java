@@ -141,7 +141,9 @@ final class ItemsHelpGameTest {
                 context.computeOnClient(c -> c.gui.screen() instanceof ClientMenuScreen));
         context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
         context.waitTicks(3);
-        slot(0);
+        // Items stand before mobs: the Zealot Bruiser Shard, then the Zealot Bruiser that drops it.
+        slot(context.computeOnClient(c -> ((ClientMenuScreen) c.gui.screen()).getMenu().getSlot(0).getItem()
+                .getHoverName().getString().contains("Shard") ? 1 : 0));
         context.waitTicks(4);
         check.accept("a mob shows its drops " + title(), title().equals("Mob drops"));
         context.takeScreenshot("sbu-recipe-mob");
