@@ -121,7 +121,7 @@ public final class CardFlow {
      *
      * @param hang how far a card's badge stands out of its panel, 0 without one
      */
-    public static void margin(Map<Id, Rect> rects, Function<Id, Placement> placements, Set<Id> free,
+    private static void margin(Map<Id, Rect> rects, Function<Id, Placement> placements, Set<Id> free,
                               ToDoubleFunction<Id> hang, Rect screen) {
         for (Id id : free) {
             Rect r = rects.get(id);
@@ -146,7 +146,7 @@ public final class CardFlow {
     }
 
     /** After they settled: the cards of the left column stand with their panels in one line, badges in the margin. */
-    public static void hang(Map<Id, Rect> rects, Set<Id> free, ToDoubleFunction<Id> hang, Rect screen) {
+    private static void hang(Map<Id, Rect> rects, Set<Id> free, ToDoubleFunction<Id> hang, Rect screen) {
         for (Id id : free) {
             Rect r = rects.get(id);
             if (r != null && solid(r) && Math.abs(r.x() - screen.x() - MARGIN) < 0.01f) {
@@ -170,21 +170,25 @@ public final class CardFlow {
     }
 
     /**
-     * The same, and clear of {@code reserved} as well: the scoreboard, the bars, the chat's newest lines. A card on
-     * one of those is better than a card on a card, so when not all cards fit, the last reserved place is given up
-     * first, then all of them.
+     * The HUD's whole flow: the same, on the HUD's margin and clear of {@code reserved} as well (the scoreboard, the
+     * bars, the chat's newest lines). A card on one of those is better than a card on a card, so when not all cards
+     * fit, the last reserved place is given up first, then all of them and the margin.
      *
      * @param docked the free cards that belong to the bars: they stay with them, unless nothing is reserved
+     * @param hang how far a card's badge stands out of its panel, 0 without one
      */
-    public static void settle(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
-                              Set<Id> docked, Set<Id> loose, List<Rect> fixed, List<Rect> reserved, Rect screen) {
+    public static void flow(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
+                            Set<Id> docked, Set<Id> loose, List<Rect> fixed, List<Rect> reserved,
+                            ToDoubleFunction<Id> hang, Rect screen) {
         Map<Id, Rect> home = new HashMap<>(rects);
         Set<Id> movable = new HashSet<>(free);
         movable.removeAll(docked);
-        for (int keep = reserved.size(); keep > 0; keep = keep == reserved.size() ? keep - 1 : 0) {
+        for (int keep = reserved.size(); keep >= Math.max(0, reserved.size() - 1); keep--) {
             List<Rect> clear = new ArrayList<>(fixed);
             clear.addAll(reserved.subList(0, keep));
-            if (settle(rects, order, placements, movable, loose, clear, screen, RESERVED_ORDERS)) {
+            margin(rects, placements, free, hang, screen);
+            if (settle(rects, order, placements, keep == 0 ? free : movable, loose, clear, screen, keep == 0 ? 0 : RESERVED_ORDERS)) {
+                hang(rects, free, hang, screen);
                 return;
             }
             rects.putAll(home);

@@ -334,12 +334,10 @@ public final class HudEditor {
         }
         java.util.function.ToDoubleFunction<Id> hang = id -> catalog.hang(catalog.place(id).equals(id) ? face(id) : id)
                 * entry(id).placement().scale();
-        CardFlow.margin(rects, id -> entry(id).placement(), free, hang, screen());
-        CardFlow.settle(rects, ids, id -> entry(id).placement(), free, docked, loose,
+        CardFlow.flow(rects, ids, id -> entry(id).placement(), free, docked, loose,
                 keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull).toList(),
                 preview == null ? reserved.stream().map(space()::toLayout).toList() : List.of(),
-                screen());
-        CardFlow.hang(rects, free, hang, screen());
+                hang, screen());
     }
 
     /**

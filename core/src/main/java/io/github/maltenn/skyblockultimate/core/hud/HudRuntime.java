@@ -872,11 +872,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 }
             });
             ToDoubleFunction<Id> hang = id -> at.get(id).hangs ? CardLook.BADGE_OUT * entries.get(id).placement().scale() : 0;
-            CardFlow.margin(rects, id -> entries.get(id).placement(), free, hang, screen);
-            CardFlow.settle(rects, List.copyOf(sizes.keySet()), id -> entries.get(id).placement(), free, docked, loose,
+            CardFlow.flow(rects, List.copyOf(sizes.keySet()), id -> entries.get(id).placement(), free, docked, loose,
                     keepClear.stream().map(vanilla::get).filter(Objects::nonNull).toList(),
-                    reserved.stream().map(space::toLayout).toList(), screen);
-            CardFlow.hang(rects, free, hang, screen);
+                    reserved.stream().map(space::toLayout).toList(), hang, screen);
         }
         if (focus != null) {
             // Columns from the top left, in focus order: a card that would run off the bottom starts

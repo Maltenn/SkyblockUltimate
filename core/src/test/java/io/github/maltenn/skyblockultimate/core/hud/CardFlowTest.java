@@ -172,10 +172,10 @@ class CardFlowTest {
             card(id, 120, 60, Placement.screen(Anchor.TOP_LEFT, 4, 4));
         }
         Map<Id, Rect> r = PlacementResolver.resolve(placements::get, sizes, Set.of(), SCREEN, Map.of());
-        CardFlow.settle(r, List.of(A), placements::get, Set.of(A), Set.of(), Set.of(), List.of(), List.of(chat), SCREEN);
+        CardFlow.flow(r, List.of(A), placements::get, Set.of(A), Set.of(), Set.of(), List.of(), List.of(chat), id -> 0, SCREEN);
         assertFalse(r.get(A).intersects(chat));
         r = PlacementResolver.resolve(placements::get, sizes, Set.of(), SCREEN, Map.of());
-        CardFlow.settle(r, List.of(A, B, C), placements::get, Set.of(A, B, C), Set.of(), Set.of(), List.of(), List.of(chat), SCREEN);
+        CardFlow.flow(r, List.of(A, B, C), placements::get, Set.of(A, B, C), Set.of(), Set.of(), List.of(), List.of(chat), id -> 0, SCREEN);
         assertFalse(r.get(A).intersects(r.get(B)) || r.get(B).intersects(r.get(C)) || r.get(A).intersects(r.get(C)), r.toString());
     }
 
