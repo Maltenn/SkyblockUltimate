@@ -34,7 +34,7 @@ final class PestDrops {
     /** @param id the item, @param value 0 when nothing of it had a price */
     record Row(String id, String name, long count, long value) {
         String label() {
-            return name + (count > 1 ? " x" + GardenHud.compact(count) : "");
+            return name + (count > 1 ? " ×" + GardenHud.compact(count) : "");
         }
     }
 

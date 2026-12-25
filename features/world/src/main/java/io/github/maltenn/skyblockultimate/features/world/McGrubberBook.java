@@ -24,8 +24,8 @@ final class McGrubberBook {
     String hint() {
         return switch (source()) {
             case UNKNOWN -> "Open Consumable Items in /sblevels to read it";
-            case MOTES -> "From Motes prices";
-            case CHAT -> "From chat";
+            case MOTES -> "Read from Motes";
+            case CHAT -> "Read from chat";
             case MENU -> "From Consumable Items" + (percent % 20 == 0 ? "" : " · " + percent + "% total");
             case OVERRIDE -> "Set by you";
         };

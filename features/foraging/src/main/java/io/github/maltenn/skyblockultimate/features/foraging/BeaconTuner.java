@@ -314,14 +314,12 @@ public final class BeaconTuner implements Feature {
             long count = dials.stream().filter(Dial::done).count();
             if (b.glint()) rows.add(Ui.header("Enchanted set"));
             for (Dial dial : dials) rows.add(dial.row());
-            if (b.disagreement()) rows.add(Ui.hint("The menu shows two colors. Using the button's."));
+            if (b.disagreement()) rows.add(Ui.hint("Two colors shown, using the button's"));
             if (cycle.learning()) rows.add(Ui.hint("Learning the color order…"));
             if (b.paused()) {
                 rows.add(Ui.chip("Paused", Tone.WARNING));
                 rows.add(Ui.hint("Unpause it to measure the speed"));
             } else {
-                if (dials.get(1).missing()) rows.add(Ui.hint("Measuring the speed…"));
-                if (dials.get(2).missing()) rows.add(Ui.hint("Listening for the pitch…"));
                 if (count == 3) rows.add(Ui.chip("Tuned", Tone.SUCCESS));
             }
             if (!b.glint()) {
@@ -360,13 +358,13 @@ public final class BeaconTuner implements Feature {
 
         Element row() {
             if (done()) return Ui.row(name, target + " · done", Tone.SUCCESS);
-            if (missing()) return Ui.row(name, "?", Tone.NEUTRAL);
-            if (steps == null) return Ui.row(name, direction, Tone.WARNING);
-            return Ui.row(name, target + " · " + Math.abs(steps) + (steps > 0 ? " forward" : " back"), Tone.INFO);
+            if (missing()) return Ui.row(name, name.equals("Pitch") ? "Listening" : name.equals("Speed") ? "Measuring" : "Not read");
+            if (steps == null) return Ui.row(name, direction);
+            return Ui.row(name, target + " · " + Math.abs(steps) + (steps > 0 ? " forward" : " back"));
         }
 
         String text() {
-            if (steps == null) return "?";
+            if (steps == null) return "…";
             if (done()) return "✓";
             return (steps > 0) == LEFT_STEPS_FORWARD ? Math.abs(steps) + "→" : "←" + Math.abs(steps);
         }

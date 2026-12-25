@@ -37,6 +37,14 @@ public final class Motion {
     /** The same for menus the server reopens on every click: barely a nudge. */
     public static final float SLIDE_MENU = 12;
 
+    /** The same for a HUD card, which comes in from the side of the screen it stands on: calm, over the game. */
+    public static final float SLIDE_CARD = 12;
+    /** A card arriving at its place. Its fade is shorter, so it reads before it rests. */
+    public static final double CARD_MS = 200;
+    /** A new value rising into its place, and how far below it starts. */
+    public static final double RISE_MS = 220;
+    public static final float RISE = 3;
+
     /** How much of {@link #OPEN_MS} one part takes; the rest is spread over the parts as delays. */
     private static final double PART = 0.6;
     /** Parts after this one arrive together with it, so a long menu takes no longer than a short one. */

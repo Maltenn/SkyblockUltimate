@@ -16,10 +16,10 @@ final class FusionCard {
     }
 
     private static String progress(FusionPlan.Stock s, int gain) {
-        if (s.fresh().orElse(false)) return "new";
+        if (s.fresh().orElse(false)) return "New";
         if (s.attribute().isEmpty()) return "";
         var shard = s.attribute().get();
-        if (shard.maxed()) return "maxed · sell";
+        if (shard.maxed()) return "Maxed · sell";
         String level = "level " + shard.level();
         if (shard.need().isEmpty()) return level;
         long remaining = shard.need().getAsInt() - s.owned().orElseThrow() - gain;
@@ -27,40 +27,45 @@ final class FusionCard {
     }
 
     private static Tone status(FusionPlan.Stock s, int gain) {
-        if (s.fresh().orElse(false)) return Tone.INFO;
+        if (s.fresh().orElse(false)) return Tone.NEUTRAL;
         return s.attribute().filter(a -> a.ready(s.owned().orElseThrow() + gain)).isPresent()
                 ? Tone.SUCCESS : Tone.NEUTRAL;
     }
 
     private static Element coins(String title, long n) {
-        return Ui.row(title, n < 0 ? "-" + number(-n) : number(n),
+        return Ui.row(title, n < 0 ? "−" + number(-n) : number(n),
                 n < 0 ? Tone.DANGER : n > 0 ? Tone.SUCCESS : Tone.NEUTRAL);
+    }
+
+    /** Said once, in the order found. A set for two or three lines costs more than looking through them. */
+    private static void hint(List<String> hints, String text) {
+        if (!hints.contains(text)) hints.add(text);
     }
 
     static Element confirm(FusionPlan plan, FusionPlan.Preview p) {
         var lines = new ArrayList<Element>();
-        var hints = new LinkedHashSet<String>();
+        var hints = new ArrayList<String>(3);
         for (var i : p.inputs()) {
             var s = i.stock();
             var owned = s.owned();
             boolean shortfall = owned.orElse(Long.MAX_VALUE) < i.required();
-            String text = number(i.required()) + (owned.isEmpty() ? " needed" : " of " + amount(owned)
+            String text = number(i.required()) + (owned.isEmpty() ? "" : " of " + amount(owned)
                     + (shortfall ? "" : " · " + number(owned.getAsLong() - i.required()) + " left"));
             lines.add(Ui.row(s.icon().name(), text, shortfall ? Tone.DANGER : Tone.NEUTRAL));
-            if (!s.age().isEmpty()) hints.add(s.age());
-            if (owned.isEmpty() && plan.noBox) hints.add("Open your Hunting Box to count shards");
+            if (!s.age().isEmpty()) hint(hints, s.age());
+            if (owned.isEmpty() && plan.noBox) hint(hints, "Open your Hunting Box to count shards");
         }
         p.output().ifPresentOrElse(s -> {
             String progress = progress(s, p.gain());
             // What you have already decides whether you want another one.
-            String have = s.owned().isEmpty() ? "x" + p.gain()
-                    : (p.gain() > 1 ? "x" + p.gain() + " · " : "") + amount(s.owned()) + " owned";
+            String have = s.owned().isEmpty() ? "×" + p.gain()
+                    : (p.gain() > 1 ? "×" + p.gain() + " · " : "") + amount(s.owned()) + " owned";
             lines.add(Ui.row(s.icon().name(), have + (progress.isEmpty() ? "" : " · " + progress), status(s, p.gain())));
-            if (p.makes() == 0 && plan.pricing) hints.add("Counts one until you fuse it once");
-            if (!s.age().isEmpty()) hints.add(s.age());
-        }, () -> hints.add("Result not read yet"));
-        if (plan.noMarket) hints.add("No Bazaar on this profile");
-        if (!p.value().missing().isEmpty()) hints.add("No price: " + p.value().missing());
+            if (p.makes() == 0 && plan.pricing) hint(hints, "Counts one until you fuse it once");
+            if (!s.age().isEmpty()) hint(hints, s.age());
+        }, () -> hint(hints, "Result not read yet"));
+        if (plan.noMarket) hint(hints, "No Bazaar on this profile");
+        if (!p.value().missing().isEmpty()) hint(hints, "No price: " + p.value().missing());
         p.value().used().ifPresent(n -> lines.add(Ui.row("Shards used", number(n) + " coins")));
         p.value().made().ifPresent(n -> lines.add(Ui.row("Shard made", number(n) + " coins")));
         p.value().profit().ifPresent(n -> lines.add(coins("Profit", n)));
@@ -104,12 +109,12 @@ final class FusionCard {
 
     static Element hover(FusionPlan plan, FusionPlan.Stock s) {
         var lines = new ArrayList<Element>();
-        lines.add(Ui.row("Owned", amount(s.owned())));
+        if (s.owned().isPresent()) lines.add(Ui.row("Owned", amount(s.owned())));
         String progress = progress(s, 0);
         if (!progress.isEmpty()) lines.add(Ui.chip(progress, status(s, 0)));
         if (!s.age().isEmpty()) lines.add(Ui.hint(s.age()));
         if (plan.noMarket) lines.add(Ui.hint("No Bazaar on this profile"));
-        return Ui.card(Ui.header(s.icon().name(), plan.pricing ? Ui.value(s.unit().isPresent() ? amount(s.unit()) : "no price") : Element.EMPTY), lines);
+        return Ui.card(Ui.header(s.icon().name(), plan.pricing && s.unit().isPresent() ? Ui.value(amount(s.unit())) : Element.EMPTY), lines);
     }
 
     /** The shard last made in this visit, with what the box holds now. */
@@ -118,7 +123,7 @@ final class FusionCard {
         String progress = progress(s, 0);
         lines.add(Ui.row(s.icon().name(), (s.owned().isEmpty() ? "made" : amount(s.owned()) + " owned")
                 + (progress.isEmpty() || progress.equals("new") ? "" : " · " + progress), status(s, 0)));
-        if (doubled > 0) lines.add(Ui.row("Pure Reptile", "×" + number(doubled), Tone.ACCENT));
+        if (doubled > 0) lines.add(Ui.row("Pure Reptile", "×" + number(doubled), Tone.NEUTRAL));
         return lines;
     }
 
@@ -159,12 +164,12 @@ final class FusionCard {
                 if (!plan.pricing && !s.age().isEmpty()) hints.add(s.age());
                 boolean fresh = s.fresh().orElse(false);
                 String label = s.icon().name() + (fresh ? " · new" : "");
-                lines.add(Ui.row(label, !plan.pricing ? amount(s.owned()) + " owned"
-                        : s.unit().isPresent() ? amount(s.unit()) : "no price",
-                        fresh ? Tone.INFO : Tone.NEUTRAL));
+                String value = plan.pricing ? s.unit().isPresent() ? amount(s.unit()) : "No price"
+                        : s.owned().isPresent() ? amount(s.owned()) + " owned" : "";
+                lines.add(Ui.row(label, value, Tone.NEUTRAL));
             }
         }
-        if (box && unknown > 0) hints.add(unknown + " with no known fusion cost yet");
+        if (box && unknown > 0 && !lines.isEmpty()) hints.add(unknown + " with no known fusion cost yet");
         if (plan.noMarket) hints.add("No Bazaar on this profile");
         if (!hints.isEmpty()) lines.add(Ui.hint(String.join(" · ", hints)));
         if (lines.isEmpty()) return Element.EMPTY;

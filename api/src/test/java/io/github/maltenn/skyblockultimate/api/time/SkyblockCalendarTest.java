@@ -140,8 +140,8 @@ class SkyblockCalendarTest {
     @Test
     void countdownsAndOrdinals() {
         assertEquals("45s", SkyblockCalendar.countdown(Duration.ofSeconds(45)));
-        assertEquals("12m 05s", SkyblockCalendar.countdown(Duration.ofSeconds(725)));
-        assertEquals("3h 05m", SkyblockCalendar.countdown(Duration.ofMinutes(185)));
+        assertEquals("12m 5s", SkyblockCalendar.countdown(Duration.ofSeconds(725)));
+        assertEquals("3h 5m", SkyblockCalendar.countdown(Duration.ofMinutes(185)));
         assertEquals("2d 4h", SkyblockCalendar.countdown(Duration.ofHours(52)));
         assertEquals("0s", SkyblockCalendar.countdown(Duration.ofSeconds(-5)));
         assertEquals("1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 31st",

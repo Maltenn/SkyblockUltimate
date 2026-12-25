@@ -46,6 +46,9 @@ final class ZoneLines {
         }
     }
 
+    /** White: a name in its zone's colour cannot be read on a border of that colour. */
+    private static final int LABEL = 0xffffff;
+
     static List<Shape> draw(Key key, boolean labels) {
         return draw(key, labels, false);
     }
@@ -63,7 +66,8 @@ final class ZoneLines {
             int color = (b.zone().argb & 0xffffff) | (p.step * 56 << 24);
             if (labels && shapes.size() < 96) {
                 Vec3 point = b.nearest(p.u, p.v);
-                shapes.add(new Shape.Label(point.add(0, 1.6, 0), b.zone().label + (b.estimate() ? ", about here" : ""), color, false, false));
+                shapes.add(new Shape.Label(point.add(0, 1.6, 0), b.zone().label + (b.estimate() ? ", about here" : ""),
+                        Math.min(255, p.step * 85) << 24 | LABEL, false, false));
             }
             for (double u = Math.ceil(u0 / 4) * 4; u <= u1 && shapes.size() < 96; u += 4) {
                 double from = v0, to = v1;

@@ -33,7 +33,7 @@ final class AccessoryCards {
         for (int i = listing.start(); i < end; i++) {
             var c = ranked.get(i);
             var row = Ui.itemRow(c.kind() == Kind.RECOMB ? RECOMBOBULATOR : c.target(), c.label(),
-                    "+" + c.gain() + (c.coins().isPresent() ? " · " + Format.shortNumber(c.rate()) + "/AP" : " AP"));
+                    "+" + c.gain() + " AP" + (c.coins().isPresent() ? " · " + Format.shortNumber(c.rate()) + "/AP" : ""));
             body.add(row);
             listing.parts().put(row, c);
             if (advice.npc && !c.hint().isEmpty()) hint(body, c.hint());
@@ -48,7 +48,7 @@ final class AccessoryCards {
         if (book.slots.isPresent() && book.slots.get().free() == 0) {
             for (var c : advice.ranked) {
                 if (c.needsSlot()) {
-                    body.add(Ui.row("Free slots", "0", Tone.WARNING));
+                    body.add(Ui.row("Bag", "Full", Tone.WARNING));
                     break;
                 }
             }
@@ -56,7 +56,7 @@ final class AccessoryCards {
         if (!advice.duplicates.isEmpty()) {
             double sale = 0;
             for (var item : advice.duplicates) sale += item.coins().orElse(Double.NaN);
-            body.add(Ui.row("Duplicates", advice.duplicates.size() + (sale > 0 ? " · " + Format.shortNumber(sale) : "")));
+            body.add(Ui.row("Duplicates", advice.duplicates.size() + (sale > 0 ? " · worth " + Format.shortNumber(sale) : "")));
         }
         if (!advice.plain.isEmpty()) {
             var row = Ui.row("Not enriched", Integer.toString(advice.plain.size()));

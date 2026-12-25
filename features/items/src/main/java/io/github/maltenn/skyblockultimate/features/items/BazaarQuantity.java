@@ -290,6 +290,7 @@ public final class BazaarQuantity implements Feature {
         return settings.get(PANEL) ? card(p, label, choices, estimate) : Element.EMPTY;
     }
 
+    /** No amounts to offer: one line says why. */
     private Element unavailable(String reason) {
         clearValues();
         answers = List.of();
@@ -301,14 +302,14 @@ public final class BazaarQuantity implements Feature {
         if (p.max() == 0) {
             rows.add(Ui.hint(p.limit().equals("space") ? "Inventory full" : "Not enough coins"));
         } else {
-            rows.add(Ui.row("Max", AmountPlan.number(p.max()), Tone.SUCCESS));
+            rows.add(Ui.row("Max", AmountPlan.number(p.max())));
             rows.add(Ui.row("Cost", Format.coins(p.costAtMax())));
-            rows.add(Ui.row("Coins left", Format.coins(p.purseAfter())));
+            rows.add(Ui.row("Purse left", Format.coins(p.purseAfter())));
             rows.add(Ui.row("Limited by", switch (p.limit()) {
                 case "purse" -> "your coins";
                 case "space" -> "your space";
                 default -> "order limit";
-            }, p.limit().equals("purse") ? Tone.WARNING : Tone.NEUTRAL));
+            }));
             for (var choice : choices) {
                 if (choice.amount() != p.max()) {
                     rows.add(Ui.row(choice.label(), Format.coins(choice.cost())));
@@ -323,7 +324,7 @@ public final class BazaarQuantity implements Feature {
         }
         prices.bazaarUpdated().map(time -> Duration.between(time, clock.instant()))
                 .filter(age -> age.compareTo(Duration.ofMinutes(5)) > 0)
-                .ifPresent(age -> rows.add(Ui.hint("Prices " + age.toMinutes() + " min old")));
+                .ifPresent(age -> rows.add(Ui.hint("Prices " + age.toMinutes() + "m old")));
         return Ui.card(Ui.header(null, "Amount", Ui.value(label.equals("instant") ? "instant buy" : "buy order")), rows);
     }
 

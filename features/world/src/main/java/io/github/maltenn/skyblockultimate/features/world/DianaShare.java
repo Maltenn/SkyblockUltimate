@@ -361,7 +361,7 @@ public final class DianaShare implements Feature {
             var r = entry.latest();
             long remaining = book.seconds(entry, now);
             if (settings.get(LABELS)) {
-                String text = r.kind().word + " · " + entry.names() + " · " + remaining + "s";
+                String text = r.kind().word + " · " + entry.names() + " · " + TimeText.clock(remaining);
                 labels.add(new Shape.Label(r.point().add(.5, 2.8, .5), text, Channel.PARTY.color, true, false));
             }
             if (rows.size() < 3) rows.add(new Row(entry.names(), shortName(r.kind()),
@@ -390,10 +390,10 @@ public final class DianaShare implements Feature {
                     approximate ? Tone.WARNING : Tone.SUCCESS));
             for (var row : received) {
                 String range = row.distance < 0 ? "" : row.distance + " m · ";
-                rows.add(Ui.row(row.sender, row.mob + " · " + range + row.seconds + "s left",
-                        row.seconds <= 10 ? Tone.WARNING : Tone.ACCENT));
+                rows.add(Ui.row(row.sender, row.mob + " · " + range + TimeText.clock(row.seconds) + " left",
+                        row.seconds <= 10 ? Tone.WARNING : Tone.NEUTRAL));
             }
-            return Ui.card(Ui.header("Shared rare mobs", Ui.chip(Integer.toString(count), Tone.ACCENT)), rows);
+            return Ui.card(Ui.header("Shared rare mobs", TimeText.more(count - received.size())), rows);
         }
     }
 }

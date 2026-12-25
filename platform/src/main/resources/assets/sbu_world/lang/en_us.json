@@ -788,7 +788,7 @@
   "skyblockultimate.choice.world.waypoint_style.through_walls.always": "Always",
   "skyblockultimate.choice.world.waypoint_style.through_walls.never": "Never",
   "skyblockultimate.setting.world.waypoint_style.label_opacity": "Text opacity, %",
-  "skyblockultimate.setting.world.waypoint_style.label_shadow": "Shadow under the text",
+  "skyblockultimate.setting.world.waypoint_style.label_shadow": "Dark outline around names",
   "skyblockultimate.choice.world.waypoint_style.label_shadow.off": "Off",
   "skyblockultimate.choice.world.waypoint_style.label_shadow.on": "On",
   "skyblockultimate.setting.world.waypoint_style.line_width": "Line width",

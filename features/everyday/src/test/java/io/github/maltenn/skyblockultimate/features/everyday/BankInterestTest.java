@@ -193,7 +193,7 @@ class BankInterestTest {
         assertEquals(List.of(), lines());
         purse("6,000,000");
         settle();
-        assertEquals(List.of("Bank interest in 30m 00s · 6M in purse"), lines());
+        assertEquals(List.of("Bank interest in 30m 0s · 6M in purse"), lines());
         warp("mini2", "hub");
         purse("6,000,000");
         settle();

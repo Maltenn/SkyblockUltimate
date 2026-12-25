@@ -92,7 +92,7 @@ class BazaarFillTest {
     }
 
     private List<String> tips(String name) {
-        return marks(name).stream().map(mark -> mark.line().text()).filter(t -> t.startsWith("Your 64x")).toList();
+        return marks(name).stream().map(mark -> mark.line().text()).filter(t -> t.startsWith("Your ×64")).toList();
     }
 
     @Test void readingToRangeThenGoneAndCorrected() {
@@ -259,7 +259,7 @@ class BazaarFillTest {
         var marks = marks("Create Buy Order");
         assertEquals(List.of(3, 3), marks.stream().map(Tooltips.MenuLine::after).toList());
         assertEquals("  Yours: 40x", marks.getFirst().line().text());
-        assertTrue(marks.getLast().line().text().startsWith("Your 64x at 5"), marks.toString());
+        assertTrue(marks.getLast().line().text().startsWith("Your ×64 at 5"), marks.toString());
         // The same price reached with rounding, not a neighbour.
         product("- 5.1 coins each | 52x in 1 order");
         assertEquals(1, marks("Create Buy Order").size());

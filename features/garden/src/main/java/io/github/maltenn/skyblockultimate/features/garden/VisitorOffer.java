@@ -60,7 +60,7 @@ record VisitorOffer(String name, List<Item> requests, List<Item> rewards, long b
             "+20 Garden Experience", "+18.2k Farming XP", "+12 Bits", "+968 Mithril Powder", "+754 Gemstone Powder");
     /** Source: SkyHanni GardenVisitorTooltipTest.kt, Skyblocker VisitorHelper.java (Click to give/refuse); OBSERVED */
     private static final TextPattern FOOTER = TextPattern.of("garden.visitor.footer",
-            "(?i)(?:missing items!|click |you (?:don't|do not|have|need) |right-click |left-click ).*",
+            "(?i)(?:missing items\\b|click |you (?:don't|do not|have|need) |right-click |left-click ).*",
             "Missing items!", "Click to give!", "Click to accept!", "Click to refuse!",
             "You don't have the required items!");
 

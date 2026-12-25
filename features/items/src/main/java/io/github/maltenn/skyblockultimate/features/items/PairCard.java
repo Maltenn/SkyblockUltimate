@@ -16,13 +16,13 @@ final class PairCard {
         var rows = new ArrayList<Element>();
         var clicks = board.clicksLeft();
         boolean shortBudget = clicks.isPresent() && clicks.getAsLong() < 2L * board.knownPairs();
-        rows.add(Ui.row("Clicks left", clicks.isPresent() ? Long.toString(clicks.getAsLong()) : "unknown",
+        if (clicks.isPresent()) rows.add(Ui.row("Clicks left", Long.toString(clicks.getAsLong()),
                 shortBudget ? Tone.WARNING : Tone.NEUTRAL));
         rows.add(Ui.row("Known pairs", Integer.toString(board.knownPairs()), Tone.SUCCESS));
         rows.add(Ui.row("Seen once", Long.toString(board.seenOnce())));
         rows.add(Ui.row("Unseen", Integer.toString(board.unseen())));
-        rows.add(Ui.row("Collected", Integer.toString(board.collected())));
-        rows.add(Ui.row("Powerups", Long.toString(board.powerups())));
+        if (board.collected() > 0) rows.add(Ui.row("Collected", Integer.toString(board.collected())));
+        if (board.powerups() > 0) rows.add(Ui.row("Powerups", Long.toString(board.powerups())));
         var pairs = worth.ranked(board);
         for (Card card : pairs.stream().limit(PAIRS).toList()) {
             String value = worth.of(card).text();

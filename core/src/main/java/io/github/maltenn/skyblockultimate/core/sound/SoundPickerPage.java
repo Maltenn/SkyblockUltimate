@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
@@ -33,7 +34,7 @@ import java.util.function.Supplier;
  * plays now, every sound the game can play on the right. Clicking a sound plays it, Use keeps it.
  * Lives in core so it is tested without the game.
  */
-public final class SoundPickerPage extends Component {
+public final class SoundPickerPage extends Component implements CloseButton.Host {
     /**
      * @param label what the row says first, such as a file name or a sound id
      * @param detail the quiet words at the right, such as the game's subtitle; searched too
@@ -80,6 +81,7 @@ public final class SoundPickerPage extends Component {
     private Entry picked;
     private int target;
     private Runnable used = () -> { };
+    private final CloseButton close = adopt(new CloseButton());
     private Rect sheet = Rect.EMPTY;
 
     /**
@@ -107,6 +109,11 @@ public final class SoundPickerPage extends Component {
     /** What happens after Use has kept a sound, such as closing the page. Nothing by default. */
     public void onUse(Runnable value) {
         used = value;
+    }
+
+    @Override
+    public CloseButton closeButton() {
+        return close;
     }
 
     public TextField search() {
@@ -211,7 +218,7 @@ public final class SoundPickerPage extends Component {
     @Override
     public List<Component> children() {
         var all = new ArrayList<Component>(targetRows);
-        all.addAll(List.of(search, rows, volume, pitch, play, use, reset, folder));
+        all.addAll(List.of(search, rows, volume, pitch, play, use, reset, folder, close));
         return all;
     }
 
@@ -235,7 +242,7 @@ public final class SoundPickerPage extends Component {
         }
         folder.setBounds(rect(x, bottom - folderH, listW, folderH), ctx);
         float cx = x + listW + PAD;
-        search.setBounds(rect(cx, sheet.y() + 6, right - cx, 20), ctx);
+        search.setBounds(rect(cx, sheet.y() + 6, close.place(sheet, sheet.y() + 16, ctx) - 4 - cx, 20), ctx);
         // Two lines under the list: how it plays, then what to do with it.
         float actions = bottom - 18;
         float sliders = actions - FOOT_H;

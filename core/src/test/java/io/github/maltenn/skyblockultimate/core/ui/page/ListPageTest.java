@@ -85,6 +85,13 @@ class ListPageTest {
         assertEquals("c", page.entry().id());
     }
 
+    /** The page's last button before the cross that closes it, Delete for most lists. */
+    private io.github.maltenn.skyblockultimate.core.ui.widget.Component last() {
+        var all = page.children();
+        assertEquals(page.closeButton(), all.getLast());
+        return all.get(all.size() - 2);
+    }
+
     @Test
     void controlsFitTheirFieldAndOpeningChangesNothing() {
         assertInstanceOf(Dropdown.class, page.control("kind"));
@@ -97,7 +104,7 @@ class ListPageTest {
         hex.setText("");
         ((TextField) page.control("label")).setText("new");
         assertEquals(List.of("a color ff0000", "a color ", "a label new"), calls);
-        var delete = page.children().getLast().bounds();
+        var delete = last().bounds();
         for (var c : List.of("label", "color", "kind", "pack"))
             assertTrue(page.control(c).bounds().bottom() <= delete.y(), c);
     }
@@ -107,11 +114,11 @@ class ListPageTest {
         ((Segmented) page.control("pack")).choose(2);
         assertEquals("a", page.entry().id());
         assertEquals("Zed", page.entry().group());
-        click(page.children().getLast());
+        click(last());
         assertEquals(3, group.size(), "the first press asks");
-        click(page.children().getLast());
+        click(last());
         assertEquals(2, group.size());
-        for (int i = 0; i < 4; i++) click(page.children().getLast());
+        for (int i = 0; i < 4; i++) click(last());
         assertNull(page.entry());
         assertTrue(draw().stream().anyMatch(s -> s.contains("Add one")));
     }
@@ -333,7 +340,7 @@ class ListPageTest {
         list.fixed = true;
         list.names.add("kept");
         show(list);
-        assertFalse(page.children().getLast().enabled());
+        assertFalse(last().enabled());
     }
 
     @Test
@@ -355,7 +362,7 @@ class ListPageTest {
             assertTrue(b.y() >= bottom, "field " + i);
             bottom = b.bottom();
         }
-        assertTrue(bottom < page.children().getLast().bounds().y());
+        assertTrue(bottom < last().bounds().y());
         assertEquals("minecraft:map", ListPage.item("map"));
         assertEquals("ASPECT_OF_THE_END", ListPage.item("ASPECT_OF_THE_END"));
     }
@@ -411,6 +418,8 @@ class ListPageTest {
         assertTrue(root.key(new KeyEvent(Key.ESCAPE, 0)), "the reason shows first");
         assertEquals("Not saved: no x", page.message());
         assertFalse(root.key(new KeyEvent(Key.ESCAPE, 0)), "and the next one closes");
+        assertFalse(page.leaves(), "the cross says it once too");
+        assertTrue(page.leaves());
         click(page.children().get(1));
         assertTrue(page.adding());
         assertEquals("Not saved: no x", page.message());
@@ -499,7 +508,7 @@ class ListPageTest {
     @Test
     void whatCannotBeDeletedSaysWhy() {
         show(new Marks());
-        Component delete = page.children().getLast();
+        Component delete = last();
         click(delete);
         click(delete);
         assertEquals("this one stays", page.message());

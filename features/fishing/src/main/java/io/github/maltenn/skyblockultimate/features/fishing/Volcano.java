@@ -143,7 +143,7 @@ public final class Volcano implements Feature {
         triggers.fire(Id.of("fishing.volcano_changed"), Map.of("from", old.status(), "to", text,
                 "seconds", old.age() / 1000, "known", old.sinceKnown()));
         if (began) triggers.fire(Id.of("fishing.volcano_eruption"), Map.of("status", text));
-        if (settings.get(CHANGE_ALERT)) alert("Volcano · " + old.status() + " → " + text);
+        if (settings.get(CHANGE_ALERT)) alert("Volcano · " + VolcanoCard.words(old.status()) + " → " + VolcanoCard.words(text));
     }
 
     private void alert(String text) {

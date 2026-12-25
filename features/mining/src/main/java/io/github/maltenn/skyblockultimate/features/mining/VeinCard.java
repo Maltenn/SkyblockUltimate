@@ -23,7 +23,7 @@ record VeinCard(List<Row> rows, int known) {
         for (GemVein v : VeinPicks.perGem(ranked)) {
             if (wanted.contains(v.gem())) rows.add(row(v, Tone.ACCENT, ages, feet, look));
         }
-        for (Gem.Type gem : missing) rows.add(new Row(gem.label(), "not seen yet", Tone.WARNING));
+        for (Gem.Type gem : missing) rows.add(new Row(gem.label(), "not seen yet", Tone.NEUTRAL));
         // Bundled places only for a gem somebody asked for: the rest is what the player has seen.
         for (GemVein v : VeinPicks.perGem(ranked.stream().filter(v -> !v.place()).toList())) {
             if (rows.size() >= 6) break;

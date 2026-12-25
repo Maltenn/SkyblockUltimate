@@ -222,20 +222,20 @@ public final class KuudraSupplies implements Feature {
         if (!reader.get(VISIBLE).orElse(false)
                 || !(fuel || phase.equals("build") || phase.equals("supplies"))) return Element.EMPTY;
         boolean carrying = reader.get(CARRYING).orElse(false);
-        Tone tone = carrying ? Tone.WARNING : phase.equals("build") ? Tone.SUCCESS : Tone.NEUTRAL;
+        Tone tone = phase.equals("build") ? Tone.SUCCESS : Tone.NEUTRAL;
         String count = fuel ? reader.get(PILES).orElse(0L).toString()
                 : reader.get(DONE).orElse(0L) + "/" + reader.get(TOTAL).orElse(6L);
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Phase", phase.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + phase.substring(1)));
+        if (phase.equals("build")) rows.add(Ui.row("Phase", "Build"));
         var times = reader.get(SHOWN_TIMES).map(Times::rows).orElse(List.of());
         // Nothing is left to fetch while the times show after the last supply.
         if (times.isEmpty() || !phase.equals("build")) {
             rows.add(Ui.row("Nearest crate", reader.get(DISTANCE).map(d -> d + " m").orElse("Not seen")));
         }
-        if (carrying) rows.add(Ui.row("Carrying", "Yes"));
+        if (carrying) rows.add(Ui.line("Carrying a crate"));
         for (var time : times) {
             rows.add(Ui.row(time.mine() ? "You" : time.player(), FightRecords.time(time.millis()),
-                    time.mine() ? Tone.SUCCESS : Tone.NEUTRAL));
+                    time.mine() ? Tone.ACCENT : Tone.NEUTRAL));
         }
         return Ui.card(Ui.header(fuel ? "Fuel" : "Supplies", Ui.value(count, tone)), rows);
     }

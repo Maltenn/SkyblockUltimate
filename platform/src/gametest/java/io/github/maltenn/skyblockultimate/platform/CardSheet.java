@@ -58,8 +58,10 @@ final class CardSheet {
                     new Facts.Location("gametest", "SKYBLOCK", null, island, null)));
             context.waitTicks(3);
             context.runOnClient(client -> mod.hud().runtime().widgets().forEach(id -> {
-                if (!id.value().startsWith("sbu.")) {
-                    cards.putIfAbsent(id, mod.hud().runtime().widget(id));
+                HudWidget card = mod.hud().runtime().widget(id);
+                // A shared place answers with the card whose turn it is while its own feature is not here.
+                if (!id.value().startsWith("sbu.") && card.id().equals(id)) {
+                    cards.putIfAbsent(id, card);
                 }
             }));
         }

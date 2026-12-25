@@ -454,8 +454,9 @@ font. I want something looking very clean and professional." Research:
 - **Fallback, per character.** Characters Inter lacks (Hypixel's private-use icons for stats,
   skills and mobs, `❤`, `✦`, other scripts) are kept in the game's font by `StyledText`
   (`FontCoverage` knows what our font holds), inside the same line. No `reference` in the
-  definitions: it loaded the game's whole character set once per definition. They keep their pixel look; drawn replacements for the
-  most common icons are a later task.
+  definitions: it loaded the game's whole character set once per definition. They keep their pixel look, except the
+  signs we write ourselves (ticks, crosses, arrows, stars, dots, `≈`): those are our own drawings in
+  `font/sbu/symbols.ttf`, made by `tools/fonts/symbols.py`, a second provider in every definition.
 - **Where the game font stays** (role `GAME`): chat (its scale is the player's free setting, so it
   cannot be rasterised at an exact size; a "Smooth chat font" option is offered later, off by
   default), the action bar, titles and subtitles, signs, books, name tags, item counts and our
@@ -502,7 +503,7 @@ gaps (`hud_row_gap`; 2 gp made three Inter rows read as one block).
 **Number format (one formatter everywhere):**
 - At most 3 significant digits with k, M or B (`1.24M`). The exact value is shown where a decision
   depends on it: prices, costs, thresholds.
-- Durations as `3m 05s`, `45s`, `2h 10m`. Rates as `12.4k/h`.
+- Durations as `3m 5s`, `45s`, `2h 10m`. Rates as `12.4k/h`.
 - Zero shows as `0`, and missing data as `–`.
 
 **Words:**
@@ -829,8 +830,12 @@ never clipped. A selected row keeps its selection bar while it is focused.
 **Round 8 replaces three rules here.** Controls press in and spring back, menus assemble with a
 short stagger, lists unroll with a spring and pages slide: 80 to 250 ms, interruptible, never
 holding up input, off with Reduce motion. SkyBlock chest menus rise 7 gp on the first open (pages of
-the same menu still swap at once). Still true: values never tween, nothing but colour moves while
-idle, HUD cards only fade.
+the same menu still swap at once). Still true: nothing but colour moves while idle.
+
+**The motion round (December 2026) replaces two more.** HUD cards slide 12 gp in from their side of the
+screen and unroll when they gain a line, and a new value rises 3 gp into place. The number itself is
+always the true one from the first frame; it is never counted up. Exact constants: the Motion section
+of [design-system.md](../../design-system.md#motion).
 
 | Token | ms | Easing | Use |
 | --- | --- | --- | --- |
@@ -844,10 +849,12 @@ idle, HUD cards only fade.
 **Rules:**
 - **Screen open:** the scrim fades in over 120 ms, and the sheet fades from 0 to 100 % alpha over
   120 ms while moving up exactly 2 gp, in whole-pixel steps. There is no scaling and no zoom.
-- **Values never tween.** Numbers snap. Only a meter's fill eases (160 ms).
+- **Numbers never count up.** A value that stood still for 2.5 s rises 3 gp into place when it changes
+  (220 ms); one that changes more often, such as a countdown, only changes. A meter's fill eases (160 ms).
 - **SkyBlock chest menus:** even the first open is instant, and page changes are instant.
-- **HUD cards:** a card appears with a 120 ms fade and no rise. It disappears with an 80 ms fade.
-  Neighbours settle into the freed space over 160 ms.
+- **HUD cards:** a card fades in over 120 ms while it slides its last 12 gp from the side of the screen
+  it stands on (from below in the middle), and leaves the same way. A line more or less unrolls the
+  card over 200 ms. Neighbours settle into the freed space over 160 ms.
 - **No spring, no pulse, no bounce.** Shapes never move while idle. Only the colour loops listed
   in 7.1 run while idle; nothing else loops. A threshold crossing changes the value's colour and
   adds its symbol instantly, and never animates.
@@ -1031,7 +1038,10 @@ doc's default is blur plus scrim, because it gives depth without glass.
 
 - **Menus the game draws as one picture** (furnace, anvil, crafting table and the like, since the
   2026-12-21 self-critique): the picture is tinted to our panel colour and our wells, rarity floors
-  and arrows go over it. Overhaul only.
+  and arrows go over it. Overhaul only. Art the tint would turn black is replaced: the anvil and
+  smithing table are drawn as their items, the furnace's heat, the recipe book's buttons and search
+  and the enchanting rows in our own shapes. A result slot is one 26 px well.
+- **Tabs for pages of one menu** (wardrobe pages) carry their number, since they share a picture.
 
 ### 9.5 SkyBlock chest menus
 
@@ -1075,7 +1085,8 @@ signature top highlight may drift is open for Marc, section 16; until he answers
 supporting panel (4.5.5), one surface step darker, with the lighter shadow and its top highlight
 at 60 %, and no key light.
 
-**Search (Ctrl+F).**
+**Search (Ctrl+F).** Built as a 16-tall strip over the tabs, exactly as wide as the menu's panel: the search glass,
+"Search", and `Ctrl+F` at the right in `text_disabled`. A placed chest's title stays in Label style (9.4). The first idea was:
 - A 20-tall field replaces the title text while open. It is not auto-focused when you return to a
   menu.
 - Items that miss the search get `dim`.
@@ -1092,6 +1103,9 @@ frame.
 menu" switch, and none of them automates clicks or paging.
 
 ### 9.6 Tooltips
+
+Hypixel's progress bars are struck-through spaces: they keep the game font's width in every look, are never
+stripped as an indent, joined to the line above or wrapped (`StyledText.startsWithBar`).
 
 **Built in round 8 (#160), and it wins over the older notes below.** SkyBlock items get a card
 (`platform/ui/vanilla/TooltipStyle` draws, `ItemCard` lays out, `domain.item.LoreLayout` reads the lore):
@@ -1601,7 +1615,7 @@ Session             1h 12m
 - Height = 8 + 9 × lines + 3 × (lines − 1), plus 4 + 3 for a meter. A one-line card is **17 gp**
   tall, a three-row card **41**, and this example (three rows and a meter) **48**.
 - **Width:** a card sizes to its widest row, at least 40 gp (`hud_min_width`); there is no fixed
-  target width (Inter 9 needs about 104 gp of text for "Jacob's contest  38m 05s", so the old 112
+  target width (Inter 9 needs about 104 gp of text for "Jacob's contest  38m 5s", so the old 112
   did not fit). *Round 11:* only cards within 14 gp of the stack's widest take its width; the rest stay as wide as their text, in their own panel.
 - There is no header bar, no rail, no shadow and no icon unless an icon replaces a word.
 - *Round 3, joined stacks ("merge related cards"):* plain cards stacked straight on each other
@@ -1633,7 +1647,7 @@ Session             1h 12m
   cursor is not built.
 - The title row is optional. Cards whose rows name themselves (the clock, an events list, the
   Garden context card) have no title. A title row always carries a value.
-- Every row says what its value is: `Next visitor 3m 05s`, not `Garden 3m 05s`.
+- Every row says what its value is: `Next visitor 3m 5s`, not `Garden 3m 5s`.
 - **Meters:** a card gets a meter only when its main value is progress toward a known total (skill
   level, slayer quest). A card with a meter drops any row that only restates what is left
   (`Next 1.84M`).
@@ -1799,6 +1813,13 @@ rows), all of the chrome is these four elements:
 > corners; guides pass under the cards; controls fade back during a drag; other cards hold still until
 > the drop, then glide; default spots never overlap (`CardFlow`); every count says what it counts
 > (`3 of 31 on`).
+>
+> **Review of 2026-12-24.** The drawer's tab says **Widgets** while the drawer is away. The drawer is as tall
+> as its rows and comes in at the height where it covers the fewest cards; the selected card stays in view
+> while there is room, and the drawer holds still until it closes or turns to a card's page. A card's page
+> replaces the selection bar (same controls). An opened activity scrolls to its cards. Rows say `Always` for
+> a card that always shows (was `Pinned`). Health and mana bars stand in the editor where they will be, also
+> before the action bar was read. The keys sheet takes two columns where one would not fit.
 
 **Opening:**
 - The editor shows `editor_scrim` over the live world, with no blur.

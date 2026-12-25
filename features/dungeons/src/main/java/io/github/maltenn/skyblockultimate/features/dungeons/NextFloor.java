@@ -244,13 +244,13 @@ public final class NextFloor implements Feature {
         int level = known() ? book.level() : -1;
         if (needed == 0 || level >= needed) return Element.EMPTY;
         return Ui.card(Ui.header("Once converted"), Ui.row("Needs", "Cata " + needed, Tone.WARNING),
-                Ui.row("You have", level < 0 ? "?" : "Cata " + level));
+                Ui.row("You have", level < 0 ? "Not seen yet" : "Cata " + level));
     }
 
     /** What the last clear changed or the next floor needs, and the bonus clears left. */
     private static List<Element> rows(CataProgress now) {
         List<Element> out = new ArrayList<>();
-        if (!now.opened().isEmpty()) out.add(Ui.row(now.opened(), "open now", Tone.SUCCESS));
+        if (!now.opened().isEmpty()) out.add(Ui.row(now.opened(), "Open now", Tone.SUCCESS));
         else now.next().ifPresent(step -> out.add(Ui.row(step.floor() + " needs", step.needs())));
         // Clears without the mod are not seen, so this is the most there can be.
         if (now.bonus() > 0) out.add(Ui.row("+40% clears today", "up to " + now.bonus() + " left"));

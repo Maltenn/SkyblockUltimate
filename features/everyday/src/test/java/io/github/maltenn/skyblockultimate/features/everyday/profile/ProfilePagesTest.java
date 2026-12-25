@@ -49,9 +49,15 @@ class ProfilePagesTest {
         assertEquals(36, slots.getFirst().slot());
         assertEquals(35, slots.getLast().slot());
         assertEquals("minecraft:iron_sword", slots.getFirst().itemId());
-        assertEquals(Optional.of("TEST"), slots.getFirst().skyblockId());
-        assertTrue(slots.getFirst().lore().contains("Seen 3 min ago · Inventory"));
+        assertEquals(Optional.of("TEST"), slots.getFirst().skyblockId(), "drawn as the item it is");
+        assertTrue(slots.getFirst().lore().contains("Seen 3m ago · Inventory"));
         assertFalse(ProfilePages.known(sheet.summary()).contains(INVENTORY));
+    }
+
+    @Test void everyNetWorthCategoryHasAPicture() {
+        for (var category : NetWorth.Category.values()) {
+            assertNotEquals("minecraft:paper", ProfileIcons.id(category.name()), category.name());
+        }
     }
 
     @Test void pictures() {

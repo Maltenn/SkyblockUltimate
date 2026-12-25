@@ -69,7 +69,7 @@ class AnitaPlanTest {
 
     @Test void hoverWithMedalsAndPrice() {
         String text = hover("Anita", "Extra Farming Fortune", lore(12, "Gold medal x2", "100"));
-        assertTrue(text.contains("To the last tier, +48") && text.contains("3 / 15") && text.contains("63"), text);
+        assertTrue(text.contains("To the last tier, +48") && text.contains("3/15") && text.contains("63"), text);
         assertFalse(text.contains("cost") || text.contains("contests"), text);
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("GOLD medals: 13"))));
         game.prices().bazaar("JACOBS_TICKET", 10_000, 9_000);
@@ -77,7 +77,7 @@ class AnitaPlanTest {
         try (var rate = game.session().values().publish(ContestRewards.GOLD_RATE)) {
             rate.set(0.5);
             text = hover("Anita", "Extra Farming Fortune", lore(12, "Gold medal x2", "100"));
-            assertTrue(text.contains("have 13") && text.contains("~32.9M") && text.contains("~100 contests"), text);
+            assertTrue(text.contains("13/63") && text.contains("~32.9M") && text.contains("~100 contests"), text);
         }
     }
 

@@ -32,18 +32,19 @@ final class StackCard {
         var set = v.set();
         if (set != null) {
             Tone tone = v.count() >= set.max() ? Tone.SUCCESS : v.decaying() ? Tone.WARNING : Tone.NEUTRAL;
-            String title = "Stacks · " + set.name() + " " + set.symbol();
-            String loss = "-1 in " + v.tenths() / 10 + "." + v.tenths() % 10 + "s";
-            header = Ui.header(title, Ui.chip(v.count() + "/" + set.max() + " · " + loss, tone));
-            rows.add(Ui.meter(Math.min(1f, (float) v.count() / set.max()), tone));
+            String title = (set.fromLore() ? "" : "~") + set.name() + " " + set.symbol();
+            header = Ui.header(title, Ui.chip(v.count() + "/" + set.max() + " stacks", tone));
+            rows.add(HealthLabel.meter(Math.min(1f, (float) v.count() / set.max()), tone));
         }
         if (v.ferocity() != null) {
             String extra = v.bonus() > 0 ? " · +" + number(v.bonus()) + " from stacks" : "";
             rows.add(Ui.row("Ferocity", number(v.ferocity()) + extra, v.bonus() > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
         }
         if (v.hint()) rows.add(Ui.hint("Add Ferocity to the Stats widget in /widget"));
-        // The normal HUD keeps two lines. Leave fight history for details when Ferocity is shown.
-        if (set != null) rows.add(Ui.hint("Most " + v.peak() + " stacks · full for " + v.held() + "s"));
+        // The normal HUD keeps two lines: Ferocity, or the next loss (a warning goes first) once stacks drop.
+        if (set != null) rows.add(Ui.row("Next loss in", v.tenths() / 10 + "." + v.tenths() % 10 + "s",
+                v.decaying() ? Tone.WARNING : Tone.NEUTRAL));
+        if (set != null) rows.add(Ui.row("Peak", v.peak() + " stacks · full for " + v.held() + "s"));
         return Ui.card(header, rows);
     }
 }

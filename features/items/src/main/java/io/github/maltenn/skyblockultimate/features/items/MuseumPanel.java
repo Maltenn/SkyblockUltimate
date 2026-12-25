@@ -38,7 +38,7 @@ final class MuseumPanel {
         for (var row : rows) {
             if (shown++ >= limit) break;
             Element line = Ui.itemRow(row.entry().pieces().getFirst(), row.name() + (row.owned() ? " · owned" : ""),
-                    row.xp() + " · " + row.cost());
+                    row.xp() + (row.cost().isEmpty() ? "" : " · " + row.cost()));
             body.add(line);
             parts.put(line, part(row, prices));
             dear |= row.dear(resale);
@@ -60,7 +60,7 @@ final class MuseumPanel {
         }
         if (dear) body.add(Ui.hint("Donated items can't be sold again"));
         var footer = new StringJoiner(" · ");
-        if (book.done != null) footer.add(String.format(Locale.US, "%,d/%,d", book.done, book.total));
+        if (book.done != null) footer.add(String.format(Locale.US, "%,d/%,d donated", book.done, book.total));
         if (book.xp != null) footer.add(String.format(Locale.US, "%,d/%,d XP", book.xp, book.xpTotal));
         if (footer.length() > 0) body.add(Ui.hint(footer.toString()));
         return Ui.card(Ui.header("Missing"), body);

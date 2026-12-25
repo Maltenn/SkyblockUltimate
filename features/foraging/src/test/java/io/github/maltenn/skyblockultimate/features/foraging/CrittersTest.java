@@ -136,7 +136,8 @@ class CrittersTest {
         read(frog(10, 9), tag(11, 9), frog(20, 5), tag(21, 30));
         assertEquals(2, marks().size());
         assertTrue(marks().getFirst() instanceof Shape.Outline o && !o.throughWalls() && !o.filled());
-        assertTrue(marks().getLast() instanceof Shape.Label l && !l.throughWalls() && l.text().equals("Lotum"));
+        assertTrue(marks().getLast() instanceof Shape.Label l && !l.throughWalls() && l.showDistance()
+                && l.text().isEmpty(), "its own tag already says Lotum");
         assertEquals("lotum", seen.getFirst().get("kind"));
         assertEquals(1L, values.get(Critters.NEARBY).orElseThrow());
         assertEquals("Lotum", values.get(Critters.NEAREST).orElseThrow());

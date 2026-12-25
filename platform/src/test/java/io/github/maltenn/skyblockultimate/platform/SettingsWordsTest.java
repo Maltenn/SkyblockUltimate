@@ -285,6 +285,13 @@ class SettingsWordsTest {
         none(problems);
     }
 
+    /** A common word lists its good matches, not every setting whose line mentions it. */
+    @Test
+    void aCommonWordGivesNoEndlessList() {
+        int rows = CATALOG.rows("waypoint").size();
+        assertTrue(rows > 5 && rows < 70, "waypoint lists " + rows);
+    }
+
     private static void none(List<String> problems) {
         assertTrue(problems.isEmpty(), () -> problems.size() + " problems (docs/settings-search.md):\n"
                 + String.join("\n", problems));

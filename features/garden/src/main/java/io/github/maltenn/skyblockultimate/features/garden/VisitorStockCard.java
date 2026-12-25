@@ -36,16 +36,16 @@ final class VisitorStockCard {
             if (++shown > limit) break;
             boolean flagged = !row.flag().isEmpty();
             Tone tone = flagged || visitor.stale() ? Tone.WARNING
-                    : row.missing() == 0 ? Tone.SUCCESS : Tone.DANGER;
+                    : row.missing() == 0 ? Tone.SUCCESS : Tone.WARNING;
             var line = Ui.row(row.name(), (flagged && !row.flag().equals(NO_SACKS) ? "~" : "")
-                    + row.have() + "/" + row.need(), tone);
+                    + grouped(row.have()) + "/" + grouped(row.need()), tone);
             lines.add(line);
             if (row.missing() > 0) search(line, row.name(), bazaar, parts);
             if (!visitor.stale() && row.crafting()) {
                 var plan = row.plan();
                 long buy = plan.rawMissing().values().stream().mapToLong(Long::longValue).sum();
                 if (plan.craftableNow()) lines.add(Ui.chip("You can craft it", Tone.SUCCESS));
-                else if (buy > 0) lines.add(Ui.chip("Craft " + row.missing() + " after buying " + buy, Tone.ACCENT));
+                else if (buy > 0) lines.add(Ui.row("Buy to craft", GardenHud.compact(buy) + (buy == 1 ? " item" : " items")));
                 if (cost && plan.complete()) savings(lines, plan.buyCost() - plan.craftCost());
             }
             if (!visitor.stale() && !row.shared().isEmpty()) hint = "Shared with " + row.shared();
@@ -53,7 +53,11 @@ final class VisitorStockCard {
         }
         if (!hint.isEmpty()) lines.add(Ui.hint(hint));
         return Ui.card(Ui.header("What you have", missing == 0 ? Ui.chip("Ready", Tone.SUCCESS)
-                : Ui.chip("Missing " + missing, Tone.DANGER)), lines);
+                : Ui.chip("Missing " + grouped(missing), Tone.WARNING)), lines);
+    }
+
+    private static String grouped(long count) {
+        return String.format(java.util.Locale.ROOT, "%,d", count);
     }
 
     /** One click opens the Bazaar search for this item, as the player would type it. */
@@ -102,20 +106,20 @@ final class VisitorStockCard {
         List<Element> lines = new ArrayList<>();
         for (Row row : result.shopping()) {
             if (lines.size() == limit) break;
-            String value = (row.flag().isEmpty() ? "" : "~") + "×" + row.missing();
+            String value = (row.flag().isEmpty() ? "" : "~") + "×" + grouped(row.missing());
             if (cost && Math.round(row.cost()) > 0) value += " · " + GardenHud.compact(Math.round(row.cost()));
             lines.add(Ui.row(row.name(), value, row.flag().isEmpty() ? Tone.NEUTRAL : Tone.WARNING));
         }
         int more = result.shopping().size() - lines.size();
         if (more > 0) lines.add(Ui.hint("+" + more + " more"));
-        if (cost && Math.round(result.cost()) > 0) lines.add(Ui.row("Total", (result.complete() ? "" : "~")
-                + GardenHud.compact(Math.round(result.cost())), Tone.ACCENT));
+        if (cost && Math.round(result.cost()) > 0) lines.add(Ui.row("Total cost", (result.complete() ? "" : "~")
+                + GardenHud.compact(Math.round(result.cost()))));
         long ready = result.visitors().values().stream().filter(Visitor::craftable).count();
         if (ready > 0) lines.add(Ui.chip("Craft for " + ready + (ready == 1 ? " visitor" : " visitors"), Tone.SUCCESS));
         if (!result.raw().isEmpty()) {
-            lines.add(Ui.chip("Buy for crafting", Tone.ACCENT));
+            lines.add(Ui.header("Buy for crafting"));
             result.raw().entrySet().stream().limit(limit)
-                    .forEach(e -> lines.add(Ui.row(e.getKey(), "×" + e.getValue(), Tone.ACCENT)));
+                    .forEach(e -> lines.add(Ui.row(e.getKey(), "×" + grouped(e.getValue()))));
             if (result.raw().size() > limit) lines.add(Ui.hint("+" + (result.raw().size() - limit) + " more"));
         }
         if (cost && result.complete() && result.craftCost() >= 0)
@@ -134,7 +138,7 @@ final class VisitorStockCard {
         result.visitors().values().stream().filter(Visitor::stale)
                 .forEach(v -> lines.add(Ui.hint("Open the offer again: " + v.name())));
         long total = result.visitors().values().stream().filter(v -> !v.skipped()).count() + result.unread();
-        return Ui.card(Ui.header("Shopping list", Ui.chip(result.covered() + " of " + total + " ready", Tone.INFO)), lines);
+        return Ui.card(Ui.header("Shopping list", Ui.chip(result.covered() + "/" + total + " ready", Tone.NEUTRAL)), lines);
     }
 
     static Element preview() {

@@ -96,7 +96,7 @@ class KuudraSuppliesTest {
         assertEquals(3L, values.get(DONE).orElseThrow());
         assertEquals(6L, values.get(TOTAL).orElseThrow());
         String card = content(values).toString();
-        for (String row : List.of("Supplies", "3/6", "Phase", "Nearest", "20.0 m", "Carrying", "Yes")) {
+        for (String row : List.of("Supplies", "3/6", "Nearest crate", "20.0 m", "Carrying a crate")) {
             assertTrue(card.contains(row), card);
         }
         assertEquals(false, deliveries.getFirst().get("self"));

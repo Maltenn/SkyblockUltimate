@@ -122,7 +122,7 @@ class VanquisherTest {
         assertFalse(outline.filled());
         assertFalse(label.throughWalls());
         assertFalse(label.showDistance());
-        assertEquals("Your Vanquisher 3.2M", label.text());
+        assertEquals("Your Vanquisher · 3.2M", label.text());
         settings.set(Vanquisher.OUTLINE, false);
         assertEquals(List.of(label), shapes());
         var offer = hint("/pc !vq").orElseThrow();

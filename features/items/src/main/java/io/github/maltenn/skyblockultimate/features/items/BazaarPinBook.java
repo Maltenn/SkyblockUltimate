@@ -59,7 +59,7 @@ final class BazaarPinBook implements EditList {
 
     static String percent(double change) {
         long whole = Math.round(change);
-        return whole == 0 ? "±0%" : (whole > 0 ? "+" : "") + whole + "%";
+        return whole == 0 ? "±0%" : (whole > 0 ? "+" : "−") + Math.abs(whole) + "%";
     }
 
     static OptionalDouble change(String id, Prices prices) {

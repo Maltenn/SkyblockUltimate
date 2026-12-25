@@ -94,7 +94,7 @@ public enum BoardLook {
             int tileDark) {
         static Ink of(Theme theme, int tint) {
             boolean game = !Surfaces.blocky(theme);
-            return game ? new Ink(true, 0xFF000000, 0, 0xFFFFFFFF, 0xFFAAAAAA, 0x30FFFFFF, tint, 0x28FFFFFF, 0x40000000)
+            return game ? new Ink(true, 0xFF000000, 0, 0xFFFFFFFF, 0xFFD0D0D0, 0x30FFFFFF, tint, 0x28FFFFFF, 0x40000000)
                     : new Ink(false, 0xFF0D0E24, 0xFF05061A, 0xFFFFFFFF, theme.color(ThemeTokens.TEXT_SECONDARY),
                             0x17FFFFFF, tint, 0xFF484F8C, 0xFF0D0F28);
         }
@@ -266,7 +266,7 @@ public enum BoardLook {
                 y += 10;
             }
             if (board.when() != null) {
-                text(board.when(), x, y, body, 0xFFAAAAAA);
+                text(board.when(), x, y, body, 0xFFD0D0D0);
                 y += 10;
             }
             for (Board.Row row : board.rows()) {
@@ -430,12 +430,14 @@ public enum BoardLook {
                     } else {
                         y += GAP;
                     }
-                } else if (i > 0 && (row.gap() || row instanceof Board.Heading)) {
+                } else if (i > 0 && !value && (row.gap() || row instanceof Board.Heading)) {
+                    // Numbers under numbers keep one step, wherever the server left a line empty.
                     y += GAP;
                 }
                 values = value;
                 one(row, x, right, y, dotted);
-                y += value ? ROW : 11;
+                boolean next = i + 1 < board.rows().size() && board.rows().get(i + 1) instanceof Board.Value;
+                y += value || next ? ROW : 11;
             }
             return y;
         }
@@ -451,7 +453,7 @@ public enum BoardLook {
                     text(v.label(), lx, y, body, ink.quiet());
                     float vx = right - wide(v.value(), strong);
                     if (dotted) {
-                        dots(lx + wide(v.label(), body) + 3, y + 7, vx - 3);
+                        dots(lx + wide(v.label(), body) + 2, y + 7, vx - 2);
                     }
                     value(v, vx, y);
                 }

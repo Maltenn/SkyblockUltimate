@@ -26,13 +26,13 @@ class AccessoryCardsTest {
         assertTrue(marks(advice, 1, 0).isEmpty());
         var card = panel(advice, book, Optional.empty(), 1, true).toString();
         assertTrue(card.contains("10/AP"));
-        assertFalse(card.contains("20/AP") || card.contains("Open pages") || card.contains("Duplicates") || card.contains("Free slots"));
+        assertFalse(card.contains("20/AP") || card.contains("Open pages") || card.contains("Duplicates") || card.contains("text=Bag"));
         assertTrue(hover(advice.details.get(new AccessoryAdvice.Position(1, 14)), Optional.empty()).toString().contains("Get it"));
         book.put(new Page(List.of(owned(10, TAL, Rarity.COMMON), owned(12, RING, Rarity.UNCOMMON)),
                 List.of(dye(14, "B")), Optional.of(new Slots(2, 2)), 1, 3, ""), 20);
         advice = new AccessoryAdvice(book, prices, ITEMS, false, 125);
         card = panel(advice, book, Optional.empty(), 3, true).toString();
-        assertTrue(card.contains("Open pages 2–3") && card.contains("Free slots") && card.contains("Duplicates"));
+        assertTrue(card.contains("Open pages 2–3") && card.contains("text=Bag") && card.contains("Duplicates"));
         assertEquals("×", marks(advice, 1, 2).get(10).text().orElseThrow());
     }
 

@@ -78,7 +78,7 @@ public final class RecipeStacks {
             var skin = RecipeAccess.bridge().skins().skin("PET:" + type);
             stack = MinecraftPainter.build(new ItemAppearance("minecraft:player_head", skin, OptionalInt.empty(), false));
         } else {
-            stack = catalog.appearance(key).map(MinecraftPainter::build).orElse(ItemStack.EMPTY);
+            stack = catalog.picture(key).map(MinecraftPainter::build).orElse(ItemStack.EMPTY);
             if (stack.isEmpty()) stack = new ItemStack(Items.PAPER);
         }
         stack.set(DataComponents.CUSTOM_NAME, Component.literal(RecipeBook.name(RecipeAccess.prices(), key)));

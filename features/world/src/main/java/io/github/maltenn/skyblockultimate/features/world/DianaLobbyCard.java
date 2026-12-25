@@ -18,11 +18,11 @@ record DianaLobbyCard(int players, int party, int count, long window, long thres
     }
 
     private Element render() {
-        Tone tone = count >= threshold ? Tone.WARNING : Tone.ACCENT;
+        Tone tone = count >= threshold ? Tone.WARNING : Tone.NEUTRAL;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Players", Integer.toString(players), Tone.ACCENT));
-        rows.add(known ? Ui.row("Party", Integer.toString(party), Tone.ACCENT) : Ui.hint("Party not known"));
-        rows.add(Ui.row("Just joined", count + " in " + window + "s", tone));
-        return Ui.card(Ui.header("Diana lobby", Ui.chip(Integer.toString(count), tone)), rows);
+        rows.add(Ui.row("Players", Integer.toString(players)));
+        rows.add(known ? Ui.row("Party", Integer.toString(party)) : Ui.hint("Party unknown"));
+        rows.add(Ui.row("Joined", count + " in " + window + "s", tone));
+        return Ui.card(Ui.header("Diana lobby"), rows);
     }
 }

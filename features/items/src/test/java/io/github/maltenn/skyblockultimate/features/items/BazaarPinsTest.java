@@ -72,7 +72,7 @@ class BazaarPinsTest {
         parts().stream().flatMap(part -> part.local().stream()).findFirst().orElseThrow().run();
         assertEquals("BOOSTER_COOKIE", game.kernel().settings().get(BazaarPins.LIST));
         String product = panel();
-        assertTrue(product.contains("Booster Cookie") && product.contains("9.4M -6%") && product.contains("Unpin this product"), product);
+        assertTrue(product.contains("Booster Cookie") && product.contains("9.4M −6%") && product.contains("Unpin"), product);
         assertTrue(parts().stream().noneMatch(part -> part.click().isPresent()), "the open product needs no click");
 
         game.kernel().settings().set(PriceAlerts.LIST, "BOOSTER_COOKIE<9000000");
@@ -80,7 +80,7 @@ class BazaarPinsTest {
         assertTrue(panel().contains("Booster Cookie"), panel());
         var row = parts().stream().filter(part -> part.click().isPresent()).findFirst().orElseThrow();
         assertEquals("bz Booster Cookie", row.click().orElseThrow().command());
-        assertEquals(List.of("Buy now: 9.4M", "Sell now: 9.3M", "Since yesterday: -6%", "Alert below 9M", "Click to open"),
+        assertEquals(List.of("Buy now: 9.4M", "Sell now: 9.3M", "Since yesterday: −6%", "Alert below 9M", "Click to open"),
                 row.tip().orElseThrow().lore());
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
@@ -94,7 +94,7 @@ class BazaarPinsTest {
         open("Bazaar ➜ Farming", "Wheat");
         panel();
         var lore = parts().stream().filter(part -> part.click().isPresent()).findFirst().orElseThrow().tip().orElseThrow().lore();
-        assertTrue(lore.contains("In the last 40m: -10%"), lore.toString());
+        assertTrue(lore.contains("In the last 40m: −10%"), lore.toString());
     }
 
     @Test

@@ -88,7 +88,8 @@ class ChestProfitLedgerTest {
                 "Enchanted Book (Infinite Quiver V)", "New Drop")) assertFalse(single(name).complete(), name);
         var unknown = rank(List.of(chest("Wood", -1, "Apple")), quotes, Options.DEFAULT);
         assertNull(unknown.best());
-        assertEquals("?", ChestProfitCard.profit(unknown.rows().getFirst()));
+        assertEquals("Unknown", ChestProfitCard.profit(unknown.rows().getFirst()));
+        assertTrue(ChestProfitCard.slot(unknown.rows().getFirst()).isEmpty());
     }
 
     @Test

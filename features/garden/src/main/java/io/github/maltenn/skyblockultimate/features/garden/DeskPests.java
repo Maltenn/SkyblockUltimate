@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -172,7 +173,7 @@ public final class DeskPests implements Feature {
                 if (tint) fill = OptionalInt.of(plot.pests() == 1 ? ONE : plot.pests() == 2 ? TWO : MANY);
             } else if (check && read.tabOnly().contains(plot)) {
                 rgb = TooltipLine.GOLD;
-                if (count) text = Optional.of("?");
+                if (count) text = Optional.of("!");
                 if (tint) fill = OptionalInt.of(AMBER);
             } else if (plot.pasting() && tint) {
                 fill = OptionalInt.of(PASTING);
@@ -195,18 +196,16 @@ public final class DeskPests implements Feature {
         var rows = new ArrayList<Element>();
         var next = values.get(PestFinder.NEXT_PLOT);
         for (var plot : read.infested()) {
-            Tone tone = plot.pests() >= 3 ? Tone.DANGER : plot.pests() == 2 ? Tone.WARNING : Tone.NEUTRAL;
-            Element row = Ui.row(DeskPestRead.label(plot), String.valueOf(plot.pests()), tone);
-            if (next.filter(n -> n.equals(plot.number()) || n.equals(plot.name())).isPresent()) {
-                row = Element.row(Ui.ROW_GAP, row, Ui.chip("Next", Tone.ACCENT));
-            }
-            rows.add(row);
+            Tone tone = plot.pests() >= 3 ? Tone.WARNING : Tone.NEUTRAL;
+            boolean first = next.filter(n -> n.equals(plot.number()) || n.equals(plot.name())).isPresent();
+            rows.add(Ui.row("Plot " + DeskPestRead.label(plot), Span.of(String.valueOf(plot.pests()), tone.text()),
+                    Span.of(first ? " · Next" : "", Tone.NEUTRAL.text())));
         }
         if (check) {
-            for (var plot : read.tabOnly()) rows.add(Ui.row(DeskPestRead.label(plot), "only in the tab list", Tone.WARNING));
+            for (var plot : read.tabOnly()) rows.add(Ui.row("Plot " + DeskPestRead.label(plot), "Not on this page", Tone.WARNING));
             if (read.mismatch()) rows.add(Ui.hint("The tab list differs, open this again"));
         }
         values.get(Pests.COOLDOWN).ifPresent(value -> rows.add(Ui.row("Pest cooldown", value, Tone.NEUTRAL)));
-        return Ui.card(Ui.header("Pests", Ui.value(String.valueOf(read.total()), Tone.DANGER)), rows);
+        return Ui.card(Ui.header("Pests", Ui.value(String.valueOf(read.total()), Tone.WARNING)), rows);
     }
 }

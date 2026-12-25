@@ -77,7 +77,7 @@ class SafariRunsTest {
         assertEquals(724L, values.get(SECONDS).orElseThrow());
         assertEquals(23_000L, values.get(COINS).orElseThrow());
         String card = SafariVisitCard.render(values).toString();
-        assertTrue(card.contains("2 kinds") && card.contains("Caught by you") && card.contains("1 of 9") && card.contains("12m 4s"), card);
+        assertTrue(card.contains("2 kinds") && card.contains("Caught by you") && card.contains("1/9") && card.contains("12m 4s"), card);
         assertTrue(ended.isEmpty());
 
         now += 5_000;

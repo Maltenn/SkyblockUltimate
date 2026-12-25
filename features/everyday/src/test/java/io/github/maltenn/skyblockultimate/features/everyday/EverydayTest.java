@@ -170,7 +170,7 @@ class EverydayTest {
         assertEquals(List.of(), harness.alerts(), "no reminder yet");
 
         seconds(31); // past the one-minute mark
-        assertEquals(List.of("title Dark Auction in 1m 00s", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Dark Auction in 1m 0s", "sound PING"), harness.alerts());
 
         seconds(60);
         assertEquals(Optional.of(true), values.get(EventTimers.activeKey(SkyblockEvent.DARK_AUCTION)));
@@ -193,7 +193,7 @@ class EverydayTest {
         assertTrue(card().contains("Dark Auction in 4m 2"), card());
         harness.accept(sidebar(399_999));
         seconds(210);
-        assertEquals(List.of("title Dark Auction · bring 400k in 1m 00s", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Dark Auction · bring 400k in 1m 0s", "sound PING"), harness.alerts());
         assertEquals(List.of(), harness.errors());
     }
 
@@ -255,7 +255,7 @@ class EverydayTest {
         assertEquals(Optional.of(89L), values.get(seconds));
         assertTrue(card().contains("Fishing Festival in 1m 2"), card());
         seconds(30);
-        assertTrue(harness.alerts().contains("title Fishing Festival in 1m 00s"), harness.alerts().toString());
+        assertTrue(harness.alerts().contains("title Fishing Festival in 1m 0s"), harness.alerts().toString());
         seconds(60);
         assertEquals(Optional.of(true), values.get(active));
         assertTrue(card().contains("Fishing Festival Now"), card());
@@ -421,7 +421,7 @@ class EverydayTest {
         harness.accept(sidebar(1_200_000));
         assertEquals(Optional.of(200_000L), values.get(CoinTracker.SESSION));
         assertTrue(values.get(CoinTracker.PER_HOUR).orElseThrow() > 7_000_000, "200k in 90 s is about 8M/h");
-        assertEquals("[gold_ingot] Coins/h 8M\nSession coins +200k", plain(CoinTracker.content(values)));
+        assertEquals("[sbu:coin] Coins/h 8M\nSession coins +200k", plain(CoinTracker.content(values)));
     }
 
     @Test

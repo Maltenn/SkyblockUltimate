@@ -96,10 +96,10 @@ class NucleusProfitTest {
         assertEquals(2500L, values.get(NucleusProfit.POWDER).orElseThrow());
         assertEquals(582L, values.get(NucleusProfit.AVERAGE_SECONDS).orElseThrow());
         assertEquals(Math.round(1240000 * 3600.0 / 582), values.get(NucleusProfit.RUN_PER_HOUR).orElseThrow());
-        assertEquals(List.of("chat [SBU] Nucleus run +1.2M in 9:42"),
+        assertEquals(List.of("chat [SBU] Nucleus run +1.2M in 9m 42s"),
                 replay.alerts().stream().filter(s -> s.startsWith("chat ")).toList());
-        assertEquals(List.of("Pickonimbus 2000 ×3  1.3M\nJungle Key -12k\nRobot parts ×6 -6k\nGoblin Egg -2k"
-                + "\nGemstone Powder +2.5k\nHotM XP +800\nRun 9:42\nNet +1.2M\nAverage +1.2M over 1 run"), replay.hovers());
+        assertEquals(List.of("Pickonimbus 2000 ×3  1.3M\nJungle Key −12k\nRobot parts ×6 −6k\nGoblin Egg −2k"
+                + "\nGemstone Powder +2.5k\nHotM XP +800\nRun 9m 42s\nNet +1.2M\nAverage +1.2M over 1 run"), replay.hovers());
         assertEquals(List.of(Map.of("item", "Pickonimbus 2000", "value", 1260000L, "count", 3L)), valuable);
         assertTrue(replay.alerts().contains("title Pickonimbus 2000!"));
         assertTrue(replay.alerts().contains("sound RARE"));

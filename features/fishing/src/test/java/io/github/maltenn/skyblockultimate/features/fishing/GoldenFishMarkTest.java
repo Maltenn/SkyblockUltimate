@@ -68,7 +68,7 @@ class GoldenFishMarkTest {
         chat(SPAWN);
         advance(2);
         heads(head(90, "old", 3, 9000), head(id, "fish", 8, 30));
-        assertEquals("Golden Fish 0/3 · 0:58", label());
+        assertEquals("Golden Fish · 0/3 hooks · 58s left", label());
         chat(GONE);
         assertTrue(marks().isEmpty());
         heads(head(90, "old", 3, 9000));
@@ -92,13 +92,13 @@ class GoldenFishMarkTest {
         assertEquals(new Vec3(8, 62.5, 0), shape.position());
         assertFalse(shape.throughWalls());
         chat(HOOK);
-        assertEquals("Golden Fish 1/3 · 1:00", label());
+        assertEquals("Golden Fish · 1/3 hooks · 1m 0s left", label());
         chat(WEAK);
-        assertEquals("Reel in! · 1:00", label());
+        assertEquals("Reel in! · 1m 0s left", label());
         heads(other);
         assertTrue(marks().isEmpty());
         heads(other, head(3, "fish", 9, 60));
-        assertEquals("Reel in! · 1:00", label());
+        assertEquals("Reel in! · 1m 0s left", label());
         game.kernel().settings().set(GoldenFish.MARK, false);
         assertTrue(marks().isEmpty());
         assertFalse(game.session().mobs().wanted());

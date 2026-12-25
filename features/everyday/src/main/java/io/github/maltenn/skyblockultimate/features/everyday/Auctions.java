@@ -73,7 +73,13 @@ public final class Auctions implements Feature {
 
     private record Card(List<Row> rows) {
         Element draw() {
-            return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Bids"), rows.stream().map(Row::draw).toList());
+            if (rows.isEmpty()) return Element.EMPTY;
+            // The colours of the rows in words, so the title line says something.
+            long lost = rows.stream().filter(row -> row.state == State.OUTBID).count();
+            long leading = rows.stream().filter(row -> row.state == State.LEADING).count();
+            Element state = lost > 0 ? Ui.value(lost + " outbid", Tone.DANGER)
+                    : leading > 0 ? Ui.value(leading + " leading", Tone.SUCCESS) : Element.EMPTY;
+            return Ui.card(Ui.header("Bids", state), rows.stream().map(Row::draw).toList());
         }
     }
 
@@ -193,7 +199,7 @@ public final class Auctions implements Feature {
         Long previous = titles.get(item);
         if (!settings.get(OUTBID) || (previous != null && millis - previous < settings.get(COOLDOWN) * 1000)) return;
         titles.put(item, millis);
-        alerts.notice("minecraft:gold_ingot", "Outbid on " + item, 3);
+        alerts.notice(Ui.COIN, "Outbid on " + item, 3);
         // Hypixel's own line names the bidder. Ours only speaks when it knows how the price compares.
         if (bid.top > 0) {
             String key = bid.id.isEmpty() ? prices.idForName(item).orElse("") : bid.id;
@@ -218,7 +224,7 @@ public final class Auctions implements Feature {
         sold.set((long) tracker.session("sold_coins"));
         if (listings.sold(item, amount)) saveListings();
         triggers.fire(Id.of("auction.sold"), Map.of("item", item, "buyer", match.group("buyer"), "coins", amount));
-        if (settings.get(SOLD)) alerts.notice("minecraft:gold_ingot", "Sold " + item + " · " + coins(amount), 3);
+        if (settings.get(SOLD)) alerts.notice(Ui.COIN, "Sold " + item + " · " + coins(amount), 3);
     }
 
     /** Green: coins or an item wait to be claimed. Red: an expired auction to take back. Orange: outbid. */
@@ -316,7 +322,7 @@ public final class Auctions implements Feature {
         for (Row row : warnings) {
             triggers.fire(Id.of("auction.ending_soon"), Map.of("item", row.item, "seconds", row.seconds, "leading", true));
             if (settings.get(ENDING_SOON)) {
-                alerts.notice("minecraft:gold_ingot", row.item + " · your bid leads, ends " + (row.unsure
+                alerts.notice(Ui.COIN, row.item + " · your bid leads, ends " + (row.unsure
                         ? "within " + SkyblockCalendar.countdown(Duration.ofSeconds(row.seconds)) : "in " + row.seconds + "s"), 3);
             }
         }

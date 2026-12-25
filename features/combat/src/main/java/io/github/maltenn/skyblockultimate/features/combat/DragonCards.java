@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -15,11 +16,12 @@ final class DragonCards {
     }
 
     static Card preview() {
-        return new Card(Ui.card(Ui.header("Old Dragon · 2 eyes", Ui.chip("−2.6M", Tone.WARNING)),
-                List.of(Ui.row("Damage", "1.2M"), Ui.row("Weight", "270+ · Boots at 290"))), true);
+        return new Card(Ui.card(Ui.header("Old Dragon", Ui.chip("2 eyes", Tone.NEUTRAL)),
+                List.of(Ui.row("Damage", "1.2M"), Ui.row("Weight", "270+"),
+                        Ui.row("To Boots", "20 weight"), Ui.row("Eye cost", "2.6M"))), true);
     }
 
-    private static String compact(long n) { return CompactNumber.format(n, 3); }
+    private static String compact(long n) { return ShortNumber.of(n); }
     private static String signed(long n) { return (n < 0 ? "−" : "+") + compact(Math.abs(n)); }
     private static String title(DragonFight f) {
         return f.kind.label() + " Dragon" + (f.late ? " · joined late" : "");
@@ -52,18 +54,19 @@ final class DragonCards {
     static Card build(DragonFight f, DragonLedger book) {
         var rows = new ArrayList<Element>();
         if (f.down == null) {
-            String text = title(f) + (f.eyes == 0 ? "" : " · " + f.eyes + (f.eyes == 1 ? " eye" : " eyes"));
-            var header = f.cost() > 0 ? Ui.header(text, Ui.chip(signed(-f.cost()), Tone.WARNING)) : Ui.header(text);
+            var header = f.eyes == 0 ? Ui.header(title(f))
+                    : Ui.header(title(f), Ui.chip(f.eyes + (f.eyes == 1 ? " eye" : " eyes"), Tone.NEUTRAL));
             if (f.damage > 0) rows.add(Ui.row("Damage", compact(Math.max(1, Math.round(f.damage)))
                     + (f.livePlace == 0 ? "" : " · " + f.standing())));
             long min = f.live();
-            String next = DragonWeight.GATES.stream().filter(g -> g.allows(f.kind) && g.cost() > min).findFirst()
-                    .map(g -> " · " + g.name() + " " + g.cost() + " in " + (g.cost() - min)).orElse("");
-            rows.add(Ui.row("Weight", (f.livePlace == 0 ? min + "+" : "~" + min) + next));
+            rows.add(Ui.row("Weight", f.livePlace == 0 ? min + "+" : "~" + min));
+            DragonWeight.GATES.stream().filter(g -> g.allows(f.kind) && g.cost() > min).findFirst()
+                    .ifPresent(g -> rows.add(Ui.row("To " + g.name(), (g.cost() - min) + " weight")));
+            if (f.cost() > 0) rows.add(Ui.row("Eye cost", compact(f.cost())));
             if (f.unpriced()) rows.add(Ui.hint("No price for the eyes"));
             return new Card(Ui.card(header, rows), true);
         }
-        var header = Ui.header(title(f) + flags(f), Ui.chip(rank(f), Tone.ACCENT));
+        var header = Ui.header(title(f) + flags(f), Ui.chip(rank(f), Tone.NEUTRAL));
         if (f.profit() != 0) rows.add(Ui.row("Profit", signed(f.profit()), f.profit() > 0 ? Tone.SUCCESS : Tone.DANGER));
         String costs = f.cost() > 0 ? "Eyes " + signed(-f.cost()) : "";
         if (f.loot() > 0) rows.add(Ui.row("Loot", signed(f.loot()) + (costs.isEmpty() ? "" : " · " + costs)));

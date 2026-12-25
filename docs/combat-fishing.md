@@ -228,7 +228,7 @@ and boss bar reading.
 
 Enabled by default in Kuudra's Hollow only. Rated `SAFE`. All alerts and markers are local.
 Nothing clicks, sends commands or talks to the server. The Danger card sits below Kuudra health.
-It shows the highest floor level underfoot, the nearest overhead Dropship and the horizontal gap
+Its header shows the highest floor level underfoot, its rows the nearest overhead Dropship and the horizontal gap
 to Kuudra. A dash means no current reading or threat. Check the availability hints before relying
 on “Safe”, which means no threat detected by the active readers.
 
@@ -347,7 +347,7 @@ and party sharing of build progress.
 ### Kuudra Fresh Tools (`combat.kuudra_fresh`)
 
 The Ballista card adds **Fresh** while a builder has double speed. Your timer comes first
-in the accent colour. The build speed row marks your bonus with **×2**. The measured team
+in green. The measured team
 rate and ETA already reflect progress, so the bonus does not multiply those estimates.
 The next timers to expire come first after yours. Three names fit, then a count like
 **+2**. Seconds round up and the row disappears when the last timer ends.
@@ -2353,9 +2353,8 @@ Filled discs, spheres and filtering just your own flame particles.
 
 Enabled by default across SkyBlock. The card below Fire Freeze appears while stacks
 or a positive Ferocity bonus are active. It shows the bonus name and glyph, count
-and limit. Hold HUD details for peak and time at max when Ferocity takes the second
-line. Green means full and amber marks
-losses. A `~` marks estimates when worn lore is missing (10 stacks, 4 seconds).
+and limit, the next loss and Ferocity. Hold HUD details for peak and time at max. Green means full and amber marks
+losses; **Next loss in** counts down to the first one. A `~` marks estimates when worn lore is missing (10 stacks, 4 seconds).
 
 Each gain restarts the first loss countdown. After two consecutive losses the
 measured gap predicts later losses for that symbol this session. The count always
@@ -2395,7 +2394,7 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
 
 ### Slayer (`features/combat`, feature `combat.slayer`)
 
-- HUD widget **Slayer quest and tracker** (move it with `/sbu hud`), no title: the quest and its
+- HUD widget **Slayer** (move it with `/sbu hud`), no title: the quest and its
   progress are on the sidebar, so the card leaves them out. In a fight it shows the boss's health
   and the time left (a phase warning first); otherwise `Bosses 12  18/h` and the session profit.
   The rest (kill time estimate, average time from quest start to kill, profit per hour, last drop)
@@ -2777,7 +2776,7 @@ whether the new boss carries `Spawned by:`.
 Vampire on every island, including the Rift. Open Maddox for an overview, then open a boss
 to read its XP before your first kill. The boss panel shows exact XP remaining and compares
 boss counts, total quest fees (Motes in the Rift) and estimated time at your current pace.
-The accent marks the lowest cost per XP. Tiers are assumed available until their lore shows
+Green marks the lowest cost per XP. Tiers are assumed available until their lore shows
 a lock. Hover a tier for its boss count. During a quest the Slayer card shows progress,
 bosses remaining and an ETA from average quest time or bosses per hour.
 
@@ -2877,7 +2876,7 @@ records, highest tier first within each line.
 
 Quest progress arms the clock. Timing starts at the earlier of your own boss appearing and
 the sidebar changing to `Slay the boss!`. Joining an active fight gives an estimate marked
-**Start of the fight not seen**. A body seen up to two seconds before that first active sidebar can improve
+`Start of the fight not seen`. A body seen up to two seconds before that first active sidebar can improve
 the estimate. The first countdown also disqualifies a fight if more than five seconds are
 missing from the expected three minutes for Revenant or Tarantula, or four for Sven or
 Voidgloom. The other two lines have no assumed countdown. Estimates never enter the records,
@@ -3410,7 +3409,7 @@ you must move more than one block back inside to re-enter. A damaged creature ca
 leaving warning. Each tracked kill uses the last visible sample, even for a one-hit kill.
 The next LOOT SHARE line confirms the oldest waiting kill. With several simultaneous kills
 this is an estimate. Only an unconfirmed outside kill of someone else's creature counts as
-missed. A confirmed share beyond the estimate adds a farthest-share hint. Adjust the radius
+missed. A confirmed share beyond the estimate adds a **Farthest share** row. Adjust the radius
 yourself after checking repeated results. A party call shows your local range or “no creature
 seen” at most every five seconds. Your own call can also alert. No chat or commands are sent.
 Dungeon, Kuudra and Kuudra's Hollow are excluded.
@@ -3574,7 +3573,8 @@ Island, server and profile changes discard the pile, history and learned cap.
 A private tracker matches catch lines (including Double Hook) to nearby named bodies.
 Nearby includes yours and other tracked creatures. Anything outside name-tag range can
 go unseen, so the lobby count is an estimate. The despawn row estimates the time left
-for your oldest creature. A ≥ hint flags ages measured from the first snapshot after reset.
+for your oldest creature. The hint **Some creatures are older** flags ages measured from the first
+snapshot after reset.
 
 #### Settings
 
@@ -3754,17 +3754,17 @@ and trophies. Before any priced loot the counts lead as usual.
 
 ### Sea creature species (#276)
 
-On any island, **Species** appears below Fishing while fishing is active and at least one
+On any island, **Sea Creatures** appears below Fishing while fishing is active and at least one
 sea creature has been logged this session. The header shows distinct species seen on this
-profile out of the catalogue size. Top ranks the last catch's category by session count.
-Areas ranks all categories caught this session. Last shows the catch and its profile count.
+profile out of the catalogue size. Most caught ranks the last catch's category by session count.
+Caught by area ranks all categories caught this session. Last shows the catch and its profile count.
 Double counts doubled catches. Trophy fish stay separate.
 
 - Drought shows the longest gap in the current category among rare species you've already
   caught on this profile. Every sea creature counts toward the gap, even in another area.
   The warning tone starts at 501. Before the first session catch only a lava bobber on the
   Crimson Isle selects a category (`crimson`).
-- Under `fishing.species`, `rows` sets the number of leaders (1–8, default 3).
+- Under `fishing.species`, `rows` sets the number of leaders (1–8, default 2, so the row stays short).
   Hold the details key for one row each with its share of the catches in that area, such as **42 · 55%**.
   `count_double` defaults on. Inline Double Hook or a standalone announcement up to one
   second before the next catch counts two, even if both signals appear. Another recognized
@@ -3888,10 +3888,10 @@ that first count. Later snapshots leave it alone. Fish discoveries are ignored.
 
 Hovering a frog adds what Ribery gives for it, `Ribery: 16 Lotus (~16k)`: Lotus for its tier and the coins
 that Lotus sells for on the Bazaar (the NPC price where nobody trades). Shift counts the whole stack, and the
-Frogs card adds the Lotus for all frogs you carry. The amounts are the wiki's table, the same as Feesh
+Trophy Frogs card adds the Lotus for all frogs you carry. The amounts are the wiki's table, the same as Feesh
 `TrophyFrogs.kt`, and are not checked live. There is no slot mark: it would sit on every frog alike.
 
-While fishing is active, the Frogs card appears on Galatea or Torrhus Canyon, or anywhere for
+While fishing is active, the Trophy Frogs card appears on Galatea or Torrhus Canyon, or anywhere for
 ten minutes after a frog chat catch or discovery. It shows species and tier totals, the last new
 tier and unseen frogs in catalogue order. Once all 12 are known, frogs with the most empty tiers
 come first. Highlighted B S G D letters mark collected tiers.
@@ -4255,10 +4255,9 @@ short names without icons, then the original tag. The name and health are never 
 glyphs stay visible. Corrupted tags stay unchanged to preserve obfuscation. Dungeons are quiet
 by default because only one new text can show on a tag.
 
-The hidden **Types** card sits below Target. It follows the nearest match for the health
+The hidden **Types** card, headed by the mob's name, sits below Target. It follows the nearest match for the health
 tracker's target name and level, falling back to the nearest typed mob within range. Each
-row gives an enchant or tool when known. Best enchant shows the shared advice once, or
-`Mixed` for conflicting advice. With no advice the row is omitted.
+row gives an enchant or tool when known.
 
 Rules can read `combat.target_types` (`Undead, Skeletal`), `combat.target_type_ids`
 (`undead,skeletal`) and `combat.target_enchant` (`Smite` here). `combat.mob_types_unknown`
@@ -4527,7 +4526,7 @@ days. Each meal returns after 40 real minutes. Its final egg lasts until the Hun
 The card appears anywhere on SkyBlock once a meal is known ready. A spawn announcement confirms
 one meal. A find or repeat click confirms collection, and an empty Egglocator reply clears all six.
 After that first collection evidence, later scheduled spawns count as ready. The profile remembers
-finds and warnings across warps and restarts. Details show unknown meals as `?`, the next spawns,
+finds and warnings across warps and restarts. Details show unknown meals as **not seen**, the next spawns,
 Hunt end, Hitman coverage and found places per island (`hub · 3/18 found`). A server rejection suspends the clock for this session.
 
 A ready egg about to be replaced gets one small line per cycle after the first ten seconds.
@@ -4631,8 +4630,8 @@ first and shortens the remaining order in one pass. To the first soul it follows
 (`route_length` above 1), it is straight. When you stood at a place (5 blocks) and walked on (15 blocks) without a find, the line leaves it for last, so
 a wrong position never holds you up. Its mark stays. Without a known way, a find or 24 blocks from the start give a new order. The card
 hides on a completed island and shares its place with Enigma Souls.
-Hold HUD details for overall progress, the four other islands with the most souls left and how many earlier finds still lack
-a location. Where the Guide counts more souls on an island than the list holds, the card says so ("2 here not on our list"),
+The card shows this island, the next soul and the overall count. Hold HUD details for the four other islands with the most souls left and
+how many earlier finds still lack a location. Where the Guide counts more souls on an island than the list holds, the card says so ("2 here not on our list"),
 and a new soul more than 10 blocks from every listed place raises that island's count at once. Where the list already has as many
 as the Guide, such a soul came from fishing or a visitor, so only the tab list's overall count moves. A completed Guide entry clears the whole island. A partial count leaves uncertain
 locations visible. A repeat click can confirm a location silently.
@@ -4852,7 +4851,7 @@ to sync a new profile or refresh a reading more than a day old. Hold the HUD det
 key for more rows. If a page number appears, open chat and click the HUD card to
 cycle through the remaining rows locally.
 
-**The way to an objective** (`places`, on by default). While a page of the Guide is open, **Open here** beside it lists up to five open
+**The way to an objective** (`places`, on by default). While a page of the Guide is open, **Still to do** beside it lists up to five open
 objectives that name a place, nearest first. A click starts the line of [`/sbu area`](#areas), so that feature has to be on. A place counts
 only when the lore says what to do there ("Talk to", "Visit", "Find", "Defeat" and the like) directly before the name of exactly one
 bundled Rift place. Everything else shows nothing: we do not guess. An NPC with several known points is left out. The lore of the
@@ -5458,7 +5457,7 @@ No heart chat reader.
 
 `world.rift_effigies` is SAFE and on by default in the Rift. In Stillgore Château, the card
 shows how many of the six effigies were last seen standing. Each row shows **Break**,
-a countdown, **Back?** when the timer expires, or **Not seen**. The count is `?` until one was seen. The card also appears
+a countdown, **May be back** when the timer expires, or **Not seen**. The title says **None seen yet** until one was seen. The card also appears
 when the Effigies sidebar line is present or a timer is running elsewhere in the Rift.
 Leaving sight keeps the countdown running. Changing island or server clears observations
 and timers but keeps positions. Everything is local. The feature never clicks or sends anything.
@@ -7661,7 +7660,7 @@ A missing or failed hook leaves vanilla in place.
 
 ## Waypoint look (`world.waypoint_style`)
 
-On by default wherever waypoints draw. The defaults preserve the previous drawing. This feature
+On by default wherever waypoints draw. The defaults keep what each feature draws. This feature
 only restyles or hides markers already drawn by a feature. It adds no shapes, reveals no new
 locations and sends nothing. Turning off a feature's beam still removes it.
 
@@ -7681,8 +7680,8 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 | `enabled` | on | Off restores the original drawing without losing edits. |
 | `opacity` | 100 | 0–100% of the original alpha of boxes, beams and lines. |
 | `label_opacity` | 100 | 0–100% for names, on its own. |
-| `label_shadow` | off | off or on. A dark edge under the letters, for bright ground. |
-| `line_width` | 2.5 | 0.5–8 for box edges, routes and guide lines. |
+| `label_shadow` | on | off or on. A dark outline around the letters, so names read over sky, snow and their own beam. |
+| `line_width` | 2.5 | 0.5–8 for box edges. Routes and guide lines are 1.4 times as wide, with a dark rim. |
 | `fade_near` | 0 | 0–32. Fill and beam fade smoothly to a quarter at the centre. Zero disables it. |
 | `fade_far` | 0 | 0–1024. Start a smooth fade to zero here. Requires a positive start below the limit. |
 | `max_distance` | 0 | 0–1024. Hide farther markers. Zero means unlimited. |
@@ -7692,14 +7691,14 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 | `box` | keep | keep, outline, filled or off. |
 | `labels` | keep | keep or off. |
 | `distance_text` | keep | keep, on or off for the distance suffix. |
-| `label_size` | 1 | 0.5–2 times the usual scale. |
+| `label_size` | 1 | 0.5–2 times the usual scale. Letters always cover whole screen pixels, so they grow in steps. |
 | `label_far` | 64 | 8–256. Growth stops here, so labels appear smaller beyond it. |
 | `label_hide_near` | 0 | 0–16. Hide closer labels. |
 | `through_walls` | keep | keep, always or never for boxes, labels and lines. Marks on mobs (Dojo, Carnival) stay behind walls either way. |
 
 Each category has a text setting, empty by default. Enter up to 200 characters such as
 `opacity=60 beam=off max_distance=128`. Separate pairs with spaces or semicolons. Omitted keys
-inherit the global setting. Numbers clamp to range (`label_shadow=on line_width=4` works too). Invalid tokens and incomplete tokens at the
+inherit the global setting. Numbers clamp to range (`label_shadow=off line_width=4` works too). Invalid tokens and incomplete tokens at the
 limit are ignored. Lines span distances, so only opacity, width and through-walls apply to them.
 
 `/sbu waypoint style` lists changes and ignored tokens. Add a category to see the effective look.
@@ -8453,7 +8452,7 @@ The Treasure card appears while fishing in water or lava on any island. It shows
 Great and Outstanding counts, the share of reels that yielded treasure (after 20 reels),
 value and session coins per active hour, current and best streak, three dry counts and
 Treasure Dye count with reels since the last dye. The dry counts run left to right
-from any treasure to Great or better to Outstanding. All four dry counts and the best
+(**Reels since last**) from any treasure to Great or better to Outstanding. All four dry counts and the best
 record persist per profile. Switch the card between session and profile totals.
 `/sbu tracker reset fishing_treasure` clears the session, including the current streak.
 
@@ -9160,7 +9159,7 @@ stays and cannot bend the ring.
 
 Hold a rod on Lotus Atoll or the Crimson Isle. A purple ring follows the measured
 water or lava surface. The label shows distance. Both respect walls. The ring turns
-green and the Wormhole card says **In** when your own bobber is within the ring
+green and the Wormhole card says **Inside** when your own bobber is within the ring
 or up to 0.25 blocks beyond it, within 3 blocks vertically. A miss of up to 3 blocks
 shows the distance outside. The card shares the Hotspot position within 24 blocks.
 Hold details for other wormholes and the number of places learned on this island.

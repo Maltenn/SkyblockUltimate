@@ -46,19 +46,20 @@ record DianaRateCard(DianaRateInputs inputs, DianaRateMath odds, Map<RareKind, S
     }
 
     Element render(boolean expanded) {
-        var header = Ui.header("Diana odds", Ui.chip("Tracking " + number(inputs.tracking()), Tone.ACCENT));
+        var header = Ui.header("Rare mob odds", Ui.chip("Tracking " + number(inputs.tracking()), Tone.ACCENT));
         var body = new ArrayList<Element>();
         odds.rares().forEach((kind, chance) -> {
             var streak = expanded ? streaks.get(kind) : null;
             body.add(Ui.row(kind == RareKind.INQUISITOR ? "Inquisitor" : kind.word,
-                    DianaRateMath.odds(chance) + (streak == null ? "" : streak.text()),
-                    streak != null && streak.probability() < 0.1 ? Tone.WARNING : Tone.ACCENT));
+                    (expanded ? DianaRateMath.odds(chance) : "1 in " + Math.round(1 / chance))
+                            + (streak == null ? "" : streak.text()),
+                    streak != null && streak.probability() < 0.1 ? Tone.WARNING : Tone.NEUTRAL));
         });
         if (expanded) {
             odds.kills().forEach((reward, chance) -> body.add(Ui.row(
                     reward == DianaMagicReward.LOOTING ? "Looting VII" : reward.title,
                     DianaRateMath.odds(chance) + " per kill · loot share "
-                            + DianaRateMath.percent(DianaRateMath.share(chance)), Tone.ACCENT)));
+                            + DianaRateMath.percent(DianaRateMath.share(chance)))));
             body.add(Ui.hint(hint()));
         }
         // Keep the unlocked creatures together when the HUD folds the card.

@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Dropdown;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
@@ -79,9 +80,12 @@ public final class SettingsPage {
     static final float AREA_STEP = 24;
     /** A feature with its description line (level 2); one without is a plain row. */
     static final float FEATURE_STEP = 30;
-    /** An area name over search results. */
+    /** What a second description line adds to a row. */
+    static final float LINE_STEP = 9;
+    /** An area name over search results; the first one has only the title above it. */
     static final float SECTION_STEP = 24;
-    static final float RESULTS_STEP = 20;
+    static final float FIRST_SECTION_STEP = 20;
+    static final float RESULTS_STEP = 18;
     /** Lists of names can start near 300 characters and must leave room for more. */
     private static final int MAX_TEXT = 4096;
     static final float SHEET_W = 448;
@@ -90,6 +94,8 @@ public final class SettingsPage {
     static final float WIDE_H = 276;
     static final float PAD = 8;
     static final float BAR_H = 20;
+    /** The search field is never squeezed below this for the bar's buttons. */
+    static final float LEAST_SEARCH = 110;
     static final float PREVIEW_W = 150;
     static final float MIN_CONTENT = 280;
     static final float NARROW = 420;
@@ -108,8 +114,10 @@ public final class SettingsPage {
     static final float GUIDE_RESULT = 8;
     /** More settings than this and short switches stand in two columns. */
     static final int MANY_OPTIONS = 5;
+    /** A control is never narrower than this, however long its setting's name. */
+    private static final float MIN_CONTROL = 72;
     /** The longest name and line that fit half a row. */
-    private static final int HALF_LABEL = 20;
+    private static final int HALF_LABEL = 17;
     private static final int HALF_LINE = 28;
     private static final float HALF_GAP = 10;
 
@@ -123,7 +131,7 @@ public final class SettingsPage {
     private final List<SettingsCatalog.Area> areas;
     private final Sheet sheet;
     private final TextField search;
-    private final IconButton close;
+    private final CloseButton close = new CloseButton();
     private final ScrollList list;
     private final QuietButton undoButton;
     private final Deque<Undo> undo = new ArrayDeque<>();
@@ -136,7 +144,7 @@ public final class SettingsPage {
     private String query = "";
     private WidgetCatalog previews;
     private Runnable onClose = () -> { };
-    /** Opens the first-launch tour; shown as a quiet button while Appearance is open, when set. */
+    /** Opens the first-launch tour; a quiet button in the bar, when set. */
     private Runnable tour;
     private final QuietButton tourButton = new QuietButton("Tour", () -> {
         if (tour != null) {
@@ -147,6 +155,10 @@ public final class SettingsPage {
     /** The running open or close animation, or null. */
     private Anim anim;
     private final Map<String, Feel> feels = new HashMap<>();
+    /** Which rows need a second line for their description, at {@link #linesWidth} in {@link #linesTheme}. */
+    private final Map<String, Boolean> secondLines = new HashMap<>();
+    private float linesWidth = -1;
+    private Theme linesTheme;
     /** When the screen first drew, for its parts arriving one after the other. */
     private double openedAt = Double.NaN;
     /** When the list last changed between the areas and search results: its rows arrive again. */
@@ -171,7 +183,7 @@ public final class SettingsPage {
         this.areas = catalog.areas();
         TextEditState state = new TextEditState(64, c -> c >= ' ');
         this.search = new TextField("Search", state, this::search).hint("/").searchGlass();
-        this.close = new IconButton(() -> onClose.run());
+        close.onClose(() -> onClose.run());
         this.list = new ScrollList(0, ROW_STEP, i -> shownHeight(i), i -> component(items.get(i))).gutter(GUTTER)
                 .fadeBottom(ThemeTokens.SURFACE);
         this.undoButton = new QuietButton("Undo", this::undo);
@@ -260,7 +272,7 @@ public final class SettingsPage {
         onClose = Objects.requireNonNull(value);
     }
 
-    /** Opens the sound picker from the Everyday area, where the Sounds feature is, or from a search for sounds. */
+    /** Opens the sound picker. */
     private Runnable sounds;
     private final QuietButton soundsButton = new QuietButton("Sounds", () -> {
         if (sounds != null) {
@@ -273,7 +285,7 @@ public final class SettingsPage {
         sheet.relayout();
     }
 
-    /** Opens the command key editor from the Everyday area or from a search for keys. */
+    /** Opens the command key editor. */
     private Runnable keys;
     private final QuietButton keysButton = new QuietButton("Keys", () -> {
         if (keys != null) {
@@ -360,13 +372,13 @@ public final class SettingsPage {
         return soundsButton;
     }
 
-    /** What the Appearance area's Tour button opens (the first-launch tour); without it there is no button. */
+    /** What the Tour button opens (the first-launch tour); without it there is no button. */
     public void setTour(Runnable value) {
         tour = value;
         sheet.relayout();
     }
 
-    /** The Tour button (while Appearance is open). */
+    /** The Tour button. */
     public Component tourButton() {
         return tourButton;
     }
@@ -596,13 +608,13 @@ public final class SettingsPage {
     }
 
     /** An area's name over its search results. */
-    private record Section(String label) implements Item {
+    private record Section(String label, boolean first) implements Item {
         public String key() {
             return "s:" + label;
         }
     }
 
-    /** "Results" and how many, over the search results. */
+    /** The title over the search results (round 7); without a match the line under the bar says it all. */
     private record Results(int count) implements Item {
         public String key() {
             return "r";
@@ -651,19 +663,76 @@ public final class SettingsPage {
         return switch (item) {
             case Spacer s -> s.height();
             case AreaHead a -> AREA_STEP;
-            case Section s -> SECTION_STEP;
+            case Section s -> s.first() ? FIRST_SECTION_STEP : SECTION_STEP;
             case Results r -> RESULTS_STEP;
-            case FeatureItem f -> f.row().description().isEmpty() ? ROW_STEP + 2 : FEATURE_STEP;
-            case OptionItem o -> o.row().description().isEmpty() ? ROW_STEP + 2 : FEATURE_STEP;
-            case OptionPair p -> sheet.narrow ? optionHeight(p.left()) + optionHeight(p.right())
-                    : Math.max(optionHeight(p.left()), optionHeight(p.right()));
+            case FeatureItem f -> rowHeight(f.row(), true, f.nested() ? INDENT_FEATURE : 6,
+                    f.chevron() || f.nested() ? 16 : 4, linesWidth);
+            case OptionItem o -> optionHeight(o.row(), o.nested() ? INDENT_OPTION : GUIDE_RESULT + BRANCH + 6, linesWidth);
+            case OptionPair p -> sheet.narrow
+                    ? optionHeight(p.left(), INDENT_OPTION, linesWidth) + optionHeight(p.right(), INDENT_OPTION, linesWidth)
+                    : Math.max(optionHeight(p.left(), HALF_GAP, halfWidth(linesWidth) + HALF_GAP + 12),
+                            optionHeight(p.right(), HALF_GAP, halfWidth(linesWidth) + HALF_GAP + 12));
             case MoreItem m -> ROW_STEP + 2;
             case Empty e -> 44;
         };
     }
 
-    private static float optionHeight(SettingsCatalog.Row row) {
-        return row.description().isEmpty() ? ROW_STEP + 2 : FEATURE_STEP;
+    private float optionHeight(SettingsCatalog.Row row, float labelAt, float width) {
+        return rowHeight(row, false, labelAt, 16, width);
+    }
+
+    /** The room each of two settings side by side has, from its name to its switch's end. */
+    private static float halfWidth(float width) {
+        return (width - 12 - INDENT_OPTION - HALF_GAP) / 2;
+    }
+
+    /**
+     * A row's height: its name, and its description on one line or on two when one has no room for it.
+     *
+     * @param labelAt where the name starts in the row, and {@code inset} how far its control ends before the row does
+     */
+    private float rowHeight(SettingsCatalog.Row row, boolean featureRow, float labelAt, float inset, float width) {
+        if (row.description().isEmpty()) {
+            return ROW_STEP + 2;
+        }
+        UiContext ctx = sheet.context;
+        if (ctx == null || width <= 0) {
+            return FEATURE_STEP;
+        }
+        String key = row.setting().id().value() + " " + labelAt + " " + width;
+        boolean second = secondLines.computeIfAbsent(key, k -> {
+            float control = featureRow ? new Toggle("", false, v -> { }, true).measure(ctx, Constraints.UNBOUNDED).width()
+                    : fitted(ctx, row, makeControl(row.setting(), row.label()), labelAt, inset, width).size().width();
+            return ctx.measurer().width(row.description(), TextStyle.CAPTION) > lineRoom(width - inset - control, labelAt);
+        });
+        return second ? FEATURE_STEP + LINE_STEP : FEATURE_STEP;
+    }
+
+    /** How wide a description may be beside a control that starts at {@code controlAt}. */
+    private static float lineRoom(float controlAt, float labelAt) {
+        return controlAt - 20 - labelAt;
+    }
+
+    private record Fitted(Component control, Size size) {
+    }
+
+    /**
+     * A setting's control at the size its row has for it: the name keeps its room first. A choice whose
+     * names would run into each other in that room becomes a list that opens.
+     */
+    private Fitted fitted(UiContext ctx, SettingsCatalog.Row row, Component control, float labelAt, float inset,
+            float width) {
+        float name = ctx.measurer().width(row.label(), TextStyle.BODY);
+        // 28: the reset mark and the air on both of its sides.
+        float free = width - inset - labelAt - name - 28;
+        float room = Math.max(Math.min(MIN_CONTROL, width * 0.55f), Math.min(width * 0.55f, free));
+        Component fits = control instanceof Segmented strip && strip.least(ctx) > room ? dropdown(row.setting(), row.label())
+                : control;
+        // Without a line under a short name, a long choice may use the space beside it.
+        if (fits instanceof Dropdown && row.description().isEmpty()) {
+            room = Math.max(room, free);
+        }
+        return new Fitted(fits, fits.measure(ctx, Constraints.loose(room, ROW_HEIGHT)));
     }
 
     /**
@@ -714,12 +783,14 @@ public final class SettingsPage {
                     : catalog.rows(query);
             int count = (int) found.stream().filter(r -> r.kind() != SettingsCatalog.Kind.SECTION).count();
             shown.addAll(found);
-            out.add(new Results(count));
+            if (!found.isEmpty()) {
+                out.add(new Results(count));
+            }
             for (int i = 0; i < found.size(); i++) {
                 SettingsCatalog.Row row = found.get(i);
                 boolean last = i + 1 == found.size() || found.get(i + 1).kind() != SettingsCatalog.Kind.OPTION;
                 switch (row.kind()) {
-                    case SECTION -> out.add(new Section(row.label()));
+                    case SECTION -> out.add(new Section(row.label(), i == 0));
                     case FEATURE -> out.add(new FeatureItem(row, !optionsOf(row).isEmpty(), true, false));
                     case OPTION -> out.add(new OptionItem(row, false, last));
                 }
@@ -1055,10 +1126,10 @@ public final class SettingsPage {
         return switch (item) {
             case Spacer s -> new Blank(s);
             case AreaHead a -> new AreaRow(a.area());
-            case Section s -> new SectionRow(s.label());
+            case Section s -> new SectionRow(s);
             case Results r -> new ResultsRow(r.count());
-            case FeatureItem f -> new SettingRow(f.row(), true, f.openable(), f.chevron(), f.nested(), false);
-            case OptionItem o -> new SettingRow(o.row(), false, false, false, o.nested(), o.last());
+            case FeatureItem f -> new SettingRow(f.row(), true, f.openable(), f.chevron(), f.nested(), false, () -> fullHeight(f));
+            case OptionItem o -> new SettingRow(o.row(), false, false, false, o.nested(), o.last(), () -> fullHeight(o));
             case OptionPair p -> new PairRow(p);
             case MoreItem m -> new MoreRow(m);
             case Empty e -> new EmptyRow();
@@ -1222,7 +1293,7 @@ public final class SettingsPage {
                     yield new Slider(label, s.min(), s.max(), 1, settings.get(s), v -> change(s, Math.round(v)))
                             .showValue();
                 }
-                yield new NumberField(label, s);
+                yield new NumberField(label, s).number();
             }
             case NUMBER -> {
                 Setting<Double> s = (Setting<Double>) setting;
@@ -1235,7 +1306,7 @@ public final class SettingsPage {
                     yield new Segmented(label, s.choices(), v -> catalog.choiceName(s, v), settings.get(s),
                             v -> change(s, v));
                 }
-                yield new Dropdown(label, s.choices(), v -> catalog.choiceName(s, v), settings.get(s), v -> change(s, v));
+                yield dropdown(s, label);
             }
             case TEXT -> {
                 Setting<String> s = (Setting<String>) setting;
@@ -1256,6 +1327,12 @@ public final class SettingsPage {
         String plain = text.strip();
         return plain.startsWith("#") && !setting.defaultValue().startsWith("#") && Swatch.parse(plain).isPresent()
                 ? plain.substring(1) : text;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Dropdown dropdown(Setting<?> setting, String label) {
+        Setting<String> s = (Setting<String>) setting;
+        return new Dropdown(label, s.choices(), v -> catalog.choiceName(s, v), settings.get(s), v -> change(s, v));
     }
 
     private static TextField field(String label, String value, int max, java.util.function.IntPredicate allowed,
@@ -1286,7 +1363,7 @@ public final class SettingsPage {
         private final Setting<Long> setting;
 
         NumberField(String name, Setting<Long> setting) {
-            super("", new TextEditState(20, c -> c == '-' || c >= '0' && c <= '9'), text -> number(setting, text)
+            super("", new TextEditState(20, c -> c == '-' || c >= '0' && c <= '9'), text -> parsed(setting, text)
                     .ifPresent(v -> change(setting, v)));
             this.name = name;
             this.setting = setting;
@@ -1294,7 +1371,7 @@ public final class SettingsPage {
         }
 
         boolean fits() {
-            return number(setting, state().text()).isPresent();
+            return parsed(setting, state().text()).isPresent();
         }
 
         @Override
@@ -1312,7 +1389,7 @@ public final class SettingsPage {
         }
     }
 
-    private static java.util.Optional<Long> number(Setting<Long> setting, String text) {
+    private static java.util.Optional<Long> parsed(Setting<Long> setting, String text) {
         try {
             return setting.validate(Long.parseLong(text));
         } catch (NumberFormatException e) {
@@ -1343,6 +1420,23 @@ public final class SettingsPage {
             end--;
         }
         return text.substring(0, end).stripTrailing() + dots;
+    }
+
+    /** Text on one line, or on two broken at a space; what still does not fit is cut. */
+    static List<String> wrap(UiContext ctx, String text, TextStyle style, float width) {
+        var m = ctx.measurer();
+        if (m.width(text, style) <= width) {
+            return List.of(text);
+        }
+        int at = -1;
+        for (int i = text.indexOf(' '); i > 0; i = text.indexOf(' ', i + 1)) {
+            if (m.width(text.substring(0, i), style) > width) {
+                break;
+            }
+            at = i;
+        }
+        return at < 0 ? List.of(fit(ctx, text, style, width))
+                : List.of(text.substring(0, at), fit(ctx, text.substring(at + 1), style, width));
     }
 
     /**
@@ -1379,7 +1473,8 @@ public final class SettingsPage {
             String part = text.substring(start, end);
             float px = x + m.width(text.substring(0, start), style);
             if (hit[start]) {
-                out.fillRect(px - 1, y - 1, m.width(part, style) + 2, style.size() + 2, 0, mark);
+                // A letter's width holds the air after it, so the mark ends where the next letter starts.
+                out.fillRect(px - 1, y - 1, m.width(part, style) + 1, style.size() + 2, 0, mark);
             }
             out.text(part, px, y, style, hit[start] ? lit : color, TextShadow.NONE);
             start = end;
@@ -1503,43 +1598,20 @@ public final class SettingsPage {
             float contentX = x + PAD;
             float contentRight = x + w - PAD;
             close.setBounds(new Rect(x + w - 6 - 20, top, 20, 20), ctx);
-            float tourW = 0;
-            if (showsTour()) {
-                tourW = tourButton.measure(ctx, Constraints.UNBOUNDED).width();
-                tourButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW, top + 1, tourW, 18), ctx);
-                tourW += 4;
-            }
-            if (showsSounds()) {
-                tourW = soundsButton.measure(ctx, Constraints.UNBOUNDED).width();
-                soundsButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW, top + 1, tourW, 18), ctx);
-                tourW += 4;
-            }
-            if (showsKeys()) {
-                float keysW = keysButton.measure(ctx, Constraints.UNBOUNDED).width();
-                keysButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - keysW, top + 1, keysW, 18), ctx);
-                tourW += keysW + 4;
-            }
-            if (showsStudio()) {
-                float studioW = studioButton.measure(ctx, Constraints.UNBOUNDED).width();
-                studioButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - studioW, top + 1, studioW, 18), ctx);
-                tourW += studioW + 4;
-            }
-            if (showsHud()) {
-                float hudW = hudButton.measure(ctx, Constraints.UNBOUNDED).width();
-                hudButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - hudW, top + 1, hudW, 18), ctx);
-                tourW += hudW + 4;
-            }
-            if (showsChanged()) {
-                float changedW = changedButton.measure(ctx, Constraints.UNBOUNDED).width();
-                changedButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - changedW, top + 1, changedW, 18), ctx);
-                tourW += changedW + 4;
+            float buttonsW = 0;
+            for (QuietButton button : List.of(soundsButton, keysButton, studioButton, hudButton, tourButton, changedButton)) {
+                if (visible(button)) {
+                    float bw = button.measure(ctx, Constraints.UNBOUNDED).width();
+                    button.setBounds(new Rect(x + w - 6 - 20 - 4 - buttonsW - bw, top + 1, bw, 18), ctx);
+                    buttonsW += bw + 4;
+                }
             }
             float undoW = undoButton.measure(ctx, Constraints.UNBOUNDED).width();
-            undoButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - undoW, top + 1, undoW, 18), ctx);
+            undoButton.setBounds(new Rect(x + w - 6 - 20 - 4 - buttonsW - undoW, top + 1, undoW, 18), ctx);
             if (canUndo()) {
-                tourW += undoW + 4;
+                buttonsW += undoW + 4;
             }
-            float room = w - 2 * PAD - 24 - tourW;
+            float room = w - 2 * PAD - 24 - buttonsW;
             float searchW = narrow ? room : Math.min(room, Math.min(200, Math.round((w - 2 * PAD) * 0.45f)));
             search.setBounds(new Rect(contentX, top, searchW, BAR_H), ctx);
             barRect = new Rect(x, y, w, top + BAR_H + 6 - y);
@@ -1556,6 +1628,12 @@ public final class SettingsPage {
             // Round 8: the list reaches the sheet's foot. What a strip under it used to say is on the
             // rows themselves, and Undo sits in the bar.
             float listBottom = y + h - 2;
+            if (contentW != linesWidth || ctx.theme() != linesTheme) {
+                linesWidth = contentW;
+                linesTheme = ctx.theme();
+                secondLines.clear();
+                list.refreshHeights();
+            }
             // The list reaches GUTTER past the content edge; the scrollbar lives there, clear of the
             // controls at the rows' right edge.
             list.setBounds(new Rect(contentX, listTop, contentW + GUTTER, Math.max(0, listBottom - listTop)), ctx);
@@ -1570,24 +1648,66 @@ public final class SettingsPage {
             }
         }
 
+        /**
+         * The bar keeps the same four buttons whatever is open or searched. Only a window too small for all of
+         * them beside the search shows each where it belongs: the tour with Appearance, the others with
+         * Everyday or a search for them.
+         */
+        private boolean showsAll() {
+            if (context == null) {
+                return true;
+            }
+            return barRoom() - width(soundsButton, keysButton, studioButton, tourButton) >= LEAST_SEARCH;
+        }
+
+        /** What the search field and the buttons beside it share. */
+        private float barRoom() {
+            float margin = bounds().width() < NARROW ? 8 : 16;
+            return Math.min(SHEET_W, bounds().width() - 2 * margin) - 2 * PAD - 24;
+        }
+
+        private float width(QuietButton... buttons) {
+            float sum = 0;
+            for (QuietButton button : buttons) {
+                sum += button.measure(context, Constraints.UNBOUNDED).width() + 4;
+            }
+            return sum;
+        }
+
+        /**
+         * "HUD editor" and "Changed" join the bar only for the plain list of areas and a search for the HUD. Where
+         * they leave the search no room, the tour makes way, then the studio; every area still has both.
+         */
+        private boolean makesWay(QuietButton button) {
+            boolean hud = showsHud();
+            boolean changed = showsChanged();
+            if (context == null || !hud && !changed) {
+                return false;
+            }
+            float left = barRoom() - LEAST_SEARCH - width(soundsButton, keysButton, studioButton)
+                    - (hud ? width(hudButton) : 0) - (changed ? width(changedButton) : 0) - (canUndo() ? width(undoButton) : 0);
+            return left < (button == tourButton ? width(tourButton) : 0);
+        }
+
+        private boolean belongs(String... words) {
+            String asked = query.toLowerCase(java.util.Locale.ROOT);
+            return query.isEmpty() ? "everyday".equals(area) : java.util.Arrays.stream(words).anyMatch(asked::contains);
+        }
+
         private boolean showsTour() {
-            return tour != null && "appearance".equals(area) && query.isEmpty();
+            return tour != null && (showsAll() && !makesWay(tourButton) || "appearance".equals(area) && query.isEmpty());
         }
 
         private boolean showsSounds() {
-            return sounds != null && !showsTour()
-                    && (query.isEmpty() ? "everyday".equals(area) : query.toLowerCase(java.util.Locale.ROOT).contains("sound"));
+            return sounds != null && (showsAll() || belongs("sound"));
         }
 
         private boolean showsKeys() {
-            return keys != null && !showsTour()
-                    && (query.isEmpty() ? "everyday".equals(area) : query.toLowerCase(java.util.Locale.ROOT).contains("key"));
+            return keys != null && (showsAll() || belongs("key"));
         }
 
         private boolean showsStudio() {
-            String asked = query.toLowerCase(java.util.Locale.ROOT);
-            return studio != null && !showsTour()
-                    && (query.isEmpty() ? "everyday".equals(area) : asked.contains("widget") || asked.contains("rule"));
+            return studio != null && (showsAll() && !makesWay(studioButton) || belongs("widget", "rule"));
         }
 
         private boolean showsHud() {
@@ -1909,69 +2029,6 @@ public final class SettingsPage {
 
     // ---- buttons --------------------------------------------------------------------------------
 
-    /** A 20 x 20 icon button with the drawn close cross (9.12: Esc does the same). */
-    private static final class IconButton extends Component {
-        private final Runnable action;
-
-        IconButton(Runnable action) {
-            this.action = action;
-        }
-
-        @Override
-        public Role role() {
-            return Role.BUTTON;
-        }
-
-        @Override
-        public String label() {
-            return "Close";
-        }
-
-        @Override
-        public boolean focusable() {
-            return true;
-        }
-
-        @Override
-        public Size measure(UiContext ctx, Constraints c) {
-            return new Size(c.clampWidth(20), c.clampHeight(20));
-        }
-
-        @Override
-        public boolean onPointerDown(PointerEvent event) {
-            if (event.button() != PointerEvent.LEFT) {
-                return false;
-            }
-            action.run();
-            return true;
-        }
-
-        @Override
-        public boolean onKey(KeyEvent event) {
-            if (event.key() == Key.ENTER || event.key() == Key.SPACE) {
-                action.run();
-                return true;
-            }
-            return false;
-        }
-
-        @Override
-        public void paint(DrawList out, UiContext ctx) {
-            Rect b = bounds();
-            Theme theme = ctx.theme();
-            float radius = theme.number(ThemeTokens.RADIUS, 3);
-            if (isHovered()) {
-                Surfaces.fill(out, theme, Surfaces.Kind.HOVER, b.x() + 2, b.y() + 2, b.width() - 4, b.height() - 4, radius,
-                        theme.color(ThemeTokens.SURFACE_HOVER));
-            }
-            Marks.cross(out, Math.round(b.centerX() - 3.5f), Math.round(b.centerY() - 3.5f), 7,
-                    theme.color(isHovered() ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED));
-            if (focusVisible()) {
-                Marks.focusRing(out, theme, b.x() + 2, b.y() + 2, b.width() - 4, b.height() - 4, radius);
-            }
-        }
-    }
-
     /** A small blocky button (Undo, Clear, Tour). */
     private static final class QuietButton extends Component {
         private final String text;
@@ -2244,8 +2301,9 @@ public final class SettingsPage {
         }
     }
 
-    /** "Results" over the search results, with how many rows matched (round 7: the label is back). */
+    /** "Results" over the search results. */
     private final class ResultsRow extends ClippedRow {
+        /** Only read out: on screen the rows speak for themselves. */
         private final int count;
 
         ResultsRow(int count) {
@@ -2269,21 +2327,13 @@ public final class SettingsPage {
 
         @Override
         void paintRow(DrawList out, UiContext ctx) {
-            Rect b = bounds();
-            Theme theme = ctx.theme();
-            float y = textY(ctx, top() + 2, 14, TextStyle.MEDIUM);
             String title = SettingsSearch.asksForChanges(query) ? "Changed by you" : "Results";
-            out.text(title, b.x() + 6, y, TextStyle.MEDIUM, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
-            if (count > 0) {
-                String n = String.valueOf(count);
-                float x = b.x() + 6 + ctx.measurer().width(title, TextStyle.MEDIUM) + 6;
-                out.text(n, x, textY(ctx, top() + 2, 14, TextStyle.CAPTION), TextStyle.CAPTION,
-                        theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
-            }
+            out.text(title, bounds().x() + 6, textY(ctx, top() + 2, 14, TextStyle.MEDIUM), TextStyle.MEDIUM,
+                    ctx.theme().color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
         }
     }
 
-    /** "No matches" and a quiet Clear button. */
+    /** What to try when nothing was found, and a quiet Clear button. */
     private final class EmptyRow extends Component {
         private final QuietButton clear = adopt(new QuietButton("Clear", () -> search.setText("")));
 
@@ -2323,8 +2373,13 @@ public final class SettingsPage {
 
         PairRow(OptionPair model) {
             this.model = model;
-            left = adopt(new SettingRow(model.left(), false, false, false, true, model.last()));
-            right = adopt(new SettingRow(model.right(), false, false, false, true, model.last()));
+            left = adopt(new SettingRow(model.left(), false, false, false, true, model.last(), () -> height(model.left())));
+            right = adopt(new SettingRow(model.right(), false, false, false, true, model.last(), () -> height(model.right())));
+        }
+
+        /** Side by side both are as tall as the taller one, so their switches stand level. */
+        private float height(SettingsCatalog.Row row) {
+            return sheet.narrow ? optionHeight(row, INDENT_OPTION, linesWidth) : fullHeight(model);
         }
 
         @Override
@@ -2341,7 +2396,7 @@ public final class SettingsPage {
         protected void arrange(UiContext ctx) {
             Rect b = bounds();
             if (sheet.narrow) {
-                float first = Math.min(b.height(), optionHeight(model.left()));
+                float first = Math.min(b.height(), height(model.left()));
                 right.half = false;
                 left.stacked = true;
                 left.setBounds(new Rect(b.x(), b.y(), b.width(), first), ctx);
@@ -2459,14 +2514,16 @@ public final class SettingsPage {
     /** An area's name over its search results (Medium, {@code text_secondary}). */
     private final class SectionRow extends ClippedRow {
         private final String text;
+        private final boolean first;
 
-        SectionRow(String text) {
-            this.text = text;
+        SectionRow(Section model) {
+            this.text = model.label();
+            this.first = model.first();
         }
 
         @Override
         float full() {
-            return SECTION_STEP;
+            return first ? FIRST_SECTION_STEP : SECTION_STEP;
         }
 
         @Override
@@ -2483,10 +2540,11 @@ public final class SettingsPage {
         void paintRow(DrawList out, UiContext ctx) {
             Rect b = bounds();
             Theme theme = ctx.theme();
-            float y = textY(ctx, top() + 8, 14, TextStyle.MEDIUM);
+            float line = top() + (first ? 4 : 8);
+            float y = textY(ctx, line, 14, TextStyle.MEDIUM);
             drawLabel(out, ctx, text, b.x() + 6, y, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_SECONDARY));
             float tw = ctx.measurer().width(text, TextStyle.MEDIUM);
-            out.fillRect(b.x() + 6 + tw + 8, top() + 15, Math.max(0, b.width() - tw - 26), 1, 0,
+            out.fillRect(b.x() + 6 + tw + 8, line + 7, Math.max(0, b.width() - tw - 26), 1, 0,
                     theme.color(ThemeTokens.STRIP_DIVIDER));
         }
     }
@@ -2503,7 +2561,8 @@ public final class SettingsPage {
         private final boolean nested;
         /** The last setting under its feature: the branch ends here. */
         private final boolean last;
-        private final Component control;
+        private final java.util.function.Supplier<Float> height;
+        private Component control;
         /** A feature's settings, for its reset mark. */
         private final List<SettingsCatalog.Row> options;
         private Rect resetRect = Rect.EMPTY;
@@ -2513,8 +2572,9 @@ public final class SettingsPage {
         private boolean stacked;
 
         SettingRow(SettingsCatalog.Row model, boolean featureRow, boolean openable, boolean chevron, boolean nested,
-                boolean last) {
+                boolean last, java.util.function.Supplier<Float> height) {
             this.model = model;
+            this.height = height;
             this.featureRow = featureRow;
             this.openable = openable;
             this.chevron = chevron;
@@ -2535,7 +2595,12 @@ public final class SettingsPage {
 
         @Override
         float full() {
-            return twoLine() ? FEATURE_STEP : ROW_STEP + 2;
+            return height.get();
+        }
+
+        /** The control's top: in the middle of the row, on the name's line when that is the only one. */
+        private float controlTop() {
+            return top() + (twoLine() ? (float) Math.floor(1 + (full() - 3 - ROW_HEIGHT) / 2) : 2);
         }
 
         /** The name line's top: the name and the line under it stand together in the middle of the row. */
@@ -2614,10 +2679,18 @@ public final class SettingsPage {
         @Override
         protected void arrange(UiContext ctx) {
             Rect b = bounds();
-            Size s = control.measure(ctx, Constraints.loose(b.width() * 0.55f, ROW_HEIGHT));
-            float w = s.width();
+            float w;
+            if (featureRow) {
+                w = control.measure(ctx, Constraints.loose(b.width() * 0.55f, ROW_HEIGHT)).width();
+            } else {
+                Fitted fits = fitted(ctx, model, control, labelX() - b.x(), rightInset(), b.width());
+                if (fits.control() != control) {
+                    control = adopt(fits.control());
+                }
+                w = fits.size().width();
+            }
             float x = b.right() - rightInset() - w;
-            float y = lineTop();
+            float y = controlTop();
             control.setBounds(new Rect(x, y, w, ROW_HEIGHT), ctx);
             resetRect = new Rect(x - 4 - 12, y, 12, ROW_HEIGHT);
         }
@@ -2750,25 +2823,26 @@ public final class SettingsPage {
             int color = theme.color(!on && !openable ? ThemeTokens.TEXT_DISABLED
                     : open ? ThemeTokens.ACCENT_TEXT
                     : hot || focusWithin() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
-            TextStyle style = featureRow && nested ? TextStyle.MEDIUM : TextStyle.BODY;
+            TextStyle style = featureRow ? TextStyle.MEDIUM : TextStyle.BODY;
             float lineY = lineTop();
             boolean resetHot = isHovered() && resetRect.contains(lastX, lastY) && resettable();
             drawLabel(out, ctx, fit(ctx, resetHot ? resetHint() : model.label(), style, room), labelX, textY(ctx, lineY, ROW_HEIGHT, style), style,
                     color);
             if (twoLine()) {
-                String desc = fit(ctx, line(), TextStyle.CAPTION, control.bounds().x() - 20 - labelX);
+                float descRoom = lineRoom(control.bounds().x(), labelX);
+                List<String> lines = full() > FEATURE_STEP ? wrap(ctx, line(), TextStyle.CAPTION, descRoom)
+                        : List.of(fit(ctx, line(), TextStyle.CAPTION, descRoom));
                 boolean wrong = control instanceof NumberField field && !field.fits();
-                out.text(desc, labelX, Math.round(lineY + ROW_HEIGHT - 3), TextStyle.CAPTION,
-                        theme.color(!on ? ThemeTokens.TEXT_DISABLED : wrong ? ThemeTokens.WARNING : ThemeTokens.TEXT_MUTED),
-                        TextShadow.NONE);
+                for (int i = 0; i < lines.size(); i++) {
+                    out.text(lines.get(i), labelX, Math.round(lineY + ROW_HEIGHT - 3 + i * LINE_STEP), TextStyle.CAPTION,
+                            theme.color(!on ? ThemeTokens.TEXT_DISABLED : wrong ? ThemeTokens.WARNING : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+                }
             }
             if (changed() && on) {
-                String glyph = "↺";
-                float gw = ctx.measurer().width(glyph, TextStyle.BODY);
-                out.text(glyph, Math.round(resetRect.centerX() - gw / 2), textY(ctx, lineY, ROW_HEIGHT, TextStyle.BODY),
-                        TextStyle.BODY, theme.color(resetHot ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+                Marks.back(out, Math.round(resetRect.centerX() - 4), Math.round(resetRect.y() + (ROW_HEIGHT - 8) / 2f),
+                        theme.color(resetHot ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED));
             }
-            if (!featureRow && control instanceof TextField field && Swatch.parse(field.state().text()).isPresent()) {
+            if (!featureRow && control instanceof TextField field && model.setting().kind() == Setting.Kind.TEXT && Swatch.parse(field.state().text()).isPresent()) {
                 int argb = Swatch.parse(field.state().text()).getAsInt();
                 Rect f = field.bounds();
                 out.strokeRect(f.x() - 15, f.y() + 2, 12, 12, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
@@ -2778,7 +2852,7 @@ public final class SettingsPage {
             control.paint(out, ctx);
             if (chevron && openable) {
                 float openness = anim == null ? (open ? 1 : 0) : anim.openness("f:" + model.feature().id().value());
-                chevron(out, theme, b.right() - 4 - 5, lineY + ROW_HEIGHT / 2, nested ? openness : 0,
+                chevron(out, theme, b.right() - 4 - 5, controlTop() + ROW_HEIGHT / 2, nested ? openness : 0,
                         theme.color(open ? ThemeTokens.ACCENT_TEXT : hot ? ThemeTokens.TEXT_SECONDARY
                                 : ThemeTokens.TEXT_MUTED));
             }

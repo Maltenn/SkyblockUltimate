@@ -109,7 +109,7 @@ final class KuudraRecap {
         return values.get(LINES).map(lines -> {
             var rows = new ArrayList<Element>();
             for (Line line : lines.all()) {
-                rows.add(Ui.row(line.name(), line.text(), line.name().equals(YOU) ? Tone.SUCCESS : Tone.NEUTRAL));
+                rows.add(Ui.row(line.name(), line.text(), line.name().equals(YOU) ? Tone.ACCENT : Tone.NEUTRAL));
             }
             return Ui.card(Ui.header("Who did what"), rows);
         }).orElse(Element.EMPTY);

@@ -22,14 +22,14 @@ final class CouponCard {
                 insert = false;
             }
             if (row.rate().isEmpty()) {
-                rows.add(Ui.row(row.name(), "No price: " + row.missing(), Tone.WARNING));
+                rows.add(Ui.row(row.name(), "No price: " + row.missing()));
                 parts.put(rows.getLast(), tip(row));
                 continue;
             }
             auction |= row.auction();
             double rate = row.rate().getAsDouble();
             Tone tone = rate <= 0 ? Tone.DANGER : row == best && rate >= sell.orElse(0) ? Tone.SUCCESS : Tone.NEUTRAL;
-            String quantity = row.buys() > 0 ? " · can buy " + row.buys() : "";
+            String quantity = row.buys() > 0 ? " · ×" + row.buys() : "";
             String mark = row == affordable && row != best ? " · best you can afford" : "";
             rows.add(Ui.row(row.name(), each(rate) + quantity + mark + (row.slow() ? " · sells slowly" : ""), tone));
             parts.put(rows.getLast(), tip(row));
@@ -39,7 +39,7 @@ final class CouponCard {
         rates.rows().stream().skip(limit).filter(row -> row.rate().isEmpty()).map(CouponRates.Row::missing)
                 .distinct().forEach(name -> rows.add(Ui.hint("No price: " + name)));
         var hints = new StringJoiner(" · ");
-        hints.add(rates.npc() ? "NPC values" : rates.offer() ? "Sell offer" : "Instant sell");
+        hints.add(rates.npc() ? "NPC prices" : rates.offer() ? "Sell offer" : "Instant sell");
         if (auction) hints.add("Auction House after fees");
         if (rates.unread() > 0) hints.add(rates.unread() + " not readable");
         if (rates.noResale() > 0) hints.add(rates.noResale() + " cannot be sold");
@@ -53,7 +53,7 @@ final class CouponCard {
     }
 
     private static Element sale(double rate) {
-        return Ui.row("Sell coupons", each(rate), Tone.ACCENT);
+        return Ui.row("Sell coupons", each(rate));
     }
 
     private static String each(double rate) {

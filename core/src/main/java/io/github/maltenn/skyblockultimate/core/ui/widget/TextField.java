@@ -27,6 +27,7 @@ public class TextField extends Component {
     private float scroll;
     private String hint = "";
     private boolean glass;
+    private boolean number;
 
     public TextField(String placeholder, TextEditState state, Consumer<String> onChange) {
         this.placeholder = placeholder;
@@ -48,6 +49,28 @@ public class TextField extends Component {
     public TextField searchGlass() {
         glass = true;
         return this;
+    }
+
+    /** Shows a long whole number as 1,000,000 while nobody types in it. */
+    public TextField number() {
+        number = true;
+        return this;
+    }
+
+    /** 12480 as 12,480; anything that is not a whole number of four digits or more stays as it is. */
+    public static String grouped(String text) {
+        return text.matches("-?[1-9]\\d{3,17}") ? String.format(java.util.Locale.ROOT, "%,d", Long.parseLong(text)) : text;
+    }
+
+    /** How much of the text fits into the width. */
+    private String fitting(UiContext ctx, String text, float width) {
+        int end = 0;
+        while (end < text.length()) {
+            int next = text.offsetByCodePoints(end, 1);
+            if (ctx.measurer().width(shown(text.substring(0, next)), false) > width) break;
+            end = next;
+        }
+        return text.substring(0, end);
     }
 
     /** Replaces the text, for example when a search is cleared. */
@@ -193,7 +216,10 @@ public class TextField extends Component {
         float left = textLeft();
         float inner = Math.max(0, b.width() - left - PAD);
         float caretX = m.width(shown(text.substring(0, state.caret())), false);
-        if (caretX - scroll > inner) {
+        if (!isFocused()) {
+            // Nobody types here: a long text reads from its start.
+            scroll = 0;
+        } else if (caretX - scroll > inner) {
             scroll = caretX - inner;
         } else if (caretX < scroll) {
             scroll = caretX;
@@ -217,7 +243,15 @@ public class TextField extends Component {
             float s1 = m.width(shown(text.substring(0, state.selectionEnd())), false);
             out.fillRect(tx + s0, ty, s1 - s0, m.lineHeight(), 0, (theme.color(ThemeTokens.ACCENT) & 0x00FFFFFF) | 0x80000000);
         }
-        paintText(out, ctx, text, tx, ty, theme.color(enabled() ? ThemeTokens.TEXT : ThemeTokens.TEXT_DISABLED));
+        int color = theme.color(enabled() ? ThemeTokens.TEXT : ThemeTokens.TEXT_DISABLED);
+        String seen = number && !isFocused() ? grouped(text) : text;
+        if (!isFocused() && m.width(shown(seen), false) > inner) {
+            String start = fitting(ctx, seen, inner - m.width("…", false));
+            paintText(out, ctx, start, tx, ty, color);
+            out.text("…", tx + m.width(shown(start), false), ty, 1, color, false, TextShadow.NONE);
+        } else {
+            paintText(out, ctx, seen, tx, ty, color);
+        }
         if (isFocused()) {
             out.fillRect(tx + caretX, ty - 1, 1, m.lineHeight() + 1, 0, theme.color(ThemeTokens.ACCENT));
         }

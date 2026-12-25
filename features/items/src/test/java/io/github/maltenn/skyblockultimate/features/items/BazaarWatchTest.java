@@ -180,7 +180,7 @@ class BazaarWatchTest {
         menu(false);
         chat("[Bazaar] Your Buy Order for 64x Wheat was filled!");
         menu(true);
-        assertEquals(List.of("Buy order filled · 64x Wheat"), lines);
+        assertEquals(List.of("Buy order filled · Wheat ×64"), lines);
         assertEquals(List.of("items.bazaar_order_filled"), events);
         assertEquals(1, value(CLAIMABLE));
         assertEquals(0, value(COINS));

@@ -234,6 +234,11 @@ Read the last one before picking up anything the other side started.
   Pictures of every screen in every look at one size: `:platform:runClientGameTest -PsbuCritique=<GUI scale>`
   ([self-critique](docs/design/overhaul/self-critique.md)); add new screens to `CritiqueSheets`.
 
+- **The look of everything (#160, 2026-12-25):** every card, menu, panel, alert and world mark went through all three looks. Rules for new cards
+  ([design-language.md](docs/design/overhaul/design-language.md)): values are plain; `WARNING` only for something unusual, `DANGER` for loss, `SUCCESS` for gain or
+  ready, `ACCENT` only for what the player picked; bars keep the normal gradient (`Ui.meter(x)`). Words: "No price", "Not seen", ×64, a real minus sign (−), "1h 0m",
+  "/crypt runs /warp crypt" (no arrows). An action on a panel is a `Ui.chip(label, Tone.ACCENT)`, never a grey hint. A mark on a mob that shows its own name tag has no name.
+
 - **Open issues round (2026-12-25):** one pass over every open roadmap issue. New: `everyday.scoreboard_lines`, `everyday.collections`, `everyday.level_tasks`,
   `everyday.bank_interest`, `everyday.auctions`, `items.shop_upgrades`, `/sbu fee`, `garden.sowdust`, `world.rift_buttons`, `combat.packmaster`, `combat.kuudra_lair_health`,
   and `/sbu guides` ([docs/guides-menu.md](docs/guides-menu.md); never rename a guide or step id).

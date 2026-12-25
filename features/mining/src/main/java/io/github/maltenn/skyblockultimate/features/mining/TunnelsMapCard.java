@@ -15,18 +15,18 @@ final class TunnelsMapCard {
         rows.add(hint == null ? Ui.row(m.here(), m.heading())
                 : Ui.row(hint.name(), hint.text(), m.camp() == null ? Tone.NEUTRAL : Tone.WARNING));
         var g = expanded ? m.fitted() : m.local();
-        rows.add(Element.row(0, MapGrid.render(g.cols(), g.rows(), m.size(), g.colors()::get)));
+        rows.add(MapGrid.row(MapGrid.render(g.cols(), g.rows(), m.size(), g.colors()::get)));
         if (expanded) {
             rows.add(Ui.row("Here", m.here() + " " + m.heading() + (m.level().isEmpty() ? "" : " " + m.level())));
             var details = new ArrayList<Element>();
             for (var gem : m.gems()) details.add(Ui.row(gem.name(), gem.text()));
             if (m.landmark() != null) details.add(Ui.row(m.landmark().name(), m.landmark().text()));
-            if (m.full()) details.add(Ui.row("Map", "Full, no new ground"));
+            if (m.full()) details.add(Ui.row("Map", "Full"));
             else if (m.count() > 0) details.add(Ui.row("Walked", m.count() + " squares"));
-            if (m.ground() > 0) details.add(Ui.row("Faint squares", "Not walked yet"));
+            if (m.ground() > 0) details.add(Ui.row("Faint squares", "Not walked"));
             if (!details.isEmpty()) rows.add(Element.row(0, Element.column(0, details)));
         } else if (m.full()) {
-            rows.set(0, Element.row(0, Element.column(0, java.util.List.of(rows.getFirst(), Ui.row("Map", "Full, no new ground")))));
+            rows.set(0, Element.row(0, Element.column(0, java.util.List.of(rows.getFirst(), Ui.row("Map", "Full")))));
         }
         return Ui.card(Element.EMPTY, rows);
     }

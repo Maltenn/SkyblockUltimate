@@ -151,7 +151,7 @@ class PowerStonesTest {
         assertTrue(changes.isEmpty());
         open(guide("", entry(10, "New", "Unknown", false)));
         assertTrue(values.get(MISSING_COST).isEmpty());
-        assertTrue(draw(10, false).contains("no price"));
+        assertFalse(draw(10, false).contains("9 stones"));
         profile("Pear", 2);
         assertTrue(values.get(TOTAL).isEmpty());
         profile("Apple", 1);

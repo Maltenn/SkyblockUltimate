@@ -83,9 +83,9 @@ class RunSummaryTest {
         side("M3", "03m 00s");
         tab();
         chat("Team Score: 180 (B)");
-        assertTrue(card().contains("boss not beaten"), card());
+        assertTrue(card().contains("Boss not beaten"), card());
         chat(" ☠ Defeated The Professor in 3m 0s");
-        assertFalse(card().contains("boss not beaten"), card());
+        assertFalse(card().contains("Boss not beaten"), card());
         assertEquals(180L, settings.get(DungeonStats.best("M3")));
     }
 

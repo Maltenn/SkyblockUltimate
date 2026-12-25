@@ -23,11 +23,10 @@ record ParkQuestCard(ParkQuestChain quest, List<String> done, Long have, boolean
             Long count = live.map(ParkQuestRead::have).orElse(have);
             long target = live.map(ParkQuestRead::need).orElseGet(quest.asks()::getAsLong);
             boolean ready = count != null && count >= target;
-            Tone tone = ready ? Tone.SUCCESS : Tone.WARNING;
-            String amount = count == null ? "?" : (estimated && live.isEmpty() ? "about " : "") + count;
-            Element logs = Ui.row(quest.item(), count == null ? target + " needed" : amount + "/" + target, tone);
-            rows.add(ready ? Element.row(Ui.ROW_GAP, Element.flex(logs), Ui.chip("Ready", tone)) : logs);
-            if (count != null) rows.add(Ui.meter(Math.min(1, (float) count / target), tone));
+            Tone tone = ready ? Tone.SUCCESS : Tone.NEUTRAL;
+            rows.add(Ui.row(quest.item(), count == null ? target + " needed" : (estimated && live.isEmpty() ? "about " : "")
+                    + count + "/" + target + (ready ? " · ready" : ""), tone));
+            if (count != null) rows.add(Ui.meter(Math.min(1, (float) count / target), ready ? tone : Tone.ACCENT));
         }
         objective.ifPresent(o -> rows.add(Ui.row("Objective", (o.text() + " " + o.progress()).strip())));
         // Keep the hand-in instructions together when the HUD folds the card to two rows.
@@ -37,6 +36,6 @@ record ParkQuestCard(ParkQuestChain quest, List<String> done, Long have, boolean
             body.add(Ui.row("Unlocks", quest.unlocks()));
             if (!done.isEmpty()) body.add(Ui.row("Done", String.join(", ", done)));
         }
-        return Ui.card(Ui.header(quest.name(), Ui.chip(quest.index() + "/" + ParkQuestChain.ALL.size(), Tone.ACCENT)), body);
+        return Ui.card(Ui.header(quest.name(), Ui.chip(quest.index() + "/" + ParkQuestChain.ALL.size(), Tone.NEUTRAL)), body);
     }
 }

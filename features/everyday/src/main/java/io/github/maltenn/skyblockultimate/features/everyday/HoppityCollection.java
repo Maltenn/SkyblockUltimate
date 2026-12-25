@@ -227,7 +227,7 @@ public final class HoppityCollection implements Feature {
                 "multiplier", find.multiplier(), "duplicate_number", number, "capped", number >= settings.get(CAP)));
         if (find.outcome() == Outcome.NEW) {
             triggers.fire(Id.of("everyday.rabbit_new"), Map.of("name", find.name(), "rarity", rarity));
-            if (settings.get(LINE)) alerts.line("New rabbit: " + find.name() + " (" + RabbitFind.title(find.rarity()) + ")", 2);
+            if (settings.get(LINE)) alerts.line("New rabbit · " + find.name() + " · " + RabbitFind.title(find.rarity()), 2);
         }
         if (!wasComplete && book.completed) triggers.fire(Id.of("everyday.rabbit_collection_complete"), Map.of());
     }

@@ -19,14 +19,16 @@ final class ProfilePages {
 
     static String title(Page page) {
         if (page == NETWORTH) return "Net worth";
-        if (page == WARDROBE) return "Wardrobe & accessories";
         return page.name().charAt(0) + page.name().substring(1).toLowerCase(Locale.ROOT);
     }
 
     static String seen(long now, long time, String source) {
+        return "Seen " + ago(now, time) + " · " + source;
+    }
+
+    private static String ago(long now, long time) {
         long s = Math.max(0, (now - time) / 1000);
-        String age = s < 60 ? s + " s" : s < 3600 ? s / 60 + " min" : s < 86400 ? s / 3600 + " h" : s / 86400 + " d";
-        return "Seen " + age + " ago · " + source;
+        return (s < 60 ? s + "s" : s < 3600 ? s / 60 + "m" : s < 86400 ? s / 3600 + "h" : s / 86400 + "d") + " ago";
     }
 
     static MenuItem item(int slot, String icon, String name, String... lines) {
@@ -110,10 +112,10 @@ final class ProfilePages {
     private static void breakdown(List<MenuItem> items, NetWorthTracker net, long now) {
         var sheet = net.sheet;
         int slot = 9;
-        String mode = "Prices · " + net.pricer.label();
+        String mode = net.pricer.label();
         var oldest = sheet.parts().stream().min(Comparator.comparingLong(NetWorth.Part::seen)).orElseThrow();
         if (sheet.total() > 0) items.add(item(slot++, "networth", "Net worth · " + shortCoins(sheet.total()),
-                coins(sheet.total()), mode, "Oldest · " + age(net, now, oldest)));
+                coins(sheet.total()), mode, "Oldest: " + oldest.category().label + ", " + ago(now, oldest.seen())));
         if (sheet.sellable() > 0) items.add(item(slot++, "worth", "Sellable · " + shortCoins(sheet.sellable()), mode));
         if (sheet.soulbound() > 0) items.add(item(slot++, "gear", "Soulbound · " + shortCoins(sheet.soulbound()),
                 net.settings.get(ProfileViewer.SOULBOUND) ? "Included" : "Excluded", mode));
@@ -134,9 +136,9 @@ final class ProfilePages {
             if (part.unpriced() > 0) lines.add(part.unpriced() + " without a price");
             if (category == NetWorth.Category.MUSEUM && !net.settings.get(ProfileViewer.MUSEUM)) lines.add("Excluded");
             lines.add(switch (category) {
-                case MUSEUM -> "Rough estimate";
+                case MUSEUM -> "Estimate from base prices";
                 case SHARDS -> "Priced as in the Hunting Box";
-                case STORAGE -> part.lumpOnly() ? "Rough estimate" : mode;
+                case STORAGE -> part.lumpOnly() ? "Estimate from base prices" : mode;
                 case BANK, PURSE -> "Coins";
                 default -> mode;
             });

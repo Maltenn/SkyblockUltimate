@@ -327,9 +327,9 @@ public final class BlazeFire implements Feature {
         }
         double left = v.get(PILLAR_SECONDS).orElse(4.2);
         boolean behind = v.get(PILLAR_BEHIND).orElse(false);
-        Tone tone = behind || left <= 2 ? Tone.DANGER : left <= warnAt ? Tone.WARNING : Tone.SUCCESS;
+        Tone tone = behind || left <= 2 ? Tone.DANGER : left <= warnAt ? Tone.WARNING : Tone.NEUTRAL;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.meter((float) (left / 7), tone));
+        rows.add(HealthLabel.meter(left / 7, tone));
         rows.add(Ui.row("Hits to break", Long.toString(v.get(PILLAR_HITS).orElse(5L)), tone));
         if (behind) rows.add(Ui.hint("Hit faster"));
         if (!v.get(PILLAR_OWN).orElse(true)) rows.add(Ui.hint("Another player's pillar"));

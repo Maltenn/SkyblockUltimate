@@ -1,0 +1,749 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
+import io.github.maltenn.skyblockultimate.core.custom.Expression;
+import io.github.maltenn.skyblockultimate.core.custom.RuleSpec;
+import io.github.maltenn.skyblockultimate.core.custom.Template;
+import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
+import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import io.github.maltenn.skyblockultimate.core.ui.page.ListPage;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
+import io.github.maltenn.skyblockultimate.features.dungeons.DungeonRooms;
+import io.github.maltenn.skyblockultimate.features.dungeons.RoomFrame;
+import io.github.maltenn.skyblockultimate.features.dungeons.RoomInfo;
+import io.github.maltenn.skyblockultimate.features.dungeons.RoomMarks;
+import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
+import io.github.maltenn.skyblockultimate.features.everyday.Radial;
+import io.github.maltenn.skyblockultimate.features.everyday.Todos;
+import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
+import io.github.maltenn.skyblockultimate.features.items.StorageBrowser;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.ItemPagesScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.Looks;
+import io.github.maltenn.skyblockultimate.platform.ui.PageScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.StudioScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+
+/**
+ * The pages a command or a button opens, empty, filled, searched and with something chosen, for
+ * {@link CritiqueSheets}. Pictures only; every name and item in them is made up.
+ */
+final class CritiquePages {
+    private static final List<Setting<String>> LISTS = List.of(Todos.TASKS, WarpAlias.CUSTOM, WarpAlias.OFF, QuickNav.BUTTONS,
+            Radial.SLICES, PlayerTags.ENTRIES);
+    private static final Setting<Boolean> ROOMS = Setting.toggle("dungeons.rooms.enabled", true);
+    private static final List<Waypoint> POINTS = List.of(new Waypoint("Forge", 9, 150, -5, 0xFF5B8CFF),
+            new Waypoint("Outline of the old mine", 9, 150, -2, 0xFFA66BFF, Waypoint.Mark.OUTLINE),
+            new Waypoint("Half box", 9, 150, 1, 0x805BFFB0, Waypoint.Mark.BOX),
+            new Waypoint("Beam", -184, 78, 1204, 0xFFFFB05B, Waypoint.Mark.BEAM),
+            new Waypoint("Name", 9, 150, 7, 0xFFFFFFFF, Waypoint.Mark.NAME));
+
+    private record Thing(Item item, String id, String name, int count, String... lore) {
+        ItemStack stack() {
+            var stack = SbuClientGameTest.skyblockItem(item, id, name, lore);
+            stack.setCount(count);
+            return stack;
+        }
+    }
+
+    private static final List<Thing> THINGS = List.of(
+            new Thing(Items.DIAMOND, "ENCHANTED_DIAMOND", "§aEnchanted Diamond", 64, "§a§lUNCOMMON"),
+            new Thing(Items.DIAMOND_SHOVEL, "ASPECT_OF_THE_VOID", "§6Heroic Aspect of the Void", 1, "§7Damage: §c+120", "",
+                    "§9Sharpness VII", "§7Increases melee damage.", "", "§6§lLEGENDARY SWORD"),
+            new Thing(Items.PRISMARINE_SHARD, "ENCHANTED_PRISMARINE_SHARD", "§aEnchanted Prismarine Shard", 48, "§a§lUNCOMMON"),
+            new Thing(Items.IRON_SWORD, "HYPERION", "§dWithered Hyperion §6✪✪✪✪✪§c➎", 1, "§7Damage: §c+295",
+                    "§7Intelligence: §a+392", "", "§d§lMYTHIC DUNGEON SWORD"),
+            new Thing(Items.ENDER_PEARL, "ENCHANTED_ENDER_PEARL", "§aEnchanted Ender Pearl", 16, "§a§lUNCOMMON"),
+            new Thing(Items.BOW, "JUJU_SHORTBOW", "§5Rapid Juju Shortbow", 1, "§7Damage: §c+310", "", "§5§lEPIC BOW"),
+            new Thing(Items.BLAZE_ROD, "ENCHANTED_BLAZE_ROD", "§9Enchanted Blaze Rod", 23, "§9§lRARE"),
+            new Thing(Items.GOLDEN_CARROT, "ENCHANTED_GOLDEN_CARROT", "§9Enchanted Golden Carrot", 7, "§9§lRARE"),
+            new Thing(Items.EMERALD, "ENCHANTED_EMERALD", "§aEnchanted Emerald", 64, "§a§lUNCOMMON"),
+            new Thing(Items.ENDER_EYE, "SUMMONING_EYE", "§5Summoning Eye", 1, "§5§lEPIC"));
+
+    private final ClientGameTestContext context;
+    private final TestSingleplayerContext world;
+    private final SkyblockUltimateClient mod;
+    private final Consumer<String> shot;
+    private AssertionError failed;
+
+    /** @param shot takes the picture under the name it is given */
+    CritiquePages(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod, Consumer<String> shot) {
+        this.context = context;
+        this.world = world;
+        this.mod = mod;
+        this.shot = shot;
+    }
+
+    /** All of them once for each look, which {@code wear} puts on. */
+    void run(Consumer<String> wear) {
+        var location = client(c -> mod.session().location());
+        var board = client(c -> mod.session().scoreboard());
+        var rewrites = client(c -> mod.services().textRewrites().rules());
+        var sink = client(c -> {
+            var before = mod.commandKeys().sender.sink;
+            mod.commandKeys().sender.sink = sent -> { };
+            return before;
+        });
+        try {
+            island("dynamic", "Private Island");
+            profile("Cherry", 946);
+            fillStorage();
+            fillPlaces();
+            for (String look : Looks.LEVELS) {
+                wear.accept(look);
+                List.<Runnable>of(this::storage, this::profiles, this::recipes, this::areas, this::waypoints, this::keys, this::lists,
+                        this::studio, this::sounds, this::itemLook, this::auctions, this::more, this::rooms, () -> styles(look))
+                        .forEach(this::each);
+            }
+        } finally {
+            close();
+            context.runOnClient(c -> {
+                mod.commandKeys().sender.sink = sink;
+                LISTS.forEach(settings()::reset);
+                mod.services().textRewrites().save(rewrites);
+                mod.services().modCommands().run("find forget all");
+                location.ifPresent(mod.session()::accept);
+                mod.session().accept(board);
+                mod.kernel().features().refresh();
+            });
+            world.getServer().runCommand("clear @a");
+            context.waitTicks(5);
+        }
+        if (failed != null) throw failed;
+    }
+
+    /** A page that does not open costs its own pictures, not those of the pages after it; the run still fails in the end. */
+    private void each(Runnable pages) {
+        try {
+            pages.run();
+        } catch (AssertionError | RuntimeException e) {
+            if (failed == null) failed = new AssertionError("A page could not be shown", e);
+            else failed.addSuppressed(e);
+            close();
+        }
+    }
+
+    // ---- what the player owns ---------------------------------------------------------------------
+
+    private void fillStorage() {
+        for (int page = 1; page <= 9; page++) menu("Ender Chest (" + page + "/9)", chest(page));
+        for (int page = 1; page <= 11; page++) menu("Jumbo Backpack (Slot #" + page + ")", chest(9 + page));
+        var overview = new SimpleContainer(54);
+        overview.setItem(27 + 11, SbuClientGameTest.skyblockItem(Items.CHEST, "", "§aBackpack Slot 12"));
+        menu("Storage", overview);
+    }
+
+    private static SimpleContainer chest(int page) {
+        var chest = new SimpleContainer(54);
+        for (int i = 0; i < 20 + page * 7 % 26; i++) {
+            if ((page + i) % 11 != 0) chest.setItem(9 + i, THINGS.get((page * 3 + i * 7 + i / 5) % THINGS.size()).stack());
+        }
+        return chest;
+    }
+
+    private void fillPlaces() {
+        var sack = new SimpleContainer(54);
+        sack.setItem(10, SbuClientGameTest.skyblockItem(Items.DIAMOND, "ENCHANTED_DIAMOND", "§aEnchanted Diamond",
+                "§7Stored: §e12.3k§7/20.1k"));
+        sack.setItem(11, SbuClientGameTest.skyblockItem(Items.DIAMOND, "DIAMOND", "§fDiamond", "§7Stored: §e9,865§7/20.1k"));
+        sack.setItem(12, SbuClientGameTest.skyblockItem(Items.EMERALD, "ENCHANTED_EMERALD", "§aEnchanted Emerald",
+                "§7Stored: §e640§7/20.1k"));
+        menu("Mining Sack", sack);
+        menu("Armor Sets (1/2)", world.getServer().computeOnServer(s -> WardrobeGameTest.chest(s.registryAccess(), 1)));
+        var bag = new SimpleContainer(54);
+        bag.setItem(10, SbuClientGameTest.skyblockItem(Items.DIAMOND, "DIAMOND_RING", "§aDiamond Ring",
+                "§7Accessory Power: §a5", "§a§lUNCOMMON ACCESSORY"));
+        menu("Accessory Bag (1/2)", bag);
+        context.waitTicks(25);
+        close();
+        world.getServer().runOnServer(s -> SbuClientGameTest.fillInventory(s.getPlayerList().getPlayers().getFirst()));
+        context.waitTicks(10);
+        context.runOnClient(c -> {
+            purse();
+            var skills = new TabWidget("Skills", "Skills", List.of(" Farming 50: 1.2M/4M", " Mining 44: 822,922/1.9M",
+                    " Combat 38: 12.4%", " Fishing 27: 60,100/800k", " Foraging 23: 14,220/300k"), true);
+            mod.kernel().events().post(new TabWidgetChanged("Skills", Optional.of(skills)));
+            var feet = c.player.blockPosition();
+            for (int i = 0; i < 12; i++) {
+                // Too far to be looked at again: no real chest stands there, which would forget the sighting.
+                var at = new Vec3(feet.getX() + 80 + i * 2, feet.getY(), feet.getZ());
+                mod.kernel().events().post(new BlockUsed("minecraft:chest", at, System.currentTimeMillis(), Optional.empty()));
+                mod.session().accept(new Facts.MenuOpened(99, GameText.of("Chest"), 27));
+                var items = new ArrayList<SlotItem>();
+                for (int slot = 0; slot < 27; slot++) {
+                    var thing = THINGS.get((i + slot * 3) % THINGS.size());
+                    items.add(new SlotItem(slot, BuiltInRegistries.ITEM.getKey(thing.item()).toString(), thing.id(), thing.count(),
+                            GameText.of(thing.name().replaceAll("§.", "")), List.of()));
+                }
+                mod.session().accept(new Facts.MenuContents(99, items));
+                mod.session().accept(new Facts.MenuClosed(99));
+            }
+        });
+        context.waitTicks(5);
+    }
+
+    private void purse() {
+        mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Purse: 4,218,305"),
+                GameText.of("Bits: 12,480"))));
+    }
+
+    // ---- item pages -------------------------------------------------------------------------------
+
+    private void storage() {
+        island("dynamic", "Private Island");
+        profile("Lemon", 7);
+        page("storage", "storage-empty");
+        profile("Cherry", 946);
+        page("storage", "storage");
+        var item = client(c -> c.gui.screen() instanceof ItemPagesScreen all ? all.page().pageRect(1) : null);
+        if (item != null) {
+            point(new Rect(item.x() + 2, item.y() + 14, 10, 10));
+            shot.accept("storage-tip");
+        }
+        page("storage diamond", "storage-search");
+        page("storage no such thing", "storage-none");
+        context.runOnClient(c -> settings().set(StorageBrowser.GRID, false));
+        page("storage", "storage-list");
+        slot(12, InputConstants.MOUSE_BUTTON_RIGHT);
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(4);
+        shot.accept("storage-list-inside");
+        page("storage diamond", "storage-list-search");
+        slot(0, -1);
+        shot.accept("storage-list-tip");
+        context.runOnClient(c -> settings().reset(StorageBrowser.GRID));
+        close();
+    }
+
+    private void areas() {
+        island("hub", "Hub");
+        page("area", "area");
+        type("museum");
+        shot.accept("area-search");
+        context.getInput().pressKey(InputConstants.KEY_TAB);
+        context.waitTicks(6);
+        shot.accept("area-chosen");
+        page("area", null);
+        type("zzz");
+        shot.accept("area-none");
+        close();
+        context.runOnClient(c -> mod.services().modCommands().run("area off"));
+    }
+
+    private void recipes() {
+        page("recipe", "recipe");
+        page("recipe enchanted", "recipe-search");
+        page("recipe", null);
+        type("zzzz");
+        shot.accept("recipe-none");
+        page("recipe hyperion", null);
+        int found = client(c -> {
+            if (!(c.gui.screen() instanceof ClientMenuScreen book)) return -1;
+            for (int i = 0; i < 45; i++) {
+                if (book.getMenu().getSlot(i).getItem().getHoverName().getString().equalsIgnoreCase("Hyperion")) return i;
+            }
+            return -1;
+        });
+        if (found >= 0 && found != 25) slot(found, InputConstants.MOUSE_BUTTON_LEFT);
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(4);
+        shot.accept("recipe-item");
+        slot(20, -1);
+        shot.accept("recipe-item-tip");
+        page("recipe summoning eye", "recipe-sources");
+        close();
+    }
+
+    /** Every tab of the profile viewer that has something to show. */
+    private void profiles() {
+        page("pv", null);
+        for (int tab = 0; tab < 9; tab++) {
+            int at = tab;
+            String name = client(c -> c.gui.screen() instanceof ClientMenuScreen screen
+                    && !screen.getMenu().getSlot(at).getItem().isEmpty()
+                    ? screen.getMenu().getSlot(at).getItem().getHoverName().getString() : "");
+            if (name.isEmpty()) continue;
+            slot(tab, InputConstants.MOUSE_BUTTON_LEFT);
+            context.getInput().setCursorPos(0, 0);
+            context.waitTicks(4);
+            shot.accept("profile-" + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z]+", "-"));
+        }
+        slot(9, -1);
+        shot.accept("profile-tip");
+        close();
+    }
+
+    private void auctions() {
+        var page = new SimpleContainer(54);
+        String[][] offers = {{"HYPERION", "§dWithered Hyperion", "910,000,000", "Moss_Lantern", "3h"},
+                {"HYPERION", "§6Heroic Hyperion", "1,150,000,000", "Quillfin", "11h"},
+                {"JUJU_SHORTBOW", "§5Rapid Juju Shortbow", "14,500,000", "Tern_", "42m"}};
+        for (int i = 0; i < 12; i++) {
+            var offer = offers[i % 3];
+            page.setItem(11 + i % 6 + i / 6 * 9, SbuClientGameTest.skyblockItem(i % 3 == 2 ? Items.BOW : Items.IRON_SWORD,
+                    offer[0], offer[1], "§7Damage: §c+295", "", "§6§lLEGENDARY SWORD", "§8§m-----------------",
+                    "§7Seller: §b[MVP] " + offer[3], "§7Buy it now: §6" + offer[2] + " coins", "", "§7Ends in: §e" + offer[4], "",
+                    "§eClick to inspect!"));
+        }
+        page.setItem(53, SbuClientGameTest.skyblockItem(Items.ARROW, "", "§aNext Page", "§7(1/743)", "", "§eClick to turn page!"));
+        menu("Auctions Browser", page);
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(25); // past the second at which panels ask again
+        shot.accept("auctions");
+        slot(11, -1);
+        shot.accept("auctions-tip");
+        close();
+    }
+
+    // ---- editors ----------------------------------------------------------------------------------
+
+    private void waypoints() {
+        page("waypoint edit", "waypoints-empty");
+        context.runOnClient(c -> POINTS.forEach(p -> mod.kernel().services().get(Waypoints.class).put("hub", p)));
+        page("waypoint edit", "waypoints");
+        select(1);
+        shot.accept("waypoints-chosen");
+        context.setScreen(() -> null);
+        context.runOnClient(c -> POINTS.forEach(p -> mod.kernel().services().get(Waypoints.class).remove("hub", p.name())));
+    }
+
+    private void keys() {
+        page("key edit", "keys-empty");
+        context.setScreen(() -> null);
+        for (String command : List.of("key set 1 warp garden", "key when 1 garden.pest_warp_pests > 0 do plottp {garden.pest_warp}",
+                "key when 1 skyblock.island == \"garden\" do sbu settings garden", "key set 2 sbu storage", "key set 3 warp dungeon_hub")) {
+            command(command);
+        }
+        context.runOnClient(c -> {
+            settings().set(KeyBook.comboSetting(1), "ctrl+g");
+            settings().set(KeyBook.comboSetting(2), "alt+e");
+        });
+        page("key edit", "keys");
+        press("Press keys");
+        shot.accept("keys-recording");
+        context.setScreen(() -> null);
+        context.runOnClient(c -> {
+            for (int n = 1; n <= 3; n++) {
+                settings().set(KeyBook.commandSetting(n), "");
+                settings().set(KeyBook.whenSetting(n), "");
+                settings().set(KeyBook.comboSetting(n), "");
+            }
+        });
+    }
+
+    private void lists() {
+        context.runOnClient(c -> LISTS.forEach(settings()::reset));
+        page("todo edit", "todo-empty");
+        context.setScreen(() -> null);
+        for (String command : List.of("todo add runs Dungeon runs", "todo count runs 5", "todo on runs dungeon.run_finished floor=F7",
+                "todo only runs dungeon_hub", "todo add minions Collect minions", "todo reset minions hours 12",
+                "todo chat minions you collected", "todo add crops Harvest every plot, then sell it all",
+                "alias add zz warp garden", "alias add ff warp dungeon_hub", "alias off crypts", "nav label pets My pets",
+                "tag Moss_Lantern carry, owes 2m", "tag Moss_Lantern colour aqua", "tag Quillfin sells flowers",
+                "replace add red apple => &aPear", "replace add Superior Dragon => SUP", "replace off 2")) command(command);
+        int[] chosen = {1, 0, 10, 2, 0, 0};
+        List<String> words = List.of("todo", "alias", "nav", "radial", "tag", "replace");
+        for (int i = 0; i < chosen.length; i++) {
+            page(words.get(i) + " edit", null);
+            select(chosen[i]);
+            shot.accept(words.get(i));
+        }
+        page("todo edit", null);
+        select(2);
+        press("Delete");
+        shot.accept("todo-delete");
+        press("New");
+        shot.accept("todo-new");
+        page("radial edit", null);
+        select(1);
+        context.runOnClient(c -> {
+            var name = find(c, "Name");
+            if (name != null) name.requestFocus();
+        });
+        context.waitTicks(2);
+        for (int i = 0; i < 20; i++) context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
+        context.waitTicks(4);
+        shot.accept("radial-refused");
+        context.setScreen(() -> null);
+        context.runOnClient(c -> {
+            LISTS.forEach(settings()::reset);
+            mod.services().textRewrites().save(List.of());
+        });
+    }
+
+    private void rooms() {
+        var info = new Subscription[1];
+        context.runOnClient(c -> {
+            settings().set(ROOMS, false);
+            settings().set(RoomMarks.SAVED, "Andesite|chest|13|-10|18|0|own|Behind the wall|Route|||;"
+                    + "Andesite|mark|16|-11|18|0|own|Look here|Route|FF5555|box|normal;"
+                    + "Andesite|mark|18|-11|18|0|own|Small|Mine|FFFF55|edges|small;"
+                    + "Andesite|etherwarp|19|-9|24|0|own|Ledge|Route|||;Andesite|chest|3|-11|3|4|learned|;"
+                    + "Andesite|bat|5|-9|3|2|learned|;pack|Route|use");
+            mod.session().accept(new Facts.Location("mini1", "SKYBLOCK", null, "dungeon", null));
+            mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                    List.of(GameText.of("The Catacombs (F5)"), GameText.of("Time Elapsed: 1m 12s"))));
+            mod.kernel().features().refresh();
+            var room = mod.kernel().services().get(Values.class).publish(DungeonRooms.INFO);
+            info[0] = room;
+            room.set(new RoomInfo("Andesite", "normal", "1x1", Set.of(0), new RoomFrame(-200, 160, -200, 0)));
+        });
+        context.waitTicks(10);
+        try {
+            page("room edit", null);
+            select(1);
+            shot.accept("room");
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(c -> {
+                info[0].close();
+                settings().reset(RoomMarks.SAVED);
+                settings().set(ROOMS, true);
+                purse();
+            });
+            island("hub", "Hub");
+        }
+    }
+
+    /** Widgets and rules: nothing yet, one of each, what can be picked, and codes from somebody else. */
+    private void studio() {
+        clearStudio();
+        page("widget edit", "studio-widget-empty");
+        page("rule edit", "studio-rule-empty");
+        context.setScreen(() -> null);
+        context.runOnClient(c -> {
+            custom().putWidget(new CustomContent.CustomWidget("money", List.of(Template.parse("Purse: {skyblock.purse:short}"),
+                    Template.parse("Bank: {skyblock.bank}"), Template.parse("It is {clock.local} and the next contest is not far away")),
+                    Optional.of(Expression.parse("skyblock.island == \"hub\"")), Optional.of("My money")));
+            custom().putWidget(new CustomContent.CustomWidget("clock", List.of(Template.parse("{clock.time}")), Optional.empty()));
+            custom().putRule(RuleSpec.parse("No sales", "matches \"^(?<who>\\w+) is selling \" if skyblock.purse < 1000000"
+                    + " do replace \"{who} sells something\" sound ping cooldown 30"));
+            custom().putRule(RuleSpec.parse("Boo", "chat \"boo\" do title \"{message}\" sound bell"));
+        });
+        page("widget edit", "studio-widget");
+        if (control("valueline0", 0.5f)) {
+            shot.accept("studio-values");
+            type("time");
+            shot.accept("studio-values-search");
+        }
+        page("widget edit", null);
+        press("Copy code");
+        press("New");
+        press("Paste code");
+        shot.accept("studio-paste-widget");
+
+        page("rule edit", "studio-rule");
+        if (control("sound", 0.5f)) {
+            context.waitTicks(8);
+            shot.accept("studio-rule-sound");
+        }
+        page("rule edit", null);
+        control("when", 0.5f);
+        if (control("event", 0.5f)) shot.accept("studio-events");
+        context.setScreen(() -> null);
+        command("rule share boo");
+        page("rule import", "studio-paste-rule");
+        page("rule edit", null);
+        press("New");
+        context.runOnClient(c -> c.keyboardHandler.setClipboard("SBU-RULE9:abc"));
+        press("Paste code");
+        shot.accept("studio-paste-wrong");
+        clearStudio();
+    }
+
+    private void clearStudio() {
+        context.setScreen(() -> null);
+        context.runOnClient(c -> {
+            custom().widgets().forEach(w -> custom().removeWidget(w.id()));
+            custom().rules().forEach(r -> custom().removeRule(r.name()));
+        });
+    }
+
+    private void sounds() {
+        page("sound", "sounds");
+        page("sound find bell", "sounds-search");
+        context.getInput().pressKey(InputConstants.KEY_DOWN);
+        context.waitTicks(3);
+        shot.accept("sounds-chosen");
+        page("sound find zzzz", "sounds-none");
+        context.setScreen(() -> null);
+    }
+
+    /** The saved styles: a friend's code, a name being typed, a full page. Leaves none behind. */
+    private void styles(String look) {
+        context.runOnClient(c -> c.keyboardHandler.setClipboard("SBU1-UgED4SKA4QS44t3OWmacmDw"));
+        openStyles();
+        style("Paste a code");
+        shot.accept("styles-pasted");
+        style("Rename");
+        type("farm");
+        shot.accept("styles-rename");
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        for (String card : List.of("ring", "number", "tiles")) {
+            context.runOnClient(c -> settings().set(Appearance.CARD_LOOK, card));
+            openStyles();
+            style(client(c -> styles(c).hitRect("Save this look").equals(Rect.EMPTY)) ? "Save as new" : "Save this look");
+            context.getInput().pressKey(InputConstants.KEY_RETURN);
+            context.waitTicks(3);
+        }
+        openStyles();
+        shot.accept("styles-many");
+        for (int i = 0; i < 12; i++) {
+            context.getInput().pressKey(InputConstants.KEY_RIGHT);
+            context.waitTicks(2);
+            style("Delete");
+            if (i == 0) shot.accept("styles-deleted");
+        }
+        context.setScreen(() -> null);
+        context.runOnClient(c -> Looks.choose(settings(), look));
+        context.waitTicks(5);
+    }
+
+    private void openStyles() {
+        context.setScreen(() -> new StylesScreen(mod.hud(), null));
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(10);
+        SbuClientGameTest.clearToasts(context);
+    }
+
+    private void style(String button) {
+        var at = client(c -> styles(c).hitRect(button));
+        if (at.equals(Rect.EMPTY)) return;
+        point(at);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(4);
+    }
+
+    private static StylesScreen styles(Minecraft client) {
+        return (StylesScreen) client.gui.screen();
+    }
+
+    // ---- commands that answer in chat -------------------------------------------------------------
+
+    private void itemLook() {
+        var server = world.getServer();
+        var rod = SbuClientGameTest.skyblockItem(Items.STICK, "LOOK_TEST", "§6Real Rod", "§7Damage: §c+20", "", "§6§lLEGENDARY SWORD");
+        var tag = new CompoundTag();
+        tag.putString("id", "LOOK_TEST");
+        tag.putString("uuid", "c3e33642-1d14-4f06-a300-6dbbaa136768");
+        rod.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        int hand = client(c -> c.player.getInventory().getSelectedSlot());
+        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().setItem(hand, rod.copy()));
+        context.waitTicks(8);
+        for (String command : List.of("look name &bBlue Rod", "look glint on", "look model minecraft:diamond")) command(command);
+        context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+        context.waitTicks(6);
+        double[] at = SbuClientGameTest.slotCentre(context, hand, true);
+        if (at != null) context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(4);
+        SbuClientGameTest.clearToasts(context);
+        shot.accept("look-tip");
+        context.setScreen(() -> null);
+        context.runOnClient(c -> mod.services().modCommands().run("look reset"));
+        answers("answers-items", "/sbu look ", List.of("look", "perk", "profit new Slayer run", "profit list", "diana"));
+        answers("answers-find", "/sbu find ", List.of("find diamond"));
+        answers("answers-lists", "/sbu ", List.of("waypoint list", "key list", "todo", "tag"));
+        answers("answers-nav", "/sbu nav ", List.of("nav"));
+        answers("answers-status", "/sbu ", List.of("status"));
+        answers("answers-about", "/sbu ", List.of("privacy", "diagnostics", "notes", "cost"));
+        server.runOnServer(s -> SbuClientGameTest.fillInventory(s.getPlayerList().getPlayers().getFirst()));
+        context.runOnClient(c -> {
+            mod.services().modCommands().run("profit delete Slayer run");
+            mod.services().modCommands().run("profit delete Slayer run");
+            mod.services().modCommands().run("find clear");
+            c.gui.hud.getChat().clearMessages(false);
+        });
+        context.waitTicks(4);
+    }
+
+    /** What the commands say, under the word they can be finished with. */
+    private void answers(String name, String typed, List<String> commands) {
+        context.runOnClient(c -> c.gui.hud.getChat().clearMessages(false));
+        commands.forEach(this::command);
+        context.setScreen(() -> new ChatScreen(typed, false));
+        context.waitTicks(10);
+        SbuClientGameTest.clearToasts(context);
+        shot.accept(name);
+        context.setScreen(() -> null);
+        context.waitTicks(3);
+    }
+
+    /** More states of screens the other sheets open once. */
+    private void more() {
+        page("practice", "practice-choose");
+        for (String terminal : List.of("panes", "starts_with", "color", "same_color", "melody")) {
+            page("practice " + terminal, "practice-" + terminal.replace('_', '-'));
+        }
+        page("log necron", "log-search");
+        page("log zzzz", "log-none");
+        page("settings everyday.todos", "settings-list");
+        page("settings waypoint", "settings-search-long");
+        close();
+    }
+
+    // ---- driving it -------------------------------------------------------------------------------
+
+    private void island(String mode, String name) {
+        context.runOnClient(c -> {
+            mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, mode, name));
+            mod.kernel().features().refresh();
+        });
+        context.waitTicks(4);
+    }
+
+    private void profile(String name, int id) {
+        context.runOnClient(c -> {
+            mod.session().accept(new Facts.Chat(GameText.of("You are playing on profile: " + name), false));
+            mod.session().accept(new Facts.Chat(GameText.of(String.format(Locale.ROOT,
+                    "Profile ID: 00000000-0000-0000-0000-%012d", id)), false));
+        });
+        context.waitTicks(4);
+    }
+
+    private void menu(String title, SimpleContainer items) {
+        SbuClientGameTest.open(context, world, items, 6, title);
+    }
+
+    private void command(String text) {
+        context.runOnClient(c -> c.getConnection().sendCommand("sbu " + text));
+        context.waitTicks(3);
+    }
+
+    /** Opens a page by its command, with the pointer out of the way. Without a name there is no picture. */
+    private void page(String command, String name) {
+        context.setScreen(() -> null);
+        context.waitTicks(2);
+        context.runOnClient(c -> c.gui.hud.getChat().clearMessages(false));
+        command(command);
+        context.waitTicks(6);
+        context.getInput().setCursorPos(0, 0); // a screen that opens puts the pointer in the middle
+        context.waitTicks(6);
+        SbuClientGameTest.clearToasts(context);
+        if (name != null) shot.accept(name);
+    }
+
+    private void select(int entry) {
+        context.runOnClient(c -> {
+            if (c.gui.screen() instanceof PageScreen<?> screen && screen.page() instanceof ListPage list) list.select(entry);
+        });
+        context.waitTicks(4);
+    }
+
+    private static Component find(Minecraft client, String label) {
+        return client.gui.screen() instanceof PageScreen<?> screen ? screen.page().uiRoot().focusOrder().stream()
+                .filter(c -> c.label().equals(label)).findFirst().orElse(null) : null;
+    }
+
+    private void press(String label) {
+        context.runOnClient(c -> {
+            var button = find(c, label);
+            if (button == null) throw new AssertionError("No " + label + " on " + c.gui.screen());
+            var at = new PointerEvent(button.bounds().centerX(), button.bounds().centerY(), PointerEvent.LEFT, 0);
+            var root = button.uiRoot();
+            root.pointerDown(at);
+            root.pointerUp(at);
+        });
+        context.waitTicks(4);
+    }
+
+    /** Clicks a control of the studio with the mouse, at a part of its width, scrolled into view first. */
+    private boolean control(String id, float part) {
+        boolean there = client(c -> {
+            var control = c.gui.screen() instanceof StudioScreen screen ? screen.page().control(id) : null;
+            if (control != null) control.requestFocus();
+            return control != null;
+        });
+        if (!there) return false;
+        context.waitTicks(2);
+        point(client(c -> {
+            var at = ((StudioScreen) c.gui.screen()).page().control(id).bounds();
+            return new Rect(at.x() + at.width() * part - 1, at.centerY() - 1, 2, 2);
+        }));
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(4);
+        return true;
+    }
+
+    /** Points at a slot of the open menu and presses a button on it, or -1 for none. */
+    private void slot(int index, int button) {
+        double[] at = SbuClientGameTest.slotCentre(context, index, false);
+        if (at == null) return;
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(4);
+        if (button >= 0) context.getInput().pressMouse(button);
+        context.waitTicks(4);
+    }
+
+    private void point(Rect at) {
+        double scale = client(c -> (double) c.getWindow().getGuiScale());
+        context.getInput().setCursorPos((at.x() + at.width() / 2) * scale, (at.y() + at.height() / 2) * scale);
+        context.waitTicks(4);
+    }
+
+    private void type(String letters) {
+        for (char letter : letters.toCharArray()) {
+            context.getInput().pressKey(InputConstants.KEY_A + letter - 'a');
+            context.waitTicks(1);
+        }
+        context.waitTicks(4);
+    }
+
+    private void close() {
+        world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().closeContainer());
+        context.waitTicks(3);
+        context.setScreen(() -> null);
+        context.waitTicks(3);
+    }
+
+    private Settings settings() {
+        return mod.kernel().settings();
+    }
+
+    private CustomContent custom() {
+        return mod.services().custom();
+    }
+
+    private <T> T client(Function<Minecraft, T> read) {
+        return context.computeOnClient(read::apply);
+    }
+}

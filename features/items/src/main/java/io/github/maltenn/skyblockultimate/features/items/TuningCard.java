@@ -54,7 +54,7 @@ final class TuningCard {
         }
         for (Stat stat : ranked(book)) {
             String points = stat.points().isPresent() ? stat.points().getAsLong() + " points" : "points unknown";
-            rows.add(Ui.row(label(stat),
+            rows.add(Ui.row(stat.name(),
                     points + (stat.bonus().isPresent() ? " · " + bonus(book, stat) : "")));
         }
         Long free = values.get(UNSPENT).orElse(null);
@@ -67,7 +67,7 @@ final class TuningCard {
         });
         if (!book.loads.isEmpty()) rows.add(Ui.row("Templates", Integer.toString(book.loads.size())));
         if (free != null && free > 0) rows.add(Ui.hint("Click a stat to spend · sneak adds 10"));
-        else next.ifPresent(ap -> rows.add(Ui.hint("Next point in " + ap + " Accessory Power")));
+        else next.ifPresent(ap -> rows.add(Ui.hint("Next point in " + ap + " AP")));
         return Ui.card(header(values), rows);
     }
 
@@ -101,6 +101,17 @@ final class TuningCard {
             return Element.EMPTY;
         }
         return Ui.card(header(values), values.get(BONUS).stream().flatMap(s -> Arrays.stream(s.split(", ")))
-                .limit(4).map(Ui::line).toList());
+                .limit(4).map(TuningCard::line).toList());
+    }
+
+    /** "+68 icon Strength" as a row. The icon stays out: the smooth font has none of the game's stat symbols. */
+    private static Element line(String bonus) {
+        String[] parts = bonus.split(" ", 2);
+        if (parts.length < 2) return Ui.line(bonus);
+        String name = parts[1];
+        if (name.length() > 2 && !Character.isLetter(name.codePointAt(0)) && name.indexOf(' ') > 0) {
+            name = name.substring(name.indexOf(' ') + 1);
+        }
+        return Ui.row(name, parts[0]);
     }
 }

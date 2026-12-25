@@ -40,7 +40,7 @@ record KuudraRecordCard(int tier, KuudraRecordBook.Stats stats) {
         sections.add(new Element.Flow(false, rows, Ui.ROW_GAP, Align.STRETCH));
         if (expanded) {
             rows.clear();
-            rows.add(Ui.row("Today", Long.toString(stats.today())));
+            rows.add(Ui.row("Today", stats.today() + (stats.today() == 1 ? " run" : " runs")));
             rows.add(Ui.row("Paid chest", coins(stats.chest())));
             rows.add(Ui.row("Not finished", stats.unfinished() + " (" + stats.percent() + "%)"));
             Long delta = stats.trend();
@@ -52,6 +52,6 @@ record KuudraRecordCard(int tier, KuudraRecordBook.Stats stats) {
             for (var run : stats.last()) rows.add(Ui.value(time(run.millis()) + " · " + coins(run.coins())));
             if (!rows.isEmpty()) sections.add(Element.column(Ui.ROW_GAP, rows));
         }
-        return Ui.card(Ui.header("Kuudra T" + tier, Ui.value(Long.toString(stats.runs()))), sections);
+        return Ui.card(Ui.header("Kuudra T" + tier, Ui.value(stats.runs() + (stats.runs() == 1 ? " run" : " runs"))), sections);
     }
 }

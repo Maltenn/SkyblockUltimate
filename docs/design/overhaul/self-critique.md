@@ -6,7 +6,8 @@ pixels), looked through picture by picture and fixed. No pick of Marc's was chan
 **Take the pictures again:** `./gradlew :platform:runClientGameTest -PsbuCritique=<GUI scale>`
 (2, 3 or 4; add `-PsbuSmallWindow` with 2 for the smallest size). About 160 pictures a run, named
 `crit-<scale>-<look>-<number>-<screen>`; scale 2 in the big window adds every card with its example
-values. A new screen of ours or of the game gets a line in `CritiqueSheets`.
+values. A new screen of the game gets a line in `CritiqueSheets`, a page of ours that a command opens one in `CritiquePages`; a panel
+or mark on one of SkyBlock's menus gets that menu in `critique/menus.txt` (`panel-*`, [testing.md](../../testing.md)).
 
 ## What was wrong and how it is now
 
@@ -30,6 +31,22 @@ values. A new screen of ours or of the game gets a line in `CritiqueSheets`.
 | New feature cards (2026-12-22) | Barn clues and Races ran out of their panel; Trevor lay on the slayer card; the rabbit card had no preview; `≈` and `≥` in the pixel font; "ttk", "DPS", "Per hour", "12 blocks" | Rows of their own, one shared place, a preview, `~12` and `12+`, "dies in", "Damage/s", "Profit/h", "12 m". `HudCardsTest` now fails on the first, third and fourth |
 | Shortcut wheel | The middle ring ran behind the picked name | The ring shows only while nothing is picked |
 | Dungeon terminals | Menu tabs around the board, one wrong click away | No tabs beside a dungeon menu they do not belong to, and none in terminal practice |
+| Resource pack question of a server, pop-up windows, messages ("Saving world", "Out of memory") | The game's pixel font, grey or black boxes | Our font, panel and border |
+| World Options, resource packs, credits, player report, dialogs | Underlined bold headings, a grey lock and warning button, a grey text area | Our headings, buttons and wells |
+| Loading a world, tutorial toast | A black and green bar, a light toast | Our track and accent on our panel |
+| Titles over option lists, languages and packs | On the bright sky, about 3 : 1 | On a dark strip, like the one beside the tabs |
+| Page titles from Options to Language, advancements, social | Centred on one page, at the list's edge on the next, small on social | One Title style at the left edge of what the page shows; questions and messages stay centred |
+| Tabs of the game's screens | "You are here" as a line on top of the block | Under the word, as on our own sheets; the block stays |
+| Sign | Done over the hotbar and hearts, narrower than every other Done | Those step aside while the sign is open; 200 wide |
+| HUD, small and full HD windows (2026-12-24) | Armor and Equipment lay on the last chat line, Inventory over the bars, cards showed through the open chat and the NPC box, news lay on the scoreboard, long action bar text started behind the chat | Cards at their default spot keep out of the scoreboard, the bars and the chat's newest three lines (`HudRuntime.setReserved`); under the open chat or the box they fade out (`setCovers`); the scoreboard slides down under news; the action bar text stands right of the chat |
+| Scoreboard | Uneven steps between numbers, right edge off the cards', grey words hard to read in Classic | One step, the HUD's 8 px margin, lighter grey |
+| HUD margin (2026-12-24) | Cards stood 4, 5, 8 and 12 px from the edges | Default spots in a corner or at a side stand 8 px in (`CardFlow.flow`); a badge hangs into the margin. On a screen too full for it the cards pack as before. A card the player placed stays to the pixel |
+| Pop-ups (2026-12-24) | Some without a picture, each its own width | Every one has a picture (its own, its card's, else a bell); one width per stack |
+| Badge cards | The first letter touched the badge in Lite | 3 px of air |
+| Commands in chat | The game's usage line lay on the chat tabs | The tabs wait while a command is typed |
+| Sign in Lite and Classic, sign and chat hints, held item's name, note box (2026-12-25) | Done lay on the hotbar and hearts in the two other looks; the price and calculator lines and the name over the hotbar were in the pixel font inside our look; the note box covered the hotbar on small windows; a dialog's title ran into its warning button | The hotbar steps aside in every look; those lines in our font; the box stands above the hotbar; the title ends before the button |
+
+`GameScreenSheet` (gametest) takes the pictures of these screens, `crit-<scale>-overhaul-game-*`.
 
 ## Left as it is
 

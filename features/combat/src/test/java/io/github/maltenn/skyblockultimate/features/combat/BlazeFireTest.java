@@ -90,7 +90,7 @@ class BlazeFireTest {
         assertEquals(8L, values.get(BlazeFire.PILLAR_HITS).orElseThrow());
         assertEquals(1, alerts("title Fire pillar · 8 hits"));
         assertEquals(1, alerts("sound WARNING"));
-        card(Tone.SUCCESS, "Fire pillar", Ui.row("Hits to break", "8", Tone.SUCCESS).toString());
+        card(Tone.NEUTRAL, "Fire pillar", Ui.row("Hits to break", "8", Tone.NEUTRAL).toString());
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s ->
                 s instanceof Shape.Outline o && !o.throughWalls() && o.box().min().x() == 14.5));
         tick(300);
@@ -130,7 +130,7 @@ class BlazeFireTest {
         assertEquals(0, alerts("title Fire pillar · 8 hits"));
         settings.set(BlazeFire.OTHERS, true);
         read(45, 35, "7s 8 hits");
-        card(Tone.SUCCESS, "Another player's pillar");
+        card(Tone.NEUTRAL, "Another player's pillar");
         assertFalse(values.get(BlazeFire.PILLAR_OWN).orElseThrow());
         assertEquals(List.of("pillar"), events);
         quest(false);

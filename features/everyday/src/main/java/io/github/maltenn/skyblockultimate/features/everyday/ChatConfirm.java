@@ -305,6 +305,6 @@ public final class ChatConfirm implements Feature {
         return Ui.card(Ui.header(title, Ui.value(seconds + "s left", tone)),
                 Ui.header(reader.get(SUBJECT).orElse(""), Ui.choices(labels,
                         labels.size() == 1 ? 0 : model.yes())),
-                Ui.meter((float) seconds / model.window(), tone));
+                Ui.meter((float) seconds / model.window(), tone == Tone.WARNING ? tone : Tone.ACCENT));
     }
 }

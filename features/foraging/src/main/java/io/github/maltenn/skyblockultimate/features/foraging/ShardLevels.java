@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -19,6 +21,12 @@ final class ShardLevels {
 
         Rarity(int... costs) {
             this.costs = costs;
+        }
+
+        /** "Epic" in the rarity's own colour. */
+        Span word() {
+            return new Span(name().charAt(0) + name().substring(1).toLowerCase(Locale.ROOT),
+                    new ColorRef.Fixed(0xFF000000 | io.github.maltenn.skyblockultimate.api.item.Rarity.valueOf(name()).rgb()), false);
         }
 
         static Optional<Rarity> fromLetter(String letter) {

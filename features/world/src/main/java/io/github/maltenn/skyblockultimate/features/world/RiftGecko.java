@@ -189,7 +189,7 @@ public final class RiftGecko implements Feature {
         triggers.fire(LOW, Map.of("combo", (long) current));
         if (!settings.get(CUE)) return;
         boolean knife = inventory.contains(item -> item.id().equals("TIME_KNIFE"));
-        alerts.title((knife ? "Throw a shuriken" : "Hit now") + " · x" + current, .8);
+        alerts.title((knife ? "Throw a shuriken" : "Hit now") + " · ×" + current, .8);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
     }
 

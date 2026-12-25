@@ -41,6 +41,6 @@ final class TabCardContent {
         double ratio = percent != null ? Double.parseDouble(percent) / 100
                 : Double.parseDouble(progress.group("done").replace(",", ""))
                 / Double.parseDouble(progress.group("total").replace(",", ""));
-        if (Double.isFinite(ratio)) rows.add(Ui.meter((float) ratio, Tone.NEUTRAL));
+        if (Double.isFinite(ratio)) rows.add(Ui.meter((float) ratio));
     }
 }

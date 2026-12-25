@@ -66,13 +66,13 @@ class OwnCostTest {
         var random = new Random(3);
         for (int i = 0; i < 200_000; i++) {
             long n = random.nextLong(1L << random.nextInt(1, 45)) * (random.nextBoolean() ? 1 : -1);
-            assertEquals(formatted(n), MiningTab.compact(n));
-            assertEquals(String.format(Locale.US, "%,d", n), MiningTab.grouped(n));
-            assertEquals(String.format(Locale.ROOT, "%.2f", n / 100.0), WeightCard.format(n));
+            assertEquals(formatted(n).replace('-', '−'), MiningTab.compact(n));
+            assertEquals(String.format(Locale.US, "%,d", n).replace('-', '−'), MiningTab.grouped(n));
+            assertEquals(String.format(Locale.ROOT, "%,.2f", n / 100.0).replace('-', '−'), WeightCard.format(n));
         }
         for (long n : new long[] {0, 999, 1_000, 1_049, 1_050, 9_949, 9_950, 9_999, 10_000, 999_499, 999_999, 1_000_000,
                 1_049_999, 1_050_000, 1_950_000, 12_000_000}) {
-            assertEquals(formatted(n), MiningTab.compact(n));
+            assertEquals(formatted(n).replace('-', '−'), MiningTab.compact(n));
         }
     }
 

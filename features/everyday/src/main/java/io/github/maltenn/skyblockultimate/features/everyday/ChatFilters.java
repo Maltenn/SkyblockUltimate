@@ -23,7 +23,6 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -474,7 +473,7 @@ public final class ChatFilters implements Feature {
     static Element content(ValueReader values) {
         var count = values.get(HIDDEN);
         if (count.isEmpty()) return Element.EMPTY;
-        return Ui.card(Ui.row("Hidden", count.get().toString(), Tone.NEUTRAL),
-                Ui.line("last: " + values.get(LAST_CATEGORY).orElse("").replace('_', ' ')));
+        return Ui.card(Ui.row("Hidden", count.get() + (count.get() == 1 ? " line" : " lines")),
+                Ui.row("Last", values.get(LAST_CATEGORY).orElse("").replace('_', ' ')));
     }
 }

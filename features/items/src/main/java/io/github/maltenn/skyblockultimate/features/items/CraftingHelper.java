@@ -14,7 +14,6 @@ import java.util.*;
 
 @RegisterFeature(id = "items.crafting_helper")
 public final class CraftingHelper implements Feature {
-    private static final int NAME = 20;
     private static final int LINE = 20;
     private final Map<Element, PanelPart> actions = new IdentityHashMap<>();
     private final Guide[] marks = new Guide[32];
@@ -49,7 +48,7 @@ public final class CraftingHelper implements Feature {
     }
 
     private Element action(String label, Runnable run) {
-        var row = Ui.row(label, ">");
+        var row = Ui.chip(label, Tone.ACCENT);
         actions.put(row, PanelPart.local(run));
         return row;
     }
@@ -101,21 +100,19 @@ public final class CraftingHelper implements Feature {
         if (settings.get(Setting.toggle("items.recipe_book.enabled", true)))
             rows.add(action("Search recipes", () -> triggers.fire(RecipeBook.OPEN, Map.of("query", "@craft"))));
         var output = recipe.outputs().getFirst();
-        return Ui.card(Ui.header((output.count() > 1 ? output.count() + "x " : "") + name(output.key())), rows);
+        return Ui.card(Ui.header((output.count() > 1 ? output.count() + "× " : "") + name(output.key())), rows);
     }
 
-    /** Short enough for the panel to fit beside the menu on a 480 pixel wide screen (1080p at GUI scale 4). */
     private String name(String key) {
-        String name = ShoppingListBook.name(prices, key);
-        return name.length() <= NAME ? name : name.substring(0, NAME - 1).stripTrailing() + "\u2026";
+        return ShoppingListBook.name(prices, key);
     }
 
     static Guide guide(CraftGrid.Cell cell, RecipeStack target) {
         var mark = switch (cell.state()) {
             case EMPTY -> null;
             case RIGHT -> SlotDecoration.text("\u2713", TooltipLine.GREEN);
-            case WRONG -> SlotDecoration.text("x" + cell.left(), TooltipLine.RED);
-            case EXTRA -> SlotDecoration.text("x", TooltipLine.RED);
+            case WRONG -> SlotDecoration.text("×" + cell.left(), TooltipLine.RED);
+            case EXTRA -> SlotDecoration.text("×", TooltipLine.RED);
             case MISSING -> SlotDecoration.text(Long.toString(cell.left()), TooltipLine.AQUA);
             case SHORT -> SlotDecoration.text("+" + cell.left(), TooltipLine.GOLD);
         };

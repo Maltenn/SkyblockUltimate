@@ -234,7 +234,7 @@ See the [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) for this 
 
 ## Crystal Nucleus profit (#571)
 
-Opening the Crystal Loot Bundle gives one local line such as **Nucleus run +1.2M · 9:42**.
+Opening the Crystal Loot Bundle gives one local line such as **Nucleus run +1.2M in 9m 42s**.
 Hover for stacks, cheaper items grouped together, charges, powder, HotM XP, time, net and
 profile average. Set the hover minimum to zero to inspect every stack. A missing price shows
 as **no price**. A missing cost makes the run net read **price unknown**. Numeric totals use known prices only.
@@ -298,7 +298,7 @@ Check completion lines, banner spacing, REWARDS, indentation, x2 versus 2x, gem 
 typed and unnamed books, powder, HotM XP and separator. Capture Professor Robot at each
 hand-in to settle the “wait” and “lost count” inference. Capture King Yolkar's egg and the
 Jungle Temple key use, confirm the sidebar says Crystal Nucleus and list every reward or
-cost with `?` to check `idForName` coverage.
+cost with “no price” to check `idForName` coverage.
 
 **History.** `/sbu nucleus` lists every reward this profile has had with its odds (1 in N runs), `/sbu nucleus last`
 the last ten runs. The Bal pet and the Bal Shard come from Bal, not from the bundle, so they are counted apart
@@ -360,7 +360,7 @@ two the notice and `mining.forge_ready` event wait until you leave. `remind_minu
 
 **Daily bonus.** The first four commissions of the day give extra HotM XP or powder ([guide](game/guides/commissions.md)). Each
 `Commission Complete!` line counts one, per profile, across islands and restarts, until midnight Hypixel time. The Mining card
-shows `Daily bonus 3/4 · resets in 5h 12m` beside your commissions and drops the row at 4/4. A `?` means counting began during
+shows `Daily bonus 3/4 · resets in 5h 12m` beside your commissions and drops the row at 4/4. “At least 3/4” means counting began during
 that day; then the row waits for the first one. Values `mining.daily_commissions`, `_left`, `_reset` (seconds), `_partial`; event `mining.daily_commissions_full`.
 
 Not proven live: whether the bonus counts at completion or at the hand-in, the lore of started commissions (only `0%` has a
@@ -904,7 +904,7 @@ locked. A missing status stays unknown. A bare `Level N` means maxed.
 The side panel groups visible upgrades by currency. **Next** comes from the Cost
 line or the line immediately below it. **To max** includes that price once
 and estimates later steps through the displayed cap.
-An unknown formula or unavailable balance shows `?`. Powder comes from
+An unknown formula or unavailable balance leaves its number out. Powder comes from
 `mining.powder_<type>`, so balances require the Powders widget on a mining island.
 
 The `mining.hotm` tracker remembers pages per profile, including readings before
@@ -978,7 +978,7 @@ where the bonus applies, especially in Glacite Tunnels and Mineshafts.
 
 ## Treasure chests (#458)
 
-The Mining card shows **Chests 2 · 41s** when two treasure chests are still locked
+The Mining card shows **Treasure chests 2 open · 41s left** when two treasure chests are still locked
 and the first is due to disappear in 41 seconds. Each timer starts at your discovery
 message. A chest block alone never starts a timer, even if other players are mining
 beside you. The feature is rated SAFE and enabled by default.
@@ -1271,8 +1271,8 @@ Mole, Mining Master, Core currency changes and the Reset item to verify these as
 
 ## Fetchur (#582, `mining.fetchur`)
 
-Before talking to Fetchur, look for `probably 20× Yellow Stained Glass · 3/20` in the
-Dwarven Mines panel. **probably** means a forecast. The row turns green
+Before talking to Fetchur, look for `3/20 Yellow Stained Glass?` in the
+Dwarven Mines panel. The question mark means a forecast. The row turns green
 when you carry enough and disappears after his thanks or his come-back line.
 The daily state follows your profile across islands and restarts. A new day
 starts at midnight US Eastern, including daylight saving changes.
@@ -1334,7 +1334,7 @@ is its own feature (`mining.puzzler`). This feature is display only.
 Talk to the Muncher once to start the [eight-fossil cycle](../features/mining/src/main/resources/data/mining/fossil_muncher.csv)
 on this profile. His chat stays visible. Our answer gives the name and your count or the
 estimated price of one missing fossil. In the Tunnels, Lake and Base Camp, the Mining row
-shows e.g. `probably Claw Fossil · 412k`. **probably** means a forecast. We prefer Bazaar
+shows e.g. `Claw Fossil? · 412k coins`. A question mark means a forecast. We prefer Bazaar
 instant buy, then lowest BIN, and omit the price without a quote.
 
 The first inventory reading enables the row. A green count includes hotbar, inventory
@@ -1538,7 +1538,7 @@ The clock runs everywhere. Visits, reward totals and reminder stamps survive res
 - **Don Expresso.** During the ten-minute Mithril Gourmand event, `mining.events`
   enables the row. The sidebar gives the remaining pool and personal deliveries.
   Deliver at least 10 for rewards. Filling all 200 doubles rewards. The panel shows
-  how many more you need and any Tasty Mithril you carry. If Don announces he is full
+  how many of those 10 you gave and any Tasty Mithril you carry. If Don announces he is full
   while you still carry some, chat includes the count and `/tptodonexpresso` as plain text.
 
 Under `mining.dailies.`, `enabled` switches the feature and `hud` controls all rows.
@@ -1646,7 +1646,7 @@ and shows session net, active-hour rate, average per dig, last result and profil
 A missing area name never prevents counting. Profile totals survive a session reset.
 
 The first chisel reading minus the lowest gives charges spent. If the first reading already shows
-progress without a start button, usage is unknown (`?`) and excluded from the average. Live charges
+progress without a start button, usage is unknown (“not seen”) and excluded from the average. Live charges
 and progress clear on menu close. The completion header preserves usage while rewards arrive.
 The bar, another header or a three-second timeout ends collection.
 
@@ -2028,7 +2028,7 @@ never contribute. The actual blast can break more than you can see.
 Hold HUD details for the three most common materials and the last comparison.
 `Mithril Powder ~N` estimates the powder of the visible Mithril, 1, 3 or 5 per gray, green or blue block (Skyblocker's figures).
 Powder bonuses are left out.
-`Last 38 of 41` means chat reported 38 against a prediction of 41. We keep
+`Last 38/41 blocks` means chat reported 38 against a prediction of 41. We keep
 up to 20 pairs in memory per server, matching a previewed throw with its
 result within five seconds, including a miss. The preview never aims or throws.
 
@@ -2230,7 +2230,7 @@ positive and space permits within the four-row limit.
 
 The text-coloured dot marks you. A warning-coloured dot marks a solved Wishing
 Compass target until its place is known. Solid pins come from NPCs, compass
-solutions or manual edits. Faded pins with a ? in details come from area entry
+solutions or manual edits. Faded pins with “about” in details come from area entry
 or party chat. Large areas cover four cells. Open commissions brighten their
 zone. The grid uses the stored [zone borders](#crystal-hollows-zone-borders-miningarea_walls)
 even with walls off. The centre shows the Nucleus,

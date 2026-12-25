@@ -813,6 +813,54 @@ class SettingsPageTest {
         }
     }
 
+    @Test
+    void theBarNeverSqueezesTheSearchAndKeepsWhatFits() {
+        // Letters as wide as in the Overhaul look (5) and in the game's font (6), at 854 x 480 and larger.
+        for (float letter : new float[] {5, 6}) {
+            for (float width : new float[] {427, 480, 960}) {
+                String at = letter + " at " + width + ": ";
+                SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+                page.setSounds(() -> { });
+                page.setKeys(() -> { });
+                page.setStudio(() -> { });
+                page.setTour(() -> { });
+                page.setHudEditor(() -> { });
+                UiRoot root = new UiRoot(page.root(), new UiContext(new FixedWidthMeasurer(letter, 9), Themes.MODERN,
+                        new AnimationClock(), new Clipboard.Memory()));
+                root.resize(new Rect(0, 0, width, 270));
+                barFits(root, page, at + "areas");
+                assertTrue(root.focusOrder().contains(page.hudButton()), at);
+                store.set(PEST_AT, 6L);
+                page.root().relayout();
+                barFits(root, page, at + "areas, changed");
+                assertTrue(root.focusOrder().contains(page.changedButton()), at);
+                assertTrue(root.focusOrder().contains(page.hudButton()), at);
+                store.reset(PEST_AT);
+                page.selectArea("garden");
+                barFits(root, page, at + "an area");
+                page.search("hud");
+                barFits(root, page, at + "a search");
+                assertTrue(root.focusOrder().contains(page.hudButton()), at);
+            }
+        }
+    }
+
+    private static void barFits(UiRoot root, SettingsPage page, String when) {
+        root.layout();
+        Component search = root.focusOrder().stream()
+                .filter(c -> c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.TextField).findFirst().orElseThrow();
+        List<Rect> buttons = java.util.stream.Stream.of(page.soundsButton(), page.keysButton(), page.studioButton(),
+                page.hudButton(), page.tourButton(), page.changedButton(), page.undoButton())
+                .filter(root.focusOrder()::contains).map(Component::bounds).toList();
+        assertTrue(search.bounds().width() >= SettingsPage.LEAST_SEARCH, when + " " + search.bounds());
+        for (int i = 0; i < buttons.size(); i++) {
+            assertTrue(search.bounds().right() <= buttons.get(i).x(), when + " " + buttons);
+            for (int j = 0; j < i; j++) {
+                assertFalse(buttons.get(i).intersects(buttons.get(j)), when + " " + buttons);
+            }
+        }
+    }
+
     private static List<String> painted(UiRoot root) {
         RecordingPainter painter = new RecordingPainter();
         root.render(painter);
@@ -892,6 +940,40 @@ class SettingsPageTest {
             store.clearOverride(pests);
             assertTrue(store.get(pests), "the player never switched it off");
         }
+    }
+
+    @Test
+    void longLinesTakeTwoAndLongChoicesOpenAsAList() {
+        Setting<String> when = Setting.choice("long.one.when", "a", "a", "b", "c");
+        Setting<Boolean> plain = Setting.toggle("long.one.plain", true);
+        String line = "Says in chat when the last of the three things on the far side of the island is ready again.";
+        catalog = new SettingsCatalog(List.of(new ModuleDescriptor(Id.of("long"), Set.of(), List.of(feature("long.one", when, plain)))),
+                (key, fallback) -> switch (key) {
+                    case "setting.long.one.plain.desc" -> line;
+                    case "choice.long.one.when.a", "choice.long.one.when.b", "choice.long.one.when.c" ->
+                            "While casting, active or on cooldown";
+                    default -> fallback;
+                });
+        for (float width : new float[] {320, 480, 960}) {
+            SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "long.one");
+            UiRoot root = open(page, width, 270);
+            var out = new RecordingPainter();
+            root.render(out);
+            // The line is whole over its two rows, or cut only at the end of the second.
+            var shown = out.calls.stream().filter(c -> c.startsWith("text ") && c.length() > 20 && line.contains(c.substring(5, 14))).toList();
+            assertEquals(2, shown.size(), width + ": " + out.calls);
+            Toggle toggle = toggle(page, "plain");
+            Rect row = toggle.parent().bounds();
+            assertEquals(SettingsPage.FEATURE_STEP + SettingsPage.LINE_STEP, row.height());
+            assertEquals(row.centerY(), toggle.bounds().centerY(), 1.5f, "the switch stands in the middle");
+        }
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "long.one");
+        UiRoot root = open(page, 480, 270);
+        assertTrue(root.focusOrder().stream().noneMatch(c -> c instanceof Segmented), "three long names do not fit a strip");
+        Dropdown list = find(root, Dropdown.class, 0);
+        assertTrue(list.bounds().right() <= page.list().bounds().right());
+        click(root, list);
+        assertTrue(list.isOpen());
     }
 
     @Test

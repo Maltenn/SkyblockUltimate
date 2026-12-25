@@ -100,7 +100,7 @@ class SpeedrunRolesTest {
         game.accept(chat(SplitCues.START.examples().getFirst()));
         in(0, IN_ZERO);
         assertEquals("rush", values.get(SpeedrunRoles.CURRENT).orElseThrow());
-        assertEquals("Key room: next", next());
+        assertEquals("Go to the key room", next());
         assertEquals(1, values.get(SpeedrunRoles.MARK).orElseThrow());
         assertTrue(values.get(DungeonMap.CARD).orElseThrow().toString().contains("◆"));
         assertEquals(1, lines(), "through the open door");
@@ -190,7 +190,7 @@ class SpeedrunRolesTest {
         asked.lead(true);
         wait(5);
         assertEquals(0, lines());
-        assertEquals("Key room: next", next());
+        assertEquals("Go to the key room", next());
         assertTrue(values.get(SpeedrunRoles.MARK).isPresent());
         asked.close();
         wait(5);
@@ -205,7 +205,7 @@ class SpeedrunRolesTest {
         team("Archer");
         board("5s");
         in(0, IN_ONE);
-        assertEquals("Key room: next", next());
+        assertEquals("Go to the key room", next());
         assertEquals(0, lines());
     }
 

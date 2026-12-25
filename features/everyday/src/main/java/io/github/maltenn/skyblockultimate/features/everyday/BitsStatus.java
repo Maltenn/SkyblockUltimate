@@ -363,12 +363,12 @@ public final class BitsStatus implements Feature {
     static Element content(ValueReader values) {
         long count = values.get(AVAILABLE).orElse(-1L);
         if (count < 0) return Element.EMPTY;
-        if (count == 0) return Ui.card(Ui.itemRow("diamond", "Bits Available", "0", Tone.NEUTRAL));
+        if (count == 0) return Ui.card(Ui.itemRow("diamond", "Bits available", "0", Tone.NEUTRAL));
         boolean off = values.get(WAITING).orElse(false);
         String number = (values.get(EXACT).orElse(false) ? "" : "~") + Format.shortNumber(count);
         String suffix = off ? " · no Cookie active" : values.get(HOURS)
                 .map(h -> " · " + (h < 1 ? "<1" : Math.round(h)) + "h to earn").orElse("");
         Tone tone = off || count <= values.get(LIMIT).orElse(500L) ? Tone.WARNING : Tone.NEUTRAL;
-        return Ui.card(Ui.itemRow("diamond", "Bits Available", number + suffix, tone));
+        return Ui.card(Ui.itemRow("diamond", "Bits available", number + suffix, tone));
     }
 }

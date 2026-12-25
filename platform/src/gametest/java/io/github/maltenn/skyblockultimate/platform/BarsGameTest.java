@@ -239,7 +239,7 @@ final class BarsGameTest {
             context.waitTicks(10);
             SbuClientGameTest.frameShot(context, "sbu-waypoints");
             context.runOnClient(c -> {
-                settings.set(WaypointStyle.LABEL_SHADOW, "on");
+                settings.set(WaypointStyle.LABEL_SHADOW, "off");
                 settings.set(WaypointStyle.LINE_WIDTH, 6.0);
                 settings.set(WaypointStyle.LABEL_OPACITY, 60L);
             });

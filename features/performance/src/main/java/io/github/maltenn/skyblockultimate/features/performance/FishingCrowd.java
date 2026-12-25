@@ -158,15 +158,12 @@ public final class FishingCrowd implements Feature {
     static Element content(ValueReader v) {
         String why = v.get(REASON).orElse("off");
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Bobbers", v.get(HOOKS_HIDDEN).orElse(0L) + " hidden · " + v.get(HOOKS_NEAR).orElse(0L) + " near"));
+        rows.add(Ui.row("Bobbers", v.get(HOOKS_HIDDEN).orElse(0L) + " of " + v.get(HOOKS_NEAR).orElse(0L) + " hidden"));
         rows.add(Ui.row("Particles", v.get(PARTICLES).orElse(0L) + " hidden a second"));
         v.get(SOUNDS_THINNED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Splash sounds", n + " muted")));
-        v.get(FPS_GAIN).ifPresent(gain -> rows.add(Ui.row("FPS", v.get(FPS_ON).orElse(0L) + " now · "
-                + v.get(FPS_OFF).orElse(0L) + " before · " + (gain >= 0 ? "+" : "") + gain + "%",
+        v.get(FPS_GAIN).ifPresent(gain -> rows.add(Ui.row("FPS", v.get(FPS_OFF).orElse(0L) + " → "
+                + v.get(FPS_ON).orElse(0L) + " · " + (gain >= 0 ? "+" : "−") + Math.abs(gain) + "%",
                 gain >= 10 ? Tone.SUCCESS : gain >= 0 ? Tone.NEUTRAL : Tone.WARNING)));
-        if (why.equals("measuring")) {
-            rows.add(Ui.hint("Measuring…"));
-        }
         if (!v.get(AVAILABLE).orElse(false)) {
             rows.add(Ui.row("Not working", "See /sbu status", Tone.WARNING));
         }

@@ -43,10 +43,10 @@ class GateWatchTest {
     @Test
     void countsTheWalkToAGateOnTheWay() {
         watch.lead(BEHIND, "Shen", way(FEET, GATE, BEHIND));
-        assertEquals("Village Plaza needs about 8:00 · about 7:50 left when you get there", watch.ask(FEET, 490, 1).orElseThrow());
+        assertEquals("Village Plaza needs about 8m 0s · about 7m 50s left when you get there", watch.ask(FEET, 490, 1).orElseThrow());
         assertFalse(watch.asking(), "said once");
         watch.lead(BEHIND, "Shen", way(FEET, GATE, BEHIND));
-        assertEquals("Village Plaza needs about 8:00 · you have 7:40", watch.ask(FEET, 460, 1).orElseThrow());
+        assertEquals("Village Plaza needs about 8m 0s · you have 7m 40s", watch.ask(FEET, 460, 1).orElseThrow());
         watch.lead(BEHIND, "Shen", way(FEET, GATE, BEHIND));
         assertEquals(Optional.empty(), watch.ask(FEET, 501, 1), "enough");
         watch.lead(BEHIND, "Shen", way(FEET, GATE, BEHIND));
@@ -84,7 +84,7 @@ class GateWatchTest {
         watch.known("Village Plaza,Nonsense");
         assertEquals("Village Plaza", watch.known());
         for (int i = 0; i < 10; i++) assertEquals(Optional.empty(), watch.approach(new Vec3(-20, 70, -3.5), 300), "standing beside it");
-        assertEquals("Village Plaza needs about 8:00 · you have 5:00", walk(-60, -9).orElseThrow());
+        assertEquals("Village Plaza needs about 8m 0s · you have 5m 0s", walk(-60, -9).orElseThrow());
         assertEquals(Optional.empty(), walk(-60, -9), "once for each visit");
     }
 }

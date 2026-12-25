@@ -135,7 +135,7 @@ class HoneyhivesTest {
         assertEquals(0L, values.get(Honeyhives.READY).orElseThrow());
         assertEquals(3600L, values.get(Honeyhives.NEXT).orElseThrow());
         String card = HiveCard.render(values).toString();
-        for (String part : List.of("Honeyhives", "0/2", "Ready", "Next", "All ready", "Looted 1")) {
+        for (String part : List.of("Honeyhives", "0/2 ready", "Next", "All ready", "Looted 1")) {
             assertTrue(card.contains(part), part);
         }
     }

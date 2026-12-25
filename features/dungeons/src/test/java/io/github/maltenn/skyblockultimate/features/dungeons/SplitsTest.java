@@ -64,7 +64,7 @@ class SplitsTest {
         now += 123;
         replay.ticks(2);
         assertEquals(11.123, values.get(DungeonSplits.SECONDS).orElseThrow());
-        assertNotNull(values.get(SplitHud.TABLE).orElseThrow().card());
+        assertNotNull(values.get(SplitHud.TABLE).orElseThrow().card(false));
     }
 
     @Test

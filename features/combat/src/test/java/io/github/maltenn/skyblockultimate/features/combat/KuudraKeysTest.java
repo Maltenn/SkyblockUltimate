@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.core.ui.*;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
@@ -234,9 +236,9 @@ class KuudraKeysTest {
         // The shop lists every tier, also those that are not the chosen one.
         settings.set(TARGET, "hot");
         purse.set(100_000L);
-        assertTrue(panel().contains("needs 54k coins"), this::panel);
+        assertTrue(panel().contains("Needs 54k coins"), this::panel);
         purse.set(99_000L);
-        assertTrue(panel().contains("needs 55k coins"), this::panel);
+        assertTrue(panel().contains("Needs 55k coins"), this::panel);
         settings.set(TARGET, "basic");
         game.accept(new Facts.MenuClosed(1));
         purse.set(900_000L);
@@ -247,7 +249,7 @@ class KuudraKeysTest {
         assertEquals("1 coins", values.get(MISSING).orElseThrow());
         purse.set(153_000L);
         assertEquals("1k coins", values.get(MISSING).orElseThrow());
-        assertTrue(values.get(CARD).orElseThrow().toString().contains("1k missing"));
+        assertTrue(values.get(CARD).orElseThrow().toString().contains(Ui.row("Coins short", "1k", Tone.WARNING).toString()));
         purse.set(154_000L);
         assertEquals(1L, values.get(AFFORDABLE).orElseThrow());
         assertEquals(before + 1, ready.size());

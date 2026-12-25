@@ -236,7 +236,7 @@ class SackContentsTest {
         // The next summary reports nothing from before this reading.
         now += 33_000;
         chat("[Sacks] +3 items. (Last 30s.)", "+3 Blue Ore (Mining Sack)");
-        assertTrue(tips("BLUE").getFirst().contains("↻23"));
+        assertTrue(tips("BLUE").getFirst().contains("In sacks: 23"));
         assertEquals(46.0, values.get(VALUE).orElseThrow());
         game.kernel().settings().set(TOOLTIP, false);
         game.kernel().settings().set(GFS, false);

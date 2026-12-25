@@ -113,9 +113,9 @@ class DeskPestsTest {
         assertTrue(panel().contains("Pest cooldown"));
         tab("3, 5, 6, 7, 9, 13, 15, 16");
         assertTrue(values.get(MISMATCH).orElseThrow());
-        assertEquals("?", mark(4).orElseThrow().text().orElseThrow());
+        assertEquals("!", mark(4).orElseThrow().text().orElseThrow());
         assertEquals(0x80FFAC42, mark(4).orElseThrow().highlight().orElseThrow());
-        assertTrue(panel().contains("only in the tab list"));
+        assertTrue(panel().contains("Not on this page"));
         assertTrue(panel().contains("open this again"));
         settings.set(TAB_CHECK, false);
         assertTrue(mark(4).isEmpty());

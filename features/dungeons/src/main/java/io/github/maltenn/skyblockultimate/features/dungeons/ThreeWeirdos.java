@@ -292,7 +292,7 @@ public final class ThreeWeirdos implements Feature {
             conflictSent = true;
             triggers.fire(Id.of("dungeon.weirdos_conflict"), Map.of("heard", (long) clues.size()));
             if (settings.get(CHAT)) {
-                alerts.chat("Three Weirdos: no answer, the clues contradict each other");
+                alerts.chat("Three Weirdos: the clues disagree");
             }
         }
     }

@@ -20,7 +20,7 @@ record ShoppingListCard(Element normal, Element details) {
         plan.errors().forEach(e -> details.add(Ui.hint(e)));
         for (var target : plan.targets()) {
             String status = target.done() ? "Done" : target.ready() ? "Ready" : target.left() + " left";
-            if (target.saving() > 0) status = "Buying it saves " + Format.coins(target.saving());
+            if (target.saving() > 0) status = "Buy it finished · saves " + Format.coins(target.saving());
             details.add(Ui.row(target.name(), status));
             target.details().forEach(line -> details.add(Ui.hint(line)));
         }
@@ -34,7 +34,7 @@ record ShoppingListCard(Element normal, Element details) {
             if (shop.isPresent()) {
                 if (!shop.get().where().isEmpty()) details.add(Ui.hint(leaf.name() + ": " + shop.get().where()));
             } else if (!plan.npc() && (leaf.total(false) < 0 || leaf.total(true) < 0))
-                details.add(Ui.hint("no price: " + leaf.name()));
+                details.add(Ui.row(leaf.name(), "No price"));
             if (!leaf.stock().age().isEmpty()) details.add(Ui.hint(leaf.name() + leaf.stock().suffix()));
         }
         return new ShoppingListCard(Ui.card(Ui.header("Buy list"), rows), Ui.card(Ui.header("Buy list"), details));

@@ -154,12 +154,12 @@ class GoldenFishTest {
         advance(160);
         assertEquals("recast", get("problem"));
         advance(1);
-        assertEquals(1, lines.stream().filter("Cast into lava: 0:20 left"::equals).count());
+        assertEquals(1, lines.stream().filter("Cast into lava: 20s left"::equals).count());
         assertTrue(game.alerts().contains("sound WARNING"));
         advance(20);
         advance(1);
         assertEquals(List.of(Map.of("elapsed", 181L)), events.get("lost"));
-        assertTrue(lines.contains("Golden Fish clock reset: no lava cast for 3:00"));
+        assertTrue(lines.contains("Golden Fish clock reset: no lava cast for 3m 0s"));
         assertEquals("idle", get("state"));
         assertTrue(values.get(GoldenFish.SECONDS).isEmpty());
         assertEquals(Element.EMPTY, GoldenFish.content(values));
@@ -169,9 +169,9 @@ class GoldenFishTest {
     void cardTurnsYellowBeforeTheClockIsLostWithoutTheWarningLine() {
         cast("lava");
         advance(159);
-        assertTrue(GoldenFish.content(values).toString().contains(Ui.row("Cast within", "0:21", Tone.NEUTRAL).toString()));
+        assertTrue(GoldenFish.content(values).toString().contains(Ui.row("Cast within", "21s", Tone.NEUTRAL).toString()));
         advance(1);
-        assertTrue(GoldenFish.content(values).toString().contains(Ui.row("Cast within", "0:20", Tone.WARNING).toString()));
+        assertTrue(GoldenFish.content(values).toString().contains(Ui.row("Cast within", "20s", Tone.WARNING).toString()));
         assertEquals(List.of(), lines);
     }
 

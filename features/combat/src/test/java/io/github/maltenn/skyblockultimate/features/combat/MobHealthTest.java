@@ -206,7 +206,7 @@ class MobHealthTest {
         assertEquals(10L, values.get(MobHealth.TARGET_TIME_TO_KILL).orElseThrow());
         assertEquals(Ui.card(Ui.header("Lv90 Zombie", Ui.value("60% HP", Tone.SUCCESS)),
                 List.of(Ui.meter(0.6f, Tone.SUCCESS), Ui.row("Health", "1.2k/2k", Tone.SUCCESS),
-                        Ui.row("Damage/s", "120 · dies in ~10s"))), MobHealth.content(values));
+                        Ui.row("Damage/s", "120"), Ui.row("Dies in", "~10s"))), MobHealth.content(values));
         assertTrue(labels().isEmpty());
         read("1k/2k");
         assertTrue(low.isEmpty());

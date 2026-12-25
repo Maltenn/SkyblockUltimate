@@ -95,7 +95,7 @@ class LootshareRangeTest {
         game.accept(new Facts.Entities("Me", 20, 64, 0, rows));
         assertEquals(2L, values.get(LootshareRange.VISIBLE).orElseThrow());
         String card = LootshareRange.content(values).toString();
-        assertTrue(card.contains("1 of 2 creatures in range"), card);
+        assertTrue(card.contains("text=Creatures in range,") && card.contains("text=1/2,"), card);
     }
 
     @Test
@@ -110,8 +110,8 @@ class LootshareRangeTest {
         assertFalse(label.showDistance());
         assertTrue(values.get(LootshareRange.IN).orElseThrow());
         assertEquals(20., values.get(LootshareRange.DISTANCE).orElseThrow());
-        assertEquals(Ui.card("Lootshare", Ui.row("Thunder 20.0 m", "In range · 10 m to spare · 40% health", Tone.SUCCESS),
-                Ui.meter(20f / 30, Tone.SUCCESS)), LootshareRange.content(values));
+        assertEquals(Ui.card(Ui.header("Lootshare", Ui.value("In range", Tone.SUCCESS)), List.of(
+                Ui.row("Thunder", "10 m to spare"), Ui.meter(20f / 30, Tone.SUCCESS), Ui.row("Your damage", "40%"))), LootshareRange.content(values));
         read(33, Facts.SeenEntity.MOB);
         read(33, Facts.SeenEntity.MOB);
         assertEquals(List.of("Leaving lootshare · Thunder 33 m"), lines);
@@ -240,6 +240,6 @@ class LootshareRangeTest {
                 new Facts.SeenEntity(4, Facts.SeenEntity.MOB, null, 40, 64, 0, .6, 2.9),
                 new Facts.SeenEntity(5, Facts.SeenEntity.NAME_TAG, tag, 40, 67.4, 0, .5, 1.975))));
         String card = LootshareRange.content(values).toString();
-        assertTrue(card.contains("1 of 2 creatures in range"), card);
+        assertTrue(card.contains("Creatures in range") && card.contains("text=1/2"), card);
     }
 }

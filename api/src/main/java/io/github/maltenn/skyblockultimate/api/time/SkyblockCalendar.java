@@ -94,7 +94,7 @@ public final class SkyblockCalendar {
     }
 
     /**
-     * A short countdown: {@code 45s}, {@code 12m 40s}, {@code 3h 05m}, {@code 2d 4h}. Negative
+     * A short countdown: {@code 45s}, {@code 12m 40s}, {@code 3h 5m}, {@code 2d 4h}. Negative
      * durations read as {@code 0s}.
      */
     public static String countdown(Duration left) {
@@ -103,15 +103,11 @@ public final class SkyblockCalendar {
             return s + "s";
         }
         if (s < 3_600) {
-            return (s / 60) + "m " + pad(s % 60) + "s";
+            return (s / 60) + "m " + (s % 60) + "s";
         }
         if (s < 86_400) {
-            return (s / 3_600) + "h " + pad(s % 3_600 / 60) + "m";
+            return (s / 3_600) + "h " + (s % 3_600 / 60) + "m";
         }
         return (s / 86_400) + "d " + (s % 86_400 / 3_600) + "h";
-    }
-
-    private static String pad(long value) {
-        return value < 10 ? "0" + value : Long.toString(value);
     }
 }

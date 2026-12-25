@@ -49,6 +49,24 @@ public final class MarkerMath {
         return (float) (Math.clamp(d / 8, .25, look.labelFar() / 8.0) * look.labelSize());
     }
 
+    /** A letter pixel of the usual label, in blocks per block of distance. */
+    private static final double LETTER_PIXEL = .32 / 16 / 8;
+
+    /**
+     * How many screen pixels one pixel of a label's letters covers. Always a whole number: at 2.2 some
+     * strokes are twice as thick as others and a name looks squeezed. A label within its distance never
+     * gets smaller than text of the interface at the same height, however wide the view.
+     * @param depth blocks in front of the eyes
+     * @param focal screen pixels of one block at a depth of one
+     * @param height of the picture in pixels
+     */
+    public static int labelPixels(MarkerLook look, double depth, double focal, int height) {
+        int least = Math.max(1, (int) Math.round(height / 540.0 * look.labelSize()));
+        double usual = LETTER_PIXEL * look.labelSize() * focal;
+        if (depth > look.labelFar()) return Math.clamp(Math.round(usual * look.labelFar() / depth), 1, 2 * least);
+        return Math.clamp(Math.round(usual), least, 2 * least);
+    }
+
     public static boolean labelShown(MarkerLook look, double d) {
         return look.labels() && d >= look.labelHideNear();
     }
@@ -83,6 +101,13 @@ public final class MarkerMath {
 
     public static boolean distanceText(MarkerLook look, boolean feature) {
         return look.distanceText().equals("keep") ? feature : look.distanceText().equals("on");
+    }
+
+    /** A name with how far it is, as distances are written everywhere: {@code Forge · 10 m}. */
+    public static String labelText(String text, boolean distance, double d) {
+        if (!distance) return text;
+        String far = Math.round(d) + " m";
+        return text.isBlank() ? far : text + " · " + far;
     }
 
     public static int withAlpha(int argb, float factor) {

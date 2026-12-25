@@ -160,7 +160,7 @@ public final class LookDisplay implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("garden.look").name("Look").settings("garden.look")
+        return HudWidget.builder("garden.look").name("Yaw and pitch").settings("garden.look")
                 .placement(Placement.below(Id.of("garden.farm_guide"), 4)).show(Show.ALWAYS)
                 .hiddenByDefault().rows(2).activity(YAW_TEXT, PITCH_TEXT).content(LookDisplay::content)
                 .preview(YAW_TEXT, "90.00").preview(PITCH_TEXT, "-58.50").preview(FACING, "west")
@@ -175,8 +175,9 @@ public final class LookDisplay implements Feature {
         int decimals = dot < 0 ? 0 : heading.length() - dot - 1;
         double axisDegrees = v.get(AXIS_OFFSET).orElse(0.0);
         if (Math.abs(axisDegrees) < 0.5 / Math.pow(10, decimals)) axisDegrees = 0;
-        String axis = String.format(Locale.ROOT, "%+." + decimals + "f", axisDegrees);
-        return Ui.card(Ui.header("compass", "Look", Ui.chip(direction, Tone.INFO)), List.of(
-                Ui.row("Yaw", heading + "°"), Ui.row("Pitch", v.get(PITCH_TEXT).map(p -> p + "°").orElse("")), Ui.row("Off straight by", axis + "°")));
+        String axis = String.format(Locale.ROOT, "%+." + decimals + "f", axisDegrees).replace('-', '−');
+        // No title: the card shows two lines, and both angles are what it is for.
+        return Ui.card(Element.EMPTY, List.of(
+                Ui.itemRow("compass", "Yaw", heading.replace('-', '−') + "° · " + direction), Ui.row("Pitch", v.get(PITCH_TEXT).map(p -> p.replace('-', '−') + "°").orElse("")), Ui.row("Off straight by", axis + "°")));
     }
 }

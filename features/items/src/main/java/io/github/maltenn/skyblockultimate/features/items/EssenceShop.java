@@ -145,7 +145,7 @@ record EssenceShop(String type, Long header, List<Perk> perks, long needed, long
             return Element.EMPTY;
         }
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Owned", owned == null ? "Not read yet" : Essence.number(owned)));
+        if (owned != null) rows.add(Ui.row("Owned", Essence.number(owned)));
         if (perks.isEmpty()) {
             if (!partial) rows.add(Ui.row("All levels", "Bought", Tone.SUCCESS));
             return Ui.card(Essence.name(type) + " Essence", rows.toArray(Element[]::new));
@@ -154,13 +154,13 @@ record EssenceShop(String type, Long header, List<Perk> perks, long needed, long
         if (allTiers) rows.add(total("All levels", all, partial, owned));
         long next = missing(needed, owned);
         long rest = allTiers ? missing(all, owned) : next;
-        if (market && rest > 0) {
+        if (market && rest > 0 && (prices.bazaarBuy(product()).isPresent() || prices.bazaarSell(product()).isPresent())) {
             rows.add(buy("Instant buy", prices.bazaarBuy(product()), next, rest, parts));
             rows.add(buy("Buy order", prices.bazaarSell(product()), next, rest, parts));
         }
         OptionalDouble buy = market ? prices.bazaarBuy(product()) : OptionalDouble.empty();
         for (Perk perk : perks.subList(0, Math.min(limit, perks.size()))) {
-            var row = Ui.row(perk.name(), Essence.number(perk.amount()) + (market ? " \u00b7 " + price(buy, perk.amount()) : ""),
+            var row = Ui.row(perk.name(), Essence.number(perk.amount()) + (buy.isPresent() ? " \u00b7 " + price(buy, perk.amount()) : ""),
                     owned != null && owned >= perk.amount() ? Tone.SUCCESS : Tone.NEUTRAL);
             rows.add(row);
             if (allTiers) toMax(perk, owned, buy, market).ifPresent(line -> parts.put(row, new PanelPart(
@@ -173,7 +173,7 @@ record EssenceShop(String type, Long header, List<Perk> perks, long needed, long
         String amount = Essence.number(cost) + (partial ? "+" : "");
         if (owned == null) return Ui.row(label, amount);
         long missing = missing(cost, owned);
-        return missing > 0 ? Ui.row(label, amount + " \u00b7 " + Essence.number(missing) + " missing", Tone.WARNING)
+        return missing > 0 ? Ui.row(label, amount + " \u00b7 short " + Essence.number(missing))
                 : Ui.row(label, amount + " \u00b7 enough", partial ? Tone.NEUTRAL : Tone.SUCCESS);
     }
 
@@ -195,7 +195,7 @@ record EssenceShop(String type, Long header, List<Perk> perks, long needed, long
         if (!perk.known() || perk.next() == perk.max()) return Optional.empty();
         List<String> lines = new ArrayList<>();
         lines.add("To max (" + (perk.max() - perk.next() + 1) + " levels): " + Essence.number(perk.toMax())
-                + (market ? " \u00b7 " + price(unit, perk.toMax()) : ""));
+                + (market && unit.isPresent() ? " \u00b7 " + price(unit, perk.toMax()) : ""));
         if (owned != null) {
             long missing = missing(perk.toMax(), owned);
             lines.add(missing > 0 ? "\u00a7cNeed " + Essence.number(missing) + " more" : "\u00a7aEnough essence");

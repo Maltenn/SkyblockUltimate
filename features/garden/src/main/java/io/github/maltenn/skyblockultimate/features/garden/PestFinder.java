@@ -279,7 +279,7 @@ public final class PestFinder implements Feature {
             changes(Set.of(), List.of());
             triggers.fire(Id.of("garden.pests_clear"), Map.of("plots_cleared", cleared));
             if (settings.get(CLEAR_TITLE)) {
-                alerts.notice("minecraft:rotten_flesh", "Garden clear", 1.5);
+                alerts.notice(GardenHud.PEST_ICON, "Garden clear", 1.5);
                 alerts.sound(Alerts.Sound.PING);
             }
         }
@@ -562,8 +562,9 @@ public final class PestFinder implements Feature {
                 int tint = mob.name().equalsIgnoreCase(wanted) ? special : color;
                 Box box = mob.box().orElseGet(() -> Box.around(mob.position(), 0.8, 0.8)).grow(0.1);
                 output.add(new Shape.Outline(box, tint, false, false));
-                Vec3 top = new Vec3(box.center().x(), box.max().y() + 0.4, box.center().z());
-                output.add(new Shape.Label(top, mob.name(), tint, false, false));
+                Vec3 top = new Vec3(box.center().x(), box.max().y() + 1, box.center().z());
+                // Its name already stands over it, so only how far, and above that name.
+                output.add(new Shape.Label(top, "", tint, false, true));
             }
         }
         if (guess != null) {
@@ -571,7 +572,7 @@ public final class PestFinder implements Feature {
             output.add(new Shape.Beam(point, color));
             output.add(new Shape.Outline(Box.around(point, 1, 1), color, false, false));
             output.add(new Shape.Label(point.add(0, 1.5, 0),
-                    guess.plotOnly() ? "Pest · plot " + guess.plot() : "Pest", color, false, true));
+                    guess.plotOnly() ? "Pest · Plot " + guess.plot() : "Pest", color, false, true));
         }
         if (settings.get(LINE)) {
             Vec3 destination = guess != null ? guess.point() : closest.orElseGet(() ->
@@ -605,7 +606,7 @@ public final class PestFinder implements Feature {
             else output.add(new Shape.Beam(base, color));
         }
         String text = (next ? "Next · " : "") + "Plot " + t.name() + " · " + t.count.pests()
-                + (t.count.exact() ? "" : "+");
+                + (t.count.exact() ? t.count.pests() == 1 ? " pest" : " pests" : "+ pests");
         int brighter = (color & 0xff000000) | ((color & 0xfefefe) >>> 1) + 0x808080;
         output.add(new Shape.Label(base.add(0, 8, 0), text, next ? brighter : color, walls, true));
     }

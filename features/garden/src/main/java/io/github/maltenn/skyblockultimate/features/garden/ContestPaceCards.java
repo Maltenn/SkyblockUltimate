@@ -60,14 +60,17 @@ final class ContestPaceCards {
         var rows = new ArrayList<Element>();
         if (c.target == null) rows.add(Ui.hint("Highest medal reached"));
         else if (c.need > 0) {
-            rows.add(Ui.row(c.target.title() + " in ~" + score(c.gap), "need ~" + score(c.need) + "/min",
-                    c.need > live.pace() || live.paused() ? Tone.WARNING : Tone.SUCCESS));
+            rows.add(Ui.row(c.target.title() + " pace", (live.pace() > 0 ? score(live.pace()) + " of " : "")
+                    + "~" + score(c.need) + "/min", c.need > live.pace() || live.paused() ? Tone.WARNING : Tone.SUCCESS));
+            rows.add(Ui.row("To " + c.target.title(), "~" + score(c.gap) + " crops"));
         } else if (c.goal > 0) rows.add(Ui.row(c.target.title(), "~" + score(c.goal) + " reached", Tone.SUCCESS));
         if (live.pace() > 0) {
-            String projection = "ends ~" + score(live.projected()) + (c.projected == null ? "" : " " + c.projected.title());
-            rows.add(Ui.row((live.paused() ? "Paused · " : "") + "Pace " + score(live.pace()) + "/min", projection));
+            if (c.need <= 0 || c.target == null) rows.add(Ui.row("Pace", score(live.pace()) + "/min"));
+            rows.add(Ui.row("Ends at", "~" + score(live.projected())
+                    + (c.projected == null ? "" : " · " + c.projected.title())));
+            if (live.paused()) rows.add(Ui.row("Harvest", "Paused", Tone.WARNING));
         }
-        Element header = Ui.header(title, chip.isEmpty() ? Element.EMPTY : Ui.chip(chip, Tone.ACCENT));
+        Element header = Ui.header(FeastRead.ICONS.get(live.crop()), title, chip.isEmpty() ? Element.EMPTY : Ui.chip(chip, Tone.ACCENT));
         if (live.count() > 0 && (expanded || rows.isEmpty())) rows.add(Ui.row("Collected", score(live.count())));
         if (!expanded) return Ui.card(header, rows);
         var details = new ArrayList<Element>();
@@ -107,7 +110,7 @@ final class ContestPaceCards {
                     long had = book.fortune(crop);
                     long need = fortune ? ContestPace.fortune(estimate.score(), pace, had) : 0;
                     text += need > had ? String.format(Locale.ROOT, " · needs about %,d Fortune (%,d more)", need, need - had)
-                            : " · needs " + Math.ceil(minutes / 2) / 10 + " times your pace";
+                            : " · needs " + Math.ceil(minutes / 2) / 10 + "× pace";
                 } else {
                     text += " · in ~" + Sprays.time((long) Math.ceil(minutes * 60)) + " at " + score(pace) + "/min";
                 }

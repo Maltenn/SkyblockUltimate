@@ -391,7 +391,7 @@ public final class Mineshafts implements Feature {
                 highest = crossed;
                 triggers.fire(PITY.id(), Map.of("progress", s.progress(), "max", s.max(), "percent", s.percent()));
                 if (settings.get(PITY_ALERT)) {
-                    alerts.notice("minecraft:minecart", "Mineshaft pity " + crossed + "%", 1.5);
+                    alerts.notice("minecraft:minecart", "Shaft pity " + crossed + "%", 1.5);
                     alerts.sound(Alerts.Sound.PING);
                 }
             }

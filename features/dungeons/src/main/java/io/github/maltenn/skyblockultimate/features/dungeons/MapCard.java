@@ -28,15 +28,27 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
     }
 
     static Element preview() {
-        var start = new MapRoom(List.of(14), Kind.ENTRANCE, State.DISCOVERED, "");
-        var puzzle = new MapRoom(List.of(15), Kind.PUZZLE, State.WHITE, "");
-        var room = new MapRoom(List.of(20, 21), Kind.NORMAL, State.WHITE, "");
-        var grid = new MapDecoder(List.of(start, puzzle, room), Map.of(14, start, 15, puzzle, 20, room, 21, room),
-                Map.of(28, Edge.NORMAL, 29, Edge.NORMAL, 40, Edge.JOIN));
-        var layout = new MapLayout(5, 5, 16);
-        return render(new MapCard(grid, layout, new MapMarks(List.of(), false, List.of(new Spot(86, 58, "Juniper", DungeonClass.HEALER))),
-                new Spot(53, 53, "", null), 14, "↑", new Options(10, true, true, true, true, true, true, true, true, false,
-                MapPalette.DEFAULTS), Map.of(20, "Altar"), Map.of(20, new MapSecrets.Count(3, 7)), -1));
+        // Half a run in, so the editor shows what the card really looks like.
+        var altar = new MapRoom(List.of(7, 8), Kind.NORMAL, State.WHITE, "");
+        var rooms = List.of(new MapRoom(List.of(2), Kind.ENTRANCE, State.DISCOVERED, ""),
+                new MapRoom(List.of(6), Kind.PUZZLE, State.WHITE, ""), altar,
+                new MapRoom(List.of(9), Kind.FAIRY, State.DISCOVERED, ""),
+                new MapRoom(List.of(10, 15, 16), Kind.NORMAL, State.GREEN, ""),
+                new MapRoom(List.of(12), Kind.UNOPENED, State.UNOPENED, ""),
+                new MapRoom(List.of(13, 19), Kind.NORMAL, State.DISCOVERED, ""),
+                new MapRoom(List.of(17), Kind.BLOOD, State.DISCOVERED, ""),
+                new MapRoom(List.of(21), Kind.UNOPENED, State.UNOPENED, ""),
+                new MapRoom(List.of(22), Kind.MINIBOSS, State.WHITE, ""));
+        var tiles = new HashMap<Integer, MapRoom>();
+        for (var room : rooms) room.tiles().forEach(tile -> tiles.put(tile, room));
+        var edges = Map.ofEntries(Map.entry(5, Edge.NORMAL), Map.entry(12, Edge.NORMAL), Map.entry(14, Edge.JOIN),
+                Map.entry(16, Edge.FAIRY), Map.entry(19, Edge.WITHER), Map.entry(21, Edge.JOIN), Map.entry(30, Edge.JOIN),
+                Map.entry(13, Edge.NORMAL), Map.entry(15, Edge.NORMAL), Map.entry(27, Edge.JOIN), Map.entry(32, Edge.BLOOD),
+                Map.entry(31, Edge.NORMAL), Map.entry(33, Edge.NORMAL));
+        return render(new MapCard(new MapDecoder(rooms, tiles, edges), new MapLayout(5, 5, 16),
+                new MapMarks(List.of(), false, List.of(new Spot(33, 73, "Juniper", DungeonClass.HEALER))),
+                new Spot(93, 53, "", null), 16, "↗", new Options(10, true, true, true, true, true, true, true, true, false,
+                MapPalette.DEFAULTS), Map.of(7, "Altar"), Map.of(7, new MapSecrets.Count(3, 7)), -1));
     }
 
     /** Beside the Spirit Leap menu: who is where, so the names are on it and nothing else is. */
@@ -113,6 +125,9 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
     private Element legend(int width) {
         var kinds = EnumSet.noneOf(Kind.class);
         for (var room : grid.rooms()) if (visible(room)) kinds.add(room.kind());
+        // Plain rooms need no name and an unopened one has its question mark.
+        kinds.removeAll(EnumSet.of(Kind.NORMAL, Kind.UNOPENED));
+        if (kinds.isEmpty()) return null;
         var lines = new ArrayList<Element>();
         var line = new ArrayList<Element>();
         float used = 0;
@@ -177,7 +192,7 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
         }
         if (options.ownArrow && me != null && !arrow.isEmpty()) {
             var self = sheet.faces.computeIfAbsent(arrow, sign ->
-                    middle(size, Ui.flat(Span.of(sign, Tone.ACCENT.text())).withScale(Math.min(1.2f, options.cell / 11f))));
+                    middle(size, Ui.flat(Span.of(sign, Tone.NEUTRAL.text())).withScale(Math.min(1.2f, options.cell / 11f))));
             layers.add(put(self, at(me.x(), layout.x()) - size / 2f, at(me.y(), layout.y()) - size / 2f, width - size, height - size));
         }
         if (!options.players || !options.teamNames) return;
@@ -211,7 +226,7 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
         if (mate.name().isEmpty()) return middle(size, Ui.flat(Span.of("•")));
         String letter = mate.cls() == null ? "•" : mate.cls().letter;
         float scale = Math.min(.85f, options.cell / 15f);
-        if (!options.heads) return middle(size, Ui.flat(Span.of(letter, tint(mate.cls()))).withScale(Math.min(1, options.cell / 10f)));
+        if (!options.heads) return middle(size, Ui.flat(Span.of(letter, Tone.NEUTRAL.text())).withScale(Math.min(1, options.cell / 10f)));
         var frame = new Element.Box(new Element.Spacer(size, size), BoxStyle.NONE.withBackground(tint(mate.cls())).withRadius(1));
         return new Element.Stack(List.of(frame, Ui.flat(Span.of(letter, MapPalette.INK)).withShadow(TextShadow.NONE).withScale(scale),
                 new Element.ItemIcon("player:" + mate.name(), size - 2)), Anchor.CENTER);

@@ -21,7 +21,7 @@ final class ChocolateCards {
         production.ifPresent(v -> lines.add(Ui.row("Per second", shortNumber(v), Tone.NEUTRAL)));
         lines.add(Ui.row("Best buy", best, Tone.SUCCESS));
         lines.add(Ui.row("Coins per 1M", shortNumber(rate), Tone.NEUTRAL));
-        lines.add(Ui.row("Worth", coins(worth) + " coins", Tone.ACCENT));
+        lines.add(Ui.row("Balance worth", coins(worth) + " coins"));
         return Ui.card(Ui.header("Chocolate", Ui.value(balance)), lines);
     }
 
@@ -44,26 +44,32 @@ final class ChocolateCards {
             if (row.rate().isPresent()) {
                 double rate = row.rate().getAsDouble();
                 var tone = row == best ? Tone.SUCCESS : rate < 0 ? Tone.DANGER : Tone.NEUTRAL;
-                lines.add(Ui.row(label, shortNumber(rate) + " / M"
+                lines.add(Ui.row(label, shortNumber(rate) + "/M"
                         + wallet.map(w -> " · " + row.affordability(w)).orElse(""), tone));
             } else if (!row.missing().isEmpty()) {
-                lines.add(Ui.row(label, "no price: " + row.missing(), Tone.WARNING));
+                lines.add(Ui.row(label, "No price: " + row.missing(), Tone.WARNING));
             } else {
-                lines.add(Ui.row(label, p.readable() ? "cannot be sold" : "not read", Tone.NEUTRAL));
+                lines.add(Ui.row(label, p.readable() ? "Cannot be sold" : "Not read", Tone.NEUTRAL));
             }
             made.accept(row, lines.get(at));
         }
-        if (hoppity) lines.add(Ui.row("To buy", Long.toString(available), Tone.INFO));
-        ranking.worth(wallet).ifPresent(v -> lines.add(Ui.row("Your chocolate", coins(v) + " coins", Tone.ACCENT)));
-        if (best == null && ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.add("Nothing here makes a profit");
+        if (hoppity) lines.add(Ui.row("To buy", Long.toString(available)));
+        ranking.worth(wallet).ifPresent(v -> lines.add(Ui.row("Balance worth", coins(v) + " coins")));
+        if (ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.add("Coins per M chocolate");
+        if (best == null && ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.add("nothing here makes a profit");
         if (unsold > 0) hints.add(unsold + " cannot be sold");
         if (unread > 0) hints.add(unread + " not read");
         if (npc) hints.add("NPC prices");
-        if (wallet.isEmpty()) hints.add("Open /cf to read your chocolate");
-        if (ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.addFirst("/ M: coins per million chocolate");
-        hints.forEach(hint -> lines.add(Ui.hint(hint)));
+        if (wallet.isEmpty()) hints.add("open /cf for your balance");
+        if (!hints.isEmpty()) lines.add(Ui.hint(sentence(hints)));
         String title = hoppity ? "Hoppity" : "Chocolate Shop";
         return Ui.card(wallet.map(w -> Ui.header(title, Ui.value(balance(w)))).orElseGet(() -> Ui.header(title)), lines);
+    }
+
+    /** The hints in one line, which starts with a capital. */
+    static String sentence(List<String> hints) {
+        String line = String.join(" · ", hints);
+        return Character.toUpperCase(line.charAt(0)) + line.substring(1);
     }
 
     /** How a row's rate comes about, while the pointer is on it. */

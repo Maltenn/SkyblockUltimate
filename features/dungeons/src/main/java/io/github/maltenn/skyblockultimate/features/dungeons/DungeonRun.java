@@ -200,7 +200,7 @@ public final class DungeonRun implements Feature {
                 progress.sAlerted = true;
                 triggers.fire(Id.of("dungeon.score_reached"), Map.of("score", 270L));
                 if (settings.get(S_ALERT) && total < 300) {
-                    alerts.line("Score 270: S reached", 4);
+                    alerts.line("270 score · S reached", 4);
                 }
             }
             if (total >= 300 && !progress.sPlusAlerted) {
@@ -314,6 +314,10 @@ public final class DungeonRun implements Feature {
                 complete ? Tone.SUCCESS : warning ? Tone.WARNING : Tone.NEUTRAL);
     }
 
+    private static String capital(String word) {
+        return word.isEmpty() ? word : Character.toUpperCase(word.charAt(0)) + word.substring(1).replace('_', ' ');
+    }
+
     private static Element blazeRow(ValueReader values, String state) {
         return switch (state) {
             case "failed" -> Ui.row("Blaze", "Failed", Tone.DANGER);
@@ -369,7 +373,7 @@ public final class DungeonRun implements Feature {
             core.add(facts);
         }
         List<Element> now = new ArrayList<>(DungeonCard.now(values));
-        values.get(TicTacToe.MOVE).ifPresent(move -> now.add(Ui.row("Tic Tac Toe", move.replace('_', ' '))));
+        values.get(TicTacToe.MOVE).ifPresent(move -> now.add(Ui.row("Tic Tac Toe", capital(move))));
         values.get(BlazeOrder.STATE).filter(s -> values.get(BlazeOrder.SHOW).orElse(true) && !s.equals("done"))
                 .ifPresent(s -> now.add(blazeRow(values, s)));
         if (values.get(ThreeWeirdos.SHOW).orElse(true)) {

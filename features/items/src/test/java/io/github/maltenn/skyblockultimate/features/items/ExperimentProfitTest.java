@@ -94,13 +94,13 @@ class ExperimentProfitTest {
         over("Smite VII");
         assertEquals(1200L, values.get(PENDING_VALUE).orElseThrow());
         assertTrue(draw(true).contains("Smite VII"));
-        assertTrue(draw(false).contains("Profit"));
+        assertTrue(draw(false).contains("Total value") && !draw(false).contains("Session profit"), "zero rows stay out");
         settings.set(PRICE, "buy");
         settings.set(ALERT_VALUE, 1500L);
         assertEquals(1500L, values.get(PENDING_VALUE).orElseThrow());
         settings.set(PANEL, false);
         settings.set(HOVER, false);
-        assertFalse(draw(false).contains("Profit"));
+        assertFalse(draw(false).contains("Total value"));
         assertFalse(draw(true).contains("Smite VII"));
         close();
         chat(CLAIM);

@@ -18,7 +18,6 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -236,12 +235,15 @@ public final class DiceLedger implements Feature {
         var rows = new ArrayList<Element>();
         long net = values.get(NET).orElse(0L);
         Tone tone = net > 0 ? Tone.SUCCESS : net < 0 ? Tone.DANGER : Tone.NEUTRAL;
-        rows.add(Ui.row("Profit", Span.of(values.get(NET_TEXT).orElse(""), tone.text())));
         values.get(NORMAL).ifPresent(sheet -> rows.add(Ui.row(DiceTier.NORMAL.title, line(sheet))));
         values.get(HIGH).ifPresent(sheet -> rows.add(Ui.row(DiceTier.HIGH.title, line(sheet))));
-        values.get(BREAK_EVEN).ifPresent(n -> rows.add(Ui.row("One 6 pays for", Format.shortNumber(n) + " rolls")));
-        values.get(TOTAL_TEXT).ifPresent(text -> rows.add(Ui.row("All time", text)));
-        return Ui.card(Ui.header("Archfiend Dice"), rows);
+        values.get(BREAK_EVEN).ifPresent(n -> rows.add(Ui.row("A six pays for", Format.shortNumber(n) + " rolls")));
+        values.get(TOTAL_TEXT).ifPresent(text -> rows.add(Ui.row("All time", coins(text))));
+        return Ui.card(Ui.header("Archfiend Dice", Ui.value(coins(values.get(NET_TEXT).orElse("")), tone)), rows);
+    }
+
+    private static String coins(String amount) {
+        return amount.isEmpty() ? "" : amount.replace('-', '−') + " coins";
     }
 
     private static String line(Sheet sheet) {

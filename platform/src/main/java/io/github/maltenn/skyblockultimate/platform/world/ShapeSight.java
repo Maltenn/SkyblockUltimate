@@ -25,6 +25,11 @@ final class ShapeSight {
         everything = false;
     }
 
+    /** How large the picture is, which decides how large labels are. */
+    void picture(double focal, int height) {
+        bounds.picture(focal, height);
+    }
+
     boolean sees(Shape shape, MarkerLook look) {
         return everything || !bounds.of(shape, look)
                 || view.testAab((float) bounds.minX, (float) bounds.minY, (float) bounds.minZ,

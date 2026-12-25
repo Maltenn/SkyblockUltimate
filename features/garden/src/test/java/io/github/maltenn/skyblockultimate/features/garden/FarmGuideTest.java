@@ -249,7 +249,7 @@ class FarmGuideTest {
     @Test
     void preview() {
         String card = content(widget().previewReader()).toString();
-        for (String row : List.of("Melon", "160, aim for 155 · too fast", "152", "90.2° · off by +0.2°", "-57.9° · ok",
-                Ui.chip("Angle right", Tone.SUCCESS).toString())) assertTrue(card.contains(row), row);
+        for (String row : List.of("Melon", "160, aim for 155 · too fast", "152", "90.2° · +0.2° off", "-57.9°",
+                Ui.chip("On target", Tone.SUCCESS).toString())) assertTrue(card.contains(row), row);
     }
 }
