@@ -189,6 +189,7 @@ public final class SlayerRewards implements Feature {
 
     private void keep(Kept kept) {
         gap = kept.gap;
+        if (!gap.open()) seconds.clear(); // the time since a quest on the profile before
         phone = kept.phone;
         phone.secondsLeft(clock.instant()).filter(left -> left > 0)
                 .ifPresentOrElse(this::publishPhone, () -> remaining = -1);
