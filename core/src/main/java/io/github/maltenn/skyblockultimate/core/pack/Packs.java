@@ -70,6 +70,19 @@ public final class Packs {
         Optional<String> name(String code);
 
         void wear(String code);
+
+        /** What wearing one takes over and its code does not hold, such as the game's own chat sliders, as text. */
+        default String rest() {
+            return "";
+        }
+
+        /** Puts that back. */
+        default void rest(String before) {
+        }
+
+        /** The player gave this look up for a pack's. Not called while they only try one. */
+        default void replaced(String code) {
+        }
     }
 
     private final SettingsStore settings;
@@ -116,6 +129,13 @@ public final class Packs {
             if (row.kind() == SettingsCatalog.Kind.FEATURE) feature = row.label();
             if (row.setting() != null && PackPolicy.travels(row.setting())) out.putIfAbsent(row.setting().id().value(), new Known(row, feature));
         }
+        return out;
+    }
+
+    /** Every setting by id. The player's own backup comes back whole, also what no pack may carry any more. */
+    private Map<String, Setting<?>> every() {
+        var out = new HashMap<String, Setting<?>>();
+        for (var row : catalog.get().rows("")) if (row.setting() != null) out.putIfAbsent(row.setting().id().value(), row.setting());
         return out;
     }
 
@@ -296,13 +316,18 @@ public final class Packs {
                 + " of yours";
     }
 
+    /** The list as it is stored. In a mineshaft {@code savedOn} adds what belongs to that layout alone. */
+    private List<Waypoint> saved(String island) {
+        return waypoints.all().getOrDefault(island, List.of());
+    }
+
     /** The lists as they will be, only for islands where something changes. */
     private Map<String, List<Waypoint>> places(Pack pack, Map<Part, String> notes, Map<String, PackPlan.Moves> moves) {
         if (pack.places().isEmpty()) return Map.of();
         var out = new LinkedHashMap<String, List<Waypoint>>();
         int added = 0, replaced = 0;
         for (var island : pack.places().entrySet()) {
-            var mine = waypoints.savedOn(island.getKey());
+            var mine = saved(island.getKey());
             var theirs = new ArrayList<>(island.getValue());
             var routes = RouteNames.routes(theirs);
             var next = new ArrayList<Waypoint>();
@@ -411,6 +436,7 @@ public final class Packs {
         origin.addProperty("name", from.name());
         origin.addProperty("id", from.id());
         origin.addProperty("updated", from.updated());
+        if (taken().containsKey(from.id())) origin.addProperty("had", taken().get(from.id()));
         before.add("from", origin);
         if (trying) before.addProperty("trying", true);
         Path file = keep(before);
@@ -433,7 +459,7 @@ public final class Packs {
             newest = null;
             changed.run();
         }
-        if (!trying) remember(from, true);
+        if (!trying) decided(before, from);
     }
 
     // Trying one -------------------------------------------------------------------------------
@@ -504,22 +530,25 @@ public final class Packs {
         JsonObject out = new JsonObject();
         if (before.has("settings")) {
             JsonObject values = new JsonObject();
-            var known = known();
+            var every = every();
             for (String id : before.getAsJsonObject("settings").keySet()) {
-                if (!known.containsKey(id)) continue;
-                Setting<?> setting = known.get(id).row().setting();
+                Setting<?> setting = every.get(id);
+                if (setting == null) continue;
                 Object own = settings.own(setting);
                 values.add(id, own.equals(setting.defaultValue()) ? JsonNull.INSTANCE : json(own));
             }
             out.add("settings", values);
         }
-        if (before.has("look")) out.addProperty("look", look.code());
+        if (before.has("look")) {
+            out.addProperty("look", look.code());
+            out.addProperty("look_rest", look.rest());
+        }
         if (before.has("hud")) out.add("hud", JsonParser.parseString(LayoutCodec.write(hud)));
         if (before.has("widgets")) out.add("widgets", widgetsNow(before.getAsJsonObject("widgets").keySet()));
         if (before.has("rules")) out.add("rules", rulesNow(before.getAsJsonObject("rules").keySet()));
         if (before.has("places")) {
             var lists = new LinkedHashMap<String, List<Waypoint>>();
-            before.getAsJsonObject("places").keySet().forEach(island -> lists.put(island, waypoints.savedOn(island)));
+            before.getAsJsonObject("places").keySet().forEach(island -> lists.put(island, saved(island)));
             out.add("places", PackCode.places(lists));
         }
         return out;
@@ -561,7 +590,13 @@ public final class Packs {
             throw new IllegalStateException("That could not be saved. Try again");
         }
         newest = null;
-        remember(from(before), true);
+        decided(before, from(before));
+    }
+
+    /** The player took this pack for good. */
+    private void decided(JsonObject before, From from) {
+        if (before.has("look")) look.replaced(before.get("look").getAsString());
+        remember(from.id(), Optional.of(from.updated()));
     }
 
     // Featured packs in use --------------------------------------------------------------------
@@ -584,10 +619,10 @@ public final class Packs {
         return taken;
     }
 
-    private void remember(From from, boolean uses) {
-        if (from.id().isEmpty()) return;
-        if (uses) taken().put(from.id(), from.updated());
-        else if (taken().remove(from.id()) == null) return;
+    /** @param version the one in use now, or empty when the player has none of this pack */
+    private void remember(String id, Optional<String> version) {
+        if (id.isEmpty() || version.equals(Optional.ofNullable(taken().get(id)))) return;
+        version.ifPresentOrElse(v -> taken().put(id, v), () -> taken().remove(id));
         JsonObject out = new JsonObject();
         taken().forEach(out::addProperty);
         try {
@@ -619,13 +654,16 @@ public final class Packs {
             }
             out.add("settings", old);
         }
-        if (parts.contains(Part.LOOK)) out.addProperty("look", look.code());
+        if (parts.contains(Part.LOOK)) {
+            out.addProperty("look", look.code());
+            out.addProperty("look_rest", look.rest());
+        }
         if (parts.contains(Part.HUD)) out.add("hud", JsonParser.parseString(LayoutCodec.write(hud)));
         if (parts.contains(Part.WIDGETS)) out.add("widgets", widgetsNow(plan.widgets().stream().map(w -> w.widget().id()).toList()));
         if (parts.contains(Part.RULES)) out.add("rules", rulesNow(plan.rules().stream().map(r -> r.rule().name()).toList()));
         if (parts.contains(Part.PLACES)) {
             var old = new LinkedHashMap<String, List<Waypoint>>();
-            plan.places().keySet().forEach(island -> old.put(island, waypoints.savedOn(island)));
+            plan.places().keySet().forEach(island -> old.put(island, saved(island)));
             out.add("places", PackCode.places(old));
             out.add("places_after", PackCode.places(plan.places()));
         }
@@ -677,9 +715,18 @@ public final class Packs {
         if (whole) drop(file);
         else aside(file);
         newest = null;
-        remember(from(before), false);
+        remember(from(before).id(), had(before));
         changed.run();
         if (!whole) throw new IllegalStateException("Not all of it came back. The backup stays in " + folder.getFileName());
+    }
+
+    /** Which version of that pack the player had before. */
+    private static Optional<String> had(JsonObject before) {
+        try {
+            return Optional.of(before.getAsJsonObject("from").get("had").getAsString());
+        } catch (RuntimeException none) {
+            return Optional.empty();
+        }
     }
 
     private static JsonObject readBackup(Path file) throws IOException {
@@ -699,16 +746,18 @@ public final class Packs {
     /** Each part on its own: one that fails does not keep the others from coming back. Whether all did. */
     private boolean restore(JsonObject before) {
         boolean whole = part(before, "settings", old -> {
-            var known = known();
+            var every = every();
             old.getAsJsonObject().entrySet().forEach(e -> {
-                Known here = known.get(e.getKey());
-                if (here == null) return;
-                Setting<?> setting = here.row().setting();
+                Setting<?> setting = every.get(e.getKey());
+                if (setting == null) return;
                 if (e.getValue().isJsonNull()) settings.reset(setting);
                 else LookPreset.decode(setting, e.getValue()).ifPresent(value -> set(setting, value));
             });
         });
-        whole &= part(before, "look", old -> look.wear(old.getAsString()));
+        whole &= part(before, "look", old -> {
+            look.wear(old.getAsString());
+            if (before.has("look_rest")) look.rest(before.get("look_rest").getAsString());
+        });
         whole &= part(before, "hud", old -> {
             HudLayout back = LayoutCodec.read(old.toString()).layout();
             // A widget made since keeps its place. The pack's own go, and so do their places.
@@ -743,7 +792,7 @@ public final class Packs {
                     var names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
                     back.forEach(w -> names.add(w.name()));
                     added.getOrDefault(island, List.of()).forEach(w -> names.add(w.name()));
-                    waypoints.savedOn(island).stream().filter(w -> !names.contains(w.name())).forEach(back::add);
+                    saved(island).stream().filter(w -> !names.contains(w.name())).forEach(back::add);
                 }
                 waypoints.replace(island, back);
             }

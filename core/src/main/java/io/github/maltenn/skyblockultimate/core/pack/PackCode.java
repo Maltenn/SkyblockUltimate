@@ -99,6 +99,7 @@ public final class PackCode {
                 one.addProperty("z", w.z());
                 one.addProperty("color", String.format(Locale.ROOT, "%08X", w.argb()));
                 if (w.mark() != Waypoint.Mark.FULL) one.addProperty("mark", w.mark().name().toLowerCase(Locale.ROOT));
+                if (!w.shown()) one.addProperty("hidden", true);
                 all.add(one);
             }
             out.add(island, all);
@@ -262,7 +263,8 @@ public final class PackCode {
                     if (!own) name = UNSEEN.matcher(name).replaceAll(" ").replaceAll("§.?", "").strip();
                     var mark = o.has("mark") ? Waypoint.Mark.valueOf(o.get("mark").getAsString().toUpperCase(Locale.ROOT)) : Waypoint.Mark.FULL;
                     var point = new Waypoint(name, o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt(),
-                            (int) Long.parseLong(o.get("color").getAsString(), 16), mark);
+                            (int) Long.parseLong(o.get("color").getAsString(), 16), mark,
+                            !o.has("hidden") || !o.get("hidden").getAsBoolean());
                     if (names.add(name) || own) points.add(point);
                     else odd[0]++;
                 } catch (RuntimeException wrong) {

@@ -709,8 +709,8 @@ theirs, these are samples of ours. You see every change first, as with a friend'
 - A setup never updates itself. When its maker changed it, its picture says **Updated**.
 
 **A pack never holds** anything you wrote outside widgets, rules and waypoints: player tags, notes, to-dos, short commands, the
-command wheel, item names, command keys. It never holds or changes online, Discord or streamer mode settings, item protection, who
-a message goes to, the salvage rules, or a switch that deletes something, and it never turns off a feature whose click guard you have on. A code made by hand cannot change these either: they are shown as **Left
+command wheel, item names, command keys. It never holds or changes online, Discord or streamer mode settings, item protection, the
+checks before a bad sale, order or craft, who a message goes to, the salvage rules, or a switch that deletes something, and it never turns off a feature whose click guard you have on. A code made by hand cannot change these either: they are shown as **Left
 out**. Read your own rules before you share them: a chat text you look for can hold a friend's name.
 
 For developers: `core/pack`; featured packs are the data set [`packs`](data-repo.md#packs). `PackPolicy` decides which settings travel. `PackPolicyTest` stops on a new setting whose name sounds

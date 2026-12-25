@@ -406,7 +406,7 @@ class PacksTest {
 
     /** Everything a pack can change, as text. */
     private String state() {
-        return me.settings.toJson() + me.look + io.github.maltenn.skyblockultimate.core.hud.LayoutCodec.write(me.hud)
+        return me.settings.toJson() + me.look + me.rest + io.github.maltenn.skyblockultimate.core.hud.LayoutCodec.write(me.hud)
                 + me.custom.widgets() + me.custom.rules() + me.waypoints.all();
     }
 
@@ -499,5 +499,119 @@ class PacksTest {
         assertTrue(new PackHome(me.backups.getParent()).packs.updated(next));
         me.packs.undo();
         assertFalse(me.packs.updated(next));
+    }
+
+    /** Going back from the new version leaves the player with the old one, which still has an update. */
+    @Test
+    void goingBackFromAnUpdateKeepsTheMark() {
+        full();
+        var old = pack("2026-12-20");
+        var first = me.packs.plan(old.content());
+        me.packs.add(first, first.open(), old);
+        friend.settings.set(PackHome.AT, 8L);
+        var next = pack("2026-12-24");
+        var plan = me.packs.plan(next.content());
+        me.packs.tryOut(plan, plan.open(), next);
+        me.packs.undo();
+        assertTrue(me.packs.updated(next));
+        me.packs.add(plan, plan.open(), next);
+        assertFalse(me.packs.updated(next));
+        me.packs.undo();
+        assertTrue(new PackHome(me.backups.getParent()).packs.updated(next));
+        me.packs.undo();
+        assertFalse(me.packs.updated(next));
+    }
+
+    /** "Last mix" holds what a look replaced for good, not what was only looked at. */
+    @Test
+    void onlyAKeptLookReplacesTheLastMix() {
+        full();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        me.packs.compare(true);
+        me.packs.compare(false);
+        me.packs.undo();
+        assertEquals(List.of(), me.kept);
+        me.packs.tryOut(plan, plan.open(), null);
+        me.packs.keepTried();
+        assertEquals(List.of("SBU1-mine"), me.kept);
+        me.packs.undo();
+        me.packs.add(plan, plan.open());
+        assertEquals(List.of("SBU1-mine", "SBU1-mine"), me.kept);
+    }
+
+    /** A backup from before the rest of the look was kept still comes back. */
+    @Test
+    void anOlderBackupComesBack() throws Exception {
+        full();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        try (var files = Files.list(me.backups)) {
+            Path file = files.findFirst().orElseThrow();
+            JsonObject before = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            before.remove("look_rest");
+            Files.writeString(file, before.toString());
+        }
+        me.packs.undo();
+        assertEquals("SBU1-mine", me.look);
+        assertEquals(List.of(), me.problems);
+    }
+
+    @Test
+    void aHiddenWaypointStaysHidden() {
+        full();
+        me.waypoints.replace("hub", List.of(point("Bank", 50), point("Mine", 51).shown(false)));
+        friend.waypoints.replace("park", List.of(point("Tree", 1).shown(false)));
+        var before = me.waypoints.all();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        assertFalse(me.waypoints.savedOn("park").getFirst().shown(), "as at the maker's");
+        me.packs.compare(true);
+        assertEquals(before, me.waypoints.all());
+        me.packs.compare(false);
+        assertFalse(me.waypoints.savedOn("hub").getLast().shown());
+        me.packs.undo();
+        assertEquals(before, me.waypoints.all());
+    }
+
+    /** In a mineshaft the list to see holds more than the one all mineshafts share. */
+    @Test
+    void aLayoutsOwnWaypointsStayItsOwn() {
+        String shafts = "glacite_mineshafts";
+        var thread = new io.github.maltenn.skyblockultimate.core.ClientThread();
+        thread.bindToCurrentThread();
+        var values = new io.github.maltenn.skyblockultimate.core.value.ValueRegistry(thread);
+        me.waypoints.follow(values);
+        me.waypoints.replace(shafts, List.of(point("Exit", 1)));
+        me.waypoints.replace(shafts + "/TOPA_1", List.of(point("Vein", 2)));
+        values.publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.MINESHAFT_LAYOUT).set("TOPA_1");
+        assertEquals(2, me.waypoints.savedOn(shafts).size());
+        friend.waypoints.replace(shafts, List.of(point("Ladder", 3)));
+        var before = me.waypoints.all();
+        me.packs.add(me.packs.plan(ok(code())), EnumSet.of(Part.PLACES));
+        assertEquals(List.of("Exit", "Ladder"), me.waypoints.all().get(shafts).stream().map(Waypoint::name).toList());
+        me.packs.undo();
+        assertEquals(before, me.waypoints.all());
+    }
+
+    /** An older version let a pack change this guard. Going back still turns it on again. */
+    @Test
+    void aBackupBringsBackWhatNoPackMayChangeNow() throws Exception {
+        full();
+        var plan = me.packs.plan(ok(code()));
+        me.packs.tryOut(plan, plan.open(), null);
+        try (var files = Files.list(me.backups)) {
+            Path file = files.findFirst().orElseThrow();
+            JsonObject before = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            before.getAsJsonObject("settings").addProperty(PackHome.GUARD.id().value(), true);
+            Files.writeString(file, before.toString());
+        }
+        var again = new PackHome(me.backups.getParent());
+        again.packs.compare(true);
+        assertEquals(true, again.settings.own(PackHome.GUARD));
+        again.packs.compare(false);
+        assertEquals(false, again.settings.own(PackHome.GUARD));
+        again.packs.undo();
+        assertEquals(true, again.settings.own(PackHome.GUARD));
     }
 }

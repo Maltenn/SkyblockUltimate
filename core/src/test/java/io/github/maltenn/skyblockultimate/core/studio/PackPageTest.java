@@ -269,6 +269,43 @@ class PackPageTest {
         assertFalse(me.packs.canUndo());
     }
 
+    /** When not all came back the question is over: a second press must not undo an older pack. */
+    @Test
+    void goingBackOnceNeverUndoesAnOlderPack() {
+        me.settings.set(PackHome.AT, 2L);
+        me.custom.putRule(mine("Quiet", "my own"));
+        var first = (PackCode.Read.Ok) PackCode.read(io.github.maltenn.skyblockultimate.core.custom.CodeText.pack(PackCode.PREFIX,
+                com.google.gson.JsonParser.parseString("{\"format\":1,\"settings\":{\"garden.pests.at\":3}}").getAsJsonObject()));
+        me.packs.add(me.packs.plan(first), java.util.EnumSet.allOf(io.github.maltenn.skyblockultimate.core.pack.Pack.Part.class));
+        var plan = me.packs.plan(featured().content());
+        me.packs.tryOut(plan, java.util.EnumSet.of(io.github.maltenn.skyblockultimate.core.pack.Pack.Part.RULES), featured());
+        me.custom.removeRule("Quiet");
+        for (int i = 0; me.custom.rules().size() < io.github.maltenn.skyblockultimate.core.custom.CustomContent.MAX_RULES; i++) {
+            me.custom.putRule(mine("r" + i, "x"));
+        }
+        var said = new ArrayList<String>();
+        var bar = new TryPage(me.packs, said::add);
+        root = new UiRoot(bar, context());
+        root.resize(new Rect(0, 0, 320, 180));
+        root.render(new RecordingPainter());
+        press(bar, "Go back");
+        assertEquals(1, said.size(), bar.label());
+        assertTrue(said.getFirst().startsWith("Not all of it came back"), said::toString);
+        assertEquals(3L, me.settings.own(PackHome.AT));
+    }
+
+    private static Rule mine(String name, String text) {
+        return new Rule(name, true, CustomContent.When.chatContains(text), Optional.empty(),
+                Optional.of(io.github.maltenn.skyblockultimate.core.custom.Template.parse("Look")), Optional.empty(), Optional.empty(), 0);
+    }
+
+    private void press(TryPage bar, String button) {
+        var b = bar.children().stream().filter(c -> c.label().equals(button)).findFirst().orElseThrow().bounds();
+        var event = new PointerEvent(b.x() + 4, b.y() + 5, PointerEvent.LEFT, 0);
+        root.pointerDown(event);
+        root.pointerUp(event);
+    }
+
     @Test
     void theBarHoldsKeepsAndGoesBack() {
         me.settings.set(PackHome.AT, 2L);

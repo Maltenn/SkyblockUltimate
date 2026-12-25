@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -104,11 +105,50 @@ public final class Styles {
         // First, or the sizes of the game's own chat options would be taken over the style's.
         ChatStyle.adoptSliders();
         keepMix(settings);
+        store(settings, style, name);
+    }
+
+    /** {@link #wear} for a pack, which keeps what it replaces itself: "Last mix" stays as it is. */
+    static void tryOn(SettingsStore settings, Style style) {
+        ChatStyle.adoptSliders();
+        store(settings, style, "");
+    }
+
+    private static void store(SettingsStore settings, Style style, String name) {
         Appearance.batch(() -> {
             settings.set(Appearance.LOOK, style.look());
             StyleCatalog.keep(style.values(), settings, Looks.tourKnown());
         });
         settings.set(NAME, name);
+    }
+
+    /** What {@link #tryOn} takes over and a code does not hold: the game's chat sliders and the name of the style worn. */
+    static String rest(SettingsStore settings) {
+        JsonObject json = new JsonObject();
+        double[] sliders = ChatStyle.sliders();
+        if (sliders.length > 0) {
+            json.addProperty("chat_width", sliders[0]);
+            json.addProperty("chat_scale", sliders[1]);
+        }
+        json.addProperty("name", settings.own(NAME));
+        return json.toString();
+    }
+
+    /** Puts that back, after the look itself. */
+    static void rest(SettingsStore settings, String before) {
+        JsonObject json = JsonParser.parseString(before).getAsJsonObject();
+        settings.set(NAME, json.get("name").getAsString());
+        if (json.has("chat_width")) {
+            ChatStyle.sliders(json.get("chat_width").getAsDouble(), json.get("chat_scale").getAsDouble());
+        }
+    }
+
+    /** Keeps a look the player gave up as "Last mix". A plain look and a saved style need no keeping. */
+    static void replaced(String code) {
+        boolean plain = Looks.LEVELS.stream().anyMatch(look -> table().write(new Style(look, Looks.start(look))).equals(code));
+        if (saved != null && !plain) {
+            saved.keepLast(code);
+        }
     }
 
     /** Keeps the player's mix as "Last mix" before something replaces it; a plain look needs no keeping. */

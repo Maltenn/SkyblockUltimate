@@ -63,6 +63,11 @@ public final class TryPage extends Component {
             what.run();
             host.done(line);
         } catch (IllegalStateException no) {
+            // Nothing left to decide: another press would take back an older pack.
+            if (packs.trying().isEmpty()) {
+                host.done(no.getMessage());
+                return;
+            }
             message = no.getMessage();
             repaint();
         }
