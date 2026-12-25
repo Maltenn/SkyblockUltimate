@@ -12,7 +12,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Fast Travel names only, from our game notes and command catalogue. */
+/**
+ * Fast Travel names only: the commands in our recordings of the Fast Travel and Hub Warps menus, our game notes and the
+ * other spellings in SkyHanni-REPO constants/Warps.json (MIT, notice in data/world/warps.LICENSE.txt).
+ */
 final class WarpList {
     record Warp(String id, List<String> aliases, String island, String name, boolean epic) {}
 

@@ -104,7 +104,7 @@ class MagicalPowerTest {
                 button(51, "Accessories Breakdown", "Total: 1,263 Accessory Power"),
                 button(9, "Strange New Power", "Lore", "Power is selected!"),
                 button(1, "Other", "Power is selected!", "More lore"),
-                button(28, "Stats Tuning", "Tuning Points: 126", "", "Unassigned Points: 3!!"));
+                button(28, "Stats Tuning", "Your Tuning Points: 126", "", "Unassigned Points: 3!!"));
         assertEquals(1263L, values.get(MP).orElseThrow());
         assertEquals(126L, values.get(POINTS).orElseThrow());
         assertEquals("Strange New Power", values.get(POWER).orElseThrow());
@@ -247,7 +247,7 @@ class MagicalPowerTest {
     @Test
     void warpDoesNotRepeatUnassignedPoints() {
         menu("(1/2) Accessory Bag Thaumaturgy",
-                button(28, "Stats Tuning", "Tuning Points: 126", "", "Unassigned Points: 3!!"));
+                button(28, "Stats Tuning", "Your Tuning Points: 126", "", "Unassigned Points: 3!!"));
         assertEquals(1, fired("tuning_unassigned"));
         warp();
         assertEquals(3L, values.get(UNASSIGNED).orElseThrow());

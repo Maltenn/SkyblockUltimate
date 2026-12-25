@@ -5,7 +5,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 final class TabSectionPatterns {
     private TabSectionPatterns() {}
 
-    /** Source: Skyblocker PlayerListManager.java, SkyHanni ScoreboardPattern.kt eventtime; OBSERVED */
+    /** Source: live recording of the tab list ("Ends In: 29h"), Skyblocker PlayerListManager.java; VERIFIED */
     static final TextPattern CONTINUATION = TextPattern.of(
             "tab.section.continuation", "(?i:Ends in): .+",
             "Ends in: 5m 30s", "Ends In: 27h");
@@ -20,12 +20,12 @@ final class TabSectionPatterns {
             "tab.section.never", "Advertisement",
             "Advertisement");
 
-    /** Source: SkyHanni TabWidget.kt ACTIVE_EFFECTS, VISITORS, DUNGEON_PUZZLE, DRAGON; OBSERVED */
+    /** Source: live recording ("Fire Sales: (2)"), SkyHanni TabWidget.kt ACTIVE_EFFECTS, VISITORS, DUNGEON_PUZZLE, DRAGON; VERIFIED */
     static final TextPattern HEADER_COUNT = TextPattern.of(
             "tab.section.header_count", "[^:]+?(?::)? \\((?<chip>[^()]+)\\)",
             "Active Effects: (2)", "Visitors: (3)", "Puzzles: (5)", "Dragon: (Superior)", "Party (4)");
 
-    /** Source: Skyblocker CommsWidget.java and ForgeWidget.java, SkyHanni HotmData.kt; OBSERVED */
+    /** Source: live recording ("Bank: 25M / 3.4M"), Skyblocker CommsWidget.java and ForgeWidget.java; VERIFIED */
     static final TextPattern KEY_VALUE = TextPattern.of(
             "tab.section.key_value", "(?<label>[^:]+): +(?<value>.+)",
             "Goblin Slayer: 40%", "Mithril: 99,918", "Bank: 25M / 3.4M", "1) Refined Diamond: 2h 5m", "Strength: 123");
@@ -55,7 +55,10 @@ final class TabSectionPatterns {
             "tab.section.group_area", "Area|Dungeon|Server",
             "Area", "Dungeon", "Server");
 
-    /** Source: Skyblocker DungeonPlayerWidget.java; OBSERVED */
+    /**
+     * Source: no reference; UNVERIFIED. Skyblocker uses this name inside its own code (PlayerListManager.java); the
+     * server sends "Party (4)" with the players below it, which is its own section. So this group rests.
+     */
     static final TextPattern GROUP_DUNGEON_PARTY = TextPattern.of(
             "tab.section.group_dungeon_party", "Dungeon Player [1-5]",
             "Dungeon Player 1", "Dungeon Player 2", "Dungeon Player 3", "Dungeon Player 4", "Dungeon Player 5");

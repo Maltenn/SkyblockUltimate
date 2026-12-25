@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.ArrayList;
@@ -41,7 +42,7 @@ final class EnchantValue {
             // Combining starts from the level the item is made with, so those copies are not bought.
             if (free >= source) copies -= 1 << (free - source);
             boolean ultimate = id.startsWith("ULTIMATE_");
-            String label = Part.name(id) + " " + Format.roman(source);
+            String label = ProductNames.enchantmentName(id) + " " + Format.roman(source);
             Part book = new Part(ultimate ? "ultimate" : "ench", label, prefix + source, copies, price);
             books.add(book);
             total += book.coins();

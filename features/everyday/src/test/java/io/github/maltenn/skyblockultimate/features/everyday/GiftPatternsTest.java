@@ -37,7 +37,7 @@ class GiftPatternsTest {
         assertEquals(5000, parse("RARE! +5,000 Coins").amount());
         assertEquals("Some Skill", parse("COMMON! +1,500 Some Skill XP").item());
         assertEquals("POTION_FORAGING_XP_BOOST;3", parse("RARE! Foraging XP Boost III Potion").item());
-        assertEquals("ENCHANTMENT_LOOTING_4", parse("RARE! Looting IV").item());
+        assertEquals("ENCHANTMENT_LOOTING_NEW_4", parse("RARE! Looting IV").item());
         assertEquals("ENCHANTMENT_LUCK_6", parse("RARE! Luck VI").item());
         assertEquals("ICE_RUNE;1", parse("RARE! ◆ Ice Rune").item());
         assertEquals("item", parse("SWEET! Looting IV").kind());

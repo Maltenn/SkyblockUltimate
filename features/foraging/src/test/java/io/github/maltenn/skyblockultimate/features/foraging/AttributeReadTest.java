@@ -60,7 +60,7 @@ class AttributeReadTest {
         assertFalse(reptile.syphonable());
         assertEquals("Chameleon", reptile.shard());
         assertEquals("SHARD_CHAMELEON", reptile.id());
-        assertEquals("SHARD_BOGGED", entries.get("Creature Fisher").id());
+        assertEquals("SHARD_SEA_ARCHER", entries.get("Creature Fisher").id());
         var nature = entries.get("Nature Elemental");
         assertEquals(10, nature.level());
         assertEquals("Grove", nature.shard());

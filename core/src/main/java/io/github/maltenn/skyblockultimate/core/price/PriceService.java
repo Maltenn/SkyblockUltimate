@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.price;
 
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.PricePoint;
@@ -270,6 +271,10 @@ public final class PriceService implements Prices {
         if (id.equals("POTION") && item.attribute("potion").orElse(null) instanceof String potion) {
             return "POTION_" + potion.toUpperCase(Locale.ROOT) + ";" + item.number("potion_level").map(Number::intValue).orElse(0);
         }
+        // Every shard has this one id. The Bazaar sells each under its own.
+        if (id.equals("ATTRIBUTE_SHARD") && item.name().endsWith(" Shard")) {
+            return ProductNames.shard(item.name().substring(0, item.name().length() - 6));
+        }
         return id;
     }
 
@@ -309,7 +314,9 @@ public final class PriceService implements Prices {
 
     @Override
     public Optional<String> idForName(String displayName) {
-        return catalog.get().idForName(displayName);
+        // The item list has no enchanted books by enchantment and no shards.
+        return catalog.get().idForName(displayName).or(() -> ProductNames.guess(displayName.replaceAll("§.", ""))
+                .filter(id -> bazaar.table().prices().containsKey(id)));
     }
 
     @Override

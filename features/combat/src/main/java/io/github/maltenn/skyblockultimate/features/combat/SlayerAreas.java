@@ -35,6 +35,8 @@ final class SlayerAreas {
 
     static Set<SlayerLevels> here(String id, String name) {
         var island = island(id);
+        // Galatea has one wolf cave and no other slayer mobs (SkyHanni SlayerApi.kt), so only the cave counts.
+        if (Islands.id(id).equals("galatea")) return area(name).filter(WOLF::equals).map(Set::of).orElse(island);
         return area(name).filter(island::contains).map(Set::of).orElse(island);
     }
 

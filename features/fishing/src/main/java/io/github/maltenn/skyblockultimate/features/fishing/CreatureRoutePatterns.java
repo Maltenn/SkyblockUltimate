@@ -6,7 +6,7 @@ import java.util.List;
 final class CreatureRoutePatterns {
     private CreatureRoutePatterns() {}
 
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Feesh PuddleJumperTimerAlert.kt names both tags in a comment and does not read them; UNVERIFIED */
     static final TextPattern HOP = TextPattern.of("mob.fishing.puddle_hop", "(?i)^\\s*RIBBIT\\s*$", "RIBBIT");
 
     /** Source: no reference; UNVERIFIED */
