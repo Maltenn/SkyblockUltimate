@@ -62,11 +62,6 @@ final class ContestRewardPatterns {
             "Click +to +claim +reward!",
             "Click to claim reward!");
 
-    /** Source: SkyHanni JacobFarmingContestsInventory.kt; OBSERVED */
-    static final TextPattern BOOSTED = TextPattern.of("menu.garden.contest_boosted",
-            "Contest +boosted +by +Finnegan!",
-            "Contest boosted by Finnegan!");
-
     static final TextPattern CLAIM_OPEN = PayoutPatterns.CLAIM_OPEN;
     static final TextPattern CLAIM_CONTEST = PayoutPatterns.CLAIM_CONTEST;
     static final TextPattern CLAIM_REWARDS = PayoutPatterns.CLAIM_REWARDS;
@@ -94,7 +89,7 @@ final class ContestRewardPatterns {
 
     static final List<TextPattern> CHAT = List.of(CLAIM_OPEN, CLAIM_CONTEST, CLAIM_REWARDS, CLAIM_TICKET, CLAIM_BOOK,
             CLAIM_MEDAL, CLAIM_BITS, CLAIM_OVERCLOCKER, BEST_NEW, BEST_OLD, BEST_FORTUNE);
-    static final List<TextPattern> ALL = List.of(TITLE, DATE, CROP, SCORE, PLACED, THRESHOLD, CLAIM, BOOSTED,
+    static final List<TextPattern> ALL = List.of(TITLE, DATE, CROP, SCORE, PLACED, THRESHOLD, CLAIM,
             CLAIM_OPEN, CLAIM_CONTEST, CLAIM_REWARDS, CLAIM_TICKET, CLAIM_BOOK,
             CLAIM_MEDAL, CLAIM_BITS, CLAIM_OVERCLOCKER, BEST_NEW, BEST_OLD, BEST_FORTUNE);
 }

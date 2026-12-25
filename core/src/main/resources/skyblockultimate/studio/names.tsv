@@ -1395,7 +1395,6 @@ garden.contest_last	Last contest
 garden.contest_likely_new	Contests that may have a reward
 garden.contest_now_collected	Crops collected
 garden.contest_now_crop	Contest crop
-garden.contest_now_fortune_missing	Fortune missing for the medal
 garden.contest_now_need_per_min	Crops per minute needed
 garden.contest_now_pace	Crops per minute now
 garden.contest_now_placement	Your placement
@@ -1744,7 +1743,6 @@ items.bazaar_watch.happening	There is Bazaar news
 items.chocolate_affordable	Shop items you can pay for
 items.chocolate_all_time	Chocolate made in total
 items.chocolate_balance	Chocolate you have
-items.chocolate_barn_room	Free places in the Rabbit Barn
 items.chocolate_base	Chocolate per second without the multiplier
 items.chocolate_best	Best shop item
 items.chocolate_best_rate	Coins per million Chocolate of the best item
@@ -3612,7 +3610,6 @@ zealots.since_eye	Zealots since the last eye
 !items.bazaar_quantity	An amount to buy is worked out
 !items.bazaar_reordered	You set up a cancelled order again
 !items.bazaar_traded	You trade in the Bazaar
-!items.chocolate_barn_low	The Rabbit Barn is almost full
 !items.chocolate_guard_confirmed	You buy a warned Chocolate Shop item
 !items.chocolate_guard_stopped	A bad Chocolate Shop buy is stopped
 !items.chocolate_milestone_ready	A Chocolate milestone can be claimed

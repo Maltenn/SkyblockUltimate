@@ -228,7 +228,7 @@ public final class HarvestFeast implements Feature {
         for (String line : p.upcoming) rows.add(Ui.row("Next crop", line));
         if (p.seasoning > 0) {
             long step = FeastSeason.step(p.seasoning);
-            rows.add(Ui.row("Seasoning", p.seasoning + (step == 0 ? "" : " / " + step)));
+            rows.add(Ui.row("Seasoning", p.seasoning + (step == 0 ? "" : "/" + step)));
         }
         return Ui.card(p.title, rows.toArray(Element[]::new));
     }

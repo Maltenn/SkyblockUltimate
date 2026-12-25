@@ -3802,7 +3802,6 @@ The tower's temporary contribution uses the source in `part` plus Everyday's act
 | `lore.chocolate_factory.prestige_needs` | observed | SkyHanni chocolate.forprestige and Skyblocker PRESTIGE_REQUIREMENT_PATTERN · `Requires 4B Chocolate this Prestige!` |
 | `lore.chocolate_factory.prestige_state` | verified | Recording 2026-12-14_09-51-05 and Skyblocker addPrestigeTimerToLore · `You have reached max prestige!` |
 | `lore.chocolate_factory.max_chocolate` | verified | Recording 2026-12-14_09-51-05 and SkyHanni chocolate.max · `Max Chocolate: 100B` |
-| `lore.chocolate_factory.barn` | verified | Recording 2026-12-14_09-51-05 and SkyHanni CFDataLoader.kt barn.amount · `Your Barn: 386/398 Rabbits` |
 
 ## Ultrasequencer
 
@@ -4100,7 +4099,6 @@ Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 cha
 | --- | --- | --- |
 | `chat.everyday.hoppity_rabbit` | OBSERVED | SkyHanni HoppityEggsManager.kt rabbit.found · `HOPPITY'S HUNT You found Arnie (COMMON)!` |
 | `chat.everyday.hoppity_new` | OBSERVED | SkyHanni HoppityEggsManager.kt rabbit.found.new · `NEW RABBIT! +2 Chocolate and +0.003x Chocolate per second!` |
-| `chat.items.barn_new_rabbit` | OBSERVED | SkyHanni HoppityEggsManager.kt rabbit.found.new · `NEW RABBIT! +0.02x Chocolate per second!` |
 | `chat.everyday.hoppity_duplicate` | OBSERVED | SkyHanni HoppityEggsManager.kt rabbit.duplicate · `DUPLICATE RABBIT! +6,759,912 Chocolate` |
 | `chat.everyday.hoppity_crushed` | OBSERVED | SkyHanni CFBarnManager.kt rabbit.crushed · `BARN FULL! Arnie got crushed! +1,234 Chocolate` |
 | `chat.everyday.hoppity_egg` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.found · `HOPPITY'S HUNT You found a Chocolate Lunch Egg near the Diamond Essence Shop!` |

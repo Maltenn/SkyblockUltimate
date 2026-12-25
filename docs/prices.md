@@ -1657,10 +1657,6 @@ a faster return worth saving for. Hover for the comparison and hold Shift for th
 including Cookie Buff and other costs (Barn, Shrine and Hand-Baked). These three add no
 passive production. The panel and HUD disappear when no production upgrades remain.
 
-**Rabbit Barn.** A full barn crushes every new rabbit. The menu gives the count (`386/398`) and each NEW RABBIT line adds one,
-across warps. One line comes when `barn_room` places are left (3, 0 is off) and one when it is full, and the panel shows
-**Barn** while it is that low. `items.chocolate_barn_room` and the trigger `items.chocolate_barn_low` serve rules.
-
 Base Chocolate (B) times Total Multiplier should agree with production within 0.5%.
 Otherwise the panel says `rates unchecked`. Permanent multiplier M keeps Cookie Buff and
 removes the active tower part, using Everyday's timer and the tower boost as a fallback.

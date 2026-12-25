@@ -6,14 +6,13 @@ import io.github.maltenn.skyblockultimate.features.garden.ContestPaceState.Live;
 import io.github.maltenn.skyblockultimate.features.garden.ContestRead.Bracket;
 import java.time.*;
 import java.util.*;
-import java.util.function.ToDoubleFunction;
 import static io.github.maltenn.skyblockultimate.features.garden.ContestTally.score;
 
 final class ContestPaceCards {
     private ContestPaceCards() {}
 
     record Card(Live live, Map<Bracket, Estimate> estimates, Bracket current, String placement,
-                Bracket projected, Bracket target, long goal, long gap, long need, long day, long fortune) {}
+                Bracket projected, Bracket target, long goal, long gap, long need, long day) {}
 
     static final Card PREVIEW = preview();
 
@@ -23,7 +22,7 @@ final class ContestPaceCards {
         return card(new Live("Wheat", 840, 1240000, Bracket.GOLD, 8, 980, false),
                 Map.of(Bracket.GOLD, new Estimate(1240000, 7, 1280000, date, false),
                         Bracket.PLATINUM, new Estimate(1360000, 7, 1390000, date, false)),
-                false, "next", date.start().plusSeconds(172800), 1350);
+                false, "next", date.start().plusSeconds(172800));
     }
 
     private static Bracket bracket(long amount, Map<Bracket, Estimate> estimates) {
@@ -34,8 +33,7 @@ final class ContestPaceCards {
         return null;
     }
 
-    static Card card(Live live, Map<Bracket, Estimate> estimates, boolean goated, String choice, Instant now,
-                     double fortune) {
+    static Card card(Live live, Map<Bracket, Estimate> estimates, boolean goated, String choice, Instant now) {
         Bracket current = live.word();
         if (current == null && live.top() > 0) current = ContestPace.placement(live.top(), goated);
         if (current == null && live.top() == 0) current = bracket(live.count(), estimates);
@@ -45,10 +43,9 @@ final class ContestPaceCards {
         Bracket target = ContestPace.target(choice, projected);
         Estimate estimate = target == null ? null : estimates.get(target);
         long goal = estimate == null ? 0 : estimate.score();
-        long need = ContestPace.needed(goal, live.count(), live.seconds());
-        long more = live.paused() || live.pace() <= 0 ? 0 : ContestPace.moreFortune(fortune, (double) need / live.pace());
         return new Card(live, estimates, current, placement, projected, target, goal,
-                Math.max(0, goal - live.count()), need, Math.floorDiv(now.getEpochSecond(), 86400), more);
+                Math.max(0, goal - live.count()), ContestPace.needed(goal, live.count(), live.seconds()),
+                Math.floorDiv(now.getEpochSecond(), 86400));
     }
 
     private static String top(double rank) {
@@ -74,7 +71,6 @@ final class ContestPaceCards {
         if (live.count() > 0 && (expanded || rows.isEmpty())) rows.add(Ui.row("Collected", score(live.count())));
         if (!expanded) return Ui.card(header, rows);
         var details = new ArrayList<Element>();
-        if (c.fortune > 0) details.add(Ui.row("Fortune missing", "~+" + score(c.fortune), Tone.WARNING));
         Estimate source = c.target == null ? null : c.estimates.get(c.target);
         for (Bracket b : List.of(Bracket.values()).reversed()) {
             Estimate e = c.estimates.get(b);
@@ -96,8 +92,7 @@ final class ContestPaceCards {
         return Ui.card(header, groups);
     }
 
-    static Element panel(ContestMedalBook book, String choice, Optional<Boolean> perk, int history,
-                         ToDoubleFunction<String> fortune) {
+    static Element panel(ContestMedalBook book, String choice, Optional<Boolean> perk, int history) {
         var rows = new ArrayList<Element>();
         for (String crop : book.newestFirst()) {
             Bracket target = ContestPace.target(choice, book.best(crop));
@@ -109,9 +104,7 @@ final class ContestPaceCards {
             if (pace > 0) {
                 double minutes = (double) estimate.score() / pace;
                 if (minutes > 20) {
-                    long more = ContestPace.moreFortune(fortune.applyAsDouble(crop), minutes / 20);
-                    text += more > 0 ? " · +" + score(more) + " fortune"
-                            : " · needs " + Math.ceil(minutes / 2) / 10 + "x pace";
+                    text += " · needs " + Math.ceil(minutes / 2) / 10 + "x pace";
                 } else {
                     text += " · in ~" + Sprays.time((long) Math.ceil(minutes * 60)) + " at " + score(pace) + "/min";
                 }

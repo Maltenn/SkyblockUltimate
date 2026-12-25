@@ -351,8 +351,7 @@ public final class ContestRewards implements Feature {
         for (var entry : live) {
             var e = book.waiting.containsKey(entry.date().index()) ? entry : entry.claimed();
             if (settings.get(HOVER)) hover.put(e.slot(), cards.hover(e));
-            boolean boosted = open.item(e.slot()).filter(ContestRead::boosted).isPresent();
-            ContestCards.mark(e, settings.get(SLOT_TEXT), settings.get(TINT), boosted).ifPresent(mark -> marks.put(e.slot(), mark));
+            ContestCards.mark(e, settings.get(SLOT_TEXT), settings.get(TINT)).ifPresent(mark -> marks.put(e.slot(), mark));
         }
         if (!hover.isEmpty()) views.add(panels.addHover(owner, (menu, item, shift) -> menu.equals(open)
                 ? hover.getOrDefault(item.slot(), Element.EMPTY) : Element.EMPTY));

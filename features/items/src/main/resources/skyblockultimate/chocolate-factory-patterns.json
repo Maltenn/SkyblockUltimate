@@ -188,15 +188,5 @@
       "Max Chocolate: 100B",
       "Max Chocolate: 60B"
     ]
-  },
-  {
-    "key": "lore.chocolate_factory.barn",
-    "confidence": "VERIFIED",
-    "source": "live recording 2026-12-14_09-51-05, SkyHanni CFDataLoader.kt barn.amount",
-    "regex": "Your Barn: (?<rabbits>[0-9][0-9,]*)/(?<room>[0-9][0-9,]*) Rabbits",
-    "examples": [
-      "Your Barn: 386/398 Rabbits",
-      "Your Barn: 16/450 Rabbits"
-    ]
   }
 ]

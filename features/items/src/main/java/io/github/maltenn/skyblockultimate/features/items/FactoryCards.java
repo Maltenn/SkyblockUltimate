@@ -39,12 +39,8 @@ final class FactoryCards {
         if (r.soon()) lines.add(Ui.row("Full", "in " + duration(r.fullIn()), Tone.WARNING));
     }
 
-    static Element panel(Ranking r, long limit) { return panel(r, limit, null); }
-
-    /** @param barn the barn when it is nearly full, otherwise null */
-    static Element panel(Ranking r, long limit, RabbitBarn barn) {
-        if (r.best() == null) return barn == null ? Element.EMPTY
-                : Ui.card(Ui.header("Chocolate Factory"), Ui.row("Barn", barn.toString(), Tone.WARNING));
+    static Element panel(Ranking r, long limit) {
+        if (r.best() == null) return Element.EMPTY;
         var lines = new ArrayList<Element>();
         int count = (int) Math.min(limit, r.plan().rows().size());
         for (int index = 0; index < count; index++) {
@@ -65,7 +61,6 @@ final class FactoryCards {
             }
         }
         timers(r, lines, true);
-        if (barn != null) lines.add(Ui.row("Barn", barn.toString(), Tone.WARNING));
         var hints = new ArrayList<String>();
         if (!r.plan().tower()) hints.add("Time Tower off");
         if (!r.plan().reading().checked()) hints.add("rates unchecked");
