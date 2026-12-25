@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.capture;
 
 import io.github.maltenn.skyblockultimate.core.health.HookWatch;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.menu.MenuArrival;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
@@ -53,10 +54,14 @@ public final class CaptureHooks {
     static boolean scoreboardChanged;
     static boolean tabListChanged;
     static boolean menuChanged;
-    static int fullContainer = -1;
+    static final MenuArrival ARRIVAL = new MenuArrival();
 
     public static void fullContainer(int id) {
-        fullContainer = id;
+        ARRIVAL.contents(id);
+    }
+
+    public static void containerSlot(int id, int slot) {
+        ARRIVAL.slot(id, slot);
     }
     static Component tabHeader;
     static Component tabFooter;

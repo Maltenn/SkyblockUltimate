@@ -192,10 +192,17 @@ final class SackBook {
         return changes;
     }
 
+    /**
+     * The summary reaches the client later than its seconds say. VERIFIED (live recording 2026-12-17): a stack
+     * taken out of the open Foraging Sack was on the menu 118 ticks before "[Sacks] -64 items. (Last 5s.)".
+     */
+    static final long LATE_MILLIS = 2_000;
+
     /** The first menu reading inside the seconds this summary reports: it can hold part of them. */
     private Optional<Read> firstRead(Entry entry, SackMessage message, long now) {
         return reads.getOrDefault(entry.key, List.of()).stream()
-                .filter(r -> r.millis >= now - message.seconds() * 1000).findFirst();
+                .filter(r -> r.millis >= now - (message.seconds() > 0 ? message.seconds() * 1000 + LATE_MILLIS : 0))
+                .findFirst();
     }
 
     /**
