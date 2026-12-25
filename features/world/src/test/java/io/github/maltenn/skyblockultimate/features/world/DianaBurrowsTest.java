@@ -1453,4 +1453,47 @@ class DianaBurrowsTest {
         }
         assertEquals(1, game.said().stream().filter(s -> s.contains("/pq extreme")).count());
     }
+
+    /** A right click on a burrow digs it and draws no trail, whatever the particle setting is. */
+    @Test
+    void digsAreNoSilentCasts() {
+        start(true);
+        for (int i = 2; i < 7; i++) {
+            use("ANCESTRAL_SPADE");
+            now += 100;
+            chat("You dug out a Griffin Burrow! (" + i + "/8)");
+            now += 3500;
+            game.ticks(4);
+        }
+        assertTrue(game.said().stream().noneMatch(s -> s.contains("/pq extreme")));
+    }
+
+    @Test
+    void clicksOnAKnownBurrowAreNoSilentCasts() {
+        start(true);
+        target = feet.add(3, 0, 0);
+        treasure();
+        assertFalse(shapes().isEmpty());
+        for (int i = 0; i < 5; i++) {
+            use("ANCESTRAL_SPADE");
+            now += 3100;
+            treasure();
+            game.ticks(4);
+        }
+        assertTrue(game.said().stream().noneMatch(s -> s.contains("/pq extreme")));
+    }
+
+    /** One answered cast proves the particles arrive, also when the next cast cut its trail short. */
+    @Test
+    void aTrailInBetweenStartsTheCountAnew() {
+        start(true);
+        target = feet.add(60, 0, 0);
+        for (int i = 0; i < 4; i++) {
+            use("ANCESTRAL_SPADE");
+            now += 3500;
+            game.ticks(4);
+            cast();
+        }
+        assertTrue(game.said().stream().noneMatch(s -> s.contains("/pq extreme")));
+    }
 }
