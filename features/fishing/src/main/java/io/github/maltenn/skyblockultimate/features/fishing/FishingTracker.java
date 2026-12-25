@@ -53,6 +53,14 @@ public final class FishingTracker implements Feature {
     public static final ValueKey<Long> PROFIT = ValueKey.of("fishing.profit", Long.class);
     public static final ValueKey<Long> PROFIT_PER_HOUR = ValueKey.of("fishing.profit_per_hour", Long.class);
     public static final ValueKey<Long> LIFETIME = ValueKey.of("fishing.profit_total", Long.class);
+    /** Everything caught this session, before costs. */
+    public static final ValueKey<Long> GROSS = ValueKey.of("fishing.profit_gross", Long.class);
+    public static final ValueKey<Long> COSTS = ValueKey.of("fishing.costs", Long.class);
+    public static final ValueKey<Long> COSTS_PER_HOUR = ValueKey.of("fishing.costs_per_hour", Long.class);
+    /** Bait and other things used this session whose price is unknown. */
+    public static final ValueKey<Long> COSTS_UNPRICED = ValueKey.of("fishing.costs_unpriced", Long.class);
+    /** The bait in use and what it lost so far, only while it costs more than it brings. */
+    public static final ValueKey<String> BAIT_LOSS = ValueKey.of("fishing.bait_loss", String.class);
     public static final ValueKey<String> TOP = ValueKey.of("fishing.top", String.class);
     /** Items this session without a value, where only NPC prices count. */
     public static final ValueKey<Long> UNPRICED = ValueKey.of("fishing.profit_unpriced", Long.class);
@@ -144,7 +152,7 @@ public final class FishingTracker implements Feature {
         return count == null ? 1 : Math.max(1, Integer.parseInt(count));
     }
 
-    private static final Setting<Boolean> ENABLED = Setting.toggle("fishing.tracker.enabled", true);
+    static final Setting<Boolean> ENABLED = Setting.toggle("fishing.tracker.enabled", true);
 
     /** The last notable catches of this session. Every island change restarts the feature. */
     private static final class Session {
@@ -240,9 +248,9 @@ public final class FishingTracker implements Feature {
             }));
         }
         context.own(chat.on(context.featureId(), TROPHY, m -> {
-            loot.window();
             String fish = m.group("fish");
             String tier = m.group("tier");
+            loot.trophy(fish, tier, trophyCount(m));
             String key = TrophyCatalog.byName(fish).map(TrophyCatalog.Fish::key)
                     .orElseGet(() -> fish.toLowerCase(Locale.ROOT).replace(' ', '_')) + "." + tier.toLowerCase(Locale.ROOT);
             boolean first = trophies.total(key) == 0;
@@ -277,6 +285,8 @@ public final class FishingTracker implements Feature {
                 .activity(ACTIVE, CAUGHT_SESSION, SINCE_RARE, TROPHY_TOTAL, PROFIT, BiteAlert.REACTION)
                 .preview(PROFIT, 230000L)
                 .preview(PROFIT_PER_HOUR, 460000L)
+                .preview(COSTS, 38000L)
+                .preview(COSTS_PER_HOUR, 76000L)
                 .preview(TOP, "Coins 130k · Ink 60k · Sponge 40k")
                 .preview(ACTIVE, true)
                 .preview(FishingBait.TYPE, "Fish Bait")
@@ -317,10 +327,18 @@ public final class FishingTracker implements Feature {
         values.get(TOP).ifPresent(t -> {
             long hourly = values.get(PROFIT_PER_HOUR).orElse(0L);
             rows.add(Ui.row("Profit", FishingProfit.amount(values.get(PROFIT).orElse(0L),
-                    values.get(UNPRICED).orElse(0L) > 0)
+                    values.get(UNPRICED).orElse(0L) > 0 || values.get(COSTS_UNPRICED).orElse(0L) > 0)
                     + Ui.perHour(hourly, FishingProfit.compact(hourly))));
             rows.add(Ui.row("Top earners", t));
         });
+        long spent = values.get(COSTS).orElse(0L);
+        boolean costsPartial = values.get(COSTS_UNPRICED).orElse(0L) > 0;
+        if (spent > 0 || costsPartial) {
+            long hourly = values.get(COSTS_PER_HOUR).orElse(0L);
+            rows.add(Ui.row("Costs", FishingProfit.amount(spent, costsPartial)
+                    + Ui.perHour(hourly, FishingProfit.compact(hourly))));
+        }
+        values.get(BAIT_LOSS).ifPresent(bait -> rows.add(Ui.row("Bait at a loss", bait, Tone.WARNING)));
         long catches = values.get(CAUGHT_PER_HOUR).orElse(0L);
         rows.add(Ui.row("Catches", Span.of(Long.toString(values.get(CAUGHT_SESSION).orElse(0L)), ThemeTokens.TEXT),
                 Span.of(Ui.perHour(catches, Long.toString(catches)), ThemeTokens.HUD_LABEL),

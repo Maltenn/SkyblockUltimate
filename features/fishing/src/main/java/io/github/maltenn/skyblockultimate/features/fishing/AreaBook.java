@@ -53,6 +53,11 @@ record AreaBook(Tracker tracker) {
         if (delta > 0) tracker.add("coins", delta);
     }
 
+    /** Bait and other things used here; negative when some of it came back. */
+    void spent(long delta) {
+        tracker.add("coins", -delta);
+    }
+
     long since(String key) {
         return Math.round(tracker.total("since." + key));
     }

@@ -900,6 +900,7 @@ fishing.bait_bag_left	Bait in the fishing bag
 fishing.bait_casts_per_minute	Casts per minute
 fishing.bait_is_low	Your bait is low
 fishing.bait_left	Bait left
+fishing.bait_loss	Bait that costs more than it brings
 fishing.bait_minutes_left	Minutes until the bait is gone
 fishing.bait_sack_on	Bait from your sack is on
 fishing.bait_type	Bait you use
@@ -926,6 +927,9 @@ fishing.bottles_full	Full bottles
 fishing.caught_per_hour	Sea creatures per hour
 fishing.caught_session	Sea creatures this session
 fishing.clutter_active	~Fishing clutter is hidden
+fishing.costs	Costs this session
+fishing.costs_per_hour	Costs per hour
+fishing.costs_unpriced	Used things without a price
 fishing.double_hook_best	Most double hooks in a row
 fishing.double_hook_streak	Double hooks in a row now
 fishing.festival_active	A Fishing Festival is on
@@ -996,6 +1000,7 @@ fishing.night	It is night
 fishing.outstanding_best	Most OUTSTANDING catches in a row
 fishing.outstanding_streak	OUTSTANDING catches in a row now
 fishing.profit	Profit this session
+fishing.profit_gross	Loot this session before costs
 fishing.profit_per_hour	Profit per hour
 fishing.profit_total	Profit in total
 fishing.puddle_hops	Catches at this puddle
