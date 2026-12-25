@@ -118,7 +118,7 @@ public final class DianaRare implements Feature {
     private record Mark(RareKind kind, Owner owner, Box box, Vec3 label, long hp, long max, int colour, Long share) {}
     private final List<Mark> marks = new ArrayList<>();
     private List<Mark> drawn = List.of();
-    public static final Setting<Boolean> LOOTSHARE_RING = Setting.toggle(PREFIX + "lootshare_ring", false);
+    public static final Setting<Boolean> LOOTSHARE_RING = Setting.toggle(PREFIX + "lootshare_ring", false).more();
     /** Blocks around the mob in which a kill is shared. Source: Skysoft's Diana loot share settings. */
     private static final double SHARE_RANGE = 30;
     /** The nearest mob that is drawn, and where the ring around it stands now. */
