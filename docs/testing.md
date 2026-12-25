@@ -67,6 +67,8 @@ Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/str
   card beside menus belongs in that list.
 - **Far terrain:** `-PsbuTerrain` (3 min) compares remembered ground with the real one, pixel for pixel; repeat with `-PsbuMods` and
   Sodium, Iris or Bobby after touching anything in `platform/terrain`. With Bobby it checks that ours steps aside.
+  `-PsbuTerrain=cost` (10 min) prints what it costs at 8, 16 and 32 chunks instead: memory, bytes and time of each hook on the
+  client thread, sections and vertices drawn, and frames a second with and without remembered ground (those need a real graphics card).
 - **Shader packs:** `-PsbuShaders` with `-PsbuMods=<folder with Sodium and Iris>` and `-PsbuShaderPack=<zip>`; see below.
 
 ## With a shader pack
