@@ -805,10 +805,30 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     /** {@code -PsbuTerrain}: only ground that stays in view after the server drops it (docs/performance.md). */
     private void terrainOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        if ("cost".equals(System.getProperty("sbu.gametest.terrain.part"))) {
+            terrainCost(context, mod);
+            return;
+        }
         FarTerrainGameTest.wakeBobby(context);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new FarTerrainGameTest(context, world, mod, this::check, report::add).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuTerrain=cost}: what far terrain costs, on ordinary terrain. */
+    private void terrainCost(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var worlds = context.worldBuilder().adjustSettings(settings -> {
+            settings.setWorldType(settings.getNormalPresetList().getFirst());
+            settings.setSeed("1374");
+        });
+        try (TestSingleplayerContext world = worlds.create()) {
+            context.waitTicks(60);
+            new FarTerrainCostTest(context, world, mod, this::check, report::add).run();
         }
         write();
         if (!failures.isEmpty()) {

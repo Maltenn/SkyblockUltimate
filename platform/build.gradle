@@ -249,8 +249,10 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
         vmArg '-Dsbu.gametest.notes=true'
     }
     // `-PsbuTerrain`: only far terrain (docs/performance.md); with `-PsbuMods` also next to Sodium, Iris or Bobby.
+    // `-PsbuTerrain=cost`: instead of the pictures, what it costs at several distances (6 min).
     if (project.hasProperty('sbuTerrain')) {
         vmArg '-Dsbu.gametest.terrain=true'
+        vmArg "-Dsbu.gametest.terrain.part=${project.property('sbuTerrain')}"
     }
     // `-PsbuCrowd`: only crowds, with their cost per frame and tick (docs/performance.md).
     // `-PsbuCrowd=stands`, `=kinds` or `=pictures`: only the armor stands, only players, mobs and blocks,
