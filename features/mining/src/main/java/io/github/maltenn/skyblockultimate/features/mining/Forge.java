@@ -9,6 +9,11 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
+import io.github.maltenn.skyblockultimate.api.price.BazaarTax;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -31,7 +36,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -48,6 +55,9 @@ import java.util.regex.Matcher;
  * {@code mining.forge_next} (seconds until the next one); fires {@code mining.forge_ready}
  * (field {@code item}). See MiningPatterns for tab syntax.
  *
+ * <p>While a slot is empty or finished, the card also says which job earns most in it ({@link ForgeAdvice}),
+ * published as {@code mining.forge_best} and {@code mining.forge_best_hour}.
+ *
  * <p>{@code mining.forge_warp} is {@code forge} while something is ready and the player is elsewhere, for a
  * command key ({@code /sbu key set 1 warp {mining.forge_warp}}). In dungeons and Kuudra it is empty,
  * so the key cannot end a run, and the alert waits. In a mineshaft it is empty too, but the alert comes.
@@ -61,6 +71,12 @@ public final class Forge implements Feature {
     /** The command named in the alert: Fred when he is a contact, the warp, or nothing. */
     public static final Setting<String> GO = Setting.choice("mining.forge.go", "auto", "auto", "warp", "none");
     public static final Setting<Long> REMIND = Setting.wholeNumber("mining.forge.remind_minutes", 0, 0, 240);
+    public static final Setting<Boolean> ADVICE = Setting.toggle("mining.forge.advice", true);
+    /** The job that earns most an hour, while a slot is open. */
+    public static final ValueKey<String> BEST = ValueKey.of("mining.forge_best", String.class);
+    public static final ValueKey<Double> BEST_HOUR = ValueKey.of("mining.forge_best_hour", Double.class);
+    static final ValueKey<ForgeAdvice> JOBS = ValueKey.of("mining.forge_jobs", ForgeAdvice.class);
+    private static final ValueKey<Boolean> MOLTEN = ValueKey.of("mayor.perk.molten_forge.active", Boolean.class);
     public static final ValueKey<String> WARP = ValueKey.of("mining.forge_warp", String.class);
     /** Saved slots, {@code slot|item|ready epoch second|0, 1 alerted, 2 reminded too} joined by {@code ;}. Not shown in settings. */
     static final Setting<String> SAVED = Setting.text("mining.forge.saved", "");
@@ -78,6 +94,11 @@ public final class Forge implements Feature {
     /** Slots the tab list itself called ready. A time there again is the next process, however short. */
     private final Set<Integer> calledReady = new HashSet<>();
     private boolean known;
+    /** Empty slots in the last tab list, without the locked ones. */
+    private long free;
+    /** What the last advice was worked out from. */
+    private boolean stale;
+    private long recipesSeen;
 
     @Override
     public void activate(FeatureContext context) {
@@ -92,6 +113,15 @@ public final class Forge implements Feature {
         ValuePublisher<String> warp = context.own(values.publish(WARP));
         // Every profile has its own Forge. The setting only holds slots seen before the profile is known.
         Tracker tracker = context.service(Trackers.class).tracker(Id.of("mining.forge"));
+        HotmReading.READING.join(context);
+        Prices prices = context.service(Prices.class);
+        BazaarTax tax = context.service(BazaarTax.class);
+        Recipes recipes = context.service(Recipes.class);
+        ValuePublisher<ForgeAdvice> jobs = context.own(values.publish(JOBS));
+        ValuePublisher<String> best = context.own(values.publish(BEST));
+        ValuePublisher<Double> bestHour = context.own(values.publish(BEST_HOUR));
+        free = 0;
+        stale = true;
         slots.clear();
         calledReady.clear();
         slots.putAll(decode(settings.get(SAVED)));
@@ -99,8 +129,10 @@ public final class Forge implements Feature {
         AtomicBoolean identified = IDENTIFIED.of(values);
         long quietUntil = identified.get() ? clock.instant().getEpochSecond() + PROFILE_WAIT : 0;
         Runnable save = () -> {
-            if (known) tracker.setLabel("slots", encode(slots));
-            else settings.set(SAVED, encode(slots));
+            if (known) {
+                tracker.setLabel("slots", encode(slots));
+                tracker.setLabel("free", Long.toString(free));
+            } else settings.set(SAVED, encode(slots));
         };
         Runnable load = () -> {
             known = true;
@@ -109,6 +141,7 @@ public final class Forge implements Feature {
             slots.clear();
             calledReady.clear();
             slots.putAll(decode(saved));
+            free = tracker.label("free").filter(n -> n.matches("\\d{1,2}")).map(Long::valueOf).orElse(0L);
             settings.reset(SAVED);
             context.service(SkyblockState.class).tabList().widget("Forges")
                     .ifPresent(widget -> read(widget, clock.instant()));
@@ -116,7 +149,36 @@ public final class Forge implements Feature {
         };
         if (values.get(SkyblockValues.PROFILE_ID).isPresent()) load.run();
 
+        Runnable advise = () -> {
+            boolean open = free > 0 || slots.values().stream()
+                    .anyMatch(slot -> slot.readyAt() <= clock.instant().getEpochSecond());
+            if (!open || !settings.get(ADVICE)) {
+                jobs.clear();
+                best.clear();
+                bestHour.clear();
+                stale = true;
+                return;
+            }
+            if (!stale && recipesSeen == recipes.version()) return;
+            stale = false;
+            recipesSeen = recipes.version();
+            var tier = values.get(Hotm.TIER);
+            var advice = ForgeAdvice.of(recipes.byKind(RecipeKind.FORGE), prices, 1 - tax.rate(),
+                    tier.isPresent() ? OptionalLong.of(tier.get()) : OptionalLong.empty(),
+                    speed(values.get(Hotm.TREE).map(tree -> tree.perks().get(HotmCosts.key("Quick Forge"))).orElse(null),
+                            values.get(MOLTEN).orElse(false)));
+            if (advice.best().isEmpty()) {
+                jobs.clear();
+                best.clear();
+                bestHour.clear();
+            } else {
+                jobs.set(advice);
+                best.set(advice.best().getFirst().name());
+                bestHour.set(advice.best().getFirst().hourly());
+            }
+        };
         Runnable tick = () -> {
+            advise.run();
             if (slots.isEmpty()) {
                 text.set("");
                 ready.set(0L);
@@ -187,15 +249,25 @@ public final class Forge implements Feature {
                 load.run();
             } else {
                 known = false;
+                free = 0;
                 slots.clear();
                 calledReady.clear();
             }
             tick.run();
         }));
         context.own(values.observe(SkyblockValues.AREA, ignored -> tick.run()));
+        Runnable renew = () -> {
+            stale = true;
+            advise.run();
+        };
+        context.on(PricesUpdated.class, ignored -> renew.run());
+        for (var key : List.of(Hotm.TIER, Hotm.TREE, MOLTEN, BazaarTax.PERCENT)) {
+            context.own(values.observe(key, ignored -> renew.run()));
+        }
+        context.own(settings.onChange(ADVICE, ignored -> renew.run()));
         // watch publishes the initial snapshot, including an empty forge.
         context.scheduler().every(20, () -> {
-            if (!slots.isEmpty()) tick.run();
+            if (!slots.isEmpty() || free > 0) tick.run();
         });
 
         context.own(context.service(Hud.class).add(HudWidget.builder("mining.forge")
@@ -206,7 +278,17 @@ public final class Forge implements Feature {
                 .hiddenByDefault() // density first: Forge ready alerts come through chat and titles
                 .preview(SLOTS, "Refined Diamond: 2h 5m\nRefined Mithril: Ready\nDivan's Drill: 14h 2m")
                 .preview(READY, 1L)
+                .preview(JOBS, new ForgeAdvice(List.of(new ForgeAdvice.Job("Golden Plate", 940_000, 6 * 3600, 0)),
+                        new ForgeAdvice.Job("Golden Plate", 940_000, 6 * 3600, 0)))
                 .build()));
+    }
+
+    /** The part of a job's time that is left. The two speedups multiply: docs/game/guides/forge.md, Making it faster. */
+    static double speed(HotmPerk quick, boolean molten) {
+        int level = quick == null || quick.state() == HotmPerk.State.DISABLED || quick.state() == HotmPerk.State.LOCKED
+                ? 0 : Math.max(0, quick.level());
+        double left = level == 0 ? 1 : level >= 20 ? 0.7 : 1 - (10 + 0.5 * level) / 100;
+        return molten ? left * 0.75 : left;
     }
 
     /** The second line of an alert: what the player can do about it from here. */
@@ -231,12 +313,16 @@ public final class Forge implements Feature {
     /** Reads the widget into the slots; true when anything changed. */
     boolean read(TabWidget widget, Instant now) {
         boolean changed = false;
+        boolean any = false;
+        long open = 0;
         var empty = new LineMatcher(MiningPatterns.FREE);
         var busy = new LineMatcher(MiningPatterns.FORGE);
         for (String raw : widget.lines()) {
             String line = raw.strip();
             Matcher free = empty.match(line);
             if (free != null) {
+                any = true;
+                if (!line.toLowerCase(Locale.ROOT).contains("locked")) open++;
                 int slot = Integer.parseInt(free.group("slot"));
                 calledReady.remove(slot);
                 changed |= slots.remove(slot) != null;
@@ -246,6 +332,7 @@ public final class Forge implements Feature {
             if (m == null) {
                 continue;
             }
+            any = true;
             int index = Integer.parseInt(m.group("slot"));
             String item = m.group("item").strip();
             String time = m.group("time");
@@ -260,6 +347,10 @@ public final class Forge implements Feature {
             }
             boolean same = left == 0 && old != null && old.item().equals(item);
             slots.put(index, new Slot(item, readyAt, same && old.alerted(), same && old.reminded()));
+            changed = true;
+        }
+        if (any && this.free != open) {
+            this.free = open;
             changed = true;
         }
         return changed;
@@ -298,8 +389,9 @@ public final class Forge implements Feature {
 
     static Element content(ValueReader values) {
         String text = values.get(SLOTS).orElse("");
+        var advice = values.get(JOBS).orElse(ForgeAdvice.NONE);
         if (text.isBlank()) {
-            return Element.EMPTY;
+            return advice.best().isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, advice(values, advice));
         }
         // No title (the items name the rows); ready slots first, so the two shown rows are the useful ones.
         List<Element> ready = new ArrayList<>();
@@ -314,7 +406,29 @@ public final class Forge implements Feature {
                 waiting.add(Ui.row(item, time + " left"));
             }
         }
+        // Between what to take out and what still runs: the next thing to put in.
+        if (!advice.best().isEmpty()) ready.addAll(advice(values, advice));
         ready.addAll(waiting);
         return Ui.card(Element.EMPTY, ready);
+    }
+
+    private static List<Element> advice(ValueReader values, ForgeAdvice advice) {
+        List<Element> rows = new ArrayList<>();
+        var first = advice.best().getFirst();
+        rows.add(Ui.row("Next: " + first.name(), hourly(first)));
+        if (!values.get(HudWidget.EXPANDED).orElse(false)) return rows;
+        advice.best().stream().skip(1).forEach(job -> rows.add(Ui.row("Or: " + job.name(), hourly(job))));
+        var run = advice.longRun();
+        rows.add(Ui.row("Best per run: " + run.name(), MiningTab.compact(Math.round(run.profit())) + " in "
+                + MiningTab.duration(run.seconds()) + need(run)));
+        return rows;
+    }
+
+    private static String hourly(ForgeAdvice.Job job) {
+        return MiningTab.compact(Math.round(job.hourly())) + "/h" + need(job);
+    }
+
+    private static String need(ForgeAdvice.Job job) {
+        return job.need() > 0 ? " · HotM " + job.need() : "";
     }
 }
