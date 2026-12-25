@@ -1,12 +1,12 @@
 # How to fill the Museum: donations, milestones and the cheapest order
 
-> **Topic:** every Museum milestone, what a donation is worth, chains, sets, and what to donate first · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md#museum) (its Museum part predates the February 2026 restructure) · Related guides: [skyblock-level.md](skyblock-level.md), [gear-progression.md](gear-progression.md), [cookies-bits-potions.md](cookies-bits-potions.md), [trading.md](trading.md), [profile-types.md](profile-types.md)
+> **Topic:** every Museum milestone, what a donation is worth, chains, sets, and what to donate first · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md#museum) · Related guides: [skyblock-level.md](skyblock-level.md), [gear-progression.md](gear-progression.md), [cookies-bits-potions.md](cookies-bits-potions.md), [trading.md](trading.md), [profile-types.md](profile-types.md)
 > **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08: Golem Armor moved to an earlier stage; the fixes of 2026-12-15 do not touch the Museum)
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW), whole pages: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.24.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/February_24) (818905), [2026-02-23](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/February_23) (870643), [2024-10-21](https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/October_21) (803239), [0.20.7](https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/October_15) (803240), [2024-02-22](https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/February_22) (864504), [2023-10-24](https://hypixelskyblock.minecraft.wiki/w/Changelog/2023/October_24) (808529), [0.12.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2021/November_2/1) (830553).
 > - MCW pages: [Museum](https://hypixelskyblock.minecraft.wiki/w/Museum) (884852, 2026-11-21, all 647 rows read), [Milestones](https://hypixelskyblock.minecraft.wiki/w/Museum/Milestones) (814185), [Madame Eleanor III](https://hypixelskyblock.minecraft.wiki/w/Madame_Eleanor_Q._Goldsworth_III) (857334), [Curator](https://hypixelskyblock.minecraft.wiki/w/Curator) (880560), [Hexatorum](https://hypixelskyblock.minecraft.wiki/w/Hexatorum) (843281), [The Hex](https://hypixelskyblock.minecraft.wiki/w/The_Hex) (884747), [Bank](https://hypixelskyblock.minecraft.wiki/w/Bank) (899341), [Shen's Auction](https://hypixelskyblock.minecraft.wiki/w/Shen%27s_Auction) (869571), [Soulbound](https://hypixelskyblock.minecraft.wiki/w/Soulbound) (814812), [Travel Scroll to Museum](https://hypixelskyblock.minecraft.wiki/w/Travel_Scroll_to_Museum) (898355), [Hyperion](https://hypixelskyblock.minecraft.wiki/w/Hyperion) (900898), [Valkyrie](https://hypixelskyblock.minecraft.wiki/w/Valkyrie) (900896), [Necron's Armor](https://hypixelskyblock.minecraft.wiki/w/Necron%27s_Armor) (882663), [Golem Armor](https://hypixelskyblock.minecraft.wiki/w/Golem_Armor) (903388).
-> - MCW shops: Weaponsmith 891366, Rosetta 891368, Lumber Merchant 891195, Farm Merchant 897630, Fishing Merchant 896181, Husbandry Merchant 893727, Gregory 892998, SkyMart 896431, Ophelia 898542, Odger 900335, Bubu 893187, Master Tactician Funk 893947, Advanced Cow Axe 893749.
+> - MCW shops: Weaponsmith 891366, Rosetta 891368, Lumber Merchant 891195, Farm Merchant 897630, Fishing Merchant 896181, Husbandry Merchant 893727, Gregory 892998, SkyMart 896431, Ophelia 898542, Odger 900335, Bubu 893187, Master Tactician Funk 893947, Advanced Cow Axe 893749, Odger's rewards on [Silver Hunter Armor](https://hypixelskyblock.minecraft.wiki/w/Silver_Hunter_Armor) 898388, Rusty 897162, Alan 893156.
 > - Fandom: [Museum](https://hypixel-skyblock.fandom.com/wiki/Museum) (618251, 2026-02-26), [Museum/Items](https://hypixel-skyblock.fandom.com/wiki/Museum/Items) (623733, 2026-04-13), Curator/UI (619653), [Hyperion](https://hypixel-skyblock.fandom.com/wiki/Hyperion) (625358, 2026-11-09).
 > - Item list, XP, stage, chains and shops: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/blob/master/constants/museum.json) (MIT, commit d4765041, 2026-12-24).
 > - Market prices: [SkyBlock Progress, Museum checklist](https://skyblockprogress.com/museum) (one snapshot of 2026-12-23, part of the list only). Order and traps: [SkyKings Museum guide](https://skykings.net/guides/museum) (2026-12-20).
@@ -91,24 +91,24 @@ All five give 180 SkyBlock XP on top of the Museum's own *(ours)*. The upgrade s
 | Dungeoneering | 98 | 589 | 21 |
 | Mining | 76 | 505 | 17 |
 | Farming | 102 | 444 | 17 |
-| Fishing | 70 | 422 | 21 |
+| Fishing | 70 | 423 | 21 |
 | Hunting | 25 | 108 | 0 |
 | Foraging | 27 | 104 | 7 |
-| **Total** | **647** | **3,698** | **143** |
+| **Total** | **647** | **3,699** | **143** |
 
-Totals from the item data; one point moves between Mining and Fishing depending on the source (open question 1).
+Both tables here add up the item data, which is one point above the 3,698 of the game's own menu. The extra point is probably in Mining (open question 1).
 
 The XP follows roughly the SkyBlock Guide stage an item belongs to, not its price:
 
 | Stage | Donations | XP | XP each, on average | Running total |
 | --- | --- | --- | --- | --- |
 | Starter | 64 | 85 | 1.3 | 85 |
-| Amateur | 69 | 162 | 2.3 | 247 |
-| Intermediate | 151 | 572 | 3.8 | 819 (milestone 8) |
-| Skilled | 154 | 869 | 5.6 | 1,688 (milestone 16) |
-| Expert | 126 | 962 | 7.6 | 2,650 (milestone 26) |
-| Professional | 52 | 577 | 11.1 | 3,227 (milestone 32) |
-| Master | 31 | 471 | 15.2 | 3,698 (milestone 36) |
+| Amateur | 68 | 157 | 2.3 | 242 |
+| Intermediate | 151 | 572 | 3.8 | 814 (milestone 8) |
+| Skilled | 155 | 875 | 5.6 | 1,689 (milestone 16) |
+| Expert | 126 | 962 | 7.6 | 2,651 (milestone 26) |
+| Professional | 52 | 577 | 11.1 | 3,228 (milestone 32) |
+| Master | 31 | 471 | 15.2 | 3,699 (milestone 36) |
 
 So Starter, Amateur and Intermediate together just reach the Hex *(ours)*.
 
@@ -169,7 +169,7 @@ Fixed prices, no market needed, so this works on Ironman too. The rows down to F
 | Odger, Crimson Isle (-373.5 207 -810.5) | Starter Lava Rod | 4 | first one free | |
 | Rosetta (-53.5 69 -88.5) | Rosetta's Armor; Celeste Wand; Squire Sword | 3 | 14,530 | Combat III, then V |
 | SkyMart, on the Garden | Sam's Scythe, HydroCan 1000, SkyMart Vacuum | 6 | 12,000 | |
-| Bubu, Dwarven Mines (-10 203 -103) | Fractured Mithril Pickaxe | 2 | 10,000 | |
+| Bubu, Dwarven Mines (-10.5 201 -103.5) | Fractured Mithril Pickaxe | 2 | 10,000 | |
 | Junker Joel, Bayou (6.5 72 4.5) | Junk Sinker | 2 | 10,000 | |
 | Ophelia, Catacombs Entrance (-93.5 31 -121.5) | Cleaver | 1 | 8,000 | |
 | Amaury, Galatea (-579 114 2) | Seriously Damaged Axe | 1 | 5,000 | Foraging XII |
@@ -179,8 +179,11 @@ Fixed prices, no market needed, so this works on Ironman too. The rows down to F
 - **Next step up:** Starlight Wand (2 XP, 30,000), Celeste and Squire Armor (1 each, 24,000), Rusty Titanium Pickaxe (2, 50,000, Bubu), Raider Sword (4,
   130,000, Joyful Viking in the Park), Thornleaf Scythe and Spore Harvester (3 each, about 100,000, Crimson Isle emissaries), and Ophelia's Undead Bow, Dark Goggles, Mender
   Helmet and Stone Chestplate (2 each, 80,000).
-- **Trophy fishers:** Odger sells whole Hunter sets once you hold the rank. Bronze is 10 XP for 400,000 coins, Silver 12 for 2 million, Gold 16 for 4
-  million, Diamond 25 for 10 million, but the higher ones ask for the set before. Ranks: [fishing.md](fishing.md).
+- **Trophy fishers get the Hunter sets for free.** Odger gives each set once when you reach its rank: Bronze (10 XP) for 15 different Trophy Fish, Silver (12)
+  for all of them in silver or better, Gold (16) in gold or better, Diamond (25) for every fish in every tier. Do not buy your first set. The shop prices, 400,000
+  coins for Bronze up to 10 million for Diamond, are for replacements and need the same rank. Ranks: [fishing.md](fishing.md).
+- **Small extras:** Enderman Mask (2 XP) from Guber for finishing the End Race in under 2 minutes; Worn Huntaxe - Genesis (1 XP, 25,000 coins) from Alan in
+  the North Reaches (-625.5 116 -36.5).
 - **Craft:** Promising Pickaxe (2 XP) from 3 Blocks of Iron and 2 Sticks. Golem Armor (3 XP) costs only 24 Enchanted Iron Ingots since 0.28,
   unlocked at Iron Ingot IV.
 - **Leave alone:** Mercenary Armor (1 XP for 180,000) and Seymour's tuxedos (3 million and up) until everything else is done.
@@ -260,10 +263,10 @@ Witch Mask and Spooky Hook (Spooky Festival). Between events they come only from
 | 2024-10-21 | patch | **Bid limits follow SkyBlock Level** instead (1 billion below level 25 up to 50 billion from 200). Shen's Auction down to milestone 10 |
 | 2024-11-19 | 0.20.8 | Bank Upgrades ask for milestones instead of value ranks |
 | 2026-01-30 | alpha | New building and categories tested |
-| 2026-02-24 | 0.24.2 | **Restructure:** new building in the Village; Weapons, Armor Sets and Rarities become Combat, Farming, Mining, Fishing, Foraging, Dungeoneering, Hunting and Special Items; 43 new items (Huntraps, drill engines, fuel tanks, omelettes, animal axes and more); sort buttons; donating from the home screen |
 | 2026-02-23 | patch before 0.24.2 | Plant Diagnostics Tool added, Spirit Mask moves to Dungeoneering |
-| by 2026-08-11 | | Milestones run to 40 (wiki table; no patch note) |
+| 2026-02-24 | 0.24.2 | **Restructure:** new building in the Village; Weapons, Armor Sets and Rarities become Combat, Farming, Mining, Fishing, Foraging, Dungeoneering, Hunting and Special Items; 43 new items (Huntraps, drill engines, fuel tanks, omelettes, animal axes and more); sort buttons; donating from the home screen |
 | 2026-04 to 0.27.2 | | Maximum XP 3,522 to 3,650 ([skyblock-level.md](skyblock-level.md)) |
+| by 2026-08-11 | | Milestones run to 40 (wiki table; no patch note) |
 | 2026-11-17 | 0.27.3 | Clearer donation message; hover text explains the Bits multiplier |
 | 2026-12-08 | 0.28 | Golem Armor down to Amateur (3 XP) and much cheaper to craft. Live maximum now 3,698 |
 
@@ -286,8 +289,9 @@ Witch Mask and Spooky Hook (Spooky Festival). Between events they come only from
 
 None of these changes what a player should do.
 
-1. **Which entry is one point lower?** The menu says 3,698. The item data adds up to 3,699, MCW's table to 3,697. They differ on Sponge Armor and Mithril Drill SX-R226: 6 each in
-   the data and on MCW's own item pages, 5 each in its table. One of the two is probably 5. The menu's lore settles it.
+1. **Which entry is one point lower?** The menu says 3,698, the item data adds up to 3,699, MCW's table to 3,697. The two differ on Sponge Armor and Mithril Drill
+   SX-R226: 6 each in the data and on MCW's own item pages, 5 each in its table. Fandom's list of April 2026 has the drill at 5 and the armor at 6, which would
+   fit the menu exactly *(ours)*. The menu's lore settles it.
 2. **Is the result of a recipe with a donated item always Soulbound?** No source says so in words. Look at one upgraded item while recording.
 3. **When the cap went from 30 to 40 milestones** is in no patch note we found.
 4. **Late prices:** Expert, Professional and Master market prices are not in the snapshot.

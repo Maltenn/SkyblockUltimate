@@ -42,7 +42,7 @@ final class FarmWeightReaders {
                 }
             }
             case "bestiary" -> {
-                if (!menu.titleDetail().orElse("").equals("Garden")) break;
+                if (!FAMILY.compiled().matcher(menu.titleDetail().orElse("").strip()).matches()) break;
                 for (var item : menu.items()) {
                     var pest = PEST.compiled().matcher(item.name());
                     if (!pest.matches() || !DEFAULT.pests().containsValue(pest.group("name"))) continue;

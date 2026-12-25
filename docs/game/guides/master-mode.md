@@ -14,16 +14,19 @@
 
 ## The short version
 
+Master Mode is the seven Catacombs floors again, M1 to M7, with far stronger enemies and better loot.
+**You need** an F7 clear, Catacombs 24 and gear from F7 ([the table below](#gear-and-classes)). **Where to stop:** many players settle on M5 for levels; M7 is the last floor and the one that pays.
+
 1. **Beat Necron on F7.** That opens Master Mode. In Mort's menu a Redstone Key switches between normal and Master.
 2. **You need Catacombs 24 for M1 and two more levels for each floor**, up to 36 for M7, and you must clear the floors in order.
 3. **The door level is not the level you want.** Players advise 24, 28, 30, 35, 38 and 40 for the first clears of M1 to M6 [T].
 4. **Clear M1 and M2 once and move on.** Later, M5 is the floor to level on and M7 the floor to earn on.
 5. **Use five different classes** unless the floor table says otherwise. A class only one player has gets double bonuses.
 6. **Score is stricter:** every secret counts on every floor, and M1 to M5 give full speed points only until 8:00.
-7. **Always look at Emerald on M1 and M2** (it needs an A). It holds a guaranteed attribute shard that sells for more than the chest costs.
+7. **Always look at Emerald on M1 and M2**, the fourth of the six reward chests (it needs the rank A). It holds a guaranteed attribute shard that sells for more than the chest costs.
 8. **Never open Bedrock on M7 out of habit.** Without a good item it loses about 1.4M *(ours)*.
-9. **A Master Star is worth far more than its chest price.** Sell the first ones, or use them on the weapon you will keep.
-10. **On M7, colours decide everything:** each relic goes into the cauldron of its own colour, and each dragon must die at its own statue.
+9. **A Master Star**, an item that adds 5% to a dungeon item's stats in Master Mode, **is worth far more than its chest price.** Sell the first ones, or use them on the weapon you will keep.
+10. **On M7, colours decide everything:** each relic (a coloured item you carry in the last phase) goes into the cauldron of its own colour, and each dragon must die at its own statue.
 
 ## What opens each floor
 
@@ -102,9 +105,9 @@ This is a player guide's advice [T], partly older than the current damage rules.
 - **By floor:** Fire Freeze Staff for M3; Gyrokinetic Wand for M4, M5 and M6 (all but the Healer); Ice Spray Wand from about M5; for M4 the Healer brings a Tribal Spear or Bonemerang;
   for M7 bring Bonzo's Staff and a Jerry-chine Gun, because teleport items do not work in that boss.
 - **Equipment:** Soulweaver Gloves for the boss, Shadow Assassin Cloak, Bone Necklace; Implosion Belt for the Mage.
-- **Magical Power:** the guide asks for 800 at least, more than 1,000 from M4 and 1,200 on M6. All three numbers are from before the accessory rework.
+- **Accessory Power** (the guide still calls it Magical Power): it asks for 800 at least, more than 1,000 from M4 and 1,200 on M6. The class guides ask for more: 950 for M3, 1,200 for M5 and 1,500 for M7 ([gear-progression.md](gear-progression.md#accessory-power-targets)). All of these numbers are from before the accessory rework of 0.27.3.
 - **Stars:** put as many Master Stars on your gear as the floor can drop, for example three for M5.
-- **Which class first?** Tank is the cheapest way into M1 to M4. Mage costs the most: from M3 the guide asks for about 5B coins, and the left-click style for Catacombs 45. A Healer is weak on M3 and M5.
+- **Which class first?** Tank is the cheapest way into M1 to M4. Mage costs the most: from M3 the guide asks for about 5B coins, and the left-click style for Catacombs 45 (the Left-Click Mage guide itself says at least 40). A Healer is weak on M3 and M5.
 
 **A sensible order** *(ours)*:
 
@@ -312,7 +315,7 @@ Essence sold for 481 (Undead) and 1,899 (Wither) on 2026-12-25.
 | 2026-12-08 | 0.28 | Giant Killer VII moved from the Darker Auction to the M6 Bedrock chest (dated on MCW's item page, not in the notes) |
 | 2026-11-17 | 0.27.3 | Catacombs Gobbler accessory; fixed rarities for dungeon gear; accessory rework, so old Magical Power goals are off |
 | 2026-10-06 | 0.27.2 | Shorter terminals and speeches, a faster Watcher, dragons without the 30-second wait when none is left. The Spirit Mask needs an M4 clear. Revive Stones work solo |
-| 2026-07-22 | 0.26.1 | New stat bonus curve. All dungeon mobs hit 10% less, many attacks now respect Defense. Bonzo's balloons cut from 350,000 to 22,500. Healing grows with the item bonus; Healing Circle and Bloodlust weaker |
+| 2026-07-22 | 0.26.1 | New stat bonus curve. All dungeon mobs hit 10% less, many attacks now respect Defense. Bonzo's balloons cut from 350,000 to 22,500. Healing grows with the item bonus; Healing Circle weaker. Bloodlust healed per kill for one day: the patch of 2026-07-23 put it back to per hit |
 | 2026-02-24 | | Spirit Mask moved from the Dark Auction to M4 |
 | 2025-10-15 | 0.23.5 | Dungeonbreaker in, stonking out. Scarf Shard only on M2, Thorn Shard only on M4 |
 | 2023-09-12 | 0.19.4 | Dragons to 1B health and 2,500 Defense (was 900M and 3,700). Master clears count twice for collections |

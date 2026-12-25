@@ -4,7 +4,7 @@
 > **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). 0.28 changed only how you reach HotM. The last change to a perk was Miner's Blessing in 0.27.3 (2026-11-17); the last rework of the tree was 0.20.6 (2024-09-17).
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
-> - Minecraft Wiki (MCW), whole pages with History: [Heart of the Mountain](https://hypixelskyblock.minecraft.wiki/w/Heart_of_the_Mountain) (rev 900431), [Mithril Powder](https://hypixelskyblock.minecraft.wiki/w/Mithril_Powder) (892056), [Gemstone Powder](https://hypixelskyblock.minecraft.wiki/w/Gemstone_Powder) (891874), [Glacite Powder](https://hypixelskyblock.minecraft.wiki/w/Glacite_Powder) (891890). Relevant parts of [Raffle](https://hypixelskyblock.minecraft.wiki/w/Raffle) (869310), [Goblin Raid](https://hypixelskyblock.minecraft.wiki/w/Goblin_Raid) (869460), [Mithril Gourmand](https://hypixelskyblock.minecraft.wiki/w/Mithril_Gourmand) (831442), [Glacite Mineshafts](https://hypixelskyblock.minecraft.wiki/w/Glacite_Mineshafts) (904604), [Frozen Corpses](https://hypixelskyblock.minecraft.wiki/w/Frozen_Corpses) (901131), [Fossils](https://hypixelskyblock.minecraft.wiki/w/Fossils) (889426), [Crystal Nucleus](https://hypixelskyblock.minecraft.wiki/w/Crystal_Nucleus) (902602), [Loadouts](https://hypixelskyblock.minecraft.wiki/w/Loadouts) (863710).
+> - Minecraft Wiki (MCW), whole pages with History: [Heart of the Mountain](https://hypixelskyblock.minecraft.wiki/w/Heart_of_the_Mountain) (rev 900431), [Mithril Powder](https://hypixelskyblock.minecraft.wiki/w/Mithril_Powder) (892056), [Gemstone Powder](https://hypixelskyblock.minecraft.wiki/w/Gemstone_Powder) (891874), [Glacite Powder](https://hypixelskyblock.minecraft.wiki/w/Glacite_Powder) (891890). Relevant parts of [Raffle](https://hypixelskyblock.minecraft.wiki/w/Raffle) (869310), [Goblin Raid](https://hypixelskyblock.minecraft.wiki/w/Goblin_Raid) (869460), [Mithril Gourmand](https://hypixelskyblock.minecraft.wiki/w/Mithril_Gourmand) (831442), [Glacite Mineshafts](https://hypixelskyblock.minecraft.wiki/w/Glacite_Mineshafts) (904604), [Frozen Corpses](https://hypixelskyblock.minecraft.wiki/w/Frozen_Corpses) (901131), [Fossils](https://hypixelskyblock.minecraft.wiki/w/Fossils) (889426), [Crystal Nucleus](https://hypixelskyblock.minecraft.wiki/w/Crystal_Nucleus) (902602), [Loadouts](https://hypixelskyblock.minecraft.wiki/w/Loadouts) (863710), [Bal Pet](https://hypixelskyblock.minecraft.wiki/w/Bal_Pet) (902066).
 > - Patch notes, searched for every HotM and powder line: 0.28 (MCW rev 902630), 0.27.3 (878636), 0.27.2 (864524), 0.26 (865313), 0.23.5 (844907); Fandom copies of 2025-07-08 (589505), 0.20.6 (511402) and the 2024-08-20 alpha notes (506514).
 > - Fandom: [Heart of the Mountain](https://hypixel-skyblock.fandom.com/wiki/Heart_of_the_Mountain) (589506, 2025-07-09), its UI (600460), List (606163) and Abilities (600461) pages, Token of the Mountain (513458), and the three powder pages.
 > - Data: tree positions and item texts from [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT). Every perk cost was recomputed with a script; the three totals match MCW exactly.
@@ -13,9 +13,13 @@
 
 ## The short version
 
-1. **Get in.** Finish Deep Caverns **Chapter IV**. It opens the Dwarven Mines with no Mining level or
-   quest since 0.28, and HotM unlocks when you enter. See [mining-chapters.md](mining-chapters.md).
-   Open the tree anywhere with `/hotm`.
+Heart of the Mountain (HotM) is the perk tree of the Mining skill. It has ten tiers. **HotM XP** raises
+the tier, each tier gives **tokens** that unlock perks, and **powder** (Mithril, Gemstone, Glacite) pays for
+perk levels. A commission is a short task from the King of the Dwarven Mines.
+
+1. **Get in.** Finish Deep Caverns **Chapter IV** and talk to Rhys. It opens the Dwarven Mines with no
+   Mining level or quest since 0.28, and HotM unlocks when you enter. See
+   [mining-chapters.md](mining-chapters.md). Open the tree anywhere with `/hotm`.
 2. **Do 4 commissions every day.** Each of the first four gives **+900 HotM XP** on top of its normal
    100 to 750. More commissions after that still help, but give much less.
    What to pick: [commissions.md](commissions.md).
@@ -68,7 +72,7 @@ perks to unlock. You can never have everything at once. What each tier lets you 
 | Glacite Tunnels commission | 750 |
 | First 4 commissions of the day, any island | +900 each |
 | Raffle (at least 10 tickets) | 200 |
-| Goblin Raid | 200, or 250 with 25 own kills |
+| Goblin Raid | 200, or 250 with 25 own kills (MCW 869460) |
 | Mithril Gourmand | 200, or 220 with 10 Tasty Mithril handed in |
 | Crystal Nucleus run | 800 |
 | Leaving a Glacite Mineshaft by its entrance or an Ascension Rope | 500, but MCW reports a bug that pays it twice |
@@ -83,8 +87,8 @@ Hoarder Shard) gives +1% a level on all HotM XP, up to 10%. Both need Hunting 5.
 
 | Per day | HotM 1 to 7 | HotM 7 to 10, Glacite commissions |
 | --- | --- | --- |
-| only the 4 bonus commissions | about 67 days | about 136 days |
-| 8 commissions | about 52 days | about 94 days |
+| only the 4 bonus commissions | 68 days | 137 days |
+| 8 commissions | 52 days | 94 days |
 
 The way to HotM 4 is short: 31 commissions, or 8 days of four. Fossils, corpses and mineshaft exits come
 on top. All eight fossils alone are worth 40,000 HotM XP, so show each new kind to Dr. Stone first.
@@ -253,7 +257,8 @@ comes from Core 2, level 3 from a Blue Cheese Goblin Omelette in the drill.
 - The cooldown starts when you press, blocks every other ability, and follows you between lobbies. Entering
   a Glacite Mineshaft resets it.
 - Cooldown cuts multiply: Sky Mall 20%, Mineshaft Mayhem 25%, fuel tanks 2, 4, 6 or 10%, the Pickaxe
-  Cooldown attribute 1 to 10%. A Bal pet cuts 10% as well (Fandom and the written guide).
+  Cooldown attribute 1 to 10%. The Bal pet no longer cuts it: 0.27 (2026-08-04) replaced that perk with
+  one that only adds damage to Bal. Fandom and the written guide still list its 10%.
 
 ## Powders
 
@@ -265,15 +270,16 @@ comes from Core 2, level 3 from a Blue Cheese Goblin Omelette in the drill.
 | Commission at HotM 10 | 1,000, first four a day +1,600 | 2,000, first four +3,200 | 3,000, first four +4,000 |
 | Mobs | Golden Goblin 500, Diamond Goblin 1,000, Mithril Grubbers 250 / 500 / 1,000 / 5,000, Powder Ghast 100 to 250 a hit | Diamond Goblin 1,000 (0.27.3) | Littlefoot 10,000 (0.27.3), Glacite Maniacs |
 | Once a day | Fetchur 2,500, Puzzler 2,500 | the first 2,500 gemstones with Front Loaded | Fossil Muncher 25,000 |
-| Bigger sources | mining events (below), Dark Monoliths | [Hollows chests](crystal-hollows.md) | corpses: Lapis 1,000 to 2,000, Umber and Tungsten 5,000 to 10,000, Vanguard 25,000 to 50,000; new fossils 20,000 each |
+| Bigger sources | mining events (below), Dark Monoliths | [Hollows chests](crystal-hollows.md) | corpses: Lapis 1,000 to 2,000, Umber and Tungsten 5,000 to 10,000, Vanguard 25,000 to 50,000; each new fossil 20,000 or 25,000 (MCW disagrees with itself, see [glacite-tunnels.md](glacite-tunnels.md#open-questions)) |
 | Held drill | SX-R226 +20%, SX-R326 +40% | TX-15 +5%, LT-522 +10%, KGR-12 +15%, Jasper X +20% | |
 | Pet, up to +20% | Mithril Golem (Legendary) | Scatha (Legendary) | Glacite Golem |
 | Weather, +10% | Mist | Rockfall | Snowstorm |
 
 **Mining events** (Mithril Powder): Raffle 10,000 + 25 per ticket, three winners get triple; at least 10
-tickets or nothing. Goblin Raid 10,000 with 25 own kills, 20,000 if the lobby kills them all, + 50 per
-goblin. Mithril Gourmand 20,000 + 100 per Tasty Mithril if Don Expresso gets all he wants and you gave at
-least 10. The Royal reforge on equipment adds 15%.
+tickets or nothing. Goblin Raid 10,000 with 25 own kills, 20,000 if the lobby also kills them all, only
+2,000 with fewer than 25, + 50 per goblin you kill. Mithril Gourmand 20,000 + 100 per Tasty Mithril if Don
+Expresso gets all he wants and you gave at least 10, else 9,500 + 50 each. The Royal reforge on equipment
+adds 15%. How to play them: [commissions.md](commissions.md#mining-events).
 
 **Leaving a mineshaft** by its entrance or an Ascension Rope pays 1,000 Glacite Powder + 500 per Suspicious
 Scrap + 250 per corpse + 10 per Cold. Extra HotM XP from corpses and exits turns into Glacite Powder at
@@ -323,6 +329,7 @@ gives 1,942 XP. See [skyblock-level.md](skyblock-level.md).
 | 2025-10-15 | 0.23.5 | Flat commission powder; Golden Goblin 200 to 500, Diamond Goblin 400 to 1,000; Raffle, Goblin Raid and Gourmand 10,000 base; Fetchur and Puzzler 2,500 |
 | 2026-02-24 | 0.24.2 | Dead Man's Chest from 1 to 50% down to 0.5 to 25% |
 | 2026-07-08 | 0.26 | Saved HotM trees in Loadouts; swap cooldown 10 minutes, was 30 seconds |
+| 2026-08-04 | 0.27 | The Bal pet's 10% shorter ability cooldown is replaced by a damage perk |
 | 2026-10-06 | 0.27.2 | Powder of One to the People; powder bonuses now count on Mithril Grubbers and Golden and Diamond Goblins; powder rounding fixed |
 | 2026-10-15 | | Powder no longer turns negative at the 2 billion cap |
 | 2026-11-17 | 0.27.3 | Miner's Blessing: +30 Magic Find replaced by +1 Nucleus drop. Gemstone Powder from Diamond Goblins, 10,000 Glacite from Littlefoot |

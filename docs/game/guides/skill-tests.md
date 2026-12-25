@@ -1,7 +1,7 @@
 # How to pass the skill tests: the Dojo, Melody's Harp, races and jumps
 
-> **Topic:** the parts of SkyBlock that test your hands and not your gear: what each gives, how to pass it, and which are worth your time · **Area files:** [crimson-kuudra-rift.md](../crimson-kuudra-rift.md#dojo-master-tao--235108-597), [skills-collections-progression.md](../skills-collections-progression.md#melodys-harp) · Related guides: [crimson-isle.md](crimson-isle.md) (faction quests), [npc-quests.md](npc-quests.md) (how each quest starts), [rift.md](rift.md), [accessories.md](accessories.md), [crystal-hollows.md](crystal-hollows.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08) and the fixes of 2026-12-15. The 0.27.2, 0.27.3 and 0.28 notes name neither the Dojo, the Harp nor a race. The last changes were small fixes in May 2026.
+> **Topic:** the parts of SkyBlock that test your hands and not your gear: what each gives, how to pass it, and which are worth your time · **Area files:** [crimson-kuudra-rift.md](../crimson-kuudra-rift.md#dojo-master-tao), [skills-collections-progression.md](../skills-collections-progression.md#melodys-harp) · Related guides: [crimson-isle.md](crimson-isle.md) (faction quests), [npc-quests.md](npc-quests.md) (how each quest starts), [rift.md](rift.md), [accessories.md](accessories.md), [crystal-hollows.md](crystal-hollows.md)
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) and the fixes of 2026-12-15. The 0.27.2, 0.27.3 and 0.28 notes name neither the Dojo, the Harp nor a race. The last changes were small fixes in May 2026.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Minecraft Wiki (MCW), read whole with revision ids: [Dojo](https://hypixelskyblock.minecraft.wiki/w/Dojo) (813102), [Belts](https://hypixelskyblock.minecraft.wiki/w/Belts) (879912), [Master Tao](https://hypixelskyblock.minecraft.wiki/w/Master_Tao) (882419), [Harp](https://hypixelskyblock.minecraft.wiki/w/Harp) (730722), [Personal Harp](https://hypixelskyblock.minecraft.wiki/w/Personal_Harp) (901301), [Melody](https://hypixelskyblock.minecraft.wiki/w/Melody) (901300), [Race](https://hypixelskyblock.minecraft.wiki/w/Race) (881986), [End Race](https://hypixelskyblock.minecraft.wiki/w/End_Race) (881026), [Woods Race](https://hypixelskyblock.minecraft.wiki/w/Woods_Race) (822034), [Chicken Race](https://hypixelskyblock.minecraft.wiki/w/Chicken_Race) (822056), [Rift Race](https://hypixelskyblock.minecraft.wiki/w/Rift_Race) (814557), [Dungeon Hub Race](https://hypixelskyblock.minecraft.wiki/w/Dungeon_Hub_Race) (888483), [Gunther](https://hypixelskyblock.minecraft.wiki/w/Gunther) (881675), [Obscure Ending](https://hypixelskyblock.minecraft.wiki/w/Obscure_Ending) (882743), [Silky Lichen](https://hypixelskyblock.minecraft.wiki/w/Silky_Lichen) (898309), [Pig's Foot](https://hypixelskyblock.minecraft.wiki/w/Pig%27s_Foot) (899663), [Parkour Start/End](https://hypixelskyblock.minecraft.wiki/w/Parkour_Start/End) (892878). Parts of: [SkyBlock Levels/Tasks](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels/Tasks) (891108, 2026-12-06), [Quests](https://hypixelskyblock.minecraft.wiki/w/Quests) (898035), [Trials of Fire](https://hypixelskyblock.minecraft.wiki/w/Trials_of_Fire) (888957), Guber (881671), Gustave (881678), Gulliver (881673), Rusty (897162).
@@ -12,6 +12,9 @@
 > - Data: SkyHanni-REPO `constants/Belts.json` and `DungeonHubRaces.json` (MIT), NotEnoughUpdates-REPO `items/` (MIT), and our own [game-state.md](../../game-state.md#dojo). Lines marked *(ours)* are our own sums or advice.
 
 ## The short version
+
+These are the tests where gear does not help: the Dojo (seven arena tests on the Crimson Isle), Melody's Harp (a rhythm game in The Park) and the races.
+They pay in SkyBlock XP and accessories. Do the Harp and the races first; they need nothing. The Dojo needs Combat XXII.
 
 1. **Fix the lag first.** Everything here depends on timing. Leave a lagging lobby before you start.
 2. **Play every Harp song once, even badly.** Half marks on all 11 songs already give 35 of the 140 SkyBlock XP *(ours)*. Only
@@ -30,7 +33,7 @@
 | --- | --- | --- | --- |
 | Dojo belts | **425** | Black Belt, 600,000 Combat XP over five upgrades | Hours of practice |
 | Harp, 11 songs | **140** | 26 Intelligence, Melody's Hair (12 Accessory Power, 6 Intelligence) | One or two evenings |
-| Personal Harp, 2 songs | **96** (disputed, see the end) | 2 Intelligence, Tuning Fork | Very hard, costs 600,000 coins |
+| Personal Harp, 2 songs | **96** | 2 Intelligence, Tuning Fork | Very hard, costs 600,000 coins |
 | End Race | 5 | Pig's Foot (8 Accessory Power) | Easy with a grappling hook |
 | Woods Race | 5 | Wolf Paw (5) | Wolf Paw easy, last goal hard |
 | Chicken Race | 5 | Frozen Chicken (8) | Medium, only while the workshop is open |
@@ -194,7 +197,7 @@ It never makes you wait for others, and holds two more songs. Neither counts for
 | Pachelbel | 141 | Many quick runs, up to 11 notes. A perfect score also gives a Tuning Fork, each time |
 | Through the Campfire | 197 | The opening is about 110 notes without a gap |
 
-Each gives 1 Intelligence, and 48 SkyBlock XP in steps of 12. The first two steps, 50% and 70%, are 48 XP for the pair *(ours)*. **For those alone it can
+Each gives 1 Intelligence, and 48 SkyBlock XP in steps of 12. (The song pages on both wikis say 35; the game's own SkyBlock Level menu, recorded 2026-12-14, has 236 XP for all Harp songs, which is 140 + 96.) The first two steps, 50% and 70%, are 48 XP for the pair *(ours)*. **For those alone it can
 be worth the coins**; perfecting them is for the fun of it.
 
 ## Races
@@ -329,9 +332,8 @@ good ones. No patch note since then changes the Dojo.
 
 ## Open questions
 
-1. **Personal Harp XP:** 48 for each song (MCW tasks page, and the 2023 total of 236 only fits with 48) against 35 (both wikis' song pages). We use 48. The SkyBlock Guide menu settles it.
-2. **Dojo:** how each test opens the next, and whether the "little gift" at Master Tao's first talk is the White Belt, needs a recording. So do the ranks below S.
-3. **Dojo points:** the 9 a second in Stamina, the Discipline penalty and the Swiftness gaps come from SkyKings (the -16 also from a video). Not measured by us.
-4. **Woods Race:** whether the clock stops at the start plate, see above.
-5. **SkyBlock XP** for the Rift Race and the Dungeon Hub Races: no page lists any.
-6. **How much one bad click costs** on the Harp is not written anywhere.
+1. **Dojo:** how each test opens the next, and whether the "little gift" at Master Tao's first talk is the White Belt, needs a recording. So do the ranks below S.
+2. **Dojo points:** the 9 a second in Stamina, the Discipline penalty and the Swiftness gaps come from SkyKings (the -16 also from a video). Not measured by us.
+3. **Woods Race:** whether the clock stops at the start plate, see above.
+4. **SkyBlock XP** for the Rift Race and the Dungeon Hub Races: no page lists any.
+5. **How much one bad click costs** on the Harp is not written anywhere.

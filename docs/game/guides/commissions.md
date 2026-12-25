@@ -11,10 +11,14 @@
 
 ## The short version
 
+A commission is a short task (mine 350 Mithril, kill 100 Goblins) that pays Mining XP, powder and
+**HotM XP**, the XP that raises your Heart of the Mountain tier.
+
 1. **Get in:** finish the four Deep Caverns chapters and talk to Rhys in the Diamond Reserve. Since
    0.28 there is no Mining level or item quest. See [mining-chapters.md](mining-chapters.md).
-2. **Buy a pickaxe first.** Bubu (Dwarven Village, -10.5 201 -103.5) sells the Fractured Mithril
-   Pickaxe for 10,000 coins. Its Breaking Power 5 is enough for Mithril (4) and Titanium (5).
+2. **Check your pickaxe.** The Diamond Pickaxe from the chapters has Breaking Power 4, enough for
+   Mithril but not for Titanium (5). Bubu (Dwarven Village, -10.5 201 -103.5) sells the Fractured
+   Mithril Pickaxe with Breaking Power 5 for 10,000 coins. Buy it before a Titanium commission.
 3. **Talk to the King** in the Royal Palace (129.5 196 196.5). This unlocks commissions, with
    **2 slots**.
 4. **Do 5 commissions** for Milestone I. All emissaries open, so you no longer walk back to the
@@ -22,7 +26,8 @@
 5. **Do 4 commissions every day.** Each of the first four gives **+900 HotM XP** on top of its
    normal reward. This is the bulk of early Heart of the Mountain progress
    ([heart-of-the-mountain.md](heart-of-the-mountain.md)). The day changes at midnight New York time
-   (04:00 or 05:00 UTC). There is a third slot at 100 commissions and a fourth at HotM 5.
+   (04:00 or 05:00 UTC). There is a third slot at 100 commissions and a fourth from Core of the
+   Mountain level 3, which opens at HotM 5 and costs 150,000 Mithril Powder.
 6. **Visit the King on seven different reigns** for the King Talisman: +10 HotM XP per commission.
 7. **Choose your island.** Dwarven Mines until HotM 7 for speed, or the Crystal Hollows from HotM 4
    if you want Gemstone Powder. At **HotM 7 move to the Glacite Tunnels**, which pay 750.
@@ -255,16 +260,15 @@ Garry, who takes you there. Rewards in the table are for taking part properly.
 
 | Event | Length | What to do | Reward |
 | --- | --- | --- | --- |
-| Goblin Raid | 5 min | kill 25 or more raiders yourself; a Superprotectron (12 hits) counts as 10 | 10,000 powder + 50 per kill, **doubled if the lobby reaches its goal** (500-1,000); 200-250 HotM XP |
+| Goblin Raid | 5 min | kill 25 or more raiders yourself; a Superprotectron (12 hits) counts as 10 | 10,000 powder, **20,000 if the lobby reaches its goal** (500-1,000), + 50 per kill; 250 HotM XP. With fewer than 25 kills: 2,000 powder and 200 HotM XP |
 | Raffle | 3 min | hand in **at least 10** tickets or you get nothing; needs 10 players | 10,000 + 25 per ticket, tripled for three winners; 200 HotM XP |
-| Mithril Gourmand | 10 min | mine Mithril in the named area (30% for a Tasty Mithril), bring 10 or more to Don Expresso | about 10,000 + 50 each, **doubled if the lobby fills him** (100-200); 200-220 HotM XP |
+| Mithril Gourmand | 10 min | mine Mithril in the named area (30% for a Tasty Mithril), bring 10 or more to Don Expresso | 9,500 + 50 each, or **20,000 + 100 each if the lobby fills him** (100-200); 220 HotM XP. With fewer than 10: 200 powder and 200 HotM XP |
 | 2x Powder | 15 min | mine and claim | all three powders doubled |
 | Better Together | 18-20 min | mine in a zone with others | +250 Mining Speed and +20 Mining Fortune per player, up to 5 |
-| Gone with the Wind | 15 min | mine facing the wind | up to +600 Mining Speed |
 | Fallen Star | about 5:40 | mine around the star | +2 ore and Mithril Powder per block, Starfall |
 | Powder Ghast | until it dies | shoot it with a bow, melee and magic do nothing | 100-250 powder per hit, about 17,500 in all |
 
-With fewer than 25 kills or 10 Tasty Mithril you get almost only the per-item part. Don leaves one
+Gone with the Wind no longer runs: weather replaced it in 0.27.2. Don leaves one
 minute after he is full, so keep your Tasty Mithril until then and hand it in for the double rate
 (`/tptodonexpresso`). The active events also give 1 or 2 mining items. Golden Goblins give 500
 Mithril Powder; Diamond Goblins give 1,000 Mithril and 1,000 Gemstone (0.27.3 table).
@@ -274,11 +278,12 @@ Every third one is a Mist: +250, +50 and +10% Mithril Powder, at 02:35 UTC and e
 
 ## What to bring early
 
-- **Tool:** Fractured Mithril Pickaxe (10,000 coins), then Bandaged at HotM 2 (that pickaxe plus 2
+- **Tool:** the Diamond Pickaxe from the chapters, then the Fractured Mithril Pickaxe (10,000 coins), then Bandaged at HotM 2 (that pickaxe plus 2
   Enchanted Mithril at Bubu), then the Mithril Drill SX-R226, which adds +20% Mithril Powder. The
   Golemheart Ripper, once the Rookie Pickaxe, has only Breaking Power 2 and cannot mine Mithril.
 - **Equipment:** Speckled Equipment (new in 0.28, Diamond II, 416 Diamond and 416 Emerald for the
-  set): +80 Mining Speed, +20 Mining Fortune. It upgrades into Mithril Equipment.
+  set): +80 Mining Speed, +20 Mining Fortune. You have it from Deep Caverns Chapter IV. Each piece
+  and 3 Enchanted Mithril forge into Mithril Equipment at HotM 2 ([forge.md](forge.md)).
 - **Armor:** Glacite Armor, which drops while you do Glacite Walker commissions.
 - **Pet:** Silverfish for Mining Wisdom, or Mithril Golem for up to +20% Mithril Powder.
 - **Perks:** Precision Mining and Pickobulus help most with commissions `[v 7:59]`. Order and costs:
@@ -300,7 +305,7 @@ Every third one is a Mist: +250, +50 and +10% Mithril Powder, at 02:35 UTC and e
 | 2026-03-04 | items sent to the stash count |
 | 2026-03-31 (0.24.3) | Golden Goblin Slayer becomes Elusive Goblin Slayer, Diamond Goblins count; only raiders count for a raid |
 | 2026-07-26 | general 1.5x pet XP from Mining removed |
-| 2026-10-06 (0.27.2) | powder boosts now work on Golden and Diamond Goblins and Mithril Grubbers |
+| 2026-10-06 (0.27.2) | powder boosts now work on Golden and Diamond Goblins and Mithril Grubbers; weather on every mining island, the event Gone with the Wind is gone (MCW 855275; the notes do not name it) |
 | 2026-11-17 (0.27.3) | Nyanza Dye 1 in 250,000 to 1 in 100,000 |
 | 2026-12-08 (0.28) | Mines open after Deep Caverns Chapter IV; Rhys has no quest any more |
 

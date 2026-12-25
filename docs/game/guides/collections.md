@@ -12,6 +12,9 @@
 
 ## The short version
 
+**Do first:** gather 50 to 100 of everything you walk past, because tier I of most collections opens a minion. **You need:** nothing but the item, gathered by you or your minions.
+**Stop** pushing a collection by hand once a minion can do it; only the tiers in point 4 are worth a detour.
+
 1. A collection counts what **you** gather by hand or with **minions**. Each base item adds 1;
    an enchanted form adds as many base items as it took to craft (Enchanted Rotten Flesh 160).
    **Bazaar, NPC shops and trades do not count**, so buying the item does nothing for the tier.
@@ -19,7 +22,7 @@
    trades or a 25% enchanting XP discount. There are 91 item collections with 792 tiers, so
    **3,168 XP** in all. Co-op members share the counts and the recipes.
    The 8 [boss collections](#boss-collections-8) pay 10 to 30 XP a tier, **1,015** in all.
-3. Open them with `/collection` (searchable) or SkyBlock Menu → Collections. Ranking shows after
+3. Open them with `/collection` (searchable) or SkyBlock Menu, then Collections. Ranking shows after
    25,000 items (5,000 for Fishing, 250 for Rift).
 4. **First things worth chasing** (our pick, from what each tier unlocks):
    - **Leather III (250):** Small Backpack. Then Medium at VI (2,500), Large at IX (25,000),
@@ -29,7 +32,8 @@
    - **Sacks:** Wheat II (Agronomy), Coal II (Mining), Rotten Flesh II (Combat), Birch II
      (Foraging), Raw Cod I / Lily Pad II (Fishing), Raw Mutton II (Husbandry), Gemstone I,
      Ender Pearl IV (Dragon), Sulphur III (Nether), Magmafish VI (Lava Fishing). Each sack line
-     upgrades through later tiers of the same collection.
+     upgrades through later tiers of the same collection. The skill merchants also sell the
+     Beginner sacks for coins, and two chapters ask for or give one ([first-day.md](first-day.md#what-to-buy-and-what-not)).
    - **Tropical Fish IV (100):** the Small Sack of Sacks, with +4/+4/+4/+4/+5 slots at V to IX.
    - **Nether Wart II (100):** Potion Bag, +9 slots at V, VIII, X and XII.
    - **String III (250):** Quiver, +9 slots at VI and IX.
@@ -94,7 +98,7 @@ Bold = an unlock players plan around.
 
 ### Farming (20 collections)
 
-| Collection | Max (tier: amount) | Key unlocks (tier: amount → unlock) |
+| Collection | Max (tier: amount) | Key unlocks (tier: amount, then the unlock) |
 | --- | --- | --- |
 | Wheat | XI: 100,000 | I: 50 minion; II: 100 **Beginner Agronomy Sack**, Farmhand armor; V: 1,000 Small Agronomy Sack; VI: 2,500 Haymaker armor, Farming Island; VII: 10,000 Farming Talisman; VIII: 15,000 Medium sack; X: 50,000 Large sack; XI: 100,000 Large Enchanted sack |
 | Seeds | VII: 25,000 | trades at I to VI (Dirt, Clay Ball, Long Grass, Fern, Dead Bush, Double Tallgrass); VII: Box of Seeds |
@@ -176,12 +180,12 @@ Bold = an unlock players plan around.
 | Jungle Log | IX: 25,000 | III: Ocelot pet, Portal to Jungle Island; VII: 5,000 **Treecapitator** |
 | Mangrove Log (Galatea) | IX: 150,000 | I: 500 Travel Scroll to Murkwater Loch; III: Mangrove Locket; IV: Moonglade Belt; IX: +1 Foraging level cap |
 | Fig Log (Galatea) | IX: 150,000 | IV: Fig Hew; VI: Figstone Splitter; VIII: Fig armor; IX: +1 Foraging level cap |
-| Helix Log | IX: 150,000 | I: 500 Travel Scroll to Torrhus Canyon; III: Lumberjack Talisman (V Ring, VIII Artifact); VI: Helix Chopper; VIII: Helix armor; IX: +1 Foraging level cap |
+| Helix Log | IX: 250,000 | I: 500 Travel Scroll to Torrhus Canyon; III: Lumberjack Talisman (V Ring, VIII Artifact); VI: Helix Chopper; VIII: Helix armor; IX: +1 Foraging level cap |
 | Sea Lumies | X: 10,000 | I: 25 Basic Fishing Net (V Medium, IX Turbo, X Gigantic); V: Pressure Talisman; VI: Diver's armor; VIII: Abyssal armor |
 | Vinesap | IX: 1,000 | I: 10 Worn Huntaxe, Abysmal Lasso; then Huntaxe and Lasso upgrades every tier or two |
 | Tender Wood | IX: 1,000 | I: 10 Small Huntrap; Huntraps and Fish Bowls up to IX: Astral Huntrap |
 | Lushlilac | V: 500 | Bonbons (I, III, V), Oceandy |
-| Honeycomb | IX: 50,000 | I: Honeycomb Talisman (III Ring, V Artifact, IX Necklace); IV and VII: Honey Badger and Queen Bee shards |
+| Honeycomb | IX: 50,000 | III is 500 and IV 1,000. I: Honeycomb Talisman (III Ring, V Artifact, IX Necklace); IV and VII: Honey Badger and Queen Bee shards |
 | Ruby Veilshroom | IX: 25,000 | I: 25 Travel Scroll to Torrhus Springs; III/V/VII: Accretion Talisman, Ring, Artifact; VIII: Large Pocket Black Hole |
 
 ### Fishing (12)
@@ -314,7 +318,6 @@ Master Kuudra Slayer).
 
 None changes what to do.
 
-- **Helix Log IX:** two wiki pages say 150,000, like Fig and Mangrove. The summarised game data of
-  2026-12-20 said 250,000. The menu in game settles it.
-- **Honeycomb III and IV:** the wiki lists 500 for both, probably a slip.
+- **Settled by our live menu recording of 2026-12-14:** Helix Log IX is 250,000 (Fig and Mangrove IX are 150,000; two
+  wiki pages still say 150,000 for Helix), and Honeycomb III is 500, IV 1,000 (the wiki lists 500 for both).
 - **Boss collections in a co-op:** no source says whether two members in one run add two points.

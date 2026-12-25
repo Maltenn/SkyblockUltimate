@@ -1,10 +1,10 @@
 # How to do the NPC quests worth doing, island by island
 
 > **Topic:** one-time and repeatable quests from NPCs on every island, in the order you meet them, and which rewards matter · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md#5-islands-and-locations) · Related: [first-day.md](first-day.md), [mining-chapters.md](mining-chapters.md), [fishing-outpost-chapters.md](fishing-outpost-chapters.md), [abiphone-contacts.md](abiphone-contacts.md), [crimson-isle.md](crimson-isle.md), [rift.md](rift.md), [accessories.md](accessories.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08) with the fixes of 2026-12-15. Hub places are from after the 0.24.2 Hub redesign (2026-02-24), Park quests from 0.23 (2025-06-23).
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) with the fixes of 2026-12-15. Hub places are from after the 0.24.2 Hub redesign (2026-02-24), Park quests from 0.23 (2025-06-23).
 > **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
-> - Minecraft Wiki, whole pages with revision ids: [Quests](https://hypixelskyblock.minecraft.wiki/w/Quests) (rev 898035, 2026-12-12; its Mining part is outdated and says so), [Chapters](https://hypixelskyblock.minecraft.wiki/w/Chapters) (rev 904236, 2026-12-23), and, under the same address by name: Lazy Miner (899959), Smelter Sienna (899130), Bartender (900460), Redstone Miner (895873), Lucius (896917), Rusty (897162), Romero and Juliette (904473), Ring of Love (886385), Trials of Fire (888957), Trial of Blue Flames (870397), Harp (730722), Joyful Viking (896734), Woods Race (822034), End Race (881026), Chicken Race (822056), Dungeon Hub Race (888483), Relics (887025), Shaggy (883549), Lone Adventurer (893845), Cult of the Fallen Star (873114), Silnar (897893), Bednom (879896), King Talisman (898228), Dulin (880759), Treasure Hunter (884251), Hungry Hiker (881868), Trevor (884261), Beth (879918), David Hunterborough (880595), Lapis Miner (895734), Blacksmith (903742), Reforging (904765), Fetchur (881193), Puzzler (890680), Booster Cookie (880088), Grandma Wolf Pet (898214) and the pages of the other NPCs, for their places.
+> - Minecraft Wiki, whole pages with revision ids: [Quests](https://hypixelskyblock.minecraft.wiki/w/Quests) (rev 898035, 2026-12-12; its Mining part is outdated and says so), [Chapters](https://hypixelskyblock.minecraft.wiki/w/Chapters) (rev 904236, 2026-12-23), and, under the same address by name: Lazy Miner (899959), Smelter Sienna (899130), Bartender (900460), Farmer Rigby (881148), Dalir (873114), Melancholic Viking (896734), Redstone Miner (895873), Lucius (896917), Rusty (897162), Romero and Juliette (904473), Ring of Love (886385), Trials of Fire (888957), Trial of Blue Flames (870397), Harp (730722), Joyful Viking (896734), Woods Race (822034), End Race (881026), Chicken Race (822056), Dungeon Hub Race (888483), Relics (887025), Shaggy (883549), Lone Adventurer (893845), Cult of the Fallen Star (873114), Silnar (897893), Bednom (879896), King Talisman (898228), Dulin (880759), Treasure Hunter (884251), Hungry Hiker (881868), Trevor (884261), Beth (879918), David Hunterborough (880595), Lapis Miner (895734), Blacksmith (903742), Reforging (904765), Fetchur (881193), Puzzler (890680), Booster Cookie (880088), Grandma Wolf Pet (898214) and the pages of the other NPCs, for their places.
 > - Patch notes: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [2026-09-01](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/September_1) (829692). The notes of 0.27.3 (878636), 0.27.2 (864524) and 0.27 (807306) have no changes to these quests. The 0.26.1 changes come from the history on the Quests page.
 > - Fandom (older, for detail): [Quests](https://hypixel-skyblock.fandom.com/wiki/Quests) (rev 620445, 2026-03-23), [Hungry Hiker](https://hypixel-skyblock.fandom.com/wiki/Hungry_Hiker) (619671).
 > - Videos: `[a mm:ss]` ["Complete Guide To Fishing Outpost, Golemforge, & Deep Caverns Chapters!"](https://www.youtube.com/watch?v=NnyJFyyeHGI) (2026-12-08); `[b mm:ss]` ["The ONLY Foraging Progression Guide You'll Need *2026*"](https://www.youtube.com/watch?v=_2djuvmoYoA) (2026-11-13).
@@ -33,7 +33,7 @@
 | **Access** | Smeltin' Time, Lumber Jack and the Park chain, Finding the Engine, Beyond the Wall, Sam, chapters | Whole islands stay shut without them |
 | **Accessories** | See the table under this one | Accessory Power never goes away, and each new point also counts as SkyBlock XP |
 | **Accessory Bag slots** | Redstone Miner, four slots for 1,920 Redstone Dust | The cheapest slots after your collections ([accessories.md](accessories.md#slots)) |
-| **SkyBlock XP** | +5 on 33 quests, about 165 in all *(ours)*; the Harp 140; the chapters 670 | About 1.6 levels, 1.4 levels and 6.7 levels |
+| **SkyBlock XP** | +5 on 33 quests in this guide, about 165 *(ours)*; the game's own task counts 42 quests and races, 202 XP. The Harp 140, or 236 with the Personal Harp; the chapters 670 | About 2 levels, 1.4 to 2.4 levels and 6.7 levels |
 | **Pets** | Lazy Miner (Silverfish), Farmhand (Chicken), Grandma Wolf | Early Pet Score. Grandma Wolf's combos work without summoning her |
 | **Coins** | Relics 310,000; Swoop 10,000 | The rest is pocket money after the first week |
 
@@ -82,16 +82,16 @@ normal grind.
 | --- | --- | --- | --- |
 | Cobblestone Quota | Lazy Miner, 3.5 62 -119.5 | Take his Stone Pickaxe, bring 16 Cobblestone | Common Silverfish Pet, 150 Mining XP, +5 SkyBlock XP. New players are sent here first since 0.28 |
 | Smeltin' Time | Smelter Sienna, -3.5 64 -188.5, in the Coal Mine | Reach Coal I (50 Coal), craft the Smelting Talisman (32 Coal), put it in the Accessory Bag | 50 Mining XP, +5 SkyBlock XP, the way to the Golemforge |
-| Time to Strike | Bartender, -40.5 69 -72.5 | Take his Undead Sword, kill 10 Graveyard Zombies, talk again, go to the Spider's Den and bring Haymitch's request (one String, one Spider Eye from the Spider Mound) | 100 coins, 125 Combat XP, +5 SkyBlock XP |
-| First Harvest | Farmer Rigby, 61.5 72 -147.5 | 10 Wheat from his field, then walk on to The Barn | Rookie Hoe, 110 Farming XP, +5 SkyBlock XP |
+| Time to Strike | Bartender, -40.5 69 -72.5 | Take his Undead Sword, kill 10 Graveyard Zombies, talk again, go to the Spider's Den and bring Haymitch's request (one String, one Spider Eye from the Spider Mound) | 100 Combat XP and +5 SkyBlock XP for the ten zombies, 100 coins for the talk, 25 Combat XP more in the Spider's Den. He then moves to the Tavern (-83.5 74 -135.5) |
+| First Harvest | Farmer Rigby, 61.5 72 -147.5 | 10 Wheat from his field, then walk on to The Barn | Rookie Hoe, 100 Farming XP, +5 SkyBlock XP; 10 Farming XP more when you reach The Barn |
 | Fishing Tutorial | Fisherwoman Enid, 41.5 70 -22.25 | Take her rod, catch one fish | 1,000 coins, 10 Fishing XP, +5 SkyBlock XP. The best coins per minute on day one *(ours)* |
-| Foraging Tutorial | Lumber Jack, -123.5 73 -29.5 | 20 Oak Logs | Promising Axe, 1,000 coins, 150 Foraging XP, +5 SkyBlock XP, The Park |
+| Foraging Tutorial | Lumber Jack, -123.5 73 -29.5 | Talk (50 Foraging XP, so you have Foraging I), then 20 Oak Logs | Promising Axe, 1,000 coins, 100 Foraging XP more, +5 SkyBlock XP, The Park |
 | Saving Up | Banker, -29.5 72 -38 | Talk, then deposit any coins | 10 coins, +5 SkyBlock XP |
 | Library Card | Master Librarian, -68.5 70 -79.5 | Talk, then enchant any item | 110 Enchanting XP, +5 SkyBlock XP |
 | Hub Explorer | No NPC | Step into 13 Hub areas; the far ones are the Colosseum, Wilderness, Mountain and Ruins | 50 coins, +5 SkyBlock XP |
 | Carpentry | Carpenter, -137.5 74 -41.5 | 64 White Wool | Carpentry skill and the Carpentry Table recipe |
 | Marco the Artist | Marco, 96.5 75 38.5 | Pick 5 Poppies outside, craft 5 Rose Red | Spray Can, Canvas Room. No rank needed. Only for fun |
-| Safety First | Susan, -1.5 79 25.5, from **SkyBlock Level 10** | Go down to the Security Hall, sit through Brigette's lesson (-17.5 46 -118.6), take the badge from the Security Clerk, then see Elizabeth | Safety Badge and a Booster Cookie, **one per account**, not per profile. It cannot be sold and lasts 4 days, so eat it when you have time to play |
+| Safety First | Susan, -1.5 79 25.5, from **SkyBlock Level 10** | Go down to the Security Hall, sit through Brigette's lesson (-17.5 46 -118.6), take the badge from the Security Clerk, then see Elizabeth | Safety Badge and a Booster Cookie, **once on every profile** (the free one in Elizabeth's menu is once per account). It cannot be sold and lasts 4 days, so eat it when you have time to play |
 | Find all Fairy Souls | Tia, 119.5 65 147.5 | Five souls per exchange | Backpack slots and SkyBlock XP. [Guide](fairy-souls.md) |
 
 **Good order** *(ours)*: Lazy Miner, Coal Mine and Sienna, Bartender and Graveyard, Lumber Jack and Carpenter (they are
@@ -168,7 +168,8 @@ Old guides still send you to quests that 0.28 removed, and the chapters replace 
 | **Beyond the Wall** | Dulin, 80.25 187 127.5, at **Heart of the Mountain VII** | Forge the Secret Railroad Pass (8 Corleonite, 2 Refined Mithril, 1 Flawless Ruby, 30 seconds), show it to the Ticket Master at 86.5 187 114.5 | Dwarven Base Camp, free Crystal Hollows entry, 25,000 Mining XP, +5 SkyBlock XP. [Next steps](glacite-tunnels.md) |
 
 The Cult's window is only 5 real minutes long. It comes every 2 hours 20 minutes within a month, and after 3 hours 20 minutes from the 28th to the next
-7th *(ours)*. After three visits with the helmet on, Dalir gives his phone number for a Powder Pie.
+7th *(ours)*. After three visits with the helmet on and a phone in your hand, Dalir gives his number. He asks for a Powder Pie only if you had been to more
+than three before you asked: [abiphone-contacts.md](abiphone-contacts.md#the-ones-that-need-a-plan).
 
 ## Spider's Den
 
@@ -205,9 +206,9 @@ accept, so talk first, then cut *(ours)*. Since 2026-09-01 the NPCs also take lo
 | Side quest | Where | What it takes | Reward |
 | --- | --- | --- | --- |
 | Trials of Fire | Ryan | 30 tiers, 10 seconds in the fire each. Tier II hits for 6 a second, X for 126, XX for 1,401, XXX for 7,151. A fifth of it is True Damage, so Defense helps against the rest. You fail at once if one second does more than your max Health. A failed trial costs nothing | Campfire Badge. New rarity at V, IX, XIV and XXII, for logs: 512 Dark Oak, 1,064 Spruce, 64 Enchanted Acacia, 1,500 Enchanted Jungle |
-| The Harp | Melody | 11 songs | 26 Intelligence, 140 SkyBlock XP, Melody's Hair at 90% on all songs. The three easy songs give 12 SkyBlock XP |
+| The Harp | Melody | 11 songs; two more only on the Personal Harp (600,000 coins, after 90% on Greensleeves) | 26 Intelligence, 140 SkyBlock XP, Melody's Hair at 90% on all 11 songs. The two extra songs hold 96 XP more, 236 in all. The three easy songs give 12 SkyBlock XP. Practice tips: [skill-tests.md](skill-tests.md#melodys-harp) |
 | Woods Race | Gustave, -364 89 44; starts at -385 89 52 | 2 minutes, 1 minute, **32 seconds**, 18 seconds. No pearls; an Aspect of the End works | Polished Pebble, Hunter Knife, **Wolf Paw**, Silky Lichen with +5 SkyBlock XP |
-| The Viking | -335.5 92.5 73.5 | Magical Water Bucket on the fire, Raw Cod into the furnace, Fish Hat splash 15 times (150 Mana each), all in one visit | His shop for 2 minutes: Jungle Island scroll 70,000, Raider Sword 130,000, Experience IV book 400,000 |
+| The Viking | -335.5 92.5 73.5 | Magical Water Bucket on the fire, Raw Cod into the furnace, Fish Hat splash 15 times (150 Mana in all), all in one visit | His shop for 2 minutes: Jungle Island scroll 70,000, Raider Sword 130,000, Experience IV book 400,000 |
 
 ### Romero and Juliette
 
@@ -250,7 +251,7 @@ What to cut next is in [foraging.md](foraging.md).
 | Quest | Who and where | Do | Reward |
 | --- | --- | --- | --- |
 | Beginning of The End | Pearl Dealer, -505 101 -285 | Mine 1 End Stone, then stand in the Dragon's Nest when a dragon spawns | 100 Combat XP |
-| Lone Adventurer | -524.5 101 -275.5, later -588.5 22 -270.5 | Kill 5 Endermen; wear all 8 Ender Armor and equipment pieces; bring a Dragon Shortbow from Seers; reach Combat XVIII; wait a SkyBlock day | Void Sword for 200,000 coins (you may say no), a Dragon Shortbow of your own from the Pearl Dealer, a menu with your dragon stats |
+| Lone Adventurer | -524.5 101 -275.5, later -588.5 22 -270.5 | Kill 5 Endermen; wear all 8 Ender Armor and equipment pieces; bring a Dragon Shortbow from Seers; reach Combat XVIII; wait a SkyBlock day | Right after the 5 Endermen: the Void Sword for 200,000 coins (you may say no; Rusty sells it later). At the end: a Dragon Shortbow of your own from the Pearl Dealer, a menu with your dragon stats |
 | End Race | Guber, -495 121 -242 | To -774 101 -299 and back: 3 minutes, 2 minutes, 80 seconds, **48 seconds**. No pearls; a Grappling Hook alone can do it | 8 Silent Pearls, Enderman Mask, Nope the Fish, **Pig's Foot** with +5 SkyBlock XP |
 | Dungeon Hub Races | Guildford, -19 86 4 | Three races, four rule sets, with or without the way back | Cat, Lynx and Cheetah Talisman, up to 432 Wither Essence |
 | Chicken Race | Gulliver, 68 105 33. Talk to Frosty first | Four checkpoints under 33, 52, 68 and 104 seconds | Red Gift, Gift Compass, **Frozen Chicken**, Jingle Bells with +5 SkyBlock XP |
@@ -307,6 +308,6 @@ Rusty (-3.5 76 -272.5) sells back what you already earned once. A few prices:
 
 ## Open questions
 
-- **Fishing Outpost task order:** a release-day video `[a 0:46]` splits the tasks differently than the wiki. The work is the same; the game's menu decides.
 - **Marked unconfirmed on the wiki:** the Redstone Miner's +5 SkyBlock XP, whether the Woods Race opens only after The Rebuild, and what starts Beth's quests.
 - **Unlisted rewards:** We Need to Go Deeper and the four Crystal Hollows quests. Needs a recording.
+- **The Viking's place:** this guide and [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md) have z 73.5, in the Spruce Woods. The wiki's history line says -73.5, which would be outside that area. Look for him near Gustave.

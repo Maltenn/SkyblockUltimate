@@ -1,7 +1,7 @@
 # Dragons and The End: Zealots, Summoning Eyes, dragon loot and the End Stone Protector
 
-> **Topic:** getting to The End, farming Summoning Eyes, when to place them and when to sell them, dragon loot rules, the End Stone Protector, Ender Nodes and the Draconic Altar · **Area file:** [combat-slayers.md](../combat-slayers.md) (its End section has many numbers from before 0.27) · Related guides: [slayers.md](slayers.md) (Voidgloom Seraph), [pets.md](pets.md), [gear-progression.md](gear-progression.md), [fairy-souls.md](fairy-souls.md), [npc-quests.md](npc-quests.md), [magic-find-pet-growth.md](magic-find-pet-growth.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08). The fixes of 2026-12-15 do not touch The End.
+> **Topic:** getting to The End, farming Summoning Eyes, when to place them and when to sell them, dragon loot rules, the End Stone Protector, Ender Nodes and the Draconic Altar · **Area file:** [combat-slayers.md](../combat-slayers.md) (a short summary, and the chat and tab texts a mod reads) · Related guides: [slayers.md](slayers.md) (Voidgloom Seraph), [pets.md](pets.md), [gear-progression.md](gear-progression.md), [fairy-souls.md](fairy-souls.md), [npc-quests.md](npc-quests.md), [magic-find-pet-growth.md](magic-find-pet-growth.md)
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). The fixes of 2026-12-15 do not touch The End.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW), searched for The End, not read line by line: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (rev 900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (rev 878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [0.27](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_4) (rev 807306).
@@ -14,9 +14,12 @@
 
 ## The short version
 
+The End is the first island where kills turn into real money. Its Zealots sometimes drop a **Summoning Eye**;
+eight eyes on the altar call an Ender Dragon. You need Combat XII and a weapon that kills a mob with 13,000 Health in one or two hits.
+
 1. **Reach Combat XII**, then take the launch pad in the Spider's Den at -382 89 -268. Use it once even if you have a portal or a scroll: only the pad finishes the "Travel to the End" objective.
 2. **Wear Ender Armor and the four Ender equipment pieces.** They cost nothing but kills, and all their stats are doubled here.
-3. **Farm Zealots in the Dragon's Nest.** 1 in 420 kills brings a Special Zealot, which always drops a Summoning Eye. Since October 2026 a pity rule ends every dry streak after 400 kills.
+3. **Farm Zealots in the Dragon's Nest.** 1 in 420 kills brings a Special Zealot, which always drops a Summoning Eye. Since October 2026 a pity rule (a guarantee after a dry streak) gives you one after 400 kills without.
 4. **Use a Legendary Enderman pet** (+25% Special Zealots). Once you hold Combat XX and enough damage, move to the Zealot Bruisers: better odds and far less competition.
 5. **Sell the eyes.** An eye is worth about 1.2M coins. Placing it in a dragon normally loses most of that money.
 6. **Join other people's dragons.** Hit the dragon once and you get loot. Damage alone can win helmet, leggings and boots.
@@ -311,7 +314,7 @@ The first tiers are quick: 10 dragon tiers need 25 kills, 10 Zealot tiers need 3
 | Date | Patch | Change |
 | --- | --- | --- |
 | 2026-12-08 | 0.28 | Enderman pets drop only as Common; Ender Dragon pet per eye 0.1% to 0.125% (Epic) and 0.02% to 0.025% (Legendary); Endermite pet reworked around Mining Fortune; Protector loses Golem pet and End Stone Rose, gains Protection VII, and Superior Dragons gain Power VII (both 12-07) |
-| 2026-11-17 | 0.27.3 | New drop tables: Zealot 4 pearls, Bruiser 8, Fanatic 16; Fanatics can drop eyes, Extremists twice as often; Ender Dragon pet chances doubled; pet, Superior Armor and Horn lose Magic Find; `/warp dragon`; NPC price 5,000 coins for the End junk drops (raised) and Ender pieces (10,000 before) |
+| 2026-11-17 | 0.27.3 | New drop tables: Zealot 4 pearls, Bruiser 8, Fanatic 16; Fanatics can drop eyes, Extremists twice as often; Ender Dragon pet chances doubled; the Ender Dragon pet, Superior Armor and Dragon Horn no longer *give* Magic Find (dragon drops still follow it); `/warp dragon`; NPC price 5,000 coins for the End junk drops (raised) and Ender pieces (10,000 before) |
 | 2026-10-06 | 0.27.2 | Pity for Special Zealots; mob levels redone (Zealot 40 to 109 Combat XP, dragons 300 to about 2,500); weather; Draconic Altar for several players at once; slayer minibosses weaker; Enderman pet +50 Combat Wisdom |
 | 2026-08-04 | 0.27 | Recombobulated eyes raise the Superior chance step by step; Dragon Piper changed to 5% recombobulated eyes; dragon Bestiary cut to 250 kills |
 | 2026-07-22 | 0.26.1 | Dragon true damage fixed at 550 and 200 instead of 55% and 20% of your health |

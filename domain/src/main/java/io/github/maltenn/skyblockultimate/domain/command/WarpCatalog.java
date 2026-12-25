@@ -33,7 +33,7 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             the_park|The Park|howl howling_cave|!Soul of the Alpha or Howling Spirit
             galatea|Galatea|galatea moonglade|Visit once
             galatea|Galatea|murkwater murk loch|Mangrove Log 1
-            gold_mine|Golemforge|golem gold|Coal 6
+            gold_mine|Golemforge|golem gold golemforge|Coal 6
             deep_caverns|Deep Caverns|deep|Redstone 7
             dwarven_mines|Dwarven Mines|dwarves mines dmines|Commission IV or Rusty
             dwarven_mines|Dwarven Mines|forge|Forge

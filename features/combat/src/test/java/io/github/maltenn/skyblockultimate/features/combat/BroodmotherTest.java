@@ -269,4 +269,13 @@ class BroodmotherTest {
         assertEquals(2, alerts("Broodmother slain"));
         assertEquals(6L, values.get(FASTEST_SECONDS).orElseThrow());
     }
+
+    /** Live the stage stands under the Area line (recording 2026-12-17). */
+    @Test
+    void stageUnderTheArea() {
+        var stages = listen("broodmother.stage");
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Area: Spider's Den"), GameText.of(" Broodmother: Awakening"))));
+        assertEquals("awakening", stages.getLast().get("stage"));
+    }
 }

@@ -22,6 +22,7 @@
 2. Bring them to **Tia the Fairy** in the Hub Wilderness (119.5 65 147.5). Every **5 souls give 10 SkyBlock XP**, so a full set is
    **59 exchanges and 590 SkyBlock XP** (5.9 levels), with none left over.
 3. Some exchanges also open a **backpack slot in Storage**: 17 in all, the last at 220 souls. The old stat bonuses were removed in 2022.
+   **A good place to stop** is 220: after that every five souls are 10 SkyBlock XP and nothing else.
 4. **Start in the Hub.** Its 81 souls need no level and already pay for 16 exchanges and 8 backpack slots *(ours)*. Take each other island's souls
    when you go there anyway.
 5. **Bring a way to climb:** a Grappling Hook at first, later Ender Pearls or an Aspect of the End. Turn on a mod that marks the souls.
@@ -37,7 +38,7 @@ The lists add up to 278. With 8 dungeon, 5 fishing, 2 Garden, 1 placeable and 1 
 | --- | --- | --- | --- |
 | Hub | 81 | nothing | #81 is the new one in 0.28 |
 | The Farming Islands | 20 | Barn: Farming I; Mushroom Desert: Farming V | Barn 7, Mushroom Desert 13 |
-| Golemforge (was Gold Mine) | 15 | Mining I; its three mines open by chapter | #10 to #12 need Chapter I done, #13 to #15 Chapter II |
+| Golemforge (was Gold Mine) | 15 | Smelter Sienna's quest (a Smelting Talisman, [first-day.md](first-day.md)); its mines open by chapter | #10 to #12 need Chapter I done, #13 to #15 Chapter II |
 | Deep Caverns | 22 | all Golemforge chapters | see [mining-chapters.md](mining-chapters.md) |
 | Dwarven Mines and Glacite Tunnels | 15 | Deep Caverns Chapter IV | #13 to #15 are past the Base Camp: Heart of the Mountain VII and Dulin's quest |
 | Spider's Den | 19 | Combat I | |
@@ -50,7 +51,7 @@ The lists add up to 278. With 8 dungeon, 5 fishing, 2 Garden, 1 placeable and 1 
 | Critter Safari (Galatea) | 4 | Hunting XV and a Safari Ticket | a ticket is one visit; leave and you cannot come back in |
 | Backwater Bayou | 5 | the Ship, see [fishing-outpost-chapters.md](fishing-outpost-chapters.md) | |
 | Lotus Atoll | 6 | Fishing X and Researcher Gilbert on the Ship | |
-| Jerry's Workshop | 5 | open in Late Winter only | |
+| Jerry's Workshop | 5 | open in Late Winter and all of real December | go now if it is December |
 | The Rift | 1 | SkyBlock Level 12, then Stillgore Château | |
 | Dungeon rooms | 8 | Catacombs access | |
 | Fishing | 5 | 3 anywhere with treasure, 2 in a Fairy Grotto | |
@@ -87,7 +88,7 @@ calling her on the Abiphone opens her menu from anywhere ([abiphone-contacts.md]
 7. **Backwater Bayou (5)** and **Lotus Atoll (6)** once the Ship sails.
 8. **Moonglade Marsh (13)** at Foraging XII, **Torrhus Canyon (12)** after Heart of the Forest IV, **Crimson Isle (29)** at Combat XXII.
 9. **Critter Safari (4):** plan them into a Safari you do anyway. Its page advises three or four players ([foraging.md](foraging.md), [hunting.md](hunting.md)).
-10. **Jerry's Workshop (5)** when Late Winter comes ([events-calendar.md](events-calendar.md)).
+10. **Jerry's Workshop (5)** in real December, or when Late Winter comes ([events-calendar.md](events-calendar.md)).
 11. **Glacite Tunnels (3)**, the Rift soul and the luck ones below.
 
 ### The 18 special souls

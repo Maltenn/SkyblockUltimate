@@ -1,7 +1,7 @@
 # How to forage: from the first Oak Log to Helix Trees
 
-> **Topic:** Foraging, the Park, Galatea (Moonglade Marsh and Torrhus Canyon), gear, Heart of the Forest, Tree Gifts, Starlyn Contests and money · **Area file:** [fishing-foraging-hunting.md](../fishing-foraging-hunting.md) (its Foraging part is from before 0.27) · Related guides: [hunting.md](hunting.md) (shards, attributes, Critter Safari), [skills.md](skills.md), [collections.md](collections.md), [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md), [making-money.md](making-money.md), [pets.md](pets.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08), which changed little for foragers. The rules below come from **0.27** (2026-08-04) and its patch of **2026-08-24**.
+> **Topic:** Foraging, the Park, Galatea (Moonglade Marsh and Torrhus Canyon), gear, Heart of the Forest, Tree Gifts, Starlyn Contests and money · **Area file:** [fishing-foraging-hunting.md](../fishing-foraging-hunting.md#foraging) · Related guides: [hunting.md](hunting.md) (shards, attributes, Critter Safari), [skills.md](skills.md), [collections.md](collections.md), [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md), [making-money.md](making-money.md), [pets.md](pets.md)
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08), which changed little for foragers. The rules below come from **0.27** (2026-08-04) and its patch of **2026-08-24**.
 > **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
 > - Patch notes ([0.27](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_4), [2026-08-24](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_24), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8), others beside them): August 4 807306, August 24 823335, September 1 829692, October 6 864524, November 17 878636, December 8 902630, December 15 900593 (nothing on foraging). Long notes were searched for foraging words.
@@ -16,9 +16,9 @@
 1. **Hub:** talk to Lumber Jack in the Forest, bring him 20 Oak Logs for a first axe, and reach Foraging I.
 2. **The Park:** do the five log quests in order. Buy a **Treecapitator** as early as you can: it has no level requirement.
    Stay until **Foraging XII** (22,425 XP).
-3. **Moonglade Marsh:** take the launch pad on the Jungle Island. Talk to **Hina** first (Heart of the Forest), then Swoop, then
-   finish David's hunting quest so that Agatha talks to you.
-4. **Cut Fig Trees, trunk first.** Join **three Starlyn Contests every real day**: each of the first three pays 1,200 extra Heart of the Forest XP.
+3. **Moonglade Marsh:** take the launch pad on the Jungle Island. Talk to **Hina** first (she opens the Heart of the Forest, the perk tree of this skill), then Swoop, then
+   finish David's hunting quest (125,000 coins and 64 Fig Logs) so that Agatha talks to you.
+4. **Cut Fig Trees, trunk first.** Sweep is the stat that decides how many logs one hit takes. Join **three Starlyn Contests every real day** (Agatha's 20-minute contests): each of the first three pays 1,200 extra Heart of the Forest XP.
 5. **Put whispers into Sweep, Luck of the Forest and Foraging Fortune.** Do Hina's chapters along the way.
 6. **Gear by level:** Figstone Splitter and Fig Armor at XV, Helix Chopper at XX, Helix Armor at XXV. You can buy what you cannot craft yet.
 7. **Heart of the Forest 4 opens Torrhus Canyon.** You may enter then, but Helix Trees pay only from about **740 Sweep** against Helix.
@@ -90,7 +90,7 @@ Extra Sweep does nothing until it reaches the next step, because there are no pa
 1. **Hina**, Tangleburg's Path, -553 110 -16. She unlocks the Heart of the Forest and her chapters.
 2. **Swoop**, close by. He explains Sweep and gives you the Seriously Damaged Axe (10 Sweep) for free. Amaury sells the same axe for 5,000 coins.
 3. **David Hunterborough** and his hunters, then **Kysha** at the Fusion Machine. This gives **David's Cloak**, the only foraging cloak ([hunting.md](hunting.md)).
-4. **Agatha**, Murkwater Loch, -648 89 -3. She talks only after Swoop, David and Kysha. She runs the contests.
+4. **Agatha**, Murkwater Loch, -648.5 89 -3.5. She talks only after Swoop, David and Kysha. She runs the contests.
 
 **Then cut Fig.** It asks for so little Sweep that it gives more coins in logs than Mangrove until about 500 Sweep *(ours, from the step table and
 prices)*. Cut Mangrove for what only it gives: Hina's later chapters, 14 Sweep from its gift milestones, more XP per gift, the collection

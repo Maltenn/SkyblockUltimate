@@ -1,7 +1,7 @@
 # Booster Cookies, Bits, Fame, potions and other buffs
 
 > **Topic:** cookies, Bits, Fame, the Community Shop, God Potions, brewing, deployables, permanent food, Century Cakes · **Area file:** [economy-minions.md](../economy-minions.md) · Related guides: [trading.md](trading.md), [skills.md](skills.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08). The 2026-12-15 fixes do not touch this topic.
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). The 2026-12-15 fixes do not touch this topic.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW) (searched, not read whole): [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [0.26](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_8) (865313).
@@ -12,6 +12,9 @@
 
 ## The short version
 
+A **Booster Cookie** is a food that buffs you for 4 days of real time. While it runs you earn **Bits**, a second currency that only
+Elizabeth's shop in the Hub takes. Everything below costs nothing to start.
+
 1. **Take the two free cookies.** One waits in Elizabeth's Booster Cookie menu (once per account, SkyBlock Level 3). The second is the
    reward of Brigette's security quest (once per **profile**, SkyBlock Level 10). Eat them when you will be online a lot.
 2. **Start the free upgrades at Elizabeth today:** Minion Slots, Bazaar Flipper, Accessory Bag, Magic Find. They cost only time.
@@ -21,8 +24,9 @@
 5. **Spend the first Bits on yourself:** one God Potion, or a Kat Flower when a pet upgrade takes days. After that, sell what pays most
    per Bit, or save for Autopet Rules or a Pocket Sack-in-a-Sack.
 6. **Never buy Holograms, Ditto Blobs or a Bits Talisman** to sell.
-7. **Brew cheap potions yourself** until a God Potion is affordable. A level III potion of 40 minutes costs about 9,000 coins *(ours)*.
-8. **Alchemy 50 is bought, not grinded.** Enchanted Cookies into Adrenaline VI were cheapest on 2026-12-24.
+7. **Brew cheap potions yourself** until a God Potion is affordable. A level III potion of 40 minutes costs about 9,300 coins *(ours)*.
+8. **Alchemy 50 is bought, not grinded.** Brew Enchanted Sugar Cane into Speed VI and sell the potions to an NPC: about 26M coins on 2026-12-24.
+   Enchanted Cookies may be cheaper, so test three bottles first ([how](#alchemy-50-the-cheapest-quick-way)). Stop at 50: more Alchemy XP gives nothing.
 
 ## Booster Cookie: everything it does
 
@@ -148,7 +152,7 @@ costs 10M or more for 0.02 to 0.04. All 24 ranks, with their mayor votes, are in
 
 ## Elizabeth's Community Shop
 
-Elizabeth stands in the Community Center (-6.25 79 19.25) and serves you from **SkyBlock Level 3**. Your first talk gives **75 free Gems**. As an Abiphone contact she calls about finished upgrades.
+Elizabeth stands in the Community Center (-6.25 79 19.25) and serves you from **SkyBlock Level 3**. Your first talk gives **75 free Gems**. As an Abiphone contact she calls when an upgrade is finished or a Fire Sale starts.
 
 ### Free upgrades: start every step by hand
 
@@ -291,16 +295,21 @@ lifts level V to VI, and an NPC pays far more for VI. **Always sell level VI, ne
 
 | Route | Ingredient price | XP for 3 potions | 3 potions sell for (VI) | Coins per XP left | To level 50 with cookie and God Potion |
 | --- | --- | --- | --- | --- | --- |
-| **Enchanted Cookie, Adrenaline VI** | 27,212 | 36,000 | 14,001 | **0.37** | 1,057 cookies, 14M in the end (29M first) |
-| Enchanted Sugar Cane, Speed VI | 48,361 | 45,000 | 17,499 | 0.69 | 846 canes, 26M (41M first) |
+| **Enchanted Sugar Cane, Speed VI** | 48,361 | 45,000 | 17,499 (confirmed) | **0.69** | 846 canes, 26M in the end (41M first) |
+| Enchanted Cookie, Adrenaline VI | 27,212 | 36,000 | 14,001 (one source) | 0.37, or 0.76 if they sell for nothing | 1,057 cookies, 14M in the end if the price holds, 29M if not |
 | Ench. Fermented Spider Eye, Weakness VI | 83,472 | 45,000 | 38,700 | 1.00 | 846 eyes, 38M (71M first) |
 | Enchanted Gold Block, Absorption VI | 77,442 | 45,000 | 26,001 | 1.15 | 846 blocks, 44M (66M first) |
 
 Enchanted Cooked Mutton (2.47) and Blaze Rod (12.4) are too dear.
-*(Ours, with instant buys on 2026-12-24 and wiki XP and NPC prices. The Adrenaline sell price stands only on the Minecraft Wiki, so test three bottles first.)*
+*(Ours, with instant buys on 2026-12-24 and wiki XP and NPC prices.)*
+
+**Which route:** take **Sugar Cane**. Its sell price of 5,833 coins per Speed VI is confirmed by a second source (SkyKings), and so is Weakness VI (12,900).
+The 4,667 coins for Adrenaline VI stand only on the Minecraft Wiki's Alchemy page (rev 878221): the potion's own pages on both wikis and the item data give no sell price.
+Even if Adrenaline sold for nothing, Cookies would cost 29M, only 3M more than Sugar Cane. So **brew one Enchanted Cookie first and sell the three bottles**:
+if an NPC pays about 4,667 each, switch to Cookies and save about 12M.
 
 - Weakness needs no Nether Wart: 40 seconds per round instead of 60. With ten stands the whole way is about 1.8 hours of brewing for Cookies, 1.4 for Sugar Cane and 1 for Spider Eyes *(ours)*.
-- Alchemy 50 gives 700 SkyBlock XP, 17.3M coins, 86 Intelligence and the 24-hour God Potion. The coins cover the Cookie route *(ours)*.
+- Alchemy 50 gives 700 SkyBlock XP, 17.3M coins, 86 Intelligence and the 24-hour God Potion. Those coins pay two thirds of the Sugar Cane route *(ours)*.
 
 ## Power orbs, flares and other deployables
 
@@ -370,7 +379,9 @@ There are **20 cakes**. Each gives one small stat for **48 hours**, also while o
 
 ## Open questions
 
-1. **Adrenaline VI** (4,667 coins each at an NPC) needs one live check. SkyKings confirms Speed VI (5,833) and Weakness VI (12,900).
+None of these changes what to do.
+
+1. **Adrenaline VI** (4,667 coins each at an NPC, one source) needs one live check. The main route no longer rests on it: SkyKings confirms Speed VI (5,833) and Weakness VI (12,900).
 2. **How do Alchemy level, Potion Affinity and Parrot combine** for normal potions: added or multiplied?
 3. **Plasmaflux:** the item text says usable at Wolf Slayer VII and 20 blocks; its wiki page says VIII and 18 blocks.
 4. **How many upgrades run at once** at Elizabeth? We assume one per profile and one per account.

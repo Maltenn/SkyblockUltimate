@@ -101,7 +101,7 @@ TrueDamageReduction = TrueDef / (TrueDef + 100)      (same shape; EHP vs true da
 
 Defense does not reduce true damage, True Defense does not reduce normal damage. Some attacks ignore True Defense as well (Quazii's beam and Typhoeus's trail).
 
-Base Health is 100. Permanent sources: Farming up to +242, Fishing +192, Carpentry +50, SkyBlock Level +5 per level and 5 more at every tenth level, slayer levels +86 in all, Bestiary milestones (+1 or +2 each, see the open questions). Absorption is temporary and does not regenerate.
+Base Health is 100. Permanent sources: Farming up to +242, Fishing +192, Carpentry +50, SkyBlock Level +5 per level and 5 more at every tenth level, slayer levels +86 in all, Bestiary milestones (+1 each). Absorption is temporary and does not regenerate.
 
 ### Health regeneration
 
@@ -191,7 +191,7 @@ How to start, what to bring, prices, spawn XP, health, damage and mobs to farm a
 - With all three at VI, minibosses drop 3 more tokens. With all three at VII, quests cost 4% less.
 - Aatrox as mayor: "SLASHED Pricing" (half price), "Slayer XP Buff" (+25% Slayer XP), "Pathfinder" (+20 Magic Find, doubled on slayer bosses).
 
-**Unlock chain.** Revenant II opens Tarantula, Tarantula II opens Sven, Sven IV opens Voidgloom, Voidgloom III opens Inferno. The Vampire line needs a Sven kill; MCW says Tier II on one page and Tier III on another. The Maddox menu tooltips: "Slay Revenant Horror II!", "Slay Tarantula Broodfather II!", "Slay Sven Packmaster IV!", "Slay Voidgloom Seraph III!", "Only inside The Rift!". A sixth-row slot in the menu reads "Not released yet!" (a planned seventh line; the Guardian Slayer was put on pause in 0.27.3, another new one is planned for 2027). Tier V needs the line's Slayer level VII and Combat XXV.
+**Unlock chain.** Revenant II opens Tarantula, Tarantula II opens Sven, Sven IV opens Voidgloom, Voidgloom III opens Inferno. The Vampire line needs a Sven kill: Tier III on MCW's boss page (903277), Tier II on its Slayer page. Maddox in the Rift also wants to be shown a Healing Melon first. The Maddox menu tooltips: "Slay Revenant Horror II!", "Slay Tarantula Broodfather II!", "Slay Sven Packmaster IV!", "Slay Voidgloom Seraph III!", "Only inside The Rift!". A sixth-row slot in the menu reads "Not released yet!" (a planned seventh line; the Guardian Slayer was put on pause in 0.27.3, another new one is planned for 2027). Tier V needs the line's Slayer level VII and Combat XXV.
 
 **Names and levels on the bosses.** Slayer levels changed in 0.27.2 (Voidgloom IV was Lv7,240 on MCW, Atoned Horror Lv1,580):
 
@@ -269,7 +269,7 @@ These follow from the flat chances *(ours)*; older lists such as 3,093 for Foul 
 | Wolf | Wolf Tooth, the same amounts | Celeste |
 | Enderman | Null Sphere 2-4 / 8-16 / 16-32 / 32-64 | Byzantium |
 | Blaze | Derelict Ashe 8-16 / 16-32 / 32-64 / 64-96 | Flame |
-| Vampire | Coven Seal 4-8 / 8-16 / 16-32 / 32-64 / 64-128 | Sangria |
+| Vampire | Coven Seal 4-8 / 8-16 / 16-32 / 32-64 / 64 (64-128 before 0.27.3) | Sangria |
 
 Dye chance: 0.00004 / 0.0001 / 0.0002 / 0.0004 / 0.001% by tier. Sangria: 0.004 / 0.005 / 0.0067 / 0.01 / 0.02%.
 
@@ -530,9 +530,8 @@ Only strings that a wiki explicitly prints are given as exact; everything else i
 - Chat and name tag texts of the new Sven fight (Howl, Bloodfrenzy count, pups, Alpha Chiefs), and of the first miniboss and boss spawn. Capture from a live client.
 - The exact armor-stand layout of slayer bosses, and whether both owner forms (`Spawned by:` and `'s SLAYER BOSS`) are in use now.
 - The stage words in the End Stone Protector's tab widget.
-- Health for each Bestiary milestone: +1 (MCW Bestiary page) or +2 (MCW Health page). The claim menu settles it.
 - Spider Slayer level 1 threshold: 5 (MCW Slayer page) or 10 (MCW Spider Slayer page).
-- What opens the Vampire line: Sven II or Sven III.
+- What opens the Vampire line: Sven III (MCW boss page) or Sven II (MCW Slayer page). Plan for III.
 - Damage of Sven III and IV: 600 and 800 (MCW) or 800 and 1,200 (0.28 notes).
 - Is the Wolf RNG meter back on? It was switched off at the release of 0.28.
 - Health regeneration every second (MCW) or every two (Fandom).

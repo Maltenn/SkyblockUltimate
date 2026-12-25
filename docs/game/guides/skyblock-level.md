@@ -1,6 +1,6 @@
 # How to raise your SkyBlock Level fast (every XP source)
 
-> **Topic:** SkyBlock Level and SkyBlock XP · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) (SkyBlock Level section; its task table is from April 2026)
+> **Topic:** SkyBlock Level and SkyBlock XP · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) (SkyBlock Level section; it keeps the menu text and the category totals, this guide owns the task tables)
 > **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08) with the fixes of 2026-12-15. The maximums are read from the live game after 0.28.
 > **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
@@ -13,7 +13,8 @@
 
 ## The short version
 
-1. **100 SkyBlock XP is one level**, always. A level gives **+5 Health**, every fifth **+1 Strength**.
+1. **SkyBlock XP** is a second kind of XP, apart from skill XP: the game pays it once for each thing you do for the first time. **100 of it is one SkyBlock Level**, always. A level gives **+5 Health**, every fifth **+1 Strength**.
+   You need nothing to start, and there is no point to stop: pick the stage below that fits your level and take the cheapest rows first.
 2. Every task pays **once**. You cannot grind one thing forever, so the fast way up is **breadth**: do the cheap first part of many systems.
 3. **Level 7 first** (700 XP). It opens the **Bazaar**. On the way come the Community Shop (3), the Garden and Wardrobe (5) and auto-pickup (6).
    Level 12 opens the Rift portal. Just play until then: almost everything new gives XP `[v 8:08]`.
@@ -31,12 +32,12 @@ The XP numbers are exact; the order and the level ranges are our judgement.
 
 | Do | XP | More |
 | --- | --- | --- |
-| Farming, Mining, Combat, Foraging and Fishing to level 10 | 50 each, 250 | [first-day.md](first-day.md) |
-| The Hub quests: Lazy Miner, Enid, Lumber Jack, Farmer Rigby, Banker, Librarian, the 13 Hub places | 5 each | [npc-quests.md](npc-quests.md) |
+| Farming, Mining, Combat, Foraging and Fishing to level 10 (level 5 or 6 on the first day) | 5 per level, 50 each, 250 | [first-day.md](first-day.md), [skills.md](skills.md) |
+| The ten first Hub quests: Lazy Miner, Smelter Sienna, Bartender, Lumber Jack, Banker, Librarian, Enid, Farmer Rigby, Farmhand, the 13 Hub places | 5 each, 50 | [first-day.md](first-day.md), [npc-quests.md](npc-quests.md) |
 | Tier I and II of every collection you walk past | 4 each | [collections.md](collections.md) |
 | Craft every new minion at tiers I to III. Placing it is not needed | 1 each | [minions.md](minions.md) |
 | Fairy Souls in the Hub; bring them to Tia five at a time | 10 per 5 | [fairy-souls.md](fairy-souls.md) |
-| Golemforge and Deep Caverns chapters | 30 and 50 | [mining-chapters.md](mining-chapters.md) |
+| Golemforge and Deep Caverns chapters, and the Fishing Outpost chapters | 30, 50 and 30 | [mining-chapters.md](mining-chapters.md), [fishing-outpost-chapters.md](fishing-outpost-chapters.md) |
 
 ### Level 7 to 50: cheap things you do once
 
@@ -48,8 +49,8 @@ The XP numbers are exact; the order and the level ranges are our judgement.
 | Pets of every kind: craft Chicken, Horse, Silverfish and Zombie, then let Kat raise them to Legendary | 60 for those four | [pets.md](pets.md#pet-score) |
 | Travel Scrolls that a recipe or a chapter gives | 15 each | [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md) |
 | Free and cheap phone contacts | 10 each | [abiphone-contacts.md](abiphone-contacts.md) |
-| The three easy Harp songs at 90% | 12 | [npc-quests.md](npc-quests.md) |
-| Fishing Outpost chapters, then the Backwater Bayou chapters | 30 and 140 | [fishing-outpost-chapters.md](fishing-outpost-chapters.md) |
+| The three easy Harp songs at 90% | 12 | [skill-tests.md](skill-tests.md#melodys-harp) |
+| The Backwater Bayou chapters | 140 | [npc-quests.md](npc-quests.md#the-quest-log-and-the-chapters) |
 | Gold Bank upgrade; Deluxe at Museum milestone 3 | 20 and 25 | [museum.md](museum.md) |
 
 ### Level 50 to 150: open every system
@@ -97,7 +98,7 @@ The XP numbers are exact; the order and the level ranges are our judgement.
 | 5 | Garden, Wardrobe |
 | 6 | Auto-pickup of blocks and mob drops |
 | 7 | Bazaar |
-| 10 | Place in the level ranking; Bingo ([guide](bingo.md)) |
+| 10 | Place in the level ranking; Bingo ([guide](bingo.md)); the Safety First quest with a free Booster Cookie ([npc-quests.md](npc-quests.md)) |
 | 12 | Wizard Portal to the Rift |
 | 25 | Book of Progression, a Common accessory, from the Leveling Rewards menu |
 | 50 and 100 | Daily coin trading limit of 1 billion, then 10 billion |
@@ -198,7 +199,7 @@ A Rock or Dolphin pet milestone is no longer a task of its own in the menu, alth
 | Attribute Levels | 1 per level | 3,250 |
 | Abiphone Contacts | 10 each, 85 contacts | 850 |
 | Timecharms | 100 each | 800 |
-| The Dojo | belts 20, 30, 50, 75, 100, 150. [Guide](crimson-isle.md) | 425 |
+| The Dojo | belts 20, 30, 50, 75, 100, 150. [Guide](skill-tests.md) | 425 |
 | Harp Songs | at 50, 70, 80 and 90%: 1, 2, 4, 7 or 12 each time by difficulty | 236 |
 | Community Shop Upgrades | 10 per level: Minion Slots 5, Coins Allowance 5, Island Size 1, Guests 1 | 120 |
 | Personal Bank Upgrades | II 25, III 35, IV 50; paid in Emeralds since 0.28 | 110 |
@@ -248,7 +249,7 @@ Accessory Power, Pet Score and Power Stones come on top. With their last known m
 | 2023-07-12 | 0.19.1 | Book of Progression |
 | 2025-08-05 | 0.23.3 | Mob types and Ike |
 | 2026-02-24 | 0.24.2 | Year of the Witch |
-| 2026-03-31 | 0.24.3 | 24 new phone contacts |
+| 2026-03-31 | 0.24.3 | 24 new phone contacts (MCW Abiphones history) |
 | 2026-04-28 | 0.24.4 | Harvest Feast (its Seasoning and perk shop tasks) and the Fossil shop |
 | 2026-05-26 | 0.25 | Lotus Atoll: chapters, Trophy Frogs, a scroll, six souls, Lily Pad Minion |
 | 2026-08-04 | 0.27 | Torrhus Canyon: Foraging to 57, Hunting to 50, Heart of the Forest 8, Desert Whispers, Safari shop, three scrolls, Tier XII for six log minions. Long Bestiary families cut |

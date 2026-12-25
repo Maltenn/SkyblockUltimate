@@ -166,7 +166,7 @@ with the chapter list and a ride to the layers you have already walked into. **Y
 | Gauntlet | 192 | 96 |
 | **Total** | **416** | **416** |
 
-**Bring 416 Emeralds down with you.** Each piece gives +20 Mining Speed and +5 Mining Fortune, and the set later becomes Mithril Equipment in the Forge.
+**Bring 416 Emeralds down with you.** Each piece gives +20 Mining Speed and +5 Mining Fortune. Keep the set: each piece is an ingredient of its Mithril Equipment piece in the [Forge](forge.md).
 
 **Traps**
 
@@ -178,7 +178,7 @@ with the chapter list and a ride to the layers you have already walked into. **Y
 - **Bank your coins first.** A death costs 10% of your purse. Banker Pockets is in the Piglin's Den (-75.5 74 -432.5).
 - **Tougher armor, if you keep dying:** Golem Armor from Iron IV (1,000) costs 24 Enchanted Iron and gives 205 Health, 250 Defense and no knockback.
   You must own the Lapis set for its task, but you do not have to wear it afterwards.
-- **Keep the Diamond Pickaxe** from the Golemforge. It has Breaking Power 4, which is what Mithril needs in the Dwarven Mines.
+- **Keep the Diamond Pickaxe** from the Golemforge. It has Breaking Power 4, which is what Mithril needs in the Dwarven Mines. Titanium needs 5: [commissions.md](commissions.md) says what to buy.
 - **Do not use the Slimerald yet.** It needs Mining X and 25,000 coins, and it trades Mining Speed for Mining Fortune.
 
 **Worth doing on the way**

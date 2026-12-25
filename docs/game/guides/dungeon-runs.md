@@ -1,7 +1,7 @@
 # How to play a Catacombs run well: rooms, puzzles, secrets and an S+ score
 
 > **Topic:** one run from Mort to the reward chests: doors, room types, every puzzle, secrets, the score, S and S+ per floor, chests and Croesus · **Area file:** [dungeons.md](../dungeons.md) · Related guides: [dungeons.md](dungeons.md) (which floor, class and gear), [fairy-souls.md](fairy-souls.md) (counts for the Quiz), [making-money.md](making-money.md) · Fast parties: [dungeon-speedrun-roles.md](../../research/dungeon-speedrun-roles.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08), which changed nothing inside a run. The last changes to runs are from **0.27.2** (2026-10-06: faster Watcher, secrets and keys, Revive Stones solo), **2026-12-02** (Ice Fill barriers) and **0.27.3** (2026-11-17: loot).
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08), which changed nothing inside a run. The last changes to runs are from **0.27.2** (2026-10-06: faster Watcher, secrets and keys, Revive Stones solo), **2026-12-02** (Ice Fill barriers) and **0.27.3** (2026-11-17: loot).
 > **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
 > - Patch notes: [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [2026-12-02](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_2) (890164), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2021-12-17](https://hypixelskyblock.minecraft.wiki/w/Changelog/2021/December_17) (830564).
@@ -14,11 +14,14 @@
 
 ## The short version
 
+This guide starts inside a run. How to get in, and which floor and class to pick, is in [dungeons.md](dungeons.md).
+**You need** a party (or the solo letter), a class and a stack of Superboom TNT. **The goal** is the rank S+, a score of 300 or more, which opens the best chest. **You are done here** when S+ is routine on your floor.
+
 1. **Ready up with different classes.** A class that only one player has counts double.
-2. **One player opens the way to Blood**, the others each take a side branch. Kill the starred mobs, take the key, open the next black door.
+2. **One player opens the way to Blood**, the red room that must be cleared before the boss. The others each take a side branch. Kill the starred mobs (a star stands before their name), take the key, open the next black door.
 3. **Clear first, secrets second.** Go to the dead end of your branch, then collect secrets on the way back.
-4. **Do not fail a puzzle.** One failure costs about 15 to 18 points, and an S+ leaves room for 5 to 7. If you are unsure, ask the party.
-5. **Blow up five crypts.** That is five points for very little work, and without them one small mistake ends the S+.
+4. **Do not fail a puzzle.** One failure costs about 15 to 18 points, and an S+ leaves only 5 to 7 to spare. If you are unsure, ask the party.
+5. **Blow up five crypts**, the stone coffins in the rooms, with Superboom TNT. That is five points for very little work, and without them one small mistake ends the S+.
 6. **Watch the clock:** 10 minutes for full speed points on most floors, 12 on F4 and F6, 14 on F7 and M7, but only 8 on M1 to M5. The boss fight counts too.
 7. **Find the secrets the floor asks for:** 30% on F1 up to 100% on F7 and in Master Mode.
 8. **Look at the score beside "Cleared" before anyone enters the portal.** Once somebody is in, the boss starts and the clear is over.
@@ -348,7 +351,7 @@ Killing fairies does not cost score. Winona, who stands in one of the rooms, sel
 | Obsidian | S, or F7 finished | 250k / 500k / 1M / 1M |
 | Bedrock | S+, from F5; also a finished M7 (MCW) | 2M |
 
-All of them also need **class milestone 2**. A good item inside makes the chest more expensive. An S+ also gives every chest 5% more loot quality, so better items can roll.
+All of them also need **class milestone 2**. On F7 and M7 the chests open by boss instead of by score: Wood for reaching the boss, then one more for each boss beaten ([master-mode.md](master-mode.md#drops-and-their-odds)). A good item inside makes the chest more expensive. An S+ also gives every chest 5% more loot quality, so better items can roll.
 
 | Milestone 2, then 3 | F1 | F2 | F3 | F4 | F5 | F6 | F7 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
