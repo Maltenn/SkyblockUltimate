@@ -25,6 +25,27 @@ seconds in a rule for repeat reminders.
 
 Everything here prints only to your own screen; nothing is sent to the server.
 
+### Commands
+
+`/sbu` alone lists every command by what you want to do. Hover for what one does, click to fill it in.
+
+| Type | What you get |
+| --- | --- |
+| `/sbu help <command>` | Everything that can follow a command, such as `/sbu help waypoint` |
+| `/sbu help <group>` | `looks`, `search`, `track`, `lists`, `play`, `trouble` or `developer`, one line per command |
+| `/sbu help <word>` | The commands that fit, such as `/sbu help fps` |
+
+A mistyped word names the nearest one, a half typed command shows one example, and a command whose feature is off or
+does not work here says so; click the answer to fill in the right command. Tab completes every fixed word.
+
+The same verbs work everywhere: `add`, `remove`, `list`, `edit`, `clear`, `share` (copies a code) and `import` (reads the
+clipboard). Older words, such as `/sbu profit delete`, `/sbu room copy`, `/sbu veins forget`, `/sbu paths forget`,
+`/sbu highlight off` and `/sbu tag <player> off`, keep working.
+
+**For developers:** every word stands in `CommandTable` (core) with its forms, its feature and the words a player may try
+instead. Help, wrong input and completion come from it, and `CommandTableTest` fails when it does not match the commands,
+a word that a feature adds included.
+
 ### Give one item a local look
 
 Hold a SkyBlock item with a UUID. Use `/sbu look` and Tab to see the choices.
@@ -115,7 +136,7 @@ value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-v
 
 Open `/sbu settings` and choose **Mod** or search for **pause**. Switch **Pause everything**
 on to stop features, your own widgets and rules. A small **Paused** chip stays at the top left.
-Switch it off or restart the game to resume. **Resume after (minutes)** remembers your preferred
+Switch it off or restart the game to resume. **Resume after, minutes** remembers your preferred
 timer from 0 to 240 minutes. Zero means no timer. Changing it during a pause restarts the
 countdown. The chip rounds remaining minutes up.
 
@@ -229,7 +250,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
-| [Mob highlight](combat-fishing.md#for-players) | `/sbu highlight <names>` or `/sbu highlight off` | `combat.mob_highlight` with `names`, `color` |
+| [Mob highlight](combat-fishing.md#for-players) | `/sbu highlight add <mob>`, `remove <mob>`, `list` or `clear` | `combat.mob_highlight` with `names`, `color` |
 | [Player tags](combat-fishing.md#player-tags-combatplayer_tags) | `/sbu tag Friend carry` adds a private note. `/sbu tag` lists tags. | `combat.player_tags` (off by default) with `entries`, `highlight`, `lobby_alert` |
 | [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) | Types of your target and the damage enchant for them | `combat.mob_types` (hidden by default) with `tags`, `names`, `keep_icon`, `colors`, `dungeons`, `values`, `range` |
 | [Ghosts](combat-fishing.md#ghosts-619-combatghosts) | Ghost kills, drops, coins, profit and XP per hour in The Mist | `combat.ghosts` with `kill_source`, `coins`, `coins_cap`, `sack_loot`, `alert_value`, `bag_alert` |
@@ -410,7 +431,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Attribute levels](foraging.md#attribute-levels-foragingattributes) | No widget. Under `foraging.` use `attr_found`, `attr_maxed`, `attr_total`, `attr_levels`, `attr_levels_max`, `attr_ready`, `attr_shards_to_max`, `attr_cost_to_max`, `attr_unpriced`, `attr_cheapest`, `attr_cheapest_cost`, `attr_pages_unread`, `attr_read_age_minutes`, `attr_stale`, `attr_open`. Triggers are `attr_read`, `attr_levelled`, `attr_maxed` and `attr_forget`. | `foraging.attributes.enabled`, `.panel`, `.hover`, `.require_shift`, `.slot_text`, `.bazaar_panel`, `.rows`, `.sort`, `.price_source`, `.use_box`, `.hide_maxed`, `.stale_hours` |
 | [Orders](prices.md#bazaar-order-watch-403-itemsbazaar_watch) | Claimable and beaten Bazaar orders, fill progress, locked coins and offer value per profile | `items.bazaar_watch` with `.hud`, `.rows`, `.stale_hours` and `.expire_warn_hours` |
 | [Fill](prices.md#bazaar-order-fill-estimate-498-itemsbazaar_fill) | Bazaar fill ranges, price and reading ages and time left per order | `items.bazaar_fill` (hidden by default) with `.rows`, `.fresh_seconds`, `.rate_low_percent`, `.rate_high_percent` and `.depth_max_hours` |
-| [Cancelled Bazaar orders](prices.md#cancelled-bazaar-orders-itemsbazaar_reorder) | Search and restore the amount and unit price on Tab | `items.bazaar_reorder` with `panel`, `button`, `sign_amount`, `sign_price` and `keep_minutes` |
+| [Canceled Bazaar orders](prices.md#canceled-bazaar-orders-itemsbazaar_reorder) | Search and restore the amount and unit price on Tab | `items.bazaar_reorder` with `panel`, `button`, `sign_amount`, `sign_price` and `keep_minutes` |
 | [Guardian reminder](prices.md#guardian-reminder-itemsguardian_check) | While suggesting a Guardian, `items.guardian_check_pet` names the active pet. `items.guardian_needed` fires once per hinted opening with `pet` | `items.guardian_check` requires `everyday.pet` |
 | [Daily NPC sales](prices.md#daily-npc-sales-itemsnpc_limit) | With positive net sales, `items.npc_limit_used`, `items.npc_limit_left` and `items.npc_limit_percent` give coins used, coins left and percent. `items.npc_limit_since` gives HH:MM UTC for partial days. `items.npc_limit_near` carries `used`, `left` and `percent` once per profile per UTC day | `items.npc_limit.warn_percent` defaults to 90, 0 disables the line and trigger |
 | [Daily Bazaar limit](prices.md#daily-bazaar-limit-itemsbazaar_limit) | Seen today, coins left and reset time. Hold details for buys, sales and excess | `items.bazaar_limit` (hidden by default) with `panel`, `panel_from`, `limit_billions`, `warn_percent` and `sound` |
@@ -436,7 +457,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [City Project](prices.md#city-project-itemscity_project) | Missing materials, prices, slot checks and one ready line | `items.city_project.enabled`, `.price`, `.reminder` |
 | [Fame rank](prices.md#fame-rank-874-itemsfame) | Next goal, cookie rates and votes on hover, later ranks with Shift | `items.fame.enabled`, `.tooltip`, `.ladder`, `.track_spending`, `.rank_up_line` |
 | [Supercraft max](prices.md#supercraft-max-574-itemssupercraft_max) | Maximum crafts, limiting ingredient and cost of missing materials for one more craft | `items.supercraft_max.enabled`, `.tooltip`, `.panel`, `.shift_details`, `.sacks`, `.cost` |
-| [Buy list](prices.md#shopping-list-itemsshopping_list) | Missing purchases, recipe preview, Bazaar prices and Tab amount | `items.shopping_list.items`, `.follow_plans`, `.price`, `.depth`, `.rows`, `.menu_panel`, `.menu_multiplier`, `.bazaar_panel`, `.sign`, `.done_line`, `.islands` |
+| [Buy list](prices.md#buy-list-itemsshopping_list) | Missing purchases, recipe preview, Bazaar prices and Tab amount | `items.shopping_list.items`, `.follow_plans`, `.price`, `.depth`, `.rows`, `.menu_panel`, `.menu_multiplier`, `.bazaar_panel`, `.sign`, `.done_line`, `.islands` |
 | [Craft plan](prices.md#craft-plans-itemssupercraft_presets) | Saved targets, materials, Bazaar cost, unlocks and checked craft amounts | `items.supercraft_presets.targets`, `.amounts`, `.hud_rows`, `.depth`, `.cost`, `.panel`, `.tooltip`, `.lore_minutes`, `.done_alert`, `.remember` |
 | [Anvil helper](prices.md#anvil-helper-610-itemsanvil) | Inventory tints, outcome card, cost and value in the Anvil | `items.anvil.enabled`, `.tint`, `.tooltip`, `.panel`, `.value` |
 | [Evolving and stacking progress](prices.md#evolving-items-and-stacking-progress-615-itemsevolving) | Evolving item percent, bar and time left, stacking enchant remaining actions and ETA | `items.evolving.enabled`, `.slot`, `.bar`, `.tooltip`, `.stacking`, `.rate_minutes`, `.ready_alert` |
@@ -445,7 +466,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [NPC shop resale](prices.md#npc-shop-resale-603-itemsnpc_shop) | Net profit per trade and coins per material | `items.npc_shop.enabled`, `.tooltip`, `.slot_text`, `.panel`, `.rows`, `.price_mode`, `.min_profit` |
 | [Chocolate Shop](prices.md#chocolate-shop-itemschocolate_shop) | Chocolate balance, production, best return and worth (HUD hidden by default) | `items.chocolate_shop.enabled`, `.panel`, `.rows`, `.slot_text`, `.tooltip`, `.warn_percent`, `.guard`, `.guard_percent`, `.estimate_minutes` |
 | [Stray rabbits and Hitman](prices.md#stray-rabbits-and-hitman-itemshoppity_rabbits) | One cue per stray, Hitman slots and chocolate milestones | `items.hoppity_rabbits.enabled`, `stray_alert`, `stray_sound`, `golden_sound`, `highlight`, `slot_text`, `panel`, `hitman_line`, `milestone_line` |
-| [Chocolate Factory](prices.md#factory-upgrades) | Upgrade payback, buy and save choices, prestige and capacity | `items.chocolate_factory.enabled`, `panel`, `rows`, `slot_marks`, `tooltip`, `rank_tower`, `tower_hours`, `estimate_minutes`, `notify`, `barn`, `barn_low` |
+| [Chocolate Factory](prices.md#chocolate-factory-upgrades-itemschocolate_factory) | Upgrade payback, buy and save choices, prestige and capacity | `items.chocolate_factory.enabled`, `panel`, `rows`, `slot_marks`, `tooltip`, `rank_tower`, `tower_hours`, `estimate_minutes`, `notify`, `barn`, `barn_low` |
 | [Diana burrow faces](combat-fishing.md#behind-a-dying-mob) | `diana.burrow_covered` (Boolean, true) and `diana.burrow_open_percent` (Long, 0 to 100) for the nearest covered burrow only | `world.diana_burrows.open_faces` (on) marks reachable patches while holding a spade |
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance, counts by kind and [route](combat-fishing.md#route) with `diana.route_stops`, `diana.route_length`, `diana.route_seconds`, `diana.route_warp`, `diana.route_saving`, `diana.route_saving_seconds`, `diana.fly_speed` and `diana.travel_trips` | `world.diana_burrows` with `.route`, `.route_cost`, `.learn_travel`, `.route_age`, `.route_age_free`, `.route_age_double`, `.route_warps`, `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [Spade music](combat-fishing.md#spade-music-worlddiana_spade_sound) | `diana.spade_music_available` (Boolean, hook works), `diana.spade_music_active` (Boolean, working rule), `diana.spade_music_muted` (Long, stopped plays since game start, absent at zero). No trigger. | `world.diana_spade_sound.enabled` on, `world.diana_spade_sound.discs` off |
@@ -543,7 +564,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) | Pile age, own cap meter, nearby total, despawn estimate and clear history | `fishing.barn_timer.show`, `.show_from`, `.alert_seconds`, `.own_cap`, `.total_cap`, `.learn_cap`, `.forget_minutes` and `.despawn_warn_seconds` |
 | [Golden Fish timer](combat-fishing.md#golden-fish-timer-fishinggolden_fish-517) | Lava clock, spawn window, recast deadline, hooks, reel cue, despawn and wait history | `fishing.golden_fish.hud`, `.earliest_minutes`, `.latest_minutes`, `.gold_bait_level`, `.bait_step_seconds`, `.recast_limit_seconds`, `.recast_warn_seconds`, `.despawn_seconds`, `.despawn_warn_seconds`, `.spawn_alert`, `.weak_alert`, `.window_alert`, `.title`, `.sound`, `.stranded` and `.keep_on_server` |
 | [Volcano](combat-fishing.md#volcano-fishingvolcano) | Crimson Isle status, age, previous status and estimated Gusher window | `fishing.volcano.hud`, `.show`, `.change_alert`, `.gusher`, `.gusher_alert`, `.sound` |
-| [Trophy spots](combat-fishing.md#trophy-spots-fishingtrophy_spots) | While lava fishing with a spot, `fishing.sulphur_in_range` and `fishing.sulphur_distance` give feet status and gap (one decimal, zero inside). `fishing.geyser_distance` gives whole blocks to the nearest disc and `fishing.geyser_in` requires your bobber. `fishing.sulphur_entered` and `fishing.geyser_entered` carry `distance` from player to spot, at most once each per ten seconds after a quiet first reading. | `fishing.trophy_spots.enabled`, `.sulphur`, `.sulphur_box`, `.geyser`, `.labels` (all on) |
+| [Trophy Fish spots](combat-fishing.md#trophy-fish-spots-fishingtrophy_spots) | While lava fishing with a spot, `fishing.sulphur_in_range` and `fishing.sulphur_distance` give feet status and gap (one decimal, zero inside). `fishing.geyser_distance` gives whole blocks to the nearest disc and `fishing.geyser_in` requires your bobber. `fishing.sulphur_entered` and `fishing.geyser_entered` carry `distance` from player to spot, at most once each per ten seconds after a quiet first reading. | `fishing.trophy_spots.enabled`, `.sulphur`, `.sulphur_box`, `.geyser`, `.labels` (all on) |
 | [Warp suggestions](combat-fishing.md#warp-suggestions-worldwarp_suggest-464) | Suggested warp, blocks saved, target and distance | `world.warp_suggest` with `.hud`, `.hud_learning`, `.target`, `.use_markers`, `.min_saving`, `.warp_cost` and `.chat_hint` |
 | [Ordered route](combat-fishing.md#ordered-routes-worldordered_route-513) | Next stop, distance, lap, best time, pace and skipped stops | `world.ordered_route` with `.hud`, `.route`, `.start`, `.jump`, `.reverse`, `.loop` and `.radius` |
 | [Races and Deep Caverns](combat-fishing.md#races-and-the-deep-caverns-descent-worldraces) | Dungeon Hub and Gunther timers, best splits, recorded routes and the way down the Deep Caverns | `world.races` with `.hide_players` (Gunther only, on), `.enabled`, `.hud`, `.guide`, `.ahead`, `.radius`, `.finish_radius`, `.spacing`, `.learn`, `.record`, `.result_line`, `.descent`, `.color_target`, `.color_ahead` |
@@ -1705,8 +1726,8 @@ the command saved by `set` runs instead. Existing keys keep that command as thei
 /sbu key edit
 /sbu key clear <n>
 /sbu key share [n ...]
+/sbu key import            (the keys you copied)
 /sbu key import <string>
-/sbu key import clipboard
 /sbu key import confirm
 /sbu key import cancel
 ```
@@ -2466,7 +2487,7 @@ the current profile on Galatea and Torrhus Canyon.
 
 `foraging.tree_gift` fires once per gift with `type` (lowercase with underscores),
 `share` (percentage), `rewards` (announced count, zero if missing), `bonus` (comma-separated
-names or empty) and `value` (known coins at close). Later gains can update Gifts/h without
+names or empty) and `value` (known coins at close). Later gains can update Tree gifts without
 firing again. Tree timing and `foraging.tree_felled` remain independent.
 
 ### Starlyn contests and sounds

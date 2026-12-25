@@ -608,7 +608,8 @@ public final class StandardServices {
             promptKeys.worldChanged();
             commandOffers.worldChanged();
         });
-        modCommands = new ModCommandRegistry(kernel.clientThread(), errors);
+        modCommands = new ModCommandRegistry(kernel.clientThread(), errors, kernel.features()::state,
+                () -> kernel.pause().paused());
         services.register(ModCommands.class, modCommands);
         services.register(ClipboardText.class, modCommands.clipboard());
         services.register(ListEditor.class, list -> {

@@ -181,7 +181,7 @@ class SeaCreatureFightsTest {
         assertEquals(1L, values.get(SeaCreatureFights.NEARBY).orElseThrow());
         assertEquals(Element.EMPTY, SeaCreatureFights.content(values));
         game.kernel().settings().set(SeaCreatureFights.OTHERS, true);
-        assertEquals(Ui.card("Fights", Ui.row("Sea Walker", "other 1.5k/1.5k❤", Tone.INFO)),
+        assertEquals(Ui.card("Fights", Ui.row("Sea Walker", "1.5k/1.5k❤ · other player", Tone.INFO)),
                 SeaCreatureFights.content(values));
         read(0);
         assertEquals(false, kills.getFirst().get("own"));

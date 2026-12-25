@@ -59,3 +59,26 @@ hide fire on mobs > performance.entity_fire
 burning boss > performance.entity_fire
 see my own name > performance.own_name
 own nametag f5 > performance.own_name
+cant see through players > performance.limits
+less lag in hub > performance.limits
+too many items on the ground > performance.limits
+too many name tags > performance.distance
+invisible players > performance.limits
+hide pets far away > performance.distance
+explosions in dungeons > performance.particles
+crits everywhere > performance.particles
+rain drips > performance.particles
+screen flashes white > performance.clutter
+flashing lights > performance.clutter
+mobs fall over slowly > performance.dead
+mob names that stay > performance.stale
+floating names without mob > performance.stale
+make legendary drops bigger > performance.drop_size
+glow on dropped items > performance.drop_outline
+flames block my view > performance.fire
+move hand out of the way > performance.held_item
+night vision flickers > performance.night_vision
+dark sky with night vision > performance.sky
+see mountains further away > performance.far_terrain
+mute music from other players > performance.stereo
+teleport makes me dizzy > performance.smooth_teleport

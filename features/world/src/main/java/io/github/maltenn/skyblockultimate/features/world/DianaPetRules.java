@@ -68,7 +68,7 @@ final class DianaPetRules {
                 state == State.SET ? Tone.SUCCESS : Tone.WARNING)));
         rows.add(Ui.hint("Equip a Griffin with Four-Eyed Fish"));
         var gain = math.gain(0d, 0d, DianaGearTable.amount("FOUR_EYED_FISH", "mf"), 0d);
-        rows.add(Ui.hint("+2,000 coins per burrow · +5 MF"
+        rows.add(Ui.hint("+2,000 coins per burrow · +5 Magic Find"
                 + (gain.isPresent() ? String.format(Locale.ROOT, " (~+%.1f%%)", gain.getAsDouble() * 100) : "")));
         return Ui.card(Ui.header("Diana gear", Ui.chip("Pet rules", Tone.ACCENT)), rows);
     }

@@ -99,11 +99,11 @@ class CakesTest {
         assertTrue(added.isEmpty());
         inventory(cake(300), bag(52));
         assertEquals(List.of(Map.of("year", 300, "place", "inventory")), added);
-        assertTrue(panel(cakes).contains("Elsewhere1"));
+        assertTrue(panel(cakes).contains("Notinthebag1"));
         settings.set(BAG_PANEL, false);
         assertEquals("", panel(cakes));
         settings.set(BAG_PANEL, true);
-        assertTrue(panel(cakes).contains("Elsewhere1"));
+        assertTrue(panel(cakes).contains("Notinthebag1"));
         travel("dynamic");
         inventory(cake(300), bag(52));
         assertEquals(1, added.size());

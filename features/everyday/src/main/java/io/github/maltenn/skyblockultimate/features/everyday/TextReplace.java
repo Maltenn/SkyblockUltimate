@@ -17,8 +17,7 @@ import java.util.stream.Collectors;
 
 @RegisterFeature(id = "everyday.text_replace")
 public final class TextReplace implements Feature, ModCommands.Command {
-    private static final String HELP = "/sbu replace add [--anywhere] [--case] find => replacement"
-            + " | edit | list [page] | remove/on/off <n> | where <n> <places> | test <text>";
+    private static final String HELP = "Try /sbu replace add cat => dog, or change them with /sbu replace edit";
     private TextRewrites store;
     private ListEditor editor;
 
@@ -43,12 +42,12 @@ public final class TextReplace implements Feature, ModCommands.Command {
         var rules = new ArrayList<>(store.rules());
         switch (action) {
             case "edit" -> {
-                if (!editor.open(new ReplaceList(store))) throw new IllegalArgumentException("The editor is not available");
+                if (!editor.open(new ReplaceList(store))) throw new IllegalArgumentException("The editor cannot open right now");
                 return "";
             }
             case "list" -> { return list(rules, rest); }
             case "test" -> {
-                if (rest.isEmpty() || rest.length() > 256) throw new IllegalArgumentException("Test 1–256 characters");
+                if (rest.isEmpty() || rest.length() > 256) throw new IllegalArgumentException("Add the text to test, up to 256 characters");
                 var previews = new java.util.LinkedHashMap<String, Set<Place>>();
                 for (Place place : Place.values()) {
                     previews.computeIfAbsent(store.preview(place, rest), ignored -> EnumSet.noneOf(Place.class)).add(place);
@@ -59,7 +58,7 @@ public final class TextReplace implements Feature, ModCommands.Command {
             case "add" -> {
                 rules.add(parse(rest));
                 store.save(rules);
-                return "Added rule " + rules.size();
+                return "Added replacement " + rules.size();
             }
             case "remove", "on", "off", "where" -> {
                 int space = rest.indexOf(' ');
@@ -74,7 +73,7 @@ public final class TextReplace implements Feature, ModCommands.Command {
                             where ? rule.enabled() : action.equals("on")));
                 }
                 store.save(rules);
-                return (action.equals("remove") ? "Removed" : "Updated") + " rule " + (index + 1);
+                return (action.equals("remove") ? "Removed" : "Updated") + " replacement " + (index + 1);
             }
             default -> throw new IllegalArgumentException(HELP);
         }
@@ -126,16 +125,16 @@ public final class TextReplace implements Feature, ModCommands.Command {
     }
 
     private static String list(List<Rule> rules, String value) {
-        if (rules.isEmpty()) return "No rules. " + HELP;
+        if (rules.isEmpty()) return "No replacements yet. " + HELP;
         int pages = Math.ceilDiv(rules.size(), 5);
         int page = value.isEmpty() ? 1 : number(value, pages);
-        var out = new StringBuilder("Rules " + page + "/" + pages);
+        var out = new StringBuilder("Your replacements, page " + page + " of " + pages);
         for (int i = (page - 1) * 5; i < Math.min(page * 5, rules.size()); i++) {
             Rule rule = rules.get(i);
             out.append('\n').append(i + 1).append(rule.enabled() ? " · " : " · off · ")
                     .append(rule.find()).append(" => ").append(rule.replace()).append(" · ")
-                    .append(names(rule.places())).append(rule.whole() ? " · whole" : " · anywhere")
-                    .append(rule.matchCase() ? " · case" : "");
+                    .append(names(rule.places())).append(rule.whole() ? " · whole words" : " · inside words too")
+                    .append(rule.matchCase() ? " · same capitals" : "");
         }
         return out.toString();
     }

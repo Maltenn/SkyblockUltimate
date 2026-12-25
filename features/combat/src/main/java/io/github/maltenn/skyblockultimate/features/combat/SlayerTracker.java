@@ -387,7 +387,7 @@ public final class SlayerTracker implements Feature {
             }
             default -> { }
         }
-        values.get(VoidGlyphs.SKULLS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Skulls",
+        values.get(VoidGlyphs.SKULLS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Heads",
                 n + values.get(VoidGlyphs.SKULL_DISTANCE).map(d -> " · " + d + " m").orElse(""), Tone.WARNING)));
         switch (values.get(VoidLaser.STATE).orElse("")) {
             case "laser" -> {

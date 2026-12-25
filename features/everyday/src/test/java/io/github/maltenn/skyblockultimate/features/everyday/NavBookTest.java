@@ -50,7 +50,7 @@ class NavBookTest {
         mine.remove("pets");
         result = NavCommand.run("", "import " + mine.share(), KeyShare::risk);
         assertNull(result.saved());
-        assertTrue(result.message().startsWith("Navigation unchanged"), result.message());
+        assertTrue(result.message().startsWith("Nothing changed"), result.message());
     }
 
     @Test void commandEditsValidateAndPreserveMetadata() {
@@ -66,13 +66,17 @@ class NavBookTest {
         assertTrue(pets.hideIslands().contains("garden"));
         assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", "add a A /pets;is", KeyShare::risk));
         assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", "confirm pets no", KeyShare::risk));
+        for (String wrong : new String[]{"move pets x", "move pets", "remove nobody", "add", "nonsense", "import"}) {
+            String said = assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", wrong, KeyShare::risk), wrong).getMessage();
+            assertTrue(said.contains("/sbu nav "), said);
+        }
         assertEquals("", NavCommand.run(saved, "reset", KeyShare::risk).saved());
     }
 
     @Test
     void aWrongPositionIsExplained() {
         for (String edit : List.of("move pets", "move pets abc", "move pets -1", "move pets 99999999999", "move pets \u0663")) {
-            assertEquals("Use move <id> <position>",
+            assertEquals("Say which place: /sbu nav move pets 1",
                     assertThrows(IllegalArgumentException.class, () -> NavCommand.run("", edit, KeyShare::risk)).getMessage(), edit);
         }
     }

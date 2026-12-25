@@ -118,7 +118,7 @@ public final class AreaWalls implements Feature {
             wanted.addAll(next);
             refresh();
         });
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Zone border")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("hud." + ID)
                 .show(Show.WHEN_ACTIVE).activity(NEXT, ZONE).rows(1)
                 .placement(Placement.below(Id.of("mining.tunnel_gems"), 4))
                 .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))

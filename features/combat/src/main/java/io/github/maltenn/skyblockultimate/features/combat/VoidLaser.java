@@ -282,7 +282,7 @@ public final class VoidLaser implements Feature {
     }
 
     static String display(double left, boolean estimate, long index, long total) {
-        return (estimate ? "~" : "") + left + "s" + (total > 0 ? " · " + index + "/" + total : "");
+        return (estimate ? "~" : "") + left + "s" + (total > 0 ? " · " + index + " of " + total : "");
     }
 
     private static double round(double seconds) {

@@ -1,0 +1,387 @@
+# file	key	now	proposed
+skyblockultimate	skyblockultimate.feature.combat.shuriken	Shuriken marks	Shuriken markers
+sbu_combat	skyblockultimate.feature.combat.slayer_rewards.words	forgot claim maddox auto batphone abiphone unclaimed xp again quest	forgot claim maddox auto batphone abiphone unclaimed xp again quest maddox call
+sbu_dungeons	skyblockultimate.feature.dungeons.party_finder.words	pf group join lfg catacombs gate class missing carry note	pf group join lfg catacombs gate class missing carry note kick low cata level
+sbu_dungeons	skyblockultimate.feature.dungeons.splits.words	phase time pb blood rush boss entry clear speedrun timer	phase time pb blood rush boss entry clear speedrun timer dungeon timer
+sbu_dungeons	skyblockultimate.feature.dungeons.terminal_order.words	numbers 1 14 solver goldor p3 red panes sequence	numbers 1 14 solver goldor p3 red panes sequence f7 terminal solver solvers term helper
+skyblockultimate	skyblockultimate.feature.everyday.bits	Bits	Bits left to earn
+sbu_everyday	skyblockultimate.feature.everyday.camera_views.words	f5 third person perspective first behind selfie toggle	f5 third person perspective first behind selfie toggle hide front camera
+sbu_everyday	skyblockultimate.feature.everyday.chat_alerts.words	rng crazy pray insane drop loot lucky pet reboot closing magic find	rng crazy pray insane drop loot lucky pet reboot closing magic find drop alert
+sbu_everyday	skyblockultimate.feature.everyday.chat_filter.words	spam annoying clean stop mute block remove clutter disable server	spam annoying clean stop mute block remove clutter disable server stop chat spam boop
+sbu_everyday	skyblockultimate.feature.everyday.chat_repeat.desc	Hides a message that already came a moment ago, even with others in between.	Hides a message that came a moment ago. To count them instead: Chat, in Appearance.
+sbu_everyday	skyblockultimate.feature.everyday.cooldowns.words	cd ready skill item spell wand sword again use timer chicken head egg hat	cd ready skill item spell wand sword again use timer chicken head egg hat helmet cooldown wand of atonement reaper scythe
+sbu_everyday	skyblockultimate.feature.everyday.great_spook.desc	Times the next Primal Fear and solves the maths question.	Times the next Primal Fear and solves the math question.
+sbu_everyday	skyblockultimate.feature.everyday.timers.words	stopwatch countdown timer clock alarm kitchen remind minutes best time	stopwatch countdown timer clock alarm kitchen remind minutes best time stop watch
+skyblockultimate	skyblockultimate.feature.fishing.clutter	Fishing clutter	Less clutter while fishing
+skyblockultimate	skyblockultimate.feature.fishing.clutter.desc	Hides other players' bobbers and reduces splash effects.	Hides other players' bobbers, Chum and splashes around you while you fish.
+sbu_fishing	skyblockultimate.feature.fishing.species.words	which sea creatures have i caught, first catch, catch counter, bestiary, missing creatures	which sea creatures have i caught, first catch, catch counter, bestiary, missing creatures shark counter sharks
+skyblockultimate	skyblockultimate.feature.fishing.tracker	Fishing panel	Fishing card
+skyblockultimate	skyblockultimate.feature.garden.hud	Garden panel	Garden card
+sbu_garden	skyblockultimate.feature.garden.visitor_world	Visitor labels	Visitor names
+sbu_items	skyblockultimate.feature.items.ah_undercut.words	ah bin undercut list price sell listing fee tax sign what should i item for	ah bin undercut list price sell listing fee tax sign what should i item for ah underbid copy underbid price
+sbu_items	skyblockultimate.feature.items.chocolate_factory	Factory upgrades	Chocolate Factory upgrades
+sbu_items	skyblockultimate.feature.items.chocolate_factory.words	cf hoppity rabbit employee cousin best next buy coach time tower payback	cf hoppity rabbit employee cousin best next buy coach time tower payback chocolate factory
+skyblockultimate	skyblockultimate.feature.items.cooldown_slots	Slot cooldowns	Cooldowns on item slots
+sbu_items	skyblockultimate.feature.items.pet_active	Equipped pet	Mark my pet in the menu
+skyblockultimate	skyblockultimate.feature.items.price_history	Price history	Price history (Coflnet)
+sbu_items	skyblockultimate.feature.items.recipe_book.words	where do i get this item craft crafting recipe search find source mob drops nei uses ingredients	where do i get this item craft crafting recipe search find source mob drops nei uses ingredients item list neu itemlist
+skyblockultimate	skyblockultimate.feature.mining.hud	Mining panel	Mining card
+sbu_mining	skyblockultimate.feature.mining.treasure_chests.words	powder crystal hollows lockpick timer highlight loot open despawn chest	powder crystal hollows lockpick timer highlight loot open despawn chest great explorer
+skyblockultimate	skyblockultimate.feature.performance.fishing	Crowded fishing spots	Hide bobbers in crowds
+skyblockultimate	skyblockultimate.feature.performance.fishing.desc	Hides other players' bobbers and splashes where many people fish.	For more FPS: hides other players' bobbers and splashes where many people fish.
+sbu_performance	skyblockultimate.feature.performance.held_item.words	smaller small sword too big arm viewmodel swing speed animation	smaller small sword too big arm viewmodel swing speed animation animations 1.7 viewmodel
+sbu_performance	skyblockultimate.feature.performance.limits.words	more fps boost other lag optimise optimize performance invisible lobby damage numbers hide other players	more fps boost other lag optimise optimize performance invisible lobby damage numbers hide other players low fps hide players hub
+sbu_performance	skyblockultimate.feature.performance.status_icons.desc	Hides icons of long potion effects until they are about to end.	Hides icons of long effects until they are about to end. All icons: Potion effects.
+sbu_world	skyblockultimate.feature.world.guide_line	Guide line	My own guide line
+sbu_combat	skyblockultimate.setting.combat.ability_areas.gyro_reach	Gyrokinetic Wand reach, blocks	Gyrokinetic Wand distance, blocks
+sbu_combat	skyblockultimate.setting.combat.deployables.range_warning	Say when you leave its range	Say when you walk too far away
+sbu_combat	skyblockultimate.setting.combat.etherwarp.distance	Distance on the label	Distance beside it
+sbu_combat	skyblockultimate.setting.combat.etherwarp.label	Label on the landing block	Name the landing block
+sbu_combat	skyblockultimate.setting.combat.fire_freeze.height	Reach up and down, blocks	Up and down, blocks
+sbu_combat	skyblockultimate.setting.combat.ghosts.coins_cap	Largest gain counted, coins	Largest amount counted, coins
+skyblockultimate	skyblockultimate.setting.combat.shuriken.range	Label range (blocks)	Distance of names, blocks
+skyblockultimate	skyblockultimate.setting.combat.slayer_level.xp_bonus_percent	Extra Slayer XP (%)	Extra Slayer XP, %
+sbu_combat	skyblockultimate.setting.combat.slayer_profit.mob_coins_cap	Largest gain counted, coins	Largest amount counted, coins
+skyblockultimate	skyblockultimate.setting.dungeons.chest_reveal.seconds	Reveal length in seconds	Reveal lasts, seconds
+sbu_dungeons	skyblockultimate.setting.dungeons.spirit_bear.spawn_ticks	Spawns after, ticks (20 are 1 second)	Spawns after, ticks
+sbu_dungeons	skyblockultimate.setting.dungeons.spirit_bear.spawn_ticks.desc		20 ticks are one second.
+sbu_everyday	skyblockultimate.setting.everyday.auctions.ending_warn	Seconds before the end	Warn at, seconds left
+sbu_everyday	skyblockultimate.setting.everyday.auctions.outbid_cooldown	Quiet time per item (seconds)	Quiet per item, seconds
+skyblockultimate	skyblockultimate.setting.everyday.away.min_seconds	Only when away for (seconds)	Only when away for, seconds
+sbu_everyday	skyblockultimate.setting.everyday.beacon.title	Pop-up notice	Small notice
+sbu_everyday	skyblockultimate.setting.everyday.bits.gain_min	Smallest gain to show (Bits)	Smallest gain to show, Bits
+sbu_everyday	skyblockultimate.setting.everyday.calculator.chat	Work out maths in chat	Work out math in chat
+sbu_everyday	skyblockultimate.setting.everyday.calculator.signs	Work out maths on signs	Work out math on signs
+sbu_everyday	skyblockultimate.setting.everyday.carnival.result_seconds	Keep the result up (seconds)	Keep the result up, seconds
+sbu_everyday	skyblockultimate.setting.everyday.chat_alerts.share_minutes	Works this long after a drop (min)	Works this long after a drop, minutes
+sbu_everyday	skyblockultimate.setting.everyday.chat_compact.coins_min	Shorten amounts from (coins)	Shorten amounts from, coins
+sbu_everyday	skyblockultimate.setting.everyday.chat_confirm.remind_seconds	Remind me this long before (seconds)	Remind me at, seconds left
+sbu_everyday	skyblockultimate.setting.everyday.chat_confirm.window_seconds	How long an offer lasts (seconds)	How long an offer lasts, seconds
+sbu_everyday	skyblockultimate.setting.everyday.chat_filter.route_line_seconds	Action bar lines stay (seconds)	Action bar lines stay, seconds
+sbu_everyday	skyblockultimate.setting.everyday.chat_filter.route_toast_seconds	Pop-ups stay (seconds)	Small notices stay, seconds
+skyblockultimate	skyblockultimate.setting.everyday.chat_motion.duration	Duration (ms)	Duration, ms
+sbu_everyday	skyblockultimate.setting.everyday.chat_repeat.min_length	Leave lines shorter than (letters)	Leave lines shorter than, letters
+sbu_everyday	skyblockultimate.setting.everyday.chat_repeat.window	Counts as a repeat within (seconds)	Counts as a repeat within, seconds
+sbu_everyday	skyblockultimate.setting.everyday.collection_log.banner	When to show the banner	When to show the big message
+sbu_everyday	skyblockultimate.setting.everyday.collection_log.seconds	Banner stays (seconds)	Big message stays, seconds
+sbu_everyday	skyblockultimate.setting.everyday.collection_log.sound	Sound of the banner	Sound of the big message
+sbu_everyday	skyblockultimate.setting.everyday.connection.lag_tps	Slow server below (TPS)	Slow server below, TPS
+sbu_everyday	skyblockultimate.setting.everyday.connection.ping_warn	High ping from (ms)	High ping from, ms
+sbu_everyday	skyblockultimate.setting.everyday.connection.stall_ms	A freeze is longer than (ms)	A freeze is longer than, ms
+sbu_everyday	skyblockultimate.setting.everyday.connection.window_seconds	Average over (seconds)	Average over, seconds
+sbu_everyday	skyblockultimate.setting.everyday.cooldowns.alert_min_seconds	Only tell me from (seconds)	Only tell me from, seconds
+sbu_everyday	skyblockultimate.setting.everyday.cooldowns.max_rows	Rows on the card	Lines on the card
+sbu_everyday	skyblockultimate.setting.everyday.cooldowns.min_seconds	Only show from (seconds)	Only show from, seconds
+sbu_everyday	skyblockultimate.setting.everyday.effects.max_rows	Rows on the card	Lines on the card
+sbu_everyday	skyblockultimate.setting.everyday.effects.title	Pop-up notice	Small notice
+sbu_everyday	skyblockultimate.setting.everyday.effects.warn_seconds	Warn this long before (seconds)	Warn at, seconds left
+sbu_everyday	skyblockultimate.setting.everyday.event_timers.remind_seconds	Remind this long before (seconds)	Remind this long before, seconds
+sbu_everyday	skyblockultimate.setting.everyday.event_timers.soon_minutes	Show the card this long before (min)	Show the card this long before, minutes
+sbu_everyday	skyblockultimate.setting.everyday.extra_stats.air_alert_seconds	Warn at air left (seconds)	Warn at, seconds of air left
+sbu_everyday	skyblockultimate.setting.everyday.extra_stats.speed_cap	Speed cap (0 finds it)	Speed cap
+sbu_everyday	skyblockultimate.setting.everyday.extra_stats.speed_cap.desc		0 finds it by itself.
+sbu_everyday	skyblockultimate.setting.everyday.extra_stats.vitality_alert_percent	Warn at Vitality (%, 0 is off)	Warn at Vitality, %
+sbu_everyday	skyblockultimate.setting.everyday.extra_stats.vitality_alert_percent.desc		0 turns it off.
+skyblockultimate	skyblockultimate.setting.everyday.fire_sale.low_percent	Tell me when little is left (%, 0 off)	Tell me when little is left, %
+skyblockultimate	skyblockultimate.setting.everyday.fire_sale.low_percent.desc		0 turns it off.
+skyblockultimate	skyblockultimate.setting.everyday.fire_sale.soon_minutes	Tell me before it starts (min, 0 off)	Tell me before it starts, minutes
+skyblockultimate	skyblockultimate.setting.everyday.fire_sale.soon_minutes.desc		0 turns it off.
+sbu_everyday	skyblockultimate.setting.everyday.full_inventory.cooldown	Quiet time between warnings (seconds)	Quiet between warnings, seconds
+sbu_everyday	skyblockultimate.setting.everyday.full_inventory.rearm	Warn again after freeing (slots)	Warn again after freeing, slots
+sbu_everyday	skyblockultimate.setting.everyday.full_inventory.settle_ticks	Wait before warning (ticks, 20 = 1 s)	Wait before warning, ticks
+sbu_everyday	skyblockultimate.setting.everyday.full_inventory.settle_ticks.desc		20 ticks are one second.
+sbu_everyday	skyblockultimate.setting.everyday.full_inventory.title	Pop-up notice	Small notice
+sbu_everyday	skyblockultimate.setting.everyday.great_spook.base_seconds	Time between Fears (seconds)	Time between Fears, seconds
+sbu_everyday	skyblockultimate.setting.everyday.great_spook.math	Solve the maths question	Solve the math question
+sbu_everyday	skyblockultimate.setting.everyday.great_spook.seconds_per_fear	Less for each Fear stat (seconds)	Less for each Fear stat, seconds
+sbu_everyday	skyblockultimate.setting.everyday.griffin_check.cooldown	Quiet time between warnings (seconds)	Quiet between warnings, seconds
+sbu_everyday	skyblockultimate.setting.everyday.griffin_check.grace	Wait for Autopet (seconds)	Wait for Autopet, seconds
+sbu_everyday	skyblockultimate.setting.everyday.griffin_check.title	Pop-up notice	Small notice
+sbu_everyday	skyblockultimate.setting.everyday.jerry.cooldown_seconds	Time between Jerrys (seconds)	Time between Jerrys, seconds
+sbu_everyday	skyblockultimate.setting.everyday.magical_power.stale_days	Mark as old after (days, 0 never)	Call it old after, days
+sbu_everyday	skyblockultimate.setting.everyday.magical_power.stale_days.desc		0 for never.
+sbu_everyday	skyblockultimate.setting.everyday.mayor.soon_minutes	Show before the booth opens (min)	Show before the booth opens, minutes
+sbu_everyday	skyblockultimate.setting.everyday.pickup_log.alert_value	Tell my rules at an item worth (coins)	Tell my rules at an item worth, coins
+sbu_everyday	skyblockultimate.setting.everyday.pickup_log.lifetime	Lines stay (seconds)	Lines stay, seconds
+sbu_everyday	skyblockultimate.setting.everyday.pickup_log.min_value	Hide items worth less than (coins)	Hide items worth less than, coins
+sbu_everyday	skyblockultimate.setting.everyday.pickup_log.rows	Rows on the card	Lines on the card
+sbu_everyday	skyblockultimate.setting.everyday.profile.networth_stale_hours	Mark old readings after (hours)	Call it old after, hours
+sbu_everyday	skyblockultimate.setting.everyday.profile.networth_step	Tell my rules every (coins, 0 off)	Tell my rules every, coins
+sbu_everyday	skyblockultimate.setting.everyday.profile.networth_step.desc		0 turns it off.
+sbu_everyday	skyblockultimate.setting.everyday.profile_icons.remember_minutes	Remember players for (minutes)	Remember players for, minutes
+skyblockultimate	skyblockultimate.setting.everyday.queue.min_wait	Only after waiting (seconds)	Only after waiting, seconds
+sbu_everyday	skyblockultimate.setting.everyday.server_history.min_away_seconds	Ignore trips shorter than (seconds)	Ignore trips shorter than, seconds
+sbu_everyday	skyblockultimate.setting.everyday.server_history.within_minutes	Only within (minutes)	Only within, minutes
+sbu_everyday	skyblockultimate.setting.everyday.skyblock_xp.group_seconds	Add up gains within (seconds)	Add up gains within, seconds
+sbu_everyday	skyblockultimate.setting.everyday.skyblock_xp.min_xp	Smallest gain to show (XP)	Smallest gain to show, XP
+sbu_everyday	skyblockultimate.setting.everyday.sounds.volume	Volume (%)	Volume, %
+sbu_everyday	skyblockultimate.setting.everyday.spooky.title	Pop-up notice	Small notice
+sbu_everyday	skyblockultimate.setting.everyday.spooky.window_seconds	Mark a chest for (seconds)	Mark a chest for, seconds
+sbu_everyday	skyblockultimate.setting.everyday.time_tower.full_repeat_minutes	Remind me every (minutes, 0 once)	Remind me every, minutes
+sbu_everyday	skyblockultimate.setting.everyday.time_tower.full_repeat_minutes.desc		0 for once only.
+sbu_everyday	skyblockultimate.setting.everyday.time_tower.title	Pop-up notice	Small notice
+sbu_everyday	skyblockultimate.setting.everyday.timers.a.seconds	Timer A: length (seconds)	Timer A: length, seconds
+sbu_everyday	skyblockultimate.setting.everyday.timers.a.warn_seconds	Timer A: warn before the end (seconds)	Timer A: warn before the end, seconds
+sbu_everyday	skyblockultimate.setting.everyday.timers.b.seconds	Timer B: length (seconds)	Timer B: length, seconds
+sbu_everyday	skyblockultimate.setting.everyday.timers.b.warn_seconds	Timer B: warn before the end (seconds)	Timer B: warn before the end, seconds
+sbu_everyday	skyblockultimate.setting.everyday.timers.c.seconds	Timer C: length (seconds)	Timer C: length, seconds
+sbu_everyday	skyblockultimate.setting.everyday.timers.c.warn_seconds	Timer C: warn before the end (seconds)	Timer C: warn before the end, seconds
+sbu_everyday	skyblockultimate.setting.everyday.timers.title	Pop-up notice	Small notice
+sbu_everyday	skyblockultimate.setting.everyday.weather.end_minutes	Tell me the end this early (minutes)	Warn before it ends, minutes
+sbu_everyday	skyblockultimate.setting.everyday.weather.start_minutes	Tell me this early (minutes)	Warn before it starts, minutes
+sbu_everyday	skyblockultimate.setting.everyday.weather.title	Pop-up notice	Small notice
+sbu_everyday	skyblockultimate.setting.everyday.weather.warp_minutes	Suggest it this early (minutes)	Offer the warp before it, minutes
+sbu_everyday	skyblockultimate.setting.everyday.winter.close_alert_minutes	Tell me this early (minutes)	Warn before it closes, minutes
+sbu_everyday	skyblockultimate.setting.everyday.winter.close_card_minutes	Show closing time from (minutes)	Show closing time from, minutes
+sbu_everyday	skyblockultimate.setting.everyday.winter.reindrake_seconds	Keep it on the card (seconds)	Keep it on the card, seconds
+sbu_everyday	skyblockultimate.setting.everyday.zoom.level	How close (times)	Zoom, times
+sbu_everyday	skyblockultimate.setting.everyday.zoom.step	Change for each scroll (times)	Change for each scroll, times
+sbu_everyday	skyblockultimate.setting.everyday.zoom.transition_ms	Glide time (ms)	Glide time, ms
+skyblockultimate	skyblockultimate.setting.fishing.bait.change_alert	Bait change title	Big message when the bait changes
+skyblockultimate	skyblockultimate.setting.fishing.bait.mismatch_alert	Unsuitable bait title	Big message for unsuitable bait
+skyblockultimate	skyblockultimate.setting.fishing.bait.no_bait_alert	Empty bait title	Big message when out of bait
+sbu_fishing	skyblockultimate.setting.fishing.barn_timer.total_cap	Limit for everyone nearby (0 = off)	Limit for everyone nearby
+sbu_fishing	skyblockultimate.setting.fishing.barn_timer.total_cap.desc		0 turns it off.
+skyblockultimate	skyblockultimate.setting.fishing.bite.early_tenths	Alert early (tenths of a second)	Alert early, tenths of a second
+skyblockultimate	skyblockultimate.setting.fishing.bite.title	Bite title	Big message on a bite
+skyblockultimate	skyblockultimate.setting.fishing.bite.title_text	Title text (24 characters)	Text of the big message
+skyblockultimate	skyblockultimate.setting.fishing.bite.title_text.desc		At most 24 letters.
+sbu_fishing	skyblockultimate.setting.fishing.golden_fish.despawn_warn_seconds	Leave warning before, sec (0 = off)	Leave warning before, seconds
+sbu_fishing	skyblockultimate.setting.fishing.golden_fish.despawn_warn_seconds.desc		0 turns it off.
+sbu_fishing	skyblockultimate.setting.fishing.golden_fish.recast_warn_seconds	Recast warning before, sec (0 = off)	Recast warning before, seconds
+sbu_fishing	skyblockultimate.setting.fishing.golden_fish.recast_warn_seconds.desc		0 turns it off.
+sbu_fishing	skyblockultimate.setting.fishing.junk_books.max_value	Junk below, coins (0 = only the list)	Junk below, coins
+sbu_fishing	skyblockultimate.setting.fishing.junk_books.max_value.desc		0 uses only your list.
+sbu_fishing	skyblockultimate.setting.fishing.lava_view.opacity	Lava strength (%)	Lava opacity, %
+sbu_fishing	skyblockultimate.setting.fishing.lootshare.color_inside	In range color	Close enough color
+sbu_fishing	skyblockultimate.setting.fishing.lootshare.color_outside	Out of range color	Too far color
+sbu_fishing	skyblockultimate.setting.fishing.lootshare.left_alert	Tell me when I walk out of range	Tell me when I am too far away
+sbu_fishing	skyblockultimate.setting.fishing.ready_check.armor	No fishing armor	Warn without fishing armor
+sbu_fishing	skyblockultimate.setting.fishing.ready_check.bait	No bait	Warn without bait
+sbu_fishing	skyblockultimate.setting.fishing.totem.warn_seconds	Warn before it ends, sec (0 = off)	Warn at, seconds left
+sbu_fishing	skyblockultimate.setting.fishing.totem.warn_seconds.desc		0 turns it off.
+skyblockultimate	skyblockultimate.setting.fishing.tracker.catch_value	Valuable catch above (coins)	Valuable catch above, coins
+sbu_fishing	skyblockultimate.setting.fishing.treasure.dry_alert	Mark a dry streak from, reels (0 = off)	Mark a dry streak from, reels
+sbu_fishing	skyblockultimate.setting.fishing.treasure.dry_alert.desc		0 turns it off.
+sbu_fishing	skyblockultimate.setting.fishing.treasure.streak_alert	Tell me at a streak of (0 = off)	Tell me at a streak of
+sbu_fishing	skyblockultimate.setting.fishing.treasure.streak_alert.desc		0 turns it off.
+sbu_foraging	skyblockultimate.setting.foraging.capsule.low_capsules	Warn when capsules drop to (0 = off)	Warn when capsules drop to
+sbu_foraging	skyblockultimate.setting.foraging.capsule.low_capsules.desc		0 turns it off.
+sbu_foraging	skyblockultimate.setting.foraging.capsule.skip_sure	No mark for critters that never escape	Mark only critters that can escape
+sbu_foraging	skyblockultimate.setting.foraging.plants.far_range	Far search, blocks (0 = off)	Far search, blocks
+sbu_foraging	skyblockultimate.setting.foraging.plants.far_range.desc		0 turns it off.
+sbu_foraging	skyblockultimate.setting.foraging.shards.alert_value	Tell me about shards worth (0 = off)	Tell me about shards worth
+sbu_foraging	skyblockultimate.setting.foraging.shards.alert_value.desc		0 turns it off.
+sbu_foraging	skyblockultimate.setting.foraging.wood_rate.goal	Logs to collect (0 = no goal)	Logs to collect
+sbu_foraging	skyblockultimate.setting.foraging.wood_rate.goal.desc		0 for no goal.
+sbu_foraging	skyblockultimate.setting.foraging.wood_rate.milestone_every	Milestone every, logs (0 = off)	Milestone every, logs
+sbu_foraging	skyblockultimate.setting.foraging.wood_rate.milestone_every.desc		0 turns it off.
+sbu_garden	skyblockultimate.setting.garden.bps.low_alert	Warn below, blocks per second (0 = off)	Warn below, blocks per second
+sbu_garden	skyblockultimate.setting.garden.bps.low_alert.desc		0 turns it off.
+sbu_garden	skyblockultimate.setting.garden.composter_cost.warn_minutes	Warn when it runs out in, min (0 = off)	Warn at, minutes left
+sbu_garden	skyblockultimate.setting.garden.composter_cost.warn_minutes.desc		0 turns it off.
+sbu_garden	skyblockultimate.setting.garden.composter_upgrade.refill_hours	I refill every, hours (0 = always full)	I refill every, hours
+sbu_garden	skyblockultimate.setting.garden.composter_upgrade.refill_hours.desc	Lets bigger tanks count for time you are away.	Lets bigger tanks count for time you are away. 0 if you keep it full.
+sbu_garden	skyblockultimate.setting.garden.contest.warn_minutes	Remind me before it, minutes (0 = off)	Remind me before it, minutes
+sbu_garden	skyblockultimate.setting.garden.contest.warn_minutes.desc		0 turns it off.
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_cactus	Cactus blocks per step (0 = auto)	Cactus blocks per step
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_carrot	Carrot blocks per step (0 = auto)	Carrot blocks per step
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_cocoa_beans	Cocoa Beans blocks per step (0 = auto)	Cocoa Beans blocks per step
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_melon	Melon blocks per step (0 = auto)	Melon blocks per step
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_moonflower	Moonflower blocks per step (0 = auto)	Moonflower blocks per step
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_mushroom	Mushroom blocks per step (0 = auto)	Mushroom blocks per step
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_nether_wart	Nether Wart blocks per step (0 = auto)	Nether Wart blocks per step
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_potato	Potato blocks per step (0 = auto)	Potato blocks per step
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_pumpkin	Pumpkin blocks per step (0 = auto)	Pumpkin blocks per step
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_sugar_cane	Sugar Cane blocks per step (0 = auto)	Sugar Cane blocks per step
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_sunflower	Sunflower blocks per step (0 = auto)	Sunflower blocks per step
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_wheat	Wheat blocks per step (0 = auto)	Wheat blocks per step
+sbu_garden	skyblockultimate.setting.garden.farm_guide.layout_wild_rose	Wild Rose blocks per step (0 = auto)	Wild Rose blocks per step
+skyblockultimate	skyblockultimate.setting.garden.fever_fx.strength	Glow strength (%)	Glow strength, %
+sbu_garden	skyblockultimate.setting.garden.look.idle_seconds	Hide when still for, seconds (0 = never)	Hide when still for, seconds
+sbu_garden	skyblockultimate.setting.garden.look.idle_seconds.desc		0 for never.
+sbu_garden	skyblockultimate.setting.garden.pest_profit.alert_value	Big message above, coins (0 = off)	Big message above, coins
+sbu_garden	skyblockultimate.setting.garden.pest_profit.alert_value.desc		0 turns it off.
+sbu_garden	skyblockultimate.setting.garden.pests.alert_at	Tell me at this many pests (0 = off)	Tell me at this many pests
+sbu_garden	skyblockultimate.setting.garden.pests.alert_at.desc		0 turns it off.
+sbu_garden	skyblockultimate.setting.garden.sprays.warn_minutes	Also warn before the end, min (0 = off)	Also warn at, minutes left
+sbu_garden	skyblockultimate.setting.garden.sprays.warn_minutes.desc		0 turns it off.
+sbu_garden	skyblockultimate.setting.garden.weight.milestone_step	Message every, weight (0 = off)	Message every, weight
+sbu_garden	skyblockultimate.setting.garden.weight.milestone_step.desc		0 turns it off.
+sbu_items	skyblockultimate.setting.items.accessories.alert_per_mp	Alert below, coins per MP (0 = off)	Alert below, coins per Magical Power
+sbu_items	skyblockultimate.setting.items.accessories.alert_per_mp.desc	Only feeds your own rules: it fires accessory.cheap_mp and shows nothing itself.	Only feeds your own rules (accessory.cheap_mp), shows nothing itself. 0 turns it off.
+sbu_items	skyblockultimate.setting.items.accessories.budget	Budget in coins (0 = your purse)	Budget, coins
+sbu_items	skyblockultimate.setting.items.accessories.budget.desc		0 uses your purse.
+sbu_items	skyblockultimate.setting.items.accessories.marks	Ranks shown on slots (0 = none)	Ranks shown on slots
+sbu_items	skyblockultimate.setting.items.accessories.marks.desc		0 for none.
+sbu_items	skyblockultimate.setting.items.ah_browser.ends_within_minutes	Bids ending within, minutes (0 = all)	Bids ending within, minutes
+sbu_items	skyblockultimate.setting.items.ah_browser.ends_within_minutes.desc		0 for all.
+sbu_items	skyblockultimate.setting.items.ah_browser.max_price	Hide above, coins (0 = off)	Hide above, coins
+sbu_items	skyblockultimate.setting.items.ah_browser.max_price.desc		0 turns it off.
+sbu_items	skyblockultimate.setting.items.ah_browser.min_deal_percent	Only deals from, % below usual (0 = all)	Only deals from, % below usual
+sbu_items	skyblockultimate.setting.items.ah_browser.min_deal_percent.desc		0 for all.
+sbu_items	skyblockultimate.setting.items.ah_search.history	Recent searches kept (0 = none)	Recent searches kept
+sbu_items	skyblockultimate.setting.items.ah_search.history.desc		0 for none.
+sbu_items	skyblockultimate.setting.items.bazaar_flip.stock_days	Forget unsold after, days (0 = never)	Forget unsold after, days
+sbu_items	skyblockultimate.setting.items.bazaar_flip.stock_days.desc		0 for never.
+sbu_items	skyblockultimate.setting.items.bazaar_graph.depth_rows	Orders per side (0 = none)	Orders per side
+sbu_items	skyblockultimate.setting.items.bazaar_graph.depth_rows.desc		0 for none.
+sbu_items	skyblockultimate.setting.items.bazaar_limit.warn_percent	Warn at, % used (0 = off)	Warn at, % used
+sbu_items	skyblockultimate.setting.items.bazaar_limit.warn_percent.desc		0 turns it off.
+sbu_items	skyblockultimate.setting.items.bazaar_quantity.budget_k	Budget, thousand coins (0 = off)	Budget, thousand coins
+sbu_items	skyblockultimate.setting.items.bazaar_quantity.budget_k.desc		0 turns it off.
+sbu_items	skyblockultimate.setting.items.bazaar_watch.expire_warn_hours	Warn before it expires, hours (0 = off)	Warn before it expires, hours
+sbu_items	skyblockultimate.setting.items.bazaar_watch.expire_warn_hours.desc		0 turns it off.
+sbu_items	skyblockultimate.setting.items.chocolate_shop.guard_percent	Ask twice from, % of chocolate (0 = off)	Ask twice from, % of chocolate
+sbu_items	skyblockultimate.setting.items.chocolate_shop.guard_percent.desc		0 turns it off.
+sbu_items	skyblockultimate.setting.items.dungeon_quality.slot_min	Lowest quality on slots (0 to 50)	Lowest quality on slots
+sbu_items	skyblockultimate.setting.items.dungeon_quality.slot_min.desc		From 0 to 50.
+sbu_items	skyblockultimate.setting.items.dungeon_salvage.keep_quality	Keep from quality (0 to 50)	Keep from quality
+sbu_items	skyblockultimate.setting.items.dungeon_salvage.keep_quality.desc		From 0 to 50.
+sbu_items	skyblockultimate.setting.items.experiment_profit.alert_value	Rule for drops from, coins (0 = off)	Rule for drops from, coins
+sbu_items	skyblockultimate.setting.items.experiment_profit.alert_value.desc	Feeds your own rules (items.experiment_valuable), shows nothing itself.	Feeds your own rules (items.experiment_valuable), shows nothing itself. 0 turns it off.
+sbu_items	skyblockultimate.setting.items.experiment_profit.bits_as_coins	Count a Bit as, coins (0 = not)	Count a Bit as, coins
+sbu_items	skyblockultimate.setting.items.experiment_profit.bits_as_coins.desc		0 leaves it out.
+sbu_items	skyblockultimate.setting.items.fuel_bar.warn_percent	Warn below, % (0 = off)	Warn below, %
+sbu_items	skyblockultimate.setting.items.fuel_bar.warn_percent.desc		0 turns it off.
+sbu_items	skyblockultimate.setting.items.gui_scale.menu	Menu size (1 = normal)	Menu size, times
+sbu_items	skyblockultimate.setting.items.gui_scale.menu.desc		1 is the normal size.
+sbu_items	skyblockultimate.setting.items.gui_scale.tooltip	Tooltip size (1 = normal)	Tooltip size, times
+sbu_items	skyblockultimate.setting.items.gui_scale.tooltip.desc		1 is the normal size.
+skyblockultimate	skyblockultimate.setting.items.head_size.size	Size (%)	Size, %
+sbu_items	skyblockultimate.setting.items.minion_storage.items_per_action	Items per action (0 = usual)	Items per action
+sbu_items	skyblockultimate.setting.items.minion_storage.items_per_action.desc		0 for the usual amount.
+sbu_items	skyblockultimate.setting.items.npc_limit.warn_percent	Warn at, % used (0 = off)	Warn at, % used
+sbu_items	skyblockultimate.setting.items.npc_limit.warn_percent.desc		0 turns it off.
+sbu_items	skyblockultimate.setting.items.protection.min_value	Guard from, coins (0 = off)	Guard from, coins
+sbu_items	skyblockultimate.setting.items.protection.min_value.desc		0 turns it off.
+sbu_items	skyblockultimate.setting.items.sack_pins.fill	Free rows show	Free lines show
+sbu_items	skyblockultimate.setting.items.sack_pins.flash_seconds	Show a change for, seconds (0 = off)	Show a change for, seconds
+sbu_items	skyblockultimate.setting.items.sack_pins.flash_seconds.desc		0 turns it off.
+sbu_items	skyblockultimate.setting.items.sack_pins.rows	Rows on the card	Lines on the card
+skyblockultimate	skyblockultimate.setting.items.smooth_swap.duration	Duration (ms)	Duration, ms
+skyblockultimate	skyblockultimate.setting.items.stonks.remind_minutes	No-bid reminder (minutes, 0 off)	No-bid reminder, minutes
+skyblockultimate	skyblockultimate.setting.items.stonks.remind_minutes.desc		0 turns it off.
+sbu_mining	skyblockultimate.setting.mining.breakpoints.speed_override	Mining Speed if Tab hides it (0: off)	Your Mining Speed
+sbu_mining	skyblockultimate.setting.mining.breakpoints.speed_override.desc		For when the player list does not show it. 0 turns it off.
+skyblockultimate	skyblockultimate.setting.mining.compass.beam	Beam and label	Light beam and name
+skyblockultimate	skyblockultimate.setting.mining.compass.max_error	Maximum error in blocks	Largest error, blocks
+skyblockultimate	skyblockultimate.setting.mining.compass.waypoint	Temporary waypoint	Marker for now
+sbu_mining	skyblockultimate.setting.mining.dailies.hud	Rows on the mining card	Lines on the mining card
+sbu_mining	skyblockultimate.setting.mining.fetchur.hud	Row on the mining card	Line on the mining card
+sbu_mining	skyblockultimate.setting.mining.fossil_muncher.hud	Row on the mining card	Line on the mining card
+sbu_mining	skyblockultimate.setting.mining.fossil_solver.hide_dirt	No tooltip on dirt	Hide tooltips on dirt
+sbu_mining	skyblockultimate.setting.mining.fossil_solver.hide_tiles	No tooltip on any tile	Hide tooltips on all tiles
+sbu_mining	skyblockultimate.setting.mining.gem_profit.milestone_every	Milestone every, coins (0: off)	Milestone every, coins
+sbu_mining	skyblockultimate.setting.mining.gem_profit.milestone_every.desc		0 turns it off.
+sbu_mining	skyblockultimate.setting.mining.goblins.goal_kills	Kills for the bonus (0: off)	Kills for the bonus
+sbu_mining	skyblockultimate.setting.mining.goblins.goal_kills.desc		0 turns it off.
+sbu_mining	skyblockultimate.setting.mining.goblins.hud	Rows on the mining card	Lines on the mining card
+skyblockultimate	skyblockultimate.setting.mining.hollows_veins.range	Range in blocks	Distance, blocks
+sbu_mining	skyblockultimate.setting.mining.puzzler.timeout_minutes	Remove after, minutes (0: never)	Remove after, minutes
+sbu_mining	skyblockultimate.setting.mining.puzzler.timeout_minutes.desc		0 for never.
+sbu_mining	skyblockultimate.setting.mining.scrap.show_hud	Rows on the mining card	Lines on the mining card
+sbu_mining	skyblockultimate.setting.mining.sky_mall.hud	Row on the mining card	Line on the mining card
+sbu_mining	skyblockultimate.setting.mining.spread_map.count	Neighbours that count	Neighbors that count
+sbu_mining	skyblockultimate.setting.mining.weight.milestone_step	Milestone every (0: off)	Milestone every
+sbu_mining	skyblockultimate.setting.mining.weight.milestone_step.desc		0 turns it off.
+sbu_performance	skyblockultimate.setting.performance.distance.frames	Item frames beyond (blocks, 0 off)	Item frames beyond, blocks
+sbu_performance	skyblockultimate.setting.performance.distance.frames.desc		0 turns it off.
+sbu_performance	skyblockultimate.setting.performance.distance.items	Dropped items beyond (blocks, 0 off)	Dropped items beyond, blocks
+sbu_performance	skyblockultimate.setting.performance.distance.items.desc		0 turns it off.
+sbu_performance	skyblockultimate.setting.performance.distance.mobs	Mobs beyond (blocks, 0 off)	Mobs beyond, blocks
+sbu_performance	skyblockultimate.setting.performance.distance.mobs.desc		0 turns it off.
+sbu_performance	skyblockultimate.setting.performance.distance.name_tags	Name tags beyond (blocks, 0 off)	Name tags beyond, blocks
+sbu_performance	skyblockultimate.setting.performance.distance.name_tags.desc		0 turns it off.
+sbu_performance	skyblockultimate.setting.performance.distance.players	Players beyond (blocks, 0 off)	Players beyond, blocks
+sbu_performance	skyblockultimate.setting.performance.distance.players.desc		0 turns it off.
+sbu_performance	skyblockultimate.setting.performance.distance.stands	Armor stands beyond (blocks, 0 off)	Armor stands beyond, blocks
+sbu_performance	skyblockultimate.setting.performance.distance.stands.desc		0 turns it off.
+sbu_performance	skyblockultimate.setting.performance.drop_outline.range	Range in blocks	Distance, blocks
+skyblockultimate	skyblockultimate.setting.performance.drop_size.common	Common (%)	Common, %
+skyblockultimate	skyblockultimate.setting.performance.drop_size.divine	Divine (%)	Divine, %
+skyblockultimate	skyblockultimate.setting.performance.drop_size.epic	Epic (%)	Epic, %
+skyblockultimate	skyblockultimate.setting.performance.drop_size.legendary	Legendary (%)	Legendary, %
+skyblockultimate	skyblockultimate.setting.performance.drop_size.mythic	Mythic (%)	Mythic, %
+skyblockultimate	skyblockultimate.setting.performance.drop_size.rare	Rare (%)	Rare, %
+skyblockultimate	skyblockultimate.setting.performance.drop_size.special	Special / Very Special (%)	Special / Very Special, %
+skyblockultimate	skyblockultimate.setting.performance.drop_size.ultimate	Ultimate / Admin (%)	Ultimate / Admin, %
+skyblockultimate	skyblockultimate.setting.performance.drop_size.uncommon	Uncommon (%)	Uncommon, %
+sbu_performance	skyblockultimate.setting.performance.fire.lower	Lower it (%)	Lower it, %
+sbu_performance	skyblockultimate.setting.performance.fire.opacity	How solid (%)	Opacity, %
+sbu_performance	skyblockultimate.setting.performance.fishing.hook_particle_radius	Hide their splashes within (blocks)	Hide their splashes within, blocks
+sbu_performance	skyblockultimate.setting.performance.fishing.linger_seconds	Keep it up after (seconds)	Keep it up after, seconds
+skyblockultimate	skyblockultimate.setting.performance.held_item.size	Size (%)	Size, %
+skyblockultimate	skyblockultimate.setting.performance.held_item.speed	How fast it swings (%)	How fast it swings, %
+sbu_performance	skyblockultimate.setting.performance.max_damage_numbers	Most damage numbers (0 no limit)	Most damage numbers
+sbu_performance	skyblockultimate.setting.performance.max_damage_numbers.desc	With the Custom preset.	With the Custom preset. 0 for no limit.
+sbu_performance	skyblockultimate.setting.performance.max_items	Most dropped items (0 no limit)	Most dropped items
+sbu_performance	skyblockultimate.setting.performance.max_items.desc	With the Custom preset.	With the Custom preset. 0 for no limit.
+sbu_performance	skyblockultimate.setting.performance.max_name_tags	Most name tags (0 no limit)	Most name tags
+sbu_performance	skyblockultimate.setting.performance.max_name_tags.desc	With the Custom preset.	With the Custom preset. 0 for no limit.
+sbu_performance	skyblockultimate.setting.performance.name_tag_distance	Name tags beyond (blocks, 0 off)	Name tags beyond, blocks
+sbu_performance	skyblockultimate.setting.performance.name_tag_distance.desc	With the Custom preset.	With the Custom preset. 0 turns it off.
+sbu_performance	skyblockultimate.setting.performance.night_vision.dark_strength	Brightness on dark islands (%)	Brightness on dark islands, %
+sbu_performance	skyblockultimate.setting.performance.night_vision.fade_seconds	Fade out over (seconds)	Fade out over, seconds
+sbu_performance	skyblockultimate.setting.performance.night_vision.strength	Brightness (%)	Brightness, %
+sbu_performance	skyblockultimate.setting.performance.particle_percent	Particles to draw (%)	Particles to draw, %
+sbu_performance	skyblockultimate.setting.performance.particles.ambient	Drips, leaves and rain (%)	Drips, leaves and rain, %
+sbu_performance	skyblockultimate.setting.performance.particles.blocks	Block pieces (%)	Block pieces, %
+sbu_performance	skyblockultimate.setting.performance.particles.dust	Colored dust (%)	Colored dust, %
+sbu_performance	skyblockultimate.setting.performance.particles.explosions	Explosions (%)	Explosions, %
+sbu_performance	skyblockultimate.setting.performance.particles.far_distance	None beyond (blocks, 0 off)	None beyond, blocks
+sbu_performance	skyblockultimate.setting.performance.particles.far_distance.desc		0 turns it off.
+sbu_performance	skyblockultimate.setting.performance.particles.hearts_notes	Hearts and notes (%)	Hearts and notes, %
+sbu_performance	skyblockultimate.setting.performance.particles.hits	Hits and crits (%)	Hits and crits, %
+sbu_performance	skyblockultimate.setting.performance.particles.keep_near	Keep all within (blocks)	Keep all within, blocks
+sbu_performance	skyblockultimate.setting.performance.particles.puffs	Puffs and clouds (%)	Puffs and clouds, %
+sbu_performance	skyblockultimate.setting.performance.particles.smoke_fire	Smoke and fire (%)	Smoke and fire, %
+sbu_performance	skyblockultimate.setting.performance.particles.spells	Spells and portals (%)	Spells and portals, %
+sbu_performance	skyblockultimate.setting.performance.particles.storm_linger	A storm lasts on for (seconds)	A storm lasts on for, seconds
+sbu_performance	skyblockultimate.setting.performance.particles.storm_rate	A storm is over (particles a second)	A storm is over, particles a second
+sbu_performance	skyblockultimate.setting.performance.sky.night_brightness	Sky brightness there (%)	Sky brightness there, %
+skyblockultimate	skyblockultimate.setting.performance.sludge.crowd	Only when there are (Sludges)	Only when there are, Sludges
+skyblockultimate	skyblockultimate.setting.performance.sludge.keep_nearest	Always show the nearest (Sludges)	Always show the nearest, Sludges
+skyblockultimate	skyblockultimate.setting.performance.sludge.keep_radius	Always show within (blocks)	Always show within, blocks
+skyblockultimate	skyblockultimate.setting.performance.sludge.linger	Keep it up after (seconds)	Keep it up after, seconds
+skyblockultimate	skyblockultimate.setting.performance.smooth_teleport.duration	Glide duration (ms)	Glide duration, ms
+sbu_performance	skyblockultimate.setting.performance.stale.grace	Wait before hiding (seconds)	Wait before hiding, seconds
+sbu_performance	skyblockultimate.setting.performance.status_icons.lasting	Hide with more left than (seconds)	Hide with more left than, seconds
+skyblockultimate	skyblockultimate.setting.performance.stereo.range	Range (blocks)	Distance, blocks
+skyblockultimate	skyblockultimate.setting.world.block_outline.fill_strength	Fill strength (%)	Fill opacity, %
+skyblockultimate	skyblockultimate.setting.world.block_outline.strength	Outline strength (%)	Outline opacity, %
+sbu_world	skyblockultimate.setting.world.diana_burrows.spade_distance	Spade range, blocks	Spade distance, blocks
+sbu_world	skyblockultimate.setting.world.diana_gear.max_price	Hide upgrades above, coins (0: none)	Hide upgrades above, coins
+sbu_world	skyblockultimate.setting.world.diana_gear.max_price.desc		0 for none.
+sbu_world	skyblockultimate.setting.world.diana_info.low_health	Low health from, HP (0: off)	Low health from, HP
+sbu_world	skyblockultimate.setting.world.diana_info.low_health.desc		0 turns it off.
+sbu_world	skyblockultimate.setting.world.diana_info.low_percent	Low health from, % (0: off)	Low health from, %
+sbu_world	skyblockultimate.setting.world.diana_info.low_percent.desc		0 turns it off.
+skyblockultimate	skyblockultimate.setting.world.diana_lobby.title	Show a title	Big message on screen
+sbu_world	skyblockultimate.setting.world.diana_loot.goal	Profit goal, coins (0: none)	Profit goal, coins
+sbu_world	skyblockultimate.setting.world.diana_loot.goal.desc		0 for none.
+sbu_world	skyblockultimate.setting.world.diana_rates.magic_find	Your Magic Find (-1: last drop)	Your Magic Find
+sbu_world	skyblockultimate.setting.world.diana_rates.magic_find.desc		-1 uses the one of your last drop.
+sbu_world	skyblockultimate.setting.world.diana_rates.tracking	Your Tracking (-1: read it)	Your Tracking
+sbu_world	skyblockultimate.setting.world.diana_rates.tracking.desc		-1 reads it from the game.
+sbu_world	skyblockultimate.setting.world.enigma_souls.range	Distance in blocks (0: all)	Distance, blocks
+sbu_world	skyblockultimate.setting.world.enigma_souls.range.desc		0 for all.
+sbu_world	skyblockultimate.setting.world.hoppity_call.title	Show a call banner	Big message on screen
+sbu_world	skyblockultimate.setting.world.mcgrubber.override	Burgers eaten (-1: read it)	Burgers eaten
+sbu_world	skyblockultimate.setting.world.mcgrubber.override.desc		-1 reads it from the game.
+sbu_world	skyblockultimate.setting.world.ordered_route.jump	Go to stop number (0: off)	Go to stop number
+sbu_world	skyblockultimate.setting.world.ordered_route.jump.desc		0 turns it off.
+sbu_world	skyblockultimate.setting.world.rift_effigies.soon_seconds	Tell me before, seconds (0: off)	Tell me before, seconds
+sbu_world	skyblockultimate.setting.world.rift_effigies.soon_seconds.desc		0 turns it off.
+sbu_world	skyblockultimate.setting.world.rift_ubik.row	Row on the Rift card	Line on the Rift card
+sbu_world	skyblockultimate.setting.world.rift_vermin.goal	Goal (0: none)	Goal
+sbu_world	skyblockultimate.setting.world.rift_vermin.goal.desc		0 for none.
+sbu_world	skyblockultimate.setting.world.rift_volt.radius	Strike radius in blocks	Strike radius, blocks
+sbu_world	skyblockultimate.setting.world.waypoint_style.beam_height	Beam height, blocks (0: to the sky)	Beam height, blocks
+sbu_world	skyblockultimate.setting.world.waypoint_style.beam_height.desc		0 reaches the sky.
+sbu_world	skyblockultimate.setting.world.waypoint_style.fade_far	Fade when farther than, blocks (0: off)	Fade when farther than, blocks
+sbu_world	skyblockultimate.setting.world.waypoint_style.fade_far.desc		0 turns it off.
+sbu_world	skyblockultimate.setting.world.waypoint_style.fade_near	Fade when closer than, blocks (0: off)	Fade when closer than, blocks
+sbu_world	skyblockultimate.setting.world.waypoint_style.fade_near.desc		0 turns it off.
+sbu_world	skyblockultimate.setting.world.waypoint_style.max_distance	Hide beyond, blocks (0: never)	Hide beyond, blocks
+sbu_world	skyblockultimate.setting.world.waypoint_style.max_distance.desc		0 for never.

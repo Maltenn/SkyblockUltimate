@@ -226,10 +226,10 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         String word = input.toLowerCase(Locale.ROOT);
         if (word.isEmpty()) {
             var now = SpeedrunRole.of(values.get(CURRENT).orElse(settings.get(ROLE)));
-            return now == null ? "Role: by class. Pick one with /sbu role " + String.join("|", choices())
+            return now == null ? "Role: by class. Pick your own, for example /sbu role rush"
                     : "Role: " + now.title + (settings.get(ROLE).equals(AUTO) ? " (by class)" : "") + ". " + now.job + ".";
         }
-        if (!choices().contains(word)) throw new IllegalArgumentException("Roles: " + String.join(", ", choices()));
+        if (!choices().contains(word)) throw new IllegalArgumentException("No role called \"" + word + "\". Choose " + String.join(", ", choices()));
         settings.set(ROLE, word);
         if (word.equals(AUTO)) return "Role: by class, floor and party.";
         var picked = SpeedrunRole.of(word);

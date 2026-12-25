@@ -285,7 +285,7 @@ public final class TotemOfCorruption implements Feature {
         inRange.set(inside);
         count.set(live);
 
-        String time = timer.timed() ? (left >= 60 ? left / 60 + "m " : "") + left % 60 + "s" : "—";
+        String time = timer.timed() ? (left >= 60 ? left / 60 + "m " : "") + left % 60 + "s" : "unknown";
         String who = timer.own() ? "" : timer.owner();
         Tone tone = !timer.own() ? Tone.NEUTRAL : !inside ? Tone.DANGER
                 : timer.timed() && left <= settings.get(WARN_SECONDS) ? Tone.WARNING : Tone.ACCENT;
@@ -295,7 +295,7 @@ public final class TotemOfCorruption implements Feature {
 
         boolean ring = settings.get(RING), label = settings.get(LABEL);
         if (state.visible && blocks <= TAG_RANGE && (ring || label)) {
-            String text = !label ? "" : who.isEmpty() ? time : who + " · " + time;
+            String text = !label ? "" : (who.isEmpty() ? "" : who + " · ") + (timer.timed() ? time : "time unknown");
             draw(new Drawing(seen.id(), seen.position(), seen.bottom(), seen.top(),
                     ring ? radius() : 0, text, settings.get(RING_COLOR)));
         } else draw(null);

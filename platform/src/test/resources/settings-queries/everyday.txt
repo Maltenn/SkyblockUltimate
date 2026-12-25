@@ -259,3 +259,35 @@ advent calendar > everyday.advent
 christmas gifts reminder > everyday.advent
 when does the auction house close > everyday.derpy_ready
 derpy reminder > everyday.derpy_ready
+
+# Added after reading every feature as a new player (#1375).
+someone bid higher than me > everyday.auctions
+make my own commands > everyday.warp_alias
+talking in the wrong channel > everyday.chat_channel
+am i in party chat > everyday.chat_channel
+answer npc with a key > everyday.chat_confirm
+accept trapper hunt > everyday.chat_confirm
+animated chat > everyday.chat_motion
+coins made this session > everyday.coin_tracker
+server slow > everyday.connection
+high ping > everyday.connection
+farming profit for my own items > everyday.custom_profit
+track my own items > everyday.custom_profit
+next event > everyday.event_timers
+what time is it > everyday.event_timers
+jacob contest reminder > everyday.event_timers
+when can the next jerry spawn > everyday.jerry
+who is winning the election > everyday.mayor
+recently picked up items > everyday.pickup_log
+wardrobe button > everyday.quicknav
+wheel of commands > everyday.radial
+hide my name > everyday.text_replace
+change a word > everyday.text_replace
+set an alarm > everyday.timers
+things to do every day > everyday.todos
+turn off alert sounds > everyday.sounds
+next fire sale > everyday.fire_sale
+scroll chat while moving > everyday.chat_peek
+position in queue > everyday.queue
+minister > everyday.mayor
+low on arrows > everyday.quiver

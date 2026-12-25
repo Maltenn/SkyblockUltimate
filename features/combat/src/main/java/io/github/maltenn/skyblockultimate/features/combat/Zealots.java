@@ -224,6 +224,7 @@ public final class Zealots implements Feature {
                 hourly > 0 ? Ui.row("Zealots/h", Long.toString(hourly)) : Element.EMPTY,
                 Ui.row("Eyes found", values.get(EYES).orElse(0L)
                         + Ui.perHour(eyes, String.format(Locale.ROOT, "%.1f", eyes))),
-                Ui.row("Kills/eye", values.get(AVERAGE).map(n -> String.format(Locale.ROOT, "%.1f", n)).orElse("—")));
+                values.get(AVERAGE).map(n -> Ui.row("Kills per eye", String.format(Locale.ROOT, "%.1f", n)))
+                        .orElse(Element.EMPTY));
     }
 }

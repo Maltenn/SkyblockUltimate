@@ -217,8 +217,8 @@ public final class KuudraDanger implements Feature {
         warnedLevel = current;
         if (rising || now - lastTitle >= 1000) {
             lastTitle = now;
-            String word = current >= 5 ? "Move!" : current >= 3 ? "Incoming" : "Watch";
-            alerts.title("Danger " + current + " " + word, 1);
+            String word = current >= 5 ? "Floor breaks · move!" : current >= 3 ? "Floor cracking" : "Floor cracks";
+            alerts.title(word + " " + current + "/6", 1);
         }
         if (rising) {
             sound();
@@ -327,15 +327,15 @@ public final class KuudraDanger implements Feature {
         if (!reader.get(VISIBLE).orElse(false)) return Element.EMPTY;
         long level = reader.get(LEVEL).orElse(0L);
         var ship = reader.get(DROPSHIP_DISTANCE);
-        String status = level > 0 ? "Level " + level : ship.isPresent() ? "Dropship"
+        String status = level > 0 ? "Floor " + level + "/6" : ship.isPresent() ? "Dropship"
                 : reader.get(CLOSE).orElse(false) ? "Kuudra" : "Safe";
         Tone tone = level >= 5 ? Tone.DANGER : status.equals("Safe") ? Tone.SUCCESS : Tone.WARNING;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Floor", level > 0 ? "Danger level " + level : "Safe"));
-        rows.add(Ui.row("Dropship", ship.map(m -> m + " m away").orElse("-")));
-        rows.add(Ui.row("Kuudra", reader.get(BOSS_GAP).map(m -> m + " m away").orElse("-")));
-        if (!reader.get(FLOOR_AVAILABLE).orElse(false)) rows.add(Ui.hint("Floor reading unavailable"));
-        if (reader.get(KuudraHealth.SEEN).isEmpty()) rows.add(Ui.hint("Kuudra reading needs Kuudra health"));
+        rows.add(Ui.row("Floor", level > 0 ? "Cracks " + level + "/6" : "Safe"));
+        rows.add(Ui.row("Dropship", ship.map(m -> m + " m away").orElse("Not seen")));
+        rows.add(Ui.row("Kuudra", reader.get(BOSS_GAP).map(m -> m + " m away").orElse("Not seen")));
+        if (!reader.get(FLOOR_AVAILABLE).orElse(false)) rows.add(Ui.hint("Cannot read the floor right now"));
+        if (reader.get(KuudraHealth.SEEN).isEmpty()) rows.add(Ui.hint("Turn on Kuudra health to see how close he is"));
         return Ui.card(Ui.header("Danger", Ui.value(status, tone)), rows);
     }
 }

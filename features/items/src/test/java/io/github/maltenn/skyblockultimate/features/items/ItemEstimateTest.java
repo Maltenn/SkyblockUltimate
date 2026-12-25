@@ -73,7 +73,7 @@ class ItemEstimateTest {
         assertEquals("Clean Hyperion", card.rows().getFirst().label());
         assertEquals("Lowest BIN, 18 listed", card.rows().getFirst().detail());
         assertEquals("2 Perfect Sapphire", card.rows().get(7).detail());
-        assertEquals("Raw cost", card.quiet().getFirst().label());
+        assertEquals("Cost to build", card.quiet().getFirst().label());
         assertEquals(card.coins(), card.rows().stream().mapToDouble(PriceCard.Row::coins).sum(), 1);
     }
 

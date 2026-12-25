@@ -402,7 +402,7 @@ class FishingNetProfitTest {
         lost("ICE_BAIT", 2);
         costs(0);
         assertEquals(2L, values.get(FishingTracker.COSTS_UNPRICED).orElseThrow());
-        assertTrue(card().contains("2 \u00B7 ?"), card());
+        assertTrue(card().contains("2 \u00B7 no price"), card());
         gained("ICE_BAIT", 2);
         assertEquals(0L, values.get(FishingTracker.COSTS_UNPRICED).orElseThrow());
         assertFalse(card().contains("Costs") || card().contains("Bait used"));

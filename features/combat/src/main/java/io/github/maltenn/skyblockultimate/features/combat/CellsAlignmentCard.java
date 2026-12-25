@@ -33,10 +33,10 @@ record CellsAlignmentCard(long tenths, float fraction, boolean ending, List<Row>
         body.add(Ui.meter(fraction, tone));
         for (var row : rows) {
             if (row.tenths() > 0) body.add(Ui.row(row.name(), seconds(row.tenths()), Tone.SUCCESS));
-            else body.add(Ui.row(row.name(), "ready " + (row.estimate() ? "~" : "")
+            else body.add(Ui.row(row.name(), "ready in " + (row.estimate() ? "~" : "")
                     + row.readySeconds() + "s", Tone.NEUTRAL));
         }
-        if (others >= 0) body.add(Ui.row("You aligned", Long.toString(others), Tone.NEUTRAL));
+        if (others >= 0) body.add(Ui.row("Players you aligned", Long.toString(others), Tone.NEUTRAL));
         return Ui.card(Ui.header("Alignment", Ui.value(tenths == 0 ? "Ended" : seconds(tenths), tone)), body);
     }
 }

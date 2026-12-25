@@ -13,6 +13,6 @@ class ShoppingListBookTest {
         assertEquals(text, ShoppingListBook.encode(text));
         var book = ShoppingListBook.resolve(text, "BALE:2", f.prices, f.recipes);
         assertEquals(List.of(new ShoppingListBook.Goal("BALE", 1002)), book.goals());
-        assertEquals(List.of("Unknown item: ghost"), book.errors());
+        assertEquals(List.of("No item called \"ghost\""), book.errors());
     }
 }

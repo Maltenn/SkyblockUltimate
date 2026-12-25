@@ -64,6 +64,24 @@ class SettingsSearchTest {
         assertFalse(SettingsSearch.close("pet", "pest"));
     }
 
+    /** Other mods call everything a display, an overlay or a solver. */
+    @Test
+    void wordsForAnyFeatureNeverHideOne() {
+        assertEquals("Mob health", first("health display"));
+        assertEquals("Hide armor", first("armor overlay"));
+        assertEquals("", first("overlay"));
+    }
+
+    @Test
+    void askingForChangesIsNoSearchForAFeature() {
+        for (String asked : List.of("changed", "Changed settings", "what have I changed", "what did i change", "modified")) {
+            assertTrue(SettingsSearch.asksForChanges(asked), asked);
+        }
+        for (String asked : List.of("", "change color", "changed lines", "change")) {
+            assertFalse(SettingsSearch.asksForChanges(asked), asked);
+        }
+    }
+
     @Test
     void aSharedWordNamesTheSameSettingEverywhere() {
         assertEquals("Show card", CATALOG.features("combat").get(0).get(1).label());

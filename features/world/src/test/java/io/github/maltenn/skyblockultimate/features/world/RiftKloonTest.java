@@ -213,7 +213,7 @@ class RiftKloonTest {
                 && !l.throughWalls() && l.text().equals("Red")));
         assertTrue(shapes().stream().anyMatch(Shape.Beam.class::isInstance));
         assertEquals("Red", values.get(NEXT).orElseThrow());
-        assertTrue(hud().contains("Unknown"), hud());
+        assertTrue(hud().contains("Place unknown"), hud());
         feet = new Vec3(.4, 70, 0);
         game.ticks(10);
         assertEquals(0., values.get(DISTANCE).orElseThrow());

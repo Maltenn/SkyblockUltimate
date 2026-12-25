@@ -215,6 +215,32 @@ class WidgetTest {
         assertEquals(30, list.scroll());
     }
 
+    @Test
+    void aNumberCanBeTypedOnASlider() {
+        Slider slider = new Slider("s", 10, 60, 1, 30, v -> { }).showValue();
+        UiRoot root = new UiRoot(Panel.column().gap(0).add(slider), ctx);
+        root.resize(new Rect(0, 0, 200, 50));
+        root.render(new RecordingPainter());
+        // A click on the number waits for a new one and changes nothing.
+        Rect b = slider.bounds();
+        root.pointerDown(new PointerEvent(b.right() - 2, b.centerY(), PointerEvent.LEFT, 0));
+        root.pointerMove(new PointerEvent(b.right() - 40, b.centerY(), PointerEvent.LEFT, 0));
+        root.pointerUp(new PointerEvent(b.right() - 40, b.centerY(), PointerEvent.LEFT, 0));
+        assertEquals(30, slider.value());
+        root.typed('4');
+        assertEquals(30, slider.value(), "4 is too small, more digits may come");
+        assertEquals("4", slider.valueText());
+        root.typed('5');
+        assertEquals(45, slider.value());
+        root.typed('0');
+        assertEquals(60, slider.value(), "450 is past the end");
+        root.key(key(Key.BACKSPACE));
+        root.key(key(Key.ENTER));
+        assertEquals("60", slider.valueText(), "what does not fit is dropped");
+        root.key(key(Key.LEFT));
+        assertEquals(59, slider.value());
+    }
+
     private static PointerEvent left(float x, float y) {
         return new PointerEvent(x, y, PointerEvent.LEFT, Modifiers.NONE);
     }

@@ -30,7 +30,7 @@ With the chat open, the pointer on the card shows every line, an accent outline,
 default, `insta_sell`, `sell_order` or `npc`; a crop not on the Bazaar falls back to NPC). `auto` is Bazaar insta-sell, and
 NPC where the shared [item values](prices.md#item-values-pricesvaluation) are (Ironman, Stranded, Bingo); a chosen source
 counts on every profile. A click that comes back to what `auto` gives sets `auto` again. `garden.price_source` holds the
-source in use, never `auto`. Without an NPC price a crop or drop is **Unpriced**, not 0. Client-side only. The lines:
+source in use, never `auto`. Without an NPC price a crop or drop shows **No price**, not 0. Client-side only. The lines:
 
 | Feature | Line | Alerts (settings) |
 | --- | --- | --- |
@@ -368,7 +368,7 @@ Switch to the Dicer and the warning clears immediately. The check only observes 
   Block and drop counts stay separate. One stray mushroom in a cane row won't change the
   confirmed crop. Sunflower and Moonflower share a hoe.
 - With no crop evidence for 3 seconds, four Farming XP gains in that window with an unchanged
-  `mined_crops` (or `farmed_cultivating` if absent) give the `counter` hint **Not counting**.
+  `mined_crops` (or `farmed_cultivating` if absent) give the `counter` hint **Crops not counting**.
   The crop and icon stay unknown. Turn off `counter_check` to disable this estimate.
 
 Under `garden.tool`, `title` and `sound` default on. `chat`, `no_tool_warn` (farming without a tool)
@@ -384,7 +384,7 @@ tool to the matching one fires `garden.tool_fixed` with `crop` and `seconds` spe
 
 ## Blocks per second (#352, `garden.bps`)
 
-The separate **Blocks/s** card measures your local crop breaks. A cane or cactus column
+The separate **Blocks per second** card measures your local crop breaks. A cane or cactus column
 and a two-tall flower should each count once per hit. Grass, leaves and stems never count.
 Breaking the same position again within a second counts only as a ghost, even with other
 hits in between (last 64 positions). A local break is a prediction. The server can reject it.
@@ -406,7 +406,7 @@ a slow tool can cost hits. **Missed** estimates the shortfall over the run, roun
 the nearest block. More than 21 hits in a second flags possible double counting. Readings
 on the card stop at 20 and suspect runs cannot set records.
 
-**Drops/block** divides the gain in `farmed_cultivating` (otherwise `mined_crops`) by
+**Drops per block** divides the gain in `farmed_cultivating` (otherwise `mined_crops`) by
 the matching block count between readings. It needs 50 blocks of the tool's crop.
 Changing tools, a falling counter or another crop restarts the comparison. This measures
 actual yield including any fortune and drop bonuses the counter records.
@@ -479,7 +479,7 @@ from the nearest axis and exact pitch for this crop and profile. It works after 
 quarter turn. Use `reset_look` to restore defaults. Both switches reset themselves.
 The feature command API currently offers completions only.
 
-After a matching run of at least 20 seconds at 10 to under 19.5 blocks/s, **Tuned**
+After a matching run of at least 20 seconds at 10 to under 19.5 blocks/s, **Best speed measured**
 suggests the measured walk Speed multiplied by 20 and divided by run BPS, rounded
 to 1–500. Suspect runs are ignored. Gaps or missed hits can inflate this estimate.
 With `sign_suggest` on (default), press Tab on the Rancher's Boots sign to cycle
@@ -735,7 +735,7 @@ avoid waste. The total buys that many items, and the gap shows how much one more
 Without tab readings the panel still ranks items. Missing prices drop out. Biofuel uses the
 cheaper of the Bazaar quote and the bundled shop price (5,000 coins since 0.27.2), including the shop alone when available.
 
-**base** means unseen upgrades count as level zero. Open **Composter Upgrades** to save
+**without upgrades** means unseen upgrades count as level zero. Open **Composter Upgrades** to save
 levels per profile. Cost divides the two inputs consumed in a cycle by expected Compost
 including Multi Drop. Hourly profit assumes continuous production and excludes taxes.
 The Garden HUD keeps the estimate after closing the menu. A low supply moves up as a warning.
@@ -766,7 +766,7 @@ All table entries are unverified. Upgrade payback and plot costs are separate wo
 ## Farming income
 
 The Garden card's **Profit/h** adds the priced parts below. Hover or hold details to see
-positive amounts and the names of unpriced items. **est.** marks a fallback. The total can
+positive amounts and the names of unpriced items. **estimated** marks a fallback. The total can
 be partial while prices are missing. The price strip applies to items, with NPC fallback
 for missing Bazaar quotes. Switching it leaves direct coin gains alone.
 
@@ -830,8 +830,8 @@ Bountiful hoe and the Cow, then compare purse and sack changes with the expanded
 
 Open **Crop Milestones** once for the full comparison. Each crop icon shows its tier.
 While farming, look for a meter and a line like **Tier 10 · 3,250 left · 2m 32s**.
-Hold Left Alt for folded lines and **Fastest**, the shortest time to another tier among
-known, unfinished crops, including the current one. A **(default)** label means the
+Hold Left Alt for folded lines and **Soonest next tier**, the shortest time to another tier among
+known, unfinished crops, including the current one. A **(estimate)** label means the
 suggested crop has no measured rate yet. No ETA appears at MAX or without a positive rate.
 
 Widgets can use `garden.milestone.tier` (completed tiers), `garden.milestone.percent`
@@ -976,7 +976,7 @@ Two remaining Jacobs mean neither gets marked. Changing barn skin or leaving cle
 the positions. No desk menu or saved profile is needed.
 
 Open an offer to see rare items in red above the status for this Garden session.
-A cyan **First offer** means the head reports zero accepted offers. The card beside
+A cyan **New to you** means the head reports zero accepted offers. The card beside
 the menu lists rare items and warns that refusing loses them. Red highlights Refuse.
 Only the offer valuation feature colours Accept. The warning never blocks either
 button or the NPC. The notice (item and visitor) and ping play once per visitor and item.
@@ -1383,11 +1383,11 @@ items and new names. The old Dicer drop lines no longer exist. We count each tie
 
 The card shows session and profile counts for 60 seconds after a drop. Crops rank by
 session count, then total, then name. The latest crop shows elapsed minutes and crop
-breaks when listed. Avg gap divides all tracked crop breaks by the top crop's drop count.
+breaks when listed. Average gap divides all tracked crop breaks by the top crop's drop count.
 Each profile keeps the last time, break count and longest completed gap for each crop
 and tier. Until a profile is known only session counts appear.
 
-The card starts hidden: add it in the HUD editor. Under `garden.rare_crops`, `alert` chooses a title and ping for `very` (default),
+The card starts hidden: add it in the HUD editor. Under `garden.rare_crops`, `alert` chooses a small notice and ping for `very` (default),
 `all` rare crops or `off`. Turn on `always` to keep the card visible. Set `rows` to
 1–8 crops (default 4) and toggle `tiers` for bonus rows (on by default).
 
@@ -1488,7 +1488,7 @@ last queue. A profile change clears the list.
 counts. Finished requests get first claim on stock. Then each visitor in queue order
 reserves ingredients, using intermediate crops before raw crops. With 159 Enchanted
 Wheat you need another 160 Wheat for one Enchanted Hay Bale. The blue chip gives
-the output needed and total ingredient units to buy. **Buy to craft** combines those
+the output needed and total ingredient units to buy. **Buy for crafting** combines those
 purchases with items cheaper to buy directly. Use it as an alternative to the finished
 shopping list. Savings compare known out-of-pocket costs only. The bundled NEU
 catalogue works without REI or JEI. Plans do not check collection unlocks.
@@ -1703,7 +1703,7 @@ Details show the age after six hours. Waiting medals are an estimate from the
 [wiki bracket table](game/farming-garden.md). Bronze, Silver and Gold each pay one
 of their tier. Platinum adds Bronze to Gold and Diamond adds Silver to Gold.
 
-**Likely** means the active crop matched a listed contest crop for at least 60
+**Probably** means the active crop matched a listed contest crop for at least 60
 one-second samples during a contest. This cannot tell whether you harvested the
 100 crops required. The guess stays separate and clears on the next list reading.
 History and guesses persist per profile. The newest 600 contests keep their details,
@@ -1761,7 +1761,7 @@ Each crop keeps the newest 20 dated contests across restarts. Each bracket uses 
 median of up to `history` recent results. **Safe** is the highest of the latest five.
 The mayor or minister's GOATed perk selects Gold Top 20% history, otherwise Top 10%.
 While election data is missing the newest result decides. Fewer than three matching
-contests uses both groups and shows **mixed**. See the [bracket table](game/guides/jacobs-contests.md).
+contests uses both groups and shows **other crops too**. See the [bracket table](game/guides/jacobs-contests.md).
 
 Pace uses up to 60 seconds of counts, starting after 10 seconds. After 20 seconds
 without a rise the projection stops adding crops until farming resumes. Without a
@@ -1914,7 +1914,7 @@ pages. A visitor offer or category picker leaves the saved trades alone.
 Each rate takes what selling the stack pays after Bazaar tax
 (`items.sell_method.tax_percent`) or auction fees, like Resale, subtracts coins and materials and divides
 by the currency cost. Only positive rates can win. Missing material prices name the
-item. Unpriced rewards count as no resale, malformed costs as unread. A missing
+item. Unpriced rewards count as not sellable, malformed costs as not readable. A missing
 click line does not exclude a trade. The quantity or shortage checks only the
 named currency. It cannot check stock, unlocks or whether you have the extras.
 

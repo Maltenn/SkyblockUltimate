@@ -331,7 +331,7 @@ class CrittersTest {
         assertTrue(CritterCard.render(values).toString().contains("10 m ←"));
         read(FISH, LEAF);
         assertEquals(2, events.size());
-        assertEquals(List.of("Birries · 10m", "Hideonleaf · 14m"), alerts);
+        assertEquals(List.of("Birries · 10 m", "Hideonleaf · 14 m"), alerts);
         game.kernel().settings().set(Critters.HIDEONLEAF, false);
         assertEquals(2, marks().size());
         assertEquals(Set.of("minecraft:tadpole", "minecraft:turtle", "minecraft:axolotl"), game.session().mobs().watchedBodies());

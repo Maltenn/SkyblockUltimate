@@ -336,15 +336,16 @@ public final class SeaCreatureFights implements Feature {
             double pct = fight.percent();
             Tone tone = !fight.own() ? Tone.INFO : pct < 0 || pct >= 50 ? Tone.NEUTRAL
                     : pct < 25 ? Tone.DANGER : Tone.WARNING;
-            String detail = (fight.own() ? "" : "other ") + compact(fight.health())
+            String detail = fight.health().isEmpty() ? "health unknown" : compact(fight.health())
                     + (fight.maximum().isPresent() ? "/" + compact(fight.maximum()) : "") + "❤";
+            if (!fight.own()) detail += " · other player";
             if (fight.immune() > 0) detail += " · immune " + fight.immune() + "s";
             if (fight.firstHit().isPresent()) detail += " · " + fight.seconds(now) + "s in";
             return new Row(fight.species().name(), detail, tone, target ? Math.round(pct) : -1);
         }
 
         private static String compact(OptionalLong hp) {
-            return hp.isEmpty() ? "?" : FishingProfit.compact(hp.getAsLong()).replace(".0k", "k").replace(".0M", "M");
+            return FishingProfit.compact(hp.orElseThrow()).replace(".0k", "k").replace(".0M", "M");
         }
     }
 
@@ -354,7 +355,7 @@ public final class SeaCreatureFights implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(SeaCreatureFights::content).activity(OWN, KILL_LAST_TENTHS)
                 .preview(OWN, 1L).preview(KILL_LAST_TENTHS, 29L)
-                .preview(CARD, new Rows(List.of(new Row("Thunder", "8M/20M HP · 7s in", Tone.WARNING, 40)),
+                .preview(CARD, new Rows(List.of(new Row("Thunder", "8M/20M❤ · 7s in", Tone.WARNING, 40)),
                         List.of(new Summary("Sea Walker", 12, "avg 3.1s · best 2.4s")), "Last Sea Walker 2.9s"))
                 .build();
     }

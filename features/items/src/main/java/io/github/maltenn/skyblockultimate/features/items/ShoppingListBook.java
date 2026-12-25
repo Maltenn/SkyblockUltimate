@@ -52,14 +52,14 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
                             || !recipes.using(id).isEmpty()) return id;
                     return null;
                 });
-                if (key == null) errors.add("Unknown item: " + query);
+                if (key == null) errors.add("No item called \"" + query + "\"");
                 else if (amounts.size() < 12 || amounts.containsKey(key)) {
                     try {
                         amounts.merge(key, pin.goal().orElse(1), Math::addExact);
                     } catch (ArithmeticException overflow) {
-                        errors.add(query + " too large");
+                        errors.add(query + ": amount too large");
                     }
-                } else errors.add("12 target limit");
+                } else errors.add("Only the first 12 items count");
             }
         }
         var goals = amounts.entrySet().stream().map(e -> new Goal(e.getKey(), e.getValue())).toList();

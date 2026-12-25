@@ -80,7 +80,7 @@ public final class KuudraPriority implements Feature {
         card = context.own(values.publish(CARD));
         context.own((Subscription) this::stop);
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.kuudra_priority")
-                .name("Crate priority").placement(Placement.below(Id.of("combat.kuudra_supplies"), 4))
+                .name("Kuudra crate order").placement(Placement.below(Id.of("combat.kuudra_supplies"), 4))
                 .show(Show.WHEN_ACTIVE).activity(PRIORITY).happening(v -> v.get(CARD).isPresent())
                 .content(KuudraPriority::content).preview(CARD, new Card("Square", "Shop", null, "Shop", "Equals")).build()));
         var chat = context.service(ChatPatterns.class);
@@ -210,8 +210,8 @@ public final class KuudraPriority implements Feature {
             if (next != null) {
                 triggers.fire(Id.of("combat.kuudra_priority_advice"), Map.of("pickup", next.pickup().id,
                         "drop", next.placeOn().map(s -> s.id).orElse(""), "text", next.text(), "step", (long) run.step()));
-                if (announced < run.step() && settings.get(TITLE)) {
-                    alerts.title(next.text(), 2);
+                if (announced < run.step()) {
+                    if (settings.get(TITLE)) alerts.title(next.text(), 2);
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
                 }
                 announced = run.step();
@@ -245,7 +245,7 @@ public final class KuudraPriority implements Feature {
             if (place != null) rows.add(Ui.row("Place on", place));
             if (then != null) rows.add(Ui.row("Then", then));
             rows.add(Ui.row("Missing", missing));
-            rows.add(Ui.row("Pre", pre));
+            rows.add(Ui.row("Your first spot", pre));
             return Ui.card(Ui.header("Crate", Ui.value(pickup, Tone.WARNING)), rows);
         }
     }

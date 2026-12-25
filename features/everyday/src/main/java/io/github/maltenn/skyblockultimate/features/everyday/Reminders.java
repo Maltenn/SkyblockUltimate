@@ -147,7 +147,7 @@ public final class Reminders implements Feature, ModCommands.Command {
             case "", "list" -> list();
             case "edit" -> {
                 if (!context.service(ListEditor.class).open(new ReminderList(settings, clock))) {
-                    throw new IllegalArgumentException("The editor is not available");
+                    throw new IllegalArgumentException("The editor cannot open here");
                 }
                 yield "";
             }

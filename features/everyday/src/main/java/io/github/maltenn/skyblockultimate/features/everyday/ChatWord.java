@@ -37,7 +37,7 @@ record ChatWord(String text, int rgb, Set<Chat> chats, boolean whole, String sou
             try {
                 Alerts.Sound.valueOf(sound.toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException unknown) {
-                throw new IllegalArgumentException("Unknown sound " + sound, unknown);
+                throw new IllegalArgumentException("No sound called \"" + sound + "\". See /sbu sound", unknown);
             }
         }
         rgb &= 0xFFFFFF;

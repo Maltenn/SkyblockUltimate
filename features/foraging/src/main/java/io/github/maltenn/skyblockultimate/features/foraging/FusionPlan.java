@@ -56,7 +56,7 @@ final class FusionPlan {
         var coverage = box.coverage(now);
         complete = coverage.complete();
         noBox = coverage.pages() == 0;
-        age = coverage.minutes() >= staleHours * 60 ? "box " + coverage.minutes() / 60 + "h ago" : "";
+        age = coverage.minutes() >= staleHours * 60 ? "Hunting Box read " + coverage.minutes() / 60 + "h ago" : "";
         noMarket = prices.valuation() == Valuation.NPC;
         price = noMarket || source.equals("none") ? id -> OptionalDouble.empty()
                 : source.equals("sell_order") ? prices::bazaarBuy : prices::bazaarSell;

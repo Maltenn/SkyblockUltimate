@@ -40,7 +40,6 @@ public final class ChatWords implements Feature, ModCommands.Command {
     public static final Setting<Boolean> SOUND = Setting.toggle(KEY + "sound", true);
     /** Fields: {@code word}, {@code sender}, {@code channel}, {@code message}. */
     public static final Id SEEN = Id.of("chat.word_seen");
-    private static final String HELP = "/sbu words edit | add <word> | remove <word> | list";
 
     private record Found(ChatParts.Parts parts, ChatParts.Part body, List<ChatWordBook.Hit> hits) {}
 
@@ -131,7 +130,7 @@ public final class ChatWords implements Feature, ModCommands.Command {
         var next = ChatWordBook.parse(settings.get(WORDS));
         switch (action) {
             case "edit" -> {
-                if (!editor.open(new ChatWordList(settings))) throw new IllegalArgumentException("The editor is not available");
+                if (!editor.open(new ChatWordList(settings))) throw new IllegalArgumentException("The editor cannot open here");
                 return "";
             }
             case "add" -> {
@@ -142,20 +141,20 @@ public final class ChatWords implements Feature, ModCommands.Command {
             }
             case "remove" -> {
                 if (!next.words().removeIf(w -> w.text().equalsIgnoreCase(word) || w.name().equalsIgnoreCase(word))) {
-                    throw new IllegalArgumentException("Not in the list: " + word);
+                    throw new IllegalArgumentException("No word \"" + word + "\". See /sbu words list");
                 }
                 settings.set(WORDS, next.save());
                 return "Removed " + word;
             }
             case "list" -> {
-                if (next.words().isEmpty()) return "No words. " + HELP;
+                if (next.words().isEmpty()) return "No words. Add one: /sbu words add carry";
                 var out = new StringBuilder("Chat words");
                 for (ChatWord w : next.words()) {
                     out.append('\n').append(w.name()).append(" · ").append(w.where()).append(w.on() ? "" : " · off");
                 }
                 return out.toString();
             }
-            default -> throw new IllegalArgumentException(HELP);
+            default -> throw new IllegalArgumentException("Add a word with /sbu words add carry, or see /sbu words list");
         }
     }
 }

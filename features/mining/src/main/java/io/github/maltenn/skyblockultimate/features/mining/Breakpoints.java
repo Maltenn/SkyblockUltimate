@@ -239,10 +239,15 @@ public final class Breakpoints implements Feature {
         return count + (count == 1 ? " tick" : " ticks");
     }
 
+    /** A block we have no row for only has its id: say that in words. */
+    private static String blockName(String id) {
+        return MiningTab.titleCase(id.substring(id.indexOf(':') + 1).replace('_', ' '));
+    }
+
     private static HudWidget widget() {
         var preview = new Card("Jade", true, 7, 0, false, new SpeedReading(14450, 450, 100, 0),
                 6, TickMath.next(3000, 15000, 60), 0);
-        return HudWidget.builder(ID).hiddenByDefault().name("Breakpoints").show(Show.ALWAYS)
+        return HudWidget.builder(ID).hiddenByDefault().name("hud." + ID).show(Show.ALWAYS)
                 .placement(Placement.below(Id.of("mining.gem_profit"), 4))
                 .content(reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, preview).build();
@@ -256,17 +261,17 @@ public final class Breakpoints implements Feature {
 
         Element render() {
             if (required == 0) {
-                return Ui.card(Ui.header("Breakpoints", Ui.chip("unknown block", Tone.WARNING)), Ui.line(name));
+                return Ui.card(Ui.header("Mining speed", Ui.chip("No data for this block", Tone.WARNING)), Ui.line(blockName(name)));
             }
             // The normal HUD keeps two lines. Put both the time and the next goal there.
-            String title = "Breakpoints · " + name;
+            String title = "Mining speed · " + name;
             String status = unverified ? "Estimate" : "";
             if (missingPerk) status = (unverified ? "Estimate · " : "") + "Open /hotm once";
             Element badge = status.isEmpty() ? Element.EMPTY : Ui.chip(status, Tone.WARNING);
             if (count == 0) {
-                Element warning = shortfall > 0 ? Ui.value("Needs BP " + required, Tone.WARNING) : Element.EMPTY;
+                Element warning = shortfall > 0 ? Ui.value("Needs Breaking Power " + required, Tone.WARNING) : Element.EMPTY;
                 return Ui.card(Ui.header(title, warning),
-                        Ui.header(speed.base() == 0 ? "Add Mining Speed to /tab Stats" : "", badge));
+                        Ui.header(speed.base() == 0 ? "Add Mining Speed to Stats in /tab" : "", badge));
             }
             var time = Ui.value(tickLabel(count) + String.format(Locale.ROOT, " · %.2fs per block", count * 0.05),
                     count <= 4 ? Tone.SUCCESS : Tone.ACCENT);
@@ -284,7 +289,7 @@ public final class Breakpoints implements Feature {
             if (speed.lapidary() > 0) bonuses.add("Lapidary +" + speed.lapidary());
             if (speed.strongArm() > 0) bonuses.add("Strong Arm +" + speed.strongArm());
             if (!bonuses.isEmpty()) rows.add(Ui.chip(String.join(" · ", bonuses), Tone.ACCENT));
-            if (ping > 0) rows.add(Ui.hint("~" + (count + ping) + " ticks with ping"));
+            if (ping > 0) rows.add(Ui.hint("About " + (count + ping) + " ticks with ping"));
             return Ui.card(Ui.header(title, time), rows);
         }
     }

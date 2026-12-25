@@ -139,7 +139,7 @@ public final class Ultrasequencer implements Feature {
         if (!reached && number > target) {
             reached = true;
             fire("goal_reached", Map.of("tier", stake.id(), "round", number));
-            if (settings.get(GOAL_LINE)) alerts.chat("Ultrasequencer goal passed (" + target + ")");
+            if (settings.get(GOAL_LINE)) alerts.chat("Ultrasequencer goal reached: round " + target);
         }
     }
 

@@ -239,8 +239,8 @@ public final class FishingAreas implements Feature {
         }
         for (String key : candidates) {
             if (book.dry(key, factor) && warned.add(current.key() + "." + key)) {
-                alerts.line(current.name() + " · " + SeaCreatureCatalog.byKey(key).orElseThrow().name()
-                        + " · " + book.since(key) + " dry", 3);
+                alerts.line(current.name() + " · " + book.since(key) + " catches without "
+                        + SeaCreatureCatalog.byKey(key).orElseThrow().name(), 3);
             }
         }
     }

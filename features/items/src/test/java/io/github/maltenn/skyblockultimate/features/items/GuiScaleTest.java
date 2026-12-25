@@ -30,7 +30,7 @@ class GuiScaleTest {
         assertEquals(2, r.version());
         assertEquals(.75, r.menuFactor(null, 2, 960, 540, 176, 222));
         r.report(true, true);
-        assertTrue(GuiScale.command(settings, r, "last 0.8").startsWith("Open a menu first"));
+        assertTrue(GuiScale.command(settings, r, "last 0.8").startsWith("Open a menu and close it"));
         r.opened("bazaar_item");
         assertEquals("Bazaar item menus now 1.25x.", GuiScale.command(settings, r, "last 1.25"));
         assertEquals("bazaar_item=1.25", settings.get(GuiScale.MENUS));

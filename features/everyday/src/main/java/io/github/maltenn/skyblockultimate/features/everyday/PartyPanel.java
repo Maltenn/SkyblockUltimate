@@ -302,7 +302,7 @@ public final class PartyPanel implements Feature {
             // A long-lived party can rotate through many members. Keep only live cooldowns.
             warned.values().removeIf(at -> now - at >= 15000);
             warned.put(key, now);
-            alerts.chat(row.name() + " left lootshare range · " + row.distance() + " m");
+            alerts.chat(row.name() + " is too far for loot share · " + row.distance() + " m");
         }
     }
 }

@@ -7,7 +7,7 @@ import java.util.*;
 
 record DianaGearCard(String name, String detail) {
     static String number(Double n) {
-        return n == null ? "?" : BigDecimal.valueOf(n).stripTrailingZeros().toPlainString();
+        return n == null ? "unknown" : BigDecimal.valueOf(n).stripTrailingZeros().toPlainString();
     }
 
     static DianaGearCard of(DianaGearPlan.Row row) {
@@ -25,16 +25,45 @@ record DianaGearCard(String name, String detail) {
             rows.add(Ui.row(card.name(), card.detail(), Tone.ACCENT));
         }
         for (String note : notes) if (!note.isEmpty()) rows.add(Ui.hint(note));
-        rows.add(Ui.hint("MF " + number(math.mf()) + " · Tracking " + number(math.tracking())
-                + (plan.hint().isEmpty() ? age : " · " + plan.hint())));
-        rows.add(Ui.hint(plan.order() + " · (100+M2)/(100+M1) × p(T2)/p(T1) − 1"));
+        rows.add(Ui.hint("Magic Find " + number(math.mf()) + " · Tracking " + number(math.tracking())
+                + (plan.hint().isEmpty() ? age : "")));
+        if (!plan.hint().isEmpty()) rows.add(Ui.hint(plan.hint()));
+        rows.add(Ui.hint("% is more rare drops · sorted by " + plan.order()));
         return Ui.card(Ui.header("Diana gear", Ui.chip("Upgrades", Tone.ACCENT)), rows);
+    }
+
+    /** Hypixel's word for a column of the table. */
+    private static String stat(String stat) {
+        return switch (stat) {
+            case "mf" -> "Magic Find";
+            case "chain" -> "Chain, burrows";
+            case "extra chain" -> "Longer chain, burrows";
+            case "tracker %" -> "Tracker";
+            case "with Echo %" -> "With Echo";
+            default -> {
+                String plain = stat.endsWith(" x") || stat.endsWith(" %") ? stat.substring(0, stat.length() - 2) : stat;
+                yield Character.toUpperCase(plain.charAt(0)) + plain.substring(1);
+            }
+        };
+    }
+
+    private static String amount(String stat, double amount) {
+        return (stat.endsWith(" x") ? "×" : "") + number(amount) + (stat.endsWith(" %") ? "%" : "");
+    }
+
+    private static String per(String per) {
+        return switch (per) {
+            case "" -> "";
+            case "mythological" -> " on Diana mobs";
+            case "X" -> " at level 10";
+            default -> " per " + per;
+        };
     }
 
     static Element perk(String name, String id, int level) {
         var fact = DianaGearTable.DATA.get(id).getFirst();
         double amount = fact.amount() * level / Character.digit(fact.per().charAt(0), 10);
-        return Ui.card("Diana gear", Ui.row(name + " " + level, "~+" + number(amount) + " " + fact.stat()));
+        return Ui.card("Diana gear", Ui.row(name + " " + level, "~+" + amount(fact.stat(), amount) + " " + stat(fact.stat())));
     }
 
     static Element hover(Piece p, String slot, DianaGearPlan plan, String state, Long power,
@@ -50,14 +79,14 @@ record DianaGearCard(String name, String detail) {
         if (p.chain() > 0) rows.add(Ui.row("Chain", p.chain() + " burrows · item"));
         if (p.mythos()) {
             if (p.level() > 0) rows.add(Ui.row("Unearthed", p.level() + "/8 · item"));
-            rows.add(Ui.hint("2x armor stats in the Hub · set gain unknown"));
+            rows.add(Ui.hint("2x armor stats in the Hub · set bonus not counted"));
         }
         for (var f : DianaGearTable.DATA.getOrDefault(p.id(), List.of())) {
             if (f.stat().equals("mf") && (p.mf() != null || menuM != null || crown != null)
                     || f.stat().equals("tracking") && (p.tracking() != null || menuT != null)
                     || f.stat().equals("chain") && p.chain() != -1) continue;
             if (f.amount() == null) {
-                rows.add(Ui.row(f.stat(), "unknown"));
+                rows.add(Ui.hint(stat(f.stat()) + " not known"));
                 continue;
             }
             int multiplier = switch (f.per()) {
@@ -65,16 +94,18 @@ record DianaGearCard(String name, String detail) {
                 case "level" -> p.level();
                 default -> -1;
             };
-            String per = f.per().isEmpty() || multiplier > 0 ? "" : " / " + f.per();
-            rows.add(Ui.row(f.stat(), "~" + number(f.amount() * Math.max(1, multiplier)) + per));
+            String per = multiplier > 0 ? "" : per(f.per());
+            rows.add(Ui.row(stat(f.stat()), "~" + amount(f.stat(), f.amount() * Math.max(1, multiplier)) + per));
         }
-        if (p.chain() < -1) rows.add(Ui.hint("~" + -p.chain() + " burrows · Erudite"));
+        if (p.chain() < -1) rows.add(Ui.hint("~" + -p.chain() + " burrows in a chain with Erudite"));
         if (!p.held().isEmpty()) rows.add(Ui.hint(p.held()));
-        if (p.held().equals("FOUR_EYED_FISH")) rows.add(Ui.hint("~+5 MF · +2,000 coins per burrow"));
+        if (p.held().equals("FOUR_EYED_FISH")) rows.add(Ui.hint("~+5 Magic Find · +2,000 coins per burrow"));
         if (p.blade() && p.looting() >= 6) {
             var book = DianaGearTable.DATA.get("ENCHANTMENT_LOOTING_" + p.looting());
-            if (book != null) rows.add(Ui.row("Looting " + p.looting(), "~+" + number(book.getFirst().amount()) + " MF"));
+            if (book != null) rows.add(Ui.row("Looting " + p.looting(), "~+" + number(book.getFirst().amount())
+                    + " Magic Find"));
         }
+        if (p.id().equals("GRIFFIN;4")) rows.add(Ui.hint("King of Kings bonus not counted"));
         if (power != null && power > 0) rows.add(Ui.row("Accessory Power", power.toString()));
         for (var row : plan.rows()) if (row.slot().equals(slot) || row.id().equals(p.id())) {
             var card = of(row);

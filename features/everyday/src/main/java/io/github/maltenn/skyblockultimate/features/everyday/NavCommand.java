@@ -11,6 +11,8 @@ import java.util.stream.Collectors;
 public final class NavCommand {
     public record Result(String message, String saved, String share) {}
 
+    private static final String EXAMPLE = "/sbu nav add forge minecraft:compass warp forge";
+
     private NavCommand() {}
 
     public static Result run(String saved, String input, Function<String, Optional<String>> risk) {
@@ -22,22 +24,24 @@ public final class NavCommand {
             case "", "list" -> {
                 String list = book.buttons().stream().map(b -> b.id() + " (" + b.label() + ") /" + b.command()
                         + (b.confirm() ? " [confirm]" : "")).collect(Collectors.joining("\n"));
-                return new Result("Navigation\n" + list + "\n" + String.join("\n", book.problems()), null, null);
+                String head = book.buttons().isEmpty() ? "No menu buttons. Add one: " + EXAMPLE
+                        : "Menu buttons, change them with /sbu nav edit";
+                return new Result((head + "\n" + list + "\n" + String.join("\n", book.problems())).strip(), null, null);
             }
-            case "share" -> { return new Result("Click to copy navigation", null, book.share()); }
+            case "share" -> { return new Result("Click to copy your menu buttons", null, book.share()); }
             case "import" -> {
-                if (args.length != 2) throw new IllegalArgumentException("Use import <string> or import clipboard");
+                if (args.length != 2) throw new IllegalArgumentException("Copy a shared code, then /sbu nav import clipboard");
                 book = NavBook.importShare(id, risk);
                 String skipped = book.problems().isEmpty() ? "" : "\n" + String.join("\n", book.problems());
-                if (book.buttons().isEmpty() && !skipped.isEmpty()) return new Result("Navigation unchanged" + skipped, null, null);
-                return new Result("Navigation updated" + skipped, book.json(), null);
+                if (book.buttons().isEmpty() && !skipped.isEmpty()) return new Result("Nothing changed" + skipped, null, null);
+                return new Result("Menu buttons saved" + skipped, book.json(), null);
             }
-            case "reset" -> { return new Result("Navigation reset", "", null); }
+            case "reset" -> { return new Result("Menu buttons are back to the first set", "", null); }
             case "remove" -> book.remove(id);
             case "move" -> book.move(id, position(value));
             case "add" -> {
                 String[] parts = value.split("\\s+", 3);
-                if (parts.length < 2) throw new IllegalArgumentException("add <id> <icon> <command> [label]");
+                if (parts.length < 2) throw new IllegalArgumentException("Try " + EXAMPLE);
                 String command = parts[1];
                 String label = parts.length == 3 ? parts[2] : id;
                 if (command.matches("/?warp") && parts.length == 3) {
@@ -51,20 +55,20 @@ public final class NavCommand {
                 var b = book.find(id);
                 String op = args[0];
                 if (op.equals("confirm") && !List.of("on", "off").contains(value))
-                    throw new IllegalArgumentException("Use on or off");
+                    throw new IllegalArgumentException("End with on or off: /sbu nav confirm " + id + " on");
                 Set<String> places = value.isEmpty() ? Set.of() : Set.copyOf(Arrays.asList(value.split("\\s+")));
                 book.replace(new NavButton(id, op.equals("label") ? value : b.label(),
                         op.equals("icon") ? value : b.icon(), b.command(),
                         op.equals("confirm") ? value.equals("on") : b.confirm(), b.currentTypes(), b.currentKeys(),
                         b.island(), op.equals("only") ? places : b.islands(), op.equals("hide") ? places : b.hideIslands()));
             }
-            default -> throw new IllegalArgumentException("Use edit, list, add, remove, move, label, icon, confirm, only, hide, reset, share or import");
+            default -> throw new IllegalArgumentException("Change your menu buttons with /sbu nav edit, or see /sbu nav list");
         }
-        return new Result("Navigation updated", book.json(), null);
+        return new Result("Menu buttons saved", book.json(), null);
     }
 
     private static int position(String text) {
-        if (!text.matches("[0-9]{1,4}")) throw new IllegalArgumentException("Use move <id> <position>");
+        if (!text.matches("[0-9]{1,4}")) throw new IllegalArgumentException("Say which place: /sbu nav move pets 1");
         return Integer.parseInt(text);
     }
 

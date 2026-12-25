@@ -27,7 +27,7 @@ public final class ChatWordList implements EditList {
         for (ChatWord w : book().words()) {
             var fields = new ArrayList<Field>();
             if (!w.own()) fields.add(new Field("text", "Word", Type.LINE, w.text()));
-            fields.add(new Field("colour", "Colour", Type.COLOR, String.format(Locale.ROOT, "%06X", w.rgb())));
+            fields.add(new Field("colour", "Color", Type.COLOR, String.format(Locale.ROOT, "%06X", w.rgb())));
             fields.add(new Field("chats", "Chats", Type.LINE, w.where(), "all, or party, guild"));
             fields.add(Field.onOff("whole", "Whole word", w.whole()));
             fields.add(new Field("sound", "Sound", Type.CHOICE, w.sound(), SOUNDS));

@@ -179,7 +179,7 @@ public final class GeorgeSale implements Feature {
             }
             lines.add(new TooltipLine(text, TooltipLine.GOLD).asDetail());
         } else if (settings.get(SHOW_UNKNOWN)) {
-            lines.add(new TooltipLine("George: unknown, offer one to learn", TooltipLine.GRAY));
+            lines.add(new TooltipLine("George: unknown until you offer one", TooltipLine.GRAY));
         }
         if (settings.get(EXTRAS)) {
             var pet = item.pet().orElseThrow();
@@ -197,7 +197,7 @@ public final class GeorgeSale implements Feature {
 
     private static String amounts(GeorgeQuote q) {
         String text = "George " + (q.george().isPresent() ? Format.coins(q.george().getAsLong()) : "unknown");
-        return q.ahNet().isEmpty() ? text : text + " · AH net " + Format.coins(q.ahNet().getAsLong());
+        return q.ahNet().isEmpty() ? text : text + " · AH after fees " + Format.coins(q.ahNet().getAsLong());
     }
 
     private static String verdict(GeorgeQuote q) {

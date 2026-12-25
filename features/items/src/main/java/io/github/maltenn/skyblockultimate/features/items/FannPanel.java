@@ -124,13 +124,13 @@ final class FannPanel {
         rows.add(Ui.row("XP", Format.shortNumber(plan.useful())
                 + (plan.wasted() > 0 ? " · " + Format.shortNumber(plan.wasted()) + " wasted" : "")));
         if (plan.coinsPerXp() > 0) rows.add(Ui.row("Cost", costText(plan.coinsPerXp())));
-        if (plan.xpPerBit() > 0) rows.add(Ui.row("Bits", grouped(plan.xpPerBit()) + " XP each"));
+        if (plan.xpPerBit() > 0) rows.add(Ui.row("Bits", grouped(plan.xpPerBit()) + " XP per Bit"));
         plan.net().ifPresent(value -> {
             String prefix = (plan.rough() ? "~" : "") + (value > 0 ? "+" : "");
             Tone tone = value > 0 ? Tone.SUCCESS : Tone.DANGER;
             if (value != 0) rows.add(Ui.row("Resale", prefix + Format.coins(value), tone));
             if (current.bits() > 0 && value != 0) {
-                rows.add(Ui.row("Per Bit", prefix + grouped(value / current.bits()), tone));
+                rows.add(Ui.row("Coins per Bit", prefix + grouped(value / current.bits()), tone));
             }
         });
         if (settings.get(PetLevelProfit.FANN_COMPARE) && current.pet().isPresent()) compare(rows, plan);
@@ -149,7 +149,7 @@ final class FannPanel {
             if (rate == null) continue;
             String detail = rate.cost() == 0 ? "" : costText(rate.cost());
             if (rate.daily() > 0) detail += (detail.isEmpty() ? "" : " · ") + Format.shortNumber(rate.daily()) + "/day";
-            rows.add(Ui.row(type, detail, rate.cost() == cheapest ? Tone.SUCCESS : Tone.NEUTRAL));
+            rows.add(Ui.row(type, detail + (rate.cost() == cheapest ? " · cheapest" : ""), rate.cost() == cheapest ? Tone.SUCCESS : Tone.NEUTRAL));
         }
     }
 

@@ -1119,7 +1119,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the scoreboard takes the player's lines: " + SidebarStyle.report(), !SidebarStyle.report().contains("Sowdust")
                 && SidebarStyle.report().contains("Purse: 23,056,953 | ") && SidebarStyle.report().contains("Free text | Copper: 4,432"));
         boardShots(context, "own-lines");
-        context.runOnClient(client -> mod().services().modCommands().run("scoreboard reset"));
+        context.runOnClient(client -> mod().services().modCommands().run("scoreboard reset confirm"));
         sidebar(world, SIDEBAR);
         server.runCommand("execute at @p run fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass_block");
         server.runCommand("execute at @p run fill ~-17 ~ ~-17 ~17 ~6 ~17 minecraft:air");
@@ -2359,11 +2359,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return e.onCanvas(dungeon) && !e.onCanvas(blood) && e.turns(dungeon).size() > 8;
         }));
         context.takeScreenshot("sbu-gametest-editor-one-dungeon-card");
-        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SELECT_WIDGET, "Blood");
+        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SELECT_WIDGET, "Blood room");
         check("a part picked in the list shows on the card", context.computeOnClient(client ->
                 blood.equals(editorScreen(client).editor().face(dungeon))));
         context.takeScreenshot("sbu-gametest-editor-one-dungeon-card-part");
-        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGET, "Blood");
+        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGET, "Blood room");
         check("a part's switch turns off only that part", context.computeOnClient(client -> {
             var e = editorScreen(client).editor();
             boolean only = e.entry(blood).hidden() && !e.off(dungeon);

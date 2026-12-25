@@ -199,7 +199,7 @@ public final class FossilProfit implements Feature {
         });
         refresh();
         context.own(context.service(Hud.class).add(HudWidget.builder("mining.fossil_profit").hiddenByDefault()
-                .name("Excavator").show(Show.WHEN_ACTIVE).placement(Placement.below(Id.of("mining.nucleus_profit"), 4))
+                .name("hud.mining.fossil_profit").show(Show.WHEN_ACTIVE).placement(Placement.below(Id.of("mining.nucleus_profit"), 4))
                 .content(FossilProfit::content).activity(PROFIT, DIGS)
                 .preview(PROFIT, 1_200_000L).preview(PROFIT_PER_HOUR, 3_100_000L).preview(DIGS, 12L)
                 .preview(EMPTY_DIGS, 2L).preview(PROFIT_PER_DIG, 100_000L).preview(CHARGES, "14 of 18")
@@ -254,8 +254,8 @@ public final class FossilProfit implements Feature {
         pending = Optional.empty();
         entry.recordTo(tracker);
         long used = entry.usage().map(ChargeTrace.Usage::used).orElse(-1L);
-        charges.set(entry.usage().map(u -> u.used() + " of " + u.max()).orElse("?"));
-        String summary = entry.net() + " · " + (used < 0 ? "?" : used) + (used == 1 ? " charge" : " charges");
+        charges.set(entry.usage().map(u -> u.used() + " of " + u.max()).orElse("not seen"));
+        String summary = entry.net() + (used < 0 ? "" : " · " + used + (used == 1 ? " charge" : " charges"));
         last.set(summary);
         lastProfit.set(entry.profit());
         publish();
@@ -267,7 +267,7 @@ public final class FossilProfit implements Feature {
             if (r.fossil()) {
                 triggers.fire(Id.of("mining.fossil_profit_fossil"), Map.of("fossil", r.name(), "count", r.count()));
                 if (settings.get(FOSSIL_ALERT)) {
-                    alerts.notice("minecraft:bone", "Fossil! " + r.name(), 3);
+                    alerts.notice("minecraft:bone", "Fossil found · " + r.name(), 3);
                     alerts.sound(Alerts.Sound.PING);
                 }
             }
@@ -326,17 +326,17 @@ public final class FossilProfit implements Feature {
         rows.add(Ui.row("Profit", Span.of(FossilLedger.amount(net, !missing.isBlank()), tone.text()),
                 Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
         rows.add(Ui.row("Digs", count + " · " + values.get(EMPTY_DIGS).orElse(0L)
-                + " empty · avg " + (net == 0 && !missing.isBlank() ? "?" : signed(values.get(PROFIT_PER_DIG).orElse(0L)))));
+                + " empty · avg " + (net == 0 && !missing.isBlank() ? "unknown" : signed(values.get(PROFIT_PER_DIG).orElse(0L)))));
         rows.add(Ui.row("Charges", values.get(CHARGES_LEFT)
-                .map(n -> "left " + n + values.get(PROGRESS).map(p -> " · " + Math.round(p) + "%").orElse(""))
-                .orElseGet(() -> values.get(CHARGES).orElse("?")
+                .map(n -> n + " left" + values.get(PROGRESS).map(p -> " · fossil " + Math.round(p) + "% dug out").orElse(""))
+                .orElseGet(() -> values.get(CHARGES).orElse("not seen")
                         + values.get(CHARGES_AVG).map(avg -> " · avg " + Math.round(avg)).orElse(""))));
         rows.add(Ui.row("Scrap", "used " + values.get(SCRAP_USED).orElse(count)
                 + values.get(SCRAP_FOUND).map(n -> " · found " + n).orElse("")));
         boolean unpricedScrap = missing.contains("Suspicious Scrap");
         // Free scrap, or a profile that cannot buy any, has no cost to show.
         if (unpricedScrap || values.get(COST).filter(coins -> coins == 0).isEmpty()) {
-            rows.add(Ui.row("Cost", signed(-values.get(COST).orElse(0L)) + (unpricedScrap ? " +?" : ""), Tone.WARNING));
+            rows.add(Ui.row("Cost", signed(-values.get(COST).orElse(0L)) + (unpricedScrap ? ", some unknown" : ""), Tone.WARNING));
         }
         rows.add(Ui.row("Fossils", values.get(FINDS).orElse(0L)
                 + values.get(NAMES).filter(s -> !s.isBlank()).map(s -> " · " + s).orElse("")));
@@ -345,6 +345,6 @@ public final class FossilProfit implements Feature {
         values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
         values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last dig", s)));
         values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best dig", signed(n))));
-        return Ui.card(Ui.header("Excavator"), rows);
+        return Ui.card(Ui.header("hud.mining.fossil_profit"), rows);
     }
 }

@@ -121,7 +121,7 @@ class RiftCraftingTest {
         chat(PunchPatterns.REPEAT.examples().getFirst());
         assertEquals(List.of(Map.of("count", 1L)), repeats);
         assertTrue(hud(true).contains("Sue"));
-        assertTrue(hud(true).contains("Repeats"));
+        assertTrue(hud(true).contains("Punched again"));
         tab("Me", "bob");
         assertEquals(0L, values.get(LEFT).orElseThrow());
         assertFalse(hud(true).contains("Left here"));

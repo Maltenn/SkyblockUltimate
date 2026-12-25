@@ -223,7 +223,7 @@ public final class KuudraSupplies implements Feature {
         var times = reader.get(SHOWN_TIMES).map(Times::rows).orElse(List.of());
         // Nothing is left to fetch while the times show after the last supply.
         if (times.isEmpty() || !phase.equals("build")) {
-            rows.add(Ui.row("Nearest crate", reader.get(DISTANCE).map(d -> d + " m").orElse("-")));
+            rows.add(Ui.row("Nearest crate", reader.get(DISTANCE).map(d -> d + " m").orElse("Not seen")));
         }
         if (carrying) rows.add(Ui.row("Carrying", "Yes"));
         for (var time : times) {

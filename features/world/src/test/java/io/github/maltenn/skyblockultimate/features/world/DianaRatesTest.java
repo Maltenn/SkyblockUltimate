@@ -111,7 +111,7 @@ class DianaRatesTest {
         now += 7_200_000;
         game.ticks(20);
         dig();
-        assertTrue(values.get(CARD).orElseThrow().hint().contains("Tracking tab 2h ago"));
+        assertTrue(values.get(CARD).orElseThrow().hint().contains("Tracking from tab 2h ago"));
         values.publish(DianaMagicFind.LAST).set(566L);
         assertEquals(566, values.get(FIND).orElseThrow());
     }

@@ -442,7 +442,7 @@ public final class MinionHelper implements Feature {
                     }
                     if (!v.get(VISIBLE).orElse(false)) return Element.EMPTY;
                     return v.get(CARD).orElseGet(() -> v.get(HudWidget.EXPANDED).orElse(false)
-                            ? Ui.card("Minions", Ui.hint("Tab list Minions widget not shown")) : Element.EMPTY);
+                            ? Ui.card("Minions", Ui.hint("Add Minions in /widget to see them here")) : Element.EMPTY);
                 })
                 .preview(VISIBLE, true).preview(PLACED, 20L).preview(SLOTS, 25L).preview(ATTENTION, 1L)
                 .preview(CARD, MinionCards.island(new MinionStatus(20, 25, List.of(example)), List.of(example), 1_900_000))
