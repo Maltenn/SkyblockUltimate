@@ -6,6 +6,12 @@ import java.util.List;
 import java.util.Optional;
 
 final class WarpPlanner {
+    /** How far the target counts as from somewhere, in blocks, or -1 when that is not known (yet). */
+    interface Travel {
+        double from(Vec3 feet);
+        double from(Landing landing);
+    }
+
     record Rules(boolean ignoreHeight, long warpCost, long minSaving) {}
     record Suggestion(String id, Landing landing, double playerDistance, double warpDistance, double saving) {}
 
@@ -23,7 +29,7 @@ final class WarpPlanner {
     }
 
     /** @param ways compares what is left to walk, once a way leads the player there. Null: straight lines only */
-    static Optional<Suggestion> best(Vec3 player, Vec3 target, List<Landing> usable, Rules rules, String previous, WarpWays ways) {
+    static Optional<Suggestion> best(Vec3 player, Vec3 target, List<Landing> usable, Rules rules, String previous, Travel ways) {
         if (player == null || target == null || usable == null || rules == null) return Optional.empty();
         double direct = distance(player, target, rules.ignoreHeight());
         double walk = ways == null ? -1 : ways.from(player);

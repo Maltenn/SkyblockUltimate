@@ -3723,7 +3723,8 @@ Everything stays local. The feature sends no messages or commands.
 Each sender gets one destination. Calls within three blocks of one another on the same island
 refresh the first marker and keep its position, channel and note. Labels show `Alice + Bob`
 or `Alice +2` for three callers, clipped to 32 characters including an ellipsis if needed.
-A saved waypoint or another feature's temporary marker within three blocks takes priority.
+In the Hub a place sent in the middle of a jump goes down to the ground, by the map of its highest blocks. Below a roof or a
+tree nothing moves. A saved waypoint or another feature's temporary marker within three blocks takes priority.
 Mining handles named Crystal Hollows structure shares matched by `chat.mining.coords_share`.
 
 Markers keep counting down while you're away and reappear on return, even on another server
@@ -4168,6 +4169,8 @@ correction reaches you. Visits belong to one profile. While hunting a ready egg,
 a depth-tested outline and `Egg spot · <name>`. Visited spots get only “Found here before” within eight blocks. Rule 3 applies throughout.
 No live stand becomes a marker. A chat share within 400 blocks can supply one guide destination
 for two minutes or until collection. Nothing is sent or clicked.
+
+In the Fast Travel menu a number on each island says how many of its eggs you have not found (`menu`, on, only during the Hunt).
 
 Set `markers`, `marker_range` (48, range 16–128), `through_walls` (off), `shared`, `islands`,
 `textures`, `spots_per_island` (15) and [`learned`](game-state.md#hoppity-eggs).
@@ -5736,10 +5739,10 @@ You still aim and dig yourself. No clicks change.
 
 `world.diana_burrows.open_faces` starts on. It checks the three nearest
 finds or exact guesses within seven blocks, then applies your block reach.
-It samples an 8 by 8 grid per exposed face. Edges are approximate, buried
-sides stay unmarked and invisible bodies are ignored. While covered, the
+What a body or a wall hides is cut from each exposed face along its exact edges, for blocks that are not full cubes and at the
+round edge of your reach too. Buried sides stay unmarked and invisible bodies are ignored. While covered, the
 nearest affected burrow supplies `diana.burrow_covered` (true) and
-`diana.burrow_open_percent` (whole percent of visible cells still open).
+`diana.burrow_open_percent` (whole percent of the visible area still open).
 Both disappear with the cover. There is no trigger.
 
 ### Not verified yet
@@ -5862,6 +5865,14 @@ damage and contention are known. Damage is capped at maximum health. A new id
 of the same kind within three seconds and eight blocks can inherit a missing
 body's total unless killed. A confirmed own spawn loses its estimate.
 
+**The party.** `lootshare_party` (on) adds a row such as **Missing Alex, 2 of 3** once a member has said in party chat that their share
+is safe. It reads the lines of SBO (`[SBO] Lootshared …!`, or any text that ends in `[SBO-LS]`) and Skysoft (`Loot share secured!`). Who
+called the mob's place out counts as safe, and so do you on your own mob or once your estimate is enough. Before the first such line the row stays
+away, since nobody may be using a mod that sends one. SBO lists everyone as missing then. Names are of players in your server; others only
+count. When all are safe one small line says so. Reports from up to 30 s before the mob came into view count,
+and they end with the mob. `lootshare_share` (on) offers `Loot share secured!` on the [Share key](everyday.md#share-key-everydayshare)
+when your estimate is enough and you are in a party. SBO reads only its own tag, so SBO users see it as plain text.
+
 **Range on the ground.** `lootshare_ring` (off) draws the 30 block share range around the nearest rare mob.
 
 With fishing loot share enabled, a LOOT SHARE message and a qualifying kill
@@ -5877,7 +5888,8 @@ saves tags and chat but omits attacks.
 The nearest displayed open encounter supplies `diana.rare_kind` (`minos_inquisitor`,
 `sphinx`, `manticore`, `king_minos` or `other_rare`), `diana.rare_owner` (`own`,
 `maybe` or `other`), `diana.rare_health` when known and `diana.rare_distance` in
-rounded blocks. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`. They survive
+rounded blocks. `diana.lootshare_party`, `diana.lootshare_party_size` and `diana.lootshare_party_missing` follow the party row, and
+`diana.lootshare_everyone` (kind, size) fires once when all are safe. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`. They survive
 warps and start over with another profile or when the feature is turned off.
 
 Rules can use `diana.rare_dug` (kind), `diana.rare_seen` (kind, owner, distance and
@@ -6580,7 +6592,10 @@ Enabled by default, rated SAFE. The Warp card compares your distance to the newe
 temporary waypoint on this island with the walk from each usable landing. That includes
 party coordinates from `world.chat_coords`. Where [ways are known](#walked-paths-worldwalked_paths), both sides are
 measured on foot (`on_foot`, on): a warp behind a wall no longer looks close, and one across a gap you would have to
-walk around does. A new marker is weighed within half a second. SBO uses a height map of the Hub for this; ours works on every island with ways. Without one, straight lines. With no fresh marker it looks for your named
+walk around does. A new marker is weighed within half a second. SBO uses a height map of the Hub for this; ours works on every island with ways. Without one, straight lines. A marker that moves, as a shared mob's does, keeps what was measured until it is
+measured again, so it gets a suggestion too. While you take part in Diana's event the Hub is compared as a flight instead: the
+straight line, plus what high ground and tree tops on it cost, from the map the
+[burrow route](#diana-burrows-405) uses (SBO, Apache-2.0). With no fresh marker it looks for your named
 saved waypoint, ignoring case. Markers are tracked by identity from first sight until
 closed. Reaching one retires it. This feature adds no world shapes.
 
@@ -6593,7 +6608,8 @@ usual. The feature never sends chat or commands.
 
 45 of the 51 warps in `data/world/warps.csv` come with their landing (SkyHanni-REPO `Warps.json` and NotEnoughUpdates-REPO
 `islands.json`, both MIT, sources in the file), so suggestions work on the first day. Most scrolls are known to
-everyone; one that few players have (`epic`) is only used once you were seen to have it, and a locked warp never. Your
+everyone; one that few players have (`epic`) is only used once you were seen to have it, and a locked warp never. The
+[area guide](#areas) counts every scroll nobody has seen you use as a little further, except the island's own first warp. Your
 own landing always wins.
 
 **Learning your own.** The last complete warp command seen in the chat
@@ -6648,7 +6664,7 @@ sub-menu titles and lock lore. Try the 50-block margin flying in the Hub and wal
 in the Mines.
 
 Outside #464 are Diana guesses (`diana-spade`, `diana-arrow`), nearby burrows (within
-particle range and no coordinates in their values), flight timing, cross-island
+particle range and no coordinates in their values), cross-island
 targets and teleport pads (`nav-telepad`). Links support HTTPS only, so there is no
 clickable command line. A key that sends a warp is excluded by design.
 
@@ -6816,9 +6832,32 @@ per-type auto-load. Route optimisation (`nav-route-tools`), sharing (`nav-share`
 and progress across restarts are separate work. Segment lines cover the path
 without a crosshair-following line, which would need a camera API.
 
+## The waypoint screen
+
+`/sbu waypoint edit`, or the key **Waypoints** (Controls, unbound), opens your saved places. Routes stand together under
+their name, the rest above them. Every change saves and draws at once.
+
+- **Island** at the top shows the places of any island that has some, also from the lobby.
+- **One place:** name, x y z, marker (full, box, edges, beam, name), opacity, colour and **Shown**. A hidden place stays in the
+  list and in the file. The switch beside a route's name hides or shows all its stops, and a route that is hidden as a
+  whole does not start by itself.
+- **New** starts with the area's name and the block you stand on. **Delete** takes two presses.
+- **Import** reads the clipboard and shows what would come: each group with its count and island, in the warning colour with the
+  number of places it would replace. Untick what you do not want. **All to <island>** puts everything on the shown island.
+  Nothing is saved before you press Import there.
+- **Export** copies the ticked groups for SBU, Skyblocker, Skytils, Coleweight or as text, and says what each format keeps. Exports carry
+  the colour with its opacity, not the marker type or whether a place is hidden. The same panel deletes whole groups, with two presses.
+- **Share** opens the chat with `x: 1, y: 70, z: -3 | Bank` typed in. You choose the channel and send it.
+- **Lead** closes the screen and starts the [guide line](#guide-line-worldguide_line) to that place.
+
+The key **Save this spot as a waypoint** (unbound), or `/sbu waypoint add` without a name, saves the block you stand on under the area's name:
+`Village`, then `Village (2)`. The number is in brackets so that such places never count as the stops of a route.
+
+Not tried live: Share and Lead, and pastes from other mods' current versions.
+
 ## Waypoint import and export (#537)
 
-Copy a share, then run `/sbu waypoint import`. The command reads the clipboard only.
+The [waypoint screen](#the-waypoint-screen) does all of this with buttons. The commands: copy a share, then run `/sbu waypoint import`. The command reads the clipboard only.
 It sends nothing to the server. Use `/sbu waypoint import <id>` to pick a reader yourself.
 
 | Id | Format | Import | Export |
@@ -7077,9 +7116,7 @@ A typo names the offending key or value without changing anything. Use
 `/sbu waypoint style diana reset` to inherit everything again. `/sbu waypoint style all reset`
 restores the global settings including the switch and leaves category overrides intact.
 
-**One waypoint at a time.** `/sbu waypoint edit` opens the saved places on this island: marker (full,
-box, edges, beam or name only), opacity from 10 to 100%, colour and delete. Changes save at once and
-draw at once. Shares and exports carry the colour with its opacity, not the marker type.
+**One waypoint at a time:** marker type, opacity and colour are in the [waypoint screen](#the-waypoint-screen).
 
 No tick work. Settings changes publish a new map only when the look changes. Each tagged group
 needs one lookup per frame. Default groups use the original renderer. Other boxes, beams and
@@ -7363,6 +7400,8 @@ feet. Drops stay one-way. Left out by rule, counted per island in `ways.csv`: 53
 far sideways for a ladder, and 21 up to ledges joined to all the ground below them. The way down stays. Such
 a ledge can then have no way up: the line ends below it and the rest is faint.
 
+- **Corrections:** when Hypixel changes the map, the [data repository](data-repo.md#ways) can close and add paths without a mod
+  update. There are none yet.
 - The Mines and the Glacite Tunnels are one island in two parts that the source does not join. There is no way from one to
   the other (use `/warp base`), so no line that would end at a wall.
 - **Crystal Hollows:** the tunnels are the same in every lobby ([mining](game/mining.md)), only the structures stand elsewhere. A step that a structure or
@@ -8516,7 +8555,7 @@ Fishing hotspots) then show as **Wormhole may open**, without the one nearest to
 your own places within 10 blocks. They are not learned, whatever `learn` says.
 `froggles` (on): the arrows that worn Froggles float around you only give a direction. A beam and a
 line mark the wormhole that lies within about 11 degrees of one: an open ring first, then your own
-places, then the bundled ones. It ends 8 blocks away, or 5 seconds after the last arrow.
+places, then the bundled ones. An arrow's direction counts how its text is turned and how the entity itself is turned. It ends 8 blocks away, or 5 seconds after the last arrow.
 
 Values under `fishing.wormhole_` are `count`, `distance` (nearest whole metres),
 `in` (absent without body capture), `froggles_distance` and `card`. Triggers use the same prefix.

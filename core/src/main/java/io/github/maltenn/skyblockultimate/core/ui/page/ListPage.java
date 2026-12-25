@@ -89,6 +89,41 @@ public class ListPage extends Component {
         if (shown.isEmpty()) begin();
     }
 
+    /** Controls at the right end of the heading, left to right. The same ones each time. */
+    protected List<Component> tools() {
+        return List.of();
+    }
+
+    /** What to do with the chosen entry, at the left end of the bottom row, for a list that is not {@linkplain EditList#ordered ordered}. */
+    protected List<Button> actions() {
+        return List.of();
+    }
+
+    /** Something that stands over the list and its fields, or null for the list itself. */
+    protected Component cover() {
+        return null;
+    }
+
+    /** Escape on the {@link #cover}. */
+    protected void uncover() {}
+
+    /** Reads the list again and goes to an entry, or to the first one. For a change made beside the page. */
+    protected final void reload(String id) {
+        refresh();
+        show(Math.max(0, indexOf(id)));
+        if (shown.isEmpty()) begin();
+    }
+
+    /** Says something in place of the entry's own line. */
+    protected final void tell(String text, boolean wrong) {
+        say(text, wrong);
+    }
+
+    /** For a tool that has to be part of this page. */
+    protected final <T extends Component> T own(T tool) {
+        return adopt(tool);
+    }
+
     private boolean addable() {
         return !list.blank().isEmpty();
     }
@@ -426,12 +461,18 @@ public class ListPage extends Component {
 
     @Override
     public String label() {
+        if (cover() != null) return list.title() + ", " + cover().label();
         return list.title() + ", " + (draft != null ? "new" : entry() == null ? "none here" : entry().name())
                 + (message.isEmpty() ? "" : ", " + message);
     }
 
     @Override
     public List<Component> children() {
+        if (cover() != null) {
+            var all = new ArrayList<>(tools());
+            all.add(cover());
+            return all;
+        }
         var all = new ArrayList<Component>(List.of(rows));
         if (addable()) all.add(create);
         for (var control : controls) {
@@ -445,9 +486,10 @@ public class ListPage extends Component {
             if (list.ordered()) {
                 all.add(up);
                 all.add(down);
-            }
+            } else all.addAll(actions());
             all.add(delete);
         }
+        all.addAll(tools());
         return all;
     }
 
@@ -461,6 +503,15 @@ public class ListPage extends Component {
         Rect b = bounds();
         float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
         sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
+        float tool = sheet.right() - PAD;
+        for (Component each : tools().reversed()) {
+            float wide = each instanceof Dropdown ? Math.min(110, tool - sheet.x() - PAD - ctx.measurer().width(list.title(), TextStyle.TITLE) - 8)
+                    : each.measure(ctx, Constraints.UNBOUNDED).width();
+            tool -= wide;
+            each.setBounds(new Rect(tool, sheet.y() + 6, wide, 16), ctx);
+            tool -= 4;
+        }
+        if (cover() != null) cover().setBounds(new Rect(sheet.x() + PAD, sheet.y() + 29, w - 2 * PAD, h - 29 - PAD), ctx);
         float top = sheet.y() + 28, bottom = sheet.bottom() - PAD, right = sheet.right() - PAD;
         float listW = Math.min(LIST_W, Math.round(w * 0.35f));
         float listBottom = addable() ? bottom - BUTTON_H - 5 : bottom;
@@ -487,6 +538,11 @@ public class ListPage extends Component {
         float x = rows.bounds().right() + PAD + 2;
         up.setBounds(new Rect(x, foot, 40, BUTTON_H), ctx);
         down.setBounds(new Rect(x + 44, foot, 40, BUTTON_H), ctx);
+        for (Button action : actions()) {
+            float wide = Math.max(40, action.measure(ctx, Constraints.UNBOUNDED).width());
+            action.setBounds(new Rect(x, foot, wide, BUTTON_H), ctx);
+            x += wide + 4;
+        }
     }
 
     private float valuesX(UiContext ctx) {
@@ -497,6 +553,11 @@ public class ListPage extends Component {
 
     @Override
     public boolean onKey(KeyEvent event) {
+        if (cover() != null) {
+            if (event.key() != Key.ESCAPE) return false;
+            uncover();
+            return true;
+        }
         switch (event.key()) {
             case UP, DOWN -> {
                 int by = event.key() == Key.UP ? -1 : 1;
@@ -533,6 +594,10 @@ public class ListPage extends Component {
         Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
                 Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
         out.text(list.title(), sheet.x() + PAD, sheet.y() + 9, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        if (cover() != null) {
+            for (Component child : children()) child.paint(out, ctx);
+            return;
+        }
         Rect box = rows.bounds();
         Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, box.x() - 1, box.y() - 1, box.width() + 2, box.height() + 2,
                 Surfaces.round(theme, 2), theme.color(ThemeTokens.SURFACE_SUNKEN));

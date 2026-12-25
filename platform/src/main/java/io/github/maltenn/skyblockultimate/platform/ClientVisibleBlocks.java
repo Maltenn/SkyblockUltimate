@@ -87,20 +87,33 @@ final class ClientVisibleBlocks implements VisibleBlocks {
             if (dying.isEmpty()) return Optional.empty();
             List<Box> bodies = new ArrayList<>(dying.size());
             for (var entity : dying) {
-                var box = entity.getBoundingBox().inflate(entity.getPickRadius());
-                bodies.add(new Box(new Vec3(box.minX, box.minY, box.minZ), new Vec3(box.maxX, box.maxY, box.maxZ)));
+                bodies.add(box(entity.getBoundingBox().inflate(entity.getPickRadius())));
             }
+            var shape = level.getBlockState(pos).getShape(level, pos, net.minecraft.world.phys.shapes.CollisionContext.of(player));
+            Box filled = shape.isEmpty() ? box(block) : box(shape.bounds().move(pos));
             return ClickCover.read(new Vec3(eye.x, eye.y, eye.z), new Vec3(pos.getX(), pos.getY(), pos.getZ()),
-                    reach, bodies, (end, face) -> {
-                        var hit = level.clip(new ClipContext(eye, new net.minecraft.world.phys.Vec3(end.x(), end.y(), end.z()),
-                                ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
-                        return hit.getType() == HitResult.Type.BLOCK && pos.equals(hit.getBlockPos())
-                                && face.equals(hit.getDirection().getName());
-                    });
+                    filled, reach, bodies, () -> outlines(level, player, pos, block.minmax(new AABB(eye, eye))));
         } catch (RuntimeException | LinkageError failure) {
             disable(failure);
             return Optional.empty();
         }
+    }
+
+    private static Box box(AABB box) {
+        return new Box(new Vec3(box.minX, box.minY, box.minZ), new Vec3(box.maxX, box.maxY, box.maxZ));
+    }
+
+    /** What a click hits of the other blocks in the area. Reach keeps that to a few hundred cells, most of them air. */
+    private static List<Box> outlines(ClientLevel level, LocalPlayer player, BlockPos target, AABB area) {
+        var context = net.minecraft.world.phys.shapes.CollisionContext.of(player);
+        List<Box> found = new ArrayList<>();
+        for (BlockPos at : BlockPos.betweenClosed(BlockPos.containing(area.minX, area.minY, area.minZ),
+                BlockPos.containing(area.maxX, area.maxY, area.maxZ))) {
+            var state = level.getBlockState(at);
+            if (state.isAir() || at.equals(target)) continue;
+            for (AABB part : state.getShape(level, at, context).toAabbs()) found.add(box(part.move(at)));
+        }
+        return found;
     }
 
     @Override public boolean available() { return !failed; }

@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.data.WayFix;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
@@ -82,7 +83,7 @@ public final class WalkedPathBook implements WalkedPaths {
     private record Loaded(Place place, WalkGraph graph) {}
 
     /** Where the mapped ways of an island come from. Null when there are none. */
-    interface Maps { MappedWays load(String island) throws IOException; }
+    interface Maps { MappedWays load(String island, List<WayFix> fixes) throws IOException; }
 
     /** @param ground null when there is nothing usable */
     private record Mapped(long visit, String map, MappedGround ground) {}
@@ -113,6 +114,8 @@ public final class WalkedPathBook implements WalkedPaths {
     private MappedGround ground;
     /** The steps of {@link #ground} for a map, null until somebody asks. */
     private List<Stretch> stretches;
+    /** What the data repository corrects in the mapped ways. */
+    private List<WayFix> fixes = List.of();
     private int learners, mappers;
     private long ticks, nextSave, epoch, visit;
 
@@ -149,6 +152,18 @@ public final class WalkedPathBook implements WalkedPaths {
     /** For tests. */
     void setMaps(Maps next) {
         maps = Objects.requireNonNull(next);
+    }
+
+    /** Takes corrections to the mapped ways. New ones count at once, also on the island the player is on. */
+    public void setWayFixes(List<WayFix> next) {
+        thread.check("WalkedPaths.setWayFixes");
+        if (fixes.equals(next)) return;
+        fixes = List.copyOf(next);
+        // The steps have other numbers now.
+        closed.clear();
+        unmapped.clear();
+        map();
+        epoch++;
     }
 
     private Place locate() {
@@ -231,13 +246,14 @@ public final class WalkedPathBook implements WalkedPaths {
         double[][] walked = known.graph.places();
         int trims = known.graph.trims();
         BitSet walls = closed.computeIfAbsent(place.key, ignored -> new BitSet());
-        io.execute(() -> mapped.set(new Mapped(wanted, island, map(island, walls, walked, trims))));
+        var corrected = fixes.stream().filter(fix -> fix.island().equals(island)).toList();
+        io.execute(() -> mapped.set(new Mapped(wanted, island, map(island, corrected, walls, walked, trims))));
         collectMapped();
     }
 
-    private MappedGround map(String island, BitSet walls, double[][] walked, int trims) {
+    private MappedGround map(String island, List<WayFix> corrected, BitSet walls, double[][] walked, int trims) {
         try {
-            var ways = maps.load(island);
+            var ways = maps.load(island, corrected);
             if (ways != null) {
                 var next = new MappedGround(ways, walls);
                 next.join(walked, trims);
@@ -253,7 +269,7 @@ public final class WalkedPathBook implements WalkedPaths {
     private void collectMapped() {
         Mapped ready = ground == null ? mapped.getAndSet(null) : null;
         if (ready == null) return;
-        if (ready.ground == null) unmapped.add(ready.map);
+        if (ready.ground == null && ready.visit == visit) unmapped.add(ready.map);
         if (ready.visit != visit) return;
         ground = ready.ground;
         epoch++;

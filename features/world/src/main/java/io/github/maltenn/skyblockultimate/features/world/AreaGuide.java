@@ -619,9 +619,12 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private static Optional<String> nearest(LandingBook book, String island, List<Point> points) {
         LandingBook.Landing best = null;
         double least = 0;
+        // The first is the island's own, which everybody who has been there has.
+        var all = WarpList.BUNDLED.on(island);
+        String main = all.isEmpty() ? "" : all.getFirst().id();
         for (var landing : book.usable(island)) {
             double far = points.stream().mapToDouble(p -> p.distance(landing.center())).min().orElse(0)
-                    + (best == null || book.access(landing.id()) == LandingBook.Access.UNLOCKED ? 0 : UNSURE);
+                    + (landing.id().equals(main) || book.access(landing.id()) == LandingBook.Access.UNLOCKED ? 0 : UNSURE);
             if (best != null && far >= least) continue;
             best = landing;
             least = far;

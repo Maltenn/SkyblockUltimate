@@ -56,6 +56,7 @@ public final class WaypointMarkers implements Feature {
         List<Waypoint> saved = waypoints.savedOn(island.get());
         Set<String> hidden = hideRouteStops ? RouteBook.stopNames(RouteBook.from(saved)) : Set.of();
         for (Waypoint w : saved) {
+            if (!w.shown()) continue;
             if (RouteBook.parse(w.name()).map(p -> RouteBook.reserved(p.key())).orElse(false)) continue;
             if (!hidden.isEmpty() && hidden.contains(w.name().toLowerCase(Locale.ROOT))) continue;
             if (w.mark().box()) {

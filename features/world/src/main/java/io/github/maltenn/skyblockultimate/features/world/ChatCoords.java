@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -159,7 +160,13 @@ public final class ChatCoords implements Feature {
         }
         if (island.equals("crystal_hollows") && NucleusPatterns.SHARE.compiled().matcher(match.text()).matches()) return;
         new CoordinateParser(settings.get(BARE)).parse(match.group("message"))
-                .ifPresent(point -> share(channel, sender, point));
+                .ifPresent(point -> share(channel, sender, grounded(point)));
+    }
+
+    /** People send where they are, also in the middle of a jump. */
+    private Found grounded(Found point) {
+        if (!Islands.id(island).equals("hub")) return point;
+        return new Found(point.x(), HubTerrain.hub().stand(point.x(), point.y(), point.z()), point.z(), point.note());
     }
 
     private void share(Channel channel, String sender, Found point) {

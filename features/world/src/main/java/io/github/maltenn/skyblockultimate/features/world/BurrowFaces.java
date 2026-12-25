@@ -20,6 +20,9 @@ final class BurrowFaces {
     static final ValueKey<Boolean> COVERED = ValueKey.of("diana.burrow_covered", Boolean.class);
     static final ValueKey<Long> PERCENT = ValueKey.of("diana.burrow_open_percent", Long.class);
 
+    /** As strong as the inside of an outlined block. */
+    private static final int FILL = 0x60;
+
     private record Target(Vec3 corner, int colour) {}
     private final FeatureContext context;
     private final VisibleBlocks sight;
@@ -91,6 +94,12 @@ final class BurrowFaces {
         return false;
     }
 
+    /** A fan of pieces with four corners. The last corner twice makes a triangle. */
+    private static void fill(List<Vec3> part, int argb, List<Shape> into) {
+        for (int i = 1; i + 1 < part.size(); i += 2)
+            into.add(new Shape.Quad(part.getFirst(), part.get(i), part.get(i + 1), part.get(Math.min(i + 2, part.size() - 1)), argb));
+    }
+
     // Only a change in coverage or the hint requires redrawing ordinary markers.
     private boolean sample() {
         int nextBlocked = 0, nextFull = 0;
@@ -104,7 +113,7 @@ final class BurrowFaces {
             if (faces.open() == 0) nextFull |= 1 << i;
             if (nearest < 0) nearest = Math.round(100.0 * faces.open() / faces.inView());
             if (patches == null) patches = new ArrayList<>();
-            for (var box : faces.patches()) patches.add(new Shape.Outline(box, target.colour, true, false));
+            for (var part : faces.patches()) fill(part, target.colour & 0xFFFFFF | FILL << 24, patches);
         }
         if (patches == null) patches = List.of();
         if (!drawn.equals(patches)) {

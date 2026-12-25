@@ -250,11 +250,11 @@ public final class EntityCapture {
         try {
             var state = text.renderState();
             if (state == null || text.isInvisible() || text.distanceToSqr(player) > 9) return;
-            var top = state.transformation().get(1).leftRotation().transform(new org.joml.Vector3f(0, 1, 0));
-            double flat = Math.hypot(top.x, top.z);
-            if (flat < .5) return;
+            var top = FlatText.top(state.transformation().get(1).getMatrix(),
+                    state.billboardConstraints() == Display.BillboardConstraints.FIXED, text.getYRot(), text.getXRot());
+            if (top == null) return;
             seen.add(new Facts.SeenEntity(text.getId(), Facts.SeenEntity.ARROW, "text", text.getX(), text.getY(),
-                    text.getZ(), 0, 0, null, null, top.x / flat, top.z / flat));
+                    text.getZ(), 0, 0, null, null, top.x(), top.z()));
         } catch (RuntimeException | LinkageError failure) {
             mobs.arrowsAvailable(false);
             System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,

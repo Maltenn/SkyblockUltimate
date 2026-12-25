@@ -51,6 +51,39 @@ class GameDataParserTest {
         }
     }
 
+    private static GameData ways(String entries, GameData previous) {
+        var files = base();
+        files.put("datasets/ways/v1/hub.json", json("{'schema':1,'ways':[" + entries + "]}"));
+        return parse(files, previous);
+    }
+
+    @Test
+    void wayCorrectionsAreOptionalAndForSomeVersions() {
+        assertEquals(List.of(), parse(base(), GameData.EMPTY).ways());
+        var data = ways("{'id':'hub.bridge','island':'hub','close':[{'from':[1,60,-4],'to':[3,64,-4]}],"
+                + "'add':[{'points':[[1,70,2],[9,70,2]]},{'kind':'leap','points':[[1,70,2],[900,70,2]]}]},"
+                + "{'id':'hub.old','island':'hub','modVersions':{'until':'0.0.9'},'close':[{'from':[0,0,0],'to':[1,1,1]}]}", GameData.EMPTY);
+        assertEquals(Map.of(), data.problems());
+        assertEquals(2, data.ways().size());
+        assertEquals(new WayFix.Box(1, 60, -4, 3, 64, -4), data.ways().getFirst().closed().getFirst());
+        assertEquals(WayFix.Kind.LEAP, data.ways().getFirst().added().get(1).kind());
+        assertEquals(List.of(data.ways().getFirst()), data.directivesFor(V010, TODAY).ways());
+
+        for (String bad : List.of("{'id':'a','island':'hub'}",
+                "{'id':'a','island':'../hub','close':[{'from':[0,0,0],'to':[1,1,1]}]}",
+                "{'id':'a','island':'hub','close':[{'from':[5,0,0],'to':[1,1,1]}]}",
+                "{'id':'a','island':'hub','close':[{'from':[0,0],'to':[1,1,1]}]}",
+                "{'id':'a','island':'hub','close':[{'from':[0,0.5,0],'to':[1,1,1]}]}",
+                "{'id':'a','island':'hub','close':[{'from':[0,0,0],'to':[1,1,99999999]}]}",
+                "{'id':'a','island':'hub','add':[{'points':[[1,70,2]]}]}",
+                "{'id':'a','island':'hub','add':[{'points':[[1,70,2],[90,70,2]]}]}",
+                "{'id':'a','island':'hub','add':[{'kind':'fly','points':[[1,70,2],[9,70,2]]}]}")) {
+            var refused = ways(bad, data);
+            assertTrue(refused.problems().containsKey("ways"), bad);
+            assertEquals(data.ways(), refused.ways());
+        }
+    }
+
     @Test
     void menuLayoutsAreOptionalAndReadWhenPresent() {
         GameData without = parse(base(), GameData.EMPTY);

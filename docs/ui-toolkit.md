@@ -256,7 +256,8 @@ The page keeps nothing: after each call it reads the entries again. Parsing, lim
 | `/sbu radial edit` | `RadialList` | yes | yes | no |
 | `/sbu tag edit` | `PlayerTagList` | yes | no | no |
 | `/sbu replace edit` | `ReplaceList` | yes | yes | yes |
-| `/sbu room edit`, `/sbu waypoint edit` | marks | in the world | no | by pack |
+| `/sbu room edit` | marks | in the world | no | by pack |
+| `/sbu waypoint edit` | `WaypointsPage` | in the world | no | by route |
 
 - **Fields.** Up to seven per entry: `TEXT` (each key counts), `LINE` (counts with Enter or on leaving the
   field, for values that do harm half typed, such as a count), `CHOICE`, `SWITCH`, `ICON` (an item id with its

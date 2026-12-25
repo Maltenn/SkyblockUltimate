@@ -45,9 +45,32 @@ tools/keygen.mjs                   creates the signing key pair (once)
 | `releases` *(optional)* | [Published mod versions](#mod-updates), channel, compatible Minecraft versions, date, summary and important fixes | empty until the first release is listed |
 
 | `menus` *(optional, read by the mod since the menu look, not in the repository yet)* | Confirmed SkyBlock menu layouts for design-language.md 9.5: `{"type": "skyblock_menu", "layout": "buttons" \| "storage", "filler": [0, 1, ...]}` (type as `Menu.type()`, slots 0 to 53). Only listed menus hide their filler panes (and only when the slot really holds a blank-named pane) or drop their button wells. A release without the data set is not a problem: no menu is confirmed and every slot is drawn as sent | none yet; to add: the 20 most-opened menus from recordings |
+| `ways` *(optional, read by the mod, not in the repository yet)* | [Corrections to the ways](#ways) that come with the mod | none yet |
 
 Later candidates, each only when a feature needs it: menu layouts, item constants, waypoint sets,
 event calendar constants, packs (architecture §8.1).
+
+### Ways
+
+When Hypixel moves a bridge or opens a new path, the ways in the jar (`tools/world/build_ways.py`) are wrong until the next
+mod release. An entry in `ways` corrects them at the next data release, also for players who are on that island:
+
+```json
+{"schema": 1, "ways": [{"id": "hub.old_bridge", "island": "hub", "modVersions": {"until": "0.3.0"},
+  "close": [{"from": [-40, 68, 12], "to": [-36, 74, 30]}],
+  "add": [{"points": [[-44, 70, 9], [-44, 70, 34], [-31, 71, 34]]},
+          {"kind": "leap", "points": [[-31, 71, 34], [80, 90, 12]]}]}]}
+```
+
+- `close`: boxes of blocks, low corner first. Every step of the jar's file that passes through one is gone. Heights are where
+  the feet are.
+- `add`: new ways as blocks at foot height, at most 64 blocks from one point to the next. A point within 1.5 blocks of a place
+  that the file knows becomes that place, so start and end a new way on the old ones. `kind` is `walk` (default),
+  `one_way` (only in this order, such as a drop) or `leap` (a launch pad).
+- Set `modVersions.until` to the release whose jar has the corrected file. At most 200 entries.
+
+What a player walked on their own is kept apart and is never changed by this. The data repository needs a schema
+(`schemas/ways.v1.schema.json`) before the first entry.
 
 ## Versioning
 

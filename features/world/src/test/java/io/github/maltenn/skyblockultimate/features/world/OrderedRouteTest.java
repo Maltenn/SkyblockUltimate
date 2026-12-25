@@ -76,6 +76,16 @@ class OrderedRouteTest {
     }
 
     @Test
+    void aHiddenRouteDoesNotCount() {
+        for (var stop : points.savedOn("hub")) if (stop.name().startsWith("gem")) points.put("hub", stop.shown(false));
+        game.ticks(2);
+        assertEquals(0L, values.get(OrderedRoute.ROUTES).orElseThrow());
+        settings.set(OrderedRoute.ROUTE, "gem");
+        game.ticks(2);
+        assertEquals(1L, values.get(OrderedRoute.ROUTES).orElseThrow(), "one the player names still runs");
+    }
+
+    @Test
     void aRouteNamedLikeTheShaftStartsInThatKindOnly() {
         for (int i = 1; i <= 3; i++) {
             points.put("mineshaft", new Waypoint("TOPA_1 " + i, i * 10, 70, 0, -1));

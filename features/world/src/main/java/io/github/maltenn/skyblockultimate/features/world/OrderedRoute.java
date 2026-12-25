@@ -382,7 +382,8 @@ public final class OrderedRoute implements Feature {
     private void rebuild(boolean waypointChange) {
         var next = island.isEmpty() ? List.<Route>of() : RouteBook.from(waypoints.savedOn(island));
         wanted = settings.get(ROUTE).strip();
-        if (wanted.isEmpty()) next = next.stream().filter(route -> !RouteBook.reserved(route.key())).toList();
+        if (wanted.isEmpty()) next = next.stream().filter(route -> !RouteBook.reserved(route.key())
+                && route.stops().stream().anyMatch(stop -> stop.waypoint().shown())).toList();
         if (waypointChange && book.equals(next)) return;
         if (active != null) {
             var replacement = next.stream().filter(r -> r.key().equals(active.key())).findFirst().orElse(null);

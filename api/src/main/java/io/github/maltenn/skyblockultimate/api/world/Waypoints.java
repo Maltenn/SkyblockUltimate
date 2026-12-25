@@ -28,6 +28,19 @@ public interface Waypoints {
         return false;
     }
 
+    /**
+     * Puts another waypoint in the place of the one with this name, which may give it a new name. False when there is no
+     * such waypoint or another one has the new name.
+     */
+    default boolean replace(String island, String name, Waypoint next) {
+        return false;
+    }
+
+    /** The islands with saved waypoints. */
+    default List<String> islands() {
+        return List.of();
+    }
+
     /** Removes a waypoint by name (case ignored); false if there was none. */
     boolean remove(String island, String name);
 
