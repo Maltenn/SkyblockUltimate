@@ -131,7 +131,7 @@ untinted. Missing status stays unknown. Under `foraging.hotf`, `disabled_highlig
 
 The panel lists the perks of this page you can still raise, cheapest first (eight at
 most): what the next level costs, green when you have the whispers or the token, then
-what the next N levels cost together. The title shows your whispers. A cheaper whisper
+what the next N levels cost together. The title shows your whispers and tokens. A cheaper whisper
 upgrade on another page gets its own first row. A ~ marks a single observation or the
 tentative Daily Wishes rate; affordability checks funds only. A question mark means
 evidence is missing. What a reset gives back is on the menu's own reset item and in the

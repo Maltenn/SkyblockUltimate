@@ -85,7 +85,7 @@ class IncomeReadingsTest {
         assertFalse(GardenHud.content(values).toString().contains("Replanting"));
         values.publish(HudWidget.EXPANDED).set(true);
         String detail = GardenHud.content(values).toString();
-        assertTrue(detail.contains("Replanting") && detail.contains("~") && detail.contains("-43"), detail);
+        assertTrue(detail.contains("Replanting") && detail.contains("~") && detail.contains("−43"), detail);
         game.kernel().settings().set(PRICE_SOURCE, "npc");
         assertEquals(28_800, values.get(REPLANTING).orElseThrow());
         assertEquals(43_200, values.get(INCOME).orElseThrow());

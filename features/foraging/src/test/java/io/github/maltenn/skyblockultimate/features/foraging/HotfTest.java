@@ -232,11 +232,11 @@ class HotfTest {
         Menu menu = open(HEART, icon(1, "Collector", "Level 2/50"), icon(2, "Sweep", "Level 50/50"),
                 icon(3, "Axe Toss", "LOCKED"));
         var token = new HotfPerk.Cost(1, HotfCosts.TOKEN);
-        var plans = Map.of("Collector", HotfCosts.plan(HotfPerk.read("Collector", List.of("Level 2/50")), Optional.empty()),
+        var plans = Map.of("Collector", HotfCosts.plan(HotfPerk.read("Collector", List.of("Level 2/50")), Optional.of(2.0)),
                 "Sweep", HotfCosts.plan(HotfPerk.read("Sweep", List.of("Level 50/50")), Optional.empty()),
                 "Axe Toss", new HotfCosts.Plan("Axe Toss", 0, Optional.empty(), List.of(Optional.of(token)), ""));
         String[] rows = plain(Hotf.panel(menu, plans, Map.of(), 1000, 1, 10)).split("\n");
-        assertTrue(rows[0].contains(HEART) && rows[0].contains("1k Whispers"), rows[0]);
+        assertTrue(rows[0].contains(HEART) && rows[0].contains("1k Whispers · 1 token"), rows[0]);
         assertTrue(rows[1].contains("Axe Toss") && rows[1].contains("1 token"), rows[1]);
         assertTrue(rows[2].contains("Collector 16 · 10 levels "), rows[2]);
         assertEquals(3, rows.length, "a finished perk needs no row");

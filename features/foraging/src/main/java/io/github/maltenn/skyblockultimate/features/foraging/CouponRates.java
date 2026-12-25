@@ -45,7 +45,7 @@ record CouponRates(List<Row> rows, OptionalDouble sell, OptionalLong owned, bool
             var details = new ArrayList<String>();
             details.add("Resale ×" + item.count() + " · " + coins(resale));
             details.add("Price · " + trade.coupons() + " coupons");
-            if (trade.coins() > 0) details.add("Coins · -" + coins(trade.coins()));
+            if (trade.coins() > 0) details.add("Coins · −" + coins(trade.coins()));
             String missing = "";
             for (var extra : trade.materials()) {
                 var id = prices.idForName(extra.name());
@@ -56,7 +56,7 @@ record CouponRates(List<Row> rows, OptionalDouble sell, OptionalLong owned, bool
                     continue;
                 }
                 double amount = cost.orElseThrow() * extra.amount();
-                details.add(extra.name() + " ×" + extra.amount() + " · -" + coins(amount));
+                details.add(extra.name() + " ×" + extra.amount() + " · −" + coins(amount));
                 proceeds -= amount;
             }
             long buys = trade.available() ? owned.orElse(0) / trade.coupons() : 0;

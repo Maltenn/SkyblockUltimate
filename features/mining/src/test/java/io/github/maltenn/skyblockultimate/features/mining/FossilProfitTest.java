@@ -104,7 +104,7 @@ class FossilProfitTest {
         assertEquals(1, replay.alerts().stream().filter(s -> s.startsWith("chat ")).count());
         // One card, also when the fossil is valuable.
         assertEquals(1, replay.alerts().stream().filter("title Tusk Fossil!"::equals).count());
-        assertTrue(replay.hovers().getFirst().contains("Suspicious Scrap -10k"));
+        assertTrue(replay.hovers().getFirst().contains("Suspicious Scrap −10k"));
         now = now.plusSeconds(30);
         empty();
         assertEquals(14.0, values.get(FossilProfit.CHARGES_AVG).orElseThrow());

@@ -635,7 +635,8 @@ public final class Hotf implements Feature {
                 .forEach(plan -> rows.add(perkRows.perk(plan, learning.getOrDefault(plan.name(), HotfLearn.EMPTY))));
         if (here.size() > PANEL_ROWS) rows.add(Ui.hint("+" + (here.size() - PANEL_ROWS) + " more"));
         return rows.isEmpty() ? Element.EMPTY
-                : Ui.card(Ui.header(HEART, balance < 0 ? Element.EMPTY : Ui.value(compact(balance) + " Whispers")), rows);
+                : Ui.card(Ui.header(HEART, balance < 0 ? Element.EMPTY : Ui.value(compact(balance) + " Whispers"
+                        + (available <= 0 ? "" : " · " + available + (available == 1 ? " token" : " tokens")))), rows);
     }
 
     private static final int PANEL_ROWS = 8;

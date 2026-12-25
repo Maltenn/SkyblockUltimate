@@ -160,7 +160,7 @@ public final class GardenHud implements Feature {
             income(rows, "Bountiful", split.bountiful());
             income(rows, "Mooshroom Cow", split.mooshroom());
             income(rows, "Seeds", wheat ? beforePlanting(split.seeds(), split.replanting()) : split.seeds());
-            if (split.replanting() > 0) rows.add(Ui.row("Replanting", "-" + compact(split.replanting()) + "/h"));
+            if (split.replanting() > 0) rows.add(Ui.row("Replanting", "−" + compact(split.replanting()) + "/h"));
             income(rows, "Rare crops", split.rare());
             for (String item : split.missing()) rows.add(Ui.row(item, "Unpriced", Tone.WARNING));
             if (!rows.isEmpty()) lines.add(new Element.Flow(false, rows, Ui.ROW_GAP, Align.STRETCH));
