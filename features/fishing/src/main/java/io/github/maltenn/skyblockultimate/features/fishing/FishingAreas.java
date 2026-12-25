@@ -79,6 +79,7 @@ public final class FishingAreas implements Feature {
     private String liquid;
     private Instant hotspot;
     private Long baseline;
+    private Long spent;
     private Long unpriced;
 
     @Override
@@ -106,7 +107,8 @@ public final class FishingAreas implements Feature {
         current = null;
         hotspot = null;
         liquid = values.get(SkyblockValues.BOBBER_LIQUID).orElse(null);
-        baseline = values.get(FishingTracker.PROFIT).orElse(null);
+        baseline = values.get(FishingTracker.GROSS).orElse(null);
+        spent = values.get(FishingTracker.COSTS).orElse(null);
         unpriced = values.get(FishingTracker.UNPRICED).orElse(null);
         counter.cancel();
         warned.clear();
@@ -119,7 +121,8 @@ public final class FishingAreas implements Feature {
         context.own(settings.onChange(COINS, ignored -> publish()));
         context.own(settings.onChange(DROPS, ignored -> publish()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
-            baseline = values.get(FishingTracker.PROFIT).orElse(null);
+            baseline = values.get(FishingTracker.GROSS).orElse(null);
+            spent = values.get(FishingTracker.COSTS).orElse(null);
             unpriced = values.get(FishingTracker.UNPRICED).orElse(null);
             warned.clear();
             moved();
@@ -130,13 +133,25 @@ public final class FishingAreas implements Feature {
             update();
         })));
         context.own(values.observe(FishingTracker.ACTIVE, ignored -> update()));
-        context.own(values.observe(FishingTracker.PROFIT, next -> {
+        context.own(values.observe(FishingTracker.GROSS, next -> {
             Long amount = next.orElse(null);
             resolve();
             if (current != null && amount != null && baseline != null && amount > baseline) {
                 books.get(current).coins(amount - baseline);
+            } else if (current != null && amount != null && baseline != null && amount > 0 && amount < baseline) {
+                books.get(current).spent(baseline - amount); // Taken back: it came from a sack or the stash.
             }
             baseline = amount;
+            publish();
+        }));
+        context.own(values.observe(FishingTracker.COSTS, next -> {
+            Long coins = next.orElse(null);
+            resolve();
+            // Bait that comes back lowers the costs; 0 is a new session.
+            if (current != null && coins != null && spent != null && coins > 0 && !coins.equals(spent)) {
+                books.get(current).spent(coins - spent);
+            }
+            spent = coins;
             publish();
         }));
         context.own(values.observe(FishingTracker.UNPRICED, next -> {

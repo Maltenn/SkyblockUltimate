@@ -20,6 +20,12 @@ public final class FishingPatterns {
             "Automatically picked up the (?<bucket>Chumcap Bucket) you left back there!",
             "Automatically picked up the Chumcap Bucket you left back there!");
 
+    /** Feesh ConsumablesPublishers.kt, OBSERVED. The Fishing Wisdom icon can be any glyph. */
+    public static final TextPattern MOBY = TextPattern.anchored("chat.fishing.moby_consumed",
+            "You consumed a Moby-Duck",
+            "You consumed a Moby-Duck: Collector's Edition and gained \\+\\d+\\S? Fishing Wisdom for \\d+m!",
+            "You consumed a Moby-Duck: Collector's Edition and gained +30\u262F Fishing Wisdom for 60m!");
+
     /**
      * Treasure catches start with an icon (a private-use glyph, or ⛃ and ♪ in Feesh's captures);
      * junk and music catches use the same shape.

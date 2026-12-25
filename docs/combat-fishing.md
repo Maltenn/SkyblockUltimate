@@ -3441,11 +3441,12 @@ the first usable interval and rounds up on the card. Cancelled casts and refunds
 
 #### Fishing profit (#203)
 
-After the first priced catch, the compact panel leads with **Profit** (session coins and coins/h)
-and **Top** (up to three earners ranked by their combined session value). Hold the details key
+After the first priced catch, the compact panel leads with **Profit** (session coins and coins/h,
+after costs) and **Top** (up to three earners ranked by their combined session value). **Costs** follows
+once bait or anything else was used. Hold the details key
 for the catch counts, rare drought and trophies. Before any priced loot the counts lead as usual.
 
-- Profit estimates gross loot value at catch time, before tax and bait costs. We take the
+- Profit is the loot's value at catch time, before tax, minus what fishing used up. We take the
   better of NPC and Bazaar **instant sell**, as in the Garden. Without a Bazaar quote we
   compare NPC with median lowest BIN over one day, falling back to the three-day median.
   Missing prices contribute nothing. Direct coin catches count at face value.
@@ -3462,12 +3463,38 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
 - `chat.fishing.loot` recognizes You caught and You found in GOOD, GREAT and OUTSTANDING CATCH
   rewards, including items sent directly to sacks when the chat names them. The platform
   reports net inventory gains outside menus. The panel accepts known fishing items within
-  two seconds of your bobber disappearing, a catch line or a sea creature death signal.
+  two seconds of your bobber disappearing, a catch line or a sea creature death signal. What
+  only sea creatures drop counts up to 30 seconds after the bobber was out.
   It matches chat and inventory quantities in either order to avoid counting the same loot twice.
 - Death detection tracks your announced creatures for up to two minutes. It looks for a
   matching zero-health name or a Fishing XP gain outside an existing pickup window.
   These signals cannot prove ownership in a crowd. A simultaneous pickup of another fishing
-  item can slip through. Unlisted drops, delayed pickups and silent sack changes can be missed.
+  item can slip through. Unlisted drops can be missed.
+- **What counts.** `data/fishing/fishing_loot.csv` lists 336 items from SkyHanni-REPO (MIT, rebuild with
+  `tools/fishing/build_loot.py`), each as `fish`, `drop`, `common` (other activities give it too) or `gear`. Shards count
+  by their catch line at the Bazaar price. Trophy frogs, Kuudra keys and charge bottles do not count.
+- **Trophy fish** count from their TROPHY FISH! line at their fillet in Magmafish, or at a sale price if there is a
+  better one. Until 2026-12-24 they never counted: the filter looked for ids that do not exist.
+- **Sacks.** The `[Sacks]` message is read when you fished in the time it covers. What chat or the inventory already
+  counted is not counted again, an item a sack compacted is no second drop, and loot taken out by command is taken back.
+  `common` items also need a catch in the last 12 seconds. A message is skipped when a menu that can fill sacks (Bazaar,
+  Supercraft, Odger, a sack, any unknown menu) was open in its time, so a little loot is missed rather than a
+  claimed order counted.
+- **Compactors and the stash.** What a Personal Compactor or a sack made from caught items is no second catch: the raw items counted
+  when they came in, and the bundled recipes say how many make one (80 for ink, prismarine and Magmafish, 160 for fish). The catch that
+  fills the last stack is missed when it goes in the same tick. Items named by a `From stash:` line do not count, so loot that
+  overflowed into the stash without a catch line is missed.
+- **Gear** (`gear`: the six Crimson pieces, Fairy armor, Squid Boots, Rabbit Hat) counts at the better of NPC price and its essence
+  from Hypixel's salvage list, never at Auction House listings: a Taurus Helmet is listed at 300k and brings 50k.
+- **Costs.** Bait counts at the Bazaar instant-buy price (NPC price where only that counts), Extremely Real Shurikens after a
+  throw, a Moby-Duck: Collector's Edition from its chat line. Bait use comes from the `Bait Remaining` preview in the
+  last hotbar slot, else from the inventory, else from the sack message; Hypixel gives some bait back and that lowers the
+  costs again. Steps above four, or any change after a menu, are bait being moved and do not count. `~` marks costs without a price.
+- **Bait at a loss** names the bait in use once 100 of it cost more than everything caught with it this session. It stays
+  away while a catch has no known price.
+- `fishing.profit`, `fishing.profit_per_hour` and `fishing.profit_total` are after costs; earlier totals had no costs and stay as
+  they were. `fishing.profit_gross`, `fishing.costs`, `fishing.costs_per_hour`, `fishing.costs_unpriced` and `fishing.bait_loss` are new.
+  Fishing areas subtract costs too.
   Record ordinary fishing, treasure, creature kills and fast recasts to verify the wording
   and timing. Current coverage uses synthetic events in `FishingProfitTest`.
 

@@ -226,11 +226,14 @@ public final class ChatPatterns {
         catalog.observed("Feesh ChumBucketAutoPickupAlert.kt CHUM_BUCKET_PICKED_UP_MESSAGE",
                 io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.CHUM);
         catalog.unverified(io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.CHUMCAP);
+        catalog.observed("Feesh ConsumablesPublishers.kt MOBY_DUCK_CONSUMED_MESSAGE",
+                io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.MOBY);
         catalog.observed("Skyblocker AbilityFilterTest.java, ComboFilterTest.java / SkyHanni ChatFilter.kt, GhostTracker.kt", ABILITY);
         catalog.observed("Skyblocker AdFilter.java", ADS);
         catalog.observed("Skyblocker SkyMallFilterTest.java", SKY_MALL);
         catalog.observed("SkyHanni StashCompact.kt", StashPatterns.COUNT, StashPatterns.TYPES,
                 StashPatterns.PICKUP, StashPatterns.ADDED);
+        catalog.observed("SkyHanni PlayerChatManager.kt", StashPatterns.FROM);
         catalog.observed("SkyHanni AuctionOutbidWarning.kt", AuctionPatterns.OUTBID);
         catalog.observed("SkyHanni PurseApi.kt", AuctionPatterns.COLLECTED);
         catalog.observed("SkyHanni ShortenCoins.kt", AuctionPatterns.SOLD);

@@ -1,4 +1,4 @@
-The places in fishing_places.csv come from the SkyHanni data repository
+The places in fishing_places.csv and the items in fishing_loot.csv come from the SkyHanni data repository
 (https://github.com/SkyHanniStudios/SkyHanni-REPO), under this licence:
 
 MIT License

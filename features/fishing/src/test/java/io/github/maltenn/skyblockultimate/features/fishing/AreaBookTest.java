@@ -63,5 +63,8 @@ class AreaBookTest {
         book.coins(200);
         book.coins(-100);
         assertEquals(200, book.tracker().session("coins"));
+        book.spent(50);
+        book.spent(-20);
+        assertEquals(170, book.tracker().session("coins"));
     }
 }

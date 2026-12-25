@@ -4610,6 +4610,27 @@
           ]
         },
         {
+          "id": "fish_profit",
+          "title": "Fishing profit after costs",
+          "where": "Any fishing spot, then Crimson Isle lava",
+          "optional": true,
+          "todo": [
+            "Fish ten casts with bait from the sack",
+            "Switch to a weapon and back to the rod",
+            "Throw one Extremely Real Shuriken",
+            "Move bait out of the sack and back",
+            "Catch a trophy fish in lava"
+          ],
+          "judge": [
+            "Costs rise by about one bait per cast",
+            "Moving bait and switching tools cost nothing",
+            "The trophy fish counts once at its fillet value",
+            "Fish that go into sacks count once"
+          ],
+          "features": ["fish-profit"],
+          "enable": ["fishing.tracker"]
+        },
+        {
           "id": "ready",
           "title": "Ready to fish check",
           "todo": [
