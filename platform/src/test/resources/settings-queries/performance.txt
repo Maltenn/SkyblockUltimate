@@ -49,6 +49,8 @@ hide flaming flay particles > performance.whip_trails
 soul whip dust > performance.whip_trails
 sludge dye particles > performance.dye_particles
 hide dye bubbles > performance.dye_particles
+hide players near npc > performance.quiet_npcs
+players block the npc > performance.quiet_npcs
 horsezooka > performance.horsezooka
 hide horses > performance.horsezooka
 cant see through players > performance.limits
