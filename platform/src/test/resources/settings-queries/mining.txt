@@ -8,6 +8,7 @@ royal mines carpets > mining.carpets
 change carpet color > mining.carpets
 freezing in glacite > mining.cold
 cold warning > mining.cold
+safari icy biome > mining.cold
 ascension rope > mining.cold
 where to go for commissions > mining.commission_route
 emissary waypoint > mining.commission_route
@@ -94,6 +95,7 @@ skymall > mining.sky_mall
 efficient miner > mining.spread_map
 tungsten best block > mining.spread_map
 powder chest timer > mining.treasure_chests
+mute powder chests > mining.treasure_chests
 treasure chest highlight > mining.treasure_chests
 glacite gemstone veins > mining.tunnel_gems
 where is aquamarine > mining.tunnel_gems

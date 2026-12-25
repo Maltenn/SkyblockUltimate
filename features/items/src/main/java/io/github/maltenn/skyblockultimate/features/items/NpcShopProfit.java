@@ -58,6 +58,8 @@ public final class NpcShopProfit implements Feature {
     private MenuContents last;
     private Element card;
     private Map<Integer, SlotDecoration> marks = Map.of();
+    /** Lines for trades whose icon is no SkyBlock item, such as a Safari Ticket: slot, then its line. */
+    private Map<Integer, List<Tooltips.MenuLine>> icons = Map.of();
     private boolean fired;
 
     @Override
@@ -86,7 +88,12 @@ public final class NpcShopProfit implements Feature {
         for (var key : List.of(SackStock.STOCK, SkyblockValues.PURSE, SkyblockValues.BRASS, Essence.BALANCES)) {
             context.own(values.observe(key, ignored -> stock.invalidate()));
         }
+        for (var key : ShopStock.COUNTED.values()) context.own(values.observe(key, ignored -> stock.invalidate()));
         context.own(context.service(Tooltips.class).addWithShift(owner, this::tooltip));
+        context.own(context.service(Tooltips.class).addMenu(owner, (menu, item) -> {
+            var lines = icons.get(item.slot());
+            return lines != null && settings.get(TOOLTIP) && menu.equals(last.menu().orElseThrow()) ? lines : List.of();
+        }));
         context.on(MenuChanged.class, event -> {
             if (event.opened() || event.menu().isEmpty()) clear();
         });
@@ -120,6 +127,8 @@ public final class NpcShopProfit implements Feature {
         following = null;
         card = null;
         fired = false;
+        icons = Map.of();
+        stock.menu(null);
         updateMarks(Map.of());
         clearValues();
     }
@@ -158,6 +167,11 @@ public final class NpcShopProfit implements Feature {
                 .filter(q -> !q.trade().blocked() || q.value().isPresent());
     }
 
+    /** Whether a cost is a currency that is no item and whose count is known. */
+    private boolean counted(ShopTrade trade) {
+        return trade.costs().stream().anyMatch(cost -> stock.counter(cost).isPresent());
+    }
+
     private Element panel(MenuContents contents) {
         var menu = contents.menu().orElse(null);
         if (menu == null || rift() || menu.type().startsWith("bazaar") || menu.type().startsWith("auction")
@@ -169,6 +183,7 @@ public final class NpcShopProfit implements Feature {
         if (card != null && !moved && contents.equals(last)) return card;
         if (last != null && !last.menu().orElseThrow().title().equals(menu.title())) clear();
         last = contents;
+        stock.menu(menu);
         boolean own = settings.get(STOCK);
         var pricer = pricer();
         var ranked = new ArrayList<ShopQuote>();
@@ -188,7 +203,8 @@ public final class NpcShopProfit implements Feature {
                 }
             });
         });
-        if (!ranked.isEmpty() && own && following == null) following = stock.follow(overlays, owner);
+        icons = own ? icons(menu, next) : Map.of();
+        if (!(ranked.isEmpty() && icons.isEmpty()) && own && following == null) following = stock.follow(overlays, owner);
         updateMarks(next);
         ranked.sort(Comparator.comparingDouble((ShopQuote q) -> q.profit().orElse(Double.NEGATIVE_INFINITY))
                 .thenComparingDouble(q -> q.perUnit().map(ShopPricer.PerUnit::coins).orElse(Double.NEGATIVE_INFINITY))
@@ -201,6 +217,24 @@ public final class NpcShopProfit implements Feature {
                 : NpcShopCard.build(menu.title(), ranked, settings.get(ROWS), minimum, pricer.mode(),
                         prices.valuation() == Valuation.NPC, trade -> own ? stock.times(trade) : OptionalLong.empty());
         return card;
+    }
+
+    /** The lines for icons that are no SkyBlock item, and their ticks. By index: this runs in every menu. */
+    private Map<Integer, List<Tooltips.MenuLine>> icons(Menu menu, Map<Integer, SlotDecoration> next) {
+        Map<Integer, List<Tooltips.MenuLine>> lines = Map.of();
+        var items = menu.items();
+        for (int i = 0; i < items.size(); i++) {
+            var icon = items.get(i);
+            if (icon.slot() >= menu.slots() || icon.skyblockId().isPresent()) continue;
+            var trade = ShopTrade.costs(icon.lore(), prices::idForName).orElse(null);
+            if (trade == null || !counted(trade)) continue;
+            if (stock.times(trade).orElse(0) > 0) next.put(icon.slot(), SlotDecoration.corner(PAYABLE, SlotText.GREEN));
+            var line = stockLine(trade).orElse(null);
+            if (line == null) continue;
+            if (lines.isEmpty()) lines = new HashMap<>();
+            lines.put(icon.slot(), List.of(new Tooltips.MenuLine(icon.lore().size() - 1, line)));
+        }
+        return lines;
     }
 
     private static SlotDecoration mark(double profit, long minimum) {
@@ -241,9 +275,13 @@ public final class NpcShopProfit implements Feature {
 
     private List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
         if (!settings.get(TOOLTIP) || rift()) return List.of();
-        var quote = quote(pricer(), item);
-        if (quote.isEmpty() || ChocolateRead.paysChocolate(item)) return List.of();
-        var q = quote.get();
+        var trade = ShopTrade.read(item, prices::idForName).orElse(null);
+        if (trade == null || ChocolateRead.paysChocolate(item)) return List.of();
+        var q = pricer().quote(trade);
+        if (trade.blocked() && q.value().isEmpty()) {
+            // Too poor for something nobody sells: only what is missing, and only of a currency the player cannot see.
+            return settings.get(STOCK) && counted(trade) ? stockLine(trade).map(List::of).orElse(List.of()) : List.of();
+        }
         var lines = new ArrayList<TooltipLine>();
         String resale = q.value().isPresent() ? Format.coins(q.value().getAsDouble()) : "no price";
         if (q.profit().isPresent()) {
@@ -278,21 +316,24 @@ public final class NpcShopProfit implements Feature {
         return lines;
     }
 
-    /** One line on whether the player can pay: how often, or what is missing. */
+    /** One line on whether the player can pay: how often, or what is missing. A currency that is no item is counted here. */
     private Optional<TooltipLine> stockLine(ShopTrade trade) {
         var times = stock.times(trade);
+        var counts = trade.costs().stream().map(stock::counter).filter(OptionalLong::isPresent).toList();
+        String have = counts.size() == 1 ? " · have " + Essence.number(counts.getFirst().getAsLong()) : "";
         if (times.orElse(0) > 0) {
-            return Optional.of(new TooltipLine("You can buy " + Essence.number(times.getAsLong()), TooltipLine.GREEN));
+            return Optional.of(new TooltipLine("You can buy " + Essence.number(times.getAsLong()) + have, TooltipLine.GREEN));
         }
         var missing = new ArrayList<String>();
         for (var cost : trade.costs()) {
             var held = stock.held(cost).orElse(null);
             double need = ShopStock.need(cost);
             if (held == null || held.mark().equals("?") || held.amount() >= need) continue;
-            missing.add(cost instanceof ShopTrade.Material m
-                    ? Essence.number((long) need - held.amount()) + " " + m.name() : Format.coins(need - held.amount()) + " coins");
+            long lacking = (long) need - held.amount();
+            missing.add(cost instanceof ShopTrade.Material m ? Essence.number(lacking) + " " + m.name()
+                    + (lacking > 1 && stock.counter(cost).isPresent() && !m.name().endsWith("s") ? "s" : "") : Format.coins(need - held.amount()) + " coins");
         }
         return missing.isEmpty() ? Optional.empty()
-                : Optional.of(new TooltipLine("Missing " + String.join(", ", missing), TooltipLine.RED));
+                : Optional.of(new TooltipLine("Missing " + String.join(", ", missing) + have, TooltipLine.RED));
     }
 }

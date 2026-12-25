@@ -1575,6 +1575,9 @@ garden.look_state	State of your look
 garden.mantid_next_count	Stacks that end next
 garden.mantid_next_seconds	Time until the next stacks end
 garden.mantid_stacks	Mantid stacks
+garden.medals_bronze	Your bronze medals
+garden.medals_gold	Your gold medals
+garden.medals_silver	Your silver medals
 garden.milestone.best	Fastest crop to its next milestone
 garden.milestone.eta	Time to the next milestone
 garden.milestone.goal	Crop tier you aim for
@@ -1618,6 +1621,8 @@ garden.pest_spray_cost	Price of the sprays used
 garden.pest_top_drop	Drop that earned most
 garden.pest_traps	Pest traps as shown
 garden.pest_warp	Plot to warp to
+garden.pest_warp_back	Warp back to your farm
+garden.pest_warp_back_hint	The key will warp back to your farm
 garden.pest_warp_hint	Plot the key will warp to
 garden.pest_warp_pests	Pests on this plot
 garden.pest_warp_why	Why this plot

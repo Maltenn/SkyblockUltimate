@@ -22,6 +22,10 @@ record ShopTrade(SkyblockItem item, List<Cost> costs, boolean readable, boolean 
 
     /** The costs alone, for an icon that carries no SkyBlock item. {@link #item} is null then. */
     static Optional<ShopTrade> costs(List<String> lore, Function<String, Optional<String>> idForName) {
+        // Every icon of every menu comes here, and hardly any names a cost.
+        boolean cost = false;
+        for (int i = 0; i < lore.size() && !cost; i++) cost = lore.get(i).contains("Cost");
+        if (!cost) return Optional.empty();
         return read(null, lore, idForName);
     }
 
