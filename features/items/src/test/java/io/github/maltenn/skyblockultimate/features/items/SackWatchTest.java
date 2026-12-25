@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.items.SackWatch.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -66,6 +67,7 @@ class SackWatchTest {
         game.accept(new Facts.MenuContents(1, List.of(new SlotItem(11, "minecraft:coal", "COAL", 1,
                 GameText.of("Coal"), List.of(GameText.of("Stored: " + amount + "/40,320"))))));
         game.accept(new Facts.MenuOpened(2, GameText.of("Sacks"), 54));
+        game.accept(new Facts.MenuClosed(2));
         // The next summary reports nothing from before this reading.
         now += 31_000;
     }
@@ -92,6 +94,36 @@ class SackWatchTest {
         assertTrue(values.get(Id.of("sbu.alert.toast_0")).orElseThrow().toString().contains("+9 Coal"));
         assertTrue(values.get(Id.of("sbu.alert.toast_1")).isEmpty());
         assertEquals(List.of("sound PING"), game.alerts());
+    }
+
+    @Test
+    void whatYouPutInIsNoDrop() {
+        settings.set(ITEMS, "Coal =100");
+        mining(50);
+        game.accept(new Facts.MenuOpened(3, GameText.of("Mining Sack"), 54));
+        move("+64");
+        game.ticks(3);
+        assertTrue(changes.isEmpty(), "waits for the sack to close");
+        game.accept(new Facts.MenuClosed(3));
+        game.kernel().events().post(new InventoryShifted(Map.of("COAL", -60)));
+        game.ticks(3);
+        assertEquals(4L, changes.getFirst().get("delta"));
+        assertEquals(1, goals.size(), "the stored total counts both");
+
+        // Known before the summary, and used up once.
+        game.accept(new Facts.MenuOpened(4, GameText.of("Sacks"), 54));
+        game.accept(new Facts.MenuClosed(4));
+        game.kernel().events().post(new InventoryShifted(Map.of("COAL", -10)));
+        move("+10");
+        move("+10");
+        assertEquals(2, changes.size());
+
+        // Items left in a chest are not on their way to the sacks.
+        game.accept(new Facts.MenuOpened(5, GameText.of("Large Chest"), 54));
+        game.accept(new Facts.MenuClosed(5));
+        game.kernel().events().post(new InventoryShifted(Map.of("COAL", -10)));
+        move("+10");
+        assertEquals(3, changes.size());
     }
 
     @Test

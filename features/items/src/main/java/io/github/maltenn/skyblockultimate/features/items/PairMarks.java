@@ -17,18 +17,22 @@ final class PairMarks {
 
     private PairMarks() {}
 
-    static Map<Integer, SlotDecoration> marks(PairBoard board, Options options) {
+    static Map<Integer, SlotDecoration> marks(PairBoard board, Options options, PairWorth worth) {
+        var beyond = worth.beyond(board);
         var result = new HashMap<Integer, SlotDecoration>();
         Card ready = options.matchHint() ? board.matchReady().orElse(null) : null;
         for (Card card : board.cards()) {
             int slot = card.slot();
             if (!board.hidden(slot)) {
+                // All experience cards are the same dye, so the amount is the only way to tell them apart.
+                long xp = options.letters() ? worth.of(card).xp() : 0;
+                if (xp > 0) result.put(slot, SlotDecoration.text(Format.shortNumber(xp), SlotText.GOLD));
                 if (options.marks() && options.dimCollected() && board.collected(slot)) {
                     result.put(slot, SlotDecoration.highlight(DIM));
                 }
                 continue;
             }
-            boolean paired = board.partner(slot).filter(board::hidden).isPresent();
+            boolean paired = !beyond.contains(slot) && board.partner(slot).filter(board::hidden).isPresent();
             int tint = card == ready ? READY : card.powerup() ? POWER : paired ? PAIR : SINGLE;
             int color = card == ready ? SlotText.WHITE : paired ? SlotText.GREEN : SlotText.GOLD;
             String text = options.letters() ? board.letter(slot) : card == ready ? "!" : "";

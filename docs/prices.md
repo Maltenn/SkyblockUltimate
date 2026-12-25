@@ -691,6 +691,9 @@ Done. Names come from Hypixel's item list, not only from items you have seen. It
 the instant-buy price, the Museum's only items it takes. Each keeps its own recent searches. A
 Bazaar or Museum search counts as recent when that menu opens again within ten seconds.
 
+**Stars and levels to click.** With a whole item name on the sign, the card adds it with five stars, for dungeon
+items also with all ten. With a pet's name it adds the pet at its top level and at level 1. `shorthand` switches both.
+
 Try `Bow 5*` for five ✪ marks, or `l100 Cat` for `[Lvl 100] Cat`. A final word from
 `1*` to `10*` adds stars, with 6–10 using five ✪ and one of ➊ through ➎. Start with
 `lvl` or `l` and a level from 1 to 200. A leading word `null` quotes the whole search.
@@ -1022,6 +1025,12 @@ pet with zero XP makes the fairest comparison. A trained pet may fetch more. Its
 explains the level mix and its panel marks the estimate as rough. Held items and skins
 get separate warnings with names and available values. We add neither to George's offer.
 
+**For Taming 60** (`taming`, on). George's menu names the pets he still wants before he raises your
+Taming cap. They are listed below the offer, owned ones ticked, the rest cheapest first with the total.
+A pet that is cheaper one rarity lower says so in its tooltip: buy that one and let Kat upgrade it. A click
+sends one Auction House search. Ironman, Stranded and Bingo see the list without prices or clicks.
+`items.george_taming_cost` holds the total.
+
 The George panel shows the offered pet first, then carried pets ranked by George minus
 AH net, highest first. Unknown George prices come last. Inventory snapshots pause inside
 menus, so this list reflects the inventory at opening and may still include the offered pet.
@@ -1059,9 +1068,12 @@ cannot prove what happens on sale.
 
 ### Not done yet
 
-The Taming 60 helper is separate work. Kat upgrade costs and a George data-repo dataset
-are outside this feature. A dataset needs a proven source. The feature never clicks,
-accepts, sends commands or sells anything.
+**George's price table stays empty for a licence reason.** The one published table is
+`constants/george.json` in NotEnoughUpdates-REPO. That file carries its own licence, CC BY-NC-SA 3.0
+(from the wiki), which rules out commercial use and wins over the repository's MIT. SkyHanni reads that
+same file, Skyblocker asks its own server. We ship neither, so prices come from your own offers. A
+recording of George's menu with each pet and rarity would fill the table with our own data.
+The feature never clicks, accepts or sells anything.
 
 ## Pet Exp Sharing
 
@@ -1080,8 +1092,15 @@ shows whose perks he borrows. A quiet chat line names affected pets
 when the perk changes, with a fresh baseline after a warp, profile change or gap in election data.
 
 Add **Exp Share** below the pet card in the HUD editor. It shows earning pets from the last
-reading. Hold details for disabled pets and missing inputs. Levels update on the next menu read.
-Shared XP per hour is unavailable.
+reading. Hold details for disabled pets and missing inputs.
+
+**Shared XP an hour.** While you play, each sharing pet's part of your skill XP is added up. The rate shows
+as `~12k/h` until a look into the menu confirms it. Every look compares the sum with the exact XP the pets
+gained, and the difference is kept per profile (apart for Diana's time) as a correction. So pet items,
+the Pet XP Buff and whatever a patch changes need no table of ours, and the `~` goes. Each pet shows what it
+gained since the look before and how long its next level takes. `items.exp_share_xp_per_hour` holds the sum.
+A pet's own skill comes from `data/items/pet_skills.tsv`, built with
+`python3 -I tools/recipes/build_pet_skills.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice beside it).
 
 **Live check pending.** Record both perk states to confirm slots 30–32, locked cell text,
 whether pets remain there after Diana, any rate in the lore and what happens with Kuudra in a slot.
@@ -1490,6 +1509,12 @@ the Resale price mode and Bazaar tax or auction fees on both sides. Ironman, Str
 use NPC values. Missing prices and unreadable costs stay out of the ranking. The Resale card
 steps aside for chocolate entries, including in mixed shops.
 
+Point at a row to see how its rate comes about: worth, extra costs, gain, chocolate, how many you can buy and
+what all of them bring. Its slot is outlined in the shop meanwhile.
+
+**Hoppity's shop** starts over with every hunt. If you shopped there in an earlier year, one line a year says so
+once the hunt runs (`yearly_line`, on). Opening the shop answers it for that year.
+
 Slot numbers show the rate, with green for the best positive return and red for a loss.
 The card shows how many purchases fit your balance, the wait for one or the shortfall.
 Balance worth assumes you can repeatedly buy the best entry and sell at today's price.
@@ -1541,7 +1566,7 @@ cap still need verification.
 
 ### Not done yet
 
-Hover breakdown with slot highlight, item scale and yearly reminder. See [factory upgrades](#factory-upgrades) for production advice.
+Item scale. See [factory upgrades](#factory-upgrades) for production advice.
 
 <a id="stray-rabbits-and-hitman-itemshoppity_rabbits"></a>
 ## Stray rabbits and Hitman (`items.hoppity_rabbits`, #813)
@@ -1626,6 +1651,12 @@ Bro, Cousin, Sis, Daddy, Granny, Uncle and Dog add 1 through 7 raw units respect
 verified against all seven recorded levels. Multiply by M. For another employee divide
 current production by level first. Coach adds B times the multiplier step (normally 0.01).
 Tower adds B times its step (normally 0.1) times active hours divided by hours per charge.
+
+**Rabbit Barn.** With a full barn every rabbit you find for the first time is crushed. The panel shows **Barn** in
+amber from three free places and in red when full, until the barn is at its top level. New rabbits in chat count
+along, so a line says "room for 3 more" and "Rabbit Barn full" outside the menu too, once each (`barn_line`, on).
+`items.chocolate_barn_left` holds the free places. Costs of ten levels at once (Shift) are not worked out: the menu
+shows only the next one, and no source with a fitting licence lists them.
 
 Wait times count the current tower boost only until the known timer ends. Without a timer,
 a visible tower part is excluded from future production. Max Chocolate caps the balance.
@@ -2012,7 +2043,7 @@ without a new title. Check tooltip clearance and head, pet and enchanted item ic
 2, 3 and auto on 1920 × 1080 and in a narrow window.
 
 The first three values and `items.storage_stock` leave Rift Storage out. Searching the pages is
-[Storage search](#storage-search-946). Outside this release are inventory backpack item previews, vaults and page-arrow previews. The cache keeps plain fields, so it omits full stack data and glint, and prices exclude
+[Storage search](#storage-search-946). Outside this release are inventory backpack item previews and page-arrow previews. The cache keeps plain fields and the enchantment glint, not the full stack, and prices exclude
 enchantments, reforges and stars. Cards cannot open pages, export contents or share them.
 
 ## Storage search (#946)
@@ -2031,7 +2062,7 @@ menu: amber means full, pale means never opened. The Storage menu itself gets no
 the buttons.
 
 **`/sbu storage [words]`** shows every page at once from anywhere: one scrolling view with each Ender Chest page,
-backpack and Rift Storage page as its real item grid, with its free slots and age (amber from
+backpack, Rift Storage page and the Personal Vault as its real item grid, with its free slots and age (amber from
 `items.storage_preview.stale_hours` on). Pages never opened stand at the end as a title line that says so, also
 while searching, since the item could be in one. Typing searches: pages without a match go, the other items on the
 rest are dimmed. Pointing at an item shows its tooltip with its worth. A press on a page opens it and leaves the
@@ -2059,7 +2090,7 @@ An item with its own id (gear and accessories) that was seen in two places count
 id: if you or a co-op member moved one since, both sightings count until one is opened again. A place whose feature
 is switched off is missing. Streamer mode hides chest coordinates. In the Rift no line sends a command.
 
-Not searched, because the contents are not remembered today: Personal Vault, minions, Forge slots and the Hunting Box.
+Not searched, because the contents are not remembered today: minions, Forge slots and the Hunting Box.
 Museum donations and compactor filters are left out on purpose, since the item does not lie there. Chests keep only the
 name and id of an item, so an enchantment does not find a book in a chest.
 
@@ -2283,6 +2314,9 @@ either order. Positive whole counts accept thousands separators and decimal mult
 of `k`, `m` or `b`. The first spelling wins regardless of case. A bad amount leaves
 the rest of the pin working and adds a hint.
 
+**Pin key.** Bind **Pin hovered sack item** in Controls (unbound at first) and press it over an
+item in a sack, any menu or your inventory. Press again to unpin. Goals and marks typed in the list stay.
+
 IDs take priority over keys, exact names and unique parts of names. Unmatched or
 ambiguous pins stay visible. Open the item's sack to teach the card its contents.
 There is no online sack list. A plain count comes from a menu, ↻ tracks changes since
@@ -2327,7 +2361,7 @@ check whether summaries arrive often enough for a useful rate.
 
 ### Not done yet
 
-Picking pins by key or click needs a menu slot key API. Per-change chat notifications
+Per-change chat notifications
 belong to `chat-sack-watch`. Combining inventory, storage or other sources, sharing
 presets and keeping separate pins per island are outside this feature.
 
@@ -2363,6 +2397,10 @@ Plain gains alert by default. Combine these modifiers in any order.
   Checks run on summaries and every 20 ticks. An unknown island pauses checks. Changing
   islands clears rate history. Changing profiles or disabling clears the session.
 - `quiet` keeps threshold alerts and rules while muting ordinary gains for that item.
+
+What you put into a sack yourself is no gain: items that left your inventory while a sack menu
+was open are taken off the next summary, once and for up to a minute. A summary that arrives while
+the sack is open waits until it closes. Both still count towards a stored total (`=1.5k`).
 
 One alert lists up to three items, largest gain first, then `+N more`. Chat hover gives the
 full list with session and stored amounts. Same-tick messages merge. Ordinary alerts are
@@ -2404,8 +2442,8 @@ Each `/sbu rule` event includes `item` and `item_id` (empty if unknown).
 Use `/sbu record` for a few minutes of farming or mining with a watch list on 26.4.
 Check one versus two hover components, the Added items header, the wording and timing of
 truncation, actual gaps against the Last Ns window and names unresolved by prices.
-Compare manual inventory inserts and `/gfs` with drop rows. Manual gains can look like drops
-until an inventory movement API can distinguish them.
+Put items into a sack by hand and check that no alert comes, also when its summary arrives
+while the sack is still open. Compare `/gfs` with drop rows.
 
 ### Not in this run
 
@@ -2547,7 +2585,11 @@ The key saves the list in ascending order. All switches default on and apply imm
 - `marks` shows a gold square distinct from the item padlock. `tint` adds a warm highlight.
   `feedback` shows a brief line when you lock or unlock a slot.
 
-The list is shared across profiles. Item frames and other entity interactions, slot binding,
+**Item frames.** Right-clicking an empty item frame with a locked slot in hand, or with an item locked by
+`/sbu protect`, is stopped the same way: a second click within three seconds places it. Taking items out of
+frames and turning them stays free. It goes with the `drop` switch.
+
+The list is shared across profiles. Other entity interactions, slot binding,
 armour, equipment, offhand slots, reserving empty slots against automatic pickup and a command
 to lock by number are outside this feature.
 
@@ -2967,7 +3009,9 @@ to see its icon, name, age in menu updates and partner position, counting rows a
 from the top left of the menu.
 
 The side card shows clicks left, known pairs, single cards, unseen slots, collected pairs and
-powerups. It lists up to six pairs with icons and warns when clicks run short. During Instant
+powerups. It lists six pairs, the dearest first by what the reward sells for, and warns when clicks run short:
+"Clicks for 2 of 3: take B, A". Pairs beyond your clicks lose their green mark. Face-up XP cards show their
+amount and hovering a card shows its worth. During Instant
 Find, turn an unseen card to spend the free match on a reward you could otherwise miss.
 
 The helper reads menu snapshots only. It learns slots from hidden names alongside the expected
@@ -3008,9 +3052,7 @@ reveal and `Experiment Over` or `Superpairs Rewards` titles. Compare Guardian ca
 ### Not done yet
 
 Rewards, profit, XP per pair, ULTRA-RARE book alerts and dry streaks belong to
-`item-experiment-profit`. Chronomatron and Ultrasequencer belong to `item-experiment-chrono`
-and `item-experiment-ultra`. Drawing the remembered item inside a hidden slot needs an
-`@Experimental` slot item-substitution hook in `api.item`. This helper never sends anything,
+`item-experiment-profit`. Chronomatron and Ultrasequencer have their own sections. This helper never sends anything,
 clicks, blocks or redirects clicks.
 
 ## Experiment profit and dry streaks (#566, `items.experiment_profit`)
@@ -3048,6 +3090,10 @@ counts as the actual purchase cost. Bottle and Metaphysical Serum losses during 
 table session use the selected per-item price. These are timing-based estimates, so
 unrelated spending or losses during those windows can affect costs. Profit subtracts
 coin costs from loot. Bits stay separate unless you set a coins-per-Bit rate.
+
+**Time.** The card shows the time spent on experiments and the profit per hour of it, from the first contents of
+a game to its end, at most ten minutes a game. A claim's hover says how long that game took. Values:
+`items.experiment_seconds_total` and `items.experiment_profit_per_hour`.
 
 All three tasks add dry XP. Only Superpairs adds attempts, split by stake. Revealing
 an ultra-rare book alerts once per board and name. Winning it ends the streak including
@@ -3089,7 +3135,7 @@ and Colossal Experience Bottle Upgrade can actually drop from Superpairs.
 
 ### Not done yet
 
-Time per experiment, compact or hidden reward chat (chat filter), daily charge timer,
+Compact or hidden reward chat (chat filter), daily charge timer,
 XP-level start costs, RNG Meter progress and add-on helpers (`item-experiment-chrono`,
 `item-experiment-ultra`) are outside this tracker. It never clicks, claims or buys.
 
@@ -4351,6 +4397,13 @@ and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
 | `sort` | `xp_per_coin` | Lowest coins per XP, `cheapest` or highest `xp` |
 | `owned_first` | on | Prioritize complete holdings |
 | `hide_soulbound` | off | Omit soulbound rows |
+| `guard` | on | Stop the first sale or salvage of a missing item |
+
+**Buy what is missing.** Point at a row for each piece of a set (owned, price or missing) and its coins per XP. A
+click sends one Auction House search for the first piece you lack. No clicks on Ironman, Stranded and Bingo.
+
+**Ask before selling.** The first click that sells to an NPC or salvages an item a visited page shows as missing is
+stopped, with its XP. Click again to go on. Each kind of item is asked about once per game session.
 
 Values under `items.museum_` include `donated`, `total`, `special`, `milestone`,
 `xp`, `xp_total`, task `percent` (profile fraction until known), observed `missing`,
@@ -4362,8 +4415,7 @@ transition since the last warp. The first reading stays quiet.
 confirmation slots, donation chat and remaining category lore. No donated-lore
 pattern is active pending evidence. Check panel placement against long tooltips.
 
-**Not done yet.** Buying, wiki and price keys, dye recolouring, search, salvage
-and NPC sale protection, armor display slots, Appraisal and other players' Museums.
+**Not done yet.** Dye recolouring, armor display slots, Appraisal and other players' Museums.
 
 ## Island chests
 

@@ -198,4 +198,32 @@ class ChocolateFactoryTest {
             assertEquals(5L, values.get(BEST_IN).orElseThrow());
         }
     }
+
+    private Menu barn(int rabbits, String name) {
+        return menu(production(), item(9, "1500 Chocolate", "400 per second"),
+                item(34, name, "Your Barn: " + rabbits + "/20 Rabbits", "", "Cost", "9,000 Chocolate"));
+    }
+
+    @Test void barnRunsFull() {
+        profile(1);
+        var roomy = barn(15, "Rabbit Barn IX");
+        show(roomy);
+        assertFalse(panel(roomy).contains("Barn"));
+        show(null);
+        for (int i = 0; i < 2; i++)
+            game.accept(new Facts.Chat(GameText.of("NEW RABBIT! +0.02x Chocolate per second!"), false));
+        assertEquals(List.of("Rabbit Barn: room for 3 more"), lines);
+        profile(2);
+        assertTrue(values.get(BARN_LEFT).isEmpty());
+        profile(1);
+        assertEquals(3L, values.get(BARN_LEFT).orElseThrow());
+        game.accept(new Facts.Chat(GameText.of("BARN FULL! Olivette got crushed! +290,241 Chocolate"), false));
+        game.accept(new Facts.Chat(GameText.of("BARN FULL! Olivette got crushed! +290,241 Chocolate"), false));
+        assertEquals(2, lines.size(), lines.toString());
+        var full = barn(20, "Rabbit Barn IX");
+        show(full);
+        assertTrue(panel(full).contains("full"));
+        show(barn(21, "Rabbit Barn X"));
+        assertEquals(0L, values.get(BARN_LEFT).orElseThrow());
+    }
 }

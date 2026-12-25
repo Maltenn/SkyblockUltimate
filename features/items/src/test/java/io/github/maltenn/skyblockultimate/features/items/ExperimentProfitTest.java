@@ -118,6 +118,26 @@ class ExperimentProfitTest {
         assertEquals(0L, values.get(PROFIT_SESSION).orElseThrow());
     }
 
+    @Test void timePlayed() {
+        game.prices().bazaar("ENCHANTMENT_SMITE_7", 1_500_000, 1_200_000);
+        for (int i = 0; i < 4; i++) {
+            board();
+            advance(100);
+            over("Smite VII");
+            advance(20);
+            chat(CLAIM);
+            close();
+            advance(5);
+        }
+        assertEquals(400L, values.get(SECONDS_TOTAL).orElseThrow(), "the rewards screen is no play");
+        assertEquals(4 * 1_200_000L * 3600 / 400, values.get(PROFIT_PER_HOUR).orElseThrow());
+        assertTrue(game.hovers().getLast().contains("Took 1m 40s"), game.hovers().getLast());
+        open("Chronomatron (Supreme)");
+        advance(3600);
+        close();
+        assertEquals(1000L, values.get(SECONDS_TOTAL).orElseThrow(), "left open");
+    }
+
     @Test void noClaimAndTimeout() {
         over("Smite VII");
         close();

@@ -107,7 +107,7 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
     public Optional<String> reason(SkyblockItem item, Action action, int slot) {
         if (!slots.contains(slot)) return Optional.empty();
         boolean protect = switch (action) {
-            case DROP -> drop;
+            case DROP, FRAME -> drop;
             case MOVE -> move;
             case SELL, SALVAGE, TRADE -> sell;
             case CRAFT, USE, MENU -> false;

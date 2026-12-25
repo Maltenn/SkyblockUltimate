@@ -17,12 +17,15 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
@@ -45,6 +48,8 @@ public final class ItemGuardHook {
     private static boolean useHook;
     private static boolean stoppedPress;
     private static boolean stoppedDrop;
+    /** This press already put something into a frame. */
+    private static boolean framed;
 
     private ItemGuardHook() {
     }
@@ -64,6 +69,9 @@ public final class ItemGuardHook {
                     mayUse(player, hand) ? InteractionResult.PASS : InteractionResult.FAIL);
             UseBlockCallback.EVENT.register(phase, (player, level, hand, hit) ->
                     mayUse(player, hand) ? InteractionResult.PASS : InteractionResult.FAIL);
+            UseEntityCallback.EVENT.addPhaseOrdering(phase, Event.DEFAULT_PHASE);
+            UseEntityCallback.EVENT.register(phase, (player, level, hand, entity, hit) ->
+                    mayFrame(player, hand, entity) ? InteractionResult.PASS : InteractionResult.FAIL);
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (stoppedDrop) {
                     try {
@@ -78,6 +86,7 @@ public final class ItemGuardHook {
                 }
                 if (!client.options.keyUse.isDown()) {
                     stoppedPress = false;
+                    framed = false;
                 }
             });
             useHook = true;
@@ -106,6 +115,23 @@ public final class ItemGuardHook {
             }
             stoppedPress = !allowed(stack, Action.USE);
             return !stoppedPress;
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            return failOpen(e);
+        }
+    }
+
+    /** An empty item frame takes the held item. One press can ask twice, so its answer holds until the key is up. */
+    public static boolean mayFrame(Player player, InteractionHand hand, Entity entity) {
+        try {
+            if (!useHook || framed || !(entity instanceof ItemFrame frame) || !frame.getItem().isEmpty()
+                    || !active() || player != Minecraft.getInstance().player) return true;
+            ItemStack stack = player.getItemInHand(hand);
+            if (stack.isEmpty()) return true;
+            if (stoppedPress) return false;
+            int slot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : ItemGuard.NO_SLOT;
+            framed = allowed(stack, Action.FRAME, slot);
+            stoppedPress = !framed;
+            return framed;
         } catch (RuntimeException | LinkageError | AssertionError e) {
             return failOpen(e);
         }
@@ -288,11 +314,11 @@ public final class ItemGuardHook {
         String others = warning.protectedStacks() > 1 ? " and " + (warning.protectedStacks() - 1) + " more" : "";
         String repeat = switch (action) {
             case DROP -> "Drop";
-            case USE -> "Right-click";
+            case USE, FRAME -> "Right-click";
             case MOVE, SELL, SALVAGE, TRADE, CRAFT, MENU -> "Click";
         };
         String verb = action == Action.MENU ? "click it"
-                : action == Action.USE ? "use it" : action.name().toLowerCase(Locale.ROOT);
+                : action == Action.USE ? "use it" : action == Action.FRAME ? "hang it up" : action.name().toLowerCase(Locale.ROOT);
         tell.accept("Kept " + warning.item().name() + others + ": " + warning.reason() + ". " + repeat
                 + " again within " + ItemGuard.CONFIRM_SECONDS + "s to " + verb + ".");
         return false;

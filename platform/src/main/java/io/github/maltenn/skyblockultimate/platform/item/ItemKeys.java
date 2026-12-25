@@ -39,6 +39,14 @@ public final class ItemKeys {
     public void emptyRecipe(BooleanSupplier action) {
         emptyRecipe = action;
     }
+    private KeyMapping pin;
+    private BooleanSupplier pinEnabled = () -> false;
+
+    /** Whether the key for pinned sack items does anything right now. */
+    public void pinning(BooleanSupplier enabled) {
+        pinEnabled = enabled;
+    }
+
     private final BooleanSupplier recipeEnabled;
     private final BooleanSupplier historyEnabled;
     private KeyMapping bazaar;
@@ -85,6 +93,8 @@ public final class ItemKeys {
             registerSlot(category);
             registerBazaar(category);
             recipe = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_recipe",
+                    InputConstants.UNKNOWN.getValue(), category));
+            pin = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.sack_pin",
                     InputConstants.UNKNOWN.getValue(), category));
             try {
                 // Vanilla 26.4 uses F6 for debug options.
@@ -170,6 +180,7 @@ public final class ItemKeys {
             }
             if (!available) return true;
             if (recipe != null && recipe.matches(key) && recipeEnabled.getAsBoolean()) return lookup(screen, "recipe");
+            if (pin != null && pin.matches(key) && pinEnabled.getAsBoolean()) return lookup(screen, "pin");
             if (wiki.matches(key) && wikiEnabled.getAsBoolean()) return lookup(screen, "wiki");
         } catch (RuntimeException | LinkageError missing) {
             available = false;

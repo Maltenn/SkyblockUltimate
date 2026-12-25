@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -27,11 +28,13 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
+import java.util.stream.Stream;
 
 /** Read-only comparison. A menu provider sees the pet's custom data even with its card hidden. */
 @RegisterFeature(id = "items.george")
@@ -45,6 +48,10 @@ public final class GeorgeSale implements Feature {
     public static final Setting<Boolean> EXTRAS = Setting.toggle(PREFIX + "extras", true);
     public static final Setting<Boolean> LEVELLED = Setting.toggle(PREFIX + "levelled", true);
 
+    public static final Setting<Boolean> TAMING = Setting.toggle(PREFIX + "taming", true);
+
+    /** Lowest BINs of the pets still wanted for Taming 60 that you do not carry, while the menu is open. */
+    public static final ValueKey<Long> TAMING_COST = ValueKey.of("items.george_taming_cost", Long.class);
     public static final ValueKey<Long> OFFER = ValueKey.of("items.george_offer", Long.class);
     public static final ValueKey<Long> AH_NET = ValueKey.of("items.george_ah_net", Long.class);
     public static final ValueKey<String> BEST = ValueKey.of("items.george_best", String.class);
@@ -62,6 +69,8 @@ public final class GeorgeSale implements Feature {
     private ValuePublisher<String> best;
     private ValuePublisher<Long> gain;
     private ValuePublisher<Long> known;
+    private ValuePublisher<Long> tamingCost;
+    private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
     private List<SkyblockItem> inventory = List.of();
     private GeorgeOffer.Read last;
     private boolean notified;
@@ -89,10 +98,12 @@ public final class GeorgeSale implements Feature {
         best = context.own(values.publish(BEST));
         gain = context.own(values.publish(GAIN));
         known = context.own(values.publish(KNOWN));
+        tamingCost = context.own(values.publish(TAMING_COST));
         inventory = List.of();
         close();
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
-        context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
+        context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel,
+                element -> Optional.ofNullable(parts.get(element))));
         context.on(InventorySnapshot.class, snapshot -> inventory = pets(snapshot));
         context.on(MenuChanged.class, change -> {
             if (change.menu().filter(GeorgeOffer::matches).isEmpty()) close();
@@ -115,6 +126,8 @@ public final class GeorgeSale implements Feature {
         last = null;
         notified = false;
         known.clear();
+        tamingCost.clear();
+        parts.clear();
         clearOffer();
     }
 
@@ -236,6 +249,11 @@ public final class GeorgeSale implements Feature {
         }
     }
 
+    /** The offered pet left the inventory, but it is still the player's. */
+    private List<PetInfo> carried(MenuContents contents) {
+        return Stream.concat(inventory.stream(), contents.items().stream()).flatMap(item -> item.pet().stream()).toList();
+    }
+
     private Element panel(MenuContents contents) {
         if (contents.menu().filter(GeorgeOffer::matches).isEmpty()) {
             close();
@@ -250,6 +268,11 @@ public final class GeorgeSale implements Feature {
             clearOffer();
         }
         known.set((long) tracker.total("known"));
+        var wanted = settings.get(TAMING) ? GeorgeWanted.read(contents.menu().orElseThrow(), carried(contents), prices)
+                : GeorgeWanted.NONE;
+        if (wanted.cost() > 0) tamingCost.set(wanted.cost());
+        else tamingCost.clear();
+        parts.clear();
         if (!settings.get(PANEL)) return Element.EMPTY;
 
         List<Element> rows = new ArrayList<>();
@@ -260,6 +283,7 @@ public final class GeorgeSale implements Feature {
                     q.best().equals("george") ? Tone.SUCCESS : Tone.NEUTRAL)));
             rows.add(Ui.line(amounts(q)));
         }
+        wanted.show(rows, parts);
         long limit = settings.get(ROWS);
         inventory.stream().map(item -> new Row(item, quote(item, false)))
                 .sorted(Comparator.comparingLong(Row::difference).reversed()).limit(limit)

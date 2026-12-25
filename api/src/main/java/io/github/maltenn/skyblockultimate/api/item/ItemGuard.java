@@ -39,7 +39,9 @@ public interface ItemGuard {
         /** Pickup, shift-click, number/offhand swap or double-click gather in any screen, only with a player slot. */
         MOVE,
         /** Click (pickup, shift-click or number-key swap) on an item in a menu's own slots, in a menu no other action covers. */
-        MENU
+        MENU,
+        /** Right-click with the held item on an empty item frame, which takes it out of the hand. */
+        FRAME
     }
 
     @FunctionalInterface

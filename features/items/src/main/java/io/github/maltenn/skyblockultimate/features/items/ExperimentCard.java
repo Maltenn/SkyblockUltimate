@@ -2,8 +2,10 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static io.github.maltenn.skyblockultimate.features.items.ExperimentProfit.*;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.Duration;
 import java.util.*;
 
 final class ExperimentCard {
@@ -70,6 +72,10 @@ final class ExperimentCard {
         rows.add(Ui.row("Session profit", number(profit) + source, profit >= 0 ? Tone.SUCCESS : Tone.DANGER));
         rows.add(Ui.row("All time profit", number(v.get(PROFIT_TOTAL).orElse(0L)), Tone.NEUTRAL));
         rows.add(Ui.row("Profit per attempt", number(v.get(PER_ATTEMPT).orElse(0L))));
+        long hourly = v.get(PROFIT_PER_HOUR).orElse(0L);
+        if (hourly != 0) rows.add(Ui.row("Profit per hour", number(hourly) + source));
+        long seconds = v.get(SECONDS_TOTAL).orElse(0L);
+        if (seconds > 0) rows.add(Ui.row("Time spent", SkyblockCalendar.countdown(Duration.ofSeconds(seconds))));
         rows.add(Ui.row("Loot value", number(v.get(LOOT_TOTAL).orElse(0L)) + source));
         rows.add(Ui.row("Cost", number(v.get(COSTS_TOTAL).orElse(0L)) + " coins · " + v.get(BITS_TOTAL).orElse(0L) + " Bits"));
         rows.add(Ui.row("Enchanting XP", number(v.get(XP_TOTAL).orElse(0L))));

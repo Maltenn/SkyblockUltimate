@@ -5,12 +5,14 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.regex.Pattern;
 
 record PinList(List<Pin> pins, int errors) {
     record Pin(String query, OptionalLong goal, OptionalLong low) {}
 
+    static final int MOST = 12;
     // A comma between digits starts a thousands group only when exactly three digits follow.
     private static final Pattern SEPARATOR = Pattern.compile(";|(?<!\\d),|,(?!\\d{3}(?!\\d))");
     private static final Pattern AMOUNT = Pattern.compile("(\\d+(?:,\\d{3})*+(?:\\.\\d+)?)([kKmMbB]?)");
@@ -38,9 +40,29 @@ record PinList(List<Pin> pins, int errors) {
             }
             if (bad) errors++;
             pins.add(new Pin(query, goal, low));
-            if (pins.size() == 12) break;
+            if (pins.size() == MOST) break;
         }
         return new PinList(List.copyOf(pins), errors);
+    }
+
+    /** The list with one item more or less. @param pinned whether it is on the list now */
+    record Toggled(String text, boolean pinned) {}
+
+    /** Takes a pin off by any of its spellings, goals included, or puts the item last. Empty when 12 are taken. */
+    static Optional<Toggled> toggle(String text, String id, String name) {
+        var kept = new ArrayList<String>();
+        boolean found = false;
+        for (String part : SEPARATOR.split(text == null ? "" : text)) {
+            if (part.isBlank()) continue;
+            String query = part.strip().split("(?=[:<])")[0].strip();
+            if (query.equalsIgnoreCase(name) || !id.isEmpty() && query.equalsIgnoreCase(id)) found = true;
+            else kept.add(part.strip());
+        }
+        if (found) return Optional.of(new Toggled(String.join("; ", kept), false));
+        String query = id.isEmpty() ? name : id;
+        if (query.isBlank() || query.matches(".*[;,:<].*") || parse(text).pins().size() >= MOST) return Optional.empty();
+        kept.add(query);
+        return Optional.of(new Toggled(String.join("; ", kept), true));
     }
 
     private static OptionalLong amount(String input) {

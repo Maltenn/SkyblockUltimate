@@ -113,4 +113,32 @@ class MuseumTest {
         assertEquals(0L, values.get(MISSING).orElseThrow());
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
+
+    private Optional<String> sell(boolean flagged) {
+        var item = new SkyblockItem("X", Optional.empty(), "Sword", List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(),
+                flagged ? Map.of("donated_museum", true) : Map.of());
+        return game.services().itemGuard().check(item, ItemGuard.Action.SELL);
+    }
+
+    @Test void asksOnceBeforeAMissingItemIsSold(@TempDir Path folder) {
+        start(folder);
+        game.kernel().settings().set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("items.protection.enabled", true), false);
+        assertTrue(sell(false).isEmpty(), "page never seen");
+        page(false);
+        assertTrue(sell(true).isEmpty(), "donated");
+        assertTrue(sell(false).orElse("").contains("Museum"), game.errors().toString());
+        warp("dynamic");
+        assertTrue(sell(false).isEmpty(), "asked once");
+    }
+
+    @Test void rowsSearchTheAuctionHouse(@TempDir Path folder) {
+        start(folder);
+        page(false);
+        var panels = game.services().menuPanels();
+        var found = new LinkedHashSet<PanelPart>();
+        for (float y = 0; y < 60; y += 2) panels.partAt(20, y).ifPresent(found::add);
+        assertEquals(1, found.size());
+        assertEquals("ahs Sword", found.iterator().next().click().orElseThrow().command());
+    }
 }

@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PetInfo;
+import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
@@ -22,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.ElectionUpdated;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -34,6 +37,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.items.ExpShareReading.Pet;
 import io.github.maltenn.skyblockultimate.features.items.ExpShareView.State;
 import java.time.InstantSource;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -50,6 +54,7 @@ public final class ExpShare implements Feature {
     public static final ValueKey<String> PETS = ValueKey.of(ID + "_pets", String.class);
     public static final ValueKey<Double> RATE = ValueKey.of(ID + "_rate", Double.class);
     public static final ValueKey<Boolean> DIANA = ValueKey.of(ID + "_diana", Boolean.class);
+    public static final ValueKey<Long> PER_HOUR = ValueKey.of(ID + "_xp_per_hour", Long.class);
     static final ValueKey<ExpShareView> VIEW = ValueKey.of(ID + "_view", ExpShareView.class);
     static final ValueKey<Boolean> BORROWED = ValueKey.of("mayor.perk.sharing_is_caring.active", Boolean.class);
     static final ValueKey<String> JERRY_MAYOR = ValueKey.of("mayor.jerry_mayor", String.class);
@@ -58,7 +63,16 @@ public final class ExpShare implements Feature {
     private static final ValueKey<String> TIER = ValueKey.of("pet.rarity", String.class);
     private static final ValueKey<Long> LEVEL = ValueKey.of("pet.level", Long.class);
     private static final Optional<SlotDecoration> MARK = Optional.of(SlotDecoration.corner("×", TooltipLine.GRAY));
-    private static final class History { Optional<Boolean> last = Optional.empty(); }
+    /** How far the exact XP was from the formula on this profile. */
+    private static final String CORRECTION = "correction";
+    private static final class History {
+        Optional<Boolean> last = Optional.empty();
+        final ExpShareMeter meter = new ExpShareMeter();
+        /** Slots and who sat in them, for the running rates. */
+        final Map<Integer, String> counted = new HashMap<>();
+        /** The pet in each slot, as the last exact reading knew it. */
+        final Map<Integer, String> keys = new HashMap<>();
+    }
     private static final Kept<History> HISTORY = new Kept<>(History::new);
     private History history;
     private boolean baseline;
@@ -75,6 +89,10 @@ public final class ExpShare implements Feature {
     private ValuePublisher<Double> rate;
     private ValuePublisher<Boolean> diana;
     private ValuePublisher<ExpShareView> view;
+    private ValuePublisher<Long> perHour;
+    private double correction = 1;
+    private boolean corrected;
+    private boolean earned;
     private ExpShareReading data;
     private ExpShareView current;
     private MenuContents lastPanel;
@@ -94,6 +112,7 @@ public final class ExpShare implements Feature {
         rate = context.own(values.publish(RATE));
         diana = context.own(values.publish(DIANA));
         view = context.own(values.publish(VIEW));
+        perHour = context.own(values.publish(PER_HOUR));
         HISTORY.open(context);
         profile();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> profile()));
@@ -110,6 +129,10 @@ public final class ExpShare implements Feature {
                 else save(data.learn(menu));
             });
         });
+        context.on(SkillXpGained.class, this::earn);
+        context.scheduler().every(100, () -> {
+            if (earned) refresh();
+        });
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
         context.own(context.service(SlotOverlays.class).addMenuSlots(context.featureId(), (item, menu) -> {
             if (item.slot() < 31 || item.slot() > 32 || !menu.type().equals("exp_sharing")
@@ -121,7 +144,8 @@ public final class ExpShare implements Feature {
                 .placement(Placement.below(Id.of("everyday.pet"), 4)).hiddenByDefault().activity(PETS)
                 .content(reader -> reader.get(VIEW).map(v -> v.card(false, reader.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
-                .preview(VIEW, new ExpShareView(List.of(new ExpShareView.Row(preview, State.EARNING, 370)), List.of(), false))
+                .preview(VIEW, new ExpShareView(List.of(new ExpShareView.Row(preview, State.EARNING, 370,
+                        new ExpShareView.Flow(41_300, false, 0, 0, 5_400))), List.of(), false))
                 .build()));
     }
 
@@ -134,9 +158,92 @@ public final class ExpShare implements Feature {
         perk();
     }
 
+    /** Diana's own pet XP perk is learned apart, so an election does not spoil what is known. */
+    private String correctionKey() {
+        return CORRECTION + (buffed() ? ".diana" : "");
+    }
+
+    private void correct() {
+        corrected = false;
+        correction = 1;
+        String label = values.get(SkyblockValues.PROFILE_ID).flatMap(id -> tracker.label(correctionKey())).orElse("");
+        if (label.isEmpty()) return;
+        try {
+            double saved = Double.parseDouble(label);
+            if (!(saved > 0.1 && saved < 10)) return;
+            correction = saved;
+            corrected = true;
+        } catch (NumberFormatException damaged) {
+            // The formula alone is a fair start.
+        }
+    }
+
+    /** Skill XP goes to the active pet, and from there a share to each earning one. */
+    private void earn(SkillXpGained gain) {
+        if (current == null || current.rows().isEmpty()) return;
+        String active = values.get(NAME).flatMap(ExpShareMeter::skill).orElse(null);
+        // Taming adds a hundredth a level. What pet items, attributes and Diana add, the correction learns.
+        double boost = 1 + Math.max(0, data.taming()) / 100.0;
+        for (var row : current.rows()) {
+            var pet = row.pet();
+            String key = history.keys.get(pet.slot());
+            if (row.state() == State.ACTIVE || !current.missing().isEmpty()) {
+                if (key != null) history.meter.taint(key);
+            }
+            if (row.state() != State.EARNING || active == null) continue;
+            var skill = ExpShareMeter.skill(pet.type());
+            if (skill.isEmpty()) continue;
+            var xp = ExpShareMeter.shared(gain.gained(), gain.skill(), active, skill.get(), row.tenths(), boost);
+            if (xp.isEmpty()) continue;
+            if (key != null) history.meter.expect(key, xp.getAsDouble());
+            String who = pet.type() + pet.tier().map(Enum::name).orElse("");
+            String counter = "xp." + pet.slot();
+            if (!who.equals(history.counted.put(pet.slot(), who))) tracker.replace(counter, tracker.total(counter));
+            tracker.add(counter, xp.getAsDouble() * correction);
+            earned = true;
+        }
+    }
+
+    private boolean buffed() {
+        return election.snapshot().filter(term -> term.perks().stream().map(Election.Perk::name)
+                .anyMatch(name -> ExpSharePatterns.BUFF.compiled().matcher(name).matches())).isPresent();
+    }
+
+    private void look(List<PetInfo> pets) {
+        if (pets.isEmpty()) return;
+        var ratios = history.meter.look(pets, clock.millis());
+        for (double ratio : ratios) {
+            correction = corrected ? (correction + ratio) / 2 : ratio;
+            corrected = true;
+        }
+        if (!ratios.isEmpty() && values.get(SkyblockValues.PROFILE_ID).isPresent()) {
+            tracker.setLabel(correctionKey(), Double.toString(correction));
+        }
+    }
+
+    private ExpShareView.Flow flow(ExpShareView.Row row) {
+        String key = history.keys.get(row.pet().slot());
+        var gain = key == null ? Optional.<ExpShareMeter.Gain>empty() : history.meter.gain(key);
+        long rate = row.state() == State.EARNING && history.counted.containsKey(row.pet().slot())
+                ? Math.round(tracker.perHour("xp." + row.pet().slot())) : 0;
+        long next = 0;
+        var tier = row.pet().tier();
+        if (rate > 0 && key != null && tier.isPresent()) {
+            var curve = new PetLeveling(row.pet().type(), tier.get());
+            var at = history.meter.now(key, correction);
+            if (at.isPresent()) {
+                var progress = curve.levelAt(at.getAsDouble());
+                next = Math.round((progress.xpForNext() - progress.xpInto()) * 3600 / rate);
+            }
+        }
+        return new ExpShareView.Flow(rate, !corrected, gain.map(g -> Math.round(g.gained())).orElse(0L),
+                gain.map(g -> g.millis() / 1000).orElse(0L), next);
+    }
+
     private void save(ExpShareReading next) {
         if (data.equals(next)) return;
         data = next;
+        earned = false;
         if (values.get(SkyblockValues.PROFILE_ID).isPresent()) tracker.setLabel("slots", data.save());
         refresh();
     }
@@ -144,6 +251,15 @@ public final class ExpShare implements Feature {
     private boolean read(Menu menu, List<SkyblockItem> items) {
         var slots = ExpShareReading.read(menu, items);
         if (slots.isEmpty()) return false;
+        var exact = ExpShareReading.exact(menu, items);
+        if (!exact.isEmpty()) {
+            look(exact);
+            history.keys.clear();
+            for (var pet : slots.get()) {
+                exact.stream().filter(p -> p.type().equals(pet.type()) && pet.tier().filter(p.tier()::equals).isPresent())
+                        .findFirst().ifPresent(p -> history.keys.put(pet.slot(), ExpShareMeter.key(p)));
+            }
+        }
         save(new ExpShareReading(slots.get(), clock.instant().toEpochMilli(), data.taming(), data.kuudra()));
         return true;
     }
@@ -181,6 +297,7 @@ public final class ExpShare implements Feature {
         history.last = next;
         baseline = next.isEmpty();
         next.ifPresentOrElse(diana::set, diana::clear);
+        correct();
         refresh();
         if (!changed) return;
         String names = data.pets().stream().filter(p -> p.slot() > 30).map(Pet::name).collect(Collectors.joining(" and "));
@@ -198,10 +315,16 @@ public final class ExpShare implements Feature {
             pets.clear();
             rate.clear();
             view.clear();
+            perHour.clear();
+            current = null;
             return;
         }
         current = ExpShareView.of(data, history.last, ExpShareView.bonus(values.get(ATTR)),
                 values.get(NAME).orElse(""), values.get(LEVEL).orElse(0L), values.get(TIER).orElse(""));
+        current = current.with(this::flow);
+        earned = false;
+        if (current.perHour() > 0) perHour.set(current.perHour());
+        else perHour.clear();
         view.set(current);
         earning.set(current.rows().stream().filter(r -> r.state() == State.EARNING).count());
         off.set(current.rows().stream().filter(r -> r.state() == State.OFF).count());

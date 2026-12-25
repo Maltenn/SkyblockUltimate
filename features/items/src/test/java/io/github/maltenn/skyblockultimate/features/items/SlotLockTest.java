@@ -77,7 +77,7 @@ class SlotLockTest {
     void switchesAndBulk() {
         settings.set(SlotLock.SLOTS, "3, 12");
         var guard = harness.services().itemGuard();
-        for (Action action : List.of(Action.MOVE, Action.SELL, Action.SALVAGE, Action.TRADE)) {
+        for (Action action : List.of(Action.MOVE, Action.SELL, Action.SALVAGE, Action.TRADE, Action.FRAME)) {
             assertTrue(guard.check(stack, action, 3).isPresent());
         }
         var batch = List.of(new Slotted(stack, 1), new Slotted(stack, 3));

@@ -446,6 +446,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             services.triggers().fire(RecipeBook.OPEN, java.util.Map.of("query", "@craft"));
             return true;
         });
+        itemKeys.pinning(() -> session.context().onSkyblock()
+                && kernel.features().state(Id.of("items.sack_pins")) == FeatureState.ACTIVE && !menuExtras.searchFocused());
         itemKeys.register(keyCategory);
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);

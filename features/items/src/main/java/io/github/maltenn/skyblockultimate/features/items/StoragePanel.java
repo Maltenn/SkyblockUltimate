@@ -129,7 +129,7 @@ final class StoragePanel {
         var rows = new ArrayList<Element>();
         for (Kind kind : Kind.values()) {
             // Only what a press can open from here: Rift Storage has no command, and the Rift allows no other.
-            if (rift || kind == Kind.RIFT) continue;
+            if (rift || !kind.storage()) continue;
             int last = 0;
             for (int n = 1; n <= kind.limit; n++) if (known(new PageId(kind, n))) last = n;
             for (int from = 1; from <= last; from += 9) {
@@ -180,7 +180,7 @@ final class StoragePanel {
             lines.add(page.get().full() ? "§6Full" : page.get().free() + " of " + page.get().size() + " free");
             if (!here) lines.add("Seen " + ago(now - page.get().seenMillis()));
         }
-        if (id.kind() == Kind.RIFT) lines.add("Opens in the Rift");
+        if (!id.kind().storage()) lines.add(StorageLayout.elsewhere(id));
         return lines;
     }
 
@@ -191,6 +191,7 @@ final class StoragePanel {
 
     /** The backpack of that size, else a chest. */
     static String icon(Optional<StoragePage> page, PageId id) {
+        if (id.kind() == Kind.VAULT) return "minecraft:chest";
         if (id.kind() != Kind.BACKPACK) return "minecraft:ender_chest";
         return switch (page.map(StoragePage::size).orElse(0)) {
             case 9 -> "SMALL_BACKPACK";

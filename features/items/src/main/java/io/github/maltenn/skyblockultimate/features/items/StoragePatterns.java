@@ -20,5 +20,8 @@ final class StoragePatterns {
     /** Source: SkyHanni StorageApi.kt; OBSERVED */
     static final TextPattern RIFT = TextPattern.anchored("menu.storage.rift_page", "Rift Storage",
             "Rift Storage(?: \\((?<page>[1-9][0-9]?)/(?<pages>[1-9][0-9]?)\\))?", "Rift Storage (1/2)", "Rift Storage");
-    static final List<TextPattern> ALL = List.of(OVERVIEW, ENDER, BACKPACK, RIFT);
+    /** Source: SkyHanni ChestValue.kt; OBSERVED */
+    static final TextPattern VAULT = TextPattern.anchored("menu.storage.vault", "Personal Vault",
+            "Personal Vault", "Personal Vault");
+    static final List<TextPattern> ALL = List.of(OVERVIEW, ENDER, BACKPACK, RIFT, VAULT);
 }

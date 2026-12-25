@@ -1730,6 +1730,7 @@ items.bazaar_watch.happening	There is Bazaar news
 items.chocolate_affordable	Shop items you can pay for
 items.chocolate_all_time	Chocolate made in total
 items.chocolate_balance	Chocolate you have
+items.chocolate_barn_left	Free places in the Rabbit Barn
 items.chocolate_base	Chocolate per second without the multiplier
 items.chocolate_best	Best shop item
 items.chocolate_best_rate	Coins per million Chocolate of the best item
@@ -1791,6 +1792,7 @@ items.exp_share_earning	Pets that get XP
 items.exp_share_off	Pets that get no XP
 items.exp_share_pets	Names of the pets
 items.exp_share_rate	XP a pet gets in %
+items.exp_share_xp_per_hour	Shared pet XP per hour
 items.experiment_attempts_session	Experiments this session
 items.experiment_attempts_total	Experiments in total
 items.experiment_bits_total	Bits spent in total
@@ -1803,9 +1805,11 @@ items.experiment_last_rare_days	Days since the last rare reward
 items.experiment_loot_total	Value of all rewards
 items.experiment_pending_value	Value of the rewards on the board
 items.experiment_per_attempt	Profit per experiment
+items.experiment_profit_per_hour	Experiment coins per hour
 items.experiment_profit_session	Profit this session
 items.experiment_profit_total	Profit in total
 items.experiment_rare_missed	Rare rewards missed
+items.experiment_seconds_total	Seconds spent on experiments
 items.experiment_session_open	You do experiments now
 items.experiment_stake	Stake of the experiment
 items.experiment_xp_session	Enchanting XP this session
@@ -1829,6 +1833,7 @@ items.george_best	Better way to sell
 items.george_gain	Coins more with the better way
 items.george_known	George's prices known
 items.george_offer	George's offer
+items.george_taming_cost	Coins for the Taming 60 pets
 items.guardian_check_pet	Pet you have out
 items.held_age_days	Age of the item you hold in days
 items.held_cooldown	Ability that is ready next

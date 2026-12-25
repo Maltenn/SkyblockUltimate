@@ -104,6 +104,9 @@ public sealed interface Element {
 
     /** An item's icon, for example {@code minecraft:diamond} or a SkyBlock item id. */
     record ItemIcon(String itemId, float size) implements Element {
+        /** Put before an id, the icon shimmers like an enchanted item. */
+        public static final String GLINT = "glint:";
+
         public ItemIcon {
             Objects.requireNonNull(itemId);
         }

@@ -396,7 +396,7 @@ final class StorageMenu implements ClientMenus.Model {
 
     /** Why no press opens it, or nothing. */
     private String closed(PageId id) {
-        return id.open().isPresent() && !drawnRift ? "" : id.kind() == StorageLayout.Kind.RIFT ? "Opens in the Rift" : "Not from the Rift";
+        return id.open().isPresent() && !drawnRift ? "" : StorageLayout.elsewhere(id);
     }
 
     @Override public Optional<ItemTip> tip(int page, int place) {
@@ -425,6 +425,7 @@ final class StorageMenu implements ClientMenus.Model {
             case ENDER -> 0;
             case BACKPACK -> 9;
             case RIFT -> 27;
+            case VAULT -> 29;
         };
     }
 
