@@ -157,6 +157,30 @@ class EditorChromeTest {
         assertFalse(editor.background(CLOCK));
     }
 
+    /** The game test failed in the minute before each Jacob's Contest: its reminder lay on the canvas like a card. */
+    @Test
+    void anAlertThatIsUpWhileAnActivityIsOpenIsNoCardToKeepClearOf() {
+        Id alert = Id.of("sbu.alert.toast");
+        HudEditor busy = new HudEditor(new HudLayout(), new Catalog() {
+            @Override
+            public List<Id> widgets() {
+                return List.of(GARDEN, CLOCK, alert);
+            }
+
+            @Override
+            public boolean live(Id id) {
+                return true;
+            }
+        }, id -> {});
+        busy.setScreen(400, 300, 2, Map.of());
+        assertTrue(busy.onCanvas(alert), "on the HUD now, so it can be placed");
+        busy.setActivity("farming");
+        assertFalse(busy.onCanvas(alert));
+        assertTrue(busy.onCanvas(CLOCK));
+        busy.setActivity("always");
+        assertTrue(busy.onCanvas(alert), "its own tab still has it");
+    }
+
     @Test
     void hiddenCardHasSeparateSelectionAndToggleTargets() {
         editor.select(COINS);
