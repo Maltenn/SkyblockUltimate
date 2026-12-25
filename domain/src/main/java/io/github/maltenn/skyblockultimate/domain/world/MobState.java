@@ -441,6 +441,33 @@ public final class MobState implements Mobs {
         return heads;
     }
 
+    private final Map<Integer, String> headNames = new HashMap<>();
+    private int headNameWatches;
+
+    @Override
+    public Subscription watchHeadNames() {
+        headNameWatches++;
+        return new Subscription() {
+            private boolean open = true;
+
+            @Override
+            public void close() {
+                if (!open) return;
+                open = false;
+                if (--headNameWatches == 0) headNames.clear();
+            }
+        };
+    }
+
+    public boolean headNamesWatched() {
+        return headNameWatches > 0;
+    }
+
+    @Override
+    public Optional<String> headName(int standId) {
+        return Optional.ofNullable(headNames.get(standId));
+    }
+
     @Override
     public List<HeadStand> heldHeads() {
         return heldHeads;
@@ -570,6 +597,7 @@ public final class MobState implements Mobs {
         nearby = List.of();
         tags = List.of();
         heads = List.of();
+        headNames.clear();
         heldHeads = List.of();
         worn = List.of();
         shown = List.of();
@@ -633,6 +661,7 @@ public final class MobState implements Mobs {
         forgetProfiles();
         var names = new ArrayList<NameTag>();
         var skulls = new ArrayList<HeadStand>();
+        headNames.clear();
         var held = new ArrayList<HeadStand>();
         var maps = new ArrayList<MapFrame>();
         var framed = new ArrayList<FramedItem>();
@@ -678,6 +707,10 @@ public final class MobState implements Mobs {
                     if (ends == null) ends = new ArrayList<>();
                     ends.add(new LeashEnd(e.id(), new Vec3(e.x(), e.y(), e.z())));
                 }
+                continue;
+            }
+            if (Facts.SeenEntity.HEAD_NAME.equals(e.kind())) {
+                if (headNameWatches > 0) headNames.put(e.id(), e.name().strip());
                 continue;
             }
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(e.kind())) {
@@ -846,6 +879,7 @@ public final class MobState implements Mobs {
             if (Facts.SeenEntity.BODY.equals(entity.kind())) continue;
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(entity.kind())) continue;
             if (Facts.SeenEntity.NPC_NAME.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.HEAD_NAME.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ITEM_FRAME.equals(entity.kind())) continue;
             if (Facts.SeenEntity.WORN_ITEM.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ITEM_DISPLAY.equals(entity.kind())) continue;

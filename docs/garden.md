@@ -1022,7 +1022,49 @@ Triggers are `garden.greenhouse_stage_read` (seconds, first reading or deadline 
 over five seconds), `garden.greenhouse_stage_ready` (overdue_seconds, even if muted)
 and `garden.greenhouse_diagnosed` (status, harvestable, water, once per open).
 
-Paste previews still need head display names on `HeadStand` and ghost models in `WorldShapes`.
+## Greenhouse layouts (`garden.greenhouse_layout`)
+
+Copy a layout's link from [SkyShards](https://greenhouse.skyshards.com) or Sky Mutations, stand by the beds and type
+`/sbu greenhouse paste`. Every crop that is still to plant stands there see-through, in its own look. Nothing shows
+until a layout is pasted.
+
+- **Crop in hand.** While some of it is to plant, it stands out and the others fade (`focus`). The nearest place is
+  outlined and named.
+- **Mutations.** Where one should grow is a green patch with its name (`spots`). It goes once that mutation stands there.
+- **Wrong** crops get a red box that says what belongs there. Red and Brown Mushrooms count as the same.
+- **Card** (`card`): how much is planted, which crops are missing, and how many you carry or have in sacks. It is there
+  only by the beds of an unfinished layout, and gives way to a Phantomleaf hunt.
+- **One layout for each plot.** Three Greenhouses can have three layouts, and each profile has its own. They stay after
+  warps and restarts.
+
+| `/sbu greenhouse` | |
+| --- | --- |
+| `paste [name]` | Reads the clipboard, and saves the layout when you give a name |
+| `save <name>`, `show <name>`, `edit` | Your own layouts, at most 50, for every profile. `edit` renames, sorts and deletes |
+| `here` | Puts the last layout in the beds you stand by |
+| `left`, `right`, `mirror` | Turns it |
+| `need` | What to bring, less what you carry or have in sacks. Works away from the Garden too |
+| `hide` | Takes the layout off these beds |
+
+**A paste is a stranger's text.** `GreenhouseCode` shows none of it, caps the length before and after unpacking, checks
+every index, place and size, and refuses the whole layout when one part is wrong. The formats:
+
+- SkyShards: raw deflate in URL-safe Base64 of `plants|mutations|grid`. Both lists are places in its crop list, in base
+  36. The grid has 100 cells of one or two letters, rows to the south: lower case plants, upper case is where a mutation
+  grows. A letter marks the north-west block of a bigger crop.
+- Sky Mutations: the URL-safe form of LZ-string (our own reader) of `[[x, z, "crop", 1 or 0], ...]`, one entry a block,
+  x counted from the east, 0 where a mutation grows.
+
+Crop names, sizes, skins, the names of the heads and the SkyShards order come from Skyblocker
+(`greenhouse_crops.csv`, licence beside it). A planted crop is known by the name of its stand's head first
+(experimental `Mobs.watchHeadNames`), because a growing crop may wear another skin, then by item and skin. The beds are
+the 10 by 10 blocks in the middle of the plot at y = 74.
+
+`garden.greenhouse_layout_left` counts crops to plant or to replace. `garden.greenhouse_layout_done` fires when the last
+one is planted while you are there, never on arrival.
+
+**Not verified yet.** No recording of ours shows a Greenhouse with crops. Check that both sites come out the right way
+round, where the stands of 2 x 2 and 3 x 3 crops are, and the head names while growing.
 
 ## DNA Analyzer (garden.dna_analyzer)
 

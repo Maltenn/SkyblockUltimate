@@ -2242,6 +2242,7 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | Value | Type | Availability |
 | --- | --- | --- |
 | `garden.dna_swaps_left` | Long | Valid open DNA board, including zero when solved |
+| `garden.greenhouse_layout_left` | Long | By the beds of a layout that is not finished |
 | `garden.phantomleaf_spots` | Long | Active hunt after a reading |
 | `garden.phantomleaf_spot` | String | Unique candidate block as x,y,z |
 | `garden.weight` | Double | Total with any crop or bonus input |
@@ -2260,6 +2261,7 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | Trigger | Fields | When |
 | --- | --- | --- |
 | `garden.dna_solved` | `swaps` | First solve of an initially unsolved board, with its opening swap count |
+| `garden.greenhouse_layout_done` | None | The last crop of a layout is planted while you are there |
 | `garden.phantomleaf_located` | `x`, `y`, `z` | First unique candidate per hunt |
 | `garden.phantomleaf_found` | None | Success line during a hunt |
 | `garden.weight_milestone` | `weight`, `step` | Crosses a new configured multiple |

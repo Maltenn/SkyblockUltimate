@@ -1,0 +1,67 @@
+# Greenhouse crops: names, sizes, stand names, skins and the order SkyShards lists them in. From Skyblocker,
+# https://github.com/SkyblockerMod/Skyblocker, LGPL-3.0-or-later, Copyright the Skyblocker contributors
+# (greenhouse_crops.LICENSE.txt), files garden/GreenhouseCrops.java, garden/SkyShardsLayout.java and
+# item/HeadTextures.java in src/main/java/de/hysky/skyblocker/skyblock, commit 16ca5535bb84e8c6d62ef0f654106486cb6c78bf. Not checked live by us.
+# Changed: our own format, SkyBlock item ids added, block states instead of block names.
+# number: ours, saved in layouts, never reuse one. shards: place in the list of SkyShards, -1 if it has none.
+number,name,item,stand,size,shards,look
+1,Ashwreath,ASHWREATH,ashwreath,1,17,5890f50780fdecedaa85aa40bf3399e9439ee68594c6d022688165608171681d
+2,Choconut,CHOCONUT,choconut,1,18,2a8d74b77a0e510d058c544c7292a8844e70b9293880caffc562ce5ab5a49ad8
+3,Dustgrain,DUSTGRAIN,dustgrain,1,19,8698331f183a586ae7258d6b3c83ccd3620bb2411d803123bd6706444c1efdf3
+4,Gloomgourd,GLOOMGOURD,gloomgourd,1,20,7f693e42ba3b763292e7de26fd2b0a08fcee3bec2e017075dc66dfc4a932aa64
+5,Lonelily,LONELILY,lonelilly,1,21,f4672d5fb128c63197da27f40d7143818d318665b3ab2335121e9ae8f9ecc2e3
+6,Scourroot,SCOURROOT,scourroot,1,22,a9da3b8dcffbb5dd9708b83e54746fced475f0ee16c6c0ce4668cca7999c4d1e
+7,Shadevine,SHADEVINE,shadevine,1,23,c3c6d9dcb8fbd73de6171a2c2155314d097a9c99d09c9fce9cba068d7e5aedf7
+8,Veilshroom,VEILSHROOM,veilshroom,1,24,266754af4859ef6f0adb03e6c58e9e348a507debce6b5a7f660d1269401de674
+9,Witherbloom,WITHERBLOOM,witherbloom,1,25,ef831051cf18a4c3ea7a2a83311f218f43b032712799cc81910ab67ee7397b32
+10,Chocoberry,CHOCOBERRY,chocoberry,1,26,167bb9880a3ab37435a21b1f135a01a96cca45b49daeb4a1e91baf358e37d89d
+11,Cindershade,CINDERSHADE,cindershade,1,27,a0646bc0558155207204711cf5d3d07920e0e98c9b2be0b6107becb409a97427
+12,Coalroot,COALROOT,coalroot,1,28,f946443fa0039354edd31a70c749c4f963464744dc20b79137bd9910356ee90
+13,Creambloom,CREAMBLOOM,creambloom,1,29,60e98c0b598e2f5ce7c5ee8183ed157c5436a00585da711f8a87f24ea1ff055b
+14,Duskbloom,DUSKBLOOM,duskbloom,1,30,7dca7951b36f5f749e883758b379c8008ca55f245987e4ef0c3788cf0c903d5
+15,Thornshade,THORNSHADE,thornshade,1,31,dcc9a4a7aadb373adc3be05242924c8985e2f993dd8e4d96f20721052ff7e7a8
+16,Blastberry,BLASTBERRY,blastberry,1,32,bacae0e87ffeadb750260c2e6531004d69d14473376cb22577fafe70569349f3
+17,Cheesebite,CHEESEBITE,cheesebite,1,33,411f19c783959807338e2bf7080b1e34abb8c452464c0dce5bdf434cdc250717
+18,Chloronite,CHLORONITE,chloronite,1,34,98056b960ff385c20cffc3d1524500fcd3bf8c31b6dcafd8520f41dfa749dd28
+19,Do Not Eat Shroom,DO_NOT_EAT_SHROOM,donoteatshroom,1,35,3f22178e2e72d6929a6ef9199795a93cfbad999bbee0aba235b277d0b18e0e94
+20,Fleshtrap,FLESHTRAP,fleshtrap,1,36,c7f45f6cb2e4bbf45c5537c4dc3055a323021d62db7d91cc60beb02956401fb9
+21,Magic Jellybean,MAGIC_JELLYBEAN,magicjellybean,1,37,c526a56b80f56a6870f891d1d46fa7f8c71494cad24e94326da84b3829417b81
+22,Noctilume,NOCTILUME,noctilume,2,38,b1b18493d50ff8972f7ef359893d9063fdc54cb822c679002957c294fc8b0005
+23,Snoozling,SNOOZLING,snoozlingflower,3,39,24c64afa58bef69ff567b012a2b1638cf475c5bdb050d382308399ffa0b06a8d
+24,Soggybud,SOGGYBUD,soggybud,1,40,b4bdf477d2f417f75798ad6377b131aca787be9bc05a2fddc1972d81d40c7356
+25,Chorus Fruit,CHORUS_FRUIT,chorusfruit,1,41,e044238503102f64f30f4d58f0843b215d8dd54fc9f1f70cc17d8dd891bb3e5e
+26,PlantBoy Advance,PLANTBOY_ADVANCE,plantboy,2,42,765accb195aad0d7212eedd647e3f80ed5d4acdffe4329ead074f7587f366457
+27,Puffercloud,PUFFERCLOUD,puffercloud,1,43,9a488340c3d9131b6e97bae6279aac852037367cb93a6b50c60a7d328aec173e
+28,Shellfruit,SHELLFRUIT,shellfruit,1,44,72d802cd207f1971a2eb826f1a7477740833c920db00cd5c992176c67672dbf5
+29,Startlevine,STARTLEVINE,startlevine,1,45,62e94fc2b6024db86b82266fedef39696af591b27830973199fe9097acc340a0
+30,Stoplight Petal,STOPLIGHT_PETAL,stoplightpetal,1,46,4c2b797e7172a05169e313739908515864d6b372f9a5ecc772f81d9c4e402a54
+31,Thunderling,THUNDERLING,thunderling,1,47,63650fc953438755b13b6d0b72e77e43d183cf8d911f8fe12ca4d66168308d46
+32,Turtlellini,TURTLELLINI,turtlellini,1,48,1d1bd06a6738d0da5053eae49a1362b89489d1ac004c222504536f7bcd07679d
+33,Zombud,ZOMBUD,zombud,1,49,b2c4994b7a1c45231b623b8245c117382b267c8856c57cffa2d808c241027a51
+34,All In Aloe,ALL_IN_ALOE,allinaloe,1,50,241163612258d30dc6ef63b21f61ba89c622e5dcebd99fd36a3b507e80cdc725
+35,Devourer,DEVOURER,devourer,1,51,4100d3b81c8dd0af22af3b42c97045bd844438d2f0297b0f267a46bd35ffb33f
+36,Glasscorn,GLASSCORN,glasscorn,2,52,297de27338b9f876e570d1cc01fe1beccfc940467c5c97c467e93e79c81c25ee
+37,Godseed,GODSEED,godseed,3,53,9d6bdd07abe3f398720e5f010648c2c194a2ba0f5ef3e27013b0670336eb4f3c
+38,Jerryflower,JERRYFLOWER,jerryseed,1,54,d6a223c5610763ed43cecf187ff1cb061eb1049eca0596ab424379f9106890fb
+39,Phantomleaf,PHANTOMLEAF,phantomleaf,1,55,e1c206ab05cbac4a22f54f8778c3bfbd870f19c380176f288614c77d19b5d122
+40,Timestalk,TIMESTALK,timestalk,1,56,1b9add43e0e770b7c4ccdcf6708f8b9e875ff13b2a75ab63ff69f2f0e57af9e5
+41,Cocoa Beans,INK_SACK:3,coco,1,5,44d72eed58354ce14bfc497138a13564070fb4653898aeb3e66c73082ae1f993
+42,Wild Rose,WILD_ROSE,wildrose,1,13,f341905af17c74a1c6181a56c88d8f91853f2cff0a9a33aaa16c0d835fdceece
+43,Moonflower,MOONFLOWER,moonflower,1,11,10ba39f5a3bdb0f3ed6547e6e688fc43d64fabc056f3418b2bbbdfedd7248ba9
+44,Sunflower,DOUBLE_PLANT,sunflower,1,12,b40d6fc1e1b67c58d7f82350bcac083f9e9547f9131236463164417fbdd3bee4
+45,Cactus,CACTUS,cactus,1,7,d4b3ea5cb6b6f046e326621ca11ffb7d6aec22d66c0d81e5039b19ee4400309f
+46,Melon Seeds,MELON_SEEDS,melon,1,4,afa92dd43afed9e640cf3d3b008ca5199634ec8512de5e1f5eeaecd761296cb9
+47,Pumpkin Seeds,PUMPKIN_SEEDS,pumpkin,1,3,18bd4aa55673e90a3c611117277d94f6ce185b5d13d2a862a3376f50a6139c4f
+48,Brown Mushroom,BROWN_MUSHROOM,brownmushroom,1,10,7019992b5d440f85d2b05148aa9b85f450985d5f16ae960d1cdb32e06e3c896f
+49,Red Mushroom,RED_MUSHROOM,redmushroom,1,9,162f0e8d32f3db02ffdf1a16efb21d614a3f0417d49138fdc18bfe52ead705b9
+50,Wheat Seeds,SEEDS,wheat,1,0,minecraft:wheat[age=7]
+51,Carrot,CARROT_ITEM,carrot,1,2,minecraft:carrots[age=7]
+52,Potato,POTATO_ITEM,potato,1,1,minecraft:potatoes[age=7]
+53,Nether Wart,NETHER_STALK,netherwart,1,8,minecraft:nether_wart[age=3]
+54,Sugar Cane,SUGAR_CANE,sugarcane,1,6,minecraft:sugar_cane
+55,Dead Plants,DEAD_PLANT,deadplant,1,15,minecraft:dead_bush
+56,Fire,FLINT_AND_STEEL,fire,1,14,minecraft:fire
+57,Helianthus,HELIANTHUS,helianthus,1,-1,a98ac9224491a9dd480531bd971591724ce29921ec8f141461276f1bf3a59ed3
+58,Fermento,FERMENTO,fermento,1,16,cb41daeb57d2ae62c66e58eb6debb2a7d446e34541a771350728c9db15beafba
+59,Squash,SQUASH,squash,1,-1,36ae076649ef22f60e8511831c68fd2b6ea63c32164dab33a8aebc18ff2a54c8
+60,Cropie,CROPIE,cropie,1,-1,dd01cba23ede2cd2895107f0c0258e971d2485538fe9649ef2853bd26e6232dc

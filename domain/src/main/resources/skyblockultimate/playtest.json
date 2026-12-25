@@ -6800,6 +6800,30 @@
           "optional": true
         },
         {
+          "id": "greenhouse_layout",
+          "title": "Greenhouse layout",
+          "where": "By the beds of your Greenhouse",
+          "todo": [
+            "Record with /sbu record",
+            "Copy a layout link from SkyShards or Sky Mutations",
+            "Type /sbu greenhouse paste",
+            "Plant 3 crops: a seed, a mutation and a big one"
+          ],
+          "judge": [
+            "The crops lie as on the site (note a wrong turn or mirror)",
+            "See-through crops sit on the soil and vanish once planted",
+            "The card counts what is left and what you carry",
+            "A grown mutation loses its green mark"
+          ],
+          "features": [
+            "farm-greenhouse"
+          ],
+          "enable": [
+            "garden.greenhouse_layout"
+          ],
+          "optional": true
+        },
+        {
           "id": "greenhouse",
           "title": "Greenhouse",
           "where": "Your Greenhouse plot, with the Plant Diagnostics Tool",

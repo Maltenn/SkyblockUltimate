@@ -212,6 +212,7 @@ public final class CardIcons {
             Map.entry("garden.farm_start", new Icon("minecraft:lodestone", 0x8FE6FF)),
             Map.entry("garden.weight", new Icon("minecraft:hay_block", 0xF0C541)),
             Map.entry("garden.fortune", new Icon("minecraft:golden_hoe", 0x7BE87B)),
+            Map.entry("garden.greenhouse_layout", new Icon("minecraft:flower_pot", 0x7BE87B)),
             Map.entry("garden.harvest_feast", new Icon("minecraft:pumpkin_pie", 0xFF9F43)),
             Map.entry("garden.lane_alerts", new Icon("minecraft:rail", 0x8FE6FF)),
             Map.entry("garden.hud", new Icon("minecraft:sunflower", 0xF0C541)),

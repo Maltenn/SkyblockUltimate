@@ -53,6 +53,7 @@ public final class WorldShapeRenderer {
     private final BooleanSupplier active;
     private final Supplier<Theme> theme;
     private GhostBlocks ghosts = new GhostBlocks();
+    private GhostHeads heads = new GhostHeads();
 
     /** @param active true while shapes may be drawn (on SkyBlock) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
@@ -77,6 +78,7 @@ public final class WorldShapeRenderer {
 
     /** Block textures have a pass of their own. When it fails for any reason the gizmo pass fills boxes instead. */
     private void ghosts(LevelSubmitContext context) {
+        heads(context);
         if (ghosts == null || plainGhosts || !drawAnywhere && !active.getAsBoolean()) return;
         try {
             boolean any = false;
@@ -93,6 +95,32 @@ public final class WorldShapeRenderer {
         } catch (RuntimeException | LinkageError e) {
             noGhosts(e);
         }
+    }
+
+    /** Apart from the blocks, so that one failing does not take the other with it. */
+    private void heads(LevelSubmitContext context) {
+        if (heads == null || plainGhosts || !drawAnywhere && !active.getAsBoolean()) return;
+        try {
+            for (var group : shapes.tagged()) {
+                for (Shape shape : group.shapes()) {
+                    if (shape instanceof Shape.GhostHead head) {
+                        heads.submit(head, context.levelState().cameraRenderState.pos, context.poseStack(),
+                                context.submitNodeCollector());
+                    }
+                }
+            }
+        } catch (RuntimeException | LinkageError e) {
+            heads = null;
+            org.slf4j.LoggerFactory.getLogger("skyblockultimate").warn("Head previews without skins this session", e);
+        }
+    }
+
+    private void ghostHead(Shape.GhostHead head) {
+        boolean drawn = heads != null && !plainGhosts && heads.loaded(head.texture());
+        GizmoStyle style = drawn ? GizmoStyle.stroke(head.argb(), 1.5f)
+                : GizmoStyle.strokeAndFill(head.argb(), LINE_WIDTH, withAlpha(head.argb(), 0.25f));
+        AABB box = aabb(Shape.GhostHead.HEAD).inflate(.03);
+        for (var cell : head.corners()) Gizmos.cuboid(box.move(cell.x(), cell.y(), cell.z()), style);
     }
 
     private void noGhosts(Throwable failure) {
@@ -256,6 +284,7 @@ public final class WorldShapeRenderer {
             case Shape.Guide g -> guide(g, g.argb(), LINE_WIDTH, g.throughWalls());
             case Shape.Quad q -> quad(q, q.argb());
             case Shape.Ghost g -> ghost(g);
+            case Shape.GhostHead h -> ghostHead(h);
         }
     }
 
@@ -407,6 +436,7 @@ public final class WorldShapeRenderer {
             }
             case Shape.Bar b -> bar(b, camera, facing);
             case Shape.Ghost g -> ghost(g);
+            case Shape.GhostHead h -> ghostHead(h);
             case Shape.Quad q -> {
                 double d = distance(camera, (q.a().x() + q.c().x()) * .5, (q.a().y() + q.c().y()) * .5,
                         (q.a().z() + q.c().z()) * .5);

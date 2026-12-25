@@ -166,7 +166,12 @@ public final class EntityCapture {
 
     private void captureHead(ArmorStand stand, List<Facts.SeenEntity> seen) {
         try {
-            captureSkull(stand, stand.getItemBySlot(EquipmentSlot.HEAD), Facts.SeenEntity.HEAD, hashes, seen);
+            ItemStack head = stand.getItemBySlot(EquipmentSlot.HEAD);
+            captureSkull(stand, head, Facts.SeenEntity.HEAD, hashes, seen);
+            if (mobs.headNamesWatched() && head.is(Items.PLAYER_HEAD) && head.has(DataComponents.CUSTOM_NAME)) {
+                seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.HEAD_NAME,
+                        GameTexts.plain(head.getHoverName()), stand.getX(), stand.getY(), stand.getZ(), 0, 0));
+            }
             captureSkull(stand, stand.getItemBySlot(EquipmentSlot.MAINHAND), Facts.SeenEntity.HELD_HEAD, heldHashes, seen);
         } catch (LinkageError | RuntimeException unavailable) {
             readHeads = false;

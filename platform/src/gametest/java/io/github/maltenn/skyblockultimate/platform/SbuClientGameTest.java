@@ -393,6 +393,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new EntityLooksGameTest(context, mod, this::check).run();
             new DungeonSightGameTest(context, world, mod, this::check).run();
             new RoomMarksGameTest(context, world, mod, this::check).run();
+            new GreenhouseGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
             new ListsGameTest(context, mod, this::check).run();
             new StudioGameTest(context, mod, this::check).run();
@@ -791,6 +792,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new EntityLooksGameTest(context, mod, this::check).run();
             new DungeonSightGameTest(context, world, mod, this::check).run();
             new RoomMarksGameTest(context, world, mod, this::check).run();
+            new GreenhouseGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
             new ListsGameTest(context, mod, this::check).run();
             new StudioGameTest(context, mod, this::check).run();

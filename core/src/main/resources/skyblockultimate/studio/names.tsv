@@ -1464,6 +1464,7 @@ garden.fortune_other	Fortune from other sources
 garden.fortune_pest_penalty	Fortune lost to pests in %
 garden.fortune_universal	Farming Fortune for all crops
 garden.greenhouse_harvestable	Crops you can harvest
+garden.greenhouse_layout_left	Greenhouse crops left to plant
 garden.greenhouse_next_stage	Seconds until the next growth stage
 garden.greenhouse_ready	A growth stage is ready
 garden.greenhouse_status	State of the Greenhouse
@@ -3544,6 +3545,7 @@ zealots.since_eye	Zealots since the last eye
 !garden.fortune_changed	Your Farming Fortune changes
 !garden.fortune_penalty	Pests lower your Farming Fortune
 !garden.greenhouse_diagnosed	The Crop Diagnostics are read
+!garden.greenhouse_layout_done	Your Greenhouse layout is planted
 !garden.greenhouse_stage_read	The next growth stage is read
 !garden.greenhouse_stage_ready	The Greenhouse reaches a growth stage
 !garden.lane_end_soon	The end of your farm lane is near
