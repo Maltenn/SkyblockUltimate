@@ -23,7 +23,7 @@ final class FactoryCards {
     }
 
     private static String waitFor(Ranking r, Row row) {
-        if (row.overCap()) return "Over cap";
+        if (row.overCap()) return "Costs too much";
         Long wait = r.in(row);
         if (wait == null) return "";
         return wait == 0 ? "affordable" : "in " + duration(wait);
@@ -62,8 +62,8 @@ final class FactoryCards {
         }
         timers(r, lines, true);
         var hints = new ArrayList<String>();
-        if (!r.plan().tower()) hints.add("Time Tower off");
-        if (!r.plan().reading().checked()) hints.add("rates unchecked");
+        if (!r.plan().tower()) hints.add("without the Time Tower");
+        if (!r.plan().reading().checked()) hints.add("rates may be off");
         if (r.plan().unread() > 0) hints.add(r.plan().unread() + " not read");
         if (!hints.isEmpty()) lines.add(Ui.hint(ChocolateCards.sentence(hints)));
         return Ui.card(Ui.header("Best upgrades", Ui.value(amount(r) + (r.balance() == null ? "" : " chocolate"))), lines);

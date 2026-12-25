@@ -43,7 +43,7 @@ record CraftPlanCard(List<Row> rows) {
             String first = t.first().isEmpty() ? "" : " · craft first " + t.first().size();
             return new Row(name, "Ready " + stock.mark() + "×" + t.crafts() + first + stock.suffix(), Tone.SUCCESS);
         }
-        String status = t.missing().isEmpty() ? "Check stock" : "Short " + stock.mark() + Format.shortNumber(units(t.missing())) + " items";
+        String status = t.missing().isEmpty() ? "Open your sacks once" : "Short " + stock.mark() + Format.shortNumber(units(t.missing())) + " items";
         return new Row(name, status + stock.suffix(), Tone.NEUTRAL);
     }
 
