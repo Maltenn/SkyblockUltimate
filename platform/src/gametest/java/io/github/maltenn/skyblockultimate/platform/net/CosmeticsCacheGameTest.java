@@ -40,6 +40,7 @@ public final class CosmeticsCacheGameTest {
     private static final String ACTIVITY = PartyFinder.ACTIVITIES.stream().sorted().findFirst().orElseThrow();
     private static final String LISTINGS = "GET /v1/party/" + ACTIVITY + "/listings";
     private static final String EXPORT = "POST /v1/privacy/export";
+    /** Something only a session gets; an export is proven by the join alone. */
     private static final String ME = "GET /v1/me";
     private static final String FINISH = "POST /v1/auth/finish";
     private static final String START = "POST /v1/auth/start";
@@ -211,7 +212,7 @@ public final class CosmeticsCacheGameTest {
                 new Bad("a refusal", new Answer(403, "{\"error\":{\"a\":1}}", null), Kind.REFUSED),
                 new Bad("not found", new Answer(404, "null", null), Kind.REFUSED))) {
             start(address, Duration.ofSeconds(10));
-            // Only the sign-in says for good that an account is blocked.
+            // A ban ends every session, so the server says it at the next sign-in.
             answers.put(bad.kind == Kind.BANNED ? FINISH : LISTINGS, bad.answer);
             load(ACTIVITY);
             String word = bad.kind.name().toLowerCase(java.util.Locale.ROOT);
@@ -226,8 +227,8 @@ public final class CosmeticsCacheGameTest {
             check.accept(bad.kind == Kind.BANNED ? "a blocked account does not try again" : "later it tries again and is well",
                     bad.kind == Kind.BANNED ? !again : again && until(() -> backend.status().equals("on")) && loaded.size() == 1);
             if (bad.kind == Kind.BANNED) {
-                answer(EXPORT, 200, "{\"name\":\"Tester\"}");
-                check.accept("but still gets his data, and stays blocked", export() == null && !load(ACTIVITY));
+                answer(EXPORT, 200, "{\"banned\":true}");
+                check.accept("but still gets what is kept about it", export() == null && status().endsWith("banned"));
             }
         }
 
@@ -250,12 +251,14 @@ public final class CosmeticsCacheGameTest {
         mojangRefuses = true;
         check.accept("Mojang's no is the player's to read", export() == Kind.SIGN_IN && count(FINISH) == 0);
         mojangRefuses = false;
+        answer(EXPORT, 200, "{\"name\":\"Tester\"}");
+        check.accept("an export needs the join and no session", export() == null && count(FINISH) == 0);
         answer(FINISH, 200, finished("tok.en", NPC));
         check.accept("an answer for another account is refused", session() == Kind.SIGN_IN && count(ME) == 0);
         answer(FINISH, 200, finished("bad token\\r\\nX: y", me()));
         check.accept("a token that is none is refused", session() == Kind.SIGN_IN && count(ME) == 0);
         usual();
-        answer(ME, 200, "{\"leaderboardOptIn\":false}");
+        answer(ME, 200, "{\"leaderboardOptIn\":true}");
         check.accept("a whole one works", session() == null);
         long starts = count(START);
         check.accept("and is used again", session() == null && count(START) == starts);
@@ -369,14 +372,6 @@ public final class CosmeticsCacheGameTest {
         return context.computeOnClient(c -> backend.status());
     }
 
-    /** Asks something that needs a session: why it failed, or null. */
-    private Kind session() {
-        var results = new ArrayList<BackendClient.Result<Boolean>>();
-        context.runOnClient(c -> backend.leaderboard(Optional.empty(), results::add));
-        if (!until(() -> !results.isEmpty())) throw new AssertionError("no answer about the leaderboard");
-        return results.getFirst().ok() ? null : results.getFirst().failure();
-    }
-
     /** Runs an export into a folder of its own and gives why it failed, or null when the file is there. */
     private Kind export() {
         Path folder = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("sbu-test-online");
@@ -394,6 +389,14 @@ public final class CosmeticsCacheGameTest {
             throw new AssertionError(e);
         }
         return null;
+    }
+
+    /** Reads the leaderboard choice, which takes a session, and gives why that failed, or null. */
+    private Kind session() {
+        var results = new ArrayList<BackendClient.Result<Boolean>>();
+        context.runOnClient(c -> backend.leaderboard(Optional.empty(), results::add));
+        if (!until(() -> !results.isEmpty())) throw new AssertionError("no answer about the account");
+        return results.getFirst().failure();
     }
 
     /** Ticks as the game does, looking around, with the clock running a little faster. */
