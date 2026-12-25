@@ -20,7 +20,7 @@ All tests failed on the old code first.
 ## Read without a fault
 
 - Lost matches: only invented examples (`chat.fishing.creature_cap`, `lore.dungeons.breaker_recharge`) and the tab names "Dungeon Deaths"
-  and "Dungeon Player 1" to "5", which no recording or reference shows as sent by the server. No pattern key was removed.
+  and "Dungeon Player 1" to "5", which Skyblocker uses inside its own code; no recording has them as a tab line. No pattern key was removed.
 - Warps: `galatea` and `gold` in saved landings and locks resolve through the aliases.
 - Collection log: names changed, ids did not. Book ids only gained a second key.
 - Mobs: a slayer boss of another player now counts as a boss; the users of `boss()` that mean the own one also ask for the owner.
