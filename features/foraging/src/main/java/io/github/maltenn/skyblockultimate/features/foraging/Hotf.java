@@ -645,12 +645,13 @@ public final class Hotf implements Feature {
         long cost = reader.get(CHEAPEST_COST).orElse(-1L);
         rows.add(Ui.row("Whispers", have < 0 ? "?" : compact(have), Tone.NEUTRAL));
         if (cost > 0) {
-            rows.add(Ui.row("Next level", reader.get(CHEAPEST).orElse("?") + " for " + compact(cost),
+            rows.add(Ui.row("Next perk", reader.get(CHEAPEST).orElse("?") + " for " + compact(cost),
                     have >= cost ? Tone.SUCCESS : Tone.NEUTRAL));
-            if (have >= 0 && have < cost) rows.add(Ui.meter((float) have / cost, Tone.INFO));
+            if (have >= 0 && have < cost) rows.add(Ui.meter((float) have / cost));
         } else if (reader.get(PERKS).isEmpty()) {
             rows.add(Ui.hint("Open /hotf"));
         }
-        return Ui.card(Ui.header(HEART), rows);
+        // No title: a closed card shows two lines, and Whispers and the next perk are the two.
+        return Ui.card(Element.EMPTY, rows);
     }
 }

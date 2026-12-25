@@ -253,7 +253,7 @@ public final class FishingBait implements Feature {
         } else if (count > 0 && shortSupply && fishing && !stock.warned) {
             stock.warned = true;
             triggers.fire(Id.of("fishing.bait_low"), Map.of("type", name, "left", count, "minutes", eta));
-            alerts.notice("minecraft:cod", name + " " + count, 2);
+            alerts.notice("minecraft:cod", name + " · " + count + " left", 2);
         }
         if (count > 0) profile.empty = false;
     }

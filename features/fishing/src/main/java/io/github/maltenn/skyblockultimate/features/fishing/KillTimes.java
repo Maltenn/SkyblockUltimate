@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.features.fishing.RareCreatures.Ended;
 import java.time.Duration;
 import java.time.Instant;
@@ -25,8 +26,7 @@ final class KillTimes {
 
     static String format(long millis) {
         long seconds = Math.max(0, millis) / 1000;
-        if (seconds >= 60) return seconds / 60 + (seconds % 60 < 10 ? ":0" : ":") + seconds % 60;
-        if (seconds >= 10) return seconds + "s";
+        if (seconds >= 10) return SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
         long tenths = Math.max(0, millis) / 100;
         return tenths / 10 + "." + tenths % 10 + "s";
     }

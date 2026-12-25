@@ -189,7 +189,7 @@ class ParkQuestsTest {
         assertEquals(41L, values.get(HAVE).orElseThrow());
         settings.set(COUNT_SACKS, true);
         stock.set(sack(23, true));
-        assertTrue(card().contains("Ready"));
+        assertTrue(card().contains("64/64 · ready"));
         assertEquals(1, ready.size());
         assertEquals(64L, ready.getFirst().get("have"));
         settings.set(HUD, false);

@@ -7,12 +7,15 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.Duration;
 import java.time.InstantSource;
 import java.util.*;
+import java.util.Locale;
 
 @RegisterFeature(id = "foraging.contest", islands = {"galatea", "foraging_2", "torrhus_canyon", "foraging_3"})
 public final class Contest implements Feature {
@@ -78,8 +81,8 @@ public final class Contest implements Feature {
         if (left <= 0) return Element.EMPTY;
         String title = reader.get(SISTER).orElseThrow() + "'s Contest";
         var rows = new ArrayList<Element>();
-        reader.get(BEST).ifPresent(n -> rows.add(Ui.row("Best seen", n + " points")));
-        return Ui.card(Ui.header(title, Ui.value(left / 60 + "m " + left % 60 + "s left")), rows);
+        reader.get(BEST).ifPresent(n -> rows.add(Ui.row("Best seen", String.format(Locale.US, "%,d points", n))));
+        return Ui.card(Ui.header(title, Ui.value(SkyblockCalendar.countdown(Duration.ofSeconds(left)) + " left")), rows);
     }
 
     private void reset() {

@@ -229,7 +229,7 @@ class FusionTest {
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         assertTrue(values.get(PROFIT_SESSION).isEmpty());
         assertTrue(values.get(PROFIT).isEmpty());
-        assertTrue(draw(-1, false).contains("no market"));
+        assertTrue(draw(-1, false).contains("No market"));
         assertEquals(1, reads.size());
         open("Fusion Box", icon(19, "Cinderbat", "Owned: 5,000 Shards"), icon(20, "Birries", "Owned: 1 Shard"));
         assertEquals("999+", mark(19).orElseThrow().text().orElseThrow());
@@ -247,7 +247,7 @@ class FusionTest {
         assertTrue(draw(-1, false).contains("owned ?"));
         open("Confirm Fusion", icon(20, "Birries", "Owned: 7 Shards", "Required to fuse: 2"));
         assertEquals(3, values.get(REPEATS).orElseThrow());
-        assertTrue(draw(-1, false).contains("output not read"));
+        assertTrue(draw(-1, false).contains("Output not read"));
     }
 
     @Test void repeatAcrossWorldsAndLateDouble() {

@@ -106,9 +106,9 @@ class VolcanoTest {
         tab("Volcano: ACTIVE");
         tab("Volcano: ACTIVE", "Stats:", " Test");
         assertEquals(List.of(Map.of("from", "INACTIVE", "to", "ACTIVE", "seconds", 12L, "known", false)), changes);
-        assertEquals(List.of("Volcano · INACTIVE → ACTIVE"), lines);
+        assertEquals(List.of("Volcano · Inactive → Active"), lines);
         assertEquals("INACTIVE", values.get(Volcano.PREVIOUS).orElseThrow());
-        assertEquals("INACTIVE · 12s+", card().before());
+        assertEquals("Inactive · 12s+", card().before());
         advance(60);
         assertTrue(values.get(Volcano.CARD).isEmpty());
         location("mini2B", "crimson_isle");
@@ -162,7 +162,7 @@ class VolcanoTest {
         assertEquals("~6m", card().estimate());
         advance(360);
         assertEquals("open", values.get(Volcano.WINDOW).orElseThrow());
-        assertEquals(List.of("Volcano · Calm → ERUPTING", "Gusher window open · ~9m"), lines);
+        assertEquals(List.of("Volcano · Calm → Erupting", "Gusher window open · ~9m"), lines);
         settings.set(Volcano.GUSHER, false);
         settings.set(Volcano.GUSHER, true);
         advance(1);

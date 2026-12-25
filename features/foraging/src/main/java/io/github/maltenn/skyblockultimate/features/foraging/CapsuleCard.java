@@ -33,18 +33,18 @@ record CapsuleCard(String target, int active, int number, CapsuleRun.Outcome out
         Element chip;
         if (outcome != null) {
             chip = outcome == CapsuleRun.Outcome.CAUGHT
-                    ? Ui.chip("Caught", Tone.SUCCESS) : Ui.chip("Escaped", Tone.WARNING);
-            rows.add(Ui.hint("took " + Math.round(elapsed / 100.0) / 10.0 + "s"));
+                    ? Ui.chip("Caught", Tone.SUCCESS) : Ui.chip("Escaped", Tone.DANGER);
+            rows.add(Ui.row("Catch time", Math.round(elapsed / 100.0) / 10.0 + "s"));
         } else {
-            chip = Ui.chip(active > 1 ? "Catching · " + active : "Catching", Tone.ACCENT);
+            chip = Ui.chip(active > 1 ? "Catching · " + active : "Catching", Tone.NEUTRAL);
             String timing = "Waiting " + elapsed / 1000 + "s";
             if (left != null) {
-                rows.add(Ui.meter(left == 0 ? 1f : (float) (elapsed / stats.meanMillis()), Tone.ACCENT));
-                timing = left == 0 ? "any moment" : "~" + left + "s left";
+                rows.add(Ui.meter(left == 0 ? 1f : (float) (elapsed / stats.meanMillis())));
+                timing = left == 0 ? "Any moment" : "~" + left + "s left";
             }
             rows.add(Ui.hint(timing + (number > 1 ? " · throw " + number : "")));
         }
-        if (stats.thrown() > 1) rows.add(Ui.row("This critter", stats.caught() + " of " + stats.thrown() + " caught"));
+        if (stats.thrown() > 1) rows.add(Ui.row("This critter", stats.caught() + "/" + stats.thrown() + " caught"));
         if (plain != null) {
             String count = plain + " left" + (masterful > 0 ? " · " + masterful + " Masterful" : "");
             rows.add(low ? Ui.row("Capsules", count, Tone.WARNING) : Ui.row("Capsules", count));

@@ -119,7 +119,7 @@ class HuntingBoxTest {
         assertEquals(20L, values.get(VALUE).orElseThrow());
         assertEquals(1L, values.get(PAGES_UNREAD).orElseThrow());
         assertEquals(false, reads.getFirst().get("complete"));
-        assertTrue(draw(-1, false).contains("1 of 2 pages read"));
+        assertTrue(draw(-1, false).contains("1/2 pages read"));
         now = now.plusSeconds(90000);
         second();
         assertEquals(2, reads.size());

@@ -16,10 +16,10 @@ final class FusionCard {
     }
 
     private static String progress(FusionPlan.Stock s, int gain) {
-        if (s.fresh().orElse(false)) return "new";
+        if (s.fresh().orElse(false)) return "New";
         if (s.attribute().isEmpty()) return "";
         var shard = s.attribute().get();
-        if (shard.maxed()) return "maxed · sell";
+        if (shard.maxed()) return "Maxed · sell";
         String level = "Lv " + shard.level();
         if (shard.need().isEmpty()) return level;
         long remaining = shard.need().getAsInt() - s.owned().orElseThrow() - gain;
@@ -27,7 +27,7 @@ final class FusionCard {
     }
 
     private static Tone status(FusionPlan.Stock s, int gain) {
-        if (s.fresh().orElse(false)) return Tone.INFO;
+        if (s.fresh().orElse(false)) return Tone.NEUTRAL;
         return s.attribute().filter(a -> a.ready(s.owned().orElseThrow() + gain)).isPresent()
                 ? Tone.SUCCESS : Tone.NEUTRAL;
     }
@@ -48,15 +48,15 @@ final class FusionCard {
                     + (shortfall ? "" : " · " + number(owned.getAsLong() - i.required()) + " left"));
             lines.add(Ui.row(s.icon().name(), text, shortfall ? Tone.DANGER : Tone.NEUTRAL));
             if (!s.age().isEmpty()) hints.add(s.age());
-            if (owned.isEmpty() && plan.noBox) hints.add("open your Hunting Box for owned counts");
+            if (owned.isEmpty() && plan.noBox) hints.add("Open your Hunting Box for owned counts");
         }
         p.output().ifPresentOrElse(s -> {
             String progress = progress(s, 1);
-            lines.add(Ui.row(s.icon().name(), "x1" + (progress.isEmpty() ? "" : " · " + progress), status(s, 1)));
+            lines.add(Ui.row(s.icon().name(), "×1" + (progress.isEmpty() ? "" : " · " + progress), status(s, 1)));
             if (!s.age().isEmpty()) hints.add(s.age());
-        }, () -> hints.add("output not read"));
-        if (plan.noMarket) hints.add("no market");
-        if (!p.value().missing().isEmpty()) hints.add("no price: " + p.value().missing());
+        }, () -> hints.add("Output not read"));
+        if (plan.noMarket) hints.add("No market");
+        if (!p.value().missing().isEmpty()) hints.add("No price: " + p.value().missing());
         p.value().used().ifPresent(n -> lines.add(Ui.row("Used", number(n))));
         p.value().made().ifPresent(n -> lines.add(Ui.row("Made", number(n))));
         p.value().profit().ifPresent(n -> lines.add(coins("Profit", n)));
@@ -64,7 +64,7 @@ final class FusionCard {
         p.all().ifPresent(n -> {
             if (!hints.isEmpty() && lines.size() == 7) {
                 lines.removeLast();
-                lines.add(coins("Repeats x" + amount(p.repeats()) + " · All", n));
+                lines.add(coins("Repeats ×" + amount(p.repeats()) + " · All", n));
             } else lines.add(coins("All", n));
         });
         if (!hints.isEmpty()) lines.add(Ui.hint(String.join(" · ", hints)));
@@ -77,7 +77,7 @@ final class FusionCard {
         String progress = progress(s, 0);
         if (!progress.isEmpty()) lines.add(Ui.chip(progress, status(s, 0)));
         if (!s.age().isEmpty()) lines.add(Ui.hint(s.age()));
-        if (plan.noMarket) lines.add(Ui.hint("no market"));
+        if (plan.noMarket) lines.add(Ui.hint("No market"));
         return Ui.card(Ui.header(s.icon().name(), plan.pricing ? Ui.value(amount(s.unit())) : Element.EMPTY), lines);
     }
 
@@ -99,12 +99,12 @@ final class FusionCard {
                         boolean fresh = s.fresh().orElse(false);
                         String label = s.icon().name() + (fresh ? " · new" : "");
                         lines.add(Ui.row(label, plan.pricing ? amount(s.unit()) : amount(s.owned()) + " owned",
-                                fresh ? Tone.INFO : Tone.NEUTRAL));
+                                Tone.NEUTRAL));
                     }
                 });
         long unknown = items.stream().filter(i -> i.required() == 0).count();
         if (box && unknown > 0) hints.add(unknown + " not learned yet");
-        if (plan.noMarket) hints.add("no market");
+        if (plan.noMarket) hints.add("No market");
         if (!hints.isEmpty()) lines.add(Ui.hint(String.join(" · ", hints)));
         if (lines.isEmpty()) return Element.EMPTY;
         return Ui.card(box ? Ui.header("Fusion") : Ui.header("Results", Ui.value("On this page")), lines);

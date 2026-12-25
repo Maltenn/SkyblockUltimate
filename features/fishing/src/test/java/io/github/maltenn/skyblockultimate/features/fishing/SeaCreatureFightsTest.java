@@ -10,7 +10,6 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -107,8 +106,8 @@ class SeaCreatureFightsTest {
         game.ticks(20);
         assertEquals(600L, values.get(SeaCreatureFights.HEALTH).orElseThrow());
         assertEquals(2L, values.get(SeaCreatureFights.SECONDS).orElseThrow());
-        assertEquals(Ui.card("Fights", Ui.row("Sea Walker", "600/1.5k❤ · 2s in", Tone.WARNING),
-                Ui.meter(.4f, Tone.WARNING)), SeaCreatureFights.content(values));
+        assertEquals(Ui.card(Ui.row("Sea Walker", "600/1.5k HP · 2s in"),
+                Ui.meter(.4f)), SeaCreatureFights.content(values));
         now = now.plusMillis(900);
         read(-1);
         assertTrue(values.get(SeaCreatureFights.TARGET).isEmpty());
@@ -127,7 +126,7 @@ class SeaCreatureFightsTest {
         assertEquals(29L, values.get(SeaCreatureFights.KILL_AVG_TENTHS).orElseThrow());
         assertEquals(29L, values.get(SeaCreatureFights.KILL_BEST_TENTHS).orElseThrow());
         assertEquals("Sea Walker 2.9s · avg 2.9s", values.get(LINE).orElseThrow());
-        assertEquals(Ui.card("Fights", Ui.row("Sea Walker ×1", "avg 2.9s · best 2.9s"),
+        assertEquals(Ui.card("Kill times", Ui.row("Sea Walker ×1", "avg 2.9s · best 2.9s"),
                 Ui.hint("Last Sea Walker 2.9s")), SeaCreatureFights.content(values));
     }
 
@@ -181,7 +180,7 @@ class SeaCreatureFightsTest {
         assertEquals(1L, values.get(SeaCreatureFights.NEARBY).orElseThrow());
         assertEquals(Element.EMPTY, SeaCreatureFights.content(values));
         game.kernel().settings().set(SeaCreatureFights.OTHERS, true);
-        assertEquals(Ui.card("Fights", Ui.row("Sea Walker", "other 1.5k/1.5k❤", Tone.INFO)),
+        assertEquals(Ui.card(Ui.row("Sea Walker", "Other · 1.5k/1.5k HP")),
                 SeaCreatureFights.content(values));
         read(0);
         assertEquals(false, kills.getFirst().get("own"));

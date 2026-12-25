@@ -205,7 +205,7 @@ class TotemOfCorruptionTest {
                 tag(4, "Totem of Corruption", 20, 64), tag(5, "Owner: Me", 20, 65), tag(6, "45s", 20, 66));
         assertEquals(2L, values.get(COUNT).orElseThrow());
         assertEquals("Me", values.get(OWNER).orElseThrow());
-        assertEquals(Tone.DANGER, values.get(CARD).orElseThrow().tone());
+        assertEquals(Tone.WARNING, values.get(CARD).orElseThrow().tone());
         settings.set(RANGE, 20L);
         assertTrue(values.get(IN_RANGE).orElseThrow());
         settings.set(HUD, false);

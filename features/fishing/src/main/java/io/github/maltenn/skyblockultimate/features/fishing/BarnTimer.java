@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -24,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -298,24 +300,24 @@ public final class BarnTimer implements Feature {
             long warn, long last, long kills, long average, boolean lowerBound, boolean learned) {}
 
     private static String time(long seconds) {
-        return seconds < 0 ? "-" : seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+        return SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
     }
 
     static Element content(ValueReader values) {
         Card c = values.get(CARD).orElse(null);
         if (c == null) return Element.EMPTY;
         Tone age = c.age >= c.alert ? Tone.DANGER : c.age * 5 >= c.alert * 4 ? Tone.WARNING : Tone.NEUTRAL;
-        Tone count = c.own >= c.cap ? Tone.DANGER : c.own == c.cap - 1 ? Tone.WARNING : Tone.SUCCESS;
+        Tone count = c.own >= c.cap ? Tone.DANGER : c.own == c.cap - 1 ? Tone.WARNING : Tone.NEUTRAL;
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Your creatures", c.own + "/" + c.cap, count));
-        rows.add(Ui.meter(Math.min(1f, (float) c.own / c.cap), count));
+        rows.add(Ui.meter(Math.min(1f, (float) c.own / c.cap), count == Tone.NEUTRAL ? Tone.ACCENT : count));
         if (c.lobby > 0) rows.add(Ui.row("All nearby", c.total + "/" + c.lobby, Tone.NEUTRAL));
-        rows.add(Ui.row("Despawn in", time(c.remaining),
-                c.remaining >= 0 && c.remaining <= c.warn ? Tone.DANGER : Tone.NEUTRAL));
-        if (c.last >= 0) rows.add(Ui.row("Last cleared at", time(c.last) + " · " + c.kills + " killed", Tone.NEUTRAL));
-        if (c.average >= 0) rows.add(Ui.row("Avg time to clear", time(c.average), Tone.NEUTRAL));
-        if (c.lowerBound) rows.add(Ui.hint("At least: creatures were already alive"));
-        if (c.learned) rows.add(Ui.hint("cap learned from chat"));
-        return Ui.card(Ui.header("Barn timer", Ui.value(time(c.age), age)), rows);
+        if (c.remaining >= 0) rows.add(Ui.row("Despawns in", time(c.remaining),
+                c.remaining <= c.warn ? Tone.WARNING : Tone.NEUTRAL));
+        if (c.last >= 0) rows.add(Ui.row("Last clear time", time(c.last) + " · " + c.kills + " killed", Tone.NEUTRAL));
+        if (c.average >= 0) rows.add(Ui.row("Avg clear time", time(c.average), Tone.NEUTRAL));
+        if (c.lowerBound) rows.add(Ui.hint("Some creatures are older"));
+        if (c.learned) rows.add(Ui.hint("Cap learned from chat"));
+        return Ui.card(c.age < 0 ? Ui.header("Barn timer") : Ui.header("Barn timer", Ui.value(time(c.age) + " in", age)), rows);
     }
 }

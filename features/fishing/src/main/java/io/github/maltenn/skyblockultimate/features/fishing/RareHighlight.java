@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -28,6 +29,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.fishing.SeaCreatureCatalog.Species;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -203,7 +205,7 @@ public final class RareHighlight implements Feature {
                 shapes.add(new Shape.Outline(box, color, false, false));
                 if (settings.get(LABEL)) {
                     Vec3 at = new Vec3(box.center().x(), box.max().y() + .25, box.center().z());
-                    String text = c.species().name() + "  " + immune(c.immune()) + health(c.health()) + "  " + time(c.seconds())
+                    String text = c.species().name() + " · " + immune(c.immune()) + health(c.health()) + " · " + time(c.seconds()) + " left"
                             + (c.own() ? "" : " · other");
                     shapes.add(new Shape.Label(at, text, color, false, false));
                 }
@@ -231,12 +233,12 @@ public final class RareHighlight implements Feature {
     }
 
     private static String time(long left) {
-        return left / 60 + (left % 60 < 10 ? ":0" : ":") + left % 60;
+        return SkyblockCalendar.countdown(Duration.ofSeconds(left));
     }
 
     /** Big hits are wasted until this runs out. */
     private static String immune(long seconds) {
-        return seconds > 0 ? "immune " + seconds + "s  " : "";
+        return seconds > 0 ? "Immune " + seconds + "s · " : "";
     }
 
     private static String health(OptionalLong hp) {
@@ -247,15 +249,10 @@ public final class RareHighlight implements Feature {
     private record Rows(List<Row> entries) {}
     private record Row(Species species, boolean mine, OptionalLong hp, long left, long immune) {
         Element element() {
-            Tone tone = !mine ? Tone.INFO : switch (species.rarity()) {
-                case "mythic" -> Tone.DANGER;
-                case "legendary" -> Tone.WARNING;
-                default -> Tone.NEUTRAL;
-            };
             String prefix = mine ? health(hp) : "Other player";
-            if (immune > 0) return Ui.row(species.name(), "Immune " + immune + "s", Tone.INFO);
-            if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left", tone);
-            return Ui.row(species.name(), new Span(prefix + " · ", tone.text(), true),
+            if (immune > 0) return Ui.row(species.name(), "Immune " + immune + "s");
+            if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left");
+            return Ui.row(species.name(), new Span(prefix + " · ", Tone.NEUTRAL.text(), true),
                     new Span(time(left) + " left", Tone.WARNING.text(), true));
         }
     }
@@ -272,7 +269,7 @@ public final class RareHighlight implements Feature {
     }
 
     static Element content(ValueReader values) {
-        return values.get(ROWS).map(rows -> Ui.card("Rare creatures", rows.entries().stream()
+        return values.get(ROWS).map(rows -> Ui.card(rows.entries().stream()
                 .map(Row::element).toArray(Element[]::new))).orElse(Element.EMPTY);
     }
 }

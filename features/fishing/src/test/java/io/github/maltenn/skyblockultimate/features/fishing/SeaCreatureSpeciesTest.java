@@ -112,6 +112,8 @@ class SeaCreatureSpeciesTest {
         assertEquals(4L, catches.getLast().get("since"));
         assertEquals(7L, values.get(SeaCreatureSpecies.TOTAL).orElseThrow());
         assertEquals(values.get(FishingTracker.CAUGHT_SESSION), values.get(SeaCreatureSpecies.TOTAL));
+        assertEquals("Squid 3 · Night Squid 1", values.get(SeaCreatureSpecies.TOP).orElseThrow());
+        replay.kernel().settings().set(SeaCreatureSpecies.ROWS, 3L);
         assertEquals("Squid 3 · Night Squid 1 · Water Hydra 1", values.get(SeaCreatureSpecies.TOP).orElseThrow());
         assertEquals("Water 5 · Crimson 2", values.get(SeaCreatureSpecies.CATEGORIES).orElseThrow());
         assertEquals(5, tracker.total("category.water"));
