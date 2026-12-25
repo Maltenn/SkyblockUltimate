@@ -9,7 +9,8 @@ import org.junit.jupiter.api.Test;
 class MinionPatternsTest {
     @Test
     void examplesOnlyMatchTheirOwnPattern() {
-        var patterns = List.of(NEED_MORE, ACTION_TIME, MAX_STORAGE, TIER, ENTRY);
+        var patterns = List.of(NEED_MORE, ACTION_TIME, MAX_STORAGE, TIER, ENTRY,
+                HELD_COINS, HOPPER_EMPTIED, PICKED_UP);
         for (var pattern : patterns) {
             for (var other : patterns) {
                 for (String example : other.examples()) {

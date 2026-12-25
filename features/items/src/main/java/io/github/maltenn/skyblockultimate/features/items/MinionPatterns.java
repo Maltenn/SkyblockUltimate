@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.OptionalLong;
 
 final class MinionPatterns {
     private MinionPatterns() {}
@@ -39,11 +40,27 @@ final class MinionPatterns {
             "1x Cobblestone XI [ACTIVE]", "2x Snow XI [BLOCKED]", "1x Dark Oak IX [SLOW]",
             "1x Cave Spider XI [ACTIVE]", "Cobblestone Minion XI", "2x Snow Minion XI [BLOCKED]");
 
+    /** Source: SkyHanni MinionFeatures.kt updateCoinsPerDay, Skyblocker ChestValue.java getChestValue; OBSERVED */
+    static final TextPattern HELD_COINS = TextPattern.of("menu.minion.held_coins",
+            "\\s*Held Coins: *(?<coins>" + NUMBER + "(?:\\.\\d+)?)\\s*", "Held Coins: 151,389", "Held Coins: 0");
+    /** Source: SkyHanni MinionFeatures.kt minion.chat.coin-colorless; OBSERVED */
+    static final TextPattern HOPPER_EMPTIED = TextPattern.anchored("chat.minion.hopper_emptied", "You received ",
+            "You received (?<coins>" + NUMBER + "(?:\\.\\d+)?) coins!", "You received 3,520,690 coins!");
+    /** Source: SkyHanni MinionFeatures.kt minion.chat.pickup; OBSERVED */
+    static final TextPattern PICKED_UP = TextPattern.anchored("chat.minion.picked_up", "You picked up a minion!",
+            "You picked up a minion!.*", "You picked up a minion!");
+
     private static final String[] TIERS = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"};
 
     static int tier(String text) {
         for (int i = 1; i < TIERS.length; i++) if (Format.roman(i).equals(text) || TIERS[i].equals(text)) return i;
         return 0;
+    }
+
+    /** Whole coins of an amount that may have decimals. */
+    static OptionalLong coins(String text) {
+        long coins = number(text.contains(".") ? text.substring(0, text.indexOf('.')) : text);
+        return coins < 0 ? OptionalLong.empty() : OptionalLong.of(coins);
     }
 
     static long number(String text) {
