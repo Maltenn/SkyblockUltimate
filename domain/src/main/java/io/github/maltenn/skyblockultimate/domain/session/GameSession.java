@@ -190,6 +190,8 @@ public final class GameSession {
         patterns.observed("SkyHanni HoppityCallWarning.kt hoppity.call.pickup.colorless", AbiphonePatterns.PICKUP);
         patterns.unverified(AbiphonePatterns.OTHER);
         patterns.observed("SkyHanni HoppityEggsManager.kt hoppity.visitor.accepted", HoppityEggPatterns.VISITOR);
+        patterns.observed("SkyHanni HoppityEggsManager.kt rabbit.found.new", HoppityEggPatterns.NEW);
+        patterns.observed("SkyHanni CFBarnManager.kt rabbit.crushed", HoppityEggPatterns.CRUSHED);
         patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.name", HoppityEggPatterns.TITLE);
         patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt item.rabbitthefish", HoppityEggPatterns.FISH);
         patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.continue", HoppityEggPatterns.FACTORY);

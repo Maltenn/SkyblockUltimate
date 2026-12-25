@@ -24,6 +24,19 @@ public final class HoppityEggPatterns {
             "^\\[NPC\\] Hoppity: Simply exquisite.*$",
             "[NPC] Hoppity: Simply exquisite! I don't think I'll ever get tired of chocolate.");
 
+    /** Source: SkyHanni HoppityEggsManager.kt rabbit.found.new; OBSERVED */
+    public static final TextPattern NEW = TextPattern.anchored("chat.everyday.hoppity_new", "NEW RABBIT!",
+            "^NEW RABBIT! (?:(?:\\+(?<chocolate>[0-9][0-9,]*) (?:\\p{Co} *)?Chocolate and )?\\+(?<multiplier>[0-9]+(?:\\.[0-9]+)?)x (?:\\p{Co} *)?Chocolate per second!|(?<other>.+))$",
+            "NEW RABBIT! +2 Chocolate and +0.003x Chocolate per second!",
+            "NEW RABBIT! +0.02x Chocolate per second!",
+            "NEW RABBIT! Your Time Tower charge time is now 7h!");
+
+    /** Source: SkyHanni CFBarnManager.kt rabbit.crushed; OBSERVED */
+    public static final TextPattern CRUSHED = TextPattern.anchored("chat.everyday.hoppity_crushed", "BARN FULL!",
+            "^BARN FULL! (?<name>.+) got crushed! \\+(?<amount>[0-9][0-9,]*) (?:\\p{Co} *)?Chocolate$",
+            "BARN FULL! Arnie got crushed! +1,234 Chocolate",
+            "BARN FULL! Olivette got crushed! +290,241 Chocolate");
+
     private static final String FROM = "(?:(?:Party|Guild|All) > )?(?:\\[[^\\]]+] )*(?<sender>\\w{1,16})(?: \\[[^\\]]+])?: ";
 
     /** Source: SkyHanni HoppityEggsManager.kt egg.spawned and ChatFilter.kt hoppity-egg-appear; OBSERVED. */
