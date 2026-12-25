@@ -215,7 +215,7 @@ class AreaBossesTest {
         advance(8);
         assertEquals(Ui.card("Bosses", Ui.row("Arachne", "in ~0:12", Tone.WARNING)), AreaBosses.content(values));
         assertEquals("Arachne", values.get(AreaBosses.NEXT).orElseThrow());
-        chat("[BOSS] Arachne: Welcome!");
+        chat("[BOSS] Arachne: A befitting welcome!");
         chat("[BOSS] Arachne: Another line");
         assertEquals(1, spawned.size());
         chat("ARACHNE DOWN!");
@@ -237,6 +237,8 @@ class AreaBossesTest {
     void awakeningLinesKeepTheCountdown() {
         chat("Alex placed an Arachne's Calling! Something is awakening! (4/4)");
         chat("[BOSS] Arachne: Ahhhh...A Calling...");
+        chat("[BOSS] Arachne: So it is time.");
+        chat("[BOSS] Arachne: A line nobody has recorded.");
         chat("[BOSS] Arachne: The Era of Spiders begins now.");
         assertEquals("summoning", values.get(AreaBosses.ARACHNE_STATE).orElseThrow());
         assertEquals(20, values.get(AreaBosses.ARACHNE_SECONDS).orElseThrow());

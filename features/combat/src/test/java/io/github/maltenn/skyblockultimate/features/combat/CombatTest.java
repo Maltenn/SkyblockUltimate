@@ -71,13 +71,13 @@ class CombatTest {
         assertEquals(7, meter.afterBoss(0, true).bossesLeft());
     }
 
-    private void meterMenu(String title, String progress) {
+    private void meterMenu(String title, String... progress) {
         harness.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
         harness.accept(new Facts.MenuContents(1, List.of(
                 new SlotItem(10, "minecraft:stone", null, 1, GameText.of("Other"),
                         List.of(GameText.of("Slayer XP: 1/2"))),
                 new SlotItem(11, "minecraft:stone", "SCYTHE_BLADE", 1, GameText.of("Scythe Blade"),
-                        List.of(GameText.of(progress), GameText.of("SELECTED"))))));
+                        Stream.concat(Stream.of(progress), Stream.of("SELECTED")).map(GameText::of).toList()))));
         harness.accept(new Facts.MenuClosed(1));
     }
 
@@ -109,6 +109,15 @@ class CombatTest {
         now = now.plusSeconds(16);
         harness.accept(chat("   RNG Meter - 0 Stored XP"));
         assertEquals(Optional.of(100.0), values.get(SlayerRng.PERCENT));
+    }
+
+    @Test
+    void rngReadsTheSelectedDropsTwoLineMeter() {
+        // Live (recording 2026-12-17) only the drops that are not selected say "Slayer XP: a/b".
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV"));
+        meterMenu("Revenant Horror RNG Meter", "Progress: 10%", "                    2,500,000/25M", "");
+        assertEquals(Optional.of(10.0), values.get(SlayerRng.PERCENT));
+        assertEquals(Optional.of("Scythe Blade 18.2M"), values.get(SlayerRng.DROP));
     }
 
     @Test
