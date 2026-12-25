@@ -2,14 +2,17 @@ package io.github.maltenn.skyblockultimate.core.hud;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Keeps cards nobody has placed out of each other's way (round 8). Every feature picks a default
@@ -23,11 +26,15 @@ import java.util.function.Function;
 public final class CardFlow {
     /** Space between two cards the flow puts next to each other. */
     static final float GAP = 4;
+    /** The HUD's margin to the screen's edges, {@code hud_margin}. */
+    static final float MARGIN = 8;
     /** Default spots this close to the same edge count as one column, and line up. */
     private static final float SAME_COLUMN = 8;
     private static final int MAX_STEPS = 200;
     /** Other orders to try when a card finds no gap. Rare, and only on a full screen. */
     private static final int MAX_ORDERS = 12;
+    /** Fewer while places are reserved: there is still a way out. */
+    private static final int RESERVED_ORDERS = 2;
 
     /** A card this much narrower than its stack's widest still lines up with it. */
     private static final float SNUG = 14;
@@ -50,6 +57,17 @@ public final class CardFlow {
      */
     public static boolean untouched(Placement placement, Placement byDefault) {
         return placement.withScale(1).equals(byDefault.withScale(1));
+    }
+
+    /**
+     * Whether a card belongs to the bars at the bottom of the screen (over the hotbar, beside the experience
+     * bar): it stays with them, though they are a zone other cards keep out of.
+     */
+    public static boolean docked(Placement placement) {
+        return placement.target() instanceof Placement.Target.Vanilla(VanillaElement element) && switch (element) {
+            case HOTBAR, EXPERIENCE_BAR, HEALTH_AND_FOOD, ACTION_BAR -> true;
+            default -> false;
+        };
     }
 
     /**
@@ -97,6 +115,47 @@ public final class CardFlow {
     }
 
     /**
+     * Puts the free cards whose default spot is in a screen corner or at a side on the HUD's margin
+     * ({@link #MARGIN}, design-language.md 9.11), before they settle: features picked 4 in one place and 8 in another.
+     * At the top a badge hangs into the margin, so it is the panel that keeps it.
+     *
+     * @param hang how far a card's badge stands out of its panel, 0 without one
+     */
+    private static void margin(Map<Id, Rect> rects, Function<Id, Placement> placements, Set<Id> free,
+                              ToDoubleFunction<Id> hang, Rect screen) {
+        for (Id id : free) {
+            Rect r = rects.get(id);
+            Placement p = placements.apply(id);
+            if (r == null || !(p.target() instanceof Placement.Target.Screen)) {
+                continue;
+            }
+            float x = r.x();
+            float y = r.y();
+            if (p.at().fx() == 0 && p.self().fx() == 0 && p.offsetX() <= MARGIN) {
+                x = screen.x() + MARGIN;
+            } else if (p.at().fx() == 1 && p.self().fx() == 1 && p.offsetX() >= -MARGIN) {
+                x = screen.right() - MARGIN - r.width();
+            }
+            if (p.at().fy() == 0 && p.self().fy() == 0 && p.offsetY() <= MARGIN) {
+                y = screen.y() + MARGIN - (float) hang.applyAsDouble(id);
+            } else if (p.at().fy() == 1 && p.self().fy() == 1 && p.offsetY() >= -MARGIN) {
+                y = screen.bottom() - MARGIN - r.height();
+            }
+            rects.put(id, r.withPosition(x, y));
+        }
+    }
+
+    /** After they settled: the cards of the left column stand with their panels in one line, badges in the margin. */
+    private static void hang(Map<Id, Rect> rects, Set<Id> free, ToDoubleFunction<Id> hang, Rect screen) {
+        for (Id id : free) {
+            Rect r = rects.get(id);
+            if (r != null && solid(r) && Math.abs(r.x() - screen.x() - MARGIN) < 0.01f) {
+                rects.put(id, r.translate(-(float) hang.applyAsDouble(id), 0));
+            }
+        }
+    }
+
+    /**
      * Moves the free cards in {@code rects} clear of everything else.
      *
      * @param rects resolved rectangles, changed in place
@@ -107,16 +166,49 @@ public final class CardFlow {
      */
     public static void settle(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
                               Set<Id> loose, List<Rect> fixed, Rect screen) {
+        settle(rects, order, placements, free, loose, fixed, screen, MAX_ORDERS);
+    }
+
+    /**
+     * The HUD's whole flow: the same, on the HUD's margin and clear of {@code reserved} as well (the scoreboard, the
+     * bars, the chat's newest lines). A card on one of those is better than a card on a card, so when not all cards
+     * fit, the last reserved place is given up first, then all of them and the margin.
+     *
+     * @param docked the free cards that belong to the bars: they stay with them, unless nothing is reserved
+     * @param hang how far a card's badge stands out of its panel, 0 without one
+     */
+    public static void flow(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
+                            Set<Id> docked, Set<Id> loose, List<Rect> fixed, List<Rect> reserved,
+                            ToDoubleFunction<Id> hang, Rect screen) {
+        Map<Id, Rect> home = new HashMap<>(rects);
+        Set<Id> movable = new HashSet<>(free);
+        movable.removeAll(docked);
+        for (int keep = reserved.size(); keep >= Math.max(0, reserved.size() - 1); keep--) {
+            List<Rect> clear = new ArrayList<>(fixed);
+            clear.addAll(reserved.subList(0, keep));
+            margin(rects, placements, free, hang, screen);
+            if (settle(rects, order, placements, keep == 0 ? free : movable, loose, clear, screen, keep == 0 ? 0 : RESERVED_ORDERS)) {
+                hang(rects, free, hang, screen);
+                return;
+            }
+            rects.putAll(home);
+        }
+        settle(rects, order, placements, free, loose, fixed, screen);
+    }
+
+    /** Whether every card found a place of its own. */
+    private static boolean settle(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
+                                  Set<Id> loose, List<Rect> fixed, Rect screen, int orders) {
         Map<Id, Rect> home = new HashMap<>(rects);
         Id covered = pass(rects, order, placements, free, loose, fixed, screen);
         if (covered == null) {
-            return;
+            return true;
         }
         // A full screen (every card of an activity in the editor): a late card found no gap. Seat the cards
         // that did not fit first, the small ones then fill what is left.
         Map<Id, Rect> first = new HashMap<>(rects);
         List<Id> again = new ArrayList<>(order);
-        for (int i = 0; i < MAX_ORDERS && covered != null; i++) {
+        for (int i = 0; i < orders && covered != null; i++) {
             again.remove(covered);
             again.addFirst(covered);
             rects.putAll(home);
@@ -125,6 +217,7 @@ public final class CardFlow {
         if (covered != null) {
             rects.putAll(first);
         }
+        return covered == null;
     }
 
     /** One try in this order. The first card (the top one of its stack) that ends up on another, or null. */

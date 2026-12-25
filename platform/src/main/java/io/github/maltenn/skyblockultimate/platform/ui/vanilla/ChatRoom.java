@@ -12,7 +12,7 @@ final class ChatRoom {
     /** The chat never gets shorter than this for a card: a card further down was put on the chat. */
     static final int LEAST = 3;
     /** The chat panel's own edge above its top line, and a little air. */
-    private static final float GAP = 4;
+    static final float GAP = 4;
 
     private ChatRoom() {
     }

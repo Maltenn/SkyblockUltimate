@@ -166,6 +166,20 @@ class CardFlowTest {
     }
 
     @Test
+    void cardsLieOnAReservedPlaceBeforeTheyLieOnEachOther() {
+        Rect chat = new Rect(0, 50, 250, 50);
+        for (Id id : List.of(A, B, C)) {
+            card(id, 120, 60, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        }
+        Map<Id, Rect> r = PlacementResolver.resolve(placements::get, sizes, Set.of(), SCREEN, Map.of());
+        CardFlow.flow(r, List.of(A), placements::get, Set.of(A), Set.of(), Set.of(), List.of(), List.of(chat), id -> 0, SCREEN);
+        assertFalse(r.get(A).intersects(chat));
+        r = PlacementResolver.resolve(placements::get, sizes, Set.of(), SCREEN, Map.of());
+        CardFlow.flow(r, List.of(A, B, C), placements::get, Set.of(A, B, C), Set.of(), Set.of(), List.of(), List.of(chat), id -> 0, SCREEN);
+        assertFalse(r.get(A).intersects(r.get(B)) || r.get(B).intersects(r.get(C)) || r.get(A).intersects(r.get(C)), r.toString());
+    }
+
+    @Test
     void aStackThatWouldHangOffTheScreenIsPlacedCardByCard() {
         card(A, 60, 40, Placement.screen(Anchor.TOP_LEFT, 4, 4));
         card(B, 60, 40, Placement.below(A, 4));
