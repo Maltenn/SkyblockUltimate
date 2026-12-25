@@ -10460,14 +10460,16 @@
             "F7: keep Goldor's room in view through the terminals",
             "If your party is fine with it, leave and rejoin once",
             "Open a reward chest at the end",
-            "Croesus: hover every chest of one unopened run"
+            "Croesus: hover every chest of one unopened run",
+            "Type /sbu runs"
           ],
           "judge": [
             "Live score against the end screen score",
             "The marked Livid is the real one, nobody else vanishes",
             "Goldor timer against his real hits",
             "Score and splits go on after the rejoin",
-            "Chest profit against the lore"
+            "Chest profit against the lore",
+            "/sbu runs names the run with your class, secrets and deaths"
           ],
           "features": [
             "dungeon-croesus",
@@ -10497,6 +10499,7 @@
             "dungeons.croesus",
             "dungeons.chest_profit",
             "dungeons.stats",
+            "dungeons.run_log",
             "dungeons.rare_rewards",
             "dungeons.party_finder",
             "dungeons.score",

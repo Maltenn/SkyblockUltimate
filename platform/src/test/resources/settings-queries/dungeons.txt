@@ -52,6 +52,8 @@ spirit mask > dungeons.invincibility
 phoenix pet saved me timer > dungeons.invincibility
 kuudra best time > dungeons.kuudra_records
 kuudra runs history > dungeons.kuudra_records
+dungeon run history > dungeons.run_log
+runs per hour dungeon > dungeons.run_log
 kuudra splits > dungeons.kuudra_splits
 kuudra phase times > dungeons.kuudra_splits
 spirit leap classes > dungeons.leap
