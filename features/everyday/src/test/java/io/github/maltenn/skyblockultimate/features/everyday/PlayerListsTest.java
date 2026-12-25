@@ -137,7 +137,7 @@ class PlayerListsTest {
         list.remove("own 0");
         assertEquals("/tomb", entry(list, "own 0").name());
         assertTrue(AliasCommand.run(settings.get(WarpAlias.CUSTOM), settings.get(WarpAlias.OFF), "list").message()
-                .startsWith("Own /tomb runs /warp hub (off)"));
+                .startsWith("Yours: /tomb runs /warp hub (off)"));
         list.show("Ready-made", false);
         assertFalse(settings.get(WarpAlias.BUILT_IN));
         assertFalse(entry(list, "crypt").shown());

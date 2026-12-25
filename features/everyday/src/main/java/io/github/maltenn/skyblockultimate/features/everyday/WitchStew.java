@@ -166,7 +166,7 @@ public final class WitchStew implements Feature {
         }
         for (String line : stews.unread()) if (left-- > 0) wrap(rows, line);
         if (left < 0) rows.add(Ui.hint("+" + -left + " more"));
-        if (unknown) rows.add(Ui.hint("Sacks not read"));
+        if (unknown) rows.add(Ui.hint("Open your sacks once"));
         return Ui.card(Ui.header("Stews eaten", Ui.value(stews.eaten() + "/" + (stews.eaten() + stews.open()))), rows);
     }
 

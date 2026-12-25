@@ -247,7 +247,7 @@ class SackPinsTest {
         game.prices().npc("COAL", 0);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.NPC));
         assertTrue(values.get(VALUE).isEmpty());
-        assertTrue(SackPins.content(values).toString().contains("no price"));
+        assertTrue(SackPins.content(values).toString().contains("No price"));
         settings.set(PRICE, "insta_sell");
         assertEquals(16, values.get(VALUE).orElseThrow());
     }

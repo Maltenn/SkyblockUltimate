@@ -55,7 +55,7 @@ record RaceCard(String name, long millis, int stop, int count, long best, Long d
         }
         if (recording) rows.add(Ui.hint("Recording your way"));
         if (details && count > 0) {
-            rows.add(Ui.hint(count + " points · " + source + (splits > 0 ? " · best splits " + splits : "")));
+            rows.add(Ui.hint(count + " checkpoints, " + source + (splits > 0 ? " · " + splits + (splits == 1 ? " best split" : " best splits") : "")));
         }
         return Ui.card(Ui.header(name, Ui.value(time(millis) + "." + millis / 100 % 10)), rows);
     }

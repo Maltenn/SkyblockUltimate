@@ -20,7 +20,7 @@ final class ChocolateCards {
         var lines = new ArrayList<Element>();
         production.ifPresent(v -> lines.add(Ui.row("Per second", shortNumber(v), Tone.NEUTRAL)));
         lines.add(Ui.row("Best buy", best, Tone.SUCCESS));
-        lines.add(Ui.row("It pays", shortNumber(rate) + " coins per M", Tone.NEUTRAL));
+        lines.add(Ui.row("Coins per 1M", shortNumber(rate), Tone.NEUTRAL));
         lines.add(Ui.row("Balance worth", coins(worth) + " coins"));
         return Ui.card(Ui.header("Chocolate", Ui.value(balance)), lines);
     }
@@ -47,16 +47,16 @@ final class ChocolateCards {
             } else if (!row.missing().isEmpty()) {
                 lines.add(Ui.row(label, "No price: " + row.missing(), Tone.WARNING));
             } else {
-                lines.add(Ui.row(label, p.readable() ? "No resale" : "Not read", Tone.NEUTRAL));
+                lines.add(Ui.row(label, p.readable() ? "Cannot be sold" : "Not read", Tone.NEUTRAL));
             }
         }
         if (hoppity) lines.add(Ui.row("To buy", Long.toString(available)));
         ranking.worth(wallet).ifPresent(v -> lines.add(Ui.row("Balance worth", coins(v) + " coins")));
         if (ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.add("Coins per M chocolate");
-        if (best == null && ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.add("no gain");
-        if (unsold > 0) hints.add(unsold + " no resale");
+        if (best == null && ranking.rows().stream().anyMatch(r -> r.rate().isPresent())) hints.add("nothing here makes a profit");
+        if (unsold > 0) hints.add(unsold + " cannot be sold");
         if (unread > 0) hints.add(unread + " not read");
-        if (npc) hints.add("NPC values");
+        if (npc) hints.add("NPC prices");
         if (wallet.isEmpty()) hints.add("open /cf for your balance");
         if (!hints.isEmpty()) lines.add(Ui.hint(sentence(hints)));
         String title = hoppity ? "Hoppity" : "Chocolate Shop";
