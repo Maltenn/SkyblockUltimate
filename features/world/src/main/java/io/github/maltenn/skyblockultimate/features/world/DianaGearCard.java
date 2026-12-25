@@ -29,7 +29,7 @@ record DianaGearCard(String name, String detail) {
                 + (math.tracking() == null ? "" : " · Tracking " + number(math.tracking()))
                 + (plan.hint().isEmpty() ? age : " · " + plan.hint());
         if (stats.startsWith(" · ")) rows.add(Ui.hint(stats.substring(3)));
-        rows.add(Ui.hint(plan.order() + " · gain in rare drops, estimated"));
+        if (!plan.rows().isEmpty()) rows.add(Ui.hint("Estimated gain in rare drops"));
         return Ui.card(Ui.header("Diana gear", Ui.value("Upgrades")), rows);
     }
 

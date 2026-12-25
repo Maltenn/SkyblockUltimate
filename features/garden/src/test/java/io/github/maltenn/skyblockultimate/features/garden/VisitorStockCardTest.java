@@ -36,7 +36,7 @@ class VisitorStockCardTest {
         assertFalse(VisitorStockCard.panel(new Visitor("Sam", List.of(now), false, false), 1, false)
                 .toString().contains("saves"));
         var partial = VisitorStockCard.panel(new Visitor("Sam", List.of(later), false, false), 1).toString();
-        assertTrue(partial.contains(Ui.row("Buy to craft", "2").toString()));
+        assertTrue(partial.contains(Ui.row("Buy to craft", "2 items").toString()));
         assertFalse(partial.contains("saves"));
         var result = new Result(Map.of(), List.of(wheat), List.of(), 0, List.of(), false, Map.of("Wheat", 2L));
         var hud = VisitorStockCard.hud(result, 2, true).toString();

@@ -83,7 +83,7 @@ record PlotCostCards(PlotSheet sheet, PlotPricing pricing, Settings settings) {
         if (left > 0) {
             lines.add(Ui.row("All remaining", plan.remaining().isPresent()
                     ? grouped(plan.remaining().getAsLong()) + " Compost" : "Unknown"));
-            lines.add(Ui.row(pricing.bundleSource().equals("BIN") ? "Market" : "Bazaar", coins(plan.coins())));
+            if (plan.coins().isPresent()) lines.add(Ui.row(pricing.bundleSource().equals("BIN") ? "Market" : "Bazaar", coins(plan.coins())));
             if (plan.made().isPresent()) lines.add(Ui.row("Composter", coins(plan.made())));
         }
         if (plan.estimated()) lines.add(Ui.hint("Prices changed, totals are estimates"));

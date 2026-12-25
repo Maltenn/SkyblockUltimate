@@ -362,7 +362,7 @@ class SlayerLevelTest {
         open("Slayer", item(1, "Sven Packmaster", "Wolf Slayer: LVL 3"));
         var overview = panel();
         assertEquals(1, overview.keySet().stream().filter(s -> s.contains("Open a boss to read its XP")).count());
-        assertTrue(overview.containsKey("Sven 3"));
+        assertTrue(overview.containsKey("Sven") && overview.containsKey("LVL 3"));
         harness.accept(new Facts.MenuClosed(1));
         values.publish(SlayerLevel.SLASHED).set(true);
         open("Riftstalker Bloodfiend", item(1, "Boss Leveling Rewards", "Vampire Slayer XP to LVL 5: 1,400/2,400"));

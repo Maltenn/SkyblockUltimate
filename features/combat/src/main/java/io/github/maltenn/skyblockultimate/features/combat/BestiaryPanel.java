@@ -28,7 +28,7 @@ record BestiaryPanel(BestiaryPage page, List<Family> ranked, Map<String, Double>
                 Double rate = rates.get(f.key());
                 if (rate != null) value += " · " + mark(f) + eta(left.getAsLong(), rate);
             }
-            rows.add(Ui.row(name, mark(f) + value, here.contains(f.key()) ? Tone.ACCENT : Tone.NEUTRAL));
+            rows.add(Ui.row(name, mark(f) + value, Tone.NEUTRAL));
         }
         if (page.kind() == BestiaryPage.Kind.FAMILIES && !here.isEmpty()) {
             int done = 0;

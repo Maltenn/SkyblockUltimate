@@ -106,7 +106,6 @@ final class KuudraProfitCard {
         if (open != null) {
             for (var line : open.lines()) drop(rows, line);
             key(rows, open);
-            if (open.complete() && open.net() != 0) rows.add(Ui.row("Profit", signed(open.net())));
         }
         var current = open == null ? results.getFirst() : open;
         return Ui.card(Ui.header(title(current.chest().tier()) + (current.npc() ? " · NPC prices" : "")), rows);

@@ -101,7 +101,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
             }
             var quote = plan.quote();
             if (plan.complete() && !quote.matter().isEmpty() && !quote.fuel().isEmpty()) {
-                rows.add(Ui.hint(quote.matter().getFirst().name() + " · " + quote.fuel().getFirst().name()));
+                rows.add(Ui.hint("With " + quote.matter().getFirst().name() + " and " + quote.fuel().getFirst().name()));
             }
         }
         return Ui.card(Ui.header(step(r)), rows);

@@ -27,7 +27,7 @@ final class VisitorStockCard {
                 var plan = row.plan();
                 long buy = plan.rawMissing().values().stream().mapToLong(Long::longValue).sum();
                 if (plan.craftableNow()) lines.add(Ui.chip("Craft", Tone.SUCCESS));
-                else if (buy > 0) lines.add(Ui.row("Buy to craft", GardenHud.compact(buy)));
+                else if (buy > 0) lines.add(Ui.row("Buy to craft", GardenHud.compact(buy) + (buy == 1 ? " item" : " items")));
                 if (cost && plan.complete()) savings(lines, plan.buyCost() - plan.craftCost());
             }
             if (!visitor.stale() && !row.shared().isEmpty()) hint = "Shared with " + row.shared();
