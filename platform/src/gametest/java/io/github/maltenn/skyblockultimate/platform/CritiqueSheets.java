@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -105,6 +106,7 @@ final class CritiqueSheets {
             mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false);
         });
         SbuClientGameTest.sidebar(world, SbuClientGameTest.SIDEBAR_GARDEN);
+        var taken = new HashMap<String, Integer>();
         for (String each : Looks.LEVELS) {
             wear(each);
             hud(world);
@@ -112,7 +114,12 @@ final class CritiqueSheets {
             panels(world);
             gameMenus(world);
             ours();
+            taken.put(each, number);
         }
+        new CritiquePages(context, world, mod, this::shot).run(each -> {
+            wear(each);
+            number = taken.get(each);
+        });
         wear("overhaul");
         new GameScreenSheet(context, scale).world(world);
     }
