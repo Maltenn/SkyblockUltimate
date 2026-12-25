@@ -369,8 +369,10 @@ public final class DungeonRun implements Feature {
                 case "narrowed" -> Ui.row("Weirdos", values.get(ThreeWeirdos.CANDIDATES).orElse("?"), Tone.WARNING);
                 case "conflict" -> Ui.row("Weirdos", "Conflict", Tone.DANGER);
                 case "unknown_line" -> Ui.row("Weirdos", "Unknown clue", Tone.WARNING);
-                default -> Ui.row("Weirdos", "Talk to them", Tone.NEUTRAL);
+                // Listed in the tab list and nobody heard yet: the puzzle count says that already.
+                default -> Element.EMPTY;
             }));
+            now.remove(Element.EMPTY);
         }
         List<Element> rows = new ArrayList<>();
         if (!core.isEmpty()) {

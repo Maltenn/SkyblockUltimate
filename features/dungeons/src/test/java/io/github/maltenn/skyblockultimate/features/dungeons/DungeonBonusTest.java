@@ -141,7 +141,7 @@ class DungeonBonusTest {
         game.accept(chat("Mimic Killed!"));
         assertEquals("killed", values.get(DungeonSpecial.MIMIC_STATE).orElseThrow());
         assertEquals(List.of(Map.of("source", "inferred", "player", "")), reports);
-        assertEquals(List.of("Mimic ?"), lines);
+        assertEquals(List.of(), lines, "a guess is no news");
         game.accept(chat("Party > Alex: BAT KILLED"));
         game.accept(chat("Party > Alex: prince dead"));
         assertEquals(4L, values.get(DungeonSpecial.BONUS_POINTS).orElseThrow());

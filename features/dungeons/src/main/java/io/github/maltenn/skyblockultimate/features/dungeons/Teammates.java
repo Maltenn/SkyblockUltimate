@@ -116,6 +116,10 @@ public final class Teammates implements Feature {
         context.on(TabWidgetChanged.class, change -> {
             if (lastTab != game.tabList()) update(tab());
         });
+        // Before the run starts the sidebar stands still, and a class picked then changes no named widget.
+        context.scheduler().every(10, () -> {
+            if (lastTab != game.tabList()) update(tab());
+        });
         context.own(values.observe(SkyblockValues.HEALTH, ignored -> healthChanged()));
         context.own(values.observe(SkyblockValues.MAX_HEALTH, ignored -> healthChanged()));
         var chat = context.service(ChatPatterns.class);

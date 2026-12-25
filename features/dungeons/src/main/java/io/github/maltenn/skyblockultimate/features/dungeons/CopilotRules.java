@@ -74,8 +74,16 @@ final class CopilotRules {
         return Character.toUpperCase(id.charAt(0)) + id.substring(1).replace('_', ' ');
     }
 
+    /** The first puzzle with a name: {@code ???} is a room nobody has entered, and nothing to solve yet. */
+    private static String named(CopilotState s) {
+        for (String name : s.names().split(",")) {
+            if (!name.isBlank() && !name.strip().startsWith("?")) return name.strip();
+        }
+        return "";
+    }
+
     private static String puzzle(CopilotState s) {
-        String first = s.names().split(",", 2)[0].strip();
+        String first = named(s);
         String suffix = s.puzzles() > 1 ? " +" + (s.puzzles() - 1) : "";
         int limit = 26 - suffix.length();
         return "Solve " + (first.length() > limit ? first.substring(0, limit - 1) + "…" : first) + suffix;
@@ -111,7 +119,7 @@ final class CopilotRules {
         role("role_secrets", 14),
         role("role_blood", 15),
         new Rule("solve_puzzle", 16, s -> clearing(s) && s.options().puzzles() && !rushing(s)
-                && s.puzzles() != null && s.puzzles() > 0 && !s.names().isBlank(), CopilotRules::puzzle),
+                && s.puzzles() != null && s.puzzles() > 0 && !named(s).isEmpty(), CopilotRules::puzzle),
         new Rule("find_secrets", 17, s -> prepare(s) && s.secrets() != null && s.secrets() > 0,
                 s -> more("Find", s.secrets(), "secret")),
         new Rule("kill_crypts", 18, s -> prepare(s) && s.crypts() != null && s.crypts() < 5,
@@ -124,7 +132,7 @@ final class CopilotRules {
                 s -> "Yours: " + s.mine().name() + meters(s, s.mine().distance())),
         new Rule("f7_terminal", 23, s -> boss(s) && (s.p3().equals("working") && !s.task().isEmpty()
                 || s.p3().equals("waiting_gate") && s.gate().equals("closed")),
-                s -> s.p3().equals("waiting_gate") ? "Gate: " + s.gate() : label(s.task()) + meters(s, s.taskDistance())),
+                s -> s.p3().equals("waiting_gate") ? "Gate opening" : label(s.task()) + meters(s, s.taskDistance())),
         new Rule("m7_dragon", 24, s -> boss(s) && !s.dragon().isEmpty(), s -> "Kill the " + label(s.dragon()) + " dragon"),
         new Rule("relic", 25, s -> boss(s) && !s.relic().isEmpty(), s -> "Place the " + label(s.relic()) + " relic"),
         new Rule("livid", 26, s -> boss(s) && !s.livid().isEmpty(), s -> "Hit " + label(s.livid()) + " Livid"),

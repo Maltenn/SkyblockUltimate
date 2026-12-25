@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.chat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -16,7 +17,7 @@ import java.util.Locale;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** One F7 run as the game sends it, every feature at its default, only real facts: what does the player get to read? */
+/** Whole runs as the game sends them, every feature at its default, only real facts: what does the player get to read? */
 class WholeRunTest {
     private long now;
     private ReplayHarness game;
@@ -48,6 +49,214 @@ class WholeRunTest {
         assertEquals(List.of("dungeons.blood banner: Kill blood"), said(said, "dungeons.blood"));
         assertTrue(said.contains("dungeons.score notice: 300 score · S+ reached"), said.toString());
         assertTrue(said.size() <= 8, said.toString());
+    }
+
+    /**
+     * Four runs in a row as a Mage in a party of five: F1, F5 with a disconnect in the clear, F7 with one in the
+     * terminals, M7 with a death at Necron. The timeline is written to {@code build/whole-run.txt}: read it after
+     * changing what a dungeon feature shows or says.
+     */
+    @Test
+    void fourRunsInARow(@TempDir Path folder) throws java.io.IOException {
+        var screen = new RunScreen(folder);
+        screen.enter("77CK", "F1");
+        clear(screen, false, false, true);
+        bonzo(screen);
+        over(screen, 30);
+        screen.enter("12AB", "F5");
+        clear(screen, false, true, false);
+        livid(screen);
+        over(screen, 0);
+        screen.enter("80D", "F7");
+        clear(screen, true, false, true);
+        necron(screen, true, false);
+        end(screen, "Maxor, Storm, Goldor, and Necron");
+        over(screen, 30);
+        screen.enter("41F", "M7");
+        clear(screen, true, false, false);
+        necron(screen, false, true);
+        dragons(screen);
+        over(screen, 0);
+        java.nio.file.Files.createDirectories(Path.of("build"));
+        java.nio.file.Files.write(Path.of("build", "whole-run.txt"), screen.log);
+        assertEquals(List.of(), screen.game.errors());
+    }
+
+    /** What must hold for every run, then out to the Dungeon Hub. */
+    private static void over(RunScreen screen, int savers) {
+        var said = new java.util.ArrayList<>(screen.said());
+        // One per section of the terminals.
+        said.removeIf(line -> line.startsWith("dungeons.terminal_hud line: Last:"));
+        assertEquals(said.stream().distinct().toList(), said, "nothing twice");
+        assertTrue(said.size() <= 10, said.toString());
+        assertTrue(screen.mostCards <= 4, screen.crowd);
+        assertTrue(screen.up.getOrDefault("dungeons.invincibility", 0) <= savers, "death savers rest: " + screen.up);
+        assertTrue(screen.up.getOrDefault("dungeons.teammates", 0) <= 120, "the team rests while all are well: " + screen.up);
+        for (String noise : List.of("???", "Talk to them", "Gate: ", "Ready up")) {
+            assertEquals(List.of(), screen.run(noise), "nothing to act on");
+        }
+        assertFalse(screen.run("+card dungeons.score").getFirst().matches(".*(Deaths|Milestone|Blood done).*"),
+                "nothing left from the run before");
+        screen.leave();
+        assertEquals(List.of(), screen.cards.keySet().stream().filter(id -> id.startsWith("dungeons.")).toList());
+    }
+
+    /** The clear as a party plays it: keys, a blessing, milestones, a death, a mask, a failed puzzle, Blood. */
+    private static void clear(RunScreen screen, boolean mimic, boolean rejoin, boolean mask) {
+        screen.tab(0, 0, 0, 0);
+        screen.say("Player2 is now ready!", "[MVP+] Me is now ready!",
+                "[MVP+] Me has started the dungeon countdown. The dungeon will begin in 1 minute.");
+        screen.seconds(5);
+        assertFalse(screen.card("dungeons.copilot").isEmpty(), "the role, once ready");
+        screen.start();
+        screen.seconds(20);
+        screen.cleared(8);
+        screen.tab(2, 4, 0, 0, "???: [✦]", "???: [✦]");
+        screen.say("Player2 has obtained Wither Key!");
+        screen.seconds(8);
+        screen.say("Player2 opened a WITHER door!", "DUNGEON BUFF! Player3 found a Blessing of Power V!");
+        screen.bar("1,234/1,234❤     300/300✎ Mana     1/5 Secrets");
+        screen.seconds(15);
+        screen.say("Mage Milestone ❶: You have dealt 300,000 Total Damage so far! 45s");
+        screen.cleared(30);
+        screen.tab(8, 22, 2, 0, "Water Board: [✦]", "???: [✦]");
+        screen.seconds(30);
+        screen.say(" ☠ You were killed by Zombie Grunt and became a ghost.");
+        screen.dead("Me", true);
+        screen.tab(9, 24, 2, 1, "Water Board: [✦]", "???: [✦]");
+        screen.seconds(12);
+        assertEquals("", screen.card("dungeons.copilot"), "no advice for a ghost");
+        assertTrue(screen.card("dungeons.teammates").contains("Dead"), screen.cards.toString());
+        screen.say(" ❣ You were revived by Player5!");
+        screen.dead("Me", false);
+        screen.tab(9, 24, 2, 1, "Water Board: [✦]", "???: [✦]");
+        screen.seconds(10);
+        if (mask) screen.say("Your Bonzo's Mask saved your life!");
+        screen.seconds(20);
+        if (rejoin) {
+            screen.rejoin(40);
+            screen.seconds(8);
+            assertEquals("Next  Solve Water Board +1", screen.card("dungeons.copilot"), "back in the same run");
+        }
+        screen.say("Player2 has obtained Blood Key!");
+        screen.seconds(5);
+        screen.say("The BLOOD DOOR has been opened!", "[BOSS] The Watcher: Oh.. hello?");
+        screen.cleared(55);
+        screen.tab(16, 50, 3, 1, "Water Board: [✔]", "Three Weirdos: [✦]");
+        screen.seconds(22);
+        screen.say("[BOSS] The Watcher: Let's see how you can handle this.");
+        screen.seconds(8);
+        screen.say("[BOSS] The Watcher: That will be enough for now.",
+                "Mage Milestone ❷: You have dealt 750,000 Total Damage so far! 150s");
+        screen.seconds(20);
+        screen.say("PUZZLE FAIL! Player2 was fooled by Baxter! Yikes!");
+        screen.tab(22, 70, 4, 1, "Water Board: [✔]", "Three Weirdos: [✖] (Player2)");
+        screen.cleared(80);
+        screen.seconds(20);
+        screen.say("[BOSS] The Watcher: You have proven yourself. You may pass.");
+        if (mimic) screen.say("Party > [MVP+] Player4: Mimic Killed!");
+        screen.cleared(96);
+        screen.tab(29, 100, 5, 1, "Water Board: [✔]", "Three Weirdos: [✖] (Player2)");
+        screen.seconds(40);
+        if (!rejoin) screen.say("Mage Milestone ❸: You have dealt 1,500,000 Total Damage so far! 250s");
+        screen.cleared(100);
+        screen.tab(30, 100, 5, 1, "Water Board: [✔]", "Three Weirdos: [✖] (Player2)");
+        screen.seconds(20);
+    }
+
+    private static void bonzo(RunScreen screen) {
+        screen.say("[BOSS] Bonzo: Gratz for making it this far, but I'm basically unbeatable.");
+        screen.seconds(30);
+        screen.say("[BOSS] Bonzo: Oh noes, you got me.. what ever will I do?!");
+        screen.seconds(4);
+        screen.say("[BOSS] Bonzo: Oh I'm dead!");
+        screen.seconds(25);
+        screen.say("[BOSS] Bonzo: Alright, maybe I'm just weak after all..");
+        screen.seconds(5);
+        end(screen, "Bonzo");
+    }
+
+    private static void livid(RunScreen screen) {
+        screen.say("[BOSS] Livid: Welcome, you've arrived right on time. I am Livid, the Master of Shadows.");
+        screen.seconds(15);
+        screen.say("[BOSS] Livid: Oh my shadows! Come forth!");
+        screen.seconds(30);
+        screen.say("[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!");
+        screen.seconds(5);
+        end(screen, "Livid");
+    }
+
+    private static void necron(RunScreen screen, boolean rejoin, boolean death) {
+        screen.say("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!");
+        screen.seconds(40);
+        screen.say("[BOSS] Storm: Pathetic Maxor, just like expected.");
+        screen.seconds(20);
+        screen.say("[BOSS] Storm: ENERGY HEED MY CALL!");
+        screen.seconds(20);
+        screen.say("[BOSS] Storm: I should have known that I stood no chance.");
+        screen.seconds(5);
+        screen.say("[BOSS] Goldor: Who dares trespass into my domain?");
+        screen.seconds(8);
+        int[] terminals = {4, 5, 4, 4};
+        for (int section = 0; section < 4; section++) {
+            int all = terminals[section] + 3;
+            if (section == 1 && rejoin) screen.rejoin(15);
+            for (int i = 1; i <= all; i++) {
+                String who = i % 3 == 0 ? "Me" : "Player4";
+                screen.say(who + (i <= terminals[section] ? " activated a terminal! (" : i < all ? " activated a lever! ("
+                        : " completed a device! (") + i + "/" + all + ")");
+                screen.seconds(3);
+            }
+            // The terminals are counted again from the next task line; who did what before is gone.
+            if (section == 1 && rejoin) {
+                assertTrue(screen.card("dungeons.terminal_hud").startsWith("Section 2/4  8/8"), screen.cards.toString());
+            }
+            if (section < 3) screen.say("The gate has been destroyed!");
+            screen.seconds(3);
+        }
+        screen.say("The Core entrance is opening!");
+        screen.seconds(25);
+        screen.say("[BOSS] Necron: You went further than any human before, congratulations.");
+        screen.seconds(5);
+        screen.say("[BOSS] Necron: Finally, I heard so much about you. The Eye likes you very much.");
+        screen.seconds(20);
+        if (death) {
+            screen.say(" ☠ You were crushed by Necron and became a ghost.");
+            screen.dead("Me", true);
+            screen.seconds(30);
+            assertEquals("", screen.card("dungeons.copilot"), "no advice for a ghost");
+        } else {
+            screen.seconds(30);
+        }
+        screen.say("[BOSS] Necron: All this, for nothing...");
+        screen.seconds(3);
+    }
+
+    private static void dragons(RunScreen screen) {
+        screen.seconds(10);
+        screen.dead("Me", false);
+        screen.say(" ❣ You were revived by Player5!", "Player2 picked the Corrupted Green Relic!",
+                "Player3 picked the Corrupted Red Relic!", "Player4 picked the Corrupted Orange Relic!",
+                "Player5 picked the Corrupted Purple Relic!");
+        screen.seconds(4);
+        screen.say("Me picked the Corrupted Blue Relic!");
+        screen.seconds(2);
+        assertFalse(screen.card("dungeons.copilot").contains("Take"), "the relic is taken");
+        screen.seconds(20);
+        for (String line : List.of("Oh, this one hurts!", "I have more of those.", "My soul is disposable.",
+                "Oh, this one hurts!", "I have more of those.")) {
+            screen.seconds(12);
+            screen.say("[BOSS] Wither King: " + line);
+        }
+        screen.seconds(5);
+        end(screen, "Maxor, Storm, Goldor, and Necron");
+    }
+
+    private static void end(RunScreen screen, String boss) {
+        screen.say("                        ☠ Defeated " + boss + " in 08m 41s",
+                "                         Team Score: 305 (S+)", "                   Total Damage as Mage: 3,234,567",
+                "                              Secrets Found: 14");
+        screen.seconds(30);
     }
 
     private static List<String> said(List<String> all, String feature) {

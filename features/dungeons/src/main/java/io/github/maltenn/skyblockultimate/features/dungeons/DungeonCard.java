@@ -72,7 +72,8 @@ final class DungeonCard {
         }
         values.get(DungeonRun.DEATHS).filter(n -> n > 0).ifPresent(n -> out.add(fact("Deaths ", n.toString(), Tone.DANGER)));
         values.get(ClassMilestone.STEP).filter(n -> n < 3).flatMap(n -> values.get(ClassMilestone.CARD))
-                .ifPresent(c -> out.add(fact("Milestone ", c.glyph(), boss ? Tone.WARNING : Tone.NEUTRAL)));
+                // No warning tone: it would hold the card up for the whole fight, and the line at the portal said it.
+                .ifPresent(c -> out.add(fact("Milestone ", c.glyph(), Tone.NEUTRAL)));
         if (values.get(BLOOD_DONE).orElse(false)) {
             out.add(fact("", "Blood done", Tone.SUCCESS));
         }

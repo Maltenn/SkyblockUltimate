@@ -41,11 +41,11 @@ The team death count alone cannot identify a ghost.
 | Clearing | `pick_up_key`, `role_leap`, `role_door`, `open_blood_door`, `open_wither_door` | Follow the key guide. With a role, doors are only for those who rush. Pickup is generic because the guide omits the stand kind. |
 | Clearing | `kill_blood` | Spawned Blood with enemies left. With a role, once your own job is done; without, for the Mage |
 | Clearing | `role_rush`, `role_camp`, `camp_wait`, `role_clear`, `role_secrets`, `role_blood` | What your role asks for now |
-| Clearing | `solve_puzzle` | First open name and count of others |
+| Clearing | `solve_puzzle` | First open puzzle that has a name, and the count of others. Nothing while all are still `???` |
 | After Blood | `find_secrets`, `kill_crypts`, `kill_mimic` | Below target, suggest the secrets for full exploration points, then crypts up to five, then an open Mimic on F6/F7/M6/M7 |
 | After Blood | `enter_boss` | Known floor other than Entrance, no higher action. Entrance also skips score preparation. |
 | Clearing | `find_key` | A locked door needs a key |
-| Boss | `your_terminal`, `f7_terminal`, `m7_dragon`, `relic`, `livid`, `boss_job` | Your own open terminal first, your class's job last. Live task kind and distance or closed gate after tasks, then priority dragon, carried relic or Livid colour |
+| Boss | `your_terminal`, `f7_terminal`, `m7_dragon`, `relic`, `livid`, `boss_job` | Your own open terminal first, your class's job last. Live task kind and distance or `Gate opening` after tasks, then priority dragon, carried relic or Livid colour |
 | Boss | `boss_step` | Everything else in the fight, by [phase](#boss-phases-dungeonsboss_guide) |
 | Any | `class_ability` | Your ultimate is ready and fits now. Goes before all of the above, for six seconds |
 | Done | `open_chest` | Best known chest and nonzero profit |
@@ -289,7 +289,7 @@ Marc, rounds 12 to 15 of the overhaul: what you need at a moment is on the card,
 (`DungeonCard`, moments in [feedback-round13.md](design/overhaul/feedback-round13.md)).
 
 - Always: floor, time and score. Nothing in the start room.
-- Until the boss: secrets left, crypts below 5, open puzzles, a living Mimic.
+- Until the boss: secrets left, crypts below 5, open puzzles, a living Mimic. Three Weirdos joins with the first clue heard.
 - Deaths above 0; "Blood done" from then on.
 - Joining while they have something to say, each with its own switch: Livid, Simon Says, Arrow Align,
   the puzzles and the blood room. They draw their own card only when the score card is off.
@@ -326,7 +326,7 @@ or leaving the dungeon resets the run. Strongest evidence wins, in descending or
 Only the first report fires `dungeon.mimic_killed`, `dungeon.prince_killed` or
 `dungeon.bat_killed` with `source` and `player` (party sender or empty). A stronger report
 updates the display silently. A local Mimic sighting or server announcement prompts the
-player to tell the party. Nothing is sent automatically.
+player to tell the party. The guess from all secrets says nothing: the row shows `Mimic ?`. Nothing is sent automatically.
 
 Values are `dungeon.mimic` (`open`, `guess`, `killed`, absent on other floors),
 `dungeon.prince_killed`, `dungeon.bat_killed` and `dungeon.bonus_points` (Mimic 2, Prince 1, one per player with a Bat, at most 5).
@@ -1342,7 +1342,9 @@ Compare each row's room and distance with where that teammate really is.
 ## Teammates (`dungeons.teammates`, #392)
 
 The Team card sits just left of the sidebar in a dungeon. It counts living players and
-shows each member's class, level and health. Before the first health rows or elapsed
+shows each member's class, level and health. It stays while somebody is dead or low, while a class is
+missing or doubled before the start, and all run long for a Healer; otherwise it shows for ten seconds
+when the party, a death or a revive changes. Health moving does not wake it. Before the first health rows or elapsed
 time, it flags missing and doubled classes. A unique class doubles its positive bonuses.
 Missing classes require a complete tab roster with known classes. Spirit Leap and this
 card use the same roster reader, so a ghost keeps their last known class and level.
@@ -2254,13 +2256,14 @@ are excluded, with at most an opt-in copy button for later.
 Safe and on by default on every island. A save message for Bonzo's Mask, Spirit Mask
 (including both starred variants) or the Phoenix pet starts a local warning and a
 countdown in tenths of a second. The longest remaining protection window wins.
-The card also tracks each cooldown. Phoenix appears while summoned or after a save
+The card also tracks each cooldown. It is up while you are invincible and for ten seconds after a save,
+a helmet swap or a mask getting ready, not for the whole cooldown (hold the details key for that; the bar
+on the item counts too). Phoenix appears while summoned or after a save
 this session. Party, guild, co-op and private message copies are ignored.
 
 A cooling mask shows a refill bar and seconds (minutes above 99 seconds). The tooltip
 shows time left and flags a settings-only estimate. Ready masks have clean slots and
-a Ready tooltip. The mask in your helmet slot gets a **worn** chip, amber while it is cooling
-and cannot save you. It follows every swap at once, counts as ready without being carried and
+a Ready tooltip. The mask in your helmet slot gets a **worn** chip. It follows every swap at once, counts as ready without being carried and
 teaches its cooldown lore from your head. If another carried mask is ready
 when a mask saves you, a local line suggests swapping helmets, never the one already on.
 When the helmet slot is empty, vanilla or cannot be read, the last mask to save you counts as
