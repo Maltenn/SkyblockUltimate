@@ -142,6 +142,7 @@ class RecipeBookModelTest {
         assertEquals("Mob drops", menu.title());
         assertTrue(slot(find("Ender Pearl")).lore().contains("~20 per kill"), slot(find("Ender Pearl")).lore().toString());
         assertEquals("Zealot", slot(48).name());
+        assertEquals("minecraft:enderman_spawn_egg", slot(48).itemId(), "the mob it looks like");
         menu.click(51, 0);
         assertEquals("Sources", menu.title());
         assertTrue(viewed.isEmpty());

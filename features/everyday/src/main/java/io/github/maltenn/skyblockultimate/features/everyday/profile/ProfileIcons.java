@@ -22,7 +22,20 @@ final class ProfileIcons {
             Map.entry("head", "player_head"), Map.entry("worth", "gold_ingot"), Map.entry("collection", "book"),
             Map.entry("back", "arrow"), Map.entry("close", "barrier"), Map.entry("accessory", "emerald"));
 
-    static String id(String type) {
+    /** A row's icon for one item: its kind, for a picture without the item list, and its own id. */
+    static String of(String type, String iconId) {
+        return iconId.isEmpty() ? type : type + "#" + iconId;
+    }
+
+    /** The item's own id, if the row has one; rows saved before that have only the kind. */
+    static Optional<String> item(String icon) {
+        int at = icon.indexOf('#');
+        return at < 0 ? Optional.empty() : Optional.of(icon.substring(at + 1));
+    }
+
+    static String id(String icon) {
+        int at = icon.indexOf('#');
+        String type = at < 0 ? icon : icon.substring(0, at);
         String word = type.substring(type.lastIndexOf(' ') + 1).toLowerCase(Locale.ROOT);
         return "minecraft:" + ICONS.getOrDefault(word, "paper");
     }

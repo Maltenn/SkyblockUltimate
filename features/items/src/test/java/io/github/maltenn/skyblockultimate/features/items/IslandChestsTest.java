@@ -274,7 +274,7 @@ class IslandChestsTest {
         assertTrue(find("dia -blue").contains("1 chests, 1 storage pages"));
         assertEquals(0, marks());
         now += 8 * 86_400_000L;
-        assertTrue(find("diamond").contains("§8seen 8 d ago"));
+        assertTrue(find("diamond").contains("§8seen 8d ago"));
         assertEquals(1, marks());
         now += 60_001;
         game.ticks(20);

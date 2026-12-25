@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -223,7 +224,7 @@ public final class ItemLookHook {
         if (title == original) return stack;
         var display = stack.copy();
         display.set(DataComponents.CUSTOM_NAME, title);
-        lines.set(0, title);
+        lines.set(0, title.copy().withStyle(style -> style.withInsertion(TooltipStyle.OWN_NAME)));
         lines.add(1, Component.literal("Real: " + stack.getHoverName().getString()).withColor(0xaaaaaa));
         return display;
     }

@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.MouseButtons;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -68,13 +69,20 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
             var stack = item.skyblockId().flatMap(handle::icon).map(MinecraftPainter::build)
                     .filter(icon -> !icon.isEmpty()).orElseGet(() -> new ItemStack(type == null ? Items.BARRIER : type));
             stack.setCount(item.count());
-            stack.set(DataComponents.CUSTOM_NAME, Component.literal(item.name()));
+            // As the server writes its own menus: upright, and without the lines about damage and speed.
+            stack.remove(DataComponents.ATTRIBUTE_MODIFIERS);
+            stack.set(DataComponents.CUSTOM_NAME, line(item.name(), ChatFormatting.WHITE));
             if (item.glint()) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             if (!item.lore().isEmpty()) {
-                stack.set(DataComponents.LORE, new ItemLore(item.lore().stream().<Component>map(Component::literal).toList()));
+                stack.set(DataComponents.LORE, new ItemLore(item.lore().stream()
+                        .map(text -> line(text, ChatFormatting.GRAY)).toList()));
             }
             container.setItem(item.slot(), stack);
         }
+    }
+
+    private static Component line(String text, ChatFormatting color) {
+        return Component.literal(text).withStyle(style -> style.withItalic(false).withColor(color));
     }
 
     @Override

@@ -42,6 +42,7 @@ public final class ChatSheet {
     private static float tabsLeft;
     private static float tabsTop;
     private static boolean tabsShown;
+    private static float sheetEnd;
     private static Mover slideX;
     private static Mover slideW;
     private static float pillX;
@@ -115,6 +116,7 @@ public final class ChatSheet {
             drawTabs(painter, theme, mouseX, mouseY);
         }
         tabsShown = tabs;
+        sheetEnd = sheetRight;
         drawInput(painter, theme, screenWidth, screenHeight, radius);
     }
 
@@ -220,6 +222,22 @@ public final class ChatSheet {
         int accent = theme.color(ThemeTokens.ACCENT);
         painter.fillHorizontalGradient(x + radius, y + h - 1, w - 2 * radius, 1, 0, accent,
                 Colors.withAlpha(accent, 0x80), 0.5f, Colors.withAlpha(accent, 0x10));
+    }
+
+    /**
+     * How far the game's line about a command's arguments moves, right and down: it would lie on the tabs.
+     * It stands beside the chat where the screen has room for it, else just over the tabs.
+     */
+    public static int[] usageShift(int x, int width, int screenWidth) {
+        return tabsShown && ChatStyle.tabsOn() ? usageShift(x, width, screenWidth, Mth.ceil(sheetEnd)) : new int[2];
+    }
+
+    static int[] usageShift(int x, int width, int screenWidth, int sheetEnd) {
+        int beside = sheetEnd + 4;
+        if (x - 1 >= sheetEnd) return new int[2];
+        if (beside + width + 2 <= screenWidth) return new int[] {beside - x + 1, 0};
+        // The game's line begins 27 above the screen's bottom and is 12 high.
+        return new int[] {0, 27 - 12 - TABS_FROM_BOTTOM - 1};
     }
 
     private static boolean hit(double mx, double my, float x, float y, float w, float h) {
