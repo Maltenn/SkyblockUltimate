@@ -1,7 +1,7 @@
-# Unverified modifier ids from docs/game/items-gear.md
+# Reforge names an item may carry. Stone names as in reforges.tsv.
 # reforge	stone
 jerry's|jerrys|jerry	Jerry Stone
-dirty	Dirt Bottle
+dirty	Bottle of Sand
 fabled	Dragon Claw
 suspicious	Suspicious Vial
 gilded	Midas Jewel
@@ -53,3 +53,43 @@ calcified	Calcified Heart
 moonglade	Moonglade Jewel
 bloodshot	Shriveled Cornea
 squeaky	Squeaky Toy
+beady	Beady Eyes
+blessed	Blessed Fruit
+bountiful	Golden Ball
+buzzing	Clipped Wings
+chomp	Kuudra Mandible
+deep_fried|deep fried	Hashbrown
+dimensional	Titanium Tesseract
+earthy	Large Walnut
+erudite	Daedalus' Notes
+festive	Frozen Bauble
+geometric	Geometric Oddity
+greater_spook|greater spook	Boo Stone
+headstrong	Kaleidoscopic Mineral
+knowledgeable	Watermen's Encyclopedia
+lively	Living Alloy
+lucky	Lucky Dice
+lunar	Moonstone
+majestic	Morning Dew
+mantid	Mantid Claw
+marshy	Marshroom
+moil	Moil Log
+overpriced	Overpriced Drink
+oxidizing	Oxidizing Substance
+pitchin'	Pitchin' Koi
+polished	Crossguard Polish
+precise	Optical Lens
+salty	Salt Cube
+scraped	Pocket Iceberg
+slimy	Slimerald
+slippery	Blade Oil
+snowy	Terry's Snowglobe
+spiritual	Spirit Stone
+sticky	Extremely Mild Adhesive
+stiff	Hardened Wood
+sunny	Sunstone
+tangled	Gordian Knot
+thorny	Blooming Thorns
+toil	Rotting Branch
+trashy	Overflowing Trash Can
+treacherous	Rusty Anchor

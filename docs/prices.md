@@ -1288,7 +1288,8 @@ Skyblocker’s AccessoriesHelper.java confirms the grey dye rule. Hypixel suppli
 names (including transferable Rift items), upgrade hints after the long spacer, per-item
 `Accessory Power: +N` and used/total slots. The public item list resolves names, tiers,
 origin, transfer and recombination flags. An omitted accessory tier counts as COMMON.
-Owned power takes priority over rarity estimates. Forecasts double Hegemony and fix Rift Prism at 11.
+Owned power takes priority over rarity estimates. Forecasts double Hegemony. Special and Very Special give none, and the
+Rift Prism counts as the Rare it is, since patch 0.27.3.
 
 `accessory-upgrades.json` derives from the MIT NEU recipes in `recipes.json` (notice kept)
 and Hypixel’s public item list. Rebuild with
@@ -1412,22 +1413,19 @@ EHP (Health + Defense) are simple sums of flat stats. Neither models actual comb
 Options with equal scores sort by lower total cost, unknown last, then name.
 Missing or unknown modifiers start at zero. Pets and accessories are excluded.
 
-The bundled `data/items/reforges.tsv` was hand transcribed on 2026-12-18 from Fandom's
-[Reforging tables](https://hypixel-skyblock.fandom.com/wiki/Reforging),
-[stone stats](https://hypixel-skyblock.fandom.com/wiki/Module:Reforge/Data),
-[requirements](https://hypixel-skyblock.fandom.com/wiki/Reforge_Stones), individual stone
-pages and [Items and gear](game/items-gear.md). It covers the basic pools and selected
-stones including the existing valuation list. Fishing nets lack confirmed rows.
-Application fees come from [`reforge_fees.tsv`](#estimated-value-parts-itemsvalue-issue), since NEU's
-current data has one flat fee per stone where the wiki still listed older fees per rarity.
-Special and Very Special use Mythic stats. Divine needs an explicit cell.
+The bundled `data/items/reforges.tsv` is built with `python3 -I tools/recipes/build_reforges.py <NEU checkout>`
+from NotEnoughUpdates-REPO (MIT): all 50 basic reforges and 93 stones, with Divine stats and the Mining level
+from each stone's lore (at least 5, which every reforge needs since patch 0.28). The Minecraft Wiki's sword, bow,
+armor and rod pages agree, except for Odd at Common and Uncommon, where both wikis' numbers stay until seen in play.
+Application fees come from [`reforge_fees.tsv`](#estimated-value-parts-itemsvalue-issue): since patch 0.27.2 they
+follow the stone's rarity, not the item's.
+Special and Very Special use Mythic stats.
 Unsupported rarities and known unmet Mining levels show warnings.
 Stone totals use Bazaar buy, falling back to lowest BIN, plus the application fee.
 A question mark means a missing quote or fee. Apply stones at the advanced Blacksmith,
 Malik or The Hex. Basic prices are per roll. Successful rolls use the button price when
-readable, otherwise the rarity price. The estimate assumes equal independent odds, so
-nine available basic rolls imply nine attempts on average. The introductory Coal
-payment is outside this estimate.
+readable, otherwise 500 coins, the price for every item since patch 0.27.2. The estimate assumes equal independent odds, so
+nine available basic rolls imply nine attempts on average.
 
 ### Settings
 
