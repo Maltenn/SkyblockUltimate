@@ -96,6 +96,8 @@ public final class WarpSuggest implements Feature {
         private final Map<Waypoint, Visit> visits = new IdentityHashMap<>();
         private Warp pending;
         private long typedAt;
+        /** The typed warp leads to another island than the one it was typed on. */
+        private boolean crossing;
     }
     private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
     /** The target when it was taken away. One that is put back close by with the same name is the same thing, moved. */
@@ -217,6 +219,7 @@ public final class WarpSuggest implements Feature {
         typedAt = clock.millis();
         kept.pending = pending;
         kept.typedAt = typedAt;
+        kept.crossing = !island.isBlank() && !Islands.id(island).equals(pending.island());
         sample = null;
         arrived = false;
         if (learning == null) learning = context.scheduler().every(2, this::learn);
@@ -249,6 +252,15 @@ public final class WarpSuggest implements Feature {
             return;
         }
         if (island.isEmpty()) return;
+        // The warp took the player to its island: a refusal remembered from earlier no longer holds, even for one
+        // who runs on at once and so never shows where the warp lands.
+        if (kept.crossing && Islands.id(island).equals(pending.island())) {
+            kept.crossing = false;
+            if (book.access(pending.id()) == Access.LOCKED) {
+                book.access(pending.id(), Access.UNLOCKED);
+                save();
+            }
+        }
         Vec3 feet = context.service(PlayerPosition.class).feet().orElse(null);
         Vec3 before = sample;
         sample = feet;
