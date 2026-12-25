@@ -184,14 +184,6 @@ public final class ElementLayout {
         float padY = s.padding().vertical() + 2 * border;
         Constraints inner = c.deflate(padX, padY);
         if (narrow && padX > c.maxWidth()) return OMIT;
-        if (narrow && Ui.isChip(box) && box.child() instanceof Element.Text words) {
-            // A badge is one short line; its words are cut before they wrap.
-            float wide = inner.clampWidth(NarrowRows.width(measurer, words));
-            float high = measurer.lineHeight(TextStyle.of(words.scale(), false));
-            return new LayoutNode(box, c.clampWidth(wide + padX), c.clampHeight(high + padY),
-                    List.of(LayoutNode.leaf(words, wide, high)),
-                    new float[] {s.padding().left() + border}, new float[] {s.padding().top() + border});
-        }
         LayoutNode child = layout(box.child(), inner);
         if (child == OMIT) return OMIT;
         float w = c.clampWidth(Math.max(s.minWidth(), child.width() + padX));

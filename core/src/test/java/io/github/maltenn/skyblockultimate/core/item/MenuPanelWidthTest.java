@@ -94,6 +94,17 @@ class MenuPanelWidthTest {
         assertTrue(paint().get(1).startsWith("text Ancient Dragon 16,40 "), paint().toString());
     }
 
+    @Test void noWordIsCutWhileThereIsALineLeft() {
+        panels.add(owner, menu -> Ui.itemRow("STONE", "Recombobulator 3000", "15.2M"));
+        panels.add(owner, menu -> Element.row(4, Element.text("Obsidian"), Element.flex(new Element.Spacer(8, 0)),
+                Ui.chip("Best with key", Tone.ACCENT), Element.text("29.2M")));
+        panels.add(owner, menu -> Ui.row("Epic", Span.of("+40 Str +35 CD ", ThemeTokens.SUCCESS),
+                Span.of("5k roll", ThemeTokens.TEXT)));
+        update(100);
+        assertTrue(paint().stream().noneMatch(s -> s.contains("…")), paint().toString());
+        assertTrue(shows("5k roll") && shows("29.2M") && shows("Recombobulator"), paint().toString());
+    }
+
     @Test void aSentenceWrapsAndALongValueStaysRight() {
         panels.add(owner, menu -> Ui.hint("Minimums move until the end · each day"));
         panels.add(owner, menu -> Ui.row("Mole", "3,109 Mithril · 6,575 Gem"));
