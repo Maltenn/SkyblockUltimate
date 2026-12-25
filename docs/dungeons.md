@@ -1151,7 +1151,7 @@ Start with an empty book. Stand in a confirmed room with `dungeons.rooms` on. Lo
 block and type `/sbu room add test`. The outline and name follow the room when it rotates
 in a later run. Walls hide both, even with a global waypoint style. No card, alert or sound.
 Changes go straight to the account-wide `saved` setting. Each room holds 24 entries and the
-whole book holds 600, including tentative finds. New finds stop at the limit.
+whole book holds 600, including tentative finds. A boss room holds 100. New finds stop at the limit.
 
 ### Commands
 
@@ -1173,6 +1173,8 @@ whole book holds 600, including tentative finds. New finds stop at the limit.
 | `copy [all]` | Copy placed and imported marks here or everywhere. Learned secrets stay private |
 | `import` | Preview the clipboard locally. A new attempt replaces the preview, even on failure |
 | `import confirm`, `import cancel` | Apply or discard the preview within 60 seconds |
+
+In a boss room `set` also knows its phases, the five classes, `always` (the whole fight) and `everyone`: see [boss rooms](#marks-in-a-boss-room).
 
 A code starts with `SBU-DR1:` followed by URL-safe Base64 of zlib-deflated UTF-8 lines
 `room|x|y|z|label`. As soon as one mark has a look, a kind or a pack, the code starts with `SBU-DR2:` and
@@ -1199,6 +1201,31 @@ An **Etherwarp spot** is a small tile on the block to land on. While you sneak w
 End that has Etherwarp, or hold an Etherwarp Conduit, it becomes a filled block with its name and distance,
 up to 61 blocks away. Blocks in front still hide it. Whether a landing would work is the job of
 `combat.etherwarp`, not of this mark.
+
+### Marks in a boss room
+
+From the boss's first line to the end of the run, `/sbu room` works on the boss room: `Floor 1 boss` to `Floor 7 boss`, where a
+master floor shares the room of its normal floor. The rooms never rotate, so these marks are world coordinates. We ship none:
+no open source has good places, and we do not guess them.
+
+- **`/sbu room add Healer spot`** marks the block you look at (or your feet) for the phase that runs now.
+- **`/sbu room set healer`** makes it one class's mark, `set tank storm red` changes class, phase and look at once, `set always`
+  shows it in the whole fight, `set everyone` for every class.
+- **Editor:** `/sbu room edit Floor 7 boss` works in any dungeon and has a Phase and a Class for each mark.
+- **Packs and codes** work as in rooms. A line in a code gets `|phase|class` only when a mark has one. An older version skips the
+  boss marks of a code and takes the rest.
+
+| Floor | Phases |
+| --- | --- |
+| 1, 2 | `first`, `second` |
+| 3 | `guardians`, `professor`, `ultimate` |
+| 4, 5 | none, the whole fight |
+| 6 | `terracottas`, `giants`, `sadan` |
+| 7 | `maxor`, `storm`, `terminals`, `goldor`, `necron`, and `dragons` in M7 |
+
+A mark goes with its phase. Walls hide it. The phase comes from the boss's lines (`BossRoom`, the cues of the splits), survives a
+disconnect, and does not need the splits card. Your class comes from the team list (`dungeons.teammates`); while it is not known, the
+marks of all classes show. Nothing here counts as a secret, is learned, or joins a route. Not checked live.
 
 ### Secrets from the first visit
 

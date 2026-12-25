@@ -7991,6 +7991,7 @@
             "Same room again: follow the solid line",
             "Stand at a hidden wall or closed gate, then open it",
             "Type /sbu room route",
+            "In a boss fight, type /sbu room add here in two phases",
             "Use a Secret Tracker if you have one"
           ],
           "judge": [
@@ -8004,6 +8005,7 @@
             "Etherwarp and pearl spots are where you landed",
             "All found in the action bar: marks and line are gone",
             "The Secret Tracker mark sits on the secret",
+            "Boss marks go with their phase and are back next run",
             "Import shows a preview and changes nothing yet"
           ],
           "features": ["dungeon-room-waypoints"],

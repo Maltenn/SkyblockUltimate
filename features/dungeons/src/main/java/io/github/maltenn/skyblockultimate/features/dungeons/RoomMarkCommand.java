@@ -21,9 +21,13 @@ final class RoomMarkCommand implements ModCommands.Command {
     private static final List<String> LOOKS = Stream.of(RoomMarkLook.COLORS.keySet().stream(), RoomMarkLook.SHAPES.stream(),
             RoomMarkLook.SIZES.stream(), Stream.of("note", RoomMark.WARP, "chest", "essence", "lever", "item", "bat", "plain"))
             .flatMap(s -> s).toList();
+    /** For marks in a boss room, next to its phases and the classes. */
+    private static final String ALWAYS = "always", EVERYONE = "everyone";
     private static final double WARP_REACH = 48;
     private final RoomMarkBook book;
     private final Supplier<RoomInfo> current;
+    private final Supplier<BossRoom.Place> boss;
+    private final Predicate<RoomMark> now;
     private final PlayerPosition player;
     private final ClipboardText clipboard;
     private final InstantSource time;
@@ -35,10 +39,13 @@ final class RoomMarkCommand implements ModCommands.Command {
     private long expires, repeatUntil;
     private String repeat;
 
-    RoomMarkCommand(RoomMarkBook book, Supplier<RoomInfo> current, PlayerPosition player, ClipboardText clipboard,
+    /** @param now whether a mark belongs to this moment of a boss fight, true in every other room */
+    RoomMarkCommand(RoomMarkBook book, Supplier<RoomInfo> current, Supplier<BossRoom.Place> boss, Predicate<RoomMark> now, PlayerPosition player, ClipboardText clipboard,
                     InstantSource time, Runnable save, ListEditor editor, Function<String, EditList> list, RoomRoutes routes) {
         this.book = book;
         this.current = current;
+        this.boss = boss;
+        this.now = now;
         this.player = player;
         this.clipboard = clipboard;
         this.time = time;
@@ -53,12 +60,21 @@ final class RoomMarkCommand implements ModCommands.Command {
         if (lower.startsWith("set ")) {
             String before = typed.substring(0, typed.lastIndexOf(' ') + 1);
             var used = List.of(before.strip().toLowerCase(Locale.ROOT).split(" "));
-            return LOOKS.stream().filter(w -> !used.contains(w)).map(w -> before + w).toList();
+            return Stream.concat(LOOKS.stream(), limits().stream()).filter(w -> !used.contains(w)).map(w -> before + w).toList();
         }
         if (lower.startsWith("pack ")) return PACK_WORDS.stream().flatMap(w -> Stream.concat(Stream.of("pack " + w),
                 book.packs().keySet().stream().map(p -> "pack " + w + " " + p))).toList();
         if (lower.startsWith("edit ")) return book.all().stream().map(m -> "edit " + m.room()).distinct().sorted().toList();
         return WORDS;
+    }
+
+    private List<String> limits() {
+        var place = boss.get();
+        if (place == null) return List.of();
+        var words = new ArrayList<>(BossRoom.phases(place.room()));
+        for (var cls : DungeonClass.values()) words.add(cls.id);
+        words.addAll(List.of(ALWAYS, EVERYONE));
+        return words;
     }
 
     @Override public String run(String input) {
@@ -80,6 +96,7 @@ final class RoomMarkCommand implements ModCommands.Command {
             case "" -> {
                 var room = room();
                 var here = book.inRoom(room.name());
+                if (boss.get() != null) return room.name() + ": " + here.size() + " marks, " + here.stream().filter(now).count() + " for you now";
                 return room.name() + ": " + here.stream().filter(m -> !m.learned()).count()
                         + " marks, " + here.stream().filter(RoomMark::known).count() + " secrets known";
             }
@@ -133,11 +150,17 @@ final class RoomMarkCommand implements ModCommands.Command {
     private String add(String label, String kind) {
         var room = room();
         Vec3 p = kind.equals(RoomMark.WARP) ? landing() : player.target().map(TargetBlock::position).orElseGet(this::feet);
-        if (!room.cells().contains(RoomGrid.cell(p))) throw new IllegalArgumentException("Outside this room");
-        boolean added = book.place(room.name(), room.frame().toRelative(RoomMark.block(p)), label, kind);
+        var place = boss.get();
+        if (place == null && !room.cells().contains(RoomGrid.cell(p))) throw new IllegalArgumentException("Outside this room");
+        Vec3 block = room.frame().toRelative(RoomMark.block(p));
+        for (var m : book.inRoom(room.name())) if (m.position().equals(block) && !now.test(m))
+            throw new IllegalArgumentException("A mark for " + m.when() + " is on this block. See /sbu room edit");
+        String phase = place == null ? "" : place.phase();
+        boolean added = book.place(room.name(), block, label, kind, phase);
         save.run();
         String what = kind.equals(RoomMark.WARP) ? "Warp spot" : "Mark";
         return what + (added ? " added" : label.isEmpty() ? " is here already" : " renamed")
+                + (added && !phase.isEmpty() ? " for " + RoomMark.phaseName(phase) : "")
                 + (added && !book.current().equals(RoomMark.MINE) ? " to " + book.current() : "");
     }
 
@@ -159,6 +182,11 @@ final class RoomMarkCommand implements ModCommands.Command {
             var look = next.look();
             String kind = word.equals("note") ? "mark" : word;
             if (word.equals("plain")) next = next.looking(RoomMarkLook.PLAIN);
+            else if (limits().contains(word)) next = switch (word) {
+                case ALWAYS -> next.during("");
+                case EVERYONE -> next.by("");
+                default -> BossRoom.phases(mark.room()).contains(word) ? next.during(word) : next.by(word);
+            };
             else if (RoomMark.KINDS.contains(kind)) next = next.as(kind);
             else if (RoomMarkLook.SHAPES.contains(word)) next = next.looking(new RoomMarkLook(look.rgb(), word, look.size()));
             else if (RoomMarkLook.SIZES.contains(word)) next = next.looking(new RoomMarkLook(look.rgb(), look.shape(), word));
@@ -179,7 +207,7 @@ final class RoomMarkCommand implements ModCommands.Command {
     }
 
     private String edit(String name) {
-        String room = name.isEmpty() ? room().name() : RoomMarkBook.ROOMS.stream().filter(name::equalsIgnoreCase).findFirst()
+        String room = name.isEmpty() ? room().name() : Stream.concat(RoomMarkBook.ROOMS.stream(), BossRoom.names().stream()).filter(name::equalsIgnoreCase).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("No room called " + name));
         if (!editor.open(list.apply(room))) throw new IllegalArgumentException("The editor cannot open here");
         return "";
@@ -248,7 +276,7 @@ final class RoomMarkCommand implements ModCommands.Command {
     /** The mark at the crosshair, or the closest within three blocks. */
     private RoomMark nearest(Predicate<RoomMark> wanted, String none) {
         var room = room();
-        var here = book.inRoom(room.name()).stream().filter(wanted).filter(book::shown).toList();
+        var here = book.inRoom(room.name()).stream().filter(wanted).filter(book::shown).filter(now).toList();
         var target = player.target().map(t -> room.frame().toRelative(RoomMark.block(t.position())));
         var match = here.stream().filter(m -> target.filter(m.position()::equals).isPresent())
                 .min(Comparator.comparing(RoomMark::learned));
