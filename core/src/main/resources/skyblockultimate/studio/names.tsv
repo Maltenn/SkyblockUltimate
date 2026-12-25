@@ -65,6 +65,18 @@ away.limbo_count	Times in Limbo this session
 away.limbo_seconds	Time in Limbo
 away.longest_limbo	Longest time in Limbo in seconds
 away.seconds	Time away
+beach_ball.balls	Beach balls this session
+beach_ball.best	Most bounces with one ball
+beach_ball.bounces	Bounces of your ball
+beach_ball.giant	The ball is a giant one
+beach_ball.last_bounces	Bounces of the last ball
+beach_ball.last_treats	Fishy Treats from the last ball
+beach_ball.seconds_left	Seconds left for the giant ball
+beach_ball.treats	Fishy Treats this session
+beach_ball.treats_per_hour	Fishy Treats per hour
+beach_ball.treats_total	Fishy Treats in total
+beach_ball.up	Your beach ball is in the air
+beach_ball.worth	Value of this session's Fishy Treats
 bestiary.closest	Family closest to its next tier
 bestiary.closest_left	Kills left for the closest family
 bestiary.complete_families	Complete families
@@ -2959,6 +2971,7 @@ zealots.since_eye	Zealots since the last eye
 !area_boss.spawning	An area boss spawns soon
 !auction.collected	You collect the coins of an auction
 !auction.ending_soon	An auction with your bid ends soon
+!beach_ball.done	A beach ball pays its Fishy Treats
 !bestiary.near	A Bestiary tier is almost reached
 !bestiary.tier_up	A Bestiary tier is reached
 !bits.drain_before_cookie	Your bits run out before your Booster Cookie

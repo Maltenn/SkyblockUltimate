@@ -78,8 +78,11 @@ how much did i lose on dice > everyday.dice_ledger
 inventory full > everyday.full_inventory
 free slots > everyday.full_inventory
 invetory full warning > everyday.full_inventory
+beach ball > everyday.beach_ball
+fishy treats > everyday.beach_ball
 gift > everyday.gifts
 white gift profit > everyday.gifts
+players already gifted > everyday.gifts
 primal fear > everyday.great_spook
 great spook > everyday.great_spook
 wrong griffin > everyday.griffin_check

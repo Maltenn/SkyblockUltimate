@@ -1211,6 +1211,10 @@ Record a Jerry term to check the examples and the five-second duplicate window.
 | `chat.gift.reward_stack` | `2x Cryopowder Shard`, `Cryopowder Shard x2` | UNVERIFIED · no reference |
 | `chat.gift.north_stars` | `EXTRA! +1 North Star` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.northstars |
 | `chat.gift.unique` | `+1 Unique Gift given! To oBlazin!` | OBSERVED · SkyHanni UniqueGiftingOpportunitiesFeatures.kt event.winter.uniquegifts.gifted.colorless |
+| `mob.gift.sign` | `ꤥ` | OBSERVED · SkyHanni UniqueGiftingOpportunitiesFeatures.kt HAS_GIFTED_NAMETAG (green before your first gift, red after it) |
+| `chat.beach_ball.start` | `BOUNCE BONANZA! Keep the Bouncy Beach Ball in the air for as long as you can by bouncing it on your head!` | OBSERVED · SkyHanni BeachBallTracker.kt event.year-of-the-seal.beach-ball-tracker.start |
+| `chat.beach_ball.result` | `INSANE! You kept the Bouncy Beach Ball in the air for 187 bounces and earned 20 Fishy Treats!` | OBSERVED · SkyHanni BeachBallTracker.kt event.year-of-the-seal.beach-ball-tracker.result.normal |
+| `chat.beach_ball.giant_result` | `AW MAN! The Giant Bouncy Beach Ball was kept in the air for 0 bounces and 0 unique players have participated, rewarding you with 5 extra Fishy Treats!` | OBSERVED · SkyHanni BeachBallTracker.kt event.year-of-the-seal.beach-ball-tracker.result.giant |
 | `chat.gift.refunded` | `oBlazin disconnected, gift refunded!` | OBSERVED · SkyHanni GiftProfitTracker.kt spamPatterns (our example name) |
 | `chat.gift.wrong_player` | `This gift is for oBlazin, sorry!` | OBSERVED · SkyHanni GiftProfitTracker.kt spamPatterns (our example name) |
 | `menu.gift.generow` | `Generow` | OBSERVED · SkyHanni UniqueGiftCounter.kt event.winter.uniqugifts.counter.amount |

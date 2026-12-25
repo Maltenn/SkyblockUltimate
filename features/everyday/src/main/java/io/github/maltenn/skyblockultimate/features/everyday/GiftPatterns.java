@@ -63,6 +63,11 @@ final class GiftPatterns {
     /** Source: SkyHanni UniqueGiftingOpportunitiesFeatures.kt event.winter.uniquegifts.gifted.colorless; OBSERVED */
     static final TextPattern UNIQUE = TextPattern.anchored("chat.gift.unique", "Unique Gift given!",
             "\\+1 Unique Gift given! To " + RANK + "(?<player>.+)!", "+1 Unique Gift given! To oBlazin!");
+    /**
+     * The sign alone on a stand over a player, green before your first gift to them and red after it. As an emblem in a
+     * name it is gold. Source: SkyHanni UniqueGiftingOpportunitiesFeatures.kt HAS_GIFTED_NAMETAG; OBSERVED
+     */
+    static final TextPattern SIGN = TextPattern.of("mob.gift.sign", "ꤥ", "ꤥ");
     /** Source: SkyHanni GiftProfitTracker.kt spamPatterns; OBSERVED */
     static final TextPattern REFUNDED = TextPattern.anchored("chat.gift.refunded", "gift refunded!",
             ".+ disconnected, gift refunded!", "oBlazin disconnected, gift refunded!");
@@ -76,7 +81,7 @@ final class GiftPatterns {
             "Unique Players Gifted: (?<amount>" + NUMBER + ")", "Unique Players Gifted: 123", "Unique Players Gifted: 1,234");
 
     static final List<TextPattern> ALL = List.of(REWARD, COINS, XP, POTION, BOOK, RUNE, STACK, STARS,
-            UNIQUE, REFUNDED, WRONG, GENEROW, PLAYERS);
+            UNIQUE, SIGN, REFUNDED, WRONG, GENEROW, PLAYERS);
 
     record Reward(String line, String text, String rarity, String kind, String item, long amount, String partner) {
         boolean festive() {
