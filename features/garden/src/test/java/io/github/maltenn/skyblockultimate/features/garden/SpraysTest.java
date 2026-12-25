@@ -202,4 +202,33 @@ class SpraysTest {
         plot("6");
         assertEquals("Compost", values.get(Sprays.SPRAY_MATERIAL).orElseThrow());
     }
+
+    /** The tab is not told again when the next plot has the same spray and time (SkyHanni b99a2a94). */
+    @Test
+    void readsTheSameTabLineForTheNextPlot() {
+        plot("6");
+        tab("Compost (12m)", "None");
+        assertEquals(1L, values.get(Sprays.SPRAYED_PLOTS).orElseThrow());
+        plot("7");
+        assertTrue(values.get(Sprays.SPRAY_LEFT).isEmpty());
+        for (int i = 0; i < 5; i++) advance(1);
+        assertEquals("Compost", values.get(Sprays.SPRAY_MATERIAL).orElseThrow());
+        assertEquals(720L, values.get(Sprays.SPRAY_LEFT).orElseThrow());
+        assertEquals(2L, values.get(Sprays.SPRAYED_PLOTS).orElseThrow());
+        for (int i = 0; i < 10; i++) advance(1);
+        assertEquals(710L, values.get(Sprays.SPRAY_LEFT).orElseThrow());
+    }
+
+    /** What the tab said about the new plot in the meantime stays. */
+    @Test
+    void readsTheTabOnlyOnceForANewPlot() {
+        plot("6");
+        tab("Compost (12m)", "None");
+        plot("7");
+        advance(1);
+        tab("Honey Jar (9m)", "None");
+        for (int i = 0; i < 6; i++) advance(1);
+        assertEquals("Honey Jar", values.get(Sprays.SPRAY_MATERIAL).orElseThrow());
+        assertEquals(534L, values.get(Sprays.SPRAY_LEFT).orElseThrow());
+    }
 }
