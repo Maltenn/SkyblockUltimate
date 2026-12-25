@@ -17,11 +17,15 @@ public final class ChatPatterns {
     private static final String NAME = "[A-Za-z0-9_]{1,16}";
     private static final String RANK = "(?:\\[[A-Za-zዞ][A-Za-z0-9ዞ+ -]*\\] )?";
     private static final String PLAYER = RANK + NAME;
-    private static final String EMBLEM = "(?:[\\p{S}\\p{Co}ᛝ] )?";
+    /**
+     * Any symbol or foreign letter ({@code ツ}, {@code ᛝ}, {@code ⸎}). {@link io.github.maltenn.skyblockultimate.domain.text.CleanText}
+     * drops emoji and private-use ones and leaves the space behind them.
+     */
+    private static final String EMBLEM = "(?:[\\p{S}\\p{Co}⸎※[\\p{L}&&[^A-Za-z]]]? )?";
+    /** After the name: the Crimson Isle faction (Odin ChatCommands.kt, TemporaryWaypoints.kt) or the profile type. */
+    private static final String BADGE = "(?: [\\p{S}ቾ])?";
     private static final String SENDER = RANK + "(?<sender>" + NAME + ")";
     private static final String BODY = ": (?<message>.+)";
-    /** Badge after a name: profile mode, or the Crimson Isle faction (⚒ Barbarian; ቾ Mage is a letter, not a symbol). */
-    private static final String BADGE = "(?: [\\p{S}ቾ])?";
     /** Private-island ranks and the guest mark ({@code [Buddy ツ]}, {@code [✌]}) before the Hypixel rank. */
     private static final String ISLAND_RANKS = "(?:\\[[^\\]\\d][^\\]]{0,23}\\] ){0,2}";
     private static final String GROUP = EMBLEM + SENDER + "(?: \\[[^\\]]+\\])?" + BODY;
@@ -62,7 +66,8 @@ public final class ChatPatterns {
             "[264] [MVP+] Name: text", "[12] Name: hello", "[301] ♫ [MVP++] Name: hey",
             "[MVP+] Name: text", "Name: text", "♫ [VIP] Name: hello", "[233] ✿ [VIP] Name: thats not mine too",
             "[164] ᛝ Name: hi", "♫ [Buddy ツ] [MVP+] Name: hi", "♫ [✌] [Gamer] [MVP+] Name: hi",
-            "[256] ⚡ [MVP+] Name: advertisement", "[264] [MVP+] Name ቾ: text", "[264] Name ⚒: text");
+            "[256] ⚡ [MVP+] Name: advertisement", "[264] [MVP+] Name ቾ: text", "[264] Name ⚒: text",
+            "[480] ツ [MVP+] Name: hi", "[12]  Name: hi");
 
     /** NPC dialogue; names may hold spaces ({@code [NPC] Bazaar Agent: ...}). Source: SkyHanni CrystalNucleusChatFilter.kt; OBSERVED */
     public static final TextPattern NPC = TextPattern.of(

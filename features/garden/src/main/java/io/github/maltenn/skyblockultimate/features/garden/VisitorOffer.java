@@ -54,9 +54,9 @@ record VisitorOffer(String name, List<Item> requests, List<Item> rewards, long b
             "(?i)(?<text>.+?)\\s*(?:✖|✗|❌|\\(missing\\))", "Wheat x2 (Missing)", "Carrot ✖");
     /** Source: SkyHanni GardenVisitorDropStatistics.kt; OBSERVED */
     static final TextPattern BONUS = TextPattern.of("garden.visitor.bonus",
-            "(?i)\\+?\\s*[\\d.,]+[kmb]?\\s+(?:[\\p{L} ]+ (?:XP|Experience|Powder)|Bits|Pelts)",
+            "(?i)\\+?\\s*[\\d.,]+[kmb]?\\s+(?:[\\p{L} ]+ (?:XP|Experience|Powder)|Bits|Pelts?)",
             "+5k Farming XP", "+15 Garden Experience", "+5 Bits", "+100k Farming XP", "+75 Garden Experience",
-            "+7.2k Farming XP", "+10 Bits", "+2 Pelts", "+11k Farming XP", "+1,241 Gemstone Powder",
+            "+7.2k Farming XP", "+10 Bits", "+2 Pelts", "+1 Pelt", "+11k Farming XP", "+1,241 Gemstone Powder",
             "+20 Garden Experience", "+18.2k Farming XP", "+12 Bits", "+968 Mithril Powder", "+754 Gemstone Powder");
     /** Source: SkyHanni GardenVisitorTooltipTest.kt, Skyblocker VisitorHelper.java (Click to give/refuse); OBSERVED */
     private static final TextPattern FOOTER = TextPattern.of("garden.visitor.footer",
