@@ -1124,7 +1124,8 @@ may still be the last room's. Which chest a teammate opened is not known, so whi
 `route` (on) leads to one secret at a time. The line is solid where you walked it before and dashed where it was worked out:
 
 - **Around walls from the first visit.** The mod reads the blocks of the room you stand in, and of no other: where one can
-  stand, steps and jumps up one block, drops, jumps over gaps of up to three blocks, ladders, water and doors that open by hand.
+  stand, steps and jumps up one block, drops of any height, jumps over gaps of up to three blocks, ladders, water and doors that stand open.
+  A closed door or gate is a wall: Hypixel's maps let no hand open them (assumed for dungeons, not played).
   From that it works out the way to every open secret, about one to two seconds after the room and its rotation are known, up to
   five in a crowded 2x2. Until then a faint line gives the direction. A wall that opens is noticed and the ways are worked out again.
 - **No way there** (a hidden wall, a closed gate, a ledge): the dashed line ends at the closest place you can reach, and a faint
@@ -1140,13 +1141,20 @@ may still be the last room's. Which chest a teammate opened is not known, so whi
   is a guess from the distance. A secret nobody can reach now comes last. The goal only changes for a clearly better one.
 - **Levers** are marked but are no goal, as nobody knows what they open. One exception: no way leads to a secret, and each time
   you went there you came from a lever that is still up. Then the line leads to that lever first.
-- **Taken by a teammate.** After four seconds beside a secret without taking it the line goes on to the next. Its mark stays.
+- **Taken by a teammate.** When the action bar counts more finds in the room than your own, four seconds beside a secret without
+  taking it lead on to the next; the wait begins anew with every find. Its mark stays. While the action bar says that nobody else
+  found one the line stays, so a fight beside a chest skips nothing. Without a count it takes ten seconds. Which secret the teammate
+  took is a guess: the one you stood beside may still be there.
+- **Nothing to lead to** (no secret known, all taken, a green room): the blocks of the room are not read.
 
 What breaks a way: a leap to a teammate or a lag jump (the next one begins in the middle of the room and only fills a gap), your
 death (nothing counts until your next secret) and leaving the room.
 
 Not covered: diagonal jumps over gaps, jump boost, trapdoors, and gaps that only high speed can cross. Ways do not avoid traps or mobs.
-Everything was tested with made-up rooms, nothing was played live.
+An item counts as reached from two and a half blocks away, the others from where they can be seen and clicked.
+Everything was tested with made-up rooms, nothing was played live: 120 random rooms where every way found is held against a plain
+search over the blocks and a body pushed along each line (`RoomWalkFuzzTest`), 40 visits where walls, secrets, rooms and loaded
+ground change in the middle of a search (`RoomWaysFuzzTest`), and 1,000 random visits for the ways you walk (`RoomRouteTest`).
 
 The line waits while the [speedrun role](#speedrun-roles-dungeonsroles) leads to another room, and while a line you asked for
 leads. It ends in a green room and in the boss fight. The mark of a secret that a teammate took stays until the action bar shows all as found or the room turns green.

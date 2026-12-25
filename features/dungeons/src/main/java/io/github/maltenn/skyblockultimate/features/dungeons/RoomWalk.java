@@ -32,6 +32,11 @@ final class RoomWalk {
 
     /** @param min the lowest corner of the box around the room, its upper corner is max */
     RoomWalk(GroundBlocks.Ground ground, Vec3 min, Vec3 max, Set<Integer> cells) {
+        this(ground, min, max, columns(min, max, cells));
+    }
+
+    /** @param room from {@link #columns}, which stays the same while the room does */
+    RoomWalk(GroundBlocks.Ground ground, Vec3 min, Vec3 max, boolean[] room) {
         this.ground = ground;
         x0 = (int) min.x();
         y0 = (int) min.y();
@@ -39,9 +44,16 @@ final class RoomWalk {
         sx = (int) max.x() - x0 + 1;
         sy = (int) max.y() - y0 + 1;
         sz = (int) max.z() - z0 + 1;
-        room = new boolean[sx * sz];
-        for (int i = 0; i < room.length; i++) room[i] = belongs(x0 + i % sx, z0 + i / sx, cells);
+        this.room = room;
         first = new int[room.length + 1];
+    }
+
+    /** Which columns of a box belong to the room, x fastest. */
+    static boolean[] columns(Vec3 min, Vec3 max, Set<Integer> cells) {
+        int x0 = (int) min.x(), z0 = (int) min.z(), sx = (int) max.x() - x0 + 1;
+        var room = new boolean[sx * ((int) max.z() - z0 + 1)];
+        for (int i = 0; i < room.length; i++) room[i] = belongs(x0 + i % sx, z0 + i / sx, cells);
+        return room;
     }
 
     /** A column of one of the cells, or between cells that both belong to the room. */

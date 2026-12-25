@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -21,6 +22,8 @@ final class RouteGuide {
     private Vec3 feet;
     private int at;
     private List<Shape> drawn = List.of();
+    /** The lines of each stretch of the way, by the point it ends at, once they were needed. */
+    private List<List<Shape>> parts = List.of();
 
     /** @param number which secret of the room this is, like "2/5" */
     List<Shape> draw(RoomWay way, String number, Vec3 feet) {
@@ -47,7 +50,10 @@ final class RouteGuide {
         }
 
         // Stay with the part ahead: a way may cross itself.
-        if (fresh) at = 0;
+        if (fresh) {
+            at = 0;
+            parts = new ArrayList<>(Collections.nCopies(points.size(), null));
+        }
         var spot = fresh ? null : way.nearest(feet, at, at + AHEAD);
         if (spot == null || spot.off() > RoomWay.ON) spot = way.nearest(feet, 0, points.size());
         at = spot.index();
@@ -56,8 +62,15 @@ final class RouteGuide {
         boolean named = false;
         for (int i = at + 1; i < points.size(); i++) {
             Vec3 to = points.get(i).add(0, LIFT, 0);
-            if (way.onFoot(i)) ground(from, to, color, out);
-            else {
+            if (way.onFoot(i)) {
+                // Only the stretch the player is on changes with every step.
+                List<Shape> part = i == at + 1 ? null : parts.get(i);
+                if (part == null) {
+                    ground(from, to, color, part = new ArrayList<>());
+                    if (i > at + 1) parts.set(i, part);
+                }
+                for (int k = 0; k < part.size() && (way.walked() || out.size() < DASHES); k++) out.add(part.get(k));
+            } else {
                 out.add(new Shape.Line(from, to, faint(color), false));
                 Vec3 land = points.get(i);
                 int tint = RoomMarkLook.kindColor(RoomMark.WARP);
@@ -81,7 +94,7 @@ final class RouteGuide {
         }
         double length = from.distanceTo(to);
         int parts = Math.max(1, (int) Math.round(length / DASH));
-        for (int i = 0; i < parts && out.size() < DASHES; i++) {
+        for (int i = 0; i < parts; i++) {
             double open = OPEN / 2 / Math.max(length, OPEN * 2);
             out.add(new Shape.Line(between(from, to, i / (double) parts + open), between(from, to, (i + 1) / (double) parts - open), color, false));
         }

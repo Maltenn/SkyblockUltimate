@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.world.GroundBlocks;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +12,7 @@ import java.util.Map;
  * from the blocks of this room. The work is spread over ticks; until it is done there is only the direction.
  */
 final class RoomWays {
-    /** Places looked at per tick, about a quarter of a millisecond. */
+    /** Places looked at per tick: some 25,000 blocks read, a fifth of a millisecond. */
     static final int BUDGET = 2000;
     /** Calls between two readings of a room whose blocks change, and between two looks for a way that is lost. */
     private static final int REST = 10;
@@ -54,13 +55,18 @@ final class RoomWays {
         }
     }
 
+    /** One of the player's own ways in the world, worked out once per room. */
+    private record Walked(RoomRoute.Step to, List<Vec3> points, List<String> kinds) {}
+
     private final GroundBlocks blocks;
     private GroundBlocks.Ground ground = GroundBlocks.Ground.NONE;
     private RoomInfo room;
     private Vec3 min, max;
+    private boolean[] columns;
     private Sheet sheet, next;
     private List<RoomGoal> goals = List.of();
     private List<RoomRoute> known = List.of();
+    private List<Walked> walked = List.of();
     private RoomWay way;
     private int calls, begun, lost;
     private boolean stale, settled;
@@ -75,6 +81,7 @@ final class RoomWays {
         sheet = next = null;
         goals = List.of();
         known = List.of();
+        walked = List.of();
         way = null;
         settled = false;
         feet = null;
@@ -91,6 +98,14 @@ final class RoomWays {
         }
         if (goals.equals(this.goals) && known.equals(this.known)) return;
         this.goals = List.copyOf(goals);
+        if (!known.equals(this.known)) {
+            walked = new ArrayList<>();
+            for (var leg : known) {
+                if (leg.between().isEmpty()) continue;
+                walked.add(new Walked(leg.to(), leg.between().stream().map(s -> room.frame().toWorld(s.position()).add(.5, 0, .5)).toList(),
+                        leg.between().stream().map(RoomRoute.Step::kind).toList()));
+            }
+        }
         this.known = known;
         stale = true;
     }
@@ -101,6 +116,7 @@ final class RoomWays {
         for (var goal : goals) low = Math.min(low, goal.block().y());
         min = new Vec3(corners.getFirst().x(), Math.floor(low) - 4, corners.getFirst().z());
         max = new Vec3(corners.get(2).x(), room.frame().top() - 1, corners.get(2).z());
+        columns = RoomWalk.columns(min, max, room.cells());
     }
 
     /** Once per tick. Costs nothing once every way is known, until a block changes. */
@@ -132,7 +148,7 @@ final class RoomWays {
     private boolean work(Vec3 feet) {
         if (next == null && ground.ready() && (sheet == null || sheet.version != ground.version()) && calls - begun >= REST) {
             begun = calls;
-            next = new Sheet(new RoomWalk(ground, min, max, room.cells()), ground.version());
+            next = new Sheet(new RoomWalk(ground, min, max, columns), ground.version());
         }
         int budget = BUDGET;
         if (next != null) {
@@ -276,11 +292,10 @@ final class RoomWays {
     private RoomWay learned(RoomGoal goal, Vec3 feet, boolean near) {
         RoomWay best = null;
         double least = Double.MAX_VALUE;
-        for (var leg : known) {
-            if (!RoomRoute.same(leg.to(), goal.step()) || leg.between().isEmpty()) continue;
-            var points = leg.between().stream().map(s -> room.frame().toWorld(s.position()).add(.5, 0, .5)).toList();
-            var one = new RoomWay(goal, points, leg.between().stream().map(RoomRoute.Step::kind).toList(), true, true);
-            var spot = one.nearest(feet, 0, points.size());
+        for (var leg : walked) {
+            if (!RoomRoute.same(leg.to, goal.step())) continue;
+            var one = new RoomWay(goal, leg.points, leg.kinds, true, true);
+            var spot = one.nearest(feet, 0, leg.points.size());
             if (near && (spot.off() > RoomWay.ON || spot.off() > 1.5 && sheet != null && !sheet.walk.joined(feet, spot.point()))) continue;
             double length = spot.off() * (near ? 1 : 1.5) + one.left(spot);
             if (length >= least) continue;

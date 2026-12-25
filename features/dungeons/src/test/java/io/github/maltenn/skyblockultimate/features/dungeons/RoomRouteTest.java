@@ -357,6 +357,14 @@ class RoomRouteTest {
         assertEquals(6, lines.size());
         assertTrue(lines.getLast().throughWalls() && (lines.getLast().argb() >>> 24) < 128);
         assertTrue(lines.subList(0, 5).stream().allMatch(l -> l.from().distanceTo(l.to()) < 2 && !l.throughWalls()));
+        // Along a worked out way only the stretch under the feet is made anew with every step.
+        var far = new RoomWay(way.goal(), List.of(at(1.5, 70, 1.5), at(11.5, 70, 1.5), at(11.5, 70, 21.5)), List.of("walk", "walk", "walk"), false, true);
+        var first = lines(guide.draw(far, "1/2", at(1.5, 70, 1.5)));
+        var then = lines(guide.draw(far, "1/2", at(3.5, 70, 1.5)));
+        assertEquals(16, first.size());
+        assertEquals(15, then.size());
+        for (int i = 2; i <= 11; i++) assertSame(first.get(first.size() - i), then.get(then.size() - i));
+        assertNotEquals(first.getFirst(), then.getFirst());
     }
 
     @Test void onlyTheNextWarpHasAName() {
