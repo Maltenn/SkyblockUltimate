@@ -218,6 +218,37 @@ public final class TooltipRegistry implements Tooltips {
         return found;
     }
 
+    private record LoreFilterEntry(Id owner, MenuLoreFilter filter) {}
+    private final List<LoreFilterEntry> loreFilters = new ArrayList<>();
+
+    @Override
+    public Subscription hideMenuLore(Id owner, MenuLoreFilter filter) {
+        thread.check("Tooltips.hideMenuLore");
+        var entry = new LoreFilterEntry(Objects.requireNonNull(owner), Objects.requireNonNull(filter));
+        loreFilters.add(entry);
+        return () -> loreFilters.remove(entry);
+    }
+
+    /** The lore lines any filter leaves out. */
+    public java.util.BitSet hiddenLore(Menu menu, MenuItem item) {
+        thread.check("Tooltips.hiddenLore");
+        var all = new java.util.BitSet();
+        if (loreFilters.isEmpty()) return all;
+        for (var entry : List.copyOf(loreFilters)) {
+            Id before = CostMeter.enter(entry.owner());
+            try {
+                var hidden = entry.filter().hidden(menu, item);
+                if (hidden.length() > item.lore().size()) throw new IllegalArgumentException("Invalid menu lore index");
+                all.or(hidden);
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                if (reported.add(entry.owner())) errors.report(entry.owner(), "menu lore filter", e);
+            } finally {
+                CostMeter.leave(before);
+            }
+        }
+        return all;
+    }
+
     private record PriceEntry(Id owner, PriceProvider provider) { }
 
     private final List<PriceEntry> priced = new ArrayList<>();
@@ -360,6 +391,6 @@ public final class TooltipRegistry implements Tooltips {
     }
 
     public boolean isEmpty() {
-        return filters.isEmpty() && menuProviders.isEmpty() && providers.isEmpty() && writers.isEmpty() && priced.isEmpty();
+        return filters.isEmpty() && loreFilters.isEmpty() && menuProviders.isEmpty() && providers.isEmpty() && writers.isEmpty() && priced.isEmpty();
     }
 }

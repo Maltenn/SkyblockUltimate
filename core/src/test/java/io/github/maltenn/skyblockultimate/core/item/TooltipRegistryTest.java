@@ -32,6 +32,26 @@ class TooltipRegistryTest {
     }
 
     @Test
+    void menuLoreFiltersAddUpAndRejectBadIndices() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var errors = new ArrayList<Id>();
+        var registry = new TooltipRegistry(thread, (owner, during, error) -> errors.add(owner));
+        var icon = new MenuItem(5, "minecraft:wheat", Optional.empty(), 1, "BUY Wheat", List.of("a", "b", "c"));
+        var menu = new Menu("orders", "Your Bazaar Orders", Optional.empty(), 54, List.of(icon));
+        var first = registry.hideMenuLore(Id.of("test.first"), (m, i) -> BitSet.valueOf(new long[] {1}));
+        var second = registry.hideMenuLore(Id.of("test.second"), (m, i) -> BitSet.valueOf(new long[] {4}));
+        var bad = registry.hideMenuLore(Id.of("test.bad"), (m, i) -> BitSet.valueOf(new long[] {8}));
+        assertFalse(registry.isEmpty());
+        assertEquals(BitSet.valueOf(new long[] {5}), registry.hiddenLore(menu, icon));
+        assertEquals(List.of(Id.of("test.bad")), errors);
+        first.close();
+        second.close();
+        bad.close();
+        assertTrue(registry.isEmpty());
+    }
+
+    @Test
     void menuWritersShareAnIconInLoreOrder() {
         var thread = new ClientThread();
         thread.bindToCurrentThread();

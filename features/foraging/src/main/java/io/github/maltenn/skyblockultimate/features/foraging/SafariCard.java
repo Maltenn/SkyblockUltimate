@@ -7,10 +7,22 @@ import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.StringJoiner;
+import java.util.function.ToLongFunction;
 
 record SafariCard(long captured, long kinds, String search, String sparkling, String nearest, Area area) {
     /** What is left to catch in the biome the player is in. */
-    record Area(String biome, String left) {}
+    record Area(String biome, String left) {
+        /** What is left in each biome, for the way out of the centre. */
+        static Area everywhere(ToLongFunction<SafariCritter.Biome> count) {
+            var parts = new StringJoiner(" · ");
+            for (var biome : SafariCritter.Biome.values()) {
+                long left = count.applyAsLong(biome);
+                if (left > 0) parts.add(biome.display + " " + left);
+            }
+            return new Area("Left", parts.length() == 0 ? "nothing, all caught" : parts.toString());
+        }
+    }
 
     static final ValueKey<SafariCard> KEY = ValueKey.of("foraging.safari_card", SafariCard.class);
 

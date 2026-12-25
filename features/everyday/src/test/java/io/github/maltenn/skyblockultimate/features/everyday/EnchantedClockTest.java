@@ -268,6 +268,30 @@ class EnchantedClockTest {
         assertTrue(game.alerts().contains("sound PING"));
     }
 
+    private List<String> again() {
+        return game.said().stream().filter(line -> line.contains("Clock still ready")).toList();
+    }
+
+    @Test void namesAWaitingChargeAgainUntilItIsUsed() {
+        game.kernel().settings().set(EnchantedClock.REPEAT, 10L);
+        open(TITLE);
+        items(charging(1, "Forge", "1 minute"), item(2, "Minions", "Status: PROBLEM"));
+        advance(60);
+        advance(599);
+        assertEquals(1, lines().size());
+        assertTrue(again().isEmpty());
+        game.warp("mini2", "mining_3", "Apple", APPLE);
+        advance(2);
+        assertEquals(1, again().size(), "a warp does not start the wait again");
+        assertTrue(again().getFirst().endsWith("Clock still ready · Forge"), again().toString());
+        advance(600);
+        assertEquals(2, again().size());
+        chat(USE + "forges!");
+        advance(1200);
+        assertEquals(2, again().size());
+        assertEquals(1, lines().size());
+    }
+
     @Test void damagedRows() {
         assertTrue(ClockCharge.load("broken\nREADY,2,true,false,Forge\nCHARGING,0,false,false,Kat\n"
                 + "CHARGING,abc,false,true,Minions\nPROBLEM,0,false,no,Fann", 100).isEmpty());

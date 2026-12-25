@@ -691,9 +691,15 @@ public interface RenderLimits {
      * @param radius protected distance in blocks from the bobber, zero disables filtering
      * @param sounds sound ids to thin outside the radius
      * @param soundGapMs minimum time between plays per id, zero mutes distant sounds
+     * @param hideOwnChum skip the player's own bucket stands and labels
      */
-    record FishingFocus(Set<String> particles, double radius, Set<String> sounds, int soundGapMs) {
+    record FishingFocus(Set<String> particles, double radius, Set<String> sounds, int soundGapMs, boolean hideOwnChum) {
         public static final FishingFocus NONE = new FishingFocus(Set.of(), 0, Set.of(), 0);
+
+        /** Keeps the player's own bucket visible. */
+        public FishingFocus(Set<String> particles, double radius, Set<String> sounds, int soundGapMs) {
+            this(particles, radius, sounds, soundGapMs, false);
+        }
 
         public FishingFocus {
             particles = Set.copyOf(particles);

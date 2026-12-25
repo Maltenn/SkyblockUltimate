@@ -1951,7 +1951,8 @@ All keys start with `combat.summons.`. The feature is on by default on SkyBlock.
   skins, initially empty.
 - `compact_chat` and `short_tags` start off. Compact chat shows the name and mana cost
   with the original on hover and hides despawn and recall lines. Readers still see them.
-  Short tags remove your ownership prefix and keep the remaining colours.
+  Short tags remove your ownership prefix and keep the remaining colours. `hide_tags` (off) hides
+  the tags altogether.
 
 #### Values and triggers
 
@@ -2248,6 +2249,11 @@ all tied axes together. Distance measures entry into the target cell. The outlin
 uses the bounds of the vanilla selection shape. Feet start at the next whole cell
 above the collision top (minimum one up). Both that cell and the next must be free.
 
+**Short teleports** (`short`, off) get a faint outline on the block you would stand on: Aspect of the End and
+Void (8 plus tuning), Wither Impact (10), Sinseeker (4 plus tuning) and Leech (3, 4, 5). Nothing shows when the
+jump ends in the air or against a wall. The steps follow Skyblocker's prediction (LGPL-3.0-or-later), without its
+rules for diagonal walls, so a corner can differ. Not checked live.
+
 **Verify live.** Slabs and carpets catch the ray. Fences need two cells above
 their 1.5-block collision. Flowers and buttons let the ray and player through.
 Signs, banners, tripwire hooks and pressure plates catch the ray but allow standing.
@@ -2399,6 +2405,9 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
   minibosses (Follower Soul, Primal Soul), 100,000 coins, 1,500 XP, kill records and the collection
   log. The menu suggests a tier V only from that line's level 7. Which name the sidebar shows is not
   recorded, so both are read.
+- `combat.boss_highlight.line` and `combat.slayer_minibosses.line` (both off) draw a line from the crosshair
+  to your boss or your nearest miniboss. Blocks in front hide it. To a [Packmaster Soul](#packmaster-soul-combatpackmaster)
+  it follows into the wolf it possesses.
 - `slayer.boss`, `slayer.progress` and `slayer.xp_current` stay when the card is off, as the other slayer
   features follow your quest through them.
 - Values for your own widgets and rules: `slayer.boss`, `slayer.progress`, `slayer.bosses_session`,
@@ -2711,7 +2720,7 @@ particles at a wolf and attacks only a possessed wolf makes (Evoker fangs, three
 explosion at an Explosive Wolf that has not teleported rules that one out. Old evidence fades within a second, and a wolf that
 the boss only passes does not take over the mark.
 
-**Settings** under `combat.packmaster`: `mark` on, `color` FF55FFFF. Both warnings start off: `vulnerable_alert` (title
+**Settings** under `combat.packmaster`: `mark` on (`combat.boss_highlight.line` adds a line, off), `color` FF55FFFF. Both warnings start off: `vulnerable_alert` (title
 and ping) and `frenzy_alert` (stacks from 1 to 20, one small line and a ping, 0 is off).
 
 **Everything else for slayers knows tier V too:** 1,500 Slayer XP, 100,000 coins, the fight record, minibosses Follower Soul
@@ -2724,7 +2733,7 @@ they no longer count as your boss, so its health and outline stay right.
 text in NotEnoughUpdates-REPO. Record one tier V fight: the whole state tag with its glyphs, whether the tag stays over the
 wolf in phase 2, and whether tiers I to IV show the stacks.
 
-**Not done yet.** Muting the Wolf Repellent, a line to the boss, and telling a possessed Warrior Wolf by its speed.
+**Not done yet.** Muting the Wolf Repellent, and telling a possessed Warrior Wolf by its speed.
 
 #### Tarantula Broodfather (`combat.tarantula`)
 
@@ -2883,7 +2892,7 @@ falling body and a sidebar that still says `Slay the boss!` start no new fight.
 ##### Settings
 
 The feature is on by default across SkyBlock. All feedback stays on your client.
-Under `combat.slayer_best`, `hud`, `pace` and `announce` default to on, the rest to off.
+Under `combat.slayer_best`, `hud`, `pace`, `announce` and `every_kill` default to on, the rest to off.
 
 | Setting | Effect |
 | --- | --- |
@@ -2892,7 +2901,7 @@ Under `combat.slayer_best`, `hud`, `pace` and `announce` default to on, the rest
 | `announce` | Tell a record in local chat with the improvement. Hover for the old time and date. |
 | `sound` | Play a level-up sound with that announcement. |
 | `announce_first` | Print the first clean time for a tier in local chat. No title or sound. |
-| `every_kill` | Show a brief line for slower times, ties and estimates. |
+| `every_kill` | A small line after each kill: the fight, your best and the whole quest from its start. A record goes to chat instead. |
 
 ##### Values and triggers
 
@@ -3071,7 +3080,8 @@ alerts, XP pickups, notes, level-ups, explosions and dragon growls are spared.
 
 `other_bosses` hides other players' slayer labels. List owners to spare in `keep_names`
 (comma-separated, case ignored). `sven_pups` hides pup labels on the wolf line in the
-Hub and Park. Both switches start on.
+Hub and Park. Both switches start on. `full_names` (off) hides the names of ordinary mobs nobody has hit.
+Rare mobs, bosses, minibosses, corrupted mobs and `keep_names` keep theirs. Mob type names give way to it.
 
 `enderman_particles` and `blaze_particles` start on. In every mode they require your own
 fight within `radius` of its last position (16 blocks, adjustable from 4 to 48).
@@ -3233,7 +3243,7 @@ should have, or when you leave. A warp behind your own `/sbu alias` word is not 
 
 `hud`, `labels`, `others`, `guess` and `warp_guard` (the question before a warp) default on, `own_title`, `own_sound`, `slayer_title` and
 `slayer_sound` off. `warn_names` filters own warnings by comma-separated, case-insensitive parts of
-names. Empty allows all. Paste confirmed textures into `cocoon_textures` separated by commas.
+names. Empty allows all. `slayer_only` (off) keeps to your quest's boss and minibosses. Paste confirmed textures into `cocoon_textures` separated by commas.
 `default_hatch` sets the initial estimate in tenths of a second (64 by default, 20–150).
 
 #### Values and triggers
@@ -3271,7 +3281,9 @@ time. No game text, equipment guesses or server requests are involved.
 
 - A title and a bell for each rare catch line, including Double Hook. The 23 rare rows in
   [the catalogue](../features/fishing/src/main/resources/data/fishing/sea_creatures.csv) share the settings
-  `fishing.sea_creatures.title` and `fishing.sea_creatures.sound`.
+  `fishing.sea_creatures.title` and `fishing.sea_creatures.sound`. A Double Hook says `2× Lord Jawbus!`.
+- `fishing.sea_creatures.creatures` picks which ones: `thunder, squid` alerts for just those, common ones included,
+  `-yeti` leaves one out of the rare ones. Counts, values and triggers do not change with it.
 - Value `fishing.rare_catches` (per profile) and trigger `fishing.rare_catch` (field `creature`), so
   a rule can do more, for example post a party message.
 
@@ -3639,6 +3651,9 @@ Under `fishing.bite.` the settings are
 - `stats` (on) adds a Reaction row after Caught, for example `312ms  avg 340  · 2 missed`.
   Switching it off keeps [values and rule triggers](customization.md) available.
 
+The **Bite timer** card (hidden until you add it with `/sbu hud`) counts down to the bite from Hypixel's own
+countdown, says how long the bobber is out while there is none, and turns green when it is time to reel in.
+
 Wait is the time from settling to the actual bite. Hook removal during a bite counts as
 a reel. Reactions over 3,000 ms still count but are excluded from the average and the
 profile best (`fishing_bites` tracker, label `best`). A bite ending with the hook still
@@ -3750,6 +3765,7 @@ Double counts doubled catches. Trophy fish stay separate.
   The warning tone starts at 501. Before the first session catch only a lava bobber on the
   Crimson Isle selects a category (`crimson`).
 - Under `fishing.species`, `rows` sets the number of leaders (1–8, default 2, so the row stays short).
+  Hold the details key for one row each with its share of the catches in that area, such as **42 · 55%**.
   `count_double` defaults on. Inline Double Hook or a standalone announcement up to one
   second before the next catch counts two, even if both signals appear. Another recognized
   catch consumes the announcement. `first_alert` (off) adds a new species title and
@@ -3817,7 +3833,13 @@ and sales near Odger. The panel uses the latest inventory snapshot, which refres
 `keep_bait`, `slot_marks`, `fillet_tooltip` and `menu_panel`. Set `rows` to 1–6 (default 3),
 `sell_margin` to 0–500% (20%, strictly exceeded), and `stale_hint_days` to 1–60 (7).
 Never synced also prompts a visit. `catch_line` defaults to `count` for running tier counts.
-`compact` hides duplicate Bronze lines without losing catches and `off` leaves chat alone.
+`compact` hides duplicate Bronze lines without losing catches, `silver` Silver ones too, and `off` leaves chat alone.
+The line keeps its own colours. Hold the mouse over the count for all four tiers, the fillet and how to catch it.
+
+`fishing.tracker.gold_alerts` (off) announces every Gold, not only a new tier or a Diamond.
+
+`odger` (on) marks Odger with a beam and the distance while you carry fish to fillet and have had no bobber out and no
+lava rod in hand for 30 seconds. His place is from NotEnoughUpdates-REPO, not checked live.
 
 **Rule values** use the `trophy.` prefix.
 
@@ -3892,7 +3914,7 @@ records the sync time, and the first change fires a sync event.
 Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `item_fallback`,
 `lotus_tooltip` and `menu_panel` default on, `new_tier_alert` off. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
 `(#1 · new)` or `(#3 · duplicate)`. `compact` also hides duplicate Bronze lines from display while
-readers still count them. `off` keeps the original line.
+readers still count them, `silver` Silver ones too. The mouse over the count shows all four tiers. `off` keeps the original line.
 
 #### Values and triggers
 
@@ -3952,6 +3974,8 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
     once a day per boss type, and only when a menu has shown that nothing is selected. An unknown selection
     stays silent. The memory survives warps and restarts, and a selection ends it. Trigger `slayer.rng.empty`
     (`type`). `rng_hide_chat` (off) hides the stored XP line while the card shows that meter.
+- **Rare bosses** (`combat.mob_highlight.rare`, on) get a gold outline without being on your list, each on its own
+  island: Golden Ghoul, Old Wolf, Soul of the Alpha, Voidling Extremist, Millennia-Aged Blaze and Boss Corleone.
 - **Miniboss alert and highlight (#293, `combat.slayer_minibosses`)** checks your current slayer
   and tier. Tiers I and II and all Riftstalker quests stay quiet. Your spawn message gives a
   small line and ping even without a visible mob (`title` makes it a banner, off). The nearest matching body first seen within three
@@ -4213,7 +4237,10 @@ the card alone when the mobs stood too far away to count. The totals last over w
   default, maximum one trillion). The `combat.damage_best` trigger supplies `amount` and
   `previous` only when a live hit beats an existing profile record.
 
-Outside #355 are area or boss-room hiding, per-mob attribution and lootshare thresholds,
+`hide` (never by default) takes the numbers away in boss fights (within 12 blocks of your own Slayer boss or
+Ashfang) or always. The card keeps counting.
+
+Outside #355 are per-mob attribution and lootshare thresholds,
 healing numbers, rewriting other tags including #347 health text, and textured world bars.
 
 ### Mob type names (#588, `combat.mob_types`)
@@ -4325,6 +4352,7 @@ priority, follows renames silently and prevents another account inheriting a nam
 - `lobby_alert` defaults off. The first player list in each lobby is silent. Later arrivals
   get one local line per name with the note on hover and fire `combat.player_tag_lobby`
   with `name`. Tab rows give names only. A known conflicting player-list UUID suppresses the line.
+- `leave_alert` defaults off and tells when a tagged player leaves. Changing lobby yourself says nothing.
 - `combat.player_tags_count` counts saved tags. `combat.player_tags_nearby` and
   `combat.player_tags_names` cover up to 30 visible tagged bodies, nearest first. Empty values
   disappear. Try `/sbu widget add Tagged {combat.player_tags_names}`.
@@ -4504,7 +4532,7 @@ Hunt end, Hitman coverage and found places per island (`hub · 3/18 found`). A s
 A ready egg about to be replaced gets one small line per cycle after the first ten seconds.
 Open Hitman slots suppress it. Missing slot data gives no assurance of cover. The last spawn
 of each meal has no replacement warning. Set `card`, `warn`, `warn_minutes` (3, range 1–15)
-and `warn_sound` (off).
+and `warn_sound` (off). `all_out` (off) adds one line when the last of the six eggs has come out.
 
 **Egglocator** (`locator`, on). During the Hunt, a use marks the one place it points at instead of all egg places: `Egg · Castle`
 with a beam and the distance, and a line along known ground (rank `SEARCH`). The first six particles are enough when they are exact.
@@ -6195,6 +6223,16 @@ Rules get `diana.chains_active` above zero and `diana.chain_next_step`,
 `diana.chain_dug`, `diana.chain_finished` and `diana.chain_failed` report progress.
 `diana.burrow_found` includes `step` when known.
 
+**Other blocks.** An arrow can fit several blocks. The likely one is marked; `arrow_others` (off) outlines up to
+twelve of the rest in grey.
+
+**No trail.** At a low Hypixel particle setting the spade shows nothing and no guess is possible. After three casts in a row
+without a trail, one line per game start says **No spade particles · try /pq extreme** (`particle_hint`, on). The mod never
+types that command. The setting's name and command come from Skysoft; not checked live.
+
+**Line.** `line` is on by default and starts at your body, clear of the crosshair, so it does not lag on a fast flight.
+`rare_focus` (off) hides all burrow markers while a rare mob is near you or a shared one is marked.
+
 ### Spade reminder
 
 After a chain finishes in the Hub during the Ritual, **Chain done · use your spade**
@@ -6345,6 +6383,9 @@ damage and contention are known. Damage is capped at maximum health. A new id
 of the same kind within three seconds and eight blocks can inherit a missing
 body's total unless killed. A confirmed own spawn loses its estimate.
 
+**Players in the way.** `hide_players` (off) leaves other players within about 5 blocks of the nearest rare mob in
+range undrawn. Party members stay; it asks for the party first and waits up to two seconds for the answer.
+
 **Range on the ground.** `lootshare_ring` (off) draws the 30 block share range around the nearest rare mob.
 
 With fishing loot share enabled, a LOOT SHARE message and a qualifying kill
@@ -6377,7 +6418,7 @@ The nearest displayed open encounter supplies `diana.rare_kind` (`minos_inquisit
 `sphinx`, `manticore`, `king_minos` or `other_rare`), `diana.rare_owner` (`own`,
 `maybe` or `other`), `diana.rare_health` when known and `diana.rare_distance` in
 rounded blocks.
-`diana.lootshare_everyone` (kind, size) fires once when all are safe. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`. They survive
+Session totals are `diana.rare_own_session` and `diana.rare_kills_session`. They survive
 warps and start over with another profile or when the feature is turned off.
 
 Rules can use `diana.rare_dug` (kind), `diana.rare_seen` (kind, owner, distance and
@@ -6480,6 +6521,13 @@ common creature. It shows health, a meter and one warning or a count of other ne
 Labels sit 0.75 blocks above the tag, respect walls and show at most two status details.
 Leaving the Hub, switching servers or disabling the ritual or feature clears the fights.
 Everything stays local. Nothing is sent to the server.
+
+### Siamese Lynx
+
+Only one of the two cats takes damage at a time. The server shows angry villager particles above that one and moves
+them after every hit. **Mark the lynx you can hit** (`lynx`, on) outlines it in green, never through walls, and drops the mark
+a second after the last particle. Two cats closer than 0.2 blocks apart get no mark. Particle, ranges and margin come
+from SBO (`LynxHighlight.kt`, Apache-2.0). Cats are read only after such a particle. Not checked live.
 
 ### Phases and warnings
 
@@ -6744,6 +6792,8 @@ Its death or three consecutive missing reads within 20 blocks end a tracked targ
 stops offering one that nobody has seen for a minute; `!inq` still fills its last point.
 Minos Inquisitor, Sphinx, Manticore and King Minos have their own names.
 Names in `world.diana_rare.extra_names` share the generic “Rare creature” kind.
+
+A shared mob gets a label and, for the nearest one farther than 8 blocks, a line from your body (`line`, on).
 
 ### Received shares
 
@@ -7291,6 +7341,11 @@ The card shows the target number, stop count, progress, distance and last lap.
 Hold the HUD details key for best lap, skipped stops and stops per minute over
 the latest ten reaches, available after three.
 
+**Making a route:** `world.ordered_route.blocks` (off) marks the blocks that stand in the line from
+the last stop you reached to the next, from eye height (`sneak_aim`: sneaking) to the middle of the
+target block. Only blocks you have in sight are marked, so walk along the line to find the rest. A
+mined block loses its mark within a few seconds on a long line. Grass, torches and water do not count.
+
 ### Commands
 
 | Command | Does |
@@ -7419,7 +7474,8 @@ a recognised destination use your current island, or are skipped if you have non
 Ordered groups become `<route> 1`, `<route> 2` and so on in list order. Skytils and
 text count as ordered when every label is a distinct positive integer. Replacing a
 route removes its old stops first, including higher numbers. Plain points keep their
-names and replace matching saved names. Repeated names in the paste get suffixes
+names and replace matching saved names. A replaced place keeps its marker type and opacity, and its colour when
+the paste has none. Places disabled in Skyblocker or Skytils arrive hidden, unless the whole group is off. Repeated names in the paste get suffixes
 like ` 2`. All go to the ordinary island store in `waypoints.json`. Two or more
 numbered stops work immediately with ordered routes, laps and the HUD.
 
@@ -7432,7 +7488,7 @@ groups and omit islands. Text also omits colours. Use SBU to keep group informat
 - At most 64 groups, 1,000 points total and 999 stops per ordered group.
 - X and Z within ±30,000,000 and Y from −2,048 to 4,096. Only finite numbers.
 - Formatting and controls stripped, group names limited to 28 characters and points
-  to 32. Colours are opaque. Missing colours use the normal waypoint blue.
+  to 32. SBU shares keep opacity and marker type, other formats come in opaque. Missing colours use the normal waypoint blue.
 
 No new values, triggers, settings, HUD or per-tick work. Existing
 `world.ordered_route` values reflect saved routes. No game text is read.
@@ -7615,7 +7671,7 @@ locations and sends nothing. Turning off a feature's beam still removes it.
 | `race` | Races and Deep Caverns descent |
 | `diana` | Burrows and shared Diana positions |
 | `shared` | Chat coordinates and guide line |
-| `helpers` | Enigma souls, Barn clues and Rift effigies |
+| `helpers` | Souls, clues, effigies and the fixed places of every module: chests, hotspots, crystals, gem veins, shafts, monoliths, pests, visitors, nodes and plants |
 
 All settings use the prefix `world.waypoint_style.`. Distances are in blocks from the camera.
 
@@ -8282,6 +8338,7 @@ whether the feature holds a render limit.
 - `chum` hides another player's Chum or Chumcap title and nearby counter and bucket.
   Each plan checks all titles before pairing parts within half a block on each horizontal
   axis. Your title and ambiguous parts near it stay visible regardless of render order.
+- `own_chum` (off) hides your own bucket the same way, with or without `chum`.
 - `tadgang_tags` (on) hides the name tags of Tadgangs on Galatea. The creatures stay.
 - `particles` drops listed effects beyond `particle_radius` (6 blocks, adjustable from 1 to 32)
   from your hook, or from you between casts. Edit `particle_ids` to change the default
@@ -8295,7 +8352,7 @@ whether the feature holds a render limit.
   nobody stands in front of it. It starts with the cast, not with the catch, and stays three seconds between casts, so people do
   not flicker. Your party stays visible: until the party is known nobody is hidden, for at most two seconds.
 
-The other four switches start on. Both lists accept comma-separated namespaced ids. Distance is
+The other switches start on. Both lists accept comma-separated namespaced ids. Distance is
 a proxy for ownership, so another player's effects inside the radius can still come through.
 The filter leaves your bite marker alone. Separate bite and performance settings still apply
 through the shared strictest-wins limits. Only local drawing and playback change. No entity
@@ -8980,8 +9037,8 @@ line of sight. The helper reads its list every ten ticks, and only when it chang
 
 ## Lava view (`fishing.lava_view`)
 
-See the bobber, creatures and floor through warm-tinted lava on the Crimson Isle and
-in the Crystal Hollows. The Mod API supplies the island. This is a local visual change.
+See the bobber, creatures and floor through warm-tinted lava on every island with lava fishing:
+the Crimson Isle, the Crystal Hollows, Galatea and your private island. The Mod API supplies the island. This is a local visual change.
 It starts **off** because clear lava can be mistaken for safe water. Lava still burns.
 
 | Setting | Default | Effect |
@@ -9007,13 +9064,13 @@ checks cached values each frame.
 - Transparency sorting against water, stained glass and particles, and floor depth at each opacity.
 - Golden Fish, Trophy Fish and lava sea creature visibility under `ember`.
 - Rebuild hitch at full Crimson Isle render distance and interaction with the island's fog.
-- Magma Fields and Precursor lava in the Crystal Hollows.
+- Magma Fields and Precursor lava in the Crystal Hollows, and the Stride-Ember Fissure on Galatea.
 - Shader packs and resource packs with custom water sprites.
 
 ### Not in this run
 
-Nether-style Crimson Isle fog darkening, a custom colour picker, other islands
-(including Kuudra and private islands), changes to lava physics or bobbers,
+Nether-style Crimson Isle fog darkening, a custom colour picker, places
+without lava fishing (Kuudra, the Catacombs), changes to lava physics or bobbers,
 and hiding fire particles in lava.
 
 ## Fishing hotspots (`fishing.hotspots`)
@@ -9223,6 +9280,15 @@ Both reminders share an optional `sound` ping (off). No card or title.
 records the 0.28 change. The bait reader now publishes Epic and Legendary Bait for
 the former Dark and Light IDs. Their effects changed too, so only the literal old
 names can prompt a swap. The default stays silent for the current names.
+
+**What killed you** (`killed`, on): "☠ You were killed by Thunder." gives the small line **Thunder killed you**.
+Every sea creature counts, and so do a Jawbus Follower and a Wiki Tiki Laser Totem. The ones that are not rare share
+their names with mobs on land, so those need a cast in the last five minutes. `fishing.killed` tells rules the `name`,
+the `creature` it belongs to, its `species` key and `rarity`, also with the line switched off.
+
+**Worm the Fish** (`worm`, on): with a Dirt Rod in hand, a Worm the Fish within 16 blocks gives one line,
+**Worm the Fish · pick it up**, and `fishing.worm_the_fish` for rules. Dropped items are read only while you hold that
+rod. The game does not say whose fish it is. Both lines use the optional `sound`.
 
 ## Fade common creatures (`fishing.quiet_common`)
 

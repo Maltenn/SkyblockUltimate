@@ -74,6 +74,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
+import io.github.maltenn.skyblockultimate.platform.capture.ShownItemHook;
 import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
@@ -101,6 +102,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.CooldownShadeHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
+import io.github.maltenn.skyblockultimate.platform.item.ItemViewKeys;
 import io.github.maltenn.skyblockultimate.platform.item.MenuButtonsHost;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
 import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
@@ -525,6 +527,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 && kernel.features().state(Id.of("foraging.shard_goals")) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 item -> ShardGoals.shard(item).isPresent());
         itemKeys.register(keyCategory);
+        var viewKeys = new ItemViewKeys(services.slotOverlays(), menuExtras::searchFocused);
+        viewKeys.register(keyCategory);
+        itemHooks.nameOnly(viewKeys::nameOnly);
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
         featureKeys = new FeatureKeys(keyCategory, id -> session.context().onSkyblock()
@@ -569,6 +574,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         capture.register();
         DisplayMaskHook.install(services.displayMasks(), services.chatDisplay(), () -> session.context().onSkyblock());
         TextRewriteHook.install(services.textRewrites());
+        ShownItemHook.install(services.tooltips(), () -> session.context().onSkyblock());
         SidebarLinesHook.install(services.sidebarLines(), new io.github.maltenn.skyblockultimate.domain.sidebar.SidebarParser(
                 session.patterns()), () -> session.context().onSkyblock());
         new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock(), capture).register();

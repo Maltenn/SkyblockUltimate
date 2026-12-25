@@ -23,6 +23,7 @@ public final class PlayerTags implements Feature {
     public static final Setting<Boolean> TAB = Setting.toggle("combat.player_tags.tab", true);
     public static final Setting<Boolean> CHAT = Setting.toggle("combat.player_tags.chat", true);
     public static final Setting<Boolean> LOBBY_ALERT = Setting.toggle("combat.player_tags.lobby_alert", false);
+    public static final Setting<Boolean> LEAVE_ALERT = Setting.toggle("combat.player_tags.leave_alert", false);
     public static final Setting<Boolean> PARTY = Setting.toggle("combat.player_tags.party", false);
     public static final Setting<String> PARTY_COLOUR = Setting.choice("combat.player_tags.party_colour",
             "aqua", "aqua", "green", "gold", "red", "white");
@@ -110,6 +111,7 @@ public final class PlayerTags implements Feature {
         context.own(settings.onChange(TAB, ignored -> syncMarks()));
         context.own(settings.onChange(CHAT, ignored -> syncMarks()));
         context.own(settings.onChange(LOBBY_ALERT, ignored -> alerts()));
+        context.own(settings.onChange(LEAVE_ALERT, ignored -> alerts()));
         highlight = settings.get(HIGHLIGHT);
         configure(settings.get(ENTRIES));
         if (settings.get(PARTY)) requestParty(true);
@@ -326,7 +328,7 @@ public final class PlayerTags implements Feature {
     private void alerts() {
         if (poll != null) poll.close();
         poll = null;
-        if (handle == null || !settings.get(LOBBY_ALERT)) return;
+        if (handle == null || !settings.get(LOBBY_ALERT) && !settings.get(LEAVE_ALERT)) return;
         // Player-only changes do not post widget events. Compare snapshot identity before parsing.
         poll = context.scheduler().every(10, () -> {
             if (alone > 0 && --alone == 0) baseline = true;
@@ -336,6 +338,17 @@ public final class PlayerTags implements Feature {
         alone = 0;
         last = null;
         readTab();
+    }
+
+    /** The player's own row is there, so the list is of this lobby and a missing name has left it. */
+    private void left() {
+        for (String key : present) {
+            if (incoming.contains(key)) continue;
+            var entry = book.named(key);
+            if (entry == null || key.equalsIgnoreCase(self)) continue;
+            seen.remove(key);
+            context.service(Alerts.class).chat(entry.name() + " left your lobby", entry.note());
+        }
     }
 
     /** After a warp the list can come before we know the player's own name. One name without a tag is then the player. */
@@ -362,9 +375,11 @@ public final class PlayerTags implements Feature {
             if (entry == null || !seen.add(key) || !baseline || present.contains(key)) continue;
             var uuid = context.service(Party.class).uuid(name);
             if (uuid.isPresent() && !entry.uuid().isEmpty() && !entry.uuid().equals(uuid.get())) continue;
+            if (!settings.get(LOBBY_ALERT)) continue;
             context.service(Alerts.class).chat(name + " is in your lobby", entry.note());
             context.service(Triggers.class).fire(JOIN, Map.of("name", name));
         }
+        if (baseline && settings.get(LEAVE_ALERT) && incoming.contains(self.toLowerCase(Locale.ROOT))) left();
         // A new lobby lists the player alone for about a second before everyone else (live recording 2026-12-14).
         if (!baseline && onlyYou()) {
             if (alone == 0) alone = 6;

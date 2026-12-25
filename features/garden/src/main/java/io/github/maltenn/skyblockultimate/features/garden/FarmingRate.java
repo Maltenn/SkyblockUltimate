@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
@@ -82,7 +83,12 @@ public final class FarmingRate implements Feature {
     static final ValueKey<Double> PERCENT = ValueKey.of("garden.milestone.percent", Double.class);
     static final ValueKey<Long> ETA = ValueKey.of("garden.milestone.eta", Long.class);
     static final ValueKey<Long> LEFT = ValueKey.of("garden.milestone.remaining", Long.class);
+    static final ValueKey<Long> MUSHROOM_TIER = ValueKey.of("garden.milestone.mushroom_tier", Long.class);
+    static final ValueKey<Long> MUSHROOM_ETA = ValueKey.of("garden.milestone.mushroom_eta", Long.class);
     static final ValueKey<String> BEST = ValueKey.of("garden.milestone.best", String.class);
+
+    /** The menu alone shows the mushroom count, so what came in since must outlive a warp. */
+    private static final Kept<CowMilestone> COWS = new Kept<>(CowMilestone::new);
 
     static final Duration WINDOW = Duration.ofSeconds(30);
     static final Duration IDLE = Duration.ofSeconds(20);
@@ -160,6 +166,9 @@ public final class FarmingRate implements Feature {
         var eta = context.own(values.publish(ETA));
         var left = context.own(values.publish(LEFT));
         var best = context.own(values.publish(BEST));
+        var mushroomTier = context.own(values.publish(MUSHROOM_TIER));
+        var mushroomEta = context.own(values.publish(MUSHROOM_ETA));
+        COWS.open(context);
         milestones.profile(values.get(SkyblockValues.PROFILE_ID).isPresent());
         var readings = new IncomeReadings(context);
         income = readings.open();
@@ -197,6 +206,9 @@ public final class FarmingRate implements Feature {
                 perHour.clear();
                 coins.clear();
                 readings.clear();
+                mushroomTier.clear();
+                mushroomEta.clear();
+                COWS.of(values).read(milestones.count("Mushroom"), 0, now.toEpochMilli());
                 return;
             }
             String chosen = source(settings, prices);
@@ -207,6 +219,15 @@ public final class FarmingRate implements Feature {
             OptionalDouble price = price(prices, crop.get().itemId(), chosen);
             var result = readings.publish(now.toEpochMilli(), samples.getFirst().at().toEpochMilli(), rate * 3600,
                     price.orElse(-1), crop.get().name(), chosen, Duration.between(lastChange, now).toMillis() < 1000 && tool != null);
+            var beside = COWS.of(values).read(milestones.count("Mushroom"), readings.cowPerHour(), now.toEpochMilli());
+            if (beside == null) {
+                mushroomTier.clear();
+                mushroomEta.clear();
+            } else {
+                mushroomTier.set(beside.tier());
+                // Whole minutes beyond the last one: this row is no countdown.
+                mushroomEta.set(beside.seconds() > 60 ? beside.seconds() / 60 * 60 : beside.seconds());
+            }
             if (price.isPresent()) {
                 coins.set(result.crop().coins());
             } else {
@@ -341,9 +362,13 @@ public final class FarmingRate implements Feature {
     }
 
     static Optional<Crop> crop(SkyblockItem tool) {
+        return crop(tool.id());
+    }
+
+    static Optional<Crop> crop(String tool) {
         for (int i = 0; i < PREFIXES.size(); i++) {
             var entry = PREFIXES.get(i);
-            if (tool.id().startsWith(entry.getKey())) return Optional.of(entry.getValue());
+            if (tool.startsWith(entry.getKey())) return Optional.of(entry.getValue());
         }
         return Optional.empty();
     }

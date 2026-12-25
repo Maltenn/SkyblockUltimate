@@ -124,6 +124,23 @@ class DamageNumbersTest {
         assertEquals(2000L, values.get(BIGGEST).orElseThrow());
     }
 
+    @Test
+    void hidesOnRequest() {
+        assertFalse(edit(1, "1,234,567").orElseThrow().hidden());
+        settings.set(HIDE, "fight");
+        assertFalse(edit(1, "1,234,567").orElseThrow().hidden());
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(20, SeenEntity.MOB, null, 5, 64, 0, 0.6, 2.9),
+                new SeenEntity(21, SeenEntity.NAME_TAG, "☠ Voidgloom Seraph 2M❤", 5, 67.4, 0, 0.5, 2),
+                new SeenEntity(23, SeenEntity.NAME_TAG, "Spawned by: Me", 5, 66.8, 0, 0.5, 2),
+                new SeenEntity(24, SeenEntity.NAME_TAG, "1,234,567", 5, 65, 0, 0.5, 2))));
+        assertTrue(edit(24, "1,234,567").orElseThrow().hidden());
+        assertTrue(edit(25, "[Lv90] Zombie 2,000/2,000❤").isEmpty());
+        settings.set(HIDE, "always");
+        read(1, "5000");
+        assertTrue(edit(1, "5000").orElseThrow().hidden());
+    }
+
     private void chat(String text) {
         game.accept(new Facts.Chat(GameText.of(text), false));
     }

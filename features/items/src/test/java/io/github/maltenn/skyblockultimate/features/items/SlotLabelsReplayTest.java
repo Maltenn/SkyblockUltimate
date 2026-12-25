@@ -233,4 +233,41 @@ class SlotLabelsReplayTest {
         assertEquals(Optional.of(SlotDecoration.text("7", GREEN).withCorner("\u2752", RED)),
                 overlays.decoration(tool, Optional.empty()));
     }
+
+    @Test
+    void tabMenuSaysWhatIsOn() {
+        check(TAB_WIDGETS, "unknown", "Widgets on Private Island", icon("Profile", "Currently: ALWAYS ENABLED"), "\u2714", GREEN);
+        check(TAB_WIDGETS, "unknown", "(1/2) Widgets on Galatea", icon("Pet", "Currently: DISABLED"), "\u2716", RED);
+        check(TAB_WIDGETS, "unknown", "Profile Widget Settings", icon("Bank", "Shows it", "Click to disable!"), "\u2714", GREEN);
+        absent("unknown", "Profile Widget Settings", icon("Order", "Click to edit!"));
+        absent("unknown", "Widgets in Crystal Hollows", icon("Go Back"));
+    }
+
+    @Test
+    void theKeyHidesOnlyLabels() {
+        var star = item("{\"id\":\"FIRST_MASTER_STAR\"}", "First Master Star");
+        overlays.labelKey(true, false);
+        label(star, "1", RED);
+        overlays.labelKey(true, true);
+        assertTrue(overlays.decoration(star, Optional.empty()).isEmpty());
+        var other = overlays.add(Id.of("test.marks"), (item, menu) -> Optional.of(SlotDecoration.text("x", AQUA)));
+        label(star, "x", AQUA);
+        other.close();
+        overlays.labelKey(true, false);
+        label(star, "1", RED);
+        game.kernel().settings().set(KEY, "hold_to_show");
+        assertTrue(overlays.decoration(star, Optional.empty()).isEmpty());
+        overlays.labelKey(true, true);
+        label(star, "1", RED);
+        overlays.labelKey(false, false);
+        label(star, "1", RED);
+        game.kernel().settings().set(KEY, "press_to_switch");
+        overlays.labelKey(true, true);
+        overlays.labelKey(true, false);
+        assertTrue(overlays.decoration(star, Optional.empty()).isEmpty());
+        game.warp("mini9", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertTrue(overlays.decoration(star, Optional.empty()).isEmpty(), "a warp keeps the choice");
+        overlays.labelKey(true, true);
+        label(star, "1", RED);
+    }
 }

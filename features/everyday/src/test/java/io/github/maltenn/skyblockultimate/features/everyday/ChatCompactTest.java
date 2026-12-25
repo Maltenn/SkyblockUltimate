@@ -77,6 +77,7 @@ class ChatCompactTest {
 
     @Test
     void stashRequiresTheEntireBlockAndNeverClaimsQuotes() {
+        settings.set(ChatCompact.STASH, false);
         assertTrue(fold("", ITEMS, TYPES, PICKUP, "").isEmpty());
         settings.set(ChatCompact.STASH, true);
         assertTrue(fold("Alex: " + ITEMS, TYPES, PICKUP, "").isEmpty());

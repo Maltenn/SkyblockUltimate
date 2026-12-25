@@ -115,6 +115,7 @@ public final class Hotspots implements Feature {
         particles = ctx.service(Particles.class);
         clock = ctx.service(InstantSource.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         cleanup = new MarkParticles(ctx);
         way = new HotspotWay(ctx, ACCENT);
         ctx.own(ctx.service(Hud.class).add(HotspotCards.widget()));

@@ -84,7 +84,7 @@ class KeptMenusTest {
             game.kernel().settings().set(setting, value);
         }
 
-        /** The panel and every slot mark. */
+        /** The panel, every slot mark and what the pointer shows on each slot. */
         String paint(SlotItem... icons) {
             var page = new ArrayList<>(List.of(icons));
             page.add(icon(49, "Close", "Ends in " + clock++ + "s"));
@@ -97,6 +97,10 @@ class KeptMenusTest {
             var out = new StringBuilder(canvas.toString());
             for (var item : menu.items()) {
                 out.append('\n').append(item.slot()).append(game.services().slotOverlays().menuSlotDecoration(item, menu));
+                panels.hover(menu, item, false, Themes.MODERN, layout);
+                var card = new TextCanvas(160, 90);
+                panels.hoverDrawList().replay(card);
+                out.append('\n').append(card);
             }
             assertEquals(List.of(), game.errors());
             return out.toString();
@@ -161,11 +165,11 @@ class KeptMenusTest {
     @Test void aPriceLearnedFromTheLoreChangesTheWholeRow() {
         var game = new Game("Heart of the Forest", Set.of("foraging.hotf"));
         var unknown = icon(3, "Speed Boost", "Level 4/50", "ENABLED");
-        assertTrue(game.check(heart(100, 3), unknown).contains("cost not read"));
+        assertFalse(game.check(heart(100, 3), unknown).contains("Next level"));
         assertTrue(game.check(heart(100, 3), icon(3, "Speed Boost", "Level 4/50", "Cost: 216 Forest Whispers", "ENABLED"))
-                .contains("~216"));
+                .contains("Estimate"));
         // The perk is what it was at first, but its price is known now.
-        assertFalse(game.paint(heart(100, 3), unknown).contains("cost not read"));
+        assertTrue(game.paint(heart(100, 3), unknown).contains("Next level"));
     }
 
     @Test void aCorrectedPatternReadsTheForestAgain() {

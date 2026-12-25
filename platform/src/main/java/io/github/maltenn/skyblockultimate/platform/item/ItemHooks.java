@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotBackground;
+import io.github.maltenn.skyblockultimate.api.item.SlotCorner;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -18,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
+import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
@@ -97,6 +99,10 @@ public final class ItemHooks {
                     || Minecraft.getInstance().gui.screen() instanceof ClientOnlyScreen) return false;
             Menu menu = hooks.state.menu().orElse(null);
             if (menu == null) return false;
+            // A filler pane has nothing to say: only an empty box would follow the mouse.
+            var plain = hooks.bridge.plainOf(slot.getItem());
+            if (plain.name().isBlank() && plain.lore().stream().allMatch(String::isBlank) && menu.item(slot.index)
+                    .map(item -> hooks.tooltips.menuLines(menu, item).isEmpty()).orElse(true)) return true;
             var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(slot.getItem().getItem());
             return id.getNamespace().equals("minecraft")
                     && hooks.tooltips.hideMenuTooltip(menu, slot.index, id.getPath());
@@ -387,12 +393,27 @@ public final class ItemHooks {
         extras = cards;
     }
 
+    private BooleanSupplier nameOnly = () -> false;
+
+    /** While this holds, tooltips show the item's name alone. */
+    public void nameOnly(BooleanSupplier held) {
+        nameOnly = held;
+    }
+
     public ItemBridge bridge() {
         return bridge;
     }
 
     private void addTooltip(ItemStack stack, List<Component> lines) {
         tooltipSeen = true;
+        if (nameOnly.getAsBoolean() && onSkyblock.getAsBoolean() && Minecraft.getInstance().isSameThread()) {
+            if (VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)) {
+                TooltipStyle.describe(stack, bridge.read(stack).orElse(null), null, false, patterns);
+            }
+            Pattern rule = patterns.apply(LorePatterns.SEPARATOR);
+            ItemViewKeys.keepName(lines, GameTexts::plain, line -> rule.matcher(line).matches());
+            return;
+        }
         boolean rewrite = TextRewriteHook.enabled(Place.TOOLTIP);
         if ((!rewrite && tooltips.isEmpty() && ItemLookHook.empty()) || !onSkyblock.getAsBoolean() || !Minecraft.getInstance().isSameThread()) {
             return;
@@ -531,8 +552,9 @@ public final class ItemHooks {
         var item = menu.item(slot).orElse(null);
         if (item == null) return;
         var extra = tooltips.menuLines(menu, item);
-        if (extra.isEmpty()) return;
-        LoreSplice.insertMenuLines(lines, item.lore(), extra, Component::getString, added -> line(added, null));
+        var hidden = tooltips.hiddenLore(menu, item);
+        if (extra.isEmpty() && hidden.isEmpty()) return;
+        LoreSplice.menuLines(lines, item.lore(), extra, hidden, Component::getString, added -> line(added, null));
     }
 
     private void drawSlots(Screen screen, GuiGraphicsExtractor graphics) {
@@ -660,13 +682,19 @@ public final class ItemHooks {
         if (decoration.highlight().isPresent()) {
             graphics.fill(x, y, x + 16, y + 16, HudHost.slotColor(decoration.highlight().getAsInt()));
         }
-        // A stack's own text already sits top left.
-        if (decoration.corner().isPresent() && (count <= 1 || decoration.text().isEmpty())) {
+        ItemHooks hooks = installed;
+        SlotCorner main = (hooks == null ? SlotCorner.BOTTOM_RIGHT : hooks.overlays.textCorner()).main(count > 1);
+        // A bar takes the two rows the letters would stand in, so they move above it.
+        int bottom = stack.isBarVisible() ? BAR_ROWS : 0;
+        var second = decoration.text().isEmpty() ? Optional.of(SlotCorner.TOP_LEFT) : SlotCorner.second(main, count > 1);
+        if (decoration.corner().isPresent() && second.isPresent()) {
             SlotTextFit fit = SlotTextFit.of(decoration.corner().get(), font::width);
             float scale = Math.min(CORNER_SCALE, fit.scale());
+            float left = second.get().left() ? x : x + 17 - font.width(fit.text()) * scale;
+            float top = second.get().top() ? y : y + 18 - bottom - font.lineHeight * scale;
             graphics.pose().pushMatrix();
             try {
-                graphics.pose().translate(x, y);
+                graphics.pose().translate(left, top);
                 graphics.pose().scale(scale, scale);
                 graphics.text(font, fit.text(), 0, 0, HudHost.slotColor(0xFF000000 | decoration.cornerRgb()), true);
             } finally {
@@ -676,13 +704,12 @@ public final class ItemHooks {
         if (decoration.text().isPresent()) {
             String text = decoration.text().get();
             int color = HudHost.slotColor(0xFF000000 | decoration.textRgb());
-            // Bottom right like the stack count; stacks keep their count there, so ours goes top left.
+            // Bottom right like the stack count unless the player chose another corner; stacks keep their
+            // count there, so ours then goes top left.
             // Never wider than the slot (#505): wide labels shrink, and past half size they are cut.
             SlotTextFit fit = SlotTextFit.of(text, font::width);
-            float left = count > 1 ? x : x + 17 - fit.width(font::width);
-            // A bar takes the two rows the letters would stand in, so they move above it.
-            int bottom = stack.isBarVisible() ? BAR_ROWS : 0;
-            float top = count > 1 ? y : y + 18 - bottom - font.lineHeight * fit.scale();
+            float left = main.left() ? x : x + 17 - fit.width(font::width);
+            float top = main.top() ? y : y + 18 - bottom - font.lineHeight * fit.scale();
             if (fit.scale() == 1f) {
                 graphics.text(font, fit.text(), Math.round(left), Math.round(top), color, true);
             } else {

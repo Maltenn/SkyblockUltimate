@@ -245,4 +245,23 @@ class HoppityEggsWarnTest {
         assertTrue(shapes().isEmpty());
         assertTrue(learned.isEmpty());
     }
+
+    @Test void allEggsOut() {
+        settings().set(HoppityEggs.ALL_OUT, true);
+        var clock = EggClock.at(Instant.ofEpochSecond(now));
+        var meals = new ArrayList<>(List.of(EggMeal.values()));
+        meals.sort(Comparator.comparingLong(clock::nextSpawn));
+        for (var meal : meals) {
+            long at = clock.nextSpawn(meal);
+            advance((int) (at - now) + 1);
+            chat(SPAWN.replace("Lunch", meal.label));
+        }
+        assertEquals(6L, values.get(READY).orElseThrow());
+        assertEquals(1, game.said().stream().filter(s -> s.contains("All 6 eggs are out")).count());
+        island("mining_3");
+        advance(5);
+        assertEquals(1, game.said().stream().filter(s -> s.contains("All 6 eggs are out")).count());
+    }
+
+    private io.github.maltenn.skyblockultimate.api.setting.Settings settings() { return game.kernel().settings(); }
 }

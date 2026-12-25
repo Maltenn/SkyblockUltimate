@@ -92,6 +92,7 @@ public final class RiftKloon implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         count = context.own(values.publish(COUNT));
         left = context.own(values.publish(LEFT));
         rows = context.own(values.publish(ROWS));

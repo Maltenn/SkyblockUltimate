@@ -240,13 +240,13 @@ public final class Ghosts implements Feature {
     }
 
     private void kills(long n) {
-        tracker.add("kills", n);
+        tracker.count("kills", n);
         tracker.add("since_sorrow", n);
     }
 
     private void xp(SkillXpGained event) {
         if (!inMist || !GhostBook.combatXp(event.skill(), event.gained())) return;
-        tracker.add("combat_xp", event.gained());
+        tracker.count("combat_xp", event.gained());
         if (source() == GhostBook.Source.XP) {
             kills(1);
             estimatedSinceRead++;
@@ -259,10 +259,10 @@ public final class Ghosts implements Feature {
     }
 
     private OptionalDouble loot(String key, String item, long count) {
-        tracker.add(key, count);
+        tracker.count(key, count);
         var each = prices.idForName(item).map(prices::worthOf).orElse(OptionalDouble.empty());
-        if (each.isPresent()) tracker.add("profit", each.getAsDouble() * count);
-        else tracker.add("unpriced", 1);
+        if (each.isPresent()) tracker.count("profit", each.getAsDouble() * count);
+        else tracker.count("unpriced", 1);
         return each;
     }
 
@@ -278,8 +278,8 @@ public final class Ghosts implements Feature {
         each.ifPresent(price -> fields.put("value", Math.round(price * count)));
         if (match.group("mf") != null) {
             long mf = match.number("mf");
-            tracker.add("mf_sum", mf);
-            tracker.add("mf_drops", 1);
+            tracker.count("mf_sum", mf);
+            tracker.count("mf_drops", 1);
             fields.put("mf", mf);
         }
         boolean sorrow = item.equals("Sorrow");
@@ -321,14 +321,14 @@ public final class Ghosts implements Feature {
     }
 
     private void coins(long amount) {
-        tracker.add("coins", amount);
-        tracker.add("profit", amount);
+        tracker.count("coins", amount);
+        tracker.count("profit", amount);
         refresh.run();
     }
 
     private void bag() {
         if (!inMist) return;
-        tracker.add("bags", 1);
+        tracker.count("bags", 1);
         coins(1_000_000);
         triggers.fire(Id.of("ghosts.bag_of_cash"), Map.of());
         if (settings.get(BAG_ALERT)) {

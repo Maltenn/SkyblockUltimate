@@ -89,15 +89,35 @@ class HotmCostTest {
         assertTrue(values.get(HotmCost.REFUND).orElseThrow().contains("Mithril ?"));
         var plan = HotmCosts.plan(values.get(Hotm.TREE).orElseThrow().perks().get("Mining Fortune"));
         var plans = Map.of(plan.name(), plan);
-        assertFalse(MiningTest.plain(HotmCost.panel(menu, values, plans)).contains("Spent"));
-        String perk = MiningTest.plain(HotmCost.hover(menu.item("Mining Fortune").orElseThrow(), values, plans, 2));
-        assertTrue(perk.contains("Next 2 levels 96") && perk.contains("Spent"), perk);
-        assertFalse(perk.contains("afford") || perk.contains("?"), perk);
-        String reset = MiningTest.plain(HotmCost.hover(menu.item("Reset Heart of the Mountain").orElseThrow(), values, plans, 2));
-        assertTrue(reset.contains("Tokens 3") && !reset.contains("Mithril"), reset);
+        String panel = MiningTest.plain(HotmCost.panel(menu, values, plans));
+        assertTrue(panel.contains("Mining Fortune 28 Mithril"), panel);
+        assertTrue(panel.contains("Tokens 3") && panel.contains("Open every page once"), panel);
+        assertFalse(panel.contains("Next 2") || panel.contains("Spent"), panel);
+        String card = MiningTest.plain(HotmCost.hover(plan, Map.of(), 2));
+        assertTrue(card.contains("Next 2 levels 96"), card);
+        assertFalse(card.contains("afford"), card);
         harness.accept(new Facts.Chat(GameText.of(
                 "Reset your Heart of the Mountain! Your Perks and Abilities have been reset."), false));
         assertEquals("?", values.get(HotmCost.CHEAPEST).orElseThrow());
+    }
+
+    @Test
+    void theCardTellsWhatOnePerkCosts() {
+        var plan = HotmCosts.plan(HotmPerk.read("Mining Speed", List.of("Level 2/5")));
+        String card = MiningTest.plain(HotmCost.hover(plan, Map.of("Mithril Powder", 190L), 2));
+        for (String part : List.of("Mining Speed", "2/5", "Next level 64 Mithril", "Next 2 levels 189", "To max 405",
+                "Spent 1 Token + 27 Mithril · 6%", "You can afford 2 levels")) {
+            assertTrue(card.contains(part), card);
+        }
+        assertFalse(MiningTest.plain(HotmCost.hover(plan, Map.of("Mithril Powder", 63L), 2)).contains("afford"));
+        var dearer = HotmCosts.plan(HotmPerk.read("Mining Speed", List.of("Level 2/5", "Cost: 70 Mithril Powder")));
+        card = MiningTest.plain(HotmCost.hover(dearer, Map.of(), 2));
+        assertTrue(card.contains("Next level 70 Mithril") && card.contains("Not the price we know"), card);
+        var maxed = HotmCosts.plan(HotmPerk.read("Mining Speed", List.of("Level 5/5")));
+        card = MiningTest.plain(HotmCost.hover(maxed, Map.of(), 2));
+        assertTrue(card.contains("5/5") && card.contains("100%") && !card.contains("Next"), card);
+        var unknown = HotmCosts.plan(HotmPerk.read("Mining Speed", List.of("Something else")));
+        assertTrue(MiningTest.plain(HotmCost.hover(unknown, Map.of(), 2)).contains("Level not known yet"));
     }
 
     @Test

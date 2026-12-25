@@ -57,7 +57,10 @@ public final class DianaBurrows implements Feature {
     public static final Setting<Long> BEAM_DISTANCE = Setting.wholeNumber(PREFIX + "beam_distance", 8, 0, 64);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
     public static final Setting<Boolean> NUMBERS = Setting.toggle(PREFIX + "numbers", true).more();
-    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
+    public static final Setting<Boolean> RARE_FOCUS = Setting.toggle(PREFIX + "rare_focus", false).more();
+    public static final Setting<Boolean> ARROW_OTHERS = Setting.toggle(PREFIX + "arrow_others", false).more();
+    public static final Setting<Boolean> PARTICLE_HINT = Setting.toggle(PREFIX + "particle_hint", true).more();
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false).more();
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 10, 1, 30);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
@@ -75,6 +78,8 @@ public final class DianaBurrows implements Feature {
     public static final Setting<Boolean> CHAIN_STEP = Setting.toggle(PREFIX + "chain_step", true).more();
     public static final Setting<Boolean> CHAIN_END = Setting.toggle(PREFIX + "chain_end", true).more();
     public static final Setting<String> COLOR_CHAIN_END = Setting.text(PREFIX + "color_chain_end", "");
+    private static final AcrossWarps<boolean[]> PARTICLES_TOLD = new AcrossWarps<>(() -> new boolean[1]);
+    private static final int OTHER_COLOUR = 0x99A9B1D6;
     static final int CHAIN_END_COLOUR = 0xFF7DCFFF;
 
     static final ValueKey<Long> CHAINS_ACTIVE = ValueKey.of("diana.chains_active", Long.class);
@@ -247,6 +252,10 @@ public final class DianaBurrows implements Feature {
         context.own(values.observe(DianaRare.DISTANCE, distance -> {
             if (distance.orElse(Long.MAX_VALUE) <= 20) abortTrip();
         }));
+        // A rare mob or a call for one starts and ends the focus at once, not with the next tick here.
+        context.own(values.observe(DianaRare.KIND, ignored -> focus()));
+        context.own(values.observe(DianaShare.NEAREST, ignored -> focus()));
+        guesser.onSilent(this::silentCasts);
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), RarePatterns.DUG, match -> {
             if (active()) {
@@ -318,7 +327,7 @@ public final class DianaBurrows implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
-        for (var setting : List.of(OUTLINE, FILLED, OPEN_FACES, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, THROUGH_WALLS,
+        for (var setting : List.of(OUTLINE, FILLED, OPEN_FACES, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, RARE_FOCUS, ARROW_OTHERS, THROUGH_WALLS,
                 CAST_ADVICE, MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, GUESS_COLOR,
                 CHAIN_STEP, CHAIN_END, COLOR_CHAIN_END, ROUTE, ROUTE_WARPS, ROUTE_WARP_LIST, ROUTE_WARP_COST,
                 ROUTE_COST, LEARN_TRAVEL, ROUTE_AGE, ROUTE_AGE_FREE, ROUTE_AGE_DOUBLE,
@@ -509,7 +518,7 @@ public final class DianaBurrows implements Feature {
      * holds anyway, or a second pass between looks.
      */
     private void pulse() {
-        boolean quiet = since < 0 && watch == null && !settings.get(LINE) && !guesser.watching() && scanOrigin != null;
+        boolean quiet = since < 0 && watch == null && !guesser.watching() && scanOrigin != null;
         if (quiet && ++skipped < 5) {
             Vec3 feet = position.feet().orElse(null);
             if (feet != null && feet.distanceTo(scanOrigin) < 3) return;
@@ -630,7 +639,7 @@ public final class DianaBurrows implements Feature {
             next.set(first.kind().value);
             distance.set(Math.round(first.centre().distanceTo(player)));
         }
-        if (held && settings.get(OPEN_FACES) && !all.isEmpty()) {
+        if (held && settings.get(OPEN_FACES) && !all.isEmpty() && !rare()) {
             var markers = order;
             faces.refresh(all, player, guesser.radius(), b -> {
                 var step = chains.stepAt(b);
@@ -776,7 +785,25 @@ public final class DianaBurrows implements Feature {
         context.service(Triggers.class).fire(CLEARED, fields);
     }
 
+    private void focus() {
+        if (settings.get(RARE_FOCUS)) refresh();
+    }
+
+    /** Whether a rare mob is about, near or called by somebody, and burrows have to wait for it. */
+    private boolean rare() {
+        return settings.get(RARE_FOCUS) && (values.get(DianaRare.KIND).isPresent() || values.get(DianaShare.NEAREST).isPresent());
+    }
+
+    /** The spade leaves no trail at Hypixel's low particle setting, which looks like a broken guess. */
+    private void silentCasts() {
+        boolean[] told = PARTICLES_TOLD.of(values);
+        if (told[0] || !settings.get(PARTICLE_HINT)) return;
+        told[0] = true;
+        context.service(Alerts.class).line("No spade particles · try /pq extreme", 5);
+    }
+
     private void draw(List<Burrow> order, Vec3 player) {
+        if (rare()) order = List.of();
         List<Shape> output = new ArrayList<>(3 * order.size() + 1);
         boolean walls = settings.get(THROUGH_WALLS);
         int number = 0;
@@ -804,7 +831,10 @@ public final class DianaBurrows implements Feature {
                 output.add(new Shape.Label(top.add(0, 1.5, 0), label, colour, walls, true));
             }
             if (number == 1 && settings.get(LINE))
-                output.add(new Shape.Line(player.add(0, 1.62, 0), top, colour, walls));
+                output.add(new Shape.Guide(top, false, colour, walls));
+            if (guess && settings.get(OUTLINE) && settings.get(ARROW_OTHERS))
+                for (var other : guesser.others(b)) output.add(new Shape.Outline(
+                        Box.block(other.x(), other.y(), other.z()).grow(.02), OTHER_COLOUR, false, false));
         }
         if (!drawn.equals(output)) {
             drawn = List.copyOf(output);

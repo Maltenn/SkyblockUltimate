@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -10,11 +11,13 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalLong;
 
 record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost, OptionalDouble rewardValue,
         OptionalDouble profit, boolean npc) {
@@ -113,6 +116,11 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
     }
 
     Element panel(VisitorOffer offer, Optional<Exchange> exchange, boolean order, long minimum) {
+        return panel(offer, exchange, order, minimum, OptionalLong.empty());
+    }
+
+    /** @param farm seconds to farm the whole request yourself, empty when that is not known */
+    Element panel(VisitorOffer offer, Optional<Exchange> exchange, boolean order, long minimum, OptionalLong farm) {
         List<Element> rows = new ArrayList<>();
         String price = order ? "Cost by order" : "Cost";
         if (requests.size() == 1 && !requests.getFirst().item().missing()) {
@@ -127,11 +135,15 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         if (rewardValue.isPresent() && rewards.size() > 1) {
             rows.add(Ui.row(npc ? "Rewards at NPC prices" : "Rewards", coins(rewardValue)));
         }
+        farm.ifPresent(seconds -> rows.add(Ui.row("Farm it yourself",
+                "~" + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)))));
         for (Line line : rewards) {
             rows.add(row(line, line.rare(minimum)));
         }
         if (offer.brass() > 0) {
             exchange.ifPresent(best -> rows.add(Ui.hint("Brass best spent on " + best.item())));
+            cost.ifPresent(paid -> rows.add(Ui.row("Brass from this visitor",
+                    String.format(Locale.US, "%,.2f coins each", paid / offer.brass()))));
         }
         profit.ifPresent(net -> rows.add(Ui.row(npc ? "Profit at NPC prices" : "Profit",
                 (net < 0 ? "−" : "+") + GardenHud.compact(Math.round(Math.abs(net))),

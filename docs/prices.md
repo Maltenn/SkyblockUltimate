@@ -318,7 +318,8 @@ single unused ID at the same level. Ambiguous names stay blue. A blank line must
 block within 60 lines. Custom data determines grades even when the displayed numeral differs.
 
 Ultimate enchants are bold purple, maximum gold, above table green, table level blue and
-underleveled grey. Unknown grades stay blue. Caps come from the books' own text. A higher Bazaar
+underleveled grey. Items other players `/show` in chat get the same lore on hover, read from their words alone
+(no custom data there; not checked live). Unknown grades stay blue. Caps come from the books' own text. A higher Bazaar
 book raises a cap, and a new ID can get a cap from the Bazaar alone. Efficiency starts with
 a cap of X on pickaxes, drills, gauntlets and shovels and V elsewhere.
 
@@ -954,6 +955,9 @@ an alert. `alert_outbid` and `remind_on_join` start on, `alert_filled` off becau
 The reminder gives the number ready on the profile. `outbid_cooldown` defaults to 10
 minutes (0–240). `alert_stale` starts off and `stale_hours` defaults to 24 (1–168).
 `expire_warn_hours` defaults to 12 (0–72, zero disables). `sound` adds a ping and starts off.
+`hide_partners` and `hide_owner` (both off) take lines out of an order's tooltip in Manage Orders: the list under
+`Vendors:` or `Customers:`, and the `By:` line. The `By:` line stays while anybody else has an order in the list.
+Headings from SkyHanni `BazaarOrderTooltip.kt`. Everything that reads the orders still sees the lines.
 
 ### Not verified yet
 
@@ -1857,6 +1861,18 @@ Record the exact lines after PROMOTE and UPGRADE for employees, Coach and Time T
 Check total versus delta, unemployed hire text, unaffordable costs and the active tower
 multiplier breakdown. Capture a non-max prestige requirement, ready prompt and next
 multiplier. Check production while offline and panel clearance alongside hovered tooltips.
+
+**Remind me of what I click** (`goal`, on). A left click on an upgrade you cannot pay yet frames it in gold and
+its tooltip says when you can. One line then tells you, on any island, also after a warp, a restart or many hours:
+the time is worked out in the menu, so `estimate_minutes` does not limit it. A second click, the purchase, or seeing it
+affordable in the menu ends it. Upgrades over your chocolate cap are not taken. A Time Tower started later makes the
+real moment earlier than the line.
+
+The goal can also be a **Chocolate Shop** item or a **Chocolate Factory Milestone** (chocolate made of all time): the
+same click, the same gold frame and tooltip line. There is one goal at a time. A shop goal counts from the balance at your
+last look at the factory, so chocolate spent since then is only counted after the next look. The purchase ends it.
+Milestones for chocolate spent in the shop take no waiting and cannot be chosen. When Strays and Hitman already told a
+milestone, the goal stays quiet. SkyHanni's custom reminder (off by default) takes the same clicks and repeats itself.
 
 ### Rabbit Barn (`items.chocolate_factory.barn`)
 
@@ -2777,6 +2793,8 @@ reason, the slot guard is skipped and one repeat satisfies both for that action.
 
 ### Settings
 
+One item is let go: Shining Coins in the Haunted biome of the Critter Safari, where they are thrown into the water.
+
 Under `items.slot_lock` in `/sbu settings`, `slots` starts empty. Enter comma- or space-separated
 indices from 0 through 35. Hotbar indices 0 through 8 display as slots 1 through 9. Storage
 indices 9 through 35 display as inventory slots 1 through 27, left to right from the top row.
@@ -2911,6 +2929,7 @@ apply only to the menu's own slots and can cover an item label there.
 | Enchanted book, top left | The enchantment in up to three letters, ultimates in pink: `Sha`, `FS`, `Wse`. Single-enchant books and Bazaar books |
 | Sack, top left | Two letters for its kind, `Fi` for Fishing and `La` for Lava Fishing, pink for enchanted sacks. No two kinds share letters |
 | Hunting Toolkit tool, top left | Red ❒ when the lore says the tool is part of a toolkit |
+| /tab widget menus | Green ✔ for a widget that is on, red ✖ for one that is off (SkyHanni's strings, no recording yet) |
 | Brewing Stand | Time left in aqua on the progress slot, for example `12s` or `1:05`, only while it brews |
 | Bazaar | Enchanted book level in aqua using the existing book format. BUY and SELL orders are excluded |
 
@@ -2920,7 +2939,7 @@ Under `items.slot_text.`, the item switches are `master_star`, `master_skull`, `
 `dungeon_potion`, `ranchers_speed`, `evolving`, `prehistoric_egg`, `larva_hook` and `vacuum_pests`.
 Menu switches are `skyblock_level`, `bestiary_tier`, `upgrade_tier`, `stats_tuning`, `guide_marks`,
 `community_upgrades`, `dungeon_levels`, `chip_level`, `essence_shop`, `essence_owned`, `autopet_level`,
-`bingo_rank` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name`, `sack_name`, `toolkit` and `counters`
+`bingo_rank`, `tab_widgets` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name`, `sack_name`, `toolkit` and `counters`
 (accessories that count: Blood God Crest and Sigil, Runebook, General's Medallion, Pulse Ring, Soulflow Pile, Battery and Supercell,
 Archaeologist's Compass, and Beastmaster Crests as a percentage of the next tier; it goes when the bonus is full. Lines from the live
 recording of 2026-12-14). Bazaar books
@@ -2930,8 +2949,18 @@ Menu changes take effect immediately. Item and icon caches refresh within 20 tic
 
 The top-left corner is `SlotDecoration.corner`, drawn at three quarters of the text size. A stack keeps
 its count bottom right and our label top left, so the corner text is then left out. An overlay that only
-fills the corner leaves the main text and the tint to the next feature. A position setting is still
-missing. Book names follow one rule (`EnchantShort`: the first three letters of one word, else the
+fills the corner leaves the main text and the tint to the next feature. `corner` (More) moves every label
+to another corner: bottom right (default), top left, top right or bottom left. With the label top left the
+small text goes bottom right, and a stack then shows no small text. Not seen in the game yet.
+
+The key **Slot labels** (Minecraft's Controls, not set at first) hides or shows these labels in every menu;
+`key` (More) says how: hold to hide (default), hold to show or press to switch. A switched state stays through
+warps until the game closes. Marks of other features, such as profits or solver numbers, always show: a feature
+opts in with `SlotOverlays.followLabelKey`. A second key, **Tooltips: name only (hold)**, cuts tooltips to the
+item's name while it is held; on an auction the price, seller and time below the line stay. Both work with
+keyboard keys only and not while you type.
+
+Book names follow one rule (`EnchantShort`: the first three letters of one word, else the
 initials, `T` plus the crop for Turbo books) with a small table for clashes; a test keeps all 144 known
 enchantments apart. A new enchantment gets a name by the rule and could clash until it is added.
 
@@ -3517,7 +3546,7 @@ and `done` for the whole list. The small line lasts three seconds. Warps reset t
 tooltip clearance and sack read timing using the Buy list playtest.
 
 **Adding an item.** In a recipe menu click **Add to buy list** beside it, and again to take it off. Or bind
-**Hovered item on buy list** (Controls, unbound) and press it over any item in a menu, a Forge recipe's too. Or type `/sbu buy Enchanted Bread 64`; the same again takes it off, `/sbu buy` reads the list,
+**Hovered item on buy list** (Controls, unbound) and press it over any item in a menu, a Forge recipe's too. Or type `/sbu buy Enchanted Bread 64`; another amount changes it, the same again takes it off, `/sbu buy` reads the list,
 `/sbu buy clear` empties it and `/sbu buy copy` puts what is left on the clipboard, one item a line.
 
 **Forge.** Goals plan through Forge recipes as well as crafting, with the time of each: `Forge 2x Refined Diamond · 8h each`.
@@ -3941,8 +3970,8 @@ The share **used** adds the pre-tax coins in your instant buys, instant sales, b
 and sell offer setups since 00:00 UTC. Each trade counts up to 2,147,483,647 coins. Details
 show any excess as **Not counted**. Flips, claims and cancellations leave the total alone.
 Trades made elsewhere or while tracking was off are missing. All your profiles share one total, as in
-SkyHanni, which stores it per player; each profile's file keeps a copy of the whole day. The Alpha network
-counts apart. Trades wait in memory until the profile ID arrives. Whether Hypixel really counts the
+SkyHanni. The day is saved with your Minecraft account, so a profile that never saw the trades knows them after a
+restart too. A day an older version saved with a profile is still read. The Alpha network counts apart. Trades wait in memory until the profile ID arrives. Whether Hypixel really counts the
 limit per player is not checked live.
 
 Tracking and the Bazaar panel are on by default. Under `items.bazaar_limit`, `panel` controls
@@ -3969,7 +3998,7 @@ Check whether cancelling restores coins and whether profiles share the allowance
 
 ### Not done yet
 
-The cap is a setting. There is no repository update or account-wide total. No reference reads
+The cap is a setting. There is no repository update. No reference reads
 the confirmation total, so there is no advance check for a proposed order. This display never
 blocks trades or reads a server limit message. The separate NPC sell limit is outside its scope.
 
@@ -4915,6 +4944,7 @@ nothing for unknown prices and a Soulbound label. The menu calls POWER_WITHER "N
 so a set is found by the words its piece names share, then by its ID. The Museum icon on a
 player's profile is another player's and is never read. The footer combines Museum counts
 and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
+On the first page a category with everything donated is green.
 
 | Setting under `items.museum` | Default | Effect |
 | --- | --- | --- |

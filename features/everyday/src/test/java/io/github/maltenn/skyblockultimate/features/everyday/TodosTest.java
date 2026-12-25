@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -159,6 +160,58 @@ class TodosTest {
         chat("a.*b");
         assertEquals("chat", fields.getFirst().get("source"));
         assertEquals(List.of("todos.done", "todos.all_done"), events);
+    }
+
+    @Test void textOnScreenCountsWhenItAppears() {
+        edit("add boss Slayer boss");
+        edit("count boss 3");
+        edit("chat boss sidebar: Boss slain");
+        edit("add fuel Refuel");
+        edit("chat fuel bar: drill fuel * empty");
+        var title = GameText.of("SKYBLOCK");
+        Runnable slain = () -> game.accept(new Facts.Scoreboard(title, List.of(GameText.of("Slayer Quest"), GameText.of(" Boss slain!"))));
+        Runnable fighting = () -> game.accept(new Facts.Scoreboard(title, List.of(GameText.of("Slayer Quest"), GameText.of(" Slay the boss!"))));
+        slain.run();
+        assertTrue(events.isEmpty(), "already there at the first look");
+        advance(4);
+        chat("Boss slain in chat does not count");
+        fighting.run();
+        slain.run();
+        slain.run();
+        assertEquals(List.of("todos.done"), events);
+        assertEquals("sidebar", fields.getFirst().get("source"));
+        fighting.run();
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        slain.run();
+        assertEquals(1, events.size(), "a warp starts over");
+        advance(4);
+        fighting.run();
+        slain.run();
+        assertEquals(2, events.size());
+        Runnable bar = () -> game.accept(new Facts.Chat(GameText.of("Drill Fuel is EMPTY"), true));
+        game.accept(new Facts.Chat(GameText.of("1,000/1,000 Health"), true));
+        bar.run();
+        bar.run();
+        assertEquals("bar", fields.getLast().get("source"));
+        assertEquals(3, events.size());
+        assertThrows(IllegalArgumentException.class, () -> edit("chat fuel tab: ab"));
+    }
+
+    @Test void aTextThatComesRightAfterTheTaskWasAddedCounts() {
+        var title = GameText.of("SKYBLOCK");
+        game.accept(new Facts.Scoreboard(title, List.of(GameText.of("Slayer Quest"), GameText.of(" Slay the boss!"))));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                Stream.of("Info", "Quests:", " Aranya: WAITING").map(GameText::of).toList()));
+        advance(4);
+        edit("add boss Slayer boss");
+        edit("chat boss sidebar: Boss slain");
+        edit("add quest Quest");
+        edit("chat quest tab: Aranya: done");
+        game.accept(new Facts.Scoreboard(title, List.of(GameText.of("Slayer Quest"), GameText.of(" Boss slain!"))));
+        assertEquals("sidebar", fields.getLast().get("source"));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                Stream.of("Info", "Quests:", " Aranya: DONE").map(GameText::of).toList()));
+        assertTrue(fields.stream().anyMatch(data -> "tab".equals(data.get("source"))), fields.toString());
     }
 
     @Test void resetsAndFallback() {

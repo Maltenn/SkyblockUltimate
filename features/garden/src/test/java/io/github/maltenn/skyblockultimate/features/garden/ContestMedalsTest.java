@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import static io.github.maltenn.skyblockultimate.features.garden.ContestMedals.*;
 import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -265,5 +267,30 @@ class ContestMedalsTest {
         now = now.plusSeconds(20);
         board("Jacob's Contest", "○ Wheat 16m40s", "Collected 8,300");
         assertTrue(card(false).contains("Ends at  ~8.3k | Harvest  Paused"), card(false));
+    }
+
+    @Test void oneLineSumsUpTheContestAlsoAfterAWarp() {
+        var over = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("garden.contest_over"), over::add);
+        int block = 0;
+        for (int second = 0; second < 45; second++) {
+            now = now.plusSeconds(1);
+            for (int i = 0; i < 10; i++) game.kernel().events().post(new BlockBroken("minecraft:wheat",
+                    new Vec3(block++, 70, 0), now.toEpochMilli()));
+            farm("Collected " + (second + 1) * 100);
+            game.ticks(20);
+            if (second == 40) {
+                location("mini2", "hub");
+                location("mini3", "garden");
+            }
+        }
+        assertEquals(List.of(), over);
+        now = Instant.parse("2026-12-21T12:35:05Z");
+        board("Garden");
+        game.ticks(40);
+        assertEquals(1, over.size());
+        assertEquals("Wheat", over.getFirst().get("crop"));
+        assertEquals(4500L, over.getFirst().get("collected"));
+        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Wheat contest over: 4.5k")), game.alerts().toString());
     }
 }

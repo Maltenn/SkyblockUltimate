@@ -153,12 +153,12 @@ public final class Zealots implements Feature {
                 refresh.run();
                 return;
             }
-            tracker.add("kills", 1);
+            tracker.count("kills", 1);
             tracker.add("since_eye", 1);
             refresh.run();
         });
         context.own(chat.on(context.featureId(), SPAWN, match -> {
-            tracker.add("specials_spawned", 1);
+            tracker.count("specials_spawned", 1);
             tracker.replace("since_special", 0);
             refresh.run();
             triggers.fire(Id.of("zealots.special_spawned"), Map.of());
@@ -171,7 +171,7 @@ public final class Zealots implements Feature {
             long count = settled.outcome().count(1);
             if (count == 0) return;
             long streak = Math.round(tracker.total("since_eye"));
-            tracker.add("eyes", count);
+            tracker.count("eyes", count);
             tracker.replace("since_eye", 0);
             refresh.run();
             triggers.fire(Id.of("zealots.eye_dropped"), Map.of("kills_since_previous", streak, "count", count));

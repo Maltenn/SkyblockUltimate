@@ -30,6 +30,9 @@ public final class ContestMedals implements Feature {
 
     public static final Setting<Boolean> FORTUNE = Setting.toggle(PREFIX + "fortune", true);
 
+    public static final Setting<Boolean> RESULT = Setting.toggle(PREFIX + "result", true);
+    private static final Kept<ContestEnd> KEPT = new Kept<>(ContestEnd::new);
+
     static final ValueKey<ContestPaceCards.Plan> PLAN = ValueKey.of("garden.contest_fortune_plan", ContestPaceCards.Plan.class);
     static final ValueKey<Card> CARD = ValueKey.of("garden.contest_now_card", Card.class);
     static final ValueKey<String> CROP = ValueKey.of("garden.contest_now_crop", String.class);
@@ -56,6 +59,7 @@ public final class ContestMedals implements Feature {
     private ContestPaceState state;
     private final List<Consumer<Card>> outputs = new ArrayList<>();
     private boolean showing;
+    private ContestPaceState.Live live;
     private Menu open;
     private Subscription panel;
     private ValuePublisher<ContestPaceCards.Plan> plan;
@@ -107,6 +111,8 @@ public final class ContestMedals implements Feature {
             refresh();
             updatePanel();
         });
+        settings.get(RESULT);
+        KEPT.open(ctx);
         load();
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         ctx.own(values.observe(SkyblockValues.SERVER, ignored -> {
@@ -124,7 +130,10 @@ public final class ContestMedals implements Feature {
             state.tab(widget.map(TabWidget::lines).orElse(List.of()));
             update(now, false);
         });
-        ctx.scheduler().every(20, this::refresh);
+        ctx.scheduler().every(20, () -> {
+            refresh();
+            result();
+        });
     }
 
     private <T> void publish(ValueKey<T> key, Function<Card, T> read) {
@@ -208,6 +217,24 @@ public final class ContestMedals implements Feature {
         }
     }
 
+    /** One line for a contest that just ended: the menu shows the same only after claiming. */
+    private void result() {
+        long now = clock.instant().getEpochSecond();
+        var end = KEPT.of(values);
+        if (live != null) {
+            end.note(live, now, values.get(BlocksPerSecond.BPS).orElse(0.0));
+            return;
+        }
+        var done = end.over(now);
+        if (done == null) return;
+        ctx.service(Triggers.class).fire(Id.of("garden.contest_over"), Map.of("crop", done.crop(),
+                "collected", done.count(), "bracket", done.bracket(), "blocks_per_second", done.speed()));
+        if (!settings.get(RESULT)) return;
+        ctx.service(Alerts.class).chat(done.crop() + " contest over: " + GardenHud.compact(done.count())
+                + (done.bracket().isEmpty() ? "" : " · " + done.bracket())
+                + String.format(Locale.ROOT, " · %.1f blocks/s", done.speed()));
+    }
+
     private void sample(String crop, long rate, Instant now) {
         if (!book.savePace(crop, rate, fortune(crop), now)) return;
         save();
@@ -236,6 +263,7 @@ public final class ContestMedals implements Feature {
     }
 
     private void clear() {
+        live = null;
         if (showing) outputs.forEach(output -> output.accept(null));
         showing = false;
     }
@@ -253,7 +281,7 @@ public final class ContestMedals implements Feature {
     }
 
     private void update(Instant now, boolean reading) {
-        var live = state.live(now, farming(), values.get(ContestWatch.CROPS).orElse(""),
+        live = state.live(now, farming(), values.get(ContestWatch.CROPS).orElse(""),
                 values.get(FarmingRate.PER_HOUR).orElse(0L)).orElse(null);
         if (live == null) {
             if (reading) state.crossings(Map.of());

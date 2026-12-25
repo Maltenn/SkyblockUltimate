@@ -413,6 +413,6 @@ class PestProfitTest {
         assertFalse(content(values).toString().contains("Drops"));
         values.publish(HudWidget.EXPANDED).set(true);
         String card = content(values).toString();
-        assertTrue(card.contains("Mutant Nether Wart x9") && card.contains("Enchanted Potato x7"), card);
+        assertTrue(card.contains("Mutant Nether Wart ×9") && card.contains("Enchanted Potato ×7"), card);
     }
 }

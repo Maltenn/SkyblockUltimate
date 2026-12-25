@@ -85,6 +85,18 @@ public class ListPage extends Component implements CloseButton.Host {
     /** Delete was pressed once. */
     private boolean sure;
     private Rect sheet = Rect.EMPTY;
+    private IconSearch icons = IconSearch.NONE;
+    private final List<Pick> picks = new ArrayList<>();
+    private TextField searched;
+    private String query = "";
+    private List<IconSearch.Icon> found = List.of();
+
+    /** The items an icon can be, found by name while its field is in use. Without them an id has to be typed. */
+    public final ListPage icons(IconSearch search) {
+        icons = search;
+        if (picks.isEmpty()) for (int i = 0; i < IconSearch.MOST; i++) picks.add(adopt(new Pick(i)));
+        return this;
+    }
 
     public ListPage(EditList list) {
         this.list = list;
@@ -225,6 +237,98 @@ public class ListPage extends Component implements CloseButton.Host {
     /** The line that says what was wrong or done, or empty. */
     public String message() {
         return message;
+    }
+
+    // ---- finding an icon ------------------------------------------------------------------------
+
+    /** The icon field in use, also while one of its results is, or null. */
+    private TextField iconField() {
+        for (var control : controls) {
+            if (control.type() != Type.ICON || picks.isEmpty()) continue;
+            if (control.main().isFocused() || picks.stream().anyMatch(Component::isFocused)) return (TextField) control.main();
+        }
+        return null;
+    }
+
+    /** What fits the typed words now. */
+    private List<IconSearch.Icon> found() {
+        var field = iconField();
+        if (field == null) return List.of();
+        String typed = field.state().text();
+        if (field != searched || !typed.equals(query)) {
+            searched = field;
+            query = typed;
+            found = icons.find(typed);
+        }
+        return found;
+    }
+
+    /** One item to pick. */
+    private final class Pick extends Component {
+        private final int index;
+
+        Pick(int index) {
+            this.index = index;
+        }
+
+        @Override
+        public Role role() {
+            return Role.BUTTON;
+        }
+
+        @Override
+        public String label() {
+            return index < found.size() ? found.get(index).name() : "";
+        }
+
+        @Override
+        public boolean focusable() {
+            return index < found.size();
+        }
+
+        @Override
+        public Size measure(UiContext ctx, Constraints c) {
+            return new Size(c.clampWidth(IconSearch.STEP), c.clampHeight(IconSearch.STEP));
+        }
+
+        private void pick() {
+            var field = searched;
+            if (field == null || index >= found.size()) return;
+            String id = found.get(index).id();
+            // The results stay as they are, so the next one can be tried right away.
+            query = id;
+            field.setText(id);
+        }
+
+        /** Not on the press: the press puts the focus here after it was handled. */
+        @Override
+        public void onPointerUp(PointerEvent event) {
+            if (searched != null) focus(searched);
+        }
+
+        @Override
+        public boolean onPointerDown(PointerEvent event) {
+            pick();
+            return true;
+        }
+
+        @Override
+        public boolean onKey(KeyEvent event) {
+            if (event.key() != Key.ENTER && event.key() != Key.SPACE) return false;
+            pick();
+            focus(searched);
+            return true;
+        }
+
+        @Override
+        public void paint(DrawList out, UiContext ctx) {
+            if (index >= found.size()) return;
+            Rect b = bounds();
+            if (isHovered() || isFocused()) {
+                out.strokeRect(b.x(), b.y(), b.width(), b.height(), 1, 0, ctx.theme().color(ThemeTokens.FOCUS_RING));
+            }
+            out.item(found.get(index).id(), b.x() + 1, b.y() + 1, 16);
+        }
     }
 
     // ---- a new entry ----------------------------------------------------------------------------
@@ -495,6 +599,8 @@ public class ListPage extends Component implements CloseButton.Host {
         for (var control : controls) {
             all.addAll(control.dots());
             all.add(control.main());
+            // Beside their field, so Tab goes from the words to what they found.
+            if (control.main() == iconField()) all.addAll(picks.subList(0, found().size()));
         }
         if (draft != null) {
             all.add(add);
@@ -536,6 +642,9 @@ public class ListPage extends Component implements CloseButton.Host {
         float listBottom = addable() ? bottom - BUTTON_H - 5 : bottom;
         rows.setBounds(new Rect(sheet.x() + PAD, top, listW, listBottom - top), ctx);
         create.setBounds(new Rect(sheet.x() + PAD, bottom - BUTTON_H, listW, BUTTON_H), ctx);
+        for (var pick : picks) {
+            pick.setBounds(new Rect(rows.bounds().right() + PAD + 2 + pick.index * IconSearch.STEP, top, IconSearch.STEP, IconSearch.STEP), ctx);
+        }
         float cx = valuesX(ctx), y = top + 30, foot = bottom - BUTTON_H;
         float step = controls.size() < 2 ? STEP : Math.min(STEP, (float) Math.floor((foot - 4 - 16 - y) / (controls.size() - 1)));
         for (int i = 0; i < controls.size(); i++) {
@@ -639,6 +748,12 @@ public class ListPage extends Component implements CloseButton.Host {
                 text(out, ctx, line.substring(0, cut), x, box.y() + 1, width, TextStyle.CAPTION, color);
                 line = line.substring(cut + 1);
             }
+        } else if (!found().isEmpty() && !refused) {
+            // The results stand where the name does while an icon is looked for.
+            line = "";
+            String name = picks.stream().filter(pick -> pick.index < found.size() && (pick.isHovered() || pick.isFocused()))
+                    .map(Pick::label).findFirst().orElse("Click one to use it");
+            text(out, ctx, name, x, box.y() + 19, width, TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
         } else {
             text(out, ctx, draft != null ? "New" : entry.name(), x, box.y(), width, TextStyle.MEDIUM, ThemeTokens.TEXT);
         }

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -105,6 +106,19 @@ public interface Tooltips {
     /** Adds lines to menu icons. Several features can write on one icon: all their lines show, in lore order. */
     @Experimental
     default Subscription addMenu(Id owner, MenuProvider provider) {
+        return () -> {};
+    }
+
+    @Experimental
+    @FunctionalInterface
+    interface MenuLoreFilter {
+        /** Zero-based lore lines of this icon to leave out, empty for none. Asked every frame of a hover. */
+        BitSet hidden(Menu menu, MenuItem item);
+    }
+
+    /** Leaves lore lines out of menu icons, also those without a SkyBlock id. Display only: every reader still sees them. */
+    @Experimental
+    default Subscription hideMenuLore(Id owner, MenuLoreFilter filter) {
         return () -> {};
     }
 

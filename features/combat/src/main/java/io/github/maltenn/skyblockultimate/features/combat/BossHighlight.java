@@ -13,9 +13,12 @@ import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Attunement;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.regex.Matcher;
 
 /**
@@ -40,13 +43,17 @@ public final class BossHighlight implements Feature {
     public static final ValueKey<Long> TIME_TO_KILL = ValueKey.of("slayer.boss_time_to_kill", Long.class);
     public static final Setting<Boolean> BOX = Setting.toggle("combat.boss_highlight.box", true);
     public static final Setting<String> COLOR = Setting.text("combat.boss_highlight.color", "FFFF5555");
+    /** A line from the crosshair. Blocks in front hide it, so it never tells where a hidden boss is. */
+    public static final Setting<Boolean> LINE = Setting.toggle("combat.boss_highlight.line", false);
+
+    private Settings settings;
 
     private Mob shown;
 
     @Override
     public void activate(FeatureContext context) {
         Mobs mobs = context.service(Mobs.class);
-        Settings settings = context.service(Settings.class);
+        settings = context.service(Settings.class);
         Values values = context.service(Values.class);
         ValuePublisher<Long> health = context.own(values.publish(HEALTH));
         ValuePublisher<Long> maxHealth = context.own(values.publish(MAX_HEALTH));
@@ -102,15 +109,19 @@ public final class BossHighlight implements Feature {
      * the attunement it needs, and is lightly filled while the dagger in your hand has it.
      */
     private static List<Shape> outline(Mob mob, Settings settings, Values values) {
-        if (mob == null || !settings.get(BOX) || mob.box().isEmpty()) {
+        // While it sits in a wolf, Packmaster marks that one, once it is sure which.
+        if (mob == null || mob.box().isEmpty() || values.get(Packmaster.STATE).orElse("").equals("possessing")) {
             return List.of();
         }
         var need = settings.get(BlazeDaggers.BOX) && values.get(BlazeDaggers.ATTUNEMENT).isPresent()
                 ? BlazeDaggers.need(mob.lines()) : null;
         boolean ready = need != null && values.get(BlazeDaggers.ATTUNEMENT).filter(need.key()::equals).isPresent()
                 && values.get(BlazeDaggers.ACTION).filter("hit"::equals).isPresent();
-        return List.of(new Shape.Outline(mob.box().get().grow(0.1),
-                need == null ? color(settings.get(COLOR)) : need.argb, ready, false));
+        int color = need == null ? color(settings.get(COLOR)) : need.argb;
+        var shapes = new ArrayList<Shape>(2);
+        if (settings.get(BOX)) shapes.add(new Shape.Outline(mob.box().get().grow(0.1), color, ready, false));
+        if (settings.get(LINE)) shapes.add(new Shape.Lead(mob.box().get().center(), color));
+        return shapes;
     }
 
     private static Mob ownedBoss(List<Mob> mobs) {

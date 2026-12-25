@@ -446,10 +446,10 @@ Each additional reading narrows it with 0.3 m slack. From four readings, one mis
 group is within 1.5 blocks of that point. The displayed radius is the farthest remaining
 alternative. A distant contradiction (all misses over 3 m) starts a fresh search.
 
-The settings under `mining.metal` default on, except `chat` (off since #1118). `candidates` outlines 2–12 alternatives,
+The settings under `mining.metal` default on, except `chat` (off since #1118) and `stop_with_tools`. `candidates` outlines 2–12 alternatives,
 `waypoint` marks the answer temporarily, `beam` adds a distance label and beam, and `chat`
-announces the solve. `all_tools_alert` announces the complete set of four Dwarven tools,
-rearming when a reading sees one missing. With `learn`, opening a solved chest within eight
+announces the place and, once dug up, how many seconds it took. `all_tools_alert` announces the complete set of four Dwarven tools,
+rearming when a reading sees one missing. `stop_with_tools` ends the search while you carry all four. With `learn`, opening a solved chest within eight
 blocks saves its offset from the nearest seen Keeper in the profile's `mining_metal` tracker
 (up to 200 spots). A unique match with a known place can solve in one read.
 
@@ -657,6 +657,9 @@ Invalid entries are skipped and an empty result restores the defaults. Each upwa
 fires `mining.cold_warning` with `level` and `threshold`. Falling below a threshold arms it
 again. A jump gives one warning for the highest crossing. Earlier levels are a small line
 and a ping. Only the last level is a banner with a warning sound, and it suggests leaving if you're in a mineshaft.
+
+With that last warning, `rope` (on) offers an **Ascension Rope** when your sacks have one and your inventory does not: a
+button in chat, or the Help key. It takes one out of the sacks. Using it, back to the warm Dwarven Base Camp, is yours.
 
 A missing cold line, zero, campfire or freezing chat, entering Dwarven Base Camp or switching
 between the two islands clears cold. Returning from positive cold to zero fires
@@ -1013,6 +1016,7 @@ Under `mining.treasure_chests` in `/sbu settings`:
 | --- | --- | --- |
 | `hud` | on | Show the Chests row while a timer is running |
 | `outline`, `label` | both on | Blue outline and seconds above each visible chest, amber at half time and red near expiry |
+| `lead` | on | A line from the crosshair to the one of your own chests that ends first, while two or more are in view. Blocks hide it |
 | `through_walls` | off | Allow only markers matched to your own breaks to show through walls |
 | `max_marked` | 6 | Nearest markers first, from 1 to 20 |
 | `lifetime` | 60 | Fallback seconds, 20 to 180. The [mining notes](game/mining.md) estimate about a minute |
@@ -1240,17 +1244,18 @@ goal, in which case the existing choice wins.
 ### Prices and totals
 
 `mining.hotm_cost` uses the per-profile ranks and last observed Cost lines from
-`mining.hotm`. Ordinary menu icons can lack the SkyBlock ID required for item
-tooltips, so the panel beside the menu lists the next cost and the cost to max of each perk (`39k · 1.8M`).
-Rest the pointer on a perk for a card with what it has cost, the next upgrades and how many you
-can afford; turn that card off with `mining.hotm_cost.tooltip` (default on). Set `mining.hotm_cost.levels`
-(default 10, range 1–200) to plan a different number of upgrades.
+`mining.hotm`. The panel beside the menu stays short: pinned goals, the balance of
+each powder, the five cheapest next levels over all pages you opened (green: you can
+pay it) and what a reset gives back. The Core stays invested. Rows of a page you
+have not opened yet are left out with a hint.
 
-Spent shows the unlock token separately. The percentage measures powder invested
-against estimated total powder. Next N stops at the cap. Afford spends the current
-balances on that perk alone, including currency changes for Core. It measures
-funds only and does not check prerequisites. Resting on Reset lists the refundable
-powder and the observed spent token count. Core stays invested.
+Rest the pointer on a perk for its card: next level, the next N levels, to the
+maximum, spent with the share of the total powder, and how many levels you can
+afford. Turn it off with `mining.hotm_cost.tooltip` (default on). `mining.hotm_cost.levels`
+(default 10, range 1–200) sets N, which stops at the cap. A level that costs a token
+shows it. Affording spends the current balances on that perk alone, including
+currency changes for Core, and does not check prerequisites. When the menu asks for
+another price than our table the card says so and counts the later levels as an estimate.
 
 - `mining.hotm_spent_<type>` and `mining.hotm_to_max_<type>` include Core for
   `mithril`, `gemstone` and `glacite`. Visit every page. Numeric totals stay unset
@@ -2145,7 +2150,7 @@ is corrected independently. Learned coordinates carry across lobbies because onl
 
 The feature defaults on. Under `mining.area_walls.`, `lines` controls the grid,
 `fill` (off) adds a soft plane in the zone's colour behind it, seen from both sides and hidden by stone,
-`labels` its names, `floor` the Magma boundary, `nucleus` guidance inside the
+`labels` its names, `names` (off) the four zones in the corners of the Nucleus while you stand in it, `floor` the Magma boundary, `nucleus` guidance inside the
 Nucleus and `hud` the card. The card starts hidden in the HUD editor (#1118). Range (`range`) defaults to 8 blocks, adjustable
 from 4 to 48 with a 12-block floor display cap. Turn off `learn` to freeze
 the map. Share the `learned` text, paste a friend's or clear it to reset.

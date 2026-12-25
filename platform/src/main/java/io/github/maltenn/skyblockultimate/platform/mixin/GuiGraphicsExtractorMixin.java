@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import io.github.maltenn.skyblockultimate.platform.capture.ShownItemHook;
 import io.github.maltenn.skyblockultimate.platform.chat.ClickTarget;
 import io.github.maltenn.skyblockultimate.platform.item.CooldownShadeHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
@@ -62,6 +63,13 @@ abstract class GuiGraphicsExtractorMixin {
             target = "Lnet/minecraft/world/item/ItemCooldowns;getCooldownPercent(Lnet/minecraft/world/item/ItemStack;F)F"))
     private float sbu$cooldownShade(float shade, @Local(argsOnly = true) ItemStack stack) {
         return CooldownShadeHook.shade(stack, shade);
+    }
+
+    /** Optional: without it, items shown in chat keep the game's lore. */
+    @ModifyExpressionValue(method = "componentHoverEffect", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/network/chat/HoverEvent$ShowText;value()Lnet/minecraft/network/chat/Component;"))
+    private Component sbu$shownItem(Component text) {
+        return ShownItemHook.draw(text);
     }
 
     // The game's own menus in our font and colours (MenuSkin).

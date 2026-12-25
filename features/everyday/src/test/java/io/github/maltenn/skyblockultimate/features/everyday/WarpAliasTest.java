@@ -66,6 +66,19 @@ class WarpAliasTest {
         assertEquals("The Park needs its Travel Scroll: a reward, not for sale",
                 WarpScrolls.of("warp park").orElseThrow().line(java.util.OptionalDouble.empty()));
         assertTrue(WarpScrolls.of("warp hub").isEmpty());
+        // Where the chat line can be replaced, ours stands in for the server's: one line, not two.
+        var filter = game.services().chatFilter();
+        String server = "You haven't unlocked this fast travel destination!";
+        assertTrue(filter.decide(server).replacement().isEmpty(), "nobody asked");
+        registry.used(new Use("crypt", "warp crypt"));
+        said = game.alerts().size();
+        assertEquals("Crypts needs its Travel Scroll: MVP+", filter.decide(server).replacement().orElseThrow());
+        game.accept(refused);
+        assertEquals(said, game.alerts().size(), "not said a second time");
+        assertTrue(filter.decide(server).replacement().isEmpty(), "once for each warp");
+        registry.used(new Use("crypt", "warp crypt"));
+        game.kernel().settings().set(WarpAlias.LOCKED, false);
+        assertTrue(filter.decide(server).replacement().isEmpty());
         assertEquals(List.of(), game.errors());
     }
 

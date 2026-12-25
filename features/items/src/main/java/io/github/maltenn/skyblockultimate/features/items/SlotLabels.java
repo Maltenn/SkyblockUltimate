@@ -232,6 +232,8 @@ final class SlotLabels {
     private static final TitleMatch CHOOSE_PET_TITLE = new TitleMatch(CHOOSE_PET);
     private static final TitleMatch BINGO_CARD_TITLE = new TitleMatch(BINGO_CARD);
     private static final TitleMatch GUIDE_TITLE = new TitleMatch(GUIDE);
+    private static final TitleMatch TAB_TITLE = new TitleMatch(TAB_MENU);
+    private static final TitleMatch TAB_PAGE_TITLE = new TitleMatch(TAB_PAGE);
 
     private static final IconLabels FAMILIES = new IconLabels(
             List.of(BESTIARY_KILLS, LEVEL_SUFFIX, BESTIARY_COMPLETE), SlotLabels::family);
@@ -244,6 +246,12 @@ final class SlotLabels {
         if (settings.get(SlotText.GUIDE_MARKS)) {
             Matcher guide = GUIDE_TITLE.anchored(title) ? match(GUIDE, title) : null;
             if (guide != null) return guide(slot, guide.start("stones") >= 0);
+        }
+        if (settings.get(SlotText.TAB_WIDGETS)) {
+            if (TAB_TITLE.anchored(title)) return widget(lore(TAB_STATE, slot.lore()));
+            if (TAB_PAGE_TITLE.anchored(title)) {
+                return widget(slot.lore().isEmpty() ? null : match(TAB_CLICK, slot.lore().getLast()));
+            }
         }
         if (settings.get(SlotText.DUNGEON_LEVELS)
                 && DUNGEON_MENU_TITLE.anchored(title)) return dungeon(slot);
@@ -353,6 +361,10 @@ final class SlotLabels {
         if (!stones) return Optional.empty();
         Matcher line = lore(STONE_LEARNED, slot.lore());
         return line == null ? Optional.empty() : mark(line.start("yes") >= 0);
+    }
+
+    private static Optional<SlotDecoration> widget(Matcher state) {
+        return state == null ? Optional.empty() : mark(state.start("on") >= 0);
     }
 
     private static Optional<SlotDecoration> mark(boolean done) {

@@ -425,6 +425,32 @@ class EverydayTest {
     }
 
     @Test
+    void aPauseStopsCoinsUntilThePlayerGoesOnAlsoAcrossAWarp() {
+        start();
+        harness.warp("mini1", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        var trackers = harness.services().trackers();
+        harness.accept(sidebar(1_000_000));
+        harness.accept(sidebar(1_250_000));
+        assertEquals(Optional.of(false), values.get(TrackerPause.PAUSED));
+        assertEquals("", plain(TrackerPause.content(values)));
+        var key = new io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed(Id.of(TrackerPause.ID));
+        harness.kernel().events().post(key);
+        assertTrue(trackers.paused());
+        assertEquals("Trackers Paused", plain(TrackerPause.content(values)));
+        harness.accept(sidebar(1_900_000));
+        assertEquals(Optional.of(250_000L), values.get(CoinTracker.SESSION));
+        harness.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        seconds(2);
+        assertEquals(Optional.of(true), values.get(TrackerPause.PAUSED));
+        harness.kernel().events().post(key);
+        assertEquals(Optional.of(false), values.get(TrackerPause.PAUSED));
+        long before = values.get(CoinTracker.SESSION).orElseThrow();
+        harness.accept(sidebar(2_000_000));
+        harness.accept(sidebar(2_100_000));
+        assertEquals(before + 100_000L, values.get(CoinTracker.SESSION).orElseThrow(), "the pause's coins stay out");
+    }
+
+    @Test
     void skillTrackerReadsTheActionBarOncePerGain() {
         start();
         List<Map<String, Object>> fired = new ArrayList<>();

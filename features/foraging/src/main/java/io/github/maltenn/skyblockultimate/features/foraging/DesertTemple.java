@@ -64,6 +64,7 @@ public final class DesertTemple implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         context.own(this::release);
         context.own(values.observe(SkyblockValues.AREA, ignored -> location()));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> serverChanged()));

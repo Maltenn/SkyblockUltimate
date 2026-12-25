@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -80,12 +81,13 @@ class HotmKeptTest {
                 GameText.of("Powders:"), GameText.of(" Mithril: " + mithril))));
     }
 
-    /** Paints the menu with these icons, checks everything against a fresh reckoning, and returns the panel. */
+    /** Paints the menu with these icons, checks everything against a fresh reckoning, and returns the panel and the cards. */
     private String paint(SlotItem... icons) {
         SlotItem[] page = Arrays.copyOf(icons, icons.length + 1);
         page[icons.length] = icon(49, "Close", "Ends in " + clock++ + "s");
         game.accept(new Facts.MenuContents(1, List.of(page)));
         Menu menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        var settings = game.kernel().settings();
         Map<String, HotmCosts.Plan> plans = new LinkedHashMap<>();
         values.get(Hotm.TREE).orElseThrow().perks().values()
                 .forEach(perk -> plans.put(HotmCosts.key(perk.name()), HotmCosts.plan(perk)));
@@ -95,18 +97,25 @@ class HotmKeptTest {
             throw new AssertionError(error);
         });
         fresh.add(Id.of("test.fresh"), contents -> HotmCost.panel(menu, values, plans));
+        fresh.addHover(Id.of("test.fresh"), (open, item, held) -> {
+            var plan = plans.get(HotmCosts.key(item.name()));
+            return plan == null || !settings.get(HotmCost.TOOLTIP) ? Element.EMPTY
+                    : HotmCost.hover(plan, HotmCost.balances(values), settings.get(HotmCost.LEVELS).intValue());
+        });
         String expected = draw(fresh, menu);
         String shown = draw(game.services().menuPanels(), menu);
+        for (SlotItem icon : icons) {
+            expected += hover(fresh, menu, icon.slot());
+            shown += hover(game.services().menuPanels(), menu, icon.slot());
+        }
         assertEquals(expected, shown);
         return shown;
     }
 
-    /** The card beside a perk while the pointer rests on it. */
-    private String hover(int slot) {
-        Menu menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
-        var panels = game.services().menuPanels();
+    private String hover(MenuPanelRegistry panels, Menu menu, int slot) {
         var canvas = new TextCanvas(160, 120);
-        panels.refresh(); // a card stays while the pointer rests on one icon
+        // The close button between two perks, as the pointer leaves one for the next.
+        panels.hover(menu, menu.item(49).orElseThrow(), false, Themes.MODERN, layout);
         panels.hover(menu, menu.item(slot).orElseThrow(), false, Themes.MODERN, layout);
         panels.hoverDrawList().replay(canvas);
         return canvas.toString();
@@ -143,12 +152,13 @@ class HotmKeptTest {
         assertTrue(values.get(HotmCost.CHEAPEST).orElseThrow().contains("Mining Speed 125 Mithril Powder"));
         // Another price in the lore wins over the documented one, and goes with it.
         String dearer = paint(icon(1, "Mining Speed", "Level 3/50", "Cost: 130 Mithril Powder", "ENABLED"), FORTUNE, MOLE);
-        assertTrue(dearer.contains("130 · "), dearer);
+        assertTrue(dearer.contains("130 Mithril") && dearer.contains("Not the price we know"), dearer);
         assertTrue(values.get(HotmCost.MISMATCH).orElseThrow().contains("saw 130 Mithril Powder"));
         assertEquals(higher, paint(icon(1, "Mining Speed", "Level 3/50", "ENABLED"), FORTUNE, MOLE));
         assertEquals("?", values.get(HotmCost.MISMATCH).orElseThrow());
         // Another cap than the documented one is not a view of the documented prices.
-        assertTrue(paint(icon(1, "Mining Speed", "Level 1/3", "ENABLED"), FORTUNE, MOLE).contains("27 · 91"));
+        String lower = paint(icon(1, "Mining Speed", "Level 1/3", "ENABLED"), FORTUNE, MOLE);
+        assertTrue(lower.contains("27 Mithril") && lower.contains("91") && lower.contains("1/3"), lower);
         assertEquals(first, paint(SPEED, FORTUNE, MOLE));
         paint(icon(1, "Mining Speed", "Level 2/50", "DISABLED"), FORTUNE, MOLE);
         assertEquals(1L, values.get(Hotm.DISABLED).orElseThrow());
@@ -156,19 +166,19 @@ class HotmKeptTest {
 
     @Test
     void rowsFollowPowderSettingsAndGoals() {
-        assertTrue(paint(SPEED, FORTUNE, MOLE).contains("Have 1k"));
+        assertTrue(paint(SPEED, FORTUNE, MOLE).contains("1,000"));
         powder(500_000);
         String rich = paint(SPEED, FORTUNE, MOLE);
-        assertTrue(rich.contains("Have 500k"), rich);
-        assertTrue(hover(1).contains("Next 10 levels") && hover(1).contains("You can afford"), hover(1));
+        assertTrue(rich.contains("500,000") && rich.contains("Next 10") && rich.contains("You can afford"), rich);
         game.kernel().settings().set(HotmCost.LEVELS, 3L);
         String three = paint(SPEED, FORTUNE, MOLE);
-        assertTrue(hover(1).contains("Next 3 levels"), hover(1));
+        assertTrue(three.contains("Next 3") && !three.contains("Next 10"), three);
         game.kernel().settings().set(HotmCost.TOOLTIP, false);
-        assertFalse(hover(1).contains("Next 3"));
+        String plain = paint(SPEED, FORTUNE, MOLE);
+        assertTrue(plain.contains("Cheapest") && !plain.contains("Next 3") && !plain.contains("Spent"), plain);
         game.kernel().settings().set(HotmCost.TOOLTIP, true);
         assertEquals(three, paint(SPEED, FORTUNE, MOLE));
-        assertTrue(three.contains("/sbu perk"));
+        assertTrue(three.contains("Pin"));
         game.services().modCommands().run("perk Mining Speed");
         String pinned = paint(SPEED, FORTUNE, MOLE);
         assertTrue(pinned.contains("Mining Speed 3") && !pinned.contains("/sbu perk"), pinned);

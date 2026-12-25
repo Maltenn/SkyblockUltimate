@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.api.world;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 
 /** Client-thread position and movement reads. A working hook may have no player during world changes. */
 @Experimental
@@ -45,6 +46,12 @@ public interface PlayerPosition {
     @Experimental
     default Optional<PlayerVitals> vitals() {
         return Optional.empty();
+    }
+
+    /** The vanilla experience level (the green number). In the Rift it holds the Rift time instead. */
+    @Experimental
+    default OptionalInt experienceLevel() {
+        return OptionalInt.empty();
     }
 
     /** Whether blindness or darkness closes the player's view, so that far things are not drawn. */

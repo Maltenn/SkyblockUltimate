@@ -42,6 +42,7 @@ public final class SlayerMinibosses implements Feature {
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", false);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 24, 4, 64);
     public static final ValueKey<Long> NEAR = ValueKey.of("slayer.minibosses_near", Long.class);
     public static final ValueKey<String> NEAREST = ValueKey.of("slayer.miniboss_nearest", String.class);
@@ -186,6 +187,7 @@ public final class SlayerMinibosses implements Feature {
         long count = 0;
         boolean hasOwn = false;
         Mob closest = null;
+        Mob target = null;
         for (Mob mob : nearby) {
             if (!MinibossRoster.isMiniboss(mob.name(), quest)
                     || (player.isPresent() && mob.position().distanceTo(player.get()) > range)) {
@@ -223,6 +225,8 @@ public final class SlayerMinibosses implements Feature {
             if (closest == null) {
                 closest = mob;
             }
+            // Nearest first, but your own before anybody else's.
+            if (target == null || sight.own && !hasOwn) target = mob;
             hasOwn |= sight.own;
             // Stable partition of the nearest-first read, evicting the farthest other if full.
             if (draw && (sight.own ? ownBoxes : shapes.size()) < MAX) {
@@ -233,6 +237,11 @@ public final class SlayerMinibosses implements Feature {
                 shapes.add(sight.own ? ownBoxes++ : shapes.size(),
                         new Shape.Outline(mob.box().get().grow(0.1), color, false, false));
             }
+        }
+        // Your boss has its own line, and one at a time is enough.
+        if (target != null && settings.get(LINE) && mobs.ownBoss().isEmpty()) {
+            shapes.add(new Shape.Lead(target.box().get().center(),
+                    BossHighlight.color(settings.get(hasOwn ? OWN_COLOR : COLOR))));
         }
         boxes.set(shapes);
         near.set(count);

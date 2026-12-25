@@ -292,4 +292,13 @@ class DianaShareTest {
         chat("Party > Bob: Minos Inquisitor killed in 1m 12s");
         assertEquals("dead", data.getLast().get("reason"));
     }
+
+    @Test
+    void lineToTheNearestSharedMob() {
+        chat(BOB);
+        var line = new Shape.Guide(new Vec3(84.5, 65, .5), false, Channel.PARTY.color, false);
+        assertTrue(game.services().worldShapes().shapes().contains(line));
+        settings.set(LINE, false);
+        assertTrue(game.services().worldShapes().shapes().stream().noneMatch(Shape.Guide.class::isInstance));
+    }
 }

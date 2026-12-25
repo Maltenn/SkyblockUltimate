@@ -28,6 +28,9 @@ public final class Museum implements Feature, ItemGuard.Guard {
     public static final Setting<Long> RESALE = Setting.wholeNumber("items.museum.resale_min", 1_000_000, 0, 10_000_000_000L);
 
     public static final Setting<Boolean> GUARD = Setting.toggle("items.museum.guard", true);
+    static final Optional<SlotDecoration> COMPLETE =
+            Optional.of(SlotDecoration.highlight(0x60000000 | SlotText.GREEN));
+
     /** Items already asked about in this game session, per profile. */
     private static final AcrossWarps<Set<String>> ASKED = new AcrossWarps<>(HashSet::new);
     private Set<String> asked = new HashSet<>();
@@ -121,6 +124,8 @@ public final class Museum implements Feature, ItemGuard.Guard {
         ctx.own(ctx.service(MenuPanels.class).add(ctx.featureId(), contents ->
                 settings.get(PANEL) && contents.menu().filter(menu -> menu.title().equals(title)).isPresent()
                         ? panel : Element.EMPTY, element -> Optional.ofNullable(parts.get(element))));
+        ctx.own(ctx.service(SlotOverlays.class).addMenuSlots(ctx.featureId(), (button, menu) ->
+                menu.type().equals("museum") && MuseumMenuRead.full(button) ? COMPLETE : Optional.empty()));
         ctx.scheduler().every(1200, this::save);
         ctx.own((Subscription) this::save);
     }

@@ -91,7 +91,7 @@ public final class Commissions implements Feature {
                 return;
             }
             for (String name : read(widget.get(), clock.instant())) {
-                tracker.add("done", 1);
+                tracker.count("done", 1);
                 triggers.fire(Id.of("mining.commission_done"), Map.of("name", name));
                 if (settings.get(DONE_ALERT)) {
                     boolean callable = values.get(CallKey.HAND_IN).orElse(false);

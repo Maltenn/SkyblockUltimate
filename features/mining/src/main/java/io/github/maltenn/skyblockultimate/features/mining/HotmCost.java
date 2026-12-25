@@ -7,8 +7,8 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
-import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -31,11 +31,16 @@ import java.util.stream.Collectors;
 @RegisterFeature(id = "mining.hotm_cost")
 public final class HotmCost implements Feature {
     public static final Setting<Long> LEVELS = Setting.wholeNumber("mining.hotm_cost.levels", 10, 1, 200);
+    /** Costs of the perk under the pointer. */
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("mining.hotm_cost.tooltip", true);
     public static final ValueKey<String> REFUND = ValueKey.of("mining.hotm_refund", String.class);
     public static final ValueKey<String> CHEAPEST = ValueKey.of("mining.hotm_cheapest", String.class);
     public static final ValueKey<String> MISMATCH = ValueKey.of("mining.hotm_cost_mismatch", String.class);
 
+    private static final Comparator<Plan> CHEAPEST_FIRST =
+            Comparator.comparingLong((Plan p) -> p.next().amount()).thenComparing(Plan::name);
+    private static final String TYPE = "heart_of_the_mountain";
+    private static final String RESET = "Reset Heart of the Mountain";
     private static final Map<Powder.Type, String[]> PERKS = perks();
 
     private final Map<Powder.Type, ValuePublisher<Long>> spent = new EnumMap<>(Powder.Type.class);
@@ -43,9 +48,18 @@ public final class HotmCost implements Feature {
     private final Map<String, Plan> plans = new LinkedHashMap<>();
     /** A plan follows from its perk alone, so one stays while its perk is equal. */
     private final Map<String, Planned> planned = new HashMap<>();
-    private final PerkRows perkRows = new PerkRows();
+    private List<Plan> ranked = List.of();
+    /** Counts whatever the panel and the cards show: plans, balances, goals and spent tokens. */
+    private int version;
+    private PanelState shown;
+    private Element shownPanel = Element.EMPTY;
+    /** The card of each perk, made when the pointer first rests on it and kept while what it shows is the same. */
+    private final Map<String, Element> hovers = new HashMap<>();
+    private HoverState hoverState;
 
     private record Planned(HotmPerk perk, Plan plan, String priced) {}
+    private record PanelState(int version, boolean reset) {}
+    private record HoverState(int version, int levels) {}
     private PerkGoals goals;
     private ValuePublisher<String> refund;
     private ValuePublisher<String> cheapest;
@@ -67,18 +81,46 @@ public final class HotmCost implements Feature {
         goals = new PerkGoals(context, plans);
         update(values);
         context.own(values.observe(Hotm.TREE, ignored -> update(values)));
-        context.own(values.observe(Hotm.SPENT, ignored -> publishRefund(values)));
+        context.own(values.observe(Hotm.SPENT, ignored -> {
+            version++;
+            publishRefund(values);
+        }));
+        context.own(values.observe(Hotm.TOKENS, ignored -> version++));
+        for (Powder.Type type : Powder.Type.values()) {
+            context.own(values.observe(type.amount(), ignored -> version++));
+            context.own(values.observe(type.goal(), ignored -> version++));
+        }
         // ItemReader requires a SkyBlock id, which plain menu icons lack.
-        context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
-                contents.menu().filter(m -> "heart_of_the_mountain".equals(m.type()))
-                        .map(m -> panel(m, values, plans, perkRows))
-                        .orElse(Element.EMPTY)));
-        context.own(context.service(MenuPanels.class).addHover(context.featureId(), (menu, item, shift) ->
-                settings.get(TOOLTIP) && "heart_of_the_mountain".equals(menu.type())
-                        ? hover(item, values, plans, settings.get(LEVELS).intValue()) : Element.EMPTY));
+        MenuPanels panels = context.service(MenuPanels.class);
+        context.own(panels.add(context.featureId(), contents ->
+                contents.menu().filter(m -> TYPE.equals(m.type())).map(m -> kept(m, values)).orElse(Element.EMPTY)));
+        context.own(panels.addHover(context.featureId(), (menu, item, held) ->
+                TYPE.equals(menu.type()) && settings.get(TOOLTIP)
+                        ? card(item.name(), values, settings.get(LEVELS).intValue()) : Element.EMPTY));
+    }
+
+    private Element kept(Menu menu, ValueReader values) {
+        var state = new PanelState(version, menu.item(RESET).isPresent());
+        if (!state.equals(shown)) {
+            shownPanel = panel(menu, values, plans, ranked);
+            shown = state;
+        }
+        return shownPanel;
+    }
+
+    private Element card(String name, ValueReader values, int levels) {
+        Plan plan = plans.get(HotmCosts.key(name.strip()));
+        if (plan == null) return Element.EMPTY;
+        var state = new HoverState(version, levels);
+        if (!state.equals(hoverState)) {
+            hovers.clear();
+            hoverState = state;
+        }
+        return hovers.computeIfAbsent(plan.name(), ignored -> hover(plan, balances(values), levels));
     }
 
     private void update(Values values) {
+        version++;
         plans.clear();
         values.get(Hotm.TREE).ifPresent(tree -> tree.perks().values().forEach(perk -> {
             String key = HotmCosts.key(perk.name());
@@ -108,13 +150,19 @@ public final class HotmCost implements Feature {
         for (Planned perk : planned.values()) {
             if (!perk.priced.isEmpty()) priced.add(perk);
         }
+        priced.sort(Comparator.comparing(Planned::plan, CHEAPEST_FIRST));
+        ranked = priced.stream().map(Planned::plan).toList();
         if (priced.isEmpty()) return "?";
-        priced.sort(Comparator.comparingLong((Planned p) -> p.plan.next().amount()).thenComparing(p -> p.plan.name()));
         var lines = new StringJoiner("\n");
         for (Planned perk : priced) {
             lines.add(perk.priced);
         }
         return lines.toString();
+    }
+
+    /** Every perk whose next level costs powder, the cheapest first. */
+    static List<Plan> ranked(Map<String, Plan> plans) {
+        return plans.values().stream().filter(p -> !HotmCosts.priced(p).isEmpty()).sorted(CHEAPEST_FIRST).toList();
     }
 
     // Don't present a partial page as a whole-tree balance.
@@ -165,29 +213,8 @@ public final class HotmCost implements Feature {
         return parts;
     }
 
-    /** The row of each perk, kept while its plan is the same. */
-    private static final class PerkRows {
-        /** More than the tree has perks. */
-        private static final int LIMIT = 256;
-
-        private record Known(Plan plan, Element row) {}
-
-        private final Map<String, Known> known = new HashMap<>();
-
-        private Element of(String name, Plan plan, String currency) {
-            Known before = known.get(name);
-            if (before != null && before.plan == plan) return before.row;
-            if (known.size() >= LIMIT) known.clear();
-            String next = MiningTab.compact(plan.next().amount());
-            Element row = Ui.row(name, plan.known() && plan.remaining().size() > 1
-                    ? next + " · " + amounts(plan.remaining(), currency) : next);
-            known.put(name, new Known(plan, row));
-            return row;
-        }
-    }
-
-    private static Map<String, Long> balances(ValueReader values) {
-        Map<String, Long> balances = new LinkedHashMap<>();
+    static Map<String, Long> balances(ValueReader values) {
+        Map<String, Long> balances = new HashMap<>();
         values.get(Hotm.TOKENS).ifPresent(n -> balances.put(HotmCosts.TOKEN, n));
         for (Powder.Type type : Powder.Type.values()) {
             values.get(type.amount()).ifPresent(n -> balances.put(type.currency(), n));
@@ -195,55 +222,68 @@ public final class HotmCost implements Feature {
         return balances;
     }
 
-    static Element panel(Menu menu, ValueReader values, Map<String, Plan> plans) {
-        return panel(menu, values, plans, new PerkRows());
+    /** What one perk costs, for the card under the pointer. */
+    static Element hover(Plan plan, Map<String, Long> balances, int levels) {
+        List<Element> rows = new ArrayList<>();
+        Cost next = plan.next();
+        int left = plan.known() ? plan.remaining().size() : 0;
+        String currency = next == null ? "" : next.currency();
+        String affords = plan.affordable(balances);
+        boolean affordable = left > 0 && !affords.equals("?") && !affords.equals("0");
+        if (next != null) {
+            rows.add(Ui.row("Next level", amounts(List.of(next), ""), !plan.mismatch().isEmpty() ? Tone.WARNING
+                    : affordable ? Tone.SUCCESS : Tone.NEUTRAL));
+        }
+        int ahead = Math.min(levels, left);
+        if (ahead > 1 && ahead < left) {
+            rows.add(Ui.row("Next " + ahead + " levels", amounts(plan.remaining().subList(0, ahead), currency)));
+        }
+        if (left > 1) rows.add(Ui.row("To max", amounts(plan.remaining(), currency)));
+        if (!plan.paid().isEmpty()) {
+            String percent = plan.percent();
+            rows.add(Ui.row("Spent", amounts(plan.paid(), currency) + (percent.equals("?") ? "" : " · " + percent)));
+        }
+        if (affordable) {
+            rows.add(Ui.row("You can afford", affords.equals("1") ? "1 level" : affords + " levels", Tone.SUCCESS));
+        }
+        if (!plan.mismatch().isEmpty()) {
+            rows.add(Ui.hint("Not the price we know · the rest is an estimate"));
+        } else if (!plan.known() && HotmCosts.RULES.containsKey(plan.name())) {
+            rows.add(Ui.hint("Level not known yet"));
+        }
+        if (rows.isEmpty()) return Element.EMPTY;
+        int level = plan.paid().size();
+        return Ui.card(Ui.header(plan.name(), plan.known() ? Ui.value(level + "/" + (level + left)) : Element.EMPTY), rows);
     }
 
-    private static Element panel(Menu menu, ValueReader values, Map<String, Plan> plans, PerkRows perkRows) {
-        Map<String, Long> balances = balances(values);
-        Map<String, List<Element>> groups = new LinkedHashMap<>();
-        for (var item : menu.items()) {
-            Plan plan = plans.get(HotmCosts.key(item.name().strip()));
-            if (plan == null || plan.next() == null) continue;
-            String currency = plan.next().currency();
-            groups.computeIfAbsent(currency, key -> new ArrayList<>()).add(perkRows.of(item.name(), plan, currency));
-        }
+    static Element panel(Menu menu, ValueReader values, Map<String, Plan> plans) {
+        return panel(menu, values, plans, ranked(plans));
+    }
+
+    private static Element panel(Menu menu, ValueReader values, Map<String, Plan> plans, List<Plan> ranked) {
         List<Element> rows = new ArrayList<>();
         PerkGoals.rows(values, rows, true);
-        boolean pinned = !rows.isEmpty();
-        groups.forEach((currency, costs) -> {
-            Long have = balances.get(currency);
-            rows.add(have == null ? Ui.header(currency) : Ui.header(currency, Ui.value("Have " + MiningTab.compact(have))));
-            rows.addAll(costs);
-        });
-        if (!pinned && !groups.isEmpty()) rows.add(Ui.hint("/sbu perk <name> pins a goal"));
-        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Next level · to max"), rows);
-    }
-
-    /** What the panel has no room for, beside the perk the pointer rests on. */
-    static Element hover(MenuItem item, ValueReader values, Map<String, Plan> plans, int levels) {
-        List<Element> rows = new ArrayList<>();
-        if (item.name().strip().equals("Reset Heart of the Mountain")) {
-            refundParts(values, plans).forEach((label, amount) -> {
-                if (!amount.equals("?")) rows.add(Ui.row(label, amount));
+        if (rows.isEmpty() && !ranked.isEmpty()) rows.add(Ui.row("Pin a perk", "/sbu perk <name>"));
+        Map<String, Long> balances = balances(values);
+        for (Powder.Type type : Powder.Type.values()) {
+            Long have = balances.get(type.currency());
+            if (have != null) rows.add(Ui.row(type.currency(), format(have)));
+        }
+        if (!ranked.isEmpty()) rows.add(Ui.hint("Cheapest next levels"));
+        for (Plan plan : ranked.subList(0, Math.min(5, ranked.size()))) {
+            Cost next = plan.next();
+            rows.add(Ui.row(plan.name(), amounts(List.of(next), ""), !plan.mismatch().isEmpty() ? Tone.WARNING
+                    : balances.getOrDefault(next.currency(), -1L) >= next.amount() ? Tone.SUCCESS : Tone.NEUTRAL));
+        }
+        if (menu.item(RESET).isPresent()) {
+            rows.add(Ui.hint("Reset gives back, without the Core"));
+            var parts = refundParts(values, plans);
+            parts.forEach((label, amount) -> {
+                if (!amount.equals("?") && !amount.equals("0")) rows.add(Ui.row(label, amount));
             });
-            if (rows.isEmpty()) return Element.EMPTY;
-            rows.add(Ui.hint("The Core stays"));
-            return Ui.card(Ui.header("Reset gives back"), rows);
+            if (parts.containsValue("?")) rows.add(Ui.hint("Open every page once for the rest"));
         }
-        Plan plan = plans.get(HotmCosts.key(item.name().strip()));
-        if (plan == null || !plan.known()) return Element.EMPTY;
-        String currency = plan.next() == null ? "" : plan.next().currency();
-        int count = Math.min(levels, plan.remaining().size());
-        if (count > 0) {
-            rows.add(Ui.row("Next " + count + (count == 1 ? " level" : " levels"),
-                    amounts(plan.remaining().subList(0, count), currency)));
-            String afford = plan.affordable(balances(values));
-            if (!afford.equals("?")) rows.add(Ui.row("You can afford", afford + (afford.equals("1") ? " level" : " levels")));
-        }
-        String percent = plan.percent();
-        rows.add(Ui.row("Spent", amounts(plan.paid(), currency) + (percent.equals("?") ? "" : " · " + percent)));
-        return Ui.card(Ui.header(item.name().strip()), rows);
+        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Heart of the Mountain"), rows);
     }
 
     private static String amounts(List<Cost> steps, String currency) {
@@ -257,10 +297,10 @@ public final class HotmCost implements Feature {
             return "0";
         }
         if (sums.size() == 1 && sums.containsKey(currency)) {
-            return MiningTab.compact(sums.get(currency));
+            return format(sums.get(currency));
         }
         var text = new StringJoiner(" + ");
-        sums.forEach((name, sum) -> text.add(MiningTab.compact(sum) + " " + name.split(" ")[0]));
+        sums.forEach((name, sum) -> text.add(format(sum) + " " + name.split(" ")[0]));
         return text.toString();
     }
 

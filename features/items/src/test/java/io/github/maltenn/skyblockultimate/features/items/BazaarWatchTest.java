@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -274,6 +275,33 @@ class BazaarWatchTest {
         assertEquals(0, values.get(BUYING).orElseThrow().orders().size());
         profile(2);
         assertTrue(values.get(BUYING).orElseThrow().orders().isEmpty());
+    }
+
+    @Test
+    void playersInAnOrderHideOnRequest() {
+        game.services().setParty(new io.github.maltenn.skyblockultimate.api.skyblock.Party() {
+            @Override public boolean available() { return false; }
+            @Override public boolean refresh() { return false; }
+            @Override public Optional<String> localName() { return Optional.of("Cloud9"); }
+            @Override public Optional<String> name(String uuid) { return Optional.empty(); }
+            @Override public Optional<String> uuid(String name) { return Optional.empty(); }
+            @Override public Optional<io.github.maltenn.skyblockultimate.api.world.Vec3> position(String uuid) {
+                return Optional.empty();
+            }
+        });
+        var mine = BazaarMenusTest.button("BUY Wheat", "Order amount: 64x", "Price per unit: 5 coins", "", "Vendors:",
+                "10x [VIP] Ann", "", "By: [MVP+] Cloud9", "", "Click to view options!");
+        var theirs = BazaarMenusTest.button("SELL Coal", "Offer amount: 64x", "Price per unit: 5 coins", "", "By: BlueJay");
+        var own = BazaarMenusTest.menu("Co-op Bazaar Orders", mine);
+        var tips = game.services().tooltips();
+        assertTrue(tips.hiddenLore(own, mine).isEmpty());
+        game.kernel().settings().set(HIDE_PARTNERS, true);
+        assertEquals("{3, 4, 5}", tips.hiddenLore(own, mine).toString());
+        game.kernel().settings().set(HIDE_OWNER, true);
+        assertEquals("{3, 4, 5, 6, 7}", tips.hiddenLore(own, mine).toString());
+        var shared = BazaarMenusTest.menu("Co-op Bazaar Orders", mine, theirs);
+        assertEquals("{3, 4, 5}", tips.hiddenLore(shared, mine).toString(), "the owner matters in a mixed list");
+        assertTrue(tips.hiddenLore(BazaarMenusTest.menu("Storage", mine), mine).isEmpty());
     }
 
     private SlotItem order(String name, String amount, String price, String owner) {

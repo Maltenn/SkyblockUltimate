@@ -163,17 +163,17 @@ class RiftEffigiesTest {
         assertEquals(4L, values.get(STANDING).orElseThrow());
         assertEquals(2L, values.get(BROKEN).orElseThrow());
         assertEquals("Effigy 1 break", label(1));
-        assertEquals("Effigy 2 within 20:00", label(2), "nobody saw when it broke");
+        assertEquals("Effigy 2 within 20m 0s", label(2), "nobody saw when it broke");
         assertTrue(back.isEmpty() && broken.isEmpty() && lines.isEmpty());
         // Seen to break: now the time is known.
         advance(60);
         colors("cc777c");
         assertEquals(List.of(Map.of("index", 1L, "respawn_seconds", 1200L)), broken);
-        assertEquals("Effigy 1 20:00", label(1));
+        assertEquals("Effigy 1 20m 0s", label(1));
         // Its tag is more exact, and the sidebar that has not changed does not undo it.
         tag("Respawn 3m0s (or click!)");
         colors("cc777c");
-        assertEquals("Effigy 1 03:00", label(1));
+        assertEquals("Effigy 1 3m 0s", label(1));
         // The estimate ran out, but the sidebar still shows it broken.
         advance(200);
         assertEquals("Effigy 1 soon", label(1));

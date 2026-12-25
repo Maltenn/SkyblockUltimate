@@ -244,6 +244,17 @@ class GardenTest {
         assertEquals(List.of(), harness.errors());
     }
 
+    @Test
+    void theNextVisitorBehindAFullQueueHasATime() {
+        enterGarden();
+        queue(3, "10m");
+        queue(4, "2m");
+        queue(5, "Queue Full!");
+        harness.ticks(20);
+        assertTrue(plain(GardenHud.content(values)).contains("Next one due in"), plain(GardenHud.content(values)));
+        assertEquals(120L, values.get(Visitors.BEHIND_IN).orElse(-1L).longValue());
+    }
+
     /** The names of the widget: Skyblocker JacobsContestWidget.java. The running header: SkyHanni GardenNextJacobContest.kt. */
     @Test
     void aMelonContestWarnsAMelonFarmer() {

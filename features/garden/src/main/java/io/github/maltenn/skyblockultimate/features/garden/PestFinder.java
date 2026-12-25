@@ -30,6 +30,7 @@ import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -70,6 +71,7 @@ public final class PestFinder implements Feature {
     public static final Setting<String> PLOT_COLOR = Setting.text(PREFIX + "plot_color", "FFFF5555");
     public static final Setting<Boolean> PEST_OUTLINES = Setting.toggle(PREFIX + "pest_outlines", true);
     public static final Setting<String> PEST_COLOR = Setting.text(PREFIX + "pest_color", "FFFFAA00");
+    public static final Setting<String> WANTED_COLOR = Setting.text(PREFIX + "wanted_color", "FF55FF55");
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true).more();
     public static final Setting<Long> GUESS_SECONDS = Setting.wholeNumber(PREFIX + "guess_seconds", 20, 5, 60);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false).more();
@@ -156,6 +158,7 @@ public final class PestFinder implements Feature {
         position = ctx.service(PlayerPosition.class);
         particles = ctx.service(Particles.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         snapshot = ctx.own(values.publish(ROUTE));
         plot = ctx.own(values.publish(PLOT));
         plotPests = ctx.own(values.publish(PLOT_PESTS));
@@ -553,12 +556,15 @@ public final class PestFinder implements Feature {
             }
         }
         if (settings.get(PEST_OUTLINES)) {
+            String wanted = wanted();
+            int special = color(settings.get(WANTED_COLOR), 0xff55ff55);
             for (Mob mob : pests) {
+                int tint = mob.name().equalsIgnoreCase(wanted) ? special : color;
                 Box box = mob.box().orElseGet(() -> Box.around(mob.position(), 0.8, 0.8)).grow(0.1);
-                output.add(new Shape.Outline(box, color, false, false));
+                output.add(new Shape.Outline(box, tint, false, false));
                 Vec3 top = new Vec3(box.center().x(), box.max().y() + 1, box.center().z());
                 // Its name already stands over it, so only how far, and above that name.
-                output.add(new Shape.Label(top, "", color, false, true));
+                output.add(new Shape.Label(top, "", tint, false, true));
             }
         }
         if (guess != null) {
@@ -575,6 +581,12 @@ public final class PestFinder implements Feature {
                     output.add(new Shape.Line(p.add(0, 1.62, 0), destination, color, false)));
         }
         setShapes(output);
+    }
+
+    /** The pest worth going for first: it drops the crop of your contest, or else the one your disc calls. */
+    private String wanted() {
+        var contest = values.get(ContestMedals.CROP).flatMap(crop -> SprayTable.target(crop, true));
+        return contest.isPresent() ? contest.get().pest() : values.get(GardenStereo.PEST).orElse("");
     }
 
     private void setShapes(List<Shape> output) {

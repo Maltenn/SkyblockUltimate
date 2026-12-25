@@ -253,4 +253,14 @@ class BiteAlertTest {
         assertTrue(values.get(FishingTracker.ACTIVE).orElseThrow());
         assertTrue(replay.alerts().isEmpty());
     }
+
+    @Test
+    void theTimerCountsDownToTheBite() {
+        io.github.maltenn.skyblockultimate.api.value.ValueReader reader = values::get;
+        assertEquals(io.github.maltenn.skyblockultimate.api.ui.Element.EMPTY, BiteAlert.line(reader));
+        cast("water", 41);
+        assertEquals(io.github.maltenn.skyblockultimate.api.ui.Ui.row("Bobber out", "4.1s"), BiteAlert.line(reader));
+        countdown.set(14L);
+        assertEquals(io.github.maltenn.skyblockultimate.api.ui.Ui.row("Bite in", "1.4s"), BiteAlert.line(reader));
+    }
 }

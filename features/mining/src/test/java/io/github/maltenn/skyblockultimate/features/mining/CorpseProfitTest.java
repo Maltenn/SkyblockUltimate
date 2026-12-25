@@ -286,9 +286,9 @@ class CorpseProfitTest {
         chat("  LAPIS CORPSE LOOT! ");
         chat("    Glacite Jewel");
         chat(END);
-        assertEquals("Lapis \u00d71 \u00b7 avg +0\nUmber \u00d712 \u00b7 avg -500",
+        assertEquals("Lapis \u00d71 \u00b7 avg +0\nUmber \u00d712 \u00b7 avg \u2212500",
                 commands.run("corpses").text().replace("avg 0", "avg +0"));
-        assertEquals("Umber \u00d712 \u00b7 avg -500\nUmber Plate \u00d72 \u00b7 1 in 12\nGlacite Jewel \u00d712 \u00b7 every time",
+        assertEquals("Umber \u00d712 \u00b7 avg \u2212500\nUmber Plate \u00d72 \u00b7 1 in 12\nGlacite Jewel \u00d712 \u00b7 every time",
                 commands.run("corpses umber").text());
         assertEquals(10, commands.run("corpses last").text().lines().count());
         assertTrue(commands.run("corpses last").text().startsWith("Lapis "));

@@ -47,10 +47,14 @@ final class TodoImport {
             throw new IllegalArgumentException("This to-do code is damaged");
         }
         String target = string(o, "triggerTarget", "CHAT");
-        if (!target.equals("CHAT")) {
-            throw new IllegalArgumentException("This task reads the " + target.toLowerCase(java.util.Locale.ROOT).replace('_', ' ')
-                    + ". Tasks here read chat and events");
-        }
+        String where = switch (target) {
+            case "CHAT" -> "";
+            case "ACTION_BAR", "ACTIONBAR" -> "bar: ";
+            case "TAB_LIST", "TAB" -> "tab: ";
+            case "SIDEBAR", "SCOREBOARD" -> "sidebar: ";
+            default -> throw new IllegalArgumentException("This task reads the "
+                    + target.toLowerCase(java.util.Locale.ROOT).replace('_', ' ') + ". Tasks here read chat, tab, sidebar and action bar");
+        };
         // Old codes use && for a colour.
         String label = string(o, "label", "").replaceAll("(?:§|&&).", "").strip();
         if (label.isEmpty()) label = "Imported task";
@@ -60,6 +64,7 @@ final class TodoImport {
             throw new IllegalArgumentException("Its chat pattern is too long to use here");
         String chat = string(o, "triggerMatcher", "CONTAINS").equals("REGEX") ? words(wanted) : wanted.replace('*', ' ').strip();
         if (!chat.isEmpty() && !TodoWords.usable(chat)) throw new IllegalArgumentException("Its chat pattern is too broad to use here");
+        if (!chat.isEmpty()) chat = where + chat;
         int count = Math.clamp(number(o, "totalTriggers", 1), 1, 100);
         long seconds = number(o, "timer", 0);
         String reset = "minutes";

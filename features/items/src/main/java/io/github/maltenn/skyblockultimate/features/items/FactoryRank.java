@@ -18,8 +18,11 @@ final class FactoryRank {
         Row best() { return plan.rows.isEmpty() ? null : plan.rows.getFirst(); }
         Row savingFor() { return balance != null && best() != buyNow ? best() : null; }
         Long in(Row row) {
-            if (balance == null || row == null || row.overCap) return null;
-            return time(row.cost() - balance, active, rate, permanent);
+            return row == null || row.overCap ? null : until(row.cost());
+        }
+        /** Seconds until this much chocolate is there, 0 when it is already. */
+        Long until(long cost) {
+            return balance == null ? null : time(cost - balance, active, rate, permanent);
         }
         boolean soon() { return fullIn != null && fullIn < 3600; }
         boolean ready() { return Long.valueOf(0).equals(prestigeIn); }

@@ -95,13 +95,20 @@ final class AttributeCard {
         }
         if (row.ordered() > 0) lines.add(Ui.row("On order", number(row.ordered())));
         if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit())) + " coins each"));
-        if (!e.enabled().orElse(true)) lines.add(Ui.hint("Switched off in the menu"));
+        if (off(row)) lines.add(Ui.chip("Switched off", Tone.WARNING));
         if (island != null && !e.maxed()) lines.addAll(ShardCatalog.rows(e.id(), island, 3));
         String suffix = e.level() == 0 ? " · unlock" : e.level() > 0 ? " " + ROMAN.get(e.level()) : "";
         return Ui.card(Ui.header(e.name() + suffix), lines);
     }
 
-    /** Level 0 to 10, without and with enough shards for the next: every mark there is. */
+    private static final OptionalInt OFF = OptionalInt.of(0x66FF5555);
+
+    /** Unlocked and switched off by the player: it gives nothing. */
+    private static boolean off(AttributePlan.Row row) {
+        return row.entry().level() != 0 && !row.entry().enabled().orElse(true);
+    }
+
+    /** Level 0 to 10, without and with enough shards for the next: every mark but the switched-off ones. */
     private static final List<Optional<SlotDecoration>> MARKS = IntStream.range(0, 22)
             .mapToObj(i -> Optional.of(mark(i / 2, i % 2 == 1))).toList();
 
@@ -112,6 +119,8 @@ final class AttributeCard {
 
     static Optional<SlotDecoration> mark(AttributePlan.Row row) {
         int level = row.entry().level();
+        if (off(row)) return Optional.of(new SlotDecoration(
+                level < 0 ? Optional.empty() : Optional.of(Integer.toString(level)), 0xFFFFFF, OFF));
         if (!row.entry().syphonable() || level < 0) return Optional.empty();
         return level > 10 ? Optional.of(mark(level, row.ready())) : MARKS.get(2 * level + (row.ready() ? 1 : 0));
     }

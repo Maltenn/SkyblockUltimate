@@ -16,6 +16,7 @@ public final class DnaAnalyzer implements Feature, ItemGuard.Guard {
     public static final Setting<Boolean> NUMBERS = Setting.toggle("garden.dna_analyzer.numbers", true);
     public static final Setting<Boolean> PANEL = Setting.toggle("garden.dna_analyzer.panel", true);
     public static final Setting<Boolean> GUARD_CLOSE = Setting.toggle("garden.dna_analyzer.guard_close", true);
+    public static final Setting<Boolean> HIDE_TOOLTIPS = Setting.toggle("garden.dna_analyzer.hide_tooltips", true);
     public static final Setting<String> ENDS = Setting.choice("garden.dna_analyzer.ends", "auto", "auto", "fixed", "free");
     public static final ValueKey<Long> LEFT = ValueKey.of("garden.dna_swaps_left", Long.class);
     public static final Id SOLVED = Id.of("garden.dna_solved");
@@ -36,6 +37,10 @@ public final class DnaAnalyzer implements Feature, ItemGuard.Guard {
         settings = ctx.service(Settings.class);
         left = ctx.own(ctx.service(Values.class).publish(LEFT));
         ctx.own((Subscription) this::reset);
+        settings.get(HIDE_TOOLTIPS);
+        // The strands only say "DNA", right over the ones to compare.
+        ctx.own(ctx.service(Tooltips.class).hideMenu(ctx.featureId(), (menu, slot, item) ->
+                solver != null && menu.equals(current) && slot >= 9 && slot < 45 && settings.get(HIDE_TOOLTIPS)));
         for (var option : List.of(MARKS, NUMBERS, PANEL, GUARD_CLOSE)) {
             ctx.own(settings.onChange(option, ignored -> refresh(current, false)));
         }

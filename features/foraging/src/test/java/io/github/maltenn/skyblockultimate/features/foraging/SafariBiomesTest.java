@@ -257,6 +257,24 @@ class SafariBiomesTest {
         assertEquals(List.of(), marks());
     }
 
+    @Test void theCentreNamesTheWaysOut() {
+        game.ticks(20);
+        assertEquals(List.of("Cavern", "Forest", "Haunted", "Icy"), labels(), "nothing caught yet: only names");
+        caught("Honeybug");
+        in("hypixel:torrhus");
+        long forest = SafariCritter.of(SafariCritter.Biome.FOREST).size() - 1;
+        assertTrue(labels().contains("Forest · " + forest + " left"), labels().toString());
+        assertTrue(values.get(SafariCard.KEY).orElseThrow().toString().contains("Forest " + forest));
+        for (var critter : SafariCritter.of(SafariCritter.Biome.FOREST)) caught(critter.name());
+        in("hypixel:torrhus");
+        assertTrue(labels().contains("Forest · all caught"), labels().toString());
+        in("hypixel:forest");
+        assertEquals(List.of(), labels());
+        in("hypixel:torrhus");
+        settings.set(SIGNS, false);
+        assertEquals(List.of(), labels());
+    }
+
     private String shown() { return values.get(BIOME).orElse(""); }
 
     @Test void theSidebarAndTheCrittersComeAfterTheGame() {

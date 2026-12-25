@@ -61,6 +61,11 @@ final class FloorDropTour {
         return lead.next(feet, open);
     }
 
+    /** Closes the place led to, unseen. */
+    void skip() {
+        if (lead.target() != null) open.remove(lead.target());
+    }
+
     /** Instead of {@link #next} while another guide leads. */
     void pause(Vec3 feet) { lead.pause(feet, open); }
 

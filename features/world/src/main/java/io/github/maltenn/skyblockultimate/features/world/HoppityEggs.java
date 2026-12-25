@@ -32,6 +32,7 @@ public final class HoppityEggs implements Feature {
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
     public static final Setting<Long> MARKER_RANGE = Setting.wholeNumber(PREFIX + "marker_range", 48, 16, 128);
     public static final Setting<Boolean> SHARED = Setting.toggle(PREFIX + "shared", true);
+    public static final Setting<Boolean> ALL_OUT = Setting.toggle(PREFIX + "all_out", false).more();
     public static final Setting<String> ISLANDS = Setting.text(PREFIX + "islands",
             "hub,farming_islands,the_park,spiders_den,the_end,crimson_isle,gold_mine,deep_caverns,dwarven_mines,backwater_bayou,dungeon_hub,crystal_hollows,galatea,torrhus_canyon,lotus_atoll");
     /** Skins in hour order. OBSERVED, Skyblocker EggFinder.java EggType. */
@@ -84,6 +85,8 @@ public final class HoppityEggs implements Feature {
     private long foundHere;
     private boolean eggIsland;
     private long activated;
+    /** How many eggs were out at the last look, -1 before the first one here. */
+    private long lastOut = -1;
     // Each warp constructs a new feature. Keep clock corrections only for the live session.
     private static final Map<SkyblockState, Long> DISABLED = new WeakHashMap<>();
     private SkyblockState session;
@@ -166,6 +169,7 @@ public final class HoppityEggs implements Feature {
     }
 
     private void load() {
+        lastOut = -1;
         activated = time.millis();
         book = EggBook.decode(tracker.label("meals").orElse(""));
         readSpots();
@@ -356,6 +360,7 @@ public final class HoppityEggs implements Feature {
     private void refresh() {
         EggClock clock = EggClock.at(time.instant());
         if (clock == null || disabled(clock)) {
+            lastOut = -1;
             if (values.get(ACTIVE).isEmpty() && pending == null && share == null) return;
             reset();
             active.clear();
@@ -390,6 +395,9 @@ public final class HoppityEggs implements Feature {
                 fire("egg_wasting", Map.of("meal", m.label, "seconds", seconds));
             }
         }
+        if (total == EggMeal.values().length && lastOut >= 0 && lastOut < total && settings.get(ALL_OUT))
+            context.service(Alerts.class).line("All " + total + " eggs are out", 4);
+        lastOut = total;
         number(ready, total);
         number(waste, replacement == clock.end() ? 0 : replacement - clock.now());
         number(found, book.count(clock));

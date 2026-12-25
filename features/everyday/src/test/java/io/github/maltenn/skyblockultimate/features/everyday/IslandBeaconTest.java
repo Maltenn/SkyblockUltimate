@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -239,5 +240,17 @@ class IslandBeaconTest {
         assertEquals(1, events.size(), events.toString());
         assertTrue(game.alerts().isEmpty(), game.alerts().toString());
         assertTrue(values.get(IslandBeacon.ENDS_AT).orElseThrow() > 100000);
+    }
+
+    @Test
+    void theChosenEffectIsMarked() {
+        for (String line : List.of("Active stat boost!", "Click to select!")) {
+            open("Profile Stat Upgrades", "Strength", line);
+            var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+            assertEquals(line.startsWith("Active"), game.services().slotOverlays()
+                    .menuSlotDecoration(menu.items().getFirst(), menu).flatMap(d -> d.highlight().stream().boxed().findFirst())
+                    .isPresent());
+            close();
+        }
     }
 }

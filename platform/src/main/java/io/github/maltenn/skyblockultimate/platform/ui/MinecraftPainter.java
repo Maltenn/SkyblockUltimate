@@ -474,6 +474,11 @@ public final class MinecraftPainter implements Painter {
         Painter.super.worn(pieces, x, y, width, height);
     }
 
+    /** SkyBlock id to name, for looking an icon up. */
+    java.util.Map<String, String> itemNames() {
+        return catalog == null ? java.util.Map.of() : catalog.catalog().names();
+    }
+
     private ItemStack known(String itemId) {
         refreshCatalog();
         return items.computeIfAbsent(itemId, this::lookup);

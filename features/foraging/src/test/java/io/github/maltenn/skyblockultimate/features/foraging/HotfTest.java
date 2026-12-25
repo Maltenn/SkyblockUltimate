@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -154,7 +156,7 @@ class HotfTest {
         var events = listen("upgrade_affordable");
         assertTrue(plain(Hotf.content(values)).contains("Open /hotf"));
         open(HEART, icon(1, "Sweep", "Level 12/50"), icon(2, HEART, "Forest Whispers: 100"));
-        assertTrue(Hotf.content(values).toString().contains(Tone.ACCENT.color().toString()));
+        assertTrue(Hotf.content(values).toString().contains(Tone.ACCENT.color().toString()), "how far the whispers go");
         tab("Forest Whispers:\n Whispers: 2,744");
         assertEquals(2744L, events.getFirst().get("cost"));
         tab("Forest Whispers: 48,210");
@@ -208,13 +210,14 @@ class HotfTest {
         for (int i = 0; i < 20; i++) overlays.tick();
         assertTrue(overlays.iconDecoration("New", List.of("DISABLED"), current).isEmpty());
         var plan = HotfCosts.plan(HotfPerk.read("New", List.of("Level 3/10")), Optional.empty());
-        String panel = plain(Hotf.panel(menu, Map.of("New", plan), Map.of(), -1, -1, 10));
-        assertTrue(panel.contains("New cost not read") && !panel.contains(" / "), panel);
+        assertSame(Element.EMPTY, Hotf.panel(Map.of("New", plan), Map.of(), -1, ""), "nothing known");
+        assertSame(Element.EMPTY, Hotf.hover(plan, HotfLearn.EMPTY, -1, -1, 10));
         assertTrue(overlays.iconDecoration("New", List.of("Level 3/10"),
                 Optional.of(open("Heart of the Mountain"))).isEmpty());
         var layout = new ElementLayout(new FixedWidthMeasurer());
-        assertTrue(harness.services().menuPanels().update(new MenuContents(current, List.of()),
-                Themes.MODERN, layout).height() > 0);
+        open(HEART, icon(1, "Collector", "Level 1/50", "Cost: 9 Forest Whispers"));
+        var contents = new MenuContents(harness.kernel().services().get(SkyblockState.class).menu(), List.of());
+        assertTrue(harness.services().menuPanels().update(contents, Themes.MODERN, layout).height() > 0);
     }
 
     @Test
@@ -229,18 +232,21 @@ class HotfTest {
     }
 
     @Test
-    void thePanelListsWhatYouCanStillRaiseCheapestFirst() {
-        Menu menu = open(HEART, icon(1, "Collector", "Level 2/50"), icon(2, "Sweep", "Level 50/50"),
-                icon(3, "Axe Toss", "LOCKED"));
-        var token = new HotfPerk.Cost(1, HotfCosts.TOKEN);
-        var plans = Map.of("Collector", HotfCosts.plan(HotfPerk.read("Collector", List.of("Level 2/50")), Optional.of(2.0)),
-                "Sweep", HotfCosts.plan(HotfPerk.read("Sweep", List.of("Level 50/50")), Optional.empty()),
-                "Axe Toss", new HotfCosts.Plan("Axe Toss", 0, Optional.empty(), List.of(Optional.of(token)), ""));
-        String[] rows = plain(Hotf.panel(menu, plans, Map.of(), 1000, 1, 10)).split("\n");
-        assertTrue(rows[0].contains(HEART) && rows[0].contains("1k Whispers · 1 token"), rows[0]);
-        assertTrue(rows[1].contains("Axe Toss") && rows[1].contains("1 token"), rows[1]);
-        assertTrue(rows[2].contains("Collector 16 · ×10 "), rows[2]);
-        assertEquals(3, rows.length, "a finished perk needs no row");
-        assertTrue(plain(Hotf.panel(menu, plans, Map.of(), 1000, 1, 1)).endsWith("Collector 16"));
+    void hoverTellsWhatThePerkCosts() {
+        var perk = HotfPerk.read("Sweep", List.of("Level 3/50"));
+        var plan = HotfCosts.plan(perk, Optional.empty());
+        String card = plain(Hotf.hover(plan, HotfLearn.EMPTY, 1000, -1, 10));
+        for (String part : List.of("Sweep", "3/50", "Next level", "Next 10 levels", "To max", "Spent", "You can afford")) {
+            assertTrue(card.contains(part), card);
+        }
+        assertFalse(plain(Hotf.hover(plan, HotfLearn.EMPTY, 0, -1, 10)).contains("You can afford"));
+        open(HEART, icon(1, "Collector", "Level 1/50", "Cost: 9 Forest Whispers"), icon(2, "Close"));
+        var menu = harness.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        var layout = new ElementLayout(new FixedWidthMeasurer());
+        var panels = harness.services().menuPanels();
+        assertTrue(panels.hover(menu, menu.item(1).orElseThrow(), false, Themes.MODERN, layout).height() > 0);
+        harness.kernel().services().get(Settings.class).set(Hotf.HOVER, false);
+        panels.hover(menu, menu.item(2).orElseThrow(), false, Themes.MODERN, layout);
+        assertEquals(0, panels.hover(menu, menu.item(1).orElseThrow(), false, Themes.MODERN, layout).height());
     }
 }

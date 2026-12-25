@@ -48,14 +48,14 @@ import java.util.stream.Collectors;
 public final class NucleusProfit implements Feature {
     private static final String ID = "mining.nucleus_profit";
     public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", true);
-    public static final Setting<Long> HOVER_MIN = Setting.wholeNumber(ID + ".hover_min", 20_000, 0, 1_000_000);
+    public static final Setting<Boolean> VALUABLE_ALERT = Setting.toggle(ID + ".valuable_alert", true);
+    public static final Setting<Long> VALUABLE = Setting.wholeNumber(ID + ".valuable", 1_000_000, 0, 1_000_000_000);
     public static final Setting<String> COST_PRICE = Setting.choice(ID + ".cost_price", "buy", "buy", "sell");
     public static final Setting<Boolean> JUNGLE_KEY = Setting.toggle(ID + ".jungle_key", true).more();
     public static final Setting<Boolean> GOBLIN_EGG = Setting.toggle(ID + ".goblin_egg", true).more();
     public static final Setting<String> SAPPHIRE = Setting.choice(ID + ".sapphire", "auto", "auto", "parts", "apparatus", "none").more();
     public static final Setting<Double> POWDER_COINS = Setting.number(ID + ".powder_coins", 0, 0, 1000);
-    public static final Setting<Long> VALUABLE = Setting.wholeNumber(ID + ".valuable", 1_000_000, 0, 1_000_000_000);
-    public static final Setting<Boolean> VALUABLE_ALERT = Setting.toggle(ID + ".valuable_alert", true);
+    public static final Setting<Long> HOVER_MIN = Setting.wholeNumber(ID + ".hover_min", 20_000, 0, 1_000_000);
     public static final Setting<Boolean> ONLY_NUCLEUS = Setting.toggle(ID + ".only_nucleus", false).more();
 
     static final ValueKey<Long> PROFIT = ValueKey.of(ID, Long.class);
