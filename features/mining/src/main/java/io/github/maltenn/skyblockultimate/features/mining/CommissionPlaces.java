@@ -43,6 +43,8 @@ final class CommissionPlaces {
     static Optional<String> placeFor(Target target, String island) {
         String name = target.commission().toLowerCase(Locale.ROOT);
         if (name.contains("raid") || name.contains("raffle")) return Optional.empty();
+        // A Golden or Diamond Goblin comes to whoever mines, wherever that is.
+        if (name.contains("elusive goblin") || name.contains("golden goblin")) return Optional.empty();
         if (island.equals(MiningTab.CRYSTAL_HOLLOWS)) {
             // Match whole words so Amethyst Collector never becomes a Thyst commission.
             String words = " " + name + " ";
@@ -56,7 +58,7 @@ final class CommissionPlaces {
             return Optional.of(target.area());
         }
         if (name.contains("glacite walker")) return Optional.of("Great Ice Wall");
-        if (name.contains("goblin slayer") && !name.contains("golden goblin")) return Optional.of("Goblin Burrows");
+        if (name.contains("goblin slayer")) return Optional.of("Goblin Burrows");
         return gem(name).map(g -> "Glacite " + g);
     }
 
