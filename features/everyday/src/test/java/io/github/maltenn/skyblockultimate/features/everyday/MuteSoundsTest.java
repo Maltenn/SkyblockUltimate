@@ -106,6 +106,10 @@ class MuteSoundsTest {
         list.set(id, "island", "hub");
         list.set(id, "level", "0");
         assertEquals(List.of("game:" + PLING + " 0.25 1.5"), played);
+        // Sounds of a resource pack may have a path.
+        id = list.add(Map.of("sound", "pack:mob/growl"));
+        list.set(id, "level", "50");
+        assertEquals("game:pack:mob/growl 0.5", played.getLast());
     }
 
     @Test
