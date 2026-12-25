@@ -54,7 +54,8 @@ more than its share. A new menu, mob or sidebar feature that no scene reaches is
 Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/stress-test.md).
 
 - **What grows:** `LongSessionTest` plays half an hour with every feature on in each build: no feature may fail, and the
-  second half may not keep more memory than the first. `./gradlew :bench:longSession -Phours=8` plays longer and
+  second half may not keep more memory than the first. The whole mod may not keep more than 26 MB
+  there either (23 MB on 2026-12-25). `./gradlew :bench:longSession -Phours=8` plays longer and
   prints memory, tick time and file sizes per hour, and the classes that grew most.
 - **Digits:** `String.formatted(...)` and `String.format` without a `Locale` write other digits on some computers
   (Arabic, for one), and a decimal comma on others. The build stops on both (`checkFormats`); use `Locale.ROOT`.
