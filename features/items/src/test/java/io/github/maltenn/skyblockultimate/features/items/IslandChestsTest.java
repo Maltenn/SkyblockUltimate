@@ -270,7 +270,7 @@ class IslandChestsTest {
         read(A, null);
         assertEquals(stock, game.session().values().get(StorageStock.STOCK).orElseThrow());
         assertTrue(find("BLUE dia -enchanted").startsWith("Total 8\nChest"));
-        assertTrue(find("diamond").contains("Ender Chest 1 · 7"));
+        assertTrue(find("diamond").contains("Ender Chest 1 · ×7"));
         assertTrue(find("dia -blue").contains("1 chests, 1 storage pages"));
         assertEquals(0, marks());
         now += 8 * 86_400_000L;
