@@ -83,6 +83,14 @@ public final class TrackerStore implements Trackers {
         return handles.computeIfAbsent(id, Handle::new);
     }
 
+    /** Resets the session of a tracker that exists; false for a name nothing counts under. */
+    public boolean resetSession(Id id) {
+        thread.check("TrackerStore.resetSession");
+        if (!handles.containsKey(id) && !sessions.containsKey(id) && !totals.containsKey(id.value())) return false;
+        tracker(id).resetSession();
+        return true;
+    }
+
     /** Keep early counters apart until chat identifies the copied profile. */
     public void setNetwork(boolean onAlpha) {
         thread.check("TrackerStore.setNetwork");

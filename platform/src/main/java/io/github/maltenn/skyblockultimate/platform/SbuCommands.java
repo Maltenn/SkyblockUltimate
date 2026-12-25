@@ -1223,7 +1223,10 @@ final class SbuCommands {
     private static int resetTracker(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
         String name = StringArgumentType.getString(ctx, "tracker");
         try {
-            mod.services().trackers().tracker(Id.of(name)).resetSession();
+            if (!mod.services().trackers().resetSession(Id.of(name))) {
+                say(ctx, "No tracker called " + name);
+                return 0;
+            }
             say(ctx, "Tracker " + name + ": session reset");
             return 1;
         } catch (IllegalArgumentException e) {
