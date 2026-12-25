@@ -107,8 +107,11 @@ final class PestClock {
         if (every <= 0 || remindedAt == 0 || now - remindedAt < every * 1000) return OptionalLong.empty();
         OptionalLong left = left(now);
         // Unknown again, or a new cooldown runs: this warning is over.
-        if (left.isEmpty() || !told) answered();
-        else remindedAt = now;
-        return told ? left : OptionalLong.empty();
+        if (left.isEmpty() || !told || left.getAsLong() * 1000 > MINUTE) {
+            answered();
+            return OptionalLong.empty();
+        }
+        remindedAt = now;
+        return left;
     }
 }

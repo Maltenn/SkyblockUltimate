@@ -274,4 +274,17 @@ class FarmAlertsTest {
         farm(12);
         assertEquals(before, said("Pests can spawn").size());
     }
+
+    @Test void aCooldownThatStartsOverEndsThePestWarning() {
+        settings.set(PestCooldown.ALERT, true);
+        settings.set(PestCooldown.REPEAT, 5L);
+        pests(1, "12s");
+        farm(4);
+        int before = said("Pests can spawn").size();
+        assertTrue(before > 0);
+        // Other gear, no new pest.
+        pests(1, "3m 0s");
+        farm(20);
+        assertEquals(before, said("Pests can spawn").size(), game.said().toString());
+    }
 }
