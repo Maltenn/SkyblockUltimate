@@ -68,9 +68,11 @@ PLACES = {
                  "Windmill": None},
     "TORRHUS_CANYON": {"Mega Tree": None, "Safari Essence Shop": None, "Starborn Temple": None, "Torrhus Beacon": None},
 }
-# Not in the graphs: he is there for one hour a year. From NotEnoughUpdates-REPO items/BAKER_NPC.json, commit
-# d4765041f8a1c2bc9b0e817265a3ba722a6cd00b, MIT. And two events under the name a player would type, at the NPC to talk to.
-EXTRA = {"hub": [("npc", "Baker", (-6, 71, -47)), ("place", "New Year Celebration", "Baker"),
+# Names the graphs spell wrong. Scott: Marc's recording of the Abiphone, his own wiki page and NotEnoughUpdates-REPO.
+NAMES = {"Feast Baker Scolt": "Feast Baker Scott"}
+# Not in the graphs: he is there for one hour a year. His place in the new Hub (patch 0.24.2) is from his Minecraft Wiki page, rev 894985;
+# NotEnoughUpdates-REPO still has the old one. And two events under the name a player would type, at the NPC to talk to.
+EXTRA = {"hub": [("npc", "Baker", (-37, 69, 16)), ("place", "New Year Celebration", "Baker"),
                  ("place", "Spooky Festival", "Fear Mongerer")]}
 # One more place of somebody the graphs have once. The second Bartender came to the Combat Settlement in 0.26.1 (wiki, Bartender,
 # read 2026-12-25); the graphs have the one in the Tavern.
@@ -83,7 +85,8 @@ KINDS = ("area", "inside", "npc", "place", "round")
 
 
 def name(node):
-    return re.sub("§.", "", node.get("Name", "")).strip()
+    text = re.sub("§.", "", node.get("Name", "")).strip()
+    return NAMES.get(text, text)
 
 
 def feet(node):
@@ -199,8 +202,8 @@ def main(folder, commit):
             "one row for each name.",
             "Signs of one border are one entrance; notes, colour codes and typing errors are gone. Where the mapper stood, at",
             "foot height: beside an NPC, just inside an area.",
-            "Baker is from NotEnoughUpdates-REPO (MIT), commit d4765041f8a1c2bc9b0e817265a3ba722a6cd00b; New Year Celebration",
-            "and Spooky Festival are our names for the places of Baker and Fear Mongerer.",
+            "Baker is our own row, from the Minecraft Wiki; New Year Celebration and Spooky Festival are our names for the places",
+            "of Baker and Fear Mongerer.",
             "The Bartender at the Combat Settlement is from the wiki.",
             "The Safari's biomes are insides: whether the sidebar names them is not known. Crystal Hollows: what is",
             "the same in every lobby, not the structures."]

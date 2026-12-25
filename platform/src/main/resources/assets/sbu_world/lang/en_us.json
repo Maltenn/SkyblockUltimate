@@ -315,6 +315,8 @@
   "skyblockultimate.setting.world.enigma_souls.markers": "Mark souls you still need",
   "skyblockultimate.setting.world.enigma_souls.max_markers": "Most markers at once",
   "skyblockultimate.setting.world.enigma_souls.zone_only": "Only souls in this area",
+  "skyblockultimate.setting.world.enigma_souls.visited_only": "Only zones you have been to",
+  "skyblockultimate.setting.world.enigma_souls.visited_only.desc": "Zones behind the furthest one wait until you get there.",
   "skyblockultimate.setting.world.enigma_souls.range": "Distance, blocks",
   "skyblockultimate.setting.world.enigma_souls.range.desc": "0 marks all of them.",
   "skyblockultimate.setting.world.enigma_souls.show_found": "Show souls you have",

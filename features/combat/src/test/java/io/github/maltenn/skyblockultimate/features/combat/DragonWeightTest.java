@@ -38,4 +38,14 @@ class DragonWeightTest {
         assertEquals(new DragonWeight.Left(2,0,2), w.leftover(446));
         assertTrue(DragonWeight.of(3,0,89,100).qualified(DragonKind.OLD).isEmpty());
     }
+
+    /** The table in docs/game/guides/dragons-and-the-end.md, How many eyes to place. */
+    @Test void eyesThatAreEnough() {
+        long[][] table = {{1, 0, 0, 1, 1, 1}, {2, 1, 2, 2, 2, 3}, {3, 1, 2, 3, 3, 3}, {4, 2, 3, 3, 4, 4}, {5, 2, 3, 3, 4, 4},
+                {8, 2, 3, 4, 4, 4}, {10, 2, 3, 4, 4, 5}, {13, 3, 3, 4, 4, 5}};
+        int[] gates = {290, 360, 410, 449, 500};
+        for (long[] row : table) {
+            for (int i = 0; i < gates.length; i++) assertEquals(row[i + 1], DragonWeight.eyesFor(gates[i], row[0]), row[0] + "/" + gates[i]);
+        }
+    }
 }

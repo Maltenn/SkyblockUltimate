@@ -317,7 +317,7 @@ In the Hub: Carnival Leader -89 71 11, Chantelle -83 71 11, Doug -78 70 22. Thre
 - **Zoo:** name the Legendary pet in the countdown ("Lion, 15M"), with the Auction House price beside it.
 - **Spooky card:** points per minute against the next bracket, which brackets still owe SkyBlock XP, and minutes to the next night.
 - **Witch:** the list of stews still open, sorted by the mobs you kill most.
-- **Fiesta progress** must count Breaking Power, not blocks. **Our `sources.tsv`** (features/items) still has the Baker at the old place.
+- **Fiesta progress** must count Breaking Power, not blocks. Baker's new place is in `sources.tsv` and in `/sbu area baker`.
 - **Quest steps** (Lucas's design): first cake, 20 White Gifts, Wood bracket, first stew, first Harvest Feast step.
 - All game text stays `UNVERIFIED` until recorded (rule 14).
 

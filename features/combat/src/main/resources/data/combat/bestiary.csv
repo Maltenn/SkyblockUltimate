@@ -1,0 +1,382 @@
+# Bestiary families, the bracket of kill goals each uses and its last tier.
+# NotEnoughUpdates-REPO, https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO, constants/bestiary.json,
+# commit d4765041f8a1c2bc9b0e817265a3ba722a6cd00b, MIT, Copyright (c) 2020 Moulberry
+# (bestiary.LICENSE.txt). Built by tools/combat/build_bestiary.py. Not checked live by us, and not all of them:
+# the game counts 20 tiers more. Changed: our own format, places as the menu names them, and six families
+# corrected from the mob pages of the Minecraft Wiki (FIXES in the tool).
+# event: only there at times. rare: few kills, but each is a rare find.
+# Lines with = are brackets, total kills for each tier. c: critters.
+=1,20,40,60,100,200,400,800,1400,2000,3000,6000,12000,20000,30000,40000,50000,60000,72000,86000,100000,200000,400000,600000,800000,1000000
+=2,5,10,15,25,50,100,200,350,500,750,1500,3000,5000,7500,10000,12500,15000,18000,21500,25000,50000,100000,150000,200000,250000
+=3,4,8,12,16,20,40,80,140,200,300,600,1200,2000,3000,4000,5000,6000,7200,8600,10000,20000,40000,60000,80000,100000
+=4,2,4,6,10,15,20,25,35,50,75,150,300,500,750,1000,1350,1650,2000,2500,3000,5000,10000,15000,20000,25000
+=5,1,2,3,5,7,10,15,20,25,30,60,120,200,300,400,500,600,720,860,1000,2000,4000,6000,8000,10000
+=6,1,2,3,5,7,9,12,16,20,25,50,80,125,175,250,325,425,525,625,750,1500,3000,4500,6000,7500
+=7,1,2,3,5,7,9,11,14,17,20,30,40,55,75,100,150,200,275,375,500,1000,1500,2000,2500,3000
+=8,1,2,3,4,5,8,11,14,17,20,25,30,35,40,50,60,70,80,90,100,120,140,160,180,200
+=c1,1,5,10,20,35,50,65,85,105,125
+=c2,1,5,10,15,25,40,55,70,85,100
+=c3,1,5,10,15,20,25,35,45,60,75
+=c4,1,3,6,10,15,20,25,30,40,50
+=c5,1,2,3,4,6,8,10,15,20,25
+place,name,bracket,tiers,when
+Your Island,Bat,2,5,
+Your Island,Creeper,2,5,
+Your Island,Enderman,2,5,
+Your Island,Skeleton,2,5,
+Your Island,Slime,2,5,
+Your Island,Spider,2,5,
+Your Island,Witch,2,5,
+Your Island,Zombie,2,5,
+Hub,Crypt Ghoul,2,20,
+Hub,Golden Ghoul,4,15,
+Hub,Graveyard Zombie,1,5,
+Hub,Old Wolf,5,15,
+Hub,Shiny Pig,5,15,event
+Hub,Wolf,3,15,
+Hub,Zombie Villager,1,5,
+The Farming Islands,Chicken,1,5,
+The Farming Islands,Cow,1,5,
+The Farming Islands,Mushroom Cow,1,5,
+The Farming Islands,Pig,1,5,
+The Farming Islands,Rabbit,1,5,
+The Farming Islands,Sheep,1,5,
+The Garden,Beetle,6,15,
+The Garden,Cricket,6,15,
+The Garden,Earthworm,6,15,
+The Garden,Dragonfly,6,15,
+The Garden,Field Mouse,7,15,
+The Garden,Fly,6,15,
+The Garden,Locust,6,15,
+The Garden,Lunar Moth,7,15,
+The Garden,Mite,6,15,
+The Garden,Mosquito,6,15,
+The Garden,Moth,6,15,
+The Garden,Praying Mantis,6,15,
+The Garden,Firefly,6,15,
+The Garden,Rat,6,15,
+The Garden,Slug,6,15,
+The Garden,Timestalk Clone,7,10,
+The Garden,Zombuddy,7,15,
+Spider's Den,Arachne,7,15,
+Spider's Den,Arachne's Brood,4,15,
+Spider's Den,Arachne's Keeper,6,15,
+Spider's Den,Broodmother,7,15,
+Spider's Den,Dasher Spider,2,15,
+Spider's Den,Flint Skeleton,4,15,
+Spider's Den,Rain Slime,4,15,
+Spider's Den,Silverfish,2,15,
+Spider's Den,Spider Jockey,4,15,
+Spider's Den,Splitter Spider,4,20,
+Spider's Den,Voracious Spider,4,20,
+Spider's Den,Weaver Spider,4,20,
+The End,Dragon,6,15,
+The End,Enderman,7,25,
+The End,Endermite,7,25,
+The End,End Stone Protector,8,20,rare
+The End,Obsidian Defender,7,25,
+The End,Voidling Extremist,4,15,
+The End,Voidling Fanatic,5,25,
+The End,Seer,7,25,
+The End,Zealot,5,25,
+Crimson Isle,Ashfang,7,15,
+Crimson Isle,Barbarian Duke X,7,15,
+Crimson Isle,Bladesoul,7,15,
+Crimson Isle,Blaze,4,15,
+Crimson Isle,Flaming Spider,3,20,
+Crimson Isle,Flare,3,20,
+Crimson Isle,Ghast,5,20,
+Crimson Isle,Kada Knight,4,20,
+Crimson Isle,Mage Outlaw,7,15,
+Crimson Isle,Magma Boss,7,15,
+Crimson Isle,Magma Cube,4,20,
+Crimson Isle,Magma Cube Rider,4,20,
+Crimson Isle,Matcho,6,15,
+Crimson Isle,Millennia-Aged Blaze,4,15,
+Crimson Isle,Mushroom Bull,4,20,
+Crimson Isle,Smoldering Blaze,3,20,
+Crimson Isle,Tentacle,6,15,
+Crimson Isle,Vanquisher,6,15,
+Crimson Isle,Wither Skeleton,5,20,
+Crimson Isle,Wither Spectre,4,20,
+Deep Caverns,Emerald Slime,1,5,
+Deep Caverns,Lapis Zombie,1,5,
+Deep Caverns,Miner Skeleton,1,5,
+Deep Caverns,Miner Zombie,1,5,
+Deep Caverns,Redstone Piglin,1,5,
+Deep Caverns,Sneaky Creeper,2,5,
+Dwarven Mines,Diamond Goblin,8,15,rare
+Dwarven Mines,Ghost,2,20,
+Dwarven Mines,Glacite Bowman,4,15,
+Dwarven Mines,Glacite Caver,4,15,
+Dwarven Mines,Glacite Mage,4,15,
+Dwarven Mines,Glacite Mutt,4,15,
+Dwarven Mines,Glacite Walker,1,10,
+Dwarven Mines,Goblin,4,20,
+Dwarven Mines,Goblin Raiders,4,15,
+Dwarven Mines,Golden Goblin,6,15,
+Dwarven Mines,Littlefoot,2,5,rare
+Dwarven Mines,Powder Ghast,8,15,rare
+Dwarven Mines,Star Sentry,6,15,
+Dwarven Mines,Treasure Hoarder,4,15,
+Crystal Hollows,Automaton,1,10,
+Crystal Hollows,Bal,6,15,
+Crystal Hollows,Boss Corleone,7,15,
+Crystal Hollows,Butterfly,7,15,
+Crystal Hollows,Grunt,1,10,
+Crystal Hollows,Key Guardian,7,15,
+Crystal Hollows,Sludge,1,10,
+Crystal Hollows,Thyst,5,15,
+Crystal Hollows,Stoneworm,6,15,
+Crystal Hollows,Yog,1,10,
+The Park,Park Spirits,3,15,
+The Park,Soul of the Alpha,5,15,
+Moonglade Marsh,Azure,c1,10,
+Moonglade Marsh,Bambuleaf,c2,10,
+Moonglade Marsh,Birries,c1,10,
+Moonglade Marsh,Bogged,4,15,
+Moonglade Marsh,Chill,c2,10,
+Moonglade Marsh,Cod,c1,10,
+Moonglade Marsh,Coralot,c1,10,
+Moonglade Marsh,Dreadwing,c3,10,
+Moonglade Marsh,Ent,7,20,
+Moonglade Marsh,Hewver,c4,10,
+Moonglade Marsh,Hideonleaf,c1,10,
+Moonglade Marsh,Honeyhog,c1,10,
+Moonglade Marsh,Honeymite,c3,10,
+Moonglade Marsh,Invisibug,c3,10,
+Moonglade Marsh,Joydive,c3,10,
+Moonglade Marsh,Lumisquid,c3,10,
+Moonglade Marsh,Mochibear,c2,10,
+Moonglade Marsh,Mossybit,c2,10,
+Moonglade Marsh,Murkbat,c4,10,
+Moonglade Marsh,Nessie,8,15,rare
+Moonglade Marsh,Phanflare,c1,10,
+Moonglade Marsh,Phanpyre,c1,10,
+Moonglade Marsh,Poochtergeist,5,15,
+Moonglade Marsh,Restless Spirit,3,15,
+Moonglade Marsh,Salmon,c2,10,
+Moonglade Marsh,Shellwise,c4,10,
+Moonglade Marsh,Spike,c5,10,rare
+Moonglade Marsh,Stag Beetle,c2,10,
+Moonglade Marsh,Stridersurfer,6,20,
+Moonglade Marsh,Tadgang,6,20,
+Moonglade Marsh,The Loch Emperor,6,15,
+Moonglade Marsh,Tidetot,c4,10,
+Moonglade Marsh,Verdant,c1,10,
+Moonglade Marsh,Wetwing,4,15,
+Moonglade Marsh,Woodlouse,c3,10,
+Torrhus Canyon,Ant,c1,10,
+Torrhus Canyon,Beeheemoth,c4,10,
+Torrhus Canyon,Blue Jay,c1,10,
+Torrhus Canyon,Brineling,4,15,
+Torrhus Canyon,Bunbun,c1,10,
+Torrhus Canyon,Drybark,c3,10,
+Torrhus Canyon,Dustybit,c2,10,
+Torrhus Canyon,Ember,c2,10,
+Torrhus Canyon,Firefox,c1,10,
+Torrhus Canyon,Giant Isopod,8,15,rare
+Torrhus Canyon,Grizzly Bear,c5,10,rare
+Torrhus Canyon,Groundhog,c1,10,
+Torrhus Canyon,Haggard,4,15,
+Torrhus Canyon,Hideonsun,c1,10,
+Torrhus Canyon,Hivethief,c4,10,
+Torrhus Canyon,Honeybuzz,c2,10,
+Torrhus Canyon,Mountain Goat,c4,10,
+Torrhus Canyon,Pangolin,c3,10,
+Torrhus Canyon,Parched,c3,10,
+Torrhus Canyon,Pollendart,c2,10,
+Torrhus Canyon,Puck,c3,10,
+Torrhus Canyon,Queen Ant,2,5,rare
+Torrhus Canyon,Sepialot,c2,10,
+Torrhus Canyon,Silkbreeze,6,15,
+Torrhus Canyon,Solar,c2,10,
+Torrhus Canyon,Sprawl,6,20,
+Torrhus Canyon,Tiki,c2,10,
+Torrhus Canyon,Timil,c1,10,
+Torrhus Canyon,Torrid,7,20,
+Torrhus Canyon,Water Snake,c2,10,
+Critter Safari,Cavernfish,c1,10,
+Critter Safari,Chuckwalla,c3,10,
+Critter Safari,Driftling,c2,10,
+Critter Safari,Flitter,c1,10,
+Critter Safari,Gemzie,c4,10,
+Critter Safari,Rockmite,c3,10,
+Critter Safari,Scrappy,c3,10,
+Critter Safari,Shyworm,c1,10,
+Critter Safari,Snoozle,c3,10,
+Critter Safari,Bluebird,c2,10,
+Critter Safari,Fluffling,c3,10,
+Critter Safari,Foxtrot,c1,10,
+Critter Safari,Hideonfloor,c3,10,
+Critter Safari,Honeybug,c2,10,
+Critter Safari,Macaw,c5,10,rare
+Critter Safari,Parakeet,c3,10,
+Critter Safari,Treefrog,c2,10,
+Critter Safari,Woodchucker,c2,10,
+Critter Safari,Areita,c2,10,
+Critter Safari,Bloodbat,c2,10,
+Critter Safari,Doomspiral,c5,10,rare
+Critter Safari,Duplico,c2,10,
+Critter Safari,Gazer,c2,10,
+Critter Safari,Gimmiegold,c3,10,
+Critter Safari,Hideonwall,c3,10,
+Critter Safari,Hideyho,c4,10,
+Critter Safari,Litterbug,c2,10,
+Critter Safari,Solsnatcher,c2,10,
+Critter Safari,Billygoat,c3,10,
+Critter Safari,Mantis Shrimp,c3,10,
+Critter Safari,Nozzlenose,c3,10,
+Critter Safari,Polaris,c2,10,
+Critter Safari,Shuddersquid,c2,10,
+Critter Safari,Strongarm,c1,10,
+Critter Safari,Tepid,c1,10,
+Critter Safari,Troodon,c3,10,
+Critter Safari,Wumpa,c5,10,rare
+Spooky Festival,Crazy Witch,6,15,event
+Spooky Festival,Headless Horseman,7,15,event
+Spooky Festival,Phantom Spirit,6,15,event
+Spooky Festival,Scary Jerry,6,15,event
+Spooky Festival,Trick or Treater,6,15,event
+Spooky Festival,Wither Gourd,6,15,event
+Spooky Festival,Wraith,6,15,event
+The Catacombs,Angry Archaeologist,5,20,
+The Catacombs,Bat,4,15,
+The Catacombs,Cellar Spider,5,15,
+The Catacombs,Lonely Spider,3,15,
+The Catacombs,Crypt Dreadlord,5,25,
+The Catacombs,Crypt Lurker,2,15,
+The Catacombs,Crypt Souleater,5,25,
+The Catacombs,Fels,3,15,
+The Catacombs,Golem,4,15,
+The Catacombs,King Midas,7,20,
+The Catacombs,Lost Adventurer,7,25,
+The Catacombs,Mimic,4,15,
+The Catacombs,Scared Skeleton,5,20,
+The Catacombs,Shadow Assassin,7,25,
+The Catacombs,Skeleton Grunt,3,15,
+The Catacombs,Skeleton Lord,5,20,
+The Catacombs,Skeleton Master,5,25,
+The Catacombs,Skeleton Soldier,3,20,
+The Catacombs,Skeletor,3,15,
+The Catacombs,Sniper,4,15,
+The Catacombs,Super Archer,3,15,
+The Catacombs,Super Tank Zombie,2,15,
+The Catacombs,Tank Zombie,3,15,
+The Catacombs,Terracotta,2,15,
+The Catacombs,Undead,2,15,
+The Catacombs,Undead Skeleton,5,25,
+The Catacombs,Wither Guard,5,25,
+The Catacombs,Wither Husk,5,25,
+The Catacombs,Wither Miner,4,25,
+The Catacombs,Withermancer,5,25,
+The Catacombs,Zombie Commander,4,20,
+The Catacombs,Zombie Grunt,3,15,
+The Catacombs,Zombie Knight,3,15,
+The Catacombs,Zombie Lord,5,20,
+The Catacombs,Zombie Soldier,3,20,
+Fishing,Abyssal Miner,6,15,
+Fishing,Agarimoo,6,20,
+Fishing,Blue Ringed Octopus,6,15,
+Fishing,Carrot King,6,15,
+Fishing,Catfish,6,20,
+Fishing,Outpost Protector,7,20,
+Fishing,Frog Man,4,15,
+Fishing,Hub Guardian,6,15,
+Fishing,Manta Ray,7,20,
+Fishing,Mithril Grubber,3,10,
+Fishing,Inkling,4,15,
+Fishing,Oasis Rabbit,3,10,
+Fishing,Oasis Sheep,3,10,
+Fishing,Poisoned Water Worm,6,20,
+Fishing,Rider of the Deep,4,15,
+Fishing,Sea Archer,4,15,
+Fishing,Sea Leech,6,20,
+Fishing,Sea Walker,4,15,
+Fishing,Sea Witch,4,15,
+Fishing,Snapping Turtle,6,20,
+Fishing,Squid,4,15,
+Fishing,Water Hydra,8,15,rare
+Fishing,Water Worm,6,20,
+Fishing,Wiki Tiki,8,15,rare
+Fishing,Fiery Scuttler,6,15,
+Fishing,Fire Eel,6,20,
+Fishing,Fireproof Witch,6,20,
+Fishing,Flaming Worm,6,20,
+Fishing,Fried Chicken,4,15,
+Fishing,Lava Blaze,7,20,
+Fishing,Lava Flame,6,20,
+Fishing,Lava Leech,6,20,
+Fishing,Lava Pigman,7,20,
+Fishing,Lord Jawbus,8,15,rare
+Fishing,Magma Pillar,7,20,
+Fishing,Magma Slug,4,15,
+Fishing,Moogma,4,15,
+Fishing,Plhlegblast,7,5,rare
+Fishing,Pyroclastic Worm,6,20,
+Fishing,Ragnarok,8,15,rare
+Fishing,Taurus,7,20,
+Fishing,Thunder,6,15,
+Fishing,Volcanic Snail,4,15,
+Fishing,Grim Reaper,8,15,event
+Fishing,Jumpin' Jack,4,15,event
+Fishing,Nightmare,6,20,event
+Fishing,Phantom Fisher,6,15,event
+Fishing,Scarecrow,4,15,event
+Fishing,Werewolf,7,20,event
+Fishing,Blue Shark,6,20,event
+Fishing,Great White Shark,6,15,event
+Fishing,Nurse Shark,4,15,event
+Fishing,Tiger Shark,7,20,event
+Fishing,Frosty,4,15,event
+Fishing,Frozen Steve,4,15,event
+Fishing,Grinch,6,20,event
+Fishing,Nutcracker,7,20,event
+Fishing,Reindrake,8,15,event
+Fishing,Yeti,6,15,event
+Fishing,Alligator,6,15,
+Fishing,Banshee,6,20,
+Fishing,Bayou Sludge,7,20,
+Fishing,Dumpster Diver,4,15,
+Fishing,Titanoboa,8,15,rare
+Fishing,Trash Gobbler,4,15,
+Mythological Creatures,Gaia Construct,6,20,event
+Mythological Creatures,Minos Champion,7,20,event
+Mythological Creatures,Minos Hunter,5,20,event
+Mythological Creatures,Minos Inquisitor,7,20,event
+Mythological Creatures,Minotaur,7,20,event
+Mythological Creatures,Siamese Lynx,5,20,event
+Mythological Creatures,Cretan Bull,5,20,event
+Mythological Creatures,Harpy,6,20,event
+Mythological Creatures,King Minos,8,15,event
+Mythological Creatures,Manticore,8,15,event
+Mythological Creatures,Sphinx,7,20,event
+Mythological Creatures,Stranded Nymph,5,20,event
+Jerry,Blue Jerry,5,10,event
+Jerry,Golden Jerry,7,10,event
+Jerry,Green Jerry,4,10,event
+Jerry,Purple Jerry,6,10,event
+Kuudra,Blazing Golem,6,10,
+Kuudra,Blight,3,20,
+Kuudra,Dropship,6,10,
+Kuudra,Explosive Imp,4,20,
+Kuudra,Inferno Magma Cube,3,20,
+Kuudra,Kuudra Berserker,3,20,
+Kuudra,Kuudra Follower,2,20,
+Kuudra,Kuudra Knocker,3,20,
+Kuudra,Kuudra Landmine,3,20,
+Kuudra,Kuudra Slasher,6,10,
+Kuudra,Magma Follower,6,10,
+Kuudra,Wandering Blaze,4,20,
+Kuudra,Wither Sentry,6,10,
+Lotus Atoll,Atoll Croaker,4,15,
+Lotus Atoll,Drowned Captain,7,20,
+Lotus Atoll,Flipflopper,c2,10,
+Lotus Atoll,Frog Prince,8,15,rare
+Lotus Atoll,Lotum,c2,10,
+Lotus Atoll,Lotus Guardian,4,15,
+Lotus Atoll,Lotusfish,c1,10,
+Lotus Atoll,Puddle Jumper,6,15,
+Lotus Atoll,Seashine,2,5,
+Lotus Atoll,Tewtil,2,5,rare
+Lotus Atoll,gorF,6,20,

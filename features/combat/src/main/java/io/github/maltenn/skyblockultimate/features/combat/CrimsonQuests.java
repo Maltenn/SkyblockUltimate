@@ -19,6 +19,8 @@ import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
@@ -61,6 +63,10 @@ public final class CrimsonQuests implements Feature {
     /** Chests and the way back take a while. Later than this the player came for something else. */
     private static final Duration BACK = Duration.ofMinutes(10);
 
+    /** Where Pomtair stands. The tab list tells of the reputation some seconds later. */
+    private static final Vec3 POMTAIR = new Vec3(-569.5, 120, -775.5);
+    private static final double BESIDE = 12;
+
     private ValuePublisher<String> factionOut;
     private ValuePublisher<Long> reputationOut;
     private ValuePublisher<String> titleOut;
@@ -85,6 +91,7 @@ public final class CrimsonQuests implements Feature {
     private Prices prices;
     private HelpOffers.Handle help;
     private boolean carrying;
+    private PlayerPosition player;
     private Scheduler scheduler;
     private Subscription timer;
     private FactionQuestBook book;
@@ -108,6 +115,7 @@ public final class CrimsonQuests implements Feature {
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
         help = context.own(context.service(HelpOffers.class).open(context.featureId()));
+        player = context.service(PlayerPosition.class);
         scheduler = context.scheduler();
         clock = context.service(InstantSource.class);
         lead = new QuestLead(context);
@@ -256,6 +264,9 @@ public final class CrimsonQuests implements Feature {
     private void reputation(long old, long count) {
         wake();
         book.today += Math.max(0, count - old);
+        // No recording has his words, but nothing else beside him gives exactly this.
+        if (count - old == FactionQuestBook.POMTAIR && book.pomtairLeft()
+                && player.feet().filter(feet -> feet.distanceTo(POMTAIR) <= BESIDE).isPresent()) book.pomtair = true;
         String title = FactionTitles.title(count);
         if (count > old && !title.equals(FactionTitles.title(old))) {
             triggers.fire(Id.of("combat.crimson_title"), Map.of("title", title, "reputation", count, "faction", faction()));

@@ -119,6 +119,9 @@ class AreaPlacesTest {
     void eventsAreFoundByTheirName() {
         run("new year");
         assertEquals("New Year Celebration", target());
+        // The new Hub moved him; the graphs still call her Scolt (tools/world/build_areas.py).
+        assertTrue(place("hub", "Baker").points().toString().contains("-37"), place("hub", "Baker").points().toString());
+        place("hub", "Feast Baker Scott");
         assertEquals(place("hub", "Baker").points(), place("hub", "New Year Celebration").points());
         assertFalse(run("near").contains("~"), "there is a way to him: " + run("near"));
         run("spooky");

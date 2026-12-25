@@ -226,7 +226,8 @@ public final class ClassMilestone implements Feature {
         var alerts = context.service(Alerts.class);
         String text = "Milestone " + glyph(book.step, book.counted)
                 + (shortChest ? ": no chest yet" : ": ❸ for full XP");
-        if (goal != null) text += (shortChest ? " · ❷ at " : " · ") + number(goal);
+        if (goal != null) text += (shortChest ? " · ❷ at " : " · ")
+                + goal(goal, MilestoneTargets.estimated(floor, book.playerClass()));
         alerts.line(text, shortChest ? 6 : 5);
         if (shortChest && settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
@@ -272,7 +273,8 @@ public final class ClassMilestone implements Feature {
         long until = limit == 9 ? nineUntil : threeUntil;
         boolean success = book.step == limit && !mode.equals("never") && clock.millis() < until;
         var snapshot = settings.get(HUD) && (book.boss || book.amount != null)
-                ? new MilestoneCard(book.step, book.counted, book.playerClass(), goal, book.boss, success,
+                ? new MilestoneCard(book.step, book.counted, book.playerClass(), goal,
+                        MilestoneTargets.estimated(floor, book.playerClass()), book.boss, success,
                         book.amount, book.time, book.share()) : null;
         set(detail, snapshot);
         set(card, success || book.step < limit && !book.summarized ? snapshot : null);

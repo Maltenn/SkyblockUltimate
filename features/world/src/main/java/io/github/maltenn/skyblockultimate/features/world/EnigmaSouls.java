@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
@@ -68,6 +69,7 @@ public final class EnigmaSouls implements Feature {
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 52);
     public static final Setting<Boolean> ZONE_ONLY = Setting.toggle(PREFIX + "zone_only", false).more();
+    public static final Setting<Boolean> VISITED_ONLY = Setting.toggle(PREFIX + "visited_only", true).more();
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 0, 0, 500);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
     public static final Setting<Boolean> SHOW_FOUND = Setting.toggle(PREFIX + "show_found", false).more();
@@ -86,6 +88,7 @@ public final class EnigmaSouls implements Feature {
     static final ValueKey<String> NEAREST = ValueKey.of("world.enigma_nearest", String.class);
     static final ValueKey<Double> NEAREST_DISTANCE = ValueKey.of("world.enigma_nearest_distance", Double.class);
     static final ValueKey<Long> ZONE_LEFT = ValueKey.of("world.enigma_zone_left", Long.class);
+    static final ValueKey<Long> LATER = ValueKey.of("world.enigma_later", Long.class);
     static final ValueKey<Boolean> GUIDING = ValueKey.of("world.enigma_guiding", Boolean.class);
     static final Id SOUL_FOUND = Id.of("world.enigma_soul_found");
     static final Id ALL_FOUND = Id.of("world.enigma_all_found");
@@ -94,6 +97,8 @@ public final class EnigmaSouls implements Feature {
     static final long LASTS = Duration.ofMinutes(30).toMillis();
     /** How close a missing soul has to be for a mark while nobody looks for souls. */
     static final int PASSING_BY = 24;
+    /** How close a soul has to be for its mark while the player has not brought what it asks for. */
+    private static final int NEEDS_BLOCKS = 48;
     /** Until when this profile is looking for souls. */
     private static final Kept<AtomicLong> UNTIL = new Kept<>(AtomicLong::new);
 
@@ -121,6 +126,9 @@ public final class EnigmaSouls implements Feature {
     private Subscription widget;
     private Subscription marks;
     private SoulBook book;
+    /** The furthest part of the Rift this profile has been to, and what the player carries, null before it was seen. */
+    private int stage;
+    private InventorySnapshot inventory;
     /** The zone of the Guide page that was read last. */
     private String pageZone = "";
     private Optional<Soul> next = Optional.empty();
@@ -131,6 +139,7 @@ public final class EnigmaSouls implements Feature {
     private ValuePublisher<String> nearest;
     private ValuePublisher<Double> nearestDistance;
     private ValuePublisher<Long> zoneLeft;
+    private ValuePublisher<Long> later;
     private ValuePublisher<Boolean> guiding;
 
     @Override
@@ -157,6 +166,7 @@ public final class EnigmaSouls implements Feature {
         nearest = context.own(values.publish(NEAREST));
         nearestDistance = context.own(values.publish(NEAREST_DISTANCE));
         zoneLeft = context.own(values.publish(ZONE_LEFT));
+        later = context.own(values.publish(LATER));
         guiding = context.own(values.publish(GUIDING));
         context.own(this::close);
         load();
@@ -165,7 +175,7 @@ public final class EnigmaSouls implements Feature {
         context.own(settings.onChange(LEARNED, text -> {
             if (!text.equals(book.learned())) load();
         }));
-        for (var setting : List.of(HUNTING_ONLY, MARKERS, MAX_MARKERS, ZONE_ONLY, RANGE, BEAM, SHOW_FOUND, COLOR))
+        for (var setting : List.of(HUNTING_ONLY, MARKERS, MAX_MARKERS, ZONE_ONLY, VISITED_ONLY, RANGE, BEAM, SHOW_FOUND, COLOR))
             context.own(settings.onChange(setting, ignored -> refresh()));
         context.own(settings.onChange(HUD, ignored -> updateWidget()));
         context.own(settings.onChange(MENU_MARKS, ignored -> updateMarks()));
@@ -183,6 +193,7 @@ public final class EnigmaSouls implements Feature {
             save();
             if (!complete && book.missing() == 0) complete();
         }));
+        context.on(InventorySnapshot.class, e -> inventory = e);
         context.on(MenuChanged.class, e -> e.menu().ifPresent(this::read));
         context.service(SkyblockState.class).menu().ifPresent(this::read);
     }
@@ -212,6 +223,7 @@ public final class EnigmaSouls implements Feature {
         until = UNTIL.of(values);
         lead.clear();
         book = saved(tracker, settings);
+        stage = Math.max(SoulReach.parse(tracker.label("stage").orElse("")), book.furthest());
         refresh();
         updateWidget();
         updateMarks();
@@ -377,6 +389,19 @@ public final class EnigmaSouls implements Feature {
         Optional<String> zone = settings.get(ZONE_ONLY) ? Optional.of(area()) : Optional.empty();
         List<Soul> missing = feet.map(p -> book.nearestMissing(p, Integer.MAX_VALUE, zone, settings.get(RANGE))).orElse(List.of());
         if (buttonsLead()) missing = missing.stream().filter(s -> !s.name().equals(RiftButtons.NAME)).toList();
+        if (rift) reached();
+        List<Soul> open = missing;
+        // Places the player added themselves always count.
+        if (settings.get(VISITED_ONLY)) open = missing.stream().filter(s -> s.source() != SoulCatalog.Source.BUNDLED
+                || SoulReach.stage(s.zone()) <= stage).toList();
+        // A player whose visits we never saw gets all of them rather than none.
+        if (open.isEmpty()) open = missing;
+        long behind = missing.size() - open.size();
+        if (behind == 0) later.clear();
+        else later.set(behind);
+        List<Soul> ready = open.stream().filter(s -> needs(s) == null).toList();
+        List<Soul> unprepared = ready.isEmpty() ? List.of() : open.stream().filter(s -> needs(s) != null).toList();
+        missing = ready.isEmpty() ? open : ready;
         leads = markers && guides;
         // When a hunt ends, a guide that goes before our line without one takes it here, before we look.
         if (!hunts) hunting.rest();
@@ -399,6 +424,8 @@ public final class EnigmaSouls implements Feature {
         if (markers && feet.isPresent()) {
             int color = ColorCode.of(settings.get(COLOR), COLOR);
             for (Soul s : ahead) if (guides || s.distance(feet.get()) <= PASSING_BY) shown.put(s, waypoint(s, color));
+            for (Soul s : unprepared)
+                if (s.distance(feet.get()) <= (guides ? NEEDS_BLOCKS : PASSING_BY)) shown.put(s, waypoint(s, DIM));
             if (settings.get(SHOW_FOUND)) {
                 for (Soul s : book.nearbyFound(feet.get()))
                     shown.put(s, waypoint(s, color == PURPLE ? DIM : 0x80000000 | (color & 0xFFFFFF)));
@@ -406,6 +433,16 @@ public final class EnigmaSouls implements Feature {
         }
         draw(shown, guides);
     }
+
+    /** Being in a part of the Rift proves that it is open, and so are those before it. */
+    private void reached() {
+        int next = Math.max(SoulReach.stage(area()), book.furthest());
+        if (next <= stage) return;
+        stage = next;
+        tracker.setLabel("stage", Integer.toString(stage));
+    }
+
+    private String needs(Soul soul) { return SoulReach.needs(soul.name(), inventory); }
 
     /** Also while the player stands still: ways load in the background. */
     private void follow() {
@@ -449,7 +486,9 @@ public final class EnigmaSouls implements Feature {
             looks.add(new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), false, guides || book.done(soul)));
             if (guides && !book.done(soul)) {
                 if (settings.get(BEAM) && next.filter(soul::equals).isPresent()) looks.add(new Shape.Beam(w.center(), w.argb()));
-                looks.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name() + doubt(soul), w.argb(), true, true));
+                // A waypoint's own name has no room for it.
+                String needs = needs(soul);
+                looks.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name() + (needs == null ? "" : " · needs " + needs) + doubt(soul), w.argb(), true, true));
             }
         });
         if (!drawn.equals(looks)) {
@@ -486,6 +525,7 @@ public final class EnigmaSouls implements Feature {
             else if (!book.synced()) rows.add(Ui.hint("Open the Rift Guide to see what you miss"));
             else if (next.isEmpty()) rows.add(Ui.hint("Open more areas in the Rift Guide"));
             else if (!book.checked(next.get())) rows.add(Ui.hint("Open its area in the Rift Guide to check it"));
+            else reader.get(LATER).ifPresent(n -> rows.add(Ui.hint(n + " more in zones you have not been to")));
         }
         return Ui.card("Enigma Souls", rows.toArray(Element[]::new));
     }

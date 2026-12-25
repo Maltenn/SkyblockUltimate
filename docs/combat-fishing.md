@@ -826,6 +826,11 @@ further pearls and makes the result partial. The next own eye, spawn or Protecto
 ends collection early. Leaving or disabling saves partial progress quietly.
 One local chat line has the full breakdown. The card lingers for 20 seconds.
 
+**While the altar fills**, in the Dragon's Nest with an eye in your inventory or one of yours in the altar, the card says how many
+eyes of your own are enough for any armor piece and for the Legendary pet at the place you usually take. That is the middle place
+of your last ten fights, so it needs three with a known place. The numbers are the [guide's table](game/guides/dragons-and-the-end.md#how-many-eyes-to-place):
+enough even far behind the first place. No card before somebody places an eye, so that Zealot farmers with eyes see nothing.
+
 The card starts hidden in `/sbu hud`. Under `combat.dragon_profit.`, `enabled`, `card`, `chat`, `count_no_eyes` and `essence`
 default on. Turning off `count_no_eyes` keeps fight counts but excludes future no-eye
 profits and their time from averages. Essence is an estimate from SkyHanni DragonFeatures.kt
@@ -1601,6 +1606,11 @@ That file's x and z are one more than the graph's; its y is a node's eye height 
 height comes from the node. For the Magma Boss and the fish the place is the nearest path to the listed spot, up to 11 blocks beside it. Ways from both boards to each place are tested,
 but none was walked live. Built by `tools/combat/build_places.py`.
 
+**Pomtair** stands in the same list for Barbarians: one Enchanted Bone Meal a day gives 50 reputation. The line goes when the tab list
+shows exactly 50 more while you are within 12 blocks of him, and comes back with the next day's quests. His words are not
+recorded, so we do not read them. The duel with Rollim or Kaus is not in the list: it ends after seven wins, and we cannot tell who
+is done with it (there is a to-do template). Suus is left out too: the wikis disagree on 2 or 5 days.
+
 **Fetch quests** count your inventory and sacks. Once both hold enough and the tab still says open, chat offers the missing
 number (**[Fetch 8]**) and the [Help key](everyday.md#help-key) does the same. It follows what you carry and ends with the hand-in.
 
@@ -1868,10 +1878,22 @@ kills and 30 seconds, uses up to five minutes per family and resets after a 90-s
 Focus expires after a minute. Max shows for ten seconds. Ghosts takes precedence in The Mist.
 
 Open `/bestiary` and visit areas to compare them across the profile. The panel ranks known
-families, accents this page and totals its known progress. It shows the milestone, distance
-to the next ten-tier XP bonus and the first suggestion's current Magic Find when available.
-[Reward notes](game/skills-collections-progression.md#bestiary) cover XP and the disputed
-Health amount, which we omit.
+families, accents this page and totals its known progress. It shows the milestone and the first
+suggestion's current Magic Find when available. A milestone is 10 tiers and gives +1 Health
+(live recording: `+293 Health` at milestone 293), more in the [reward notes](game/skills-collections-progression.md#bestiary).
+
+**The way to the next reward.** Below that stands the next milestone that gives something: Grandma Wolf's upgrades at 5, 10, 15
+and 20, the Codex at every 50 up to 300, then the +10 SkyBlock XP of every tenth. With it the tiers still missing, about how
+many kills they take at the least, and the three places with the most of those tiers; on a place's own page its mobs instead.
+`/sbu bestiary next` says the same in chat with the mobs of four places. Mobs not met yet count too: they are the cheapest.
+
+- Only places whose page you have opened count, since we do not know your kills elsewhere. If those are not enough for the
+  milestone, the panel says so and names no sum of kills.
+- Left out: mobs of an event (Spooky Festival, Diana, Jerry, winter, sharks, Shiny Pig) and rare finds (the bracket of Mythic
+  catches, Legendary critters, Plhlegblast, Littlefoot, Queen Ant, Tewtil). Few kills say nothing about the time those take.
+- The kill goals are in `bestiary.csv`, built by `tools/combat/build_bestiary.py` from NotEnoughUpdates-REPO (MIT), with six
+  families corrected there. They hold 5,135 tiers, the game counts 20 more. A family whose next goal in the menu differs from the list is left out.
+- `~` before the tiers means the menu's `Total Tiers Unlocked` was not read yet.
 
 [Text sources](game-state.md#bestiary-654) cover SkyHanni's menus and Ghost widget plus SBO's
 cap and Magic Find. Search and other parent titles need supporting lore. Area counts and
@@ -4686,6 +4708,16 @@ learned are marked at once. Without the Guide, marks start at your second find, 
 the mod saw: if you found 30 before installing it, nobody knows which, so the card asks for the Guide. A name with
 `?` was not checked in the Guide yet. Three marks at once, one beam at the next one.
 
+**Only what you can get.** The parts of the Rift open one after the other with the Timecharms. A soul in a part behind the furthest
+one you have been to waits, and the card counts those: `10 more in zones you have not been to`. Having been there means that the
+sidebar named the zone or that you have a soul of it, kept per profile (from this version on; if that leaves nothing, all count).
+We do not read the charms themselves: no recording has their text. Places you imported always count. Turn `visited_only` off for all.
+
+Some souls ask for something in your inventory: a Berberis Blowgun (the four balloon souls), Larva Silk (the four "Between" souls), a Horsezooka
+(Behind a Living Wall, Walk of Fame), 20 Muted Bark (Tough Bark) or a second player (Two Plates, 2 Players Soul). Without it the guide
+leads to the others first, and such a soul gets a dim mark within 48 blocks that says `needs Larva Silk`. The order of the zones and
+the items are from the [Rift guide](game/guides/rift.md).
+
 **And quiet again afterwards.** Card, marks and line leave 30 minutes after the last find, Enigma Souls page or import, so a later
 trip for Motes or a Vampire is not a soul hunt. They last across warps, and opening a page brings them back at once. Meanwhile a missing
 soul within 24 blocks gets a small outline, only while it is in sight. The checklist, the marks in the Guide and all values except
@@ -4745,6 +4777,7 @@ All keys start with `world.enigma_souls.`.
   `range` is 0–500 blocks with 0 for unlimited. `zone_only` defaults off and compares
   the sidebar area with the zone. `show_found` defaults off and adds dim outlines within
   30 blocks. `color` accepts `RRGGBB` or `AARRGGBB`. Empty uses the default purple.
+- `visited_only` defaults on: souls behind the furthest zone you have been to wait.
 - `hud`, `menu_marks`, `alert` and `buttons` default on. `sound` defaults off.
 - Paste `[zone/]name=x,y,z` into `import`, separating entries with semicolons or newlines.
   Example syntax with illustrative coordinates is `Wyld Woods/Tough Bark=10,70,-20; Some Soul=1,2,3`.
@@ -4756,6 +4789,7 @@ All keys start with `world.enigma_souls.`.
 
 - `world.enigma_found`, `world.enigma_total`, `world.enigma_missing` and `world.enigma_known`
   are counts. Known counts mapped places. `world.enigma_zone_left` is available for read zones.
+- `world.enigma_later` counts missing souls in zones you have not been to, and is absent without any.
 - `world.enigma_guiding` is true while the guide is up: during a hunt, or on every visit with `hunting_only` off.
 - `world.enigma_nearest` and `world.enigma_nearest_distance` (one decimal, straight) are the soul the guide leads to,
   the next of the round, or without known ways and outside a hunt the nearest. They clear when no

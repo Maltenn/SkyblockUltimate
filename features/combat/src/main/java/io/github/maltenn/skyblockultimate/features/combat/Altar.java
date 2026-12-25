@@ -63,6 +63,7 @@ final class Altar {
     }
 
     long mine() { return mine; }
+    long total() { return total; }
     Map<String, Long> others() { return Collections.unmodifiableMap(others); }
     Fight current() { return current; }
     Instant started() { return started; }

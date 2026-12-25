@@ -57,6 +57,8 @@ public final class Spooky implements Feature {
     public static final ValueKey<Long> FINAL_POSITION = ValueKey.of("spooky.final_position", Long.class);
     static final ValueKey<Long> GAP = ValueKey.of("spooky.gap", Long.class);
     static final ValueKey<Long> GAIN = ValueKey.of("spooky.gain", Long.class);
+    /** Seconds until the next night, or below zero how many of this night are left. Absent when no night comes anymore. */
+    static final ValueKey<Long> NIGHT = ValueKey.of("spooky.night", Long.class);
     static final ValueKey<Boolean> SHOW = ValueKey.of("spooky.show", Boolean.class);
     static final ValueKey<Boolean> SHOW_CANDY = ValueKey.of("spooky.show_candy", Boolean.class);
 
@@ -96,6 +98,7 @@ public final class Spooky implements Feature {
     private Output<Long> finalPosition;
     private Output<Long> gap;
     private Output<Long> gain;
+    private Output<Long> night;
     private Output<Boolean> show;
     private Output<Boolean> showCandy;
 
@@ -139,6 +142,7 @@ public final class Spooky implements Feature {
         finalPosition = new Output<>(context, FINAL_POSITION);
         gap = new Output<>(context, GAP);
         gain = new Output<>(context, GAIN);
+        night = new Output<>(context, NIGHT);
         show = new Output<>(context, SHOW);
         showCandy = new Output<>(context, SHOW_CANDY);
         var values = context.service(Values.class);
@@ -170,7 +174,7 @@ public final class Spooky implements Feature {
                 .content(SpookyCard::content).preview(ACTIVE, true).preview(SECONDS_LEFT, 2530L)
                 .preview(CHEST_UP, true).preview(SINCE_CHEST, 12L).preview(LAST_CHEST, "trick")
                 .preview(CHESTS, 3L).preview(GAP, 360L).preview(CANDY_GREEN, 12L)
-                .preview(CANDY_PURPLE, 3L).preview(CANDY_POINTS, 27L).preview(GAIN, 15L).build()));
+                .preview(CANDY_PURPLE, 3L).preview(CANDY_POINTS, 27L).preview(GAIN, 15L).preview(NIGHT, 190L).build()));
     }
 
     /** The festival comes round every few hours for everyone; the card is for who hunts it. */
@@ -295,6 +299,8 @@ public final class Spooky implements Feature {
         finalPosition.update(result ? book.position() : null);
         gap.update(!on || book.chests() < 2 ? null : book.average(book.chests()));
         gain.update(reading == null ? null : book.gained());
+        // The card needs it only for who has candy.
+        night.update(reading == null || left <= 0 ? null : SpookyBracket.night(now / 1000, left));
         show.update(visible ? settings.get(HUD) : null);
         showCandy.update(on ? settings.get(CANDY) : null);
         return left;

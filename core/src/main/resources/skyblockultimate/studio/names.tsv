@@ -2854,6 +2854,7 @@ spooky.final_position	Your place at the end
 spooky.gain	Last candy points gained
 spooky.gap	Seconds between two Party Chests
 spooky.last_chest	Last Party Chest
+spooky.night	Seconds until the spooky mobs, below zero while out
 spooky.party_chests	Party Chests in this festival
 spooky.seconds_left	Festival time left
 spooky.since_chest	Seconds since the last Party Chest
@@ -2981,6 +2982,7 @@ world.effigy_next_seconds	Time until an effigy is back
 world.enigma_found	Souls found
 world.enigma_guiding	You are looking for Enigma Souls
 world.enigma_known	Souls with a known place
+world.enigma_later	Enigma Souls in zones you have not been to
 world.enigma_missing	Souls missing
 world.enigma_nearest	Nearest soul
 world.enigma_nearest_distance	Distance to the nearest soul in blocks
