@@ -14,7 +14,9 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.features.garden.PestWarpChoice.Spawn;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -22,7 +24,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Publishes a destination only. Command keys own all input and sending. */
+/**
+ * Publishes a destination only: a plot with pests, or the way back to the farm once they are gone. Command keys own all
+ * input and sending, one command for each press.
+ */
 @RegisterFeature(id = "garden.pest_warp", islands = {"garden"}, ownOnly = true)
 public final class PestWarp implements Feature {
     private static final String ID = "garden.pest_warp";
@@ -32,6 +37,9 @@ public final class PestWarp implements Feature {
     public static final ValueKey<String> PLOT = ValueKey.of(ID, String.class);
     public static final ValueKey<Long> PESTS = ValueKey.of(ID + "_pests", Long.class);
     public static final ValueKey<String> WHY = ValueKey.of(ID + "_why", String.class);
+    /** The warp back to the Garden spawn, only after a trip to pests that has nothing left to do. */
+    public static final ValueKey<String> BACK = ValueKey.of(ID + "_back", String.class);
+    static final ValueKey<Boolean> HINT_BACK = ValueKey.of(ID + "_back_hint", Boolean.class);
     static final ValueKey<String> HINT_PLOT = ValueKey.of(ID + "_hint", String.class);
 
     private final List<Spawn> history = new ArrayList<>();
@@ -52,6 +60,11 @@ public final class PestWarp implements Feature {
     private String server;
     private String profile;
     private PestWarpChoice last;
+    private final PestTrip trip = new PestTrip();
+    private PlayerPosition player;
+    private ValuePublisher<String> back;
+    private ValuePublisher<Boolean> backHint;
+    private boolean offered;
 
     @Override
     public void activate(FeatureContext ctx) {
@@ -64,17 +77,31 @@ public final class PestWarp implements Feature {
         pests = ctx.own(values.publish(PESTS));
         why = ctx.own(values.publish(WHY));
         hint = ctx.own(values.publish(HINT_PLOT));
+        back = ctx.own(values.publish(BACK));
+        backHint = ctx.own(values.publish(HINT_BACK));
+        player = ctx.service(PlayerPosition.class);
+        trip.forget();
+        offered = false;
+        ctx.on(BlockBroken.class, event -> {
+            if (CropBlocks.crop(event.block()).isEmpty()) return;
+            trip.crop(event.position());
+            if (offered) updateBack();
+        });
+        ctx.scheduler().every(10, () -> {
+            player.feet().ifPresent(feet -> trip.at(feet, offered));
+            updateBack();
+        });
         ctx.on(MobsUpdated.class, event -> {
-            if (event.self().isEmpty()) reset();
+            if (event.self().isEmpty()) leave();
         });
         // Without an entity consumer the next network sample can signal a transfer.
         ctx.on(ConnectionSample.class, sample -> {
-            if (sampled && sample.fresh()) reset();
+            if (sampled && sample.fresh()) leave();
             sampled = true;
         });
         server = values.get(SkyblockValues.SERVER).orElse("");
         ctx.own(values.observe(SkyblockValues.SERVER, id -> {
-            if (!server.isEmpty()) reset();
+            if (!server.isEmpty()) leave();
             server = id.orElse("");
         }));
         profile = values.get(SkyblockValues.PROFILE_ID).orElse("");
@@ -82,7 +109,7 @@ public final class PestWarp implements Feature {
             // The first id comes seconds after the tab list and the offline spawn line. Both belong to it,
             // and with eight pests the widget may not change again all visit.
             if (id.isEmpty()) return;
-            if (!profile.isEmpty() && !profile.equals(id.get())) reset();
+            if (!profile.isEmpty() && !profile.equals(id.get())) leave();
             profile = id.get();
         }));
         ctx.own(values.observe(Pests.ALIVE, count -> {
@@ -106,6 +133,12 @@ public final class PestWarp implements Feature {
         }));
         ctx.own(chat.on(ctx.featureId(), PestWarpPatterns.OFFLINE, m ->
                 spawn(List.of(m.group("plots").replace(" and ", ",").split(",")), 1)));
+    }
+
+    private void leave() {
+        trip.forget();
+        reset();
+        updateBack();
     }
 
     private void reset() {
@@ -171,6 +204,7 @@ public final class PestWarp implements Feature {
     }
 
     private void publish(PestWarpChoice next) {
+        if (next != null) trip.call();
         if (Objects.equals(last, next)) return;
         boolean ready = last == null;
         last = next;
@@ -184,6 +218,7 @@ public final class PestWarp implements Feature {
             why.set(next.why());
         }
         updateHint();
+        updateBack();
         if (ready && next != null) {
             context.service(Triggers.class).fire(Id.of(ID + "_ready"),
                     Map.of("plot", next.plot(), "pests", next.pests(), "why", next.why()));
@@ -193,5 +228,28 @@ public final class PestWarp implements Feature {
     private void updateHint() {
         if (last != null && settings.get(HINT)) hint.set(last.plot());
         else hint.clear();
+        if (offered && settings.get(HINT)) backHint.set(true);
+        else backHint.clear();
+    }
+
+    /** Whether no pest is left that the key would go to, by what the tab list says. Without it nothing is certain. */
+    private boolean cleared() {
+        if (last != null) return false;
+        long alive = values.get(Pests.ALIVE).orElse(-1L);
+        if (alive == 0) return true;
+        if (alive < 0 || !visible || !settings.get(SKIP_SINGLE)) return false;
+        var plots = values.get(PestFinder.ROUTE).map(PestFinder.Route::plots).orElse(List.of());
+        return !plots.isEmpty() && plots.stream().allMatch(plot -> !plot.standing() && plot.exact() && plot.pests() == 1);
+    }
+
+    private void updateBack() {
+        boolean cleared = cleared();
+        if (cleared) trip.done();
+        boolean now = cleared && trip.away();
+        if (now == offered) return;
+        offered = now;
+        if (now) back.set("garden");
+        else back.clear();
+        updateHint();
     }
 }
