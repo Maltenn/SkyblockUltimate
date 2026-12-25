@@ -96,6 +96,25 @@ class BingoMinionsTest {
         assertEquals("", next());
     }
 
+    @Test void everyPageOfTheCraftedMenuCounts() {
+        crafted(1, "Wheat Minion");
+        hold("COBBLESTONE", 64, "COBBLESTONE", 16, "WOOD_PICKAXE", 1);
+        assertEquals("Cobblestone Minion I", next());
+        // Each page's head has the same total, so the number of unique crafts does not change.
+        crafted(2, "Cobblestone Minion");
+        game.ticks(41);
+        assertEquals("", next());
+    }
+
+    private void crafted(int page, String minion) {
+        game.accept(new Facts.MenuOpened(page, GameText.of("(" + page + "/3) Crafted Minions"), 54));
+        game.accept(new Facts.MenuContents(page, List.of(
+                new SlotItem(4, "minecraft:stone", null, 1, GameText.of("Crafted Minions"),
+                        List.of(GameText.of(MinionPatterns.CRAFTED.examples().getFirst()))),
+                new SlotItem(10, "minecraft:stone", null, 1, GameText.of(minion),
+                        List.of(GameText.of("✔ Tier I"), GameText.of("✖ Tier II"))))));
+    }
+
     @Test void onlyOnBingoAndNoSlayerMinions() {
         hold("REVENANT_FLESH", 64, "REVENANT_FLESH", 64, "REVENANT_FLESH", 64, "ENCHANTED_ROTTEN_FLESH", 64, "WOOD_SWORD", 1);
         assertFalse(next().contains("Revenant"), next());
