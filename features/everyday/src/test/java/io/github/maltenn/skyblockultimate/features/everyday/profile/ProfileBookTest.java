@@ -21,4 +21,15 @@ class ProfileBookTest {
         var loaded = new ProfileBook(book.save(), 1);
         assertEquals("Banana", loaded.profiles().getFirst().key());
     }
+
+    @Test void aNameAloneIsListedWhenAProfileHasIt() {
+        String id = "00000000-0000-0000-0000-000000000001";
+        var book = new ProfileBook("", 3);
+        assertFalse(book.lists("Apple", "Apple"));
+        book.update(ProfileSheet.empty(id, "Apple"));
+        assertTrue(book.lists(id, "Apple"));
+        assertTrue(book.lists("Apple", "Apple"));
+        assertFalse(book.lists("alpha-Apple", "Apple"));
+        assertFalse(book.lists("00000000-0000-0000-0000-000000000002", "Apple"));
+    }
 }

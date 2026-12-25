@@ -182,6 +182,11 @@ Read the last one before picking up anything the other side started.
   draws one joins with a `Rank`, looks for a way only while `waits()` is false, calls `lead(found)` before drawing and `rest()` when done; marks and rounds stay (`Lead.pause`).
   Ranks and reasons: [combat-fishing.md](docs/combat-fishing.md#one-line-at-a-time). Add a new guide to `OneLineTest` in `bench`. What the player is doing now ranks above what is on by default.
 
+- **The mod itself lighter (#1374, 2026-12-25):** about half the garbage in steady play, island changes and drawing, 7 MB less memory, a 13 MB jar
+  instead of 17. Numbers and rules: [own-cost.md](docs/own-cost.md#the-whole-mod-second-round-1374-2026-12-25). `BudgetTest` now also plays guides,
+  moments and warps: over a limit, make the feature cheaper first. Far terrain takes a sixth of its memory at 32 chunks and stays off by default
+  until somebody measures FPS on a real PC: `-PsbuTerrain=cost` ([performance.md](docs/performance.md#far-terrain-performancefar_terrain)).
+
 - **Whole-mod bug sweep (#1419, 2026-12-24):** about 200 fixes, [overview](docs/audits/2026-12-24/sweep/README.md). For every feature: a value others read comes from a
   `SharedReading`, never from one card; forget on `ProfileSwitch`, not when the id arrives; redraw on `Tracker.onReset`; rest on a visited island or Garden (`ownOnly`).
 

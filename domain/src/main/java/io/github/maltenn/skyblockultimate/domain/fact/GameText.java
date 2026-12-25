@@ -16,6 +16,9 @@ public record GameText(String plain, String formatted) {
     public GameText {
         Objects.requireNonNull(plain, "plain");
         Objects.requireNonNull(formatted, "formatted");
+        if (formatted.equals(plain)) {
+            formatted = plain; // most text has no codes: keep it once
+        }
     }
 
     /** Text without formatting, for tests and fixtures. */
