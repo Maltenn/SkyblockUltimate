@@ -64,7 +64,7 @@ public final class SlayerLevel implements Feature {
 
     static final String WORD = "(?<word>Zombie|Spider|Wolf|Enderman|Blaze|Vampire)";
     static final String NUMBER = "(?:\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})";
-    /** Source: Skyblocker SlayerManager.java; OBSERVED */
+    /** Source: Skyblocker SlayerManager.java, live recording 2026-12-17; VERIFIED */
     static final TextPattern LEVEL = TextPattern.anchored("chat.combat.slayer_level", "Slayer LVL",
             "\\s*" + WORD + " Slayer LVL (?<level>\\d) - (?:Next LVL in (?<left>" + NUMBER
                     + ") XP!|LVL MAXED OUT!)\\s*", "   Zombie Slayer LVL 7 - Next LVL in 123,456 XP!",

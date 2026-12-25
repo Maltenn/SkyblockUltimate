@@ -151,27 +151,27 @@ public final class SkyblockLevelBar implements Feature {
     private void menu(Menu menu) {
         if (!settings.get(MENU)) return;
         switch (menu.type()) {
-            case "skyblock_menu" -> menu.item("SkyBlock Leveling").ifPresent(this::readLore);
-            case "skyblock_leveling" -> {
-                for (var item : menu.items()) if (readLore(item)) return;
-            }
+            case "skyblock_menu" -> menu.item("SkyBlock Leveling").ifPresent(item -> readLore(List.of(item)));
+            // Here the level is on the ranking icon and the XP on the next level's (live recording 2026-12-14).
+            case "skyblock_leveling" -> readLore(menu.items());
         }
     }
 
-    private boolean readLore(MenuItem item) {
+    private void readLore(List<MenuItem> items) {
         long number = -1, xp = -1;
-        for (String line : item.lore()) {
-            var name = LevelBarPatterns.LEVEL.compiled().matcher(line);
-            if (name.matches()) number = Long.parseLong(name.group("level"));
-            var bar = LevelBarPatterns.XP.compiled().matcher(line);
-            if (bar.matches()) xp = Long.parseLong(bar.group("xp"));
-            if (number >= 0 && xp >= 0) {
-                state.onMenu(number, xp);
-                publish(true);
-                return true;
+        for (MenuItem item : items) {
+            for (String line : item.lore()) {
+                var name = number < 0 ? LevelBarPatterns.LEVEL.compiled().matcher(line) : null;
+                if (name != null && name.matches()) number = Long.parseLong(name.group("level"));
+                var bar = xp < 0 ? LevelBarPatterns.XP.compiled().matcher(line) : null;
+                if (bar != null && bar.matches()) xp = Long.parseLong(bar.group("xp"));
+                if (number >= 0 && xp >= 0) {
+                    state.onMenu(number, xp);
+                    publish(true);
+                    return;
+                }
             }
         }
-        return false;
     }
 
     private void publish(boolean save) {

@@ -2869,6 +2869,7 @@ in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server respons
 | Galatea | `galatea`, `moonglade`, `murkwater`, `murk`, `loch` |
 | Torrhus Canyon | `torrhus`, `torrhus_canyon`, `canyon`, `spring`, `springs` |
 | Lotus Atoll | `atoll`, `lotus` |
+| Safari | `safari` |
 | Gold Mine | `gold`, `golem`, `golemforge` |
 | Deep Caverns | `deep`, `deeper` |
 | Dwarven Mines | `dwarves`, `mines`, `dmines`, `forge`, `basecamp`, `base`, `camp`, `glacite`, `tunnel`, `tunnels`, `gt` |
