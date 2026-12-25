@@ -172,7 +172,7 @@ public final class PlotBorders implements Feature {
         entered = current = null;
         near = false;
         clear();
-        display(List.of());
+        display(List.of(), List.of());
         updateCount();
         plots.set(book.plots());
     }
@@ -206,7 +206,7 @@ public final class PlotBorders implements Feature {
             current = entered = null;
             near = false;
             clear();
-            display(List.of());
+            display(List.of(), List.of());
             return;
         }
         // Within the same cell and facing the same nearest side, all metadata is still valid.

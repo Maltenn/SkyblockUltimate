@@ -166,7 +166,7 @@ class HoneyhivesTest {
         assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && l.throughWalls() && l.text().equals("Ready")));
         assertTrue(marks().stream().anyMatch(Shape.Beam.class::isInstance));
         SafeMarks.check(game, 0x55FF55, Tone.SUCCESS);
-        settings.set(Honeyhives.LABELS, false);
+        game.kernel().settings().set(Honeyhives.LABELS, false);
         game.ticks(20);
         SafeMarks.check(game, 0x55FF55, Tone.SUCCESS, "Ready");
         assertTrue(HiveCard.render(values).toString().contains("Nearest"));

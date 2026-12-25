@@ -313,7 +313,7 @@ public final class Guardians implements Feature {
     private void clearPhase() {
         stopCountdown();
         phase.forEach(out -> out.set(null));
-        showLabels(List.of());
+        showLabels(List.of(), List.of());
     }
 
     private void reset(boolean ended) {

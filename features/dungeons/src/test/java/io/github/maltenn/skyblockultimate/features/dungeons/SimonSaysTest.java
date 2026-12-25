@@ -109,9 +109,9 @@ class SimonSaysTest {
         assertEquals("A1", values.get(NEXT).orElseThrow());
         mark(a);
         SafeMarks.words(game);
-        settings.set(NUMBERS, false);
+        game.kernel().settings().set(NUMBERS, false);
         SafeMarks.words(game, "1", "2");
-        settings.set(NUMBERS, true);
+        game.kernel().settings().set(NUMBERS, true);
         press(a);
         mark(b);
         assertEquals(1L, values.get(LEFT).orElseThrow());
