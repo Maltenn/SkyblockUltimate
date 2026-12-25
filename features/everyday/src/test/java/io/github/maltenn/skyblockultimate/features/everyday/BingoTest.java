@@ -229,6 +229,12 @@ class BingoTest {
         assertEquals("", panel());
     }
 
+    @Test void aTierBehindACommunityGoalKeepsItsTip() {
+        var shared = item(2, "Goblin Slayer V", "Community Goal", "", "Kill 2M Goblins.", "", "Contribution Rewards");
+        open(List.of(shared, goal(3, "Miner", "Obtain level 5 in the Mining Skill.", false)));
+        assertTrue(tip(2).contains("tip from"), tip(2));
+    }
+
     @Test void communityPlaceAgainstTheLastLook() {
         open(card("  Top 12.5%", false));
         assertFalse(panel().contains("was"), panel());
