@@ -35,6 +35,6 @@ record HiveCard(long ready, long known, String nearest, boolean round, String lo
         if (card.all >= 0) rows.add(Ui.row("All ready in", minutes(card.all)));
         if (!card.hint.isEmpty()) rows.add(Ui.hint(card.hint));
         return Ui.card(Ui.header("Honeyhives", Ui.value(card.ready + "/" + card.known + " ready",
-                card.ready > 0 ? Tone.ACCENT : Tone.NEUTRAL)), rows);
+                card.ready > 0 ? Tone.SUCCESS : Tone.NEUTRAL)), rows);
     }
 }

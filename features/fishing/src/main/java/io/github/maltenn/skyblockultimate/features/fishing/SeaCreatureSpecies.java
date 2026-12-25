@@ -19,7 +19,6 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -308,7 +307,7 @@ public final class SeaCreatureSpecies implements Feature {
         rows.add(Ui.row("Caught by area", values.get(CATEGORIES).orElse("")));
         values.get(DROUGHT).ifPresent(text -> {
             long gap = Long.parseLong(text.substring(text.lastIndexOf(' ') + 1));
-            rows.add(Ui.row("Longest without", text + " catches", gap > 500 ? Tone.WARNING : Tone.NEUTRAL));
+            rows.add(Ui.row("Longest without", text + " catches"));
         });
         values.get(DOUBLE_HOOKS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Double Hooks", n.toString())));
         values.get(LAST).ifPresent(name -> rows.add(Ui.row("Last", name + " · " + values.get(LAST_TOTAL).orElse(0L) + " caught")));

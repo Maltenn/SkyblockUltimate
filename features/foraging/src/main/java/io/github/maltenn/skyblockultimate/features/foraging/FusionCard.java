@@ -99,7 +99,7 @@ final class FusionCard {
                         boolean fresh = s.fresh().orElse(false);
                         String label = s.icon().name() + (fresh ? " · new" : "");
                         lines.add(Ui.row(label, plan.pricing ? amount(s.unit()) : amount(s.owned()) + " owned",
-                                fresh ? Tone.INFO : Tone.NEUTRAL));
+                                Tone.NEUTRAL));
                     }
                 });
         long unknown = items.stream().filter(i -> i.required() == 0).count();

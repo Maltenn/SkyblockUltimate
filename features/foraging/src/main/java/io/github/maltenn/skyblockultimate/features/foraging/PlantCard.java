@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
@@ -27,7 +26,7 @@ record PlantCard(int total, List<Row> rows, long picked) {
         if (card == null) return Element.EMPTY;
         var lines = new ArrayList<Element>();
         for (var row : card.rows) {
-            lines.add(Ui.row(row.name, row.text, lines.isEmpty() ? Tone.ACCENT : Tone.NEUTRAL));
+            lines.add(Ui.row(row.name, row.text));
         }
         if (card.picked > 0) lines.add(Ui.row("Picked", Long.toString(card.picked)));
         return Ui.card(Ui.header("Plants", Ui.value(card.total + " near")), lines);
