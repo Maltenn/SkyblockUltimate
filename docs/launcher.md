@@ -97,8 +97,11 @@ x86_64-pc-windows-gnu`, then `cargo test --target x86_64-pc-windows-gnu -p sbu-l
   connection, timeout, 408, 429 or 5xx twice (after 1 s and 3 s; a connection silent for 30 s counts as broken). A
   file that arrives with the wrong size or hash is asked for once more, then the error names the file and what was
   wrong. Bytes are synced to disk before the rename; `.part` files left by a crashed run are removed first.
+- A game file that takes another's place (a new Java in the same folder) waits as `.part` until all of them are there,
+  so an update that breaks off leaves the old Java whole. Its file list stays as `<component>.whole.json` and each
+  version keeps its own asset index: when the update did not arrive, Play starts the old set with those.
 - Before a download starts, its total size plus 64 MB must fit on the disk (`files::room_for`; statvfs or
-  GetDiskFreeSpaceExW). When the system does not say, nothing is refused.
+  GetDiskFreeSpaceExW). When the system does not say, or nothing has to be downloaded, nothing is refused.
 - **Repair is a second install:** every file in every store (client jar, libraries, assets, Java runtime, our mods) is
   checked by size and hash, and a cut, changed or missing one is fetched again. A path from any list (Mojang's,
   the Java runtime's, our manifest's file names) that is absolute, has `..`, a drive, a backslash or a UNC prefix is refused
@@ -181,7 +184,8 @@ asked again twice.
   accounts cannot join Hypixel.
 - Only the Microsoft refresh token is kept, in the OS keychain (Windows Credential Manager, macOS
   Keychain, Secret Service on Linux; `app/src/secrets.rs`). At start the launcher signs back in
-  from it in the background, with a few more tries over about four minutes. The token is deleted only when Microsoft
+  from it in the background, tries again at once, over four minutes and then every five minutes while it is open. **Sign in**
+  tries the saved token before it opens the browser, and says "No internet" instead when nothing answers. The token is deleted only when Microsoft
   itself says it no longer counts (`invalid_grant`); outages, rate limits (429) and strange answers keep it. Long
   tokens are split over several entries, since Windows takes 1280 characters per entry.
 - The loopback ignores connections without a request, other paths and answers with another `state`. Clicking
@@ -364,8 +368,10 @@ after sign-in.
 - **Offline:** the last signed mod list is kept with its signature and checked again on every use
   (`ContentManifest::fetch_or_saved`); nothing unsigned is trusted. When it could not be fetched the
   launcher notes it (`Watched` in `app/src/main.rs`), prepares the game from the saved Mojang and Fabric
-  lists without asking again (`own::prepare(.., offline, ..)`), and the page says "Offline: playing your
+  lists without asking again (`own::prepare(.., offline, ..)`; a saved list too old to know the version is asked for
+  after all), and the page says "Offline: playing your
   installed version". Not installed and offline: "Offline. Connect to install."
+  Installed but not signed in (Minecraft tokens are never saved, so a start without internet has none): "Offline. Connect to sign in."
 - **Installs:** speed and time left follow the step ("Downloading game · 4.2 MB/s · 2 min left"): the
   app counts the bytes every answer brings (`Progress.bytes`), the page averages the last 5 seconds.
   The big button says what it does (Sign in to play, Install with "First run", Play) and "Installing…"
