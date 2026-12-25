@@ -986,7 +986,7 @@ is the cost per Brass, to compare with what Brass is worth.
 
 **The queue.** The Garden card adds **Queue full in** and, behind a full queue, **Next one due in**. The time
 between visitors and the number of places are learned from the tab list and saved per profile. Every broken
-crop takes a tenth of a second off the wait (idea and number from SkyHanni GardenVisitorTimer.kt), so both are
+crop takes a tenth of a second off the wait and every pest half a minute (idea and number from SkyHanni GardenVisitorTimer.kt), so both are
 estimates. One quiet line says when somebody waits for room, under the full-queue alert.
 `garden.visitors_full_in`, `garden.visitor_behind_in`, trigger `garden.visitor_behind` (`waiting`).
 **Not verified live:** that the wait runs on behind a full queue and while you are on another island.
