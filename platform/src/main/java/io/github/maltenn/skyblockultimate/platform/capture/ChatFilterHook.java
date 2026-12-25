@@ -164,16 +164,43 @@ public final class ChatFilterHook {
     /** A replacement in colour. A web address in it stays the link that the server made of it. */
     static Component styled(Component message, ChatFilter.Decision decision) {
         var line = Component.empty();
+        var actions = actions(message);
         for (var span : decision.spans()) {
             var link = span.text().startsWith("http") ? link(message, span.text()) : null;
-            line.append(Component.literal(span.text()).withStyle(style -> {
-                Style own = style.withColor(span.rgb()).withBold(span.bold());
-                return link == null ? own : own.withClickEvent(link).withUnderlined(true);
-            }));
+            Style own = Style.EMPTY.withColor(span.rgb()).withBold(span.bold());
+            if (link != null) line.append(Component.literal(span.text()).setStyle(own.withClickEvent(link).withUnderlined(true)));
+            else appendWithActions(line, span.text(), own, actions);
         }
         decision.hover().ifPresent(text -> line.withStyle(style ->
                 style.withHoverEvent(new HoverEvent.ShowText(Component.literal(text)))));
         return line;
+    }
+
+    /** The words that do something when clicked, other than links, such as the CLICK of an auction line. */
+    private static java.util.Map<String, ClickEvent> actions(Component message) {
+        var found = new java.util.LinkedHashMap<String, ClickEvent>();
+        message.visitUnbounded((style, run) -> {
+            String words = run.replaceAll("§.", "").strip();
+            if (words.length() > 1 && style.getClickEvent() != null
+                    && !(style.getClickEvent() instanceof ClickEvent.OpenUrl)) found.putIfAbsent(words, style.getClickEvent());
+            return Optional.empty();
+        }, Style.EMPTY);
+        return found;
+    }
+
+    /** Words the filter kept still do what the server made them do. */
+    private static void appendWithActions(MutableComponent line, String text, Style style,
+                                          java.util.Map<String, ClickEvent> actions) {
+        for (var action : actions.entrySet()) {
+            int at = text.indexOf(action.getKey());
+            if (at < 0) continue;
+            int end = at + action.getKey().length();
+            if (at > 0) line.append(Component.literal(text.substring(0, at)).setStyle(style));
+            line.append(Component.literal(action.getKey()).setStyle(style.withClickEvent(action.getValue())));
+            if (end < text.length()) appendWithActions(line, text.substring(end), style, actions);
+            return;
+        }
+        line.append(Component.literal(text).setStyle(style));
     }
 
     /** The original line's own link for exactly this text, or null: a filter cannot make up a target. */
