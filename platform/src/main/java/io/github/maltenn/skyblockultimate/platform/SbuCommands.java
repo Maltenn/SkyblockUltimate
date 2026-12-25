@@ -354,6 +354,10 @@ final class SbuCommands {
                     return 1;
                 })))
                 .then(ClientCommands.literal("notes").executes(ctx -> notes(ctx, mod)))
+                .then(ClientCommands.literal("recent").executes(ctx -> {
+                    mod.requestList(PlayerLists.recent(mod));
+                    return 1;
+                }))
                 .then(ClientCommands.literal("guide").executes(ctx -> toggleGuide(ctx, mod))
                         .then(ClientCommands.literal("list").executes(ctx -> listGuide(ctx, mod)))
                         .then(ClientCommands.literal("reset").executes(ctx -> {

@@ -398,10 +398,10 @@ public final class CommandTable {
                     .form("share", "Copy all for a friend").form("share <key numbers>", "Copy some", "share 1 2")
                     .form("import", "Look at the keys you copied").form("import confirm", "Take them")
                     .form("import cancel", "Leave them out"),
-            cmd("alias", Group.LISTS, "Short commands, such as /crypt").also("aliases", "shortcut", "command")
+            cmd("alias", Group.LISTS, "Short commands, such as /crypt or /b 3").also("aliases", "shortcut", "command")
                     .needs("everyday.warp_alias", SKYBLOCK).same(Map.of("clear", "reset"))
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
-                    .form("add <short word> <command>", "Make one", "add cg warp garden")
+                    .form("add <short word> <command>", "Make one. {number} or {text} is what you type behind it", "add cg warp garden")
                     .form("remove <short word>", "Take yours away", "remove cg")
                     .form("on <short word>", "Use it", "on crypt").form("off <short word>", "Do not use it", "off crypt")
                     .form("reset", "Only the built-in ones again"),
@@ -508,6 +508,8 @@ public final class CommandTable {
             cmd("note", Group.TROUBLE, "Save a remark with a picture").also("feedback", "remark", "screenshot")
                     .form("", "Open the note box").form("<text>", "Save it now", "the clock is too big"),
             cmd("notes", Group.TROUBLE, "Open the folder with your notes").form("", "Say how many there are"),
+            cmd("recent", Group.TROUBLE, "What the mod told you lately").also("missed", "said")
+                    .form("", "Open the list, with switches to turn an alert off"),
             cmd("update", Group.TROUBLE, "Is there a newer version?").also("version", "upgrade", "download")
                     .form("", "Check, with a link"),
             cmd("notices", Group.TROUBLE, "News and warnings from us").also("news")

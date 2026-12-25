@@ -29,7 +29,7 @@ public final class AliasList implements EditList {
     }
 
     @Override public String title() { return "Short commands"; }
-    @Override public String hint() { return "Type the short one, the long one is sent."; }
+    @Override public String hint() { return "Type the short one, the long one is sent. {number} or {text} is what you type behind it."; }
 
     private Map<String, String> own() { return AliasBook.custom(settings.get(WarpAlias.CUSTOM)); }
     private Set<String> off() { return AliasBook.disabled(settings.get(WarpAlias.OFF)); }
@@ -65,13 +65,14 @@ public final class AliasList implements EditList {
             case "on" -> settings.set(WarpAlias.OFF, AliasCommand.run(settings.get(WarpAlias.CUSTOM), settings.get(WarpAlias.OFF),
                     (text.equals("true") ? "on " : "off ") + name).off());
             case "target" -> {
-                own.put(name, target(text));
+                own.put(name, target(name, text));
                 settings.set(WarpAlias.CUSTOM, AliasCommand.save(own));
             }
             case "name" -> {
                 String next = name(text);
                 if (next.equals(name)) return;
                 if (own.containsKey(next)) throw new IllegalArgumentException("/" + next + " is taken");
+                if (next.equals(AliasBook.NUMBER)) AliasBook.checked(next, own.get(name));
                 var renamed = new LinkedHashMap<String, String>();
                 own.forEach((n, target) -> renamed.put(n.equals(name) ? next : n, target));
                 var off = off();
@@ -95,13 +96,13 @@ public final class AliasList implements EditList {
 
     private static String name(String typed) {
         String name = (typed.startsWith("/") ? typed.substring(1) : typed).toLowerCase(java.util.Locale.ROOT);
-        if (!name.matches("[a-z][a-z0-9_]{0,23}")) throw new IllegalArgumentException("use 1 to 24 letters, digits or _");
+        if (!name.equals(AliasBook.NUMBER) && !name.matches("[a-z][a-z0-9_]{0,23}")) throw new IllegalArgumentException("use 1 to 24 letters, digits or _");
         if (!AliasBook.allowed(name)) throw new IllegalArgumentException("/" + name + " is a command of the game");
         return name;
     }
 
-    private String target(String typed) {
-        String target = AliasBook.target(typed);
+    private String target(String name, String typed) {
+        String target = AliasBook.checked(name, typed);
         risk.apply(target).ifPresent(why -> { throw new IllegalArgumentException("that " + why); });
         return target;
     }
@@ -128,7 +129,7 @@ public final class AliasList implements EditList {
         String name = name(values.get("name").strip());
         if (own.containsKey(name)) throw new IllegalArgumentException("/" + name + " is taken");
         if (own.size() >= AliasBook.LIMIT) throw new IllegalArgumentException("at most " + AliasBook.LIMIT);
-        own.put(name, target(values.get("target").strip()));
+        own.put(name, target(name, values.get("target").strip()));
         settings.set(WarpAlias.CUSTOM, AliasCommand.save(own));
         // A ready-made one of this name that was switched off does not switch off the new one.
         var off = off();

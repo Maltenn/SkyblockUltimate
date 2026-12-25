@@ -110,6 +110,7 @@ world.rift_guide	actionbar.rift_combo	The combo in the Rift's action bar	few	yes
 world.tia_relays	menu.network_relay, chat.tia.relay_*, chat.tia.finished, lore.tia.hear, lore.tia.done	9f Network Relay / [NPC] Tia the Fairy: ✆ The next relay is in the castle ruins! / Hear! / Done!	some	yes	No relay card and no chip order	Do one relay job for Tia	hub.tia_relays	
 everyday.witch_stew	menu.witches_stew	Witches Stew menu title	few	yes	No stew help	Open the Witches Stew menu	hub.witch_stew	
 performance.whip_trails	RenderLimitHook.java#whip-dust	The dust a Soul Whip sends	some	no	Whip trails stay as thick as before	Turn it on and use a Soul Whip	hub.fish_flay_effects	
+performance.dye_particles	DyeParticles.java#dyes	The particle that Sludge, Spirit and Spooky dye give off	few	no	The particles stay in front of your eyes	Turn it on and wear one of the three dyes in first person	hub.own_view	
 foraging.clean_trees	TreeDebrisShape.java, AxeTrail.java	Size and count of the flying blocks and axe sparks	some	yes	Tree debris or axe sparks stay	Cut a tree on Galatea	foraging.trees	galatea
 performance.sludge	SludgeCrowd.java	The name Sludge and the commission Sludge Slayer: 12%	few	no	Sludges are not thinned out, or also during the commission	Turn it on in the Jungle with and without the commission	mining.sludge_crowd	
 everyday.chat_compact	menu.stash	View Stash as a menu title	most	yes	The stash reminder does not clear	Type /viewstash with something in your stash	hub.stash_summary	menus

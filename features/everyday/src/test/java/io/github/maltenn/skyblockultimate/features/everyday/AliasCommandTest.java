@@ -17,13 +17,17 @@ class AliasCommandTest {
         var reset = AliasCommand.run(row.custom(), off.off(), "reset");
         assertEquals("", reset.custom());
         assertEquals("", reset.off());
+        assertEquals("v visit {text}", AliasCommand.run("", "", "add v visit {text}").custom());
+        assertEquals("{number} enderchest {number}", AliasCommand.run("", "", "add /{number} enderchest {number}").custom());
+        assertEquals("{number}", AliasCommand.run("", "", "off {number}").off());
         assertEquals("zz warp home", AliasCommand.run("damaged", "", "add zz warp home").custom());
     }
 
     @Test void invalidEdits() {
         for (String input : java.util.List.of("add sbu foo", "add X-Y foo", "add 2x foo", "add _x foo",
                 "add " + "a".repeat(25) + " foo", "add aa " + "a".repeat(257), "add aa //test",
-                "add aa a;b", "add aa a&&b", "add aa a\nb", "add aa §", "add aa", "remove crypt",
+                "add aa a;b", "add aa {text}", "add aa visit {name}", "add aa x {text} {text}", "add {number} hub",
+                "add {number} visit {text}", "add {text} visit {text}", "add aa a&&b", "add aa a\nb", "add aa §", "add aa", "remove crypt",
                 "on unknown", "bad", "reset now")) {
             assertThrows(IllegalArgumentException.class, () -> AliasCommand.run("", "", input), input);
         }

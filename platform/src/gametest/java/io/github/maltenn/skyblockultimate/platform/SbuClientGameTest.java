@@ -3193,6 +3193,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             enterAlias(context, "/pt");
             check("party short commands, and /pt alone stays Hypixel's " + sent,
                     sent.equals(List.of("party kick Steve", "party transfer Steve", "pt")));
+            sent.clear();
+            enterAlias(context, "/18");
+            enterAlias(context, "/b 3");
+            check("a typed part is filled in, one command each " + sent, sent.equals(List.of("backpack 18", "backpack 3")));
             enterAlias(context, "/sbu alias add zz warp garden");
             sent.clear();
             enterAlias(context, "/zz");
@@ -4312,6 +4316,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             context.takeScreenshot("sbu-chat-tab-" + tab.name().toLowerCase(java.util.Locale.ROOT));
         }
+        clickTarget(context);
         context.setScreen(() -> null);
         context.waitTicks(3);
 
@@ -4359,6 +4364,24 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         replacements(context);
         check("chat never failed", !VanillaStyle.broken(VanillaStyle.Area.CHAT)
                 && !VanillaStyle.broken(VanillaStyle.Area.ACTION_BAR));
+    }
+
+    /** Points at a clickable line in the open chat: the game asks our hook for its tooltip. */
+    private void clickTarget(ClientGameTestContext context) {
+        context.runOnClient(client -> client.gui.hud.getChat().addClientSystemMessage(
+                Component.literal("Click here to join the co-op of Lumen!").withStyle(style -> style
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/coopadd Lumen"))
+                        .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("Click!"))))));
+        var hook = io.github.maltenn.skyblockultimate.platform.chat.ClickTarget.HOOK;
+        var working = io.github.maltenn.skyblockultimate.core.health.HookWatch.Status.WORKING;
+        double[] size = context.computeOnClient(client -> new double[] {client.getWindow().getGuiScale(),
+                client.getWindow().getGuiScaledHeight()});
+        for (double up = 16; up < 90 && hook.status() != working; up += 4) {
+            context.getInput().setCursorPos(40 * size[0], (size[1] - up) * size[0]);
+            context.waitTicks(2);
+        }
+        check("pointing at clickable chat asks for what the click does", hook.status() == working);
+        context.takeScreenshot("sbu-chat-click-target");
     }
 
     /**
@@ -5682,7 +5705,34 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
     }
 
+    /** In a dungeon the first click on Disconnect only asks. */
+    private void leaveConfirm(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        context.runOnClient(client -> {
+            mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "gametest", "SKYBLOCK", null, "dungeon", "Dungeon"));
+            mod.kernel().features().refresh();
+        });
+        context.waitTicks(15);
+        context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+        context.waitTicks(10);
+        clickWidget(context, "menu.returnToMenu");
+        context.waitTicks(2);
+        check("Disconnect asks first in a dungeon", context.computeOnClient(client -> client.level != null
+                && client.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen screen
+                && screen.children().stream().anyMatch(w -> w instanceof net.minecraft.client.gui.components.AbstractWidget button
+                        && button.getMessage().getString().equals("Leave the dungeon run?"))));
+        context.takeScreenshot("sbu-menus-pause-leave");
+        context.setScreen(() -> null);
+        context.runOnClient(client -> {
+            mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "gametest", "SKYBLOCK", null, "hub", "Hub"));
+            mod.kernel().features().refresh();
+        });
+        context.waitTicks(3);
+    }
+
     private void pauseMenu(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        leaveConfirm(context, mod);
         var settings = mod.kernel().settings();
         VanillaMenus.collapse();
         // The name plate with each level display (round 9), as on SkyBlock.

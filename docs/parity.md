@@ -30,6 +30,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 3 | ah-history-link | Open external auction history | #799 | done: PR #818 |
 | 4 | nav-line | Guide line to typed coordinates | #800 | done: PR #818 |
 | 5 | qol-warp-alias | Short warp commands such as /garden | #798 | done: PR #832 |
+| qol-alias-parts | Short commands with a part to fill in | own | missing | med | S | done | #1463. `everyday.warp_alias`: `/18` and `/b 18` send `/backpack 18`, `/e 2` sends `/enderchest 2`, and `{number}` or `{text}` in your own ones. One typed command stays one command. |
 | 6 | nav-relics | Spider's Den relic checklist | #1283 | done: PR #1285 |
 | 7 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
 | 9 | dungeon-secret-chime | Secret discovery sound | #810 | done: PR #822 |
@@ -433,11 +434,17 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-routing | Redirect messages to action bar or toast | SB | partial | high | M | done | PR #377. Existing announcements and sounds lack all SB output destinations. |
 | chat-format | Customize rank, emblem and name formatting | SH | missing | med | M | done | #900, PR #907 (2026-12-22 04:05 batch) as `everyday.chat_format`, off by default; experimental `ChatFilter` layout decision and `core.text.ChatLayout`. Live check of island ranks, guild tags and unusual emblems pending (playtest step) |
 | chat-copy | Copy messages with right-click | SH | missing | high | S | done | PR #290. Right-click copy with Shift/Ctrl/Alt variants (platform/chat, optional mixin); needs live check. |
+| chat-click-target | See what clickable chat does before you click | SkyblockAddons | missing | med | S | done | #1463. `chat.click_target`: one tooltip line with the command or website, amber for commands that give something away. |
+| hud-leave-confirm | Ask before a disconnect that costs a run | SkyBlock Enhancements | missing | low | S | done | #1463. `everyday.leave_confirm`: second click only in a dungeon or Kuudra run or a slayer boss fight. |
+| perf-dye-particles | No particles of your own dye in your eyes | SH (open PR) | missing | low | S | done | #1463. `performance.dye_particles`, off by default: only the kind of the dye you wear, only close to the camera in first person. Particle kinds UNVERIFIED. |
+| perf-quiet-npcs | Hide players near NPCs | SkyblockAddons | missing | medium | S | done | #1463. `performance.quiet_npcs`, off by default: players in an NPC are not drawn, the party stays, clicks unchanged. |
+| hud-alert-history | Read past alerts again and switch one off there | SkyCubed | missing | med | S | done | #1463. `/sbu recent`: words, age and feature of the last 120 alerts, with the feature's switches beside them. |
 | chat-channel | Show current chat channel | SH | missing | high | S | done | PR #266 (#259); needs recording. Reduce accidental messages in the wrong channel. |
 | chat-compact | Compact potion, bestiary and currency messages | SH | partial | med | M | done | #594, merged in batch PR #599 (2026-12-17). Needs recording (bestiary milestone and player line UNVERIFIED). Promoted 2026-12-17 21:00 to keep 10 queued. Replacement rules exist without dedicated formatting presets. |
 | chat-sacks | Compact sack changes and show value | SH/SB/SBO | missing | high | M | done | PR #268 (#260); needs recording. Aggregate additions and removals with market prices. |
 | chat-xp | Show SkyBlock XP gains in chat | SH/SB | missing | med | S | done | PR #426. #415. Worker started 2026-12-17 13:10. |
 | chat-bits | Report Bits gained | SH | done | low | S | done | PR #1039 (#1024). In `everyday.bits`; needs recording (payout timing). |
+| hud-cookie-ending | Say when the Booster Cookie runs out soon | SkyCofl | missing | med | S | done | #1463. `everyday.bits.cookie_ending`: a day and an hour before, once each per Cookie, with the price of a new one; waits while you are in a run or slayer fight. |
 | chat-rare-drop | Rare-drop titles and sounds | SH/SBO | done | high | S | done | Built-in alerts expose triggers for custom behavior. |
 | chat-drop-custom | Personalized rare-drop announcements | SBO | partial | med | M | done | PR #592 (#576). #576, started 2026-12-17 21:18. Promoted 2026-12-17 20:30 to keep 10 queued. Rules exist; add drop placeholders and historical statistics. |
 | drops-collection-log | Collection log of every rare drop with kill counts and unlock banners | RDT (Rare Drops Tracker) | missing | high | L | marc | Built by hand for Marc (2026-12-19, docs/collection-log.md): 542 slots in 39 sources from the NEU drop tables, kill counts from our triggers, reward-chest loot, a Discovered tab for everything else, banner, `/sbu log` screen. Needs a live recording. |

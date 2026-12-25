@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 
 /** One profile. Buffer observations until the UUID selects the right tracker file. */
 final class BitsPool {
+    private static final long HOUR = 3_600_000L;
     long available = -1;
     long until = -1;
     String rank = "";
@@ -58,6 +59,23 @@ final class BitsPool {
         if (drainTold >= 0 && now - drainTold < 86_400_000L) return false;
         drainTold = now;
         if (tracker != null) tracker.setLabel("drain_told", Long.toString(now));
+        return true;
+    }
+
+    /**
+     * Whether the end of the buff is near enough to say: a day before, and an hour before, each once per Cookie. The
+     * time left is read again after a warp and can go up by an hour, so only a new Cookie starts this over.
+     */
+    boolean tellEnding(long now) {
+        if (tracker == null || until < 0) return false;
+        long left = until - now;
+        String told = tracker.label("ending_told").orElse("");
+        if (left > 30 * HOUR) {
+            if (!told.isEmpty()) tracker.setLabel("ending_told", "");
+            return false;
+        }
+        if (left <= 0 || left > 24 * HOUR || told.equals("hour") || told.equals("day") && left > HOUR) return false;
+        tracker.setLabel("ending_told", left > HOUR ? "day" : "hour");
         return true;
     }
 

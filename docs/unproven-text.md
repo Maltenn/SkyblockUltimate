@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod waits for 303 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 304 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
@@ -216,8 +216,8 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Storage search | Small Backpack ✦ (Slot #9) | Open a backpack whose title has a star, then search in /sbu storage (`hub.storage-search`) | A starred backpack is missing from the storage browser |
 | Compactors and Deletors | (1/2) Personal Farming Compactor and the line ENABLED under an item | Open the compactor of one skill, look at every page, then hover it (`hub.compactor`) | The compactor of a skill keeps saying Open it once, or No enabled items seen |
 | Bazaar price graph | Titles of stat pages other than Flat Bonuses and Additive Buffs | Open /stats, click a stat and open every page behind it (`hub.menus`) | Bazaar cards open beside a stats page |
-| Short warp commands | /warp trees, foraging, canyon, spring, deeper, mound, dragon and sepulture | Type each /warp once (`hub.chat`) | A completed or short command answers with an unknown destination |
-| Short warp commands | /atoll, /torrhus and /springs warp there | Type /atoll, /torrhus and /springs once each (`hub.chat`) | Short commands for the newest islands fail |
+| Short commands | /warp trees, foraging, canyon, spring, deeper, mound, dragon and sepulture | Type each /warp once (`hub.chat`) | A completed or short command answers with an unknown destination |
+| Short commands | /atoll, /torrhus and /springs warp there | Type /atoll, /torrhus and /springs once each (`hub.chat`) | Short commands for the newest islands fail |
 | Warp suggestions | You haven't unlocked this fast travel destination! | Type a warp you have not unlocked (`hub.warp_lore`) | A locked warp keeps being suggested |
 | Area guide | /warp safari works | Type /warp safari (`hub.areas`) | /sbu area names a warp that does not exist |
 | Trade value | 1.5M coins or 250,000 coins as the name of a coin item | Put coins into a trade, then cancel it (`hub.trade`) | Coins are missing from the value of a trade |
@@ -374,7 +374,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (70, 4 off by default)
+### Rare or end-game (71, 5 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -390,7 +390,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Ragnarock Axe | +100 Strength in the ability lore | Hover a Ragnarock Axe (`hub.abilities`) | The gained Strength is not shown |
 | Yes and No prompts | [Accept], [Confirm], [Answer] / [Decline], [Cancel] | Answer a chat prompt with buttons other than YES and NO (`hub.chat`) | The yes and no keys do not know these buttons; clicking still works |
 | Yes and No prompts | Words such as coins, buy or sell near a prompt | Meet a chat prompt that costs coins (`hub.chat`) | A paid prompt is accepted with one key press instead of two |
-| Short warp commands, Warp suggestions | /warp wasteland, /warp scarleton and /warp dragontail | Type /wasteland, /scarleton and /dragontail (`hub.chat`) | The short command or the suggested warp answers with an error |
+| Short commands, Warp suggestions | /warp wasteland, /warp scarleton and /warp dragontail | Type /wasteland, /scarleton and /dragontail (`hub.chat`) | The short command or the suggested warp answers with an error |
 | Warp suggestions | Scroll crafted from ..., Scrolls drops from ..., Scroll found on ..., Island is closed until Winter | Open the island pages of Fast Travel without all scrolls (`hub.warp_lore`) | A locked warp counts as unlocked |
 | Inferno Minion | Inferno Minion Fuel / Speed multiplier: 10x / Specialty: Blaze Rod | Open a fuelled Inferno Minion (`hub.inferno_minion`) | The fuel is not recognised |
 | Stonks Auction | ▶ EVERYONE ELSE - Stock of Stonks x1 | Open the Stonks Auction while it runs and hover the bid item (`hub.stonks`) | The reward for everyone outside the brackets is not shown |
@@ -444,6 +444,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Diana profit | WOW! Player1 found a Mythological Dye #7! | See a Mythological Dye drop (`events.diana_loot`) | The dye is missing in Diana loot |
 | Diana profit | WOW! You just dug out Myth the Fish! | Dig until Myth the Fish drops (`events.diana_loot`) | The drop is missing in Diana loot |
 | Rabbit collection | HOPPITY'S HUNT You found a rabbit (SPECIAL)! | Find a Special rabbit in Hoppity's Hunt (`events.hoppity_collection`) | A Special rabbit is not counted |
+| Keep dye out of my eyes (off) | The particle that Sludge, Spirit and Spooky dye give off | Turn it on and wear one of the three dyes in first person (`hub.own_view`) | The particles stay in front of your eyes |
 | Fire Sale (off) | A stock without k, such as 1,234/2000 | Look at the tab list during a sale of fewer than 1,000 items (`hub.fire_sale`) | A small sale shows no stock |
 | Quiet Slayer fights (off) | The game's own wolf sounds in a Wolf fight | Mute wolf sounds and fight a Wolf boss (`combat.slayer_cleanup`) | Wolf sounds stay loud |
 | Hide far Sludges (off) | The name Sludge and the commission Sludge Slayer: 12% | Turn it on in the Jungle with and without the commission (`mining.sludge_crowd`) | Sludges are not thinned out, or also during the commission |

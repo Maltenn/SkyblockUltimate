@@ -37,6 +37,18 @@ class AliasHostTest {
         assertEquals(List.of(new Use("ZZ", "warp garden")), uses);
     }
 
+    /** What is typed for a part passes the same checks as the rest, and still gives one command. */
+    @Test void aTypedPartCannotSmuggleInAnotherCommand() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new CommandAliasRegistry(thread, (_, _, e) -> fail(e));
+        registry.add(Id.of("test.alias"), (name, rest) -> Optional.of("party " + rest.strip()));
+        assertEquals("party list", AliasHost.decide("x list", true, _ -> false, registry));
+        for (String typed : List.of("x a;b", "x a && b", "x kick Steve", "x chat hi", "x " + "a".repeat(256))) {
+            assertEquals(typed, AliasHost.decide(typed, true, _ -> false, registry));
+        }
+    }
+
     @Test void registryFailureKeepsInput() {
         var unbound = new CommandAliasRegistry(new ClientThread(), (_, _, _) -> {});
         assertEquals("crypt", AliasHost.decide("crypt", true, _ -> false, unbound));
