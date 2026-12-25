@@ -3,10 +3,10 @@ package io.github.maltenn.skyblockultimate.platform.compat;
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
-import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.core.price.PriceService;
+import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.features.items.RecipeViewer;
 import io.github.maltenn.skyblockultimate.platform.RecipeAccess;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
@@ -71,24 +71,17 @@ public final class RecipeStacks {
 
     private static ItemStack build(String key) {
         ItemStack stack;
-        String name = catalog.name(key).orElse(key);
         if (key.startsWith("ENCHANTMENT_") && Character.isDigit(key.charAt(key.length() - 1))) {
             stack = new ItemStack(Items.ENCHANTED_BOOK);
-            name = key.substring("ENCHANTMENT_".length()).replace('_', ' ');
-        } else if (key.contains(";") && !key.startsWith("POTION_") && !key.startsWith("ATTRIBUTE_SHARD_")) {
+        } else if (RecipeBook.petKey(key)) {
             String type = key.substring(0, key.indexOf(';'));
             var skin = RecipeAccess.bridge().skins().skin("PET:" + type);
             stack = MinecraftPainter.build(new ItemAppearance("minecraft:player_head", skin, OptionalInt.empty(), false));
-            String tier = key.substring(key.indexOf(';') + 1);
-            for (var rarity : Rarity.values()) {
-                if (Integer.toString(rarity.ordinal()).equals(tier)) tier = rarity.name();
-            }
-            name = type.replace('_', ' ') + " (" + tier + ")";
         } else {
             stack = catalog.appearance(key).map(MinecraftPainter::build).orElse(ItemStack.EMPTY);
             if (stack.isEmpty()) stack = new ItemStack(Items.PAPER);
         }
-        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(RecipeBook.name(RecipeAccess.prices(), key)));
         // Local display only. Feeding the normalized id through ItemBridge makes nested R/U work too.
         var tag = new CompoundTag();
         tag.putString("id", key);

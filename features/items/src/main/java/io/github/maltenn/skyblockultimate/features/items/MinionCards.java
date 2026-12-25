@@ -112,10 +112,10 @@ final class MinionCards {
     }
 
     /** @param slot the cheapest crafts up to the next minion slot, if one is left */
-    static Element overview(CraftedMinions data, int unique, boolean exact, List<Upgrade> cheapest,
-                            Optional<Path> slot, long unknown) {
+    static Element overview(CraftedMinions data, List<Upgrade> cheapest, Optional<Path> slot, long unknown) {
+        int unique = data.uniqueCrafts();
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Next slot", CraftedMinions.nextSlot(unique)
+        rows.add(Ui.row("Next slot", data.nextSlot()
                 .map(s -> "at " + s.at() + " · " + s.remaining() + " to go").orElse("max")));
         // Without every page the count is too low, so the price would be of another slot.
         slot.filter(p -> p.complete() && data.complete())
@@ -128,7 +128,7 @@ final class MinionCards {
                     ? Math.round(Math.floor(100 * u.held())) + "% held" : coins(u.coins())));
         }
         if (unknown > 0) rows.add(Ui.hint(unknown + " without a known recipe"));
-        return Ui.card(Ui.header("Unique crafts " + unique + (exact ? "" : "+")), rows);
+        return Ui.card(Ui.header("Unique crafts " + unique + (data.counted() ? "" : "+")), rows);
     }
 
     static Element hover(CraftedMinions.Icon icon, Optional<Upgrade> upgrade, long purse,

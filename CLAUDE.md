@@ -187,12 +187,21 @@ Read the last one before picking up anything the other side started.
 - **Speedrun roles (#1363, 2026-12-24):** `dungeons.roles` and `/sbu role` pick a job in the run; `RolePlanner` finds the next room from the held map
   alone and publishes it, the Next card (`CopilotRules`) says it. Tables from guides, not yet played: [research](docs/research/dungeon-speedrun-roles.md),
   questions for Lucas in #1365. A new clear-phase step for a role is a `RoleStep`, never a second card.
+- **Routes to secrets (#1369, 2026-12-24):** `dungeons.room_marks` knows secret places from the first visit (`secrets.csv`, plain facts,
+  [decision](docs/decisions.md)), learns the player's best way through each room and leads along it (`/sbu room route`). `dungeons.secret_tracker`
+  marks where the item points. A feature that needs the open secrets of a room reads `RoomMarks.PLACES`.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
   Pictures of every screen in every look at one size: `:platform:runClientGameTest -PsbuCritique=<GUI scale>`
   ([self-critique](docs/design/overhaul/self-critique.md)); add new screens to `CritiqueSheets`.
+
+- **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
+  [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:
+  [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py`; add a row for new unproven text). Ids of renamed books and shards:
+  `api.item.ProductNames`. Lore keeps icons behind numbers, menus split a label and its value over two lines, the sidebar cuts long lines.
+  SkyHanni dropped its sidebar patterns after 9.8.0: use that tag.
 
 - **Setup tour (#691, 2026-12-21):** three looks, then an optional self-guided tour with a live sample
   screen (`WelcomeScreen`, `TourPanel`, `TourStage`). Every new look setting goes into `Looks.known()` and
@@ -419,6 +428,10 @@ mod's own source repository (its licence forbids using it as a reference). Essen
 libraries (Elementa, Vigilance, UniversalCraft: LGPL-3.0) are fine to read and use.
 
 ## Game knowledge (docs/game/)
+
+**49 how-to guides** ([docs/game/guides/](docs/game/guides/README.md)), checked on 2026-12-25 against patch 0.28, both wikis and our
+recordings: ask them before a wiki or your own memory. [read-sources.md](docs/game/guides/read-sources.md) says how to read both
+wikis whole. Mod data they contradict: issue #1423.
 
 How Hypixel SkyBlock works, area by area, with the data each area shows and mod ideas:
 [docs/game/README.md](docs/game/README.md). The official wiki closed in July 2026; use the community

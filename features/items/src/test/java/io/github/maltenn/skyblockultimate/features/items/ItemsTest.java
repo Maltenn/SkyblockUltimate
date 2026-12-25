@@ -404,6 +404,11 @@ class ItemsTest {
         assertEquals(Optional.of("50"), overlays.iconDecoration("Farming L", List.of(), skills).flatMap(SlotDecoration::text));
         assertEquals(Optional.of("49"), overlays.iconDecoration("Combat XLIX", List.of(), skills).flatMap(SlotDecoration::text));
         assertEquals(Optional.of("9"), overlays.iconDecoration("Wheat IX", List.of(), collections).flatMap(SlotDecoration::text));
+        // Live recording 2026-12-14: in Mining Collections the icon "Coal IX" has the id COAL, a boss icon has none.
+        assertEquals(Optional.of("9"), overlays.decoration(item("{\"id\":\"COAL\"}", "Coal IX", 1), collections)
+                .flatMap(SlotDecoration::text));
+        assertTrue(overlays.decoration(item("{\"id\":\"COPPER_INGOT\"}", "Copper Ingot", 1), collections).isEmpty());
+        assertEquals(Optional.of("1"), overlays.iconDecoration("Kuudra I", List.of(), collections).flatMap(SlotDecoration::text));
         assertTrue(overlays.iconDecoration("Close", List.of(), skills).isEmpty());
         assertEquals(Optional.of("6%"), overlays.iconDecoration("Wheat", List.of("Stored: 1,234/20.1k"), sack)
                 .flatMap(SlotDecoration::text));

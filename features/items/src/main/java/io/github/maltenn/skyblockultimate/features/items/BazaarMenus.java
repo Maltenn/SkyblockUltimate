@@ -27,16 +27,16 @@ final class BazaarMenus {
     /** Source: Skyblocker BazaarMax.java; OBSERVED */
     static final TextPattern CAP = TextPattern.of("items.bazaar_buy_up_to",
             "Buy up to (?<amount>[\\d,]+)x\\.?", "Buy up to 71,680x.");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: the Instant Buy menu in our recording 2026-12-17_15-08-49.jsonl; VERIFIED */
     static final TextPattern AMOUNT = TextPattern.of("items.bazaar_lore_amount",
             "(?i)(?:Amount:\\s*)?(?<amount>[\\d,]+)\\s*x?", "Amount: 2,240x", "16");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: the Instant Buy menu in our recording 2026-12-17_15-08-49.jsonl; VERIFIED */
     static final TextPattern TOTAL = TextPattern.of("items.bazaar_lore_price",
             "(?i)(?:(?:Total(?: Price| Cost)?|Price|Cost):\\s*)?(?<price>[\\d,]+(?:\\.\\d+)?)\\s*(?:coins?)?",
-            "Price: 12,345.6 coins", "12,345.6 coins");
-    /** Source: no reference; UNVERIFIED */
+            "Price: 0.7 coins", "Price: 46.6 coins", "Price: 12,345.6 coins", "12,345.6 coins");
+    /** Source: Skyblocker AbstractSignEditScreenMixin.java and Skysoft InputMath.kt (the word "price" in the third line, no full line); OBSERVED for that word */
     static final TextPattern SIGN_PRICE = TextPattern.of("items.bazaar_sign_price",
-            "(?i).*\\b(?:price|coins?|pay)\\b.*", "Enter price", "Coins per unit");
+            "(?i).*\\b(?:price|coins?|pay)\\b.*", "Enter price", "Coins per unit", "price");
 
     private static final TitleMatch INSTANT_TITLE = new TitleMatch(INSTANT);
     private static final TitleMatch ORDER_TITLE = new TitleMatch(ORDER);

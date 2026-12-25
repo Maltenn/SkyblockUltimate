@@ -46,14 +46,14 @@
           "text": ["Farm wheat for him", "You get a Rookie Hoe"],
           "at": {"island": "hub", "kind": "npc", "name": "Farmer Rigby"},
           "done": {"type": "npc", "name": "Farmer Rigby"},
-          "source": "first-day.md#early-hub-quests-minecraft-wiki-quests"
+          "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
         },
         {
           "id": "librarian",
           "title": "Enchant an item",
           "text": ["The Librarian's quest", "+110 Enchanting XP"],
           "at": {"island": "hub", "kind": "npc", "name": "Librarian"},
-          "source": "first-day.md#early-hub-quests-minecraft-wiki-quests"
+          "source": "first-day.md#2-the-hub-in-walking-order-order-is-ours"
         },
         {
           "id": "bank",
@@ -89,7 +89,7 @@
           "title": "Add minion storage",
           "text": ["Small Storage: Oak Log collection IV", "A full minion stops working"],
           "at": {"island": "private_island"},
-          "source": "first-day.md#first-upgrades-fuels-and-storage"
+          "source": "first-day.md#first-upgrades-in-the-order-you-can-get-them"
         },
         {
           "id": "level_7",

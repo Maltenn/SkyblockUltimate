@@ -33,6 +33,7 @@ class SlayerLevelsTest {
         assertEquals(SlayerLevels.WOLF, SlayerLevels.fromWord("Wolf"));
         assertEquals(SlayerLevels.BLAZE, SlayerLevels.fromBoss("Inferno Demonlord"));
         assertNull(SlayerLevels.Tier.parse("Inferno Demonlord V"));
+        assertEquals(SlayerLevels.WOLF, SlayerLevels.fromBoss("Packmaster Soul"));
         assertNull(SlayerLevels.Tier.parse("Voidgloom Seraph V"));
         // Tier V since patch 0.28, under its own name in the fight.
         var soul = SlayerLevels.Tier.parse("Packmaster Soul V");

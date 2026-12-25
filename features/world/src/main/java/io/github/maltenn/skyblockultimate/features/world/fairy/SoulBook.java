@@ -75,7 +75,16 @@ final class SoulBook {
         for (var p : islands.values()) sum += p.count();
         return Math.max(tab, sum);
     }
-    void tab(long amount) { tab = amount; }
+    /** The tab list's count for the island the player is on. */
+    boolean here(String id, int found, int total, long now, FairySoulData data) {
+        var p = at(id);
+        if (found > total || p.reported != null && p.reported.total == total && p.reported.found + p.sinceReport == found)
+            return false;
+        p.reported = new Report(found, total, now);
+        p.sinceReport = 0;
+        if (found == total) p.known.addAll(data.on(id));
+        return true;
+    }
     void reset(String id) { islands.remove(id); }
 
     void mark(String id, Pos point, boolean fresh) {

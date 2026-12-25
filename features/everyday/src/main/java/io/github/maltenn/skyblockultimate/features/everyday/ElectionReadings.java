@@ -12,10 +12,13 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 final class ElectionReadings {
-    /** Source: live recording 2026-12-14 (the first example); Skyblocker ElectionWidget.java; VERIFIED */
+    /**
+     * Source: live recordings 2026-12-14 and 2026-12-17, Skyblocker ElectionWidget.java; VERIFIED.
+     * The form without a bar (the last example) is not recorded.
+     */
     private static final TextPattern VOTE = TextPattern.anchored("tab.election.vote", "%",
             "(?<name>[A-Za-z]+):?\\s+(?:\\|+\\s*)?\\(?(?<percent>\\d{1,3}(?:\\.\\d+)?)%\\)?",
-            "Cole: |||||||||| (61%)", "Cole: ||||| (52%)", "Marina: 32.5%", "Paul 10%", "Diaz: ||| (31%)");
+            "Cole: |||||||||| (61%)", "Diana: |||||||||| (26%)", "Marina: |||||||||| (7%)", "Cole: 52.5%");
     /** Source: SkyHanni ElectionApi.kt; OBSERVED */
     private static final TextPattern HEAD = TextPattern.of("menu.calendar.jerry_head",
             "(?:Mayor )?Jerry", "Mayor Jerry", "Jerry");

@@ -16,7 +16,7 @@ class ReforgesTest(unittest.TestCase):
                  "WARP": {"displayname": "Warped Stone", "lore": ["\u00a74\u2763 \u00a7cRequires \u00a7aMining Skill 26\u00a7c."]}}
         self.assertEqual(build(basics, stones, items), [
             "deep_fried\tDeep Fried\thoe\tHashbrown\t\t\t\t\t\t\t\tspeed=0.5",
-            "odd\tOdd\tsword|rod\t\t\tcrit_chance=12,crit_damage=10,intelligence=-5\tcrit_chance=15,crit_damage=15,intelligence=-10\tcrit_chance=15\t\t\t\t",
+            "odd\tOdd\tsword|rod\t\t\tcrit_chance=10\t\tcrit_chance=15\t\t\t\t",
             "warped\tWarped\tids:A|B\tWarped Stone\t26\t\t\tspeed=1\t\t\t\t"])
 
     def test_unknown_rarities_stop_the_build(self):

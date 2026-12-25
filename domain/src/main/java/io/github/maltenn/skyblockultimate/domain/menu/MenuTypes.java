@@ -40,8 +40,8 @@ public final class MenuTypes {
             CHEST,
             observed("ender_chest", "SkyHanni StorageApi.kt", "Ender Chest(?: \\(\\d+/\\d+\\))?",
                     "Ender Chest", "Ender Chest (1/9)", "Ender Chest (4/5)"),
-            observed("backpack", "SkyHanni StorageApi.kt", ".+ Backpack \\(Slot #\\d+\\)",
-                    "Jumbo Backpack (Slot #2)", "Small Backpack (Slot #12)"));
+            observed("backpack", "SkyHanni StorageApi.kt, ChestValue.kt", ".+ Backpack(?: ✦)? \\(Slot #\\d+\\)",
+                    "Jumbo Backpack (Slot #2)", "Small Backpack (Slot #12)", "Small Backpack ✦ (Slot #9)"));
 
     /** Every built-in type, in matching order. */
     public static final List<Type> ALL = List.of(
@@ -92,8 +92,14 @@ public final class MenuTypes {
                     "Inferno Minion IX", "Inferno Minion VIII", "Inferno Minion I", "Chicken Minion XI", "Redstone Minion IV"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("bazaar_category", "Bazaar ➜ (?<detail>.+)", "Bazaar ➜ Farming"),
-            /* Source: live recording 2026-12-14; VERIFIED */
-            verified("bazaar_item", "(?<category>[^➜]+) ➜ (?<detail>.+)", "Farming ➜ Wheat"),
+            /* Source: live recording 2026-12-14; VERIFIED. Stats, SkyBlock XP tasks, guides, The Hex, minion
+               collections and experiments use the same arrow: titles from our recordings, SkyHanni and Skyblocker. */
+            verified("bazaar_item", "(?!(?:\\(\\d+/\\d+\\) )?(?:(?:Stats|Tasks|(?:Rift )?Guide|Core|Event|Story|Slaying"
+                            + "|Miscellaneous|Essence Shop|Dungeon|Complete Dungeons|The Hex|Superpairs|Chronomatron"
+                            + "|Ultrasequencer) ➜ |.+ ➜ (?:Flat Bonuses|Additive Buffs|Minions|.+ Milestones)$))"
+                            + "(?<category>[^➜]+) ➜ (?<detail>.+)",
+                    "Farming ➜ Wheat", "Cobblestone ➜ Instant Buy", "Arachnids ➜ Enchanted String",
+                    "Oddities ➜ Essence", "Oddities ➜ Events"),
             /* Source: SkyHanni AuctionHouseCopyUnderbidPrice.kt, HideNotClickableItemsFeature.kt; OBSERVED */
             observed("create_bin_auction", "SkyHanni AuctionHouseCopyUnderbidPrice.kt, HideNotClickableItemsFeature.kt", "Create BIN Auction", "Create BIN Auction"),
             /* Source: SkyHanni HideNotClickableItemsFeature.kt; OBSERVED */
@@ -124,8 +130,8 @@ public final class MenuTypes {
             verified("community_shop", "Community Shop", "Community Shop"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("calendar", "Calendar and Events", "Calendar and Events"),
-            new Type("calendar_month", MenuItemPatterns.CALENDAR_MONTH, Confidence.OBSERVED,
-                    "Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt"),
+            new Type("calendar_month", MenuItemPatterns.CALENDAR_MONTH, Confidence.VERIFIED,
+                    "live recording 2026-12-14, Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("fast_travel", "Fast Travel|(?<detail>.+) Warps", "Fast Travel", "Hub Warps", "Dwarven Mines Warps"),
             observed("stash", "Skyblocker ChestValue.java", "(?i)View Stash", "View Stash"),
@@ -254,9 +260,9 @@ public final class MenuTypes {
                 CityProjectPatterns.READY, CityProjectPatterns.COMPLETE, CityProjectPatterns.AGAIN,
                 CityProjectPatterns.SOON, CityProjectPatterns.TIME, CityProjectPatterns.BITS);
         catalog.observed("SkyHanni LoreCostUtils.kt", CityProjectPatterns.HEADER);
-        catalog.observed("SkyHanni SlayerApi.kt", CityProjectPatterns.FIGHT);
+        catalog.observed("SkyHanni SlayerApi.kt, live recording 2026-12-17", CityProjectPatterns.FIGHT);
         catalog.unverified(CityProjectPatterns.COST);
-        catalog.observed("SkyHanni CalendarApi.kt", MenuItemPatterns.CALENDAR_DAY);
+        catalog.observed("SkyHanni CalendarApi.kt, live recording 2026-12-14", MenuItemPatterns.CALENDAR_DAY);
         catalog.observed("Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt, Marc calendar recordings",
                 MenuItemPatterns.CALENDAR_TIMER);
         LorePatterns.register(catalog);

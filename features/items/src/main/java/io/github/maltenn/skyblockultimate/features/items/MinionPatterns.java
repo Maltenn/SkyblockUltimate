@@ -13,11 +13,11 @@ final class MinionPatterns {
             "\\s*You (?:still )?need (?<amount>" + NUMBER + ") more (?:of )?(?<item>\\S.*?)\\s*[.!]?\\s*",
             "You need 512 more Nether Quartz.", " You need 8 more Condensed Lily Pad.",
             "You need 64 more Enchanted Cobblestone.", "  You still need 1,024 more of Snow Block!");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Skysoft items.json (the lore of the minion item); UNVERIFIED in an opened minion's menu (no reference) */
     static final TextPattern ACTION_TIME = TextPattern.of("menu.minion.action_time",
             "\\s*Time Between Actions: *(?<seconds>" + NUMBER + "(?:\\.\\d+)?)s\\s*",
             "Time Between Actions: 14s", "Time Between Actions: 12.5s", "Time Between Actions: 1,013s");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Skysoft items.json (the lore of the minion item); UNVERIFIED in an opened minion's menu (no reference) */
     static final TextPattern MAX_STORAGE = TextPattern.of("menu.minion.max_storage",
             "\\s*Max Storage: *(?<storage>" + NUMBER + ")\\s*", "Max Storage: 64", "Max Storage: 1,024");
     /**
@@ -28,14 +28,22 @@ final class MinionPatterns {
     static final TextPattern TIER = TextPattern.of("menu.crafted_minions.tier",
             "\\s*(?<mark>[✔✓✖✗✘])\\s*Tier +" + ROMAN + "\\s*", "✔ Tier I", "✖ Tier XI", "✖ Tier II", "✔ Tier XII");
     /**
+     * Source: live recording 2026-12-14 (the head of Crafted Minions, on every page, below the total that
+     * ProgressPatterns.CRAFTED reads; the sentence ends on the next line, "your 32nd slot."); VERIFIED
+     */
+    static final TextPattern MORE = TextPattern.of("menu.crafted_minions.more",
+            "Craft (?<left>\\d{1,3}) more unique minions? to unlock", "Craft 32 more unique minions to unlock");
+    /**
      * Tab list "Minions" widget rows. Live rows name the minion without the word "Minion"
      * ("1x Cobblestone XI [ACTIVE]"); the reader adds it back. A row without the "Nx" count must
      * still say "Minion", so stray lines such as "Tier III" never count. Source: Skyblocker
-     * tabhud/widget/MinionWidget.java (MINION_PATTERN, icons keyed by the bare name); OBSERVED
+     * tabhud/widget/MinionWidget.java (MINION_PATTERN, icons keyed by the bare name), live recording
+     * 2026-12-14 (also [FULL] and [SLOW]); VERIFIED
      */
     static final TextPattern ENTRY = TextPattern.of("tab.minions.entry",
             "\\s*(?:(?<count>\\d+)x +|(?=[\\w' -]+? Minion +[IVX]))(?<name>[\\w' -]+?(?: Minion)?) +" + ROMAN
                     + "(?: +\\[(?<status>[^\\]]+)\\])?\\s*",
+            "14x Gold XI [ACTIVE]", "5x Slime XI [FULL]", "1x Lily Pad XI [SLOW]", "1x Cod XII [FULL]",
             "1x Cobblestone XI [ACTIVE]", "2x Snow XI [BLOCKED]", "1x Dark Oak IX [SLOW]",
             "1x Cave Spider XI [ACTIVE]", "Cobblestone Minion XI", "2x Snow Minion XI [BLOCKED]");
 

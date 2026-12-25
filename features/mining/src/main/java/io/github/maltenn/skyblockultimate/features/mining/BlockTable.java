@@ -8,7 +8,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Strengths and Breaking Power from docs/game/mining.md. Gemstones as of 0.27.3; SkyHanni-REPO's Mining.json agrees. */
+/**
+ * Strengths and Breaking Power from docs/game/mining.md, Fandom snapshot 2026-12-14; gemstones as of
+ * patch 0.27.3 from SkyHanni-REPO constants/Mining.json (c9d52b4).
+ */
 final class BlockTable {
     enum Category { STONE, ORE, MITHRIL, TITANIUM, GEMSTONE, GLACITE_METAL, GLACITE, OTHER }
     enum Confidence { DOCS, UNVERIFIED }

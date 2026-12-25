@@ -4,7 +4,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
 final class TeamPatterns {
-    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     static final TextPattern TEAMMATE = TextPattern.of("sidebar.dungeon.teammate",
             "\\[(?<letter>[A-Za-z])]\\s{1,8}(?<name>\\w{1,16})(?:\\s{1,8}(?:"
                     + "(?<health>\\d[\\d,]{0,19}(?:\\.\\d{1,6})?[kKmM]?)❤?|"

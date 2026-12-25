@@ -42,7 +42,7 @@ final class MissingUpgrades {
     private MissingUpgrades() {
     }
 
-    /** {@code SWORD} for {@code DUNGEON SWORD} and {@code SLAYER SWORD}. */
+    /** The type without what the rarity line puts before it. VERIFIED live 2026-12-17: {@code EPIC SLAYER SWORD}. */
     static String plain(String type) {
         return type.startsWith("DUNGEON ") || type.startsWith("SLAYER ") ? type.substring(type.indexOf(' ') + 1) : type;
     }

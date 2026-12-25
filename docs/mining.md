@@ -737,7 +737,9 @@ Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-re
 - **Mining XP** comes from the level and counter on Your Skills or the action bar.
   The target identifies the next level. The event expands suffixes, so the reader
   allows half a tenth of a million for rounded million targets. A percentage needs
-  a menu level and gives an estimate. At max, only a /0 total of at least 111,672,425 counts.
+  a menu level and gives an estimate. At max, Your Skills shows the
+  whole XP alone under `Max Skill level reached!`, and on the action bar only a /0 total of
+  at least 111,672,425 counts.
 - **Powder** combines the last Powders tab balance with the HotM planner's spent
   amount. Open every page of HotM. Held alone contributes nothing. The tier is informational.
 - **Collections** use SkyBlock ids. A category counter or page total gives the profile amount.
@@ -1007,11 +1009,11 @@ multiplier on strength. Derived entries extrapolate the ore rule.
 | Tungsten | `clay` in Dwarven Mines or mineshafts, also `cobblestone` in Glacite areas | 5,600 | 9 | 60× derived | unverified |
 | Umber | `terracotta`, `brown_terracotta`, `smooth_red_sandstone` in Glacite areas | 5,600 | 9 | 60× derived | unverified |
 | Glacite | `packed_ice` in Dwarven Mines or mineshafts | 6,000 | 9 | 60× derived | docs |
-| Ruby | Red | 2,300 | 6 | 60× derived | unverified |
+| Ruby | Red | 2,500 | 6 | 60× derived | unverified |
 | Amber, Jade, Sapphire, Amethyst, Opal | Orange, lime, light blue, purple, white respectively | 3,000 | 7 | 60× derived | unverified |
-| Topaz | Yellow | 3,800 | 8 | 60× derived | unverified |
-| Jasper | Magenta | 4,800 | 9 | 60× derived | unverified |
-| Onyx, Aquamarine, Citrine, Peridot | Black, blue, brown, green respectively | 5,200 | 9 | 60× derived | unverified |
+| Topaz | Yellow | 3,500 | 8 | 60× derived | unverified |
+| Jasper | Magenta | 4,000 | 9 | 60× derived | unverified |
+| Onyx, Aquamarine, Citrine, Peridot | Black, blue, brown, green respectively | 4,000 | 9 | 60× derived | unverified |
 
 Gem colours apply to both stained glass and stained glass panes in deep mines and
 Crimson Isle. The glass family is documented. Each colour assignment needs checking.

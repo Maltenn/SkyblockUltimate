@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.*;
 import java.util.stream.Stream;
@@ -48,9 +49,9 @@ record EnchantBlock(int from, int to, List<Entry> entries, boolean packed) {
                 if (!match.matches()) return Optional.empty();
                 String name = match.group(1);
                 String key = name.toLowerCase(Locale.ROOT).replace("'", "").replace(' ', '_').replace('-', '_');
-                key = EnchantTable.ALIASES.getOrDefault(key, key);
-                // Looting is kept as looting_new and Prosecute as PROSECUTE.
-                if (!enchants.containsKey(key)) key = Stream.of(key + "_new", key.toUpperCase(Locale.ROOT))
+                // Drain is kept as syphon, Looting as looting_new, Prosecute as PROSECUTE and Karma as Karma.
+                if (!enchants.containsKey(key)) key = Stream.of(ProductNames.enchantment(name),
+                                key.toUpperCase(Locale.ROOT), name)
                         .filter(enchants::containsKey).findFirst().orElse("ultimate_" + key);
                 String id = enchants.containsKey(key) ? key : "";
                 unused.remove(id);

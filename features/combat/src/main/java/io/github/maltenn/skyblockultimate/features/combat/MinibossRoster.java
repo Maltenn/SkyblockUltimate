@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/** Names from SkyHanni SlayerType.kt. First tiers still need a recording. */
+/** Names from SkyHanni SlayerType.kt, tiers from Skyblocker SlayerType.java. First tiers still need a recording. */
 final class MinibossRoster {
     private static final List<String> TIERS = List.of("I", "II", "III", "IV", "V");
 

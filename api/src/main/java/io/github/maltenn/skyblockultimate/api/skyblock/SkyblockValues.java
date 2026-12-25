@@ -80,7 +80,7 @@ public final class SkyblockValues {
     public static final ValueKey<Long> SKYBLOCK_LEVEL = ValueKey.of("skyblock.level", Long.class);
     /** Gems. */
     public static final ValueKey<Long> GEMS = ValueKey.of("skyblock.gems", Long.class);
-    /** Fairy souls found. */
+    /** Fairy souls found on the island the tab list is from (live: 80 of 81 in the Hub), not in all of SkyBlock. */
     public static final ValueKey<Long> FAIRY_SOULS = ValueKey.of("skyblock.fairy_souls", Long.class);
     /** Bank balance as the tab list shows it, often abbreviated, for example {@code 1.2B}. */
     public static final ValueKey<String> BANK = ValueKey.of("skyblock.bank", String.class);

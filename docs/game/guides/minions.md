@@ -1,25 +1,32 @@
 # Minions: best setups, cheapest slots and which upgrades pay
 
-> **Topic:** which minions to place, how far to upgrade them, what goes in their slots, and the cheapest way to every minion slot · **Area file:** [economy-minions.md](../economy-minions.md#minions) (its Minions part predates 0.28) · Related guides: [first-day.md](first-day.md), [collections.md](collections.md), [skyblock-level.md](skyblock-level.md), [making-money.md](making-money.md)
-> **Checked:** 2026-12-24 · **Current as of:** patch **0.28** (2026-12-08): eight new or renamed minions, two new minion upgrades, hoppers moved to Gold. The changelog index, stored 2026-12-23, shows no later patch that touches minions.
+> **Topic:** which minions to place, how far to upgrade them, what goes in their slots, and the cheapest way to every minion slot · **Area file:** [economy-minions.md](../economy-minions.md#minions) · Related guides: [first-day.md](first-day.md) (your first five), [collections.md](collections.md), [skyblock-level.md](skyblock-level.md), [making-money.md](making-money.md), [private-island.md](private-island.md), [mayors.md](mayors.md)
+> **Checked:** 2026-12-25 · **Current as of:** patch **0.28** (2026-12-08). The notes of 0.27.2 and 0.27.3 change no minion, only crop NPC prices.
+> **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
-> - Patch notes: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8), [2026-04-28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/April_28) (crystals), [2025-10-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2025/October_15) (hopper), [2025-01-28](https://hypixel.net/threads/january-28-reducing-npc-sell-price-of-corrupted-fragments.5843810/) (Corrupted Fragments; read through a [reaction thread](https://hypixel.net/threads/slime-minions-are-done-for-we-need-a-new-minion-meta.5845104/page-2)).
-> - Minecraft Wiki (stored copies of 2026-12-14 to 12-23; revision ids not readable, long pages cut at 100k to 120k characters): [Minions](https://hypixelskyblock.minecraft.wiki/w/Minions), [Minion Fuel](https://hypixelskyblock.minecraft.wiki/w/Minion_Fuel), [Minion Upgrades](https://hypixelskyblock.minecraft.wiki/w/Minion_Upgrades), [Minion Storage](https://hypixelskyblock.minecraft.wiki/w/Minion_Storage), [Automated Shipping](https://hypixelskyblock.minecraft.wiki/w/Automated_Shipping), [Enchanted Golden Hopper](https://hypixelskyblock.minecraft.wiki/w/Enchanted_Golden_Hopper), [Super Compactor 3000](https://hypixelskyblock.minecraft.wiki/w/Super_Compactor_3000), [Corrupt Soil](https://hypixelskyblock.minecraft.wiki/w/Corrupt_Soil), [Lazulian Brain](https://hypixelskyblock.minecraft.wiki/w/Lazulian_Brain), [Slayer Promotion](https://hypixelskyblock.minecraft.wiki/w/Slayer_Promotion), [Mithril Infusion](https://hypixelskyblock.minecraft.wiki/w/Mithril_Infusion), [Free Will](https://hypixelskyblock.minecraft.wiki/w/Free_Will), [Postcard](https://hypixelskyblock.minecraft.wiki/w/Postcard), [crystals](https://hypixelskyblock.minecraft.wiki/w/Minion_Crystal/Table), [Mithril Crystal](https://hypixelskyblock.minecraft.wiki/w/Mithril_Crystal), [Beacon](https://hypixelskyblock.minecraft.wiki/w/Beacon), [Derpy](https://hypixelskyblock.minecraft.wiki/w/Derpy), [Account & Profile Upgrades](https://hypixelskyblock.minecraft.wiki/w/Account_&_Profile_Upgrades), [Bulvar](https://hypixelskyblock.minecraft.wiki/w/Bulvar), [Tony](https://hypixelskyblock.minecraft.wiki/w/Tony), and the pages of the Cobblestone, Slime, Snow, Spruce, Sunflower, Lily Pad, Copper, Cod, Squid, Sponge, Sven, Inferno and Fishing Minions.
-> - Recipes, speeds, storage and NPC trades: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT), commit `7a8a50f4`, 2026-12-23. Material totals and paybacks are our own sums over it.
-> - Coins per day: [SkyCofl minion calculator](https://sky.coflnet.com/minions) (prices read 2026-12-24 00:22 UTC) and the wiki's [full profit table](https://hypixelskyblock.minecraft.wiki/w/Calculator:MinionFullProfitTable) (no price date; read down to Mycelium).
-> - Advice: SkyCofl's [setup guide](https://sky.coflnet.com/guides/optimal-minion-setups) (2026-12-20), forum threads of [2026-06-08](https://hypixel.net/threads/whats-a-good-profit-minion-right-now.6107434/), [2026-08-12](https://hypixel.net/threads/whats-the-optimal-slime-minion-setup.6139817/) and [2026-08-18](https://hypixel.net/threads/best-minions.6142282/), and an [Inferno guide](https://hypixel.net/threads/inferno-minions-guide-and-their-fuels.5891078/latest) (2025-04-14).
-> - Not reached: YouTube, and a current Fandom page (open question 10). Lines marked *(ours)* are our own sums or advice.
+> - Patch notes: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), Corrupted Fragments [2025-01-28](https://hypixel.net/threads/january-28-reducing-npc-sell-price-of-corrupted-fragments.5843810/) (read through a reaction thread).
+> - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/Minions), page (revision): Minions (901212), Crafted Minions (747524), Minion Fuel (816104), Minion Upgrades (863685), Minion Storage (860077), Minion Crystal (882509), Enchanted Golden Hopper (898833), Super Compactor 3000 (900090), Enchanted Lava Bucket (899996), Everburning Flame (881097), Diamond Spreading (904818), Corrupt Soil (904815), Lazulian Brain (904811), Slayer Promotion (902781), Minion Expander (882510), Mithril Infusion (882543), Free Will (895242), Postcard (882992), Beacon (891588), Derpy (895735), Account & Profile Upgrades (896810), Enchanted Sponge (904210); sellers Bulvar (896912), Tony (893872), Ant (893293), Hilda (904795), Marthos (904797), Bartender (900460), Lukas (900515), Einary (902268), SkyMart (896431), Frog Prince (896928); minions Spruce (904663) and the five other logs, Slime (904591), Snow (904432), Sponge (904206), Squid (904213), Melon (904109), Flower (904167), Inferno (904498), Fishing (904186).
+> - [Fandom](https://hypixel-skyblock.fandom.com/wiki/Minions) (older): Minions (622222), Inferno Minion (577675), Free Will (613703).
+> - Recipes, speeds and storage: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT), commit `d4765041`, 2026-12-24. Material totals and paybacks are our own sums over it.
+> - Coins per day: [SkyCofl](https://sky.coflnet.com/minions) (prices of 2026-12-24) and the wiki's [profit table](https://hypixelskyblock.minecraft.wiki/w/Calculator:MinionFullProfitTable) (686383, whole table read 2026-12-25).
+> - Videos by Asxent: V1, [minion guide](https://www.youtube.com/watch?v=r8eSW3NbI0E) (2026-08-24); V2, [Inferno Minions](https://www.youtube.com/watch?v=kCAZHFbr4f8) (2026-12-01). Both are older than 0.28.
+>
+> Lines marked *(ours)* are our own sums or advice.
 
 ## The short version
+
+A minion is a small helper you place on your Private Island. It makes one kind of item all day, also while you are offline, until it is full.
+You craft it from that item (80 for Tier I, with the first collection tier), and you start with 5 slots.
 
 1. **Fill every slot on day one.** A Tier I minion makes back its own material within three hours.
 2. **Craft wide, not high.** Slots count every new type and every new tier. Tiers I to IV of 60 easy minions are 240 crafts: 11 extra slots.
 3. **Start the five free slot upgrades at Elizabeth** as early as you can. They take 53 days in all.
-4. **Stop at Tier V at first.** Tiers VI to XI cost at least 70 times as much material for 1.4 to 1.8 times the output. Go higher for slots, SkyBlock XP, or a minion you will keep.
+4. **Stop at Tier V at first.** Tiers VI to XI cost about 70 to 160 times the material of the first five, for 1.4 to 1.8 times the output. Go higher for slots, SkyBlock XP, or a minion you will keep.
 5. **Every minion gets** an Enchanted Lava Bucket, a Super Compactor 3000 and a storage chest. Sell by hand on the Bazaar.
 6. **Then the island-wide boosts:** the matching crystal, a Beacon, a Postcard, the right pet.
 7. **Leave Flycatchers, Infusions and Free Wills for last.** They cost millions per minion and take years to pay back on an ordinary one.
-8. **Best sellers on 2026-12-24:** Tropical Fish, Squid, Ghast, Sponge and Pufferfish. The fish are two weeks old, so check the price the day you buy.
+8. **Best sellers on 2026-12-24:** Tropical Fish, Squid, Spruce, Ghast and Pufferfish. The fish are two weeks old, so check the price the day you buy.
+9. **Until 2026-12-30 17:55 UTC:** Lukas sells the Tier XII stones for Clay and Cod. Until the end of December Einary sells Snow XII and Ice XII. See [Tier XII](#tier-xii).
 
 ## How a minion works
 
@@ -30,11 +37,17 @@
 - **Tier upgrades keep everything** inside the minion, Infusion and Free Will included.
 - **Skill XP and collection** come when you take the items out. Items a hopper sold give neither.
 - **Tradeable, not auctionable.** Co-op members share slots and minions.
-- Log minions collect 4 logs per harvest with the island loaded, and the Spruce page says 3 while you are away.
+- **Some lose output while nobody is home:** all six log minions collect 3 logs instead of 4, and a Melon Minion works at half speed. About one minute after the last player leaves, the island unloads.
+- **You may buy minions from players.** V1 says a finished one costs less than its material [V1 12:22]. It does **not** count as a unique craft. Trade only in the trade window ([trading.md](trading.md)).
+- **Space:** a minion works on 5x5 blocks. Mob minions also need free air. Click the Redstone Torch in the menu to see the best layout.
 
 ## Minion slots
 
-5 to start, up to 22 from unique crafts, up to 5 from Elizabeth. That is 32. The wiki's maximum is 33 (open question 1).
+5 to start, up to 23 from unique crafts, up to 5 from Elizabeth. **The maximum is 33.** Our live recording of 2026-12-14 shows it: a player with 668 of 798 crafts and all five
+upgrades had `Minion limit: 31/33`, and the menu asked for 32 more crafts for the 32nd slot.
+
+**Slot 33:** only its craft count is open. It is probably a 23rd step at **750 crafts** *(ours)*: the steps are 50 apart, and 0.28 lifted all possible
+crafts from 719 to 798. At 700, look at the Minion Head in `/craftedminions`: it says what the next slot needs.
 
 | Unique crafts | 5 | 15 | 30 | 50 | 75 | 100 | 125 | 150 | 175 | 200 | 225 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -49,25 +62,25 @@
 ### The cheapest path *(ours)*
 
 There are 68 minions and 798 tiers to craft: 50 minions go to XII, 18 stop at XI. Eight need a slayer, a drop or a rare source: Flower, Snow, Vampire, Revenant,
-Tarantula, Sven, Voidling and Inferno. The other **60** only need their own material and the first collection tier (Sunflower the second).
+Tarantula, Sven, Voidling and Inferno. The other **60** only need their own material and the first collection tier (Sunflower the second). Tier V and up use the enchanted material. You can buy it, or craft it once your collection has that recipe.
 
-| Craft these 60 up to | Crafts | Extra slots | Items per minion, in all | Tier alone |
-| --- | --- | --- | --- | --- |
-| I | 60 | 4 | 80 | 80 |
-| II | 120 | 6 | 240 | 160 |
-| III | 180 | 9 | 560 | 320 |
-| **IV** | **240** | **11** | **1,072** | 512 |
-| V | 300 | 14 | 2,352 | 1,280 |
-| VI | 360 | 15 | 4,912 | 2,560 |
-| VII | 420 | 16 | 10,032 | 5,120 |
-| VIII | 480 | 17 | 20,272 | 10,240 |
-| IX | 540 | 18 | 40,752 | 20,480 |
-| X | 600 | 20 | 81,712 | 40,960 |
-| XI | 660 | 21 | 163,632 | 81,920 |
+| Craft these 60 up to | Crafts | Extra slots | Items per minion, in all |
+| --- | --- | --- | --- |
+| I | 60 | 4 | 80 |
+| II | 120 | 6 | 240 |
+| III | 180 | 9 | 560 |
+| **IV** | **240** | **11** | **1,072** |
+| V | 300 | 14 | 2,352 |
+| VI | 360 | 15 | 4,912 |
+| VII | 420 | 16 | 10,032 |
+| VIII | 480 | 17 | 20,272 |
+| IX | 540 | 18 | 40,752 |
+| X | 600 | 20 | 81,712 |
+| XI | 660 | 21 | 163,632 |
 
-The last slot needs 40 more, from Tier XII or from the eight special minions. You never need all of them.
+Extra slot 22 needs 40 more, from Tier XII or from the eight special minions, and extra slot 23 probably 50 after that. You never need all of them.
 
-The item counts are for the **cheap family**: Cobblestone, End Stone, Obsidian, Sand, Gravel (Flint), Clay, all six logs, Pumpkin, Mushroom, Nether Wart,
+The item counts are for the **cheap family**: Cobblestone, End Stone, Obsidian, Sand, Gravel (Flint), Clay, all six logs, Wheat, Pumpkin, Mushroom, Nether Wart, Magma Cube,
 Zombie, Skeleton and Spider. Chicken and Ice are within 1%. The others cost more:
 
 | Family | To Tier V | To Tier XI |
@@ -76,8 +89,10 @@ Zombie, Skeleton and Spider. Chicken and Ice are within 1%. The others cost more
 | Coal, Iron, Gold, Diamond, Emerald, Copper, Quartz, Slime, Blaze, Cocoa Beans | 2,352 | 364,592 |
 | Cod, Salmon, Tropical Fish, Pufferfish, Sponge, Lily Pad, Pig, Rabbit, Sheep | 2,240 | about 365,000 |
 | Squid | 1,600 | 183,360 |
-| Carrot, Potato, Cactus, Sugar Cane, Glowstone | 6,016 | 774,016 |
+| Carrot, Potato, Cactus, Sugar Cane, Glowstone, Redstone | 6,016 | 774,016 |
 | Melon, Mycelium, Red Sand | about 8,700 | about 776,700 |
+| Sunflower | 2,400 | 733,280 |
+| Lapis | 16,128 | 1.59M |
 | Hard Stone | 33,024 | 4.57M |
 
 **Order:** Tier I of everything, then II, III and IV of everything. After that, take the cheap family to VII before you take the crops past V.
@@ -89,7 +104,7 @@ Buy the material when it costs a coin or two each: your own minions make the res
 ## How far to upgrade
 
 Days until the extra output has made back the extra material, counted in the minion's own item, no boosts *(ours)*. Prices cancel out, so this holds on any day.
-For Sponge we used 160 to 1 (open question 3).
+Since 0.28 an Enchanted Sponge takes 160 Sponge (40 before).
 
 | Minion | Tier I | I to V | V to VII | VII to IX | IX to XI | Items per day, I / V / XI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -105,25 +120,27 @@ For Sponge we used 160 to 1 (open question 3).
 - **An empty slot beats any upgrade.** A second Tier I minion doubles what one makes, for 80 items.
 - **Tier V is the first stop** for all of them, except crops: leave those at III or IV.
 - **Boosts shorten this.** With +100% speed the days halve.
-- **SkyCofl's payback of 71 to 177 days** for its top minions is for the whole minion at Tier XI or XII against no minion at all. The last tiers alone are much slower.
-- Even tiers II, IV, VI, VIII and X mostly add **storage**, not speed. Do not stop on a longer list of materials for speed alone.
+- Even tiers II, IV, VI, VIII and X mostly add **storage**, not speed. For speed, stop at an odd one.
 
 ### Tier XII
 
-Costs **2,000,000 coins** unless noted, the Tier XI minion and the listed material.
+Costs **2,000,000 coins** unless noted, the Tier XI minion and the listed material. It is not a crafting recipe, but it counts as a unique craft. Upgrades stay on the minion.
 
 | Who | Where | Minions |
 | --- | --- | --- |
 | Bulvar | Dwarven Village, -15.5 201 -98.5 | Cobblestone, Obsidian, Coal, Copper, Iron, Gold, Diamond, Lapis, Emerald, Redstone, Mithril, Hard Stone |
-| Hilda (Mage) or Marthos (Barbarian) | Crimson Isle, -47 109 -780 / -645 103 -826 | Ghast, Quartz, Glowstone, Blaze, Magma Cube; Mycelium only at Hilda, Red Sand only at Marthos |
-| Tony | Trapper's Den, 278.5 104 -544.5 | 15 farming and animal minions for **75 Pelts and no coins** |
-| Ant | Torrhus Canyon (Ant's Cave), -616 75 208 | six log stones, 1,024 of the enchanted log each |
-| Bartender | Hub, -84 74 -136 | Revenant, Tarantula, Sven stones; needs level IX of that slayer; 64 of the slayer's second-tier drop |
-| Lukas the Aquarist | Hub, 16 71 -9, **only in the Year of the Seal** | Cod and Clay stones, 256 Fishy Treats |
-| Einary | Jerry's Workshop, -17 76 63 | Snow (500 North Stars), Ice (300 North Stars, 1,000,000 coins) |
-| SkyMart | the Garden | Sunflower, 32 Compacted Sunflowers, no coins listed |
-| Frog Prince (drop) | Lotus Atoll | Lily Pad stone; the Lotus Eater stopped selling it in 0.28 |
+| Hilda (Mage) or Marthos (Barbarian) | Crimson Isle, -46.5 107 -779.5 / -644.5 101 -825.5 | Ghast, Quartz, Glowstone, Blaze, Magma Cube; Mycelium only at Hilda, Red Sand only at Marthos |
+| Tony | Trapper's Den, 278.5 104 -544.5 | 15 farming and animal minions for **75 Pelts and no coins** (1,125 Pelts for all) |
+| Ant | Torrhus Canyon, -615.5 75 208.5 | six log stones, 1,024 of the enchanted log each |
+| Bartender | Hub, -83.5 74 -135.5 | Revenant, Tarantula, Sven stones; needs level IX of that slayer; 64 of the slayer's second-tier drop |
+| Lukas the Aquarist | Hub, 16.5 71 -8.5, **only in the Year of the Seal** | Cod stone (16 Enchanted Cooked Cod) and Clay stone (8 Enchanted Clay Blocks), 256 Fishy Treats each |
+| Einary | Jerry's Workshop, -16.5 76 63.5, **open in December and in Late Winter** | Snow (1,024 Enchanted Snow Blocks, 500 North Stars), Ice (1,024 Enchanted Ice, 300 North Stars, 1,000,000 coins) |
+| SkyMart | the Garden | Sunflower, 32 Compacted Sunflowers, no coins |
+| Frog Prince | Lotus Atoll, a sea creature from Fishing X | Lily Pad stone, 1% drop; about 1 in 400 catches is a Frog Prince |
 | Museum milestone 10 | crafting recipe | Flower |
+
+- **Year of the Seal:** 2026-12-25 13:55 to 12-30 17:55 UTC, then again two months later, from 2027-02-25 ([events-calendar.md](events-calendar.md#year-of-the-seal-witch-and-pig)).
+- **Missed the seller?** The upgrade **stones** are traded on the Bazaar, in their own group since 0.28. Einary, Tony, Bulvar and the Crimson shops sell the minion itself, so there is no stone for those.
 
 **No Tier XII:** Cave Spider, Creeper, Enderman, End Stone, Gravel, Inferno, Pufferfish, Salmon, Sand, Skeleton, Slime, Spider, Sponge, Squid, Tropical Fish, Vampire,
 Voidling, Zombie.
@@ -143,24 +160,26 @@ Extra coins per day come from the base output *(ours)*: a minion that makes 50,0
 | Free Will | +10%, once per minion | one minion | about 16M (April 2025) | about 3,200 |
 | Mithril Infusion | +10%, once per minion | one minion | about 5.5M (April 2025) | about 1,100 |
 | Flycatcher | +20%, takes an upgrade slot | one minion | about 22.9M (Dec 2026) | about 2,300 |
-| Minion Expander | +5% and one block more range | one minion | crafted, Nether Quartz V | |
+| Minion Expander | +5% each and one block more range; no extra space needed | one minion | 16 Enchanted Quartz, 2 Enchanted Redstone (Nether Quartz V) | |
 
 On a minion that makes 300,000 a day the Flycatcher still needs about 380 days. These are for slots you cannot fill any better.
 
 **Crystals:** Farm (Pumpkin VIII) for farming, Woodcutting (Spruce Log VII) for logs, Mithril (Mithril IV) for mining including Snow, Ice, Copper and Mycelium.
+Place one of each kind; they cannot be sold.
 The Winter Crystal (Red Gifts) gives Snow and Ice +5%. The Cornucopia Crystal replaces the Farm Crystal and adds 1% per different farming minion placed. Since 2026-04-28 they reach the whole island.
 
-**Pets at level 100:** Rabbit (farming), Ocelot (logs), Magma Cube (Slime and Magma Cube), Spider (Spider, Cave Spider, Tarantula), Pigman (Pig), Snail (Red Sand).
-All +30% and only while you are on the island. The current text of Chicken and Mooshroom Cow has no minion perk.
+**Pets at level 100:** Rabbit (farming), Ocelot (logs, 30% from Rare up), Magma Cube (Slime and Magma Cube), Spider (Spider, Cave Spider, Tarantula), Pigman (Pig), Snail (Red Sand).
+All +30% and only while you are on the island. **Mayor Cole** makes mining minions 25% faster.
 
 ### Fuel
 
 | Fuel | Effect | Lasts | Unlock |
 | --- | --- | --- | --- |
-| Enchanted Bread | +5% | 12 h | Wheat V; the wiki calls it the cheapest per hour |
-| Enchanted Coal / Charcoal | +10% / +20% | 1 day / 1.5 days | Coal IV / V |
+| Enchanted Bread | +5% | 12 h | Wheat V. A loaf is worth more than it adds in a Cobblestone Minion ([sum](first-day.md)) |
+| Enchanted Coal / Charcoal | +10% / +20% | 1 day / 1.5 days | Coal III / no collection needed (160 Charcoal) |
 | **Enchanted Lava Bucket** | +25% | forever | Coal VII |
-| Magma / Plasma Bucket / Everburning Flame | +30% / +35% / +40% | forever | Heat Cores (Bits), then Crimson Isle materials |
+| Magma / Plasma Bucket | +30% / +35% | forever | one Heat Core (Bits) each, on top of the bucket before |
+| Everburning Flame | +35%, **+40% only on combat minions** (not Spider) | forever | Red Sand VIII, a Plasma Bucket and Crimson Isle materials |
 | Solar Panel | +25% | forever | Nether Quartz IX; only by day and only while the island is loaded |
 | Hamster Wheel | +50% | 1 day | Sven Packmaster |
 | Foul Flesh | +90% | 5 h | Revenant Horror II and up |
@@ -175,20 +194,22 @@ All +30% and only while you are on the island. The current text of Chicken and M
 - Hamster Wheel: D × 0.25 = 12,500. Foul Flesh: D × 0.65 × 5 / 24, about 6,800.
 
 The more speed a minion has, the more a Catalyst is worth. Timed fuel burns on while a full minion stands still, so empty it first.
+Taking timed fuel out destroys the piece in use; the rest of the stack comes back.
 
 ### The two upgrade slots
 
 | Goal | Slots |
 | --- | --- |
-| Collect once a week or less | Super Compactor 3000 + Diamond Spreading (0.1 diamond per drop) |
+| Collect once a week or less | Super Compactor 3000 + Diamond Spreading (0.1 diamond per drop, Diamond III since 0.28) |
 | Mob minions | Super Compactor 3000 + **Corrupt Soil** (Mycelium VI): 1 Sulphur and 1 Corrupted Fragment per mob |
 | Gravel | Flint Shovel + Super Compactor 3000, if Flint sells better |
 | Iron, Gold, Copper | Dwarven Super Compactor (Mithril VI) smelts and compacts in one slot |
-| Farming | Super Compactor 3000 + Berberis Fuel Injector (+15%, some Lush Berberis) |
-| Soulflow | Soulflow Engine (Raw Soulflow every 90 to 105 s, half the drops): minion speed does not matter, so use your weakest minion |
+| Farming | Super Compactor 3000 + Berberis Fuel Injector (+15%, some Lush Berberis, Wilted Berberis IV) |
+| Chicken | Enchanted Egg: two eggs per cycle while you are home, one while away |
+| Soulflow | Soulflow Engine (Raw Soulflow every 90 to 105 s, half the drops): minion speed does not matter, so use your weakest minion. A Voidling makes 3% more per tier |
 | Slayer drops | Slayer Promotion (Wolf Slayer VI): 1% token per harvest, 2% on Voidling |
-| Skill XP | Lazulian Brain (Lapis VI): half the drops become Experience Bottles with twice that drop's XP |
-| One minion per island | Potato Spreading, Sleepy Hollow, Krampus Helmet: one of each on any minion |
+| Skill XP | Lazulian Brain (Lapis VI): half the drops become Experience Bottles with twice that drop's XP. **Two Brains** take all drops and give triple XP. Good on a Tropical Fish Minion (2 Fishing XP per fish) |
+| One minion per island | Potato Spreading, Sleepy Hollow, Krampus Helmet: one of each. Best on Snow, which makes the most drops |
 
 - **Corrupt Soil fits 27 minions**, among them Slime, Cow, Sheep, Pig, Rabbit, Chicken, Copper, Squid and the four fish.
   With the island loaded, a Slime gives about 2 of each per kill (the wiki calls it a bug).
@@ -215,46 +236,52 @@ A hopper sells only what no longer fits. It suits long absences, Ironman, and it
 
 ## Which minions earn most
 
-Coins per day for **one** minion at its highest tier, no boosts. SkyCofl: collected daily, sell offers, compactor allowed. NPC is the full NPC price: take 70% for a hopper.
+Coins per day for **one** minion at its highest tier, no boosts. SkyCofl: collected daily, sell offers, compactor allowed. The wiki counts instant sales. NPC is the full NPC price: take 70% for a hopper.
 
-| Minion | SkyCofl 2026-12-24 | SkyCofl setup cost | Wiki table, Bazaar | Wiki table, NPC |
+| Minion | SkyCofl 2026-12-24 | SkyCofl setup cost | Wiki, Bazaar, read 2026-12-25 | Wiki, NPC |
 | --- | --- | --- | --- | --- |
-| Tropical Fish XI | 383,904 | 60.5M | 324,245 | 48,000 |
-| Squid XI | 296,397 | 28.1M | 258,771 | 24,000 |
-| Ghast XII | 283,776 | 48.1M | 129,716 | 23,040 |
-| Sponge XI | 263,616 | 24.0M | too high, see question 3 | 24,686 |
-| Pufferfish XI | 261,231 | 33.3M | 151,034 | 36,000 |
-| Vampire XI | 225,686 | 30.1M | 87,454 | 45,474 |
-| Spruce XII | 222,222 | 15.7M | 175,217 | 15,026 |
-| Blaze XII | 172,800 | 30.6M | 93,960 | 25,920 |
-| Glowstone XII | 168,656 | 12.0M | 139,398 | 23,564 |
-| Tarantula XII | 141,514 | 217M | 131,051 | 70,632 |
-| Sven XII | not in its top ten | | 155,469 | 63,936 |
-| Oak XII | | | 114,833 | 15,027 |
-| Chicken XII | | | 107,921 | 36,000 |
-| Slime XI | | | 46,760 | 36,000 |
-| Rabbit XII | | | 41,405 | 47,520 |
-| Magma Cube XII | | | 76,881 | 43,200 |
-| Revenant XII | | | 70,331 | 42,768 |
-| Snow XII | | | not read | 29,793 |
+| Tropical Fish XI | 383,904 | 60.5M | 237,798 | 48,000 |
+| Squid XI | 296,397 | 28.1M | 294,012 | 24,000 |
+| Ghast XII | 283,776 | 48.1M | 130,234 | 23,040 |
+| Pufferfish XI | 261,231 | 33.3M | 142,749 | 36,000 |
+| Vampire XI | 225,686 | 30.1M | 55,864 | 45,474 |
+| Spruce XII, somebody home | 222,222 | 15.7M | 192,924 | 15,027 |
+| Blaze XII | 172,800 | 30.6M | 97,296 | 25,920 |
+| Glowstone XII | 168,656 | 12.0M | 139,439 | 23,564 |
+| Tarantula XII | 141,514 | 217M | 130,128 | 70,632 |
+| Sven XII | not in its top ten | | 158,867 | 63,936 |
+| Oak XII, somebody home | | | 117,608 | 15,027 |
+| Chicken XII | | | 110,653 | 36,000 |
+| Sponge XI | see below | | about 85,000 *(ours)* | 24,686 |
+| Lily Pad XII | | | 73,971 | 28,800 |
+| Revenant XII | | | 72,188 | 42,768 |
+| Magma Cube XII | | | 58,797 | 43,200 |
+| Slime XI | | | 41,117 | 36,000 |
+| Rabbit XII | | | 39,574 | 47,520 |
+| Clay XII, Snow XII | | | below NPC | 37,029, 27,954 |
+| Crops XII: Wheat, Carrot, Potato | | | below NPC | about 24,500 |
+| Lapis, Coal, Melon, Obsidian XII | | | 70,956, 52,101, 48,960, 42,354 | 8,100, 7,200, 2,400, 14,400 |
 
-The same minions **at Tier V**, wiki table: Tropical Fish 194,547, Squid 155,263, Spruce 95,945, Pufferfish 90,621, Ghast 88,472, Glowstone 72,890, Oak 62,758, Chicken 57,543.
+The same minions **at Tier V**, wiki table: Squid 176,408, Tropical Fish 142,679, Spruce 105,678, Ghast 88,832, Pufferfish 85,650, Glowstone 72,908, Oak 64,297, Chicken 59,059.
 That is 52% to 68% of the top tier for a few thousand items.
 
 **How to read it** *(ours)*:
 
-- **The sources differ by up to 2.6 times** on the same minion. Look at the live price, never at a list, this one included.
+- **The sources differ by up to four times** on the same minion. Look at the live price, never at a list, this one included.
+- **Sponge is not a top seller.** The wiki table shows 341,477 because it still turns 40 Sponge into an Enchanted Sponge. The recipe has taken 160 since 0.28, which leaves a quarter.
+  SkyCofl's 263,616 looks wrong for the same reason.
 - **The fish are new.** Their collections and minion recipes eat the supply now. Expect the price to fall as everyone's minions fill up.
 - **Do not place 25 of one kind** of a thin item. Split over three or four markets.
-- **Spruce and Glowstone are the calm picks:** the lowest setup cost of the top ten, about 70 days' payback, easy material.
-- **Old guides say Slime, Snow and Clay.** Slime lost about half its income in January 2025, when Corrupted Fragments fell from 20 coins to 1 at the NPC, and the hopper cut in October 2025 took more.
-  Forum players still named Slime for small budgets in June and August 2026, sold by hand instead of through a hopper.
+- **Logs lose a quarter while you are away** (3 instead of 4). Spruce XII is then worth about 145,000, still good for the cheapest setup in the table after Glowstone.
+- **Crop minions no longer earn.** Since the 0.27.3 price cut they make about 25,000 a day or less (Melon too, while you are away). Place them for collections and slots.
+- **Slime is the easy choice, not the best one.** V1 recommends it with an Enchanted Hopper, Corrupt Soil and Diamond Spreading: cheap, no market risk, nothing to do [V1 9:18, 13:28].
+  It lost much of its income in January 2025, when Corrupted Fragments fell from 20 coins to 1 at the NPC, and again with the hopper cut in October 2025.
 
 ### Setups by stage *(ours)*
 
 | Stage | Place | In each |
 | --- | --- | --- |
-| First day | Cobblestone and whatever collection you need next, Tier I to IV | Enchanted Bread, Small Storage |
+| First day | Cobblestone and whatever collection you need next, Tier I to IV | Small Storage |
 | First weeks, 8 to 15 slots | the logs, Glowstone, Squid or fish at Tier V, and one of each type you still craft up | Lava Bucket, compactor when Cobblestone reaches IX |
 | Mid game, 15 to 25 slots | two to four good sellers at Tier VII to IX, the matching crystal, Beacon | Lava Bucket, Super Compactor, Corrupt Soil or Diamond Spreading, Large Storage |
 | Late, 25 and more | the same at XI or XII; Sven and Tarantula if your slayers are at IX | better buckets, Postcard, Expander, then Infusion |
@@ -263,20 +290,27 @@ That is 52% to 68% of the top tier for a few thousand items.
 
 **For a collection** rather than coins, only items per day count. Snow is the fastest (5.8 s and about 4 Snowballs a harvest).
 Cobblestone, Ice, Hard Stone and Coal follow at 6 s, then Iron and Copper at 7 s.
+**One of each slow type is enough:** animals, combat drops and fish are the collections you do not want to do by hand; ores are quicker with a pickaxe [V1 4:23 to 5:50].
+
+**For Fishing XP:** place Tropical Fish, Pufferfish or Clay early; V1 gives up to half of the slots to it until Fishing 36 [V1 6:44 to 7:21]. Tropical Fish give 2 XP each, twice the Pufferfish.
 
 ### Inferno Minions
 
-Blaze Slayer III. Slow alone, but they speed each other up: +18% per Inferno Minion placed, up to **+180% at ten**. They run on their own fuel (x10, x15 or x20 for a day), which turns four fifths of the
-harvest into the distillate's item. Only Hypergolic fuel can drop a Chili Pepper (1 in 136), a Vertex (1 in 5,950) or an Apex (1 in 1.3M).
+Blaze Slayer III to craft. Slow alone, but each one placed makes **all** of them 18% faster, up to **+180% at ten**. They run on their own fuel (x10, x15 or x20 for a day), which turns four fifths of the
+harvest into the distillate's item. Only Hypergolic (Legendary) fuel can drop a Chili Pepper (1 in 136), a Vertex (1 in 5,950), a Reaper Pepper (1 in 458,182) or an Apex (1 in 1.3M).
 
-It is a rich player's project. The 2025 guide priced twelve Tier X at 9.4 billion and their fuel at about 94M **per day**, and called it unprofitable without Apex drops. Recalculate before you start.
+- **Start with ten:** one Tier X, which doubles every Apex, and nine cheap ones [V1 10:42]. V2 wants the nine at Tier III or higher before you pay for Legendary fuel [V2 2:55].
+- **Upgrade before you fuel.** You must pick an Inferno Minion up to craft the next tier [V2 3:14]. Tier XI also eats a second minion of Tier VIII.
+- **Slots:** Super Compactor and Large Storage at least, a Flycatcher in the best ones. Low tiers fill up long before the fuel ends [V2 2:01, 7:00].
+- **Money:** V1 names 7M a day without rare drops for the starter ten and about 400M for the Tier X (August 2026). V2 names 40M a day for 31 minions of Tier X (December 2026). Most of that is luck with rare drops. Recalculate before you start.
 
 ## Derpy
 
-- His **TURBO MINIONS** perk doubles all output, and timed fuels last twice as long. Upgrades that work on a cooldown (Soulflow Engines, Berberis Injector) and Capsaicin Eyedrops are not affected.
-- He returns every 24 SkyBlock years, which is 124 days. The last one in the wiki's table is Year 512, 2026-09-05, so the next is due around **2027-01-07** *(ours; the exact day depends on whether the table counts the vote or the term)*.
-- Empty every minion just before he starts, and load the good fuel then.
-- The wiki describes odd offline maths early in the term, but you still get the doubled output for the time you were away.
+- His **TURBO MINIONS** perk doubles all output, also of multiplying fuels.
+- **Next chance:** he can be on the ballot of Year 536, where voting opens on 2027-01-07. If he wins, he rules from **2027-01-11 07:15 UTC** for five days and four hours ([mayors.md](mayors.md)).
+- Empty every minion just before the term, and load Catalysts then.
+- **First 32 h 45 min of the term:** the game counts only half of your time away and then doubles the output. So time away brings no extra items *(ours, from the wiki's rule)*, but timed fuel lasts
+  twice as long. Time at home is really doubled. After that, everything is doubled and fuel burns as always.
 
 ## Traps
 
@@ -287,56 +321,37 @@ It is a rich player's project. The 2025 guide priced twelve Tier X at 9.4 billio
 - **Compactor or Super Compactor?** The plain Compactor makes blocks and does not fit Revenant, Voidling, Inferno or Tarantula. You almost always want the Super Compactor.
 - **A full minion cannot be fixed by dropping a compactor in.** Empty it first.
 - **Lazulian Brain in an Inferno Minion** loses half of the special drops without XP while you are away (known bug).
-- **Old unlock numbers.** 0.28 moved the Super Compactor to Cobblestone IX and both hoppers from Iron to Gold.
+- **Old unlock numbers.** 0.28 moved four of them (table below). The wiki's own fuel and upgrade pages still show the old ones.
+- **Collect before you pick a minion up.** Fandom says the items inside then give no collection, so press the chest first.
 
 ## What changed when
 
 | Date | Patch | Change |
 | --- | --- | --- |
 | 2019-06-11 | 0.1 | Minions I to XI, fuel, upgrades, storage, hoppers |
-| 2020-09-08 | 0.9 | X-Large and XX-Large storage, free slots at Elizabeth |
-| 2021-01-15 | 0.11 | Tier XII at Bulvar, Mithril Crystal, Beacon |
-| 2021-04-21 | 0.11.4 | Farming Tier XII at the Trapper's Den |
-| 2021-07-14 | 0.12 | Mithril Infusion craftable, +10% |
-| 2022-04-20 | 0.13 | Corrupt Soil |
-| 2022-11-30 | | Snow XII |
-| 2024-04-24 | 0.20.1 | Beacon reaches the whole island |
+| 2021-01-15 | 0.11 | Tier XII at Bulvar, Beacon; farming XII followed on 2021-04-21, Snow and Ice XII on 2022-11-30 |
 | 2024-12-10 | 0.21 | Free Will and Postcard |
 | 2025-01-28 | | Corrupted Fragment 20 coins to 1 at the NPC |
-| 2025-02-11 | 0.21.3 | Upgrade stone for the Fishing Minion at Lukas |
-| 2025-07-22 | 0.23.2 | Revenant XII stone at the Bartender |
+| 2025-07-22 | 0.23.2 | Revenant XII becomes a stone |
 | 2025-10-15 | 0.23.5 | Enchanted Hopper 90% to 70% |
 | 2026-01-27 | 0.24.1 | Hoppers placed before the cut no longer pay 90%; Cow XII price fixed |
 | 2026-04-28 | | Crystals reach the whole island |
 | 2026-05-26 | 0.25 | Lily Pad Minion |
 | 2026-08-04 | 0.27 | Log minions XII |
-| **2026-12-08** | **0.28** | **Copper, Sven, Salmon, Tropical Fish, Pufferfish, Squid and Sponge Minions; Fishing Minion becomes the Cod Minion; Lazulian Brain and Slayer Promotion; Super Compactor at Cobblestone IX; Enchanted Lava Bucket at Coal VII (was VIII); hoppers renamed and moved to Gold; Lily Pad XII stone drops from the Frog Prince** |
+| **2026-12-08** | **0.28** | **Copper, Sven, Salmon, Tropical Fish, Pufferfish, Squid and Sponge Minions; Fishing Minion becomes the Cod Minion; Lazulian Brain and Slayer Promotion; Enchanted Sponge takes 160 Sponge (was 40); Diamond Spreading at Diamond III (was VI); Super Compactor at Cobblestone IX; Enchanted Lava Bucket at Coal VII (was VIII); hoppers renamed and moved to Gold; Lily Pad XII stone drops from the Frog Prince** |
 
 ## For the mod
 
 - **`minions.tsv`:** Fishing XII has 15 s, the wiki says 30 s. The Cod stone made it a Cod Minion, so the row can be a legacy entry that is never suggested as a craft.
-- **Crafted Minions total:** 798 tiers, without the Fishing Minion. The slot ladder ends at 700.
+- **Crafted Minions total:** 798 tiers, without the Fishing Minion. The slot ladder in `CraftedMinions.java` stops at 650: add 700 (extra slot 22). The maximum is 33 (recorded), so read the next step from the menu's own line until somebody has seen the count for the last slot.
 - **Slot path (`items.minion_helper`):** already the cheapest set of crafts. Add "this gives you slot 17" and the SkyBlock XP of the same crafts.
-- **Upgrade advice:** show days to pay back for the next tier **against the current tier**, not for the whole minion, and compare it with filling an empty slot.
-- **Boost advice:** the same number for bucket, Infusion, Free Will and Flycatcher from the minion's own base output. "Pays back in 6 years" stops an expensive mistake.
+- **Upgrade advice:** show days to pay back for the next tier **against the current tier**, not for the whole minion, and compare it with filling an empty slot. The same for buckets, Infusion, Free Will and Flycatcher.
 - **Full in N:** 960 items or 960 enchanted items. Say "full in 3 h, add a compactor" on the first full minion.
-- **Island boosts missing:** one quiet line when you have five or more minions of a kind and no matching crystal.
 - **Derpy:** a reminder the day before his term, "empty your minions". Only when he is really elected.
+- **Seasonal Tier XII:** one line in the Year of the Seal or when the Workshop opens, only for a player with that minion at XI.
 - **Quest steps** (progression, Lucas's design): 5, 30, 100 and 240 unique crafts, first Tier V, first Lava Bucket, first compactor, first Tier XII.
-- All game text here stays `UNVERIFIED` until recorded (rule 14).
 
 ## Open questions
 
-1. **Slot 33:** crafts and Elizabeth make 32. [first-day.md](first-day.md) mentions a temporary slot from the Community Shop, which would fit, but the upgrades page of neither wiki lists one (read 2026-12-24). The Minecraft Wiki explains 33 only as crafts plus Elizabeth. Check the island menu.
-2. **Prices:** SkyCofl and the wiki table differ most on Ghast, Vampire and Blaze. The wiki table was read only down to Mycelium, so crops, Clay, Snow, Pig, Gold and Diamond have no Bazaar number here.
-3. **Sponge:** the wiki compacts 40 Sponge into one Enchanted Sponge, the item data 160. The NPC prices (20 and 3,200) fit 160. The wiki table's 484,727 a day looks four times too high for the same reason.
-4. **Lava Bucket:** settled 2026-12-24. 0.28 moved it from Coal VIII to Coal VII (the [item page's](https://hypixelskyblock.minecraft.wiki/w/Enchanted_Lava_Bucket) history); the wiki's fuel page is older.
-5. **Old prices:** Free Will and Mithril Infusion are from April 2025, the Lava Bucket and Flycatcher from SkyCofl's December snapshots.
-6. **Cod XII:** the page still names Lukas, who only comes in the Year of the Seal. Is there another way outside it?
-7. **Log minions offline:** 3 logs instead of 4 is on the Spruce page. Whether all six do it is not confirmed.
-8. **Rising Celsius:** read as 18% per Inferno Minion. The wiki words it "per Inferno Minion tier". Ten minions for 180% fits our reading and the forum guide.
-9. **Old 0.25 to 0.27 minion lines:** the Minions page's own History section sits past the page cut, so small changes may be missing above.
-10. **YouTube:** the known guide ("NEW* ULTIMATE Minions Guide", [r8eSW3NbI0E](https://www.youtube.com/watch?v=r8eSW3NbI0E)) was refused twice by the fetch limit. Searches found no video from after 0.28.
-    The Fandom page that loads is a copy whose history ends in 2020. No browser on Marc's PC in this run.
-11. **Older files:** brought in line on 2026-12-24 (economy-minions.md, first-day.md, pets.md, skyblock-level.md). The count of 3,443 has a cross-check:
-    the wiki's 0.27.2 maximum of 3,164 is exactly Fandom's April figure (2,963) plus the Lily Pad Minion (57) and six log Tier XIIs (144).
+1. **Slot 33:** it exists (recorded `31/33`). Is its step at 750 crafts? The menu of a player with 700 or more shows it. It changes nothing before that.
+2. **SkyCofl against the wiki table:** they differ most on Vampire, Ghast and Tropical Fish. Both use different prices (sell offers against instant sales), and neither shows how many sales it assumes.

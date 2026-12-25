@@ -38,7 +38,7 @@ public final class RenderPlan {
         return DAMAGE.matcher(plain.strip()).matches();
     }
 
-    // Unverified until a crowded fishing session is recorded.
+    /** Source: SkyHanni ChumBucketHider.kt (armor stand names and the head item); OBSERVED */
     private static final TextPattern TITLE = TextPattern.of("fishing.chum.title",
             ".*'s Chum(cap)? Bucket", "Alex's Chum Bucket", "Sam's Chumcap Bucket");
     private static final TextPattern COUNT = TextPattern.of("fishing.chum.count", ".*/10 Chums.*", "3/10 Chums");

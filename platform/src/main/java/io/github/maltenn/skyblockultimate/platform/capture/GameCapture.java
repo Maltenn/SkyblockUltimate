@@ -243,7 +243,7 @@ public final class GameCapture {
     }
 
     static boolean ownItems(Component title) {
-        return MenuTypes.isStorage(GameTexts.of(title).plain());
+        return MenuTypes.isStorage(GameTexts.title(title));
     }
 
     private static Facts.MenuContents readMenu(Minecraft client, AbstractContainerScreen<?> screen) {

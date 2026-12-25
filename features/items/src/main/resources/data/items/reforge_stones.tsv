@@ -1,6 +1,6 @@
 # Reforge names an item may carry. Stone names as in reforges.tsv.
 # reforge	stone
-jerry's|jerrys|jerry	Jerry Stone
+jerry's|jerrys|jerry|jerry_stone	Jerry Stone
 dirty	Bottle of Sand
 fabled	Dragon Claw
 suspicious	Suspicious Vial
@@ -8,7 +8,7 @@ gilded	Midas Jewel
 warped	Warped Stone
 withered	Wither Blood
 bulky	Bulky Stone
-coldfused|cold_fused	Entropy Suppressor
+coldfused|cold_fused|coldfusion	Entropy Suppressor
 fanged	Full-Jaw Fanging Kit
 candied	Candy Corn
 submerged	Deep Sea Orb

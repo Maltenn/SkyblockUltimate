@@ -9,16 +9,21 @@ import java.util.List;
 @Experimental
 public final class AbilityLore {
     private static final String SECONDS = "(?<seconds>\\d{1,8}(?:\\.\\d+)?)s";
-    /** Source: Skyblocker ItemAbility.java; OBSERVED */
+    /** Source: Skyblocker ItemAbility.java, live recording 2026-12-17 (the other activations); OBSERVED */
     public static final TextPattern ABILITY = TextPattern.of("cooldowns.lore_ability",
-            "(?:⦾ +)?(?:Item )?Ability: +(?<name>.+?)(?: +(?<activation>(?:SNEAK )?(?:RIGHT CLICK|LEFT CLICK|SHIFT|SNEAK)))?",
-            "Ability: Instant Transmission  RIGHT CLICK", "⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK");
-    /** Source: Skyblocker ItemAbility.java; OBSERVED */
+            "(?:⦾ +)?(?:Item )?Ability: +(?<name>.+?)(?: +(?<activation>(?:SNEAK )?(?:RIGHT CLICK|LEFT CLICK|SHIFT|SNEAK|DOUBLE TAP JUMP|ON SHOOT|DIG)))?",
+            "Ability: Instant Transmission  RIGHT CLICK", "⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK",
+            "Ability: Double Jump DOUBLE TAP JUMP", "Ability: Arrow Infusion ON SHOOT", "Ability: Dungeon Breaker DIG");
+    /** Source: Skyblocker ItemAbility.java, live recording 2026-12-17; OBSERVED */
     public static final TextPattern COOLDOWN = TextPattern.of("cooldowns.lore_cooldown", "Cooldown: +" + SECONDS,
             "Cooldown: 3s", "Cooldown: 0.5s");
-    /** Source: Skyblocker ItemAbility.java; OBSERVED */
-    public static final TextPattern MANA = TextPattern.of("cooldowns.lore_mana", "Mana Cost: +(?<mana>\\d{1,12}(?:,\\d{3}){0,2})",
-            "Mana Cost: 50", "Mana Cost: 1,200");
+    /**
+     * Held items end the cost with the intelligence glyph.
+     * Source: Skyblocker ItemAbility.java, live recording 2026-12-17; OBSERVED
+     */
+    public static final TextPattern MANA = TextPattern.of("cooldowns.lore_mana",
+            "Mana Cost: +(?<mana>\\d{1,12}(?:,\\d{3}){0,2})(?: ?[✎\uE003])?",
+            "Mana Cost: 20\uE003", "Mana Cost: 1,200\uE003", "Mana Cost: 50", "Mana Cost: 1,200");
 
     @Experimental
     public record Ability(String name, String activation, long manaCost, double cooldownSeconds) {}

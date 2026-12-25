@@ -577,7 +577,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private String warp(AreaSearch search, Goal next) {
         LandingBook book = LandingBook.decode(settings.get(WarpSuggest.LEARNED));
         book.manual(settings.get(WarpSuggest.LANDINGS));
-        var warps = WarpList.BUNDLED.on(next.island()).stream()
+        var warps = WarpList.BUNDLED.towards(next.island()).stream()
                 .filter(warp -> book.access(warp.id()) != LandingBook.Access.LOCKED).toList();
         var points = search.points(next);
         // A warp named like the place first, unless it needs a scroll most players do not have.

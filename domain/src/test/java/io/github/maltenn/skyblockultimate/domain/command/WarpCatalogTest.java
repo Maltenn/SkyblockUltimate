@@ -6,8 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.data.IslandInfo;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -69,5 +74,38 @@ class WarpCatalogTest {
             Stream.concat(Stream.of(row.warp()), row.aliases().stream()).forEach(word -> assertTrue(seen.add(word), word));
         }
         assertFalse(seen.contains(""));
+    }
+
+    private static List<String[]> rows(String file) throws IOException {
+        Path root = Path.of("").toAbsolutePath();
+        if (!Files.exists(root.resolve("features"))) root = root.getParent();
+        return Files.readAllLines(root.resolve(file)).stream().skip(1).map(line -> line.split(",", -1)).toList();
+    }
+
+    /**
+     * Features cannot see this class and keep their own lists: the warps whose landing is learned (features/world)
+     * and the short commands (features/everyday). A word one of them lacks is a warp that is completed and then not
+     * learned, or learned and never offered.
+     */
+    @Test
+    void theFeaturesKnowTheSameWords() throws IOException {
+        Map<String, String> ours = new HashMap<>();
+        for (var row : WarpCatalog.merge(List.of())) {
+            Stream.concat(Stream.of(row.warp()), row.aliases().stream()).forEach(word -> ours.put(word, row.island()));
+        }
+        Map<String, String> world = new HashMap<>();
+        for (String[] row : rows("features/world/src/main/resources/data/world/warps.csv")) {
+            world.put(row[0], row[2]);
+            for (String word : row[1].split(" ")) if (!word.isEmpty()) world.put(word, row[2]);
+        }
+        assertEquals(ours, world, "features/world warps.csv");
+        Map<String, String> typed = new HashMap<>();
+        for (String[] row : rows("features/everyday/src/main/resources/data/everyday/warp_aliases.csv")) {
+            assertEquals("warp " + row[0], row[1]);
+            typed.put(row[0], row[3]);
+        }
+        // /hub is the server's own command, so it needs no short form.
+        typed.put("hub", "hub");
+        assertEquals(ours, typed, "features/everyday warp_aliases.csv");
     }
 }

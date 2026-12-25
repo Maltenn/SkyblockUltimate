@@ -17,7 +17,7 @@ import sys
 from_here = str(Path(__file__).resolve().parent)
 if from_here not in sys.path:
     sys.path.insert(0, from_here)  # python3 -I leaves the script's own folder out
-from build_recipes import price_key, stack  # noqa: E402
+from build_recipes import price_key, shard_keys, stack  # noqa: E402
 
 # The island behind NEU's background picture of a mob. Sea creatures are fished in many places.
 PLACES = {
@@ -59,11 +59,12 @@ def main(root):
         raise ValueError("Review data license")
     items = {f.stem: json.loads(f.read_text(encoding="utf8")) for f in sorted((root / "items").glob("*.json"))}
     books = {k for k, v in items.items() if v.get("itemid") == "minecraft:enchanted_book" and ";" in k}
+    shards = shard_keys(root)
     mobs, trades, npcs, unknown = {}, set(), set(), Counter()
 
     def key(value):
         name, count = stack(value)
-        return f"{price_key(name, books)}:{count}"
+        return f"{price_key(name, books, shards)}:{count}"
 
     for stem, item in items.items():
         if "island" in item and "x" in item and "(NPC)" in item.get("displayname", "") or stem.endswith("_NPC") and "x" in item:

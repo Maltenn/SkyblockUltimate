@@ -88,7 +88,7 @@ final class BossClock {
         String normalized = word.toLowerCase(Locale.ROOT).replace("!", "");
         String stage = switch (normalized) {
             case "1", "2", "3", "4", "5" -> normalized;
-            // The same order as ProtectorStage: each 1,000 Zealots move it one word on.
+            // The game's own words, in the order ProtectorStage uses: each 1,000 Zealots move it one word on.
             case "resting" -> "0";
             case "dormant" -> "1";
             case "agitated" -> "2";

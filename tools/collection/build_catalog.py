@@ -153,7 +153,14 @@ def strip(text):
     return re.sub("§.", "", text).strip()
 
 
+# Enchantments the game renamed; the id kept the old name (SkyHanni-REPO constants/Enchants.json).
+RENAMED = {"LOOTING_NEW": "Looting", "ARCANE": "Woodsplitter", "MAGMARIZER": "Pyroclasm",
+           "ULTIMATE_REITERATE": "Duplex", "COUNTER_STRIKE": "Counter-Strike"}
+
+
 def title_from_id(base):
+    if base in RENAMED:
+        return RENAMED[base]
     words = base.removeprefix("ULTIMATE_").split("_")
     small = {"of", "the", "and"}
     return " ".join(w.lower() if i and w.lower() in small else w.capitalize() for i, w in enumerate(words))

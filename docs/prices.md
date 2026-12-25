@@ -1414,12 +1414,13 @@ Options with equal scores sort by lower total cost, unknown last, then name.
 Missing or unknown modifiers start at zero. Pets and accessories are excluded.
 
 The bundled `data/items/reforges.tsv` is built with `python3 -I tools/recipes/build_reforges.py <NEU checkout>`
-from NotEnoughUpdates-REPO (MIT): all 50 basic reforges and 93 stones, with Divine stats and the Mining level
-from each stone's lore (at least 5, which every reforge needs since patch 0.28). The Minecraft Wiki's sword, bow,
-armor and rod pages agree, except for Odd at Common and Uncommon, where both wikis' numbers stay until seen in play.
+from NotEnoughUpdates-REPO (MIT): all 50 basic reforges and 93 stones, what each goes on, its stats by rarity up to
+Divine and the Mining level from the stone's lore (at least 5, which every reforge needs since patch 0.28). The wiki
+tables it replaced were behind the game: Calcified and Festive in our recordings have NEU's numbers. The wikis still
+list more for Odd at Common and Uncommon; NEU's numbers stand until seen in play.
 Application fees come from [`reforge_fees.tsv`](#estimated-value-parts-itemsvalue-issue): since patch 0.27.2 they
-follow the stone's rarity, not the item's.
-Special and Very Special use Mythic stats.
+follow the stone's rarity, not the item's, and a basic roll is 500 coins.
+Special and Very Special use Mythic stats. Divine needs an explicit cell.
 Unsupported rarities and known unmet Mining levels show warnings.
 Stone totals use Bazaar buy, falling back to lowest BIN, plus the application fee.
 A question mark means a missing quote or fee. Apply stones at the advanced Blacksmith,

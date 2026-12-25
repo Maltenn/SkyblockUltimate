@@ -553,7 +553,7 @@ All keys start with `performance.distance.`. Changes apply immediately to the pl
 | `stands` | 32 | Visible armour stands and stands wearing equipment, including heads |
 | `frames` | 24 | Regular and glowing item frames |
 | `items` | 16 | Dropped items |
-| `name_tags` | 0 | Floating tags. When enabled, always keep tags containing ✯, ☠ or “spawned by” |
+| `name_tags` | 0 | Floating tags. When enabled, always keep tags containing ✯, ☠, “slayer boss”, “slayer miniboss” or “spawned by” |
 | `keep_players` | empty | Exact player names, useful for party members |
 | `keep_mobs` | empty | Parts of mob names |
 | `keep_names` | empty | Extra parts of floating tags to keep when `name_tags` is enabled |

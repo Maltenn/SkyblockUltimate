@@ -158,13 +158,13 @@ public final class DianaLoot implements Feature {
             }
         }));
         context.own(chat.on(context.featureId(), DianaLootPatterns.DYE, m -> {
-            if (self.equalsIgnoreCase(m.group("player"))) drop("MYTHOLOGICAL_DYE", 1, false, "chat");
+            if (self.equalsIgnoreCase(m.group("player"))) drop(DianaDrops.DYE, 1, false, "chat");
         }));
         context.own(chat.on(context.featureId(), DianaLootPatterns.GAMBLE, m -> gamble(
                 drops.resolve(prices, m.group("item").strip(), ""),
                 m.group("count") == null ? 1 : m.number("count"), m.group("result"))));
         context.own(chat.on(context.featureId(), DianaLootPatterns.DYE_GAMBLE,
-                m -> gamble("MYTHOLOGICAL_DYE", 1, m.group("result"))));
+                m -> gamble(DianaDrops.DYE, 1, m.group("result"))));
         context.own(chat.on(context.featureId(), DianaLootPatterns.FISH,
                 m -> drop("MYTH_THE_FISH", 1, false, "chat")));
     }

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
@@ -61,5 +62,14 @@ class ReforgeTableTest {
         var warped = ReforgeTable.byModifier("warped").orElseThrow();
         assertFalse(ReforgeTable.valid(gauntlet).contains(warped));
         assertTrue(ReforgeTable.valid(ReforgeAdviceTest.item("ASPECT_OF_THE_END", "", "RARE SWORD")).contains(warped));
+    }
+
+    @Test void slayerWeaponsAreWeapons() {
+        var foil = ReforgeAdviceTest.item("SCORPION_FOIL", "", "EPIC SLAYER SWORD");
+        assertEquals("SLAYER SWORD", foil.type());
+        assertEquals(Set.of("sword"), ReforgeTable.classes(foil));
+        assertFalse(ReforgeTable.valid(foil).isEmpty());
+        assertTrue(MissingUpgrades.of(foil, MissingUpgrades.type(foil), new FixedPrices(), null).stream()
+                .anyMatch(part -> part.label().equals("Reforge")));
     }
 }

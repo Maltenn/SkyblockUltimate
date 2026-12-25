@@ -22,6 +22,14 @@ class WarpListTest {
                 assertEquals(row, list.resolve(alias).orElseThrow());
             }
         }
+        // The Critter Safari is an island of its own, its warp lands at the entrance in the canyon.
+        assertTrue(list.on("safari").isEmpty());
+        assertEquals("safari", list.towards("safari").getFirst().id());
+        assertEquals(list.on("hub"), list.towards("hub"));
+        // The live Fast Travel menu writes these.
+        Map.of("golem", "gold_mine", "moonglade", "galatea", "torrhus", "torrhus_canyon", "lotus", "lotus_atoll",
+                "nether", "crimson_isle").forEach((id, island) ->
+                assertEquals(island, list.resolve(id).orElseThrow().island()));
         assertEquals(list.on("dwarven_mines"), list.on("mining_3"));
         assertTrue(list.resolve("cn").orElseThrow().common());
         assertEquals("the_park", list.resolve("soul_cave").orElseThrow().island());

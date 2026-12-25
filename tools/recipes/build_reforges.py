@@ -8,9 +8,6 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parents[2] / "features/items/src/main/resources/data/items"
 RARITIES = ("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE")
 CLASSES = {"FARMING_TOOL": "hoe"}
-# Both wikis (Minecraft Wiki Reforging/Sword, read 2026-12-23) agree against NEU here: the older numbers stay.
-DISPUTED = {("Odd", "COMMON"): {"crit_chance": 12, "crit_damage": 10, "intelligence": -5},
-            ("Odd", "UNCOMMON"): {"crit_chance": 15, "crit_damage": 15, "intelligence": -10}}
 
 
 def fits(types):
@@ -37,7 +34,7 @@ def row(reforge, stone="", level=""):
     if unknown:
         raise ValueError(f"{name}: unknown rarities {unknown}")
     for rarity in RARITIES:
-        stats = DISPUTED.get((name, rarity)) or reforge["reforgeStats"].get(rarity, {})
+        stats = reforge["reforgeStats"].get(rarity, {})
         cells.append(",".join(f"{key}={value:g}" for key, value in stats.items() if value))
     return "\t".join(cells)
 
@@ -55,6 +52,8 @@ def build(basics, stones, items):
 
 if __name__ == "__main__":
     repo = Path(sys.argv[1]).resolve()
+    if not (repo / "LICENSE").read_text(encoding="utf-8").startswith("MIT License\n\nCopyright (c) 2020 Moulberry"):
+        raise ValueError("the licence changed: review it before using the data")
     rev = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
 
     def read(path):
