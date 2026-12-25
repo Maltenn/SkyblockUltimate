@@ -1,4 +1,4 @@
-The items per visitor in visitor_needs.csv, the prices per level in anita_fortune.csv and the chances in
+The items per visitor in visitor_needs.csv and the chances in
 armor_drops.csv come from the SkyHanni data repository
 (https://github.com/hannibal002/SkyHanni-REPO), under this licence:
 

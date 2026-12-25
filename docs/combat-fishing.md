@@ -3082,16 +3082,11 @@ time. No game text, equipment guesses or server requests are involved.
   `others_sound` and `despawn_alert` separately. `max` limits boxes to 10 by default (1–30).
   Set `color_mythic` (pink), `color_legendary` (gold) and `color_epic` (purple, also used for
   lower tiers) in RRGGBB or AARRGGBB hex.
-- Fifteen species take no damage for their first five seconds (Feesh SeaCreatures.kt). While a fresh one
-  is immune, its label and row count the seconds down instead of showing health. The count needs full
-  health and a body that is yours or appeared within 24 blocks, so an old creature that walks into view
-  never shows one, and the first damage ends it. `vulnerable_sound` (off) plays a ping when it is over.
 - `creatures` takes names with a comma between them, such as `jawbus, thunder`, and then only those
   count. `-Name` leaves one out of the rarity rule instead. Lootshare range and Fights have the same box.
 - `CAUGHT! You cocooned a Lord Jawbus!` keeps ownership: what hatches within five blocks of where yours
   stood is yours again. The Species card counts cocoons.
-- `fishing.rare_immune_seconds` is the shortest count nearby. `fishing.creature_vulnerable` and
-  `fishing.creature_cocooned` fire with `species`, `name` and `rarity`.
+- `fishing.creature_cocooned` fires with `species`, `name` and `rarity`.
 - Rules can read `fishing.rare_nearby`, `fishing.rare_own`, `fishing.rare_nearest` and
   `fishing.rare_despawn_seconds` (earliest of yours). All three triggers carry `species` and
   `name`. `fishing.rare_seen` adds `rarity` and `own`, `fishing.rare_despawn_soon` adds `seconds`,
@@ -3420,8 +3415,7 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
   better of NPC and Bazaar **instant sell**, as in the Garden. Without a Bazaar quote we
   compare NPC with median lowest BIN over one day, falling back to the three-day median.
   Missing prices contribute nothing. Direct coin catches count at face value.
-- A trophy fish counts the Magmafish it is filleted into, at the price of the moment, from its chat line.
-- `fishing.tracker.leave_out` takes parts of item names split by commas, such as `bronze, raw fish`.
+- `fishing.tracker.leave_out` takes parts of item names split by commas, such as `sponge, raw fish`.
   Those catches add nothing from then on.
 - On Ironman, Stranded and Bingo ([Item values](prices.md#item-values-pricesvaluation)) a catch counts at its
   NPC price. `~` marks a total that misses catches without one, also per fishing area, and
@@ -3582,9 +3576,7 @@ frog gets a local chat notice. Completing 48/48 plays the level-up sound once pe
 Nothing is shared or sent to the server.
 
 The first missing frog on the card and in the menu panel says how to catch it, commonest first
-(NotEnoughUpdates-REPO item texts). Hovering a frog shows its way and the Lotus that Researcher
-Ribery pays for it (Feesh TrophyFrogs.kt), and the card adds up what you carry
-(`trophy_frog.lotus`). `tooltip` turns the hover line off.
+(NotEnoughUpdates-REPO item texts).
 
 Open the collection to sync. A matching title or three distinct frogs with complete tier lore
 identifies the menu. Each complete row replaces all four counts, including zeroes. Gray dye and
@@ -7668,9 +7660,7 @@ whether the feature holds a render limit.
 - `chum` hides another player's Chum or Chumcap title and nearby counter and bucket.
   Each plan checks all titles before pairing parts within half a block on each horizontal
   axis. Your title and ambiguous parts near it stay visible regardless of render order.
-- `players` leaves other players within `player_radius` (5 blocks) of your bobber undrawn, and for
-  `player_seconds` (3) after it is gone so a recast does not flicker. Your party always stays drawn.
-- `tadgang_tags` hides the name tags of Tadgangs on Galatea. The creatures stay.
+- `tadgang_tags` (on) hides the name tags of Tadgangs on Galatea. The creatures stay.
 - `particles` drops listed effects beyond `particle_radius` (6 blocks, adjustable from 1 to 32)
   from your hook, or from you between casts. Edit `particle_ids` to change the default
   fishing, splash, bubble and bubble_pop effects.
@@ -7679,7 +7669,7 @@ whether the feature holds a render limit.
   hook and near you, including casts and retrieves. Relative sounds always play.
   `sound_ids` defaults to bobber splash, throw, retrieve and generic splash.
 
-All six switches start on. Both lists accept comma-separated namespaced ids. Distance is
+All four switches start on. Both lists accept comma-separated namespaced ids. Distance is
 a proxy for ownership, so another player's effects inside the radius can still come through.
 The filter leaves your bite marker alone. Separate bite and performance settings still apply
 through the shared strictest-wins limits. Only local drawing and playback change. No entity

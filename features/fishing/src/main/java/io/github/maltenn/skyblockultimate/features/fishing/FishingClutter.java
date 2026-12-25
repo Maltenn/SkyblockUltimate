@@ -23,9 +23,6 @@ public final class FishingClutter implements Feature {
     public static final Setting<Long> LINGER_SECONDS = Setting.wholeNumber(PREFIX + "linger_seconds", 20, 0, 120);
     public static final Setting<Boolean> OTHER_BOBBERS = Setting.toggle(PREFIX + "other_bobbers", true);
     public static final Setting<Boolean> CHUM = Setting.toggle(PREFIX + "chum", true);
-    public static final Setting<Boolean> PLAYERS = Setting.toggle(PREFIX + "players", true);
-    public static final Setting<Long> PLAYER_RADIUS = Setting.wholeNumber(PREFIX + "player_radius", 5, 1, 20);
-    public static final Setting<Long> PLAYER_SECONDS = Setting.wholeNumber(PREFIX + "player_seconds", 3, 0, 30).more();
     public static final Setting<Boolean> TADGANG_TAGS = Setting.toggle(PREFIX + "tadgang_tags", true);
     public static final Setting<Boolean> PARTICLES = Setting.toggle(PREFIX + "particles", true);
     public static final Setting<Long> PARTICLE_RADIUS = Setting.wholeNumber(PREFIX + "particle_radius", 6, 1, 32);
@@ -45,7 +42,7 @@ public final class FishingClutter implements Feature {
     private RenderLimits.Limits configured;
     private RenderLimits.Handle handle;
     private ValuePublisher<Boolean> active;
-    private BobberCrowd crowd;
+    private TadgangTags tadgangs;
     private boolean fishing;
     private Instant ended;
 
@@ -57,23 +54,23 @@ public final class FishingClutter implements Feature {
         limits = context.service(RenderLimits.class);
         active = context.own(values.publish(ACTIVE));
         active.set(false);
-        crowd = new BobberCrowd(context);
+        tadgangs = new TadgangTags(context);
         context.own(this::stop);
         fishing = false;
         ended = null;
         for (Setting<?> setting : List.of(WHEN, LINGER_SECONDS, OTHER_BOBBERS, CHUM, PARTICLES, PARTICLE_RADIUS,
-                PARTICLE_IDS, SOUNDS, SOUND_GAP_MS, SOUND_IDS, PLAYERS, PLAYER_RADIUS, PLAYER_SECONDS, TADGANG_TAGS)) {
+                PARTICLE_IDS, SOUNDS, SOUND_GAP_MS, SOUND_IDS, TADGANG_TAGS)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
         context.own(values.observe(FishingTracker.ACTIVE, ignored -> activity()));
         context.own(values.observe(SkyblockValues.BOBBER_TENTHS, ignored -> activity()));
         configure();
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> update()));
         context.scheduler().every(1, () -> {
             if (ended != null && handle != null && !settings.get(WHEN).equals("always")) {
                 update();
             }
         });
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> update()));
     }
 
     private void configure() {
@@ -100,9 +97,8 @@ public final class FishingClutter implements Feature {
         boolean enabled = settings.get(WHEN).equals("always") || fishing
                 || (ended != null && clock.instant().isBefore(ended.plusSeconds(settings.get(LINGER_SECONDS))));
         // Tadgangs are creatures of Galatea (Feesh HideTadgangNametags.kt).
-        crowd.follow(enabled && settings.get(PLAYERS) ? settings.get(PLAYER_RADIUS) : 0, settings.get(PLAYER_SECONDS),
-                enabled && settings.get(TADGANG_TAGS)
-                        && Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("galatea"));
+        tadgangs.hide(enabled && settings.get(TADGANG_TAGS)
+                && Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("galatea"));
         if (!enabled || configured.none()) {
             stop();
         } else if (handle == null) {

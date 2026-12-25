@@ -29,14 +29,4 @@ class ContestPaceTest {
         assertNull(target("next", DIAMOND));
         assertEquals(SILVER, target("silver", DIAMOND));
     }
-
-    @Test void missingFortune() {
-        assertEquals(0, ContestPace.fortune(1, 500));
-        assertEquals(0, ContestPace.fortune(1.5, -1), "fortune not read");
-        assertEquals(300, ContestPace.fortune(1.5, 500), "600 percent to 900 percent");
-        assertEquals(0, ContestPace.fortune(Double.POSITIVE_INFINITY, 500));
-        // The preview: 980 a minute at 1,480 fortune.
-        assertEquals(1129, ContestPaceCards.PREVIEW.missing(1680));
-        assertEquals(0, ContestPaceCards.PREVIEW.missing(980));
-    }
 }

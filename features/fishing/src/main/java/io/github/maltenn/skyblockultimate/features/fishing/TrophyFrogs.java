@@ -11,8 +11,6 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
-import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
-import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -59,9 +57,6 @@ public final class TrophyFrogs implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 6);
     public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact");
 
-    public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
-
-    static final ValueKey<Long> LOTUS = ValueKey.of("trophy_frog.lotus", Long.class);
     static final ValueKey<Long> CELLS = ValueKey.of("trophy_frog.cells", Long.class);
     static final ValueKey<Long> FOUND = ValueKey.of("trophy_frog.found", Long.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("trophy_frog.total", Long.class);
@@ -74,7 +69,6 @@ public final class TrophyFrogs implements Feature {
     static final ValueKey<Boolean> SYNCED = ValueKey.of("trophy_frog.synced", Boolean.class);
     static final ValueKey<Boolean> HUD_ENABLED = ValueKey.of("trophy_frog.hud_enabled", Boolean.class);
 
-    private ValuePublisher<Long> lotus;
     private ValuePublisher<Long> cells;
     private ValuePublisher<Long> found;
     private ValuePublisher<Long> total;
@@ -108,7 +102,6 @@ public final class TrophyFrogs implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
-        lotus = context.own(values.publish(LOTUS));
         cells = context.own(values.publish(CELLS));
         found = context.own(values.publish(FOUND));
         total = context.own(values.publish(TOTAL));
@@ -126,7 +119,6 @@ public final class TrophyFrogs implements Feature {
         settings.get(ITEM_FALLBACK);
         settings.get(CATCH_LINE);
         settings.get(MENU_PANEL);
-        settings.get(TOOLTIP);
         hudEnabled.set(settings.get(HUD));
         context.own(settings.onChange(HUD, ignored -> hudEnabled.set(settings.get(HUD))));
         context.own(settings.onChange(ROWS, ignored -> publish()));
@@ -138,20 +130,12 @@ public final class TrophyFrogs implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(owner, FrogPatterns.CATCH, match -> line(match, false)));
         context.own(chat.on(owner, FrogPatterns.DISCOVERY, match -> line(match, true)));
-        context.own(context.service(Tooltips.class).add(owner, item ->
-                settings.get(TOOLTIP) ? FrogCatalog.byItemId(item.id()).map(TrophyFrogs::tooltip).orElse(List.of())
-                        : List.of()));
         context.own(context.service(ChatFilter.class).add(owner, this::filter));
         context.own(context.service(MenuPanels.class).add(owner, contents ->
                 settings.get(MENU_PANEL) && contents.menu().filter(menus::relevant).isPresent()
                         ? FrogMenus.panel(book) : Element.EMPTY));
         context.own(context.service(Hud.class).add(widget()));
         context.scheduler().every(20, this::freshness);
-    }
-
-    private static List<TooltipLine> tooltip(FrogCatalog.Variant frog) {
-        return List.of(new TooltipLine(frog.frog().lotus().get(frog.tier().ordinal()) + " Lotus from Ribery · "
-                + frog.frog().how(), TooltipLine.AQUA));
     }
 
     private void restore() {
@@ -222,14 +206,6 @@ public final class TrophyFrogs implements Feature {
     }
 
     private void inventory(InventorySnapshot snapshot) {
-        long worth = 0;
-        for (int slot = 0; slot < 36; slot++) {
-            var item = snapshot.slots().get(slot);
-            var variant = item == null ? null : FrogCatalog.byItemId(item.id()).orElse(null);
-            if (variant != null) worth += (long) variant.frog().lotus().get(variant.tier().ordinal()) * item.count();
-        }
-        if (worth == 0) lotus.clear();
-        else lotus.set(worth);
         if (!settings.get(ITEM_FALLBACK)) return;
         for (int slot = 0; slot < 36; slot++) {
             var item = snapshot.slots().get(slot);
@@ -358,8 +334,7 @@ public final class TrophyFrogs implements Feature {
             });
         }
         // One place to go next. The other rows say what is missing.
-        FrogCatalog.byName(names.split(" · ")[0]).ifPresent(frog -> rows.add(Ui.hint("Catch " + frog.how())));
-        v.get(LOTUS).ifPresent(n -> rows.add(Ui.row("For Ribery", n + " Lotus", Tone.SUCCESS)));
+        FrogCatalog.byName(names.split(" · ")[0]).ifPresent(frog -> rows.add(Ui.hint("Catch: " + FrogGuide.how(frog))));
         v.get(LAST_NEW).ifPresent(text -> rows.add(Ui.row("Last new", VolcanoCard.tierWords(text))));
         if (!v.get(SYNCED).orElse(false)) rows.add(Ui.hint("Open the frog collection to sync"));
         return Ui.card(Ui.header("Frogs", Ui.value(v.get(FOUND).orElse(0L) + "/12 found")), rows);

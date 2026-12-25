@@ -228,14 +228,13 @@ class FishingProfitTest {
     }
 
     @Test
-    void trophyFishCountTheirMagmafishAndNamesCanBeLeftOut() {
-        replay.prices().npc("MAGMA_FISH", 20);
-        int fillet = TrophyCatalog.byName("Blobfish").orElseThrow().fillet().getFirst();
-        chat("TROPHY FISH! You caught Blobfish BRONZE x2!");
-        profit(2L * fillet * 20);
-        replay.kernel().settings().set(FishingTracker.LEAVE_OUT, "raw fish, bronze");
-        chat("TROPHY FISH! You caught Blobfish BRONZE!");
+    void namesCanBeLeftOut() {
+        replay.kernel().settings().set(FishingTracker.LEAVE_OUT, "sponge, raw fish");
+        replay.prices().bazaar("RAW_FISH", 100, 50);
         chat("GOOD CATCH! You caught 4x Raw Fish!");
-        profit(2L * fillet * 20);
+        assertEquals(0L, values.get(FishingTracker.PROFIT).orElse(0L));
+        replay.kernel().settings().set(FishingTracker.LEAVE_OUT, "sponge");
+        chat("GOOD CATCH! You caught 4x Raw Fish!");
+        profit(200);
     }
 }

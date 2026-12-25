@@ -348,13 +348,13 @@ public final class StandardServices {
             }
 
             @Override
-            public boolean onGround() {
-                return available() && position.onGround();
+            public boolean sneaking() {
+                return available() && position.sneaking();
             }
 
             @Override
-            public boolean sneaking() {
-                return available() && position.sneaking();
+            public boolean onGround() {
+                return available() && position.onGround();
             }
 
             @Override
