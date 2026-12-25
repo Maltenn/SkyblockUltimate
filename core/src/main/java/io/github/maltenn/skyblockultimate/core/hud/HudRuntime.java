@@ -1052,7 +1052,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             // News at its own place steps under what the game draws at the top (a boss bar with its name), never onto it.
             Rect news = rects.get(NEWS);
             if (news != null && news.width() > 0 && !asleep.contains(NEWS)
-                    && CardFlow.untouched(entries.get(NEWS).placement(), defaultPlacement(NEWS))) {
+                    && CardFlow.untouched(placementOf(NEWS), defaultPlacement(NEWS))) {
                 for (VanillaElement element : keepClear) {
                     Rect taken = vanilla.get(element);
                     if (taken != null && news.intersects(taken)) {
