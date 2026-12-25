@@ -588,6 +588,7 @@ dungeon.dragon_priority	Dragon to go to
 dungeon.dragon_priority_health	Health of this dragon
 dungeon.dragon_priority_ticks	Ticks until this dragon spawns
 dungeon.dragons_alive	Dragons alive
+dungeon.dragons_done	Statues broken
 dungeon.dragons_spawning	Dragons about to spawn
 dungeon.floor	Dungeon floor
 dungeon.full_speed_left	Seconds left for the full speed score
@@ -679,6 +680,7 @@ dungeon.relic_last	Last relic placed
 dungeon.relic_last_seconds	Time for the last relic
 dungeon.relic_last_ticks	Ticks for the last relic
 dungeon.relic_seconds	Time with this relic
+dungeon.relic_spawn_ticks	Ticks until the relics appear
 dungeon.rng.drop	Drop of the RNG meter
 dungeon.rng.floor	Floor of the RNG meter
 dungeon.rng.percent	RNG meter in %
@@ -3174,9 +3176,12 @@ zealots.since_eye	Zealots since the last eye
 !dungeon.device_reset	A boss device starts again
 !dungeon.door_near	A locked dungeon door is near
 !dungeon.door_opened	A dungeon door is opened
+!dungeon.dragon_counted	An M7 dragon breaks its statue
 !dungeon.dragon_killed	An M7 dragon is killed
+!dungeon.dragon_missed	An M7 dragon dies away from its statue
 !dungeon.dragon_spawned	An M7 dragon spawns
 !dungeon.dragon_spawning	An M7 dragon spawns soon
+!dungeon.dragon_sprayed	An M7 dragon gets Ice Spray
 !dungeon.dragons_danger	Too many M7 dragons are alive
 !dungeon.entered	You enter a dungeon
 !dungeon.guardian_ahead	One F3 Guardian has too little health

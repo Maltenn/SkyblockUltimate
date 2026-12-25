@@ -56,6 +56,10 @@ public interface RenderLimits {
     @Experimental
     default Subscription hideUnridden(Unridden rule) { return () -> {}; }
 
+    /** Draws ender dragons in their own colours while they are hit, without the red flash, until closed. */
+    @Experimental
+    default Subscription hideDragonTint() { return () -> {}; }
+
     /**
      * Skips client work of which nothing can be seen, until the subscription is closed. Unlike limits
      * this never changes the picture: it hides nothing.
