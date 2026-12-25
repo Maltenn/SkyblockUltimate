@@ -20,7 +20,7 @@
   "skyblockultimate.setting.performance.whip_trails.distance": "Distance, blocks",
   "skyblockultimate.setting.performance.whip_trails.distance.desc": "Trails further away than this keep all their dust.",
   "skyblockultimate.setting.performance.whip_trails.distance.words": "range radius nearby trail particles",
-  "skyblockultimate.feature.performance.dye_particles": "Dye particles out of my eyes",
+  "skyblockultimate.feature.performance.dye_particles": "Keep dye out of my eyes",
   "skyblockultimate.feature.performance.dye_particles.desc": "Hides flames, bubbles and souls of your own Sludge, Spirit or Spooky dye close to your eyes.",
   "skyblockultimate.feature.performance.dye_particles.words": "armor dye effect first person view block sight cosmetic annoying",
   "skyblockultimate.setting.performance.dye_particles.distance": "Distance, blocks",

@@ -1314,7 +1314,7 @@ in `/sbu diagnostics` for state and cumulative filtered particles.
 colours, number and spacing of points per swing, and overlapping swings. Ownership
 remains unverified.
 
-## Dye particles out of my eyes (`performance.dye_particles`)
+## Keep dye out of my eyes (`performance.dye_particles`)
 
 Off by default. While you wear armor with a Sludge, Spirit or Spooky dye, its flames, bubbles or souls are not drawn within
 `distance` blocks of your eyes (2 by default, 1 to 5), in first person only. In third person, further away and for everybody else they

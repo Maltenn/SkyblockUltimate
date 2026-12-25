@@ -432,7 +432,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Diana profit | WOW! Player1 found a Mythological Dye #7! | See a Mythological Dye drop (`events.diana_loot`) | The dye is missing in Diana loot |
 | Diana profit | WOW! You just dug out Myth the Fish! | Dig until Myth the Fish drops (`events.diana_loot`) | The drop is missing in Diana loot |
 | Rabbit collection | HOPPITY'S HUNT You found a rabbit (SPECIAL)! | Find a Special rabbit in Hoppity's Hunt (`events.hoppity_collection`) | A Special rabbit is not counted |
-| Dye particles out of my eyes (off) | The particle that Sludge, Spirit and Spooky dye give off | Turn it on and wear one of the three dyes in first person (`hub.own_view`) | The particles stay in front of your eyes |
+| Keep dye out of my eyes (off) | The particle that Sludge, Spirit and Spooky dye give off | Turn it on and wear one of the three dyes in first person (`hub.own_view`) | The particles stay in front of your eyes |
 | Fire Sale (off) | A stock without k, such as 1,234/2000 | Look at the tab list during a sale of fewer than 1,000 items (`hub.fire_sale`) | A small sale shows no stock |
 | Quiet Slayer fights (off) | The game's own wolf sounds in a Wolf fight | Mute wolf sounds and fight a Wolf boss (`combat.slayer_cleanup`) | Wolf sounds stay loud |
 | Hide far Sludges (off) | The name Sludge and the commission Sludge Slayer: 12% | Turn it on in the Jungle with and without the commission (`mining.sludge_crowd`) | Sludges are not thinned out, or also during the commission |
