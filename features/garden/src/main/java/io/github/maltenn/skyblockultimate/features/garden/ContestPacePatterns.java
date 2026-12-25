@@ -18,7 +18,7 @@ final class ContestPacePatterns {
             "\\s*(?:○ +)?(?<crop>\\p{L}[\\p{L}' ]*?) +(?<time>(?:[0-9]{1,2}m)?[0-9]{1,2}s|[0-9]{1,2}m)\\s*",
             " ○ Cocoa Beans 15m14s", "○ Carrot 18m17s", "  Wheat 18m17s", " ○ Melon 0m35s");
 
-    /** Source: no reference; UNVERIFIED. Constructed examples. */
+    /** Source: no reference (SkyHanni 9.8.0 ScoreboardEventJacobContest.kt only shows it as a settings sample); UNVERIFIED */
     static final TextPattern COLLECTED = TextPattern.of("sidebar.garden.contest_collected",
             "\\s*Collected:? +" + COUNT, " Collected 8,264", "Collected 1,240,000");
 

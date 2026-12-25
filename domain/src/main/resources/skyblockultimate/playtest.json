@@ -31,7 +31,8 @@
           "where": "Elizabeth during an active project",
           "todo": [
             "Read a sack, record the title and costs",
-            "Hover, add to list, give once and warp"
+            "Hover, add to list, give once and warp",
+            "Compare every cost with the panel"
           ],
           "judge": [
             "Ready slots marked and tooltip clear",
@@ -262,7 +263,9 @@
             "Hover Museum Rewards",
             "Open SkyBlock Leveling, Tasks, Core",
             "Hover an undonated item in your inventory",
-            "Warp away and open the same page again"
+            "Warp away and open the same page again",
+            "Open Armor Sets and one second page",
+            "Open the search sign inside a category"
           ],
           "judge": [
             "Missing panel lists gray dye items only",
@@ -329,7 +332,8 @@
             "Check the rarity line in Pets",
             "Stand in the Hub village",
             "Look at the cards for 3 s",
-            "Press Tab to open the tab list"
+            "Press Tab; compare Harvest Feast with the calendar",
+            "Make a pet a favourite and let Autopet equip it"
           ],
           "judge": [
             "Clock and next event match tab",
@@ -367,7 +371,8 @@
             "Open /sbu hud, show the Skills and Profile cards (H)",
             "Press E and show Commissions only in the Dwarven Mines",
             "Pick two Commission lines with /sbu tab lines",
-            "Warp to the Garden and back"
+            "Warp to the Garden and back",
+            "In a dungeon, look at the Dungeon party card"
           ],
           "judge": [
             "Cards match the tab",
@@ -393,7 +398,8 @@
             "Hold the details key and compare with /tab",
             "Warp to the Garden and hold it again",
             "Type an item on sale into the watch setting",
-            "Record the tab in the last hour before a start"
+            "Record the tab in the last hour before a start",
+            "Read a stock under 1,000 in /tab, if there is one"
           ],
           "judge": [
             "Time or stock matches the tab",
@@ -483,7 +489,8 @@
           "title": "Spooky Festival chests",
           "todo": [
             "During a Spooky Festival, kill mobs until a chest appears",
-            "Open the tab list once and stay until the festival ends"
+            "Open the tab list once and stay until the festival ends",
+            "Pick up candy in the Hub, then press Tab"
           ],
           "judge": [
             "Title and sound when the chest line arrives",
@@ -535,7 +542,9 @@
             "Claim the daily tickets at the Carnival Leader",
             "Open Carnival Goals",
             "Play Fruit Digging, Catch a Fish and Zombie Shootout once",
-            "Warp out and back during a game"
+            "Warp out and back during a game",
+            "Talk to a game’s NPC and read the choices",
+            "Finish one Carnival goal"
           ],
           "judge": [
             "Card shows game, score, tokens and the game's stats",
@@ -554,7 +563,8 @@
             "event-carnival"
           ],
           "enable": [
-            "everyday.carnival"
+            "everyday.carnival",
+            "everyday.chat_confirm"
           ]
         },
         {
@@ -662,7 +672,8 @@
             "Talk to an Auction Master",
             "Click Auctions Browser",
             "Hover three items",
-            "Preview a BIN cost, then back out"
+            "Preview a BIN cost, then back out",
+            "If you want an item anyway, bid on it"
           ],
           "judge": [
             "Each tooltip shows lowest BIN",
@@ -692,7 +703,9 @@
             "Press Search and click a name beside the sign",
             "Hover a listing with Shift held",
             "Set items.ah_browser.max_price low",
-            "Open a classic auction listing"
+            "Open a classic auction listing",
+            "Show Auctions Only and hover one with bids",
+            "Hover a listing that is a few seconds old"
           ],
           "judge": [
             "Card lists deals from all pages seen",
@@ -798,7 +811,8 @@
           "title": "Daily NPC sales",
           "todo": [
             "Sell a cheap stack to the Farm Merchant and buy it back",
-            "Hover the buyback slot and reopen the shop after a warp"
+            "Hover the buyback slot and reopen the shop after a warp",
+            "Sell exactly one Cobblestone"
           ],
           "judge": [
             "Total follows both chat confirmations and hides at zero",
@@ -844,7 +858,8 @@
           "where": "Your island, on a Stranded profile",
           "todo": [
             "Open the Island NPCs menu and hover some NPCs",
-            "Place one, then open the menu again"
+            "Place one, then open the menu again",
+            "Hover one whose place has a negative number"
           ],
           "judge": [
             "Only NPCs not placed yet have a green plus",
@@ -925,7 +940,8 @@
             "Ctrl+F, type an enchant and level: sharpness 6",
             "Press a line of the list beside the menu",
             "Type /sbu storage and an item you also have in a sack",
-            "In the Rift: open Rift Storage, both pages"
+            "In the Rift: open Rift Storage, both pages",
+            "Open a backpack with a star in its title"
           ],
           "judge": [
             "One press opens the page it names",
@@ -1236,8 +1252,9 @@
             "Use its ability three times",
             "If you have a bow, shoot it",
             "If owned, cast Fire Freeze and Ragnarock",
-            "If owned, cast Fire Veil and aim the Gyro wand",
-            "Hover the Ragnarock Axe for its full lore"
+            "If owned, cast Fire Veil and both Gyro wand abilities",
+            "Hover the Ragnarock Axe for its full lore",
+            "If owned, click a 50% mana ability without enough mana"
           ],
           "judge": [
             "Cooldown shows on the slot",
@@ -1260,7 +1277,8 @@
             "everyday.quiver",
             "combat.fire_freeze",
             "combat.ability_areas",
-            "combat.ragnarock"
+            "combat.ragnarock",
+            "combat.etherwarp"
           ]
         },
         {
@@ -1273,7 +1291,13 @@
             "Right-click a message",
             "Run /warp nowhere, /ping, then /warp nowhere",
             "If your guild has a Discord bot, set its name",
-            "Type /crypt, then /hub, then /sbu alias list"
+            "Type /crypt, then /hub, then /sbu alias list",
+            "Type /atoll, /torrhus and /springs",
+            "Type /wasteland, /scarleton and /dragontail",
+            "Answer a prompt that is not YES or NO, or costs coins",
+            "If a server restart is announced, stay and see the alert",
+            "Try /warp trees, foraging, canyon, spring, deeper",
+            "Try /warp mound, dragon, sepulture"
           ],
           "judge": [
             "Answer 625,000 shows while typing",
@@ -1298,7 +1322,10 @@
             "everyday.chat_filter",
             "everyday.chat_repeat",
             "everyday.chat_bridge",
-            "everyday.warp_alias"
+            "everyday.warp_alias",
+            "everyday.chat_confirm",
+            "world.warp_suggest",
+            "everyday.chat_alerts"
           ]
         },
         {
@@ -1416,7 +1443,8 @@
           "title": "Fast Travel lore",
           "todo": [
             "Open Fast Travel and an island submenu",
-            "Hover locked and unlocked warps"
+            "Hover locked and unlocked warps",
+            "Type a warp you have not unlocked"
           ],
           "judge": [
             "Check /warp commands and scroll requirements"
@@ -1492,7 +1520,8 @@
             "Type /sbu area and click Forest",
             "Type /sbu area jacob and follow the line",
             "Walk into the Forest from another side",
-            "Warp to the End, type /sbu area farm, warp to the Hub"
+            "Warp to the End, type /sbu area farm, warp to the Hub",
+            "Type /warp safari and see if it works"
           ],
           "judge": [
             "The list opens with places near you and believable distances",
@@ -1727,7 +1756,7 @@
           "where": "Private Island",
           "todo": [
             "Check the Minions widget in Tab",
-            "Open a minion and hover its next upgrade",
+            "Open a minion, hover its info and next upgrade",
             "Hover a locked storage slot and open Crafted Minions",
             "Open a storage chest beside a minion, then the minion again",
             "Open a minion you never collected, note its XP, collect it"
@@ -1998,7 +2027,8 @@
           "where": "Anywhere, /pets",
           "todo": [
             "Open Pets, then Exp Sharing",
-            "Compare the panel with the slots with and without Diana"
+            "Compare the panel with the slots with and without Diana",
+            "Put a favourite pet in one slot, leave one empty"
           ],
           "judge": [
             "Names and levels match. Off pets have corner marks",
@@ -2070,7 +2100,8 @@
           "todo": [
             "Enable everyday.chat_compact.stash and stash_added",
             "Record overflow and two reminders, then warp",
-            "Type /viewstash and a space, open one, then type it again"
+            "Type /viewstash and a space, open one, then type it again",
+            "Open your stash once and close it"
           ],
           "judge": [
             "Check totals, changes and pickup hover",
@@ -2210,7 +2241,8 @@
             "Hover a sword, then hold Shift",
             "Open the Blacksmith and put the sword in",
             "Roll it once, read the chat and the card",
-            "Open The Hex, go to Reforges"
+            "Open The Hex, go to Reforges",
+            "Hover an item for each new reforge you can find"
           ],
           "judge": [
             "Tooltip names the best reforge and its gain",
@@ -2288,7 +2320,8 @@
             "Hold Shift on Fame Rank",
             "Open the Community Shop, hover its icon",
             "Buy something cheap with Bits",
-            "Hover Fame Rank in /boostercookie again"
+            "Hover Fame Rank in /boostercookie again",
+            "Open the Bits page of the Community Shop"
           ],
           "judge": [
             "Fame left, Bits and Gems match the lore",
@@ -2379,7 +2412,8 @@
             "Set name colour to level, level brackets off",
             "Read all chat, party and guild lines",
             "Hover and click a moved name",
-            "Have a guest talk on your private island"
+            "Have a guest talk on your private island",
+            "Look at server lines that start with a word and a colon"
           ],
           "judge": [
             "Defaults look exactly like Hypixel",
@@ -2946,7 +2980,8 @@
           "where": "Private Island",
           "todo": [
             "Sneak with a merged Aspect. Aim at slab, carpet and fence",
-            "Try a low ceiling, far block and a Conduit standing up"
+            "Try a low ceiling, far block and a Conduit standing up",
+            "Hover the Aspect, spend your mana, then aim again"
           ],
           "judge": [
             "Outline matches each landing and disappears beyond range",
@@ -3092,7 +3127,7 @@
           "todo": [
             "Go to Maddox (Hub tavern)",
             "Click Maddox, open RNG Meter",
-            "Inspect locked tiers and level rewards",
+            "Hover locked tiers, open Boss Leveling Rewards",
             "Check RNG lore with and without a drop selected",
             "Call Maddox: answered, unanswered, poor reception",
             "Back, start any slayer quest"
@@ -3126,7 +3161,9 @@
             "Turn on performance.clutter in a thunderstorm",
             "Stand in fire with performance.fire on, then off",
             "Keep going until the boss spawns",
-            "Kill the boss, pick up the loot"
+            "Kill the boss, pick up the loot",
+            "Afterwards, let Maddox call you on the Abiphone",
+            "Tier V Wolf: look at Time left and every miniboss"
           ],
           "judge": [
             "A small line came just before spawn",
@@ -3161,7 +3198,8 @@
             "performance.fire",
             "combat.slayer_minibosses",
             "combat.slayer_profit",
-            "combat.slayer_best"
+            "combat.slayer_best",
+            "everyday.chat_confirm"
           ]
         },
         {
@@ -3251,7 +3289,8 @@
             "Start a Revenant quest, go to the Spider's Den",
             "Kill two spiders",
             "Back in the Graveyard, finish the quest",
-            "Kill two zombies without a new quest"
+            "Kill two zombies without a new quest",
+            "Galatea: stand in the Restless Cave on a wolf quest"
           ],
           "judge": [
             "Vampire icon tinted red",
@@ -3276,7 +3315,8 @@
             "Take the Hub portal to The End",
             "Go to the Dragon's Nest (not the Hideout)",
             "Kill five Zealots",
-            "In the Bruiser Hideout, kill one Bruiser"
+            "In the Bruiser Hideout, kill one Bruiser",
+            "If a special Zealot comes, pick up its Summoning Eye"
           ],
           "judge": [
             "Zealot card counts your kills, not other players'",
@@ -3321,6 +3361,7 @@
           "title": "Dragon summon",
           "where": "The End, Dragon's Nest",
           "todo": [
+            "Turn on the Area widget in /tab",
             "Watch the altar while other players place eyes",
             "If you have one, place a Summoning Eye, then take it back",
             "Stay for the spawn"
@@ -3336,7 +3377,8 @@
           ],
           "enable": [
             "combat.superior_dragon",
-            "combat.area_bosses"
+            "combat.area_bosses",
+            "combat.dragon_profit"
           ],
           "optional": true
         },
@@ -3512,7 +3554,9 @@
           "todo": [
             "Kill Keepers in Arachne's Burrow",
             "Place a Calling (4/4) or a Crystal, or join one",
-            "Turn on the recap, fight Arachne to the end"
+            "Turn on the recap, fight Arachne to the end",
+            "Stand at the altar until she appears",
+            "If you can, let one fight run past ten minutes"
           ],
           "judge": [
             "Keeper outlines and count; note the Keeper tag",
@@ -3567,7 +3611,7 @@
           "where": "Spider's Den, outside Arachne's Sanctuary",
           "todo": [
             "Turn on Hide her chat elsewhere",
-            "Stay outside while others fight Arachne",
+            "Stay outside while others place 4 Callings and fight",
             "Walk into the Sanctuary for the next fight"
           ],
           "judge": [
@@ -3617,7 +3661,8 @@
           "where": "Crimson Isle",
           "todo": [
             "Start a Blaze slayer quest",
-            "Fight the Inferno Demonlord"
+            "Fight the Inferno Demonlord",
+            "Hit one fire pillar until it breaks"
           ],
           "judge": [
             "Dagger advice matches attunement",
@@ -3642,7 +3687,8 @@
             "Start a tier III+ Vampire quest and /sbu record start",
             "Fight through one Mania, one Twinclaws and a Killer Spring",
             "Steak the boss when the title shows",
-            "Carry a Healing Melon; drop to 4 hearts once"
+            "Carry a Healing Melon; drop to 4 hearts once",
+            "Eat one melon of each kind and note the hearts"
           ],
           "judge": [
             "Twinclaws countdown matches the tag and the hit",
@@ -3722,7 +3768,8 @@
             "Fight your boss with other players near",
             "Listen before, during and after the fight",
             "Look at other bosses and full-health mobs",
-            "Move in and out of range of your Demonlord"
+            "Move in and out of range of your Demonlord",
+            "Mute wolf sounds and fight one Wolf boss"
           ],
           "judge": [
             "Line sounds go quiet only in your fight",
@@ -3929,6 +3976,7 @@
           "title": "Trevor hunt",
           "where": "Farming Islands, Trapper's Den",
           "todo": [
+            "Turn on the Trapper widget in /tab, watch the sidebar",
             "Bind Answer Yes and Answer No in Controls",
             "Take a hunt from Trevor, press Yes when he offers it",
             "Walk to the zone he names",
@@ -3964,7 +4012,8 @@
             "Start /sbu record, then talk to the Treasure Hunter",
             "Walk to the spot and dig up the treasure",
             "Talk to the Hungry Hiker, then talk to him again",
-            "Hand him the food he asks for"
+            "Hand him the food he asks for",
+            "Call one of the two on your Abiphone"
           ],
           "judge": [
             "No card before a riddle",
@@ -4170,7 +4219,8 @@
             "fish-crowd"
           ],
           "enable": [
-            "everyday.distance_enchants"
+            "everyday.distance_enchants",
+            "fishing.notices"
           ],
           "optional": true
         },
@@ -4180,7 +4230,8 @@
           "todo": [
             "Keep fishing until a rare spawns",
             "Record Sea Guardian, Night Squid and Sea Emperor chat/tags",
-            "Record catches in Winter, Spooky, Bayou and Hub pools"
+            "Record catches in Winter, Spooky, Bayou and Hub pools",
+            "If a Sea Emperor bites in the Hub, read its line"
           ],
           "judge": [
             "Alert fires once",
@@ -4194,7 +4245,8 @@
           ],
           "enable": [
             "fishing.sea_creatures",
-            "fishing.rare_highlight"
+            "fishing.rare_highlight",
+            "fishing.species"
           ],
           "optional": true
         },
@@ -4229,7 +4281,8 @@
           "title": "Treasure catches",
           "todo": [
             "Keep fishing until a GOOD, GREAT or OUTSTANDING CATCH! line",
-            "Note the reward and whether the line shows the treasure icon"
+            "Note the reward and whether the line shows the treasure icon",
+            "Compare the drop chances with many catches"
           ],
           "judge": [
             "Treasure card counts it under the right grade",
@@ -4241,7 +4294,8 @@
           ],
           "enable": [
             "fishing.treasure",
-            "fishing.tracker"
+            "fishing.tracker",
+            "fishing.areas"
           ],
           "optional": true
         },
@@ -4353,7 +4407,8 @@
             "Start /sbu record, fish until a Nessie appears",
             "Bring her to half health and follow her",
             "On the Atoll, catch a Puddle Jumper and ride along",
-            "Let one hop away without hooking it"
+            "Let one hop away without hooking it",
+            "Finish one ride on the Puddle Jumper"
           ],
           "judge": [
             "Cave named only after she shrinks, and it is right",
@@ -4544,7 +4599,8 @@
             "Cast inside the ring, then just outside it",
             "Use a Hotspot Radar once",
             "Fish in one until it disappears",
-            "Change island and come back"
+            "Change island and come back",
+            "Stand at a shard hotspot, then one on Crimson Isle"
           ],
           "judge": [
             "Label names the right bonus",
@@ -4634,11 +4690,13 @@
           "id": "commissions",
           "title": "Commissions and powder",
           "todo": [
+            "Turn on the Pickaxe Ability widget in /tab",
             "Potion effects on, performance.status_icons on, then off",
             "Press Tab: read your commissions",
             "Go to one commission's area",
             "Mine for a minute, use ability",
-            "Check ability status in Tab"
+            "Check ability status in Tab",
+            "If a mining event is close, stay until it starts"
           ],
           "judge": [
             "Mining Fatigue icon gone; debuffs still show",
@@ -4758,7 +4816,8 @@
             "Use a Wishing Compass",
             "Find a chest with the Metal Detector near a Keeper",
             "Record a party structure coordinate share",
-            "Check a party Jungle Temple share makes one marker"
+            "Check a party Jungle Temple share makes one marker",
+            "Find a crystal, keep it unplaced and press Tab"
           ],
           "judge": [
             "Nucleus card tracks crystals",
@@ -4790,7 +4849,8 @@
             "Turn on performance.sludge",
             "Set crowd to 10 if few Sludges are near",
             "Stand still, then walk into the crowd and hit one",
-            "Leave the crowd, then come back"
+            "Leave the crowd, then come back",
+            "Repeat with the Sludge Slayer commission"
           ],
           "judge": [
             "Far Sludges and their tags vanish",
@@ -4872,7 +4932,8 @@
           "todo": [
             "Turn on single finds and mine a vein outside a structure",
             "Change lobby and return to the same coordinates",
-            "Check behind a wall, then approach and mine again"
+            "Check behind a wall, then approach and mine again",
+            "Precursor Remnants: compare the marks with the veins"
           ],
           "judge": [
             "One fading gem label, hidden behind walls",
@@ -5004,7 +5065,8 @@
           "where": "Crystal Hollows",
           "todo": [
             "Add Mining Speed to Stats in /tab and open /hotm",
-            "Aim a drill at Jade, then use Mining Speed Boost"
+            "Aim a drill at Jade, then use Mining Speed Boost",
+            "Aim at Ruby, Topaz and one 0.27 gem; time one block"
           ],
           "judge": [
             "Gem name matches the glass colour",
@@ -5141,10 +5203,11 @@
           "todo": [
             "Walk from Base Camp through the Tunnels to the Lake",
             "Walk a tunnel above another one",
-            "Stand at Dulin, Dr. Stone and Grandpa Wolf",
+            "Stand at Dulin, Dr. Stone, Lissandra and Grandpa Wolf",
             "Mine until Cold passes 50, then read the card",
             "Leave to the Dwarven Mines, come back, rejoin",
-            "Set Gem to farm to Jade, follow the line to two spots"
+            "Set Gem to farm to Jade, follow the line to two spots",
+            "Stand at the Fossil Excavator"
           ],
           "judge": [
             "Dot and arrow match where you face",
@@ -5193,7 +5256,8 @@
             "Talk to the Fossil Muncher",
             "Hand in the fossil if you have it",
             "Talk to him again",
-            "Warp away and come back"
+            "Warp away and come back",
+            "Ask him again the next SkyBlock day"
           ],
           "judge": [
             "Our line names the right fossil and your count",
@@ -5464,6 +5528,7 @@
           "title": "Deep Caverns descent",
           "where": "Deep Caverns, /warp deep",
           "todo": [
+            "Walk there through the Gold Mine",
             "Start /sbu record, talk to the Lift Operator",
             "Open the Lift menu, hover a locked layer",
             "If no way shows, set descent to always and warp back",
@@ -5481,7 +5546,8 @@
             "nav-races"
           ],
           "enable": [
-            "world.races"
+            "world.races",
+            "world.areas"
           ],
           "optional": true
         },
@@ -5549,7 +5615,8 @@
           "todo": [
             "Start /sbu record and show the contest tab widget",
             "Wait, gather logs, finish, hover the result and claim",
-            "Repeat with the other sister and try for a personal best"
+            "Repeat with the other sister and try for a personal best",
+            "Stay until the last second of the contest"
           ],
           "judge": [
             "Timer stays hidden until a log gain or record",
@@ -5563,7 +5630,11 @@
           "id": "foraging_tree_gifts",
           "title": "Tree gifts",
           "where": "Galatea or Torrhus Canyon",
-          "todo": ["Cut three trees, hover each summary and compare with sacks"],
+          "todo": [
+            "Cut three trees, hover each summary and compare with sacks",
+            "Cut on until a gift shows a range, an amount or a rune",
+            "Torrhus Canyon: cut a desert tree and a Helix Tree"
+          ],
           "judge": ["Check shares, bonuses and original reward amounts on hover"],
           "enable": ["foraging.tree_gifts"],
           "optional": true
@@ -5674,7 +5745,8 @@
           "todo": [
             "Open the SkyBlock menu",
             "Click Heart of the Forest",
-            "Hover the heart, a disabled perk and an upgrade with a price"
+            "Hover the heart, a disabled perk and an upgrade with a price",
+            "Hover every other button of the menu"
           ],
           "judge": [
             "Check tier, spent tokens, locks, disabled perks and costs"
@@ -5693,7 +5765,8 @@
           "todo": [
             "Go to the Moonglade beacon",
             "Start tuning it",
-            "Pause and resume, then check the cooldown"
+            "Pause and resume, then check the cooldown",
+            "Hover the pause button in both states"
           ],
           "judge": [
             "Dial advice tunes it right"
@@ -5717,7 +5790,9 @@
             "Check Shellwise, Coralot, Blue Jays and all Hideonsun dyes",
             "Check the held Hunting Toolkit name if available",
             "Open your Hunting Box",
-            "Hunting Box: check a maxed shard for its code and rarity"
+            "Hunting Box: check a maxed shard for its code and rarity",
+            "Box: hover a shard to syphon and one still locked",
+            "Box: search once, then hover the search button"
           ],
           "judge": [
             "Lasso card shows progress",
@@ -5777,7 +5852,8 @@
             "Open your Hunting Box once",
             "Open the Fusion Machine, pick two shards",
             "Hover the results, then open Confirm Fusion",
-            "Fuse once, then repeat it from the Fusion Box"
+            "Fuse once, then repeat it from the Fusion Box",
+            "Fuse reptile shards until PURE REPTILE shows"
           ],
           "judge": [
             "Inputs, owned and output match the menu",
@@ -5800,7 +5876,8 @@
             "Open /attributemenu with Advanced Mode on",
             "Turn every page, then set a Filter",
             "Syphon one shard, then a stack with Mass Syphon",
-            "Open Bazaar, Oddities, Shards"
+            "Open Bazaar, Oddities, Shards",
+            "Switch one attribute off and on"
           ],
           "judge": [
             "Levels and to-max match the menu",
@@ -6055,7 +6132,8 @@
             "Find Hideyho, wait for No peeking, search",
             "Find him again (or note someone else did)",
             "Type /sbu area icy and walk there",
-            "Type /sbu area safari bell, visit two bells"
+            "Type /sbu area safari bell, visit two bells",
+            "Look at a Sparkling critter and the captured count"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
@@ -6175,7 +6253,9 @@
             "On a profile without the Park, walk to the Park gate",
             "Talk to the quest NPC, then cut the logs it asks for",
             "Open SkyBlock Leveling tasks and /quests",
-            "Hand in the logs, change island and come back"
+            "Hand in the logs, change island and come back",
+            "Read how many logs each quest asks for",
+            "Talk to Molbert"
           ],
           "judge": [
             "Card names the right quest and NPC",
@@ -6272,10 +6352,12 @@
           "title": "Farm a crop",
           "todo": [
             "Go to a plot with a crop",
-            "Add Farming weight in /sbu hud", "Farm it for two minutes",
+            "Add Farming weight in /sbu hud",
+            "Farm it for two minutes",
             "Then hold a wrong tool a moment",
             "Open Crop Milestones",
-            "Add Crop Milestones to /tab, farm, read the widget"
+            "Add Crop Milestones to /tab, farm, read the widget",
+            "Open the Bestiary and click The Garden"
           ],
           "judge": [
             "BPS and crop rate are believable",
@@ -6348,7 +6430,8 @@
           "todo": [
             "Open the Desk and hover the Garden level",
             "Serve a visitor and check the XP in chat",
-            "Change the Hooverius disc in Stereo Harmony"
+            "Change the Hooverius disc in Stereo Harmony",
+            "SkyBlock Menu in the Garden: hover the Garden icon"
           ],
           "judge": [
             "Reopen the Desk and compare XP with Garden details",
@@ -6863,7 +6946,7 @@
             "Note the score and Top % lore lines"
           ],
           "features": ["farm-contest-rewards"],
-          "enable": ["garden.contest_rewards", "garden.contest"],
+          "enable": ["garden.contest_rewards", "garden.contest", "garden.contest_medals"],
           "optional": true
         },
         {
@@ -6875,7 +6958,8 @@
             "Farm a contest crop for two minutes",
             "Hold the HUD details key",
             "Keep farming past one bracket number",
-            "Change island and come back"
+            "Change island and come back",
+            "Press Tab during the contest"
           ],
           "judge": [
             "Card shows only once you farm the crop",
@@ -7087,7 +7171,8 @@
             "Open the Catacombs Gate once",
             "Open Dungeoneering in the Skills menu once",
             "Type /pf and pick Catacombs",
-            "Hover three parties, one Master Mode"
+            "Hover three parties, one Master Mode",
+            "Hover a party above your class or dungeon level"
           ],
           "judge": [
             "Floor label right on each head",
@@ -7142,7 +7227,10 @@
             "Use a Spirit Leap if you have one",
             "Find a blessing, compare the card with the Tab footer",
             "F4+: give the Wizard his crystal ball",
-            "Open a reward chest, check the profit card"
+            "Open a reward chest, check the profit card",
+            "Kill a secret bat yourself",
+            "F6 or F7: kill the Mimic, look at its name",
+            "Revive a teammate if one dies"
           ],
           "judge": [
             "Score card = end screen score",
@@ -7324,7 +7412,8 @@
           "todo": [
             "Watch the countdown until Livid can be hit",
             "Hit the marked Livid once the clones are gone",
-            "In M5, watch what a ceiling change does"
+            "In M5, watch what a ceiling change does",
+            "Hit a wrong Livid once"
           ],
           "judge": [
             "The countdown ends as he can be hurt",
@@ -7348,7 +7437,8 @@
             "Hold a bow for a while and watch the card",
             "Hold a Spirit Leap, then open its menu",
             "Take one secret, leave the room, look at its count",
-            "Enter the boss"
+            "Enter the boss",
+            "With a Fairy room, compare its door with the real map"
           ],
           "judge": [
             "Rooms, shapes and colours match the vanilla map",
@@ -7450,7 +7540,9 @@
             "Note TNT, blessings, orbs and skulls lying around",
             "Turn on clean_end and boss_splashes",
             "Boss room: damage numbers hidden",
-            "Kill the boss: effects stop at its death"
+            "Kill the boss: effects stop at its death",
+            "Look at an orb dropped by a Healer",
+            "Walk past a Journal Entry page on the floor"
           ],
           "judge": [
             "Props and orbs gone, pickups still work",
@@ -7498,7 +7590,8 @@
             "Walk over an item secret",
             "Kill a secret bat; let a teammate kill one near you",
             "Flip a lever that opens a wall and one that does nothing",
-            "Stay in the boss room for a minute"
+            "Stay in the boss room for a minute",
+            "Click a chest that is locked"
           ],
           "judge": [
             "One chime per own secret, none for the searched chest",
@@ -7556,7 +7649,8 @@
           "todo": [
             "Record with /sbu record for the whole run",
             "Play your class; note each Milestone chat line",
-            "Open Tab after a milestone; click EXTRA STATS at the end"
+            "Open Tab after a milestone; click EXTRA STATS at the end",
+            "Play a Healer once if you can"
           ],
           "judge": [
             "Card step = the chat line's step",
@@ -7586,7 +7680,9 @@
             "Record truth, lie and Also clues and Blaze or Weirdos fails",
             "Record Three Weirdos clues and the result",
             "Do any puzzle room you meet",
-            "Compare the puzzle panel with the tab list"
+            "Compare the puzzle panel with the tab list",
+            "Quiz: vote once in a party, keep the options in view",
+            "If the Blaze puzzle fails, look at the puzzle panel"
           ],
           "judge": [
             "The solver's answer was correct",
@@ -7647,7 +7743,7 @@
           "where": "Floor 7 or Master 7",
           "todo": [
             "Do a Starts With terminal and record decorated item names",
-            "Capture Necron’s opening dialogue",
+            "Stay for Storm’s last line and Necron’s opening",
             "Do a Color or Same Color terminal",
             "Look at Arrow Align and compare the click numbers",
             "Finish each terminal kind once, one of them twice",
@@ -7677,7 +7773,8 @@
             "dungeons.terminal_same_color",
             "dungeons.arrow_align",
             "dungeons.term_sounds",
-            "dungeons.term_times"
+            "dungeons.term_times",
+            "dungeons.tick_timers"
           ],
           "optional": true
         },
@@ -7842,7 +7939,8 @@
             "Fight the four Guardians, look at tags and sidebar",
             "Kill one early and watch it come back",
             "Stand far from one Guardian for a while",
-            "Stay for The Professor's own health"
+            "Stay for The Professor's own health",
+            "With a Fire Freeze Staff, cast it on the cue"
           ],
           "judge": [
             "Card shows all four and the total",
@@ -7857,7 +7955,8 @@
             "dungeon-guardian"
           ],
           "enable": [
-            "dungeons.guardians"
+            "dungeons.guardians",
+            "combat.fire_freeze"
           ],
           "optional": true
         },
@@ -7990,7 +8089,8 @@
           "title": "Crimson minibosses",
           "todo": [
             "Go to a miniboss area",
-            "e.g. Ashfang or Bladesoul"
+            "e.g. Ashfang or Bladesoul",
+            "At each miniboss, read the area in the sidebar"
           ],
           "judge": [
             "Respawn timer is right"
@@ -8022,7 +8122,8 @@
           "todo": [
             "Go to the Ruins of Ashfang and wait next to Ashfang",
             "Start the fight and punch a few Blazing Souls into him",
-            "Stand near a Gravity Orb once"
+            "Stand near a Gravity Orb once",
+            "If you die to Ashfang, watch the card"
           ],
           "judge": [
             "No card or marks before the fight starts",
@@ -8183,7 +8284,9 @@
             "Start Force, then Discipline, then Mastery",
             "Do Stamina, Swiftness, Control and Tenacity once each",
             "Fail one test on purpose with the Cancel item",
-            "Warp out and back during a test"
+            "Warp out and back during a test",
+            "Walk out of the arena once during a test",
+            "Force: look at a zombie that costs points"
           ],
           "judge": [
             "Card shows test, points, rank and time",
@@ -8280,7 +8383,8 @@
             "Look at the Dropship during its attack",
             "Finish the run and stay 20 s after KUUDRA DOWN",
             "Open the Paid Chest before you leave",
-            "Note Elle's lines for supplies done and the stun"
+            "Note Elle's lines for supplies done and the stun",
+            "Stay for the question to queue again"
           ],
           "judge": [
             "Supply spots are marked",
@@ -8316,7 +8420,8 @@
             "combat.cells_alignment",
             "combat.kuudra_danger",
             "dungeons.kuudra_splits",
-            "dungeons.kuudra_records"
+            "dungeons.kuudra_records",
+            "everyday.chat_confirm"
           ],
           "optional": true
         },
@@ -8425,7 +8530,8 @@
           "todo": [
             "Inspect a Rift shop without selling",
             "Enter the Rift",
-            "Walk around for a minute"
+            "Walk around for a minute",
+            "If your time runs low, stay until the Rift collapses"
           ],
           "judge": [
             "Small line at 1 minute, banner at 20 seconds",
@@ -8444,7 +8550,8 @@
           "title": "Crux names",
           "todo": [
             "Hover your Crux accessory",
-            "Fight a Volt and compare its tag with the lore"
+            "Fight a Volt and compare its tag with the lore",
+            "Hit a Volt in the Dreadfarm, watch ring and countdown"
           ],
           "judge": [
             "The estimate advances for the matching mob only"
@@ -8492,7 +8599,9 @@
             "Check the Close button and chapter links",
             "Compare checked and missing Enigma items",
             "Follow the marker to an Enigma Soul",
-            "Collect a soul and record the chat total"
+            "Collect a soul and record the chat total",
+            "Fight Rift mobs and watch the combo in the action bar",
+            "Hover the open tasks of an unfinished chapter"
           ],
           "judge": [
             "Objectives match the guide",
@@ -8754,7 +8863,8 @@
           "todo": [
             "Wear the Retro-Encabulating Visor",
             "Hack a terminal and pick its colour",
-            "Do two more terminals"
+            "Do two more terminals",
+            "Hack every other terminal you pass"
           ],
           "judge": [
             "Green mark only on a lined-up button",
@@ -9057,7 +9167,8 @@
             "Use the Ancestral Spade",
             "Follow the burrow markers",
             "Kill two rare mobs of one type, watch the timer",
-            "Share a rare mob with !inq in party"
+            "Share a rare mob with !inq in party",
+            "Join a party with an SBO or SkyHanni user if you can"
           ],
           "judge": [
             "Markers lead to burrows",
@@ -9199,7 +9310,8 @@
             "Finish one chain",
             "Check the spade reminder and time the first working cast",
             "Die to a burrow mob once",
-            "Change lobby with chains still running"
+            "Change lobby with chains still running",
+            "Clear your burrows once"
           ],
           "judge": [
             "Chains count matches the chains you started",
@@ -9264,6 +9376,7 @@
           "title": "Diana odds",
           "where": "Hub, while Diana is mayor, Griffin out",
           "todo": [
+            "Turn on Magic Find and Tracking in /tab",
             "Show the Diana odds card in /sbu hud",
             "Open Stats & Equipment, hover Miscellaneous",
             "Note Tracking there with and without Fleece",
@@ -9291,7 +9404,8 @@
             "Open Pets, then Stats & Equipment",
             "Open Magic Find, then Flat Bonuses there",
             "Hover Golden Fleece, crown and blade",
-            "Swap one equipment piece and open the menu again"
+            "Swap one equipment piece and open the menu again",
+            "Open your Autopet rules, hover the Griffin rule"
           ],
           "judge": [
             "Worn pieces and Griffin are right",
@@ -9334,7 +9448,8 @@
             "Show the Diana loot card in /sbu hud",
             "Dig 20 burrows",
             "Kill the mobs you dig up",
-            "Note a coin burrow and a treasure item"
+            "Note a coin burrow and a treasure item",
+            "Dig a treasure burrow and read both arrow lines"
           ],
           "judge": [
             "No card before the first dig",
@@ -9344,7 +9459,7 @@
             "Note the Myth the Fish and Dye lines if seen"
           ],
           "features": ["diana-loot"],
-          "enable": ["world.diana_loot", "everyday.chat_alerts", "world.diana_mobs"],
+          "enable": ["world.diana_loot", "everyday.chat_alerts", "world.diana_mobs", "everyday.chat_filter"],
           "optional": true
         },
         {
@@ -9651,7 +9766,8 @@
           "todo": [
             "Stay until the tab shows Island closes in",
             "Fish or wait for a Reindrake spawn line",
-            "Join a Season of Jerry defense"
+            "Join a Season of Jerry defense",
+            "Hit magma cubes and watch the sidebar"
           ],
           "judge": [
             "Note the exact Island closes in text",
@@ -9669,7 +9785,8 @@
           "title": "Island Beacon",
           "where": "Your private island",
           "todo": [
-            "Stand near your Beacon"
+            "Stand near your Beacon",
+            "Open its menu and hover the tier"
           ],
           "judge": [
             "Power and fuel match"
@@ -9822,8 +9939,8 @@
             "Heart of the Mountain: hover three perks and the heart",
             "Heart of the Forest: hover three perks and the heart",
             "Open your Hunting Box, then every /attributemenu page",
-            "/pets: hover your pet",
-            "/wardrobe and Loadouts: hover a full and a locked one",
+            "/pets: hover a favourite pet, then open Exp Sharing",
+            "/wardrobe, Loadouts: hover a full, empty and locked one",
             "SkyBlock Leveling: open Tasks, then Core"
           ],
           "judge": [
@@ -9856,7 +9973,9 @@
             "foraging.hotf",
             "mining.hotm",
             "mining.hotm_cost",
-            "garden.fortune"
+            "garden.fortune",
+            "items.exp_share",
+            "items.wardrobe"
           ]
         },
         {
@@ -9931,7 +10050,7 @@
           "where": "The Garden (/warp garden)",
           "todo": [
             "Press Tab for two seconds, then farm for one minute",
-            "Desk: Configure Plots, hover a locked plot",
+            "Garden icon in the SkyBlock Menu, then Configure Plots",
             "Desk: every SkyMart page and Crop Upgrades",
             "Open two visitor offers, accept one, refuse one",
             "Composter: open it, then hover all its upgrades",
@@ -9989,7 +10108,8 @@
             "garden.composter_cost",
             "garden.shops",
             "garden.vacuum",
-            "items.npc_shop"
+            "items.npc_shop",
+            "garden.level"
           ]
         },
         {
@@ -9999,10 +10119,10 @@
           "todo": [
             "Maxwell: hover three powers, then open Stats Tuning",
             "Power Stones Guide: hover one you miss",
-            "Museum: hover each category, open two and Armor Sets",
+            "Museum: open two categories, a second page, Armor Sets",
             "Donate something if you can, to the last click",
-            "Bazaar: put up a cheap sell offer and let it fill",
-            "Claim its coins with your purse in view",
+            "Bazaar: set your own price on a cheap sell offer",
+            "When it fills, claim its coins with your purse in view",
             "Hover it in Manage Orders before and after"
           ],
           "judge": [
@@ -10163,7 +10283,7 @@
           "where": "Galatea",
           "todo": [
             "Cut one big tree",
-            "Hover the sack line in chat",
+            "Hover the sack line, then syphon one shard",
             "Agatha's shop: hover one you can buy and one you cannot",
             "Miria's shop in Torrhus Canyon: the same"
           ],
@@ -10184,7 +10304,9 @@
             "foraging.sweep",
             "foraging.clean_trees",
             "foraging.coupons",
-            "items.npc_shop"
+            "items.npc_shop",
+            "foraging.attributes",
+            "foraging.tree_gifts"
           ]
         },
         {
@@ -10193,7 +10315,7 @@
           "where": "Dwarven Mines (/warp forge)",
           "todo": [
             "Press Tab, then finish one commission",
-            "Use your pickaxe ability once",
+            "Turn on Pickaxe Ability in /tab and use yours once",
             "Open the Forge",
             "Glacite Tunnels: mine one gem vein and one ore vein"
           ],

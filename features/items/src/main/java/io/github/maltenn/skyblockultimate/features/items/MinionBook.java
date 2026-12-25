@@ -66,7 +66,7 @@ final class MinionBook {
             });
             save("crafted", icons.keySet().stream().map(MinionCodec::slug).collect(Collectors.joining(",")));
         }
-        crafted = new CraftedMinions(Collections.unmodifiableMap(icons), next.pages(), next.seen());
+        crafted = new CraftedMinions(Collections.unmodifiableMap(icons), next.pages(), next.seen(), next.stated());
     }
 
     private void trim(LinkedHashMap<String, ?> entries) {

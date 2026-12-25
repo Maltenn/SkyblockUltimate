@@ -65,6 +65,7 @@ final class RoomMarksGameTest {
             context.runOnClient(c -> {
                 var settings = mod.kernel().settings();
                 settings.set(rooms, false);
+                settings.set(RoomMarks.BUILT_IN, false);
                 settings.set(RoomMarks.SAVED, BOOK);
                 mod.session().accept(new Facts.HypixelHello("PRODUCTION"));
                 mod.session().accept(new Facts.Location("mini1", "SKYBLOCK", null, "dungeon", null));
@@ -100,6 +101,7 @@ final class RoomMarksGameTest {
             context.runOnClient(c -> {
                 if (info.get() != null) info.get().close();
                 mod.kernel().settings().reset(RoomMarks.SAVED);
+                mod.kernel().settings().reset(RoomMarks.BUILT_IN);
                 mod.kernel().settings().set(rooms, true);
                 mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
                 mod.session().accept(previous.orElse(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub")));
@@ -116,7 +118,6 @@ final class RoomMarksGameTest {
     private void way() {
         world.getServer().runCommand("fill -199 150 -186 -174 153 -186 stone_bricks");
         context.runOnClient(c -> {
-            mod.kernel().settings().set(RoomMarks.BUILT_IN, false);
             mod.kernel().settings().set(RoomMarks.SAVED, "Andesite|chest|13|-10|18|0|own|Behind the wall|Route|||");
         });
         context.waitTicks(80);
@@ -128,7 +129,6 @@ final class RoomMarksGameTest {
         check.accept("a hole in the wall makes it shorter " + dashes(), dashes() > 1 && dashes() < 8);
         world.getServer().runCommand("fill -199 150 -186 -174 153 -186 air");
         context.runOnClient(c -> {
-            mod.kernel().settings().reset(RoomMarks.BUILT_IN);
             mod.kernel().settings().set(RoomMarks.SAVED, BOOK);
         });
         context.waitTicks(10);

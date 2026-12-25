@@ -20,9 +20,9 @@ class PowerStonePatternsTest {
     }
 
     @Test void amountsAndIcons() {
-        String[] amounts = {"19.4", "19.4", "3.35", "4.35", "16", "1,234.5"};
-        String[] icons = {"❁", "❁", "❤", "☣", null, null};
-        String[] names = {"Strength", "Strength", "Health", "Crit Chance", "Strength", "Crit Damage"};
+        String[] amounts = {"325.47", "743.93", "100", "-324", "3.35", "1,234.5"};
+        String[] icons = {"\uE010", null, "\uE008", "\uE010", "❤", null};
+        String[] names = {"Health", "Crit Damage", "Defense", "Health", "Health", "Crit Damage"};
         int i = 0;
         for (String example : STAT_LINE.examples()) {
             var m = STAT_LINE.compiled().matcher(example);
