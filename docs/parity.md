@@ -25,7 +25,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 0 | mine-shaft-arrival | Mineshaft exit mark from the arrival position | #1518 | codex, 2026-12-25 18:05 |
+| 0 | mine-shaft-arrival | Mineshaft exit mark from the arrival position | #1518 | done: PR #1519 |
 | 1 | farm-pest-warp | Key to teleport to the latest pest plot | #728 | done: PR #818 |
 | 2 | combat-area-effects | Fire Veil and Gyro ability area previews | #730 | done: PR #818 |
 | 3 | ah-history-link | Open external auction history | #799 | done: PR #818 |
@@ -182,6 +182,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-25 18:22: mine-shaft-arrival (#1518, Codex) landed as PR #1519: clean gate 14,963 tests, CI and its client game test green. Not checked live: how the proxy changes levels on the way into a shaft. Nothing started: no row is `next`, no new issue since the 18:02 run, and what is left waits for recordings, a server, licences, or Marc and Lucas. Codex is free (0% used). The worktree stays until the worker's idle Gradle daemon has ended; the next run removes it.
 - 2026-12-25 18:02: Codex is back before its date (probe answered, 0% used, next reset 2027-01-01 18:02), so new work goes to Codex again. No finished worker, no open PR, no failed CI. No row was `next`; read the open lists of docs/audits/2026-12-25 and docs/audits/options. One item was ready: mine-shaft-arrival (#1518), started with Codex. New blocked row farm-keys (own keys while farming, SkyHanni) waits for Marc: a rules question. The rest waits for recordings, a server, licences, or Marc and Lucas.
 - 2026-12-25 16:02: Codex still at its weekly limit (probed 16:05, back 2026-12-28 12:52, no free reset offered). The swarm session's lock had expired and its batch 7 (PR #1511) was merged, so this run took over. No row was `next`; the two faults left open in docs/audits/2026-12-25/r18-1512.md were ready, so one Claude worker (Opus 5.6) did pack-moves (#1516), landed as PR #1517: clean gate 14,958 tests, CI and its client game test green. What is left waits for recordings, a server, data with a licence we can use, or Marc and Lucas.
 - 2026-12-24 15:42: Codex still at its weekly limit (probed this run, no free reset offered). No finished worker and an empty queue, so the manager built sale-fees (#1362) itself, landed as PR #1364: clean gate 11,374 tests, CI green. Found from the still-behind line on Starlyn coupons in better-than.md; Garden shops had the same fault and disagreed with the Resale card beside the same menu. The two cards can still differ on trades with extra materials: Garden shops counts those at full price, Resale after selling costs. The client game test was not run: no new card, default place or input handling. Nothing is checked live, and the fee rates come from the wiki. #837 waits for a Kuudra recording. The queue is empty again.
@@ -1200,7 +1201,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-forge-profit | What a free Forge slot could earn per hour | own | missing | med | M | done | #1490, in `mining.forge`. Needs the HotM tier in the recipe data and a look at the `/hotm` tier line. |
 | mine-raffle-tickets | Raffle tickets toward the 10 that pay | own | missing | med | S | done | #1490, in `mining.dailies`. Needs a recording: the Raffle's sidebar. |
 | mine-shaft-keys | Corpse keys you lack in this mineshaft | SH/SS | missing | med | S | done | #1381, `mining.shaft_supplies`. |
-| mine-shaft-arrival | Exit and ladder marks from the arrival position | SH | partial | med | S | codex | #1518. Whoever walks or turns before the island is known gets a shifted Exit mark. Open item of docs/audits/2026-12-25/rivals-i-skyhanni-second.md. |
+| mine-shaft-arrival | Exit and ladder marks from the arrival position | SH | done | med | S | done | PR #1519 (#1518). Exit and ladder start from the first absolute server position; walking, turning or warping before the island is known no longer shifts them. Not checked live. |
 | mine-rope-reminder | Escape Rope before the cold gets you | SH | missing | low | S | done | #1381, `mining.shaft_supplies`. |
 | rift-enigma-data | Bundled Enigma Soul positions | SH/SB | done | med | S | done | PR #1285 (#397). 52 places from SkyHanni-REPO (MIT), not checked live. Path to the soul: PR #1303. |
 | rift-zone-minimum | Whether the time left is enough for this Rift zone | own | missing | med | S | done | #1396. |

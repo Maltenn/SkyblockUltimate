@@ -153,6 +153,7 @@ Read the last one before picking up anything the other side started.
   `PurseChanged.difference()` alone: sales and collected auctions are no loot. Sack loot goes through `SackGains`, so
   what a compactor makes counts once.
   Round 19 (#1501) did the same for their fixes from 2026-06-01 on (about 1,170, files rivals-d to rivals-i there).
+  Where the server first put the player: the experimental `PlayerPosition.arrival()` (PR #1519), not the first `feet()` a feature sees.
   Batch 7 (#1504) built what those lists had left: `dungeons.chest_close` (off), `everyday.helmet_ledger`, the way back on the pest key
   (`garden.pest_warp_back`), held currency beside a shop trade, Cold on the Safari, outlines for every Diana mob (off). New experimental api:
   `ChatFilter.takeBack` (takes lines out of the chat again) and `HelpOffers.Warp`.
