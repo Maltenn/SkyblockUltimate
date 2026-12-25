@@ -41,7 +41,7 @@ class SettingNeedsTest {
     private static final Setting<String> STYLE = Setting.choice("a.one.style", "off", "off", "bar", "text");
     private static final Setting<Long> WIDTH = Setting.wholeNumber("a.one.width", 5, 0, 9).onlyIf(STYLE, "bar");
     private static final Setting<Long> SIZE = Setting.wholeNumber("a.one.size", 5, 0, 9).onlyIfNot(STYLE, "off");
-    private static final Setting<String> COLOR = Setting.color("a.one.color", "80112233");
+    private static final Setting<String> COLOR = Setting.color("a.three.color", "80112233");
     private static final Setting<Long> FAR = Setting.wholeNumber("a.two.far", 5, 0, 9).onlyIf(ALERT);
 
     private SettingsStore store;
@@ -243,7 +243,7 @@ class SettingNeedsTest {
 
     @Test
     void aSavedColorStillLoads() {
-        store.loadJson("{\"_version\":1,\"a.one.color\":\"FF0000FF\"}");
+        store.loadJson("{\"_version\":1,\"a.three.color\":\"FF0000FF\"}");
         assertEquals("FF0000FF", store.get(COLOR));
     }
 }
