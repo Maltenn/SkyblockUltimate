@@ -22,6 +22,7 @@ All others have a regression test.
 ## New features, not built
 
 - Miria's contest rewards (coupons) in the fishing profit (Feesh).
+  **Built (#1504):** also those of Agatha.
 
 ## SBO
 

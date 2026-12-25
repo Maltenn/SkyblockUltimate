@@ -223,7 +223,9 @@ These 90 got their verdict in a second pass: the first 45 in [rivals-h](rivals-h
 ## New features, not built
 
 - Mute the sounds of powder chests (893cc826).
+  **We have it:** `mining.treasure_chests.quiet_discovery` and `quiet_opening`.
 - Show how many Safari Tickets you hold beside a trade that costs them (cf35711e).
+  **Built (#1504):** the shop line shows what you hold of any such currency.
 
 ## Not checked
 
