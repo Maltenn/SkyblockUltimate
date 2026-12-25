@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
@@ -17,6 +18,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.*;
@@ -178,6 +180,7 @@ class DianaInfoTest {
         settings.set(SOUND, true);
         read("Manticore 12M/100M❤");
         assertEquals("Low health", label().text());
+        SafeMarks.check(game, 0xFF9E64, Tone.WARNING);
         assertEquals(1, fired.get(LOW).size());
         assertEquals(List.of("title Manticore low on health: 12%", "sound PING"), game.alerts());
     }

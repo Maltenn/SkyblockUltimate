@@ -100,7 +100,6 @@ class KuudraSpotsTest {
         game.ticks(6);
         assertTrue(values.get(ALIGNED).orElseThrow());
         assertEquals(1, game.alerts().size());
-        SafeMarks.check(game, 0x71EFAC, Tone.SUCCESS);
         settings.set(ARC, "both");
         assertEquals(4, shapes().size());
         settings.set(PITCH_OFFSET, 3.0);
@@ -192,6 +191,7 @@ class KuudraSpotsTest {
         held.set(PEARL);
         scan();
         assertEquals(List.of("Safe (maybe)"), labels().stream().filter(s -> s.endsWith("(maybe)")).distinct().toList());
+        SafeMarks.check(game, 0x71EFAC, Tone.SUCCESS);
         settings.set(SAFE_SPOTS, false);
         assertTrue(labels().contains("Throw here (maybe)"), "Without that mark the place gets its own");
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.box().equals(Box.block(-140, 78, -90))));

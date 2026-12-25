@@ -86,10 +86,11 @@ class TerminalLightsTest {
         contents(10, 11, 12);
         assertEquals(GREEN, overlay(10));
         assertEquals(DIM, overlay(19));
-        values.publish(Comfort.SAFE_COLORS).set(true);
+        var safe = values.publish(Comfort.SAFE_COLORS);
+        safe.set(true);
         assertEquals("▶", overlay(10).orElseThrow().text().orElseThrow());
         assertEquals("✔", overlay(19).orElseThrow().text().orElseThrow());
-        values.publish(Comfort.SAFE_COLORS).set(false);
+        safe.set(false);
         assertEquals(9L, values.get(TOTAL).orElseThrow());
         assertEquals(3L, values.get(LEFT).orElseThrow());
         assertEquals("single", values.get(RULE).orElseThrow());

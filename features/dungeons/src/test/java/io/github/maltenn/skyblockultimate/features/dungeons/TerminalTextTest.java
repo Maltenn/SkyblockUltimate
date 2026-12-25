@@ -82,10 +82,11 @@ class TerminalTextTest {
         assertEquals(Optional.of(SlotDecoration.highlight(0x403adf86)), overlay(12));
         assertEquals(Optional.of(SlotDecoration.highlight(0x90000000)), overlay(14));
         assertTrue(overlay(13).isEmpty());
-        values.publish(Comfort.SAFE_COLORS).set(true);
+        var safe = values.publish(Comfort.SAFE_COLORS);
+        safe.set(true);
         assertEquals("▶", overlay(12).orElseThrow().text().orElseThrow());
         assertEquals("✖", overlay(14).orElseThrow().text().orElseThrow());
-        values.publish(Comfort.SAFE_COLORS).set(false);
+        safe.set(false);
         settings.set(DIM_OTHERS, false);
         assertTrue(overlay(14).isEmpty());
         assertTrue(overlay(12).isPresent());

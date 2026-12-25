@@ -278,6 +278,7 @@ class ChestRevealTest {
     void nothingFlashesForAPlayerWhoWantsNoFlashes() {
         values.publish(Comfort.NO_FLASHES).set(true);
         open("Bedrock");
+        panel();
         assertEquals("minecraft:bedrock", picture(10));
         advance(1910);
         assertEquals("minecraft:bedrock", picture(10), "the cover stays where the pane would flash");

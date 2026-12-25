@@ -28,10 +28,11 @@ class TerminalColorTest extends ColorReplay {
         assertEquals(GREEN, overlay(10));
         assertEquals(DARK, overlay(12));
         assertTrue(overlay(13).isEmpty());
-        values.publish(Comfort.SAFE_COLORS).set(true);
+        var safe = values.publish(Comfort.SAFE_COLORS);
+        safe.set(true);
         assertEquals("▶", overlay(10).orElseThrow().text().orElseThrow());
         assertEquals("✖", overlay(12).orElseThrow().text().orElseThrow());
-        values.publish(Comfort.SAFE_COLORS).set(false);
+        safe.set(false);
         assertEquals("light_blue", values.get(TARGET).orElseThrow());
         assertEquals(2L, values.get(LEFT).orElseThrow());
         assertEquals(2L, values.get(TOTAL).orElseThrow());

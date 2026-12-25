@@ -111,6 +111,7 @@ public final class DianaInfo implements Feature {
         triggers = context.service(Triggers.class);
         hunter = new DianaHunter(context, this::refresh);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0xFF9E64, Tone.WARNING);
         name = output(NAME);
         kind = output(KIND);
         phase = output(PHASE);

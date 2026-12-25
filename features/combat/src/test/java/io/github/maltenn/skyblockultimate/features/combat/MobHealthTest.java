@@ -85,7 +85,7 @@ class MobHealthTest {
         assertEquals(1, bars().size());
         assertEquals(0.25, bar.fill());
         assertEquals("25%", bar.text());
-        SafeMarks.check(game, 0xFF5555, Tone.DANGER);
+        SafeMarks.check(game, 0xFFFF55, Tone.WARNING);
         assertEquals(6, bar.position().x());
         assertFalse(bar.marked());
         settings.set(MobHealth.NUMBER, "health");

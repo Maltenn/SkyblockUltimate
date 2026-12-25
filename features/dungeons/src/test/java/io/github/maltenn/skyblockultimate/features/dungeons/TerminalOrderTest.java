@@ -88,11 +88,12 @@ class TerminalOrderTest {
         assertEquals(Optional.of(SlotDecoration.highlight(0x183adf86)), overlay(12));
         assertTrue(overlay(13).isEmpty());
         assertTrue(overlay(14).isEmpty());
-        values.publish(Comfort.SAFE_COLORS).set(true);
+        var safe = values.publish(Comfort.SAFE_COLORS);
+        safe.set(true);
         assertEquals("▶", overlay(10).orElseThrow().text().orElseThrow());
         assertEquals("+1", overlay(11).orElseThrow().text().orElseThrow());
         assertEquals("+2", overlay(12).orElseThrow().text().orElseThrow());
-        values.publish(Comfort.SAFE_COLORS).set(false);
+        safe.set(false);
         contents(1);
         assertTrue(overlay(10).isEmpty());
         assertEquals(Optional.of(SlotDecoration.highlight(0x403adf86)), overlay(11));
@@ -102,9 +103,9 @@ class TerminalOrderTest {
         assertTrue(overlay(10).isEmpty());
         settings.set(DIM_DONE, true);
         assertEquals(Optional.of(SlotDecoration.highlight(0x90000000)), overlay(10));
-        values.publish(Comfort.SAFE_COLORS).set(true);
+        safe.set(true);
         assertEquals("✔", overlay(10).orElseThrow().text().orElseThrow());
-        values.publish(Comfort.SAFE_COLORS).set(false);
+        safe.set(false);
         assertTrue(overlay(14).isEmpty());
         settings.set(Setting.toggle("dungeons.terminal_order.enabled", true), false);
         game.kernel().features().refresh();

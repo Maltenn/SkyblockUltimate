@@ -8,7 +8,7 @@ very same object as before (tested for each group below), so no picture changes.
 
 | | Option off | Safe colors on |
 | --- | --- | --- |
-| World marks in the game's own green, gold and red that mean good, soon or bad | Same colors | The safe color, same alpha: Summons, Shurikens, Cocoons, slayer boss, Bloodfiend, Revenant ring, fire pillars, mob health, pearl spots, visitors, plot borders, pests, honeyhives, Agaricus, Berberis, routes and races, Blaze order, Tic Tac Toe, Three Weirdos, Quiz, wand preview, Rift snake |
+| World marks in the game's own green, gold and red that mean good, soon or bad | Same colors | The safe color, same alpha: Summons, Shurikens, Cocoons, slayer boss, Bloodfiend, Revenant ring, fire pillars, mob health, pearl spots, visitors, plot borders, pests, honeyhives, Agaricus, Berberis, routes and races, Blaze order, Tic Tac Toe, Three Weirdos, Quiz, wand preview, Rift snake, Diana boss warnings |
 | Marks only their color told apart | Same | A short word: Hurt, Nearly dead, Steak, Too close, On target, Build limit, Takes away, Copy, Friendly, Hostile, Charging, Sees you, Used, Shoot, Hold, Lowest, Next, Ready |
 | Marks whose label the player switched off | No label | Visitor state, hive "Ready", treasure chest seconds and Simon Says numbers come back |
 | Dungeon map | Color only | `#` puzzle, `▲` trap, `★` miniboss, `♥` fairy, `☠` blood, in the room and in the legend. No letters: those are the classes |

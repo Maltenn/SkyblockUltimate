@@ -40,11 +40,12 @@ class TerminalSameColorTest extends ColorReplay {
         assertEquals(3L, values.get(TOTAL).orElseThrow());
         settings.set(SHOW_BUTTON, false);
         assertEquals(Optional.of(SlotDecoration.text("1", 0xffb86b)), overlay(12));
-        values.publish(Comfort.SAFE_COLORS).set(true);
+        var safe = values.publish(Comfort.SAFE_COLORS);
+        safe.set(true);
         assertEquals("1", overlay(10).orElseThrow().text().orElseThrow());
         assertEquals("✔", overlay(11).orElseThrow().text().orElseThrow());
         assertEquals("1R", overlay(12).orElseThrow().text().orElseThrow());
-        values.publish(Comfort.SAFE_COLORS).set(false);
+        safe.set(false);
         settings.set(DIM_DONE, false);
         assertTrue(overlay(11).isEmpty());
         settings.set(BOTH_WAYS, false);

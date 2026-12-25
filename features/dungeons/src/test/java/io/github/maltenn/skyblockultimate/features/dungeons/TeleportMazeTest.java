@@ -108,7 +108,7 @@ class TeleportMazeTest {
         assertEquals(List.of(Map.of("new_pad", true, "left", 3L)), events);
         assertEquals(1L, values.get(JUMPS).orElseThrow());
         assertEquals(2, shapes().stream().filter(s -> s instanceof Shape.Outline o && !o.filled()).count());
-        SafeMarks.words(game, "Used");
+        SafeMarks.words(game, "Used", "Used");
         assertEquals(false, values.get(EXACT).orElseThrow());
         rotation = new Look(180, 0);
         game.ticks(8);

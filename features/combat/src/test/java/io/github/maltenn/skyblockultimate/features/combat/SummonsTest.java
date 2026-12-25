@@ -153,9 +153,9 @@ class SummonsTest {
         read(tank(100), new SeenEntity(20, SeenEntity.MOB, "Zombie", 1, 64, 0, 1, 2));
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(Shape.Outline.class::isInstance));
         SafeMarks.check(game, 0x55FF55, Tone.SUCCESS);
-        read(tank(50));
+        read(tank(50), new SeenEntity(20, SeenEntity.MOB, "Zombie", 1, 64, 0, 1, 2));
         SafeMarks.check(game, 0xFFAA00, Tone.WARNING, "Hurt");
-        read(tank(10));
+        read(tank(10), new SeenEntity(20, SeenEntity.MOB, "Zombie", 1, 64, 0, 1, 2));
         SafeMarks.check(game, 0xFF5555, Tone.DANGER, "Nearly dead");
         read(tank(100), new SeenEntity(20, SeenEntity.MOB, "Zombie", 1, 64, 0, 1, 2));
         var text = game.services().nameTagText();

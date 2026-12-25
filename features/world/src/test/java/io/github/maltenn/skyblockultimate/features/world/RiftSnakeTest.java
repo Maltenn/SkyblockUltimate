@@ -194,7 +194,7 @@ class RiftSnakeTest {
         crawl();
         change(12, STONE, LAPIS);
         assertTrue(filled(12));
-        SafeMarks.words(game, "Aim pungi");
+        SafeMarks.words(game, "New");
         settings.set(MAX_SNAKES, 1L);
         assertFalse(filled(12));
         assertEquals(2L, values.get(COUNT).orElseThrow());
