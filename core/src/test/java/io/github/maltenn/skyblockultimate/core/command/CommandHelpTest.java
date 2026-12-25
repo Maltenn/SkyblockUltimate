@@ -139,6 +139,27 @@ class CommandHelpTest {
     }
 
     @Test
+    void aVerbInCapitalsIsStillThatVerb() {
+        assertEquals(Optional.empty(), CommandHelp.check("alias", "Add cg warp garden"));
+        assertEquals(Optional.empty(), CommandHelp.check("hollows", "Add divan"));
+    }
+
+    @Test
+    void aWordInCapitalsNamesTheCommand() {
+        assertEquals(new Answer("No command /sbu HUD. Did you mean /sbu hud?", "/sbu hud"), help.unknown("HUD"));
+        assertEquals("/sbu settings pest Alert", help.unknown("Settings pest Alert").fill());
+    }
+
+    @Test
+    void aNameThatBeginsLikeAVerbStaysAName() {
+        assertEquals("clear water", CommandHelp.translate("line", "clear water"));
+        assertEquals("off", CommandHelp.translate("line", "clear"));
+        assertEquals("clear mithril", CommandHelp.translate("perk", "remove mithril"));
+        assertEquals("copy all", CommandHelp.translate("room", "share all"));
+        assertEquals("reset session", CommandHelp.translate("crown", "clear session"));
+    }
+
+    @Test
     void theNearestWord() {
         var words = List.of("timer", "tour", "tag", "todo", "tracker");
         assertEquals(Optional.of("timer"), Nearest.of("tiemr", words));
