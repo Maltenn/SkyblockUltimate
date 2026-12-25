@@ -168,7 +168,9 @@ public final class Cakes implements Feature {
             return Element.EMPTY;
         }
         var menu = contents.menu().orElseThrow();
-        String place = CakeRead.place(menu.title(), values.get(SkyblockValues.ISLAND).orElse(""));
+        // A chest on another player's island holds that player's cakes.
+        String place = CakeRead.place(menu.title(), values.get(SkyblockValues.GUEST).orElse(false) ? ""
+                : values.get(SkyblockValues.ISLAND).orElse(""));
         if (place != null) {
             update(place, CakeRead.scan(contents.items()));
             if ("bag".equals(place) && settings.get(BAG_PANEL)) bagPanel = CakeMarks.bagPanel(book, latest);

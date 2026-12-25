@@ -308,4 +308,14 @@ class ActiveEffectsTest {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
                 GameText.of("Active Effects:"), GameText.of(" Pest Repellent " + left))));
     }
+
+    @Test
+    void theOwnersRepellentIsNotYoursOnAVisit() {
+        island("garden");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Pests:"), GameText.of(" Alive: 2"), GameText.of(" Repellent: MAX (58m)"))));
+        advance(1);
+        assertTrue(values.get(ActiveEffects.NEXT_SECONDS).isEmpty());
+    }
 }

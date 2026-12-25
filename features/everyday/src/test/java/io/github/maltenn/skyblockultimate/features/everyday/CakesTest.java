@@ -240,4 +240,12 @@ class CakesTest {
         assertEquals("(2/6) Accessory Bag", menu().title());
         assertEquals(51L, values.get(IN_BAG).orElseThrow());
     }
+
+    @Test void aChestOnAVisitedIslandHoldsTheOwnersCakes() {
+        travel("dynamic");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        open("Chest");
+        panel(cake(10));
+        assertTrue(values.get(COUNT).isEmpty());
+    }
 }

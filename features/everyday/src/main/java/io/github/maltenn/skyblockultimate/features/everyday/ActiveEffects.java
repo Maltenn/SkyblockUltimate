@@ -236,7 +236,8 @@ public final class ActiveEffects implements Feature {
     }
 
     private void pests(TabWidget widget) {
-        if (quiet()) return;
+        // On another player's Garden the widget is about that Garden.
+        if (quiet() || values.get(SkyblockValues.GUEST).orElse(false)) return;
         var reading = EffectPatterns.readRepellent(widget.lines());
         if (!reading.times().isEmpty()) observe(reading, "tab");
     }
