@@ -7151,7 +7151,9 @@ if it is disabled. Loot share and shards use `fishing.lootshare_received` and
 death or loot share opens five seconds. Sack hover rows require a Diana death in
 the last 30 seconds. Island, server and profile changes clear those windows.
 Matching chat quantities cancel the next inventory or sack arrival within ten
-seconds. Paired sack changes convert 160 tracked claws per enchanted claw.
+seconds. Paired sack changes convert 160 tracked claws per enchanted claw. So does the line
+"You Supercrafted Enchanted Ancient Claw x10!", and crafted items that show up in the next 40 seconds
+are no drop (SBO Claws.kt).
 SBO DianaItemsData and Skysoft MythologicalRitualDropMapping inform the item list.
 What the High Class Archfiend Helmet did to a drop is known before the drop counts. If the helmet
 was not read, its own line corrects the drop just counted.
@@ -7169,7 +7171,8 @@ start on. Purse increases up to 10k within 1.5 seconds of a dig without a coin l
 or 150k within four seconds of a kill are estimates based on timing. Open menus, the three seconds after a menu closed and collected auctions are left out. Unrelated
 income can overlap. SkyHanni DianaProfitTracker.kt supplies the coin example.
 While the Crown tracker reports a filling Crown of Avarice, dug coins show as
-“into crown”. Only `crown_coins_profit` includes them in profit (off by default).
+“into crown”. Only `crown_coins_profit` includes them in profit (off by default),
+and never on a profile priced at the NPC: a full crown only sells at the Auction House.
 `drop_line` starts off and uses `line_min` (1M). Set `goal` above zero for a
 once-per-session profit trigger.
 

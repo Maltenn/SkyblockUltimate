@@ -295,6 +295,70 @@ class DianaLootTest {
         assertEquals(2, drops.size());
     }
 
+    private void enchantedClaws(String line, String... hover) {
+        game.prices().lowestBin("ENCHANTED_ANCIENT_CLAW", 2000);
+        chat("[Sacks] +1600 items. (Last 20s.)", "+1600 Ancient Claw (Combat Sack)");
+        assertEquals(16000, value("profit"));
+        chat(line);
+        now += 8000;
+        kill();
+        chat("[Sacks] +11 items. (Last 7s.)", hover);
+    }
+
+    /** Source of the case: SBO SupercraftClawsTest.kt. */
+    @Test
+    void supercraftedClawsAreNoDrop() {
+        kill();
+        enchantedClaws("You Supercrafted Enchanted Ancient Claw x10!",
+                "+10 Enchanted Ancient Claw (Combat Sack)", "-1600 Ancient Claw (Combat Sack)");
+        assertEquals(20000, value("profit"));
+        assertEquals(1, drops.size());
+        // Answered once: the next one is loot again.
+        now += 11000;
+        kill();
+        chat("[Sacks] +1 item. (Last 7s.)", "+1 Enchanted Ancient Claw (Combat Sack)");
+        assertEquals(22000, value("profit"));
+    }
+
+    @Test
+    void aDropBesideTheSupercraftStillCounts() {
+        kill();
+        enchantedClaws("You Supercrafted Enchanted Ancient Claw x10!",
+                "+11 Enchanted Ancient Claw (Combat Sack)", "-1600 Ancient Claw (Combat Sack)");
+        assertEquals(22000, value("profit"));
+        assertEquals(2, drops.size());
+    }
+
+    @Test
+    void supercraftedClawsShownBetweenFightsDoNotSwallowALaterDrop() {
+        kill();
+        chat("[Sacks] +320 items. (Last 20s.)", "+320 Ancient Claw (Combat Sack)");
+        game.prices().lowestBin("ENCHANTED_ANCIENT_CLAW", 2000);
+        now += 31000;
+        chat("You Supercrafted Enchanted Ancient Claw!");
+        chat("[Sacks] +1 item, -160 items. (Last 7s.)",
+                "+1 Enchanted Ancient Claw (Combat Sack)", "-160 Ancient Claw (Combat Sack)");
+        assertEquals(3600, value("profit"));
+        kill();
+        game.kernel().events().post(new ItemGained("ENCHANTED_ANCIENT_CLAW", "ENCHANTED_ANCIENT_CLAW", "Enchanted Ancient Claw", 1));
+        assertEquals(5600, value("profit"));
+    }
+
+    @Test
+    void crownCoinsAreNoProfitWithoutAnAuctionHouse() {
+        var balance = values.publish(ValueKey.of("diana.crown_coins", Long.class));
+        balance.set(100L);
+        game.kernel().settings().set(CROWN, true);
+        dig();
+        chat("Wow! You dug out 750 coins!");
+        assertEquals(750, value("profit"));
+        game.prices().valuation(Valuation.NPC);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(0, value("profit"));
+        assertEquals(750, value("crown_coins"));
+        balance.close();
+    }
+
     private void rare(String item) {
         game.services().triggers().fire(Id.of("drop.rare"), Map.of("item", item, "count", 1));
     }

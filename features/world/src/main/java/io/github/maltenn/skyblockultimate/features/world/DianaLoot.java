@@ -203,6 +203,7 @@ public final class DianaLoot implements Feature {
         context.own(chat.on(context.featureId(), HelmetPatterns.DELETED, m -> gamble(m, false)));
         context.own(chat.on(context.featureId(), HelmetPatterns.DYE,
                 m -> gamble(DianaDrops.DYE, 1, m.group("outcome").equals("DOUBLED"))));
+        context.own(chat.on(context.featureId(), SackPatterns.SUPERCRAFTED, this::supercrafted));
         context.own(chat.on(context.featureId(), DianaLootPatterns.FISH,
                 m -> drop("MYTH_THE_FISH", 1, false, "chat")));
     }
@@ -229,7 +230,9 @@ public final class DianaLoot implements Feature {
 
     private void pickup(ItemGained e) {
         String id = DianaDrops.own("ENCHANTED_BOOK".equals(e.id()) ? e.priceKey() : e.id());
-        if (drops.ids.contains(id) && active()) drop(id, e.count(), window.shared(clock.millis()), "pickup");
+        if (!drops.ids.contains(id) || !active()) return;
+        long now = clock.millis();
+        drop(id, e.count() - window.takeCrafted(id, e.count(), now), window.shared(now), "pickup");
     }
 
     private boolean diana(MobDied death) {
@@ -245,9 +248,26 @@ public final class DianaLoot implements Feature {
                 && values.get(DianaCreatures.RITUAL).orElse(true);
     }
 
+    /** Crafted items are no drop: the claws already counted turn into them, and the line that shows them is skipped. */
+    private void supercrafted(TextMatch m) {
+        if (!active()) return;
+        String id = drops.resolve(prices, m.group("item").strip(), "");
+        long count = m.group("amount") == null ? 1 : m.number("amount");
+        if (id.isEmpty() || count <= 0) return;
+        window.crafted(id, count, clock.millis());
+        if (id.equals(DianaDrops.ENCHANTED)) compact(count);
+    }
+
+    private void compact(long batches) {
+        prepare();
+        for (var book : books()) book.compact(batches);
+        save();
+    }
+
     private void sacks(ChatReceived event) {
         long now = clock.millis();
-        if (event.hover().isEmpty() || !window.sack(now) && now - sharedAt > 30000 || !active()
+        boolean loot = window.sack(now) || now - sharedAt <= 30000;
+        if (event.hover().isEmpty() || !loot && !window.crafting(now) || !active()
                 || !state.compiled(SackPatterns.SUMMARY).matcher(event.text()).matches()) return;
         var pattern = state.compiled(SackPatterns.ROW);
         var added = new LinkedHashMap<String, Long>();
@@ -263,12 +283,16 @@ public final class DianaLoot implements Feature {
                 else if (id.equals(DianaDrops.CLAW)) removed -= amount;
             }
         }
+        for (var entry : added.entrySet()) {
+            long crafted = window.takeCrafted(entry.getKey(), entry.getValue(), now);
+            entry.setValue(entry.getValue() - crafted);
+            if (entry.getKey().equals(DianaDrops.ENCHANTED)) removed -= crafted * 160;
+        }
+        if (!loot) return;
         long batches = Math.min(removed / 160, added.getOrDefault(DianaDrops.ENCHANTED, 0L));
         if (batches > 0) {
-            prepare();
-            for (var book : books()) book.compact(batches);
+            compact(batches);
             added.merge(DianaDrops.ENCHANTED, -batches, Long::sum);
-            save();
         }
         added.forEach((id, amount) -> drop(id, amount, window.shared(now), "sack"));
     }
@@ -283,7 +307,7 @@ public final class DianaLoot implements Feature {
         if (amount <= 0) return;
         activity(true);
         for (var book : books()) book.coins(amount, kind.equals("crown"));
-        if (!kind.equals("crown") || settings.get(CROWN)) earned(amount);
+        if (!kind.equals("crown") || crownCounts(settings, prices)) earned(amount);
         save();
         triggers.fire(Id.of(OUTPUT + "coins"), Map.of("coins", amount, "kind", kind));
         goal();
@@ -464,7 +488,12 @@ public final class DianaLoot implements Feature {
     }
 
     private DianaLootBook.Summary summary(DianaLootBook book) {
-        return book.summary(this::price, settings.get(CROWN));
+        return book.summary(this::price, crownCounts(settings, prices));
+    }
+
+    /** A crown only turns into coins at the Auction House, which a profile priced at the NPC does not have. */
+    static boolean crownCounts(Settings settings, Prices prices) {
+        return settings.get(CROWN) && prices.valuation() != Valuation.NPC;
     }
 
     private void number(String key, long value) {
