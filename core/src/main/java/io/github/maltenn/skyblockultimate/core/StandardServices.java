@@ -348,6 +348,11 @@ public final class StandardServices {
             }
 
             @Override
+            public Optional<String> biome() {
+                return available() ? position.biome() : Optional.empty();
+            }
+
+            @Override
             public boolean sneaking() {
                 return available() && position.sneaking();
             }

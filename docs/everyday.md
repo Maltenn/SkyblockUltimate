@@ -978,9 +978,15 @@ another. Each file is capped at 2 MiB across at most 16 scopes. Components over 
 unreadable after an update display as plain text.
 
 Press Ctrl+F in the open chat, or type `/sbu chat find <words>`, to search all of it, restored and
-folded lines included. A line is found when it holds every word, in any order. Scroll as usual. Enter
-goes back to the whole chat at the newest line found (or the one you scrolled to), Escape just goes
-back. What you had typed before returns, and a search is never sent. Turn it off with `chat.history.search`.
+folded lines included. A line is found when it holds every word, in any order; `from:name` keeps the
+lines of one player or NPC. The words found are coloured and underlined. While you search, the tab row
+picks whose chat to look in (All, Public, Party, Guild, Private, NPC, System), by click or with Tab.
+
+Click a line to go to it, or press Enter for the lowest one in view (scroll or use Up and Down). The whole
+chat returns with that line in the middle, marked for four seconds. When your tab does not show it, the
+chat moves to one that does, without sending `/chat`. Escape goes back to where you were. What you had
+typed before returns, and a search is never sent. Under streamer mode the lines found stay covered, and
+what is covered cannot be searched. Turn it off with `chat.history.search`.
 
 `/sbu chat history` shows the limit, saved count, bytes and hook health. Add `clear` to erase
 the current file and backup without clearing live chat. A missing limit hook leaves vanilla's

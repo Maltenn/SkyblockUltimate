@@ -102,6 +102,20 @@ abstract class ChatComponentMixin implements ChatStyle.View, ChatPeekHook.ChatAp
     }
 
     @Override
+    public void sbu$show(GuiMessage message) {
+        int first = -1;
+        int last = -1;
+        for (int i = 0; i < trimmedMessages.size(); i++) {
+            if (trimmedMessages.get(i).parent() != message) continue;
+            if (first < 0) first = i;
+            last = i;
+        }
+        if (first < 0) return;
+        int page = getLinesPerPage();
+        chatScrollbarPos = Math.max(0, Math.min((first + last) / 2 - page / 2, trimmedMessages.size() - page));
+    }
+
+    @Override
     public int sbu$visibleLines() {
         return Math.max(0, Math.min(trimmedMessages.size() - chatScrollbarPos, getLinesPerPage()));
     }

@@ -1003,7 +1003,7 @@ Use `/sbu record` in Torrhus Canyon to check the following.
 
 This feature has no click-to-warp or command execution. Honeycomb quantities, loot breakdowns
 and profit are outside this tracker. Other perk reminders belong to “Lottery and Beekeeper reminders”.
-Critter Safari Honeybug hives belong to `hunt-safari`.
+The bee nests of the Critter Safari belong to [its own helper](#critter-safari-foragingsafari).
 
 
 ## Huntrap guard (#598)
@@ -1402,18 +1402,25 @@ Enable the hidden Safari card in the HUD editor to see the active search, Sparkl
 and nearest new critter, plus kinds caught. It stays quiet between sightings and searches.
 
 The card also names the biome you are in and what is left there this run, rarest first
-(“Icy: 5 left · Wumpa, Troodon, Nozzlenose”). The biome comes from the sidebar area when it names
-one, else from the nearest tagged critter within 32 blocks, and stays until something says
-otherwise. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
+(“Icy: 5 left · Wumpa, Troodon, Nozzlenose”). The biome is the game's own (F3 shows it):
+`hypixel:cavern`, `forest`, `haunted`, `icy` or `icy_caves`, so it is right on entry. `hypixel:torrhus` is the centre,
+where nothing is listed. For any other id the sidebar area counts when it names a biome, else the nearest tagged critter
+within 32 blocks, else the last biome known. The ids come from the code of Skysoft and Skyblocker and are not checked live. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
 
 **Critters without a tag** (`untagged`, on) are marked too: the Rockmite mound in the Cavern, Hideonfloor (a green
-shulker, moving or not) in the Forest, Duplico and Bloodbat in the Haunted biome. Only what the game draws counts, in
-the biome it belongs to, and not until the area or a tagged critter names that biome. They follow the same rules as
-the other marks: kinds you still miss, in range, stopped by walls. A tagged critter is marked once. The signs come from
-Skyblocker (LGPL-3.0-or-later).
+shulker or its box, moving or not) in the Forest, Bloodbat in the Haunted biome. Only what the game draws counts, in
+the biome it belongs to, and not until that biome is known. They follow the same rules as
+the other marks: kinds you still miss, in range, stopped by walls. A tagged critter is marked once. The card never
+names one, since it cannot tell whether a wall is between. The signs come from Skyblocker (LGPL-3.0-or-later).
 
-**Honeybug nests** (`nests`, on): the six nearest bee nests in the Forest you have not right-clicked on this Safari get
-an outline, until you catch a Honeybug.
+**Duplico is left out on purpose.** Skyblocker finds it by how many ticks its display takes to move, which no player can
+see. Its disguise is the puzzle, and we reveal nothing the player cannot see ([rules](research/hypixel-rules.md)).
+Once it shows its name it is marked like any other.
+
+**Honeybug nests** (`nests`, on): bee nests in the Forest get an outline once you had them in sight, never before; the
+nearest one says “Honeybug?”. A right click takes a nest off for this visit. The first one you search begins a round: a
+line leads to the next nest you have seen, along known ways, until two minutes after the last click. A Hideyho search has
+the line first. All of it ends when you catch a Honeybug, unless `mark` is `all`.
 
 Keep Shards enabled for captures and shared finds. Each capture counts once regardless
 of shard quantity. The card prefers Captured Mobs from the sidebar. Leaving, changing

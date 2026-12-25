@@ -48,11 +48,11 @@ class MobStateShownTest {
         second.close();
         assertTrue(state.watchedShown().isEmpty());
         state.shownItemsAvailable(true);
-        var gliding = state.watchShown(Set.of(MobState.GLIDING));
+        var paintings = state.watchShown(Set.of("minecraft:painting"));
         var painting = new SeenEntity(4, SeenEntity.ITEM_DISPLAY, "minecraft:painting", 4, 64, 0, 0, 0, 3L);
         state.accept(new Facts.Entities("Me", 0, 64, 0, List.of(row(1, "minecraft:string"), painting)));
         assertEquals(List.of(new ShownItem(4, "minecraft:painting", new Vec3(4, 64, 0), 3)), state.shownItems());
-        gliding.close();
+        paintings.close();
         assertTrue(state.shownItems().isEmpty());
         need.close();
     }
