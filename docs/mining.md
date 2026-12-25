@@ -69,7 +69,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.treasure_chests` | Crystal Hollows and Dwarven Mines | Personal chest countdowns, expiry warnings and powder per chest |
 | `mining.chest_loot` | Crystal Hollows and Dwarven Mines | [Chest loot](#chest-loot-miningchest_loot): what treasure chests gave besides powder, in coins per chest and hour, and the robot parts still missing |
 | `mining.hollows_pass` | every island | [Crystal Hollows pass](#crystal-hollows-pass-mininghollows_pass): time left, a warning before it ends, the way to Gwendolyn |
-| `mining.cold` | Dwarven Mines and mineshafts | Cold meter, measured time to freeze and escalating alerts |
+| `mining.cold` | Dwarven Mines, mineshafts and the Critter Safari | Cold meter, measured time to freeze and escalating alerts |
 | `mining.mineshaft` | Dwarven Mines and mineshafts | Pity, personal ETA, portal and party entrance countdowns |
 | `mining.mineshaft_marks` | Glacite Mineshaft | [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), exit, ladder and seen corpses |
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
@@ -666,7 +666,7 @@ fetches it, one item type per press: `/sbu key set 1 gfs {mining.shaft_fetch}`. 
 
 **Not verified yet:** that `/gfs` takes these ids with an amount.
 
-## Glacite cold (#214)
+## Cold warnings (#214, `mining.cold`)
 
 The panel shows `mining.cold` (0–100) above zero. After two increasing readings,
 `mining.cold_seconds_left` counts down from the measured rate over the last 30 seconds
@@ -682,8 +682,12 @@ and a ping. Only the last level is a banner with a warning sound, and it suggest
 With that last warning, `rope` (on) offers an **Ascension Rope** when your sacks have one and your inventory does not: a
 button in chat, or the Help key. It takes one out of the sacks. Using it, back to the warm Dwarven Base Camp, is yours.
 
-A missing cold line, zero, campfire or freezing chat, entering Dwarven Base Camp or switching
-between the two islands clears cold. Returning from positive cold to zero fires
+On the Critter Safari the same card and warnings run in the Icy Biome (#1504), and the Mining panel shows nothing else there.
+The sidebar can keep its last Cold line after you leave the biome, so in the four other biomes it is ignored at once. The
+biome is the one F3 shows. If it cannot be read, the sidebar decides. No rope is offered there. Not checked live.
+
+A missing cold line, zero, campfire or freezing chat, entering Dwarven Base Camp or leaving
+the island clears cold. Returning from positive cold to zero fires
 `mining.cold_reset`. For one second after a reset the tracker ignores old sidebar readings.
 The [three patterns](game-state.md) need a live Tunnels and mineshaft recording.
 

@@ -3076,13 +3076,15 @@
             "Hover a trade, then hold Shift",
             "Hover a stacked entry if the shop has one",
             "Open an Essence Shop, hover a perk, click Instant buy",
-            "Buy one thing, sell one, then run /sbu shops"
+            "Buy one thing, sell one, then run /sbu shops",
+            "Hover a trade for Safari Tickets, medals or Pelts"
           ],
           "judge": [
             "Each trade shows a profit or a clear no price",
             "Costs in the Shift breakdown match the lore",
             "Stacked entries count the whole stack",
             "A tick and the buy count match what you hold",
+            "Tickets, medals and Pelts say how many you have",
             "All levels adds up; the Bazaar opens on that essence",
             "Slot numbers do not cover anything else",
             "Shop history has both, with the right cost"
@@ -7204,12 +7206,14 @@
             "Start /sbu record and show the contest tab widget",
             "Wait, gather logs, finish, hover the result and claim",
             "Repeat with the other sister and try for a personal best",
-            "Stay until the last second of the contest"
+            "Stay until the last second of the contest",
+            "Fish through one contest with the Fishing panel on"
           ],
           "judge": [
             "Timer stays hidden until a log gain or record",
             "Compare the summary and claim place with the hover text",
-            "Record rewards, tab lines and any claim confirmation"
+            "Record rewards, tab lines and any claim confirmation",
+            "The profit gains the coupons and the Forest Essence once"
           ],
           "enable": [
             "foraging.contest"
@@ -7840,6 +7844,7 @@
             "Find him again (or note someone else did)",
             "Forest: look at bee nests, search one, follow on",
             "Type /sbu area icy and stay until your hearts freeze",
+            "Watch Cold on the Mining panel, then leave the biome",
             "Type /sbu area safari bells, visit one, then skip and back",
             "Look at a Sparkling critter and the captured count"
           ],
@@ -7848,6 +7853,7 @@
             "The card names each biome as you enter it",
             "Each nest goes once searched; none marked unseen",
             "No frost around the screen in the Icy Biome",
+            "Cold shows with its warnings and goes as you leave it",
             "Captured Mobs on the card matches the sidebar",
             "In a group: /sbu safari names who caught what",
             "The Hideyho timer starts on No peeking",
@@ -7868,7 +7874,9 @@
             "foraging.shards",
             "world.areas",
             "world.guide_line",
-            "performance.frost"
+            "performance.frost",
+            "mining.cold",
+            "mining.hud"
           ],
           "optional": true
         },
@@ -8378,6 +8386,7 @@
           "todo": [
             "Wait for pests to spawn",
             "Set the pest warp key (see docs) and press it once",
+            "With all pests gone, press it again, then once more",
             "Follow the markers to them",
             "Hold your vacuum, kill a pest, then read its lore",
             "Hand the bag to Pesthunter Phillip if you can",
@@ -8386,6 +8395,7 @@
           "judge": [
             "Alert at your pest threshold",
             "One press takes you to the newest pest plot",
+            "Then one press leads back; at the farm it does nothing",
             "Vacuum card shows the same count as the lore",
             "Bonus and time match the tab list",
             "Markers lead to the pests"
@@ -10932,13 +10942,15 @@
             "Vacuum one Silverfish, one Spider and one Fly",
             "Open the Vermin Bin",
             "Open /sblevels then Consumable Items and check the burger",
-            "Eat a burger if you have one and read the stacks line"
+            "Eat a burger if you have one and read the stacks line",
+            "Pick up a Motes orb that gives Rift Time"
           ],
           "judge": [
             "Each vermin has an outline around it, none behind walls",
             "Counts per kind match the vacuum item",
             "The Vermin card follows each vacuum chat line",
-            "Burger stacks match the Consumable Items percentage"
+            "Burger stacks match the Consumable Items percentage",
+            "Note the orb's Motes and your burgers: 25 + 40 for each"
           ],
           "features": [
             "rift-vermin"

@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod waits for 366 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 370 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
@@ -203,7 +203,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (219, 10 off by default)
+### Regulars of one activity (223, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -251,6 +251,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Stats Tuning | Strength: 34 in a template's lore (another menu writes +334 Intelligence) | Open Stats Tuning and hover a Load button (`hub.tuning`) | Templates show no points |
 | Accessory helper | Which accessories take an enrichment (Spider Artifact, Tarantula Talisman, Red Claw Artifact) | Try an enrichment on one the card names (`hub.accessories`) | The enrichment advice names an accessory that takes none |
 | Power Stones | Click to select power! / Combat level required: XXV | Open Accessory Bag Thaumaturgy and hover a power you can pick and one you cannot (`hub.power_stones`) | A power that can be chosen reads as not chosen; a missing level goes unnoticed |
+| NPC shop profit | Premium Safari Tickets: 0, - Basic: 1, Pelts: 815, Your Tokens: 2,136 on an icon of the open shop | Open the Safari Manager's Ticket Exchange and Tony's shop and hover a trade (`hub.npc_shop`) | No count beside the trade |
 | Stonks Auction | Stonks Auction page and its bid lines | Open the Stonks Auction and compare rank and bid (`hub.stonks`) | The rank and bid estimate are missing |
 | Fame rank | Fame ranks above the one we recorded | Open the Community Shop on a profile with a high rank (`hub.fame`) | Wrong fame to the next rank |
 | Your XP beside level costs | A price such as 45 Exp Levels in the Enchanting Table and the Anvil (only Apply Cost was recorded) | Hover an enchantment in the Enchanting Table (`hub.anvil`) | Your own level is not shown under the price |
@@ -301,6 +302,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Worms and Scathas | Name tag [Lv5] Stoneworm or [Lv10] Scatha | Mine in the Crystal Hollows until a worm spawns (`mining.scatha`) | No alert when a worm or Scatha appears |
 | Call key | Fred stands in the Abiphone as Fred, with Left-click to call! (only Queen Mismyla is recorded) | Open the Abiphone page that lists Fred while recording (`mining.commission_calls`) | The key and the Forge notice never name Fred |
 | Call key | [NPC] Fred: ✆ All I hear is crackling, the signal is really bad down here. (scrambled letters are the real letters) | Call Fred deep in the mines until the signal is bad and record the chat (`mining.commission_calls`) | No redial after a bad signal |
+| Fishing card | Coupons and Forest Essence of each contest bracket | Fish through one contest, claim it and count the coupons (`foraging.starlyn_contest`) | The fishing profit counts a contest too high or too low |
 | Tree gifts | Desert Whispers x75 | Cut a tree in Torrhus Canyon (`foraging.foraging_tree_gifts`) | Desert Whispers are not counted |
 | Tree gifts | You helped cut 100% of the Helix Tree. | Cut a Helix Tree in Torrhus Canyon (`foraging.foraging_tree_gifts`) | Helix Trees are not counted |
 | Tree gifts | BONUS GIFT (2) | Cut trees on Galatea until one gives more than one bonus gift (`foraging.foraging_tree_gifts`) | Several bonus gifts count as one or the block is misread |
@@ -318,6 +320,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Shard goals | Mobs and islands that drop a shard, from NotEnoughUpdates-REPO, not compared in play | Open the goal list, catch one shard it names and compare the mob and island (`foraging.shard-goals`) | A goal sends you to a mob that does not drop the shard |
 | Daily Forest Lottery | Your Current Effect / ■ Gain +50 ☘ Mangrove Fortune. | Open /hotf and hover Lottery and Beekeeper (`foraging.lottery`) | Today's roll is unknown until the next new day |
 | Honeyhives | Click to loot! and Refill in: 23m 10s over a hive | Loot a hive and compare the text over it with our label (`foraging.honeyhive`) | A hive whose block always looks empty follows our own estimate of 60 minutes |
+| Cold warnings | The Cold line stands on the sidebar in the Icy Biome of the Safari | Stay in the Icy Biome for a minute, then leave it (`foraging.safari`) | No Cold on the Safari |
 | Critter Safari | The start of the Safari has the biome hypixel:torrhus, and no critter lives there | Look at the Safari card at the start (`foraging.safari`) | The card names no biome beside critters near the start |
 | Critter Safari | The Sparkling icon before a name: SPARKLING Gimmiegold | Look at critters, also a Sparkling one (`foraging.safari`) | Critters are not marked, or Sparkling ones are missed |
 | Visitor log | Slots of the last row are filled in an offer of a visitor who is not charmed | Open the offer of a charmed and of another visitor, then the Logbook (`garden.charmed`) | A visitor whose charm ended stays marked as charmed |
@@ -390,6 +393,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Rift Guide | ✔ Visit the Wizard / 3/4 (75%) / the chapter names | Open the Rift Guide and every chapter (`rift.guide`) | The guide card is empty or leads nowhere |
 | Rift Guide | Rift Guide task lore such as 'Talk to <name>' or 'Visit the <place>' | Open an unfinished Rift Guide chapter (`rift.guide`) | A Rift Guide task gets no place to lead to |
 | Rift time | Minimum Rift Time: Black Lagoon 4:00, West Village and Mirrorverse 3:00, Village Plaza 8:00, Living Cave 5:00, Mountaintop 9:00 | Walk into a zone with little time left and compare the number (`rift.rift_buttons`) | A wrong hint about how much time a zone needs |
+| McGrubber burgers | An orb with Rift Time gives 25 Motes and 40 more for each burger | Pick up an orb and compare with Consumable Items (`rift.vermin`) | A wrong burger count until the menu or a Grubber Stacks line was read |
 | Larvas and Odonatas | The heads of the larva and the Odonata | Hold a Larva Hook, then an Empty Odonata Bottle in the Wyld Woods (`rift.creatures`) | No marks with the hook or bottle in hand |
 | Bacte fight | ﴾ [Lv10] Bacte 800/1,000 ﴿, and the growth and kill zone lines | Fight Bacte (`rift.bacte`) | No phase or health on the Bacte card |
 | Dance room | It's happening! | Start the Dance Room (`rift.dance`) | The first step may start late |

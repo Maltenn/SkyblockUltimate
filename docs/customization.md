@@ -1775,10 +1775,10 @@ Local keys can use them with any command.
 To warp to Workshop spawn when you press a free key during a Reindrake alert, use
 `/sbu key when 1 winter.reindrake_active do warp winter`.
 
-On a free key, go to pests when a target exists and otherwise return to Garden spawn.
+On a free key, go to pests when a target exists and, once they are gone, [back to your farm](garden.md#pest-warp-key-gardenpest_warp).
 
 ```
-/sbu key set 1 warp garden
+/sbu key set 1 warp {garden.pest_warp_back}
 /sbu key when 1 garden.pest_warp_pests > 0 do plottp {garden.pest_warp}
 ```
 

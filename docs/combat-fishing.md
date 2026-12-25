@@ -3762,10 +3762,15 @@ and trophies. Before any priced loot the counts lead as usual.
   It matches chat and inventory quantities in either order to avoid counting the same loot twice.
 - A `RARE DROP!` line for a listed item counts with the pickup that follows within 30 seconds, once, doubled or deleted
   as the High Class Archfiend Helmet says. A shard from a lasso or net does not count.
-- **What counts.** `data/fishing/fishing_loot.csv` lists 462 items from Feesh (Apache-2.0) and SkyHanni-REPO (MIT), each as
+- **What counts.** `data/fishing/fishing_loot.csv` lists 461 items from Feesh (Apache-2.0) and SkyHanni-REPO (MIT), each as
   `fish`, `drop`, `common` (other activities give it too) or `gear`; rebuild it with `tools/fishing/build_loot.py`. Shards count
   by their catch line at the Bazaar price. Trophy Frogs count at their Lotus value. Charge bottles do not count, and bait
   only when a catch line names it: the preview beside the rod and returned bait look like loot.
+- **Starlyn contests.** A bracket line of Agatha or Miria adds its coupons and Forest Essence, by the table in Feesh's
+  StarlynContests.kt, when you fished within the last three minutes: sea creatures give points like logs do. They are booked
+  under Other as "Miria's Coupon" and "Forest Essence", so `count_other` and `leave_out` leave them out. They count when the
+  contest ends, not when you claim them, are no valuable catch and do not speak for a bait. Prizes, Safari Tickets and
+  whispers are not in it. A contest you only fished at the end of counts whole.
 - **Trophy fish** count from their TROPHY FISH! line at their fillet in Magmafish, or at a sale price if there is a
   better one. Until 2026-12-24 they never counted: the filter looked for ids that do not exist.
 - **Sacks.** The `[Sacks]` message is read when you fished in the time it covers. What chat or the inventory already
@@ -5205,8 +5210,10 @@ percentage if it falls between steps. The card appears only in the Rift.
 
 The menu takes priority over the Grubber Stacks chat line. Both take priority over an estimate
 from [Rift Motes](#rift-motes-474) within 0.75 percentage points of a 5% step. A default zero
-bonus alone cannot confirm zero stacks. Orb amounts never set stacks. For menu or chat counts,
-`orb_seen` keeps the last eight distinct `amount@stacks` pairs, excluding 10-Mote orbs.
+bonus alone cannot confirm zero stacks. While none of them has told anything, an orb that gives Rift Time does: 25 Motes
+and 40 more for each burger (Skyblocker McGrubberUpdater.java, since July 2026), exact amounts only. The orbs of Enigma's
+Crib give 10 Motes and no time and say nothing. Beside a menu or chat count, `orb_seen` keeps the last eight distinct
+`amount@stacks` pairs. A pair wins over the formula, and one that differs from it turns the formula off.
 
 ### Settings
 
