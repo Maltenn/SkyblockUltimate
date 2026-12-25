@@ -126,6 +126,27 @@ public final class PayoutPatterns {
             "\\s*REWARDS\\s*",
             "  REWARDS");
 
+    /** Source: SkyHanni CompactBingoChat.kt (starts), SkillProgress.kt (the whole skill line); OBSERVED */
+    public static final TextPattern SKILL_UP = TextPattern.anchored("chat.level_up.skill", "SKILL LEVEL UP",
+            "\\s*SKILL LEVEL UP (?<what>\\S.*?)\\s*", "  SKILL LEVEL UP Farming III➜IV");
+
+    /** Source: SkyHanni CompactBingoChat.kt (start of the line; the numbers are made up); OBSERVED */
+    public static final TextPattern SKYBLOCK_UP = TextPattern.anchored("chat.level_up.skyblock", "SKYBLOCK LEVEL UP",
+            "\\s*SKYBLOCK LEVEL UP (?<what>Level \\S.*?)\\s*", "  SKYBLOCK LEVEL UP Level 11➜12");
+
+    /** Source: SkyHanni CompactBingoChat.kt (start of the line; the name is made up); OBSERVED */
+    public static final TextPattern COLLECTION_UP = TextPattern.anchored("chat.level_up.collection", "COLLECTION LEVEL UP",
+            "\\s*COLLECTION LEVEL UP (?<what>\\S.*?)\\s*", "  COLLECTION LEVEL UP Cobblestone III➜IV");
+
+    /** Source: SkyHanni CompactBingoChat.kt; OBSERVED. New places and enchantments: what a level-up is read for. */
+    public static final TextPattern UNLOCK = TextPattern.of("chat.level_up.unlock",
+            "\\s*(?:Access to (?<place>\\S.*?)|(?<enchantment>\\S.* Enchantment))\\s*",
+            "   Access to Bazaar", "   Access to Community Shop", "   Sharpness Enchantment");
+
+    /** Source: SkyHanni CompactBingoChat.kt; OBSERVED. The line before it says of what. */
+    public static final TextPattern RECIPE = TextPattern.of("chat.level_up.recipe", "\\s*(?:Trade|Recipe)\\s*",
+            "   Recipe", "   Trade");
+
     /** Source: SkyHanni PowderMiningChatFilter.kt; OBSERVED */
     public static final TextPattern PICKED = TextPattern.anchored("chat.filter.chest_picked", "picked the lock",
             "You have successfully picked the lock on this chest! *",

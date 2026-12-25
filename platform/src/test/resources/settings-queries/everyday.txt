@@ -206,6 +206,9 @@ blazetekk radio spam > everyday.chat_filter
 where radio messages go > everyday.chat_filter
 century party level colors > everyday.century_guests
 who can i feed cake > everyday.century_guests
+level up spam in chat > everyday.chat_compact
+bingo card goals > everyday.bingo
+how to do bingo goals > everyday.bingo
 fruit bowl missing names > everyday.fruit_bowl
 which profile names am i missing > everyday.fruit_bowl
 witches stew ingredients > everyday.witch_stew

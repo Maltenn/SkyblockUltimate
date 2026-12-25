@@ -272,7 +272,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.time` | verified | testkit recordings/live · `8:50am` |
 | `sidebar.area` | observed | SkyHanni ScoreboardPattern.kt · `⏣ Village` (icon no longer sent as text in December 2026) |
 | `sidebar.area_after_time` | verified | testkit recordings/live · `Your Island`, `Plot - 12` (the line after the time) |
-| `sidebar.profile_mode` | verified | testkit recordings/live · `SKYBLOCK ♲` |
+| `sidebar.profile_mode` | verified | testkit recordings/live · `SKYBLOCK ♲`; observed SkyHanni BingoApi.kt · `SKYBLOCK Ⓑ` |
 | `sidebar.purse` | verified | testkit recordings/live · `Purse: 1,234,567` |
 | `sidebar.bits` | verified | testkit recordings/live · `Bits: 140,965` |
 | `sidebar.copper` | verified | testkit recordings/live · `Brass: 260` |
@@ -4369,6 +4369,36 @@ colour of the part with ⛃: pink `FF55FF`, blue `5555FF`, yellow `FFFF55`, gree
 | `nametag.century.player` | observed | `[172] _Player2 ⛃`, `[29] player4 ⛃♲` |
 | `nametag.century.team` | observed | `⛃` |
 | `chat.century.cake_full` | observed | `This person has had too much cake today!` |
+### Bingo Card
+
+Read in SkyHanni BingoCardReader.kt, BingoCardTips.kt and BingoNextStepHelper.kt, or with no reference mod (community
+wiki "Bingo Card/UI" and the goal texts in Hypixel's public Bingo resource). Stat symbols are gone from menu lore.
+
+| Pattern | Confidence | Example |
+| --- | --- | --- |
+| `menu.bingo.title` | observed | `Bingo Card` |
+| `lore.bingo.type` | observed | `Personal Goal`, `Community Goal` |
+| `lore.bingo.done` | observed | `GOAL REACHED` |
+| `lore.bingo.top` | observed | `  Top 5%` (not the reward rows `Top 1% - 5 Bingo Points`) |
+| `lore.bingo.next_hint` | observed | `The next hint will unlock in 3h 12m 5s` (time made up) |
+| `lore.bingo.unrevealed` | observed | `This goal will be revealed when it hits Tier IV.` |
+| `menu.bingo.row` | observed | `Row #4` |
+| `chat.bingo.goal_complete` | observed | `BINGO GOAL COMPLETE! A Real Head Scratcher` |
+| `lore.bingo.goal_skill` | observed | `Obtain level 10 in the Foraging Skill.` |
+| `menu.bingo.column`, `menu.bingo.diagonal` | no reference | `Column #2`, `Diagonal` |
+| `lore.bingo.bonus_open`, `lore.bingo.points` | no reference | `INCOMPLETE`, `5 Bingo Points` |
+| `lore.bingo.tier` | no reference | `Progress to Goblin Slayer V: 45.2%` |
+| `lore.bingo.goal_health`, `lore.bingo.goal_souls`, `lore.bingo.goal_minions` | no reference | `Reach 500 Health.`, `Obtain 50 Fairy Souls.`, `Obtain 25 unique Minions.` |
+
+Level-ups between two borders, from SkyHanni CompactBingoChat.kt and SkillProgress.kt:
+
+| Pattern | Confidence | Example |
+| --- | --- | --- |
+| `chat.level_up.skill` | observed | `  SKILL LEVEL UP Farming III➜IV` |
+| `chat.level_up.skyblock` | observed | `  SKYBLOCK LEVEL UP Level 11➜12` |
+| `chat.level_up.collection` | observed | `  COLLECTION LEVEL UP Cobblestone III➜IV` |
+| `chat.level_up.unlock` | observed | `   Access to Bazaar` |
+| `chat.level_up.recipe` | observed | `   Recipe` |
 
 ### Fruit Bowl
 

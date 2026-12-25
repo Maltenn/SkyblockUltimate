@@ -1,4 +1,8 @@
 {
+  "skyblockultimate.feature.items.bingo_minions": "Bingo minion crafts",
+  "skyblockultimate.feature.items.bingo_minions.desc": "On a Bingo profile the Bingo card names a new minion you can craft from what you hold.",
+  "skyblockultimate.feature.items.bingo_minions.words": "bingo minion, unique minions, craft helper, next tier, minion slots",
+  "skyblockultimate.setting.items.bingo_minions.sacks": "Count my sacks",
   "skyblockultimate.feature.items.island_npcs": "Island NPCs",
   "skyblockultimate.feature.items.island_npcs.desc": "Marks the NPCs you can still place on a Stranded island and counts them.",
   "skyblockultimate.feature.items.island_npcs.words": "stranded profile merchant placeable not placed unplaced set location highlight",

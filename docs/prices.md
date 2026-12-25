@@ -2900,6 +2900,17 @@ the minion is picked up or the hopper is gone. Minion value also counts the coin
 Not included: last-emptied markers in the world. The Bazaar key works on
 the materials of the [shopping list](#shopping-list).
 
+## Bingo minion crafts (`items.bingo_minions`)
+
+On a Bingo profile, new minion tiers you can craft right now from your inventory and sacks (`sacks`, on): the next tier
+of a minion you carry, or a first tier you never had. Materials count also as a lower form that compacts into what the
+recipe asks for. The [Bingo card](everyday.md#bingo-card-everydaybingo) shows the highest tier as “Craft Cobblestone
+Minion II +1”; there is no card, title or sound of its own. Values: `items.bingo_minion`, `items.bingo_minion_crafts`.
+
+Known tiers are the ones in the Crafted Minions menu (read by the Minion helper) and every one you carried since. A
+minion placed before either was seen can be named once more. First tiers from slayers and the Inferno Minion are left out.
+Whether a collection has unlocked the recipe is not read, so an early suggestion can still be locked.
+
 ## Minion storage XP and production (#514, `items.minion_storage`)
 
 Open a minion to see the skill XP waiting in its visible storage. Hover a stack for its share.

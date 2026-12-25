@@ -5,13 +5,13 @@ import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import java.util.*;
 import java.util.regex.Matcher;
 
-final class SkillReaders {
+public final class SkillReaders {
     // SkyHanni SkillType.kt and SBO ProfileViewerGui.kt SKILL_AVERAGE_INFO.
     static final List<String> COUNTED = List.of("Farming", "Mining", "Combat", "Foraging", "Fishing",
             "Enchanting", "Alchemy", "Taming", "Carpentry", "Hunting");
 
-    record Skill(String name, int level, double percent, boolean max) {
-        Skill {
+    public record Skill(String name, int level, double percent, boolean max) {
+        public Skill {
             Objects.requireNonNull(name);
             if (!Double.isFinite(percent)) throw new IllegalArgumentException();
         }
@@ -42,7 +42,7 @@ final class SkillReaders {
         return Optional.of(new Skill(name, level, progress, false));
     }
 
-    static Optional<Skill> tab(String line) {
+    public static Optional<Skill> tab(String line) {
         for (var pattern : List.of(TAB, TAB_MAX, FRACTION)) {
             var m = pattern.compiled().matcher(line.strip());
             if (!m.matches()) continue;

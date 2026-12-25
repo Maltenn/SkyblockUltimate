@@ -56,6 +56,7 @@ import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import io.github.maltenn.skyblockultimate.features.everyday.Cakes;
 import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
+import io.github.maltenn.skyblockultimate.features.everyday.Bingo;
 import io.github.maltenn.skyblockultimate.features.everyday.Raffle;
 import io.github.maltenn.skyblockultimate.features.items.BazaarKey;
 import io.github.maltenn.skyblockultimate.features.items.SackKey;
@@ -499,6 +500,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock(), capture).register();
         QuickNav.registerPatterns(session.patterns()::observed);
         PartyPanel.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
+        Bingo.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
         Raffle.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
         Cakes.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
         if (FabricLoader.getInstance().isModLoaded("hypixel-mod-api")) {

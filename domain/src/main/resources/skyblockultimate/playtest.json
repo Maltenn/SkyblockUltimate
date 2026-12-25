@@ -11284,6 +11284,33 @@
           "optional": true
         },
         {
+          "id": "bingo",
+          "title": "Bingo Card",
+          "where": "Any island, on a Bingo profile",
+          "todo": [
+            "Note the Bingo card on the HUD before /bingo",
+            "Open /bingo and point at three open goals",
+            "Click a goal in our panel to pin it",
+            "Hold the HUD details key",
+            "Point at a row, a column and a diagonal pane",
+            "Finish one goal"
+          ],
+          "judge": [
+            "Done goals have a tick, the count is right",
+            "The tips fit the goals",
+            "The nearest bonus is right",
+            "Note the lore of a pane and a community goal",
+            "The finished goal leaves the card at once"
+          ],
+          "features": [
+            "event-bingo"
+          ],
+          "enable": [
+            "everyday.bingo"
+          ],
+          "optional": true
+        },
+        {
           "id": "cakes",
           "title": "New Year Cakes",
           "where": "Cake Bag, Ender Chest, AH; Baker at New Year",

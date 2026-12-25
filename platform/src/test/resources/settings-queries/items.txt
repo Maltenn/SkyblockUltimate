@@ -1,3 +1,4 @@
+bingo minion craft > items.bingo_minions
 # words a player types > feature id
 accessory bag missing talismans > items.accessories
 what accessories should i buy next > items.accessories

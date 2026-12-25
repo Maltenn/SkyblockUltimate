@@ -854,6 +854,8 @@ everyday.beacon_seconds_left	Beacon power left
 everyday.beacon_stat	Stat of the Beacon
 everyday.beacon_state	Island Beacon state
 everyday.beacon_tier	Island Beacon tier
+everyday.bingo_goals_done	Bingo goals done
+everyday.bingo_goals_left	Bingo goals left
 everyday.cake_claimed	You got this year's cake
 everyday.cakes_in_bag	Cakes in your bag
 everyday.cakes_missing	Cakes you do not have
@@ -1770,6 +1772,8 @@ items.bazaar_reorder_sign	~Amount for the sign
 items.bazaar_space	Items that fit in your inventory
 items.bazaar_unit_price	Price per item
 items.bazaar_watch.happening	There is Bazaar news
+items.bingo_minion	Minion you can craft now, on Bingo
+items.bingo_minion_crafts	New minions you can craft, on Bingo
 items.chocolate_affordable	Shop items you can pay for
 items.chocolate_all_time	Chocolate made in total
 items.chocolate_balance	Chocolate you have
@@ -3366,6 +3370,7 @@ zealots.since_eye	Zealots since the last eye
 !everyday.beacon_empty	Your Island Beacon has no power left
 !everyday.beacon_low	Your Island Beacon has little power left
 !everyday.beacon_read	You look into your Island Beacon
+!everyday.bingo_goal_done	You finish a Bingo goal
 !everyday.cake_added	A New Year Cake is put in your bag
 !everyday.cake_claimed	You get this year's New Year Cake
 !everyday.clock_ready	An Enchanted Clock boost is ready

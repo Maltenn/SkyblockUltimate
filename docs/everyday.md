@@ -1581,6 +1581,38 @@ A player's plate has to be drawn once before the outline can appear, and a
 [player tag](combat-fishing.md#player-tags-combatplayer_tags) on the same player wins over the arrow and the outline.
 The card shares the mayor card's place. Nothing is clicked or sent. Not verified live: the raffle runs in June, and
 both items may not return.
+## Bingo Card (`everyday.bingo`)
+
+Only on a Bingo profile (the sidebar says so). Every other profile sees nothing of it.
+
+**On the HUD:** goals done out of all, and the next two open goals. Before the Bingo Card menu was open once, the card
+says to open `/bingo`. Pinned goals come first, then easy before hard, and goals the game still keeps secret last. Skill
+levels, health, Fairy Souls and unique minions show how far you are, where the mod reads that number anyway. The HUD
+details key shows six goals, how to do the first one, the nearest bonus ("Row 2 · 1 goal left, +5") and when the next
+secret goal gets a hint. The card shares the mayor card's place and stays away in dungeons and Kuudra. A finished
+goal leaves it with the game's own chat line; we add no message of our own.
+
+**In the Bingo Card menu:** a tick on done goals, open ones tinted from easy to hard, and your place ("5%") on
+community goals. A goal's tooltip says how players did it on an earlier card and from which month that tip is; for a
+secret goal it says what the goal of that name was back then. Long tips continue with Shift. The panel beside the menu
+has the nearest bonus, community places with the change since your last look ("Top 5%, was 12.5%"), and your open goals:
+click one to pin it. Pinning is local, nothing is sent.
+
+Settings: `pinned` (off: the card lists only pinned goals), `marks`, `tips`, `panel` (on). Values:
+`everyday.bingo_goals_done`, `everyday.bingo_goals_left`. Trigger: `everyday.bingo_goal_done` with `goal`.
+
+What a goal asks for always comes from the menu, so a new month needs no update. Only the tips are bundled
+(`data/everyday/bingo_guides.tsv`, 194 goals since January 2025, from SkyHanni-REPO, MIT, licence beside it). Rebuild
+with `tools/bingo/build_guides.py`. They are not complete and not checked live: a tip can be older than a game change.
+The card and pins are kept per profile and forgotten 16 days after the last look.
+
+A new minion you can craft right now is a line on this card: [Bingo minion crafts](prices.md#bingo-minion-crafts-itemsbingo_minions).
+Level-ups in one line are part of [Compact chat](#compact-chat-594-everydaychat_compact).
+
+Not checked live: no recording has a Bingo Card yet. The tooltip words of rows, columns, the diagonal and community
+progress come from the community wiki. If one is different, that line is missing and the rest still works: the nearest
+bonus is only named when all five goals of a line were read, its pane sits where we expect it and the state of its
+community goal is known. A line also needs its community goal at tier I (the diagonal the one in the middle) ("1 goal + community").
 
 ## Fruit Bowl (`everyday.fruit_bowl`)
 
@@ -1694,6 +1726,10 @@ on hover, even with `hover` off. Warping or changing profile clears pending grou
 - **Contest rewards** (`contest`) totals medals by tier, Jacob's and Carnival tickets separately,
   Turbo books, Bits and Overclockers. Unfamiliar indented rewards stay named. A wrapped claim
   needs a closing border. An unwrapped claim needs the final Bits line. Both expire after three seconds.
+- **Level-ups** (`levels`: `bingo`, `always`, `never`; `bingo` by default) turns a bordered skill, SkyBlock or
+  collection level-up into “Farming III➜IV · The Barn”: the level, then up to three new places, enchantments and
+  recipes. The Bazaar and the Community Shop are left out. Hover for every reward. A line that does not belong to
+  the block leaves all of it as it was. Starts are from SkyHanni; no recording has a whole block yet.
 - **Nucleus** (`nucleus`) turns a bordered find into “Amethyst Crystal · 1/5” and a bordered
   vault notice into “Nucleus run done”. Placement and its exploration hint become one line.
   Professor Robot receipts show the part and remaining count. Loot, task lists and other NPC
@@ -1723,7 +1759,7 @@ the game's colours. `coins_min` defaults to 10,000 and accepts 1,000 to 1,000,00
 ### Values and triggers
 
 `chat_compact.compacted` counts replacements this session, including each displayed update to a reward summary.
-`chat_compact.last_kind` holds `potion`, `bestiary`, `coins`, `stash`, `chest`, `contest`, `nucleus`, `rabbit` or `experiment`. Changes publish every
+`chat_compact.last_kind` holds `potion`, `bestiary`, `coins`, `stash`, `chest`, `contest`, `nucleus`, `rabbit`, `level_up` or `experiment`. Changes publish every
 20 ticks. The `chat_compact.bestiary` trigger gives the first nonblank body `line`,
 `from` and `to` (both -1 without a milestone), and `closed_by` (`border`, `timeout`,
 `other_filter` or `limit`, including interruptions and context resets).
