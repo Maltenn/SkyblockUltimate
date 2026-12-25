@@ -428,15 +428,20 @@ public final class WorldSignals implements Particles {
                 || !(instance instanceof AbstractSoundInstance sound) || !Minecraft.getInstance().isSameThread()
                 || !hook.active.getAsBoolean()) return volume;
         try {
-            if (hook.volume == null) {
-                var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
-                hook.volume = lookup.findVarHandle(AbstractSoundInstance.class, "volume", float.class);
-            }
-            return volume * hook.quietRules.gain(instance.getIdentifier().toString(), (float) hook.volume.get(sound));
+            hook.handles();
+            return volume * hook.quietRules.gain(instance.getIdentifier().toString(), (float) hook.volume.get(sound),
+                    (float) hook.pitch.get(sound));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
             disableQuiet(error);
             return volume;
         }
+    }
+
+    private void handles() throws ReflectiveOperationException {
+        if (pitch != null) return;
+        var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
+        volume = lookup.findVarHandle(AbstractSoundInstance.class, "volume", float.class);
+        pitch = lookup.findVarHandle(AbstractSoundInstance.class, "pitch", float.class);
     }
 
     public static boolean quietPlay(String id) {
@@ -459,11 +464,7 @@ public final class WorldSignals implements Particles {
                 || hook.notes.isEmpty() || !(instance instanceof AbstractSoundInstance sound)) return false;
         String id = sound.getIdentifier().toString();
         if (!hook.notes.containsKey(id) && !hook.notes.containsKey("*")) return false;
-        if (hook.pitch == null) {
-            var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
-            hook.pitch = lookup.findVarHandle(AbstractSoundInstance.class, "pitch", float.class);
-            hook.volume = lookup.findVarHandle(AbstractSoundInstance.class, "volume", float.class);
-        }
+        hook.handles();
         return sound(id, (float) hook.pitch.get(sound), (float) hook.volume.get(sound),
                 sound.getX(), sound.getY(), sound.getZ(), sound.isRelative());
     }

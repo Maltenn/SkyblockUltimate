@@ -190,3 +190,14 @@ witches stew ingredients > everyday.witch_stew
 year of the witch stews > everyday.witch_stew
 am i standing in water > everyday.in_water
 stranded in water > everyday.in_water
+tree is regenerating > everyday.chat_filter
+hide loot share messages > everyday.chat_filter
+hide lottery messages > everyday.chat_filter
+hide visitor talk > everyday.chat_filter
+hide parkour checkpoints > everyday.chat_filter
+hide legacy items reminder > everyday.chat_filter
+hide sacrifices of others > everyday.chat_filter
+hide critter captures > everyday.chat_filter
+mute a game sound > everyday.mute_sounds
+sounds i just heard > everyday.mute_sounds
+annoying game sound > everyday.mute_sounds

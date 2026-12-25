@@ -42,12 +42,22 @@ public interface Sounds {
     @Experimental
     default boolean quietWornAvailable() { return false; }
 
-    /** Reduce positional playback after game volume limits. Empty source volume matches every volume. */
+    /**
+     * Reduce positional playback after game volume limits. Empty source volume or pitch matches every one.
+     * Watches still hear the play, so a feature that listens for a sound works while the player has it muted.
+     */
     @Experimental
-    record Level(Set<String> ids, java.util.OptionalDouble sourceVolume, int percent) {
+    record Level(Set<String> ids, java.util.OptionalDouble sourceVolume, java.util.OptionalDouble pitch, int percent) {
+        /** Half of the 1/63 steps Hypixel's pitches come in. */
+        public static final double SAME_PITCH = 0.5 / 63;
+
         public Level {
             ids = Set.copyOf(ids);
             if (percent < 0 || percent > 100) throw new IllegalArgumentException("Invalid sound level");
+        }
+
+        public Level(Set<String> ids, java.util.OptionalDouble sourceVolume, int percent) {
+            this(ids, sourceVolume, java.util.OptionalDouble.empty(), percent);
         }
     }
 
@@ -56,7 +66,10 @@ public interface Sounds {
 
     Subscription watch(Set<String> ids);
 
-    /** For short listening windows where the server chooses the sound id. Close promptly. */
+    /**
+     * Every sound, for a short window where the server chooses the id, or for a list of what was just heard.
+     * Each play then posts an event, so the listener does no more than note it.
+     */
     default Subscription watchAll() { return () -> {}; }
 
     /** During synchronous SoundHeard delivery only, suppress this exact positional play locally. */

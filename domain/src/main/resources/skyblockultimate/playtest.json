@@ -203,6 +203,42 @@
           "optional": true
         },
         {
+          "id": "mute_sounds",
+          "title": "Mute a sound",
+          "where": "Anywhere with noise, such as the Hub",
+          "todo": [
+            "Wait for a sound you dislike, then type /sbu mute",
+            "Mute it, close the list and wait for it again",
+            "Pick one pitch of a sound that comes in several",
+            "Warp and type /sbu mute again"
+          ],
+          "judge": [
+            "The sound you meant is near the top",
+            "Only the chosen pitch goes quiet",
+            "Our alerts still work, the list survives the warp"
+          ],
+          "enable": ["everyday.mute_sounds"],
+          "optional": true
+        },
+        {
+          "id": "quiet_areas",
+          "title": "Quieter chat by area",
+          "where": "Garden, then Galatea and the Safari",
+          "todo": [
+            "Turn on visitors, trees, captures and loot_share in Chat filter",
+            "Accept one visitor and refuse another",
+            "Hit a tree that is too tough five times",
+            "Catch two critters and get one loot share"
+          ],
+          "judge": [
+            "Visitors are silent, Jacob and Anita are not",
+            "The first tree warning stays, repeats are gone",
+            "Shards and visitor counts still go up"
+          ],
+          "enable": ["everyday.chat_filter"],
+          "optional": true
+        },
+        {
           "id": "bits_gain",
           "title": "Bits gained and local time",
           "where": "Hub, with a Booster Cookie active",
