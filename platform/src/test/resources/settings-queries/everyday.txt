@@ -162,6 +162,9 @@ too many things on screen > everyday.hud_layer
 cards on a key > everyday.hud_layer
 show my inventory on screen > everyday.inventory_hud
 armor hud > everyday.inventory_hud
+custom scoreboard > everyday.scoreboard_lines
+hide scoreboard line > everyday.scoreboard_lines
+change sidebar > everyday.scoreboard_lines
 replace words in chat > everyday.text_replace
 enchanted time clock > everyday.enchanted_clock
 time warp charges > everyday.enchanted_clock

@@ -3274,6 +3274,35 @@ An island inherits held cards from everywhere unless you edit them for that isla
 - A visible editor control for the layer and a dedicated player-list hold option.
 - A synthetic `hud.held` value for card content and multiple held layers.
 
+## Scoreboard lines (`everyday.scoreboard_lines`)
+
+Choose what the scoreboard says. On by default, and nothing changes until you change something.
+`/sbu scoreboard edit` (or **Edit** beside *My lines* in the settings) lists every line that is there now.
+Switch one off, move it with **Up** and **Down**, or add one of your own.
+
+- **Hide.** Each line goes by what it is, not by its numbers, so `Bits: 250` stays hidden at 300, on every island and
+  after a restart. A heading such as *Objective* or *Slayer Quest* goes with everything under it. A new line from Hypixel
+  always shows until you hide it.
+- **Move.** Lines you moved keep their order wherever they appear. A line that is not there now keeps its place for
+  later. Date, place, coins and the website stay where every look puts them. They can be hidden.
+- **Add.** Up to ten lines with any value the mod knows, written as in your own widgets:
+  `/sbu scoreboard add Bank: {skyblock.bank:short}`, with `&a` for a color. `/sbu values` lists the names. A line stays
+  away while none of its values is known. New lines stand under the coins.
+- **Room.** The game shows 15 lines. Blank lines give way first, then your own, never the server's.
+
+Other commands: `list`, `hide <line>`, `show <line>`, `remove <n>` and `reset`. It works in all three looks and on the
+game's own scoreboard. Only the picture changes: values, trackers and recordings still read the server's lines.
+Streamer mode and text replacements apply on top. A scoreboard that counts something (kills, points) and anything outside
+SkyBlock stay as sent. `/sbu status` says whether the hook is in.
+
+### Not verified yet
+
+The line shapes come from our recordings of 2026-12-14. Dungeon and Kuudra scoreboards were not in them: a teammate's
+line there counts as a heading of its own. Playtest step `scoreboard_lines`.
+
+A card docked beside the scoreboard still measures the server's lines, so a long line of your own can reach under it. The
+fix is one read in `platform/ui/VanillaHudRects`, which waits with `hud-vanilla-position` for Marc (docs/review-sheet.md).
+
 ## Tab widgets (`everyday.tab_widgets`)
 
 Open `/sbu hud`, select a tab section and press **H** to pin it. Drag it into place.

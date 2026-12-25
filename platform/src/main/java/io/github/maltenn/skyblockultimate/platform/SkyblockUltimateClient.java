@@ -62,6 +62,7 @@ import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
 import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
@@ -387,12 +388,12 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         SettingsScreen.installLists(new SettingsScreen.Lists() {
             @Override
             public boolean has(String setting) {
-                return PlayerLists.of(setting, kernel.settings()).isPresent();
+                return PlayerLists.of(setting, kernel).isPresent();
             }
 
             @Override
             public void open(String setting, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
-                PlayerLists.of(setting, kernel.settings()).ifPresent(list ->
+                PlayerLists.of(setting, kernel).ifPresent(list ->
                         Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, back)));
             }
         });
@@ -480,6 +481,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         capture.register();
         DisplayMaskHook.install(services.displayMasks(), services.chatDisplay(), () -> session.context().onSkyblock());
         TextRewriteHook.install(services.textRewrites());
+        SidebarLinesHook.install(services.sidebarLines(), new io.github.maltenn.skyblockultimate.domain.sidebar.SidebarParser(
+                session.patterns()), () -> session.context().onSkyblock());
         new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock(), capture).register();
         QuickNav.registerPatterns(session.patterns()::observed);
         PartyPanel.registerPatterns(session.patterns()::observed, session.patterns()::unverified);

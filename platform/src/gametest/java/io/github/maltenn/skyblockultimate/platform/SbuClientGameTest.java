@@ -1009,6 +1009,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the garden's lines keep their words: " + SidebarStyle.report(), SidebarStyle.report().equals("The Garden | 1:20pm ☀  Winter 18th | Plot - 14"
                 + " | Purse: 23,056,953 | Copper: 4,432 | Sowdust: 287,461 | Objective: ⬈ | Claim the Stone Pickaxe"));
         boardShots(context, "garden");
+        context.runOnClient(client -> List.of("hide sowdust", "add Free text")
+                .forEach(line -> check("scoreboard " + line, mod().services().modCommands().run("scoreboard " + line).done())));
+        context.waitTicks(5);
+        check("the scoreboard takes the player's lines: " + SidebarStyle.report(), !SidebarStyle.report().contains("Sowdust")
+                && SidebarStyle.report().contains("Purse: 23,056,953 | ") && SidebarStyle.report().contains("Free text | Copper: 4,432"));
+        boardShots(context, "own-lines");
+        context.runOnClient(client -> mod().services().modCommands().run("scoreboard reset"));
         sidebar(world, SIDEBAR);
         server.runCommand("execute at @p run fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass_block");
         server.runCommand("execute at @p run fill ~-17 ~ ~-17 ~17 ~6 ~17 minecraft:air");

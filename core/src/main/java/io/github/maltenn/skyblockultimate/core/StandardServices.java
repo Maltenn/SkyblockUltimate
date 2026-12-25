@@ -100,6 +100,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.text.ChatDisplay;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
+import io.github.maltenn.skyblockultimate.api.hud.SidebarLines;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.item.TooltipScroll;
@@ -122,6 +123,7 @@ import io.github.maltenn.skyblockultimate.core.text.TextInputRegistry;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatDisplayRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
+import io.github.maltenn.skyblockultimate.core.hud.SidebarLineRegistry;
 import io.github.maltenn.skyblockultimate.core.text.DisplayMaskRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
 import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
@@ -196,6 +198,7 @@ public final class StandardServices {
     private final io.github.maltenn.skyblockultimate.core.text.TextRewriteStore textRewrites;
     private final ChatFilterRegistry chatFilter;
     private final DisplayMaskRegistry displayMasks;
+    private final SidebarLineRegistry sidebarLines;
     private final CommandAliasRegistry commandAliases;
     private final MenuButtonRegistry menuButtons;
     private final RadialRegistry radialMenus;
@@ -517,6 +520,8 @@ public final class StandardServices {
         services.register(io.github.maltenn.skyblockultimate.api.text.TextRewrites.class, textRewrites);
         services.register(ChatFilter.class, chatFilter);
         services.register(DisplayMasks.class, displayMasks);
+        sidebarLines = new SidebarLineRegistry(kernel.clientThread(), errors, values);
+        services.register(SidebarLines.class, sidebarLines);
         commandAliases = new CommandAliasRegistry(kernel.clientThread(), errors);
         services.register(CommandAliases.class, commandAliases);
         menuButtons = new MenuButtonRegistry(kernel.clientThread(), errors);
@@ -781,6 +786,7 @@ public final class StandardServices {
     public ChatFilterRegistry chatFilter() {
         return chatFilter;
     }
+    public SidebarLineRegistry sidebarLines() { return sidebarLines; }
     public DisplayMaskRegistry displayMasks() {
         return displayMasks;
     }
