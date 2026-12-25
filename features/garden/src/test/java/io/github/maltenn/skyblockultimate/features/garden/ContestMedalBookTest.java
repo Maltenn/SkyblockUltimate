@@ -36,6 +36,22 @@ class ContestMedalBookTest {
         assertTrue(book.estimate("Melon", DIAMOND, Optional.empty(), 10).isEmpty());
     }
 
+    @Test void fortuneStaysWithThePaceItWasMeasuredWith() {
+        assertTrue(book.savePace("Wheat", 5000, 400, Instant.EPOCH));
+        assertTrue(book.savePace("Carrot", 5000, Instant.EPOCH));
+        var labels = book.encode();
+        assertEquals("1,5000,0,400", labels.get("medals.0"));
+        assertEquals("1,5000,0", labels.get("medals.1"), "a save from before stays readable");
+        var loaded = ContestMedalBook.decode(labels);
+        assertEquals(400, loaded.fortune("Wheat"));
+        assertEquals(0, loaded.fortune("Carrot"));
+        assertEquals(515, ContestPace.fortune(123000, 5000, 400));
+        assertEquals(400, ContestPace.fortune(100000, 5000, 400));
+        assertEquals(1, ContestPace.fortune(10, 5000, 400));
+        assertEquals(0, ContestPace.fortune(100000, 5000, 0));
+        assertEquals(0, ContestPace.fortune(100000, 0, 400));
+    }
+
     @Test void capAndIndependentChunks() {
         for (int i = 30; i > 0; i--) book.read(item(460 + i, 10, i));
         assertTrue(book.savePace("Wheat", 10, Instant.EPOCH));

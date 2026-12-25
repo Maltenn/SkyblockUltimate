@@ -126,6 +126,32 @@ class GardenShopsTest {
         assertEquals(700d, values.get(WALLET).orElseThrow());
     }
 
+    @Test void grandBakery() {
+        profile(1);
+        var icon = item("X", "Your Kernels: 1,204");
+        var shop = menu("Grand Bakery", icon, item("A", "Cost", "25 Kernels"),
+                item("C", "Cost", "50 Kernels", "Freshly Baked Talisman"), item("D", "Cost", "1,000 Kernels"));
+        assertFalse(panel(shop).contains("Kernel"), "the baker stands in the Hub");
+        location("hub");
+        game.kernel().events().post(new MenuChanged(shop.menu(), Optional.empty()));
+        String text = panel(shop);
+        for (String token : List.of("Grand Bakery", "1,204 Kernels", "4 / Kernel · ×48", "1 no resale",
+                "no price: Freshly Baked Talisman")) assertTrue(text.contains(token), text);
+        assertFalse(text.contains("open SkyMart"), "the Garden's shops are no comparison here");
+        assertEquals(4d, values.get(rate(ShopRead.Unit.KERNELS)).orElseThrow());
+        assertEquals("bakery", values.get(OPEN).orElseThrow());
+        game.accept(new Facts.Chat(GameText.of(ShopPatterns.KERNEL_GAIN.examples().getFirst()), false));
+        assertEquals(1205L, values.get(GardenShops.KERNELS).orElseThrow());
+        game.warp("mini2", "garden", "Apple", "12345678-1234-1234-1234-123456789ab1");
+        assertEquals(1205L, values.get(GardenShops.KERNELS).orElseThrow());
+        assertEquals(4d, values.get(rate(ShopRead.Unit.KERNELS)).orElseThrow());
+        board("Brass: 260");
+        String sky = panel(menu("SkyMart Pests", a));
+        assertTrue(sky.contains("Garden shops") && !sky.contains("Kernel"), sky);
+        profile(2);
+        assertTrue(values.get(GardenShops.KERNELS).isEmpty());
+    }
+
     @Test void staleAndUnpriced() {
         profile(1);
         board("Brass: 3");

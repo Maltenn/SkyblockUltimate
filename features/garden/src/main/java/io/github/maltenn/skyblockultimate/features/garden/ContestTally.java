@@ -7,7 +7,7 @@ import static io.github.maltenn.skyblockultimate.features.garden.ContestRead.*;
 import static io.github.maltenn.skyblockultimate.features.garden.GardenHud.compact;
 
 record ContestTally(long count, String brackets, Medals medals, long likely, List<Row> rows,
-                    String last, String seen, long tickets, long claimedMedals, long bits) {
+                    String last, String seen, long tickets, long claimedMedals, long bits, double goldRate) {
     record Row(String crop, ContestBook.Stats stats) {}
     record Medals(long gold, long silver, long bronze) {
         String text() {
@@ -57,7 +57,20 @@ record ContestTally(long count, String brackets, Medals medals, long likely, Lis
         return new ContestTally(book.unclaimed(), labels.toString(), new Medals(gold, silver, bronze),
                 guess ? book.likely : 0, List.copyOf(rows), last, seen, total.applyAsLong("jacob_tickets"),
                 total.applyAsLong("medals_gold") + total.applyAsLong("medals_silver")
-                        + total.applyAsLong("medals_bronze"), total.applyAsLong("bits"));
+                        + total.applyAsLong("medals_bronze"), total.applyAsLong("bits"), goldRate(book));
+    }
+
+    /** Medals per contest over the last ones, in Gold: Jacob trades 2 Bronze for a Silver and 4 Silver for a Gold. */
+    static double goldRate(ContestBook book) {
+        int contests = 0;
+        double gold = 0;
+        for (var entry : book.recent.values()) {
+            if (++contests > 20) break;
+            var payout = entry.bracket().map(PAYOUT::get).orElse(null);
+            if (payout != null) gold += payout.gold + payout.silver / 4.0 + payout.bronze / 8.0;
+        }
+        // Two or three contests say little about the next ones.
+        return contests < 5 ? 0 : gold / Math.min(contests, 20);
     }
 
     static String ageText(Instant seenAt, Instant now) {
