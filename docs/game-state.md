@@ -1547,6 +1547,20 @@ expressions. It cannot resolve remote overrides through the chat subscriber API.
 | `chat.filter.tool_power` | observed | SkyHanni PowderMiningChatFilter.kt · Breaking Power 6 for Ruby Gemstone Block or 4 for Mithril |
 | `chat.filter.blank_lines` | observed | SkyHanni ChatFilter.kt · Empty, whitespace or ten or more separator characters |
 | `chat.filter.ads` | observed | Skyblocker AdFilter.java · Public player prefix and message containing an ad keyword |
+| `chat.filter.trees` | observed | SkyHanni ChatFilter.kt unmineable-tree · Tree regenerating or too tough |
+| `chat.filter.hunting` | observed | SkyHanni ChatFilter.kt redundant-comments, swoop-axe-message · Four fixed lines |
+| `chat.filter.captures` | observed | Skyblocker CritterCaptureFilter.java · `CAPTURE!` and anything after it |
+| `chat.filter.loot_share` | observed | Feesh HideLootshareMessages.kt, ShardsCaughtPublisher.kt, SkyHanni AttributeShardsData.kt · Loot or shards for assisting a player, or from a player's catch |
+| `chat.filter.lottery` | observed | Skyblocker LotteryFilter.java, BeekeeperFilter.java, live recording · New day, new buff and settings hint |
+| `chat.filter.factory` | observed | SkyHanni ChatFilter.kt (wording, no captured example) · Promotion, barn capacity, chocolate per click |
+| `chat.filter.sacrifices` | observed | SkyHanni ChatFilter.kt · Another player turned an item into Dragon Essence, their bonus loot |
+| `chat.filter.parkour` | observed | SkyHanni ChatFilter.kt · Started, reached checkpoint |
+| `chat.filter.event_level` | verified | SkyHanni ChatFilter.kt, live recording · Event Level, Event Silver, `# LEVEL UP! #` |
+| `chat.filter.network` | observed | SkyHanni ChatFilter.kt · Tournament, tipped players, Generosity |
+| `chat.filter.reminders` | observed | SkyHanni ChatFilter.kt seasonal-bundles, legacyItems · Unclaimed rewards, Legacy Items |
+| `chat.filter.reward_npc` | observed | SkyHanni ChatFilter.kt seasonal-bundles · `Talk to the ... in the ...!`, only right after unclaimed rewards |
+| `chat.filter.visitors` | observed | SkyHanni GardenVisitorChat.kt · `Banker Broadjaw has arrived on your Garden!` |
+| `chat.filter.visitor_talk` | observed | SkyHanni GardenVisitorChat.kt · `[NPC] <name>: ...`, only for a waiting visitor |
 
 See [the recording checklist](everyday.md#chat-filter-339) for wording and line boundaries.
 

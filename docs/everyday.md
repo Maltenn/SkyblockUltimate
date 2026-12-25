@@ -1319,7 +1319,7 @@ Existing settings carry over. Changes apply to the next line.
 | `teleport_pads` | Pad transfers and missing destinations | Any | Yes |
 | `show_off` | Public `/show` item and pet lines | Any | No |
 | `guild_exp` | Guild and event EXP | Any | Yes |
-| `sky_mall` | Daily buff and message settings hint | Any | No |
+| `sky_mall` | Daily buff and message settings hint | Any, see `keep_useful` | No |
 | `announcements` | Fire Sale, store and rank promotions | Any | Yes |
 | `watchdog` | Announcement frame, ban totals and warning | Any | Yes |
 | `deaths` | Other players’ deaths, never your own | Outside `dungeon` | No |
@@ -1333,6 +1333,19 @@ Existing settings carry over. Changes apply to the next line.
 | `spade` | Arrow hint, blocked path, missing burrow and defender warning | Hub | No |
 | `tool_warnings` | Insufficient Breaking Power | Any | No |
 | `radio` | Blazetekk™ Ham Radio signal lines, except the first after a drop | Any | No |
+| `trees` | A tree too tough or still regenerating. The first line in a minute stays | Galatea, Torrhus Canyon | No |
+| `hunting` | Mochibear, Invisibug and Frog comments, Swoop's hint about axes | Any | No |
+| `captures` | `CAPTURE!` lines | Safari | No |
+| `loot_share` | `LOOT SHARE` lines for assisting another player, shards or loot | Any | No |
+| `lottery` | Daily Lottery and Beekeeper buffs and their settings hint | Any, see `keep_useful` | No |
+| `hoppity` | A Chocolate Egg has appeared (the start of the hunt stays) | Any | No |
+| `factory` | Promoted rabbits, barn capacity, chocolate per click | Any | No |
+| `sacrifices` | Altar results of other players, never your own | Any | No |
+| `parkour` | Start and checkpoints. The finish time, wrong checkpoints and cancellations stay | Any | No |
+| `event_level` | Event level up with its level, Event Silver, blank lines and closing bar | Any | No |
+| `network` | Hypixel tournaments, tipped players, Generosity | Any | No |
+| `reminders` | Unclaimed season rewards with the NPC to visit, Legacy Items. Each shows once per game start | Any | No |
+| `visitors` | Visitor arrivals, and what a waiting visitor says | Garden | No |
 
 The Hub spade switch takes priority over cooldowns for the shared blocked path warning.
 The first active whole-line match wins. An unknown island permits the deaths filter and
@@ -1346,6 +1359,15 @@ or lost, that first line stays in chat, whatever its destination, because the bo
 or gone. The first line after a start or a warp is only the baseline and is hidden: other
 players are nearby there, so it is not news about your old signal. A radio that is
 already weak or lost on arrival is not reported. The state is also read while the switch is off.
+
+`keep_useful` (off) leaves daily buffs in chat where they do something: Sky Mall on the mining islands, Lottery
+and Beekeeper on the Park, Galatea and Torrhus Canyon. While it is off, `sky_mall` and `lottery` hide their lines on every island.
+
+`visitors` hides an NPC line only when that name waits in the Garden's tab list, arrived in the last minute or left
+it within the last minute (their last words come after the offer is answered). Jacob, Anita and every other NPC
+stay, and so do Beth, Maeve and Spaceman, who say something worth reading. It needs the Visitors feature and widget.
+
+The bar above an event level up arrives before the filter can know what follows, so it stays unless `blank_lines` is on.
 
 Hidden chat still feeds features (including pet tracking) and rules. There is no extra
 trigger per hide because chat rules already see the original line. For one-off cases use
@@ -1373,7 +1395,7 @@ drop list that could hide valuable loot.
 
 ### Destinations (#366)
 
-Under `/sbu settings chat`, each of the 27 switches has a matching
+Under `/sbu settings chat`, each of the 40 switches has a matching
 `everyday.chat_filter.route_<id>` choice. The switch, quiet preset and island determine
 which lines match. A destination alone never enables a category. Player rules that hide
 or replace a line take priority. All features and rules still receive the original chat.
@@ -1416,6 +1438,24 @@ suffocation, how dungeon class and chest lines read, and whether `/show` uses �
 Use `/sbu record start`, deposit coins, place and claim a Bazaar order, create and cancel
 an auction, use a teleport pad, enter the Dwarven Mines at a day change and play one dungeon
 floor. Finish with `/sbu record stop` and scrub player names before sharing.
+
+## Mute game sounds (`everyday.mute_sounds`)
+
+On by default, and changes nothing until you turn a sound down. Use `/sbu mute` right after a sound annoyed you:
+the list shows what you turned down, then up to 40 sounds of the last ten minutes, the latest first, with how long
+ago and how often. For each: **Volume** (muted, 10, 25, 50% or normal), **Pitch** (every one, or one of the last four
+heard, since Hypixel uses one sound for many things) and **Where** (everywhere, or the island you heard it on).
+Delete puts a sound back. New takes a sound's name, such as `entity.bat.ambient`.
+
+`/sbu mute list` names what is turned down, `/sbu mute reset` restores everything. **Edit** at **Sounds turned down**
+in the settings opens the same list without the sounds just heard. Up to 60 are kept.
+
+Our own features still hear a muted sound, so muting never breaks an alert, a timer or a puzzle helper. Menu clicks
+and the mod's own alert sounds are not in the list: those have their own switches (`/sbu sound`). The list survives a
+warp and is forgotten when the game closes. Where two settings turn the same sound down, the quieter one counts.
+
+**Not verified yet:** Hypixel's pitches come in steps of 1/63, and one pitch covers half a step either way. Check on
+the live server that a pitch picked from the list catches the same sound again (`/sbu playtest` step `mute_sounds`).
 
 ## Chat repeats (#547, `everyday.chat_repeat`)
 

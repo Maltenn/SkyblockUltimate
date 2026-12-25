@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTagList;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasList;
+import io.github.maltenn.skyblockultimate.features.everyday.MuteList;
+import io.github.maltenn.skyblockultimate.features.everyday.MuteSounds;
 import io.github.maltenn.skyblockultimate.features.everyday.NavList;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Radial;
@@ -26,6 +28,7 @@ final class PlayerLists {
             Todos.TASKS.id().value(), TodoList::new,
             WarpAlias.CUSTOM.id().value(), settings -> new AliasList(settings, KeyShare::risk, AliasHost::declared),
             QuickNav.BUTTONS.id().value(), NavList::new,
+            MuteSounds.RULES.id().value(), MuteList::new,
             Radial.SLICES.id().value(), RadialList::new,
             PlayerTags.ENTRIES.id().value(), PlayerTagList::new);
 
