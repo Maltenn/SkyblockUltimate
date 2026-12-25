@@ -10,6 +10,7 @@ import java.util.List;
  * Shortcuts.java and feesh ("warp springs" for Torrhus Springs), and on 2026-12-24 against the Fast Travel menu in
  * our recording 2026-12-14-menus ("golem", "moonglade"; it lists neither "gold" nor "galatea"). "spirit", "soul"
  * and "restless" are warps of NotEnoughUpdates-REPO constants/islands.json. Island ids are ours (data/datasets/islands).
+ * "deeper" goes to the Dwarven Mines: Minecraft Wiki Fast_Travel (2026-12-25), not checked live.
  * The same words stand in features/world warps.csv and features/everyday warp_aliases.csv: WarpCatalogTest compares them.
  */
 record WarpCatalog(String warp, List<String> aliases, String island, String name, String requirement, boolean epic) {
@@ -39,8 +40,8 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             galatea|Galatea|murkwater murk loch|Mangrove Log 1
             galatea|Galatea|restless restless_cave|Poochtergeist or Restless Spirit
             gold_mine|Golemforge|golem gold golemforge|Golemforge Chapter 1
-            deep_caverns|Deep Caverns|deep deeper|Deep Caverns Chapter 1
-            dwarven_mines|Dwarven Mines|dwarves mines dmines|Commission IV or Rusty
+            deep_caverns|Deep Caverns|deep|Deep Caverns Chapter 1
+            dwarven_mines|Dwarven Mines|dwarves mines dmines deeper|Commission IV or Rusty
             dwarven_mines|Dwarven Mines|forge|Forge
             dwarven_mines|Dwarven Mines|basecamp base camp glacite tunnel tunnels gt|Base Camp
             crystal_hollows|Crystal Hollows|crystals hollows ch|Visit once
