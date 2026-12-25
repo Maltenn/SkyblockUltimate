@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -170,6 +171,16 @@ class TeleportMazeTest {
         tab("✔");
         assertEquals(1, done.size());
         assertEquals("done", values.get(STATE).orElseThrow());
+        stopped();
+    }
+
+    @Test
+    void theLastJumpSaysSolved() {
+        move(a.top());
+        move(end.top());
+        assertEquals("done", values.get(STATE).orElseThrow());
+        assertEquals(DungeonCard.step("Teleport Maze", "", "Solved", Tone.SUCCESS), content(values));
+        tab("✔");
         stopped();
     }
 
