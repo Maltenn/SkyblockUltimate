@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.ShardLines;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -211,6 +212,12 @@ final class FishingProfit {
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), FishingPatterns.CATCH, this::chat));
         context.own(chat.on(context.featureId(), AreaPatterns.DROP, this::drop));
+        context.own(chat.on(context.featureId(), ShardLines.CHARM, this::charmed));
+        // A shared shard goes to the Hunting Box. One that lands in the inventory is still no catch.
+        context.own(chat.on(context.featureId(), ShardLines.LOOT_SHARE,
+                match -> ShardLines.read(ShardLines.Source.LOOT_SHARE, match)
+                        .flatMap(gain -> loot.id(gain.name() + " Shard")).ifPresent(this::unstashed)));
+        context.own(triggers.listen(Id.of("fishing.bottle_charged"), fields -> bottle(fields.get("kind"))));
         context.own(chat.on(context.featureId(), FishingPatterns.MOBY, match -> {
             costs.spend("MOBY_DUCK_COLLECTOR_EDITION", "Moby-Duck", 1);
             publish();
@@ -382,6 +389,28 @@ final class FishingProfit {
             long got = settled.outcome().count(count);
             if (got > 0) item(key, name, (int) got, true);
         });
+    }
+
+    /** "CHARM! You charmed the Haggard and received 3 Haggard Shards!" when it was a sea creature of ours. */
+    private void charmed(TextMatch match) {
+        if (!inWindow() && !hasSpawn()) return;
+        ShardLines.read(ShardLines.Source.CHARM, match).ifPresent(gain -> {
+            String name = gain.name() + " Shard";
+            loot.id(name).filter(id -> FishingLoot.kind(id).isPresent()).ifPresent(id -> {
+                window();
+                item(id, name, gain.count(), true);
+            });
+        });
+    }
+
+    /** Sea creatures charge the bottle, so what a full one is worth over an empty one is earned by fishing. */
+    private void bottle(Object kind) {
+        if (trackers.paused() || !fished(FishingTracker.IDLE)) return;
+        for (BottleKind bottle : BottleKind.values()) {
+            if (!bottle.id().equals(kind) || !CatchGroup.CREATURES.counted(settings)) continue;
+            credit("Charged " + bottle.label(), CatchGroup.CREATURES, 1,
+                    loot.value(bottle.fullId()) - loot.value(bottle.emptyId()));
+        }
     }
 
     /** The TROPHY FISH! line names the catch wherever it ends up, in the inventory or a sack. */

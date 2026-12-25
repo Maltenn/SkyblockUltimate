@@ -21,7 +21,8 @@ final class BurrowChains {
 
     record Chain(int id, int index, int length, long lastDig, long firstDig) {}
     record Dig(boolean started, boolean finished, int chain, int active, long minutes) {}
-    record Step(int chain, int step, int length, List<Fit> blocks, long added) {
+    /** @param arrow told by an arrow, not by a cast */
+    record Step(int chain, int step, int length, List<Fit> blocks, long added, boolean arrow) {
         boolean end() { return step == length; }
 
         double distanceSquared(double x, double y, double z) {
@@ -108,8 +109,8 @@ final class BurrowChains {
         return null;
     }
 
-    private Step next(List<Fit> blocks, long now) {
-        Step step = new Step(lastDig.id, lastDig.index + 1, lastDig.length, List.copyOf(blocks), now);
+    private Step next(List<Fit> blocks, long now, boolean arrow) {
+        Step step = new Step(lastDig.id, lastDig.index + 1, lastDig.length, List.copyOf(blocks), now, arrow);
         steps.add(step);
         return step;
     }
@@ -118,7 +119,7 @@ final class BurrowChains {
     int linkArrow(List<Fit> candidates, long now) {
         if (lastDig == null || now - lastDig.lastDig >= LINK || candidates.isEmpty()) return 0;
         if (arrow != null) steps.remove(arrow);
-        arrow = next(candidates, now);
+        arrow = next(candidates, now, true);
         long dig = lastDig.lastDig;
         targets.removeIf(target -> target.lastDig == dig);
         if (targets.size() == MAX_TARGETS) targets.removeFirst();
@@ -156,7 +157,7 @@ final class BurrowChains {
         boolean open = lastDig != null && now - lastDig.lastDig < EXPIRE;
         if (open && spade != null) steps.remove(spade);
         Step known = nearest(b.x(), b.y(), b.z(), 0, 0, MATCH * MATCH);
-        if (open) spade = known == null ? next(List.of(b), now) : null;
+        if (open) spade = known == null ? next(List.of(b), now, false) : null;
         if (known != null) return known.chain;
         return open ? lastDig.id : 0;
     }
@@ -183,14 +184,15 @@ final class BurrowChains {
         return b.kind() == BurrowKind.START ? null : nearest(b.x(), b.y(), b.z(), 0, 0, MATCH * MATCH);
     }
 
-    /** Burrows lie close together. Of the found ones that match a step, it belongs to the closest only (SBO ChainTracker.kt isChainEnd). */
+    /** Burrows lie close together. Of the found ones that match a step, it belongs to the closest only, and to none while an arrow's own guess is closer (SBO ChainTracker.kt isChainEnd). */
     Step stepAt(Burrow b, List<Burrow> shown) {
         Step step = stepAt(b);
         if (step == null || b.kind() == BurrowKind.GUESS) return step;
         double distance = step.distanceSquared(b.x(), b.y(), b.z());
         for (int i = 0; i < shown.size(); i++) {
             Burrow other = shown.get(i);
-            if (other.kind() != BurrowKind.START && other.kind() != BurrowKind.GUESS
+            // A cast's guess is only near its burrow, so it takes nothing away from a found one.
+            if (other.kind() != BurrowKind.START && (other.kind() != BurrowKind.GUESS || step.arrow)
                     && step.distanceSquared(other.x(), other.y(), other.z()) < distance && stepAt(other) == step) return null;
         }
         return step;
@@ -224,18 +226,20 @@ final class BurrowChains {
         mobChain = step == null ? 0 : step.chain;
     }
 
-    void death(long now) {
+    /** @return where the mob was dug out that ended its chain, or null */
+    Vec3 death(long now) {
         expire(now);
-        if (mobAt == null) return;
+        Vec3 at = mobAt;
         mobAt = null;
-        if (now - spawned >= 300_000) return;
+        if (at == null || now - spawned >= 300_000) return null;
         for (Chain c : chains) {
             if (mobChain == 0 || mobChain == c.id) {
                 remove(c);
                 failed.accept(c, "death");
-                return;
+                break;
             }
         }
+        return at;
     }
 
     long nextExpiry() { return chains.getFirst().lastDig + EXPIRE; }

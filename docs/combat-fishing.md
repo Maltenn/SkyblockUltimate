@@ -3764,8 +3764,9 @@ and trophies. Before any priced loot the counts lead as usual.
   as the High Class Archfiend Helmet says. A shard from a lasso or net does not count.
 - **What counts.** `data/fishing/fishing_loot.csv` lists 462 items from Feesh (Apache-2.0) and SkyHanni-REPO (MIT), each as
   `fish`, `drop`, `common` (other activities give it too) or `gear`; rebuild it with `tools/fishing/build_loot.py`. Shards count
-  by their catch line at the Bazaar price. Trophy Frogs count at their Lotus value. Charge bottles do not count, and bait
-  only when a catch line names it: the preview beside the rod and returned bait look like loot.
+  by their catch line at the Bazaar price. Trophy Frogs count at their Lotus value. A `CHARM!` line counts for
+  your own sea creature, a shared shard never does. A charge bottle counts once it is full, for its price less that of
+  the empty one (`fishing.charge_bottle` sees it). Bait counts only when a catch line names it: the preview beside the rod and returned bait look like loot.
 - **Trophy fish** count from their TROPHY FISH! line at their fillet in Magmafish, or at a sale price if there is a
   better one. Until 2026-12-24 they never counted: the filter looked for ids that do not exist.
 - **Sacks.** The `[Sacks]` message is read when you fished in the time it covers. What chat or the inventory already
@@ -6177,7 +6178,7 @@ AARRGGBB. Leave them empty for green, pink, gold and pale blue respectively.
 `diana.burrow_next_distance` gives whole blocks. Both clear without a target.
 `diana.burrow_found` gives `kind`, `x`, `y`, `z` and `distance`, firing again with
 `from=unknown` when a plain marker gains a kind. `diana.burrow_cleared` gives
-`kind`, `x`, `y`, `z` and `reason` (`smoke`, `dug` or `gone`).
+`kind`, `x`, `y`, `z` and `reason` (`smoke`, `dug`, `died` to its mob, or `gone`).
 
 ### Spade guess
 

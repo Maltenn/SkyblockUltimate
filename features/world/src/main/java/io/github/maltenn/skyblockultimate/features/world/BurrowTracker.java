@@ -215,17 +215,24 @@ final class BurrowTracker {
         return null;
     }
 
-    Event dug(Vec3 player, long now) {
+    Event dug(Vec3 player, long now) { return take(player, "dug", now); }
+
+    /** Dying to its mob ends the burrow too, and no smoke tells it. Source: SBO 153489e6 (Apache-2.0). */
+    Event died(Vec3 mob, long now) { return take(mob, "died", now); }
+
+    private Event take(Vec3 player, String reason, long now) {
+        boolean died = reason.equals("died");
         Cluster nearest = null;
         double range = 4;
         for (Cluster c : confirmed.values()) {
+            if (died && c.kind != BurrowKind.MOB && c.kind != BurrowKind.UNKNOWN) continue;
             double d = c.snapshot().centre.distanceTo(player);
             if (d <= range) {
                 nearest = c;
                 range = d;
             }
         }
-        return nearest == null ? null : remove(nearest, "dug", now);
+        return nearest == null ? null : remove(nearest, reason, now);
     }
 
     private Event remove(Cluster c, String reason, long now) {

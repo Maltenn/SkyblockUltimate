@@ -22,6 +22,8 @@ final class DianaDrops {
             "WASHED_UP_SOUVENIR", "DWARF_TURTLE_SHELMET", "ANTIQUE_REMEDIES", "CROCHET_TIGER_PLUSHIE",
             "CRETAN_URN", "HILT_OF_REVELATIONS", "BRAIDED_GRIFFIN_FEATHER", "MANTI_CORE",
             "FATEFUL_STINGER", "SHIMMERING_WOOL", "BRAIN_FOOD", LOOTING, DYE, "MYTH_THE_FISH");
+    /** Only ever dug out, so never a loot share. Source: SBO DianaTracker.kt (Apache-2.0). */
+    static final Set<String> DUG_ONLY = Set.of("MYTH_THE_FISH", "BRAIDED_GRIFFIN_FEATHER");
     /** The bundled drops by title. Copied, not worked out again, on every warp. */
     private static final TreeMap<String, String> NAMES = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
