@@ -848,7 +848,9 @@ or syphoned for you. Each profile learns its attributes and source shards from t
 There is no shipped attribute list.
 
 The overview shows progress, remaining purchases, levels covered by your box and the
-cheapest next levels. It also appears beside Oddities ➜ Shards in the Bazaar. Hover an
+cheapest next levels. It also appears beside Oddities ➜ Shards in the Bazaar. Point at a row for its
+details, click it to search that shard in the Bazaar (`/bz`, one command per click, only where you can buy).
+On any Bazaar page every shard carries your level and the same card. Hover an
 attribute for its category, rarity, level, stock, next and maximum costs and disabled state.
 Icons carry their level and a tint when ready. Reptiloid cannot be syphoned and is excluded
 from totals. Disabled attributes keep their levels.
@@ -860,6 +862,10 @@ The menu supplies profile totals and remaining shards, including partial progres
 Syphon chat updates levels between reads. Unknown names and an omitted batch within three
 seconds of a syphon mark the copy stale until a full unfiltered read. Filtered pages can
 update individual entries. Menu reads never announce gains.
+
+Open Bazaar buy orders count as bought: what they still bring (unfilled plus unclaimed) comes off every
+purchase, a level they cover says `on order` and moves to the end of the list. This needs the
+[order watch](prices.md) and one look at your orders.
 
 Owned counts include pending transfers in the Hunting Box copy, less shards syphoned since
 that page of the box was read. Without a copy, costs assume no stock. Costs use gross Bazaar prices
@@ -880,7 +886,8 @@ All keys below start with `foraging.`. Unknown values are absent.
 
 ### Settings
 
-Under `foraging.attributes.`, panel, hover, slot_text, bazaar_panel, use_box and hide_maxed
+Under `foraging.attributes.`, `focus` lists one category only (`all`, or `fishing`, `combat` and so on).
+panel, hover, slot_text, bazaar_panel, use_box, use_orders and hide_maxed
 default on. require_shift defaults off. rows defaults to 5 (1–12), subject to nine lines
 including the header and hint. sort defaults to next, with max, level and name available.
 price_source defaults to insta_buy. buy_order uses the instant sell quote and none hides
@@ -894,10 +901,6 @@ line and the `and N more...` suffix. Capture a real attribute toggle, active Sea
 Advanced Mode off and locked below 30 unique attributes. Check tooltip clearance beside
 both menus. Kysha's permanent unlock message, Bazaar shard item names and any requirement
 lines still need examples.
-
-### Not done yet
-
-Open buy orders, click to buy, planning by stat goal and per-shard Bazaar hover cards.
 
 ## Honeyhives (#589)
 

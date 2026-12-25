@@ -193,6 +193,16 @@ final class OrderBook {
         return entered;
     }
 
+    /** Items its buy orders still bring, by product id. */
+    java.util.Map<String, Long> coming() {
+        var coming = new java.util.HashMap<String, Long>();
+        for (Tracked o : orders) {
+            long left = o.buy ? o.remaining() + o.claimable : 0;
+            if (left > 0 && !o.id.isBlank()) coming.merge(o.id, left, Long::sum);
+        }
+        return coming;
+    }
+
     record Totals(long open, long claimable, long beaten, long stale, long coins, long offers) {}
 
     Totals totals(long now, long hours) {

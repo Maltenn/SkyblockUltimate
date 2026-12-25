@@ -2,6 +2,7 @@
 attribute levels > foraging.attributes
 cheapest shards to level > foraging.attributes
 syphon shards > foraging.attributes
+fishing attributes > foraging.attributes
 moonglade beacon solver > foraging.beacon
 tune frequency > foraging.beacon
 critter capsule > foraging.capsule

@@ -110,7 +110,7 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
             case DROP -> drop;
             case MOVE -> move;
             case SELL, SALVAGE, TRADE -> sell;
-            case CRAFT, USE, MENU -> false;
+            case CRAFT, USE, MENU, CLOSE -> false;
         };
         if (!protect) return Optional.empty();
         stopped.putIfAbsent(item, slot);

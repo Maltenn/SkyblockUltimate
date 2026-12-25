@@ -81,6 +81,7 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
             case USE -> false;
             case MENU -> false;
             case MOVE -> false;
+            case CLOSE -> false;
         };
         if (!enabled) {
             return Optional.empty();

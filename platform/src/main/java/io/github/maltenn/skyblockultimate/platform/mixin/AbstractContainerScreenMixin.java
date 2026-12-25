@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.item.SmoothSwapHook;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -32,6 +33,11 @@ abstract class AbstractContainerScreenMixin implements ContainerStyle.Frame {
     @Shadow
     @Final
     protected int imageHeight;
+
+    @Inject(method = "onClose", at = @At("HEAD"), cancellable = true, require = 0)
+    private void sbu$holdClose(CallbackInfo ci) {
+        if (!ItemGuardHook.mayClose((AbstractContainerScreen<?>) (Object) this)) ci.cancel();
+    }
 
     @Inject(method = "extractSlots", at = @At("HEAD"), require = 0)
     private void sbu$startMoves(GuiGraphicsExtractor graphics, CallbackInfo ci) {

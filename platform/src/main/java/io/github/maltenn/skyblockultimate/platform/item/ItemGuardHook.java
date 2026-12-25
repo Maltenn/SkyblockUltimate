@@ -173,6 +173,26 @@ public final class ItemGuardHook {
         return true;
     }
 
+    /** The player's own key press. A close by the server never comes here. */
+    public static boolean mayClose(AbstractContainerScreen<?> screen) {
+        try {
+            var player = Minecraft.getInstance().player;
+            if (player == null || !active() || screen.getMenu() == player.inventoryMenu) return true;
+            List<Slotted> items = new ArrayList<>();
+            for (Slot cell : screen.getMenu().slots) {
+                if (cell.container == player.getInventory() || !cell.hasItem()) continue;
+                ItemStack stack = cell.getItem();
+                items.add(new Slotted(bridge.read(stack).orElseGet(() -> {
+                    var plain = ItemBridge.plain(stack);
+                    return GuardMenus.iconItem(new GuardMenus.Icon(plain.name(), plain.lore()), stack.getCount());
+                }), ItemGuard.NO_SLOT));
+            }
+            return show(guard.checkAll(items, Action.CLOSE), Action.CLOSE);
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            return failOpen(e);
+        }
+    }
+
     public static boolean mayContainerInput(Player player, int slot, ContainerInput input) {
         return mayContainerInput(player, slot, ItemGuard.NO_SLOT, input);
     }
@@ -289,9 +309,11 @@ public final class ItemGuardHook {
         String repeat = switch (action) {
             case DROP -> "Drop";
             case USE -> "Right-click";
+            case CLOSE -> "Close";
             case MOVE, SELL, SALVAGE, TRADE, CRAFT, MENU -> "Click";
         };
         String verb = action == Action.MENU ? "click it"
+                : action == Action.CLOSE ? "leave it"
                 : action == Action.USE ? "use it" : action.name().toLowerCase(Locale.ROOT);
         tell.accept("Kept " + warning.item().name() + others + ": " + warning.reason() + ". " + repeat
                 + " again within " + ItemGuard.CONFIRM_SECONDS + "s to " + verb + ".");

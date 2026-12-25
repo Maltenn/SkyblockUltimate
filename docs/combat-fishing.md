@@ -4057,7 +4057,8 @@ The [confirmation prompt](everyday.md#confirmation-prompts-422) shares the ping 
 **Rabbit the Fish** (`world.hoppity_fish`) checks every update to a meal egg, including late rewards.
 While the fish is inside, its slot glows gold, the factory button glows dim red and a reminder
 sits beside the menu. Slot 22 is excluded as a fish source. Taking the fish clears the reminder.
-Closing with the fish still there gives one small line. Nothing blocks closing or moving on.
+With `hold` (on) the first close or factory click waits and says so in chat; the second within three seconds goes
+through. The server can always close the egg. Leaving the fish anyway gives one small line.
 The optional ping sounds once per egg. Both features start on and keep no saved state.
 See [rule values and triggers](customization.md#hoppity-egg-rules).
 

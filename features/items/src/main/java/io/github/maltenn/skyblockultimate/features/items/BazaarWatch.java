@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.price.OpenBuyOrders;
 import static io.github.maltenn.skyblockultimate.features.items.OrderBook.HOUR;
 import static io.github.maltenn.skyblockultimate.features.items.OrderPatterns.number;
 
@@ -83,6 +84,7 @@ public final class BazaarWatch implements Feature {
     private Triggers triggers;
     private SkyblockState state;
     private ValuePublisher<Long> open, claimable, outbid, stale, coins, offers, read;
+    private ValuePublisher<OpenBuyOrders> buying;
     private ValuePublisher<OrderCard> card;
     private ValuePublisher<Boolean> happening;
     private OrderBook book = new OrderBook();
@@ -107,6 +109,7 @@ public final class BazaarWatch implements Feature {
         coins = context.own(values.publish(COINS));
         offers = context.own(values.publish(OFFER_VALUE));
         read = context.own(values.publish(READ_HOURS));
+        buying = context.own(values.publish(OpenBuyOrders.KEY));
         card = context.own(values.publish(CARD));
         happening = context.own(values.publish(SHOW));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Orders")
@@ -140,6 +143,7 @@ public final class BazaarWatch implements Feature {
         book = new OrderBook();
         recentUntil = 0;
         for (var value : List.of(open, claimable, outbid, stale, coins, offers, read)) value.clear();
+        buying.clear();
         card.clear();
         happening.clear();
     }
@@ -293,6 +297,8 @@ public final class BazaarWatch implements Feature {
         offers.set(totals.offers());
         if (book.lastSync < 0) read.clear();
         else read.set(Math.max(0, now - book.lastSync) / HOUR);
+        if (book.lastSync < 0 && book.orders.isEmpty()) buying.clear();
+        else buying.set(new OpenBuyOrders(book.coming(), book.lastSync));
         boolean visible = settings.get(HUD);
         happening.set(visible && (totals.claimable() > 0 || now < recentUntil));
         if (visible) card.set(OrderCard.snapshot(book, totals, now, hours, settings.get(EXPIRE_WARN_HOURS),
