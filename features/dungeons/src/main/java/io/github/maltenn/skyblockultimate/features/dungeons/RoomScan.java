@@ -8,8 +8,9 @@ final class RoomScan {
     record Request(Vec3 min, int cell, long started) {
         boolean column() { return cell >= 0; }
         Vec3 max() { return column() ? min.add(0, 128, 0) : min; }
+        /** The roof corners of the room the player is in are read at any distance, columns only up to 40 blocks away. */
         boolean reachable(Vec3 feet) {
-            return min.add(.5, column() ? 64.5 : .5, .5).distanceTo(feet) <= 40;
+            return !column() || min.add(.5, 64.5, .5).distanceTo(feet) <= 40;
         }
     }
 
@@ -63,7 +64,7 @@ final class RoomScan {
 
         /**
          * One corner of the roof is blue, the others never are. In a room of several cells the last corner left is it,
-         * as the others are often too far away to read. Not in a single cell: Fairy has no clay at all.
+         * even before it is read. Not in a single cell: Fairy has no clay at all.
          */
         void probe(Vec3 p, boolean blue) {
             checked.add(p);

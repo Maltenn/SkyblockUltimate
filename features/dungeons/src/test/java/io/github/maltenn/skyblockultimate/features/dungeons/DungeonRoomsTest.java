@@ -227,8 +227,8 @@ class DungeonRoomsTest {
             assertNull(scan.current().info.frame(), "the shape alone does not tell");
             for (int t = 25; t <= 60 && scan.current().info.frame() == null; t += 5) {
                 var asked = scan.requests().stream().filter(r -> !r.column()).toList();
-                for (var r : asked) assertEquals(new Vec3(-200, 90, -200), r.min(), "the far corner is out of reach");
-                scan.step(t, centre, asked.stream().map(r -> new BlockArea(r.min(), 1, 1, 1, List.of(blue ? "minecraft:blue_terracotta" : AIR))).toList());
+                scan.step(t, centre, asked.stream().map(r -> new BlockArea(r.min(), 1, 1, 1,
+                        List.of(blue == r.min().equals(new Vec3(-200, 90, -200)) ? BLUE : AIR))).toList());
             }
             assertEquals(blue ? new RoomFrame(-200, 90, -200, 0) : new RoomFrame(-138, 90, -170, 180), scan.current().info.frame());
             assertTrue(scan.requests().isEmpty());
@@ -321,5 +321,29 @@ class DungeonRoomsTest {
             before = Set.copyOf(active);
         }
         assertTrue(prior >= 190);
+    }
+
+    /** Under a high roof every corner is more than 40 blocks away. */
+    @Test void aHighRoofIsReadFromTheFloor() {
+        var ids = new ArrayList<>(Collections.nCopies(129, AIR));
+        ids.set(123, B);
+        var core = RoomCore.read(ids.reversed()).orElseThrow();
+        assertEquals(135, core.top());
+        var scan = new RoomScan(Map.of(core.hash(), new RoomCatalog.Room("High", "normal", "1x1", 1, 0)));
+        var centre = RoomGrid.centre(0, 70);
+        for (int t = 0; t <= 10; t += 5) scan.step(t, centre, t == 0 ? List.of() : List.of(new BlockArea(RoomGrid.centre(0, 12), 1, 129, 1, ids)));
+        for (int t = 15; t <= 80 && scan.current().info.frame() == null; t += 5) {
+            scan.step(t, centre, scan.requests().stream().map(r -> new BlockArea(r.min(), 1, 1, 1,
+                    List.of(r.min().equals(new Vec3(-170, 135, -170)) ? BLUE : AIR))).toList());
+        }
+        assertEquals(new RoomFrame(-170, 135, -170, 180), scan.current().info.frame());
+    }
+
+    @Test void onlyTheRoofCornersAreAskedForBeyondTheUsualReach() {
+        visit(0, B);
+        for (var request : game.session().mobs().areaRequests()) {
+            assertEquals(request.y() == 1, request.far());
+        }
+        assertTrue(game.session().mobs().areaRequests().stream().anyMatch(r -> r.far()));
     }
 }

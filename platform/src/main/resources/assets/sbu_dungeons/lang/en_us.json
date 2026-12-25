@@ -628,6 +628,7 @@
   "skyblockultimate.setting.dungeons.tick_timers.lightning": "Storm's lightning",
   "skyblockultimate.setting.dungeons.tick_timers.pillar": "Pillar crush",
   "skyblockultimate.setting.dungeons.tick_timers.pillar_alert": "Say when to crush Storm",
+  "skyblockultimate.setting.dungeons.tick_timers.crushes": "Count Storm's crushes",
   "skyblockultimate.setting.dungeons.tick_timers.goldor": "Goldor's damage",
   "skyblockultimate.setting.dungeons.tick_timers.necron": "Necron's drop",
   "skyblockultimate.setting.dungeons.tick_timers.start_alert": "Say when Goldor and Necron start",

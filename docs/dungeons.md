@@ -1049,12 +1049,13 @@ All IDs below start with `dungeon.`.
 | `my_secrets_last`, `my_secrets_estimate_error` | Latest finished run on this profile and settled count minus estimate. Error is absent after an estimate-only finish. |
 | `my_secrets_best`, `my_secrets_avg`, `my_secrets_session` | Current floor best and rolling mean to one decimal, plus session secrets across floors. |
 
-Run values clear on reset or exit. Tracker history survives exit and feeds the values
+Run values clear on reset or exit. A run where neither the tab list nor the summary was readable is not saved. When the summary has more
+secrets than the tab list showed last, the summary counts. Tracker history survives exit and feeds the values
 again on activation. `dungeon.secret_found` fires once per increase unit with running
 `team`, text `mine` (`true` or `false`) and `kind` (`click_chest`, `click_trapped_chest`,
 `click_essence`, `click_lever`, `bat` or `unknown`). Settlement does not replay finds.
 `dungeon.my_secrets_final` fires once with `floor`, `secrets`, `team`, `party`, `share`
-(zero for no finds), `source` and text `best` (`true` or `false`).
+(zero for no finds), with `team` and `share` zero when the tab list was never readable, `source` and text `best` (`true` or `false`).
 
 Individual teammate counts need party sync (`dungeon-secret-sync`) under the no-API
 decision. A room counter would need a keyed action-bar pattern in `ActionBarState`
@@ -1714,6 +1715,8 @@ short span can leave the frame uncertain. Look for **tentative** and a
 `?` at the entrance. The reader requests 28 blocks sideways and 4 vertically.
 Without evidence beyond the usual 12-block cube it keeps earlier readings
 outside the cube. **Move closer** means more of the board needs a reading.
+A chunk that is not loaded gives no blocks, which looked like an empty floor. Now that part of
+the board counts as unread until its chunk is there (`GroundBlocks`, one layer above the rooms).
 
 Breadth-first search counts only presses. Walking is free, including along
 the entrance. Each plan uses the fewest presses by those rules. For the eight boards
@@ -2361,6 +2364,7 @@ damage pulse, platform break or the precise server tick that sent the line.
 | Storm pads | Storm greeting Maxor | Meter repeats every 20 ticks until Storm dies. |
 | Lightning (row on Storm's card) | Storm greeting Maxor | Count down 520 ticks, amber in the last five seconds, then the row goes away. |
 | Purple pillar (row on Storm's card) | Storm's first “ENERGY HEED MY CALL!” or “THUNDER LET ME BE YOUR CATALYST!” | Count down 55 ticks to the crush under the purple pillar, then a **Crush Storm** alert. Later charge lines are ignored. |
+| Crushed (row on Storm's card) | “Oof” or “Ouch, that hurt!” | Storm's crushes so far. After the second one a **Last pillar** line: three of the four pillars work and each crushes him once, so at most one is left. |
 | Terminals in | First of Storm's two death lines received | Count down 64 ticks until terminals and devices work. A second line keeps the original timing. |
 | Goldor tick | Goldor's greeting | Meter repeats every 60 ticks until the core opens. When the countdown ends before his greeting is seen, the cycle runs from that moment with a `~` and re-anchors on the greeting. |
 | Necron in | Necron's “I'm afraid, your journey ends now.” | Count down 60 ticks and keep zero visible for three seconds. |
@@ -2371,6 +2375,10 @@ them. Until 2026-12-22 ours waited 100 ticks after Storm's death and ran Goldor'
 end of that wait, which no source backs. Necron's line and
 60 ticks come from OdinLegacy (`TickTimers.kt`, one source). Until 2026-12-24 ours counted from
 his “Finally” intro or “You went further”, which come earlier, so the call was too soon.
+
+The two crush lines are read live by NoammAddons (`F7Titles.kt`, text only); two within five seconds count as one. The
+count of working pillars is from the wiki ([boss notes](game/dungeons.md)). A pillar that Storm breaks himself is not
+seen: no reference mod reads that line or tells a whole pillar from a broken one by its blocks. So the card never says how many are left for sure.
 
 | Constant (ticks) | Ours | Other values found |
 | --- | ---: | --- |
@@ -2401,13 +2409,14 @@ the feature off clears the run silently.
 
 - `dungeon.tick_phase` is `storm`, `goldor_start`, `goldor` or `necron_start`.
   `dungeon.tick_lightning` and `dungeon.tick_pillar` give the ticks left while Storm counts them down.
+  `dungeon.tick_crushes` counts his crushes, absent before the first.
   `dungeon.tick_next`, `dungeon.tick_count` and `dungeon.tick_cycles` give ticks remaining,
   ticks elapsed and cycles passed. `dungeon.tick_source` is `exact`, `server`, `projected` or `client`.
 - `dungeon.tick_lag` and `dungeon.tick_lag_run` give seconds to one decimal when measured.
   Only the run total persists between phases.
 - `dungeon.tick_phase_start` supplies `phase`, `estimated` and `floor` (empty if unknown).
   `dungeon.tick_cycle` supplies `phase` and the latest one-based `index`, even after skipped cycles.
-- `dungeon.tick_storm` supplies `event`: `lightning` or `pillar`, once each when its countdown ends.
+- `dungeon.tick_storm` supplies `event`: `lightning` or `pillar`, once each when its countdown ends, or `crush` for each crush.
 - `dungeon.tick_countdown_done` supplies `phase` and `lag`. `dungeon.tick_phase_end` supplies
   `phase`, `ticks`, `real_seconds`, `lag` and `source`. Trigger lag is −1 when unknown.
 
@@ -2415,7 +2424,7 @@ the feature off clears the run silently.
 
 Under `dungeons.tick_timers.`, changes apply immediately. `hud` hides only the card when
 off. `storm`, `goldor` and `necron` enable individual timers, `lightning` and `pillar` the two
-rows on Storm's card and `pillar_alert` the Crush Storm alert. All default on.
+rows on Storm's card, `pillar_alert` the Crush Storm alert and `crushes` the count with its last-pillar line. All default on.
 `unit` accepts `ticks`, `seconds` or `both` (default).
 
 | Setting | Default ticks | Range |
@@ -2445,6 +2454,7 @@ Use `/sbu record` through three F7 or M7 boss fights, ideally including one lagg
 Check the exact Storm death and Necron intro wording and order, whether world time arrives
 about once a second and whether heartbeats arrive every server tick in the boss room
 (the card should say `exact time` and count without `~`).
+Check that each crush gives one “Oof” or “Ouch” line and that a pillar cannot be used twice.
 Measure the pad period and offset from Storm's greeting, the lightning and the pillar crush, the delay from Storm's death
 and the Goldor cycle against health drops in a forbidden spot. Confirm Necron's drop line
 and delay to the platform break. Compare M7 and replace the defaults with measured
@@ -2894,6 +2904,10 @@ after another terminal, whose name can still be in sight), and a mark of another
 reads “S2 Terminal 1” and is never the nearest. Levers and devices have no number. A name at an unknown place keeps
 its plain kind. The list was added by a Skyblocker contributor in their pull request 934 with no other source named.
 The places were not checked in the game by us.
+
+After a disconnect the section, counter, gate and tally go on once the sidebar shows the same run (same server, floor
+and run clock). What the team did meanwhile was missed: an open task of the section in sight proves that it still runs.
+Without that, a counter that jumped by more than one, or a counter of seven after section 2 was missed, shows `?`.
 
 Joining late shows `?` until a total of eight identifies section 2. A full
 counter waits for the gate, unless it broke early or this is section 4.
@@ -3419,10 +3433,11 @@ The shape of a room narrows its rotation, and the blue terracotta in one roof co
 (`Room.getPossibleDirections`), Odin and IllegalMap read it: an L has one way, shown by the missing cell, and needs no look. A long
 room has two (0 or 180 along x, 90 or 270 along z) and a 2x2 has four (three cells are enough to know the fourth). An earlier
 version took 0 for every 2x2 and one way for every long room; no reference does, and it would have turned marks and ways the wrong
-way round in such rooms. Single-block reads look at the possible corners until one is blue. A read reaches 40 blocks, so under a
-high roof only the corner you are near is read: in a room of several cells the last corner left counts as blue, so one end of a
-long room is enough and three corners of a 2x2. A 1x1 always needs the blue block itself, because Fairy has none. Until the
-rotation is known the room has its name but no marks and no way. Missing reads wait for you to move closer. Without a hit it looks again when you
+way round in such rooms. Single-block reads look at the possible corners until one is blue. The corners are read
+one block each through `Mobs.watchBlock`, at any distance inside the room you are in, so a high roof or the far end of a long
+room no longer matters (until 2026-12-25 a read reached 40 blocks). In a room of several cells the last corner left counts as
+blue, so one corner of a long room is enough and three of a 2x2. A 1x1 always needs the blue block itself, because Fairy has none. Until the
+rotation is known the room has its name but no marks and no way. Corners in a chunk that is not loaded are asked for again. Without a hit it looks again when you
 come back, up to eight times. You are in the room everywhere below its roof. Only Supertall's roof (159) is above the
 column that is read. Even Fairy requires evidence. `RoomFrame` uses the clay block as the origin on all axes.
 Degrees run clockwise from northwest (0) through northeast (90), southeast (180) and

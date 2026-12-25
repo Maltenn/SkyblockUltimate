@@ -29,6 +29,7 @@ public final class Boulder implements Feature {
     public static final ValueKey<Long> TOTAL = ValueKey.of("dungeon.boulder_presses_total", Long.class);
     public static final ValueKey<String> NEXT = ValueKey.of("dungeon.boulder_next", String.class);
     public static final ValueKey<Boolean> EXACT = ValueKey.of("dungeon.boulder_exact", Boolean.class);
+    private static final int SKY = 250;
     private static final ValueKey<Card> CARD = ValueKey.of("dungeon.boulder_card", Card.class);
 
     private record Card(int done, int total, String hint, String chip, Tone tone) {
@@ -58,6 +59,10 @@ public final class Boulder implements Feature {
     private boolean finished;
     private PuzzleRoom room;
     private BoulderBoard known;
+    private GroundBlocks blocks;
+    /** One layer far above the rooms, just to tell which chunks are loaded. */
+    private GroundBlocks.Ground chunks = GroundBlocks.Ground.NONE;
+    private BoulderScan.Point chunk;
     private Subscription need;
     private Subscription watch;
     private Subscription pending;
@@ -76,6 +81,7 @@ public final class Boulder implements Feature {
         game = context.service(SkyblockState.class);
         name = PuzzleSupport.compiled(game, BoulderPatterns.PUZZLE);
         mobs = context.service(Mobs.class);
+        blocks = context.service(GroundBlocks.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
@@ -187,6 +193,9 @@ public final class Boulder implements Feature {
 
     private void release() {
         cancel();
+        chunks.close();
+        chunks = GroundBlocks.Ground.NONE;
+        chunk = null;
         if (need != null) {
             watch.close();
             need.close();
@@ -218,6 +227,25 @@ public final class Boulder implements Feature {
         marks.clear();
     }
 
+    /** Chunks in reach of the scan that are not loaded, or null while that is being found out. */
+    private Set<BoulderScan.Point> missing(Vec3 player) {
+        if (!blocks.available()) return Set.of();
+        var here = new BoulderScan.Point((int) Math.floor(player.x()) >> 4, (int) Math.floor(player.z()) >> 4);
+        if (!here.equals(chunk)) {
+            chunk = here;
+            chunks.close();
+            var min = new Vec3((here.x() - 2) * 16, SKY, (here.z() - 2) * 16);
+            chunks = blocks.read(min, min.add(79, 0, 79));
+        }
+        if (!chunks.ready()) return null;
+        var missing = new HashSet<BoulderScan.Point>();
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            var p = here.add(x, z);
+            if (chunks.at(p.x() * 16, SKY, p.z() * 16) == GroundBlocks.UNKNOWN) missing.add(p);
+        }
+        return missing;
+    }
+
     private void scan() {
         if (need == null) return;
         var player = mobs.player().orElse(null);
@@ -228,9 +256,11 @@ public final class Boulder implements Feature {
             redraw();
             return;
         }
+        var missing = missing(player);
+        if (missing == null) return;
         var blocks = mobs.blocks().stream().filter(b -> b.holder() == BlockSeen.Holder.PLACED
                 && BoulderScan.IDS.contains(b.block())).toList();
-        long hash = Objects.hash(Math.floor(player.x()), Math.floor(player.y()), Math.floor(player.z()));
+        long hash = Objects.hash(Math.floor(player.x()), Math.floor(player.y()), Math.floor(player.z()), missing);
         // Nearest-first order changes as the player moves within one block.
         for (var b : blocks) {
             Vec3 pos = b.position();
@@ -241,7 +271,7 @@ public final class Boulder implements Feature {
         }
         if (signature != null && signature == hash) return;
         signature = hash;
-        var read = BoulderScan.read(blocks, player, memory, known);
+        var read = BoulderScan.read(blocks, player, memory, known, missing);
         memory = read.memory();
         if (read.board().isEmpty()) {
             clearGuidance();

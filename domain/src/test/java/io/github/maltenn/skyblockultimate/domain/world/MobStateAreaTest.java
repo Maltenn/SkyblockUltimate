@@ -54,6 +54,28 @@ class MobStateAreaTest {
         assertEquals(33, state.areaRequests().size());
         state.watchColumn(far);
         assertEquals(34, state.areaRequests().size());
+        var corner = state.watchBlock(far.add(0, 9, 0));
+        assertEquals(34, state.areaRequests().size(), "shares the limit of the columns");
+        corner.close();
         need.close();
+    }
+
+    @Test
+    void oneBlockAtAnyDistance() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var catalog = new PatternCatalog();
+        MobReader.register(catalog);
+        var state = new MobState(new MobReader(catalog),
+                new SimpleEventBus(thread, (a, b, e) -> { throw new AssertionError(e); }));
+        state.need();
+        var p = new Vec3(-170, 135, -200);
+        var watch = state.watchBlock(p);
+        assertEquals(List.of(new MobState.AreaRequest(p, 1, 1, 1, true)), state.areaRequests());
+        var read = new BlockArea(p, 1, 1, 1, List.of("minecraft:blue_terracotta"));
+        state.accept(new Facts.Entities("A", 0, 0, 0, List.of(AreaFact.encode(read))));
+        assertEquals(List.of(read), state.areas());
+        watch.close();
+        assertTrue(state.areas().isEmpty());
     }
 }

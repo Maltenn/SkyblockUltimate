@@ -267,6 +267,35 @@ class TickTimersTest {
     }
 
     @Test
+    void callsTheLastPillarAfterTwoCrushes() {
+        var storms = listen("storm");
+        beats(3);
+        chat("[BOSS] Storm: Oof");
+        chat(GREETING);
+        assertTrue(values.get(CRUSHED).isEmpty());
+        assertFalse(card().contains("Crushed"), card());
+        beats(200);
+        chat("[BOSS] Storm: Oof");
+        assertEquals(1L, values.get(CRUSHED).orElseThrow());
+        beats(20);
+        chat("[BOSS] Storm: Ouch, that hurt!");
+        assertEquals(1L, values.get(CRUSHED).orElseThrow(), "the same crush");
+        assertTrue(card().contains("Crushed"), card());
+        assertFalse(card().contains("last pillar"), card());
+        beats(200);
+        chat("[BOSS] Storm: Ouch, that hurt!");
+        assertEquals(2L, values.get(CRUSHED).orElseThrow());
+        assertTrue(card().contains("last pillar"), card());
+        assertEquals("Last pillar", values.get(io.github.maltenn.skyblockultimate.api.value.ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        settings.set(CRUSHES, false);
+        assertTrue(values.get(CRUSHED).isEmpty());
+        settings.set(CRUSHES, true);
+        assertEquals(2, storms.stream().filter(Map.of("event", "crush")::equals).count());
+        chat(DEATH);
+        assertTrue(values.get(CRUSHED).isEmpty());
+    }
+
+    @Test
     void lightningAndPurplePillar() {
         var storms = listen("storm");
         beats(3);

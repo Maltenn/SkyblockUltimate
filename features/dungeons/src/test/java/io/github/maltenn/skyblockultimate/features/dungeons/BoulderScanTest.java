@@ -88,7 +88,7 @@ class BoulderScanTest {
                 var real = at.with(BoulderBoard.parse((row[0] + "0000000").replace('0', '.').replace('1', '#')).boxes());
                 var seen = blocks(real, true);
                 var door = RealRooms.at(frame, 15, 65, 4);
-                var known = BoulderScan.read(seen, door, BoulderScan.Memory.EMPTY, BoulderBoard.in(frame));
+                var known = BoulderScan.read(seen, door, BoulderScan.Memory.EMPTY, BoulderBoard.in(frame), Set.of());
                 assertEquals(real, known.board().orElseThrow());
                 assertEquals(real, BoulderScan.read(seen, door, BoulderScan.Memory.EMPTY).board().orElseThrow(),
                         "found from the chest alone");
@@ -137,5 +137,24 @@ class BoulderScanTest {
             }
         }
         return seen;
+    }
+
+    /** A chunk that is not there yet looks like an empty floor. */
+    @Test
+    void aMissingChunkIsNoEmptyFloor() {
+        var b = walls();
+        var all = blocks(b, true);
+        var there = all.stream().filter(p -> p.position().x() < 16).toList();
+        var missing = Set.of(new BoulderScan.Point(1, 0), new BoulderScan.Point(1, 1));
+        var door = b.cellCentre(7, 3);
+        for (var known : new BoulderBoard[] {b, null}) {
+            var first = BoulderScan.read(there, door, BoulderScan.Memory.EMPTY, known, missing);
+            assertEquals("reading", first.status());
+            // Beside the board: the near half is read again, the far one was never seen.
+            assertEquals("reading", BoulderScan.read(there, new Vec3(-20, 1, 10), first.memory(), known, missing).status());
+            assertEquals(b, BoulderScan.read(all, door, first.memory(), known, Set.of()).board().orElseThrow());
+        }
+        assertNotEquals(b, BoulderScan.read(there, door, BoulderScan.Memory.EMPTY, b, Set.of()).board().orElseThrow(),
+                "what it took for the board before");
     }
 }

@@ -24,8 +24,11 @@ final class BoulderScan {
     record Memory(int y, Set<Point> layer, List<Coverage> reads, BoulderBoard frame) {
         static final Memory EMPTY = new Memory(0, Set.of(), List.of(), null);
     }
-    record Coverage(Point player, int radius) {
-        boolean covers(Point point) { return player.distance(point) <= radius; }
+    /** @param missing the chunks that were not loaded: a scan finds nothing there, which is no empty floor */
+    record Coverage(Point player, int radius, Set<Point> missing) {
+        boolean covers(Point point) {
+            return player.distance(point) <= radius && !missing.contains(new Point(point.x >> 4, point.z >> 4));
+        }
     }
     record Read(Optional<BoulderBoard> board, String status, Memory memory) {}
 
@@ -34,11 +37,13 @@ final class BoulderScan {
     }
 
     static Read read(List<BlockSeen> blocks, Vec3 player, Memory previous) {
-        return read(blocks, player, previous, null);
+        return read(blocks, player, previous, null, Set.of());
     }
 
     /** @param known the board of the identified room, or null to find it from the boxes and the chest */
-    static Read read(List<BlockSeen> blocks, Vec3 player, Memory previous, BoulderBoard known) {
+    static Read read(List<BlockSeen> blocks, Vec3 player, Memory previous, BoulderBoard known, Set<Point> missing) {
+        // Without the room its outline comes from the boxes, so all of them must be there.
+        if (known == null && !missing.isEmpty()) return reading(previous);
         Point here = point(player);
         int py = (int) Math.floor(player.y());
         var planks = new HashSet<Vec3>();
@@ -65,12 +70,13 @@ final class BoulderScan {
         if (y != previous.y || previous.reads.stream().noneMatch(read -> read.player.distance(here) <= 56)) {
             previous = Memory.EMPTY;
         }
-        var coverage = new Coverage(here, wide && Math.abs(py - y) <= VERTICAL ? HORIZONTAL : 12);
+        var coverage = new Coverage(here, wide && Math.abs(py - y) <= VERTICAL ? HORIZONTAL : 12, missing);
         var layer = new HashSet<>(previous.layer);
         layer.removeIf(coverage::covers);
         for (var pos : planks) if (pos.y() == y) layer.add(point(pos));
         var reads = new ArrayList<>(previous.reads);
-        reads.removeIf(old -> old.player.distance(here) + old.radius <= coverage.radius);
+        reads.remove(coverage);
+        if (missing.isEmpty()) reads.removeIf(old -> old.player.distance(here) + old.radius <= coverage.radius);
         reads.add(coverage);
         // The tab can be open for the whole run. Keep unrelated rooms out of the hull.
         layer.removeIf(p -> here.distance(p) > HORIZONTAL + 21);
