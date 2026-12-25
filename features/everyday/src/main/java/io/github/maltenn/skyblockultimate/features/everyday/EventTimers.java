@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
@@ -92,6 +93,10 @@ public final class EventTimers implements Feature {
     public static final Setting<Boolean> REMIND_YEAR_OF_THE_SEAL = remind(SkyblockEvent.YEAR_OF_THE_SEAL).more();
     public static final Setting<Boolean> REMIND_YEAR_OF_THE_WITCH = remind(SkyblockEvent.YEAR_OF_THE_WITCH).more();
     public static final Setting<Boolean> REMIND_YEAR_OF_THE_PIG = remind(SkyblockEvent.YEAR_OF_THE_PIG).more();
+    /** Names Oringo's Legendary pet on the card, in the reminder and on the calendar pages. */
+    public static final Setting<Boolean> ZOO_PET = Setting.toggle("everyday.event_timers.zoo_pet", true);
+    /** The Legendary pet of the running or next Traveling Zoo. */
+    public static final ValueKey<String> ZOO_PET_NAME = ValueKey.of("event.traveling_zoo.pet", String.class);
     /** Finnegan's perk: the feast runs all year, whatever the calendar says. */
     private static final ValueKey<Boolean> GRAND_FEAST = ValueKey.of("mayor.perk.grand_feast.active", Boolean.class);
     static final Id STARTING_SOON = Id.of("event.starting_soon");
@@ -172,6 +177,11 @@ public final class EventTimers implements Feature {
             active.put(event, context.own(values.publish(ACTIVE.get(event))));
         }
 
+        ValuePublisher<String> zooPet = context.own(values.publish(ZOO_PET_NAME));
+        Prices prices = context.service(Prices.class);
+        CalendarNotes.add(context, (menu, item) -> settings.get(ZOO_PET)
+                ? ZooPet.lines(menu, item, clock.instant(), prices) : List.of());
+
         Runnable update = () -> {
             Instant now = clock.instant();
             ZoneId zone = ZoneId.systemDefault();
@@ -196,6 +206,13 @@ public final class EventTimers implements Feature {
                 if (window == null || !now.isBefore(window.end())) {
                     window = event.current(now);
                     windows.put(event, window);
+                }
+                if (event == SkyblockEvent.TRAVELING_ZOO) {
+                    if (settings.get(ZOO_PET)) {
+                        zooPet.set(ZooPet.at(window.start()).label);
+                    } else {
+                        zooPet.clear();
+                    }
                 }
                 if (event == SkyblockEvent.HARVEST_FEAST && values.get(GRAND_FEAST).orElse(false)) {
                     seconds.get(event).set(0L);
@@ -284,7 +301,9 @@ public final class EventTimers implements Feature {
         boolean told = event == SkyblockEvent.JACOBS_CONTEST
                 && voice.told(OneVoice.CONTEST_SOON, Duration.ofMinutes(10));
         if (!told && settings.get(REMIND) && settings.get(REMIND_EVENT.get(event))) {
-            alerts.notice("minecraft:clock", event.displayName() + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
+            String name = event == SkyblockEvent.TRAVELING_ZOO && settings.get(ZOO_PET)
+                    ? zooName(ZooPet.at(window.start()).label) : event.displayName();
+            alerts.notice("minecraft:clock", name + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
             alerts.sound(Alerts.Sound.PING);
         }
     }
@@ -365,7 +384,13 @@ public final class EventTimers implements Feature {
     static Element describe(SkyblockEvent event, ValueReader reader) {
         boolean running = reader.get(ACTIVE.get(event)).orElse(false);
         long left = reader.get(SECONDS.get(event)).orElse(0L);
-        return running ? Ui.row(event.displayName(), "Now", Tone.SUCCESS)
-                : Ui.row(event.displayName(), "in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)));
+        String name = event == SkyblockEvent.TRAVELING_ZOO
+                ? reader.get(ZOO_PET_NAME).map(EventTimers::zooName).orElse(event.displayName()) : event.displayName();
+        return running ? Ui.row(name, "Now", Tone.SUCCESS)
+                : Ui.row(name, "in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)));
+    }
+
+    private static String zooName(String pet) {
+        return "Zoo · " + pet;
     }
 }

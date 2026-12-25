@@ -32,23 +32,28 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @RegisterFeature(id = "dungeons.chest_profit")
 public final class ChestProfit implements Feature {
     private static final TitleMatch TITLE_MATCH = new TitleMatch(ChestProfitPatterns.CHEST_TITLE);
     private static final String PREFIX = "dungeons.chest_profit.";
+    private static final int GOLD = 0xFFCF55;
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> BREAKDOWN = Setting.toggle(PREFIX + "breakdown", true).more().onlyIf(PANEL);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> SLOT_MARKS = Setting.toggle(PREFIX + "slot_marks", true);
     public static final Setting<Boolean> ESSENCE = Setting.toggle(PREFIX + "essence", true);
-    public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "sell", "sell", "buy");
+    public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "auto", "auto", "sell", "buy");
     public static final Setting<Boolean> STEADY_PRICES = Setting.toggle(PREFIX + "steady_prices", true).more();
     public static final Setting<Boolean> KEY_ADVICE = Setting.toggle(PREFIX + "key_advice", true);
     public static final Setting<Long> KEY_MARGIN = Setting.wholeNumber(PREFIX + "key_margin", 0, 0, 100_000_000).onlyIf(KEY_ADVICE);
     public static final Setting<Boolean> KISMET_COST = Setting.toggle(PREFIX + "kismet_cost", true);
     public static final Setting<Long> REROLL_BELOW = Setting.wholeNumber(PREFIX + "reroll_below", 0, 0, 1_000_000_000);
+    public static final Setting<Long> KEEP_FROM = Setting.wholeNumber(PREFIX + "keep_from", 5_000_000, 0, 10_000_000_000L);
+    public static final Setting<String> FAVORITES = Setting.text(PREFIX + "favorites", "");
     public static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(PREFIX + "alert_value", 0, 0, 10_000_000_000L);
 
     public static final ValueKey<String> BEST = ValueKey.of("dungeon.chest_best", String.class);
@@ -76,6 +81,7 @@ public final class ChestProfit implements Feature {
     private String floor;
     private String current;
     private boolean ready;
+    private boolean npc;
 
     @Override
     public void activate(FeatureContext context) {
@@ -99,7 +105,7 @@ public final class ChestProfit implements Feature {
         context.on(MenuChanged.class, event -> change(event.menu().orElse(null)));
         context.on(PricesUpdated.class, ignored -> invalidate(context));
         for (var setting : List.of(PANEL, BREAKDOWN, HOVER, SLOT_MARKS, ESSENCE, PRICE, STEADY_PRICES,
-                KEY_ADVICE, KEY_MARGIN, KISMET_COST, REROLL_BELOW, ALERT_VALUE)) {
+                KEY_ADVICE, KEY_MARGIN, KISMET_COST, REROLL_BELOW, KEEP_FROM, FAVORITES, ALERT_VALUE)) {
             context.own(settings.onChange(setting, ignored -> invalidate(context)));
         }
         change(context.service(SkyblockState.class).menu().orElse(null));
@@ -187,6 +193,7 @@ public final class ChestProfit implements Feature {
         if (!menu.type().equals("dungeon_rewards") && values.get(ChestReveal.ACTIVE).orElse(false)) {
             return Element.EMPTY;
         }
+        if (npc != npc(prices, settings.get(PRICE))) refresh();
         return panel;
     }
 
@@ -194,20 +201,40 @@ public final class ChestProfit implements Feature {
         if (menu == null || (current == null && !menu.type().equals("dungeon_rewards"))) return;
         var options = new Options(settings.get(ESSENCE), settings.get(PRICE).equals("buy"),
                 settings.get(STEADY_PRICES), settings.get(KISMET_COST), settings.get(KEY_ADVICE), settings.get(KEY_MARGIN));
-        var ranking = rank(tally.values(), market(prices, options), options);
+        npc = npc(prices, settings.get(PRICE));
+        var ranking = rank(tally.values(), market(prices, options, npc), options);
+        var favorites = new RareRewardList(settings.get(FAVORITES));
+        var starred = tally.values().stream().flatMap(c -> c.drops().stream()).filter(d -> favorites.rare(d.name(), OptionalDouble.empty(), 0))
+                .map(ChestProfitReader.Drop::label).collect(Collectors.toSet());
         var open = ranking.rows().stream().filter(r -> r.tier().equals(current)).findFirst().orElse(null);
         var tiers = ChestProfitPatterns.TIERS;
         boolean hint = open != null && ranking.hint(open, settings.get(REROLL_BELOW),
                 tally.keySet().stream().noneMatch(t -> tiers.indexOf(t) > tiers.indexOf(current)));
-        panel = settings.get(PANEL) ? ChestProfitCard.panel(ranking, floor, open, settings.get(BREAKDOWN), hint)
+        boolean keep = open != null && keep(open, settings.get(KEEP_FROM),
+                open.lines().stream().anyMatch(l -> starred.contains(l.name())));
+        var notes = new ChestProfitCard.Notes(npc, keep, line -> starred.contains(line.name()));
+        panel = settings.get(PANEL) ? ChestProfitCard.panel(ranking, floor, open, settings.get(BREAKDOWN), hint, notes)
                 : Element.EMPTY;
         marks.clear();
         hover.clear();
         icons.forEach((slot, tier) -> {
             var row = ranking.rows().stream().filter(r -> r.tier().equals(tier)).findFirst().orElseThrow();
-            marks.put(slot, Croesus.decorate(row, ranking, settings.get(SLOT_MARKS)));
-            if (settings.get(HOVER)) hover.put(slot, ChestProfitCard.hover(row));
+            var mark = Croesus.decorate(row, ranking, settings.get(SLOT_MARKS));
+            boolean star = row.lines().stream().anyMatch(l -> starred.contains(l.name()));
+            marks.put(slot, star ? mark.withCorner(ChestProfitCard.STAR, GOLD) : mark);
+            if (settings.get(HOVER)) hover.put(slot, ChestProfitCard.hover(row, notes));
         });
+        // While a chest is being revealed, a mark would tell what is in it.
+        if (open != null && !values.get(ChestReveal.ACTIVE).orElse(false)) {
+            for (var item : menu.items()) {
+                String name = item.name().strip();
+                if (keep && settings.get(SLOT_MARKS) && ChestProfitReader.matches(ChestProfitPatterns.REROLL_BUTTON, name)) {
+                    marks.put(item.slot(), SlotDecoration.highlight(0x70F7768E));
+                } else if (favorites.rare(ChestProfitReader.drop(name).name(), OptionalDouble.empty(), 0)) {
+                    marks.put(item.slot(), SlotDecoration.corner(ChestProfitCard.STAR, GOLD));
+                }
+            }
+        }
         var best = ranking.best();
         set(BEST, best == null ? null : best.tier());
         set(BEST_PROFIT, best == null ? null : best.profit());

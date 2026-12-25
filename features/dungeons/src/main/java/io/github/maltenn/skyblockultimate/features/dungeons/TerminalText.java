@@ -10,7 +10,6 @@ import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
-import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -26,6 +25,7 @@ import java.util.Optional;
 @RegisterFeature(id = "dungeons.terminal_text", islands = {"dungeon"})
 public final class TerminalText implements Feature {
     public static final Setting<Boolean> DIM_OTHERS = Setting.toggle("dungeons.terminal_text.dim_others", true);
+    public static final Setting<Boolean> INSTANT = Setting.toggle("dungeons.terminal_text.instant", true).more();
     public static final Setting<Boolean> FLOOR7_ONLY = Setting.toggle("dungeons.terminal_text.floor7_only", true);
     public static final ValueKey<String> TERMINAL = ValueKey.of("dungeon.terminal", String.class);
     public static final ValueKey<String> LETTER = ValueKey.of("dungeon.terminal_letter", String.class);
@@ -42,6 +42,7 @@ public final class TerminalText implements Feature {
     private SlotOverlays overlays;
     private Id owner;
     private Subscription overlay;
+    private TermView view;
     private StartsWith.Board board;
     private long start;
     private boolean opened;
@@ -62,7 +63,7 @@ public final class TerminalText implements Feature {
         context.own((Subscription) this::removeOverlay);
         context.own(settings.onChange(DIM_OTHERS, ignored -> refresh()));
         context.own(values.observe(Comfort.SAFE_COLORS, ignored -> refresh()));
-        context.on(MenuChanged.class, change -> update(change.opened()));
+        view = new TermView(context, TermKind.STARTS_WITH, INSTANT, this::update, this::refresh);
         context.own(settings.onChange(FLOOR7_ONLY, ignored -> update(false)));
         context.on(SidebarChanged.class, ignored -> {
             if (game.menu().flatMap(TerminalMenu::kind).isPresent() && allowed() != (board != null)) {
@@ -72,13 +73,19 @@ public final class TerminalText implements Feature {
         update(true);
     }
 
+    private void refresh() {
+        // Re-register to drop cached answers even when the menu snapshot hasn't changed.
+        removeOverlay();
+        update(false);
+    }
+
     private void update(boolean newMenu) {
         if (newMenu) {
             start = clock.millis();
             opened = false;
             cleared = false;
         }
-        board = game.menu().flatMap(StartsWith::read).orElse(null);
+        board = view.menu().flatMap(StartsWith::read).orElse(null);
         if (board == null || !allowed()) {
             board = null;
             removeOverlay();
@@ -100,18 +107,10 @@ public final class TerminalText implements Feature {
             triggers.fire(Id.of("dungeon.terminal_opened"),
                     Map.of("terminal", "starts_with", "letter", initial, "left", remaining));
         }
-        if (!cleared && remaining == 0) {
+        if (!cleared && remaining == 0 && view.settled()) {
             cleared = true;
             triggers.fire(Id.of("dungeon.terminal_cleared"), Map.of("terminal", "starts_with",
                     "letter", initial, "seconds", Math.max(0, clock.millis() - start) / 1000.0));
-        }
-    }
-
-    private void refresh() {
-        // Re-register to drop cached answers even when the menu snapshot hasn't changed.
-        removeOverlay();
-        if (board != null) {
-            addOverlay();
         }
     }
 

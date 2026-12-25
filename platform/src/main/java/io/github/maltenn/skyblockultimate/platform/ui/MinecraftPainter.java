@@ -28,6 +28,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -63,6 +66,7 @@ public final class MinecraftPainter implements Painter {
     private static final int OUTLINE_COLOR = 0xFF000000;
     private static final int PLACEHOLDER = 0x80808080;
     private static final String PET = "PET:";
+    private static final String FACE = "player:";
 
     private static final Identifier GRAIN = Identifier.fromNamespaceAndPath("skyblockultimate", "grain");
     private static final Identifier SHADOW = Identifier.fromNamespaceAndPath("skyblockultimate", "shadow");
@@ -78,6 +82,8 @@ public final class MinecraftPainter implements Painter {
     private final WornFigure figure = new WornFigure();
     private boolean figureBroken;
     private final Map<String, ItemStack> items = new HashMap<>();
+    private final Map<String, PlayerInfo> faces = new HashMap<>();
+    private ClientPacketListener facesFrom;
     /** Reused for every rounded shape, so drawing one allocates nothing. */
     private final RoundedRect.Sink sink = this::fillCovered;
     private final RoundedRect.Sink gradientSink = this::fillGradientPiece;
@@ -360,8 +366,33 @@ public final class MinecraftPainter implements Painter {
         }
     }
 
+    /** The face of a player by name. Whoever is in the tab list has a skin; their last one stays when they leave it. */
+    private void face(String name, float x, float y, float size) {
+        var connection = Minecraft.getInstance().getConnection();
+        if (connection != facesFrom) {
+            facesFrom = connection;
+            faces.clear();
+        }
+        PlayerInfo info = faces.get(name);
+        if (info == null && connection != null) {
+            info = connection.getPlayerInfo(name);
+            if (info != null) faces.put(name, info);
+        }
+        if (info == null) return;
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(x, y);
+        pose.scale(size / 8f);
+        PlayerFaceExtractor.extractRenderState(graphics, info.getSkin(), 0, 0, 8);
+        pose.popMatrix();
+    }
+
     @Override
     public void item(String itemId, float x, float y, float size) {
+        if (itemId.startsWith(FACE)) {
+            face(itemId.substring(FACE.length()), x, y, size);
+            return;
+        }
         if (skins.revision() != skinsRevision) {
             skinsRevision = skins.revision();
             items.keySet().removeIf(id -> id.startsWith(PET));

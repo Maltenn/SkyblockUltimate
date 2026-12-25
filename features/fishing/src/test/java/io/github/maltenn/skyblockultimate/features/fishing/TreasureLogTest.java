@@ -15,6 +15,7 @@ class TreasureLogTest {
     private final Map<String, Long> counts = new HashMap<>();
     private final TreasureLog log = new TreasureLog(new TreasureLog.Store() {
         public void add(String key, long amount) { counts.merge(key, amount, Long::sum); }
+        public long total(String key) { return counts.getOrDefault(key, 0L); }
         public String read(String key) { return labels.get(key); }
         public void write(String key, String value) { labels.put(key, value); }
     });
@@ -81,6 +82,31 @@ class TreasureLogTest {
         assertEquals(2, counts.get("dye"));
         log.reset();
         assertEquals(0, log.others());
+    }
+
+    @Test
+    void dyeChanceAddsUpByGradeAndStartsAgainAfterADye() {
+        for (int i = 0; i < 90; i++) log.treasure(GOOD, 1, now);
+        for (int i = 0; i < 10; i++) log.treasure(OUTSTANDING, 1, now);
+        assertEquals(new TreasureLog.Grades(90, 0, 10), log.sinceDye());
+        assertEquals(0.10895, log.sinceDye().percent(), 1e-4);
+        assertEquals(91743, log.dyeOneIn());
+        log.dye(now, CHAT);
+        assertEquals(new TreasureLog.Grades(0, 0, 0), log.sinceDye());
+        assertEquals(0, log.sinceDye().percent());
+        log.treasure(GREAT, 1, now);
+        assertEquals(new TreasureLog.Grades(0, 1, 0), log.sinceDye());
+    }
+
+    @Test
+    void olderProfilesStartFromWhatWasCounted() {
+        counts.putAll(Map.of("good", 800L, "great", 150L, "outstanding", 50L));
+        labels.put("treasures_since_dye", "100");
+        assertEquals(new TreasureLog.Grades(800, 150, 50), log.sinceDye());
+        counts.put("dye", 1L);
+        assertEquals(new TreasureLog.Grades(80, 15, 5), log.sinceDye());
+        log.treasure(OUTSTANDING, 1, now);
+        assertEquals(new TreasureLog.Grades(80, 15, 6), log.sinceDye());
     }
 
     @Test

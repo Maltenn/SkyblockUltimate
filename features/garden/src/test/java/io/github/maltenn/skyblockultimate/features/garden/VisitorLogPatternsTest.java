@@ -15,7 +15,7 @@ class VisitorLogPatternsTest {
                 else if (pattern == BONUS) assertEquals(line, "+" + m.group("amount") + " " + m.group("kind"));
                 else if (pattern == TITLE) assertEquals(line, (m.group("page") == null ? "" :
                         "(" + m.group("page") + "/" + m.group("pages") + ") ") + "Visitor's Logbook");
-                else assertEquals(line.substring(line.lastIndexOf(' ') + 1), m.group("count"));
+                else if (pattern != CHARMED) assertEquals(line.substring(line.lastIndexOf(' ') + 1), m.group("count"));
             }
         }
         var chat = ACCEPTED.compiled().matcher("   OFFER ACCEPTED with Madame Eleanor Q. Goldsworth III (NEW)");

@@ -243,12 +243,16 @@ final class StudioGameTest {
         });
         check.accept("studio: there is " + control, at != null);
         if (at == null) return;
-        context.waitTicks(2);
-        at = client(() -> {
-            Rect b = page().control(control).bounds();
-            double scale = Minecraft.getInstance().getWindow().getGuiScale();
-            return new double[] {(b.x() + b.width() * part) * scale, b.centerY() * scale};
-        });
+        for (int still = 0, i = 0; still < 3 && i < 60; i++) { // the list glides there by the clock, not by ticks
+            context.waitTick();
+            double[] now = client(() -> {
+                Rect b = page().control(control).bounds();
+                double scale = Minecraft.getInstance().getWindow().getGuiScale();
+                return new double[] {(b.x() + b.width() * part) * scale, b.centerY() * scale};
+            });
+            still = java.util.Arrays.equals(at, now) ? still + 1 : 0;
+            at = now;
+        }
         context.getInput().setCursorPos(at[0], at[1]);
         context.waitTicks(1);
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);

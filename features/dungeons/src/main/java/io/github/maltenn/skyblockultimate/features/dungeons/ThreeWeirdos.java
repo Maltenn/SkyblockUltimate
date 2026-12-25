@@ -72,7 +72,7 @@ public final class ThreeWeirdos implements Feature {
     private TabList previous;
     private boolean listed;
     private boolean tabSeen;
-    private boolean finished;
+    private final PuzzleEnd end = new PuzzleEnd();
     private boolean solvedSent;
     private boolean conflictSent;
 
@@ -116,7 +116,7 @@ public final class ThreeWeirdos implements Feature {
                 reset();
                 previous = game.tabList();
                 tabSeen = false;
-                finished = false;
+                end.clear();
                 listed = false;
             }
         });
@@ -134,7 +134,7 @@ public final class ThreeWeirdos implements Feature {
 
     private void refresh() {
         tab();
-        if (!finished && (!tabSeen || listed) && watching == null) {
+        if (!end.over() && (!tabSeen || listed) && watching == null) {
             watching = mobs.need();
         }
     }
@@ -148,7 +148,10 @@ public final class ThreeWeirdos implements Feature {
 
     private void tab() {
         TabList current = game.tabList();
-        if (finished || previous == current) {
+        if (end.reopened(current, puzzleRows, CluePatterns.WEIRDOS.compiled())) {
+            previous = null;
+        }
+        if (end.over() || previous == current) {
             return;
         }
         previous = current;
@@ -156,6 +159,7 @@ public final class ThreeWeirdos implements Feature {
         for (String statusLine : puzzleRows.read(current, DungeonText.PUZZLE.compiled(), CluePatterns.WEIRDOS.compiled())) {
             if (!statusLine.equals("✦")) {
                 finish();
+                end.shown();
             } else {
                 listed = true;
                 if (watching == null) {
@@ -178,7 +182,7 @@ public final class ThreeWeirdos implements Feature {
 
     private void clue(String npc, String text) {
         tab();
-        if (finished || (!listed && tabSeen)) {
+        if (end.over() || (!listed && tabSeen)) {
             return;
         }
         var parsed = parser.parse(text);
@@ -299,7 +303,7 @@ public final class ThreeWeirdos implements Feature {
 
     private void finish() {
         reset();
-        finished = true;
+        end.puzzle();
     }
 
     private void reset() {

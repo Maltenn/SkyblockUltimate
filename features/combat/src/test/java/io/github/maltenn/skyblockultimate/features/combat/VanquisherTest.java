@@ -315,4 +315,40 @@ class VanquisherTest {
         settings.set(Vanquisher.SHARE, false);
         assertTrue(shares.next().isEmpty());
     }
+
+    private String card() {
+        return io.github.maltenn.skyblockultimate.core.ui.ElementText.of(Vanquisher.content(values));
+    }
+
+    @Test
+    void aVanquisherThatLeavesIsGoneNotKilled() {
+        var gone = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("vanquisher.gone"), gone::add);
+        read();
+        now = now.plusSeconds(4);
+        read();
+        now = now.plusSeconds(16);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        assertEquals(List.of(Map.of("owner", "nearby", "seconds_seen", 4L)), gone);
+        assertTrue(killed.isEmpty());
+        assertEquals("none", value("state"));
+        assertEquals(0L, value("kills_since"), "leaving is no kill");
+    }
+
+    @Test
+    void theAlertsFollowTheirSwitches() {
+        settings.set(Vanquisher.NEARBY_ALERT, false);
+        read();
+        assertTrue(lines.isEmpty() && game.alerts().isEmpty(), lines + " " + game.alerts());
+        visit("mini2A", "crimson_isle");
+        settings.set(Vanquisher.SHARE, false);
+        settings.set(Vanquisher.TITLE, false);
+        settings.set(Vanquisher.SOUND, false);
+        settings.set(Vanquisher.CHAT, true);
+        line();
+        read();
+        assertEquals("yours", value("state"));
+        assertEquals(List.of("chat [SBU] Your Vanquisher spawned."), game.alerts());
+        assertFalse(card().isEmpty());
+    }
 }

@@ -101,6 +101,7 @@ class TerminalTextTest {
         assertEquals(List.of(Map.of("terminal", "starts_with", "letter", "S", "seconds", 2.25)), cleared);
         game.accept(new Facts.MenuClosed(1));
         inactive();
+        now = now.plusSeconds(1);
         open();
         contents(2);
         assertEquals(2, opened.size());

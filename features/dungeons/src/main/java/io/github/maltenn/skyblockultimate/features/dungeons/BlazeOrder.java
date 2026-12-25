@@ -85,8 +85,10 @@ public final class BlazeOrder implements Feature {
     private TabList previous;
     private boolean tabSeen;
     private boolean listed;
-    private boolean finished;
+    private final PuzzleEnd end = new PuzzleEnd();
+    private PuzzleRoom room;
     private boolean warned;
+    private boolean bounced;
     private boolean announced;
     private boolean logged;
     private boolean mismatch;
@@ -95,7 +97,7 @@ public final class BlazeOrder implements Feature {
     private Direction height = UNKNOWN;
     private Direction chest = UNKNOWN;
     private Direction accepted = UNKNOWN;
-    private BlazeDirection decision = BlazeDirection.decide("auto", UNKNOWN, UNKNOWN, UNKNOWN);
+    private BlazeDirection decision = BlazeDirection.decide("auto", UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN);
 
     @Override
     public void activate(FeatureContext context) {
@@ -109,6 +111,9 @@ public final class BlazeOrder implements Feature {
         scheduler = context.scheduler();
         values = context.service(Values.class);
         marks = new BlazeMarks(context);
+        room = new PuzzleRoom(context, () -> {
+            if (roster.left() > 0) publish(false);
+        }, BlazeDirection.HIGHER, BlazeDirection.LOWER);
         state = context.own(values.publish(STATE));
         direction = context.own(values.publish(DIRECTION));
         source = context.own(values.publish(SOURCE));
@@ -120,6 +125,7 @@ public final class BlazeOrder implements Feature {
         show = context.own(values.publish(SHOW));
         context.own(this::release);
         context.own(values.observe(SkyblockValues.HELD_ITEM, item -> bow()));
+        context.own(values.observe(Teammates.MY_CLASS, role -> bow()));
         for (var setting : List.of(MARK_NEXT, NUMBERS, WARN_BOW, CHAT, HUD)) {
             context.own(settings.onChange(setting, enabled -> redraw()));
         }
@@ -128,14 +134,15 @@ public final class BlazeOrder implements Feature {
         context.own(chat.on(context.featureId(), DungeonCallouts.PUZZLE_FAIL, match -> {
             if (CluePatterns.BLAZE.compiled().matcher(match.group("rest")).matches()) finish("failed", true);
         }));
-        context.own(chat.on(context.featureId(), SplitCues.ENTRY, match -> finish(null, false)));
-        context.own(chat.on(context.featureId(), SplitCues.END, match -> finish(null, false)));
+        context.own(chat.on(context.featureId(), SplitCues.ENTRY, match -> finishRun()));
+        context.own(chat.on(context.featureId(), SplitCues.END, match -> finishRun()));
         clock.update(DungeonText.lines(game.sidebar()));
         context.on(SidebarChanged.class, change -> {
             boolean hadFloor = clock.floor() != null;
             if (clock.update(DungeonText.lines(change.sidebar())) && hadFloor) {
                 reset();
-                finished = false;
+                end.clear();
+                room.forget();
                 previous = game.tabList();
                 tabSeen = !previous.equals(TabList.EMPTY);
             }
@@ -151,8 +158,12 @@ public final class BlazeOrder implements Feature {
     // patterns still work on clients without a catalogue entry for these keys.
 
     private void refresh() {
-        if (finished) return;
         TabList tab = game.tabList();
+        if (end.over()) {
+            if (!end.reopened(tab, puzzleRows, puzzleName)) return;
+            reset();
+            previous = null;
+        }
         if (previous != tab) {
             previous = tab;
             tabSeen |= !tab.equals(TabList.EMPTY);
@@ -162,6 +173,7 @@ public final class BlazeOrder implements Feature {
             for (String statusLine : puzzleRows.read(tab, DungeonText.PUZZLE.compiled(), puzzleName)) {
                 if (!statusLine.equals("✦")) {
                     finish(statusLine.equals("✔") ? "done" : "failed", seen);
+                    end.shown();
                     return;
                 }
                 listed = true;
@@ -204,7 +216,7 @@ public final class BlazeOrder implements Feature {
         boolean known = decision.direction() != UNKNOWN;
         long expected = decision.direction() == HIGHEST_FIRST ? max : min;
         boolean wrong = known && key != expected;
-        boolean infer = decision.source() != Source.SETTING && accepted == UNKNOWN;
+        boolean infer = decision.source().ordinal() > Source.ROOM.ordinal() && accepted == UNKNOWN;
         LOG.log(System.Logger.Level.DEBUG, "Blaze " + key + " killed via " + signal);
         roster.kill(id);
         killed.set((long) roster.kills());
@@ -222,7 +234,7 @@ public final class BlazeOrder implements Feature {
             if (wrong) {
                 LOG.log(System.Logger.Level.WARNING, "Blaze accepted " + key + ", expected " + expected);
                 mismatch = true;
-                ambiguous = proof == UNKNOWN;
+                ambiguous = proof == UNKNOWN && BlazeDirection.room(room.name()) == UNKNOWN;
             }
             if (infer && accepted == UNKNOWN && proof != UNKNOWN) {
                 accepted = proof;
@@ -241,7 +253,7 @@ public final class BlazeOrder implements Feature {
         Direction before = decision.direction();
         decision = ambiguous && settings.get(ORDER).equals("auto")
                 ? new BlazeDirection(UNKNOWN, Source.NONE, false)
-                : BlazeDirection.decide(settings.get(ORDER), accepted, chest, height);
+                : BlazeDirection.decide(settings.get(ORDER), BlazeDirection.room(room.name()), accepted, chest, height);
         if (decision.conflict() && !logged) {
             logged = true;
             LOG.log(System.Logger.Level.WARNING, "Blaze evidence disagrees, using " + decision.evidence());
@@ -281,6 +293,12 @@ public final class BlazeOrder implements Feature {
                 warned = true;
                 alerts.title("Use a bow with one arrow", 2);
             }
+        } else if (roster.left() > 1 && values.get(Teammates.MY_CLASS).filter("archer"::equals).isPresent()) {
+            warning.set("bouncy_arrows");
+            if (!bounced && settings.get(WARN_BOW)) {
+                bounced = true;
+                alerts.line("Your arrows can bounce to a wrong Blaze", 4);
+            }
         } else {
             warning.clear();
         }
@@ -299,21 +317,24 @@ public final class BlazeOrder implements Feature {
         marks.clear();
         roster = new BlazeRoster();
         height = chest = accepted = UNKNOWN;
-        decision = BlazeDirection.decide("auto", UNKNOWN, UNKNOWN, UNKNOWN);
-        listed = warned = logged = announced = mismatch = ambiguous = false;
+        decision = BlazeDirection.decide("auto", UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN);
+        listed = warned = bounced = logged = announced = mismatch = ambiguous = false;
         for (var publisher : List.of(state, direction, source, left, total, killed, nextHealth, warning, show)) {
             publisher.clear();
         }
     }
 
+    private void finishRun() {
+        end.run();
+        reset();
+    }
+
     private void finish(String result, boolean news) {
-        if (finished) return;
-        finished = true;
+        if (end.over()) return;
+        end.puzzle();
         if (news) triggers.fire(Id.of("dungeon.blaze_" + result), Map.of());
         reset();
-        if (result != null) {
-            state.set(result);
-            show.set(settings.get(HUD));
-        }
+        state.set(result);
+        show.set(settings.get(HUD));
     }
 }

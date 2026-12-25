@@ -201,6 +201,20 @@ class ThreeWeirdosTest {
     }
 
     @Test
+    void aDraftOpensTheFailedRoomAgain() {
+        open();
+        bodies();
+        solve();
+        game.accept(chat("PUZZLE FAIL! Alex was fooled by Baxter!"));
+        game.accept(tab("11", 3, 1, 0, "Three Weirdos: [✖] (Alex)"));
+        game.ticks(5);
+        cleared();
+        open();
+        bodies();
+        solve();
+    }
+
+    @Test
     void conflictAndRelaxedResult() {
         List<Map<String, Object>> events = new ArrayList<>();
         game.services().triggers().listen(Id.of("dungeon.weirdos_conflict"), events::add);

@@ -217,7 +217,7 @@ public final class DoorKeys implements Feature {
             if (available) far.scanned(mobs.blocks(), player);
             stands = KeyStands.find(mobs.nameTags());
         }
-        var near = available ? book.locked() : List.<Door>of();
+        var near = available ? far.locked(book.locked()) : List.<Door>of();
         var guide = new DoorGuide(near, far.beyond(near), stands, ledger.witherKeys(),
                 ledger.bloodKey(), player, options(), finished);
         if (guide.equals(previous) && previousAvailable == available) return;

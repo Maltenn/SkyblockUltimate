@@ -34,7 +34,7 @@ class ListPageTest {
                 return group.entrySet().stream().sorted(Map.Entry.comparingByValue()).map(e -> new Entry(e.getKey(), e.getKey(), "1 2 3",
                         e.getValue(), two || e.getValue().equals("One"), 0xFF7AA2F7, List.of(
                                 new Field("label", "Name", Type.TEXT, e.getKey()),
-                                new Field("color", "Colour", Type.COLOR, ""),
+                                new Field("color", "Color", Type.COLOR, ""),
                                 new Field("kind", "Kind", Type.CHOICE, "k3", options(7)),
                                 new Field("pack", "Pack", Type.CHOICE, "k1", options(3))))).toList();
             }
@@ -451,5 +451,77 @@ class ListPageTest {
     @Test
     void itIsUsedWithoutAMouseOnEveryScreenSize() {
         WithoutMouse.check(root);
+    }
+
+    /** One mark whose colour is kept as the page saves it. */
+    private static final class Marks implements EditList {
+        final Map<String, String> kept = new HashMap<>(Map.of("color", "7AA2F7", "size", "5000", "icon", "STONE"));
+
+        public String title() { return "Marks"; }
+        public String hint() { return ""; }
+        public List<Entry> entries() {
+            return List.of(new Entry("a", "a", "", "", true, 0xFF7AA2F7, List.of(
+                    new Field("color", "Color", Type.COLOR, kept.get("color")), new Field("size", "Size", Type.PERCENT, kept.get("size")),
+                    new Field("icon", "Icon", Type.ICON, kept.get("icon")))));
+        }
+        public void set(String id, String field, String value) { kept.put(field, value); }
+        public void remove(String id) { throw new IllegalArgumentException("this one stays"); }
+    }
+
+    @Test
+    void aColourIsPickedWithPointerAndKeys() {
+        var marks = new Marks();
+        show(marks);
+        var dots = page.children().stream().filter(c -> c.label().startsWith("Color ")).toList();
+        assertTrue(dots.size() > 1);
+        click(dots.getLast());
+        String last = dots.getLast().label().substring("Color ".length());
+        assertEquals(last, marks.kept.get("color"));
+        assertEquals(last, ((TextField) page.control("color")).state().text(), "and stands in the field");
+        root.focus(dots.getFirst());
+        key(Key.SPACE, 0);
+        assertEquals(dots.getFirst().label().substring("Color ".length()), marks.kept.get("color"));
+    }
+
+    @Test
+    void damagedSizesAreHeldInRangeAndNotRewritten() {
+        for (String damaged : List.of("5000", "abc", "")) {
+            var marks = new Marks();
+            marks.kept.put("size", damaged);
+            show(marks);
+            assertEquals("100", page.control("size").valueText().replaceAll("\\D", ""), damaged);
+            assertEquals(damaged, marks.kept.get("size"), "opening it saves nothing");
+        }
+        assertEquals("minecraft:stone", ListPage.item(" stone "));
+        assertEquals("HYPERION", ListPage.item("HYPERION"));
+    }
+
+    @Test
+    void whatCannotBeDeletedSaysWhy() {
+        show(new Marks());
+        Component delete = page.children().getLast();
+        click(delete);
+        click(delete);
+        assertEquals("this one stays", page.message());
+        assertEquals("a", page.entry().id());
+        assertTrue(draw().stream().anyMatch(c -> c.startsWith("text this one stays ")));
+    }
+
+    @Test
+    void aLongReasonIsShownInTwoLinesWithoutLosingAWord() {
+        String why = "a name has to be one that nobody else has used before in any of the lists";
+        var refusing = new EditList() {
+            public String title() { return "Names"; }
+            public String hint() { return ""; }
+            public List<Entry> entries() {
+                return List.of(new Entry("a", "Old name", "", true, List.of(new Field("name", "Name", Type.TEXT, "a"))));
+            }
+            public void set(String id, String field, String value) { throw new IllegalArgumentException(why); }
+            public void remove(String id) { }
+        };
+        show(refusing);
+        ((TextField) page.control("name")).setText("b");
+        String all = String.join(" ", draw().stream().filter(c -> c.startsWith("text ")).map(c -> c.replaceAll("^text (.*) \\S+ #\\w+$", "$1")).toList());
+        assertTrue(all.contains("Not saved: " + why), all);
     }
 }

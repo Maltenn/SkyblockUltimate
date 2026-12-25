@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -166,5 +167,49 @@ class TradeValueTest {
                 Ui.row("You give", "10M", Tone.NEUTRAL), Ui.row("Coins", "10M"),
                 Ui.row("You get", Format.coins(coins), Tone.NEUTRAL), Ui.row("Coins", Format.coins(coins)))),
                 TradeValue.content(q, new TradeWatch(), game.kernel().services().get(Settings.class), game.prices(), now));
+    }
+
+    private String shown(Menu menu, List<SkyblockItem> items) {
+        game.services().menuPanels().refresh(); // the game does this once a second
+        draw(menu, items);
+        var canvas = new TextCanvas(220, 120);
+        game.services().menuPanels().drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    @Test
+    void longOffersAreAddedUpAndOldPricesNamed() {
+        now = now.plusSeconds(100_000);
+        for (var source : List.of(now.minusSeconds(45 * 60), now.minusSeconds(3 * 3600))) {
+            game.prices().binUpdated(source);
+            game.prices().bazaarUpdated(source);
+            game.kernel().services().get(Settings.class).set(TradeValue.ROWS, 1L);
+            open();
+            var slots = List.of(new SlotItem(0, "paper", "A", 1, GameText.of("A"), List.of()),
+                    new SlotItem(5, "paper", "B", 1, GameText.of("B"), List.of()),
+                    new SlotItem(6, "paper", "A", 1, GameText.of("A"), List.of()),
+                    new SlotItem(7, "paper", "A", 1, GameText.of("A"), List.of()));
+            game.accept(new Facts.MenuContents(1, slots));
+            var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+            String text = shown(menu, List.of(item("A", "A", 1), item("B", "B", 1), item("A", "A", 1), item("A", "A", 1)));
+            assertTrue(text.contains("+2 more") && text.contains("20M"), text);
+            assertTrue(text.contains(source.equals(now.minusSeconds(3 * 3600)) ? "Prices 3h old" : "Prices 45m old"), text);
+            game.accept(new Facts.MenuClosed(1));
+        }
+    }
+
+    @Test
+    void coinsTakenBackAreAnnounced() {
+        open();
+        offer("B");
+        var slots = List.of(new SlotItem(0, "paper", "A", 1, GameText.of("A"), List.of()),
+                new SlotItem(5, "paper", "B", 1, GameText.of("B"), List.of()));
+        game.accept(new Facts.MenuContents(1, slots));
+        var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        String text = shown(menu, List.of(item("A", "A", 1), item("B", "B", 1)));
+        assertTrue(text.contains("-Coins 1M") && text.contains("Changed 0s ago"), text);
+        assertEquals(-1000000L, events.get("trade.changed").getLast().get("coins_change"));
+        chat("Trade completed with Player!");
+        game.accept(new Facts.MenuClosed(1));
     }
 }

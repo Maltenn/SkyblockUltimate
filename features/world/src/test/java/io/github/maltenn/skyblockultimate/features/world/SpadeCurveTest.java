@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.world.SpadeCurve.Fit;
+import java.lang.management.ManagementFactory;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -55,10 +56,13 @@ class SpadeCurveTest {
         var curve = new SpadeCurve(START, new Vec3(0, 0, 1));
         var points = sample(curve, START.add(0, 0, 180), 30);
         long best = Long.MAX_VALUE;
-        for (int batch = 0; batch < 6; batch++) {
-            long before = System.nanoTime();
-            for (int i = 0; i < 30; i++) assertEquals(1, curve.fits(points.subList(0, Math.max(2, i + 1))).size());
-            best = Math.min(best, System.nanoTime() - before);
+        // This thread's own time, so other programs do not count. A busy computer gets more rounds, not a larger limit.
+        // Ten times thirty fits a round: some systems count thread time in steps of 16 ms.
+        var thread = ManagementFactory.getThreadMXBean();
+        for (int round = 0; round < 3 || round < 30 && best >= 20_000_000; round++) {
+            long before = thread.getCurrentThreadCpuTime();
+            for (int i = 0; i < 300; i++) assertEquals(1, curve.fits(points.subList(0, Math.max(2, i % 30 + 1))).size());
+            best = Math.min(best, (thread.getCurrentThreadCpuTime() - before) / 10);
         }
         assertTrue(best < 20_000_000, "30 fits took " + best + " ns");
     }

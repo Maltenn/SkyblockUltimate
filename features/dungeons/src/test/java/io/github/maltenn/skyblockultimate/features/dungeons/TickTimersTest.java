@@ -25,6 +25,7 @@ class TickTimersTest {
     private static final String GOLD = "[BOSS] Goldor: Who dares trespass into my domain?";
     private static final String INTRO = "[BOSS] Necron: Finally, I heard so much about you. The Eye likes you very much.";
     private static final String LATE = "[BOSS] Necron: You went further than any human before, congratulations.";
+    private static final String DROP = "[BOSS] Necron: I'm afraid, your journey ends now.";
     private ReplayHarness game;
     private Values values;
     private Settings settings;
@@ -108,9 +109,13 @@ class TickTimersTest {
         assertTrue(values.get(PHASE).isEmpty());
         assertEquals("goldor", ends.getLast().get("phase"));
         chat(INTRO);
-        assertEquals("necron_start", values.get(PHASE).orElseThrow());
         network(20);
         chat(LATE);
+        network(20);
+        assertTrue(values.get(PHASE).isEmpty(), "he is still talking");
+        chat(DROP);
+        assertEquals("necron_start", values.get(PHASE).orElseThrow());
+        network(20);
         network(20);
         network(20);
         assertEquals(2, done.size());
@@ -120,7 +125,7 @@ class TickTimersTest {
         assertNotSame(Element.EMPTY, content(values));
         advance(1);
         assertSame(Element.EMPTY, content(values));
-        chat(LATE);
+        chat(DROP);
         assertTrue(values.get(PHASE).isEmpty());
         chat(" ☠ Defeated Necron in 6m 23s");
         assertTrue(values.get(LAG_RUN).isEmpty());
@@ -165,8 +170,10 @@ class TickTimersTest {
         advance(500);
         assertEquals(3, game.alerts().size());
         chat(LATE);
+        assertTrue(values.get(PHASE).isEmpty(), "Goldor is over even without the core line");
+        chat(DROP);
         assertEquals("necron_start", starts.getLast().get("phase"));
-        assertEquals(true, starts.getLast().get("estimated"));
+        assertEquals(false, starts.getLast().get("estimated"));
     }
 
     @Test
@@ -174,7 +181,7 @@ class TickTimersTest {
         settings.set(HUD, false);
         settings.set(TITLE, false);
         settings.set(SOUND, false);
-        chat(INTRO);
+        chat(DROP);
         assertSame(Element.EMPTY, content(values));
         assertEquals(60L, values.get(NEXT).orElseThrow());
         advance(3000);
@@ -197,13 +204,13 @@ class TickTimersTest {
         settings.set(GOLDOR, false);
         assertTrue(values.get(PHASE).isEmpty());
         settings.set(NECRON, false);
-        chat(INTRO);
+        chat(DROP);
         assertTrue(values.get(PHASE).isEmpty());
     }
 
     @Test
     void islandChange() {
-        chat(INTRO);
+        chat(DROP);
         game.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "hub", null));
         cleared();
     }
@@ -257,6 +264,35 @@ class TickTimersTest {
         beats(1);
         assertEquals(1L, values.get(CYCLES).orElseThrow());
         assertEquals(List.of("title Terminals open", "sound PING"), game.alerts());
+    }
+
+    @Test
+    void callsTheLastPillarAfterTwoCrushes() {
+        var storms = listen("storm");
+        beats(3);
+        chat("[BOSS] Storm: Oof");
+        chat(GREETING);
+        assertTrue(values.get(CRUSHED).isEmpty());
+        assertFalse(card().contains("Crushed"), card());
+        beats(200);
+        chat("[BOSS] Storm: Oof");
+        assertEquals(1L, values.get(CRUSHED).orElseThrow());
+        beats(20);
+        chat("[BOSS] Storm: Ouch, that hurt!");
+        assertEquals(1L, values.get(CRUSHED).orElseThrow(), "the same crush");
+        assertTrue(card().contains("Crushed"), card());
+        assertFalse(card().contains("last pillar"), card());
+        beats(200);
+        chat("[BOSS] Storm: Ouch, that hurt!");
+        assertEquals(2L, values.get(CRUSHED).orElseThrow());
+        assertTrue(card().contains("last pillar"), card());
+        assertEquals("Last pillar", values.get(io.github.maltenn.skyblockultimate.api.value.ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        settings.set(CRUSHES, false);
+        assertTrue(values.get(CRUSHED).isEmpty());
+        settings.set(CRUSHES, true);
+        assertEquals(2, storms.stream().filter(Map.of("event", "crush")::equals).count());
+        chat(DEATH);
+        assertTrue(values.get(CRUSHED).isEmpty());
     }
 
     @Test

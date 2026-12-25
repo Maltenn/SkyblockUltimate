@@ -88,7 +88,7 @@ public final class SimonSays implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.score", 80).name("Simon Says device")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 270)).show(Show.ALWAYS)
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
-                .preview(CARD, new Card("Stage 3/5", "B3 · A1 · D4", "Press 2/3", Tone.ACCENT)).build()));
+                .preview(CARD, new Card("Stage 3/4", "B3 · A1 · D4", "Press 2/3", Tone.ACCENT)).build()));
         context.own(this::release);
         for (var setting : List.of(HUD, MARKS, AHEAD, NUMBERS, FILL, COLOR_NEXT, COLOR_LATER)) {
             context.own(settings.onChange(setting, ignored -> redraw()));
@@ -104,6 +104,7 @@ public final class SimonSays implements Feature {
         context.own(chat.on(context.featureId(), SplitCues.STORM.cue(), match -> arm()));
         context.own(chat.on(context.featureId(), SimonPatterns.PROGRESS, match -> {
             if (seven()) arm();
+            if (match.group("kind").equals("completed a device")) seq.deviceDone(time.millis());
         }));
         context.own(chat.on(context.featureId(), SplitCues.TERMS.cue(), match -> finish()));
         context.on(BlockChanged.class, this::change);
@@ -170,13 +171,15 @@ public final class SimonSays implements Feature {
             if (now - seq.doneAt() >= 30_000) finish();
             else if (now - seq.doneAt() >= 5000) card.clear();
         } else {
+            boolean stopped = seq.stopped();
             seq.tick(now);
             if (seq.state() == SimonSequence.State.DONE) done(false);
+            else if (stopped != seq.stopped()) redraw();
         }
     }
 
     private void change(BlockChanged event) {
-        if (watch == null || polling != null || seq.state() == SimonSequence.State.DONE) return;
+        if (watch == null || polling != null) return;
         var pos = event.position();
         var before = seq.state();
         long now = event.atMillis();
@@ -195,7 +198,7 @@ public final class SimonSays implements Feature {
     }
 
     private void poll() {
-        if (polling == null || seq.state() == SimonSequence.State.DONE) return;
+        if (polling == null) return;
         var lights = new HashSet<Vec3>();
         var buttons = new HashSet<Vec3>();
         for (var block : mobs.blocks()) {
@@ -220,7 +223,8 @@ public final class SimonSays implements Feature {
         if (watch == null || !BUTTON.equals(event.block())) return;
         var hit = board.cellOf(event.position());
         if (hit.isEmpty()) {
-            if (board.start(event.position())) {
+            // Before the first flash nobody knows where the start button is.
+            if (!board.known() || board.start(event.position())) {
                 seq.started(event.atMillis());
                 redraw();
             }
@@ -259,7 +263,7 @@ public final class SimonSays implements Feature {
             String name = board.name(cell);
             names.add(name.isEmpty() ? Integer.toString(names.size() + 1) : name);
         }
-        state.set(seq.state() == SimonSequence.State.IDLE ? "waiting" : seq.state().name().toLowerCase(Locale.ROOT));
+        state.set(seq.stopped() ? "stopped" : seq.state() == SimonSequence.State.IDLE ? "waiting" : seq.state().name().toLowerCase(Locale.ROOT));
         timing.set(mode());
         stage.set((long) seq.stage());
         progress.set((long) seq.progress());
@@ -281,6 +285,9 @@ public final class SimonSays implements Feature {
         if (done) {
             label = "Done";
             tone = Tone.SUCCESS;
+        } else if (seq.stopped()) {
+            label = "Stopped";
+            tone = Tone.WARNING;
         } else if (input && seq.progress() == seq.stage()) {
             label = "Watch";
         } else if (seq.offSequence() || seq.uncertain()) {
@@ -290,7 +297,7 @@ public final class SimonSays implements Feature {
             label = "Press " + (seq.progress() + 1) + "/" + seq.stage();
             tone = Tone.ACCENT;
         }
-        card.set(new Card("Stage " + seq.stage() + "/5",
+        card.set(new Card("Stage " + (seq.stopped() ? 0 : seq.stage()) + "/" + Math.max(SimonSequence.LAST, seq.stage()),
                 String.join(" · ", names), label, tone));
     }
 }

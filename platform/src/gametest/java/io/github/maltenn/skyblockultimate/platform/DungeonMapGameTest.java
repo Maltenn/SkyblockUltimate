@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 
 final class DungeonMapGameTest {
@@ -33,6 +34,10 @@ final class DungeonMapGameTest {
             context.waitTicks(20);
             context.runOnClient(client -> check.accept("slot nine map", maps.latest()
                     .filter(pic -> pic.mapId() == id.get() && pic.colors().length == 16384).isPresent()));
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().setItem(8, new ItemStack(Items.ARROW)));
+            context.waitTicks(10);
+            context.runOnClient(client -> check.accept("map stays behind the arrows of a bow", maps.latest()
+                    .filter(pic -> pic.mapId() == id.get()).isPresent()));
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().setItem(8, ItemStack.EMPTY));
             context.waitTicks(10);
             context.runOnClient(client -> check.accept("map removed", maps.latest().isEmpty()));

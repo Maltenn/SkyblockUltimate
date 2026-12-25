@@ -223,4 +223,45 @@ class RelicsTest {
         assertEquals(List.of("sound LEVEL_UP"), game.alerts());
         assertTrue(lines.isEmpty());
     }
+
+    private void chat(String text) { game.accept(new Facts.Chat(GameText.of(text), false)); }
+
+    private List<String> labels() {
+        return game.services().worldShapes().shapes().stream().filter(Shape.Label.class::isInstance)
+                .map(shape -> ((Shape.Label) shape).text()).toList();
+    }
+
+    private void wait(int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            now += 50;
+            game.ticks(1);
+        }
+    }
+
+    @Test
+    void relicsAppearAfterNecronOnM7Only() {
+        empty();
+        floor("F7");
+        chat("[BOSS] Necron: All this, for nothing...");
+        assertTrue(labels().isEmpty());
+        floor("M7");
+        chat("[BOSS] Necron: All this, for nothing...");
+        assertEquals(5, labels().size());
+        assertTrue(labels().contains("Red · 2.1s"), labels().toString());
+        assertEquals(42L, values.get(Relics.SPAWN).orElseThrow());
+        wait(42);
+        assertTrue(labels().contains("Red"), labels().toString());
+        assertTrue(values.get(Relics.SPAWN).isEmpty());
+        chat("Notch picked the Corrupted Green Relic!");
+        assertFalse(labels().contains("Green"));
+        red();
+        assertEquals(1, labels().size(), "only the way to the cauldron");
+        place(1000);
+        assertEquals(List.of("Purple", "Blue", "Orange"), labels());
+        wait(700);
+        assertTrue(labels().isEmpty());
+        chat("[BOSS] Necron: All this, for nothing...");
+        location("mini2A", "dungeon");
+        clear();
+    }
 }

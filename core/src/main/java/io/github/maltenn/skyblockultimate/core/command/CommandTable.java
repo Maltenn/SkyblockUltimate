@@ -428,6 +428,9 @@ public final class CommandTable {
             cmd("role", Group.PLAY, "Your job in a speedrun").also("roles", "class")
                     .needs("dungeons.roles", SKYBLOCK).same(Map.of("clear", "auto"))
                     .form("", "Show it").form("<role>", "Pick one; Tab lists them", "auto"),
+            cmd("kuudra", Group.PLAY, "Your last Kuudra runs").also("tier")
+                    .needs("dungeons.kuudra_records", "in Kuudra and on the Crimson Isle")
+                    .form("", "The tier you play").form("<1 to 5>", "One tier", "5"),
 
             // Trouble
             cmd("help", Group.TROUBLE, "What you can type").also("commands", "?", "info")

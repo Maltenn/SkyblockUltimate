@@ -50,6 +50,7 @@ public final class StarredMobs implements Feature {
     public static final Setting<Boolean> LABELS = Setting.toggle("dungeons.starred.labels", true);
     public static final Setting<Boolean> MINIBOSSES = Setting.toggle("dungeons.starred.minibosses", true);
     public static final Setting<Boolean> FELS = Setting.toggle("dungeons.starred.fels", true);
+    public static final Setting<Boolean> BATS = Setting.toggle("dungeons.starred.bats", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber("dungeons.starred.range", 24, 4, 64);
     public static final Setting<String> DANGER_NAMES = Setting.text("dungeons.starred.danger_names", "");
     public static final Setting<Long> DANGER_HEALTH = Setting.wholeNumber("dungeons.starred.danger_health", 0, 0, 1_000_000_000);
@@ -69,6 +70,8 @@ public final class StarredMobs implements Feature {
     public static final ValueKey<Long> MINIBOSS_KILLS = ValueKey.of("dungeon.miniboss_kills", Long.class);
     static final ValueKey<Card> CARD = ValueKey.of("dungeon.starred_card", Card.class);
 
+    private static final String BAT = "minecraft:bat";
+    private static final KeptRun<RoomCount.Kills> RUN = new KeptRun<>();
     private final RunClock clock = new RunClock();
     private final RoomCount room = new RoomCount();
     private final Set<Integer> announced = new HashSet<>();
@@ -77,11 +80,12 @@ public final class StarredMobs implements Feature {
     private List<Mob> current = List.of();
     private boolean unread;
     private Map<Integer, Marker> drawn = Map.of();
-    private Subscription demand;
+    private Subscription demand, bats;
     private String floor;
     private long dangerKills;
     private Rules rules;
     private Settings settings;
+    private Values values;
     private Mobs mobs;
     private InstantSource time;
     private Alerts alerts;
@@ -99,12 +103,16 @@ public final class StarredMobs implements Feature {
         mobs = context.service(Mobs.class);
         demand = mobs.need();
         context.own(this::stopReading);
+        context.own(() -> {
+            if (bats != null) bats.close();
+        });
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        RUN.open(context);
         time = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
-        Values values = context.service(Values.class);
         near = context.own(values.publish(STARRED_NEAR));
         last = context.own(values.publish(STARRED_LAST));
         boss = context.own(values.publish(MINIBOSS_NEAR));
@@ -117,10 +125,12 @@ public final class StarredMobs implements Feature {
                 .preview(CARD, new Card(1, true, "Shadow Assassin 1.2M", 9, 2)).build()));
 
         rules = readRules();
-        for (Setting<?> setting : List.of(OUTLINE, LABELS, MINIBOSSES, FELS, RANGE, DANGER_NAMES, DANGER_HEALTH,
+        watchBats();
+        for (Setting<?> setting : List.of(OUTLINE, LABELS, MINIBOSSES, FELS, BATS, RANGE, DANGER_NAMES, DANGER_HEALTH,
                 LAST_HINT, HUD, COLOR_STARRED, COLOR_MINIBOSS, COLOR_FEL, COLOR_DANGER)) {
             context.own(settings.onChange(setting, ignored -> {
                 rules = readRules();
+                watchBats();
                 refresh();
             }));
         }
@@ -155,7 +165,22 @@ public final class StarredMobs implements Feature {
             floor = clock.floor();
         } else if (demand == null && clock.started()) demand = mobs.need();
         if (restarted) reset();
-        else if (active != clock.started()) refresh();
+        var kept = RUN.sync(values, clock, time.millis(), room.kills());
+        if (kept != room.kills()) {
+            // Back after a disconnect: the run's count goes on.
+            room.resume(kept);
+            refresh();
+        } else if (active != clock.started()) refresh();
+    }
+
+    private void watchBats() {
+        boolean wanted = settings.get(BATS) && (settings.get(OUTLINE) || settings.get(LABELS));
+        if (wanted == (bats != null)) return;
+        if (wanted) bats = mobs.watchBodies(Set.of(BAT));
+        else {
+            bats.close();
+            bats = null;
+        }
     }
 
     private void stopReading() {
@@ -237,6 +262,14 @@ public final class StarredMobs implements Feature {
             for (var fel : sleeping.within(player, range, time.millis())) {
                 String text = !labels ? "" : fel.waking() ? "Fel" : "Fel · asleep";
                 markers.put(fel.id(), new Marker(fel.box(), color(Kind.FEL), outline, text));
+            }
+        }
+        // Bats carry no name tag. A Spirit Sceptre shoots bats too, only the health of a secret one differs.
+        if (player != null && bats != null) {
+            for (var bat : mobs.bodies()) {
+                if (!bat.type().equals(BAT) || !SecretSignals.secretHealth(bat.maxHealth().orElse(0))
+                        || bat.position().distanceTo(player) > range) continue;
+                markers.put(bat.id(), new Marker(bat.box(), color(Kind.STARRED), outline, labels ? "Bat" : ""));
             }
         }
         draw(markers);

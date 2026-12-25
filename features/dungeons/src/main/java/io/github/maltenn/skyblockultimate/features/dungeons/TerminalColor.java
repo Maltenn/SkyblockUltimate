@@ -14,6 +14,7 @@ import java.util.Optional;
 @RegisterFeature(id = "dungeons.terminal_color", islands = {"dungeon"})
 public final class TerminalColor extends ColorTerminal<ColorBoard.Board> {
     public static final Setting<Boolean> DIM_OTHERS = Setting.toggle("dungeons.terminal_color.dim_others", true);
+    public static final Setting<Boolean> INSTANT = Setting.toggle("dungeons.terminal_color.instant", true).more();
     public static final Setting<Boolean> FLOOR7_ONLY = Setting.toggle("dungeons.terminal_color.floor7_only", true);
     public static final ValueKey<String> TARGET = ValueKey.of("dungeon.terminal_color_target", String.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.terminal_color_left", Long.class);
@@ -26,7 +27,7 @@ public final class TerminalColor extends ColorTerminal<ColorBoard.Board> {
     private ValuePublisher<Long> unknown;
 
     public TerminalColor() {
-        super("color", ColorPatterns.SELECT, FLOOR7_ONLY, List.of(DIM_OTHERS));
+        super("color", TermKind.COLOR, INSTANT, FLOOR7_ONLY, List.of(DIM_OTHERS));
     }
 
     @Override

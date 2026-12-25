@@ -10,7 +10,7 @@ import static io.github.maltenn.skyblockultimate.features.garden.ContestRead.*;
 import static io.github.maltenn.skyblockultimate.features.garden.ContestTally.score;
 import static io.github.maltenn.skyblockultimate.features.garden.GardenHud.compact;
 
-record ContestCards(ContestTally tally, ContestBook book) {
+record ContestCards(ContestTally tally, ContestBook book, Map<String, ContestPaceCards.Goals> goals) {
     private static final DateTimeFormatter LOCAL = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM,
             FormatStyle.SHORT).withZone(ZoneId.systemDefault());
     static final ContestTally.Card PREVIEW = new ContestTally.Card("3 contests", "2 Gold · 1 Silver",
@@ -76,6 +76,8 @@ record ContestCards(ContestTally tally, ContestBook book) {
         }
         if (best >= 0) rows.add(best == e.score().orElse(-1) ? Ui.chip("Best", Tone.SUCCESS)
                 : Ui.row("Best", score(best) + " crops"));
+        var plan = goals.get(ContestPace.crop(e.crop()));
+        if (plan != null) rows.addAll(ContestPaceCards.fortuneRows(plan));
         if (e.claimable()) rows.add(Ui.chip("To claim", Tone.SUCCESS));
         String title = e.crop() + " · " + SkyblockCalendar.at(start).dateText();
         return Ui.card(e.bracket().isPresent() ? Ui.header(title, Ui.chip(e.bracket().get().title(), Tone.ACCENT))

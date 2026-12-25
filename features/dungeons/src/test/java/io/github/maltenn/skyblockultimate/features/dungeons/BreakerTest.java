@@ -126,4 +126,14 @@ class BreakerTest {
         game.kernel().events().post(new InventorySnapshot(Map.of()));
         for (var key : List.of(CHARGES, MAX, FULL_SECONDS, DISPLAY)) assertTrue(values.get(key).isEmpty());
     }
+
+    @Test
+    void ownChatLinesCanBeHidden() {
+        var filter = game.services().chatFilter();
+        for (String line : BreakerPatterns.FORBIDDEN.examples()) assertFalse(filter.decide(line).hide());
+        settings.set(HIDE_LINES, true);
+        for (String line : BreakerPatterns.FORBIDDEN.examples()) assertTrue(filter.decide(line).hide());
+        assertTrue(filter.decide(BreakerPatterns.EMPTY.examples().getFirst()).hide());
+        assertFalse(filter.decide("Party > Bob: A mystical force prevents you digging there!").hide());
+    }
 }

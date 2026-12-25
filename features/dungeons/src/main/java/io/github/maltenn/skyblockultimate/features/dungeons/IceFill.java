@@ -53,6 +53,7 @@ public final class IceFill implements Feature {
     private Scheduler scheduler;
     private InstantSource time;
     private IceMarks marks;
+    private PuzzleRoom room;
     private Pattern name;
     private ValuePublisher<String> state;
     private ValuePublisher<Long> number;
@@ -61,7 +62,7 @@ public final class IceFill implements Feature {
     private ValuePublisher<Card> card;
     private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
-    private boolean finished;
+    private final PuzzleEnd end = new PuzzleEnd();
     private Subscription watching;
     private Subscription blocks;
     private long started;
@@ -88,6 +89,7 @@ public final class IceFill implements Feature {
         scheduler = context.scheduler();
         time = context.service(InstantSource.class);
         marks = new IceMarks(context);
+        room = new PuzzleRoom(context, () -> scanned = false, "Ice Fill");
         var values = context.service(Values.class);
         state = context.own(values.publish(STATE));
         number = context.own(values.publish(BOARD));
@@ -110,7 +112,8 @@ public final class IceFill implements Feature {
             boolean running = clock.floor() != null;
             if (clock.update(DungeonText.lines(event.sidebar())) && running) {
                 reset();
-                finished = false;
+                end.clear();
+                room.forget();
             }
         });
         context.on(TabWidgetChanged.class, event -> refresh());
@@ -121,17 +124,23 @@ public final class IceFill implements Feature {
     }
 
     private void refresh() {
-        if (finished) return;
         var tab = game.tabList();
-        if (previous == tab) return;
+        if (end.over()) {
+            if (!end.reopened(tab, puzzleRows, name)) return;
+            state.clear();
+        } else if (previous == tab) {
+            return;
+        }
         previous = tab;
         for (String statusLine : puzzleRows.read(tab, DungeonText.PUZZLE.compiled(), name)) {
             if (!statusLine.equals("✦")) {
                 boolean active = watching != null;
                 if (active && board != null && remaining == 0 && board.exit().equals(standing)) complete();
-                finishRun();
-                state.set("done");
-                if (active) triggers.fire(Id.of("dungeon.ice_fill_done"), Map.of("seconds", seconds(started)));
+                end.puzzle();
+                end.shown();
+                reset();
+                state.set(statusLine.equals("✔") ? "done" : "failed");
+                if (active && statusLine.equals("✔")) triggers.fire(Id.of("dungeon.ice_fill_done"), Map.of("seconds", seconds(started)));
             } else if (watching == null) {
                 watching = mobs.need();
                 blocks = mobs.watchBlocks(Set.of(IceScan.ICE, IceScan.PACKED));
@@ -157,7 +166,7 @@ public final class IceFill implements Feature {
     }
 
     private void finishRun() {
-        finished = true;
+        end.run();
         reset();
     }
 
@@ -216,7 +225,8 @@ public final class IceFill implements Feature {
         if (scanned && signature == current) return;
         scanned = true;
         signature = current;
-        var boards = new IceScan(feet).read(rows, mobs::blockAbove, mobs.blockAboveAvailable());
+        var boards = room.frame() == null ? new IceScan(feet).read(rows, mobs::blockAbove, mobs.blockAboveAvailable())
+                : IceScan.read(rows, mobs::blockAbove, mobs.blockAboveAvailable(), room.frame());
         if (board != null && standing != null && board.cellAt(feet).isEmpty()) {
             boolean next = boards.stream().anyMatch(b -> b.number() == board.number() + 1 && b.cellAt(feet).isPresent());
             if (remaining == 0 && (standing.equals(board.exit()) || next)) complete();

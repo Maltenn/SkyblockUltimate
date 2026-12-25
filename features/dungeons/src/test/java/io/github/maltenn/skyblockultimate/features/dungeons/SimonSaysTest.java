@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import org.junit.jupiter.api.Test;
 import static io.github.maltenn.skyblockultimate.features.dungeons.SimonSays.*;
 import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.chat;
@@ -135,7 +136,7 @@ class SimonSaysTest {
         source();
         var done = listen("done");
         game.accept(chat(GREETING));
-        show(a,b,c,b,a);
+        show(a,b,c,b);
         var settings = game.kernel().services().get(Settings.class);
         settings.set(MARKS, false);
         assertTrue(game.services().worldShapes().shapes().isEmpty());
@@ -143,7 +144,7 @@ class SimonSaysTest {
         settings.set(MARKS, true);
         assertEquals(0xFF112233, assertInstanceOf(Shape.Outline.class,
                 game.services().worldShapes().shapes().getFirst()).argb());
-        for (var cell : List.of(a,b,c,b,a)) press(cell);
+        for (var cell : List.of(a,b,c,b)) press(cell);
         assertEquals(true, done.getFirst().get("by_you"));
         assertTrue(game.services().worldShapes().shapes().isEmpty());
     }
@@ -154,7 +155,7 @@ class SimonSaysTest {
         var done = listen("done");
         floor("M7");
         game.accept(chat("Bob completed a device! (1/7)"));
-        show(a,b,c,b,a);
+        show(a,b,c,b);
         now = 20_000;
         game.ticks(5);
         assertEquals(false, done.getFirst().get("by_you"));
@@ -190,5 +191,103 @@ class SimonSaysTest {
         show(a);
         assertTrue(watched.isEmpty());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
+    }
+
+    private void poll(boolean buttons, Vec3... lit) {
+        var seen = new ArrayList<SeenEntity>();
+        for (var cell : lit) seen.add(new SeenEntity(0, SeenEntity.BLOCK, LIGHT, cell.x(), cell.y(), cell.z(), 0, 0));
+        for (int x = 0; buttons && x < 4; x++) for (int y = 0; y > -4; y--)
+            seen.add(new SeenEntity(0, SeenEntity.BLOCK, BUTTON, x, y, 1, 0, 0));
+        game.accept(new Facts.Entities("Me", 1, 0, 3, seen));
+        now += 250;
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    @Test
+    void polledShowingIsGuidedAndMarkedAsGuess() {
+        game.accept(chat(GREETING));
+        var stages = listen("stage");
+        poll(true);
+        assertTrue(values.get(CARD).isEmpty(), "nothing lit yet");
+        poll(false, a);
+        poll(false);
+        poll(false, b);
+        assertTrue(game.services().worldShapes().shapes().isEmpty(), "never while it is still showing");
+        poll(true);
+        assertEquals("polled", stages.getFirst().get("timing"));
+        var card = values.get(CARD).orElseThrow();
+        assertEquals("Stage 2/4", card.stage());
+        assertEquals("Press 1/2", card.label());
+        assertEquals("A1 B1", values.get(SEQUENCE).orElseThrow());
+        mark(a);
+        press(a);
+        mark(b);
+        press(b);
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+    }
+
+    @Test
+    void blockEventsThatStopFallBackToPolling() {
+        boolean[] works = {true};
+        game.services().setBlockChanges(new BlockChanges() {
+            public boolean available() { return works[0]; }
+            public Subscription watch(Set<String> ids) {
+                watched.addAll(ids);
+                return watched::clear;
+            }
+        });
+        game.accept(chat(GREETING));
+        assertEquals("event", values.get(TIMING).orElseThrow());
+        works[0] = false;
+        game.ticks(5);
+        assertEquals("polled", values.get(TIMING).orElseThrow());
+        assertTrue(watched.isEmpty());
+        assertEquals(Set.of(LIGHT, BUTTON), game.session().mobs().watchedBlocks());
+    }
+
+    @Test
+    void aWrongPressIsSilentWhenTheWarningIsOff() {
+        source();
+        var wrong = listen("wrong");
+        game.kernel().services().get(Settings.class).set(ALERT_WRONG, false);
+        game.accept(chat(GREETING));
+        show(a, b);
+        press(b);
+        assertEquals("A1", wrong.getFirst().get("expected"));
+        assertEquals("Wrong button", values.get(CARD).orElseThrow().label());
+        assertTrue(game.said().isEmpty(), game.said().toString());
+    }
+
+    @Test
+    void quickStartsBeforeAndDuringTheFirstShowing() {
+        source();
+        game.accept(chat(GREETING));
+        var events = game.kernel().events();
+        var start = new BlockUsed(BUTTON, new Vec3(-1, 0, 1), now);
+        events.post(start);
+        for (var cell : List.of(a, b, c)) {
+            events.post(new BlockChanged("minecraft:obsidian", LIGHT, cell, now));
+            if (cell != c) events.post(start);
+        }
+        events.post(new BlockChanged("minecraft:air", BUTTON, a.add(0,0,1), now));
+        assertEquals(2L, values.get(STAGE).orElseThrow());
+        mark(b);
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    @Test
+    void deviceThatWentQuietSaysSo() {
+        source();
+        game.accept(chat(GREETING));
+        show(a, b);
+        assertEquals("Stage 2/4", values.get(CARD).orElseThrow().stage());
+        game.kernel().events().post(new BlockChanged(BUTTON, "minecraft:air", a.add(0,0,1), now));
+        now += 3000;
+        game.ticks(5);
+        assertEquals("stopped", values.get(STATE).orElseThrow());
+        assertEquals("Stopped", values.get(CARD).orElseThrow().label());
+        show(c);
+        assertEquals("input", values.get(STATE).orElseThrow());
+        assertEquals("Stage 1/4", values.get(CARD).orElseThrow().stage());
     }
 }

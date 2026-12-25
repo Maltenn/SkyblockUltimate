@@ -58,6 +58,7 @@ class TerminalColorTest extends ColorReplay {
         inactive();
         assertTrue(cleared.isEmpty());
         assertTrue(resets.isEmpty());
+        now = now.plusSeconds(1);
         open(TITLE);
         now = now.plusSeconds(1);
         contents(0);

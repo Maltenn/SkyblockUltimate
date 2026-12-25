@@ -568,6 +568,58 @@
           ]
         },
         {
+          "id": "carnival_perks",
+          "title": "Carnival perk planner",
+          "where": "Hub, Carnival (Foxy's Chivalrous Carnival only)",
+          "todo": [
+            "Record with /sbu record",
+            "Open Carnival Perks, then each of its six shops",
+            "Hover a perk with tiers left and a finished one",
+            "Buy one tier, then go back to Carnival Perks",
+            "Play a game and open it once more"
+          ],
+          "judge": [
+            "Levels and costs match the lore, note the cost lines",
+            "Token count matches, also right after buying",
+            "Shops are sorted by the event that comes next",
+            "Games left fits your usual tokens per game",
+            "Panel never covers the tooltip"
+          ],
+          "features": ["event-carnival-shop"],
+          "enable": [
+            "everyday.carnival",
+            "everyday.carnival_perks"
+          ],
+          "optional": true
+        },
+        {
+          "id": "calendar_notes",
+          "title": "Calendar notes and Refined Jyrre",
+          "where": "Hub; Oringo during the Traveling Zoo",
+          "todo": [
+            "Record with /sbu record",
+            "In Calendar and Events, hover the mayor and the zoo",
+            "Open Early Summer or Early Winter, hover day 1",
+            "During a zoo, open Oringo's shop",
+            "Drink a Refined Bottle of Jyrre, open /effects and tab"
+          ],
+          "judge": [
+            "Minister and perk stand under the mayor once",
+            "Legendary pet and price match Oringo's shop",
+            "The local start time is still under the countdown",
+            "Refined Jyrre shows once with an hour left",
+            "Note the name of the effect in /effects and tab"
+          ],
+          "features": ["event-minister-calendar", "event-zoo-pet", "event-jyrre-timer"],
+          "enable": [
+            "everyday.mayor",
+            "everyday.event_timers",
+            "everyday.effects",
+            "items.calendar_time"
+          ],
+          "optional": true
+        },
+        {
           "id": "earn",
           "title": "Coins, skills and pickups",
           "todo": [
@@ -4350,13 +4402,40 @@
           "optional": true
         },
         {
+          "id": "fishing_cues",
+          "title": "Slugfish, party and spot",
+          "where": "Crimson Isle lava, with a friend",
+          "todo": [
+            "Slugfish timer: any lava, then fish the isle's lava",
+            "Reel some bites just after 20s, note the first Slugfish",
+            "Let a friend's mod write a rare catch to the party",
+            "Hold a big hit until a fresh Thunder is not immune",
+            "Turn on Hide players at my bobber in a busy spot"
+          ],
+          "judge": [
+            "Slugfish never bites before the card says so",
+            "Party notice names friend, creature and distance once",
+            "First damage lands when the immune text ends",
+            "Strangers at the bobber vanish, party stays"
+          ],
+          "features": ["fish-party-catches", "fish-slug-timer", "fish-dye-meter", "fish-frog-lotus", "fish-spawn-immunity", "fish-hide-near-bobber"],
+          "enable": [
+            "fishing.slugfish",
+            "fishing.party_catches",
+            "fishing.rare_highlight",
+            "fishing.clutter"
+          ],
+          "optional": true
+        },
+        {
           "id": "trophy_frogs",
           "title": "Trophy frogs",
           "where": "Galatea, wherever trophy frogs bite",
           "todo": [
             "Start /sbu record, fish until a trophy frog",
             "Open the game's trophy frog collection menu",
-            "Hover a few frogs, note their tier lines"
+            "Hover a few frogs, note their tier lines",
+            "Compare the Lotus on a frog with Ribery's trade"
           ],
           "judge": [
             "Frog catch line matches chat.fishing.trophy_frog",
@@ -4364,6 +4443,7 @@
             "Menu title matches menu.fishing.trophy_frogs",
             "Frog lore tiers read like Bronze ✔ (12)",
             "Frog card and grid match the game's menu",
+            "Lotus on the tooltip is what Ribery gives",
             "New frog title once; duplicate line shows (#n · duplicate)"
           ],
           "features": [
@@ -5465,6 +5545,40 @@
           "optional": true
         },
         {
+          "id": "commission_calls",
+          "title": "Commission calls and the daily bonus",
+          "where": "Dwarven Mines, with an Abiphone",
+          "todo": [
+            "Open your Abiphone where Queen Mismyla and Fred are listed",
+            "Run /sbu key set 1 call {mining.call} and bind key 1",
+            "Finish a commission away from the King",
+            "Press the key once, then look at the menu",
+            "Claim it, then finish one near the King",
+            "Call Fred deep in the mines until the signal is bad",
+            "Press the key again",
+            "Warp to the Hub with something ready in the Forge"
+          ],
+          "judge": [
+            "Check chat.mining.commission_complete",
+            "The notice names /call mismyla only away from the King",
+            "One press makes one call and opens Commissions",
+            "Claimable books have a green border, others a percent",
+            "The daily bonus counts once per commission",
+            "Note if the bonus is paid at the hand-in",
+            "Bad signal shows a line and the key calls Fred",
+            "The Forge alert comes once"
+          ],
+          "features": ["mine-commission-call", "mine-commission-menu", "mine-daily-commissions", "mine-forge-go"],
+          "enable": [
+            "mining.call",
+            "mining.commission_menu",
+            "mining.daily_commissions",
+            "mining.forge",
+            "mining.hud"
+          ],
+          "optional": true
+        },
+        {
           "id": "dailies",
           "title": "King, Star Cult and Don",
           "where": "Dwarven Mines: Royal Palace, cult room, Don Expresso",
@@ -6297,6 +6411,39 @@
           "optional": true
         },
         {
+          "id": "farm_alerts",
+          "title": "Pest cooldown and farming goals",
+          "todo": [
+            "Turn on the pest cooldown warning, set a milestone goal",
+            "Open every page of your Accessory Bag",
+            "Farm until pests spawn twice, look at Tab near the end",
+            "Hold Left Alt while farming, then pause for a minute"
+          ],
+          "judge": [
+            "Countdown matches Tab, one warning per spawn",
+            "Goal time and Sowdust per hour look right",
+            "Filter perk matches your item, no line without one"
+          ],
+          "features": ["farm-pest-cooldown", "farm-milestone-soon", "farm-season-perk", "farm-sowdust-rate"],
+          "enable": ["garden.hud", "garden.pest_cooldown", "garden.milestone_alert", "garden.sowdust", "garden.season_perk"],
+          "optional": true
+        },
+        {
+          "id": "charmed",
+          "title": "Charmed visitors",
+          "todo": [
+            "Turn on Colour uncharmed visitors",
+            "Open the offer of a charmed visitor, then the Logbook"
+          ],
+          "judge": [
+            "The Logbook panel counts the visitor as charmed",
+            "Only the others are coloured"
+          ],
+          "features": ["farm-visitor-charmed"],
+          "enable": ["garden.visitor_log"],
+          "optional": true
+        },
+        {
           "id": "mantid",
           "title": "Mantid and tool sounds",
           "todo": [
@@ -6950,6 +7097,29 @@
           "optional": true
         },
         {
+          "id": "contest_planning",
+          "title": "Contest planning",
+          "where": "Hub: the calendar, Jacob and Anita",
+          "todo": [
+            "Set your crops in Jacob's contest",
+            "Open the calendar, then two of its months",
+            "Hover Extra Farming Fortune at Anita",
+            "Carry Zorro's Cape, open Your Contests",
+            "Wear the cape and open it again",
+            "In a Grand Feast, open the baker's shop"
+          ],
+          "judge": [
+            "Marked days have your crops, boosted is right",
+            "Contest times match the calendar",
+            "Anita's next tier matches her price",
+            "The cape hint is gone once you wear it",
+            "Kernels and their prices match the shop"
+          ],
+          "features": ["farm-contest-calendar", "farm-contest-fortune", "farm-contest-cape", "farm-anita-plan", "farm-kernel-value"],
+          "enable": ["garden.contest", "garden.contest_calendar", "garden.contest_cape", "garden.anita_plan", "garden.shops"],
+          "optional": true
+        },
+        {
           "id": "contest_medals",
           "title": "Contest medal pace",
           "where": "Your Garden during a Jacob's contest",
@@ -7050,6 +7220,25 @@
           "enable": ["dungeons.next_run"]
         },
         {
+          "id": "next_floor",
+          "title": "Next floor and bonus clears",
+          "where": "Dungeon Hub",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record",
+            "Finish any floor, read the summary card",
+            "Open the Catacombs Gate and the Party Finder",
+            "Put an item you cannot use yet in Malik's menu"
+          ],
+          "judge": [
+            "Level and clears left fit your Skills menu",
+            "The bonus count fits the clears you did today",
+            "Hover a locked party: it names what is missing",
+            "Malik's level fits the item. Do not convert it"
+          ],
+          "enable": ["dungeons.next_floor"]
+        },
+        {
           "id": "dungeon_meter",
           "title": "Catacombs RNG meter",
           "where": "Dungeon Hub",
@@ -7096,7 +7285,9 @@
             "No card in the start room",
             "Blood, puzzles, Simon Says join only while you do them",
             "No second card for the same thing",
-            "Secrets and crypts leave in the boss room"
+            "Secrets and crypts leave in the boss room",
+            "After the run: score, what was lost, time against best",
+            "Card score close to Hypixel's Team Score"
           ],
           "features": [
             "dungeon-score"
@@ -7115,6 +7306,7 @@
             "Open one chest, then go back to the run",
             "Optional: record +1 and the lore before and after a key",
             "Hover timed and free chests for expiry units and cost",
+            "Record the lore of a run rerolled with a feather",
             "Press Tab and note the Essence widget lines",
             "Claim a chest with a rare item, record the chat lines"
           ],
@@ -7122,6 +7314,8 @@
             "Unopened chests counted right",
             "Best chest and profit look right",
             "Key and Kismet show as costs",
+            "K on a rerolled run still to open",
+            "Reroll turns red only on a chest worth keeping",
             "Rare reward notice once, with chest and value"
           ],
           "features": [
@@ -7164,6 +7358,7 @@
           "title": "Party Finder",
           "todo": [
             "Open the Catacombs Gate once",
+            "Open Dungeoneering in the Skills menu once",
             "Type /pf and pick Catacombs",
             "Hover three parties, one Master Mode",
             "Hover a party above your class or dungeon level"
@@ -7172,6 +7367,7 @@
             "Floor label right on each head",
             "Green only where your class is missing",
             "Blocked parties dim",
+            "Tick or cross at a Cata minimum is right",
             "Panel levels match the lore",
             "Nothing clicked for you"
           ],
@@ -7265,6 +7461,40 @@
           ]
         },
         {
+          "id": "blood_camp",
+          "title": "Blood room and crypts",
+          "where": "The same floor twice, F5 or above",
+          "todo": [
+            "Stand in Blood from the opening to the end",
+            "Let the first mobs live until Kill blood shows",
+            "Look at each mark until its mob stands there",
+            "Do the next run on the same floor",
+            "Walk into a room with crypts and open one",
+            "Look at a bat from close by"
+          ],
+          "judge": [
+            "Each mark: right place, right time, right order",
+            "Kill blood comes as the Watcher sets off",
+            "Which line he says before that, and when",
+            "Mobs out: is the total 9 plus the floor?",
+            "Second run counts down from the greeting",
+            "Crypts here goes down as you open them",
+            "Secret bats get a mark, Spirit Sceptre bats do not"
+          ],
+          "features": [
+            "dungeon-blood",
+            "dungeon-starred"
+          ],
+          "enable": [
+            "dungeons.score",
+            "dungeons.rooms",
+            "dungeons.crypts",
+            "dungeons.blood",
+            "dungeons.starred"
+          ],
+          "optional": true
+        },
+        {
           "id": "save_animation",
           "title": "Save animation",
           "where": "Any fight with a Bonzo or Spirit Mask on",
@@ -7342,6 +7572,28 @@
           ]
         },
         {
+          "id": "boss_phases",
+          "title": "Boss phases",
+          "where": "F1 to F4, F6 and F7 boss rooms, normal or Master",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record",
+            "Read the Next card in every phase",
+            "Compare each countdown with your first real hit",
+            "Let your ultimate become ready before the boss"
+          ],
+          "judge": [
+            "Each countdown ends as the boss can be hurt",
+            "The line changes when the phase does",
+            "Your class's part is what your party expects",
+            "The ultimate is named once, at a good moment",
+            "The line for a ready Wish: exact words in chat",
+            "Note any step that was wrong or late"
+          ],
+          "features": ["dungeon-copilot"],
+          "enable": ["dungeons.boss_guide", "dungeons.copilot", "dungeons.teammates"]
+        },
+        {
           "id": "livid",
           "title": "Livid",
           "where": "F5 or M5 boss room",
@@ -7371,17 +7623,25 @@
             "Clear one room, find all secrets in another",
             "Fail or solve a puzzle",
             "Note where each teammate is",
+            "Hold a bow for a while and watch the card",
+            "Hold a Spirit Leap, then open its menu",
+            "Take one secret, leave the room, look at its count",
             "Enter the boss",
             "With a Fairy room, compare its door with the real map"
           ],
           "judge": [
             "Rooms, shapes and colors match the vanilla map",
-            "Doors: Wither black and Blood red where the map shows them",
+            "Doors: Wither amber and Blood red where the map has them",
             "White/green/✖ states match",
-            "Teammate letters in the right rooms, own arrow right",
+            "Teammate faces in the right rooms, own arrow right",
+            "The card stays with a bow in hand",
+            "Names beside the faces with a leap in hand",
+            "Leap menu: right room and distance per teammate",
+            "Secret counts match the line above the hotbar",
             "Puzzle name on the right room",
             "Hidden in the boss",
             "No card before the map is in slot 9",
+            "Blood gets its check when the Watcher is done",
             "Note floor, room size and any misread room"
           ],
           "features": [
@@ -7548,7 +7808,10 @@
             "Open a chest and click an essence head",
             "Type /sbu room copy, then /sbu room import",
             "Play more runs until the same room comes back",
-            "Follow the line there; then type /sbu room route",
+            "First visit: follow the dashed line to a secret",
+            "Same room again: follow the solid line",
+            "Stand at a hidden wall or closed gate, then open it",
+            "Type /sbu room route",
             "Use a Secret Tracker if you have one"
           ],
           "judge": [
@@ -7556,7 +7819,11 @@
             "The warp spot is small, and stands out only while sneaking",
             "Known secrets show, and go away once taken",
             "First visits: each marked secret is where it says",
-            "The line follows your last way, without its detours",
+            "The dashed line never goes through a wall",
+            "At a closed wall it ends, and leads on once it opens",
+            "The solid line is your last way, without its detours",
+            "Etherwarp and pearl spots are where you landed",
+            "All found in the action bar: marks and line are gone",
             "The Secret Tracker mark sits on the secret",
             "Import shows a preview and changes nothing yet"
           ],
@@ -7669,7 +7936,7 @@
             "Do a Color or Same Color terminal",
             "Look at Arrow Align and compare the click numbers",
             "Finish each terminal kind once, one of them twice",
-            "Do a Melody terminal and note its menu title"
+            "Do a Melody terminal and record it with /sbu record"
           ],
           "judge": [
             "The right items are marked",
@@ -7677,7 +7944,8 @@
             "Arrow Align numbers reach zero when solved",
             "Terminal time matches the video, menu open to chat line",
             "Hear accepted clicks, one finish and gate and Core notes",
-            "Melody title matches menu.dungeon.terminal_melody",
+            "Melody: purple column right, button green when to click",
+            "Marks move on with each click and never jump back",
             "Section time restarts when the counter is full"
           ],
           "features": [
@@ -7688,6 +7956,7 @@
           ],
           "enable": [
             "dungeons.terminal_text",
+            "dungeons.terminal_melody",
             "dungeons.terminal_order",
             "dungeons.terminal_color",
             "dungeons.terminal_same_color",
@@ -7710,6 +7979,7 @@
           "judge": [
             "Card shows only while charging",
             "Steps rise with each pling, not a teammate's",
+            "A ~ height before the first jump is close to it",
             "Height after one jump matches the jump",
             "Boots ready only during Maxor",
             "Note plings per step and the crystal charge"
@@ -7783,6 +8053,8 @@
             "Pick up a second relic if one is free"
           ],
           "judge": [
+            "Five labels stand where the relics appear",
+            "Their countdown hits 0 as they appear",
             "Beam and outline stand on the right cauldron",
             "Label counts up from the pickup",
             "Marks go the moment it is placed",
@@ -7813,6 +8085,9 @@
             "Title only for the dragon you should take",
             "Health on the card falls as you hit",
             "Row goes when the statue breaks",
+            "Header counts that kill, for example 1/5 done",
+            "Ice Spray shows on the dragon that got it",
+            "Dragons do not flash red when hit",
             "Note any box that misses its dragon"
           ],
           "features": ["dungeon-dragons"],
@@ -7881,12 +8156,14 @@
           "todo": [
             "Record with /sbu record",
             "Hold it, mine until charges drop",
-            "Mine with 0 charges, then wait"
+            "Mine with 0 charges, then wait",
+            "Turn on hide_lines, dig a forbidden block"
           ],
           "judge": [
             "Slot number and card show charges",
             "Card shows full in once it refills",
             "Card and number gone when full",
+            "No chat line about the forbidden block",
             "Note any recharge line in its lore"
           ],
           "features": [
@@ -7904,7 +8181,8 @@
           "todo": [
             "Run /sbu practice and pick Order",
             "Solve it, then try Panes with ping 100",
-            "Try Melody and a full section"
+            "Try Melody and a full section",
+            "Click Marks on and play one without marks"
           ],
           "judge": [
             "Menu looks like a real terminal",
@@ -8996,6 +9274,28 @@
       "minutes": 20,
       "steps": [
         {
+          "id": "beach_ball",
+          "title": "Bouncy Beach Ball",
+          "where": "Hub, Year of the Seal, two beach balls",
+          "todo": [
+            "Throw a ball and keep it up for five bounces",
+            "Stand on the ring each time",
+            "Do it again beside other players' balls",
+            "Join a giant ball if there is one"
+          ],
+          "judge": [
+            "Nothing shows before the throw",
+            "Bounces match the number in chat",
+            "The ring sits where the ball comes down",
+            "The ring follows your ball, not another one",
+            "Session treats match your inventory",
+            "Note where else than the Hub a ball works"
+          ],
+          "features": ["event-beach-ball"],
+          "enable": ["everyday.beach_ball"],
+          "optional": true
+        },
+        {
           "id": "gifts",
           "title": "Winter gifts",
           "where": "Hub, Season of Jerry or December, stack of White Gifts",
@@ -9005,7 +9305,8 @@
             "Gift one new player and one you gifted before",
             "Let someone open your gift and open one meant for you",
             "Try to place a gift near spawn and next to an NPC",
-            "Place one and let the player leave before opening"
+            "Place one and let the player leave before opening",
+            "Hold a gift in a crowd and look at the name plates"
           ],
           "judge": [
             "Used rises once per placement and falls on refund",
@@ -9014,9 +9315,11 @@
             "Does the giver get a reward line too?",
             "Note exact item amount text (2x …)",
             "Note the goal shown in Generow's lore",
-            "No card outside gifting"
+            "No card outside gifting",
+            "Gifted players get a tick only while you hold a gift",
+            "Note who has a green or red sign overhead, and when it shows"
           ],
-          "features": ["event-gifts"],
+          "features": ["event-gifts", "event-gift-players"],
           "enable": ["everyday.gifts"],
           "optional": true
         },
@@ -9527,6 +9830,26 @@
             "Note the egg head texture and whether the stand is invisible"
           ],
           "features": ["hoppity-eggs"],
+          "enable": ["world.hoppity_eggs"],
+          "optional": true
+        },
+        {
+          "id": "hoppity_locator",
+          "title": "Egglocator",
+          "where": "Hub or any egg island during Hoppity's Hunt (Spring)",
+          "todo": [
+            "Record with /sbu record",
+            "Use the Egglocator with an egg out, click again in flight",
+            "Follow the line and collect the egg",
+            "Use it once more from far away, then warp"
+          ],
+          "judge": [
+            "One Egg mark while the particles still fly",
+            "The egg is at the mark, the line leads there",
+            "The mark leaves with the egg and after the warp",
+            "Note any Egg? or unclear line, and where the egg was"
+          ],
+          "features": ["hoppity-egglocator"],
           "enable": ["world.hoppity_eggs"],
           "optional": true
         },

@@ -184,7 +184,12 @@ class TeleportMazeTest {
         assertEquals("candidates", values.get(STATE).orElseThrow());
         assertEquals(2L, values.get(CANDIDATES).orElseThrow());
         assertTrue(values.get(DISTANCE).isEmpty());
+        // One of the two is in this cell: it is the one to take now.
+        assertEquals(List.of("Maybe", "Next"), shapes().stream().filter(Shape.Label.class::isInstance)
+                .map(s -> ((Shape.Label) s).text()).sorted().toList());
+        settings.set(NEXT, false);
         assertEquals(2, shapes().stream().filter(s -> s instanceof Shape.Label l && l.text().equals("Maybe")).count());
+        settings.set(NEXT, true);
         settings.set(SHOW_USED, false);
         settings.set(LOOK_HINT, false);
         assertTrue(shapes().isEmpty());

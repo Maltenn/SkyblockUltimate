@@ -127,17 +127,21 @@ class TicTacToeTest {
     }
 
     @Test
-    void failedTabStopsEvenIfTheBoardReturns() {
+    void aFailedRoomOpensAgainOnlyThroughTheTab() {
         game.accept(tab("10", 2, 1, 0, "Water Board: [✦]"));
         scan("a........");
         assertFalse(shapes().isEmpty());
         game.accept(tab("10", 2, 1, 0, "Tic Tac Toe: [✖]"));
         game.ticks(5);
         cleared();
+        scan("a........");
+        cleared();
+        // Somebody used Architect's First Draft.
         game.accept(tab("11", 3, 1, 0, "Tic Tac Toe: [✦]"));
         game.ticks(5);
         scan("a........");
-        cleared();
+        assertEquals("your_move", values.get(STATE).orElseThrow());
+        assertFalse(shapes().isEmpty());
     }
 
     @Test

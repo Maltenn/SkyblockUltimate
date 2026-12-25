@@ -338,6 +338,7 @@ public final class SeaCreatureFights implements Feature {
             String detail = fight.health().isEmpty() ? "health unknown" : compact(fight.health())
                     + (fight.maximum().isPresent() ? "/" + compact(fight.maximum()) : "") + "❤";
             if (!fight.own()) detail += " · other player";
+            if (fight.immune() > 0) detail += " · immune " + fight.immune() + "s";
             if (fight.firstHit().isPresent()) detail += " · " + fight.seconds(now) + "s in";
             return new Row(fight.species().name(), detail, tone, target ? Math.round(pct) : -1);
         }

@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.*;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import org.junit.jupiter.api.Test;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -13,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -170,5 +173,86 @@ class DungeonMapTest {
         game.ticks(5);
         assertEquals(0, watches);
         assertTrue(values.get(DungeonMap.CARD).isEmpty());
+    }
+
+    @Test void walkingReadsNoRoomsAgain() {
+        picture = f.picture(1);
+        game.ticks(5);
+        var before = values.get(DungeonMap.CARD).orElseThrow();
+        f.markers.clear();
+        picture = f.mark(0, "frame").picture(2);
+        game.ticks(5);
+        assertEquals(1, feature.decodes);
+        assertEquals("entrance", values.get(DungeonMap.ROOM).orElseThrow());
+        assertNotEquals(before, values.get(DungeonMap.CARD).orElseThrow());
+    }
+
+    private void bar(String text) { game.accept(new Facts.Chat(GameText.of(text), true)); }
+
+    private void time(int seconds) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(
+                GameText.of("The Catacombs (F7)"), GameText.of("Time Elapsed: " + seconds + "s"))));
+    }
+
+    private String card() { return values.get(DungeonMap.CARD).map(Object::toString).orElse(""); }
+
+    @Test void secretsOfARoomStayAfterLeavingItAndAfterARejoin() {
+        time(100);
+        picture = f.tile(2, 63).picture(1);
+        game.ticks(5);
+        assertFalse(card().contains("3/7"));
+        bar("934/1086❤     3/7 Secrets     562/516✎ Mana");
+        game.ticks(5);
+        assertTrue(card().contains("3/7"));
+        f.markers.clear();
+        picture = f.mark(2, "frame").picture(2);
+        game.ticks(5);
+        bar("934/1086❤     0/2 Secrets     562/516✎ Mana");
+        game.ticks(5);
+        assertTrue(card().contains("3/7") && card().contains("0/2"));
+        game.warp("hub1", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.warp("mini1A", "dungeon", "Apple", "00000000-0000-0000-0000-000000000001");
+        time(102);
+        game.ticks(5);
+        assertTrue(card().contains("3/7"), "the same run");
+        time(5);
+        game.ticks(5);
+        assertFalse(card().contains("3/7"), "another run");
+        game.kernel().services().get(Settings.class).set(DungeonMap.SECRETS, false);
+        game.ticks(5);
+        assertFalse(card().contains("0/2"));
+    }
+
+    @Test void theScoreMapIsNoDungeon() {
+        game.kernel().services().get(Settings.class).set(DungeonMap.HIDE_IN_BOSS, false);
+        picture = f.picture(1);
+        game.ticks(5);
+        assertFalse(card().isEmpty());
+        picture = new MapFixtures().fill(0, 0, 128, 128, 63).picture(2);
+        game.ticks(5);
+        assertTrue(card().isEmpty());
+        assertTrue(values.get(DungeonMap.ROOMS).isEmpty());
+        assertTrue(values.get(MapCard.KEY).isEmpty());
+    }
+
+    @Test void namesOnlyWithALeapInHand() {
+        try (var roster = values.publish(MapMarks.ROSTER)) {
+            roster.set(new MapMarks.Roster(List.of(new TeamBook.Mate("Friend1", Optional.of(DungeonClass.MAGE),
+                    OptionalInt.empty(), false, TeamBook.State.ALIVE, OptionalLong.empty(), OptionalLong.empty(),
+                    OptionalInt.empty(), OptionalLong.empty(), 0, 0, Optional.empty(), OptionalInt.empty()))));
+            picture = f.mark(0, "player").picture(1);
+            game.ticks(5);
+            assertTrue(card().contains("player:Friend1"));
+            assertFalse(card().contains("text=Friend1"));
+            var held = values.publish(SkyblockValues.HELD_ITEM);
+            held.set(ItemReader.read(Map.of("id", "SPIRIT_LEAP"), "Spirit Leap", List.of(), 1).orElseThrow());
+            game.ticks(5);
+            assertTrue(card().contains("text=Friend1"));
+            game.kernel().services().get(Settings.class).set(DungeonMap.LEAP_NAMES, false);
+            game.ticks(5);
+            assertFalse(card().contains("text=Friend1"));
+            assertEquals("Entrance ~30 m", values.get(MapCard.KEY).orElseThrow().where("Friend1"));
+            held.close();
+        }
     }
 }

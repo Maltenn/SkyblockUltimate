@@ -5,6 +5,8 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.TicTacToeSolv
 import static io.github.maltenn.skyblockultimate.features.dungeons.TicTacToeSolver.Outcome.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -70,6 +72,39 @@ class TicTacToeSolverTest {
         assertEquals(new Answer(List.of(), LOSS, 0), play("TTT/M.M/..."));
         assertEquals(new Answer(List.of(), WIN, 0), play("MMM/TT./T.."));
         assertEquals(new Answer(List.of(), DRAW, 0), play("TMT/TMM/MTT"));
+    }
+
+    @Test
+    void neverLosesAgainstAnyPlay() {
+        assertTrue(reply(new ArrayList<>(Collections.nCopies(9, EMPTY))) > 100);
+        assertTrue(follow(new ArrayList<>(Collections.nCopies(9, EMPTY))) > 100);
+    }
+
+    /** Every move the other side can make. Returns the games that were played to the end. */
+    private static int reply(List<Cell> board) {
+        assertNotEquals(THEIRS, TicTacToeSolver.winner(board));
+        if (TicTacToeSolver.winner(board) == MINE || TicTacToeSolver.full(board)) return 1;
+        int games = 0;
+        for (int i = 0; i < 9; i++) {
+            if (board.get(i) != EMPTY) continue;
+            board.set(i, THEIRS);
+            games += follow(board);
+            board.set(i, EMPTY);
+        }
+        return games;
+    }
+
+    /** Every move we call best. */
+    private static int follow(List<Cell> board) {
+        assertNotEquals(THEIRS, TicTacToeSolver.winner(board));
+        if (TicTacToeSolver.full(board)) return 1;
+        int games = 0;
+        for (int i : TicTacToeSolver.solve(board).best()) {
+            board.set(i, MINE);
+            games += reply(board);
+            board.set(i, EMPTY);
+        }
+        return games;
     }
 
     @Test

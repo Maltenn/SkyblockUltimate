@@ -21,7 +21,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalLong;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 /**
  * Jacob's contest (roadmap area 6, feature 3), from the tab list's {@code Jacob's Contest} widget:
@@ -51,13 +53,9 @@ public final class ContestWatch implements Feature {
     public void activate(FeatureContext context) {
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
-        Alerts alerts = context.service(Alerts.class);
-        OneVoice voice = OneVoice.of(context);
-        Triggers triggers = context.service(Triggers.class);
         ValuePublisher<String> crops = context.own(values.publish(CROPS));
         ValuePublisher<Long> startsIn = context.own(values.publish(STARTS_IN));
         InstantSource clock = context.service(InstantSource.class);
-        AtomicLong warned = WARNED.of(values);
 
         GardenTab.watch(context, "Jacob's Contest", widget -> {
             if (widget.isEmpty()) {
@@ -81,23 +79,39 @@ public final class ContestWatch implements Feature {
             startsIn.set(s);
             long start = clock.millis() + s * 1000;
             long warnAt = settings.get(WARN_MINUTES) * 60;
-            if (Math.abs(start - warned.get()) >= SAME_CONTEST && warnAt > 0 && s <= warnAt
-                    && wanted(settings.get(WANTED), next)) {
-                warned.set(start);
-                String list = String.join(", ", next);
-                alerts.notice("minecraft:wheat", "Jacob's contest in " + Math.max(1, s / 60) + "m"
-                        + (list.isEmpty() ? "" : " · " + list), 3);
-                voice.tell(OneVoice.CONTEST_SOON);
-                alerts.sound(Alerts.Sound.BELL);
-                triggers.fire(Id.of("garden.contest_soon"), Map.of("crops", list, "minutes", s / 60));
-            }
+            if (warnAt > 0 && s <= warnAt && wanted(settings.get(WANTED), next)) remind(context, start, s, next);
         });
+    }
+
+    /** Announces a contest once, whichever feature sees it first. */
+    static void remind(FeatureContext context, long startMillis, long seconds, List<String> crops) {
+        AtomicLong warned = WARNED.of(context.service(Values.class));
+        if (Math.abs(startMillis - warned.get()) < SAME_CONTEST) return;
+        warned.set(startMillis);
+        String list = String.join(", ", crops);
+        Alerts alerts = context.service(Alerts.class);
+        alerts.notice("minecraft:wheat", "Jacob's contest in " + Math.max(1, seconds / 60) + "m"
+                + (list.isEmpty() ? "" : " · " + list), 3);
+        OneVoice.of(context).tell(OneVoice.CONTEST_SOON);
+        alerts.sound(Alerts.Sound.BELL);
+        context.service(Triggers.class).fire(Id.of("garden.contest_soon"), Map.of("crops", list, "minutes", seconds / 60));
     }
 
     /** True when no crop is chosen, or one of the contest's crops is. */
     static boolean wanted(String setting, List<String> crops) {
-        List<String> wanted = Arrays.stream(setting.split(",")).map(c -> c.strip().toLowerCase(Locale.ROOT))
-                .filter(c -> !c.isEmpty()).toList();
-        return wanted.isEmpty() || crops.stream().anyMatch(c -> wanted.contains(c.toLowerCase(Locale.ROOT)));
+        Set<String> wanted = chosen(setting);
+        return wanted.isEmpty() || crops.stream().anyMatch(c -> wanted.contains(key(c)));
+    }
+
+    /** The crops in the setting, as {@link #key} writes them. */
+    static Set<String> chosen(String setting) {
+        return Arrays.stream(setting.split(",")).map(ContestWatch::key).filter(c -> !c.isEmpty())
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** One spelling per crop: the game writes Melon Slice in one place and Melon in another. */
+    static String key(String crop) {
+        String name = ContestRead.clean(crop.strip()).toLowerCase(Locale.ROOT);
+        return name.equals("melon slice") ? "melon" : name;
     }
 }

@@ -3,45 +3,154 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import static io.github.maltenn.skyblockultimate.features.dungeons.MapColors.*;
 
 import io.github.maltenn.skyblockultimate.api.ui.*;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.features.dungeons.MapMarks.Spot;
 import java.util.*;
 
-record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options options,
-               Map<Integer, String> names, int target, boolean symbols) {
-    MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options options) {
-        this(grid, marks, own, arrow, options, Map.of(), -1, false);
-    }
+/**
+ * @param me where the player stands on the Magical Map, null if unknown
+ * @param own the square the player is in, -1 between rooms
+ * @param names of rooms by square, only of those the player has entered
+ * @param secrets found and all, by a room's first square
+ */
+record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int own, String arrow, Options options,
+               Map<Integer, String> names, Map<Integer, MapSecrets.Count> secrets, int target) {
+    /** For the Spirit Leap menu, also while the map itself is off. */
+    static final ValueKey<MapCard> KEY = ValueKey.of("dungeons.map_model", MapCard.class);
+    private static final int GAP = 4;
+    private static final float NAME = 0.5f, KEY_TEXT = 0.55f;
 
-    record Options(int cell, boolean legend, boolean players, boolean ownArrow, boolean checks,
-                   boolean unopened, boolean puzzles) {}
+    /** @param teamNames beside the marks, while a leap is chosen */
+    record Options(int cell, boolean legend, boolean players, boolean ownArrow, boolean checks, boolean unopened,
+                   boolean puzzles, boolean secrets, boolean heads, boolean teamNames, List<ColorRef> colors, boolean symbols) {
+        Options { colors = List.copyOf(colors); }
+
+        Options(int cell, boolean legend, boolean players, boolean ownArrow, boolean checks, boolean unopened,
+                boolean puzzles, boolean secrets, boolean heads, boolean teamNames, List<ColorRef> colors) {
+            this(cell, legend, players, ownArrow, checks, unopened, puzzles, secrets, heads, teamNames, colors, false);
+        }
+
+        ColorRef fill(Kind kind) { return colors.get(kind.ordinal()); }
+    }
 
     static Element preview() {
         var start = new MapRoom(List.of(14), Kind.ENTRANCE, State.DISCOVERED, "");
         var puzzle = new MapRoom(List.of(15), Kind.PUZZLE, State.WHITE, "");
-        var grid = new MapDecoder(List.of(start, puzzle), Map.of(14, start, 15, puzzle), Map.of(28, Edge.NORMAL));
-        return render(new MapCard(grid, new MapMarks(List.of(), false), 14, "↑",
-                new Options(10, true, true, true, true, true, true)));
+        var room = new MapRoom(List.of(20, 21), Kind.NORMAL, State.WHITE, "");
+        var grid = new MapDecoder(List.of(start, puzzle, room), Map.of(14, start, 15, puzzle, 20, room, 21, room),
+                Map.of(28, Edge.NORMAL, 29, Edge.NORMAL, 40, Edge.JOIN));
+        var layout = new MapLayout(5, 5, 16);
+        return render(new MapCard(grid, layout, new MapMarks(List.of(), false, List.of(new Spot(86, 58, "Juniper", DungeonClass.HEALER))),
+                new Spot(53, 53, "", null), 14, "↑", new Options(10, true, true, true, true, true, true, true, true, false,
+                MapPalette.DEFAULTS), Map.of(20, "Altar"), Map.of(20, new MapSecrets.Count(3, 7)), -1));
     }
 
-    static Element render(MapCard model) {
-        if (model == null || model.grid.rooms().isEmpty()) return Element.EMPTY;
-        var rows = new ArrayList<Element>();
-        for (int y = 0; y < 11; y++) rows.add(model.line(y));
-        var body = new ArrayList<Element>();
-        // Keep all grid lines in one HUD row when a look folds vertical flows.
-        body.add(Element.row(0, Element.column(0, rows)));
-        if (model.options.legend) {
-            var kinds = EnumSet.noneOf(Kind.class);
-            for (var room : model.grid.rooms()) if (model.visible(room)) kinds.add(room.kind());
-            var legend = new ArrayList<Element>();
-            for (var kind : kinds) {
-                var name = kind.name().charAt(0) + kind.name().substring(1).toLowerCase(Locale.ROOT);
-                if (model.symbols && !MapPalette.symbol(kind).isEmpty()) name = MapPalette.symbol(kind) + " " + name;
-                legend.add(Element.row(1, bar(4, 4, MapPalette.fill(kind)),
-                        Ui.flat(Span.of(name)).withScale(0.65f)));
+    /** Beside the Spirit Leap menu: who is where, so the names are on it and nothing else is. */
+    MapCard leaping() {
+        var o = options;
+        return new MapCard(grid, layout, marks, me, own, arrow, new Options(Math.clamp(o.cell, 10, 14), false, true, o.ownArrow,
+                o.checks, o.unopened, o.puzzles, false, o.heads, true, o.colors, o.symbols), names, secrets, -1);
+    }
+
+    /** The room a teammate is in and how far that is, empty while the map does not say who is where. */
+    String where(String player) {
+        for (var mate : marks.players()) {
+            if (!mate.name().equalsIgnoreCase(player)) continue;
+            var room = grid.tiles().get(mate.tile());
+            if (own >= 0 && room.tiles().contains(own)) return "Same room";
+            String name = RoomDone.name(room, names);
+            if (name.isEmpty()) name = switch (room.kind()) {
+                case NORMAL, UNOPENED -> "";
+                case BLOOD, FAIRY -> room.kind().name().charAt(0) + room.kind().name().substring(1).toLowerCase(Locale.ROOT) + " room";
+                default -> room.kind().name().charAt(0) + room.kind().name().substring(1).toLowerCase(Locale.ROOT);
+            };
+            String far = "";
+            for (var spot : marks.spots()) {
+                if (me == null || !spot.name().equals(mate.name())) continue;
+                double blocks = Math.hypot(spot.x() - me.x(), spot.y() - me.y()) * 32 / layout.pitch();
+                far = "~" + Math.max(10, Math.round(blocks / 10) * 10) + " m";
             }
-            body.add(Element.row(3, legend.toArray(Element[]::new)));
+            return name.isEmpty() || far.isEmpty() ? name + far : name + " " + far;
         }
-        return Ui.card(body.toArray(Element[]::new));
+        return "";
+    }
+
+    /** The rooms as drawn last. People move all the time, rooms change every few seconds. */
+    static final class Sheet {
+        private MapCard of;
+        private Element rooms, legend;
+        private int width, height;
+        /** Only where they stand changes from one drawing to the next. */
+        private final Map<String, Element> faces = new HashMap<>();
+
+        private void lay(MapCard model) {
+            if (of != null && model.sameRooms(of)) return;
+            of = model;
+            faces.clear();
+            // Only as large as this floor, so the small ones have no empty edge.
+            int columns = model.layout.columns(), lines = model.layout.rows();
+            for (int tile : model.grid.tiles().keySet()) {
+                columns = Math.max(columns, tile % 6 + 1);
+                lines = Math.max(lines, tile / 6 + 1);
+            }
+            var rows = new ArrayList<Element>();
+            for (int y = 0; y < 2 * lines - 1; y++) rows.add(model.line(y, columns));
+            rooms = Element.column(0, rows);
+            width = columns * (model.options.cell + GAP) - GAP;
+            height = lines * (model.options.cell + GAP) - GAP;
+            legend = model.options.legend ? model.legend(width) : null;
+        }
+    }
+
+    private boolean sameRooms(MapCard other) {
+        return grid == other.grid && names == other.names && secrets == other.secrets && target == other.target
+                && layout.equals(other.layout) && options.equals(other.options);
+    }
+
+    static Element render(MapCard model) { return render(model, new Sheet()); }
+
+    static Element render(MapCard model, Sheet sheet) {
+        var picture = picture(model, sheet);
+        if (picture == Element.EMPTY) return picture;
+        return sheet.legend == null ? Ui.card(picture) : Ui.card(picture, sheet.legend);
+    }
+
+    /** Under the map in as many lines as it takes, never wider than the map. */
+    private Element legend(int width) {
+        var kinds = EnumSet.noneOf(Kind.class);
+        for (var room : grid.rooms()) if (visible(room)) kinds.add(room.kind());
+        var lines = new ArrayList<Element>();
+        var line = new ArrayList<Element>();
+        float used = 0;
+        for (var kind : kinds) {
+            var name = kind.name().charAt(0) + kind.name().substring(1).toLowerCase(Locale.ROOT);
+            if (options.symbols && !MapPalette.symbol(kind).isEmpty()) name = MapPalette.symbol(kind) + " " + name;
+            // Ink of the game's font is at most six wide.
+            float wide = 5 + name.length() * 6 * KEY_TEXT;
+            if (!line.isEmpty() && used + 3 + wide > width) {
+                lines.add(Element.row(3, line.toArray(Element[]::new)));
+                line.clear();
+                used = 0;
+            }
+            used += wide + 3;
+            line.add(Element.row(1, bar(4, 4, options.fill(kind)), Ui.flat(Span.of(name)).withScale(KEY_TEXT)));
+        }
+        lines.add(Element.row(3, line.toArray(Element[]::new)));
+        // One HUD row, as above.
+        return Element.row(0, Element.column(1, lines));
+    }
+
+    /** The rooms and who is in them, without a card around. */
+    static Element picture(MapCard model) { return picture(model, new Sheet()); }
+
+    private static Element picture(MapCard model, Sheet sheet) {
+        if (model == null || model.grid.rooms().isEmpty()) return Element.EMPTY;
+        sheet.lay(model);
+        var layers = new ArrayList<Element>();
+        layers.add(sheet.rooms);
+        model.people(layers, sheet);
+        // Keep all grid lines in one HUD row when a look folds vertical flows.
+        return Element.row(0, new Element.Stack(layers, Anchor.TOP_LEFT));
     }
 
     private boolean visible(MapRoom room) {
@@ -52,20 +161,83 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
         return color == MapPalette.EMPTY ? new Element.Spacer(w, h) : new Element.Bar(1, w, h, color, color);
     }
 
-    private Element line(int y) {
-        int size = options.cell, gap = 4;
+    /** From a pixel of the Magical Map to ours: rooms scale, the gaps between them stay. */
+    private float at(double pixel, int origin) {
+        double from = pixel - origin;
+        int square = (int) Math.floor(from / layout.pitch());
+        double in = from - square * layout.pitch();
+        return (float) (square * (options.cell + GAP)
+                + (in < layout.size() ? in / layout.size() * options.cell : options.cell + in - layout.size()));
+    }
+
+    private void people(List<Element> layers, Sheet sheet) {
+        int width = sheet.width, height = sheet.height;
+        int size = Math.max(4, Math.round(options.cell * .5f)) + 2;
+        if (options.players) {
+            for (var mate : marks.spots()) {
+                String who = mate.cls() == null ? mate.name() : mate.cls().letter + " " + mate.name();
+                var face = sheet.faces.get(who);
+                if (face == null) sheet.faces.put(who, face = face(mate, size));
+                layers.add(put(face, at(mate.x(), layout.x()) - size / 2f, at(mate.y(), layout.y()) - size / 2f,
+                        width - size, height - size));
+            }
+        }
+        if (options.ownArrow && me != null && !arrow.isEmpty()) {
+            var self = sheet.faces.computeIfAbsent(arrow, sign ->
+                    middle(size, Ui.flat(Span.of(sign, Tone.ACCENT.text())).withScale(Math.min(1.2f, options.cell / 11f))));
+            layers.add(put(self, at(me.x(), layout.x()) - size / 2f, at(me.y(), layout.y()) - size / 2f, width - size, height - size));
+        }
+        if (!options.players || !options.teamNames) return;
+        for (var mate : marks.spots()) {
+            if (mate.name().isEmpty()) continue;
+            // Ink of the game's font is at most six wide.
+            float wide = mate.name().length() * 6 * NAME + 2, tall = 9 * NAME + 1;
+            float under = at(mate.y(), layout.y()) + size / 2f;
+            if (under + tall > height) under -= size + tall;
+            var name = new Element.Box(Ui.flat(Span.of(mate.name(), tint(mate.cls()))).withScale(NAME),
+                    BoxStyle.NONE.withBackground(ColorRef.argb(0xB0080C14)).withPadding(Insets.symmetric(1, .5f)));
+            layers.add(put(name, at(mate.x(), layout.x()) - wide / 2, under, width - wide, height - tall));
+        }
+    }
+
+    private static ColorRef tint(DungeonClass cls) {
+        return cls == null ? Tone.NEUTRAL.text() : ColorRef.rgb(cls.tint & 0xffffff);
+    }
+
+    private static Element put(Element what, float x, float y, float maxX, float maxY) {
+        return new Element.Box(what, BoxStyle.NONE.withPadding(
+                new Insets(Math.max(0, Math.min(x, maxX)), Math.max(0, Math.min(y, maxY)), 0, 0)));
+    }
+
+    private static Element middle(int size, Element what) {
+        return new Element.Stack(List.of(new Element.Spacer(size, size), what), Anchor.CENTER);
+    }
+
+    /** The class letter lies under the face, which needs a skin that the game knows. */
+    private Element face(Spot mate, int size) {
+        if (mate.name().isEmpty()) return middle(size, Ui.flat(Span.of("•")));
+        String letter = mate.cls() == null ? "•" : mate.cls().letter;
+        float scale = Math.min(.85f, options.cell / 15f);
+        if (!options.heads) return middle(size, Ui.flat(Span.of(letter, tint(mate.cls()))).withScale(Math.min(1, options.cell / 10f)));
+        var frame = new Element.Box(new Element.Spacer(size, size), BoxStyle.NONE.withBackground(tint(mate.cls())).withRadius(1));
+        return new Element.Stack(List.of(frame, Ui.flat(Span.of(letter, MapPalette.INK)).withShadow(TextShadow.NONE).withScale(scale),
+                new Element.ItemIcon("player:" + mate.name(), size - 2)), Anchor.CENTER);
+    }
+
+    private Element line(int y, int columns) {
+        int size = options.cell, gap = GAP;
         int height = y % 2 == 0 ? size : gap;
         var row = new ArrayList<Element>();
         ColorRef run = null;
         int length = 0;
-        for (int x = 0; x < 11; x++) {
+        for (int x = 0; x < 2 * columns - 1; x++) {
             int tile = y / 2 * 6 + x / 2;
             int width = x % 2 == 0 ? size : gap;
             var room = grid.tiles().get(tile);
             ColorRef color = MapPalette.EMPTY;
             Element overlay = null;
             if (visible(room)) {
-                var fill = MapPalette.fill(room.kind());
+                var fill = options.fill(room.kind());
                 if (width == size && height == size) {
                     color = fill;
                     overlay = overlay(tile, room);
@@ -76,8 +248,13 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
                     boolean down = height == gap;
                     var edge = grid.edges().get(tile * 2 + (down ? 1 : 0));
                     if (edge == Edge.JOIN) color = fill;
-                    else if (edge != null && visible(grid.tiles().get(tile + (down ? 6 : 1))))
-                        overlay = bar(down ? 3 : gap, down ? gap : 3, MapPalette.door(edge));
+                    else if (edge != null) {
+                        var next = grid.tiles().get(tile + (down ? 6 : 1));
+                        // With a visited room on both sides it is open, whatever the item still shows.
+                        if (edge == Edge.WITHER && room.discovered() && next.discovered()) edge = Edge.NORMAL;
+                        if (visible(next)) overlay = bar(down ? 3 : gap, down ? gap : 3,
+                                edge == Edge.FAIRY ? options.fill(Kind.FAIRY) : MapPalette.door(edge));
+                    }
                 }
             }
             if (length > 0 && (overlay != null || !color.equals(run))) {
@@ -99,7 +276,7 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
         var spans = new ArrayList<Span>();
         // Where the player's role goes next.
         if (tile == target) spans.add(Span.of("◆", Tone.ACCENT.text()));
-        if (symbols && tile == room.first() && !MapPalette.symbol(room.kind()).isEmpty()) {
+        if (options.symbols && tile == room.first() && !MapPalette.symbol(room.kind()).isEmpty()) {
             spans.add(Span.of(MapPalette.symbol(room.kind())));
         }
         if (!room.discovered()) spans.add(Span.of("?", Tone.INFO.text()));
@@ -111,30 +288,22 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
                 default -> { }
             }
         }
-        if (options.ownArrow && tile == own && !arrow.isEmpty()) spans.add(Span.of(arrow, Tone.ACCENT.text()));
-        if (options.players) {
-            for (var player : marks.players()) {
-                if (player.tile() != tile) continue;
-                var cls = player.cls();
-                spans.add(cls == null ? Span.of("•") : Span.of(cls.letter, ColorRef.rgb(cls.tint & 0xffffff)));
-            }
-        }
-        String label = "";
-        if (room.discovered() && tile == room.first()) {
-            if (options.puzzles && room.kind() == Kind.PUZZLE) label = room.puzzle();
-            if (label.isEmpty()) {
-                for (int part : room.tiles()) {
-                    label = names.getOrDefault(part, "");
-                    if (!label.isEmpty()) break;
-                }
-            }
-        }
-        if (spans.isEmpty() && label.isEmpty()) return null;
+        String word = room.discovered() ? word(tile, room) : "";
+        if (spans.isEmpty() && word.isEmpty()) return null;
         float scale = Math.min(0.85f, options.cell / (10f * Math.max(1, spans.size())));
         var symbols = Ui.flat(spans.toArray(Span[]::new)).withScale(scale);
-        if (label.isEmpty()) return symbols;
-        String word = label.split(" ", 2)[0];
+        if (word.isEmpty()) return symbols;
         return Element.column(0, symbols.withScale(Math.min(scale, options.cell / 20f)),
                 Ui.flat(Span.of(word)).withScale(options.cell / (float) Math.max(20, word.length() * 7)));
+    }
+
+    /** The name on a room's first square and its secrets on the last. A room of one square says what is left to do. */
+    private String word(int tile, MapRoom room) {
+        var count = options.secrets && room.state() != State.GREEN ? secrets.get(room.first()) : null;
+        if (count != null && count.total() > 0 && tile == room.tiles().getLast()) return count.text();
+        if (tile != room.first()) return "";
+        String label = options.puzzles && room.kind() == Kind.PUZZLE ? room.puzzle() : "";
+        for (int part : room.tiles()) if (label.isEmpty()) label = names.getOrDefault(part, "");
+        return label.split(" ", 2)[0];
     }
 }

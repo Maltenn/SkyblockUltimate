@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.features.dungeons.GoldorBoard.*;
 import java.time.InstantSource;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @RegisterFeature(id = "dungeons.terminal_hud", islands = {"dungeon"})
@@ -47,7 +48,18 @@ public final class GoldorTasks implements Feature {
     public static final ValueKey<Double> NEAREST_DISTANCE = ValueKey.of("dungeon.p3_nearest_distance", Double.class);
     private static final ValueKey<GoldorCard> CARD = ValueKey.of("dungeon.p3_card", GoldorCard.class);
 
+    /** The phase in progress. It waits out a disconnect. */
+    private static final class Phase {
+        private GoldorBoard board;
+        private boolean core;
+    }
+
+    private static final KeptRun<Phase> RUN = new KeptRun<>();
     private final RunClock run = new RunClock();
+    private Phase phase = new Phase();
+    /** What chat said after a rejoin, before the sidebar told which run this is. */
+    private final List<Consumer<GoldorBoard>> early = new ArrayList<>();
+    private Values values;
     private FeatureContext context;
     private Settings settings;
     private Triggers triggers;
@@ -57,10 +69,8 @@ public final class GoldorTasks implements Feature {
     private Set<GoldorSpots.Mark> shown = Set.of();
     private int shownSection;
     private Subscription demand, hide;
-    private GoldorBoard board;
     private GoldorSpots spots;
     private String self = "";
-    private boolean core;
     private Output<GoldorCard> card;
     private Output<Long> section;
     private Output<Long> done;
@@ -81,7 +91,7 @@ public final class GoldorTasks implements Feature {
         private T previous;
 
         Output(ValueKey<T> key) {
-            publisher = context.own(context.service(Values.class).publish(key));
+            publisher = context.own(values.publish(key));
         }
 
         void update(T next) {
@@ -95,6 +105,8 @@ public final class GoldorTasks implements Feature {
     @Override
     public void activate(FeatureContext context) {
         this.context = context;
+        values = context.service(Values.class);
+        RUN.open(context);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         mobs = context.service(Mobs.class);
@@ -131,16 +143,23 @@ public final class GoldorTasks implements Feature {
         context.own(chat.on(id, SimonPatterns.PROGRESS, this::progress));
         context.own(chat.on(id, GoldorPatterns.GATE, m -> gateDestroyed()));
         context.own(chat.on(id, SplitCues.TERMS.cue(), m -> finish()));
-        context.on(ProfileChanged.class, e -> reset());
-        var values = context.service(Values.class);
-        context.own(values.observe(SkyblockValues.SERVER, v -> reset()));
-        context.own(values.observe(SkyblockValues.ISLAND, v -> reset()));
+        context.own(chat.on(id, SplitCues.GOLDOR.cue(), m -> {
+            // Only after a rejoin that missed the Core opening.
+            if (demand != null) over();
+        }));
+        context.on(ProfileChanged.class, e -> {
+            // The first profile line after a rejoin is not a switch.
+            if (e.previous().isPresent()) reset();
+        });
+        context.own(values.observe(SkyblockValues.SERVER, v -> travel()));
+        context.own(values.observe(SkyblockValues.ISLAND, v -> travel()));
         context.on(SidebarChanged.class, e -> sidebar());
         context.own((Subscription) this::release);
         context.on(MobsUpdated.class, e -> {
             if (demand == null) return;
             if (!e.self().isEmpty()) self = e.self();
             mobs.player().ifPresent(p -> spots.read(mobs.nameTags(), p, time.millis()));
+            if (phase.board.unsure() && !spots.inSight(phase.board.section().number()).isEmpty()) phase.board.confirm();
             refresh();
         });
         sidebar();
@@ -152,12 +171,38 @@ public final class GoldorTasks implements Feature {
     }
 
     private void sidebar() {
-        if (run.update(DungeonText.lines(context.service(SkyblockState.class).sidebar()))) reset();
+        boolean known = run.floor() != null;
+        if (run.update(DungeonText.lines(context.service(SkyblockState.class).sidebar())) && known) reset();
+        var fresh = phase;
+        phase = RUN.sync(values, run, time.millis(), phase);
+        if (phase != fresh) resume(fresh);
+        if (run.started()) early.clear();
+    }
+
+    /** Goes on where the disconnect cut in, with what was heard since. */
+    private void resume(Phase fresh) {
+        if (phase.core || fresh.core) {
+            over();
+            return;
+        }
+        if (phase.board == null) {
+            phase.board = fresh.board;
+            return;
+        }
+        phase.board.resume();
+        early.forEach(heard -> heard.accept(phase.board));
+        if (spots == null) spots = new GoldorSpots();
+        if (demand == null) demand = mobs.need();
+        refresh();
+    }
+
+    private void hear(Consumer<GoldorBoard> heard) {
+        if (!run.started()) early.add(heard);
     }
 
     private void begin(boolean known) {
-        if (board != null || core || !Set.of("", "F7", "M7").contains(Objects.requireNonNullElse(run.floor(), ""))) return;
-        board = new GoldorBoard(known);
+        if (phase.board != null || phase.core || !Set.of("", "F7", "M7").contains(Objects.requireNonNullElse(run.floor(), ""))) return;
+        phase.board = new GoldorBoard(known);
         spots = new GoldorSpots();
         demand = mobs.need();
         if (known) refresh();
@@ -169,40 +214,60 @@ public final class GoldorTasks implements Feature {
         demand = hide = null;
     }
 
+    /** Another server or a rejoin: the kept phase stays as it is. */
+    private void travel() {
+        phase = new Phase();
+        reset();
+    }
+
+    /** Empties the phase that a rejoin would find, too. */
     private void reset() {
-        release();
-        board = null;
-        spots = null;
+        clear();
+        phase.core = false;
+        early.clear();
         self = "";
-        core = false;
+    }
+
+    private void over() {
+        phase.core = true;
+        clear();
+    }
+
+    private void clear() {
+        release();
+        phase.board = null;
+        spots = null;
         refresh();
     }
 
     private void finish() {
-        if (board == null || core) return;
-        core = true;
+        if (phase.core) return;
+        phase.core = true;
+        var board = phase.board;
+        if (board == null) return;
         release();
         if (!board.ended() && board.section().left() == 0) completed(board.finish(self));
         triggers.fire(Id.of("dungeon.p3_phase_done"), Map.of("tasks", (long) board.tasks(), "mine", (long) board.mine(self)));
         spots = null;
         refresh();
         hide = context.scheduler().after(160, () -> {
-            board = null;
+            phase.board = null;
             refresh();
         });
     }
 
     private void progress(TextMatch match) {
         begin(false);
-        if (demand == null || board.ended()) return;
+        if (demand == null || phase.board.ended()) return;
         String name = match.group("name");
         Kind kind = switch (match.group("kind")) {
             case "activated a terminal" -> Kind.TERMINAL;
             case "activated a lever" -> Kind.LEVER;
             default -> Kind.DEVICE;
         };
-        var change = board.progress(name, kind, Integer.parseInt(match.group("done")),
-                Integer.parseInt(match.group("total")), self);
+        int count = Integer.parseInt(match.group("done")), size = Integer.parseInt(match.group("total"));
+        hear(board -> board.progress(name, kind, count, size, self));
+        var change = phase.board.progress(name, kind, count, size, self);
         if (change == null) return;
         var s = change.current();
         triggers.fire(Id.of("dungeon.p3_task_done"), Map.of("kind", kind.id(), "player", name,
@@ -234,8 +299,9 @@ public final class GoldorTasks implements Feature {
     }
 
     private void gateDestroyed() {
+        hear(board -> board.destroy(self));
         if (demand == null) return;
-        var change = board.destroy(self);
+        var change = phase.board.destroy(self);
         if (change == null) return;
         triggers.fire(Id.of("dungeon.p3_gate_destroyed"), Map.of("section", (long) change.current().number(),
                 "early", change.early()));
@@ -251,6 +317,7 @@ public final class GoldorTasks implements Feature {
     }
 
     private void refresh() {
+        var board = phase.board;
         Section s = demand == null ? null : board.section();
         section.update(s == null || s.number() == 0 ? null : (long) s.number());
         done.update(s == null ? null : (long) s.done());
@@ -284,7 +351,7 @@ public final class GoldorTasks implements Feature {
         List<GoldorSpots.Spot> visible = spots == null || !settings.get(MARKS)
                 ? List.of() : spots.nearest(kinds, settings.get(MAX_MARKS));
         var next = visible.stream().map(GoldorSpots.Spot::mark).collect(Collectors.toSet());
-        int number = board == null ? 0 : board.section().number();
+        int number = phase.board == null ? 0 : phase.board.section().number();
         if (shown.equals(next) && (next.isEmpty() || shownSection == number)) return;
         shown = next;
         shownSection = number;
