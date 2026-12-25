@@ -19,6 +19,7 @@ which composter upgrade first > garden.composter_upgrade
 composter cost to max > garden.composter_upgrade
 jacob contest reminder > garden.contest
 stop telling me about contests > garden.contest
+missing contest medal > garden.contest
 when is the next jacobs event > garden.contest
 upcoming jacob contests > garden.contest_calendar
 next wheat contest > garden.contest_calendar
@@ -42,6 +43,7 @@ where did i stop farming > garden.farm_start
 last farmed location > garden.farm_start
 farming fortune > garden.fortune
 why is my ff low > garden.fortune
+turbo crop medal > garden.fortune
 greenhouse timer > garden.greenhouse
 is my greenhouse ready > garden.greenhouse
 harvest feast crops > garden.harvest_feast

@@ -16,9 +16,11 @@ class ReadyPatternsTest {
                 ReadyPatterns.ACTION);
         catalog.observed("Feesh NonFishingArmorAlert.kt", ReadyPatterns.STAT);
         catalog.observed("Feesh ItemUtils.kt", ReadyPatterns.CARNIVAL, ReadyPatterns.BROKEN);
+        catalog.add(ReadyPatterns.PEACE_TREATY, Confidence.VERIFIED, "SBU raw recordings of December 2026");
         assertEquals(ReadyPatterns.ALL.size(), catalog.entries().size());
         for (var entry : catalog.entries()) {
-            assertEquals(Confidence.OBSERVED, entry.confidence());
+            assertEquals(entry.declared() == ReadyPatterns.PEACE_TREATY ? Confidence.VERIFIED : Confidence.OBSERVED,
+                    entry.confidence());
             for (var example : entry.declared().examples()) {
                 assertTrue(catalog.compiled(entry.declared()).matcher(example).matches(), example);
             }

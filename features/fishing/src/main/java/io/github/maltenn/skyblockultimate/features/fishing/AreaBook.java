@@ -116,6 +116,8 @@ record AreaBook(Tracker tracker) {
                 .map(this::summary).orElse("");
         String hint = last().map(s -> "Last " + s.name() + " · " + Math.round(tracker.total(s.counter())) + " caught"
                 + " · 1 per " + Math.round(average(s.key()).orElse(0)) + " catches").orElse("");
-        return new Rows(text.toString(), warning, drops, text.length() == 0 ? "Counts start with your next catch" : hint);
+        // Water without rare creatures of its own only counts catches.
+        if (text.length() == 0 && tracker.total("catches") == 0) hint = "Counts start with your next catch";
+        return new Rows(text.toString(), warning, drops, hint);
     }
 }

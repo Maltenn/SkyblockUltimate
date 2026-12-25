@@ -121,7 +121,7 @@ public final class GardenHud implements Feature {
                 || shown(values, PESTS_VISIBLE, Pests.ALIVE).orElse(0L) > 0
                 || values.get(PestWarp.HINT_PLOT).isPresent()
                 || values.get(ComposterCost.LOW).orElse(false) || toolWarning(values)
-                || values.get(Sprays.ENDED).isPresent();
+                || values.get(Sprays.ENDED).isPresent() || values.get(ContestPrep.MISSING).isPresent();
     }
 
     private static boolean toolWarning(ValueReader values) {
@@ -264,6 +264,7 @@ public final class GardenHud implements Feature {
             // While one runs the widget lists its own crops and has no start time.
             boolean now = values.get(ContestWatch.RUNNING).orElse(false) && values.get(ContestWatch.STARTS_IN).isEmpty();
             lines.add(CropIcons.row(now ? "Contest crops" : "Next contest", List.of(c.split(", ")), when));
+            values.get(ContestPrep.MISSING).ifPresent(text -> lines.add(Ui.row("Before it starts", text, Tone.WARNING)));
         });
         values.get(SeasonPerk.PERK).ifPresent(perk -> lines.add(Ui.row(values.get(SeasonPerk.SEASON).orElse("Season")
                 + values.get(SeasonPerk.LEFT).map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s))

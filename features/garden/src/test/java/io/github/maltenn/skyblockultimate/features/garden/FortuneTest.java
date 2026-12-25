@@ -117,9 +117,13 @@ class FortuneTest {
     @Test void noJoinWarning() {
         tab("Pests", "Alive: 6");
         assertTrue(cuts.isEmpty());
-        tab("Pests", "Alive: 4");
+        tab("Pests", "Alive: 3");
+        assertTrue(values.get(PENALTY).isEmpty());
         tab("Pests", "Alive: 6");
         assertEquals(1, cuts.size());
+        assertEquals(30L, values.get(PENALTY).orElseThrow());
+        // The same pests at 118% Bonus Pest Chance, as the tab list says it.
+        tab("Stats", " Farming Fortune: \uE051297", " Bonus Pest Chance: \uE019118");
         assertEquals(15L, values.get(PENALTY).orElseThrow());
         game.kernel().events().post(new ServerChanged());
         tab("Pests", "Alive: 7");

@@ -39,17 +39,36 @@ class FortuneBookTest {
     }
 
     @Test void penaltyAndEffectiveOnlyOnMenu() {
-        assertEquals(0, book.penaltyPercent(4));
-        assertEquals(5, book.penaltyPercent(5));
-        assertEquals(50, book.penaltyPercent(10));
+        // Below 100% Bonus Pest Chance the loss begins with the fourth pest.
+        assertEquals(List.of(0, 0, 5, 15, 30, 50, 75, 75), java.util.stream.LongStream.of(0, 3, 4, 5, 6, 7, 8, 10)
+                .mapToObj(book::penaltyPercent).toList());
+        // The recorded page for 118%: 0-4 Pests SAFE, 5 Pests -5%.
         book.read(SCREEN, "", 1);
-        assertEquals(0, book.penaltyPercent(5));
-        assertEquals(5, book.penaltyPercent(6));
+        assertEquals(List.of(0, 5, 15, 30, 50), java.util.stream.LongStream.of(4, 5, 6, 7, 8)
+                .mapToObj(book::penaltyPercent).toList());
         book.read(menu("Handbook", item("Garden Infestation", FortunePatterns.INFESTATION.examples().toArray(String[]::new))), "", 2);
         assertEquals(5, book.penaltyPercent(5));
         assertEquals(15, book.penaltyPercent(6));
         assertEquals(85, new Total(100, Source.MENU, 0).effective(15));
         assertEquals(100, new Total(100, Source.TAB, 0).effective(15));
+    }
+
+    @Test void theTabListKnowsBonusPestChance() {
+        var saved = new Memory();
+        book.accept(FortuneRead.tab(List.of(" Farming Fortune: \uE051297", " Bonus Pest Chance: \uE019118"), 1));
+        assertEquals(0, book.penaltyPercent(4));
+        assertEquals(5, book.penaltyPercent(5));
+        // Without the line the last one still counts, also after a restart.
+        book.accept(FortuneRead.tab(List.of("Farming Fortune: 297"), 2));
+        book.clearTab();
+        book.saveChance(saved);
+        assertEquals(5, book.penaltyPercent(5));
+        assertEquals(5, FortuneBook.restore(saved).penaltyPercent(5));
+        assertEquals(15, FortuneBook.restore(new Memory()).penaltyPercent(5));
+        // Other gear, no menu since.
+        book.read(SCREEN, "", 3);
+        book.accept(FortuneRead.tab(List.of("Bonus Pest Chance: 60"), 4));
+        assertEquals(15, book.penaltyPercent(5));
     }
 
     @Test void perProfileTrackerRestoresAllSources() {

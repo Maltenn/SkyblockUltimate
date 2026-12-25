@@ -3517,6 +3517,7 @@ Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.comba
 | --- | --- | --- |
 | `chat.fishing.bait_sack_toggle` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Use Baits From Sacks are now disabled!`, `Use Baits From Sacks are now enabled!` |
 | `menu.fishing.bait_sack_toggle_item` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Use Baits From Sacks` |
+| `lore.fishing.peace_treaty` | verified | recordings of December 2026 · `Tiered Bonus: Peace Treaty (0/2)` |
 | `lore.fishing.bait_sack_toggle` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Click to disable!` (`Click to enable!` is our inferred variant) |
 | `lore.fishing.armor_stat` | observed | Feesh NonFishingArmorAlert.kt · `Sea Creature Chance: +4.5%`, `Fishing Speed: +30`, `Treasure Chance: +1%`, `Trophy Chance: +5%`. Trophy Fish Chance and Double Hook Chance come from docs/game. Numbers are ours. |
 | `item.fishing.carnival_rod` | observed | Feesh ItemUtils.kt · `Carnival Rod` (optional Fishing is ours) |
@@ -3805,9 +3806,12 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 | Key | Confidence | Source · example |
 | --- | --- | --- |
 | `tab.garden.fortune` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt tablist.universal-no-color · ` Farming Fortune: \uE051297` |
+| `tab.garden.bonus_pest_chance` | VERIFIED | Garden recording 2026-12-14 · ` Bonus Pest Chance: \uE019118` |
 | `tab.garden.crop_fortune` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt tablist.cropspecific-no-color, CropType.kt · ` Wheat Fortune: \uE051123` |
 | `menu.garden.farming_stats` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `Farming Stats` |
 | `menu.garden.fortune_total` | UNVERIFIED | no reference, Garden recording 2026-12-14 · ` \uE051 Farming Fortune 506.6` |
+| `menu.garden.unique_brackets` | verified | Garden recording 2026-12-14 · `Unique Brackets Reached` |
+| `menu.garden.crop_brackets` | verified | Garden recording 2026-12-14 · `\u25CF\u25CF\u25CF\u25CC\u25CC Wheat` |
 | `menu.garden.fortune_detail` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `Total Fortune: +57.5\uE051` |
 | `menu.garden.crop_upgrade_tier` | OBSERVED | Skyblocker GardenUpgradesAdder.java TIER_PATTERN · `Current Tier: 5/9` |
 | `menu.garden.crop_upgrades` | OBSERVED | SkyHanni CropUpgrades.kt · `Crop Upgrades` |

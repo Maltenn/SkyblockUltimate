@@ -1208,6 +1208,7 @@ foraging.capsules_masterful_left	Masterful Capsules left
 foraging.clean_trees_hidden	Tree parts hidden
 foraging.clean_trees_trail_hidden	Particles hidden
 foraging.contest_best	Most points ever
+foraging.contest_bonus	The daily bonus is still open
 foraging.contest_bracket	Last bracket
 foraging.contest_history	Last five results
 foraging.contest_personal_best	The last result was your best
@@ -1478,6 +1479,7 @@ garden.contest_history_count	Contests in your history
 garden.contest_known	Contests you know from the calendar
 garden.contest_last	Last contest
 garden.contest_likely_new	Contests that may have a reward
+garden.contest_missing	What to do before the contest
 garden.contest_now_collected	Crops collected
 garden.contest_now_crop	Contest crop
 garden.contest_now_need_per_min	Crops per minute needed
@@ -2657,6 +2659,7 @@ skill.goal_level	Skill level you aim for
 skill.goal_seconds	Time to your skill goal
 skill.goal_xp_left	XP left to your skill goal
 skill.level	Level of the last skill
+skill.hunting.level	Hunting level
 skill.mining.level	Mining level
 skyblock.alpha	You are on the Alpha server
 skyblock.armor_stack_symbol	Symbol of your armour stacks

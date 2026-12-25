@@ -1,10 +1,14 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /** Gear that turns trophies off, and whether this player is after trophies at all. */
@@ -33,6 +37,20 @@ final class TrophyBlock {
     static String fix(List<String> blockers) {
         return blockers.stream().map(what -> what.equals(HOOK) ? "Use a rod with another hook" : "Take the " + what + " off")
                 .collect(Collectors.joining("\n"));
+    }
+
+    /** Enough pieces of one Hunter Armor for its Peace Treaty: no sea creature bites while they are worn. */
+    static boolean treaty(List<SkyblockItem> worn, Function<TextPattern, Pattern> patterns) {
+        var sets = new HashMap<String, Integer>();
+        for (var item : worn) {
+            for (String line : item.lore()) {
+                if (!line.contains("Peace Treaty")) continue;
+                var bonus = patterns.apply(ReadyPatterns.PEACE_TREATY).matcher(line);
+                if (bonus.matches() && sets.merge(item.id().substring(0, Math.max(0, item.id().lastIndexOf('_'))), 1, Integer::sum)
+                        >= Integer.parseInt(bonus.group("need"))) return true;
+            }
+        }
+        return false;
     }
 
     /** What the player has on that stops trophies. The necklace id is empty while unknown. */
@@ -64,12 +82,20 @@ final class TrophyBlock {
 
     /** Once, then again only after a trophy proved the gear had been changed, or on another day. */
     boolean tell(List<String> blockers, long now) {
-        String what = String.join(",", blockers);
-        var told = time("trophy_told_at");
-        if (told.isPresent() && store.get("trophy_told").equals(Optional.of(what)) && now - told.get() < AGAIN
+        return tell("trophy_told", String.join(",", blockers), now);
+    }
+
+    /** The same for the armor that belongs to trophies: another trophy means it was put on again on purpose. */
+    boolean tellTreaty(long now) {
+        return tell("treaty_told", "on", now);
+    }
+
+    private boolean tell(String key, String what, long now) {
+        var told = time(key + "_at");
+        if (told.isPresent() && store.get(key).equals(Optional.of(what)) && now - told.get() < AGAIN
                 && time("trophy_at").orElse(0L) <= told.get()) return false;
-        store.set("trophy_told", what);
-        store.set("trophy_told_at", Long.toString(now));
+        store.set(key, what);
+        store.set(key + "_at", Long.toString(now));
         return true;
     }
 

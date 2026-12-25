@@ -48,6 +48,9 @@ public final class ContestRewards implements Feature {
     private Triggers triggers;
     private Tracker tracker;
     private InstantSource clock;
+    /** The best medal per crop in the contests read so far. */
+    static final ValueKey<CropMedals> BEST = ValueKey.of("garden.contest_best_medals", CropMedals.class);
+    private ValuePublisher<CropMedals> best;
     private ContestBook book;
     private boolean counted;
     private final Map<ContestRead.Bracket, ValuePublisher<Long>> won = new EnumMap<>(ContestRead.Bracket.class);
@@ -99,6 +102,7 @@ public final class ContestRewards implements Feature {
         publish(CLAIMED_BITS, ContestTally::bits);
         publish(GOLD_RATE, t -> t.goldRate() > 0 ? t.goldRate() : null);
         hud = ctx.own(values.publish(REWARDS_CARD));
+        best = ctx.own(values.publish(BEST));
         ctx.own(ctx.service(Hud.class).add(HudWidget.builder("garden.contest_rewards")
                 .name("Contest rewards").placement(Placement.below(Id.of("garden.hud"), 4))
                 .show(Show.WHEN_ACTIVE).activity(REWARDS_CARD)
@@ -337,6 +341,10 @@ public final class ContestRewards implements Feature {
         tally = ContestTally.from(book, settings.get(GUESS), clock.instant(),
                 key -> identified ? (long) tracker.total(key) : pendingCounters.getOrDefault(key, 0L));
         outputs.forEach(output -> output.accept(tally));
+        var medals = new HashMap<String, Integer>();
+        book.stats().forEach((crop, stats) -> stats.best().ifPresent(b -> medals.put(crop, CropMedals.rank(b))));
+        if (medals.isEmpty()) best.clear();
+        else best.set(new CropMedals(medals));
         if (book.complete && !counted && identified) tracker.setLabel("counted", "true");
         counted |= book.complete;
         if (counted) {

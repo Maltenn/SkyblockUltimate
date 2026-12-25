@@ -8886,12 +8886,15 @@
             "Hover Extra Farming Fortune at Anita",
             "Carry Zorro's Cape, claim in Your Contests",
             "Wear the cape and open it again",
-            "In a Grand Feast, open the baker's shop"
+            "In a Grand Feast, open the baker's shop",
+            "On a plot, wait for your contest's reminder"
           ],
           "judge": [
             "Marked days have your crops, boosted is right",
             "Contest times match the calendar",
             "Anita's next tier matches her price",
+            "Turbo-Crop needing a medal is on the tool",
+            "The reminder names only what is missing",
             "The claim asks once, and not with the cape on",
             "Kernels and their prices match the shop"
           ],
@@ -8900,9 +8903,14 @@
             "farm-contest-fortune",
             "farm-contest-cape",
             "farm-anita-plan",
+            "farm-turbo-cap",
+            "farm-contest-prep",
             "farm-kernel-value"
           ],
           "enable": [
+            "garden.fortune",
+            "garden.sprays",
+            "garden.vacuum",
             "garden.contest",
             "garden.contest_calendar",
             "garden.contest_cape",

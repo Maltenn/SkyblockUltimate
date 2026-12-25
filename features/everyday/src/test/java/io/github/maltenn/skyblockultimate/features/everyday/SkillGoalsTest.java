@@ -178,6 +178,16 @@ class SkillGoalsTest {
         assertTrue(values.get(mining).isEmpty(), "another profile, another level");
     }
 
+    @Test void theHuntingLevelTooForTheAttributeList() {
+        var hunting = ValueKey.of("skill.hunting.level", Long.class);
+        assertTrue(values.get(hunting).isEmpty());
+        menu("Hunting XIV", "Progress to Level XV: 10%", "12,000/120k");
+        assertEquals(14L, values.get(hunting).orElseThrow());
+        game.warp("mini3", "hub", "Pear", PEAR);
+        game.ticks(100);
+        assertTrue(values.get(hunting).isEmpty());
+    }
+
     @Test void theTabListCorrectsOnlyLevelsGainedElsewhere() {
         menu("Mining XIX", "Progress to Level XX: 10%", "20,000/200k");
         book().read(SkillXp.tab(" Mining 19: 9%").orElseThrow());
