@@ -344,6 +344,22 @@ class FairySoulsTest {
         assertTrue(game.alerts().isEmpty() && finds.isEmpty() && completed.isEmpty());
     }
 
+    /** Recording 2026-12-14: the guide's items came in two parts, a tick apart. Only the first was read. */
+    @Test void theGuideArrivesInTwoParts() {
+        boot(FairySoulData.bundled());
+        game.ticks(100);
+        var first = new SlotItem(10, "minecraft:player_head", null, 1, GameText.of("The End"),
+                List.of(GameText.of("Fairy Souls: 12/12")));
+        var second = new SlotItem(31, "minecraft:player_head", null, 1, GameText.of("Hub"),
+                List.of(GameText.of("Fairy Souls: 80/81")));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Fairy Souls Guide"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(first)));
+        game.ticks(1);
+        game.accept(new Facts.MenuContents(1, List.of(first, second)));
+        game.accept(new Facts.MenuClosed(1));
+        assertEquals(List.of(80L, 81L, 92L), counts());
+    }
+
     private List<Long> counts() {
         return List.of(values.get(FOUND).orElseThrow(), values.get(TOTAL).orElseThrow(), values.get(OVERALL).orElseThrow());
     }

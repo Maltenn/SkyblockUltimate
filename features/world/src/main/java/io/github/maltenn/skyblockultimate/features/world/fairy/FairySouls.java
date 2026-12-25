@@ -219,9 +219,9 @@ public final class FairySouls implements Feature {
         context.own(context.service(Hud.class).add(FairySoulCard.widget()));
         context.on(TabWidgetChanged.class, change -> change.widget().ifPresent(this::tab));
         context.own(values.observe(HIDEYHO, ignored -> refresh(false)));
-        context.on(MenuChanged.class, change -> {
-            if (change.contentsArrived() || change.opened()) change.menu().ifPresent(this::guide);
-        });
+        // Every change: live the first items of a menu can arrive a tick before the rest (recording 2026-12-14:
+        // ten islands of the guide, then all eighteen).
+        context.on(MenuChanged.class, change -> change.menu().ifPresent(this::guide));
         for (var setting : List.of(HUNTING_ONLY, MARKERS, ROUTE, ROUTE_LENGTH, MAX_MARKERS,
                 THROUGH_WALLS_RANGE, SHOW_FOUND))
             context.own(settings.onChange(setting, ignored -> refresh(true)));
