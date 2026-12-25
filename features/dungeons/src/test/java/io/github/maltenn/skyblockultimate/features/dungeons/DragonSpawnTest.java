@@ -15,6 +15,9 @@ class DragonSpawnTest {
             assertSame(k, DragonKind.atParticle(k.spawn.x(), k.spawn.z()));
         }
         var p = packet(DragonKind.RED);
+        assertFalse(DragonSpawn.high(p));
+        var high = new ParticleSent(p.type(), p.position().add(0, 8, 0), p.spread(), 20, false, 0);
+        assertTrue(DragonSpawn.isSpawn(high) && DragonSpawn.high(high));
         assertFalse(DragonSpawn.isSpawn(new ParticleSent(p.type(), p.position(), p.spread(), 19, false, 0)));
         assertFalse(DragonSpawn.isSpawn(new ParticleSent(p.type(), p.position().add(0,.5,0), p.spread(), 20, false, 0)));
         assertFalse(DragonSpawn.isSpawn(new ParticleSent(p.type(), p.position(), new Vec3(2,2,2), 20, false, 0)));

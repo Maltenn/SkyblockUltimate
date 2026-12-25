@@ -10,6 +10,9 @@ final class SpringHeights {
 
     // Tracker totals cannot be enumerated. Remember the range without assuming a charge cap.
     private static final String MAX = "max_step";
+    /** Blocks by step from Odin SpringBoots.kt (BSD-3-Clause, notice in boss_places.LICENSE.txt), unverified live. */
+    private static final double[] KNOWN = {0, 3, 6.5, 9, 11.5, 13.5, 16, 18, 19, 20.5, 22.5, 25, 26.5, 28, 29, 30, 31, 33,
+            34, 35.5, 37, 38, 39.5, 40, 41, 42.5, 43.5, 44};
     private final Store store;
     private final TreeMap<Integer, Long> best = new TreeMap<>();
 
@@ -20,6 +23,13 @@ final class SpringHeights {
             long height = store.read("height_" + step);
             if (height > 0) best.put(step, height);
         }
+    }
+
+    /** What others measured, for a charge this player has not jumped with yet. */
+    static Double known(int level) {
+        if (level <= 0) return null;
+        // One block more for each step from here on, up to 61.
+        return level < KNOWN.length ? KNOWN[level] : Math.min(61.0, KNOWN[KNOWN.length - 1] + level - KNOWN.length + 1);
     }
 
     Double blocks(int step) {

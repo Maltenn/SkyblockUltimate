@@ -11,10 +11,17 @@ final class SpringCharge {
 
     enum Edge { NONE, STEP, LAUNCHED, ABORTED }
 
-    private int steps;
+    /** Pitch of the first plings, of which only two raise the jump, and of those after them (Odin SpringBoots.kt). */
+    private static final float LOW = 0.6984127f;
+    private static final float[] HIGHER = {0.82539684f, 0.8888889f, 0.93650794f, 1.0476191f, 1.1746032f, 1.3174603f, 1.7777778f};
+
+    private int steps, low, high;
     private long last;
 
     int steps() { return steps; }
+    /** Steps that raise the jump, or -1 when the plings were not the ones we know. */
+    int level() { return low + high == 0 ? -1 : Math.min(low, 2) + high; }
+
     long deadline(long gap) { return last + gap; }
 
     Edge expire(long now, long gap) {
@@ -22,6 +29,7 @@ final class SpringCharge {
     }
 
     Edge abort() {
+        low = high = 0;
         if (steps == 0) return Edge.NONE;
         steps = 0;
         return Edge.ABORTED;
@@ -36,15 +44,21 @@ final class SpringCharge {
             case PLING -> {
                 last = sound.atMillis();
                 steps++;
+                pitch(sound.pitch());
                 yield Edge.STEP;
             }
             case EAT -> abort();
             case LAUNCH -> {
                 if (steps == 0) yield Edge.NONE;
-                steps = 0;
+                steps = low = high = 0;
                 yield Edge.LAUNCHED;
             }
             default -> Edge.NONE;
         };
+    }
+
+    private void pitch(float pitch) {
+        if (Math.abs(pitch - LOW) < .001f) low++;
+        for (float known : HIGHER) if (Math.abs(pitch - known) < .001f) high++;
     }
 }

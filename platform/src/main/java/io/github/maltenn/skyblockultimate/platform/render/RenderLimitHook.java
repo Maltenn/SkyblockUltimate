@@ -830,6 +830,18 @@ public final class RenderLimitHook {
 
     public static long whipHidden() { return whipHidden; }
 
+    public interface DragonTintApplied {}
+
+    /** Whether an ender dragon may flash red. Its death glow is another value and stays. */
+    public static boolean dragonTint(boolean red) {
+        return red && (failed || registry == null || !registry.dragonTintHidden());
+    }
+
+    public static String dragonTintStatus() {
+        return !DragonTintApplied.class.isAssignableFrom(net.minecraft.client.renderer.entity.EnderDragonRenderer.class)
+                ? "missing" : registry != null && registry.dragonTintHidden() ? "on" : "off";
+    }
+
     public static String unriddenStatus() {
         return (unriddenFailed || failed ? "failed" : !entityHookApplied() ? "missing"
                 : registry == null || registry.unridden().isEmpty() ? "off" : "on") + ", " + UNRIDDEN.size() + " hidden";

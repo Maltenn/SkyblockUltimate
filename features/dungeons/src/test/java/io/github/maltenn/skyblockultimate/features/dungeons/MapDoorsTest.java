@@ -125,6 +125,35 @@ class MapDoorsTest {
     }
 
     @Test
+    void aDoorThatTeammatesOpenedFarAwayIsGone() {
+        run(5);
+        stand(-142, -185, true);
+        assertEquals(1L, values.get(DOORS_KNOWN).orElseThrow());
+        stand(-185, -185, false);
+        assertFalse(values.get(NEAREST_DOOR_MAP).orElseThrow());
+        game.accept(chat("Friend1 opened a WITHER door!"));
+        game.ticks(5);
+        assertEquals(1L, values.get(DOORS_KNOWN).orElseThrow(), "which one is not known yet");
+        picture = map.tile(2, 63).picture(2);
+        game.ticks(5);
+        assertEquals(0L, values.get(DOORS_KNOWN).orElseThrow(), "someone is behind it");
+        assertTrue(shapes().isEmpty());
+        picture = map.fill(41, 11, 4, 5, 63).picture(3);
+        game.ticks(5);
+        assertEquals(0L, values.get(DOORS_KNOWN).orElseThrow());
+    }
+
+    @Test
+    void theScoreMapHasNoDoors() {
+        run(5);
+        stand(-185, -185, false);
+        assertEquals(1L, values.get(DOORS_KNOWN).orElseThrow());
+        picture = map.fill(0, 0, 4, 4, 63).picture(2);
+        game.ticks(5);
+        assertEquals(0L, values.get(DOORS_KNOWN).orElseThrow());
+    }
+
+    @Test
     void aMapThatDoesNotFitMarksNothing() {
         run(5);
         stand(-185 + 64, -185, false);

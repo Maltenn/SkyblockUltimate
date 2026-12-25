@@ -145,6 +145,10 @@ public interface RenderLimits {
     @Experimental
     default Subscription hideUnridden(Unridden rule) { return () -> {}; }
 
+    /** Draws ender dragons in their own colours while they are hit, without the red flash, until closed. */
+    @Experimental
+    default Subscription hideDragonTint() { return () -> {}; }
+
     /**
      * Does not draw the flames on burning mobs, players and other entities until the subscription is closed.
      * The flames on your own screen are {@link Fire}. Unsupported platforms keep all flames.

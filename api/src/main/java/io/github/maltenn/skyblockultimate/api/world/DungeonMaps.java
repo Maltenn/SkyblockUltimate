@@ -4,7 +4,7 @@ import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.Optional;
 
-/** Hotbar slot nine, client thread only. */
+/** The map in hotbar slot nine, also while a bow in hand puts arrows there. Client thread only. */
 @Experimental
 public interface DungeonMaps {
     /** Poll while at least one subscription is open. */

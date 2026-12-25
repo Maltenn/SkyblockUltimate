@@ -145,7 +145,7 @@ class CopilotRulesTest implements ValueReader {
         assertEquals("Terminal · 8 m", line());
         data.put(GoldorTasks.STATE, "waiting_gate");
         data.put(GoldorTasks.GATE, "closed");
-        assertEquals("Gate: closed", line());
+        assertEquals("Gate opening", line());
     }
 
     @Test void dragon() {

@@ -6,12 +6,14 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.util.ArrayList;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
 final class PartyFinderPanel {
-    static Element render(PartyListing party, PartyVerdict verdict, OwnClasses own, Settings settings) {
+    static Element render(PartyListing party, PartyVerdict verdict, OwnClasses own, Settings settings,
+            ValueReader values) {
         var rows = new ArrayList<Element>();
         long minimum = settings.get(PartyFinder.MIN_LEVEL);
         for (var member : party.members()) {
@@ -31,9 +33,16 @@ final class PartyFinderPanel {
             String check = verdict.ownLevel() < 0 ? "" : verdict.ownLevel() >= party.classMinimum() ? " ✓" : " ✗";
             requirements.add("Class " + party.classMinimum() + check);
         }
-        if (party.dungeonMinimum() > 0) requirements.add("Cata " + party.dungeonMinimum());
+        if (party.dungeonMinimum() > 0) {
+            requirements.add("Cata " + party.dungeonMinimum() + (own.catacombs() < 0 ? ""
+                    : own.catacombs() >= party.dungeonMinimum() ? " ✓" : " ✗"));
+        }
         if (requirements.length() > 0) rows.add(Ui.line(requirements.toString()));
         if (!party.blocked().isEmpty()) rows.add(Ui.chip(party.blocked(), Tone.DANGER));
+        String missing = NextFloor.locked(party, values);
+        if (!missing.isEmpty()) rows.add(Ui.line(missing));
+        String gear = settings.get(NextFloor.GEAR) ? values.get(GearNotes.KEY).map(notes -> notes.of(party.floor())).orElse("") : "";
+        if (!gear.isEmpty()) rows.add(Ui.chip(gear, Tone.WARNING));
         if (!party.note().isBlank()) rows.add(Ui.line(party.note()));
         if (party.carry() && settings.get(PartyFinder.CARRIES)) rows.add(Ui.chip("Carry", Tone.WARNING));
         if (party.nonPug() && settings.get(PartyFinder.NON_PUG)) rows.add(Ui.chip("Non-pug", Tone.INFO));

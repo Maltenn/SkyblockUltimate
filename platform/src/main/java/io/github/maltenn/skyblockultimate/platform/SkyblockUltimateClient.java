@@ -240,6 +240,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ClientVisibleBlocks visibleBlocks;
     private ReeledItemWatch reeledItems;
     private GroundItemWatch groundItems;
+    private ClientGround ground;
     private boolean openHudEditor;
     private String hollowsDraft;
     private boolean openTour;
@@ -498,6 +499,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services.setParticles(signals);
         services.setSounds(signals.sounds());
         services.setBlockChanges(signals.blockChanges());
+        ground = new ClientGround(services.ground(), signals::changesHeard);
+        signals.setGround(ground);
         kernel.features().refresh();
 
         captureHooksApplied = CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);
@@ -828,6 +831,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             BlockLookHook.tick(services.blockLooks(),
                     client.level != null && client.player != null && session.context().onSkyblock());
             if (visibleBlocks != null) visibleBlocks.tick(client);
+            if (ground != null) ground.tick(client);
             SteadyBlockHook.tick(services.steadyBlocks(), session.context().onSkyblock());
             RenderLimitHook.tick(client);
             UnseenWork.tick(client);

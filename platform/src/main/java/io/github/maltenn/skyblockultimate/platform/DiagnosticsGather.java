@@ -185,6 +185,7 @@ final class DiagnosticsGather {
         detail(result, "Whip trails", RenderLimitHook::whipTrailStatus);
         detail(result, "See-through bodies", VeilHook::status);
         flag(result, "Air fog", VeilHook::airAvailable);
+        detail(result, "Dragon hit flash", RenderLimitHook::dragonTintStatus);
         detail(result, "Unridden animals", RenderLimitHook::unriddenStatus);
         detail(result, "Fire on mobs", EntityLookHook::fireStatus);
         detail(result, "Own name tag", EntityLookHook::ownNameStatus);

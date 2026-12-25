@@ -76,6 +76,19 @@ class PuzzleLedgerTest {
     }
 
     @Test
+    void aDraftOpensAFailedRoomAgain() {
+        board(1, "Quiz: [✦]", "Blaze: [✦]");
+        assertEquals(1, ledger.chat("Quiz", FAILED, "Bob", 2).size());
+        assertTrue(board(3, "Quiz: [✦]", "Blaze: [✦]").isEmpty());
+        assertEquals(FAILED, ledger.entries().getFirst().state(), "the tab is only behind");
+        board(4, "Quiz: [✖] (Bob)", "Blaze: [✦]");
+        board(5, "Quiz: [✦]", "Blaze: [✦]");
+        assertEquals(OPEN, ledger.entries().getFirst().state());
+        assertEquals("", ledger.entries().getFirst().who());
+        assertEquals(1, board(6, "Quiz: [✖] (Ann)", "Blaze: [✦]").size(), "a second failure is news");
+    }
+
+    @Test
     void chatOnlyAndReveal() {
         board(1, "Puzzles: (2)", "???: [✦]");
         ledger.chat("Blaze", SOLVED, "Alex", 2);
