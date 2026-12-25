@@ -3122,6 +3122,12 @@ time. No game text, equipment guesses or server requests are involved.
   someone else's that turns up at full health within 20 blocks once you have been here two seconds. A hit that takes health
   ends it early. The Fights card says the same. Nessie's second immunity at half health is left out: nothing readable says
   when it ends.
+- **Lord Jawbus's shield.** While his followers live he takes no damage: the name above him and the card say
+  `shielded · 2 followers`, then `shield ends ~2s` once the last one is dead. A follower counts when first seen within
+  8 blocks of him, and goes to the nearest Jawbus. One that leaves your sight more than 30 blocks away promises nothing.
+  The Fights card also names the next shield five percent of health ahead (`shield near 40M`). The three shields at
+  60, 40 and 20 percent are the Minecraft Wiki's; the Fandom wiki speaks of every fifth, so 80 percent is not named.
+  The follower's name is from Feesh. Marks and the two seconds are not checked live.
 - The clock starts when first seen. The six-minute estimate is unverified, especially for
   creatures already nearby. Set `despawn_minutes` from 1 to 15. Your creatures get one
   warning with a minute left. Timers can continue out of sight, but boxes disappear immediately.

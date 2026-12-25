@@ -4520,15 +4520,17 @@
             "Reel some bites just after 20s, note the first Slugfish",
             "Let a friend's mod write a rare catch to the party",
             "Hold a big hit until a fresh Thunder is not immune",
+            "Fight a Lord Jawbus past 60% and kill his followers",
             "Turn on Hide players at my bobber in a busy spot"
           ],
           "judge": [
             "Slugfish never bites before the card says so",
             "Party notice names friend, creature and distance once",
             "First damage lands when the immune text ends",
+            "Jawbus: followers counted, hurt again as the shield ends",
             "Strangers at the bobber vanish, party stays"
           ],
-          "features": ["fish-party-catches", "fish-slug-timer", "fish-dye-meter", "fish-frog-lotus", "fish-spawn-immunity", "fish-hide-near-bobber"],
+          "features": ["fish-party-catches", "fish-slug-timer", "fish-dye-meter", "fish-frog-lotus", "fish-spawn-immunity", "fish-jawbus-shield", "fish-hide-near-bobber"],
           "enable": [
             "fishing.slugfish",
             "fishing.party_catches",

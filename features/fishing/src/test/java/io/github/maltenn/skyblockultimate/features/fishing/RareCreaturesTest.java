@@ -61,6 +61,50 @@ class RareCreaturesTest {
         assertEquals(0, read(9000, mob(7, "Yeti", 5, 100)).getFirst().immune());
     }
 
+    private static Mob follower(int id, double x, long hp) {
+        return mob(id, JawbusShield.FOLLOWER, x, hp);
+    }
+
+    private String next(Instant now) {
+        return tracker.fights(now).getFirst().shield();
+    }
+
+    @Test
+    void jawbusIsShieldedWhileHisFollowersLive() {
+        Mob low = mob(1, JAWBUS.name(), 5, 58);
+        assertEquals("", read(0, jaw(1, 5)).getFirst().shield());
+        assertEquals("", next(START));
+        assertEquals("", read(100, mob(1, JAWBUS.name(), 5, 64)).getFirst().shield());
+        assertEquals("shield near 60", next(START.plusMillis(100)));
+        // One that belongs to a fight further off is not his.
+        assertEquals("", read(200, low, follower(9, 25, 100)).getFirst().shield());
+        assertEquals("shielded · 2 followers", read(300, low, follower(2, 6, 100), follower(3, 4, 100)).getFirst().shield());
+        assertEquals("shielded · 2 followers", read(400, low, follower(2, 18, 100), follower(3, 4, 0)).getFirst().shield());
+        assertEquals("shielded · 1 follower", read(1100, low, follower(2, 18, 100)).getFirst().shield());
+        assertEquals("shield ends ~2s", read(1800, low).getFirst().shield());
+        assertEquals("shield ends ~1s", read(2900, low).getFirst().shield());
+        assertEquals("", read(3900, low).getFirst().shield());
+        read(4000, mob(1, JAWBUS.name(), 5, 41));
+        assertEquals("shield near 40", next(START.plusMillis(4000)));
+        assertEquals("", read(4100, mob(1, "Thunder", 5, 41)).stream()
+                .filter(c -> c.species() != JAWBUS).findFirst().orElseThrow().shield());
+    }
+
+    @Test
+    void aFollowerOutOfSightPromisesNothing() {
+        Mob low = mob(1, JAWBUS.name(), 45, 58);
+        assertEquals("shielded · 1 follower", read(0, low, follower(2, 44, 100)).getFirst().shield());
+        assertEquals("", read(800, low).getFirst().shield());
+    }
+
+    @Test
+    void eachFollowerBelongsToTheNearestJawbus() {
+        var both = read(0, mob(1, JAWBUS.name(), 5, 58), mob(2, JAWBUS.name(), 11, 58), follower(3, 6, 100));
+        assertEquals(List.of("shielded · 1 follower", ""), both.stream().map(RareCreature::shield).toList());
+        tracker.clear();
+        assertEquals("", read(100, mob(1, JAWBUS.name(), 5, 58)).getFirst().shield());
+    }
+
     @Test
     void everyImmuneSpeciesIsKnown() {
         for (String key : SeaCreatureCatalog.IMMUNE) assertTrue(SeaCreatureCatalog.byKey(key).isPresent(), key);

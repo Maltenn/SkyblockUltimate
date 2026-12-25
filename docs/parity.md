@@ -649,6 +649,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-rare | Rare sea creature alerts | SH | done | high | S | done | Creature-specific titles, sounds and counters. Beyond this: docs/mods/Feesh.md. |
 | fish-rare-streak | Catches since last rare creature | SH | done | high | S | done | Displays the most recent rare catch. |
 | fish-highlight | Highlight rare sea creatures | SH | partial | high | M | done | PR #300 (#294). fishing.rare_highlight; needs recording. |
+| fish-jawbus-shield | Lord Jawbus: shielded, followers left, when it ends | RFU | missing | med | S | done | #1462. On the name and card of `fishing.rare_highlight` and in `fishing.fights`, no setting. Shield marks and the two seconds are estimates until a fight is recorded. |
 | fish-health | Sea creature health and kill times | SH | missing | med | M | done | #449, PR #455. Needs recording. Beyond this: docs/mods/Feesh.md. |
 | fish-lootshare | Lootshare radius indicator | SH | missing | med | S | done | #465. Done 2026-12-17, PR #470. Radius learned from LOOT SHARE lines. Needs recording. |
 | fish-trophy-tracker | Trophy fish totals and first-tier alerts | SH | done | high | S | done | Tracks first catches and Diamond notifications. |
