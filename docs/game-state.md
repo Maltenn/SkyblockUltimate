@@ -315,7 +315,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.combat.dagger_attuned` | observed | `Attuned: Spirit` (case-insensitive lore) · SkyHanni BlazeSlayerDaggerHelper.kt · fixed · Find the mode inside decorated lore |
 | `chat.combat.hellion_strike_with` | observed | `Strike using the ASHEN attunement on your dagger!` · SkyHanni BlazeSlayerDaggerHelper.kt · matched · Retained and tested |
 | `chat.combat.hellion_reduced` | observed | `Your hit was reduced by Hellion Shield!` · SkyHanni BlazeSlayerDaggerHelper.kt · matched · Retained and tested |
-| `chat.combat.kuudra_elle` | observed | `[NPC] Elle: My supplies fell into the lava!` · Skyblocker Kuudra.java · matched · Retained and tested |
+| `chat.combat.kuudra_elle` | observed | `[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt, Skyblocker Kuudra.java · matched · Retained and tested |
 | `chat.combat.kuudra_supply_recovered` | observed | Odin SupplyHelper.kt (supplyPickUpRegex) (audit 2026-12-21) · `[MVP+] Alex recovered one of Elle's supplies! (3/6)` · Record `kuudra` |
 | `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` · no reference · Record `kuudra` |
 | `chat.combat.kuudra_run_start` | observed | `Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt and SupplyHelper.kt runStartRegex · Record `kuudra` |
@@ -662,8 +662,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.current_channel.party_size` | observed | SkyHanni TabWidget.kt · `Party (3)`, `Party: (0)`. Check whether zero is displayed or the widget disappears. |
 | `chat.profile.id` | verified | testkit recordings/live · `Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16` |
 | `chat.format.prefix` | observed | SkyOcean StylizedChatPrefixes.kt, SkyHanni PlayerChatManager.kt and live Guild, Friend and NPC lines · `Party > nea89o: peee`, `Friend > Name joined.`, `[NPC] Bazaar Agent: Hello!` |
-| `chat.channel.party` | observed | SkyHanni PlayerChatManager.kt · `Party > [MVP+] Name: hi` (also `Party > Name ✦: text`) |
-| `chat.channel.coop` | observed | SkyHanni PlayerChatManager.kt · `Co-op > [VIP] Name: hallo` |
+| `chat.channel.party` | observed | SkyHanni PlayerChatManager.kt · `Party > [MVP+] Name: hi` (also `Party > Name ✦: text`); Odin ChatCommands.kt · faction badges `Party > [MVP+] Name ቾ: !warp`, `⚒` |
+| `chat.channel.coop` | observed | SkyHanni PlayerChatManager.kt, SBO PartyCommandsTest.kt · `Co-op > [VIP] Name: hallo`, `Co-op > ♲ [MVP+] Name: !since chim` |
 | `chat.channel.guild` | observed | SkyHanni PlayerChatManager.kt · `Guild > [MVP+] Name [Em]: text`, `Guild > ⚔ [MVP++] Name: !warp` |
 | `chat.channel.officer` | observed | SkyHanni VanquisherWaypointShare.kt · `Officer > [MVP+] Name [Officer]: text` |
 | `chat.channel.private_from` | observed | SkyHanni PlayerChatManager.kt · `From [MVP+] Name: Boop!` |
@@ -859,7 +859,7 @@ Rare alerts use the same messages under `chat.fishing.<species>` without the spe
 | `chat.fishing.species.medium_mithril_grubber` | observed | Skyblocker SeaCreature.java | `A leech of the mines surfaces... you've caught a Medium Mithril Grubber.` |
 | `chat.fishing.species.large_mithril_grubber` | observed | Skyblocker SeaCreature.java | `A leech of the mines surfaces... you've caught a Large Mithril Grubber.` |
 | `chat.fishing.species.bloated_mithril_grubber` | observed | Skyblocker SeaCreature.java | `A leech of the mines surfaces... you've caught a Bloated Mithril Grubber.` |
-| `chat.fishing.creature_cap` | unverified | no reference | `You have reached your Sea Creature limit!`, `You already have the maximum number of sea creatures alive!` |
+| `chat.fishing.creature_cap` | observed | Feesh BarnFishingTimer.kt | `There is not enough space for another Sea Creature! Kill some to make space for new ones!` |
 
 ### Fame rank
 
@@ -1106,7 +1106,7 @@ Features get `Mob` records (name, level, health, boss, "Spawned by", your own bo
 
 ## Fishing clutter (#312)
 
-Three unverified local render patterns in `RenderPlan` use plain text. `fishing.chum.title`
+Three local render patterns (observed, SkyHanni ChumBucketHider.kt) in `RenderPlan` use plain text. `fishing.chum.title`
 matches titles such as `Alex's Chum Bucket` and `Sam's Chumcap Bucket`. `fishing.chum.count`
 matches a line containing `/10 Chums`. `fishing.chum.bucket` matches the head or hand item
 `Empty Chum Bucket` or `Empty Chumcap Bucket`. These are local defaults outside the domain
@@ -3033,7 +3033,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `menu.combat.slayer_tier_reward` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `menu.combat.slayer_line_level` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `menu.combat.slayer_tier_locked` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
-| `chat.combat.slayer_miniboss_spawned` | Skyblocker SlayerMinibossSpawnFilter.java, Skysoft SlayerQuestState.kt | OBSERVED | fixed 2026-12-21 | Also `SLAYER MINIBOSS! The X spawned!`; anchor `SLAYER MINI` |
+| `chat.combat.slayer_miniboss_spawned` | live recording 2026-12-17, Skyblocker SlayerMinibossSpawnFilter.java, Skysoft SlayerQuestState.kt | VERIFIED | fixed 2026-12-25 | The live line is `MINIBOSS! An Atoned Champion spawned!`; anchor `MINI` |
 | `chat.combat.slayer_drop` | Skyblocker RareDropSpecialEffects.java and SkyBlockIcons.java, SkyHanni RareDropMessages.kt | OBSERVED | fixed | Keep book names and comma counts. Accept optional %, ✯ or U+E01A |
 | `chat.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Scale fractional k/M values |
 | `menu.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | matched | Retained and tested |

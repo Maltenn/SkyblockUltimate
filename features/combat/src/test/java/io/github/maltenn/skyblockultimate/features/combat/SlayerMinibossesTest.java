@@ -65,7 +65,9 @@ class SlayerMinibossesTest {
     }
 
     private void spawn(String name) {
-        harness.accept(new Facts.Chat(GameText.of("  SLAYER MINI-BOSS " + name + " has spawned!  "), false));
+        // As the live server writes it (recording 2026-12-17).
+        String article = "AEIOU".indexOf(name.charAt(0)) >= 0 ? "An " : "A ";
+        harness.accept(new Facts.Chat(GameText.of("MINIBOSS! " + article + name + " spawned!"), false));
     }
 
     private void read(String name, int... positions) {
