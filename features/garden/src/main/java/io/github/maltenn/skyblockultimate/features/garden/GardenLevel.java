@@ -108,6 +108,7 @@ public final class GardenLevel implements Feature, Tooltips.ShiftProvider {
     private void replace(GardenXp xp) {
         reading = xp;
         if (values.get(SkyblockValues.PROFILE_ID).isPresent()) {
+            tracker.setLabel("level", Integer.toString(xp.level())); // for the profile viewer
             if (xp.total() < 0) tracker.removeLabel(LABEL);
             else tracker.setLabel(LABEL, "v1:" + xp.total());
         }

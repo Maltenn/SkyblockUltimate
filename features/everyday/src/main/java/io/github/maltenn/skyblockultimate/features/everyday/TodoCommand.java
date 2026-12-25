@@ -93,16 +93,22 @@ public final class TodoCommand {
         if (text.isEmpty() && !op.equals("only") && !op.equals("off"))
             throw new IllegalArgumentException(switch (op) {
                 case "label" -> "Add the new text: /sbu todo label " + task.id() + " Feed the pets";
-                case "reset" -> "Say when it comes back: daily, daily 5, hours 12 or once";
+                case "reset" -> "Say when it comes back: daily, daily 5, mon,fri 5, hours 12 or once";
                 case "count" -> "Say how many times: /sbu todo count " + task.id() + " 5";
                 case "on" -> "Say which event ticks it off: /sbu todo on " + task.id() + " dungeon.run_finished";
                 default -> "Add words from the chat message that ticks it off";
             });
         String[] parts = text.split("\\s+", 2);
         if (op.equals("reset")) {
+            // Days can stand apart: mon, fri 5
+            if (text.matches("(?i)[a-z]{3,}(?:[,\\s]+[a-z]{3,})+(?:\\s+\\d+)?")) {
+                int hourAt = text.replaceFirst("\\d+$", "").length();
+                parts = hourAt == text.length() ? new String[] {text} : new String[] {text.substring(0, hourAt).strip(), text.substring(hourAt)};
+            }
             reset = parts[0];
+            boolean clock = !List.of("hours", "minutes", "once").contains(reset);
             if (reset.equals("once") && parts.length > 1) throw new IllegalArgumentException("Write only once, without a number");
-            hour = reset.equals("daily") && parts.length == 2 ? number(parts[1]) : 0;
+            hour = clock && parts.length == 2 ? number(parts[1]) : 0;
             hours = reset.equals("hours") && parts.length == 2 ? number(parts[1]) : 0;
             minutes = reset.equals("minutes") && parts.length == 2 ? number(parts[1]) : 0;
         }

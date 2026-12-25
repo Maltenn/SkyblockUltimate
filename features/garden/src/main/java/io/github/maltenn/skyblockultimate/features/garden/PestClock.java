@@ -19,6 +19,8 @@ final class PestClock {
     private boolean armed;
     private boolean told;
     private long toldAt;
+    /** When the warning was last said, 0 once the player has answered it. */
+    private long remindedAt;
 
     static boolean ready(String text) {
         var match = GardenPatterns.PEST_COOLDOWN.compiled().matcher(text.strip());
@@ -64,12 +66,14 @@ final class PestClock {
     }
 
     void spawned() {
+        answered();
         armed = false;
         told = false;
     }
 
     /** The first reading after a warp: what is ready by now became so while the player was away. */
     void arrived(long now) {
+        answered();
         if (left(now).orElse(1) == 0) armed = false;
     }
 
@@ -89,6 +93,25 @@ final class PestClock {
         armed = false;
         told = true;
         toldAt = now;
+        remindedAt = now;
+        return left;
+    }
+
+    /** The player went for the gear, or needs it no more. */
+    void answered() {
+        remindedAt = 0;
+    }
+
+    /** The seconds to say again, {@code every} seconds after the last time, until {@link #answered}. */
+    OptionalLong repeat(long every, long now) {
+        if (every <= 0 || remindedAt == 0 || now - remindedAt < every * 1000) return OptionalLong.empty();
+        OptionalLong left = left(now);
+        // Unknown again, or a new cooldown runs: this warning is over.
+        if (left.isEmpty() || !told || left.getAsLong() * 1000 > MINUTE) {
+            answered();
+            return OptionalLong.empty();
+        }
+        remindedAt = now;
         return left;
     }
 }

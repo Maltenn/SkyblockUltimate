@@ -8,11 +8,18 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
@@ -111,10 +118,32 @@ public final class EvolvingProgress implements Feature {
                 (surface == SlotSurface.INVENTORY || surface == SlotSurface.HOTBAR) && settings.get(SLOT)
                         ? mark(item) : Optional.empty()));
         cachedProvider(context, slots);
+        context.own(context.service(Hud.class).add(HudWidget.builder("items.evolving").name("hud.items.evolving")
+                .hiddenByDefault().placement(Placement.below(Id.of("items.power_stones"), 4))
+                .activity(EVOLVING_BEST_SECONDS_LEFT, HELD_STACKING_LEFT).content(EvolvingProgress::card)
+                .preview(EVOLVING_BEST, "DARK_CACAO_TRUFFLE").preview(EVOLVING_BEST_PERCENT, 72.5)
+                .preview(EVOLVING_BEST_SECONDS_LEFT, 297_000L).preview(HELD_STACKING_ENCHANT, "compact")
+                .preview(HELD_STACKING_LEFT, 12_450L).preview(HELD_STACKING_ETA_SECONDS, 5_400L).build()));
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
         context.own(() -> {
             if (!settings.get(ENABLED)) reset();
         });
+    }
+
+    /** The carried item closest to evolving, and the enchant of the held tool that is still going up. */
+    static Element card(ValueReader values) {
+        var rows = new ArrayList<Element>();
+        values.get(EVOLVING_BEST).ifPresent(id -> {
+            long remaining = values.get(EVOLVING_BEST_SECONDS_LEFT).orElse(0L);
+            rows.add(remaining == 0 ? Ui.row(Part.name(id), "Ready", Tone.SUCCESS)
+                    : Ui.row(Part.name(id), StackingProgress.duration(remaining) + " left"));
+            values.get(EVOLVING_BEST_PERCENT).ifPresent(share -> rows.add(Ui.meter(share.floatValue() / 100)));
+        });
+        values.get(HELD_STACKING_LEFT).ifPresent(remaining -> rows.add(Ui.row(
+                Part.name(values.get(HELD_STACKING_ENCHANT).orElse("Enchant")), String.format(Locale.US, "%,d", remaining)
+                        + values.get(HELD_STACKING_ETA_SECONDS).map(time -> " \u00B7 " + StackingProgress.duration(time)).orElse("")
+                        + " left")));
+        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Evolving items"), rows);
     }
 
     private void identify(String current) {

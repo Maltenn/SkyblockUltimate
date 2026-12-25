@@ -7,8 +7,10 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -25,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -33,6 +36,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -40,6 +44,7 @@ import java.util.stream.Collectors;
 public final class ChestProfit implements Feature {
     private static final TitleMatch TITLE_MATCH = new TitleMatch(ChestProfitPatterns.CHEST_TITLE);
     private static final String PREFIX = "dungeons.chest_profit.";
+    private static final String FEATHER = "KISMET_FEATHER";
     private static final int GOLD = 0xFFCF55;
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> BREAKDOWN = Setting.toggle(PREFIX + "breakdown", true).more().onlyIf(PANEL);
@@ -53,6 +58,7 @@ public final class ChestProfit implements Feature {
     public static final Setting<Boolean> KISMET_COST = Setting.toggle(PREFIX + "kismet_cost", true);
     public static final Setting<Long> REROLL_BELOW = Setting.wholeNumber(PREFIX + "reroll_below", 0, 0, 1_000_000_000);
     public static final Setting<Long> KEEP_FROM = Setting.wholeNumber(PREFIX + "keep_from", 5_000_000, 0, 10_000_000_000L);
+    public static final Setting<Boolean> FEATHERS = Setting.toggle(PREFIX + "feathers", true);
     public static final Setting<String> FAVORITES = Setting.text(PREFIX + "favorites", "");
     public static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(PREFIX + "alert_value", 0, 0, 10_000_000_000L);
 
@@ -73,6 +79,7 @@ public final class ChestProfit implements Feature {
     private Prices prices;
     private Triggers triggers;
     private Settings settings;
+    private ChestClaims claims;
     private Menu menu;
     private Subscription views;
     private MenuContents snapshot;
@@ -82,16 +89,21 @@ public final class ChestProfit implements Feature {
     private String current;
     private boolean ready;
     private boolean npc;
+    private InstantSource clock;
+    private long carried = -1;
 
     @Override
     public void activate(FeatureContext context) {
         values = context.service(Values.class);
+        clock = context.service(InstantSource.class);
+        carried = -1;
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         for (var key : List.of(BEST, BEST_PROFIT, SECOND, OPEN_PROFIT, INCOMPLETE, REROLLED)) {
             publishers.put(key, context.own(values.publish(key)));
         }
+        claims = new ChestClaims(context);
         reset();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
@@ -102,10 +114,20 @@ public final class ChestProfit implements Feature {
         bind(context);
         context.own(values.observe(ChestReveal.ACTIVE, ignored -> invalidate(context)));
         context.own((Subscription) () -> views.close());
+        context.on(InventorySnapshot.class, event -> {
+            long count = 0;
+            for (var item : event.slots().values()) if (item.id().equals(FEATHER)) count += item.count();
+            if (count == carried) return;
+            carried = count;
+            invalidate(context);
+        });
+        context.own(values.observe(SackStock.STOCK, ignored -> {
+            if (menu != null) invalidate(context);
+        }));
         context.on(MenuChanged.class, event -> change(event.menu().orElse(null)));
         context.on(PricesUpdated.class, ignored -> invalidate(context));
         for (var setting : List.of(PANEL, BREAKDOWN, HOVER, SLOT_MARKS, ESSENCE, PRICE, STEADY_PRICES,
-                KEY_ADVICE, KEY_MARGIN, KISMET_COST, REROLL_BELOW, KEEP_FROM, FAVORITES, ALERT_VALUE)) {
+                KEY_ADVICE, KEY_MARGIN, KISMET_COST, REROLL_BELOW, KEEP_FROM, FEATHERS, FAVORITES, ALERT_VALUE)) {
             context.own(settings.onChange(setting, ignored -> invalidate(context)));
         }
         change(context.service(SkyblockState.class).menu().orElse(null));
@@ -151,11 +173,13 @@ public final class ChestProfit implements Feature {
         ready = false;
         alerted.clear();
         tally.clear();
+        claims.reset();
         publishers.values().forEach(ValuePublisher::clear);
     }
 
     private void change(Menu next) {
         clearView();
+        claims.menu(next == null ? "" : next.title());
         if (next == null) return;
         if (next.type().equals("croesus")) {
             reset();
@@ -213,6 +237,7 @@ public final class ChestProfit implements Feature {
         var options = options(settings);
         npc = npc(prices, settings.get(PRICE));
         var ranking = rank(tally.values(), market(prices, options, npc), options);
+        claims.see(ranking.rows());
         var favorites = new RareRewardList(settings.get(FAVORITES));
         var starred = tally.values().stream().flatMap(c -> c.drops().stream()).filter(d -> favorites.rare(d.name(), OptionalDouble.empty(), 0))
                 .map(ChestProfitReader.Drop::label).collect(Collectors.toSet());
@@ -222,7 +247,8 @@ public final class ChestProfit implements Feature {
                 tally.keySet().stream().noneMatch(t -> tiers.indexOf(t) > tiers.indexOf(current)));
         boolean keep = open != null && keep(open, settings.get(KEEP_FROM),
                 open.lines().stream().anyMatch(l -> starred.contains(l.name())));
-        var notes = new ChestProfitCard.Notes(npc, keep, line -> starred.contains(line.name()));
+        var notes = new ChestProfitCard.Notes(npc, keep, line -> starred.contains(line.name()),
+                feathers());
         panel = settings.get(PANEL) ? ChestProfitCard.panel(ranking, floor, open, settings.get(BREAKDOWN), hint, notes)
                 : Element.EMPTY;
         marks.clear();
@@ -242,6 +268,10 @@ public final class ChestProfit implements Feature {
                 String name = item.name().strip();
                 if (keep && settings.get(SLOT_MARKS) && ChestProfitReader.matches(ChestProfitPatterns.REROLL_BUTTON, name)) {
                     marks.put(item.slot(), SlotDecoration.highlight(0x70F7768E));
+                } else if (notes.feathers().isPresent() && settings.get(SLOT_MARKS) && !tally.get(current).rerolled()
+                        && ChestProfitReader.matches(ChestProfitPatterns.REROLL_BUTTON, name)) {
+                    long left = notes.feathers().getAsLong();
+                    marks.put(item.slot(), SlotDecoration.text(Long.toString(left), left == 0 ? 0xF7768E : 0xFFFFFF));
                 } else if (favorites.rare(ChestProfitReader.drop(name).name(), OptionalDouble.empty(), 0)) {
                     marks.put(item.slot(), SlotDecoration.corner(ChestProfitCard.STAR, GOLD));
                 }
@@ -273,6 +303,13 @@ public final class ChestProfit implements Feature {
                 }
             }
         }
+    }
+
+    /** Kismet Feathers you carry and have in the sacks. Unknown until the inventory was read. */
+    private OptionalLong feathers() {
+        if (!settings.get(FEATHERS) || carried < 0) return OptionalLong.empty();
+        return OptionalLong.of(carried + DungeonStock.reading(values, FEATHER, "Kismet Feather", clock.millis())
+                .map(SackStock.Entry::amount).orElse(0L));
     }
 
     @SuppressWarnings("unchecked")

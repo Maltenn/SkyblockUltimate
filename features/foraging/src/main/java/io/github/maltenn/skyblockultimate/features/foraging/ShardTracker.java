@@ -243,10 +243,12 @@ public final class ShardTracker implements Feature {
             publish();
         }
         long value = worth(id, count);
-        triggers.fire(Id.of("foraging.shard_gained"), Map.of("name", gain.name(), "id", id,
+        Map<String, Object> fields = new HashMap<>(Map.of("name", gain.name(), "id", id,
                 "count", count, "source", gain.source().id(), "value", value,
                 "session_count", (long) tracker.session("n_" + suffix),
                 "total", (long) tracker.total("n_" + suffix), "first_ever", first));
+        if (!gain.by().isEmpty()) fields.put("by", gain.by());
+        triggers.fire(Id.of("foraging.shard_gained"), fields);
         long threshold = settings.get(ALERT_VALUE);
         if (threshold > 0 && value >= threshold) {
             alerts.line(ShardCard.alert(gain, value), 3);
@@ -285,6 +287,7 @@ public final class ShardTracker implements Feature {
 
     private long worth(String id, long count) {
         var price = quotes.get(id);
+        if (price == null) price = SellSource.shard(prices, id, SellSource.of(settings, PRICE_SOURCE, prices));
         return price.isPresent() ? Math.round(count * price.getAsDouble()) : -1;
     }
 

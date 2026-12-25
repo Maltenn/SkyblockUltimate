@@ -269,4 +269,21 @@ class SlayerBestTest {
         chat(KILL);
         assertEquals("Fight 20.0s · quest 1:30", values.get(Id.of("sbu.alert.line")).orElseThrow());
     }
+
+    private String command(String line) {
+        return game.services().modCommands().run(line).text();
+    }
+
+    @Test
+    void oneRecordCanBeForgotten() {
+        start("hub");
+        fight(40_000);
+        assertEquals("Fastest fights: Revenant IV 40.0s", command("bosses"));
+        assertEquals("No record for Revenant Horror V.", command("bosses forget revenant 5"));
+        assertEquals("Forgot the record for Revenant Horror IV.", command("bosses forget revenant 4"));
+        assertEquals("No boss records yet.", command("bosses"));
+        now = now.plusSeconds(60);
+        fight(50_000);
+        assertEquals("Fastest fights: Revenant IV 50.0s", command("bosses"));
+    }
 }

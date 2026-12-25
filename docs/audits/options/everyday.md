@@ -75,3 +75,8 @@ reminder, server restart warning, hide armour per piece, particles by kind and d
   tooltips: style or jokes; the theme and the rules cover what is useful in them.
 - Position, colour, spacing, "show outside SkyBlock" and the text box: the HUD editor, theme and `/sbu widget` do this.
 - Chat filter kinds, word alerts, mute lists, reminders, party short commands: another team's; not matched one by one.
+
+## Third pass (round 17, 2026-12-25)
+
+Built: past days and three more counters in Earnings, several reminder times per event, repeating reminders, to-do tasks on
+weekdays, museum, Bestiary, Garden and minion pages in the profile viewer.

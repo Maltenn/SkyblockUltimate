@@ -53,4 +53,21 @@ class TodoClockTest {
         for (String bad : List.of("", "broken", "bad|1|1", "once|f|1", "|-1|0", "|101|1", "|1|-3"))
             assertEquals(TodoState.EMPTY, TodoState.decode(bad));
     }
+
+    @Test void weekdays() {
+        var task = new TodoTask("a", "A", "Friday, mon", 19, 0, 1, "", "", "", "", List.of());
+        assertEquals("mon,fri", task.reset());
+        assertTrue(task.description().contains("every mon, fri at 19:00"));
+        // 2026-12-25 is a Friday.
+        var evening = Instant.parse("2026-12-26T00:30:00Z");
+        assertEquals("2026-12-25", period(task, evening, ET));
+        assertEquals("2026-12-21", period(task, evening.minusSeconds(3600), ET));
+        assertEquals(Optional.of(Instant.parse("2026-12-29T00:00:00Z")), nextReset(task, evening, ET, Optional.empty()));
+        var done = new TodoState("2026-12-25", 1, evening.toEpochMilli());
+        assertEquals(1, current(task, done, evening.plusSeconds(86_400), ET).progress());
+        assertEquals(0, current(task, done, Instant.parse("2026-12-29T00:00:00Z"), ET).progress());
+        assertThrows(IllegalArgumentException.class, () -> new TodoTask("a", "A", "someday", 0, 0, 1, "", "", "", "", List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new TodoTask("a", "A", ",", 0, 0, 1, "", "", "", "", List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new TodoTask("a", "A", "monkey", 0, 0, 1, "", "", "", "", List.of()));
+    }
 }

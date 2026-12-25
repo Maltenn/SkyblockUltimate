@@ -171,6 +171,8 @@
   "skyblockultimate.setting.fishing.junk_books.inventory": "Mark in my inventory",
   "skyblockultimate.setting.fishing.junk_books.hotbar": "Mark in my hotbar",
   "skyblockultimate.setting.fishing.junk_books.level": "Show the enchantment level",
+  "skyblockultimate.setting.fishing.junk_books.while_fishing": "Only while fishing",
+  "skyblockultimate.setting.fishing.junk_books.while_fishing.desc": "Marks stay for five minutes after your last cast.",
   "skyblockultimate.feature.fishing.lava_view": "See through lava",
   "skyblockultimate.feature.fishing.lava_view.desc": "Makes lava see-through and clears the fog so you see what is below.",
   "skyblockultimate.feature.fishing.lava_view.words": "clear lava, transparent lava, lava fog, magma fishing, lava fishing",

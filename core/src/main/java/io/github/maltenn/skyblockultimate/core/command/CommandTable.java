@@ -338,11 +338,13 @@ public final class CommandTable {
                     .needs("everyday.earnings", SKYBLOCK)
                     .form("", "For the time the card shows").form("session", "Since you joined")
                     .form("today", "Today").form("week", "This week").form("month", "This month")
-                    .form("mayor", "Under this mayor").form("total", "In all"),
+                    .form("mayor", "Under this mayor").form("total", "In all")
+                    .form("days", "Each of the past days"),
             cmd("remind", Group.TRACK, "Remind me at a time").also("reminder", "reminders", "remindme")
                     .needs("everyday.reminders", HYPIXEL)
                     .form("", "Show them").form("list", "Show them").form("edit", "Open the editor")
                     .form("<time> <text>", "Set one", "30m Check the Forge")
+                    .form("every <time> <text>", "Set one that comes back", "every 1h Drink water")
                     .form("done", "The one that rang is done").form("snooze", "Remind me again later")
                     .form("snooze <time>", "Again after that time", "snooze 10m")
                     .form("remove <number>", "Take one away", "remove 1"),
@@ -351,6 +353,9 @@ public final class CommandTable {
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
                     .form("<item> below <price>", "When buying gets this cheap", "booster cookie below 9m")
                     .form("<item> above <price>", "When selling gives this much", "hyperion above 900m")
+                    .form("<item> below <price> volume <number>", "Only when so many are traded a day", "enchanted diamond below 1200 volume 50k")
+                    .form("<item> below <price> amount <number>", "Only when so many are there at that price", "enchanted diamond below 1200 amount 640")
+                    .form("history", "What went off").form("history clear", "Forget it")
                     .form("remove <item>", "Take its alerts away", "remove booster cookie")
                     .form("clear", "Remove all; it asks first").form("clear confirm", "Really remove all"),
             cmd("todo", Group.TRACK, "Your to-do list").also("tasks", "todos", "daily", "dailies")
@@ -401,6 +406,10 @@ public final class CommandTable {
                     .needs("mining.nucleus_profit", "in the Crystal Hollows").form("", "In all").form("last", "The last ones"),
             cmd("shafts", Group.TRACK, "Which Glacite Mineshafts you have seen").also("mineshaft", "mineshafts", "shaft")
                     .needs("mining.mineshaft", "in the Dwarven Mines").form("", "Every kind").form("<kind>", "One kind", "jade"),
+            cmd("cropgoal", Group.TRACK, "Milestone goal for one crop").also("cropgoals", "milestonegoal")
+                    .needs("garden.milestone_alert", "in the Garden").same(Map.of("list", ""))
+                    .form("", "Show your goals").form("<tier>", "For the crop you farm", "30")
+                    .form("<crop> <tier>", "For this crop", "wheat 30").form("<crop> off", "Take it away", "wheat off"),
             cmd("capsules", Group.TRACK, "Correct the Critter Capsules of the held tool").also("capsule")
                     .needs("garden.tool_level", "in the Garden").form("<number>", "How many it has dropped", "40"),
             cmd("magicfind", Group.TRACK, "Start a Diana Magic Find record again").also("mf")
@@ -412,6 +421,9 @@ public final class CommandTable {
             cmd("runs", Group.TRACK, "Your last dungeon runs").also("dungeons", "splits")
                     .needs("dungeons.run_log", SKYBLOCK)
                     .form("", "The last ten").form("<floor>", "One floor, with best and typical time", "f7"),
+            cmd("bosses", Group.TRACK, "Your fastest Slayer fights").also("slayer", "records", "pb")
+                    .needs("combat.slayer_best", SKYBLOCK)
+                    .form("", "All records").form("forget <boss> <tier>", "Start one again", "forget revenant 4"),
             cmd("tracker", Group.TRACK, "Pause your trackers or start one again").also("trackers", "session")
                     .form("", "Show the trackers").form("list", "Show the trackers")
                     .form("pause", "Stop counting, or go on")

@@ -581,7 +581,9 @@ at the three-day average when available. `price` defaults to `auto`, which follo
 feathers cost nothing, else the Bazaar's sell price. `sell` and `buy` always use the market. Set `key_margin` in coins (default 0). Positive `reroll_below` suggests a feather
 for the highest tier seen. Positive `alert_value` enables valuable-drop rules. Both default
 to 0. From `keep_from` (default 5,000,000, 0 turns it off) the Reroll button of a chest you have not rerolled is
-tinted red and the panel says **Keep this**. Names in `favorites`, separated by commas, get a star on the
+tinted red and the panel says **Keep this**. Otherwise that button carries the number of Kismet Feathers you
+have (`feathers`, on by default), and a reroll hint names it too, in amber when you have none. It adds the inventory to
+a sack reading from the last day. Before the inventory was read, nothing shows. Names in `favorites`, separated by commas, get a star on the
 chest, the drop and the panel, and count as worth keeping at any price. While a chest is being revealed
 none of these marks show. See [customization](customization.md) for `dungeon.chest_*` values and triggers.
 
@@ -1393,6 +1395,9 @@ Changing floors or starting another run clears the history.
 SkyHanni and Skyblocker replace the menu and click slots for you. Skyblocker can also
 announce a leap in party chat. Our Hypixel rule permanently excludes click, key and chat
 shortcuts. We never hide, replace or close the menu, or send a leap announcement.
+
+**Two lines for each player.** With `tall` (off by default) a name stands on its own line in the colour of its class,
+and level, room and keys below it. The names of players you cannot leap to are grey.
 
 **Who is where.** While the [dungeon map](#dungeon-map-dungeonsmap-954) knows the teammates, each ready row ends with the
 room and a rough distance, like `Altar ~60 m` or `Same room`: a name you have learned by entering it, else its kind, else the
@@ -2624,7 +2629,8 @@ latest entity read, with the sidebar covering Guardians across the room.
 The first line shows the combined health of known Guardians and the current call.
 Below it the four Guardians stand by name, two on a line
 (`Healthy 68% · Reinforced 71%`, `Laser 12% · Chaos 70%`), and only the one a call is about
-is coloured. Zero means down and `–` means unknown. Details add the percentage spread and revive count, then the
+is coloured. Zero means down and `–` means unknown. Details add the percentage spread, the revive count and who loses health
+fastest (`Laser −6%/s`, over the last five seconds), then the
 sidebar contribution or, with all four tags and `both`, individual health.
 The maximum is the highest seen in this fight, including any explicit tag maximum.
 Seeing a damaged Guardian first can make its percentage look too high.
@@ -3504,10 +3510,12 @@ Other parties stay neutral. Hover to see the roster, missing classes, how many o
 class there would be with you, requirements, lock reason and note. A tick or cross
 compares the class minimum with your last observed level. Unknowns have no check.
 Your own Catacombs level comes from the Dungeoneering menu (Skills), with all class levels.
-Open it once, or join a dungeon: its tab list names your Catacombs level. Until then a Cata minimum prevents green.
+The dungeon tab list and the level kept by [Next floor](#next-floor-dungeonsnext_floor), which grows with every run, name it too.
+The Party Finder itself proves it as well: once one party with a Catacombs minimum was red for your level, a party that is not
+red for its minimum shows that you have at least that level. Until one of these is known a Cata minimum prevents green.
 
 The tracker saves the selection and each observed class level per profile. Only your
-own named listing, dungeon tab lines and the Dungeoneering menu teach levels. No name or level is inferred from
+own named listing, dungeon tab lines, the Dungeoneering menu, Next floor and Hypixel's own red mark teach levels. No name or level is inferred from
 the leader, a party join or the selected class.
 
 Settings under `dungeons.party_finder.` are `tint`, `floor_label`, `panel`, `dim_blocked`

@@ -35,8 +35,8 @@ Also removed: a trigger in the docs (`diana.lootshare_everyone`) that no code ha
   SkyHanni-REPO `constants/rift/RiftWoodenButtons.json` (MIT).
 - **Hide players around an egg:** SkyHanni makes them see-through. Only worth it if players ask, eggs are rarely crowded.
 - **Rift time on other players' name tags:** the text below a name is not something our name tag api can change.
-- **Splatter hearts:** SkyHanni marks them. A new feature.
-- **Shiny Orbs and the Pig pet warning:** SkyHanni. A new feature.
+- ~~**Splatter hearts:** SkyHanni marks them. A new feature.~~ Built: `world.rift_hearts`.
+- ~~**Shiny Orbs and the Pig pet warning:** SkyHanni. A new feature.~~ Built: `world.shiny_pigs`.
 
 ## Not taken on purpose
 

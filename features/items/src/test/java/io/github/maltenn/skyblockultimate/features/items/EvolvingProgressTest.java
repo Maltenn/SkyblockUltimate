@@ -224,4 +224,18 @@ class EvolvingProgressTest {
         assertEquals(1, ready.size());
         assertTrue(game.alerts().isEmpty());
     }
+
+    @Test
+    void theCardIsHiddenAndSaysWhatIsLeft() {
+        carry(half);
+        var text = EvolvingProgress.card(reader()).toString();
+        assertTrue(text.contains("Dark Cacao Truffle") && text.contains("6d 6h left"), text);
+        assertFalse(text.contains("Compact"), text);
+    }
+
+    private io.github.maltenn.skyblockultimate.api.value.ValueReader reader() {
+        return new io.github.maltenn.skyblockultimate.api.value.ValueReader() {
+            @Override public <T> Optional<T> get(io.github.maltenn.skyblockultimate.api.value.ValueKey<T> key) { return values.get(key); }
+        };
+    }
 }

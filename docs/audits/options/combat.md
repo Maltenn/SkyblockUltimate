@@ -36,11 +36,11 @@ Defaults changed: `slayer_best.every_kill` is on. Estimates under a second stay 
 | What | Rival | Why not now |
 | --- | --- | --- |
 | Hide spawn puffs | SkyHanni | Particle packets carry no owner and a mob's death has no position in our api |
-| Hide fireballs near a Demonlord | SkyHanni | Needs hiding by single entity in the render limits |
+| ~~Hide fireballs near a Demonlord~~ | SkyHanni | Built: [Clear view of your boss](../../combat-fishing.md#clear-view-of-your-boss-combatslayer_focus) fades or leaves them out |
 | ~~Warn when no RNG drop is chosen~~ | SkyHanni | Built: "No RNG drop selected", one line after a boss, only once a menu proved it |
 | Block the profile viewer in Kuudra | SkyHanni | Needs a guard on clicking players, a change to the click hook |
 | Diagonal walls in the short teleport preview | Skyblocker | Their rule is a guess that depends on direction. Needs landings from a recording |
-| Warn before Twinclaws by a chosen delay | SkyHanni | We show the countdown. A rule on the value can warn |
+| ~~Warn before Twinclaws by a chosen delay~~ | SkyHanni | Built: `combat.vampire.twinclaws_cue_seconds`, a second message at that moment |
 
 ## Not taken
 

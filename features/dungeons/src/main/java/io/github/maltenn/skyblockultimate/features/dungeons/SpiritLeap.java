@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -53,6 +54,7 @@ public final class SpiritLeap implements Feature {
     public static final Setting<Boolean> DEATHS = Setting.toggle("dungeons.leap.deaths", true);
     public static final Setting<Boolean> ROOMS = Setting.toggle("dungeons.leap.rooms", true);
     public static final Setting<Boolean> MAP = Setting.toggle("dungeons.leap.map", true);
+    public static final Setting<Boolean> TALL = Setting.toggle("dungeons.leap.tall", false);
     public static final Setting<Boolean> LAST = Setting.toggle("dungeons.leap.last", true).more();
     public static final ValueKey<Long> TARGETS = ValueKey.of("dungeon.leap_targets", Long.class);
     public static final ValueKey<String> LAST_LEAP = ValueKey.of("dungeon.last_leap", String.class);
@@ -114,7 +116,7 @@ public final class SpiritLeap implements Feature {
         context.on(MenuChanged.class, change -> update(change.opened()));
         subscribeChat(context);
         for (var setting : List.of(PANEL, SLOTS, SLOT_LEVEL, NUMBERS, DIM_UNAVAILABLE, CHIPS, KEYS, DEATHS,
-                ROOMS, MAP, LAST, SORT, CLASS_ORDER)) {
+                ROOMS, MAP, TALL, LAST, SORT, CLASS_ORDER)) {
             context.own(settings.onChange(setting, ignored -> {
                 if (menu == null) return;
                 // Both registries cache answers for identical contents.
@@ -230,6 +232,15 @@ public final class SpiritLeap implements Feature {
         return Ui.card(header, rows);
     }
 
+    /** Two lines for each player, the name in the colour of the class, so the right one is found at a glance. */
+    private Element tall(Target t, List<Span> facts) {
+        boolean ready = t.status() == Status.READY;
+        var name = Span.of(t.name(), ready ? t.cls().map(MapCard::tint).orElse(ThemeTokens.TEXT) : ThemeTokens.TEXT_MUTED);
+        var lines = Element.column(1, List.of(Ui.flat(name), Ui.flat(TeamCard.joined(facts))));
+        if (!settings.get(CHIPS)) return lines;
+        return Element.row(Ui.ROW_GAP, Ui.chip(t.cls().map(cls -> cls.letter).orElse("?"), Tone.ACCENT), lines);
+    }
+
     private Element row(Target t, MapCard map) {
         var spans = new ArrayList<Span>();
         boolean badge = settings.get(CHIPS) && t.cls().isPresent();
@@ -254,6 +265,7 @@ public final class SpiritLeap implements Feature {
             if (t.bloodKey()) spans.add(Span.of(" · Blood key", Tone.WARNING.text()));
         }
         if (settings.get(LAST) && t.last()) spans.add(Span.of(" · Last leap", Tone.NEUTRAL.text()));
+        if (settings.get(TALL)) return tall(t, spans);
         Element row = Ui.row(t.name(), TeamCard.joined(spans));
         if (!settings.get(CHIPS)) return row;
         return Element.row(Ui.ROW_GAP, Ui.chip(t.cls().map(cls -> cls.letter).orElse("?"), Tone.ACCENT), row);

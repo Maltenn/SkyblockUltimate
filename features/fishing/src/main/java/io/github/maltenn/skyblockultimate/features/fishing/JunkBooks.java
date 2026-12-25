@@ -31,6 +31,7 @@ public final class JunkBooks implements Feature {
     public static final Setting<Boolean> HOTBAR = Setting.toggle(PREFIX + "hotbar", false).more();
     public static final Setting<Boolean> LEVEL = Setting.toggle(PREFIX + "level", true).more();
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
+    public static final Setting<Boolean> FISHING = Setting.toggle(PREFIX + "while_fishing", false);
     public static final ValueKey<Long> COUNT = ValueKey.of("fishing.junk_books", Long.class);
     public static final ValueKey<Long> VALUE = ValueKey.of("fishing.junk_books_value", Long.class);
     private static final Id ADDED = Id.of("fishing.junk_book_added");
@@ -53,6 +54,9 @@ public final class JunkBooks implements Feature {
     private Optional<Instant> bazaar;
     private Optional<Instant> bin;
     private InventorySnapshot previous;
+    private RecentFishing fishing;
+    /** Marks and hints are on: always, or only within five minutes of the last cast. */
+    private boolean marking;
 
     @Override
     public void activate(FeatureContext context) {
@@ -63,6 +67,8 @@ public final class JunkBooks implements Feature {
         count = context.own(values.publish(COUNT));
         value = context.own(values.publish(VALUE));
         previous = null;
+        fishing = null;
+        fishing = new RecentFishing(context, () -> cast(context), () -> cast(context));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             previous = null;
             count.clear();
@@ -75,17 +81,26 @@ public final class JunkBooks implements Feature {
         context.own(slots.addPlayerSlots(context.featureId(), (slot, item, surface) -> {
             boolean show = surface == SlotSurface.INVENTORY && settings.get(INVENTORY)
                     || surface == SlotSurface.HOTBAR && settings.get(HOTBAR);
-            return show && item.isPresent() ? decoration(item.get()) : Optional.empty();
+            return show && marking && item.isPresent() ? decoration(item.get()) : Optional.empty();
         }));
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
         context.own((Subscription) this::detach);
         refresh(context);
-        for (Setting<?> setting : List.of(NAMES, KEEP, MAX_VALUE, MENUS, INVENTORY, HOTBAR, LEVEL, TOOLTIP, ItemLocks.LOCKED)) {
+        for (Setting<?> setting : List.of(NAMES, KEEP, MAX_VALUE, MENUS, INVENTORY, HOTBAR, LEVEL, TOOLTIP, FISHING, ItemLocks.LOCKED)) {
             context.own(settings.onChange(setting, ignored -> refresh(context)));
         }
         context.scheduler().every(20, () -> {
+            cast(context);
             if (!prices.bazaarUpdated().equals(bazaar) || !prices.lowestBinUpdated().equals(bin)) refresh(context);
         });
+    }
+
+    private boolean wanted() {
+        return !settings.get(FISHING) || fishing.active();
+    }
+
+    private void cast(FeatureContext context) {
+        if (fishing != null && marking != wanted()) refresh(context);
     }
 
     private void detach() {
@@ -101,9 +116,10 @@ public final class JunkBooks implements Feature {
         readings.clear();
         bazaar = prices.bazaarUpdated();
         bin = prices.lowestBinUpdated();
+        marking = wanted();
         // Reattach to evict both marked and unmarked items from the menu registry.
         detach();
-        if (settings.get(MENUS)) {
+        if (settings.get(MENUS) && marking) {
             menu = context.service(SlotOverlays.class).addFirst(context.featureId(), (item, screen) -> decoration(item));
         }
         if (previous != null) publish(scan(previous));
@@ -152,7 +168,7 @@ public final class JunkBooks implements Feature {
     }
 
     private List<TooltipLine> tooltip(SkyblockItem item) {
-        if (!settings.get(TOOLTIP)) return List.of();
+        if (!settings.get(TOOLTIP) || !marking) return List.of();
         var reading = read(item);
         if (reading == null) return List.of();
         if (reading.tip == null) reading.tip = lines(reading.verdict);

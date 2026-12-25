@@ -894,12 +894,14 @@ The milestone goal and Sowdust also work with Farming rate off.
   Turn on `alert` for one notice and a soft sound per spawn, `lead_seconds` (10) before pests can come,
   in time for pest gear. It waits until you break crops, stays quiet at MAX PESTS and does not repeat
   after a warp or when you change gear. The tab list rounds down to whole minutes at times: then the card
-  shows its text and no early warning comes until seconds are known. Behind in one thing: SkyHanni can
-  repeat its warning until you open the wardrobe.
+  shows its text and no early warning comes until seconds are known. `repeat_seconds` (0, off) says it again as
+  a small line while you farm, until you open the Wardrobe or a pest comes.
 - **Crop milestone goal.** Set `goal` to a tier: the card shows the crops and time left for the crop you
   farm. `warn` announces your goal (default), every tier or nothing, `lead_seconds` (10) before, once per
   crop and tier. It needs five seconds of steady farming. Counts from the tab list are approximate: open
-  **Crop Milestones** once for exact ones.
+  **Crop Milestones** once for exact ones. A crop can have a goal of its own, which goes before `goal`:
+  `/sbu cropgoal wheat 30`, `/sbu cropgoal 30` for the crop you farm, `/sbu cropgoal wheat off`, and
+  `/sbu cropgoal` to see them (`goals`).
 - **Sowdust.** The rate per hour counts farming time only. While Sowdust rises the sidebar shortens it
   (`30.1M (+798)`), so a short number counts at the moment it steps, and a large balance needs two steps
   or a pause. Spending, Greenhouse gains and breaks do not bend the rate, and the last one measured stays

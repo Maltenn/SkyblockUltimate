@@ -273,6 +273,11 @@ public final class ProfileViewer implements Feature {
 
     private void show(Map<String, Object> fields) {
         if (screen != null) return;
+        // Until the ID comes, the trackers may hold what no profile owns yet.
+        if (ready() && !book.current().provisional()) {
+            capture.saved(SavedPages.read(context.service(Trackers.class)));
+            changed();
+        }
         settle();
         var command = ProfileCommand.run(fields.getOrDefault("profile", "").toString());
         var alerts = context.service(Alerts.class);

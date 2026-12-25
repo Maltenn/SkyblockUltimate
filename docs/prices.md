@@ -2328,9 +2328,17 @@ SkyHanni and SkyOcean. A Huntaxe menu with more than one other item is not read,
 
 Hold an item and type `/sbu storage tag fishing set`: every search now finds it by "fishing" and "set" as well, in
 storage, sacks, the wardrobe, island chests and the search box of any menu. A tag belongs to the item's SkyBlock id,
-so every copy has it wherever it lies. `/sbu storage tag` alone clears the held item's tags and `/sbu storage tags`
-opens the list editor, which also takes an item by name. Tags are words to search by (`fishing -rod` works); they are
-never drawn on items. Up to 200 items (`items.storage.tags`). The experimental `MenuSearch.tags` is the hook.
+so every copy has it wherever it lies. The item's tooltip shows them ("Tags: fishing set", `items.storage.tag_line`). `/sbu storage tag` alone clears the held item's tags and `/sbu storage tags`
+opens the list editor, which also takes an item by name. Tags are words to search by (`fishing -rod` works). Up to 200 items (`items.storage.tags`). The experimental `MenuSearch.tags` is the hook.
+
+## Crops for Carrolyn (`items.carrolyn`)
+
+Carrolyn in Scarleton on the Crimson Isle takes 3,000 of each of eight rare crops (Exportable Carrots, Expired Pumpkin,
+Fine Flour, Half-Eaten Mushroom, Potted Cactus, Prickly Kiss, Supreme Chocolate Bar, Warty) for lasting +5 Health and
++12 Fortune for that crop. Their tooltip counts what you have in the inventory, sacks and the storage pages you have
+opened: "Carrolyn: 2,940 of 3,000". One small notice when it is enough (`alert`), and the trigger
+`items.carrolyn_enough` (`item`). The mod cannot tell what you have handed in already: no text we know says so.
+Ids and amounts are from NotEnoughUpdates-REPO (MIT). No game text is read.
 
 ## Last storage page (`items.last_storage`)
 
@@ -2795,6 +2803,9 @@ reason, the slot guard is skipped and one repeat satisfies both for that action.
 ### Settings
 
 One item is let go: Shining Coins in the Haunted biome of the Critter Safari, where they are thrown into the water.
+
+`per_profile` (off) keeps a set for each SkyBlock profile, starting from the shared one. After a warp the last set stays
+in force until the profile is known. Off again, the shared set counts.
 
 Under `items.slot_lock` in `/sbu settings`, `slots` starts empty. Enter comma- or space-separated
 indices from 0 through 35. Hotbar indices 0 through 8 display as slots 1 through 9. Storage
@@ -3700,6 +3711,9 @@ keeps its next numeral while the target skips thresholds already met.
 Expertise adds only the kill rate and next ETA once available because
 `fishing.rod_parts` shows kills. Maxed items add no line.
 
+The HUD card **Evolving items** (hidden until you add it in `/sbu hud`) shows the carried item closest to evolving with
+its time left, and what the held tool's enchant still needs.
+
 Estimates to the next level and X use changes on the same UUID across held,
 worn and inventory readings. Two changes or readings spanning at least one
 minute in the window are needed. An idle tool loses its estimate as samples
@@ -4331,6 +4345,15 @@ at once and "above" what a sale gives at once; everything else watches its lowes
 open, `/sbu alert below 9m` is enough. The answer names the price now and, with enough of our own samples, the week's
 low and high: "Alert: Booster Cookie below 9M · now 9.4M · week 8.8M to 10.1M".
 
+A thin market shows prices nobody can trade at. Add `volume 50k` and an alert waits until so many are bought and sold
+at once in a day (Hypixel's week, divided by seven); add `amount 640` and it waits until so many are for sale at your
+price or better, or wanted there for `above`: `/sbu alert enchanted diamond below 1200 volume 50k amount 640`. It
+speaks when price and market are both there, once. Bazaar items only, and up to five minutes late, since offers are
+downloaded that often. The editor has a field for each.
+
+`/sbu alert history` shows the last 20 that went off with price and time, also after a restart, and
+`/sbu alert history clear` forgets them. The editor says beside each alert when it last went off.
+
 `/sbu alert` lists them, `/sbu alert edit` opens the shared list editor, `/sbu alert remove <item>` and
 `/sbu alert clear confirm` take them away. Up to 30, one for each item and side.
 
@@ -4825,7 +4848,9 @@ verify unlocks, open Forge slots or stale sack counts. Reopen the page to refres
 sacks allow at once, with how often and what all of them bring over selling the materials, after fees. Sort by profit,
 by new minion tiers (for minions whose tiers the Crafted Minions menu has shown) or by name. Add words to narrow it:
 `@now minion`. Recipes whose own page said "Recipe not unlocked!" are left out until you open that page again; others
-may still be locked. Intermediate crafts are not counted. **Open Hypixel's recipe page** on a recipe runs
+may still be locked. **Only what is ready** beside the sort button switches to **Crafting parts first**: then missing
+parts may be crafted from what you hold, up to four crafts deep, and the item says in which order ("First 6× Enchanted
+Iron"). Profit then compares with selling the materials that really go in. **Open Hypixel's recipe page** on a recipe runs
 `/viewrecipe <id>` for your click, where Supercraft is.
 
 `items.recipe_book` defaults on, with `price` set to `instant` (also `order`) and `can_make`

@@ -42,7 +42,12 @@ final class ReminderWords {
     }
 
     static String when(ReminderBook.Reminder reminder, Instant now, ZoneId zone) {
-        return reminder.isDue(now) ? ago(reminder.due(), now) : when(reminder.due(), now, zone);
+        return (reminder.isDue(now) ? ago(reminder.due(), now) : when(reminder.due(), now, zone)) + every(reminder);
+    }
+
+    private static String every(ReminderBook.Reminder reminder) {
+        if (reminder.every() == 0) return "";
+        return " · every " + (reminder.length() ? length(Duration.ofSeconds(reminder.every())) : "day");
     }
 
     static String ago(Instant due, Instant now) {

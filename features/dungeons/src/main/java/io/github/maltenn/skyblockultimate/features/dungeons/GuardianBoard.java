@@ -8,6 +8,7 @@ import java.util.*;
 
 /** One fight. Apply a complete source frame before deciding balance or opening a window. */
 final class GuardianBoard {
+    private static final long PACE_MILLIS = 5_000;
     record Tag(long hp, long max, Vec3 position, double distance) {}
     record Side(Long hp, long at) {}
     record Reading(long hp, long max, long at, boolean sidebar) {
@@ -31,6 +32,12 @@ final class GuardianBoard {
     Long windowStart, allDown, tenths;
     boolean ready, late;
     private boolean notified;
+    private record Mark(long at, double percent, long max) {}
+    /** What each one had left over the last seconds, oldest first. */
+    private final EnumMap<GuardianKind, ArrayDeque<Mark>> marks = new EnumMap<>(GuardianKind.class);
+    /** The one losing health fastest and how much, in percent a second. */
+    GuardianKind falling;
+    double pace;
 
     GuardianBoard(long now) {
         start = now;
@@ -131,6 +138,7 @@ final class GuardianBoard {
             if (high == null || row.percent() > rows.get(high).percent()) high = entry.getKey();
         }
         total = new Reading(hp, max, now, false);
+        pace(now);
         ready = high != null && rows.size() == 4 && rows.get(high).percent() <= threshold;
         ahead.clear();
         for (var kind : rows.keySet()) {
@@ -146,6 +154,25 @@ final class GuardianBoard {
         late = windowStart != null && left <= 0;
         tenths = left > 0 ? (left + 99) / 100 : null;
         if (now >= revivedUntil) revived = null;
+    }
+
+    private void pace(long now) {
+        falling = null;
+        pace = 0;
+        rows.forEach((kind, row) -> {
+            var list = marks.computeIfAbsent(kind, ignored -> new ArrayDeque<>());
+            double percent = row.percent();
+            // Back at more health is a revival, and a new maximum moves the percentage without a hit.
+            if (!list.isEmpty() && (percent > list.getLast().percent || row.max != list.getLast().max)) list.clear();
+            if (list.isEmpty() || list.getLast().percent != percent) list.add(new Mark(now, percent, row.max));
+            while (list.size() > 2 && now - list.getFirst().at > PACE_MILLIS) list.removeFirst();
+            // One hit is no pace, and an old one is over.
+            if (row.hp == 0 || list.size() < 3 || now - list.getLast().at > PACE_MILLIS) return;
+            double rate = (list.getFirst().percent - percent) * 1000 / Math.max(1000, now - list.getFirst().at);
+            if (rate <= pace) return;
+            falling = kind;
+            pace = rate;
+        });
     }
 
     boolean announceReady() {

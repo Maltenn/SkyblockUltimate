@@ -55,6 +55,19 @@ record ReminderTime(Instant due, boolean length, String text) {
 
     private record Lead(Duration sum, int words) {}
 
+    /** What was typed after {@code every}, or null when it does not repeat. */
+    static String repeated(String input) {
+        String[] words = input.strip().split("\\s+", 2);
+        return words.length == 2 && words[0].equalsIgnoreCase("every") ? words[1] : null;
+    }
+
+    /** Seconds from one time to the next for something typed with {@code every}. A time of day comes daily. */
+    long every(Instant now) {
+        long every = length ? Duration.between(now, due).toSeconds() : 86_400;
+        if (every < 60) throw new IllegalArgumentException("At most once a minute");
+        return every;
+    }
+
     /** The lengths that stand at a place, such as {@code 1h 30 minutes}. */
     private static Lead lead(List<String> words, int from) {
         var sum = Duration.ZERO;
