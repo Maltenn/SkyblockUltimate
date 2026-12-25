@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatMotionHook;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatScroll;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.util.List;
@@ -92,8 +93,13 @@ abstract class ChatComponentMixin implements ChatStyle.View, ChatPeekHook.ChatAp
 
     @Override
     public void sbu$refresh() {
+        int scroll = chatScrollbarPos;
+        var before = scroll > 0 ? List.copyOf(trimmedMessages) : List.<GuiMessage.Line>of();
+        // In an open chat that is scrolled up the game moves on by one for every line it lays out, up to the oldest.
+        chatScrollbarPos = 0;
         refreshTrimmedMessages();
-        chatScrollbarPos = Math.max(0, Math.min(chatScrollbarPos, trimmedMessages.size() - getLinesPerPage()));
+        chatScrollbarPos = Math.max(0, Math.min(ChatScroll.restore(before, scroll, trimmedMessages),
+                trimmedMessages.size() - getLinesPerPage()));
     }
 
     @Override
