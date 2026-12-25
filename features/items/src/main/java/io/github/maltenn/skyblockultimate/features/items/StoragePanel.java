@@ -177,7 +177,8 @@ final class StoragePanel {
         var lines = new ArrayList<String>();
         if (page.isEmpty()) lines.add("Never opened");
         else {
-            lines.add(page.get().full() ? "§6Full" : page.get().free() + " of " + page.get().size() + " free");
+            lines.add(page.get().full() ? "§6Full" : !page.get().counted() ? page.get().room()
+                    : page.get().free() + " of " + page.get().size() + " free");
             if (!here) lines.add("Seen " + ago(now - page.get().seenMillis()));
         }
         if (!id.kind().storage()) lines.add(StorageLayout.elsewhere(id));
