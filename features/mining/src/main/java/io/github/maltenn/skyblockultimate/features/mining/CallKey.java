@@ -61,6 +61,7 @@ public final class CallKey implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        CommissionTab.READING.join(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);

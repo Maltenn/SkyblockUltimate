@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -229,6 +230,16 @@ class CommissionCallsTest {
         game.warp("mini2", "mining_3", "Apple", ONE);
         wait(20);
         assertEquals("forge", values.get(Forge.WARP).orElseThrow());
+    }
+
+    @Test void theCallKeyNeedsNoCommissionTracker() {
+        settings.set(Setting.toggle("mining.commissions.enabled", true), false);
+        game.kernel().features().refresh();
+        phone("Queen Mismyla");
+        finish();
+        assertEquals("mismyla", call());
+        tab("Commissions:", " Mithril Miner: 0%");
+        assertEquals("", call());
     }
 
     @Test void oneReminderIfThePlayerAsksForIt() {
