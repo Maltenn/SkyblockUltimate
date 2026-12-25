@@ -180,6 +180,21 @@ class ShinyPigsTest {
     }
 
     @Test
+    void aPigFromBeforeTheProfileIdStays() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini9Z", "SKYBLOCK", null, "hub", null));
+        begin(1, PLACE);
+        assertEquals(List.of("Orb 1:30"), labels());
+        chat("Profile ID: 00000000-0000-0000-0000-000000000001");
+        assertEquals(List.of("Orb 1:30"), labels(), "the id comes seconds after a warp");
+        chat(CHARGED);
+        chat(ShinyPigPatterns.LOOTED.examples().getLast());
+        assertEquals(1, game.kernel().services().get(Trackers.class).tracker(Id.of("shiny_pigs")).total("orbs"),
+                "one orb is paid once");
+    }
+
+    @Test
     void aFullOrbDoesNotTeachTheTime() {
         begin(1, PLACE);
         chat(CHARGED);
