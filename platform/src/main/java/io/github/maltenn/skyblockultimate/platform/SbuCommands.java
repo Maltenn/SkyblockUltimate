@@ -877,19 +877,17 @@ final class SbuCommands {
                                 .executes(ctx -> waypointStyle(ctx, mod, StringArgumentType.getString(ctx, "args")))))
                 .then(ClientCommands.literal("list").executes(ctx -> listWaypoints(ctx, mod)))
                 .then(ClientCommands.literal("edit").executes(ctx -> {
-                    var island = mod.session().context().island();
-                    if (island.isEmpty()) {
-                        say(ctx, "Waypoints are kept per SkyBlock island; join SkyBlock first");
-                        return 0;
-                    }
-                    mod.requestWaypoints(island.get());
-                    return 1;
+                    if (mod.requestWaypoints()) return 1;
+                    say(ctx, "Waypoints are kept per SkyBlock island; join SkyBlock first");
+                    return 0;
                 }))
                 .then(paste)
                 .then(copy)
-                .then(ClientCommands.literal("add")
-                        .then(ClientCommands.argument("name", StringArgumentType.greedyString())
-                                .executes(ctx -> addWaypoint(ctx, mod))))
+                .then(ClientCommands.literal("add").executes(ctx -> {
+                    mod.saveWaypointHere();
+                    return 1;
+                }).then(ClientCommands.argument("name", StringArgumentType.greedyString())
+                        .executes(ctx -> addWaypoint(ctx, mod))))
                 .then(ClientCommands.literal("remove")
                         .then(ClientCommands.argument("name", StringArgumentType.greedyString())
                                 .executes(ctx -> {
@@ -981,7 +979,7 @@ final class SbuCommands {
         String name = StringArgumentType.getString(ctx, "name").strip();
         var pos = ctx.getSource().getPlayer().blockPosition();
         try {
-            mod.services().waypoints().place(island.get(), name, pos.getX(), pos.getY(), pos.getZ(), WAYPOINT_COLOR);
+            mod.services().waypoints().place(island.get(), name, pos.getX(), pos.getY(), pos.getZ(), WaypointHost.COLOR);
         } catch (IllegalArgumentException e) {
             say(ctx, e.getMessage());
             return 0;
@@ -990,7 +988,6 @@ final class SbuCommands {
         return 1;
     }
 
-    private static final int WAYPOINT_COLOR = 0xFF7AA2F7;
     /** The setting of the combat.mob_highlight feature (same id, so the same value). */
     private static final Setting<String> HIGHLIGHT_NAMES = Setting.text("combat.mob_highlight.names", "");
     /** The performance.limits feature's preset (same id and choices, so the same value). */

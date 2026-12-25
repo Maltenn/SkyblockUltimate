@@ -10,6 +10,8 @@
   "key.skyblockultimate.mouse_lock": "Lock mouse rotation",
   "key.skyblockultimate.plot_borders": "Show or hide plot borders",
   "key.skyblockultimate.area_list": "Find a place",
+  "key.skyblockultimate.waypoints": "Waypoints",
+  "key.skyblockultimate.waypoint_add": "Save this spot as a waypoint",
   "key.skyblockultimate.zoom": "Zoom camera",
   "key.skyblockultimate.chat_peek": "Peek at chat (hold)",
   "skyblockultimate.feature.everyday.camera_views": "Skip a camera view",

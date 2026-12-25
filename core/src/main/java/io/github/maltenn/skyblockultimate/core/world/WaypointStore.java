@@ -94,6 +94,27 @@ public final class WaypointStore implements Waypoints {
     }
 
     @Override
+    public boolean replace(String island, String name, Waypoint next) {
+        thread.check("Waypoints.replace");
+        List<Waypoint> list = islands.getOrDefault(island, List.of());
+        int at = -1;
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).name().equalsIgnoreCase(name)) at = i;
+            else if (list.get(i).name().equalsIgnoreCase(next.name())) return false;
+        }
+        if (at < 0) return false;
+        if (list.get(at).equals(next)) return true;
+        list.set(at, next);
+        changed();
+        return true;
+    }
+
+    @Override
+    public List<String> islands() {
+        return List.copyOf(islands.keySet());
+    }
+
+    @Override
     public boolean append(String island, List<Waypoint> additions) {
         thread.check("Waypoints.append");
         if (additions.isEmpty()) return true;
@@ -205,7 +226,8 @@ public final class WaypointStore implements Waypoints {
                 try {
                     JsonObject o = element.getAsJsonObject();
                     list.add(new Waypoint(o.get("name").getAsString(), o.get("x").getAsInt(), o.get("y").getAsInt(),
-                            o.get("z").getAsInt(), (int) Long.parseLong(o.get("color").getAsString(), 16), mark(o)));
+                            o.get("z").getAsInt(), (int) Long.parseLong(o.get("color").getAsString(), 16), mark(o),
+                            !o.has("hidden") || !o.get("hidden").getAsBoolean()));
                 } catch (RuntimeException e) {
                     problems.accept("A waypoint on " + island.getKey() + " was skipped: " + e.getMessage());
                 }
@@ -238,6 +260,7 @@ public final class WaypointStore implements Waypoints {
                 o.addProperty("z", w.z());
                 o.addProperty("color", String.format(java.util.Locale.ROOT, "%08X", w.argb()));
                 if (w.mark() != Waypoint.Mark.FULL) o.addProperty("mark", w.mark().name().toLowerCase(java.util.Locale.ROOT));
+                if (!w.shown()) o.addProperty("hidden", true);
                 array.add(o);
             }
             all.add(island, array);

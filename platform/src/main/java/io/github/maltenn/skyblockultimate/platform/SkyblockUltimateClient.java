@@ -129,7 +129,6 @@ import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
-import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.BossBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
@@ -212,6 +211,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private StandardServices services;
     private PartyClient party;
     private KeyMapping hudEditorKey;
+    private WaypointHost waypointHost;
     /** Held: every HUD card shows, with up to four rows (density first keeps the rest off the HUD). */
     private KeyMapping hudDetailsKey;
     private KeyMapping hudLayerKey;
@@ -377,6 +377,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 InputConstants.UNKNOWN.getValue(), keyCategory));
         hudDetailsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_details",
                 InputConstants.KEY_LALT, keyCategory));
+        waypointHost = new WaypointHost(this, keyCategory);
         try {
             hudLayerKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_layer",
                     InputConstants.UNKNOWN.getValue(), keyCategory));
@@ -961,6 +962,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
         layer.report(hudLayerKey != null);
         hud.runtime().setHeld(layer.shown(), layer.replace());
+        waypointHost.tick(client);
         while (hudEditorKey.consumeClick()) {
             openHudEditor = true;
         }
@@ -1040,9 +1042,16 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));
     }
 
-    /** Opens the editor for the waypoints of this island on the next tick. */
-    void requestWaypoints(String island) {
-        openPage = () -> Minecraft.getInstance().gui.setScreen(new WaypointsScreen(hud, services.waypoints(), island));
+    /** Saves this spot under the area's name. */
+    void saveWaypointHere() {
+        waypointHost.addHere();
+    }
+
+    /** Opens the waypoint screen on the next tick. False without an island to show. */
+    boolean requestWaypoints() {
+        if (!waypointHost.possible()) return false;
+        openPage = () -> waypointHost.open(Minecraft.getInstance());
+        return true;
     }
 
     /** Opens the sound picker on the next tick, searching for {@code query} (may be empty). */

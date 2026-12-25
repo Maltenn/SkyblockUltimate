@@ -1,5 +1,12 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
+import io.github.maltenn.skyblockultimate.core.world.IslandNames;
+import io.github.maltenn.skyblockultimate.core.world.WaypointCodec;
+import io.github.maltenn.skyblockultimate.core.world.WaypointFormat;
+import io.github.maltenn.skyblockultimate.core.world.RouteNames;
+import io.github.maltenn.skyblockultimate.core.world.WaypointsPage;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import net.minecraft.world.item.Items;
@@ -316,6 +323,7 @@ final class CritiqueSheets {
         // The sheets' own pictures so far; the grid needs a moment to load them.
         screen("pictures", () -> new io.github.maltenn.skyblockultimate.platform.ui.PicturesScreen(mod.hud(), file -> true, false, () -> null));
         screen("picture-large", () -> new io.github.maltenn.skyblockultimate.platform.ui.PicturesScreen(mod.hud(), file -> true, true, () -> null));
+        waypoints();
         screen("editor", () -> new HudEditorScreen(mod.hud()));
         double[] card = SbuClientGameTest.editorPoint(context, Id.of("everyday.skill_tracker"), 0.5f, 0.5f);
         if (card != null) {
@@ -382,6 +390,40 @@ final class CritiqueSheets {
         });
         context.runOnClient(client -> mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false));
         context.waitTicks(5);
+    }
+
+    /** The waypoint screen with single waypoints, a route and a hidden one, then with an import and an export over it. */
+    private void waypoints() {
+        var store = mod.services().waypoints();
+        var points = new java.util.ArrayList<>(List.of(new Waypoint("Bank", -3, 71, -42, 0xFF5B8CFF),
+                new Waypoint("Museum shortcut", 44, 76, 12, 0xFFFFB05B).shown(false)));
+        for (int i = 1; i <= 5; i++) points.add(new Waypoint("Vein " + i, 30 * i, 90, -20 * i, 0xFF5BFFB0));
+        context.runOnClient(client -> points.forEach(p -> store.put("hub", p)));
+        try {
+            context.setScreen(() -> null);
+            context.runOnClient(client -> client.getConnection().sendCommand("sbu waypoint edit"));
+            context.waitTicks(12);
+            shot("waypoints");
+            page(page -> page.openExport());
+            shot("waypoints-export");
+            page(page -> {
+                var groups = new java.util.ArrayList<>(RouteNames.groupsOf(points.subList(2, 5), "hub"));
+                groups.addAll(RouteNames.groupsOf(points.subList(0, 2), "garden"));
+                Minecraft.getInstance().keyboardHandler.setClipboard(WaypointCodec.write(WaypointFormat.SBU, groups, IslandNames.none()));
+                page.openImport();
+            });
+            shot("waypoints-import");
+        } finally {
+            context.runOnClient(client -> points.forEach(p -> store.remove("hub", p.name())));
+            context.setScreen(() -> null);
+        }
+    }
+
+    private void page(java.util.function.Consumer<WaypointsPage> work) {
+        context.runOnClient(client -> {
+            if (client.gui.screen() instanceof WaypointsScreen screen) work.accept(screen.page());
+        });
+        context.waitTicks(8);
     }
 
     private void screen(String name, Supplier<Screen> open) {
