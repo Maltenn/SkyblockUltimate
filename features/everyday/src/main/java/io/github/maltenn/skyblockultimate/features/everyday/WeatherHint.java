@@ -10,11 +10,12 @@ import java.util.Set;
 final class WeatherHint {
     private record Destination(String name, String warp) {}
 
-    // docs/game/islands-events-mayors.md §6. Recordings decide which actually have weather.
+    // docs/game/islands-events-mayors.md §6. The Fast Travel menu names moonglade, not galatea.
+    // Recordings decide which actually have weather.
     private static final Map<String, Destination> DESTINATIONS = Map.of(
             "spiders_den", new Destination("Spider's Den", "spider"),
             "the_park", new Destination("The Park", "park"),
-            "galatea", new Destination("Galatea", "galatea"),
+            "galatea", new Destination("Galatea", "moonglade"),
             "backwater_bayou", new Destination("Backwater Bayou", "bayou"),
             "jerrys_workshop", new Destination("Jerry's Workshop", "jerry"));
 
