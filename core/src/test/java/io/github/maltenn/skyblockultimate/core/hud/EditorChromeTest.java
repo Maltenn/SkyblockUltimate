@@ -162,7 +162,7 @@ class EditorChromeTest {
         editor.select(COINS);
         editor.toggleHidden();
         paint();
-        Button toggle = buttons(Action.WIDGET).getFirst();
+        Button toggle = buttons(Action.WIDGET).stream().filter(b -> COINS.equals(b.target())).findFirst().orElseThrow();
         assertFalse(toggle.active());
         Rect zone = toggle.rect();
         assertEquals(24, zone.width());
