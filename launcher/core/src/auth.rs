@@ -116,7 +116,9 @@ pub enum AuthError {
     XboxRegion,
     #[error("This is a child account. A parent must add it to a Microsoft family first.")]
     ChildAccount,
-    #[error("This account doesn't own Minecraft: Java Edition. Sign in with the one that does.")]
+    #[error(
+        "This account can't play Minecraft: Java Edition: not bought, or its Game Pass has ended. Sign in with one that can."
+    )]
     NoGame,
     #[error("This account has no Minecraft name yet. Choose one on minecraft.net, then sign in again.")]
     NoProfile,
@@ -280,7 +282,10 @@ pub const MS_TOKEN: &str = "https://login.microsoftonline.com/consumers/oauth2/v
 pub const XBL_AUTH: &str = "https://user.auth.xboxlive.com/user/authenticate";
 pub const XSTS_AUTH: &str = "https://xsts.auth.xboxlive.com/xsts/authorize";
 pub const MC_LOGIN: &str = "https://api.minecraftservices.com/authentication/login_with_xbox";
-pub const MC_ENTITLEMENTS: &str = "https://api.minecraftservices.com/entitlements/mcstore";
+/// The licences the account can play with now (Prism Launcher's endpoint). Unlike `entitlements/mcstore` it
+/// lists Xbox Game Pass as `game_minecraft` while the subscription runs, and drops it when it ends. Sent with
+/// `?requestId=<random>`.
+pub const MC_ENTITLEMENTS: &str = "https://api.minecraftservices.com/entitlements/license";
 pub const MC_PROFILE: &str = "https://api.minecraftservices.com/minecraft/profile";
 const SCOPE: &str = "XboxLive.signin offline_access";
 
@@ -363,7 +368,9 @@ impl MicrosoftAuth {
             login["access_token"].as_str().ok_or_else(|| AuthError::Invalid("no Minecraft token".into()))?.to_string();
         let expires_in = login["expires_in"].as_u64().unwrap_or(86_400);
 
-        let entitlements = self.get_bearer(MC_ENTITLEMENTS, &mc_token)?;
+        let entitlements = self.get_bearer(&format!("{MC_ENTITLEMENTS}?requestId={}", random_token(16)), &mc_token)?;
+        // A current licence is the proof: bought (`product_minecraft`) or playable now (`game_minecraft`, which is
+        // also how a running Game Pass shows). A profile alone is not: it stays after Game Pass ends.
         let owns = entitlements["items"].as_array().is_some_and(|items| {
             items.iter().any(|i| matches!(i["name"].as_str(), Some("game_minecraft" | "product_minecraft")))
         });
@@ -619,8 +626,11 @@ mod tests {
         assert!(matches!(start_and_finish(ms(no_xbox)), Err(AuthError::NoXboxAccount)));
         let child = chain().with_status(XSTS_AUTH, 401, r#"{"XErr":2148916238}"#);
         assert!(matches!(start_and_finish(ms(child)), Err(AuthError::ChildAccount)));
+        // A profile alone (left after Game Pass ended) is no licence.
         let no_game = chain().with(MC_ENTITLEMENTS, r#"{"items":[]}"#);
         assert!(matches!(start_and_finish(ms(no_game)), Err(AuthError::NoGame)));
+        let game_pass = chain().with(MC_ENTITLEMENTS, r#"{"items":[{"name":"game_minecraft","source":"GAMEPASS"}]}"#);
+        assert!(matches!(start_and_finish(ms(game_pass)), Ok(a) if a.name == "Player"));
         let no_profile = chain().with_status(MC_PROFILE, 404, "{}");
         assert!(matches!(start_and_finish(ms(no_profile)), Err(AuthError::NoProfile)));
     }
