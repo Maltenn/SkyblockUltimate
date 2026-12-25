@@ -40,6 +40,7 @@ public final class HoppityEggs implements Feature {
             + "e5e36165819fd2850f98552edcd763ff986313119283c126ace0c4cc495e76a8");
     public static final Setting<Long> SPOTS_PER_ISLAND = Setting.wholeNumber(PREFIX + "spots_per_island", 15, 1, 100);
     public static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
+    public static final Setting<Boolean> WARP_COUNT = Setting.toggle(PREFIX + "warp_count", true);
 
     static final ValueKey<Long> SLOTS = ValueKey.of("items.hitman_open_slots", Long.class);
     static final ValueKey<Long> READY = ValueKey.of("world.hoppity_eggs_ready", Long.class);
@@ -74,6 +75,7 @@ public final class HoppityEggs implements Feature {
     /** What {@link #spots} was read from, or null once a find changed it. */
     private String readLearned, readMarks;
     private EggMarkers markers;
+    private EggWarps warps;
     private String island;
     private List<EggSpots.Spot> here;
     private Map<String, String> counts;
@@ -105,6 +107,9 @@ public final class HoppityEggs implements Feature {
             EggClock clock = EggClock.at(time.instant());
             return clock != null && !disabled(clock);
         });
+        warps = new EggWarps(context, tracker, () -> settings.get(WARP_COUNT) && values.get(ACTIVE).isPresent(),
+                this::hasEggs, id -> (int) spots.here(id).stream().filter(spots::found).count());
+        context.own(settings.onChange(WARP_COUNT, ignored -> warps.changed()));
         markers = new EggMarkers(context.own(context.service(WorldShapes.class).add(List.of())));
         ready = context.own(values.publish(READY));
         next = context.own(values.publish(NEXT));
@@ -156,6 +161,7 @@ public final class HoppityEggs implements Feature {
         activated = time.millis();
         book = EggBook.decode(tracker.label("meals").orElse(""));
         readSpots();
+        warps.load();
     }
 
     private void readSpots() {
@@ -181,14 +187,18 @@ public final class HoppityEggs implements Feature {
 
     private void updateIsland() {
         island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
-        eggIsland = !island.isBlank() && Arrays.stream(settings.get(ISLANDS).split(","))
-                .anyMatch(s -> s.strip().equals(island));
+        eggIsland = !island.isBlank() && hasEggs(island);
         if (!eggIsland || invalidImport) cancelSearch();
         counts = spots.counts();
         here = eggIsland ? spots.here(island) : List.of();
         foundHere = here.stream().filter(spots::found).count();
+        warps.changed();
         markers.invalidate();
         refresh();
+    }
+
+    private boolean hasEggs(String id) {
+        return Arrays.stream(settings.get(ISLANDS).split(",")).anyMatch(s -> s.strip().equals(id));
     }
 
     private void save() { tracker.setLabel("meals", book.encode()); }
