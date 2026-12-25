@@ -7,11 +7,12 @@ import java.util.function.Function;
 
 /** Snapshot for a menu update. The Hunting Box belongs to its own tracker. */
 final class FusionPlan {
+    /** @param hunting the Hunting level it still needs before it can be syphoned, 0 when nothing is in the way */
     record Stock(FusionRead.Icon icon, OptionalLong owned, Optional<BoxShard> attribute,
-                 Optional<Boolean> fresh, OptionalLong unit, String age) {
+                 Optional<Boolean> fresh, OptionalLong unit, String age, int hunting) {
         Optional<Boolean> ready() {
             return attribute.filter(s -> s.maxed() || s.need().isPresent())
-                    .map(s -> s.ready(owned.orElseThrow() + 1));
+                    .map(s -> hunting == 0 && s.ready(owned.orElseThrow() + 1));
         }
     }
     record Value(OptionalLong used, OptionalLong made, String missing) {
@@ -39,19 +40,24 @@ final class FusionPlan {
     private final FusionBook book;
     private final Map<String, BoxBook.Row> rows;
     private final Function<String, OptionalDouble> price;
+    private final BoxBook.Rules level;
     private final boolean complete;
     private final String age;
     final boolean noMarket;
     final boolean noBox;
 
     FusionPlan(FusionBook book, BoxBook box, long now, long staleHours, Prices prices, String source) {
-        this(book, box, rows(box), now, staleHours, prices, source);
+        this(book, box, rows(box), now, staleHours, prices, source, -1);
     }
 
-    /** @param rows {@link #rows(BoxBook)} of this box, kept while the box is the same */
+    /**
+     * @param rows {@link #rows(BoxBook)} of this box, kept while the box is the same
+     * @param hunting the player's Hunting level, or -1 while it is not known
+     */
     FusionPlan(FusionBook book, BoxBook box, Map<String, BoxBook.Row> rows, long now, long staleHours, Prices prices,
-               String source) {
+               String source, long hunting) {
         this.book = book;
+        level = new BoxBook.Rules(0, "", false, true, hunting);
         this.rows = rows;
         var coverage = box.coverage(now);
         complete = coverage.complete();
@@ -95,7 +101,7 @@ final class FusionPlan {
         return new Stock(icon, owned, row.map(BoxBook.Row::shard).filter(s -> !s.locked()),
                 fresh || complete || row.isPresent() ? Optional.of(fresh || row.isEmpty()) : Optional.empty(),
                 unit.isPresent() ? OptionalLong.of(Math.round(unit.getAsDouble())) : OptionalLong.empty(),
-                row.isPresent() && icon.owned().isEmpty() ? age : "");
+                row.isPresent() && icon.owned().isEmpty() ? age : "", level.needs(id));
     }
 
     Value value(List<FusionRead.Input> inputs, Optional<String> output, int count) {

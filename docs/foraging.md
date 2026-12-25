@@ -830,7 +830,8 @@ An `Owned:` line wins. Otherwise we use the profile's Hunting Box copy, includin
 transfers, adjusted for logged inputs and outputs since that page of the box was read. Counts stop at
 zero. An old copy shows its age using the Hunting Box stale threshold. Missing stock leaves
 repeats unknown. Only a complete copy can infer new shards from absence. The explicit
-`NEW SHARD` flag also counts. Locked attributes have no level projection.
+`NEW SHARD` flag also counts. Locked attributes have no level projection. A result that could level but needs a higher
+Hunting level than yours says `needs Hunting 20` and is not ready.
 
 Prices are gross Bazaar prices like the Hunting Box, before tax. Missing prices leave profit
 unknown. Ironman, Stranded and Bingo show counts only. The preview counts the shards this
