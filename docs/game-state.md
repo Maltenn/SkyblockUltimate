@@ -662,13 +662,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.current_channel.party_size` | observed | SkyHanni TabWidget.kt · `Party (3)`, `Party: (0)`. Check whether zero is displayed or the widget disappears. |
 | `chat.profile.id` | verified | testkit recordings/live · `Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16` |
 | `chat.format.prefix` | observed | SkyOcean StylizedChatPrefixes.kt, SkyHanni PlayerChatManager.kt and live Guild, Friend and NPC lines · `Party > nea89o: peee`, `Friend > Name joined.`, `[NPC] Bazaar Agent: Hello!` |
-| `chat.channel.party` | observed | SkyHanni PlayerChatManager.kt · `Party > [MVP+] Name: hi` (also `Party > Name ✦: text`) |
-| `chat.channel.coop` | observed | SkyHanni PlayerChatManager.kt · `Co-op > [VIP] Name: hallo` |
+| `chat.channel.party` | observed | SkyHanni PlayerChatManager.kt · `Party > [MVP+] Name: hi` (also `Party > Name ✦: text`), Odin ChatCommands.kt · `Party > [MVP+] Name ቾ: hi` |
+| `chat.channel.coop` | observed | SkyHanni PlayerChatManager.kt · `Co-op > [VIP] Name: hallo`, SBO PartyCommandsTest.kt · `Co-op > ♲ [MVP+] Name: !since chim` |
 | `chat.channel.guild` | observed | SkyHanni PlayerChatManager.kt · `Guild > [MVP+] Name [Em]: text`, `Guild > ⚔ [MVP++] Name: !warp` |
 | `chat.channel.officer` | observed | SkyHanni VanquisherWaypointShare.kt · `Officer > [MVP+] Name [Officer]: text` |
 | `chat.channel.private_from` | observed | SkyHanni PlayerChatManager.kt · `From [MVP+] Name: Boop!` |
 | `chat.channel.private_to` | observed | SkyHanni PlayerChatManager.kt · `To [MVP+] Name: danke` |
-| `chat.channel.public` | observed | SkyHanni PlayerChatManager.kt · `[264] [MVP+] Name: text`, `[12] Name: hello`, `Name: text` |
+| `chat.channel.public` | observed | SkyHanni PlayerChatManager.kt · `[264] [MVP+] Name: text`, `[12] Name: hello`, `Name: text`, Odin TemporaryWaypoints.kt · `[271] Name ቾ: hi` |
 | `chat.channel.npc` | observed | SkyHanni CrystalNucleusChatFilter.kt · `[NPC] Jacob: Welcome to the Garden!`, `[NPC] Bazaar Agent: Hello!` (its own kind for the NPC dialogue box, #179; shown under System) |
 | `chat.keep.party_invite` | observed | SkyHanni AcceptLastPartyInvite.kt · `[MVP+] Name has invited you to join their party!` |
 | `chat.keep.trade_request` | unverified | no reference · `[VIP] Name has sent you a trade request. Click here to accept!` |

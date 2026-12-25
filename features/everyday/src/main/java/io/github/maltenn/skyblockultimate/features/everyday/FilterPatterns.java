@@ -8,7 +8,7 @@ final class FilterPatterns {
     private FilterPatterns() {}
 
     // Level emblems are any of ~80 symbols and letters (Skyblocker Constants.LEVEL_EMBLEMS), some outside the BMP.
-    private static final String PLAYER = "(?:\\[\\d{1,4}\\] )?(?:[^\\s\\[\\]A-Za-z0-9_] )?(?:\\[[A-Z]+\\+*\\] )?\\w{1,16}(?: ♲)?";
+    private static final String PLAYER = "(?:\\[\\d{1,4}\\] )?(?:[^\\s\\[\\]A-Za-z0-9_] )?(?:\\[[A-Z]+\\+*\\] )?\\w{1,16}(?: [♲Ⓑ☀ቾ⚒])?";
     private static final String NUMBER = "\\d[\\d,]*";
     private static final String CLASS = "(?:Archer|Berserk|Healer|Mage|Tank)";
 

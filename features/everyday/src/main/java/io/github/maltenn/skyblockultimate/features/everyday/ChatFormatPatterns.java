@@ -29,16 +29,16 @@ final class ChatFormatPatterns {
     // "Wiki: ..." looks just like a player without a rank; these words are never a sender.
     private static final String WITHOUT_LEVEL = "(?=(?:[^\\s\\[\\]A-Za-z0-9_] )?(?:(?:\\[[^\\[\\]:]+] ){0,2}"
             + HYPIXEL_RANK.regex() + " |(?!(?:Bits|Purse|Piggy|Brass|Copper|Motes|Bank|Wiki|Server|Profile|Party|Guild|From|To): )"
-            + "[A-Za-z0-9_]{3,16}(?: [♲Ⓑ☀])?: ))";
+            + "[A-Za-z0-9_]{3,16}(?: [♲Ⓑ☀ቾ⚒])?: ))";
 
     /**
      * The level is missing for a player who does not show it. Source: SkyHanni PlayerChatManager.kt, Skyblocker
-     * AdFilterTest.java, Constants.java; OBSERVED. Without a level: live recordings 2026-12-14 in the Hub; VERIFIED
+     * AdFilterTest.java, Constants.java, Odin TemporaryWaypoints.kt (Crimson Isle faction); OBSERVED. Without a level: live recordings 2026-12-14 in the Hub; VERIFIED
      */
     static final TextPattern PUBLIC = TextPattern.anchored("chat.format.public", ": ",
             "(?:\\[(?<level>\\d+)] |" + WITHOUT_LEVEL + ")" + EMBLEM + "(?:(?<island>(?:(?<guest>" + GUEST.regex() + ")|"
                     + LOCAL + ")(?: " + LOCAL + ")??) )??"
-                    + RANK + NAME + "(?: (?<badge>[♲Ⓑ☀]))?" + BODY,
+                    + RANK + NAME + "(?: (?<badge>[♲Ⓑ☀ቾ⚒]))?" + BODY,
             "[58] nea89o: haiiiii", "[266] ♫ [MVP+] lrg89: a", "[302] ♫ [MVP+] lrg89: problematic",
             "[233] ✿ [VIP] dawnbound: thats not mine too",
             "[323] [MVP+] xatarna: can somebody get these beggars out of here",
@@ -49,18 +49,19 @@ final class ChatFormatPatterns {
             "[12] ♫ [✌] [Buddy ツ] [MVP+] lrg89: hi", "[300] α [MVP+] lrg89: a",
             "[12] ☢ [MVP+] hannibal2: hi", "[12] ☢ hannibal2: hi", "[12] 🐸 Name: hi",
             "[12] ※ [MVP+] Alea1337: hi", "[302] ♫ [MVP+] Name: hello",
-            "[VIP+] Name: hello", "[MVP] Name: hello", "Name: hello", "♫ [VIP] Name: hello");
+            "[VIP+] Name: hello", "[MVP] Name: hello", "Name: hello", "♫ [VIP] Name: hello", "[271] Name ቾ: hi", "[366] [MVP+] Name ⚒: hi");
 
-    /** Source: SkyHanni PlayerChatManager.kt, VanquisherWaypointShare.kt, live guild tag 2026-12-22; OBSERVED */
+    /** Source: SkyHanni PlayerChatManager.kt, VanquisherWaypointShare.kt, live guild tag 2026-12-22,
+     * Odin ChatCommands.kt (Crimson Isle faction after the name); OBSERVED */
     static final TextPattern CHANNEL = TextPattern.anchored("chat.format.channel", " > ",
             "(?<channel>Party|Guild|Officer|Co-op) > " + EMBLEM + RANK + NAME
-                    + "(?: (?<badge>\\p{S}))?(?: (?<guildRank>\\[[^\\[\\]]+]))?" + BODY,
+                    + "(?: (?<badge>[\\p{S}ቾ]))?(?: (?<guildRank>\\[[^\\[\\]]+]))?" + BODY,
             "Party > [MVP+] lrg89: peee", "Party > nea89o: peee", "Co-op > nea89o: hallooooo",
             "Guild > [MVP+] infave [Em]: CEMENT DRINKERS INCORPORATED",
             "Guild > ⚔ [MVP++] RealBacklight: !warp", "Guild > [MVP+] lrg89 [Iron]: h",
             "Guild > [MVP+] B2Square1 [IRON]: 700 to go", "Guild > [MVP++] Throwpo [IRON]: bat pet clueless",
             "Officer > [MVP+] Name [Officer]: text", "Party > [MVP++] Name ✦: text",
-            "Guild > [MVP+] Name [purr]: choco");
+            "Guild > [MVP+] Name [purr]: choco", "Party > [MVP+] Name ቾ: hi", "Co-op > Name ⚒: hi");
 
     /** Source: SkyHanni PlayerChatManager.kt; OBSERVED */
     static final TextPattern PRIVATE = TextPattern.anchored("chat.format.private", ": ",

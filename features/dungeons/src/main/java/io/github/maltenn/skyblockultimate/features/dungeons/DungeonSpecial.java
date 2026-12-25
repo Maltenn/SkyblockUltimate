@@ -57,7 +57,7 @@ public final class DungeonSpecial implements Feature {
             "^Mimic Killed!$", "Mimic Killed!");
     /** Source: Skyblocker DungeonScore.java and MimicFilter.java, Odin Mimic.kt; OBSERVED */
     static final TextPattern PARTY = TextPattern.anchored("chat.dungeon.party_bonus", "Party > ",
-            "^Party > (?:\\[[^\\]]+\\] )?(?<player>\\w{1,16}): (?i:(?:(?<what>Mimic|Prince|Bat) (?:dead|killed)!?|"
+            "^Party > (?:\\[[^\\]]+\\] )?(?<player>\\w{1,16})(?: [\\p{S}ቾ])?: (?i:(?:(?<what>Mimic|Prince|Bat) (?:dead|killed)!?|"
                     + "\\$SKYTILS-DUNGEON-SCORE-MIMIC\\$))$",
             "Party > [MVP+] Player1: Mimic dead!", "Party > Player2: Prince Killed!", "Party > Player3: Bat dead",
             "Party > Alex: $SKYTILS-DUNGEON-SCORE-MIMIC$", "Party > [MVP++] Player4: Mimic Killed!",

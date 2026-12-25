@@ -17,7 +17,7 @@ public final class LootsharePatterns {
             "LOOT SHARE You received loot for assisting Schnabbelschnutz!");
     /** Source: no reference; UNVERIFIED */
     public static final TextPattern CALL = TextPattern.anchored("chat.fishing.lootshare_call", "Party > ",
-            "^Party > " + PLAYER + ": (?i:loot[ -]*share|ls)[!?]*(?: +\\S+){0,5}$",
+            "^Party > " + PLAYER + "(?: [\\p{S}ቾ])?: (?i:loot[ -]*share|ls)[!?]*(?: +\\S+){0,5}$",
             "Party > [MVP+] Finch: Lootshare!", "Party > River_7: LS", "Party > Finch: loot share here?");
     public static final List<TextPattern> ALL = List.of(SHARE, CALL);
 }
