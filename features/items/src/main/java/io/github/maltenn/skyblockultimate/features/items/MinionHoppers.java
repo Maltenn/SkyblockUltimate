@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MinionChatPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -76,7 +77,7 @@ final class MinionHoppers {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), MinionPatterns.HOPPER_EMPTIED,
                 m -> MinionPatterns.coins(m.group("coins")).ifPresent(this::emptied)));
-        context.own(chat.on(context.featureId(), MinionPatterns.PICKED_UP, ignored -> {
+        context.own(chat.on(context.featureId(), MinionChatPatterns.PICKED_UP, ignored -> {
             if (recent() && book.remove(place)) save();
         }));
         context.own(panels.add(context.featureId(), contents -> inside.isPresent() && settings.get(MinionHelper.HOPPER)

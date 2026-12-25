@@ -31,9 +31,13 @@ final class GeorgePatterns {
     static final TextPattern TAMING_CAP = TextPattern.of("menu.your_skills.taming_cap",
             "Increase your Taming level cap by", "Increase your Taming level cap by");
 
-    /** Source: live recording 2026-12-14_09-51-05 and the menu type "pets", without a search; VERIFIED */
+    /**
+     * The Pets menu without a search. Source: live recording 2026-12-14_09-51-05 (counter in front); VERIFIED.
+     * The older form with the counter behind is in SkyHanni PetStoragePatterns.kt.
+     */
     static final TextPattern PETS_PAGE = TextPattern.of("menu.pets.page",
-            "Pets(?: \\((?<page>[0-9]{1,2})/(?<pages>[0-9]{1,2})\\))?", "Pets", "Pets (1/3)");
+            "(?:\\((?<page>[0-9]{1,2})/(?<pages>[0-9]{1,2})\\) )?Pets(?: \\((?<tail>[0-9]{1,2})/(?<tails>[0-9]{1,2})\\))?",
+            "(1/3) Pets", "(2/3) Pets", "Pets", "Pets (1/3)");
 
     static final List<TextPattern> ALL = List.of(TITLE, OFFER, WANTED, TAMING, TAMING_XP, TAMING_CAP, PETS_PAGE);
 

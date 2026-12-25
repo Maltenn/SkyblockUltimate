@@ -55,9 +55,6 @@ final class MinionPatterns {
     /** Source: SkyHanni MinionFeatures.kt minion.chat.coin-colorless; OBSERVED */
     static final TextPattern HOPPER_EMPTIED = TextPattern.anchored("chat.minion.hopper_emptied", "You received ",
             "You received (?<coins>" + NUMBER + "(?:\\.\\d+)?) coins!", "You received 3,520,690 coins!");
-    /** Source: SkyHanni MinionFeatures.kt minion.chat.pickup; OBSERVED */
-    static final TextPattern PICKED_UP = TextPattern.anchored("chat.minion.picked_up", "You picked up a minion!",
-            "You picked up a minion!.*", "You picked up a minion!");
 
     private static final String[] TIERS = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"};
 
