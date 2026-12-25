@@ -5620,7 +5620,12 @@ nearest step within ten blocks. Unrepresented steps disappear. Each chain expire
 After a creature spawns, your death within five minutes fails the linked chain
 (or the oldest if unknown). A dig within four blocks resolves that fight.
 Diana's Poof, profile changes and deactivation clear everything silently. A lobby
-change keeps progress but drops predictions, the fight and the spade link.
+change keeps progress but drops predictions, the fight and the spade link. Closing the game
+keeps progress too: every chain is saved per profile and comes back with its own clock running on.
+
+After a chain ran out, the spade still points once at its next burrow, where nothing is left to dig (seen by SBO,
+`ExpiredChains.kt`). The mod keeps the arrow targets of the last chains. A cast that lands on one gets no marker; the card
+says **Use the spade** instead. The next cast there counts again.
 The observed chat keys are `chat.diana.markers_dug`, `chat.diana.creature_dug`,
 `chat.diana.own_death` and `chat.diana.burrows_cleared`.
 
@@ -5789,6 +5794,12 @@ Record both strong and weak assists with a friend. Check the threshold, Hub
 message, Griffin requirement, ability and arrow eligibility, King hit phase,
 Sphinx body id and click delay. Capture video as well because `/sbu record`
 saves tags and chat but omits attacks.
+
+**Your party.** Players of SBO and Skysoft can let their mod tell the party that their loot share is safe.
+The **Party** row reads those lines (text from SBO `LootshareParty.kt` and Skysoft `DianaLootshareReadyMessage.kt`)
+and says `2 safe · not Ana`, or **All safe**. You count through your own estimate. Without such a line there is
+no row, and nothing is ever sent. `party` turns it off. `lootshare_ring` (off) draws the 30 block share range on the
+ground around the nearest rare mob. `diana.lootshare_party_safe` and `diana.lootshare_party_left` hold the counts.
 
 ### Values and triggers
 
@@ -6018,6 +6029,7 @@ Missing readings still count as drops. Loot shares have their own count and neve
 change your readings. Each reward saves totals and the latest ten timed samples for
 both this election term and the profile. A new term clears only the term figures.
 `/sbu tracker reset` clears session counters and leaves this saved history intact.
+`/sbu magicfind reset chimera` forgets one reward, for this term and the profile.
 
 The card starts hidden in the HUD editor and `record_line` off (#1118).
 Use `scope` to switch from `term` to `profile`. The `hud` shows the most recent rewards
@@ -6074,7 +6086,8 @@ items at NPC prices. Details show profit for session, term, the past term and th
 ### Settings
 
 Under `world.diana_crown`, `hud` and `maxed_line` start on. The level-up
-`sound` for that line starts off. The tracker is enabled by default and display only (SAFE).
+`sound` for that line starts off. `remind` (off) says once per game start, at a dig, that the
+crown is not on, and only if it gained coins on this profile before. The tracker is enabled by default and display only (SAFE).
 
 ### Values and triggers
 
@@ -6119,7 +6132,8 @@ burst can alert once the count has fallen below half the threshold and
 `cooldown_seconds` (30–900, default 180) have passed since the last alert.
 Rules can read `diana.lobby_players`, `diana.lobby_strangers` and `diana.lobby_new`
 while active. The `diana.lobby_filling` trigger carries only counts and elapsed seconds.
-There is no list of trusted players outside your party.
+`trusted` takes names with commas. Those players never count as strangers and still count in
+`diana.lobby_players`.
 
 ### Not verified yet
 
@@ -6342,8 +6356,13 @@ Chimera (copies the pet's stats), Sharpness or Smite, Critical, Giant or Titan K
 Top levels come from SkyHanni-REPO's `Enchants.json` (MIT, `diana_blade_enchants.csv`). Only Looting VI to VII has a gain we can work out;
 damage is not estimated.
 
+**Armor and equipment.** The hover of a worn piece lists the enchantments below their top level, a missing recombobulator and a reforge
+that differs from the usual one for Diana. Targets come from SBO's `diana.json` (Apache-2.0, `diana_armor.csv`). They have no gain
+in the ranking, because damage and survival are not estimated.
+
 **Pet rules.** Open the Autopet menu. A card beside it shows whether two rules equip a Griffin with a Four-Eyed Fish: digging a burrow
 (+2,000 coins) and a Mythological kill (+5 Magic Find on the drop, with the gain at your current value when another pet or pet item was out).
+It also shows a rule that brings a second Griffin with a Hephaestus item when a fight starts, for damage. That one is optional and never called missing.
 Later the upgrade panel names a rule that is off or missing. "Missing" needs a one-page menu with at least two rules. The mod
 reads the menu and never changes a rule. Menu words from SBO's `PetRulesReader.kt`; that a rule swaps before the drop is rolled is not checked.
 
@@ -6390,8 +6409,7 @@ of comma- or space-separated IDs and `stale_hours` to 72 (1–720).
 at cap, both set bonuses, Legendary Griffin, Archaic and Erudite spades and
 Tracking Flat Bonuses. Compare Tracking before and after Fleece, Sphinx
 and Elusive Hunter and check Mythological MF on the drop line. Separate
-work covers damage and hit counts, enchantments on armor,
-reforges, a full window, a command, Bazaar controls and technique tips.
+work covers damage and hit counts, a full window, a command, Bazaar controls and technique tips.
 
 ## Diana loot (`world.diana_loot`)
 

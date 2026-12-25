@@ -67,7 +67,7 @@ final class DianaBlade {
         return steps;
     }
 
-    private static Long price(Enchant enchant, Function<String, Optional<CraftQuote>> quotes) {
+    static Long price(Enchant enchant, Function<String, Optional<CraftQuote>> quotes) {
         return quotes.apply("ENCHANTMENT_" + enchant.id().toUpperCase(Locale.ROOT) + "_" + enchant.top())
                 .map(CraftQuote::unitCost).filter(c -> Double.isFinite(c) && c > 0).map(Math::round).orElse(null);
     }

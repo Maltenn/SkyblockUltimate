@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.*;
@@ -24,6 +26,9 @@ public final class DianaCrown implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> MAXED_LINE = Setting.toggle(PREFIX + "maxed_line", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> REMIND = Setting.toggle(PREFIX + "remind", false);
+    /** Told once per game and profile, so a warp says nothing again. */
+    private static final Kept<boolean[]> TOLD = new Kept<>(() -> new boolean[1]);
     private static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<DianaCrownCard> CARD = ValueKey.of("diana.crown_card", DianaCrownCard.class);
     static final ValueKey<Long> SESSION = ValueKey.of("diana.crown_session", Long.class);
@@ -94,6 +99,8 @@ public final class DianaCrown implements Feature {
             context.own(values.observe(key, ignored -> reset()));
         context.own(values.observe(SkyblockValues.ARMOR_HELMET, ignored -> sample()));
         context.own(settings.onChange(HUD, ignored -> refresh()));
+        TOLD.open(context);
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), BurrowPatterns.DUG, ignored -> remind()));
         context.own(context.service(ModCommands.class).add(context.featureId(), "crown", new Resets()));
         context.scheduler().every(20, () -> {
             if (values.get(SESSION).isPresent()) refresh();
@@ -144,6 +151,16 @@ public final class DianaCrown implements Feature {
         watch.reset();
         outputs.forEach(ValuePublisher::clear);
         if (active()) book.advance(MythTerm.termYear(clock.instant()));
+    }
+
+    /** At a dig, never while standing around: the crown was worn on this profile before and another helmet is on now. */
+    private void remind() {
+        if (!settings.get(REMIND) || !active() || worn != null || book.total() == 0) return;
+        if (values.get(SkyblockValues.ARMOR_HELMET).filter(DianaCrownReading::crown).isPresent()) return;
+        var told = TOLD.of(values);
+        if (told[0]) return;
+        told[0] = true;
+        alerts.line("Crown of Avarice is not on", 4);
     }
 
     private void sample() {

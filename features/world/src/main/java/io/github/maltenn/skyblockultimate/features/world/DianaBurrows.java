@@ -89,7 +89,7 @@ public final class DianaBurrows implements Feature {
     /** Chain progress survives a lobby change, which restarts this feature. */
     private static final class Kept {
         private final BurrowChains chains = new BurrowChains();
-        private String profile;
+        private String profile, restored;
     }
     private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
     private Kept kept;
@@ -217,8 +217,15 @@ public final class DianaBurrows implements Feature {
                 Map.of("reason", reason, "index", chain.index(), "length", chain.length(), "active", chains.active())));
         guesser.onInstall(guess -> {
             Burrow b = guess.stop;
-            if (guess.chain != null) chains.linkArrow(guess.chain.blocks(), clock.millis());
-            else chains.linkSpade(new SpadeCurve.Fit(b.x(), b.y(), b.z()), clock.millis());
+            if (guess.chain != null) {
+                chains.linkArrow(guess.chain.blocks(), clock.millis());
+                saveChains();
+            } else chains.linkSpade(new SpadeCurve.Fit(b.x(), b.y(), b.z()), clock.millis());
+        });
+        guesser.onOld((block, now) -> {
+            if (!chains.ranOut(block, now)) return false;
+            saveChains();
+            return true;
         });
         castFrom = context.own(values.publish(CAST_FROM));
         reminder = new SpadeReminder(context, this::recommendSpade);
@@ -236,6 +243,7 @@ public final class DianaBurrows implements Feature {
             // The id comes a moment after landing. What was found until then belongs to this profile.
             id.ifPresentOrElse(this::identify, this::reset);
             loadTimes();
+            restoreChains();
         }));
         context.own(values.observe(DianaRare.DISTANCE, distance -> {
             if (distance.orElse(Long.MAX_VALUE) <= 20) abortTrip();
@@ -250,12 +258,16 @@ public final class DianaBurrows implements Feature {
         context.own(chat.on(context.featureId(), BurrowPatterns.DEATH, match -> {
             if (active()) {
                 chains.death(clock.millis());
+                saveChains();
                 reminder.reset();
                 refresh();
             }
         }));
         context.own(chat.on(context.featureId(), BurrowPatterns.POOF, match -> {
-            if (active()) clearSession();
+            if (active()) {
+                clearSession();
+                saveChains();
+            }
         }));
         context.on(ItemUsed.class, use -> {
             if (!active() || !SpadeCheck.spade(use.item())) return;
@@ -314,6 +326,20 @@ public final class DianaBurrows implements Feature {
                 WarpSuggest.LEARNED, WarpSuggest.LANDINGS))
             context.own(settings.onChange(setting, ignored -> configure()));
         loadTimes();
+        restoreChains();
+    }
+
+    /** Once per game start and profile. A lobby change keeps the chains in memory. */
+    private void restoreChains() {
+        if (kept.profile == null || kept.profile.equals(kept.restored)) return;
+        kept.restored = kept.profile;
+        if (chains.active() > 0) return;
+        chains.restore(travel.label("chains").orElse(""), clock.millis());
+        if (chains.active() > 0) refresh();
+    }
+
+    private void saveChains() {
+        if (kept.profile != null) travel.setLabel("chains", chains.encode());
     }
 
     private void loadTimes() {
@@ -387,6 +413,7 @@ public final class DianaBurrows implements Feature {
     private void counted(int index, int length, Vec3 at, long now) {
         if (index < 1 || index > length || length < 2) return;
         var dig = chains.dug(index, length, at, now);
+        saveChains();
         Triggers triggers = context.service(Triggers.class);
         triggers.fire(CHAIN_DUG, Map.of("index", index, "length", length, "active", dig.active(), "started", dig.started()));
         if (dig.finished()) {

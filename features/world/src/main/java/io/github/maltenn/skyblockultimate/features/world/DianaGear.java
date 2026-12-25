@@ -56,6 +56,7 @@ public final class DianaGear implements Feature {
     private DianaGearBook book;
     private DianaBlade blade = new DianaBlade();
     private DianaPetRules rules = new DianaPetRules();
+    private final DianaArmor armor = new DianaArmor();
     private DianaHunter hunter;
     private boolean identified;
     private ValuePublisher<String> next;
@@ -117,6 +118,7 @@ public final class DianaGear implements Feature {
         for (var key : ARMOR) ctx.own(values.observe(key, item -> {
             if (inRift()) return;
             String slot = SLOTS.get(ARMOR.indexOf(key));
+            armor.wear(slot, item.orElse(null));
             if (item.isPresent()) read(slot, piece(item.get()));
             else book.forget(slot);
             changed();
@@ -201,8 +203,11 @@ public final class DianaGear implements Feature {
         blade = identified ? DianaBlade.load(tracker) : new DianaBlade();
         rules = identified ? DianaPetRules.load(tracker) : new DianaPetRules();
         reset();
-        if (!inRift()) for (var key : ARMOR)
-            values.get(key).ifPresent(i -> read(SLOTS.get(ARMOR.indexOf(key)), piece(i)));
+        armor.clear();
+        if (!inRift()) for (var key : ARMOR) values.get(key).ifPresent(i -> {
+            armor.wear(SLOTS.get(ARMOR.indexOf(key)), i);
+            read(SLOTS.get(ARMOR.indexOf(key)), piece(i));
+        });
         // These names can arrive before the profile does.
         for (var slot : SLOTS.subList(4, 8))
             values.get(equipmentKey(slot)).ifPresent(name -> equipmentName(slot, name));
@@ -224,6 +229,7 @@ public final class DianaGear implements Feature {
 
     private void equipmentName(String slot, String name) {
         if (inRift() || book.get(slot) != null && book.get(slot).name().equals(name)) return;
+        armor.wear(slot, null);
         Piece p = book.entries().stream().map(DianaGearBook.Seen::piece).filter(i -> i.name().equals(name))
                 .findFirst().orElseGet(() -> Piece.named(name.equals("Empty") ? "EMPTY" : "UNKNOWN", name));
         read(slot, p);
@@ -292,6 +298,7 @@ public final class DianaGear implements Feature {
             String slot = slot(item);
             if (worn && SLOTS.contains(slot)) {
                 seenSlots.add(slot);
+                armor.wear(slot, item);
                 read(slot, piece(item));
             } else if (relevant(item)) {
                 Piece p = piece(item);
@@ -396,8 +403,9 @@ public final class DianaGear implements Feature {
                 && !helmet.id().equals("UNKNOWN") && !hide.contains("CROWN_OF_GREED") && (helmet.mf() == null || helmet.tracking() == null))
             note = "Crown of Greed · worn bonus unknown";
         boolean npc = ctx.service(Prices.class).valuation() == Valuation.NPC;
-        var steps = blade.steps(plan.rows().stream().noneMatch(r -> r.id().equals("ENCHANTMENT_LOOTING_7")),
-                id -> npc ? Optional.empty() : quote(ctx.service(CraftCosts.class)::quote, id));
+        Function<String, Optional<CraftQuote>> books =
+                id -> npc ? Optional.empty() : quote(ctx.service(CraftCosts.class)::quote, id);
+        var steps = blade.steps(plan.rows().stream().noneMatch(r -> r.id().equals("ENCHANTMENT_LOOTING_7")), books);
         panel = DianaGearCard.panel(plan, math, settings.get(ROWS).intValue(), age, List.of(note, rules.hint(),
                 steps.isEmpty() ? "" : "Blade: " + steps.size() + " enchantments to add · hover it"));
         hovers.clear();
@@ -428,7 +436,8 @@ public final class DianaGear implements Feature {
                     book.source("Magic Find", p.name()), book.source("Tracking", p.name()),
                     slot.equals("helmet") && p.id().equals("CROWN_OF_AVARICE") && p.equals(book.get(slot))
                             ? values.get(CROWN).orElse(null) : null,
-                    p.blade() && p.equals(book.get("weapon")) ? DianaBlade.rows(steps) : List.of());
+                    p.blade() && p.equals(book.get("weapon")) ? DianaBlade.rows(steps)
+                            : p.equals(book.get(slot)) ? armor.rows(slot, books) : List.of());
             hovers.put(p.name(), hover);
             hovers.put(p.id(), hover);
             ctx.service(Prices.class).nameForId(p.id()).ifPresent(name -> hovers.putIfAbsent(name, hover));

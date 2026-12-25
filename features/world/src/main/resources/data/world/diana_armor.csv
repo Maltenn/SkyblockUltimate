@@ -1,0 +1,37 @@
+# Enchantments and reforges of the Diana guide in SkyblockOverhaul (SBO), https://github.com/SkyblockOverhaul,
+# src/main/resources/assets/sbo/guide/diana.json, commit 3b309313bad60867a97e3d7e6dd06736d1192b24, Apache-2.0
+# (diana_armor.LICENSE.txt). Changed: only slot, reforge, id, name and level, as a table.
+slot,reforge,id,name,top
+helmet,Ancient,,,0
+helmet,,ultimate_wisdom,Wisdom,5
+helmet,,growth,Growth,7
+helmet,,protection,Protection,7
+helmet,,rejuvenate,Rejuvenate,5
+helmet,,strong_vitality,Strong Vitality,10
+chestplate,Ancient,,,0
+chestplate,,ultimate_wisdom,Wisdom,5
+chestplate,,growth,Growth,7
+chestplate,,protection,Protection,7
+chestplate,,rejuvenate,Rejuvenate,5
+chestplate,,strong_vitality,Strong Vitality,10
+leggings,Ancient,,,0
+leggings,,ultimate_wisdom,Wisdom,5
+leggings,,growth,Growth,7
+leggings,,protection,Protection,7
+leggings,,rejuvenate,Rejuvenate,5
+leggings,,smarty_pants,Smarty Pants,5
+leggings,,strong_vitality,Strong Vitality,10
+boots,Ancient,,,0
+boots,,ultimate_wisdom,Wisdom,5
+boots,,depth_strider,Depth Strider,3
+boots,,feather_falling,Feather Falling,10
+boots,,growth,Growth,7
+boots,,protection,Protection,7
+boots,,rejuvenate,Rejuvenate,5
+boots,,strong_vitality,Strong Vitality,10
+boots,,sugar_rush,Sugar Rush,3
+necklace,Strengthened|Menacing,,,0
+necklace,,ultimate_the_one,The One,5
+cloak,Strengthened|Menacing,,,0
+belt,Bloodshot,,,0
+gloves,Strengthened|Menacing,,,0

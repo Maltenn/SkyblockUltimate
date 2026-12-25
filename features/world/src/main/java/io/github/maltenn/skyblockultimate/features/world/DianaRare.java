@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
@@ -83,6 +85,15 @@ public final class DianaRare implements Feature {
     public static final Setting<Boolean> LOOTSHARE = Setting.toggle(PREFIX + "lootshare", true);
     public static final Setting<Boolean> LOOTSHARE_ALERT = Setting.toggle(PREFIX + "lootshare_alert", true).more();
     public static final Setting<Double> LOOTSHARE_PERCENT = Setting.number(PREFIX + "lootshare_percent", 1, .1, 10);
+    public static final Setting<Boolean> LOOTSHARE_RING = Setting.toggle(PREFIX + "lootshare_ring", false);
+    public static final Setting<Boolean> PARTY = Setting.toggle(PREFIX + "party", true).more();
+    /** Blocks around the mob in which a kill is shared. Source: Skysoft's Diana loot share settings. */
+    private static final double SHARE_RANGE = 30;
+    static final ValueKey<Long> PARTY_SAFE = ValueKey.of("diana.lootshare_party_safe", Long.class);
+    static final ValueKey<String> PARTY_LEFT = ValueKey.of("diana.lootshare_party_left", String.class);
+    private ValuePublisher<Long> partySafe;
+    private ValuePublisher<String> partyLeft;
+    private final PartyShares party = new PartyShares();
     static final Setting<Boolean> FISHING = Setting.toggle("fishing.lootshare.enabled", true);
     static final ValueKey<Long> DAMAGE = ValueKey.of("diana.lootshare_damage", Long.class);
     static final ValueKey<Long> PROGRESS = ValueKey.of("diana.lootshare_progress", Long.class);
@@ -118,6 +129,8 @@ public final class DianaRare implements Feature {
     private record Mark(RareKind kind, Owner owner, Box box, Vec3 label, long hp, long max, int colour, Long share) {}
     private final List<Mark> marks = new ArrayList<>();
     private List<Mark> drawn = List.of();
+    /** The nearest mob that is drawn, and where the ring around it stands now. */
+    private Vec3 ring, drawnRing;
     private Vec3 player;
     private ValuePublisher<Long> health, distance, own, kills;
     private ValuePublisher<String> kind, owner;
@@ -144,6 +157,14 @@ public final class DianaRare implements Feature {
         progress = context.own(values.publish(PROGRESS));
         secured = context.own(values.publish(SECURED));
         contested = context.own(values.publish(CONTESTED));
+        partySafe = context.own(values.publish(PARTY_SAFE));
+        partyLeft = context.own(values.publish(PARTY_LEFT));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), ChatCoordPatterns.CHANNEL, match -> {
+            if (demand == null || !match.group("channel").equals("Party")
+                    || !DianaSharePatterns.SECURED.compiled().matcher(match.group("message").strip()).matches()) return;
+            party.said(match.group("sender"), clock.millis());
+            refresh();
+        }));
         context.own(this::stop);
         book.count(COUNTS.open(context));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
@@ -177,7 +198,7 @@ public final class DianaRare implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> { stop(); refresh(); }));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(ALERT_OWN, TITLE, SOUND, ALERT_OTHER, SOUND_OTHER, ALERT_END,
-                OUTLINE, LABELS, OTHERS, RANGE, HUD, LOOTSHARE, LOOTSHARE_PERCENT, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
+                OUTLINE, LABELS, OTHERS, RANGE, HUD, LOOTSHARE, LOOTSHARE_PERCENT, LOOTSHARE_RING, PARTY, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
             context.own(settings.onChange(setting, ignored -> refresh()));
         extras = RareKind.extras(settings.get(EXTRA_NAMES));
         context.own(settings.onChange(EXTRA_NAMES, ignored -> {
@@ -206,6 +227,7 @@ public final class DianaRare implements Feature {
         long now = clock.millis();
         act(book.reset(now), now);
         names.clear();
+        party.clear();
         marks.clear();
         visible.clear();
         alerted.clear();
@@ -368,6 +390,7 @@ public final class DianaRare implements Feature {
             return;
         }
         marks.clear();
+        ring = null;
         for (Mob mob : visible) {
             Encounter e = book.get(mob.id());
             if (e == null || mob.position().distanceTo(player) > settings.get(RANGE)) continue;
@@ -376,6 +399,7 @@ public final class DianaRare implements Feature {
                 if (settings.get(SOUND_OTHER)) alerts.sound(Alerts.Sound.PING);
             }
             if (shown(e)) mark(e, mob);
+            if (e == nearest) ring = mob.position();
         }
         draw(marks);
     }
@@ -396,6 +420,9 @@ public final class DianaRare implements Feature {
         set(PROGRESS, progress, total == null ? null : total.progress());
         set(SECURED, secured, total == null || total.progress() == null ? null : total.secured());
         set(CONTESTED, contested, total == null ? null : total.contested());
+        var shares = e == null || !settings.get(PARTY) ? null : party.view(others(), total != null && total.secured(), e.firstSeen());
+        set(PARTY_SAFE, partySafe, shares == null ? null : shares.safe() + 0L);
+        set(PARTY_LEFT, partyLeft, shares == null || shares.missing().isEmpty() ? null : String.join(", ", shares.missing()));
         set(KIND, kind, e == null ? null : e.kind().value);
         set(OWNER, owner, e == null ? null : e.owner().name().toLowerCase(Locale.ROOT));
         set(HEALTH, health, e == null || e.health().isEmpty() ? null : e.health().getAsLong());
@@ -404,10 +431,21 @@ public final class DianaRare implements Feature {
         set(KILLS, kills, demand == null ? null : book.kills());
     }
 
+    /** The party without the player, as far as names are known. */
+    private List<String> others() {
+        var service = context.service(Party.class);
+        var roster = service.available() ? context.service(SkyblockState.class).party().orElse(null) : null;
+        if (roster == null) return List.of();
+        return roster.others().stream().flatMap(member -> service.name(member.uuid()).stream()).toList();
+    }
+
     private void draw(List<Mark> next) {
-        if (drawn.equals(next)) return;
+        Vec3 around = next.isEmpty() || !settings.get(LOOTSHARE_RING) ? null : ring;
+        if (drawn.equals(next) && Objects.equals(around, drawnRing)) return;
         drawn = List.copyOf(next);
+        drawnRing = around;
         var output = new ArrayList<Shape>();
+        if (around != null) output.add(new Shape.Round(around.add(0, .1, 0), SHARE_RANGE, 0xFF9ECE6A, false));
         for (Mark mark : next) {
             if (mark.box != null)
                 output.add(new Shape.Outline(mark.box.grow(.05), mark.colour, false, false));
@@ -512,6 +550,9 @@ public final class DianaRare implements Feature {
             reader.get(PROGRESS).filter(p -> p > 0).ifPresent(p -> rows.add(p == 100
                     ? Ui.row("Loot share", "~Secured", Tone.SUCCESS)
                     : Ui.row("Loot share", "~" + p + "%", tone)));
+            reader.get(PARTY_SAFE).ifPresent(safe -> rows.add(reader.get(PARTY_LEFT)
+                    .map(left -> Ui.row("Party", safe + " safe · not " + left))
+                    .orElseGet(() -> Ui.row("Party", "All safe", Tone.SUCCESS))));
             reader.get(HEALTH).ifPresent(h -> rows.add(Ui.row("Health", hp(h, s.max), tone)));
             rows.add(Ui.row("Distance", reader.get(DISTANCE).orElseThrow() + " m", tone));
         }

@@ -1969,6 +1969,7 @@ Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `
 Under `world.diana_rare.`, `lootshare` and `lootshare_alert` default on. `lootshare_percent` sets the target percentage of maximum health (1.0, range 0.1–10, SBO and Skysoft, unverified).
 Melee hits only. Ability and arrow damage is not counted.
 The shown assisted encounter supplies `diana.lootshare_damage` (Long) and `diana.lootshare_contested` (Boolean) after matched damage. Known maximum health adds `diana.lootshare_progress` (Long, 0–100 toward the target) and `diana.lootshare_secured` (Boolean).
+With `party` on, `diana.lootshare_party_safe` and `diana.lootshare_party_left` (both Long) count who of your party is safe, you included, once somebody's mod said so in party chat.
 The `diana.lootshare_secured` trigger carries `kind`, `damage` and `percent` of maximum health. With `fishing.lootshare.enabled`, `diana.lootshare_result` adds `secured`, `contested` and `received` for each such kill. Unknown percent is -1. One LOOT SHARE message pairs with one kill within five seconds either way, oldest first. Neither trigger includes names.
 
 Diana creature counts supplies `diana.creature_dug` for each dig and `diana.rare_streak` for each rare, with the same `kind` as `diana.rare_dug`.

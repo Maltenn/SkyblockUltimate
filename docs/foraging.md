@@ -712,11 +712,12 @@ There is no card, alert or new trigger. Use `foraging.critter_seen` for sighting
 | --- | --- | --- |
 | `hideonleaf` | `magenta` | Green on Galatea (`foraging_2`) |
 | `hideonsun` | `magenta` | Yellow, orange or brown in Torrhus Canyon (`foraging_3`) |
+| `others` | `off` | Every other coloured shulker on both islands |
 
 Choose any of the 16 vanilla dyes or `off` for each kind. Matching the original dye
 leaves that colour alone. Safari and all other islands keep their colours.
 Skyblocker's GalateaGlowAdder and TorrhusCanyonGlowAdder supply the dye evidence.
-SkyOcean also recolours other Galatea shulkers, which we leave alone.
+`others` gives the rest one colour, as SkyOcean does, without mixing them up with the two you hunt.
 
 `foraging.shulker_colors_active` means a rule applies here.
 `foraging.shulker_colors_available` reports renderer support, checked every 20 ticks.

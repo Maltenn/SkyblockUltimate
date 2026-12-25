@@ -125,3 +125,5 @@ prevent closing egg > world.hoppity_fish
 spade reminder > world.diana_burrows
 spade reminder distance > world.diana_burrows
 spade reminder sound > world.diana_burrows
+diana friends whitelist > world.diana_lobby
+loot share range ring > world.diana_rare
