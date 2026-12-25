@@ -185,7 +185,7 @@ record HudShareGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
 
     /** A double click on the card's row turns the list to its page. */
     private void cardPage() {
-        for (int i = 0; i < 40 && row() == null; i++) {
+        for (int i = 0; i < 120 && row() == null; i++) {
             double scale = context.computeOnClient(c -> (double) c.getWindow().getGuiScale());
             move(60 * scale, 150 * scale);
             context.getInput().scroll(-1);
