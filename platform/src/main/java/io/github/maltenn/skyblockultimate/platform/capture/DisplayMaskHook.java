@@ -76,13 +76,28 @@ public final class DisplayMaskHook {
 
     public static GuiMessage display(GuiMessage message) {
         chatReached = true;
+        return shown(message);
+    }
+
+    /** A chat line with what streamer mode covers, and no other change. */
+    public static Component masked(Component original) {
+        String line = GameTexts.plain(original);
+        return mask(original, line, line.startsWith("[SBU] "));
+    }
+
+    private static Component mask(Component original, String line, boolean local) {
+        return enabled() && (local || skyblock.getAsBoolean())
+                ? rebuild(local ? Surface.COMMAND_OUTPUT : Surface.CHAT, original, line) : original;
+    }
+
+    /** The message as the chat draws it: covered in streamer mode, with the player's own words and decorations. */
+    public static GuiMessage shown(GuiMessage message) {
         boolean rewrite = TextRewriteHook.enabled(Place.CHAT) && message.source() != GuiMessageSource.SYSTEM_CLIENT;
         if (!rewrite && !enabled() && (display == null || display.isEmpty())) return message;
         Component original = message.content();
         String line = GameTexts.plain(original);
         boolean local = line.startsWith("[SBU] ");
-        Component masked = enabled() && (local || skyblock.getAsBoolean())
-                ? rebuild(local ? Surface.COMMAND_OUTPUT : Surface.CHAT, original, line) : original;
+        Component masked = mask(original, line, local);
         if (!display.isEmpty() && !decorationFailed) {
             try {
                 long stamp = ChatHistory.stamp(message);

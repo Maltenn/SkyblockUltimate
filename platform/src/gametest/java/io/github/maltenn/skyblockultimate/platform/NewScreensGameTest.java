@@ -10,8 +10,10 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.everyday.CustomProfit;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatSearchBar;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.PicturesScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatSheet;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
@@ -30,6 +32,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Items;
@@ -41,6 +44,7 @@ record NewScreensGameTest(ClientGameTestContext context, TestSingleplayerContext
     private static final Setting<Boolean> PROFIT = Setting.toggle("everyday.custom_profit.enabled", true);
     private static final Setting<Boolean> HISTORY = Setting.toggle("chat.history.enabled", true);
     private static final Setting<Boolean> SEARCH = Setting.toggle("chat.history.search", true);
+    private static final Setting<Boolean> STREAMER = Setting.toggle("everyday.streamer_mode.enabled", false);
     private static final String PROBE = "sbu-gallery-probe.png";
 
     void run() {
@@ -259,6 +263,9 @@ record NewScreensGameTest(ClientGameTestContext context, TestSingleplayerContext
                 for (int i = 0; i < 60; i++) {
                     chat.addClientSystemMessage(net.minecraft.network.chat.Component.literal(
                             i == 10 ? "A needle lies here" : "Straw number " + "abcdefgh".charAt(i % 8) + i));
+                    if (i == 20) chat.addServerSystemMessage(net.minecraft.network.chat.Component.literal("Party > Bob: carry mini70CE"));
+                    if (i == 21) chat.addServerSystemMessage(net.minecraft.network.chat.Component.literal("Guild > Bobby: carry me"));
+                    if (i == 22) chat.addServerSystemMessage(net.minecraft.network.chat.Component.literal("Warping you to the Garden..."));
                 }
             });
             int messages = messages();
@@ -268,6 +275,8 @@ record NewScreensGameTest(ClientGameTestContext context, TestSingleplayerContext
             context.waitTicks(3);
             find();
             check.accept("Ctrl+F empties the line for the search (" + field() + ")", field().isEmpty());
+            repeat(InputConstants.KEY_F, 2);
+            check.accept("holding Ctrl+F keeps the search (" + field() + ")", field().isEmpty());
             context.waitTicks(2);
             context.takeScreenshot("sbu-chat-search-empty");
             context.getInput().typeChars("needle lies");
@@ -277,13 +286,11 @@ record NewScreensGameTest(ClientGameTestContext context, TestSingleplayerContext
             context.getInput().pressKey(InputConstants.KEY_RETURN);
             context.waitTicks(3);
             check.accept("Enter keeps the chat open with the draft (" + field() + ")", field().equals("/sbu l"));
-            check.accept("and shows the line among its neighbours", lines().size() > 50 && client(() -> {
-                var chat = Minecraft.getInstance().gui.hud.getChat();
-                int bottom = ((io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook.ChatApplied) chat).sbu$peekScroll();
-                var rows = ((ChatStyle.View) chat).sbu$lines();
-                return bottom > 0 && rows.subList(bottom, Math.min(rows.size(), bottom + 6)).stream()
-                        .anyMatch(row -> ChatStyle.plain(row.content()).contains("needle"));
-            }));
+            check.accept("and shows the line among its neighbours", lines().size() > 50 && inSight("needle"));
+            check.accept("and marks it", client(() -> ChatSearchBar.markedMessage() != null));
+            context.takeScreenshot("sbu-chat-search-jump");
+            repeat(InputConstants.KEY_RETURN, 0);
+            check.accept("a held Enter does not send the draft (" + field() + ")", field().equals("/sbu l") && messages() == messages);
             find();
             context.getInput().typeChars("nothing like it");
             context.waitTicks(3);
@@ -292,6 +299,7 @@ record NewScreensGameTest(ClientGameTestContext context, TestSingleplayerContext
             context.waitTicks(3);
             check.accept("Escape ends the search, not the chat (" + field() + ")", field().equals("/sbu l") && lines().size() > 50);
             check.accept("a search is never sent", messages() == messages);
+            narrowed(messages);
             context.setScreen(() -> null);
             context.waitTicks(2);
             command("chat find needle");
@@ -313,6 +321,86 @@ record NewScreensGameTest(ClientGameTestContext context, TestSingleplayerContext
             });
             context.waitTicks(2);
         }
+    }
+
+    /** By sender, by chat with a real click, to a line another tab holds, and under streamer mode. */
+    private void narrowed(int messages) {
+        find();
+        context.getInput().typeChars("carry from:bob");
+        context.waitTicks(3);
+        check.accept("from: keeps the lines of one player " + lines(), lines().size() == 2);
+        double[] guild = client(() -> ChatSheet.tabCenter("Guild"));
+        check.accept("the tab row picks a chat", guild != null && client(() -> ChatSheet.tabCenter("Party")) != null);
+        if (guild != null) click(guild[0], guild[1]);
+        check.accept("only the guild line stays " + lines(), lines().size() == 1 && lines().getFirst().contains("Bobby"));
+        context.takeScreenshot("sbu-chat-search-guild");
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitTicks(3);
+        check.accept("the tab chosen before stays", client(ChatStyle::selected) == ChatStyle.Tab.ALL);
+
+        context.runOnClient(c -> ChatStyle.select(ChatStyle.Tab.SYSTEM));
+        find();
+        context.getInput().typeChars("bob: carry");
+        context.waitTicks(3);
+        int y = client(() -> Minecraft.getInstance().getWindow().getGuiScaledHeight() - 44);
+        click(20, y);
+        check.accept("a click goes to the line on a tab that shows it (" + field() + ")", field().equals("/sbu l")
+                && client(ChatStyle::selected) == ChatStyle.Tab.ALL && inSight("Bob: carry"));
+        find();
+        context.getInput().typeChars("warping garden");
+        context.waitTicks(3);
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitTicks(3);
+        check.accept("a folded line opens in System", client(ChatStyle::selected) == ChatStyle.Tab.SYSTEM && inSight("Warping you"));
+        check.accept("no tab change is sent", messages() == messages);
+
+        context.runOnClient(c -> {
+            mod.kernel().settings().override(STREAMER, true);
+            mod.kernel().features().refresh();
+        });
+        try {
+            find();
+            context.getInput().typeChars("carry mini");
+            context.waitTicks(3);
+            check.accept("streamer mode covers a line found " + lines(), lines().size() == 1 && !lines().getFirst().contains("70CE"));
+            context.getInput().typeChars("70");
+            context.waitTicks(3);
+            check.accept("and what it covers cannot be searched " + lines(), lines().isEmpty());
+            context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            context.waitTicks(3);
+        } finally {
+            context.runOnClient(c -> {
+                mod.kernel().settings().clearOverride(STREAMER);
+                mod.kernel().features().refresh();
+                ChatStyle.reset();
+                ((ChatStyle.View) c.gui.hud.getChat()).sbu$refresh();
+            });
+        }
+    }
+
+    private void click(double x, double y) {
+        double scale = client(() -> (double) Minecraft.getInstance().getWindow().getGuiScale());
+        context.getInput().setCursorPos(x * scale, y * scale);
+        context.waitTicks(2);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(4);
+    }
+
+    /** What the keyboard sends while a key stays down; the test input only knows down and up. */
+    private void repeat(int key, int modifiers) {
+        for (int i = 0; i < 3; i++) {
+            context.runOnClient(c -> c.keyboardHandler.keyPress(c.getWindow().handle(), InputConstants.REPEAT,
+                    new KeyEvent(key, 0, modifiers, true)));
+            context.waitTicks(1);
+        }
+    }
+
+    private boolean inSight(String text) {
+        return client(() -> {
+            var view = (ChatStyle.View) Minecraft.getInstance().gui.hud.getChat();
+            return view.sbu$lines().stream().skip(ChatSearchBar.scroll(view)).limit(view.sbu$visibleLines())
+                    .anyMatch(row -> ChatStyle.plain(row.content()).contains(text));
+        });
     }
 
     private void find() {

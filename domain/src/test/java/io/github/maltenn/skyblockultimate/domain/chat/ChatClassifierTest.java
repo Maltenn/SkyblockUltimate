@@ -35,6 +35,17 @@ class ChatClassifierTest {
     }
 
     @Test
+    void namesTheSender() {
+        var senders = Map.of("Party > [MVP+] Bob: hi", "Bob", "Guild > [VIP] Alice [Officer]: hi", "Alice",
+                "Co-op > Carl: hi", "Carl", "From [MVP+] Dora: hi", "Dora", "[266] [MVP+] lrg89: hi", "lrg89",
+                "[NPC] Bazaar Agent: hi", "Bazaar Agent");
+        senders.forEach((line, sender) -> assertEquals(Optional.of(sender), classifier.sender(line), line));
+        for (String line : List.of("To [MVP+] Dora: hi", "You sold a Carrot", "")) {
+            assertEquals(Optional.empty(), classifier.sender(line), line);
+        }
+    }
+
+    @Test
     void stashIsNotAPrivateSender() {
         assertFalse(ChatPatterns.PRIVATE_FROM.compiled().matcher("From stash: 5 items").matches());
         assertTrue(ChatPatterns.PRIVATE_FROM.compiled().matcher("From [MVP+] stash: hi").matches());

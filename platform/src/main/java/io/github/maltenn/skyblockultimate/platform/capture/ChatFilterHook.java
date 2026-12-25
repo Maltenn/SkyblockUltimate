@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatInserts;
 import io.github.maltenn.skyblockultimate.core.text.ChatLayout;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatSearch;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.util.ArrayList;
@@ -338,6 +339,33 @@ public final class ChatFilterHook {
             }
             return new HoverEvent.ShowText(Component.literal(text.toString()));
         }
+    }
+
+    /** The message with these parts of its plain text in one colour, underlined. The rest keeps its look. */
+    public static Component mark(Component message, List<ChatSearch.Hit> hits, int rgb) {
+        if (hits.isEmpty()) return message;
+        var texts = new ArrayList<String>();
+        var styles = new ArrayList<Style>();
+        message.<Boolean>visitUnbounded((style, text) -> {
+            splitLegacy(style, text, texts, styles);
+            return Optional.empty();
+        }, Style.EMPTY);
+        var out = Component.empty();
+        int from = 0;
+        for (int i = 0; i < texts.size(); i++) {
+            String text = texts.get(i);
+            int at = 0;
+            for (var hit : hits) {
+                int start = Math.clamp(hit.from() - from, at, text.length()), end = Math.clamp(hit.to() - from, start, text.length());
+                if (start == end) continue;
+                if (start > at) out.append(Component.literal(text.substring(at, start)).setStyle(styles.get(i)));
+                out.append(Component.literal(text.substring(start, end)).setStyle(styles.get(i).withColor(rgb).withUnderlined(true)));
+                at = end;
+            }
+            if (at < text.length()) out.append(Component.literal(text.substring(at)).setStyle(styles.get(i)));
+            from += text.length();
+        }
+        return out;
     }
 
     /**

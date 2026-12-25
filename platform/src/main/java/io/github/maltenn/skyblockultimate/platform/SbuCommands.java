@@ -73,15 +73,6 @@ final class SbuCommands {
     private SbuCommands() {
     }
 
-    private static int findInChat(SkyblockUltimateClient mod, CommandContext<FabricClientCommandSource> ctx, String words) {
-        if (!io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.find(words)) {
-            reply(ctx, "Turn on Longer chat history to search the chat.");
-            return 0;
-        }
-        mod.openChat();
-        return 1;
-    }
-
     private static LiteralArgumentBuilder<FabricClientCommandSource> itemLookup(SkyblockUltimateClient mod,
             String action) {
         return ClientCommands.literal(action).executes(ctx -> {
@@ -172,16 +163,7 @@ final class SbuCommands {
                     zoom.command();
                     return 1;
                 }))
-                .then(ClientCommands.literal("chat").then(ClientCommands.literal("find")
-                        .executes(ctx -> findInChat(mod, ctx, ""))
-                        .then(ClientCommands.argument("words", StringArgumentType.greedyString())
-                                .executes(ctx -> findInChat(mod, ctx, StringArgumentType.getString(ctx, "words")))))
-                        .then(ClientCommands.literal("history")
-                        .executes(ctx -> io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
-                                false, text -> reply(ctx, text)))
-                        .then(ClientCommands.literal("clear").executes(ctx ->
-                                io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
-                                        true, text -> reply(ctx, text))))))
+                .then(ChatCommands.chat(mod))
                 .then(itemLookup(mod, "wiki"))
                 .then(itemLookup(mod, "history"))
                 .then(ClientCommands.literal("protect").executes(ctx -> {
@@ -817,7 +799,7 @@ final class SbuCommands {
         return 1;
     }
 
-    private static int reply(CommandContext<FabricClientCommandSource> ctx, String text) {
+    static int reply(CommandContext<FabricClientCommandSource> ctx, String text) {
         say(ctx, text);
         return 1;
     }

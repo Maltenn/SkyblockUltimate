@@ -148,6 +148,11 @@ public final class ChatHistory {
         return stamp == null ? -1 : stamp;
     }
 
+    /** Our own line between this session and the restored chat. */
+    static boolean isDivider(GuiMessage message) {
+        return message == divider;
+    }
+
     // Batch evictions instead of scanning history on each arrival or each row of a refresh.
     static void prune(List<GuiMessage> messages) {
         if (STAMPS.size() <= messages.size() - (divider == null ? 0 : 1)) return;
