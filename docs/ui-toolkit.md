@@ -269,6 +269,8 @@ The page keeps nothing: after each call it reads the entries again. Parsing, lim
 | `/sbu words edit` | `ChatWordList` | yes | no | yes |
 | `/sbu room edit` | marks | in the world | no | by pack |
 | `/sbu waypoint edit` | `WaypointsPage` | in the world | no | by route |
+| `/sbu scoreboard edit` | `ScoreboardList` | yes | yes | yes |
+| `/sbu tablist edit` | `TabSectionList` | no | yes | yes |
 
 - **Fields.** Up to seven per entry: `TEXT` (each key counts), `LINE` (counts with Enter or on leaving the
   field, for values that do harm half typed, such as a count), `CHOICE`, `SWITCH`, `ICON` (an item id with its
@@ -285,6 +287,34 @@ The page keeps nothing: after each call it reads the entries again. Parsing, lim
 
 Tests: `ListPageTest`, `PlayerListsTest`, `PlayerTagListTest`, and `ListsGameTest` in the `-PsbuSlots` run
 (pictures `sbu-lists-*` at GUI scale 2 and 4).
+
+## The player's own player list (`/sbu tablist`)
+
+The player list of the look (`platform/ui/vanilla/TabListStyle`, drawn by `TabHalves`) takes the player's choices.
+With none made it is the list as before: `TabChoice.apply` returns the same plan, and the game test compares the list
+before and after a round of choices.
+
+- **Sections.** `/sbu tablist edit`, or **Edit** beside *Tab sections* in the settings, lists what the list holds
+  where you stand: each player list, the top line (place, profile, pet) and every section. A switch hides one;
+  **Up** and **Down** move a section. A section goes by the name the tab cards use (`TabWidget.key`), so a choice
+  holds on every island where Hypixel sends it, and a section Hypixel adds later shows by itself. Only sections you
+  moved trade places; players and the top line keep theirs. `hide <section>`, `show <section>`, `list` and `reset`
+  do the same by hand.
+- **An island of its own.** `/sbu tablist here` gives the island you are on its own list, which starts as the one
+  for everywhere; `everywhere` drops it again. The editor's title names the island it edits. Scoreboard lines have
+  the same two words (`/sbu scoreboard here`). Both save through `api.setting.ScopedRows` (experimental): rows
+  `at <island> ...` beside the rows for everywhere, in the one setting.
+- **Players.** *Tab player names*: as sent, or the name alone (everything Hypixel puts behind it goes). *Tab player
+  levels* and *Tab player heads* switch those off. *Tab players side* puts them right of the sections.
+- **Narrow.** *Narrow tab list*: always the tight rows, columns six pixels apart and only as wide as what they say.
+
+The reading stays in `domain/tab/TabSheet`; `TabChoice` (same package, pure) holds the choice. The tab cards
+(`everyday.tab_widgets`) read the tab list on their own and are not touched by it: a section hidden here can still be a
+card. Tests: `TabChoiceTest`, `ScopedRowsTest`, and the `game_ui` section of the game test (pictures
+`sbu-gametest-ui-tablist-compact` and `-editor`).
+
+Not verified yet: the choices on Hypixel itself. Other lists (a dungeon run, an island Hypixel sorts differently) fall
+back to the one-sheet path, which takes the player options and the narrow rows, not the section choice.
 
 ## Placement model
 

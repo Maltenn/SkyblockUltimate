@@ -39,7 +39,8 @@ class ScoreboardLinesTest {
         game.warp("mini70CE", "garden", "Lime", PROFILE);
         show(GARDEN);
         list = new ScoreboardList(game.kernel().settings(), state(), game.services().sidebarLines(),
-                game.kernel().services().get(DisplayMasks.class));
+                game.kernel().services().get(DisplayMasks.class),
+                game.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class));
     }
 
     private SkyblockState state() { return game.kernel().services().get(SkyblockState.class); }
@@ -106,6 +107,36 @@ class ScoreboardLinesTest {
         assertTrue(shown().contains("Sowdust: 9,000|Objective ⬈|Claim the Stone Pickaxe|-|Brass: 260"), shown());
         var refused = assertThrows(IllegalArgumentException.class, () -> list.move("sowdust", -1));
         assertTrue(refused.getMessage().contains("keep their place"));
+    }
+
+    @Test void anIslandCanHaveLinesOfItsOwn() {
+        run("hide bits");
+        assertEquals("Scoreboard lines", list.title());
+        assertTrue(run("here").startsWith("Garden has its own lines now"));
+        assertEquals("Scoreboard lines: Garden only", list.title());
+        assertFalse(shown().contains("Bits"), "it starts as the list for everywhere: " + shown());
+        run("show bits");
+        run("hide brass");
+        run("add On the Garden");
+        assertTrue(shown().contains("Bits: 250|On the Garden|Sowdust: 9,000"), shown());
+        // Elsewhere the list for everywhere still counts, straight after the warp.
+        game.warp("mini71CE", "hub", "Lime", PROFILE);
+        show("Late Winter 9th", "8:55am", "⏣ Village", "", "Purse: 9", "Bits: 250", "Brass: 3");
+        assertEquals("Late Winter 9th|8:55am|⏣ Village|-|Purse: 9|Brass: 3", shown());
+        assertEquals("Scoreboard lines", list.title());
+        run("hide purse");
+        game.warp("mini70CE", "garden", "Lime", PROFILE);
+        show(GARDEN);
+        assertTrue(shown().contains("Purse: 1,234|Bits: 250|On the Garden|Sowdust: 9,000"), shown());
+        // An own list that changes nothing still counts: the Garden shows everything.
+        run("show brass");
+        run("remove 1");
+        assertTrue(game.services().sidebarLines().isEmpty(), "the Garden's list is empty, so the server's lines stand");
+        assertTrue(run("everywhere").startsWith("Garden follows"));
+        assertFalse(shown().contains("Bits") || shown().contains("Purse"), shown());
+        assertEquals("This island already follows the lines for everywhere", run("everywhere"));
+        run("reset");
+        assertTrue(game.services().sidebarLines().isEmpty());
     }
 
     @Test void addsLinesOfTheirOwn() {

@@ -23,6 +23,26 @@ public record TabWidget(String name, String header, List<String> lines, boolean 
         lines = List.copyOf(lines);
     }
 
+    /**
+     * A name for a section that holds while its numbers change: {@code Jacob's Contest} is {@code jacobs_contest}.
+     * The tab cards and the player list's own sections go by it.
+     */
+    public static String key(String name) {
+        StringBuilder out = new StringBuilder();
+        boolean gap = false;
+        for (int i = 0; i < name.length(); i++) {
+            char c = Character.toLowerCase(name.charAt(i));
+            if (c == '\'') continue;
+            if (c >= 'a' && c <= 'z' || c >= '0' && c <= '9') {
+                if (gap && !out.isEmpty()) out.append('_');
+                if (out.isEmpty() && Character.isDigit(c)) out.append("section_");
+                out.append(c);
+                gap = false;
+            } else gap = true;
+        }
+        return out.isEmpty() ? "section" : out.toString();
+    }
+
     /** The text after the header's colon, stripped; empty when there is none. */
     public String headerValue() {
         int colon = header.indexOf(':');

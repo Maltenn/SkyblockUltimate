@@ -7,7 +7,10 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.SidebarLines;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.ScopedRows;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.GameContextChanged;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.ui.EditList.Entry;
@@ -16,13 +19,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /** Hides, moves and adds lines on the scoreboard. Until the player changes something, it does nothing. */
 @RegisterFeature(id = "everyday.scoreboard_lines")
 public final class ScoreboardLines implements Feature, ModCommands.Command {
-    private static final String HELP = "/sbu scoreboard | list | hide/show <line> | add <text> | remove <n> | reset";
+    private static final String HELP = "/sbu scoreboard | list | hide/show <line> | add <text> | remove <n> | here | everywhere | reset";
     public static final Setting<String> LINES = Setting.text("everyday.scoreboard_lines.lines", "").main();
+
+    /** A line the player wrote, on the list of any island. */
+    private static final Pattern OWN = Pattern.compile("(?m)^\\s*(?:at \\S+ )?own ");
 
     private Settings settings;
     private SidebarLines lines;
@@ -31,6 +38,9 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
     private FeatureContext context;
     private ScoreboardBook book;
     private Subscription arranging;
+    private Values values;
+    /** A warp is a restart: the island is read again, and with it the list that counts there. */
+    private String island = "";
 
     @Override
     public void activate(FeatureContext context) {
@@ -38,8 +48,17 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
         settings = context.service(Settings.class);
         lines = context.service(SidebarLines.class);
         editor = context.service(ListEditor.class);
-        list = new ScoreboardList(settings, context.service(SkyblockState.class), lines, context.service(DisplayMasks.class));
+        values = context.service(Values.class);
+        island = ScoreboardList.island(values);
+        list = new ScoreboardList(settings, context.service(SkyblockState.class), lines, context.service(DisplayMasks.class), values);
         context.own(settings.onChange(LINES, _ -> rebuild()));
+        context.on(GameContextChanged.class, _ -> {
+            String now = ScoreboardList.island(values);
+            if (!now.equals(island)) {
+                island = now;
+                rebuild();
+            }
+        });
         context.own(() -> {
             if (arranging != null) arranging.close();
         });
@@ -48,7 +67,7 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
     }
 
     private void rebuild() {
-        book = new ScoreboardBook(settings.get(LINES));
+        book = new ScoreboardBook(ScopedRows.rows(settings.get(LINES), island));
         if (book.isEmpty()) {
             if (arranging != null) arranging.close();
             arranging = null;
@@ -59,7 +78,7 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
 
     @Override
     public List<String> suggest(String typed) {
-        var all = new ArrayList<>(List.of("edit", "list", "add ", "reset"));
+        var all = new ArrayList<>(List.of("edit", "list", "add ", "here", "everywhere", "reset"));
         ScoreboardList.READY.keySet().forEach(name -> all.add("add " + name));
         for (Entry entry : list.entries()) {
             if (entry.id().startsWith("#")) all.add("remove " + entry.id().substring(1));
@@ -104,9 +123,23 @@ public final class ScoreboardLines implements Feature, ModCommands.Command {
                 list.remove(id);
                 return "Removed line " + rest;
             }
+            case "here" -> {
+                String saved = settings.get(LINES);
+                if (island.isEmpty()) throw new IllegalArgumentException("Only on a SkyBlock island");
+                // It starts as the list for everywhere, so nothing jumps.
+                if (!ScopedRows.has(saved, island)) settings.set(LINES, ScopedRows.with(saved, island, ScopedRows.own(saved, "")));
+                editor.open(list);
+                return ScoreboardList.islandName(island) + " has its own lines now. /sbu scoreboard everywhere undoes it";
+            }
+            case "everywhere" -> {
+                String saved = settings.get(LINES);
+                if (island.isEmpty() || !ScopedRows.has(saved, island)) return "This island already follows the lines for everywhere";
+                settings.set(LINES, ScopedRows.without(saved, island));
+                return ScoreboardList.islandName(island) + " follows the lines for everywhere again";
+            }
             case "reset" -> {
                 // What the player wrote cannot be brought back, so it takes a second command.
-                if (!book.own.isEmpty() && !rest.equals("confirm")) {
+                if (OWN.matcher(settings.get(LINES)).find() && !rest.equals("confirm")) {
                     return "This deletes the lines you added. To do it: /sbu scoreboard reset confirm";
                 }
                 settings.set(LINES, "");

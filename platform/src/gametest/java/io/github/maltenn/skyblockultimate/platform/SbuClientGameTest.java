@@ -3648,6 +3648,51 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         check("the tab list draws as our sheet", VanillaStyle.frames(VanillaStyle.Area.TAB_LIST) > tabBefore);
         context.takeScreenshot("sbu-gametest-ui-tablist");
+        // The player's own list (/sbu tablist): one section hidden, two traded, names alone, narrow. Then back, and
+        // the list is what it was.
+        String tabDefault = context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle.report());
+        check("the tab list has its sections and whole player lines: " + tabDefault,
+                tabDefault.contains("Skills, Stats,") && tabDefault.contains("| head Oakstep 214 |"));
+        String tabAnswers = context.computeOnClient(client -> {
+            var commands = mod().services().modCommands();
+            var settings = mod().kernel().settings();
+            var hide = commands.run("tablist hide skills");
+            var list = new io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabSectionList(settings,
+                    mod().kernel().services().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class));
+            list.move("stats", 1);
+            settings.set(VanillaStyle.TAB_NAMES, "name");
+            settings.set(VanillaStyle.TAB_LEVELS, false);
+            settings.set(VanillaStyle.TAB_NARROW, true);
+            return hide.done() + " " + hide.text();
+        });
+        context.waitTicks(5);
+        String tabChosen = context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle.report());
+        check("a section can be hidden by command: " + tabAnswers, tabAnswers.equals("true Skills is hidden"));
+        check("the hidden section is gone and the moved one stands lower: " + tabChosen,
+                !tabChosen.contains("Skills") && tabChosen.contains("Stats,") && tabChosen.contains("Players |")
+                        && tabChosen.indexOf("Stats,") > tabDefault.indexOf("Stats,") - "Skills, ".length());
+        check("a player's line is the head and the name: " + tabChosen, tabChosen.contains("| head Oakstep | width"));
+        check("the narrow list is narrower: " + tabChosen + " after " + tabDefault, tabWidth(tabChosen) < tabWidth(tabDefault));
+        context.takeScreenshot("sbu-gametest-ui-tablist-compact");
+        context.getInput().releaseKey(options -> options.keyPlayerList);
+        context.runOnClient(client -> mod().services().modCommands().run("tablist edit"));
+        context.waitTicks(5);
+        check("the section list opens for the mouse", context.computeOnClient(client ->
+                client.gui.screen() instanceof io.github.maltenn.skyblockultimate.platform.ui.ListScreen));
+        context.takeScreenshot("sbu-gametest-ui-tablist-editor");
+        context.computeOnClient(client -> {
+            client.gui.setScreen(null);
+            var settings = mod().kernel().settings();
+            mod().services().modCommands().run("tablist reset");
+            for (var setting : List.of(VanillaStyle.TAB_NAMES, VanillaStyle.TAB_LEVELS, VanillaStyle.TAB_NARROW)) {
+                settings.reset(setting);
+            }
+            return null;
+        });
+        context.getInput().holdKey(options -> options.keyPlayerList);
+        context.waitTicks(5);
+        String tabAgain = context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle.report());
+        check("with no choice the tab list is what it was: " + tabAgain, tabAgain.equals(tabDefault));
         context.getInput().releaseKey(options -> options.keyPlayerList);
         context.computeOnClient(client -> {
             removeTabEntries(client, fakes);
@@ -4995,6 +5040,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 " Next Visitor: §cQueue Full!", "", "§4§lPests:", " Alive: §c8", " Plots: §b2§f, §b4§f, §b9", "",
                 "§b§lElection: §r3d", " Paul: §a|||||||||| §f(60%)", "§e§lEvent: §rHarvest Feast", " Ends In: §e5h"},
     };
+
+    /** The sheet's width from {@code TabListStyle.report()}. */
+    private static int tabWidth(String report) {
+        return Integer.parseInt(report.substring(report.lastIndexOf(' ') + 1));
+    }
 
     @SuppressWarnings("unchecked")
     static List<net.minecraft.client.multiplayer.PlayerInfo> addTabEntries(net.minecraft.client.Minecraft client) {
