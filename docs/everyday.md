@@ -3262,7 +3262,7 @@ After `/sbu todo`, use these commands.
   `chat <id> <text>` looks for at least three characters anywhere in a line, ignoring
   `[SBU]` lines. `*` stands for anything in between and ` | ` separates texts of which one is enough. Both field values and chat ignore case. Each replaces the other. `off <id>`
   returns to manual completion.
-  Start the text with `sidebar:`, `tab:` or `bar:` to read the sidebar, a tab list section or the line over the
+  Start the text with `sidebar:`, `tab:` or `bar:` to read the sidebar, a tab list section (its heading too) or the line over the
   hotbar instead: `/sbu todo chat boss sidebar: Boss slain`. Such text stays on screen, so it counts once, when it
   appears. What is already there in the first three seconds after a start or a warp is only noted, never counted.
 - `template` lists packs. `template mining` adds Fetchur, `template dungeons` adds dungeon runs,
