@@ -203,4 +203,54 @@ class UpdateNotifierTest {
         assertEquals("Skyblock Ultimate 0.4.0 is out for Minecraft 26.5 (you have 0.3.0 on 26.4): Garden fixes",
                 game.links().offers().getFirst().text());
     }
+
+    private static ModRelease noted(String version, String... changes) {
+        SemVer v = SemVer.parse(version);
+        return new ModRelease(v, v.isPrerelease() ? ModRelease.Channel.BETA : ModRelease.Channel.STABLE, List.of("26.4"),
+                LocalDate.of(2026, 12, 20), Optional.empty(), false, List.of(changes));
+    }
+
+    private void list(ModRelease... releases) {
+        data = new GameData(1, GameData.Origin.DOWNLOAD, List.of(), List.of(), List.of(), List.of(),
+                List.of(), List.of(releases), Map.of());
+    }
+
+    private List<String> offers() {
+        return game.links().offers().stream().map(o -> o.text()).toList();
+    }
+
+    @Test
+    void oneLineAfterAnUpdateAndNoneOnAFirstRun() {
+        list(noted("0.3.0", "Garden: visitors"), noted("0.2.1", "Old"));
+        start("0.3.0", false);
+        game.accept(HUB).ticks(400);
+        assertEquals(List.of(), offers(), "a first run has nothing new");
+        game.kernel().settings().set(Setting.text(PREFIX + "last_run", ""), "0.2.0");
+        game.kernel().settings().set(ENABLED, false);
+        game.kernel().features().refresh();
+        game.kernel().settings().set(ENABLED, true);
+        game.kernel().features().refresh();
+        game.ticks(400);
+        assertEquals(List.of("Skyblock Ultimate is now 0.3.0: Garden: visitors · /sbu update notes"), offers());
+        game.ticks(400);
+        assertEquals(1, offers().size());
+        assertEquals("0.3.0", game.kernel().settings().get(Setting.text(PREFIX + "last_run", "")));
+        assertEquals(List.of("0.3.0", "0.2.1"), notifier.notes().stream().map(r -> r.version().toString()).toList());
+    }
+
+    @Test
+    void newsWaitsForItsNotesAndBetasAreForThoseWhoFollowThem() {
+        list(noted("0.4.0-beta.1", "Soon"));
+        start("0.3.0", false);
+        game.kernel().settings().set(Setting.text(PREFIX + "last_run", ""), "0.2.0");
+        game.accept(HUB).ticks(400);
+        assertEquals(List.of(), offers());
+        assertEquals(List.of(), notifier.notes());
+        list(noted("0.4.0-beta.1", "Soon"), noted("0.3.0", "Late notes"));
+        game.ticks(200);
+        assertEquals(1, offers().size());
+        assertTrue(offers().getFirst().contains("Late notes"));
+        game.kernel().settings().set(CHANNEL, "beta");
+        assertEquals(2, notifier.notes().size());
+    }
 }

@@ -9,6 +9,7 @@ Only you choose where to paste it. The command works locally and never uploads a
 | `/sbu diagnostics` | Up to 12 lines in chat and buttons to copy either version |
 | `/sbu diagnostics copy short` | A Discord code block of at most 1,900 characters. A final hint counts any omitted lines. |
 | `/sbu diagnostics copy` | The full report with a UTC timestamp for a GitHub issue or a helper who needs more detail |
+| `/sbu diagnostics retry` | Starts every failed feature again without restarting the game. The chat report shows it as a button when something failed. |
 | `/sbu diagnostics search boulder` | All matches copied and up to 15 shown in chat. Search checks section names, keys and line text, ignoring case. |
 
 ### Reading the report

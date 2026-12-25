@@ -113,7 +113,7 @@ timer from 0 to 240 minutes. Zero means no timer. Changing it during a pause res
 countdown. The chip rounds remaining minutes up.
 
 `/sbu pause` switches it from chat or a command key, `/sbu pause 15` pauses for 15 minutes and
-`/sbu pause off` resumes. A typed number is remembered like the setting.
+`/sbu pause off` resumes. `/sbu status` says when a pause is on. A typed number is remembered like the setting.
 
 Your switches stay as you set them. Edits you make while paused are saved and apply when
 you resume. Features start fresh for your current island. Saved data stays intact, but trackers
@@ -563,6 +563,15 @@ Per-line template access in `/sbu widget` remains a follow-up.
 | `fire_sale.unread` | Number of unknown rows when positive |
 | `fire_sale.started` | Once when stock replaces a countdown, with `count` when known |
 | `fire_sale.watched`, `fire_sale.low` | First match and low threshold per watched item per sale, with `item`, `total` and known `left` |
+
+### Scoreboard lines
+
+`/sbu scoreboard` (or **Scoreboard lines** in `/sbu settings`) lists the lines your scoreboard has shown
+this session: location, date and time, Purse, Bits, the objective with its goal and the rest by the
+server's own word. Switch a line off to leave it out. Move one up or down and the board keeps your
+order; until you do, the server's order stays. A line you never chose about always shows, behind the line
+the server puts it after. Lines without a word of their own, such as event timers, go by **Other lines**.
+It is saved in `appearance.game_ui.scoreboard_lines`. The game's own scoreboard is not changed.
 
 ### Build your own widgets and rules
 
@@ -1855,6 +1864,7 @@ Triggers so far: `everyday.alpha_entered` (`environment`, or `sidebar` without a
 Use `/sbu profit list` to find the id for `/sbu widget add Mine {profit.gems.coins:short}`.
 For each saved list, `profit.<id>.coins`, `.per_hour`, `.items` and `.total` give session
 coins before tax, coins per active hour, session item count and lifetime coins on this profile.
+`.today`, `.week` and `.month` give the coins of the running day, week and month.
 Unpriced items contribute to counts only. Deleting the list withdraws its values.
 The local `everyday.custom_profit_gain` trigger supplies `tracker` (id), `item`, `item_id`,
 `count` and `value` (coins or `?`). A later transfer can correct a gain. For an optional notice,

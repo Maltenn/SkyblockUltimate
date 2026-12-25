@@ -296,6 +296,7 @@
             "Levels match Your Skills and the tab list",
             "Each section shows when it was seen",
             "No empty sections or 0 rows",
+            "Items, pets and your head show their own look",
             "Profiles keep their own data"
           ],
           "features": ["qol-profile"],
@@ -591,13 +592,14 @@
           "title": "My profit",
           "where": "At an ore vein with a Mining Sack",
           "todo": [
-            "/sbu profit new Ore, then /sbu profit add Ore Coal",
+            "/sbu profit edit: add Ore with Coal, turn on Mob coins",
             "Add My profit in /sbu hud and mine coal for two minutes",
             "Wait for the sack message and hold the details key"
           ],
           "judge": [
             "Compare the coal count with the change in the sack",
-            "Record a warp, a personal compaction and one Supercraft"
+            "Record a warp, a personal compaction and one Supercraft",
+            "Mob coins rise with kills and not when you sell something"
           ],
           "features": ["hud-custom-profit"],
           "enable": ["everyday.custom_profit"],
@@ -633,13 +635,14 @@
           "todo": [
             "Kill a slayer boss and get any rare drop",
             "Open a reward chest and claim it",
-            "Type /sbu log and search for the item"
+            "Type /sbu log, find the item and click it"
           ],
           "judge": [
             "Banner names the item, source and kills",
             "Slot sits in the right source",
             "Kill count went up by one",
-            "Chest loot sits under its floor"
+            "Chest loot sits under its floor",
+            "The pinned drop shows only where it drops"
           ],
           "features": [
             "drops-collection-log"
@@ -2684,12 +2687,14 @@
           "todo": [
             "Press the screenshot key twice with different views",
             "Paste in a local editor and open both links in chat",
-            "Try /sbu note and paste again"
+            "Try /sbu note and paste again",
+            "Click View, then Edit: cut, cover a name, save"
           ],
           "judge": [
             "One line per shot, with Copied or Not copied",
             "The latest view pastes and both files open",
-            "The note leaves the clipboard alone"
+            "The note leaves the clipboard alone",
+            "The edit is a new file, the cover is solid"
           ],
           "optional": true,
           "features": ["qol-screenshots"],

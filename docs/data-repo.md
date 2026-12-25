@@ -157,6 +157,7 @@ reports a problem. Across all files, list at most 100 releases and use each vers
 | `date` | ISO release date, e.g. `2026-12-20`. |
 | `summary` | Optional plain text, 1 to 120 characters, e.g. `Garden and dungeon fixes`. No links, control characters or formatting codes. |
 | `important` | Optional boolean, default false. Flag security, rules or crash fixes. |
+| `changes` | Optional list of up to 40 plain lines, each 1 to 160 characters, e.g. `Garden: visitors show their profit`. No links, control characters or formatting codes. |
 
 Stable sees stable releases only. Beta includes both channels. The default `auto` follows
 the installed build, including beta for pre-releases and snapshots. The newest compatible
@@ -174,9 +175,14 @@ never downloads or installs updates. The launcher owns installs.
 **Publishing later.** The manager will add the schema below and the first entry to the
 data repository. For each published mod release, add its entry and publish signed data.
 One release step should also put the same version in the launcher's stable or beta manifest.
-The launcher does not read this list yet. The Modrinth link awaits a project. An in-game
-changelog, a "what's new" line (requires remembering the last run) and skipping a version
-are outside this feature.
+The launcher does not read this list yet. The Modrinth link awaits a project. Skipping a version
+is outside this feature.
+
+**What's new.** `/sbu update notes` opens every listed version with its summary and changes, on the one you
+run. Betas are listed for players who follow them or run one. After an update one chat line names the new
+version and its first line, once, about 15 seconds after joining SkyBlock. It waits for notes that are
+published later than the build, says nothing without any, and nothing on a first install or after going back
+to an older version (`whats_new`, on). `last_run` in the settings file is how the mod knows.
 
 **Live check pending.** Once the data repository is public and lists a release, run an older
 build and join SkyBlock. Confirm one delayed notice, the game's confirmation screen on
@@ -220,7 +226,18 @@ also check normalized version uniqueness and the total entry limit across files.
             "pattern": "^[^\\u0000-\\u001f\\u00a7]+$",
             "not": { "pattern": "://|\\b[Ww]{3}\\.|\\b[A-Za-z0-9-]+\\.[A-Za-z]{2,}\\b" }
           },
-          "important": { "type": "boolean", "default": false }
+          "important": { "type": "boolean", "default": false },
+          "changes": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "pattern": "^[^\\u0000-\\u001f\\u00a7]+$",
+              "not": { "pattern": "://|\\b[Ww]{3}\\.|\\b[A-Za-z0-9-]+\\.[A-Za-z]{2,}\\b" }
+            }
+          }
         }
       }
     }

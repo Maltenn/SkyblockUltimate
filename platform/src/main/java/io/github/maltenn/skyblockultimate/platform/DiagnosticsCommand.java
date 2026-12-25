@@ -3,7 +3,11 @@ package io.github.maltenn.skyblockultimate.platform;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.core.FeatureManager;
+import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsReport;
+import java.util.List;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
@@ -26,6 +30,7 @@ final class DiagnosticsCommand {
                 .then(ClientCommands.literal("copy")
                         .executes(ctx -> show(ctx, mod, View.FULL))
                         .then(ClientCommands.literal("short").executes(ctx -> show(ctx, mod, View.SHORT))))
+                .then(ClientCommands.literal("retry").executes(ctx -> retry(ctx, mod)))
                 .then(ClientCommands.literal("search").then(ClientCommands.argument("word", StringArgumentType.greedyString())
                         .executes(ctx -> show(ctx, mod, View.SEARCH)))));
     }
@@ -51,8 +56,13 @@ final class DiagnosticsCommand {
                         + text.lines().count() + " lines). Paste it into #support or a GitHub issue."));
             } else {
                 report.chatLines().forEach(line -> source.sendFeedback(Component.literal(line)));
-                source.sendFeedback(Component.empty().append(button("short", report.shortText()))
-                        .append(" ").append(button("full", report.fullText())));
+                var buttons = Component.empty().append(button("short", report.shortText()))
+                        .append(" ").append(button("full", report.fullText()));
+                if (!failed(mod).isEmpty()) {
+                    buttons.append(" ").append(Component.literal("[Try failed features again]").withStyle(style ->
+                            style.withClickEvent(new ClickEvent.RunCommand("/sbu diagnostics retry"))));
+                }
+                source.sendFeedback(buttons);
                 source.sendFeedback(Component.literal("/sbu diagnostics search <word>"));
             }
             return 1;
@@ -60,6 +70,26 @@ final class DiagnosticsCommand {
             source.sendError(Component.literal("Diagnostics unavailable: " + e.getClass().getSimpleName()));
             return 0;
         }
+    }
+
+    private static List<Id> failed(SkyblockUltimateClient mod) {
+        return mod.kernel().features().health().stream().filter(h -> h.state() == FeatureState.FAILED)
+                .map(FeatureManager.FeatureHealth::id).toList();
+    }
+
+    /** Another start for every feature that stopped after errors, without a restart of the game. */
+    private static int retry(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        var failed = failed(mod);
+        failed.forEach(mod.kernel().features()::resetFailure);
+        var still = failed(mod);
+        ctx.getSource().sendFeedback(Component.literal(failed.isEmpty() ? "No feature has failed."
+                : still.isEmpty() ? "Started again: " + names(failed)
+                : "Still failing: " + names(still) + ". Copy the report with /sbu diagnostics."));
+        return failed.size() - still.size();
+    }
+
+    private static String names(List<Id> ids) {
+        return ids.stream().map(Id::value).collect(java.util.stream.Collectors.joining(", "));
     }
 
     private static Component button(String kind, String text) {

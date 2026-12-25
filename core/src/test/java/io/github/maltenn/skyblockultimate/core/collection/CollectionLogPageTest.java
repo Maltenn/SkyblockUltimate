@@ -165,4 +165,26 @@ class CollectionLogPageTest {
         assertEquals("", page.query());
         assertTrue(render().calls.stream().anyMatch(c -> c.startsWith("item DROP_0_0 ")), "the first drop is in sight");
     }
+
+    @Test
+    void clickPinsASlotThatHasAKey() {
+        var pins = new java.util.ArrayList<String>();
+        var one = new Slot("SCYTHE_BLADE", "Scythe Blade", 0, 0, 0, 0, 500, "revenant/SCYTHE_BLADE", true);
+        var model = new Model(List.of(new Tab("Slayers", List.of(new Source("Revenant Horror", "Kills", 1,
+                List.of(one, slot("X", "Found", 1, 0, 0)))))), 0, 2);
+        page = new CollectionLogPage(() -> model, null);
+        page.onPin(pins::add);
+        root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), clock, new Clipboard.Memory()));
+        root.resize(new Rect(0, 0, 640, 360));
+        render();
+        for (float x = 200; x < 300; x += 25) {
+            for (float y = 90; y < 120; y += 25) {
+                root.pointerMove(new PointerEvent(x, y, -1, 0));
+                if (page.hoveredSlot() < 0) continue;
+                root.pointerDown(new PointerEvent(x, y, PointerEvent.LEFT, 0));
+                root.pointerUp(new PointerEvent(x, y, PointerEvent.LEFT, 0));
+            }
+        }
+        assertEquals(java.util.Set.of("revenant/SCYTHE_BLADE"), java.util.Set.copyOf(pins));
+    }
 }

@@ -53,7 +53,7 @@ public final class CollectionLog implements Feature {
     /** Fired for every logged drop; {@code first} marks a new slot. Rules, quests and achievements can listen. */
     public static final Id LOGGED = Id.of("collection.logged");
     public static final Id NEW_SLOT = Id.of("collection.new_slot");
-    /** Sent by {@code /sbu log}: fields {@code action} (kc, remove, reset_discovered) and its arguments. */
+    /** Sent by {@code /sbu log}: fields {@code action} (kc, add, remove, pin) and its arguments. */
     public static final Id EDIT = Id.of("collection.edit");
     public static final ValueKey<Long> FILLED = ValueKey.of("collection.filled", Long.class);
     public static final ValueKey<Long> SIZE = ValueKey.of("collection.size", Long.class);
@@ -78,6 +78,9 @@ public final class CollectionLog implements Feature {
     private Prices prices;
     private ValuePublisher<CollectionView> view;
     private ValuePublisher<CollectionBanner> banner;
+    private ValuePublisher<CollectionPins> pinned;
+    /** What decided which pins show, so they are only worked out again when that changed. */
+    private Context place;
     private ValuePublisher<Long> filled, size;
     private boolean betweenProfiles;
     private final ArrayDeque<CollectionBanner> queue = new ArrayDeque<>();
@@ -108,6 +111,8 @@ public final class CollectionLog implements Feature {
         tracker = context.service(Trackers.class).tracker(Id.of("collection_log"));
         view = context.own(values.publish(CollectionView.VIEW));
         banner = context.own(values.publish(CollectionBanner.VIEW));
+        pinned = context.own(values.publish(CollectionPins.VIEW));
+        context.own(context.service(Hud.class).add(CollectionPins.widget()));
         filled = context.own(values.publish(FILLED));
         size = context.own(values.publish(SIZE));
         context.own(context.service(Hud.class).add(CollectionBanner.widget()));
@@ -167,6 +172,7 @@ public final class CollectionLog implements Feature {
         if (betweenProfiles) {
             book = new CollectionBook();
             view.clear();
+            pinned.clear();
             filled.clear();
             size.clear();
             return;
@@ -186,6 +192,23 @@ public final class CollectionLog implements Feature {
         view.set(v);
         filled.set((long) v.filled());
         size.set((long) v.size());
+        pins(context(Optional.empty(), clock.millis()));
+    }
+
+    /** Pinned drops of this place, floor or slayer; one that can come from anywhere always shows. */
+    private void pins(Context now) {
+        place = now;
+        var pins = new ArrayList<CollectionPins.Pin>();
+        for (String key : book.pins()) {
+            catalog.slot(key).filter(s -> !s.source().where().any() || score(s.source().where(), now) > 0).ifPresent(s -> {
+                long since = book.kills(s.source().id()) - book.slot(key).map(CollectionBook.Entry::lastKc).orElse(0L);
+                pins.add(new CollectionPins.Pin(s.item().id(), s.item().name(),
+                        s.source().count().map(CollectionCatalog.Count::label).orElse(""), Math.max(0, since),
+                        s.item().oneIn().orElse(0L)));
+            });
+        }
+        if (pins.isEmpty()) pinned.clear();
+        else pinned.set(new CollectionPins(List.copyOf(pins)));
     }
 
     private void save() {
@@ -363,6 +386,10 @@ public final class CollectionLog implements Feature {
     private void tick() {
         long now = clock.millis();
         if (shown != null && now >= bannerUntil) next();
+        if (!betweenProfiles && !book.pins().isEmpty()) {
+            var here = context(Optional.empty(), now);
+            if (!here.equals(place)) pins(here);
+        }
         if (bookPendingCount > 0 && now > bookPendingUntil) {
             // No book arrived (a full inventory sends it to the stash): keep it as a plain discovery.
             long count = bookPendingCount;
@@ -383,6 +410,11 @@ public final class CollectionLog implements Feature {
             case "remove" -> {
                 String item = String.valueOf(fields.getOrDefault("item", ""));
                 for (var slot : catalog.find(item, "")) book.clear(slot.key());
+            }
+            case "pin" -> {
+                String slot = String.valueOf(fields.getOrDefault("slot", ""));
+                if (catalog.slot(slot).isEmpty()) return;
+                book.pin(slot);
             }
             case "add" -> {
                 String item = String.valueOf(fields.getOrDefault("item", ""));

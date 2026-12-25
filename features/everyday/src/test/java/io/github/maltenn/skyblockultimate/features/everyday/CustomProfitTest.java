@@ -353,4 +353,145 @@ class CustomProfitTest {
         assertEquals(2, items("later"));
         assertEquals(2, items("mine"));
     }
+
+    private void chat(String text) { game.accept(new Facts.Chat(GameText.of(text), false, List.of())); }
+    private void purse(long coins) { post(new PurseChanged(1000, 1000 + coins)); }
+    private double period(String name) { return coins(name); }
+
+    @Test void coinsFromMobsButNotFromMenus() {
+        make("Mine");
+        purse(500);
+        assertEquals(0, items("mine"));
+        assertTrue(run("coins Mine").contains("also counts coins"));
+        purse(500);
+        assertEquals(500, coins("coins"));
+        assertEquals("Coins", card().rows().getFirst().label());
+        purse(-300);
+        assertEquals(500, coins("coins"));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Shop"), 54));
+        purse(9000);
+        game.accept(new Facts.MenuClosed(1));
+        purse(9000);
+        assertEquals(500, coins("coins"));
+        now = now.plusSeconds(4);
+        purse(20);
+        gain(2);
+        assertEquals(532, coins("coins"));
+        run("cost Mine 600");
+        assertEquals(-68, coins("coins"));
+        assertTrue(card().draw(true).toString().contains("Costs"));
+        run("count Mine Coal 10");
+        assertEquals(10, items("mine"));
+        reject("count Mine Ice 4");
+        reject("cost Mine many");
+        game.warp("mini9", "mining_3", "Apple", APPLE);
+        purse(700);
+        assertEquals(-20, coins("coins"));
+        run("coins Mine");
+        now = now.plusSeconds(9);
+        purse(700);
+        assertEquals(-20, coins("coins"));
+    }
+
+    @Test void todayWeekAndMonthBeginOnTheirOwn() {
+        // 1970-01-01 is a Thursday.
+        now = Instant.parse("1970-01-01T12:00:00Z");
+        make("Mine");
+        gain(10);
+        assertEquals(60, period("today"));
+        now = Instant.parse("1970-01-02T12:00:00Z");
+        game.ticks(20);
+        assertEquals(0, period("today"));
+        assertEquals(60, period("week"));
+        gain(1);
+        assertEquals(6, period("today"));
+        run("period today");
+        assertEquals(1, card().rows().getFirst().count());
+        assertEquals(ProfitPeriods.Period.TODAY, card().period());
+        game.warp("mini3", "hub", "Apple", APPLE);
+        now = now.plusSeconds(9);
+        gain(1);
+        assertEquals(12, period("today"));
+        now = Instant.parse("1970-01-06T12:00:00Z");
+        gain(3);
+        assertEquals(18, period("week"));
+        assertEquals(90, period("month"));
+        now = Instant.parse("1970-02-03T12:00:00Z");
+        gain(1);
+        assertEquals(6, period("month"));
+        assertEquals(96, coins("total"));
+        run("reset Mine");
+        assertEquals(6, period("today"), "a new session leaves the day alone");
+        reject("period year");
+        run("period all");
+        assertEquals(96, card().coins());
+        assertEquals(0, card().rate());
+    }
+
+    @Test void supercraftIsNotAFind() {
+        make("Both");
+        run("add Both Enchanted Coal");
+        gain(10);
+        chat("You Supercrafted Enchanted Coal x3!");
+        now = now.plusSeconds(20);
+        sack("+5 Enchanted Coal (Mining Sack)", "+4 Coal (Mining Sack)");
+        assertEquals(16, items("both"));
+        sack("+3 Enchanted Coal (Mining Sack)");
+        assertEquals(19, items("both"), "only once");
+        chat("You Supercrafted Enchanted Coal!");
+        post(new InventoryShifted(Map.of("ENCHANTED_COAL", 1)));
+        sack("+1 Enchanted Coal (Mining Sack)");
+        now = now.plusSeconds(61);
+        chat("You Supercrafted Enchanted Coal!");
+        now = now.plusSeconds(61);
+        sack("+2 Enchanted Coal (Mining Sack)");
+        assertTrue(items("both") >= 21);
+    }
+
+    @Test void editor() {
+        game.services().installListEditor(list -> { editing = list; return true; });
+        assertEquals("", run("edit"));
+        assertTrue(editing.entries().isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> editing.add(Map.of("list", " ", "item", "Coal")));
+        assertThrows(IllegalArgumentException.class, () -> editing.add(Map.of("list", "Ore", "item", "Dirt")));
+        assertEquals("ore COAL", editing.add(Map.of("list", "Ore", "item", "coal")));
+        editing.add(Map.of("list", "ore", "item", "Ice"));
+        assertThrows(IllegalArgumentException.class, () -> editing.add(Map.of("list", "Ore", "item", "Ice")));
+        assertEquals(List.of("Options", "Coal", "Ice"), editing.entries().stream().map(e -> e.name()).toList());
+        for (var entry : editing.entries()) {
+            assertTrue(entry.fields().size() <= 7);
+            for (var field : entry.fields()) editing.set(entry.id(), field.id(), field.value());
+        }
+        gain(4);
+        editing.set("ore COAL", "count", "7");
+        assertEquals(7, items("ore"));
+        editing.set("ore COAL", "price", "own");
+        editing.set("ore COAL", "each", "2.5");
+        editing.set("ore COAL", "price", "own");
+        assertEquals(17.5, values.get(ValueKey.of("profit.ore.coins", Double.class)).orElseThrow());
+        area("Village");
+        editing.set("ore", "where", "area");
+        assertTrue(settings.get(CustomProfit.TRACKERS).contains("Village"));
+        editing.set("ore", "where", "island");
+        assertFalse(settings.get(CustomProfit.TRACKERS).contains("Village"));
+        editing.set("ore", "where", "any");
+        editing.set("ore", "costs", "10");
+        editing.set("ore", "coins", "true");
+        editing.set("ore", "name", "Rocks");
+        editing.show("Rocks", false);
+        gain(5);
+        assertEquals(7, items("ore"), "a list that is off counts nothing");
+        run("copy Rocks");
+        editing.show("Rocks", true);
+        gain(1);
+        assertEquals(8, items("ore"));
+        editing.remove("ore ICE");
+        editing.set("ore", "coins", "false");
+        assertThrows(IllegalArgumentException.class, () -> editing.remove("ore COAL"));
+        editing.remove("ore");
+        assertTrue(editing.entries().isEmpty());
+        assertEquals(-1, items("ore"));
+    }
+
+    private io.github.maltenn.skyblockultimate.api.ui.EditList editing;
 }

@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.domain.chat.ChatChannel;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatFold;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatSearchBar;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -470,6 +471,9 @@ public final class ChatStyle {
     }
 
     private static boolean shows(Component content) {
+        if (ChatSearchBar.active()) {
+            return ChatSearchBar.finds(content);
+        }
         if (!on()) {
             return true;
         }

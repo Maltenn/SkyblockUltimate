@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.board.Board;
+import io.github.maltenn.skyblockultimate.core.ui.board.BoardLines;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.board.IslandLook;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
@@ -62,6 +63,10 @@ public final class SidebarStyle {
     private static final long READ_NANOS = 50_000_000L;
 
     private static Board last;
+    private static String linesText = "";
+    private static BoardLines lines = BoardLines.parse("");
+    /** Each line's word with what it said last this session, for the editor. */
+    private static final java.util.Map<String, String> SEEN = new java.util.LinkedHashMap<>();
     private static Objective readFrom;
     private static BoardLook readFor;
     private static long readAt;
@@ -98,6 +103,21 @@ public final class SidebarStyle {
         return String.join(" | ", parts);
     }
 
+    /** The lines seen this session, as the editor of {@link VanillaStyle#SCOREBOARD_LINES} lists them. */
+    public static java.util.Map<String, String> seen() {
+        return java.util.Collections.unmodifiableMap(SEEN);
+    }
+
+    private static Board chosen(Board read) {
+        SEEN.putAll(BoardLines.words(read));
+        String text = VanillaStyle.choice(VanillaStyle.SCOREBOARD_LINES);
+        if (!text.equals(linesText)) {
+            linesText = text;
+            lines = BoardLines.parse(text);
+        }
+        return lines.apply(read);
+    }
+
     /** Whether our SkyBlock clock card is on the HUD now (then the sidebar's date and time lines are left out). */
     private static boolean clockShown() {
         var host = VanillaStyle.host();
@@ -126,7 +146,7 @@ public final class SidebarStyle {
             BoardLook look = BoardLook.of(VanillaStyle.choice(VanillaStyle.SCOREBOARD_STYLE));
             long now = System.nanoTime();
             if (last == null || readFrom != objective || readFor != look || now - readAt >= READ_NANOS) {
-                Board board = read(objective, look);
+                Board board = chosen(read(objective, look));
                 last = board.equals(last) ? last : board;
                 readFrom = objective;
                 readFor = look;

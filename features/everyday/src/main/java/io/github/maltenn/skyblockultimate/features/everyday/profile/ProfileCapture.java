@@ -92,15 +92,16 @@ final class ProfileCapture {
         } else if (id.startsWith("items.equipment_")) {
             String type = id.substring("items.equipment_".length());
             String name = text(id);
-            long worth = prices.idForName(name).map(k -> Math.round(prices.worthOf(k).orElse(0))).orElse(0L);
-            put(id, name.isEmpty() ? null : new Row(GEAR, name, type, 1, List.of(), worth, now, "Equipment"));
+            var known = prices.idForName(name);
+            long worth = known.map(k -> Math.round(prices.worthOf(k).orElse(0))).orElse(0L);
+            put(id, name.isEmpty() ? null : new Row(GEAR, name, ProfileIcons.of(known.orElse(""), type), 1, List.of(), worth, now, "Equipment"));
         } else if (id.startsWith("collection.")) {
             String filled = text("collection.filled"), size = text("collection.size");
             put("collection", filled.isEmpty() ? null : new Row(OVERVIEW, "Collection log " + filled
                     + (size.isEmpty() ? "" : "/" + size), "collection", 1, List.of(), 0, now, "Collection log"));
         } else if (!known(value)) put(id, null);
         else if (HEADERS.containsKey(id)) {
-            put(id, new Row(OVERVIEW, HEADERS.get(id) + " " + value, "overview", 1, List.of(), 0, now,
+            put(id, new Row(OVERVIEW, HEADERS.get(id) + " " + value, id.equals("skyblock.level") ? "overview" : id.substring(9), 1, List.of(), 0, now,
                     switch (id) {
                         case "skyblock.level", "skyblock.bank", "skyblock.gems", "skyblock.fairy_souls" -> "Tab list";
                         default -> "Sidebar";
@@ -114,7 +115,7 @@ final class ProfileCapture {
             boolean slayer = id.startsWith("slayer.");
             String type = id.substring(Math.max(id.lastIndexOf('.'), id.lastIndexOf('_')) + 1);
             put(id, new Row(COMBAT, Character.toUpperCase(type.charAt(0)) + type.substring(1)
-                    + (slayer ? " Slayer " : " ") + value, "combat", 1, List.of(), 0, now, slayer ? "Slayer" : "Dungeons"));
+                    + (slayer ? " Slayer " : " ") + value, type, 1, List.of(), 0, now, slayer ? "Slayer" : "Dungeons"));
         }
     }
 
@@ -124,7 +125,8 @@ final class ProfileCapture {
         for (String id : List.of("pet.level", "pet.rarity", "pet.item")) {
             if (!text(id).isEmpty()) lore.add((id.equals("pet.level") ? "Level " : "") + text(id));
         }
-        put("pet", name.isEmpty() ? null : new Row(GEAR, name, "pet", 1, lore, 0, now, "Pets"));
+        put("pet", name.isEmpty() ? null : new Row(GEAR, name,
+                ProfileIcons.of("PET:" + name.toUpperCase(Locale.ROOT).replace(' ', '_'), "pet"), 1, lore, 0, now, "Pets"));
     }
 
     void equipment(Menu menu, long now) {
@@ -135,7 +137,8 @@ final class ProfileCapture {
             for (var item : menu.items()) {
                 if (!r.name().equals(item.name()) || item.skyblockId().isEmpty()) continue;
                 long worth = Math.round(prices.worthOf(item.skyblockId().get()).orElse(r.worth()));
-                put(key, new Row(GEAR, r.name(), type, 1, item.lore(), worth, now, "Equipment"));
+                put(key, new Row(GEAR, r.name(),
+                        ProfileIcons.of(item.skyblockId().get(), type), 1, item.lore(), worth, now, "Equipment"));
                 break;
             }
         }
@@ -156,7 +159,7 @@ final class ProfileCapture {
     }
 
     private Row stack(Page page, SkyblockItem item, String icon, long now, String source) {
-        return new Row(page, item.name(), icon, Math.max(1, item.count()), item.lore(),
+        return new Row(page, item.name(), ProfileIcons.of(item.iconId(), icon), Math.max(1, item.count()), item.lore(),
                 Math.round(prices.worth(item).orElse(0) * item.count()), now, source);
     }
 
@@ -182,11 +185,12 @@ final class ProfileCapture {
         long total = 0;
         for (var entry : stock.entries()) {
             if (entry.amount() <= 0) continue;
-            long worth = entry.itemId().or(() -> prices.idForName(entry.name()))
+            var known = entry.itemId().or(() -> prices.idForName(entry.name()));
+            long worth = known
                     .map(k -> Math.round(prices.worthOf(k).orElse(0) * entry.amount())).orElse(0L);
             total += worth;
             sorted.add(new Row(SACKS, entry.name() + " × " + (entry.exact() ? "" : "≈") + entry.amount(),
-                    "sacks", 1, List.of(), worth, entry.readMillis() > 0 ? entry.readMillis() : now, "Sacks"));
+                    ProfileIcons.of(known.orElse(""), "sacks"), 1, List.of(), worth, entry.readMillis() > 0 ? entry.readMillis() : now, "Sacks"));
         }
         sorted.sort(Comparator.comparingLong(Row::worth).reversed().thenComparing(Row::name));
         for (int i = 0; i < 27; i++) put("sack" + (100 + i), i < sorted.size() ? sorted.get(i) : null);

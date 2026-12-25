@@ -20,12 +20,20 @@ final class ProfitBook {
 
     record Quote(double coins, boolean fallback) {}
 
-    record Spec(String id, String name, String price, Map<String, String> items, Map<String, List<String>> places) {
+    record Spec(String id, String name, String price, Map<String, String> items, Map<String, List<String>> places,
+            Boolean coins, Boolean off) {
+        Spec(String id, String name, String price, Map<String, String> items, Map<String, List<String>> places) {
+            this(id, name, price, items, places, null, null);
+        }
+
+        // Null, as in lists saved before these two existed, keeps their codes unchanged.
         Spec {
+            coins = Boolean.TRUE.equals(coins) ? true : null;
+            off = Boolean.TRUE.equals(off) ? true : null;
             checkId(id);
             checkName(name);
             checkPrice(price);
-            require(!items.isEmpty() && items.size() <= 60, "Choose 1 to 60 items");
+            require((coins != null || !items.isEmpty()) && items.size() <= 60, "Choose 1 to 60 items");
             items.forEach((key, source) -> {
                 require(key.matches("[A-Z0-9_][A-Z0-9_:;.\\-]{0,127}"), "Invalid item id");
                 if (!"inherit".equals(source)) checkPrice(source);
@@ -36,7 +44,20 @@ final class ProfitBook {
             });
         }
 
+        boolean countsCoins() {
+            return coins != null;
+        }
+
+        boolean on() {
+            return off == null;
+        }
+
+        Spec with(String name, String price, Map<String, String> items, Map<String, List<String>> places) {
+            return new Spec(id, name, price, items, places, coins, off);
+        }
+
         boolean matches(String mode, String area) {
+            if (!on()) return false;
             if (places.isEmpty()) return true;
             for (var entry : places.entrySet()) {
                 if (!Islands.id(entry.getKey()).equals(Islands.id(mode))) continue;
@@ -116,10 +137,18 @@ final class ProfitBook {
         }
     }
 
-    private static Spec parse(JsonObject object) {
+    private static Spec parse(JsonObject given) {
+        JsonObject object = given.deepCopy();
+        for (String flag : List.of("coins", "off")) {
+            if (new JsonPrimitive(false).equals(object.get(flag))) object.remove(flag);
+        }
         Spec spec = JSON.fromJson(object, Spec.class);
         require(JSON.toJsonTree(spec).equals(object), "Unexpected fields or types");
         return spec;
+    }
+
+    Optional<Spec> find(String id) {
+        return entries.stream().filter(s -> s.id().equals(id)).findFirst();
     }
 
     boolean free(String name) {
@@ -147,9 +176,21 @@ final class ProfitBook {
     }
 
     static String copy(Spec spec) {
-        String code = PREFIX + Base64.getEncoder().encodeToString(JSON.toJson(spec).getBytes(StandardCharsets.UTF_8));
+        String code = PREFIX + Base64.getEncoder().encodeToString(JSON.toJson(new Spec(spec.id(), spec.name(), spec.price(),
+                spec.items(), spec.places(), spec.coins(), null)).getBytes(StandardCharsets.UTF_8));
         require(code.length() <= LIMIT, "Tracker exceeds 16 KiB");
         return code;
+    }
+
+    Spec put(Spec spec) {
+        for (int i = 0; i < entries.size(); i++) {
+            if (!entries.get(i).id().equals(spec.id())) continue;
+            entries.set(i, spec);
+            return spec;
+        }
+        require(entries.size() < 10, "Limit of 10 trackers");
+        entries.add(spec);
+        return spec;
     }
 
     static Spec paste(String code) {

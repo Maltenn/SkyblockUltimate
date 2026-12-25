@@ -28,11 +28,24 @@ final class CollectionBook {
     record Result(boolean first, Entry entry, Optional<Long> sinceLast) {}
 
     private final Map<String, Entry> slots = new LinkedHashMap<>();
+    static final int MAX_PINS = 5;
+    /** Slots the player is after, oldest first. */
+    private final java.util.Set<String> pins = new java.util.LinkedHashSet<>();
     private final Map<String, Long> kills = new LinkedHashMap<>();
     private final Map<String, Found> discovered = new LinkedHashMap<>();
 
     Optional<Entry> slot(String key) {
         return Optional.ofNullable(slots.get(key));
+    }
+
+    java.util.Set<String> pins() {
+        return java.util.Collections.unmodifiableSet(pins);
+    }
+
+    /** Pins a slot or takes the pin away; one too many lets go of the oldest. */
+    void pin(String key) {
+        if (!pins.remove(key)) pins.add(key);
+        if (pins.size() > MAX_PINS) pins.remove(pins.iterator().next());
     }
 
     long kills(String source) {
@@ -109,6 +122,11 @@ final class CollectionBook {
             d.add(key, o);
         });
         root.add("found", d);
+        if (!pins.isEmpty()) {
+            var p = new com.google.gson.JsonArray();
+            pins.forEach(p::add);
+            root.add("pins", p);
+        }
         return root.toString();
     }
 
@@ -135,6 +153,7 @@ final class CollectionBook {
                             o.get("f").getAsLong(), o.get("l").getAsLong(), o.get("w").getAsString()));
                 }
             }
+            if (root.has("pins")) root.getAsJsonArray("pins").forEach(e -> book.pins.add(e.getAsString()));
             return Optional.of(book);
         } catch (RuntimeException e) {
             return Optional.empty();

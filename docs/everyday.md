@@ -32,6 +32,7 @@ On by default on SkyBlock. Nothing changes until you add a rule. Try
 show a green Pear. “Red apples” stays as written. Use `/sbu replace where 1 chat,tooltip`
 to limit the first rule to those two places. See the [command guide](customization.md#text-replacements).
 `/sbu replace edit` opens the same rules in the [editor](ui-toolkit.md#editor-for-the-players-own-lists): add, change, order, switch off and delete.
+Give rules a **Group** there to keep them together under one heading, whose switch turns them all on or off.
 
 The first matching position wins, then the longest phrase there, then list order.
 Replacement text is never matched again. The start of a match supplies its colour,
@@ -66,7 +67,19 @@ Check **Screenshot clipboard** in `/sbu diagnostics` after using the key once. U
 the hook reports unavailable because it hasn't fired yet. Windows uses the game's JNA and a 32-bit
 bitmap. macOS uses the system AppleScript utility. Linux needs `/usr/bin/wl-copy` on Wayland
 or `/usr/bin/xclip` with a local X display. No AWT is started. Missing support leaves vanilla
-alone. The switch defaults to off. There is no gallery or editor.
+alone. The switch defaults to off.
+
+### Your screenshots (`/sbu screenshots`)
+
+Shows the game's `screenshots` folder, newest first, whether or not copying is on. Click **View** on
+the saved-picture line, or type `/sbu screenshots last`, to open the newest one large. The arrow
+keys and Newer or Older move on. Copy puts it on the clipboard, Delete asks once more, Folder opens it on
+your computer.
+
+**Edit** cuts the picture to an area or covers one, such as a name or your coins. A covered area is
+filled with one solid colour, so nothing can be read back. Undo with the button or Ctrl+Z. **Save copy**
+writes `<name>_edit.png` beside the original, which never changes. Pictures load on a background thread
+and nothing is uploaded.
 
 ## Profile viewer (`everyday.profile`, `/sbu pv`)
 
@@ -83,7 +96,8 @@ already belongs to inventory. All known sacks contribute even though only the to
 Skills combines Your Skills, tab and action bar readings with the current training rate.
 The average needs Farming, Mining, Combat, Foraging, Fishing, Enchanting, Alchemy, Taming,
 Carpentry and Hunting. Known fractional progress counts. Combat lists slayers and dungeon
-classes. Gear shows armor, equipment, held item and active pet. Wardrobe shares a page with
+classes. Items and pets show their own SkyBlock pictures, slayers and classes their usual icon and
+profiles your own head. Gear shows armor, equipment, held item and active pet. Wardrobe shares a page with
 accessories. Inventory keeps the hotbar at the bottom.
 
 Use `/sbu pv list` or select Profiles, then pick a profile. You can also type its name, for
@@ -962,6 +976,11 @@ Files live in `config/skyblockultimate/chat-history/`, one per Minecraft account
 with a backup. Hypixel aliases share a file. Singleplayer worlds share one and Realms share
 another. Each file is capped at 2 MiB across at most 16 scopes. Components over 32 KiB or
 unreadable after an update display as plain text.
+
+Press Ctrl+F in the open chat, or type `/sbu chat find <words>`, to search all of it, restored and
+folded lines included. A line is found when it holds every word, in any order. Scroll as usual. Enter
+goes back to the whole chat at the newest line found (or the one you scrolled to), Escape just goes
+back. What you had typed before returns, and a search is never sent. Turn it off with `chat.history.search`.
 
 `/sbu chat history` shows the limit, saved count, bytes and hook health. Add `clear` to erase
 the current file and backup without clearing live chat. A missing limit hook leaves vanilla's
@@ -1842,20 +1861,29 @@ resolution through `idForName`.
 
 ## My profit
 
-Use `/sbu profit new Gems`, then `/sbu profit add Gems Coal` or `/sbu profit add Gems held`.
-The first item saves the draft. Names may include spaces and run to 32 characters. Keep up to
-10 lists with 1–60 price keys each. Type two letters of an item name for up to 20 suggestions.
-Add **My profit** in `/sbu hud`. It starts hidden, follows the most recent gain in a matching
-list and goes quiet after three minutes. Click to cycle lists with results. Hold the details
-key for counts, values, active time and unpriced items.
+`/sbu profit edit` opens every list on one screen. **New** asks for a list and an item (a name, an id
+or `held`). A new list name starts a list. The heading of a list switches it off and on. Its
+**Options** hold the name, the price, where it counts (anywhere, this island, this area), **Mob coins**
+and the costs of this session. Each item has its own price and the count of this session, both to
+correct by hand. Then add **My profit** in `/sbu hud`. It starts hidden, follows the most recent gain in a
+matching list and goes quiet after three minutes. Click to cycle lists with results. Hold the
+details key for counts, values, active time and unpriced items.
+
+Keep up to 10 lists with up to 60 items each. Names may include spaces and run to 32 characters.
+Every step also works as a command:
 
 | After `/sbu profit` | Effect |
 | --- | --- |
+| `edit` | All lists on one screen |
+| `period today` | The card adds up `session`, `today`, `week`, `month` or `all` |
+| `new Gems`, `add Gems Coal`, `add Gems held` | Start a list. The first item saves it |
 | `list` | Show names, widget ids, price choices, items and any skipped settings |
-| `add Gems <name or id>`, `drop Gems <item>` | Edit the list. Use delete for its last item |
+| `drop Gems <item>` | Take an item out. Use delete for the last one |
 | `here Gems`, `anywhere Gems` | Add this island and current area, or remove all place limits |
 | `price Gems offer`, `price Gems Coal 12.5` | Revalue all counts, for the list or one item |
-| `reset Gems` | Start a fresh session on this profile and keep lifetime counts |
+| `coins Gems` | Also count coins from mobs and bounties, or stop |
+| `cost Gems 250000`, `count Gems Coal 640` | Set what you spent, or correct a count, for this session |
+| `reset Gems` | Start a fresh session on this profile. The day, week, month and lifetime stay |
 | `copy Gems`, `paste` | Copy a local `sbu-profit1:` Base64 JSON code or import under a free name. Limit 16 KiB, configuration only, never executed or sent |
 | `delete Gems` | Repeat within ten seconds. Clears this profile's totals and retires the id |
 
@@ -1864,8 +1892,17 @@ All values are **before tax**. `sell` uses instant Bazaar sell, `offer` the lowe
 profile valuation (NPC on Ironman). A missing source falls back to that valuation with a
 `~` on the item. A `?` and the unpriced count identify omissions from the sum.
 
+**Periods.** Today, this week (from Monday) and this month begin on your computer's clock and are
+counted all the time, whichever the card shows. They keep what the totals were when the period began, so
+they survive restarts and start from now for lists that are older. The hourly rate uses the active time of
+the same period. All time has no rate.
+
+**Mob coins** counts each rise of the purse in the list's places. A rise while a menu is open, or within
+three seconds of one, is a sale and does not count. Losses do not count either.
+
 `everyday.custom_profit.trackers` is a strict JSON list. For example, this tracks two items
 on all of the Dwarven Mines and in one Hub area. Live mode `mining_3` maps to `dwarven_mines`.
+`"coins":true` adds mob coins and `"off":true` switches a list off. Both may be left out.
 The command also keeps deleted ids as `{"retired":"gems"}` entries. Leave those in place.
 
 ```json
@@ -1877,14 +1914,15 @@ can correct them elsewhere. Menu buys never contribute. A delayed sack report us
 time window, including time before travel. Unreadable or abbreviated reports mark the session
 **at least**. If you list the compacted product, raw counts consumed in the conversion come
 out of the session, down to zero. With only raw listed, you keep the raw gains.
+A Supercraft is not a find: what it made and used up is taken out of the sack reports of the next
+minute.
 
-**Follow-up for the manager.** Add a settings editor, purse gains (mob coins and bounties),
-manual costs and count edits, Today and other periods, direct Hunting Box deposits, chat-only
-drops and Supercraft reconciliation. A Supercraft into sacks may currently count as a gain.
+**Not done yet.** Direct Hunting Box deposits and drops that only show in chat.
 
 **Live checks pending.** Track one ore, mine for two minutes and compare after the sack message.
-Record a warp, a personal compactor and one Supercraft. Check the delay across travel, whether
-loss and product arrive on the same tick and whether Supercraft appears in sack reports.
+Record a warp, a personal compactor and one Supercraft into the sacks. Check the delay across travel, whether
+loss and product arrive on the same tick and how a Supercraft appears in sack reports. Kill a few mobs
+with Mob coins on, then sell to an NPC: only the first may count.
 
 ## Griffin pet check (#400)
 
@@ -3112,6 +3150,7 @@ modes, including from a command key.
   current magnification in log space, even when the target changes mid-frame.
 - `mouse` defaults to `scaled`, dividing movement by the animated magnification. `cinematic`
   adds vanilla smoothing while engaged and leaves F8 alone. `vanilla` keeps normal sensitivity.
+- `hide_hand` (off) leaves your hand and its item out from the press until the release.
 - `remember` defaults to `island`. The profile tracker saves up to 64 island levels to tenths,
   retaining full precision in memory. `session` shares one level until restart. `off` always
   starts from `level`.
@@ -3133,7 +3172,7 @@ The camera advances once per frame and only uses logarithms and exponentials whi
 
 ### Not done yet
 
-- Hide hand, overlay or vignette, and special handling for a spyglass.
+- An overlay or vignette, and special handling for a spyglass.
 
 ## Camera views (`everyday.camera_views`)
 
@@ -3351,6 +3390,7 @@ The card shows the header value and the first two lines. Hold the details key fo
 - `/sbu tab lines skills all` uses up to `max_lines` (6 by default, 1–15).
 - `/sbu tab lines skills default` returns to the compact view.
 
+Known sections have a small picture before their title; turn off `icons` to leave it out.
 Turn off `meters` to hide progress bars. With `groups` enabled you also get Profile
 (including level, bank, interest, Soulflow, Fairy Souls and Gems), Pest traps (including Full
 Traps and No Bait), Pet (including training, sitter and Kat), Area (including Dungeon and

@@ -260,7 +260,24 @@ public final class GameDataParser {
             throw new IllegalArgumentException("important must be a boolean");
         }
         return new ModRelease(version, channel, minecraft, date(string(o, "date")), summary,
-                o.has("important") && o.get("important").getAsBoolean());
+                o.has("important") && o.get("important").getAsBoolean(), changes(o));
+    }
+
+    /** Plain lines only, so signed notes can never put a link or a colour on the player's screen. */
+    private static List<String> changes(JsonObject o) {
+        if (!o.has("changes")) return List.of();
+        List<String> lines = new ArrayList<>();
+        for (JsonElement item : o.getAsJsonArray("changes")) {
+            if (!item.isJsonPrimitive() || !item.getAsJsonPrimitive().isString()) {
+                throw new IllegalArgumentException("a change must be text");
+            }
+            String line = item.getAsString();
+            checkText("changes", line, 160);
+            if (URL.matcher(line).find()) throw new IllegalArgumentException("a change contains a link");
+            lines.add(line);
+        }
+        if (lines.size() > 40) throw new IllegalArgumentException("more than 40 changes");
+        return lines;
     }
 
     private static MenuLayout menu(JsonObject o) {

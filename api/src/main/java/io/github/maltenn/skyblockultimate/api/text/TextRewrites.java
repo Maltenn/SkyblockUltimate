@@ -13,15 +13,25 @@ public interface TextRewrites {
     @Experimental
     enum Place { CHAT, SIDEBAR, TAB, TOOLTIP, NAME_TAG }
 
-    /** Replacement colours use &0 through &f and &r. No raw formatting or obfuscation. */
+    /**
+     * Replacement colours use &0 through &f and &r. No raw formatting or obfuscation.
+     *
+     * @param group the player's own heading for it, or empty; rules work the same in any group
+     */
     @Experimental
-    record Rule(String find, String replace, boolean whole, boolean matchCase, Set<Place> places, boolean enabled) {
+    record Rule(String find, String replace, boolean whole, boolean matchCase, Set<Place> places, boolean enabled, String group) {
         public Rule {
+            group = group == null ? "" : group; // saved before there were groups
             places = Set.copyOf(places);
             if (places.isEmpty() || invalid(find, 64) || invalid(replace, 128)
+                    || !group.isEmpty() && invalid(group, 24)
                     || replace.contains("&k") || replace.contains("&K")) {
                 throw new IllegalArgumentException("Use 1–64 characters to find, 1–128 to replace and no obfuscation");
             }
+        }
+
+        public Rule(String find, String replace, boolean whole, boolean matchCase, Set<Place> places, boolean enabled) {
+            this(find, replace, whole, matchCase, places, enabled, "");
         }
 
         private static boolean invalid(String text, int max) {

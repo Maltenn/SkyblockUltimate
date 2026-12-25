@@ -16,6 +16,9 @@ shows a banner for each new slot. A drop that fits no slot is still kept, under 
   and kill count of the first one, the last kill count, the drop rate and how lucky it was
   ("1 in 500 · dry ×3.1"). Arrow keys move between sources (up, down) and tabs (left, right);
   typing searches; Backspace and Esc edit or clear the search; Esc again closes.
+- Click a slot to pin it, up to five (the oldest goes first). The card **Pinned drops** then shows the ones
+  you can get where you are (the right island, slayer or floor): how many kills since the last one, the drop
+  rate and how likely it was to drop by now. Without a pin there is no card. Pins are kept per profile.
 - The banner (HUD widget **Collection log banner**, top centre) names the item, its source and
   `filled/size`, the whole log's count, the kill count it came at and the rate. Several queue.
 - `/sbu log kc <source id> <kills>` sets a kill count, for kills from before the mod was installed

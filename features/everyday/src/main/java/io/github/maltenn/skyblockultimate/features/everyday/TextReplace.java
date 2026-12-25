@@ -71,7 +71,7 @@ public final class TextReplace implements Feature, ModCommands.Command {
                     boolean where = action.equals("where");
                     rules.set(index, new Rule(rule.find(), rule.replace(), rule.whole(), rule.matchCase(),
                             where ? places(rest.substring(space + 1)) : rule.places(),
-                            where ? rule.enabled() : action.equals("on")));
+                            where ? rule.enabled() : action.equals("on"), rule.group()));
                 }
                 store.save(rules);
                 return (action.equals("remove") ? "Removed" : "Updated") + " rule " + (index + 1);
@@ -135,7 +135,8 @@ public final class TextReplace implements Feature, ModCommands.Command {
             out.append('\n').append(i + 1).append(rule.enabled() ? " · " : " · off · ")
                     .append(rule.find()).append(" => ").append(rule.replace()).append(" · ")
                     .append(names(rule.places())).append(rule.whole() ? " · whole" : " · anywhere")
-                    .append(rule.matchCase() ? " · case" : "");
+                    .append(rule.matchCase() ? " · case" : "")
+                    .append(rule.group().isEmpty() ? "" : " · " + rule.group());
         }
         return out.toString();
     }
