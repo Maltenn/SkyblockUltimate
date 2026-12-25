@@ -148,7 +148,7 @@ class ChronomatronTest {
         settings.set(Chronomatron.GOAL_LINE, true);
         show(10, WATCH, 1);
         show(10, TIMER, 0);
-        assertTrue(panel().contains("Missed a beat"));
+        assertTrue(panel().contains("Missed a color"));
         assertFalse(panel().contains("Next"));
         show(11, WATCH, 2);
         assertEquals(1, game.alerts().size());

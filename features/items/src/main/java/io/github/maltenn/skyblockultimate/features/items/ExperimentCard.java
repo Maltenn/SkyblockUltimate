@@ -21,7 +21,7 @@ final class ExperimentCard {
     }
 
     static String value(RewardPricer.Priced line) {
-        if (line.each() == 0) return "?";
+        if (line.each() == 0) return "no price";
         String amount = number(line.value());
         return switch (line.note()) {
             case "" -> amount;
@@ -32,7 +32,7 @@ final class ExperimentCard {
 
     static String total(RewardPricer.Quote quote) {
         if (!quote.npc()) return number(quote.loot());
-        if (quote.unpriced() && quote.loot() == 0) return "?";
+        if (quote.unpriced() && quote.loot() == 0) return "unknown";
         return number(quote.loot()) + (quote.unpriced() ? "+" : "") + " NPC";
     }
 
@@ -49,12 +49,13 @@ final class ExperimentCard {
         rewards(rows, quote);
         String guardian = pet.filter(p -> !p.isBlank()).map(p -> p.equalsIgnoreCase("Guardian")
                 ? " · Guardian out" : " · Guardian not out").orElse("");
-        rows.add(Ui.row("Dry:", dry.attempts() + " attempts · " + number(dry.xp()) + " XP" + guardian));
-        rows.add(Ui.row("Best", dry.best() + " · " + dry.missed() + " missed"));
+        rows.add(Ui.row("Since rare drop", dry.attempts() + " attempts · " + number(dry.xp()) + " XP" + guardian));
+        rows.add(Ui.row("Longest without one", dry.best() + " attempts"));
+        if (dry.missed() > 0) rows.add(Ui.row("Seen but not matched", Long.toString(dry.missed())));
         if (tier != SuperpairsTier.UNKNOWN) {
-            rows.add(Ui.row(tier.label(), dry.byTier().get(tier) + " dry · " + dry.best(tier) + " best"));
+            rows.add(Ui.row(tier.label(), dry.byTier().get(tier) + " attempts · longest " + dry.best(tier)));
         }
-        rows.add(Ui.row("Unclaimed", Long.toString(unclaimed)));
+        if (unclaimed > 0) rows.add(Ui.row("Rewards not claimed", Long.toString(unclaimed)));
         return Ui.card("Rewards", rows.toArray(Element[]::new));
     }
 

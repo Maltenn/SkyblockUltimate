@@ -94,18 +94,23 @@ public final class CustomLook implements Feature, ModCommands.Command {
         return result;
     }
 
+    private static final String USAGE = "Say what to change, for example /sbu look name Blade or /sbu look glint on. "
+            + "Press Tab for the rest";
+
     @Override public String run(String input) {
-        if (!looks.available()) return "Item looks unavailable.";
+        if (input.isBlank()) return USAGE;
+        if (!looks.available()) return "Item looks do not work here. Try again on SkyBlock";
         String slot = input.split(" ", 2)[0];
         if (SLOTS.containsKey(slot)) input = input.substring(slot.length()).strip();
         else slot = "";
         String key = values.get(SLOTS.getOrDefault(slot, SkyblockValues.HELD_ITEM)).flatMap(SkyblockItem::uuid).orElse("");
         if (key.isBlank() || key.length() > 64) return slot.isEmpty()
-                ? "Hold a SkyBlock item with its own UUID." : "Wear " + slot + " with a SkyBlock UUID.";
+                ? "Hold a weapon, tool or armor piece first. Items that stack cannot have their own look"
+                : "Put on the " + slot + " first";
         Map<String, Look> current = looks.saved();
         Look old = current.getOrDefault(key, Look.ORIGINAL);
         if (input.equals("list")) {
-            if (old.equals(Look.ORIGINAL)) return "Original look.";
+            if (old.equals(Look.ORIGINAL)) return "This item has its original look. Change it with /sbu look name Blade";
             String name = values.get(DisplayMasks.STREAMER)
                     .orElse(false) && !old.name().isEmpty() ? "Custom name" : old.name().stream().map(Span::text).collect(Collectors.joining());
             return (name.isEmpty() ? "Original name" : name) + " / glint "
@@ -114,14 +119,14 @@ public final class CustomLook implements Feature, ModCommands.Command {
         }
         Undo undo = HISTORY.of(values);
         if (input.equals("undo")) {
-            if (!key.equals(undo.key)) return "Nothing to undo for this item.";
+            if (!key.equals(undo.key)) return "Nothing to undo for this item";
             var restored = new LinkedHashMap<>(current);
             restored.remove(key);
             if (undo.previous != null) restored.put(key, undo.previous);
             if (undo.evicted != null) restored.putFirst(undo.evicted.getKey(), undo.evicted.getValue());
             handle.set(Collections.unmodifiableMap(restored));
             HISTORY.forget(values);
-            return "Look restored.";
+            return "Undone";
         }
 
         Look next;
@@ -129,7 +134,7 @@ public final class CustomLook implements Feature, ModCommands.Command {
             next = new Look(parse(input.substring(5).strip()), old.glint(), old.model(), old.dye(), old.trim(), old.head());
         } else if (input.startsWith("model ")) {
             String id = input.substring(6).strip();
-            if (id.isEmpty() || id.length() > 128 || !looks.drawable(id)) return "Unknown item model.";
+            if (id.isEmpty() || id.length() > 128 || !looks.drawable(id)) return "No model called \"" + id + "\". Press Tab after /sbu look model";
             next = new Look(old.name(), old.glint(), id, old.dye(), old.trim(), old.head());
         } else if (List.of("dye", "trim", "head").contains(input.split(" ", 2)[0])) {
             next = armor(old, key, slot, input.split(" +"));
@@ -140,11 +145,11 @@ public final class CustomLook implements Feature, ModCommands.Command {
                 case "glint on" -> Glint.ON;
                 case "glint off" -> Glint.OFF;
                 case "glint normal" -> Glint.NORMAL;
-                default -> throw new IllegalArgumentException("Use name, glint, model, dye, trim, head, undo, reset or list.");
+                default -> throw new IllegalArgumentException(USAGE);
             };
             next = new Look(old.name(), glint, old.model(), old.dye(), old.trim(), old.head());
         }
-        if (next.equals(old)) return "Look unchanged.";
+        if (next.equals(old)) return "The item already looks like that";
         var changed = new LinkedHashMap<>(current);
         changed.remove(key);
         if (!next.equals(Look.ORIGINAL)) changed.put(key, next);
@@ -153,19 +158,19 @@ public final class CustomLook implements Feature, ModCommands.Command {
         undo.previous = current.get(key);
         undo.evicted = evicted;
         undo.key = key;
-        return next.equals(Look.ORIGINAL) ? "Original look restored." : "Look updated.";
+        return next.equals(Look.ORIGINAL) ? "Back to the original look" : "Look changed. Take it back with /sbu look undo";
     }
 
     private Look armor(Look old, String key, String slot, String[] args) {
         String kind = args[0];
         boolean off = args.length == 2 && args[1].equals("off");
         var options = looks.armor();
-        if (!off && options == null) throw new IllegalArgumentException("Armor looks unavailable.");
+        if (!off && options == null) throw new IllegalArgumentException("Armor looks are unavailable right now");
         if (!off && !options.supports(key, slot, kind)) {
             throw new IllegalArgumentException(switch (kind) {
-                case "dye" -> "Choose dyeable leather armor.";
-                case "trim" -> "Choose trimmable armor.";
-                default -> "Choose a helmet.";
+                case "dye" -> "Only leather armor can be dyed";
+                case "trim" -> "This item is not trimmable armor";
+                default -> "Only a helmet can look like a head";
             });
         }
         Dye dye = old.dye();
@@ -174,14 +179,14 @@ public final class CustomLook implements Feature, ModCommands.Command {
         switch (kind) {
             case "dye" -> dye = off ? null : parseDye(args);
             case "trim" -> {
-                if (!off && args.length != 3) throw new IllegalArgumentException("Use trim <material> <pattern>.");
+                if (!off && args.length != 3) throw new IllegalArgumentException("Name a material and a pattern, for example trim gold spire");
                 trim = off ? null : new Trim(args[1], args[2]);
-                if (!off && !options.trim(trim)) throw new IllegalArgumentException("Unknown trim material or pattern.");
+                if (!off && !options.trim(trim)) throw new IllegalArgumentException("No such trim. Press Tab after trim to pick a material and a pattern");
             }
             case "head" -> {
-                if (args.length != 2 || args[1].length() > 128) throw new IllegalArgumentException("Use head <item id>.");
+                if (args.length != 2 || args[1].length() > 128) throw new IllegalArgumentException("Name one item id, for example head BONZO_MASK");
                 head = off ? "" : args[1].toUpperCase(Locale.ROOT);
-                if (!off && !options.head(head)) throw new IllegalArgumentException("No head texture for that item.");
+                if (!off && !options.head(head)) throw new IllegalArgumentException("That item has no head texture. Press Tab after head");
             }
         }
         return new Look(old.name(), old.glint(), old.model(), dye, trim, head);
@@ -192,7 +197,7 @@ public final class CustomLook implements Feature, ModCommands.Command {
         int i = 1;
         while (i < args.length && args[i].startsWith("#")) {
             String hex = args[i++];
-            if (!hex.matches("#[0-9a-fA-F]{6}")) throw new IllegalArgumentException("Use #RRGGBB.");
+            if (!hex.matches("#[0-9a-fA-F]{6}")) throw new IllegalArgumentException("Write a color with six digits, for example #55AAFF");
             colors.add(Integer.parseInt(hex.substring(1), 16));
         }
         if (colors.size() == 1 && i == args.length) return new Dye(colors, 0, false);
@@ -200,7 +205,7 @@ public final class CustomLook implements Feature, ModCommands.Command {
         boolean mode = bounce || args[args.length - 1].equals("loop");
         if (colors.size() < 2 || i != args.length - (mode ? 2 : 1)
                 || !args[i].matches("[0-9]{1,4}([.][0-9]{1,3})?")) {
-            throw new IllegalArgumentException("Use dye #RRGGBB or 2-6 colours, seconds and optional loop or bounce.");
+            throw new IllegalArgumentException("Name one color, or 2 to 6 colors and seconds, for example dye #55AAFF #FF55FF 3");
         }
         return new Dye(colors, (int) Math.round(Double.parseDouble(args[i]) * 1000), bounce);
     }
@@ -228,7 +233,7 @@ public final class CustomLook implements Feature, ModCommands.Command {
             if (i < text.length()) {
                 if (text.charAt(i) != '&' || i + 1 == text.length()) continue;
                 code = Character.toLowerCase(text.charAt(i + 1));
-                if (code == 'k') throw new IllegalArgumentException("Obfuscated text is disabled.");
+                if (code == 'k') throw new IllegalArgumentException("&k is not allowed in a name");
                 if ("0123456789abcdeflmnor".indexOf(code) < 0) continue;
             }
             if (i > start) spans.add(new Span(text.substring(start, i), color, bold, italic, underline, strike));
@@ -245,7 +250,7 @@ public final class CustomLook implements Feature, ModCommands.Command {
             }
             start = ++i + 1;
         }
-        if (spans.isEmpty()) throw new IllegalArgumentException("Give the item a visible name.");
+        if (spans.isEmpty()) throw new IllegalArgumentException("Write a name after name, for example name &bBlade");
         return List.copyOf(spans);
     }
 }

@@ -136,7 +136,7 @@ class ItemsWarpTest {
         warp(1);
         lines.clear();
         warp(1);
-        assertTrue(lines.stream().noneMatch(l -> l.startsWith("Orders ready")), lines.toString());
+        assertTrue(lines.stream().noneMatch(l -> l.contains("ready to claim")), lines.toString());
     }
 
     @Test

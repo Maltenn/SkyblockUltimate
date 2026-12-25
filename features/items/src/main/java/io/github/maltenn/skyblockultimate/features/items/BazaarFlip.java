@@ -145,7 +145,7 @@ public final class BazaarFlip implements Feature {
         card = output(context, CARD);
         recent = output(context, RECENT);
 
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Flips").hiddenByDefault()
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Bazaar flips").hiddenByDefault()
                 .placement(Placement.below(Id.of("items.bazaar_limit"), 4))
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(RECENT).orElse(false))
                 .content(r -> r.get(CARD).map(FlipCard::draw).orElse(Element.EMPTY))
@@ -265,7 +265,7 @@ public final class BazaarFlip implements Feature {
                     "cost", r.cost(), "revenue", r.revenue(), "profit", r.profit(), "percent", percent,
                     "tax", r.tax(), "tax_known", sale.taxKnown(), "kind", sale.kind(), "exact", sale.exact()));
             if (settings.get(SALE_LINE)) {
-                alerts.line("Flip · " + r.item() + " · " + FlipCard.signed(r.profit())
+                alerts.line("Flip profit · " + r.item() + " · " + FlipCard.signed(r.profit())
                         + " (" + Format.shortNumber(percent) + "%)", 3);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             }

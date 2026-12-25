@@ -117,7 +117,7 @@ class BazaarWatchTest {
         menu(false);
         refresh(5.3);
         refresh(5.4);
-        assertEquals(List.of("Outbid · Wheat · top 5.3"), lines);
+        assertEquals(List.of("Outbid · Wheat · best price now 5.3"), lines);
         assertEquals(List.of("items.bazaar_order_outbid"), events);
         assertEquals(Map.of("item", "Wheat", "side", "buy", "best", 5.3, "price", 5.0), fields.getFirst());
         refresh(5);
@@ -164,7 +164,7 @@ class BazaarWatchTest {
         lines.clear();
         start();
         profile(1);
-        assertEquals(List.of("Orders ready · 1"), lines);
+        assertEquals(List.of("1 Bazaar order ready to claim"), lines);
         game.ticks(100);
         profile(2);
         profile(1);

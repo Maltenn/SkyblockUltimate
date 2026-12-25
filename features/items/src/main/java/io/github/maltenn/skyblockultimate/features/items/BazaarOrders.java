@@ -27,6 +27,12 @@ public final class BazaarOrders implements Feature {
     static final int FILLED_TINT = 0x6055FF55;
     static final int OUTBID_TINT = 0x60FF5555;
 
+    /** The words' colour alone does not tell the two apart for everyone, so each has a mark in the corner. */
+    static final Optional<SlotDecoration> FILLED =
+            Optional.of(SlotDecoration.highlight(FILLED_TINT).withCorner("✔", TooltipLine.GREEN));
+    static final Optional<SlotDecoration> OUTBID =
+            Optional.of(SlotDecoration.highlight(OUTBID_TINT).withCorner("!", TooltipLine.RED));
+
     @Override
     public void activate(FeatureContext context) {
         Prices prices = context.service(Prices.class);
@@ -51,10 +57,9 @@ public final class BazaarOrders implements Feature {
 
     static Optional<SlotDecoration> tint(SkyblockItem item, OrderLore.OrderLine order, Prices prices) {
         if (order.full()) {
-            return Optional.of(SlotDecoration.highlight(FILLED_TINT));
+            return FILLED;
         }
-        return beaten(order, best(item, order, prices)) ? Optional.of(SlotDecoration.highlight(OUTBID_TINT))
-                : Optional.empty();
+        return beaten(order, best(item, order, prices)) ? OUTBID : Optional.empty();
     }
 
     static List<TooltipLine> lines(SkyblockItem item, OrderLore.OrderLine order, Prices prices) {
