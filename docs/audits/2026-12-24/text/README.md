@@ -41,10 +41,27 @@ audit. The review found no wrong fix. Newly found, dead or wrong live, most play
 | Mining ticks of 7 gemstones | Strengths from before patch 0.27.3 | [drift2](r2-drift2.md) |
 | Raw ids of shards and books in the recipe viewers | Old ids, new names | [platform](r2-platform.md) |
 
+## Third round (2026-12-25)
+
+What only shows with real server data: a replay with menus cut in half ([live](r3-live.md)) and the output of 42 features
+put beside the recorded page by hand ([compare](r3-compare.md)).
+
+| What | Why |
+| --- | --- |
+| Seven menu cards could miss half of a page (Museum, Gifts, Garden shops, Hoppity's Collection, both weights, Greenhouse) | In 67 of 1,197 recorded menus the items came over two ticks. Capture now waits for the whole menu (`MenuArrival`) |
+| 35 rows for one God Potion | `/effects` lists each of its effects |
+| "No Bits left to earn" at every start | The first reading counted as news |
+| A stack taken from an open sack subtracted twice | The chat summary came six seconds later |
+| Next special mayor one year early | The election of a year decides the next one |
+| "Salvage: safe" on dungeon accessories and the Dungeonbreaker, a class icon priced as a Water Bottle | They share a lore line or an id |
+
+24 features that read a menu we have no recording of stay unchecked against a real page: listed in [compare](r3-compare.md).
+
 What nobody could prove is in one ranked list for a live playtest: [unproven-text.md](../../../unproven-text.md).
 
 ## Lessons
 
+- A menu can arrive over two ticks. Ask `MenuChanged.contentsArrived()`, which capture now holds back until it is whole.
 - SkyHanni removed `ScoreboardPattern.kt` after 9.8.0. Check sidebar text against the tag `9.8.0`, not the newest version.
 - Lore keeps the icons Hypixel puts behind numbers. A whole-line pattern for lore needs them optional.
 - A menu often splits a label and its value over two lines. Test with a recorded page, not a made-up one.
