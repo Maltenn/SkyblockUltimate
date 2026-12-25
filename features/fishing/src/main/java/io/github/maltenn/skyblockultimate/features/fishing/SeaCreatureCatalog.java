@@ -62,6 +62,11 @@ final class SeaCreatureCatalog {
         return Optional.ofNullable(INDEX.get(key));
     }
 
+    /** A creature worth telling others about, ignoring case. */
+    static Optional<Species> rareByName(String name) {
+        return ALL.stream().filter(s -> s.rare() && s.name().equalsIgnoreCase(name)).findFirst();
+    }
+
     static List<Species> all() {
         return ALL;
     }
