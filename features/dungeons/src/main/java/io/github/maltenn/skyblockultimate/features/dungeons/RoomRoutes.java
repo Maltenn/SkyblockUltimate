@@ -118,7 +118,9 @@ final class RoomRoutes {
         preview = null;
         String code = clipboard.read().orElseThrow(() -> new IllegalArgumentException("Clipboard unavailable or too large")).strip();
         if (!code.startsWith(PREFIX)) throw new IllegalArgumentException("Not a route code");
-        var read = read(RoomMarkCode.unpack(PREFIX, code).split("\n")).stream()
+        String[] rows = RoomMarkCode.unpack(PREFIX, code).split("\n", RoomMarkBook.ROOMS.size() + 1);
+        if (rows.length > RoomMarkBook.ROOMS.size()) throw new IllegalArgumentException("More routes than rooms");
+        var read = read(rows).stream()
                 .map(r -> new RoomRoute(r.room(), true, r.steps())).toList();
         if (read.isEmpty()) throw new IllegalArgumentException("No routes in this code");
         preview = read;
