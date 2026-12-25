@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaMoves;
 import io.github.maltenn.skyblockultimate.platform.mixin.BossHealthOverlayAccessor;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
@@ -114,7 +115,7 @@ public final class VanillaHudRects {
     public void register() {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay) {
-                actionBarWidth = Minecraft.getInstance().font.width(message);
+                actionBarWidth = ActionBarStyle.drawnWidth(message);
                 actionBarTicks = ACTION_BAR_TICKS;
             }
         });
@@ -297,7 +298,7 @@ public final class VanillaHudRects {
         pendingTitle = null;
         pendingSubtitle = null;
         if (actionBar != null) {
-            actionBarWidth = client.font.width(actionBar);
+            actionBarWidth = ActionBarStyle.drawnWidth(actionBar);
             actionBarTicks = ACTION_BAR_TICKS;
         }
         if (subtitle != null) {
