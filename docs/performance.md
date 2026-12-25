@@ -750,6 +750,7 @@ Invisible players keep their equipment because it may be their only visible sign
 | `legs` | on | Hide leggings. |
 | `feet` | on | Hide boots. |
 | `heads` | off | Hide skulls, blocks and other custom items worn on the head. |
+| `opacity` | 0 | Percent of the armour that stays visible (0 to 90). Above 0 the piece and its trim are drawn see-through without glint. This saves no FPS. |
 | `previews` | on | Keep your own gear in the inventory preview. |
 | `where` | busy | Hub, Dungeon Hub, Crimson Isle and Dwarven Mines. Choose `everywhere` for all SkyBlock islands. |
 
@@ -863,6 +864,12 @@ including when the main arm is left.
 | Height | −5 to +20 | 0 |
 | Depth | −20 to +5 | 0 |
 | Swing speed | 50–200% | 100% |
+| Tip forward, turn outward, roll outward | −90 to 90 degrees | 0 |
+| Own size for items | 20–150% per name | empty |
+
+**Own size for items** takes `hyperion 60, terminator 110`. A part of the name is enough and the first match counts.
+It is read once per stack, not per frame. The turns go around the middle of the item.
+
 
 Offsets are hundredths of a first-person view unit. Positive height lifts
 the item and positive depth brings it closer. **Swing on right-click abilities**
@@ -882,11 +889,12 @@ The Boolean `performance.held_item_available` reports the same health while enab
 
 ## Smooth teleport (`performance.smooth_teleport`)
 
-Off by default. On SkyBlock, enable it for a first-person ease-out after an Aspect of
+Off by default. On SkyBlock, enable it for an ease-out after an Aspect of
 the End, Void or Leech jump, Sinseeker Scythe, Wither Impact or Etherwarp. Set
 `duration` to 40–200 ms (80 by default). `etherwarp` starts on and covers both
-the Conduit and a sneaking End or Void use with `ethermerge` set to 1.
-Reduce motion, third person and spectator view keep the instant cut.
+the Conduit and a sneaking End or Void use with `ethermerge` set to 1. `aspect`, `wither` and
+`other` (Leech and Sinseeker) switch the rest one by one. In third person the camera
+glides behind you, if nothing stands between. Reduce motion and spectator view keep the instant cut.
 
 **Aim moves immediately.** You can turn and click from the landing spot while
 the picture catches up. The outline marks the block targeted from there, so it
@@ -1013,8 +1021,9 @@ card, alert, sound or trigger.
 
 ### Settings
 
-Use whole percentages from 50 to 300. Set a rarity to 100 for vanilla size.
-The upper limit reduces screen-edge clipping with the original culling box.
+Use whole percentages from 25 to 1600. Set a rarity to 100 for vanilla size.
+Above 150 the box that decides whether an item is in view grows along, so a large item does not vanish
+at the edge of the screen.
 
 | Under `performance.drop_size.` | Default | Rarity |
 | --- | ---: | --- |
@@ -1099,6 +1108,8 @@ Night Vision effect. Both controls start off with the feature disabled.
 | `cloud_islands` | `dwarven_mines, crystal_hollows, glacite_mineshafts, dungeon, dungeon_hub, kuudras_hollow` | Skip vanilla clouds here. Elsewhere your video setting stands. |
 | `night_islands` | `crimson_isle` | Reduce Night Vision in sky and fog here. |
 | `night_brightness` | 25 | Percentage of sky brightening kept, from 0 to 100. At 100 Sky leaves it unchanged. |
+| `color` | empty | A hex colour for the sky above the horizon, such as `203060`. Fog keeps its own colour. Only skies that the game colours change, not the End. |
+| `color_islands` | `all` | Where that colour applies. |
 
 Use comma-separated island IDs or live modes such as `mining_3`. Case and surrounding
 spaces do not matter. Use `all` for every known SkyBlock island or clear either list
