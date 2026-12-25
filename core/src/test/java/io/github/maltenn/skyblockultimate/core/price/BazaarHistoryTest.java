@@ -192,4 +192,37 @@ class BazaarHistoryTest {
         assertEquals(2, history.read("A", WEEK).size());
         assertEquals(2, history.read("A", WEEK).getFirst().sell());
     }
+
+    @Test void aClockSetBackDoesNotStopTheSaves() throws Exception {
+        long week = 7 * 24 * 60;
+        add(week, 10, 5);
+        byte[] ahead = Files.readAllBytes(file);
+        add(60, 11, 5);
+        assertFalse(java.util.Arrays.equals(ahead, Files.readAllBytes(file)), "a file from the future is not read at the next start");
+        var next = new BazaarHistory(file, clock);
+        next.load();
+        assertEquals(1, next.read("A", FINE).size());
+    }
+
+    @Test void halfWrittenAndForeignFilesAreIgnored() throws Exception {
+        for (int i = 0; i < 30; i++) add(i * 60L, 10 + i, 5);
+        byte[] whole = Files.readAllBytes(file);
+        for (int length = 0; length < whole.length; length += 7) {
+            Files.write(file, java.util.Arrays.copyOf(whole, length));
+            var copy = new BazaarHistory(file, clock);
+            copy.load();
+            assertTrue(copy.read("A", WEEK).isEmpty(), "cut at " + length);
+        }
+        for (int[] header : new int[][] {{2, -1}, {2, Integer.MAX_VALUE}, {3, 0}}) {
+            try (var out = new DataOutputStream(new GZIPOutputStream(Files.newOutputStream(file)))) {
+                out.writeInt(header[0]);
+                out.writeLong(0);
+                out.writeInt(header[1]);
+            }
+            var copy = new BazaarHistory(file, clock);
+            copy.load();
+            copy.sample(Map.of("B", new double[]{Double.NaN, 1e300}), Map.of(), now);
+            assertTrue(copy.read("B", FINE).isEmpty());
+        }
+    }
 }

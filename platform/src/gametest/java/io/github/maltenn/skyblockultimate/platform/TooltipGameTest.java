@@ -474,7 +474,7 @@ final class TooltipGameTest {
                 "§d§l§ka §d§l§d§lMYTHIC DUNGEON CHESTPLATE §d§l§ka");
     }
 
-    private static ItemStack drill() {
+    static ItemStack drill() {
         return item(Items.PRISMARINE_SHARD, "§dAuspicious Titanium Drill DR-X655",
                 "{id:'TITANIUM_DRILL_4',uuid:'c4',rarity_upgrades:1,modifier:'auspicious',compact_blocks:4481,drill_fuel:5395,"
                 + "drill_part_fuel_tank:'mithril_fuel_tank',drill_part_upgrade_module:'goblin_omelette_sunny_side',"
@@ -500,7 +500,7 @@ final class TooltipGameTest {
                 "§6§l§ka §6§l§6§lLEGENDARY DUNGEON ACCESSORY §6§l§ka"));
     }
 
-    private static ItemStack pet() {
+    static ItemStack pet() {
         return head("GOLDEN_DRAGON", item(Items.PLAYER_HEAD, "§7[Lvl 183] §6Golden Dragon",
                 "{id:'PET',uuid:'c6',petInfo:'{\"type\":\"GOLDEN_DRAGON\",\"active\":false,\"exp\":182770000.0,"
                 + "\"tier\":\"LEGENDARY\",\"heldItem\":\"PET_ITEM_ANTIQUE_REMEDIES\",\"candyUsed\":0,"
