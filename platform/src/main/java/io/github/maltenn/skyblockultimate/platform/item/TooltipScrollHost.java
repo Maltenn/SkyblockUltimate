@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -156,7 +157,7 @@ public final class TooltipScrollHost implements TooltipScroll {
 
     private boolean allowKey(Screen screen, KeyEvent key) {
         try {
-            if (screen instanceof ChatScreen || !active(screen)) return true;
+            if (screen instanceof ChatScreen || screen.getFocused() instanceof EditBox || !active(screen)) return true;
             int direction = down.matches(key) ? 1 : up.matches(key) ? -1 : 0;
             if (direction == 0) return true;
             return !TooltipStyle.wheel(-4 * direction) && !scroll.page(direction, now());

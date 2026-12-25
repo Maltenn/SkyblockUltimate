@@ -81,4 +81,21 @@ class QuickNavTest {
         assertTrue(registry.buttons(Optional.empty()).isEmpty());
         assertEquals(List.of(), game.errors());
     }
+
+    @Test void theWayHomeStaysOnAnotherPlayersIsland(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, Instant::now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        var tabs = game.services().menuButtons();
+        var wheel = game.services().radialMenus();
+        for (String[] home : new String[][] {{"dynamic", "home", "island"}, {"garden", "garden", "garden"}}) {
+            game.accept(new Facts.Location("mini1", "SKYBLOCK", null, home[0], null));
+            game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
+            assertTrue(tabs.buttons(Optional.empty()).stream().noneMatch(b -> b.id().equals(home[1])));
+            assertTrue(wheel.open().stream().noneMatch(s -> s.id().equals(home[2]) && s.state() == State.NORMAL));
+            game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+            assertTrue(tabs.buttons(Optional.empty()).stream().anyMatch(b -> b.id().equals(home[1])), home[0]);
+            assertTrue(wheel.open().stream().anyMatch(s -> s.id().equals(home[2]) && s.state() == State.NORMAL), home[0]);
+        }
+        assertEquals(List.of(), game.errors());
+    }
 }

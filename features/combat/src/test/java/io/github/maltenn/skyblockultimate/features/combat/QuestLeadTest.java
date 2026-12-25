@@ -234,6 +234,22 @@ class QuestLeadTest {
     }
 
     @Test
+    void theTwoMinutesWaitForARescueMission() {
+        feet = BASTION;
+        tab("Mage", " ✖ Force Rank A", " ✖ Rescue Mission");
+        done("Dojo");
+        chat(RescuePatterns.RECRUITER.examples().getFirst());
+        game.ticks(3600);
+        assertFalse(marks().contains("Town Board"), "" + marks());
+        chat(RescuePatterns.TIMEOUT.examples().getFirst());
+        assertLeads("Town Board");
+        game.ticks(2380);
+        assertLeads("Town Board");
+        game.ticks(40);
+        assertNothing("two minutes from there");
+    }
+
+    @Test
     void namesTheOtherOpenPlacesQuietly() {
         feet = board(KeyFaction.BARBARIAN);
         tab("Barbarian", " ✖ Force Rank A", " ✖ Kill Kuudra Basic Tier", " ✔ Moldfin x1", " ✖ Volcanic Stonefish x1");

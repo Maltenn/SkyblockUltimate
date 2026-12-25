@@ -70,4 +70,37 @@ class AtomicFilesTest {
                     UTF_8), damaged);
         }
     }
+
+    @Test
+    void aFileFromANewerVersionIsKeptWhenTheGameSaves() throws IOException {
+        Path file = dir.resolve("trackers.json");
+        Files.writeString(file, "newer format");
+        assertTrue(read(file).isEmpty());
+        for (int save = 1; save <= 3; save++) {
+            AtomicFiles.write(file, ("{" + save + "}").getBytes(UTF_8));
+        }
+        assertEquals("newer format", Files.readString(AtomicFiles.brokenOf(file)));
+        assertEquals("{2}", Files.readString(AtomicFiles.backupOf(file)));
+        assertEquals(Optional.of("{3}"), read(file));
+    }
+
+    @Test
+    void aDamagedFileNeverReplacesTheGoodBackup() throws IOException {
+        Path file = dir.resolve("settings.json");
+        Files.writeString(AtomicFiles.backupOf(file), "{1}");
+        Files.writeString(file, "{2");
+        assertEquals(Optional.of("{1}"), read(file));
+        AtomicFiles.write(file, "{3}".getBytes(UTF_8));
+        assertEquals("{1}", Files.readString(AtomicFiles.backupOf(file)));
+        assertEquals("{2", Files.readString(AtomicFiles.brokenOf(file)));
+    }
+
+    @Test
+    void aDownloadLeavesNoCopyBehind() throws IOException {
+        Path file = dir.resolve("prices.json");
+        Files.writeString(file, "{2");
+        assertTrue(AtomicFiles.readExpendable(file, AtomicFilesTest::looksComplete).isEmpty());
+        AtomicFiles.write(file, "{3}".getBytes(UTF_8));
+        assertFalse(Files.exists(AtomicFiles.brokenOf(file)));
+    }
 }

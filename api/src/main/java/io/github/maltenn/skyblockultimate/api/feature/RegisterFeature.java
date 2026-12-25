@@ -28,6 +28,12 @@ public @interface RegisterFeature {
     /** If not empty, the feature runs only on these SkyBlock islands (Hypixel Mod API mode ids). */
     String[] islands() default {};
 
+    /**
+     * The feature reads the player's own island or Garden, so it rests on another player's. The tab list,
+     * menus and signs there tell the owner's state. Needs {@link #islands()}.
+     */
+    boolean ownOnly() default false;
+
     RulesRating rating() default RulesRating.SAFE;
 
     boolean enabledByDefault() default true;

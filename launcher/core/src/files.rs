@@ -140,11 +140,16 @@ fn free_at(_: &Path) -> Option<u64> {
     None
 }
 
-/// Refuses when `bytes` (plus a little spare) do not fit on the disk that holds `dir`.
+/// Refuses when `bytes` (plus a little spare) do not fit on the disk that holds `dir`. Nothing to download
+/// always fits: an installed game starts on a nearly full disk.
 pub fn room_for(dir: &Path, bytes: u64) -> Result<(), NoSpace> {
+    fits(bytes, free_space(dir))
+}
+
+fn fits(bytes: u64, free: Option<u64>) -> Result<(), NoSpace> {
     let need = bytes.saturating_add(SPARE);
-    match free_space(dir) {
-        Some(free) if free < need => Err(NoSpace { need, free }),
+    match free {
+        Some(free) if bytes > 0 && free < need => Err(NoSpace { need, free }),
         _ => Ok(()),
     }
 }
@@ -271,6 +276,8 @@ mod tests {
         let refused = room_for(dir.path(), u64::MAX / 2).unwrap_err();
         assert!(refused.need > refused.free);
         assert!(refused.to_string().starts_with("Not enough free disk space:"), "{refused}");
+        fits(0, Some(SPARE - 1)).expect("an installed game starts on a nearly full disk");
+        assert!(fits(1, Some(SPARE)).is_err());
         assert_eq!(size_text(1536), "1.5 KB");
         assert_eq!(size_text(320 * 1024 * 1024), "320 MB");
         assert_eq!(size_text(3 * 1024 * 1024 * 1024 / 2), "1.5 GB");

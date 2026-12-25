@@ -15,16 +15,16 @@ import org.junit.jupiter.api.Test;
 class BlazeDirectionTest {
     @Test
     void evidence() {
-        assertEquals("none", decide("auto", UNKNOWN, UNKNOWN, UNKNOWN).evidence());
-        assertEquals("height", decide("auto", UNKNOWN, UNKNOWN, LOWEST_FIRST).evidence());
-        assertEquals("chest", decide("auto", UNKNOWN, LOWEST_FIRST, UNKNOWN).evidence());
-        assertEquals("kill", decide("auto", LOWEST_FIRST, UNKNOWN, UNKNOWN).evidence());
-        assertEquals("setting", decide("highest_first", UNKNOWN, UNKNOWN, UNKNOWN).evidence());
-        var conflict = decide("auto", UNKNOWN, LOWEST_FIRST, HIGHEST_FIRST);
+        assertEquals("none", decide("auto", UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN).evidence());
+        assertEquals("height", decide("auto", UNKNOWN, UNKNOWN, UNKNOWN, LOWEST_FIRST).evidence());
+        assertEquals("chest", decide("auto", UNKNOWN, UNKNOWN, LOWEST_FIRST, UNKNOWN).evidence());
+        assertEquals("kill", decide("auto", UNKNOWN, LOWEST_FIRST, UNKNOWN, UNKNOWN).evidence());
+        assertEquals("setting", decide("highest_first", UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN).evidence());
+        var conflict = decide("auto", UNKNOWN, UNKNOWN, LOWEST_FIRST, HIGHEST_FIRST);
         assertEquals("chest_conflict", conflict.evidence());
         assertEquals(LOWEST_FIRST, conflict.direction());
-        assertEquals(HIGHEST_FIRST, decide("auto", HIGHEST_FIRST, LOWEST_FIRST, LOWEST_FIRST).direction());
-        assertEquals(LOWEST_FIRST, decide("lowest_first", HIGHEST_FIRST, HIGHEST_FIRST, HIGHEST_FIRST).direction());
+        assertEquals(HIGHEST_FIRST, decide("auto", UNKNOWN, HIGHEST_FIRST, LOWEST_FIRST, LOWEST_FIRST).direction());
+        assertEquals(LOWEST_FIRST, decide("lowest_first", UNKNOWN, HIGHEST_FIRST, HIGHEST_FIRST, HIGHEST_FIRST).direction());
     }
 
     @Test

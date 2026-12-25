@@ -65,8 +65,8 @@ final class NearBobber {
         var bobber = position.bobber();
         if (bobber.isPresent()) {
             gone = 0;
-            // Somebody can have joined the party since the last answer.
-            if (spot == null && sinceAsked >= ASK_TICKS && party.available()) {
+            // Somebody can have joined the party since the last answer, also while you cast without a break.
+            if (sinceAsked >= ASK_TICKS && party.available()) {
                 sinceAsked = 0;
                 party.refresh();
             }

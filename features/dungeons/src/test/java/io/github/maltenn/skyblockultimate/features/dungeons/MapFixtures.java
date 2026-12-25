@@ -8,7 +8,8 @@ final class MapFixtures {
     final List<MapMarker> markers = new ArrayList<>();
     final MapLayout layout;
     MapFixtures() { this(5, 16); }
-    MapFixtures(int origin, int size) { layout = new MapLayout(origin, origin, size); }
+    MapFixtures(int origin, int size) { this(new MapLayout(origin, origin, size)); }
+    MapFixtures(MapLayout layout) { this.layout = layout; }
     MapFixtures fill(int x, int y, int width, int height, int color) {
         for (int j = 0; j < height; j++)
             Arrays.fill(colors, (y + j) * 128 + x, (y + j) * 128 + x + width, (byte) color);

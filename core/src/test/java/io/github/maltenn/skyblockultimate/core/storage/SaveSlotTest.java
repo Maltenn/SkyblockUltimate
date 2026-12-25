@@ -11,6 +11,8 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -54,5 +56,24 @@ class SaveSlotTest {
         slot.flush();
         assertEquals("kept", Files.readString(file));
         assertEquals(1, failures.size());
+    }
+
+    @Test
+    void aFileThatWasNotReadIsKeptWhenItsPlaceIsNeeded() throws IOException {
+        Path file = dir.resolve("a.json");
+        Files.createDirectory(file); // reading it fails, as when another program holds the file
+        assertThrows(IOException.class, () -> slot.read(file, content -> true));
+        Files.delete(file);
+        Files.writeString(file, "all the player has");
+        slot.now(file, bytes("defaults"));
+        slot.now(file, bytes("defaults 2"));
+        assertEquals("defaults 2", Files.readString(file));
+        assertEquals("all the player has", Files.readString(dir.resolve("a.json.broken")));
+
+        Files.writeString(file, "from a newer version");
+        assertTrue(slot.read(file, content -> new String(content, StandardCharsets.UTF_8).startsWith("defaults")).isPresent(), "the backup");
+        slot.now(file, bytes("defaults 3"));
+        assertEquals("from a newer version", Files.readString(dir.resolve("a.json.broken-2")));
+        assertTrue(failures.isEmpty());
     }
 }

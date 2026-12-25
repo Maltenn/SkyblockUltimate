@@ -323,7 +323,13 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                 }
             }
             case SCALE -> chrome.editScale(button);
-            case LOCK -> editor.toggleShow();
+            case LOCK -> {
+                if (button.target() != null) {
+                    editor.toggleShow(button.target());
+                } else {
+                    editor.toggleShow();
+                }
+            }
             case POSITION -> editor.toggleLocked();
             case BACK -> chrome.closeCard();
             case FEATURE -> toggleFeature(button.target());
@@ -655,7 +661,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     }
 
     /** Shows names translated; everything else comes straight from the HUD runtime. */
-    private record TranslatingCatalog(WidgetCatalog delegate) implements WidgetCatalog {
+    record TranslatingCatalog(WidgetCatalog delegate) implements WidgetCatalog {
         @Override
         public List<Id> widgets() {
             return delegate.widgets();
@@ -726,6 +732,16 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         @Override
         public List<Id> turns(Id place) {
             return delegate.turns(place);
+        }
+
+        @Override
+        public java.util.Optional<Away> away(Id widget) {
+            return delegate.away(widget);
+        }
+
+        @Override
+        public boolean heldReplaces() {
+            return delegate.heldReplaces();
         }
 
         @Override

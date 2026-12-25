@@ -166,6 +166,28 @@ class CollectionLogPageTest {
         assertTrue(render().calls.stream().anyMatch(c -> c.startsWith("item DROP_0_0 ")), "the first drop is in sight");
     }
 
+    @Test
+    void theChosenSourceStaysInSight() {
+        open(many(20, 1));
+        for (int i = 0; i < 19; i++) root.key(key(Key.DOWN));
+        assertEquals(19, page.source());
+        assertTrue(listed("Boss 19"), "followed down");
+        page = new CollectionLogPage(() -> many(20, 1), page.memory());
+        root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), clock,
+                new Clipboard.Memory()));
+        root.resize(new Rect(0, 0, 640, 360));
+        root.focus(page);
+        assertTrue(listed("Boss 19"), "in sight when the log opens again");
+        for (int i = 0; i < 19; i++) root.key(key(Key.UP));
+        assertTrue(listed("Boss 0"), "followed up");
+    }
+
+    /** Whether the list on the left draws this source whole. The heading beside it shows the name too. */
+    private boolean listed(String name) {
+        return render().calls.stream().filter(c -> c.startsWith("text " + name + " ")).map(c -> c.split(" ")[3].split(","))
+                .anyMatch(at -> Float.parseFloat(at[0]) < 100 && Float.parseFloat(at[1]) > 65 && Float.parseFloat(at[1]) < 325);
+    }
+
     private static float[] at(List<String> calls, String start) {
         String[] at = calls.stream().filter(c -> c.startsWith(start)).findFirst().orElseThrow(() -> new AssertionError(start + " in " + calls))
                 .substring(start.length()).split(" ")[0].split(",");

@@ -33,7 +33,7 @@ import java.util.OptionalInt;
  * PlotGrid matches by number because the menu can show custom names. Reuses menu.garden.plot_pests,
  * menu.garden.plot and menu.garden.configure_plots without introducing new patterns.
  */
-@RegisterFeature(id = "garden.desk_pests", islands = {"garden"})
+@RegisterFeature(id = "garden.desk_pests", islands = {"garden"}, ownOnly = true)
 public final class DeskPests implements Feature {
     private static final String PREFIX = "garden.desk_pests.";
     public static final Setting<Boolean> TINT = Setting.toggle(PREFIX + "tint", true);
@@ -69,6 +69,7 @@ public final class DeskPests implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        GardenReadings.PESTS.join(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         triggers = context.service(Triggers.class);

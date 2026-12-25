@@ -124,6 +124,24 @@ class AccessoryAdviceTest {
         assertTrue(advice.ranked.getLast().coins().isEmpty());
     }
 
+    /** Taking an accessory out pulls the next page's first item forward, so a page read earlier still lists it. */
+    @Test void anItemSeenOnTwoPagesIsRankedOnce() {
+        prices.lowestBin(RING, 150000).bazaar(TAL, 60000, 50000);
+        var book = new AccessoryBook();
+        var slots = Optional.of(new Slots(2, 3));
+        var before = new Owned(10, TAL, Optional.of(Rarity.COMMON), false, 3, false, "Hint");
+        book.put(new Page(List.of(before), List.of(), slots, 2, 2, ""), 10);
+        book.put(new Page(List.of(owned(44, TAL, Rarity.COMMON)), List.of(), slots, 1, 2, ""), 20);
+        var advice = new AccessoryAdvice(book, prices, ITEMS, false, 125);
+        assertEquals(1, advice.ranked.size());
+        assertEquals(1, advice.upgradable);
+        assertEquals(new AccessoryAdvice.Position(1, 44), advice.ranked.getFirst().position(), "the latest sighting");
+        var plan = advice.plan(100000000, 1).orElseThrow();
+        assertEquals(advice.ranked.getFirst().gain(), plan.mp());
+        assertEquals(150000 - 49375, plan.coins());
+        assertEquals(2, advice.details.size(), "both slots still explain themselves");
+    }
+
     /** Taking one out moves the rest up a slot, so a page read before still shows what is now on the page before it. */
     @Test void anAccessorySeenOnTwoPagesIsOneAccessory() {
         prices.lowestBin("RECOMBOBULATOR_3000", 6e6);

@@ -283,9 +283,28 @@ class ChatCompactTest {
     }
 
     @Test
-    void hiddenSeparatorsDispatchedLate(@TempDir Path folder) {
+    void blankLinesHiddenByChatFilterStillCloseTheBlock(@TempDir Path folder) {
         replay(folder, "everyday.chat_filter", "everyday.chat_compact");
         settings.set(ChatFilters.BLANK_LINES_ON, true);
+        assertTrue(decide(BORDER).hide());
+        open();
+        assertEquals("Bestiary Zombie", decide(BORDER).replacement().orElseThrow());
+        assertTrue(decide("").hide());
+        for (String line : List.of(BORDER, TITLE, "  Zombie", BORDER, "")) raw(line);
+        assertEquals(List.of(), game.alerts());
+        assertEquals(1, events.size());
+    }
+
+    @Test
+    void hiddenSeparatorsDispatchedLate(@TempDir Path folder) {
+        replay(folder, "everyday.chat_compact");
+        // Any filter that comes first and takes the border. Our own blank_lines comes last.
+        game.accept(new Facts.Location("lobby1", "MAIN", "lobby1", null, null));
+        game.ticks(2);
+        game.services().chatFilter().add(io.github.maltenn.skyblockultimate.api.Id.of("other"),
+                line -> line.equals(BORDER) ? Decision.HIDE : Decision.KEEP);
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        game.ticks(2);
         assertTrue(decide(BORDER).hide());
         open();
         assertTrue(decide(BORDER).hide());

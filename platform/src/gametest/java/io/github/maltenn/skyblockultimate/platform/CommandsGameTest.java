@@ -104,7 +104,7 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         String saved = setting(QuickNav.BUTTONS);
         check.accept("the tab is first and renamed", saved.contains("Home") && saved.indexOf(NAME) < 40);
         for (String[] wrong : new String[][] {{"add", "add <id>"}, {"add x minecraft:compass", "add <id>"},
-                {"add " + NAME + " minecraft:compass warp hub", "Duplicate"}, {"move " + NAME + " first", "Use a position"},
+                {"add " + NAME + " minecraft:compass warp hub", "Duplicate"}, {"move " + NAME + " first", "Use move <id> <position>"},
                 {"move " + NAME + " 99", "out of range"}, {"remove nobody", "Unknown tab"},
                 {"confirm " + NAME + " maybe", "on or off"}, {"import broken", ""}, {"dance", "Use edit"}}) {
             expect("nav " + wrong[0], wrong[1]);

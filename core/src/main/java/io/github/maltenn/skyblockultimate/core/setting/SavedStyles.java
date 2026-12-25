@@ -7,7 +7,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -31,16 +31,14 @@ public final class SavedStyles {
     }
 
     private final Path file;
-    private final Executor io;
-    private final Consumer<String> problems;
+    private final SaveSlot saves;
     private final List<Entry> entries = new ArrayList<>();
 
     public SavedStyles(Path file, Executor io, Consumer<String> problems) {
         this.file = file;
-        this.io = io;
-        this.problems = problems;
+        saves = new SaveSlot(io, e -> problems.accept("Cannot save the styles: " + e));
         try {
-            AtomicFiles.read(file, bytes -> decode(bytes).isPresent()).flatMap(SavedStyles::decode)
+            saves.read(file, bytes -> decode(bytes).isPresent()).flatMap(SavedStyles::decode)
                     .ifPresent(entries::addAll);
         } catch (IOException | RuntimeException e) {
             problems.accept("Cannot read the saved styles: " + e);
@@ -194,12 +192,6 @@ public final class SavedStyles {
         root.addProperty("version", 1);
         root.add("styles", styles);
         byte[] bytes = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(root).getBytes(UTF_8);
-        io.execute(() -> {
-            try {
-                AtomicFiles.write(file, bytes);
-            } catch (IOException e) {
-                problems.accept("Cannot save the styles: " + e);
-            }
-        });
+        saves.later(file, bytes);
     }
 }

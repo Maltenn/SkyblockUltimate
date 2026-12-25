@@ -53,6 +53,7 @@ public final class HealingMelon implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        SlayerSidebar.READING.join(context);
         news = TOLD.open(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
@@ -73,9 +74,13 @@ public final class HealingMelon implements Feature {
                 .preview(HEARTS, 3.5).preview(MAX, 10.0).preview(LOW, true)
                 .preview(MELONS, 1L).preview(HEAL, 9L).build()));
         context.own(this::stop);
-        for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.SERVER, SkyblockValues.PROFILE_ID)) {
+        for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.SERVER)) {
             context.own(values.observe(key, ignored -> clear()));
         }
+        // An id that goes is another profile; one that comes after a warp changes nothing.
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            if (id.isEmpty()) clear();
+        }));
         for (var key : List.of(SkyblockValues.AREA, SkyblockValues.TAB_AREA, SlayerTracker.BOSS)) {
             context.own(values.observe(key, ignored -> scope()));
         }

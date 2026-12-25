@@ -129,11 +129,12 @@ const BLOCKED = [
   // Not a price: "carry @200k"
   { re: /(^|[\s:(])@(?!\d[\d.,]*[kmb]?(?![a-z0-9_.]))[a-z0-9_.]{2,}/, why: 'social handles' },
   // Old Discord names: bob#1234
-  { re: /[a-z0-9_.]{2,}\s?#\s?\d{4}(?!\d)/, why: 'social handles' },
-  // Not "sc > 40" (sea creature chance) or "dc = kick"
-  { re: /\b(discord|disc|dc|dsc|ig|sc|snap|insta|tg|wa|fb|vk)\s*(name|tag|id|is|ist)?\s*[:=>](?!=?\s*(\d{1,3}(?![\d_.]*[a-z_\d])|(kick|ban)\b))/, why: 'contact details' },
+  // Not a place on a leaderboard: "lb #1200", "rank #1532"
+  { re: /(?<![a-z0-9_.])(?!(lb|leaderboard|rank|ranked|top|place)\s?#)[a-z0-9_.]{2,}\s?#\s?\d{4}(?!\d)/, why: 'social handles' },
+  // Not "sc > 40" (sea creature chance), "dc = kick" or "discord: optional"
+  { re: /\b(discord|disc|dc|dsc|ig|sc|snap|insta|tg|wa|fb|vk)\s*(name|tag|id|is|ist)?\s*[:=>](?!=?\s*(\d{1,3}(?![\d_.]*[a-z_\d])|(kick|ban|no|yes|none|optional|needed|required|not needed|not required|must)\b))/, why: 'contact details' },
   // Not "insta sell" or "insta kill"
-  { re: /\binsta\b(?!\s?-?\s?(sell|sold|buy|bought|kill|mine|break|clear|join|inv|warp|leave|kick|ready))/, why: 'contact details' },
+  { re: /\binsta\b(?!\s?-?\s?(sell|sold|buy|bought|kill|mine|break|clear|join|inv|warp|leave|kick|ready|(starts?|leaps?|queue|requeue|reparty|boss|blood|terms?|melody|core|pay|paid|craft|fill|swap|drop|dead|death|open|go|remove|ban|dc|[1il]\s?(shot|tap|hit))(?![a-z0-9_.])))/, why: 'contact details' },
   { re: /\b(my|mein|meinem|mon|mi|meu|mio|moj|benim)\s+([a-z]+\s+)?(discord|dc|dsc)\b/, why: 'contact details' },
   { re: /\b(add|dm|pm|msg|message|write|schreib)\b(\s+(me|mir|on|via|in|at|auf|sur|en|no|su|op)\b){1,3}[^.!?]{0,12}\b(discord|dc|dsc)\b/, why: 'contact details' },
   // "discord bob_12": a name with a digit or an underscore right behind it
@@ -174,11 +175,22 @@ function phoneNumber(folded) {
     .replace(/(?<![\p{L}\d])[il](?=\d)|(?<=\d)[il](?![\p{L}])/gu, '1');
   for (const { 0: run, index } of text.matchAll(/\d(?:[\s()./\\_,|:*~-]{0,3}\d)*/g)) {
     const digits = run.replace(/\D/g, '');
-    if (roundNumbers(run) || coordinates(run, text, index)) continue;
+    if (roundNumbers(run) || coordinates(run, text, index) || amount(run, text.slice(index + run.length))
+      || (spelled === 0 && timesOrLevels(run, text.slice(0, index)))) continue;
     if ((digits.length >= 9 || (spelled >= 4 && digits.length >= 6))) return true;
   }
   return false;
 }
+
+/** What a run of digits must not be for a phone number: "5:30, 5:45, 6:10" are times, 45 48 42 after "cata" are levels. */
+function timesOrLevels(run, before) {
+  if (/^[1-9]?\d:[0-5]\d((\s|, ?| ?\/ ?)[1-9]?\d:[0-5]\d)+$/.test(run)) return !run.startsWith('0');
+  return /(?<!\p{L})(cata|class|avg|average|lvls?|levels?)\s*:?\s*$/u.test(before) && /^[1-6]\d((\s|, ?| ?\/ ?)[1-6]\d)+$/.test(run);
+}
+
+/** "104,672,425 xp": grouped like an amount, and it says of what. */
+const amount = (run, after) =>
+  /^[1-9]\d{0,2}(,\d{3})+$/.test(run) && /^\s?(xp|exp|coins?|nw|networth|hp|ehp|dps|dmg|damage|powder|motes)(?!\p{L})/u.test(after);
 
 /**
  * Returns the cleaned note (trimmed, whitespace collapsed, control and invisible characters removed),

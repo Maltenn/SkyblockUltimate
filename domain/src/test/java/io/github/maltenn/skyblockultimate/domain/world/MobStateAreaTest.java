@@ -85,4 +85,23 @@ class MobStateAreaTest {
         assertTrue(state.areas().isEmpty());
         need.close();
     }
+
+    @Test
+    void oneBlockAtAnyDistance() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var catalog = new PatternCatalog();
+        MobReader.register(catalog);
+        var state = new MobState(new MobReader(catalog),
+                new SimpleEventBus(thread, (a, b, e) -> { throw new AssertionError(e); }));
+        state.need();
+        var p = new Vec3(-170, 135, -200);
+        var watch = state.watchBlock(p);
+        assertEquals(List.of(new MobState.AreaRequest(p, 1, 1, 1, true)), state.areaRequests());
+        var read = new BlockArea(p, 1, 1, 1, List.of("minecraft:blue_terracotta"));
+        state.accept(new Facts.Entities("A", 0, 0, 0, List.of(AreaFact.encode(read))));
+        assertEquals(List.of(read), state.areas());
+        watch.close();
+        assertTrue(state.areas().isEmpty());
+    }
 }

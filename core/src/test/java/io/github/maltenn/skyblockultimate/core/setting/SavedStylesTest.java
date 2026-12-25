@@ -158,4 +158,27 @@ class SavedStylesTest {
         assertEquals(-1, styles.remove(farm));
         assertEquals(0, styles.remove(better));
     }
+
+    @Test
+    void stylesFromANewerVersionAreKept() throws IOException {
+        Path file = folder.resolve("styles.json");
+        Files.writeString(file, "{\"version\":2,\"styles\":\"new\"}");
+        open();
+        styles.add("Farm", "SBU1-a");
+        styles.add("Mine", "SBU1-b");
+        assertEquals("{\"version\":2,\"styles\":\"new\"}", Files.readString(folder.resolve("styles.json.broken")));
+        open();
+        assertEquals(List.of("Farm", "Mine"), names());
+    }
+
+    @Test
+    void aFailedSaveIsWrittenWithTheNext() throws IOException {
+        Path blocked = Files.createDirectory(folder.resolve("styles.json.tmp"));
+        styles.add("Farm", "SBU1-a");
+        assertEquals(1, problems.size());
+        Files.delete(blocked);
+        styles.add("Mine", "SBU1-b");
+        open();
+        assertEquals(List.of("Farm", "Mine"), names());
+    }
 }

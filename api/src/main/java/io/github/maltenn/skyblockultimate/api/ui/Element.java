@@ -102,7 +102,10 @@ public sealed interface Element {
         }
     }
 
-    /** An item's icon, for example {@code minecraft:diamond} or a SkyBlock item id. */
+    /**
+     * An item's icon, for example {@code minecraft:diamond} or a SkyBlock item id. {@code player:Name} is the face of
+     * that player and draws nothing until their skin is known, so put something under it in a {@link Stack}.
+     */
     record ItemIcon(String itemId, float size) implements Element {
         public ItemIcon {
             Objects.requireNonNull(itemId);

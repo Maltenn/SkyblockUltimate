@@ -72,6 +72,7 @@ public final class PartyFinder implements Feature {
     private Party party;
     private OwnClasses own;
     private Subscription views;
+    private Runnable renew = () -> { };
 
     @Override
     public void activate(FeatureContext context) {
@@ -96,22 +97,22 @@ public final class PartyFinder implements Feature {
             if (!island().equals("dungeon") || game.tabList() == lastTab) return;
             party.localName().ifPresent(self -> {
                 lastTab = game.tabList();
-                for (String line : DungeonText.lines(lastTab)) {
-                    if (own.tab(self, line)) {
-                        save();
-                        break;
-                    }
-                }
+                boolean learned = false;
+                for (String line : DungeonText.lines(lastTab)) learned |= own.tab(self, line);
+                if (learned) save();
             });
         });
         bind(context);
+        renew = () -> {
+            views.close();
+            bind(context);
+        };
         context.own((Subscription) () -> views.close());
         for (Setting<?> option : List.of(TINT, LABEL, PANEL, MIN_LEVEL, CARRIES, NON_PUG, DIM)) {
             context.own(settings.onChange(option, ignored -> {
                 if (menu == null) return;
                 render(false);
-                views.close();
-                bind(context);
+                renew.run();
             }));
         }
         game.menu().ifPresent(this::read);
@@ -132,7 +133,7 @@ public final class PartyFinder implements Feature {
         var verdict = verdicts.get(slot);
         if (verdict == null || !settings.get(PANEL)) return Element.EMPTY;
         return panels.computeIfAbsent(slot, key ->
-                PartyFinderPanel.render(listings.get(key), verdict, own, settings));
+                PartyFinderPanel.render(listings.get(key), verdict, own, settings, values));
     }
 
     private Optional<PartyListing> listing(MenuItem item, PartyFinderLore.Reader reader) {
@@ -159,6 +160,8 @@ public final class PartyFinder implements Feature {
         tracker.setLabel("classes", own.encode());
         publish();
         if (menu != null) render(false);
+        // The hover cards are kept by listing: one from before would lack the new level.
+        renew.run();
     }
 
     private void publish() {
@@ -180,6 +183,11 @@ public final class PartyFinder implements Feature {
         if (menu == null || menu.items().isEmpty()) {
             previous = null;
             matches.set(0L);
+            if (next != null && PartyFinderPatterns.LEVELS.compiled().matcher(next.title().strip()).matches()) {
+                boolean learned = false;
+                for (var item : next.items()) learned |= own.menu(item.name());
+                if (learned) save();
+            }
             if (next != null && next.type().equals("catacombs_gate") && island().equals("dungeon_hub")) {
                 next.item(45).flatMap(item -> PartyFinderLore.selected(item.lore())).ifPresent(cls -> {
                     own.select(cls);

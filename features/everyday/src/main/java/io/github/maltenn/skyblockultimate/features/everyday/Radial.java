@@ -34,12 +34,12 @@ public final class Radial implements Feature, RadialMenus.Provider {
         count = context.own(values.publish(COUNT));
         book = new RadialBook(settings.get(SLICES));
         Runnable rebuild = () -> {
-            var next = book.slices(values.get(SkyblockValues.ISLAND).orElse(""));
+            var next = book.slices(QuickNav.here(values));
             if (next.size() != shown.size()) count.set((long) next.size());
             shown = next;
             registry.invalidate();
         };
-        shown = book.slices(values.get(SkyblockValues.ISLAND).orElse(""));
+        shown = book.slices(QuickNav.here(values));
         count.set((long) shown.size());
         context.own(registry.add(context.featureId(), this));
         context.own(registry.onUsed(context.featureId(), slice -> triggers.fire(Id.of("everyday.radial_used"),
@@ -49,6 +49,7 @@ public final class Radial implements Feature, RadialMenus.Provider {
             rebuild.run();
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> rebuild.run()));
+        context.own(values.observe(SkyblockValues.GUEST, ignored -> rebuild.run()));
     }
 
     @Override public List<MenuButton> slices() { return shown; }

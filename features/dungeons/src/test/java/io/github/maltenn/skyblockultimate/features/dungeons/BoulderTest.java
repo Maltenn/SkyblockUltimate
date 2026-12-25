@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.core.world.GroundReader;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -155,5 +156,27 @@ class BoulderTest {
         game.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "hub", null));
         assertTrue(values.get(STATE).isEmpty());
         cleared();
+    }
+
+    @Test
+    void waitsForTheChunksOfTheRoom() {
+        var loaded = new boolean[1];
+        var ground = game.services().ground();
+        ground.setSource(new GroundReader.Source() {
+            @Override public boolean available() { return true; }
+            @Override public GroundReader.Section read(int x, int y, int z, byte[] into) {
+                return loaded[0] || x != 1 ? GroundReader.Section.EMPTY : GroundReader.Section.UNLOADED;
+            }
+        });
+        scan(walls());
+        ground.tick();
+        scan(walls());
+        assertEquals("reading", values.get(STATE).orElseThrow());
+        loaded[0] = true;
+        for (int i = 0; i < 20; i++) ground.tick();
+        scan(walls());
+        assertEquals("plan", values.get(STATE).orElseThrow());
+        tab("✔");
+        assertFalse(ground.reading());
     }
 }

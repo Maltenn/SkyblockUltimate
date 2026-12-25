@@ -10,10 +10,17 @@ final class WaterBoard {
     final int[] cells = new int[SIZE];
     final int[] outlets = new int[5]; // indexed by gate
     final BitSet wet = new BitSet(SIZE);
+    /** Switch blocks that are out when the rest of their kind is in. */
+    final BitSet inverse = new BitSet(SIZE);
     int extended, types, closed;
     boolean exact;
 
     WaterBoard() { Arrays.fill(cells, WALL); }
+
+    /** Whether the switch block of this cell is out, in the way of the water. */
+    boolean front(int cell) {
+        return ((extended >> cells[cell] & 1) != 0) != inverse.get(cell);
+    }
 
     static String id(BlockArea area, Vec3 p) {
         return area.at((int) p.x(), (int) p.y(), (int) p.z()).orElseThrow();
@@ -34,8 +41,10 @@ final class WaterBoard {
             if (open) type = WaterFrame.IDS.indexOf(back);
             if (type >= 0 && type < WaterFrame.SOURCE) {
                 result.cells[i] = type;
-                result.types |= 1 << type;
-                if (!open) result.extended |= 1 << type;
+                if ((result.types & 1 << type) == 0) {
+                    result.types |= 1 << type;
+                    if (!open) result.extended |= 1 << type;
+                } else if (result.front(i) == open) result.inverse.set(i);
             } else if (open) result.cells[i] = water ? WATER : OPEN;
             if (i < WIDTH && result.cells[i] != WALL) {
                 if (count == 5) return Optional.empty();

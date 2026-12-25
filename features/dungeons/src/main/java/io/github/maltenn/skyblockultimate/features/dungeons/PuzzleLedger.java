@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.features.dungeons.PuzzleEntry.State;
 final class PuzzleLedger {
     private final SequencedMap<String, PuzzleEntry> entries = new LinkedHashMap<>();
     private final Set<String> fromChat = new HashSet<>();
+    private final Set<String> failed = new HashSet<>();
     private final Set<String> visible = new HashSet<>();
     private final Map<String, EnumSet<State>> reported = new HashMap<>();
     private int declared;
@@ -42,6 +43,14 @@ final class PuzzleLedger {
             var old = entries.get(row.key());
             if (fromChat.remove(row.key())) entries.putLast(row.key(), old);
             State state = row.state();
+            if (state == State.FAILED) {
+                failed.add(row.key());
+            } else if (failed.remove(row.key()) && state == State.OPEN) {
+                // The tab itself showed the failure and now an open room: Architect's First Draft.
+                reported.remove(row.key());
+                update(row.name(), row.key(), state, "", seconds, changes);
+                continue;
+            }
             if (old != null && old.state().finished() && !state.finished()) state = old.state();
             String who = row.who().isEmpty() && old != null ? old.who() : row.who();
             update(row.name(), row.key(), state, who, seconds, changes);
@@ -89,6 +98,7 @@ final class PuzzleLedger {
         visible.clear();
         fromChat.clear();
         reported.clear();
+        failed.clear();
         declared = 0;
         cleared = false;
     }

@@ -202,4 +202,19 @@ class SecretChimeTest {
         bat(200, DEATH, 3);
         assertEquals(2, events.size());
     }
+
+    @Test
+    void refillFromSacksIsNoSecret() {
+        recordGameSounds();
+        start("F1");
+        game.accept(new Facts.Chat(GameText.of("Moved 16 Spirit Leap from your Sacks to your inventory."), false));
+        gain();
+        assertTrue(events.isEmpty());
+        now += 1000;
+        gain();
+        assertEquals(1, events.size());
+        game.accept(new Facts.Chat(GameText.of("Moved 1,024 Decoy from your Sacks to your inventory."), false));
+        gain();
+        assertEquals(2, events.size());
+    }
 }

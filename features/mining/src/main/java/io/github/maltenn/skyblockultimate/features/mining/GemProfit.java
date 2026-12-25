@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -146,6 +147,8 @@ public final class GemProfit implements Feature {
     private boolean running;
     private long lastProfit;
     private boolean powderSeen;
+    /** A menu was open since the last inventory reading, which waits until menus are closed. */
+    private boolean menuSeen;
 
     @Override
     public void activate(FeatureContext context) {
@@ -160,6 +163,10 @@ public final class GemProfit implements Feature {
         settings.get(MILESTONE_CHAT);
         state = context.service(SkyblockState.class);
         tracker = context.service(Trackers.class).tracker(Id.of("mining_gem"));
+        context.own(tracker.onReset(() -> {
+            tracker.add("powder_start", powderSession()); // powder from before belongs to the old session
+            travel();
+        }));
         powder = context.service(Trackers.class).tracker(Powder.TRACKER);
         prices = new GemPrices(context.service(Prices.class));
         triggers = context.service(Triggers.class);
@@ -202,15 +209,12 @@ public final class GemProfit implements Feature {
                 PRICE_SOURCE, SELL_TIER, POWDER_COINS, HUD_ROWS)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
-        context.own(triggers.listen(Id.of("mining.gem_reset"), ignored -> {
-            tracker.resetSession();
-            tracker.add("powder_start", powderSession());
-            travel();
-        }));
+        context.own(triggers.listen(Id.of("mining.gem_reset"), ignored -> tracker.resetSession()));
         context.on(PricesUpdated.class, ignored -> {
             prices.forget();
             publish(false);
         });
+        context.on(MenuChanged.class, event -> menuSeen |= event.menu().isPresent());
         context.on(InventorySnapshot.class, this::inventory);
         context.on(ChatReceived.class, this::sacks);
         context.on(BlockBroken.class, event -> {
@@ -288,6 +292,8 @@ public final class GemProfit implements Feature {
     }
 
     private void inventory(InventorySnapshot snapshot) {
+        boolean menu = menuSeen;
+        menuSeen = false;
         if (!settings.get(COUNT_INVENTORY)) return;
         var reading = new Reading();
         for (int slot = 0; slot < 36; slot++) {
@@ -297,7 +303,7 @@ public final class GemProfit implements Feature {
             if (hit.isEmpty()) hit = Gem.parse(item.name(), names);
             if (hit.isPresent()) reading.add(hit.get(), item.count());
         }
-        apply(ledger.inventory(reading.units, reading.flawed, clock.millis()), reading.perfect, false);
+        apply(ledger.inventory(reading.units, reading.flawed, menu, clock.millis()), reading.perfect, false);
     }
 
     private void sacks(ChatReceived chat) {

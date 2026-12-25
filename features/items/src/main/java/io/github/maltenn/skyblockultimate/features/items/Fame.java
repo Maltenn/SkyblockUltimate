@@ -98,8 +98,10 @@ public final class Fame implements Feature, Tooltips.ShiftProvider {
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
         context.on(MenuChanged.class, event -> menu(event.menu().orElse(null)));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            // After a warp the id arrives after the purse. That reading is already this profile's.
+            boolean switched = !profile.isEmpty();
             profile = id.orElse("");
-            baseline();
+            if (switched) baseline();
             refresh();
         }));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> baseline()));

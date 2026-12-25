@@ -271,4 +271,11 @@ class GoblinsTest {
         assertFalse(game.session().mobs().wanted());
         assertEquals(List.of("title Golden Goblin", "sound MOB"), game.alerts());
     }
+
+    @Test void oneKillIsNotKills() {
+        chat("GOBLIN RAID STARTED!");
+        sidebar("Event: GOBLIN RAID", "Zone: Goblin Burrows", "Remaining: 1,240 goblins", "Your kills: 24 ☠ (+1)");
+        tab("Ends in: 30s");
+        assertTrue(game.alerts().contains("title Raid ends in 30s · 1 kill to bonus"), game.alerts().toString());
+    }
 }
