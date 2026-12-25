@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
@@ -78,6 +79,7 @@ public final class HelmetLedger implements Feature {
         }
 
         Optional<String> priceKey(Prices prices) {
+            if (name.endsWith(" Shard")) return ProductNames.shardItem(name);
             return DropNames.priceKey(new DropLine("RARE DROP!", "rare", name, 1, OptionalLong.empty(),
                     OptionalDouble.empty(), name, petRarity()), prices);
         }

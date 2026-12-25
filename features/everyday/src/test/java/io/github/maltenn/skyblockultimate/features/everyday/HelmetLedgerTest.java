@@ -35,7 +35,7 @@ class HelmetLedgerTest {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
         game.prices().name("ISOPOD_HUSK", "Isopod Husk").lowestBin("ISOPOD_HUSK", 1_000_000)
-                .bazaar("ENCHANTMENT_FLASH_1", 300, 200).lowestBin("FLYING_FISH;4", 50_000_000)
+                .bazaar("ENCHANTMENT_ULTIMATE_FLASH_1", 300, 200).lowestBin("FLYING_FISH;4", 50_000_000)
                 .name("DYE_NECRON", "Necron Dye").lowestBin("DYE_NECRON", 90_000_000);
         location("mini1");
         profile(1);
@@ -85,6 +85,13 @@ class HelmetLedgerTest {
         assertTrue(sheet().rows().stream().anyMatch(row -> row.name().equals("Flash I")));
         String shown = card().toString();
         assertTrue(shown.contains("+3 −1") && shown.contains("No price"), shown);
+    }
+
+    @Test
+    void shardsHaveTheirOwnIds() {
+        game.prices().bazaar("SHARD_SEA_ARCHER", 30, 20);
+        chat("JACKPOT! You just DOUBLED a Bogged Shard x2!");
+        assertEquals(40, sheet().gained());
     }
 
     @Test
