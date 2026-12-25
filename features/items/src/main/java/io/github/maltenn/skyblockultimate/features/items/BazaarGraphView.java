@@ -198,17 +198,17 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
         var tips = new IdentityHashMap<Element, ItemTip>();
         double buy = prices.bazaarBuy(id).orElse(0);
         double sell = prices.bazaarSell(id).orElse(0);
+        BazaarBook book = prices.bazaarBook(id).orElse(null);
         Double spread = null;
         if (buy > 0) rows.add(Ui.row("Instant buy", Format.coins(buy)));
         if (sell > 0) rows.add(Ui.row("Instant sell", Format.coins(sell)));
         if (buy > 0 && sell > 0) {
             spread = percent(buy - sell, buy);
             rows.add(Ui.row("Spread", Format.coins(buy - sell) + " · " + Format.shortNumber(spread) + "%"));
-            flip(rows, tips, buy, sell, prices.npcSell(id).orElse(0), tax);
+            flip(rows, tips, buy, sell, prices.npcSell(id).orElse(0), tax, book);
         }
         var chart = chart(prices.bazaarHistory(id, options.span()), options.span(), options.buy, now);
         if (chart != null && options.history) chart.append(rows, options.window, options.volume, tips);
-        BazaarBook book = prices.bazaarBook(id).orElse(null);
         Long buyDepth = book == null ? null : total(book.buyOrders());
         Long sellDepth = book == null ? null : total(book.sellOffers());
         Instant fetched = book == null ? prices.bazaarUpdated().orElse(null) : book.fetched();
@@ -246,11 +246,19 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
                 initial, chart == null ? null : chart.change(), spread, buyDepth, sellDepth, tips);
     }
 
-    /** Buying by order and selling again, by sell offer after the tax or to an NPC, whichever leaves more. */
+    /** Traded at once fewer times a week than this, the spread is two lonely orders and nobody fills a flip. */
+    static final long THIN = 500;
+
+    /**
+     * Buying by order and selling again, by sell offer after the tax or to an NPC, whichever leaves more. A buy
+     * order is filled by those who sell at once and a sell offer by those who buy at once: where the book shows
+     * hardly any of them, nothing is said.
+     */
     private static void flip(List<Element> rows, Map<Element, ItemTip> tips, double buy, double sell, double npc,
-                             double tax) {
+                             double tax, BazaarBook book) {
         double offer = buy * (1 - tax);
         boolean toNpc = npc > offer;
+        if (book != null && (book.instantSellsWeek() < THIN || !toNpc && book.instantBuysWeek() < THIN)) return;
         double gain = (toNpc ? npc : offer) - sell;
         Element row = Ui.row(toNpc ? "Flip to NPC" : "Flip after tax", (gain > 0 ? "+" : "") + Format.coins(gain) + " · "
                 + Format.shortNumber(percent(gain, sell)) + "%", gain > 0 ? Tone.SUCCESS : Tone.WARNING);

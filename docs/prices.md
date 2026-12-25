@@ -4211,7 +4211,8 @@ Crafts sold only at the Auction House are not followed. Co-op accounting, Auctio
 Open a Bazaar product on any island. Buy and Sell show instant prices. Spread shows the difference
 in coins and as a percentage of Buy. **Flip after tax** is what one item leaves when you buy it by order and sell it
 by offer: the spread minus the Bazaar tax (`BazaarTax`), as a share of what you paid. **Flip to NPC** stands there when an
-NPC pays more than the offer leaves. A loss is orange. Hover the row for both prices. The graph compares the first and last available prices.
+NPC pays more than the offer leaves. A loss is orange. Hover the row for both prices. The row is left out where the downloaded
+book shows fewer than 500 instant sales a week (or instant buys, for a sell offer): there the spread is two lonely orders. The graph compares the first and last available prices.
 It appears after three points on the selected side. Each column represents the median of its time
 bucket, and High and Low use those medians. Blank columns show gaps. **Some prices missing** appears
 when coverage is incomplete. Hover a column for its time, both prices and the trade. Hold Shift on a Bazaar item elsewhere for its 24-hour move

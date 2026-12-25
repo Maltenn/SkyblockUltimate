@@ -181,6 +181,27 @@ class BazaarGraphViewTest {
         assertTrue(row.contains("Flip to NPC") && row.contains("+50 · 5.6%"), row);
     }
 
+    private static boolean flips(FixedPrices prices, long soldWeek, long boughtWeek) {
+        prices.bazaarBook("W", new BazaarBook(List.of(new Level(900, 1, 1)), List.of(new Level(1000, 1, 1)),
+                soldWeek, boughtWeek, NOW));
+        return build(PAGE, "W", prices, OPTIONS, new OrderBook(), NOW, 0.0125).panel().toString().contains("Flip");
+    }
+
+    /** Two lonely orders far apart are a spread, but nobody fills either side of a flip. */
+    @Test void aThinBookPromisesNoFlip() {
+        var prices = new FixedPrices().bazaar("W", 1000, 900);
+        assertTrue(flips(prices, THIN, THIN));
+        assertFalse(flips(prices, THIN - 1, 90_000), "nobody sells into the buy order");
+        assertFalse(flips(prices, 90_000, THIN - 1), "nobody buys the sell offer");
+        assertFalse(flips(prices, 0, 0));
+        // To an NPC only the buy order has to fill.
+        prices.npc("W", 995);
+        assertTrue(flips(prices, THIN, 0));
+        assertFalse(flips(prices, THIN - 1, 0));
+        String text = build(PAGE, "W", prices, OPTIONS, new OrderBook(), NOW, 0.0125).panel().toString();
+        assertTrue(text.contains("Spread"), "the spread itself is a fact");
+    }
+
     @Test void unknownAndZeroAreQuiet() {
         var prices = new FixedPrices().bazaar("W", 0, 0);
         var view = build(PAGE, "W", prices, OPTIONS, new OrderBook(), NOW, 0.0125);
