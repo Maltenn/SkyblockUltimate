@@ -104,6 +104,9 @@ public final class ChatClassifier {
         if (matches(ChatPatterns.NPC, line)) {
             return new Classified(ChatChannel.NPC, Optional.empty(), false);
         }
+        if (matches(ChatPatterns.SPEAKER, line)) {
+            return new Classified(ChatChannel.SYSTEM, Optional.empty(), false);
+        }
         boolean request = matches(ChatPatterns.PARTY_INVITE, line) || matches(ChatPatterns.TRADE_REQUEST, line)
                 || matches(ChatPatterns.FRIEND_REQUEST, line) || matches(ChatPatterns.GUILD_INVITE, line);
         if (request) {

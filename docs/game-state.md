@@ -669,6 +669,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.channel.private_from` | observed | SkyHanni PlayerChatManager.kt · `From [MVP+] Name: Boop!` |
 | `chat.channel.private_to` | observed | SkyHanni PlayerChatManager.kt · `To [MVP+] Name: danke` |
 | `chat.channel.public` | observed | SkyHanni PlayerChatManager.kt · `[264] [MVP+] Name: text`, `[12] Name: hello`, `Name: text` |
+| `chat.channel.speaker` | observed | SkyHanni DungeonChatFilter.kt, PhantomleafSolver.kt, HideyhoFinder.kt, Skyblocker Trivia.java · `[BOSS]`, `[MOB]`, `[CROP]` and `[STATUE]` lines (shown under System) |
 | `chat.channel.npc` | observed | SkyHanni CrystalNucleusChatFilter.kt · `[NPC] Jacob: Welcome to the Garden!`, `[NPC] Bazaar Agent: Hello!` (its own kind for the NPC dialogue box, #179; shown under System) |
 | `chat.keep.party_invite` | observed | SkyHanni AcceptLastPartyInvite.kt · `[MVP+] Name has invited you to join their party!` |
 | `chat.keep.trade_request` | unverified | no reference · `[VIP] Name has sent you a trade request. Click here to accept!` |

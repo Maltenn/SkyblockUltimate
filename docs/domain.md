@@ -161,6 +161,7 @@ The standalone item decoder uses the declared expressions because it has no sess
 | `chat.channel.private_to` | SkyHanni PlayerChatManager.kt | fixed | Shared rank and emblem handling |
 | `chat.channel.public` | SkyHanni PlayerChatManager.kt | fixed | Allow emblems without a level |
 | `chat.channel.officer` | SkyHanni VanquisherWaypointShare.kt | fixed | Shared rank and emblem handling |
+| `chat.channel.speaker` | SkyHanni DungeonChatFilter.kt, PhantomleafSolver.kt, HideyhoFinder.kt, Skyblocker Trivia.java | matched | Kept wording |
 | `chat.channel.npc` | SkyHanni CrystalNucleusChatFilter.kt | matched | Kept wording |
 | `chat.keep.party_invite` | SkyHanni AcceptLastPartyInvite.kt | fixed | Shared rank and emblem handling |
 | `chat.keep.rare_drop` | SkyHanni RareDropMessages.kt | matched | Kept wording |
