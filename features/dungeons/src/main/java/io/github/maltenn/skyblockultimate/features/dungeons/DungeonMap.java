@@ -103,6 +103,9 @@ public final class DungeonMap implements Feature {
     private MapMarks.Spot self;
     private List<ColorRef> colors = List.of();
     private boolean leaping;
+    /** Null after a change of the settings or the hand. */
+    private MapCard.Options options;
+    private MapCard.Sheet sheet = new MapCard.Sheet();
     int decodes;
 
     @Override public void activate(FeatureContext context) {
@@ -133,15 +136,14 @@ public final class DungeonMap implements Feature {
                             .<Element>map(n -> Element.column(2, base, Ui.card(Ui.line(n)))).orElse(base);
                 }).preview(CARD, MapCard.preview()).build()));
         for (var key : List.of(HUD, LEGEND, PLAYERS, HEADS, LEAP_NAMES, SECRETS, OWN_ARROW, CHECKMARKS, UNOPENED,
-                PUZZLE_NAMES, HIDE_IN_BOSS))
-            context.own(settings.onChange(key, ignored -> dirty = true));
+                PUZZLE_NAMES, HIDE_IN_BOSS, CELL))
+            context.own(settings.onChange(key, ignored -> restyle()));
         for (var key : COLORS) context.own(settings.onChange(key, ignored -> paint()));
         paint();
         RUN.open(context);
         model = context.own(values.publish(MapCard.KEY));
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> hold()));
         hold();
-        context.own(settings.onChange(CELL, ignored -> dirty = true));
         view = context.own(values.publish(RolePlanner.View.KEY));
         context.own(values.observe(SpeedrunRoles.MARK, ignored -> dirty = true));
         context.own(values.observe(DungeonRooms.TABLE, ignored -> dirty = true));
@@ -166,20 +168,26 @@ public final class DungeonMap implements Feature {
         var next = new ArrayList<ColorRef>();
         for (var kind : Kind.values()) next.add(MapPalette.fill(kind, settings.get(COLORS.get(kind.ordinal()))));
         colors = List.copyOf(next);
+        restyle();
+    }
+
+    private void restyle() {
+        options = null;
         dirty = true;
     }
 
     private void hold() {
         boolean next = values.get(SkyblockValues.HELD_ITEM).filter(item -> LEAPS.contains(item.id())).isPresent();
-        dirty |= next != leaping;
+        if (next == leaping) return;
         leaping = next;
+        restyle();
     }
 
     /** What the bar said about a room is only shown while the player is in it, so a rejoin brings it back from here. */
     private void sidebar(List<String> lines) {
         boolean started = run.floor() != null;
-        if (run.update(lines) && started) secrets = new MapSecrets();
         var before = secrets;
+        if (run.update(lines) && started) secrets = new MapSecrets();
         secrets = RUN.sync(values, run, clock.millis(), secrets);
         dirty |= before != secrets;
     }
@@ -283,14 +291,14 @@ public final class DungeonMap implements Feature {
         var names = values.get(DungeonRooms.TABLE).map(DungeonRooms.Table::names).orElse(Map.of());
         var picked = new RolePlanner.View(labelled, marks.players(), own, names);
         if (!picked.equals(seen)) view.set(seen = picked);
-        var options = new MapCard.Options(settings.get(CELL).intValue(), settings.get(LEGEND),
+        if (options == null) options = new MapCard.Options(settings.get(CELL).intValue(), settings.get(LEGEND),
                 settings.get(PLAYERS), settings.get(OWN_ARROW), settings.get(CHECKMARKS),
                 settings.get(UNOPENED), settings.get(PUZZLE_NAMES), settings.get(SECRETS), settings.get(HEADS),
                 leaping && settings.get(LEAP_NAMES), colors);
         var drawing = new MapCard(labelled, layout, new MapMarks(marks.players(), marks.unsure(), shown), self, own, arrow,
                 options, names, secrets.rooms(), values.get(SpeedrunRoles.MARK).orElse(-1));
         model.set(drawing);
-        if (settings.get(HUD)) card.set(MapCard.render(drawing));
+        if (settings.get(HUD)) card.set(MapCard.render(drawing, sheet));
         else card.clear();
     }
 
@@ -300,10 +308,18 @@ public final class DungeonMap implements Feature {
     }
 
     private static List<MapMarks.Spot> rounded(List<MapMarks.Spot> spots) {
-        return spots.stream().map(DungeonMap::rounded).toList();
+        var out = new MapMarks.Spot[spots.size()];
+        for (int i = 0; i < out.length; i++) out[i] = rounded(spots.get(i));
+        return List.of(out);
     }
 
     private void read(MapPicture next, long now) {
+        if (grid != null && next.sameColors(picture)) {
+            // Somebody moved. The rooms are read again when they change.
+            picture = next;
+            frame = own(next);
+            return;
+        }
         if (!MapLayout.showsRooms(next)) {
             clear();
             picture = next;
@@ -331,7 +347,7 @@ public final class DungeonMap implements Feature {
         runId = next.mapId();
         picture = next;
         layout = geometry;
-        frame = next.markers().stream().filter(m -> m.type().equals("frame")).findFirst().orElse(null);
+        frame = own(next);
         decodes++;
         var decoded = MapDecoder.decode(next, layout);
         if (!baseline && decoded.equals(grid)) return;
@@ -361,6 +377,11 @@ public final class DungeonMap implements Feature {
         count(greens, green);
         count(unopened, grid.rooms().size() - seen);
         count(failed, lost);
+    }
+
+    private static MapMarker own(MapPicture map) {
+        for (var mark : map.markers()) if (mark.type().equals("frame")) return mark;
+        return null;
     }
 
     private void transition(MapDecoder previous, MapRoom r, long now) {

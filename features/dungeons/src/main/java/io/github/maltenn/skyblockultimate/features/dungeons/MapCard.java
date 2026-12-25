@@ -69,40 +69,66 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
         return "";
     }
 
-    static Element render(MapCard model) {
-        var picture = picture(model);
-        if (picture == Element.EMPTY) return picture;
-        var body = new ArrayList<Element>();
-        body.add(picture);
-        if (model.options.legend) {
-            var kinds = EnumSet.noneOf(Kind.class);
-            for (var room : model.grid.rooms()) if (model.visible(room)) kinds.add(room.kind());
-            var legend = new ArrayList<Element>();
-            for (var kind : kinds) {
-                var name = kind.name().charAt(0) + kind.name().substring(1).toLowerCase(Locale.ROOT);
-                legend.add(Element.row(1, bar(4, 4, model.options.fill(kind)),
-                        Ui.flat(Span.of(name)).withScale(0.65f)));
+    /** The rooms as drawn last. People move all the time, rooms change every few seconds. */
+    static final class Sheet {
+        private MapCard of;
+        private Element rooms, legend;
+        private int width, height;
+        /** Only where they stand changes from one drawing to the next. */
+        private final Map<String, Element> faces = new HashMap<>();
+
+        private void lay(MapCard model) {
+            if (of != null && model.sameRooms(of)) return;
+            of = model;
+            faces.clear();
+            // Only as large as this floor, so the small ones have no empty edge.
+            int columns = model.layout.columns(), lines = model.layout.rows();
+            for (int tile : model.grid.tiles().keySet()) {
+                columns = Math.max(columns, tile % 6 + 1);
+                lines = Math.max(lines, tile / 6 + 1);
             }
-            body.add(Element.row(3, legend.toArray(Element[]::new)));
+            var rows = new ArrayList<Element>();
+            for (int y = 0; y < 2 * lines - 1; y++) rows.add(model.line(y, columns));
+            rooms = Element.column(0, rows);
+            width = columns * (model.options.cell + GAP) - GAP;
+            height = lines * (model.options.cell + GAP) - GAP;
+            legend = model.options.legend ? model.legend() : null;
         }
-        return Ui.card(body.toArray(Element[]::new));
+    }
+
+    private boolean sameRooms(MapCard other) {
+        return grid == other.grid && names == other.names && secrets == other.secrets && target == other.target
+                && layout.equals(other.layout) && options.equals(other.options);
+    }
+
+    static Element render(MapCard model) { return render(model, new Sheet()); }
+
+    static Element render(MapCard model, Sheet sheet) {
+        var picture = picture(model, sheet);
+        if (picture == Element.EMPTY) return picture;
+        return sheet.legend == null ? Ui.card(picture) : Ui.card(picture, sheet.legend);
+    }
+
+    private Element legend() {
+        var kinds = EnumSet.noneOf(Kind.class);
+        for (var room : grid.rooms()) if (visible(room)) kinds.add(room.kind());
+        var legend = new ArrayList<Element>();
+        for (var kind : kinds) {
+            var name = kind.name().charAt(0) + kind.name().substring(1).toLowerCase(Locale.ROOT);
+            legend.add(Element.row(1, bar(4, 4, options.fill(kind)), Ui.flat(Span.of(name)).withScale(0.65f)));
+        }
+        return Element.row(3, legend.toArray(Element[]::new));
     }
 
     /** The rooms and who is in them, without a card around. */
-    static Element picture(MapCard model) {
+    static Element picture(MapCard model) { return picture(model, new Sheet()); }
+
+    private static Element picture(MapCard model, Sheet sheet) {
         if (model == null || model.grid.rooms().isEmpty()) return Element.EMPTY;
-        // Only as large as this floor, so the small ones have no empty edge.
-        int columns = model.layout.columns(), lines = model.layout.rows();
-        for (int tile : model.grid.tiles().keySet()) {
-            columns = Math.max(columns, tile % 6 + 1);
-            lines = Math.max(lines, tile / 6 + 1);
-        }
-        var rows = new ArrayList<Element>();
-        for (int y = 0; y < 2 * lines - 1; y++) rows.add(model.line(y, columns));
-        int step = model.options.cell + GAP;
+        sheet.lay(model);
         var layers = new ArrayList<Element>();
-        layers.add(Element.column(0, rows));
-        model.people(layers, columns * step - GAP, lines * step - GAP);
+        layers.add(sheet.rooms);
+        model.people(layers, sheet);
         // Keep all grid lines in one HUD row when a look folds vertical flows.
         return Element.row(0, new Element.Stack(layers, Anchor.TOP_LEFT));
     }
@@ -124,16 +150,21 @@ record MapCard(MapDecoder grid, MapLayout layout, MapMarks marks, Spot me, int o
                 + (in < layout.size() ? in / layout.size() * options.cell : options.cell + in - layout.size()));
     }
 
-    private void people(List<Element> layers, int width, int height) {
+    private void people(List<Element> layers, Sheet sheet) {
+        int width = sheet.width, height = sheet.height;
         int size = Math.max(6, Math.round(options.cell * .7f)) + 2;
         if (options.players) {
             for (var mate : marks.spots()) {
-                layers.add(put(face(mate, size), at(mate.x(), layout.x()) - size / 2f, at(mate.y(), layout.y()) - size / 2f,
+                String who = mate.cls() == null ? mate.name() : mate.cls().letter + " " + mate.name();
+                var face = sheet.faces.get(who);
+                if (face == null) sheet.faces.put(who, face = face(mate, size));
+                layers.add(put(face, at(mate.x(), layout.x()) - size / 2f, at(mate.y(), layout.y()) - size / 2f,
                         width - size, height - size));
             }
         }
         if (options.ownArrow && me != null && !arrow.isEmpty()) {
-            var self = middle(size, Ui.flat(Span.of(arrow, Tone.ACCENT.text())).withScale(Math.min(1.2f, options.cell / 11f)));
+            var self = sheet.faces.computeIfAbsent(arrow, sign ->
+                    middle(size, Ui.flat(Span.of(sign, Tone.ACCENT.text())).withScale(Math.min(1.2f, options.cell / 11f))));
             layers.add(put(self, at(me.x(), layout.x()) - size / 2f, at(me.y(), layout.y()) - size / 2f, width - size, height - size));
         }
         if (!options.players || !options.teamNames) return;

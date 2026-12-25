@@ -12,6 +12,7 @@ final class MapSecrets {
     /** The bar comes about twice a second, so for this long it may still speak of the room before. */
     static final long LATE = 1_500;
     private final Map<Integer, Count> rooms = new HashMap<>();
+    private Map<Integer, Count> copy = Map.of();
     private int here = -1;
     private long since;
     private Count before;
@@ -25,7 +26,9 @@ final class MapSecrets {
             before = bar;
         }
         if (here < 0 || bar == null || bar.found > bar.total || now - since < LATE && bar.equals(before)) return false;
-        return !bar.equals(rooms.put(here, bar));
+        if (bar.equals(rooms.put(here, bar))) return false;
+        copy = Map.copyOf(rooms);
+        return true;
     }
 
     /** Not for a room with a green check, where everything is found. */
@@ -34,5 +37,6 @@ final class MapSecrets {
         return count == null || count.total == 0 || room.state() == MapColors.State.GREEN ? "" : count.text();
     }
 
-    Map<Integer, Count> rooms() { return Map.copyOf(rooms); }
+    /** The same object until something changes. */
+    Map<Integer, Count> rooms() { return copy; }
 }
