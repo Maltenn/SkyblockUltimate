@@ -219,8 +219,8 @@ class DungeonMeterTest {
                 MeterPatterns.ICON, MeterPatterns.FLOOR, MeterPatterns.EMPTY, MeterPatterns.SELECTED);
         catalog.observed("SkyHanni TestCopyRngMeterValues.kt", MeterPatterns.SCORE);
         catalog.observed("SkyHanni DungeonsAchievements.kt", MeterPatterns.RESELECT);
-        catalog.unverified(MeterPatterns.DETAIL, MeterPatterns.STORED, MeterPatterns.QUEUE, MeterPatterns.TIER,
-                MeterPatterns.HEADER, MeterPatterns.PROGRESS);
+        catalog.observed("SkyHanni 9.8.0 ScoreboardPattern.kt", MeterPatterns.QUEUE, MeterPatterns.TIER);
+        catalog.unverified(MeterPatterns.DETAIL, MeterPatterns.STORED, MeterPatterns.HEADER, MeterPatterns.PROGRESS);
         for (var entry : catalog.entries()) {
             var pattern = entry.declared();
             assertEquals(entry.source().equals("no reference") ? Confidence.UNVERIFIED : Confidence.OBSERVED,

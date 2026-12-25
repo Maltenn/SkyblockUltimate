@@ -19,6 +19,7 @@ public final class AuctionPatterns {
             "[Auction] MrBaiacu outbid you by 59,083 coins for Firedust Dagger CLICK",
             "[Auction] Alex outbid you by 59,083 coins for Firedust Dagger CLICK",
             "[Auction] [MVP++] Alex outbid you by 50 coins for Hyperion CLICK");
+    /** Source: no reference; UNVERIFIED */
     public static final TextPattern BID_PLACED = TextPattern.anchored("chat.auction.bid_placed", "Bid of ",
             "(?:\\[Auction\\] )?Bid of " + COINS + " placed for (?<item>.+)!",
             "Bid of 1,000,000 coins placed for Hyperion!");

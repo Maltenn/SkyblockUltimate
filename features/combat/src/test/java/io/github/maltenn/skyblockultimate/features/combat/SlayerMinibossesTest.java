@@ -65,7 +65,9 @@ class SlayerMinibossesTest {
     }
 
     private void spawn(String name) {
-        harness.accept(new Facts.Chat(GameText.of("  SLAYER MINI-BOSS " + name + " has spawned!  "), false));
+        // As the live server writes it (recording 2026-12-17).
+        String article = "AEIOU".indexOf(name.charAt(0)) >= 0 ? "An " : "A ";
+        harness.accept(new Facts.Chat(GameText.of("MINIBOSS! " + article + name + " spawned!"), false));
     }
 
     private void read(String name, int... positions) {
@@ -135,6 +137,17 @@ class SlayerMinibossesTest {
         assertTrue(values.get(SlayerMinibosses.NEAREST).isEmpty());
         assertTrue(values.get(SlayerMinibosses.DISTANCE).isEmpty());
         assertTrue(values.get(SlayerMinibosses.OWN).isEmpty());
+    }
+
+    /** Recording 2026-12-17, Revenant Horror V in the Hub: the line has no "SLAYER" and says "An". */
+    @Test
+    void theLiveSpawnLineIsTheOwnMiniboss() {
+        quest("Revenant Horror V");
+        harness.accept(new Facts.Chat(GameText.of("MINIBOSS! An Atoned Champion spawned!"), false));
+        assertEquals(List.of("title Atoned Champion"), harness.alerts().stream().filter(a -> !a.startsWith("sound")).toList());
+        assertEquals(true, spawns.getFirst().get("own"));
+        harness.accept(new Facts.Chat(GameText.of("SLAYER BOSS! The Atoned Horror spawned!"), false));
+        assertEquals(1, spawns.size(), "the boss is no miniboss");
     }
 
     @Test

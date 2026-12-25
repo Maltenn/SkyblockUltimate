@@ -31,8 +31,9 @@ final class CakePatterns {
 
     /** Source: SBU 2026-12-14-menus, SkyHanni StorageApi.kt, CakeTracker.kt cake.container; VERIFIED (same wording as items menu.storage.backpack_page) */
     static final TextPattern PACK = TextPattern.of("menu.everyday.cake_backpack",
-            "^ *\\S.* Backpack +\\(Slot +#(?<slot>[1-9]\\d?)\\) *$",
-            "Jumbo Backpack (Slot #3)", "Jumbo Backpack (Slot #1)", "Jumbo Backpack (Slot #6)", "Jumbo Backpack (Slot #2)");
+            "^ *\\S.* Backpack(?: +✦)? +\\(Slot +#(?<slot>[1-9]\\d?)\\) *$",
+            "Jumbo Backpack (Slot #3)", "Jumbo Backpack (Slot #1)", "Jumbo Backpack (Slot #6)", "Jumbo Backpack (Slot #2)",
+            "Small Backpack ✦ (Slot #9)");
 
     /** Source: SkyHanni CakeTracker.kt cake.container; OBSERVED */
     static final TextPattern CHEST = TextPattern.of("menu.everyday.cake_chest",
