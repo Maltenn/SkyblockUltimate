@@ -61,7 +61,7 @@ public final class Visitors implements Feature {
             long n = GardenTab.number(w.headerValue()).orElse(waiting.size());
             count.set(n);
             names.set(String.join(", ", waiting));
-            var coming = w.value("Next Visitor");
+            var coming = w.value("Next Visitor").filter(text -> !GardenPatterns.VISITORS_LOCKED.compiled().matcher(text).matches());
             coming.ifPresentOrElse(next::set, next::clear);
             boolean isFull = coming.filter(GardenPatterns.QUEUE_FULL.compiled().asMatchPredicate()).isPresent();
             full.set(isFull);

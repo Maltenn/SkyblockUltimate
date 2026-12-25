@@ -357,7 +357,7 @@ lists by item type (future `items.upgrade_audit`) and Experimentation Table help
 
 Open Armor Sets, Equipment Sets or Loadouts on any SkyBlock island. Visit each page once.
 `items.loadouts` remembers each set by the number in its name and takes the page from the
-menu title. The list beside the menu includes other pages (`p2` means page 2). Armor and
+menu title. The list beside the menu includes other pages (`p2` means page 2, and the worn and favorite sets say so after their name). Armor and
 equipment labels use the top piece in the column. Loadouts show the helmet and pet without
 the pet level. Labels stop at 40 characters. The separate storage value panel still prices
 the wardrobe.
@@ -1494,7 +1494,7 @@ The amount menu narrows the card to the matching item when possible. Hoppity use
 ranking for chocolate entries. **To buy** counts click prompts across currencies. A missing
 prompt could mean an earlier purchase or insufficient funds.
 
-The balance is an estimate from your last `/cf` visit on this profile. The ≈ includes production
+The balance is an estimate from your last `/cf` visit on this profile. The ~ includes production
 up to the time limit. After that the estimate freezes and shows the reading's age. Without a
 rate it uses the reading and its age. Matching purchase messages during shopping or within
 five seconds of closing the shop or amount menu deduct chocolate. Reopen `/cf` to reset it.
@@ -2203,7 +2203,7 @@ second argument. Accepting a suggestion only fills the player's chat box.
 
 ### Certainty and age
 
-A plain count is an exact menu reading. **↻** means tracked by chat since the reading,
+A plain count is a menu reading, kept up by chat since,
 a trailing **+** means at least this much and **~** marks doubt. A withdrawal below
 zero clamps the count to zero and puts it in doubt. Truncated summaries count the omitted
 items. A summary covers its last seconds (`Last 30s.`), so a sack opened inside them can already
@@ -2214,7 +2214,7 @@ count is for this session. Age measures time since the last menu reading, never 
 change. HUD age updates with the snapshot and hover age when the card is built.
 
 Fill uses only entries with known capacity. Compact capacities within 1% of one, two or three
-identical [sack tiers](game/economy-minions.md#sacks) snap to the exact capacity. **≈** marks
+identical [sack tiers](game/economy-minions.md#sacks) snap to the exact capacity. **~** marks
 other compact estimates. Gemstone qualities have separate counts. Items use the menu ID,
 then a price lookup by name, then a local name key. A missing price shows **?** and leaves
 a **+** on the known total.
@@ -2282,7 +2282,7 @@ the rest of the pin working and adds a hint.
 
 IDs take priority over keys, exact names and unique parts of names. Unmatched or
 ambiguous pins stay visible. Open the item's sack to teach the card its contents.
-There is no online sack list. A plain count comes from a menu, ↻ tracks changes since
+There is no online sack list. A plain count comes from a menu and follows the changes since
 that reading, a trailing + means at least this much (chat alone) and ~ means the amount is in doubt.
 Missing or truncated hover details can leave counts uncertain until a fresh reading.
 
@@ -3582,7 +3582,7 @@ neither cap comes from the data repository.
 
 ## Daily Bazaar limit (items.bazaar_limit)
 
-**Seen today** adds the pre-tax coins in your instant buys, instant sales, buy order setups
+The share **used** adds the pre-tax coins in your instant buys, instant sales, buy order setups
 and sell offer setups since 00:00 UTC. Each trade counts up to 2,147,483,647 coins. Details
 show any excess as **Not counted**. Flips, claims and cancellations leave the total alone.
 Trades made elsewhere or while tracking was off are missing. The tracker saves each profile
@@ -3693,21 +3693,21 @@ include open buys (from Orders when available, otherwise from chat) and unsold s
 Listing or cancelling a sell offer leaves that stock in place. Claiming a purchase adds stock,
 as does flipping a known order directly. Exact claim totals take priority over unit prices.
 For a rounded total we use a matching order price, then the claim price. A rounded fallback
-price marks the session profit with ≈ once that stock sells.
+price marks the session profit with ~ once that stock sells.
 
 Each sale uses the oldest matching purchases first. Profit is the proceeds for matched units
-less their cost. Unmatched units contribute only to No cost, counted by sale and coins.
+less their cost. Unmatched units contribute only to Cost unknown, counted by sale and coins.
 We treat offer claims as received and estimate tax from the difference between the listed
 price times quantity and the receipt. Only exact figures with a positive gap up to 6% qualify.
 An unknown tax displays as ?. Instant sales deduct the current rate. The last Bazaar menu
 reading for this profile takes priority over `items.sell_method.tax_percent` (default 1.25%).
 A rate change affects future sales only.
 
-Expected shows profit on the stock covering open offers, after estimated tax. For direct flips
-we prorate the game's estimate. Neither enters booked profit. Stock now uses instant-sell prices
+Expected profit shows profit on the stock covering open offers, after estimated tax. For direct flips
+we prorate the game's estimate. Neither enters booked profit. Stock value uses instant-sell prices
 after tax and compares only priced lots with their cost. Missing prices are counted separately.
-Kept shows cost retired from investment after the age limit, with no effect on profit.
-Equal item and price lots share the oldest date. Check orders flags uncertain cancellations,
+Kept items shows cost retired from investment after the age limit, with no effect on profit.
+Equal item and price lots share the oldest date. Check Manage Orders flags uncertain cancellations,
 unknown flip costs or overflow beyond 40 orders or 200 lots. The ledger retains 40 item totals,
 combining smaller absolute results in Other.
 

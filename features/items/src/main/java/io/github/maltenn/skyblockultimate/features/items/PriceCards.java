@@ -43,6 +43,7 @@ final class PriceCards implements Tooltips.PriceProvider {
     }
 
     private Optional<PriceCard> read(SkyblockItem item) {
+        if (MenuPicture.is(item, prices)) return Optional.empty();
         String key = prices.priceKey(item);
         int count = settings.get(PriceTooltips.STACK) ? Math.max(1, item.count()) : 1;
         List<PriceCard.Row> rows = new ArrayList<>();

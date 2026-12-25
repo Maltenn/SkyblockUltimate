@@ -42,7 +42,7 @@ marked `UNVERIFIED`. The minutes are estimates; nobody has played it yet. Diana,
 depend on the calendar and have their own steps in `events`.
 
 **Only the game texts, without a panel?** [Unproven texts](../unproven-text.md) lists what no recording proves, with a walk of
-15 stops for `/sbu record start`. Every row names the step here that visits it.
+14 stops for `/sbu record start`. Every row names the step here that visits it.
 
 ## How long it takes
 

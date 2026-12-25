@@ -20,12 +20,12 @@ final class MinionCards {
     private MinionCards() {}
 
     private static String coins(OptionalDouble price) {
-        return price.isPresent() ? Format.coins(price.getAsDouble()) : "no price";
+        return price.isPresent() ? Format.coins(price.getAsDouble()) : "No price";
     }
 
     private static void materials(List<Element> body, Requirement r, long sacks, OptionalDouble price, long purse) {
         if (r.remaining() == 0) body.add(Ui.row("Needs", "Ready to craft", Tone.SUCCESS));
-        else body.add(Ui.line(amount(r.remaining()) + " × " + r.itemName()));
+        else body.add(Ui.row(r.itemName(), "×" + amount(r.remaining())));
         if (sacks > 0 && r.remaining() > 0) body.add(Ui.row("In sacks", amount(sacks),
                 sacks >= r.remaining() ? Tone.SUCCESS : Tone.NEUTRAL));
         body.add(Ui.row("Cost now", coins(price), price.orElse(0) > purse ? Tone.WARNING : Tone.NEUTRAL));
@@ -34,13 +34,13 @@ final class MinionCards {
     private static void materials(List<Element> body, Upgrade u, Function<String, String> names, long purse,
                                   boolean details) {
         for (var part : u.parts()) {
-            body.add(Ui.line(amount(part.need()) + " × " + names.apply(part.key())));
+            body.add(Ui.row(names.apply(part.key()), "×" + amount(part.need())));
             if (part.have() > 0) body.add(Ui.row("Have", amount(part.have()),
                     part.have() >= part.need() ? Tone.SUCCESS : Tone.NEUTRAL));
         }
         if (details) {
             u.buy().entrySet().stream().limit(3).forEach(e ->
-                    body.add(Ui.row("Buy", amount(e.getValue()) + " × " + names.apply(e.getKey()))));
+                    body.add(Ui.row("Buy", names.apply(e.getKey()) + " ×" + amount(e.getValue()))));
         }
         body.add(price(u, purse));
         u.where().ifPresent(npc -> body.add(Ui.row("At", npc.replace(" (NPC)", ""))));
@@ -116,10 +116,10 @@ final class MinionCards {
         int unique = data.uniqueCrafts();
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Next slot", data.nextSlot()
-                .map(s -> "at " + s.at() + " · " + s.remaining() + " to go").orElse("max")));
+                .map(s -> s.remaining() + " to go · at " + s.at()).orElse("Max")));
         // Without every page the count is too low, so the price would be of another slot.
         slot.filter(p -> p.complete() && data.complete())
-                .ifPresent(p -> rows.add(Ui.row("Slot cost", "~" + Format.coins(p.coins()), Tone.ACCENT)));
+                .ifPresent(p -> rows.add(Ui.row("Slot cost", "~" + Format.coins(p.coins()))));
         if (!cheapest.isEmpty()) rows.add(Ui.header("Cheapest upgrades"));
         for (var u : cheapest) {
             String label = u.minion() + " " + Format.roman(u.tier());
@@ -128,7 +128,7 @@ final class MinionCards {
                     ? Math.round(Math.floor(100 * u.held())) + "% held" : coins(u.coins())));
         }
         if (unknown > 0) rows.add(Ui.hint(unknown + " without a known recipe"));
-        return Ui.card(Ui.header("Unique crafts " + unique + (data.counted() ? "" : "+")), rows);
+        return Ui.card(Ui.header("Unique crafts", Ui.value(unique + (data.counted() ? "" : "+"))), rows);
     }
 
     static Element hover(CraftedMinions.Icon icon, Optional<Upgrade> upgrade, long purse,
@@ -155,11 +155,16 @@ final class MinionCards {
         return result.toString();
     }
 
+    /** The status as a word: the game shouts "BLOCKED". */
+    static String words(String status) {
+        return status.isEmpty() ? status : status.charAt(0) + status.substring(1).toLowerCase(Locale.ROOT);
+    }
+
     static Element island(MinionStatus status, List<MinionStatus.Entry> problems) {
         var header = Ui.header("Minions", Ui.value(status.placed() + "/" + status.slots() + " placed",
-                status.placed() >= status.slots() ? Tone.SUCCESS : Tone.WARNING));
+                Tone.NEUTRAL));
         List<Element> rows = new ArrayList<>();
-        for (var e : problems.stream().limit(4).toList()) rows.add(Ui.row(e.label(), e.status(), Tone.DANGER));
+        for (var e : problems.stream().limit(4).toList()) rows.add(Ui.row((e.count() > 1 ? "×" + e.count() + " " : "") + e.label(), words(e.status()), Tone.DANGER));
         return Ui.card(header, rows);
     }
 }

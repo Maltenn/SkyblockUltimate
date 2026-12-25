@@ -69,9 +69,11 @@ final class SecretLedger {
         return additions;
     }
 
+    /** The game's own number wins: a tab list that was late or unreadable at the end knows of fewer secrets. */
     void settle(int exact) {
         estimate = mine;
-        mine = Math.min(exact, team);
+        mine = exact;
+        team = Math.max(team, exact);
         others = team - mine;
         source = "hypixel";
         pending.clear();

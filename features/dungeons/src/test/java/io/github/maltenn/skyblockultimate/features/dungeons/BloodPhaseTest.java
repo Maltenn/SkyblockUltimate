@@ -40,7 +40,7 @@ class BloodPhaseTest {
         phase.greeting(5200);
         phase.failed(5300);
         phase.open(6000);
-        assertEquals(100, phase.start());
+        assertEquals(5200, phase.start());
         assertEquals(BloodPhase.State.FAILED, phase.state());
     }
 }

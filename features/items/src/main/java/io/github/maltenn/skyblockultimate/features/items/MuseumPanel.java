@@ -30,7 +30,7 @@ final class MuseumPanel {
             }
         }
         var footer = new StringJoiner(" · ");
-        if (book.done != null) footer.add(String.format(Locale.US, "%,d/%,d", book.done, book.total));
+        if (book.done != null) footer.add(String.format(Locale.US, "%,d/%,d donated", book.done, book.total));
         if (book.xp != null) footer.add(String.format(Locale.US, "%,d/%,d XP", book.xp, book.xpTotal));
         if (footer.length() > 0) body.add(Ui.hint(footer.toString()));
         return Ui.card(Ui.header("Missing"), body);

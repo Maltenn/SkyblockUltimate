@@ -140,7 +140,7 @@ class NpcShopProfitTest {
                 trade("CAP", "Gold Bottle Cap", "Rusty Coin x512", "Busted Belt Buckle x64", "Old Leather Boot x8"),
                 trade("JUNK", "Junk Talisman", "Rusty Coin x32"));
         String text = panel(shop);
-        assertEquals(2, text.split("no price", -1).length - 1, text);
+        assertEquals(2, text.split("No price", -1).length - 1, text);
         assertTrue(text.indexOf("Junk Talisman") < text.indexOf("Junk Artifact"));
         assertEquals(1L, game.session().values().get(PRICED).orElseThrow());
         assertTrue(mark(shop).isEmpty());
@@ -162,6 +162,10 @@ class NpcShopProfitTest {
         game.prices().npc("A", 5000);
         var stack = item("{\"id\":\"A\"}", "Stack", 8, "1,000 Coins");
         assertTrue(panel(menu(Menu.UNKNOWN, "Shop", stack)).contains("Stack ×8"));
+        // Live recording 2026-12-14, Anita: the name already carries the count.
+        var pumps = item("{\"id\":\"A\"}", "Prismapump x4", 4, "Bronze medal", "Jacob's Ticket x2");
+        String shown = panel(menu(Menu.UNKNOWN, "Anita", pumps));
+        assertTrue(shown.contains("Prismapump ×4") && !shown.contains("x4"), shown);
         assertTrue(lines(stack, false).contains("Resale 40k · profit +39k"));
     }
 

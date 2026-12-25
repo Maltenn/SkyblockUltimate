@@ -18,6 +18,7 @@ public final class TermPractice implements Feature {
     public static final Setting<Long> PING = Setting.wholeNumber(ID + ".ping", 0, 0, 500);
     public static final Setting<Long> JITTER = Setting.wholeNumber(ID + ".jitter", 0, 0, 100);
     public static final Setting<Long> SPEED = Setting.wholeNumber(ID + ".melody_speed", 10, 4, 20);
+    public static final Setting<Boolean> MARKS = Setting.toggle(ID + ".marks", true);
     public static final Setting<Boolean> LINE = Setting.toggle(ID + ".best_line", true);
     private static final Setting<String> TIMES = Setting.text(ID + ".practice_times", "");
 
@@ -74,7 +75,8 @@ public final class TermPractice implements Feature {
                 settings.get(SPEED).intValue(), ping, settings.get(JITTER).intValue(), this::finish,
                 reaction -> TermSounds.play(context, reaction));
         session.start(request);
-        var model = new PracticeMenu(session, book, this::reset, () -> {
+        var model = new PracticeMenu(session, book, () -> settings.get(MARKS),
+                () -> settings.set(MARKS, !settings.get(MARKS)), this::reset, () -> {
             screen = null;
             open.set(false);
         });

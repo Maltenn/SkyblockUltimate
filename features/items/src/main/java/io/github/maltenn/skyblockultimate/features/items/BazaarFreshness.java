@@ -11,8 +11,8 @@ record BazaarFreshness(Long minutes, Long seconds, Display display) {
     static BazaarFreshness at(Instant updated, Refresh refresh, Instant now) {
         Duration age = updated == null ? null : Duration.between(updated, now);
         Long minutes = age == null ? null : Math.max(0, age.toMinutes());
-        String chip = minutes == null ? "" : minutes == 0 ? "<1m" : minutes < 60 ? minutes + "m"
-                : minutes < 1440 ? minutes / 60 + "h" : "1d+";
+        String chip = minutes == null ? "" : minutes == 0 ? "Just now" : minutes < 60 ? minutes + "m ago"
+                : minutes < 1440 ? minutes / 60 + "h ago" : "Over 1d ago";
         Tone chipTone = age != null && age.compareTo(Duration.ofMinutes(15)) > 0 ? Tone.WARNING : Tone.NEUTRAL;
         Long seconds = null;
         String row = "";

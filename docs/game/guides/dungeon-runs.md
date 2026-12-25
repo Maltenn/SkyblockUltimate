@@ -392,9 +392,8 @@ Archers only count ranged damage. In Master Mode the damage classes need 4.25M, 
 
 ## For the mod
 
-- **Score formula:** `DungeonScore` uses `100 - 14 × puzzles - 2 × deaths`. Right is `20 + 80 × rooms - 10 × puzzles - 2 × deaths` (evidence in "The score").
-  Ours agrees only near a full clear, shows too much skill during a run, and says too little for a failure on floors with fewer than 20 rooms.
-  A prediction for the end should count the rooms that will still be cleared, as Skyblocker does for Blood and the boss.
+- **Score formula:** `DungeonScore` counts `20 + 80 × rooms - 10 × puzzles - 2 × deaths` since 2026-12-25 (evidence in "The score"), and its
+  prediction counts the rooms that will still be cleared. A finished run in a recording should confirm it.
 - **Puzzle text:** the six winning Weirdo sentences are a good test set for `dungeons.weirdos`. The Quiz data already accepts 69 minions and both soul counts.
 
 ## Open questions

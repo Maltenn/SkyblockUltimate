@@ -284,4 +284,36 @@ class PartyFinderTest {
         assertFalse(values.get(PartyFinder.OPEN).orElseThrow());
         assertTrue(slots.menuSlotDecoration(menu().item(12).orElseThrow(), menu()).isEmpty());
     }
+
+    @Test
+    void ownLevelsFromTheDungeoneeringMenu(@TempDir Path folder) {
+        start(folder);
+        gate();
+        var restricted = icon(13, HOST, CATA, ARCHER, "Dungeon Level Required: 24", "Class Level Required: 20");
+        open("Party Finder", restricted);
+        assertEquals(0L, values.get(PartyFinder.MATCHES).orElseThrow());
+        assertFalse(panel(13).contains("Cata 24 ✓"));
+        open("Dungeoneering", icon(12, "Catacombs XXX"), icon(30, "Mage XX ✯"), icon(31, "Archer 19"));
+        open("Party Finder", restricted);
+        assertEquals(1L, values.get(PartyFinder.MATCHES).orElseThrow());
+        assertTrue(panel(13).contains("Cata 24 ✓"), panel(13));
+        open("Party Finder", icon(13, HOST, CATA, ARCHER, "Dungeon Level Required: 31"));
+        assertEquals(0L, values.get(PartyFinder.MATCHES).orElseThrow());
+        assertTrue(panel(13).contains("Cata 31 ✗"));
+        profile(2);
+        gate();
+        open("Party Finder", restricted);
+        assertFalse(panel(13).contains("Cata 24 ✓"), "another profile has its own level");
+    }
+
+    @Test
+    void catacombsLevelIsKept() {
+        var own = new OwnClasses();
+        own.select(DungeonClass.MAGE);
+        assertTrue(own.menu("The Catacombs 24"));
+        assertFalse(own.menu("Catacombs 24"));
+        assertFalse(own.menu("Catacombs Gate"));
+        assertEquals(24, OwnClasses.decode(own.encode()).catacombs());
+        assertEquals(-1, OwnClasses.decode("v1:mage:mage=30").catacombs());
+    }
 }

@@ -20,6 +20,16 @@ record KuudraRecordCard(int tier, KuudraRecordBook.Stats stats) {
         return value == null ? "–" : ShortNumber.of(value.longValue());
     }
 
+    static String line(int tier, KuudraRecordBook.Stats stats, List<KuudraRecordRun> newest) {
+        var text = new StringBuilder("T" + tier + ": " + stats.runs() + (stats.runs() == 1 ? " run" : " runs"));
+        if (stats.best() >= 0) text.append(" · best ").append(time(stats.best()));
+        if (stats.typical() != null) text.append(" · typical ").append(time(stats.typical()));
+        if (stats.unfinished() > 0) text.append(" · ").append(stats.unfinished()).append(" not finished");
+        var last = new StringJoiner(", ", " · last ", "").setEmptyValue("");
+        for (var run : newest) last.add(time(run.millis()) + (run.coins() == null ? "" : " (" + coins(run.coins()) + ")"));
+        return text.append(last).toString();
+    }
+
     Element render(boolean expanded) {
         // The HUD folds top-level sections after two (four in details).
         var sections = new ArrayList<Element>();

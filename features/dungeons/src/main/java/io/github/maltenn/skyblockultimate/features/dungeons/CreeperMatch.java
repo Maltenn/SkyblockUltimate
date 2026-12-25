@@ -4,7 +4,8 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.*;
 
 final class CreeperMatch {
-    static final double TOLERANCE = .9;
+    /** The real beams pass 0.3 to 1.7 blocks from the middle of the body, most of them over it. */
+    static final double TOLERANCE = 1.85;
     static final Comparator<Vec3> ORDER = Comparator.comparingDouble(Vec3::x)
             .thenComparingDouble(Vec3::y).thenComparingDouble(Vec3::z);
 
@@ -74,6 +75,7 @@ final class CreeperMatch {
         selected.sort(Comparator.comparing(Beam::a, ORDER).thenComparing(Beam::b, ORDER));
         var isolated = new HashSet<>(free);
         isolated.removeAll(active);
+        isolated.remove(room.base());
         return new Result(List.copyOf(selected), Set.copyOf(free), Set.copyOf(isolated),
                 outOfReach(room, player, isolated), greedy, greedy || !room.centreFromBody());
     }

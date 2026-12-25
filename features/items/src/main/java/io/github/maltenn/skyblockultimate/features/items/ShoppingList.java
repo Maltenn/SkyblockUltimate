@@ -93,7 +93,7 @@ public final class ShoppingList implements Feature {
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents -> panel == null
                 ? Element.EMPTY : panel.draw(contents.menu().orElse(null), settings.get(MENU),
                 settings.get(MULTIPLIER).intValue(), settings.get(BAZAAR))));
-        var preview = Ui.card("Buy list", Ui.line("1,234× Wheat · 4.8k"), Ui.meter(0.4f));
+        var preview = Ui.card("Buy list", Ui.row("Wheat", "×1,234 · 4.8k coins"), Ui.meter(0.4f));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Buy list")
                 .placement(Placement.below(Id.of("items.supercraft_presets"), 4))
                 .activity(CARD).happening(r -> r.get(CARD).isPresent())

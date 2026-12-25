@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -298,11 +299,17 @@ public final class SlayerProfit implements Feature {
         }
     }
 
+    /**
+     * The talismans that pay a coin or five each minute, wherever the player is. Live recordings 2026-12-14
+     * and 2026-12-17: +5 once a minute, also without a quest. +1: SkyHanni PurseApi.kt.
+     */
+    private static final Set<Long> PASSIVE_COINS = Set.of(1L, 5L);
+
     private void purse(PurseChanged event) {
         long amount = event.difference();
         if (amount < 0) {
             payment(-amount, false);
-        } else if (amount > 0 && settings.get(MOB_COINS) && amount <= settings.get(MOB_COINS_CAP)
+        } else if (amount > 0 && !PASSIVE_COINS.contains(amount) && settings.get(MOB_COINS) && amount <= settings.get(MOB_COINS_CAP)
                 && values.get(SkyblockValues.MENU).orElse("").isEmpty()) {
             sync();
             if (!key.isEmpty() && kept.book.canCountMob(clock.millis())) {
