@@ -207,7 +207,7 @@ final class ItemCard {
     private void section(List<Block> blocks, LoreLayout.Section section, List<String> plain, boolean first) {
         List<FormattedCharSequence> lines = new ArrayList<>();
         for (int i = section.from(); i < section.to(); i++) {
-            lines.add(StyledText.stripLeading(input.lore().get(i)));
+            lines.add(StyledText.stripIndent(input.lore().get(i)));
         }
         switch (section.kind()) {
             case GAP -> {
@@ -340,7 +340,8 @@ final class ItemCard {
 
         @Override
         public int natural() {
-            return Math.min(maxInner, widest(lines));
+            int bars = widest(lines.stream().filter(StyledText::startsWithBar).toList());
+            return Math.max(Math.min(maxInner, widest(lines)), bars);
         }
 
         @Override
@@ -808,7 +809,8 @@ final class ItemCard {
             fraction = (float) section.fraction();
             if (lines.size() > 1) {
                 left = lore(first);
-                right = lore(lines.get(1));
+                // Our meter stands in for the game's bar.
+                right = lore(StyledText.stripLeading(lines.get(1)));
             } else if (colon > 0) {
                 int at = plain.codePointCount(0, colon);
                 left = lore(StyledText.slice(first, 0, at));
@@ -1280,7 +1282,7 @@ final class ItemCard {
     private List<FormattedCharSequence> wrapped(List<FormattedCharSequence> lines, int width) {
         List<FormattedCharSequence> out = new ArrayList<>();
         for (FormattedCharSequence text : lines) {
-            if (font.width(text) <= width) {
+            if (font.width(text) <= width || StyledText.startsWithBar(text)) {
                 out.add(text);
             } else {
                 out.addAll(TooltipStyle.balancedSplit(font, StyledText.component(text), width));
@@ -1324,7 +1326,7 @@ final class ItemCard {
     private static boolean ends(FormattedCharSequence text, FormattedCharSequence next) {
         String plain = StyledText.plain(text).strip();
         String after = StyledText.plain(next).strip();
-        if (after.isEmpty()) {
+        if (after.isEmpty() || StyledText.startsWithBar(text) || StyledText.startsWithBar(next)) {
             return true;
         }
         // "take 12,000 damage. Hit" is short, but the next line goes on in lower case: still one sentence.

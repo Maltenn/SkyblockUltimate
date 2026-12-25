@@ -1096,6 +1096,9 @@ menu" switch, and none of them automates clicks or paging.
 
 ### 9.6 Tooltips
 
+Hypixel's progress bars are struck-through spaces: they keep the game font's width in every look, are never
+stripped as an indent, joined to the line above or wrapped (`StyledText.startsWithBar`).
+
 **Built in round 8 (#160), and it wins over the older notes below.** SkyBlock items get a card
 (`platform/ui/vanilla/TooltipStyle` draws, `ItemCard` lays out, `domain.item.LoreLayout` reads the lore):
 
