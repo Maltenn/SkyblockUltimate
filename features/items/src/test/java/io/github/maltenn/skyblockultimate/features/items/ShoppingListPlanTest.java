@@ -57,7 +57,7 @@ class ShoppingListPlanTest {
         var result = plan("Bale");
         assertEquals(458, result.targets().getFirst().saving());
         assertEquals(1000, result.cost());
-        assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("Buy finished: 458"));
+        assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("Buy it finished · saves 458"));
     }
 
     @Test void unknownForgeAndGather() {
@@ -65,7 +65,7 @@ class ShoppingListPlanTest {
         assertEquals(ShoppingListPrice.Route.FORGE, result.find("FORGED").price().route());
         assertEquals(ShoppingListPrice.Route.GATHER, result.find("RAW").price().route());
         assertEquals(-1, result.cost());
-        assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("no price: Raw"));
+        assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("No price"));
     }
 
     @Test void orderModeChangesTheBranchAndPricesTheSameBasketBothWays() {

@@ -167,7 +167,7 @@ class ItemsTest {
     void priceLinesForAStack() {
         List<String> lines = tooltip(item("{\"id\":\"ENCHANTED_DIAMOND\"}", "Enchanted Diamond", 64,
                 "RARE"));
-        assertEquals(List.of("Bazaar (x64): Buy 10.9k (170.5 each) / Sell 10.2k (160 each)",
+        assertEquals(List.of("Bazaar (×64): Buy 10.9k (170.5 each) / Sell 10.2k (160 each)",
                 "NPC sell: 8.2k (128 each)"), lines);
     }
 

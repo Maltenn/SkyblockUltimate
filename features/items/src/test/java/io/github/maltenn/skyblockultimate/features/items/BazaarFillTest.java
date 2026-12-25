@@ -87,7 +87,7 @@ class BazaarFillTest {
     private List<String> tips(String name) {
         var item = ItemReader.read(ItemReader.parseJson("{\"id\":\"WHEAT\"}"), name, List.of(), 1).orElseThrow();
         return game.services().tooltips().lines(item).stream().map(t -> t.text())
-                .filter(t -> t.startsWith("Your 64x")).toList();
+                .filter(t -> t.startsWith("Your ×64")).toList();
     }
 
     @Test void readingToRangeThenGoneAndCorrected() {

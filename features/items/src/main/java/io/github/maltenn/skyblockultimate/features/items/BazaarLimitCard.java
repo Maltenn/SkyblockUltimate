@@ -30,8 +30,7 @@ record BazaarLimitCard(BazaarLimitDay.Snapshot day, long limit, long warning) {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Left", Format.coins(left()) + " · resets in " + countdown()));
         rows.add(Ui.meter((float) Math.min(1, percent() / 100), tone));
-        rows.add(Ui.row("Bought", Format.coins(day.bought())));
-        rows.add(Ui.row("Sold", Format.coins(day.sold())));
+        rows.add(Ui.row("Traded", Format.coins(day.bought()) + " bought · " + Format.coins(day.sold()) + " sold"));
         if (day.uncounted() > 0) rows.add(Ui.row("Not counted", Format.coins(day.uncounted())));
         String share = Format.shortNumber(Math.floor(percent())) + "% used";
         return Ui.card(Ui.header("Bazaar limit", Ui.value(share, tone)), rows);

@@ -111,7 +111,7 @@ class BazaarLimitTest {
         assertEquals(4003.9, card.day().bought(), 1e-6);
         assertEquals(486999715.2, card.day().sold(), 1e-6);
         String text = card.draw().toString();
-        for (String word : List.of("% used", "Left", "resets in 5h 12m", "Bought", "Sold")) {
+        for (String word : List.of("% used", "Left", "resets in 5h 12m", "bought", "sold")) {
             assertTrue(text.contains(word), word);
         }
         assertFalse(text.contains("Not counted"));
@@ -125,10 +125,10 @@ class BazaarLimitTest {
         var box = (Element.Box) BazaarLimitCard.preview().draw();
         String compact = new ElementLayout(new FixedWidthMeasurer(), 2, false).folded(box).toString();
         assertTrue(compact.contains("resets in 5h 12m"));
-        assertFalse(compact.contains("Bought"));
+        assertFalse(compact.contains("bought"));
         String expanded = new ElementLayout(new FixedWidthMeasurer(), 4, true).folded(box).toString();
         assertTrue(expanded.contains("Not counted"));
-        assertTrue(expanded.contains("Bought"));
+        assertTrue(expanded.contains("bought"));
     }
 
     @Test

@@ -212,7 +212,7 @@ class MinionHelperTest {
         assertTrue(panel.contains("256") && panel.contains("2+") && panel.contains("Snow Minion II"), panel);
         assertTrue(values.get(SLOT_COST).isEmpty());
         var hover = draw(menu, 7);
-        assertTrue(hover.contains("32 × Snow Block") && hover.contains("256"), hover);
+        assertTrue(hover.contains("Snow Block") && hover.contains("×32") && hover.contains("256"), hover);
         game.prices().bazaar("SNOW_BLOCK", 12, 11);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         assertTrue(draw(menu, -1).contains("352"));
@@ -285,7 +285,7 @@ class MinionHelperTest {
         // Without the menu's own line the recipe still says what tier II takes.
         game.accept(new Facts.MenuClosed(1));
         own = open("Snow Minion I", icon(3, "Info", "Time Between Actions: 13s"));
-        assertTrue(draw(own, -1).contains("32 × Snow Block"), draw(own, -1));
+        assertTrue(draw(own, -1).contains("×32"), draw(own, -1));
     }
 
     private void sacks(long blocks) {
@@ -352,7 +352,7 @@ class MinionHelperTest {
         tab("BLOCKED");
         assertEquals(2, events.size());
         assertEquals(Map.of("tier", 11L, "minion", "Snow Minion", "status", "BLOCKED"), events.getLast());
-        assertEquals("Snow Minion XI: BLOCKED", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Snow Minion XI · Blocked", values.get(Id.of("sbu.alert.line")).orElseThrow());
         assertEquals(1, game.alerts().stream().filter("sound WARNING"::equals).count());
         game.kernel().settings().set(OK, "active, blocked");
         assertEquals(0, values.get(ATTENTION).orElseThrow());
