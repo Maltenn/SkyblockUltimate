@@ -10,6 +10,8 @@ import java.util.Map;
 final class BurrowTracker {
     private static final int BLOCK_BELOW = 1; // Unverified particle height above grass.
     static final int SCAN_RANGE = 28, SCAN_MILLIS = 3000;
+    /** SBO DianaChainClock and Skysoft DianaBurrowStorage: how long an unseen burrow is still worth a trip. */
+    static final long KEEP = 30 * 60_000L;
     private static final BurrowKind[] KINDS = {BurrowKind.START, BurrowKind.MOB, BurrowKind.TREASURE, BurrowKind.UNKNOWN};
     private final List<Cluster> clusters = new ArrayList<>();
     // Keep distant markers even if new candidates displace them from the bounded sample window.
@@ -44,7 +46,7 @@ final class BurrowTracker {
         final String id;
         final int[] votes = new int[KINDS.length];
         final long[] puff = new long[KINDS.length];
-        long last, ignoreUntil;
+        long last, ignoreUntil, near = -1;
         Block block;
         double x, y, z, xx, zz, kindHeight;
         int count, samples, totalVotes;
@@ -238,17 +240,25 @@ final class BurrowTracker {
     List<Event> expire(Vec3 player, long spadeSince, long now) {
         clusters.removeIf(c -> c.ignoreUntil != 0 ? now >= c.ignoreUntil : c.block == null && now - c.last >= 5000);
         var events = new ArrayList<Event>();
-        if (spadeSince >= 0 && now - spadeSince >= SCAN_MILLIS) {
-            for (Cluster c : List.copyOf(confirmed.values())) {
-                if (now - c.last >= 4000 && c.snapshot().centre.distanceTo(player) <= SCAN_RANGE)
-                    events.add(remove(c, "gone", now));
-            }
+        for (Cluster c : List.copyOf(confirmed.values())) {
+            boolean near = spadeSince >= 0 && c.snapshot().centre.distanceTo(player) <= SCAN_RANGE;
+            if (!near) c.near = -1;
+            else if (c.near < 0) c.near = now;
+            // The silence starts on arrival. Particles do not reach a player who was too far away.
+            boolean silent = near && now - c.last >= 4000 && now - Math.max(c.near, spadeSince) >= SCAN_MILLIS;
+            if (silent || now - c.last >= KEEP) events.add(remove(c, "gone", now));
         }
         return events;
     }
 
     List<Burrow> burrows() {
         return confirmed.values().stream().map(Cluster::snapshot).toList();
+    }
+
+    /** Burrows belong to the player and stay after a lobby change. Half-seen ones do not. */
+    void leave() {
+        clusters.clear();
+        for (Cluster c : confirmed.values()) c.near = -1;
     }
 
     void reset() {

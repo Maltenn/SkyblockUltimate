@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-/** Session progress in last-dig order. Predictions are local to the current lobby. */
+/** Session progress in last-dig order. Progress and predictions stay after a lobby change. */
 final class BurrowChains {
     /** SBO ExpiredChains, maximum concurrent chains. */
     static final int MAX_CHAINS = 7;
@@ -46,6 +46,13 @@ final class BurrowChains {
 
     void onFailure(BiConsumer<Chain, String> listener) { failed = listener; }
     int active() { return chains.size(); }
+    /** The chain of the last dig, 0 when none is open. */
+    int current() { return lastDig == null ? 0 : lastDig.id; }
+
+    boolean running(int id) {
+        for (int i = 0; i < chains.size(); i++) if (chains.get(i).id == id) return true;
+        return false;
+    }
 
     void resolveMob(Vec3 at) {
         if (mobAt != null && mobAt.distanceTo(at) <= 4) mobAt = null;
@@ -81,8 +88,9 @@ final class BurrowChains {
         return step;
     }
 
-    void linkArrow(List<Fit> candidates, long now) {
-        if (lastDig == null || now - lastDig.lastDig >= LINK || candidates.isEmpty()) return;
+    /** The chain this arrow belongs to, or 0. */
+    int linkArrow(List<Fit> candidates, long now) {
+        if (lastDig == null || now - lastDig.lastDig >= LINK || candidates.isEmpty()) return 0;
         if (arrow != null) steps.remove(arrow);
         arrow = next(candidates, now);
         if (spade != null) {
@@ -92,12 +100,17 @@ final class BurrowChains {
                 spade = null;
             }
         }
+        return lastDig.id;
     }
 
-    void linkSpade(Fit b, long now) {
-        if (lastDig == null || now - lastDig.lastDig >= EXPIRE) return;
-        if (spade != null) steps.remove(spade);
-        spade = nearest(b.x(), b.y(), b.z(), 0, 0, MATCH * MATCH) == null ? next(List.of(b), now) : null;
+    /** The chain this cast belongs to, or 0. */
+    int linkSpade(Fit b, long now) {
+        boolean open = lastDig != null && now - lastDig.lastDig < EXPIRE;
+        if (open && spade != null) steps.remove(spade);
+        Step known = nearest(b.x(), b.y(), b.z(), 0, 0, MATCH * MATCH);
+        if (open) spade = known == null ? next(List.of(b), now) : null;
+        if (known != null) return known.chain;
+        return open ? lastDig.id : 0;
     }
 
     private Step nearest(double x, double y, double z, int index, int length, double limit) {
@@ -185,7 +198,6 @@ final class BurrowChains {
     }
 
     void forgetLobby() {
-        steps.clear();
         lastDig = null;
         spade = arrow = null;
         mobAt = null;
@@ -193,6 +205,7 @@ final class BurrowChains {
 
     void clear() {
         forgetLobby();
+        steps.clear();
         chains.clear();
         serial = 0;
     }

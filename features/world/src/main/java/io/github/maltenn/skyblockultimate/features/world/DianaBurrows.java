@@ -86,8 +86,13 @@ public final class DianaBurrows implements Feature {
     static final Id CHAIN_FAILED = Id.of("diana.chain_failed");
 
     private static final Setting<Boolean> ENABLED = Setting.toggle("world.diana_burrows.enabled", true);
-    /** Chain progress survives a lobby change, which restarts this feature. */
+    /**
+     * Burrows belong to the player, not to a lobby: SBO and Skysoft both keep them over a warp. Each warp
+     * restarts this feature, so what is found, guessed and counted waits here for the return to the Hub.
+     */
     private static final class Kept {
+        private final BurrowTracker tracker = new BurrowTracker();
+        private final List<SpadeGuess> guesses = new ArrayList<>();
         private final BurrowChains chains = new BurrowChains();
         private String profile;
     }
@@ -119,7 +124,7 @@ public final class DianaBurrows implements Feature {
     static final Id FOUND = Id.of("diana.burrow_found");
     static final Id CLEARED = Id.of("diana.burrow_cleared");
 
-    private final BurrowTracker tracker = new BurrowTracker();
+    private BurrowTracker tracker;
     private final Set<String> pending = new HashSet<>();
     private final Set<String> notified = new HashSet<>();
     private FeatureContext context;
@@ -167,6 +172,8 @@ public final class DianaBurrows implements Feature {
     private Subscription sampling, landingWatch;
     private Vec3 suggestedLanding;
 
+    /** The rest of the route's room is for guesses. */
+    private static final int MARKED = BurrowRoute.LIMIT - 1 - BurrowChains.MAX_CHAINS;
     private final BurrowRoute route = new BurrowRoute();
     private final boolean[] ends = new boolean[BurrowRoute.LIMIT];
     private final Set<String> suggestions = new HashSet<>();
@@ -189,6 +196,7 @@ public final class DianaBurrows implements Feature {
         clock = context.service(InstantSource.class);
         kept = KEPT.of(values);
         chains = kept.chains;
+        tracker = kept.tracker;
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.DIANA);
         faces = new BurrowFaces(context, values);
@@ -208,25 +216,20 @@ public final class DianaBurrows implements Feature {
         treasure = context.own(values.publish(TREASURE));
         next = context.own(values.publish(NEXT));
         distance = context.own(values.publish(DISTANCE));
-        guesser = new SpadeGuesser(context, values, particles, position);
+        guesser = new SpadeGuesser(context, values, particles, position, chains, kept.guesses);
         count = context.own(values.publish(CHAINS_ACTIVE));
         nextStep = context.own(values.publish(CHAIN_NEXT_STEP));
         nextLength = context.own(values.publish(CHAIN_NEXT_LENGTH));
         nextEnd = context.own(values.publish(CHAIN_NEXT_END));
         chains.onFailure((chain, reason) -> context.service(Triggers.class).fire(CHAIN_FAILED,
                 Map.of("reason", reason, "index", chain.index(), "length", chain.length(), "active", chains.active())));
-        guesser.onInstall(guess -> {
-            Burrow b = guess.stop;
-            if (guess.chain != null) chains.linkArrow(guess.chain.blocks(), clock.millis());
-            else chains.linkSpade(new SpadeCurve.Fit(b.x(), b.y(), b.z()), clock.millis());
-        });
         castFrom = context.own(values.publish(CAST_FROM));
         reminder = new SpadeReminder(context, this::recommendSpade);
         guesser.onCast(advice::cast);
-        guesser.onClear(() -> suggestions.removeIf(key -> key.startsWith("guess/")));
+        guesser.onClear(() -> suggestions.removeIf(key -> key.startsWith(SpadeGuess.ID)));
         context.own(() -> {
-            if (!settings.get(ENABLED)) chains.clear();
-            reset();
+            if (settings.get(ENABLED)) leave();
+            else forget();
         });
         context.on(ProfileChanged.class, event -> {
             if (event.previous().isPresent()) clearSession();
@@ -234,7 +237,7 @@ public final class DianaBurrows implements Feature {
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             // The id comes a moment after landing. What was found until then belongs to this profile.
-            id.ifPresentOrElse(this::identify, this::reset);
+            id.ifPresentOrElse(this::identify, this::leave);
             loadTimes();
         }));
         context.own(values.observe(DianaRare.DISTANCE, distance -> {
@@ -278,11 +281,12 @@ public final class DianaBurrows implements Feature {
                 Event event = tracker.dug(player, now);
                 Burrow b = event == null ? null : event.burrow();
                 Vec3 at = b == null ? player : new Vec3(b.x(), b.y(), b.z());
-                boolean more = true, last = false;
+                boolean more = true, last = false, counted = false;
                 if (match.group("index") != null && match.group("length") != null) {
                     int index = (int) match.number("index"), length = (int) match.number("length");
                     travelDig(at, now, index < length);
                     counted(index, length, at, now);
+                    counted = true;
                     more = index < length;
                     last = !more;
                 } else {
@@ -294,13 +298,13 @@ public final class DianaBurrows implements Feature {
                     }
                 }
                 advice.dug(last);
-                guesser.dug(player, b, now, more && guessing() && settings.get(ARROW));
+                guesser.dug(player, b, now, more && guessing() && settings.get(ARROW), counted);
                 if (event == null) refresh();
                 else change(event, player);
             });
         }));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> {
-            reset();
+            leave();
             refresh();
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
@@ -416,14 +420,22 @@ public final class DianaBurrows implements Feature {
     }
 
     private void identify(String id) {
-        if (kept.profile != null && !kept.profile.equals(id)) clearSession();
-        kept.profile = id;
+        // Alpha copies the profile with its id, but not its burrows.
+        String key = (values.get(SkyblockValues.ALPHA).orElse(false) ? "alpha-" : "") + id;
+        if (kept.profile != null && !kept.profile.equals(key)) clearSession();
+        kept.profile = key;
     }
 
     private void clearSession() {
-        chains.clear();
-        reset();
+        forget();
         refresh();
+    }
+
+    private void forget() {
+        leave();
+        chains.clear();
+        tracker.reset();
+        guesser.reset();
     }
 
     private void guessAlert(long blocks) {
@@ -439,7 +451,8 @@ public final class DianaBurrows implements Feature {
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 
-    private void reset() {
+    /** Ends everything that runs. Burrows, guesses and chains stay for the next lobby. */
+    private void leave() {
         reminder.reset();
         faces.clear();
         abortTrip();
@@ -449,7 +462,7 @@ public final class DianaBurrows implements Feature {
         Arrays.fill(routeSteps, null);
         if (expiry != null) expiry.close();
         expiry = null;
-        guesser.reset();
+        guesser.leave();
         if (watch != null) watch.close();
         if (timer != null) timer.close();
         if (widget != null) widget.close();
@@ -462,14 +475,16 @@ public final class DianaBurrows implements Feature {
         scanOrigin = null;
         since = putAway = -1;
         lastNotice = -2000;
-        tracker.reset();
+        tracker.leave();
         pending.clear();
         notified.clear();
     }
 
     private void refresh() {
         if (!active()) {
-            reset();
+            // Without the perk there are no burrows. On another island they wait.
+            if (values.get(RITUAL).orElse(true)) leave();
+            else forget();
             count.clear();
             publishStep(null);
             known.clear();
@@ -504,19 +519,21 @@ public final class DianaBurrows implements Feature {
             for (Event event : tracker.expire(player, available ? since : -1, now)) cleared(event);
         }
         List<Burrow> all = tracker.burrows();
-        Burrow guess = null;
+        if (all.size() > MARKED) all = all.subList(all.size() - MARKED, all.size());
+        chains.expire(now); // before the guesses, which end with their chain
         if (!settings.get(ARROW)) guesser.disableArrow();
-        if (guessing()) guess = guesser.refresh(all, player, since, now);
+        if (guessing()) guesser.refresh(all, player, since, now);
         else guesser.reset();
+        List<Burrow> guesses = guesser.stops();
         boolean failed = guesser.hint(now);
         // Never before the cast in the air has had its answer.
         String place = !held || player == null || !settings.get(CAST_ADVICE) || !guessing()
                 || guesser.watching() || all.size() >= BurrowChains.MAX_CHAINS
-                || !advice.useful(all.isEmpty() && guess == null) ? null
+                || !advice.useful(all.isEmpty() && guesses.isEmpty()) ? null
                 : advice.place(player, all.stream().map(Burrow::centre).toList(), landings);
         if (place == null) castFrom.clear();
         else castFrom.set(place);
-        boolean needed = failed || watch != null || !all.isEmpty() || guess != null || guesser.watching();
+        boolean needed = failed || watch != null || !all.isEmpty() || !guesses.isEmpty() || guesser.watching();
         if (needed && timer == null) timer = context.scheduler().every(4, this::refresh);
         if (!needed && timer != null) {
             timer.close();
@@ -535,9 +552,9 @@ public final class DianaBurrows implements Feature {
         start.set(starts);
         mob.set(mobs);
         treasure.set(treasures);
-        if (guess != null) {
+        if (!guesses.isEmpty()) {
             all = new ArrayList<>(all);
-            all.add(guess);
+            all.addAll(guesses);
         }
         chains.prune(all, now);
         if (chains.active() == 0) count.clear();
@@ -555,7 +572,7 @@ public final class DianaBurrows implements Feature {
                 var step = chains.stepAt(all.get(i));
                 ends[i] = step != null && step.end();
             }
-            var plan = route.plan(all, ends, guess == null ? 0 : guesser.radius(), player, landings, rules,
+            var plan = route.plan(all, ends, guesser.radius(), player, landings, rules,
                     settings.get(ROUTE).equals("nearest"), now);
             publishRoute(plan, player);
             order = plan.order();
@@ -575,7 +592,7 @@ public final class DianaBurrows implements Feature {
         }
         if (held && settings.get(OPEN_FACES) && !all.isEmpty()) {
             var markers = order;
-            faces.refresh(all, player, guess == null ? 0 : guesser.radius(), b -> {
+            faces.refresh(all, player, guesser.radius(), b -> {
                 var step = chains.stepAt(b);
                 return colour(b.kind(), step != null && step.end());
             }, () -> draw(markers, player));
@@ -628,7 +645,7 @@ public final class DianaBurrows implements Feature {
         }
         Burrow first = plan.order().getFirst();
         double fly = WarpPlanner.distance(player, first.centre(), rules.ignoreHeight());
-        double saved = fly + (first.kind() == BurrowKind.GUESS ? guesser.radius() : 0)
+        double saved = fly + guesser.radius(first)
                 - rules.blocks(plan.firstLegCost(), 1);
         long gain = Math.round(saved);
         if (rules.costs() != null) savingSeconds.set(Math.round(saved * rules.rate()));
@@ -729,7 +746,7 @@ public final class DianaBurrows implements Feature {
             int colour = colour(b.kind(), step != null && step.end());
             Vec3 top = b.centre();
             boolean guess = b.kind() == BurrowKind.GUESS;
-            int radius = guess ? guesser.radius() : 0;
+            int radius = guesser.radius(b);
             if (settings.get(OUTLINE)) {
                 Box box = radius > 0 ? Box.around(top, 2 * radius, 0) : Box.block(b.x(), b.y(), b.z());
                 output.add(new Shape.Outline(guess ? box : box.grow(.02), colour,
@@ -739,7 +756,7 @@ public final class DianaBurrows implements Feature {
                 output.add(new Shape.Beam(top, colour));
             if (settings.get(LABELS)) {
                 String label = (settings.get(NUMBERS) ? number + " · " : "") + b.kind().word;
-                if (guess) label += guesser.suffix();
+                if (guess) label += guesser.suffix(b);
                 if (step != null && settings.get(CHAIN_STEP)) label += " · " + step.step() + "/" + step.length();
                 if (radius > 0) label += " ~" + radius;
                 if (number == 1 && firstWarp != null) label += " · /warp " + firstWarp;
