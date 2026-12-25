@@ -78,6 +78,7 @@ public final class FishingAreas implements Feature {
     private Instant hotspot;
     private Long baseline;
     private Long unpriced;
+    private Long bait;
 
     @Override
     public void activate(FeatureContext context) {
@@ -106,6 +107,7 @@ public final class FishingAreas implements Feature {
         liquid = values.get(SkyblockValues.BOBBER_LIQUID).orElse(null);
         baseline = values.get(FishingTracker.PROFIT).orElse(null);
         unpriced = values.get(FishingTracker.UNPRICED).orElse(null);
+        bait = values.get(FishingTracker.BAIT_COST).orElse(null);
         counter.cancel();
         warned.clear();
         settings.get(DRY_ALERT);
@@ -119,6 +121,7 @@ public final class FishingAreas implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
             baseline = values.get(FishingTracker.PROFIT).orElse(null);
             unpriced = values.get(FishingTracker.UNPRICED).orElse(null);
+            bait = values.get(FishingTracker.BAIT_COST).orElse(null);
             warned.clear();
             moved();
         }));
@@ -144,6 +147,16 @@ public final class FishingAreas implements Feature {
                 books.get(current).unpriced(items - unpriced);
             }
             unpriced = items;
+            publish();
+        }));
+        context.own(values.observe(FishingTracker.BAIT_COST, next -> {
+            Long cost = next.orElse(null);
+            resolve();
+            // A bait that came back lowers it again. A reset to 0 is not a refund.
+            if (current != null && cost != null && bait != null && cost != 0 && !cost.equals(bait)) {
+                books.get(current).spent(cost - bait);
+            }
+            bait = cost;
             publish();
         }));
         SeaCreatureSpecies.listen(context, counter, clock, this::caught);

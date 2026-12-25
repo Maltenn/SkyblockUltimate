@@ -3233,8 +3233,8 @@ Each profile has a tracker per area. A Hub catch leaves the Jawbus count alone. 
 uses the species setting and counts both before clearing the caught creature's drought.
 Seasonal Hub rares appear after the first local catch. An average divides all area catches
 by the number of that creature caught there. Catches/h and coins/h use each tracker's own
-active time. Only positive changes in `fishing.profit` count. A decrease sets a fresh baseline,
-and the coins row hides when the profit value is unavailable.
+active time. Only positive changes in `fishing.profit` count, less what the bait cost. A decrease sets a
+fresh baseline, and the coins row hides when the profit value is unavailable.
 
 `fishing_areas.csv` lists island ids, modes and liquids. Ordinary water uses `hub`.
 A hotspot catch in Hub, Spider's Den, `bayou` or `jerry` starts or extends `hotspot`
@@ -3396,7 +3396,8 @@ and then the first hotbar bait. A small exclusion list filters garden and pest I
 or use the last Bait Bag and sack readings for that profile when reserve lore is missing.
 Menu readings take effect on close. Reopen storage after moving bait to refresh estimates.
 
-Each baited cast deducts one until observed decreases account for it. The last 20 intervals
+Each baited cast deducts one until the game's own count catches up, five seconds at most, so casts
+that give their bait back no longer wear the number down. The last 20 intervals
 between baited casts give casts/min, ignoring gaps over three minutes. Time left appears after
 the first usable interval and rounds up on the card. Cancelled casts and refunds need live checks.
 
@@ -3419,7 +3420,12 @@ After the first priced catch, the compact panel leads with **Profit** (session c
 and **Top** (up to three earners ranked by their combined session value). Hold the details key
 for the catch counts, rare drought and trophies. Before any priced loot the counts lead as usual.
 
-- Profit estimates gross loot value at catch time, before tax and bait costs. We take the
+- The card shows profit after bait, with **Bait used  12 · 4k** below it. A bait counts when the live
+  count drops by one during a cast, at its Bazaar buy price (NPC price on Ironman), and comes off again
+  when it returns. `fishing.tracker.bait_costs` (on) turns this off. `fishing.bait_used`,
+  `fishing.bait_cost`, `fishing.profit_net` and `fishing.profit_net_per_hour` carry it, and the area
+  card takes it off too. Refills and stacks moved by hand are not costs.
+- `fishing.profit` stays the gross loot value at catch time, before tax and bait costs. We take the
   better of NPC and Bazaar **instant sell**, as in the Garden. Without a Bazaar quote we
   compare NPC with median lowest BIN over one day, falling back to the three-day median.
   Missing prices contribute nothing. Direct coin catches count at face value.
@@ -3438,10 +3444,20 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
   reports net inventory gains outside menus. The panel accepts known fishing items within
   two seconds of your bobber disappearing, a catch line or a sea creature death signal.
   It matches chat and inventory quantities in either order to avoid counting the same loot twice.
+- What counts as fishing loot is a list of about 420 items built from Feesh (Apache-2.0) with
+  `tools/fishing/build_loot.py`, plus every Trophy Fish and Trophy Frog at its trade-in value. Bait is
+  left out: the preview beside the rod and returned bait looked like loot.
+- Loot that goes straight to a sack is read from the `[Sacks]` summary and its hover rows. It counts only
+  when you fished in the time the message covers and no menu that fills sacks was open. Items chat or the
+  inventory already counted come off, and so does what a compactor made from loot counted before.
+- A `RARE DROP!` line for a listed item counts with the pickup that follows it, once. A shard from a
+  lasso or net does not count.
+- Limits: something on the list that you mined or chopped within about 30 seconds of fishing can slip in
+  through a sack summary. Items hidden behind "and N other items" and shared shards are missed.
 - Death detection tracks your announced creatures for up to two minutes. It looks for a
   matching zero-health name or a Fishing XP gain outside an existing pickup window.
   These signals cannot prove ownership in a crowd. A simultaneous pickup of another fishing
-  item can slip through. Unlisted drops, delayed pickups and silent sack changes can be missed.
+  item can slip through. Unlisted drops and delayed pickups can be missed.
   Record ordinary fishing, treasure, creature kills and fast recasts to verify the wording
   and timing. Current coverage uses synthetic events in `FishingProfitTest`.
 

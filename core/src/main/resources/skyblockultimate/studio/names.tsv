@@ -906,11 +906,13 @@ fishing.area_since_top	Catches since the first rare one
 fishing.armor_pieces	Fishing armour pieces you wear
 fishing.bait_bag_left	Bait in the fishing bag
 fishing.bait_casts_per_minute	Casts per minute
+fishing.bait_cost	Cost of the bait you used
 fishing.bait_is_low	Your bait is low
 fishing.bait_left	Bait left
 fishing.bait_minutes_left	Minutes until the bait is gone
 fishing.bait_sack_on	Bait from your sack is on
 fishing.bait_type	Bait you use
+fishing.bait_used	Bait used this session
 fishing.barn_at_cap	You have the most sea creatures
 fishing.barn_cap	Most sea creatures you can have
 fishing.barn_cycles	Clears this session
@@ -1004,6 +1006,8 @@ fishing.night	It is night
 fishing.outstanding_best	Most OUTSTANDING catches in a row
 fishing.outstanding_streak	OUTSTANDING catches in a row now
 fishing.profit	Profit this session
+fishing.profit_net	Profit after bait
+fishing.profit_net_per_hour	Profit after bait per hour
 fishing.profit_per_hour	Profit per hour
 fishing.profit_total	Profit in total
 fishing.puddle_hops	Catches at this puddle

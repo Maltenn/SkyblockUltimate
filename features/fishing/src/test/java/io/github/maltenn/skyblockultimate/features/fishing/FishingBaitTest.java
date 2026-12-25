@@ -110,8 +110,8 @@ class FishingBaitTest {
         now = now.plusSeconds(181);
         hook.set(0L);
         assertEquals(6.0, values.get(FishingBait.RATE).orElseThrow());
-        assertEquals(9.5, values.get(FishingBait.MINUTES).orElseThrow());
-        assertTrue(FishingTracker.content(values::get).toString().contains("Fish Bait 57"));
+        assertEquals(58 / 6.0, values.get(FishingBait.MINUTES).orElseThrow());
+        assertTrue(FishingTracker.content(values::get).toString().contains("Fish Bait 58"));
     }
 
     @Test
@@ -292,5 +292,51 @@ class FishingBaitTest {
         replay.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("alpha.hypixel.net"))));
         inventory(15);
         assertEquals(15L, values.get(FishingBait.LEFT).orElseThrow());
+    }
+
+    private void preview(int left) {
+        replay.kernel().events().post(new InventorySnapshot(Map.of(
+                8, stack("FISH_BAIT", 1, "Bait Remaining: " + left))));
+    }
+
+    @Test
+    void castsThatCatchNothingDoNotWearTheCountDown() {
+        rod();
+        preview(100);
+        var hook = values.publish(SkyblockValues.BOBBER_TENTHS);
+        for (int i = 0; i < 30; i++) {
+            hook.set(0L);
+            now = now.plusSeconds(6);
+            hook.clear();
+            preview(100);
+        }
+        assertEquals(101L, values.get(FishingBait.LEFT).orElseThrow());
+    }
+
+    @Test
+    void baitIsPaidWhenUsedAndGivenBackWhenItReturns() {
+        replay.prices().bazaar("FISH_BAIT", 50, 30);
+        var tracker = replay.services().trackers().tracker(FishingProfit.TRACKER);
+        rod();
+        preview(100);
+        preview(99); // not fishing
+        assertEquals(0, tracker.session(FishingProfit.BAIT_USED));
+        var hook = values.publish(SkyblockValues.BOBBER_TENTHS);
+        hook.set(0L);
+        preview(98);
+        assertEquals(1, tracker.session(FishingProfit.BAIT_USED));
+        assertEquals(50, tracker.session(FishingProfit.BAIT_COST));
+        hook.clear();
+        preview(99); // caught nothing
+        assertEquals(0, tracker.session(FishingProfit.BAIT_USED));
+        assertEquals(0, tracker.session(FishingProfit.BAIT_COST));
+        preview(163); // a refill
+        preview(100); // a stack taken out
+        hook.set(0L);
+        preview(99);
+        hook.clear();
+        assertEquals(1, tracker.session(FishingProfit.BAIT_USED));
+        inventory(12); // the preview is gone, another way to count
+        assertEquals(1, tracker.session(FishingProfit.BAIT_USED));
     }
 }
