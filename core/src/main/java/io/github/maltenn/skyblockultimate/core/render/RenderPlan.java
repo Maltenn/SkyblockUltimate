@@ -195,7 +195,7 @@ public final class RenderPlan {
         pets(entities, byRole.getOrDefault(Role.OTHER_PLAYER, List.of()), hidden);
         List<Seen> tags = new ArrayList<>();
         for (Seen e : byRole.getOrDefault(Role.NAME_TAG, List.of())) {
-            if (kept(e, limits)) {
+            if (hidden.contains(e.id()) || kept(e, limits)) {
                 continue;
             }
             if (limits.nameTagDistance() > 0 && e.distance() > limits.nameTagDistance()) {
