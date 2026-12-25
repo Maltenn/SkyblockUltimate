@@ -164,7 +164,12 @@ public final class ItemKeys {
         }
 
         boolean matches(KeyEvent event) {
-            return key != null && key.matches(event) && enabled.getAsBoolean();
+            try {
+                return key != null && key.matches(event) && enabled.getAsBoolean();
+            } catch (RuntimeException | LinkageError missing) {
+                key = null;
+                return false;
+            }
         }
 
         /** One physical press asks for at most one jump, also when the command opens the next menu below the pointer. */
