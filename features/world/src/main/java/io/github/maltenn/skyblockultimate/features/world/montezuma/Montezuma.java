@@ -20,7 +20,6 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -277,9 +276,9 @@ public final class Montezuma implements Feature {
 
     private static Element render(View view) {
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Found", view.found + "/" + PieceBook.TOTAL, Tone.ACCENT));
+        rows.add(Ui.row("Found", view.found + "/" + PieceBook.TOTAL));
         if (!view.next.isEmpty()) {
-            rows.add(Ui.row(view.next, view.distance + " m", Tone.ACCENT));
+            rows.add(Ui.row(view.next, view.distance + " m"));
             rows.add(Ui.hint(view.hint));
         }
         if (view.unknown > 0) rows.add(Ui.hint(view.unknown + " not ticked: click them again"));
