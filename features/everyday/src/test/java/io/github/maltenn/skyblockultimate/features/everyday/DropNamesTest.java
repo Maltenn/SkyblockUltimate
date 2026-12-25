@@ -186,6 +186,19 @@ class DropNamesTest {
     }
 
     @Test
+    void theHelmetLineMayNameTheHelmet() {
+        wear();
+        chat("VERY RARE DROP! Isopod Husk");
+        chat("JACKPOT! Your High Class Archfiend Helmet just DOUBLED a Isopod Husk!");
+        assertEquals(2L, drops.getLast().get("count"));
+        chat("VERY RARE DROP! Isopod Husk");
+        chat("WOMP WOMP! Your High Class Archfiend Helmet just DELETED a Isopod Husk!");
+        game.ticks(40);
+        assertEquals(1, drops.size());
+        assertEquals(1, deleted.size());
+    }
+
+    @Test
     void theHelmetLineNamesAnUnnamedBookAndSpellsPetsItsOwnWay() {
         wear();
         chat("RARE DROP! Enchanted Book");

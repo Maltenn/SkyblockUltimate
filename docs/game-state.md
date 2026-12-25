@@ -773,7 +773,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `cooldowns.on_cooldown` | observed | `This ability is on cooldown for 4s.` · Skyblocker AbilityFilter.java |
 | `cooldowns.charge` | observed | `No more charges, next one in 1.5s!` · Skyblocker AbilityFilter.java |
 | `actionbar.skill_xp` | verified | testkit recordings/live · `+14.9 Combat (720,909,385/0)`, `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
-| `mob.name` | observed | SkyHanni MobFilter.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt · `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` · fixed · Separate tiers, hit shields, frames, bars and health. Ignore the F5 intro label |
+| `mob.name` | observed | SkyHanni MobFilter.kt, MobFinder.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt · `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` · fixed · Separate tiers, hit shields, frames, bars and health. The Demonlord's demons are in circled letters (`ⓆⓊⒶⓏⒾⒾ`). Ignore the F5 intro label |
 | `mob.spawned_by` | observed | SkyHanni MobFilter.kt · `Spawned by: Player` · `Ernor's SLAYER BOSS`, `cutelybarks' SLAYER BOSS`, legacy `Spawned by: Me` · fixed · Read possessive owner tags, including names ending in s |
 | `world.fishing.bite_marker` | observed | SkyHanni FishingHookDisplay.kt · `!!!`, `1.2`, `0.5` |
 | `world.deployable.timer` | observed | SkyHanni Deployable.kt, Feesh DeployablesTimer.kt, live capture 2026-12-17 · `Radiant 32s`, `Mana Flux 60s`, `Umberella 298s`, `Black Hole 179s`, and `Black Hole` alone in its first second |
@@ -2737,7 +2737,7 @@ the boss. Slot 4 of a page holds its summary. The line is gone once nothing wait
 | `menu.combat.boss_collection` | verified | `Kuudra Collection`, `The Professor Collection` · live recording 2026-12-14 |
 | `menu.combat.boss_collection_rewards` | verified | `Kuudra I Rewards` · live recording 2026-12-14 |
 | `menu.combat.boss_collection_icon` | verified | `Kuudra I`, `Bonzo` (no tier before the first) · live recording 2026-12-14 |
-| `menu.combat.boss_collection_unclaimed` | verified | `You have 3 unclaimed rewards!` · live recording 2026-12-14. Singular from SkyHanni CFInventory.kt, not seen here |
+| `menu.combat.boss_collection_unclaimed` | verified | `You have 3 unclaimed rewards!`, `You have 1 unclaimed reward!` · live recording 2026-12-14 |
 
 ## Blood room (#438)
 
@@ -3205,6 +3205,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `chat.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Scale fractional k/M values |
 | `menu.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | matched | Retained and tested |
 | `menu.combat.slayer_rng_selected` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Allow decoration while excluding NOT SELECTED |
+| `menu.combat.slayer_rng_selectable` | Our 2026-12-17 recording, SkyHanni SlayerRngMeterDisplay.kt reads the same page | OBSERVED | added | `Click to select!`. A meter page with these, no `SELECTED` and no drop on its own button has nothing selected |
 | `menu.combat.slayer_rng_progress` | SkyHanni TestCopyRngMeterValues.kt | OBSERVED | fixed | Scale fractional k/M values. The selected drop has its amounts under `Progress: 10.5%` (`menu.combat.slayer_rng_percent`) |
 | `menu.combat.slayer_rng_none` | SkyHanni RngMeterInventory.kt | OBSERVED | fixed 2026-12-21 | Contains-style match on the no-drop-selected line |
 | `chat.combat.slayer_rng_changed` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | added | `You set your Revenant Horror RNG Meter to drop Matcha Dye!` ends the reminder for an empty meter |
@@ -3241,9 +3242,9 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `bits.amount` | observed | SkyHanni BitsPerCookieVisual.kt |
 | `bits.stack` | observed | SkyHanni BitsPerCookieVisual.kt |
 | `chat.everyday.rare_drop` | observed | SkyHanni RareDropMessages.kt, RngDropEnum.kt; Skyblocker RareDropSpecialEffects.java |
-| `chat.drop.helmet_doubled` | observed | Feesh RareDropsPublisher.kt · `JACKPOT! You just DOUBLED a [Lvl 1] Flying Fish!` |
-| `chat.drop.helmet_deleted` | observed | Feesh RareDropsPublisher.kt · `WOMP WOMP! You just DELETED a Isopod Husk!` |
-| `chat.drop.helmet_dye` | observed | Feesh RareDropsPublisher.kt · `Tragically, this item was DELETED by their High Class Archfiend Helmet!` |
+| `chat.drop.helmet_doubled` | observed | Feesh RareDropsPublisher.kt, SBO ArchfiendHelmet.kt · `JACKPOT! You just DOUBLED a [Lvl 1] Flying Fish!`, also `Your High Class Archfiend Helmet just DOUBLED ...` |
+| `chat.drop.helmet_deleted` | observed | Feesh RareDropsPublisher.kt, SBO ArchfiendHelmet.kt · `WOMP WOMP! You just DELETED a Isopod Husk!` |
+| `chat.drop.helmet_dye` | observed | Feesh RareDropsPublisher.kt, SBO ArchfiendHelmet.kt · `Tragically, this item was DELETED by their High Class Archfiend Helmet!` |
 | `chat.drop.dye_lootshared` | observed | Feesh RareDropsPublisher.kt · `SUPER WOW! [MVP+] Finch lootshared an Iceberg Dye!` |
 | `chat.everyday.pet_caught` | observed | SkyHanni RareDropMessages.kt |
 | `chat.everyday.pet_claimed` | observed | SkyHanni RareDropMessages.kt |
@@ -3369,7 +3370,7 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `menu.your_skills.taming` | verified | Recording 2026-12-14_09-51-05 · `Taming LI` |
 | `menu.your_skills.taming_xp` | verified | Recording 2026-12-14_09-51-05 · `295,729,633/4.6M` |
 | `menu.your_skills.taming_cap` | verified | Recording 2026-12-14_09-51-05 · `Increase your Taming level cap by` |
-| `menu.pets.page` | verified | The title of `menu.pets` without a search · `Pets (1/3)` |
+| `menu.pets.page` | verified | testkit recordings/live, without a search · `(1/3) Pets`; SkyHanni also has `Pets (1/3)` |
 
 ## Pet leveling (#580)
 
@@ -3546,6 +3547,8 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | --- | --- | --- |
 | `mob.combat.slayer_line_mob` | observed | SkyHanni HideMobNames.kt (slayer.hidemobname) · `Crypt Ghoul` |
 | `mob.combat.sven_pup` | observed | Skyblocker EntityRenderDispatcherMixin.java (hideSvenPupNametag) · `Sven Pup` |
+| `mob.combat.sven_chief` | observed | SkyHanni WolfSlayerFeatures.kt · `Warrior Wolf`, `Ranger Wolf`, `Howling Wolf`, `Explosive Wolf` beside Packmaster Soul |
+| `mob.combat.demonlord_demon` | observed | SkyHanni MobFinder.kt · `ⓆⓊⒶⓏⒾⒾ`, `ⓉⓎⓅⒽⓄⒺⓊⓈ`, in circled letters |
 | `mob.combat.sven_pups` | unverified | `Sven Pup`, `Alpha Chief Pup`, `Alpha Pup` · no reference for the tags since 0.28, the names follow the boss menu · Record `sven` |
 | `sidebar.combat.slayer_area` | observed | SkyHanni SlayerApi.kt (checkTypeForCurrentArea) · `Graveyard` (sidebar spellings on the `slayer_wrong` playtest step) |
 | `menu.combat.slayer_not_spawnable` | observed | SkyHanni BlockNotSpawnable.kt (slayer.notspawnable) · `Doesn't exist here!` |
@@ -4336,7 +4339,7 @@ and LimboTimeTracker.kt use the server name. No Limbo chat is inferred. Needs re
 | --- | --- | --- |
 | `chat.everyday.kicked` | `You were kicked while joining that server!`, `A kick occurred in your connection, so you were put in the SkyBlock lobby!`, `An exception occurred in your connection, so you were put in the SkyBlock Lobby!` | OBSERVED · SkyHanni SkyBlockKickDuration.kt `misc.kickduration.kicked`, Odin DungeonQueue.kt `kickedJoiningRegex` (first line) |
 | `chat.everyday.bank_moved` | `You have withdrawn 10.5k coins! You now have 991.1M coins in your account!`, `Deposited 15.7M coins! There's now 47.4M coins in the account!` | OBSERVED · SkyHanni ShortenCoins.kt (solo withdrawal), LocalTransactionLedger BankDetection.kt (deposits and co-op wording) |
-| `chat.everyday.bank_interest` | `You have just received 817,420 coins as interest in your co-op bank account!` | OBSERVED · SkyHanni ChatFilter.kt, LocalTransactionLedger BankInterestDetection.kt |
+| `chat.everyday.bank_interest` | `You have just received 812,345 coins as interest in your co-op bank account!` | OBSERVED · SkyHanni ChatFilter.kt, LocalTransactionLedger BankInterestDetection.kt |
 | `chat.everyday.join_problem` | `There was a problem joining SkyBlock, try again in a moment!` | OBSERVED · SkyHanni SkyBlockKickDuration.kt `misc.kickduration.problemjoining` |
 
 ### Profile net worth

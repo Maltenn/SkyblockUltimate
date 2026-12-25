@@ -23,7 +23,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 class DerpyReadyTest {
     private static final String ID = "00000000-0000-0000-0000-000000000001";
-    private static final List<Perk> DERPY = List.of(new Perk("TURBO MINIONS!!!", ""), new Perk("AH CLOSED!!!", ""));
+    /** His four perks as the Election menu showed them on 2026-12-17. */
+    private static final List<Perk> DERPY = List.of(new Perk("QUAD TAXES!!!", ""), new Perk("TURBO MINIONS!!!", ""),
+            new Perk("DOUBLE MOBS HP!!!", ""), new Perk("MOAR SKILLZ!!!", ""));
     private final Term term = Term.at(Instant.parse("2027-01-01T00:00:00Z"));
     private Instant now = term.end().minusSeconds(30 * 3600);
     private ReplayHarness game;
@@ -77,14 +79,14 @@ class DerpyReadyTest {
         assertEquals(List.of(), said());
         left(24 * 3600);
         assertEquals(1, said().size());
-        assertTrue(said().getFirst().contains("If Derpy wins, the Auction House closes in 1d 0h · 2 auctions still open"
+        assertTrue(said().getFirst().contains("If Derpy wins, AH and Bazaar taxes are 4x in 1d 0h · 2 auctions still open"
                 + " · minions make double, so empty them first"), said().toString());
         warp("mini2");
         left(20 * 3600);
         assertEquals(1, said().size(), "once, also after a warp");
         left(3600);
         assertEquals(2, said().size());
-        assertTrue(said().get(1).contains("may close in 1h 00m · 1 auction still open"), said().toString());
+        assertTrue(said().get(1).contains("may be 4x in 1h 00m · 1 auction still open"), said().toString());
         warp("mini3");
         left(60);
         assertEquals(2, said().size());
@@ -96,7 +98,7 @@ class DerpyReadyTest {
         manage("Manage Auctions", auction(10, "Hyperion", "Ends in: 4d"));
         game.accept(new Facts.Chat(GameText.of("[Auction] Alex bought Hyperion for 5 coins CLICK"), false));
         left(24 * 3600);
-        assertTrue(said().getFirst().contains("closes in 1d 0h · minions"), said().toString());
+        assertTrue(said().getFirst().contains("are 4x in 1d 0h · minions"), said().toString());
         left(1800);
         assertEquals(1, said().size());
     }
@@ -106,7 +108,7 @@ class DerpyReadyTest {
         manage("Auction House", auction(11, "Auctions Browser"));
         ballot(DERPY, 1, 9);
         left(3600);
-        ballot(List.of(new Perk("QUAD TAXES!!!", "")), 9, 1);
+        ballot(List.of(new Perk("TURBO MINIONS!!!", "")), 9, 1);
         left(1800);
         ballot(DERPY, 0, 0);
         left(900);
