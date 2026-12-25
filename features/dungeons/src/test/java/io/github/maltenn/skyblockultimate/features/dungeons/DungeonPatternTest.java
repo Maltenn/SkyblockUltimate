@@ -22,7 +22,7 @@ class DungeonPatternTest {
                 CluePatterns.LOST, CluePatterns.BLAZE, CluePatterns.PET, CluePatterns.PAGE,
                 ColorPatterns.SELECT, ColorPatterns.SAME, CroesusLore.MASTER, CroesusLore.UNOPENED, CroesusLore.KISMET,
                 PartyFinderPatterns.LEVELS, PartyFinderPatterns.OWN_LEVEL, PartyFinderPatterns.PREVIOUS,
-                ProgressPatterns.SKILL, ProgressPatterns.XP, ProgressPatterns.CONVERT,
+                ProgressPatterns.SKILL, ProgressPatterns.MASTERY, ProgressPatterns.XP, ProgressPatterns.CONVERT,
                 CroesusLore.OPENED, CroesusLore.DONE, CroesusLore.FLOOR, CroesusLore.TIER, CroesusLore.EXPIRY,
                 CroesusLore.UNIT, CroesusLore.CONTENTS, CroesusLore.COST, CroesusLore.FREE, CroesusLore.DROP,
                 CroesusLore.ESSENCE, DoorPatterns.WITHER_DOOR_OPEN, DungeonCallouts.KEY_OBTAINED,
