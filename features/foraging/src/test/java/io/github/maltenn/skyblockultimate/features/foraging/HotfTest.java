@@ -154,7 +154,7 @@ class HotfTest {
         var events = listen("upgrade_affordable");
         assertTrue(plain(Hotf.content(values)).contains("Open /hotf"));
         open(HEART, icon(1, "Sweep", "Level 12/50"), icon(2, HEART, "Forest Whispers: 100"));
-        assertTrue(Hotf.content(values).toString().contains(Tone.INFO.color().toString()));
+        assertTrue(Hotf.content(values).toString().contains(Tone.ACCENT.color().toString()));
         tab("Forest Whispers:\n Whispers: 2,744");
         assertEquals(2744L, events.getFirst().get("cost"));
         tab("Forest Whispers: 48,210");

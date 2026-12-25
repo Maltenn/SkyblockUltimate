@@ -130,7 +130,7 @@ class RareHighlightTest {
         read("Thunder", "Lord Jawbus");
         assertEquals("Thunder", values.get(RareHighlight.NEAREST).orElseThrow());
         assertEquals(Ui.card(Ui.row("Lord Jawbus", "12.3M HP · 6m 00s left", Tone.NEUTRAL),
-                Ui.row("Thunder", "Other player · 6m 00s left", Tone.INFO)), RareHighlight.content(values));
+                Ui.row("Thunder", "Other player · 6m 00s left")), RareHighlight.content(values));
         now = now.plusSeconds(301);
         game.ticks(100);
         assertFalse(values.get(FishingTracker.ACTIVE).orElseThrow());
@@ -138,7 +138,7 @@ class RareHighlightTest {
         assertEquals(Ui.card(
                 Ui.row("Lord Jawbus", new Span("12.3M HP · ", Tone.NEUTRAL.text(), true),
                         new Span("59s left", Tone.WARNING.text(), true)),
-                Ui.row("Thunder", new Span("Other player · ", Tone.INFO.text(), true),
+                Ui.row("Thunder", new Span("Other player · ", Tone.NEUTRAL.text(), true),
                         new Span("59s left", Tone.WARNING.text(), true))), RareHighlight.content(values));
         assertEquals(1, soon.size());
         assertEquals(59L, soon.getFirst().get("seconds"));

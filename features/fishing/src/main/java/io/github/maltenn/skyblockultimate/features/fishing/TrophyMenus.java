@@ -152,7 +152,7 @@ final class TrophyMenus {
             long progress = comparison != null && comparison.rank() == next
                     ? comparison.caught() : book.progress(next);
             rows.add(Ui.row("Next", title(next.key()) + " " + progress + "/" + book.goal(next)));
-            rows.add(Ui.meter((float) progress / book.goal(next), Tone.INFO));
+            rows.add(Ui.meter((float) progress / book.goal(next)));
             rows.add(Ui.row("Missing", missing(book, next, limit)));
         }
         book.pity().ifPresent(p -> rows.add(Ui.row("Pity", p.display())));

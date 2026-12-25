@@ -647,7 +647,7 @@ public final class Hotf implements Feature {
         if (cost > 0) {
             rows.add(Ui.row("Next perk", reader.get(CHEAPEST).orElse("?") + " for " + compact(cost),
                     have >= cost ? Tone.SUCCESS : Tone.NEUTRAL));
-            if (have >= 0 && have < cost) rows.add(Ui.meter((float) have / cost, Tone.INFO));
+            if (have >= 0 && have < cost) rows.add(Ui.meter((float) have / cost));
         } else if (reader.get(PERKS).isEmpty()) {
             rows.add(Ui.hint("Open /hotf"));
         }

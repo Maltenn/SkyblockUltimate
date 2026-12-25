@@ -44,13 +44,13 @@ record VolcanoCard(String status, boolean erupting, String age, VolcanoBook.Phas
         List<Element> rows = new ArrayList<>();
         rows.add(switch (phase) {
             case NONE -> Ui.row("Changed", age + " ago", Tone.NEUTRAL);
-            case WAITING -> Ui.row("Gusher", "in " + estimate, Tone.INFO);
+            case WAITING -> Ui.row("Gusher", "in " + estimate);
             case OPEN -> Ui.row("Gusher", "Open · " + estimate + " left", Tone.SUCCESS);
         });
         if (expanded) {
             if (!before.isEmpty()) rows.add(Ui.row("Before", before, Tone.NEUTRAL));
             for (String line : hints) rows.add(Ui.hint(line));
         }
-        return Ui.card(Ui.header("Volcano", Ui.value(words(status), erupting ? Tone.WARNING : Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Volcano", Ui.value(words(status), erupting ? Tone.WARNING : Tone.NEUTRAL)), rows);
     }
 }

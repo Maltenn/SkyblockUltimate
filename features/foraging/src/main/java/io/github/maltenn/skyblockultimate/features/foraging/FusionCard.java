@@ -27,7 +27,7 @@ final class FusionCard {
     }
 
     private static Tone status(FusionPlan.Stock s, int gain) {
-        if (s.fresh().orElse(false)) return Tone.INFO;
+        if (s.fresh().orElse(false)) return Tone.NEUTRAL;
         return s.attribute().filter(a -> a.ready(s.owned().orElseThrow() + gain)).isPresent()
                 ? Tone.SUCCESS : Tone.NEUTRAL;
     }

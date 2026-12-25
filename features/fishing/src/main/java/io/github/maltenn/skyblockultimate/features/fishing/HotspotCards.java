@@ -40,7 +40,7 @@ final class HotspotCards {
                 case "guess" -> "~";
                 default -> "";
             };
-            rows.add(Ui.row("Radar", prefix + c.distance + " m" + (c.radar.equals("seen") ? " · seen here" : ""), Tone.INFO));
+            rows.add(Ui.row("Radar", prefix + c.distance + " m" + (c.radar.equals("seen") ? " · seen here" : "")));
         }
         if (values.get(HudWidget.EXPANDED).orElse(false)) {
             for (Row row : c.others) rows.add(Ui.row(row.label, row.metres + " m"));

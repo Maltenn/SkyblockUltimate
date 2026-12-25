@@ -36,8 +36,9 @@ record SafariCard(long captured, long kinds, String search, String sparkling, St
         var card = reader.get(KEY).orElse(null);
         if (card == null) return Element.EMPTY;
         var rows = new ArrayList<Element>();
-        if (card.search != null) rows.add(Ui.row("Hideyho", card.search, Tone.ACCENT));
-        if (card.sparkling != null) rows.add(Ui.row("Sparkling", card.sparkling, Tone.WARNING));
+        // First: a closed card shows one row under its title, and a sparkling critter does not stay.
+        if (card.sparkling != null) rows.add(Ui.row("Sparkling", card.sparkling));
+        if (card.search != null) rows.add(Ui.row("Hideyho", card.search));
         if (card.nearest != null) rows.add(Ui.row("Nearest new", card.nearest));
         if (card.area != null) rows.add(Ui.row(card.area.biome, card.area.left));
         rows.add(Ui.row("Kinds", card.kinds + " caught this run"));

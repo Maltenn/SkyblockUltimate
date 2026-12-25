@@ -289,8 +289,8 @@ public final class TotemOfCorruption implements Feature {
 
         String time = timer.timed() ? SkyblockCalendar.countdown(Duration.ofSeconds(left)) : "";
         String who = timer.own() ? "" : timer.owner();
-        Tone tone = !timer.own() ? Tone.NEUTRAL : !inside ? Tone.DANGER
-                : timer.timed() && left <= settings.get(WARN_SECONDS) ? Tone.WARNING : Tone.ACCENT;
+        Tone tone = !timer.own() ? Tone.NEUTRAL : !inside ? Tone.WARNING
+                : timer.timed() && left <= settings.get(WARN_SECONDS) ? Tone.WARNING : Tone.NEUTRAL;
         if (settings.get(HUD)) {
             card.set(new Card(time, timer.fraction(now), tone, who, inside, rounded, caught, live - 1));
         } else card.clear();
@@ -353,14 +353,14 @@ public final class TotemOfCorruption implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
-                .preview(CARD, new Card("1m 42s", .68f, Tone.ACCENT, "", true, 8, 4L, 2)).build();
+                .preview(CARD, new Card("1m 42s", .68f, Tone.NEUTRAL, "", true, 8, 4L, 2)).build();
     }
 
     record Card(String time, float fraction, Tone tone, String owner, boolean inside, long distance,
                 Long caught, long others) {
         Element render() {
             List<Element> rows = new ArrayList<>();
-            if (fraction >= 0) rows.add(Ui.meter(fraction, tone));
+            if (fraction >= 0) rows.add(Ui.meter(fraction, tone == Tone.NEUTRAL ? Tone.ACCENT : tone));
             if (!owner.isEmpty()) rows.add(Ui.row("Owner", owner, Tone.NEUTRAL));
             rows.add(Ui.row(inside ? "In range" : "Out of range", distance + " m away", tone));
             if (caught != null) rows.add(Ui.row("Caught here", caught.toString()));

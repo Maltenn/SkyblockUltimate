@@ -37,7 +37,7 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
     }
 
     private Element header() {
-        return Ui.header("Hunting Box", Ui.value(value, Tone.SUCCESS));
+        return Ui.header("Hunting Box", Ui.value(value));
     }
 
     static Element render(ValueReader reader) {
@@ -57,8 +57,8 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
     Element panel(BoxBook.Totals t, BoxBook.Coverage c, String sort, long limit, boolean pricing, boolean include) {
         var lines = new ArrayList<Element>();
         lines.add(Ui.row("Stored", number(t.shards()) + " shards · " + t.kinds() + " kinds"));
-        lines.add(Ui.row("Surplus", pricing ? number(t.surplus()) + " · " + surplus : surplus, Tone.SUCCESS));
-        lines.add(Ui.row("Ready to level", number(t.ready()), Tone.ACCENT));
+        lines.add(Ui.row("Surplus", pricing ? number(t.surplus()) + " · " + surplus : surplus));
+        lines.add(Ui.row("Ready to level", number(t.ready()), t.ready() > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
         boolean sell = sort.equals("surplus");
         for (var row : t.sorted(sort).stream().limit(limit).toList()) {
             String count = "×" + number(sell ? row.surplus() : row.amount());
@@ -80,16 +80,17 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         var s = row.shard();
         var lines = new ArrayList<Element>();
         String pending = row.pending() == 0 ? "" : " +" + row.pending() + (include ? " sent" : " excluded");
-        lines.add(Ui.row(s.rarity().map(Enum::name).orElse("Unknown rarity"), s.level() + "/10"));
-        if (s.locked()) lines.add(Ui.chip("Locked", Tone.WARNING));
+        lines.add(s.rarity().map(r -> Ui.row("Rarity", r.word())).orElseGet(() -> Ui.row("Rarity", "Unknown")));
+        lines.add(Ui.row("Level", s.level() + "/10"));
+        if (s.locked()) lines.add(Ui.chip("Locked", Tone.NEUTRAL));
         lines.add(Ui.row("Owned", s.owned() + pending));
-        lines.add(Ui.row("To next", s.maxed() ? "Maxed" : amount(s.need()), row.ready() ? Tone.ACCENT : Tone.NEUTRAL));
+        lines.add(Ui.row("To next", s.maxed() ? "Maxed" : amount(s.need()), row.ready() ? Tone.SUCCESS : Tone.NEUTRAL));
         lines.add(Ui.row("To max", amount(s.toMax())));
         lines.add(Ui.row("Surplus", row.surplus() == 0 ? "Keep all" : Long.toString(row.surplus())));
         if (pricing) {
             lines.add(Ui.row("Unit price", coins(row, row.price().orElse(0))));
             lines.add(Ui.row("Stack value", coins(row, row.value())));
-            if (row.surplus() > 0) lines.add(Ui.row("Surplus value", coins(row, row.sell()), Tone.SUCCESS));
+            if (row.surplus() > 0) lines.add(Ui.row("Surplus value", coins(row, row.sell())));
         }
         return Ui.card(Ui.header(s.name()), lines);
     }

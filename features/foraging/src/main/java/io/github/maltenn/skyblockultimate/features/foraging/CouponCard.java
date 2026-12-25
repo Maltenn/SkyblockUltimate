@@ -22,7 +22,7 @@ final class CouponCard {
                 insert = false;
             }
             if (row.rate().isEmpty()) {
-                rows.add(Ui.row(row.name(), "No price: " + row.missing(), Tone.WARNING));
+                rows.add(Ui.row(row.name(), "No price: " + row.missing()));
                 parts.put(rows.getLast(), tip(row));
                 continue;
             }
@@ -53,7 +53,7 @@ final class CouponCard {
     }
 
     private static Element sale(double rate) {
-        return Ui.row("Sell coupons", each(rate), Tone.ACCENT);
+        return Ui.row("Sell coupons", each(rate));
     }
 
     private static String each(double rate) {

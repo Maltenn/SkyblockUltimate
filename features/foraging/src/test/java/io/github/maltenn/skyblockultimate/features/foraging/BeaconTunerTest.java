@@ -195,9 +195,9 @@ class BeaconTunerTest {
     void rowsDistinguishDoneStepsDirectionsAndMissing() {
         assertEquals(Ui.row("Colour", "Red · done", Tone.SUCCESS),
                 new BeaconTuner.Dial("Colour", 1, "Red", 0, "").row());
-        assertEquals(Ui.row("Speed", "4 · 2 forward", Tone.INFO),
+        assertEquals(Ui.row("Speed", "4 · 2 forward"),
                 new BeaconTuner.Dial("Speed", 2, "4", 2, "").row());
-        assertEquals(Ui.row("Speed", "faster", Tone.WARNING),
+        assertEquals(Ui.row("Speed", "faster"),
                 new BeaconTuner.Dial("Speed", 2, "?", null, "faster").row());
         assertEquals(Ui.row("Pitch", "?", Tone.NEUTRAL),
                 new BeaconTuner.Dial("Pitch", 3, "?", null, "").row());

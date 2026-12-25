@@ -307,13 +307,13 @@ public final class BarnTimer implements Feature {
         Card c = values.get(CARD).orElse(null);
         if (c == null) return Element.EMPTY;
         Tone age = c.age >= c.alert ? Tone.DANGER : c.age * 5 >= c.alert * 4 ? Tone.WARNING : Tone.NEUTRAL;
-        Tone count = c.own >= c.cap ? Tone.DANGER : c.own == c.cap - 1 ? Tone.WARNING : Tone.SUCCESS;
+        Tone count = c.own >= c.cap ? Tone.DANGER : c.own == c.cap - 1 ? Tone.WARNING : Tone.NEUTRAL;
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Your creatures", c.own + "/" + c.cap, count));
-        rows.add(Ui.meter(Math.min(1f, (float) c.own / c.cap), count));
+        rows.add(Ui.meter(Math.min(1f, (float) c.own / c.cap), count == Tone.NEUTRAL ? Tone.ACCENT : count));
         if (c.lobby > 0) rows.add(Ui.row("All nearby", c.total + "/" + c.lobby, Tone.NEUTRAL));
         if (c.remaining >= 0) rows.add(Ui.row("Despawns in", time(c.remaining),
-                c.remaining <= c.warn ? Tone.DANGER : Tone.NEUTRAL));
+                c.remaining <= c.warn ? Tone.WARNING : Tone.NEUTRAL));
         if (c.last >= 0) rows.add(Ui.row("Last clear time", time(c.last) + " · " + c.kills + " killed", Tone.NEUTRAL));
         if (c.average >= 0) rows.add(Ui.row("Avg clear time", time(c.average), Tone.NEUTRAL));
         if (c.lowerBound) rows.add(Ui.hint("Some creatures are older"));

@@ -242,10 +242,9 @@ public final class RareHighlight implements Feature {
     private record Rows(List<Row> entries) {}
     private record Row(Species species, boolean mine, OptionalLong hp, long left) {
         Element element() {
-            Tone tone = mine ? Tone.NEUTRAL : Tone.INFO;
             String prefix = mine ? health(hp) : "Other player";
-            if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left", tone);
-            return Ui.row(species.name(), new Span(prefix + " · ", tone.text(), true),
+            if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left");
+            return Ui.row(species.name(), new Span(prefix + " · ", Tone.NEUTRAL.text(), true),
                     new Span(time(left) + " left", Tone.WARNING.text(), true));
         }
     }

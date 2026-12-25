@@ -144,7 +144,7 @@ class SweepStatsTest {
         lines(HEADER, TREE, STYLE, "done", HEADER, TREE, "done");
         assertEquals(2, shown.size());
         assertEquals(List.of(), sounds);
-        assertTrue(rows().contains(Ui.row("Fig", "12.8/12.8 logs", Tone.SUCCESS)));
+        assertTrue(rows().contains(Ui.row("Fig", "12.8/12.8 logs")));
         assertEquals(5, swings.size());
         assertEquals(20L, values.get(SweepStats.CLEAN_PERCENT).orElseThrow());
         assertEquals(1L, values.get(SweepStats.THROWS).orElseThrow());
@@ -156,7 +156,7 @@ class SweepStatsTest {
         values.publish(SkyblockValues.HELD_ITEM).set(new SkyblockItem("AXE", Optional.empty(), "Axe", List.of(),
                 1, Optional.empty(), "AXE", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(),
                 List.of(), Optional.empty(), Map.of()));
-        assertFalse(rows().contains(Ui.row("Fig", "12.8/12.8 logs", Tone.SUCCESS)));
+        assertFalse(rows().contains(Ui.row("Fig", "12.8/12.8 logs")));
     }
 
     @Test

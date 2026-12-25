@@ -395,11 +395,11 @@ public final class TreeProgress implements Feature {
         } else {
             long progress = reader.get(PERCENT).orElse(0L);
             Tone tone = !reader.get(OWN).orElse(false) ? Tone.WARNING
-                    : progress >= view.threshold() ? Tone.SUCCESS : Tone.ACCENT;
+                    : progress >= view.threshold() ? Tone.SUCCESS : Tone.NEUTRAL;
             trailing = Ui.value(progress + "%", tone);
-            rows.add(Ui.meter(progress / 100f, tone));
+            rows.add(Ui.meter(progress / 100f, tone == Tone.NEUTRAL ? Tone.ACCENT : tone));
             if (!view.compact()) {
-                reader.get(LEFT).ifPresent(s -> rows.add(Ui.row("Falls in", "~" + s + "s", Tone.INFO)));
+                reader.get(LEFT).ifPresent(s -> rows.add(Ui.row("Falls in", "~" + s + "s")));
                 reader.get(SPEED).ifPresent(v -> rows.add(Ui.row("Cut speed", String.format(Locale.ROOT, "%.1f%%/s", v))));
             }
         }

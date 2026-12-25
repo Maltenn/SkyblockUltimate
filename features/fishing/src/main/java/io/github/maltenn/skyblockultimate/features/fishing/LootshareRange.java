@@ -431,11 +431,11 @@ public final class LootshareRange implements Feature {
         if (s != null) {
             double remaining = c.radius() - s.distance();
             boolean edge = Math.abs(remaining) < 3;
-            Tone tone = s.own() ? Tone.INFO : edge ? Tone.WARNING : s.inside() ? Tone.SUCCESS : Tone.DANGER;
+            Tone tone = s.own() ? Tone.NEUTRAL : edge ? Tone.WARNING : s.inside() ? Tone.SUCCESS : Tone.DANGER;
             header = Ui.header("Lootshare", Ui.value(s.own() ? "Yours" : edge ? "At the edge"
                     : s.inside() ? "In range" : "Too far", tone));
             rows.add(Ui.row(s.species().name(), blocks(remaining) + (remaining >= 0 ? " m to spare" : " m too far")));
-            rows.add(Ui.meter((float) Math.min(1, s.distance() / c.radius()), tone));
+            rows.add(Ui.meter((float) Math.min(1, s.distance() / c.radius()), s.own() ? Tone.ACCENT : tone));
             if (s.percent() >= 0) rows.add(Ui.row("Your damage", Math.round(s.percent()) + "%"));
         } else if (c.shared() + c.missed() == 0) rows.add(Ui.hint("Checking share"));
         if (c.visible() > 1) rows.add(Ui.row("Players in range", c.inside() + "/" + c.visible()));

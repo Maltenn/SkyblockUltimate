@@ -26,7 +26,6 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -322,7 +321,7 @@ public final class TrophyFrogs implements Feature {
         if (!happening(v)) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         long count = v.get(CELLS).orElse(0L);
-        rows.add(Ui.meter(count / 48f, Tone.INFO));
+        rows.add(Ui.meter(count / 48f));
         rows.add(Ui.row("Frogs found", v.get(FOUND).orElse(0L) + "/12"));
         String masks = v.get(TIER_MASKS).orElse("");
         String names = v.get(MISSING).orElse("");

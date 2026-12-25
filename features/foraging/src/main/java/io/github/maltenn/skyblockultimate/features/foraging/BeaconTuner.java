@@ -341,8 +341,8 @@ public final class BeaconTuner implements Feature {
         Element row() {
             if (done()) return Ui.row(name, target + " · done", Tone.SUCCESS);
             if (missing()) return Ui.row(name, "?", Tone.NEUTRAL);
-            if (steps == null) return Ui.row(name, direction, Tone.WARNING);
-            return Ui.row(name, target + " · " + Math.abs(steps) + (steps > 0 ? " forward" : " back"), Tone.INFO);
+            if (steps == null) return Ui.row(name, direction);
+            return Ui.row(name, target + " · " + Math.abs(steps) + (steps > 0 ? " forward" : " back"));
         }
 
         String text() {

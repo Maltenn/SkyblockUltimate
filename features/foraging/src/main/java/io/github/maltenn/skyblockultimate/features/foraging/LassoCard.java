@@ -39,7 +39,7 @@ record LassoCard(LassoRun.Outcome result, Long reaction, long elapsed, boolean s
             trailing = switch (card.result) {
                 case CAUGHT -> Ui.chip("Caught", Tone.SUCCESS);
                 case EARLY -> Ui.chip("Too early", Tone.DANGER);
-                case ESCAPED, GONE -> Ui.chip("Escaped", Tone.WARNING);
+                case ESCAPED, GONE -> Ui.chip("Escaped", Tone.DANGER);
             };
             if (card.reaction != null) rows.add(Ui.row("Reaction", card.reaction + "ms"));
         } else {
@@ -54,10 +54,10 @@ record LassoCard(LassoRun.Outcome result, Long reaction, long elapsed, boolean s
                 hint.add("Waiting " + card.elapsed + "s");
             } else {
                 Tone tone = ready ? Tone.SUCCESS
-                        : progress >= 80 || (left != null && left < 1) ? Tone.WARNING : Tone.ACCENT;
+                        : progress >= 80 || (left != null && left < 1) ? Tone.WARNING : Tone.NEUTRAL;
                 String prefix = reader.get(LassoHunt.LEARNING).orElse(false) ? "~" : "";
                 trailing = ready ? Ui.chip("REEL", tone) : Ui.value(prefix + progress + "%", tone);
-                rows.add(Ui.meter(progress / 100f, tone));
+                rows.add(Ui.meter(progress / 100f, tone == Tone.NEUTRAL ? Tone.ACCENT : tone));
                 if (left != null) rows.add(Ui.row("Time left", left + "s"));
             }
             if (hint.length() > 0) rows.add(Ui.hint(hint.toString()));

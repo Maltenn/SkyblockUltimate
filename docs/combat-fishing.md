@@ -8355,7 +8355,7 @@ and using `fishing.hotspot_in` in FishingAreas remain follow-ups.
 
 Hold a rod on Lotus Atoll or the Crimson Isle. A purple ring follows the measured
 water or lava surface. The label shows distance. Both respect walls. The ring turns
-green and the Wormhole card says **In** when your own bobber is within the ring
+green and the Wormhole card says **Inside** when your own bobber is within the ring
 or up to 0.25 blocks beyond it, within 3 blocks vertically. A miss of up to 3 blocks
 shows the distance outside. The card shares the Hotspot position within 24 blocks.
 Hold details for other wormholes and the number of places learned on this island.

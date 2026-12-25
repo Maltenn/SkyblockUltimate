@@ -23,7 +23,7 @@ final class AttributeCard {
             if (plan.shardsToMax() > 0) {
                 String coins = plan.costToMax() > 0 ? number(plan.costToMax()) + " coins"
                         + (plan.unpriced().isEmpty() ? "" : "+") + " · " : "";
-                lines.add(Ui.row("To max", coins + plan.shardsToMax() + " shards", Tone.ACCENT));
+                lines.add(Ui.row("To max", coins + plan.shardsToMax() + " shards"));
             }
             if (plan.ready() > 0) lines.add(Ui.row("In box", plan.ready() + " ready", Tone.SUCCESS));
             int count = 0;
@@ -60,10 +60,8 @@ final class AttributeCard {
     static Element hover(AttributePlan.Row row) {
         var e = row.entry();
         var lines = new ArrayList<Element>();
-        var detail = new StringJoiner(" · ");
-        e.category().ifPresent(detail::add);
-        e.rarity().ifPresent(r -> detail.add(r.name()));
-        if (detail.length() > 0) lines.add(Ui.hint(detail.toString()));
+        e.category().ifPresent(category -> lines.add(Ui.hint(category)));
+        e.rarity().ifPresent(r -> lines.add(Ui.row("Rarity", r.word())));
         if (!e.syphonable()) lines.add(Ui.hint("Cannot syphon"));
         else if (e.maxed()) lines.add(Ui.hint("Maxed"));
         else {

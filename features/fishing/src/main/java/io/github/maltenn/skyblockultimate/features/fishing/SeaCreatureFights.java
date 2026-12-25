@@ -18,7 +18,6 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -330,15 +329,13 @@ public final class SeaCreatureFights implements Feature {
 
     private record Rows(List<Row> live, List<Summary> leaders, String hint) {}
     private record Summary(String name, long count, String times) {}
-    private record Row(String name, String detail, Tone tone, long meter) {
+    private record Row(String name, String detail, long meter) {
         static Row of(Fight fight, Instant now, boolean target) {
             double pct = fight.percent();
-            Tone tone = !fight.own() ? Tone.INFO : pct < 0 || pct >= 50 ? Tone.NEUTRAL
-                    : pct < 25 ? Tone.DANGER : Tone.WARNING;
             String detail = (fight.own() ? "" : "Other · ") + compact(fight.health())
                     + (fight.maximum().isPresent() ? "/" + compact(fight.maximum()) : "") + " HP";
             if (fight.firstHit().isPresent()) detail += " · " + fight.seconds(now) + "s in";
-            return new Row(fight.species().name(), detail, tone, target ? Math.round(pct) : -1);
+            return new Row(fight.species().name(), detail, target ? Math.round(pct) : -1);
         }
 
         private static String compact(OptionalLong hp) {
@@ -352,7 +349,7 @@ public final class SeaCreatureFights implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(SeaCreatureFights::content).activity(OWN, KILL_LAST_TENTHS)
                 .preview(OWN, 1L).preview(KILL_LAST_TENTHS, 29L)
-                .preview(CARD, new Rows(List.of(new Row("Thunder", "8M/20M HP · 7s in", Tone.WARNING, 40)),
+                .preview(CARD, new Rows(List.of(new Row("Thunder", "8M/20M HP · 7s in", 40)),
                         List.of(new Summary("Sea Walker", 12, "avg 3.1s · best 2.4s")), "Last Sea Walker 2.9s"))
                 .build();
     }
@@ -362,8 +359,8 @@ public final class SeaCreatureFights implements Feature {
         if (rows == null) return Element.EMPTY;
         List<Element> body = new ArrayList<>();
         for (Row row : rows.live()) {
-            body.add(Ui.row(row.name(), row.detail(), row.tone()));
-            if (row.meter() >= 0) body.add(Ui.meter(row.meter() / 100f, row.tone()));
+            body.add(Ui.row(row.name(), row.detail()));
+            if (row.meter() >= 0) body.add(Ui.meter(row.meter() / 100f));
         }
         for (Summary s : rows.leaders()) body.add(Ui.row(s.name() + " ×" + s.count(), s.times()));
         if (!rows.hint().isEmpty()) body.add(Ui.hint(rows.hint()));
