@@ -167,6 +167,7 @@ items.ah_browser	menu.ah_browser.filtered	Filtered: and what you searched for	mo
 items.ah_browser	menu.ah_browser.bids	Bids: 1 bid	most	yes	No bid count on the row	Set the filter to Auctions Only and hover one with bids	hub.ah_browser	auction
 items.ah_browser	menu.ah_browser.buy_in	Can buy in: 5s	some	yes	A new listing shows as ready to buy	Hover a listing that is a few seconds old	hub.ah_browser	auction
 items.minion_storage	menu.minion_storage.chest	Minion Chest, or how the title of such a chest reads	everyone	yes	The chest's contents are not added to the minion's storage	Open a storage chest beside a minion	hub.minion_text	island
+items.minion_storage	menu.minion.no_fuel	Fuel, the name of an empty fuel slot (slot 19)	everyone	yes	No row that says what a Lava Bucket would add	Hover the fuel slot of a minion without fuel	hub.minion_text	island
 items.details	item.details.midas_paid	Price paid: 100,000,000 Coins on a Midas' Sword or Staff	few	yes	No line about the way to the full bonus	Hover a Midas' Sword or Staff	hub.item_details	
 items.inferno_minion	menu.minion.inferno_fuel, menu.minion.fuel_speed, menu.minion.fuel_specialty	Inferno Minion Fuel / Speed multiplier: 10x / Specialty: Blaze Rod	few	yes	The fuel is not recognised	Open a fuelled Inferno Minion	hub.inferno_minion	
 items.bazaar_flip	chat.bazaar.claimed_sell	[Bazaar] Claimed 150 coins from selling 5x Clay at 30 each!	everyone	yes	No realised profit for a sell offer	Claim the coins of a filled sell offer	hub.bazaar	bazaar

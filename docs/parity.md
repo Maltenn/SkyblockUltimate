@@ -554,10 +554,12 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-supercraft-loss | Warns before Supercraft loses coins | SO | missing | med | S | done | #1406, `items.supercraft_loss`. Needs a recording: the Supercraft lore. |
 | item-craftable-now | What you can craft right now | SO | missing | med | M | done | #1406, in `items.recipe_book`. |
 | item-kat-upgrade | Kat: cost, time and profit of an upgrade | SH | missing | med | M | done | #1415, `items.kat_upgrade`. Needs a recording: her menus and call. |
+| item-pet-score | Pet Score: what is left to the next Magic Find | own | missing | med | M | done | #1490, in `items.kat_upgrade` (`score`). |
 | item-pet-item-fit | Pet items that do nothing for this pet | own | missing | med | S | done | #1415, `items.pet_item_fit`. |
 | item-bulk-sell-check | What the sell-all buttons give away, asked before a bad sale | own | missing | high | S | done | #1416, `items.bulk_sell`. |
 | item-book-route | Cheapest way to an enchanted book | own | missing | med | S | done | #1416, `items.book_route`. |
 | item-museum-resale | Resale value of Museum pieces | own | missing | low | S | done | #1416, `items.museum`. |
+| item-museum-way | Museum: cheapest way to a missing piece, with its seller | own | missing | med | M | done | #1490, in `items.museum`. On Ironman, Stranded and Bingo an NPC sell price is no longer taken for a cost. |
 | item-community-upgrade | Reminder when a Community Shop upgrade is ready | SH | missing | med | S | done | #1403, `items.shop_upgrades`. Needs a recording: the Community Shop lore. |
 | item-reopen-storage | Back to the storage page you came from | SO | missing | low | S | done | #1403, `items.last_storage`, `/last`. |
 | item-minion-payback | When a minion upgrade has paid for itself | own | missing | med | S | done | #1417, in `items.minion_helper`. |
@@ -588,6 +590,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | bz-limit | Daily Bazaar purchase limit tracker | SH | missing | med | M | done | PR #742 (issue #732), merged 2026-12-21: `items.bazaar_limit`. Needs recording. #732, worker started 2026-12-21 14:15. Issue #732 open (unclaimed); waits for farm-visitor-stock, which also edits features/items. Promoted 2026-12-17 21:00 to keep 10 queued. Track observed spending and reset time. Brief ready (G:\sbu-manager\briefs\bz-limit.md). |
 | bz-materials | Shopping list for crafting materials | SH | missing | high | L | done | PR #979 (#966), merged 2026-12-22 11:42 (`items.shopping_list`; sign input checks pass in the game test). |
 | bz-refresh | Bazaar price refresh countdown | SH | done | low | S | done | PR #1023 (#1020). In `items.bazaar_graph`; adds the experimental `Prices.bazaarRefresh`. |
+| bz-flip-tax | Flip after tax on the product page | own | missing | med | S | done | #1490, in `items.bazaar_graph`. |
 | ah-browser | Improved auction browser and filters | SB | missing | high | L | done | PR #998 (#981), merged 2026-12-22 as `items.ah_browser` (cross-page ranking, seller/tier/BIN dim filters, Shift-hover market comparison; reads only). Needs recording: bids, filters, buy cooldown. |
 | ah-search | Search overlay and saved searches | SB | partial | high | M | done | PR #479 (#472). Saved and recent searches, shorthand, lowest BIN hints; vanilla sign kept. Needs recording. |
 | ah-compare | Highlight overpriced and underpriced listings | SH | partial | high | M | done | PR #426. #413. Worker started 2026-12-17 13:10. |
@@ -1264,6 +1267,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-auto-sprint | Auto Sprint | Odin/SS | missing | low | S | skip | Named as disallowed on Hypixel's Allowed Modifications page. |
 | qol-menu-keys | Keys that click wardrobe, pet, loadout or leap slots | Odin/SS | missing | low | S | skip | Automatic menu interaction (Hypixel 2021 QoL post); item-loadouts shows the info instead. |
 | qol-minion-labels | Labels above your minions | SH | missing | med | M | done | #1398, `items.minion_storage`. |
+| qol-minion-fuel | Minion: what a Lava Bucket adds to an empty fuel slot | own | missing | low | S | done | #1490, in `items.minion_storage`. The name of the empty slot needs a recording. |
 | qol-entity-fire | No fire on mobs | SO | missing | low | S | done | #1401, `performance.entity_fire`, off by default. |
 | qol-own-name | Your own name tag in third person | SO | missing | low | S | done | #1401, `performance.own_name`, off by default. |
 | qol-held-still | Held item stays still when only its counters change | SB | missing | med | S | done | #1402, `performance.held_still`. |
@@ -1291,6 +1295,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | diana-bobby | Test: Diana guesses with Bobby installed | SBO | missing | med | S | done | Tested with Bobby 5.2.18 (#1278): its old chunks counted as loaded and could rule out a right guess. Fixed: features ask `RealChunks`. |
 | diana-party-loot | Loot share for the whole party | SBO | missing | med | M | done | #1379, in `world.diana_rare`, sent only on the Share key. |
 | diana-magic-sources | Magic Find that is not gear | SBO | missing | med | M | done | #1379, in `world.diana_gear`. |
+| magic-find-missing | Missing permanent Magic Find on any day | own | missing | med | S | done | #1490, in `world.diana_gear` (`sources`). |
+| qol-level-bottles | Missing XP and bottles under a price in levels | own | missing | low | S | done | #1490, in `everyday.level_cost`. |
 | perf-shaders | Explicit Iris shader compatibility | SB | missing | med | S/M | done | #1272, PR #1273. Tested with Sodium 0.9.4, Iris 1.12.4 and Complementary Reimagined r5.9: Smart skip leaves shadows alone; marks through walls were hidden with a pack (fixed), slot lock key K switched the shaders (now H). Other packs and Iris 1.12.5 not tested (docs/performance.md, Shader packs). |
 | perf-world-clutter | Hide falling blocks, lightning, sky flash and XP orbs | Odin/SO | missing | med | S | done | PR #744 (issue #741), merged 2026-12-21: `performance.clutter`, adds the experimental `RenderLimits.Clutter`; the sky flash mixin is compiled but not yet applied in a running game. Needs recording. #741, worker started 2026-12-21 14:18 (brief G:\sbu-manager\briefs\perf-world-clutter.md): `performance.clutter` through a new `RenderLimits.Clutter`, one optional mixin for the sky flash. Promoted 2026-12-21 14:06 to keep 10 queued (small, follows perf-dead in features/performance, so after it lands); brief still to write. Separate toggles; complements perf-particles and perf-dead. |
 | perf-sludge | Hide mass Sludges in the Crystal Hollows | CW | done | low | S | done | PR #1008 (#1004). `performance.sludge`, off by default. Name tag and crowd size need a recording; FPS not measured. |

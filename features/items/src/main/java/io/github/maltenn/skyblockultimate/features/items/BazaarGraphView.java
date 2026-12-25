@@ -192,7 +192,8 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
         return new Chart(first, last, low, high, count, count < slots, columns, details);
     }
 
-    static BazaarGraphView build(Menu menu, String id, Prices prices, Options options, OrderBook own, Instant now) {
+    static BazaarGraphView build(Menu menu, String id, Prices prices, Options options, OrderBook own, Instant now,
+                                 double tax) {
         var rows = new ArrayList<Element>();
         var tips = new IdentityHashMap<Element, ItemTip>();
         double buy = prices.bazaarBuy(id).orElse(0);
@@ -203,6 +204,7 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
         if (buy > 0 && sell > 0) {
             spread = percent(buy - sell, buy);
             rows.add(Ui.row("Spread", Format.coins(buy - sell) + " · " + Format.shortNumber(spread) + "%"));
+            flip(rows, tips, buy, sell, prices.npcSell(id).orElse(0), tax);
         }
         var chart = chart(prices.bazaarHistory(id, options.span()), options.span(), options.buy, now);
         if (chart != null && options.history) chart.append(rows, options.window, options.volume, tips);
@@ -242,6 +244,20 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
         var initial = BazaarFreshness.at(fetched, prices.bazaarRefresh().orElse(null), now);
         return new BazaarGraphView(id, menu.titleDetail().orElse(id), List.copyOf(rows), downloaded, fetched,
                 initial, chart == null ? null : chart.change(), spread, buyDepth, sellDepth, tips);
+    }
+
+    /** Buying by order and selling again, by sell offer after the tax or to an NPC, whichever leaves more. */
+    private static void flip(List<Element> rows, Map<Element, ItemTip> tips, double buy, double sell, double npc,
+                             double tax) {
+        double offer = buy * (1 - tax);
+        boolean toNpc = npc > offer;
+        double gain = (toNpc ? npc : offer) - sell;
+        Element row = Ui.row(toNpc ? "Flip to NPC" : "Flip after tax", (gain > 0 ? "+" : "") + Format.coins(gain) + " · "
+                + Format.shortNumber(percent(gain, sell)) + "%", gain > 0 ? Tone.SUCCESS : Tone.WARNING);
+        rows.add(row);
+        tips.put(row, new ItemTip("", "§bPer item", List.of("Buy order §f" + Format.coins(sell),
+                toNpc ? "NPC pays §f" + Format.coins(npc)
+                        : "Sell offer §f" + Format.coins(buy) + "§7, " + Format.coins(offer) + " after tax")));
     }
 
     private static long total(List<BazaarBook.Level> levels) {

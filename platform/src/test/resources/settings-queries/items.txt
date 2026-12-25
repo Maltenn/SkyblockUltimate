@@ -257,6 +257,7 @@ kat > items.kat_upgrade
 upgrade pet rarity > items.kat_upgrade
 best next pet upgrade > items.kat_upgrade
 kat finished my pet > items.kat_upgrade
+next pet score > items.kat_upgrade
 useless pet item > items.pet_item_fit
 growth boost on maxed pet > items.pet_item_fit
 calendar events local time > items.calendar_time

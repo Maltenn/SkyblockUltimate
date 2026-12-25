@@ -1,20 +1,35 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.Recipe;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import java.util.*;
 
 final class MuseumRanking {
     /**
-     * @param lacking the pieces the player does not have yet
+     * The cheapest way to one piece.
+     *
+     * @param coins infinite when nobody can say
+     * @param seller the NPC who sells it, or empty
+     */
+    record Way(double coins, String seller, boolean craft) {
+        static final Way UNKNOWN = new Way(Double.POSITIVE_INFINITY, "", false);
+
+        boolean market() { return seller.isEmpty() && !craft; }
+    }
+
+    /**
+     * @param price what is still to pay for the pieces that are lacking, or what giving an owned entry away costs
+     * @param lacking the pieces the player does not have yet and how to get them
      * @param resale what an owned one still sells for, 0 while nothing can be sold
      */
-    record Row(MuseumChains.Entry entry, String name, double price, boolean owned, List<String> lacking, double resale) {
+    record Row(MuseumChains.Entry entry, String name, double price, boolean owned, Map<String, Way> lacking, double resale) {
         Row(MuseumChains.Entry entry, String name, double price, boolean owned) {
-            this(entry, name, price, owned, List.of(), 0);
+            this(entry, name, price, owned, Map.of(), 0);
         }
 
         String cost() {
-            return entry.bound() ? "Soulbound" : Double.isFinite(price) ? Format.shortNumber(price) : "";
+            return entry.bound() ? "Soulbound" : Double.isFinite(price) && price > 0 ? Format.shortNumber(price) : "";
         }
         String xp() { return "+" + entry.xp() + " XP"; }
         /** Giving it away costs as much as buying it would. */
@@ -28,25 +43,53 @@ final class MuseumRanking {
     }
 
     static Row row(MuseumChains.Entry entry, Prices prices, CraftCosts crafts, Set<String> owned) {
-        return row(entry, prices, crafts, owned, Set.of());
+        return row(entry, prices, crafts, null, owned, Set.of());
     }
 
     /** @param bound owned pieces of which one copy is soulbound: donating that one costs nothing */
-    static Row row(MuseumChains.Entry entry, Prices prices, CraftCosts crafts, Set<String> owned, Set<String> bound) {
+    static Row row(MuseumChains.Entry entry, Prices prices, CraftCosts crafts, Recipes recipes, Set<String> owned,
+                   Set<String> bound) {
+        boolean market = prices.valuation() != Valuation.NPC;
+        boolean holds = owned.containsAll(entry.pieces());
         double price = 0;
         double resale = 0;
+        var lacking = new LinkedHashMap<String, Way>();
         for (String piece : entry.pieces()) {
-            double cost = prices.worthOf(piece).orElse(0);
-            if (prices.valuation() != Valuation.NPC && !bound.contains(piece)) resale += Math.max(0, cost);
-            if (cost <= 0 && crafts != null && prices.valuation() != Valuation.NPC && !entry.bound()) {
-                cost = crafts.quote(piece).map(CraftQuote::unitCost).orElse(0.0);
+            if (!owned.contains(piece)) {
+                Way way = entry.bound() ? Way.UNKNOWN : way(piece, prices, crafts, recipes);
+                lacking.put(piece, way);
+                price += way.coins();
+            } else if (holds && market && !bound.contains(piece)) {
+                double worth = prices.worthOf(piece).orElse(0);
+                resale += Math.max(0, worth);
+                price += worth > 0 ? worth : Double.POSITIVE_INFINITY;
             }
-            price += cost > 0 ? cost : Double.POSITIVE_INFINITY;
         }
-        boolean holds = owned.containsAll(entry.pieces());
         return new Row(entry, name(entry, prices), entry.bound() ? Double.POSITIVE_INFINITY : price, holds,
-                entry.pieces().stream().filter(piece -> !owned.contains(piece)).toList(),
-                holds && !entry.bound() ? resale : 0);
+                Collections.unmodifiableMap(lacking), entry.bound() ? 0 : resale);
+    }
+
+    /** What an NPC pays for an item is never what it costs: without a market only a shop or a recipe has a price. */
+    private static Way way(String piece, Prices prices, CraftCosts crafts, Recipes recipes) {
+        CraftQuote quote = crafts == null ? null : crafts.quote(piece).orElse(null);
+        if (quote != null && quote.unitCost() > 0) {
+            String seller = quote.route() == CraftQuote.Route.NPC_SHOP ? seller(quote, recipes) : "";
+            return new Way(quote.unitCost(), seller, quote.route() == CraftQuote.Route.CRAFT);
+        }
+        double worth = prices.valuation() == Valuation.NPC ? 0 : prices.worthOf(piece).orElse(0);
+        return worth > 0 ? new Way(worth, "", false) : Way.UNKNOWN;
+    }
+
+    private static String seller(CraftQuote quote, Recipes recipes) {
+        if (recipes != null && quote.recipeId().isPresent()) {
+            for (Recipe recipe : recipes.producing(quote.key())) {
+                if (!recipe.id().equals(quote.recipeId().get())) continue;
+                String where = recipe.where().orElse("NPC shop");
+                int note = where.indexOf(" (");
+                return note > 0 ? where.substring(0, note) : where;
+            }
+        }
+        return "NPC shop";
     }
 
     /** @param limit owned entries that would sell for this much lose their head start, 0 for none */

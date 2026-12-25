@@ -371,7 +371,9 @@ Lists of what you own or found (critters, Safari runs, collections) go on, also 
 ## Your XP beside level costs (`everyday.level_cost`)
 
 Under a menu line such as `50 Exp Levels` or `Starting cost: 350 XP Levels` stands "You have 84", green for enough and red
-for too few. A book's own `Apply Cost` gets no line, and the Rift neither, where the game shows time as the level.
+for too few. With too few a second line says what is missing: "Missing 5,185 XP · 1 Grand Bottle". The count needs your
+Enchanting level (Your Skills or the tab list), because each level gives 5% more from a bottle. Titanic Bottles are named when
+they cost less in total. Other bonuses are left out, so it can be one too many. A book's own `Apply Cost` gets no line, and the Rift neither, where the game shows time as the level.
 The level comes from the experimental `PlayerPosition.experienceLevel()`. Not checked live.
 
 ## Bank interest (`everyday.bank_interest`)

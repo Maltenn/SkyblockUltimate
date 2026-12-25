@@ -408,6 +408,26 @@ class DianaGearTest {
         assertFalse(draw(menu).contains("Still missing"), "another profile");
     }
 
+    @Test void magicFindIsAnsweredOnAnyDay() {
+        game.prices().lowestBin("FOUR_LEAF_CLOVER", 8e6).lowestBin("NECRONS_LADDER", 1e6);
+        var skill = source(10, "Combat Skill", "Skill", "Value: +19\uE01A");
+        String panel = page(FIND_PAGE, skill, BACK);
+        assertTrue(panel.contains("Still missing") && panel.contains("Pet Score"), panel);
+        assertTrue(panel.indexOf("Necron's Ladder") < panel.indexOf("Four-leaf Clover"), panel);
+        assertTrue(panel.indexOf("Four-leaf Clover") < panel.indexOf("Pet Score"), panel);
+        assertFalse(panel.contains("Diana's Favor"), "her perk only counts with her");
+        assertFalse(page("Tracking ➜ Flat Bonuses", source(10, "Brain Food", "Consumable", "Value: +5\uE077"), BACK)
+                .contains("Still missing"));
+        assertFalse(draw("MYTHOS_CLOAK").contains("Diana"), "no gear advice without her");
+        warp("garden", 1);
+        assertTrue(page(FIND_PAGE, skill, BACK).contains("Still missing"));
+        game.kernel().settings().set(SOURCES, false);
+        assertFalse(page(FIND_PAGE, skill, BACK).contains("Still missing"));
+        game.kernel().settings().set(SOURCES, true);
+        warp("rift", 1);
+        assertFalse(page(FIND_PAGE, skill, BACK).contains("Still missing"));
+    }
+
     @Test void onlyACompletePageCallsAnythingMissing() {
         values.publish(ACTIVE).set(true);
         var skill = source(10, "Combat Skill", "Skill", "Value: +20\uE01A");

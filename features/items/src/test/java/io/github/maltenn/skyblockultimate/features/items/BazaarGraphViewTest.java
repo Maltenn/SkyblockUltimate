@@ -113,23 +113,23 @@ class BazaarGraphViewTest {
         assertEquals(1, side(live, "W", true, NOW, BOOK, false, 5).levels().size());
         assertEquals(1, side(live, "W", true, NOW, BOOK, true, 1).levels().size());
         assertEquals(2, side(PAGE, "W", true, NOW, BOOK, false, 5).levels().size());
-        var panel = build(live, "W", new FixedPrices().bazaarBook("W", BOOK), OPTIONS, new OrderBook(), NOW).panel();
+        var panel = build(live, "W", new FixedPrices().bazaarBook("W", BOOK), OPTIONS, new OrderBook(), NOW, 0.0125).panel();
         assertTrue(panel.toString().contains("4m"));
         var onlyLore = new FixedPrices().bazaarUpdated(BOOK.fetched())
                 .bazaarRefresh(new Refresh(NOW.plusSeconds(50), false, false));
-        String lore = build(live, "W", onlyLore, OPTIONS, new OrderBook(), NOW).panel().toString();
+        String lore = build(live, "W", onlyLore, OPTIONS, new OrderBook(), NOW, 0.0125).panel().toString();
         assertTrue(lore.contains("Buy orders"));
         assertFalse(lore.contains("4m"));
         assertFalse(lore.contains("Refresh"));
         onlyLore.bazaar("W", 8, 6);
-        String priced = build(live, "W", onlyLore, OPTIONS, new OrderBook(), NOW).panel().toString();
+        String priced = build(live, "W", onlyLore, OPTIONS, new OrderBook(), NOW, 0.0125).panel().toString();
         assertTrue(priced.contains("4m"));
         assertTrue(priced.contains("0:50"));
         var prices = new FixedPrices().bazaarBook("W", BOOK);
         Instant later = NOW.plusSeconds(720);
-        String mixed = build(live, "W", prices, OPTIONS, new OrderBook(), later).panel().toString();
+        String mixed = build(live, "W", prices, OPTIONS, new OrderBook(), later, 0.0125).panel().toString();
         assertFalse(mixed.contains("Sell offers"));
-        String fallback = build(PAGE, "W", prices, OPTIONS, new OrderBook(), later).panel().toString();
+        String fallback = build(PAGE, "W", prices, OPTIONS, new OrderBook(), later, 0.0125).panel().toString();
         assertTrue(fallback.contains("Sell offers"));
         assertTrue(fallback.contains("16m"));
         assertTrue(fallback.contains(Tone.WARNING.text().toString()));
@@ -141,7 +141,7 @@ class BazaarGraphViewTest {
         own.orders.add(new OrderBook.Tracked(true, "Wheat", 1, 6.1, NOW.toEpochMilli()));
         own.orders.add(new OrderBook.Tracked(true, "Wheat", 1, 7, NOW.toEpochMilli()));
         own.orders.add(new OrderBook.Tracked(true, "Coal", 1, 4, NOW.toEpochMilli()));
-        var panel = build(PAGE, "W", prices, OPTIONS, own, NOW).panel();
+        var panel = build(PAGE, "W", prices, OPTIONS, own, NOW, 0.0125).panel();
         String text = panel.toString();
         assertTrue(text.contains("12.3 · 12.3%"));
         assertTrue(text.contains("4m"));
@@ -158,16 +158,39 @@ class BazaarGraphViewTest {
         assertEquals(List.of(1f / 6, 0.5f, 1f), shares);
     }
 
+    private static Element.Flow flip(FixedPrices prices, double tax, List<String> lore) {
+        var view = build(PAGE, "W", prices, OPTIONS, new OrderBook(), NOW, tax);
+        assertEquals(1, view.tips().size());
+        var row = view.tips().entrySet().iterator().next();
+        assertEquals(lore, row.getValue().lore());
+        assertTrue(view.rows().stream().anyMatch(r -> r == row.getKey()));
+        return (Element.Flow) row.getKey();
+    }
+
+    @Test void theFlipTakesTheTaxAndTheBetterBuyer() {
+        var prices = new FixedPrices().bazaar("W", 1000, 900);
+        String row = flip(prices, 0.0125, List.of("Buy order §f900", "Sell offer §f1k§7, 987.5 after tax")).toString();
+        assertTrue(row.contains("Flip after tax") && row.contains("+87.5 · 9.7%"), row);
+        assertTrue(row.contains(Tone.SUCCESS.text().toString()), row);
+        row = flip(prices, 0.12, List.of("Buy order §f900", "Sell offer §f1k§7, 880 after tax")).toString();
+        assertTrue(row.contains("−20 · −2.2%") && row.contains(Tone.WARNING.text().toString()), row);
+        prices.npc("W", 950);
+        assertTrue(flip(prices, 0.0125, List.of("Buy order §f900", "Sell offer §f1k§7, 987.5 after tax"))
+                .toString().contains("Flip after tax"), "the NPC pays less than an offer leaves");
+        row = flip(prices, 0.12, List.of("Buy order §f900", "NPC pays §f950")).toString();
+        assertTrue(row.contains("Flip to NPC") && row.contains("+50 · 5.6%"), row);
+    }
+
     @Test void unknownAndZeroAreQuiet() {
         var prices = new FixedPrices().bazaar("W", 0, 0);
-        var view = build(PAGE, "W", prices, OPTIONS, new OrderBook(), NOW);
+        var view = build(PAGE, "W", prices, OPTIONS, new OrderBook(), NOW, 0.0125);
         assertSame(Element.EMPTY, view.panel());
         assertNull(view.spread());
         assertNull(view.sellDepth());
         assertNull(view.change());
         prices.bazaar("W", 5, 0);
-        String text = build(PAGE, "W", prices, OPTIONS, new OrderBook(), NOW).panel().toString();
+        String text = build(PAGE, "W", prices, OPTIONS, new OrderBook(), NOW, 0.0125).panel().toString();
         assertFalse(text.contains("Sell"));
-        assertFalse(text.contains("Spread"));
+        assertFalse(text.contains("Spread") || text.contains("Flip"));
     }
 }

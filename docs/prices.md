@@ -1296,6 +1296,15 @@ Upgrade, then sell: +1.2M (170k a day)
   trained one. Without a price for every material there is no profit line, and none on Ironman, Stranded and Bingo.
 - A pet with a Tier Boost only says to take it off: Kat refuses it.
 
+- **+1 Pet Score** when the step makes the best copy of that kind better. Only once your pets are known, see below.
+
+**Next Pet Score reward** (`score`, on). Under "Your Pet Score" on the icon in the Pets menu: "45 more for +11 Magic
+Find" and "Cheap way: Bee to Epic at Kat · 50k · +1 score", the fewest coins for a point. It compares the Kat steps of
+your pets with the lowest BIN of the kinds Kat raises (no buying on Ironman, Stranded and Bingo). Each kind counts once:
+Common 1 up to Mythic 6 for the best copy, and 1 more at its top level (200 for the dragons that go there). The rule adds up
+to the exact score in the recording of 2026-12-17. The mod adds up the pages you turned and gives advice only while the sum is the
+number Hypixel shows, so a page that is missing or out of date means no advice.
+
 **Beside Kat** ("Pet Sitter") a list ranks the pets you carry by profit per day, because her one place is blocked
 until the upgrade is done. A step shorter than a day counts as one day. Pets without a known profit follow with
 their cost, then losses, then those she would refuse. **Best upgrades in Pets menu** (off, Menu value is on that
@@ -3183,7 +3192,9 @@ those you hold, because you could sell them. The price source is the Minion help
 of this minion, with its fuel and upgrades, times the faster tier speed. Derpy's double output is left out because it
 ends after five days. With an empty minion slot, **One more V** appears when another minion of the same tier, without this
 one's fuel and upgrades, pays back sooner. When no higher tier is faster, the next one says **storage only**. Without a price for the product or a material (Ironman, for
-example) there is nothing. Mithril Infusions are not weighed: no text tells whether a minion already has one.
+example) there is nothing. **Add Lava Bucket** shows what an Enchanted Lava Bucket (25% of the tier's own speed, for good) adds a day
+and when it has paid for itself, only while the fuel slot is empty and that takes less than a year. The slot number is
+SkyHanni's and the name of the empty slot is a guess ("Fuel"): if it reads differently, the row never shows. Mithril Infusions are not weighed: no text tells whether a minion already has one.
 
 When a stack shrinks, the feature adds up matching action-bar XP until the window after the
 last decrease expires. Increases are ignored. An unfamiliar minion must give just one skill.
@@ -4198,7 +4209,9 @@ Crafts sold only at the Auction House are not followed. Co-op accounting, Auctio
 ## Bazaar market panel (items.bazaar_graph)
 
 Open a Bazaar product on any island. Buy and Sell show instant prices. Spread shows the difference
-in coins and as a percentage of Buy. The graph compares the first and last available prices.
+in coins and as a percentage of Buy. **Flip after tax** is what one item leaves when you buy it by order and sell it
+by offer: the spread minus the Bazaar tax (`BazaarTax`), as a share of what you paid. **Flip to NPC** stands there when an
+NPC pays more than the offer leaves. A loss is orange. Hover the row for both prices. The graph compares the first and last available prices.
 It appears after three points on the selected side. Each column represents the median of its time
 bucket, and High and Low use those medians. Blank columns show gaps. **Some prices missing** appears
 when coverage is incomplete. Hover a column for its time, both prices and the trade. Hold Shift on a Bazaar item elsewhere for its 24-hour move
@@ -4986,8 +4999,10 @@ Mapped IDs resolve to the base. Higher donations cover lower tiers through `pare
 A set costs the sum of its pieces and grants XP once. Shared pieces alone cannot
 identify a set. Owned means all required pieces appear in inventory or saved Storage.
 The panel shows known missing entries in the open category, or across pages at home.
-Prices follow `prices.valuation`, with a craft estimate for missing market quotes,
-nothing for unknown prices and a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
+The price is the cheapest way to what you still lack: market, NPC shop or craft (`CraftCosts`), so a set you
+hold half of costs only the other half. "Sold by Weaponsmith" or "Cheapest to craft" stands below when that is
+cheaper than the market. On Ironman, Stranded and Bingo only shops and recipes made from shop goods have a price:
+what an NPC would pay you is no cost. Unknown prices stay empty and come last. Bound items have a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
 so a set is found by the words its piece names share, then by its ID. The Museum icon on a
 player's profile is another player's and is never read. The footer combines Museum counts
 and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
@@ -5006,7 +5021,8 @@ On the first page a category with everything donated is green.
 | `resale_min` | 1,000,000 | From this price a tooltip warns that donating binds the item. 0 turns it off |
 
 **Buy what is missing.** Point at a row for each piece of a set (owned, price or missing) and its coins per XP. A
-click sends one Auction House search for the first piece you lack. No clicks on Ironman, Stranded and Bingo.
+click on it helps with the first piece you lack: the way to the NPC who sells it (`/sbu area`), its recipe
+(`/sbu recipe`) or one Auction House search. Only the search is sent, and never on Ironman, Stranded and Bingo.
 
 **Ask before selling.** The first click that sells to an NPC or salvages an item a visited page shows as missing is
 stopped, with its XP. Click again to go on. Each kind of item is asked about once per game session.

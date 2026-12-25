@@ -5,28 +5,50 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.features.items.MuseumRanking.Way;
 import java.util.*;
 
 final class MuseumPanel {
-    /** What is still to get and at what price; a click searches the first missing piece. */
+    /** Sellers that /sbu area does not know: no button for a way that would lead nowhere. */
+    private static final Set<String> NO_WAY = Set.of("NPC shop", "Duncan", "Golden Dragon Egg", "Jade Dragon",
+            "Joyful Viking", "Master Librarian", "Pig Shop", "SkyMart", "Tomioka", "Trinity", "Tyashoi Alchemist",
+            "Vargul", "Winona", "Zodd");
+
+    private static String label(String piece, Prices prices) {
+        return prices.nameForId(piece).orElse(piece.replace('_', ' '));
+    }
+
+    private static String from(Way way) {
+        return way.craft() ? "craft" : way.seller();
+    }
+
+    /** What is still to get, where and at what price; a click leads to the seller or searches the first missing piece. */
     private static PanelPart part(MuseumRanking.Row row, Prices prices) {
         var lore = new ArrayList<String>();
-        boolean market = prices.valuation() != Valuation.NPC && !row.entry().bound();
         for (String piece : row.entry().pieces()) {
             if (row.entry().pieces().size() == 1 && !row.owned()) break;
-            var price = prices.worthOf(piece);
-            lore.add("§7" + prices.nameForId(piece).orElse(piece.replace('_', ' ')) + ": " + (!row.lacking().contains(piece)
-                    ? "§aowned" : price.isPresent() && market ? "§f" + Format.coins(price.getAsDouble()) : "§fmissing"));
+            Way way = row.lacking().get(piece);
+            String state = way == null ? "§aowned" : Double.isFinite(way.coins()) ? "§f" + Format.coins(way.coins())
+                    + (way.market() ? "" : " §7· " + from(way)) : "§fmissing";
+            lore.add("§7" + label(piece, prices) + ": " + state);
         }
         if (!row.owned() && Double.isFinite(row.rate())) lore.add("§7Coins per XP: §f" + Format.coins(row.rate()));
-        Optional<MenuButton> click = Optional.empty();
-        if (!row.owned() && market) {
-            String piece = row.lacking().getFirst();
-            String name = prices.nameForId(piece).orElse(piece.replace('_', ' '));
-            click = Optional.of(new MenuButton("museum_search", "Search auctions", "minecraft:paper", "ahs " + name,
-                    MenuButtons.State.NORMAL, false));
-        }
-        return new PanelPart(Optional.of(new ItemTip(row.entry().pieces().getFirst(), "§f" + row.name(), lore)), click);
+        return new PanelPart(Optional.of(new ItemTip(row.entry().pieces().getFirst(), "§f" + row.name(), lore)),
+                click(row, prices));
+    }
+
+    private static Optional<MenuButton> click(MuseumRanking.Row row, Prices prices) {
+        if (row.owned() || row.entry().bound()) return Optional.empty();
+        var first = row.lacking().entrySet().iterator().next();
+        Way way = first.getValue();
+        if (!way.seller().isEmpty()) return NO_WAY.contains(way.seller()) ? Optional.empty()
+                : Optional.of(new MenuButton("museum_seller", "Show the way", "minecraft:compass",
+                        "sbu area " + way.seller(), MenuButtons.State.NORMAL, false));
+        if (way.craft()) return Optional.of(new MenuButton("museum_recipe", "Show the recipe", "minecraft:crafting_table",
+                "sbu recipe " + label(first.getKey(), prices), MenuButtons.State.NORMAL, false));
+        if (prices.valuation() == Valuation.NPC) return Optional.empty();
+        return Optional.of(new MenuButton("museum_search", "Search auctions", "minecraft:paper",
+                "ahs " + label(first.getKey(), prices), MenuButtons.State.NORMAL, false));
     }
 
     static Element build(List<MuseumRanking.Row> rows, MuseumBook book, long limit, Prices prices, long resale,
@@ -42,10 +64,14 @@ final class MuseumPanel {
             body.add(line);
             parts.put(line, part(row, prices));
             dear |= row.dear(resale);
-            if (row.entry().pieces().size() > 1) {
+            if (row.entry().pieces().size() == 1) {
+                for (Way way : row.lacking().values()) {
+                    if (!way.market()) body.add(Ui.hint(way.craft() ? "Cheapest to craft" : "Sold by " + way.seller()));
+                }
+            } else {
                 var pieces = new StringJoiner(", ");
                 for (String piece : row.entry().pieces()) {
-                    String label = prices.nameForId(piece).orElse(piece.replace('_', ' '));
+                    String label = label(piece, prices);
                     if (label.regionMatches(true, 0, row.name() + " ", 0, row.name().length() + 1)) {
                         label = label.substring(row.name().length() + 1);
                     }
