@@ -49,28 +49,32 @@ depend on the calendar and have their own steps in `events`.
 You can split it by area, over several days or between Marc and Lucas. Progress is saved in
 `config/skyblockultimate/playtest.json`, and `start` picks up at the first step not done yet.
 
-| Area (`/sbu playtest start <id>`) | Where | Minutes (required, with optional) |
-| --- | --- | --- |
-| `hub`: everyday HUD values, skills and pickups, AH, Bazaar, protection, storage, menus, tooltips, search, cooldowns, chat tools, waypoints, settings | Hub | 29 to 31 |
-| `combat`: mobs, slayer quest and boss, Zealots (Voidgloom and Blaze optional) | Hub, End | 15 to 30 |
-| `fishing`: bobber, bites, catches, crowd (rare and trophy optional) | any water | 10 to 20 |
-| `mining`: commissions, HotM, Forge (Hollows and Glacite optional) | Dwarven Mines | 15 to 25 |
-| `foraging`: trees, Heart of the Forest (beacon and hunting optional) | Galatea | 8 to 15 |
-| `garden`: overview, farming, visitors, composter (pests optional) | Garden | 17 to 21 |
-| `dungeons`: Dungeon Hub, one run (puzzles and terminals optional) | Dungeon Hub | 18 to 35 |
-| `crimson`: miniboss timers (Kuudra optional) | Crimson Isle | 10 to 20 |
-| `rift`: Rift time, Rift Guide, Enigma Souls | The Rift | 15 |
-| `quick`: the short run above; not part of the whole route | all over | 68 |
-| `events`: Diana, Chocolate Factory, Strays and Hitman, Hidden Jerry, Frozen Treasure, Island Beacon, effects, winter gifts (all optional) | depends | 0 to 20 |
+| Area (`/sbu playtest start <id>`) | Where | Steps (required / all) | Minutes (required, with optional) |
+| --- | --- | --- | --- |
+| `hub`: everyday HUD values, skills and pickups, AH, Bazaar, protection, storage, menus, tooltips, search, cooldowns, chat tools, waypoints, settings | Hub | 23 / 151 | 29 to 31 |
+| `combat`: mobs, slayer quest and boss, Zealots (Voidgloom and Blaze optional) | Hub, End | 4 / 43 | 15 to 30 |
+| `fishing`: bobber, bites, catches, crowd (rare and trophy optional) | any water | 2 / 29 | 10 to 20 |
+| `mining`: commissions, HotM, Forge (Hollows and Glacite optional) | Dwarven Mines | 3 / 40 | 15 to 25 |
+| `foraging`: trees, Heart of the Forest (beacon and hunting optional) | Galatea | 2 / 31 | 8 to 15 |
+| `garden`: overview, farming, visitors, composter (pests optional) | Garden | 7 / 34 | 17 to 21 |
+| `dungeons`: Dungeon Hub, one run (puzzles and terminals optional) | Dungeon Hub | 9 / 37 | 18 to 35 |
+| `crimson`: miniboss timers (Kuudra optional) | Crimson Isle | 2 / 23 | 10 to 20 |
+| `rift`: Rift time, Rift Guide, Enigma Souls | The Rift | 2 / 25 | 15 |
+| `quick`: the short run above; not part of the whole route | all over | 10 / 10 | 68 |
+| `events`: Diana, Chocolate Factory, Strays and Hitman, Hidden Jerry, Frozen Treasure, Island Beacon, effects, winter gifts (all optional) | depends | 0 / 45 | 0 to 20 |
+| `world`: Fairy Souls (optional) | Hub | 0 / 1 | 0 to 3 |
+| `items`: recipe book, shopping list (all optional) | any island with a Bazaar | 0 / 2 | 0 to 3 |
 
-That is about **2.3 hours** for the required steps (41 of the 174 steps) and **4.0 hours** with every optional one.
+That is **54 required steps of 461** in 12 areas, not counting `quick` (counted 2026-12-24). The minutes are older: about
+**2.3 hours** for what was required when the route had 174 steps. Nobody has timed the optional steps added since, so the
+second number is far too low where an area has many.
 The optional secret chime checks fit inside the same 18 to 35 minute dungeon run.
 **A run only holds the required steps** (since the first walkthrough, 2026-12-21): `/sbu playtest start hub full`
 adds the optional ones, and `events` has nothing else, so it always shows them. Fewer steps also switch on
 fewer features at once. Steps never ask you to "record" or "capture" a line of text: the log does that by itself.
 The 2026-12-21 pattern re-audit added its live checks to existing steps rather than new ones
 ([audit summary](../audits/2026-12-21/README.md#what-still-needs-a-live-test)).
-`/sbu playtest` in game prints the same table with your progress. A good first session is `hub` (about 30 minutes).
+`/sbu playtest` in game prints the areas with your progress; its minutes come from the same old estimates. A good first session is `hub` (about 30 minutes).
 
 ## Before the first session (10 minutes, once)
 
