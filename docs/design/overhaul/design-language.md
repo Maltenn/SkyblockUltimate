@@ -1078,7 +1078,8 @@ signature top highlight may drift is open for Marc, section 16; until he answers
 supporting panel (4.5.5), one surface step darker, with the lighter shadow and its top highlight
 at 60 %, and no key light.
 
-**Search (Ctrl+F).**
+**Search (Ctrl+F).** Built as a 16-tall strip over the tabs, exactly as wide as the menu's panel: the search glass,
+"Search", and `Ctrl+F` at the right in `text_disabled`. A placed chest's title stays in Label style (9.4). The first idea was:
 - A 20-tall field replaces the title text while open. It is not auto-focused when you return to a
   menu.
 - Items that miss the search get `dim`.

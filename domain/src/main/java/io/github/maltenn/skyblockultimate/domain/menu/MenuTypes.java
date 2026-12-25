@@ -236,6 +236,11 @@ public final class MenuTypes {
         return STORAGE.stream().anyMatch(type -> type.pattern().compiled().matcher(title.strip()).matches());
     }
 
+    /** A placed chest, which is a container of the game and no SkyBlock menu. */
+    public static boolean isChest(String title) {
+        return CHEST.pattern().compiled().matcher(title.strip()).matches();
+    }
+
     private MenuTypes() {
     }
 

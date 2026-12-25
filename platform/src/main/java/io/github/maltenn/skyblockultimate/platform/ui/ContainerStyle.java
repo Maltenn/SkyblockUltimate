@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import java.util.ArrayList;
@@ -631,11 +632,14 @@ public final class ContainerStyle {
             String page = parts.page().orElse("");
             MinecraftTextMeasurer measure = new MinecraftTextMeasurer();
             float pageWidth = page.isEmpty() ? 0 : measure.width(page, TextStyle.MEDIUM);
-            TextStyle style = titleStyle(screen.width);
+            // A placed chest is a container like the anvil: the quiet label, not a menu's heading.
+            boolean chest = MenuTypes.isChest(title);
+            TextStyle style = chest ? TextStyle.BODY : titleStyle(screen.width);
             float room = right - LABEL_X - (page.isEmpty() ? 0 : pageWidth + 8);
             String text = fit(measure, parts.text(), style, room);
             int labelY = LABEL_Y + titleShift;
-            painter.text(text, LABEL_X, labelY, style, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+            painter.text(text, LABEL_X, labelY, style,
+                    theme.color(chest ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
             if (!page.isEmpty() && right != Integer.MAX_VALUE) {
                 painter.text(page, right - pageWidth, labelY, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_MUTED),
                         TextShadow.NONE);
