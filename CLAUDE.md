@@ -135,6 +135,8 @@ Read the last one before picking up anything the other side started.
   built, what stays open and why is in [docs/audits/options/](docs/audits/options/). Read the page of your area before adding a setting.
   New experimental api: `ActionBarReceived`, `VisibleBlocks.landing`, `SlotLabelKey`. Every marker of a feature has a
   category in Waypoint look (`world.waypoint_style`).
+  Round 15 (#1472) built what was left there. A tracker counts gains with the experimental `Tracker.count`, not `add`, so that the
+  player's pause (`/sbu tracker pause`) holds it; new api `Tooltips.hideMenuLore` and `PlayerPosition.experienceLevel`.
   Lines of this work stand here, not in the long list above, which conflicts on every merge.
 
 - **Batch #1205 (2026-12-23):** City Project (`items.city_project`), Fruit Bowl (`everyday.fruit_bowl`), clear shortbows
