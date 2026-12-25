@@ -252,4 +252,13 @@ class RemindersTest {
         assertTrue(book.again(Instant.parse("2026-12-24T09:00:00Z"), zone));
         assertEquals(Instant.parse("2026-12-24T07:00:00Z"), book.all().getFirst().due());
     }
+
+    @Test
+    void theEditorTakesTheWholeLengthWhileTheClockRuns() {
+        var list = new ReminderList(game.kernel().settings(), () -> now = now.plusMillis(3));
+        String id = list.add(Map.of("text", "Water", "when", "every 1m"));
+        assertTrue(list.entries().getFirst().detail().endsWith(" · every 1m"), list.entries().toString());
+        list.set(id, "when", "every 1h");
+        assertTrue(list.entries().getFirst().detail().endsWith(" · every 1h"), list.entries().toString());
+    }
 }
