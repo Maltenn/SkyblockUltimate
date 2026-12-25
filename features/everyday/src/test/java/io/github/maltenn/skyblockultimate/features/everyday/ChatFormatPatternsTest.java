@@ -11,7 +11,7 @@ class ChatFormatPatternsTest {
     static final List<String> NEGATIVE = List.of("[NPC] Name: hi", "[BOSS] Name: hi", "[12] [NPC] Name: hi",
             "From stash: Wheat", "From stash: Pufferfish", "Bits: 1,234", "Purse: 1,234", "Piggy: 1,234",
             "Brass: 123", "Copper: 123", "Motes: 123", "Finding player...", "Profile ID: abc",
-            "SB Level: [302] 45/100 XP", "Name: hi", "[MVP+] Name: text",
+            "SB Level: [302] 45/100 XP", "Wiki: Aspect of the Void [Page]", "[SBU] Say: hi", "[Sacks] Name: hi",
             "[209] [MVP+] lrg89 is holding [Heroic Aspect of the Void]",
             "[179] [MVP+] Frogthink ♲ is holding [Blessed Melon Dicer 3.0]",
             "[164] ᛝ Vinc1x is holding [Stellar Titanium Drill DR-X655]",
@@ -35,7 +35,7 @@ class ChatFormatPatternsTest {
                 if (key == PUBLIC || key == CHANNEL || key == PRIVATE) {
                     assertEquals(line.substring(line.indexOf(": ") + 2), m.group("message"));
                     String author = line.substring(0, line.indexOf(": "));
-                    if (key == PUBLIC) assertEquals(author.substring(1, author.indexOf(']')), m.group("level"));
+                    if (key == PUBLIC && line.matches("\\[\\d.*")) assertEquals(author.substring(1, author.indexOf(']')), m.group("level"));
                     if (key == PRIVATE) assertEquals(author.split(" ")[0], m.group("direction"));
                     if (key == CHANNEL) assertEquals(author.split(" ")[0], m.group("channel"));
                     assertTrue(author.endsWith(m.group("name")) || author.contains(m.group("name") + " "));

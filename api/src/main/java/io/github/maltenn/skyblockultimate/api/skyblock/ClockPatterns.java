@@ -18,7 +18,11 @@ public final class ClockPatterns {
             "On cooldown: 20 hours", "On cooldown: 41 minutes", "On cooldown: 0 minutes",
             "On cooldown: 1 hour", "On cooldown: 1 minute", "On cooldown: 1,200 minutes");
 
-    /** UNVERIFIED, no reference. Candidate aliases only, never a condition for finding a status item. */
+    /**
+     * The six names of SkyHanni's misc/EnchantedClock.json (Minions, Chocolate Factory, Pet Training, Pet Sitter,
+     * Aging Items, Forge); OBSERVED. Greenhouse and the other spellings have no reference, so a name is never a
+     * condition for finding a status item.
+     */
     public static final TextPattern ACTIVITY = TextPattern.of("menu.enchanted_clock.activity",
             "(?i)(?<minions>Minions)|(?<chocolatefactory>Chocolate Factory)|(?<forge>(?:The )?Forges?)"
                     + "|(?<aging>Aging Items)|(?<pettraining>Pet Training|Fann|Training Pets)"

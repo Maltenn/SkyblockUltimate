@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import static io.github.maltenn.skyblockultimate.features.combat.BestiaryPatterns.*;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import java.util.List;
 
 class BestiaryPatternsTest {
     @Test
@@ -15,7 +16,8 @@ class BestiaryPatternsTest {
             String source = p == TAB ? "SkyHanni GhostTracker.kt" : p == HIDDEN ? "SkyHanni BestiaryData.kt"
                     : p == MILESTONE ? "SkyHanni BestiaryAchievement.kt" : p == CAP || p == MAGIC_FIND
                     ? "SBO BestiaryReader.kt" : "SkyHanni BestiaryApi.kt";
-            catalog.observed(source, p);
+            if (List.of(SEARCH, VARIANT, HIDDEN, TAB).contains(p)) catalog.observed(source, p);
+            else catalog.add(p, Confidence.VERIFIED, "recording 2026-12-14 menus, " + source);
             for (String s : p.examples()) {
                 var m = p.compiled().matcher(s);
                 assertTrue(m.matches(), s);
@@ -25,7 +27,6 @@ class BestiaryPatternsTest {
             }
         }
         assertEquals(15, catalog.entries().size());
-        catalog.entries().forEach(e -> assertEquals(Confidence.OBSERVED, e.confidence()));
         var title = TITLE.compiled().matcher("(1/2) Bestiary ➜ The Catacombs");
         assertTrue(title.matches());
         assertEquals("Bestiary", title.group("parent"));

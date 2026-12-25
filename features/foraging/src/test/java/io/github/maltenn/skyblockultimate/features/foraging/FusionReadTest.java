@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 class FusionReadTest {
     private final FusionRead read = new FusionRead(TextPattern::compiled);
-    private final MenuItem a = item(7, "player_head", "Cinderbat Shard", false, "Bat", "Required to fuse: 5");
+    private final MenuItem a = item(7, "player_head", "Cinderbat Shard", false, "Bat Family", "Required to fuse: 5");
     private final MenuItem b = item(19, "player_head", "Water Snake Shard x12", false, "Required to fuse: 2", "Owned: 1,729 Shards");
     private final MenuItem result = item(1, "paper", "?", false, "Condor NEW SHARD");
     private final MenuItem pane = item(2, "glass_pane", "Pane", false, "Condor");
@@ -32,6 +32,23 @@ class FusionReadTest {
         assertTrue(read.confirm(menu("Confirm Fusion", a, item(8, "paper", "", false, "!", "Bolt"))).orElseThrow().output().isEmpty());
         assertTrue(read.confirm(menu("Confirm Fusion", a, result, item(8, "paper", "", false, "Bolt"))).orElseThrow().output().isEmpty());
         assertTrue(read.confirm(menu("Confirm Fusion", result)).isEmpty());
+    }
+
+    @Test void confirmNamesShardsInTheFirstLine() {
+        var first = item(12, "player_head", "Forest Fishing IV", false, "Birries", "Required to fuse: 5");
+        var second = item(14, "player_head", "Veil II", false, "Bogged", "", "Required to fuse: 2");
+        var made = item(31, "player_head", "Lunar Fishing", false, "Condor NEW SHARD");
+        var plan = read.confirm(menu("Confirm Fusion", first, second, made,
+                item(33, "lime_terracotta", "Fuse", false, "Combine"))).orElseThrow();
+        assertEquals(List.of("SHARD_BIRRIES", "SHARD_SEA_ARCHER"),
+                plan.inputs().stream().map(i -> i.icon().id()).toList());
+        assertEquals("Condor", plan.output().orElseThrow().name());
+    }
+
+    @Test void buttonsAroundTheBoxAreNoShards() {
+        var icons = read.shards(menu("(1/3) Fusion Box", item(4, "player_head", "Fusion Box", false, "Your shards"), b,
+                item(48, "hopper", "Sort", false, "A to Z"), item(53, "arrow", "Next Page", false, "Page 2")));
+        assertEquals(List.of("Water Snake"), icons.stream().map(FusionRead.Icon::name).toList());
     }
 
     @Test void icons() {

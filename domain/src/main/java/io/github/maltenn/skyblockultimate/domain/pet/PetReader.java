@@ -72,8 +72,10 @@ public final class PetReader {
         patterns.observed("Skyblocker AutopetFilterTest.java", AUTO);
         patterns.observed("SkyHanni CurrentPetApi.kt", SUMMON);
         patterns.observed("SkyHanni TabWidget.kt", HEADER);
-        patterns.observed("SBO PetReader.kt", DESPAWN, NONE, ACTIVE);
-        patterns.observed("SkyHanni PetStoragePatterns.kt", LABEL, ITEM, MAX, XP, PROGRESS);
+        patterns.observed("SBO PetReader.kt", DESPAWN, NONE);
+        patterns.observed("SBO PetReader.kt, live recording 2026-12-17", ACTIVE);
+        patterns.observed("SkyHanni PetStoragePatterns.kt, live recording 2026-12-17", LABEL);
+        patterns.observed("SkyHanni PetStoragePatterns.kt", ITEM, MAX, XP, PROGRESS);
         patterns.unverified(TIER);
         for (TextPattern pattern : List.of(AUTO, SUMMON, DESPAWN)) {
             chat.on(OWNER, pattern, match -> {

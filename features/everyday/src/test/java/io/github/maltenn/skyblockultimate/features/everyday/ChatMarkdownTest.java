@@ -97,7 +97,7 @@ class ChatMarkdownTest {
         settings.set(ENABLED, true);
         game.kernel().features().refresh();
         for (String prefix : List.of("Party > _Steve_", "Guild > [MVP+] infave [Em]", "Officer > Name [Officer]",
-                "Co-op > nea89o", "From [VIP] Alex", "To Alex", "[266] ♫ [MVP+] lrg89")) {
+                "Co-op > nea89o", "From [VIP] Alex", "To Alex", "[266] ♫ [MVP+] lrg89", "[VIP+] Player1", "Player1")) {
             String text = prefix + ": **x**";
             assertEquals(List.of(new Inline(text.length() - 5, text.length(), 2, BOLD)),
                     display.decorate(new Line(text, 0, 0)).inline(), prefix);

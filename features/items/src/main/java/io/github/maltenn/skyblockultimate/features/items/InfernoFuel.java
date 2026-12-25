@@ -7,7 +7,7 @@ record InfernoFuel(String id, String grade, int speed, String specialty, String 
         if (slot == null || slot.count() <= 0) return null;
         var id = slot.skyblockId().filter(key -> !key.isBlank());
         if (id.isPresent()) return InfernoTable.fuel(id.get());
-        if (!slot.name().equals("Inferno Minion Fuel")) return null;
+        if (!InfernoPatterns.FUEL.compiled().matcher(slot.name().strip()).matches()) return null;
         int speed = 0;
         String name = "";
         for (String line : slot.lore()) {

@@ -83,7 +83,7 @@ class ItemReaderTest {
     void readsAPetFromItsJsonString() {
         String data = "{\"id\":\"PET\",\"petInfo\":\"{\\\"type\\\":\\\"ENDER_DRAGON\\\",\\\"tier\\\":\\\"LEGENDARY\\\","
                 + "\\\"exp\\\":2.5E7,\\\"heldItem\\\":\\\"PET_ITEM_TIER_BOOST\\\"}\"}";
-        SkyblockItem item = ItemReader.read(ItemReader.parseJson(data), "[Lvl 100] Ender Dragon", List.of(), 1)
+        SkyblockItem item = ItemReader.read(ItemReader.parseJson(data), "⭐ [Lvl 100] Ender Dragon", List.of(), 1)
                 .orElseThrow();
         var pet = item.pet().orElseThrow();
         assertEquals("ENDER_DRAGON", pet.type());

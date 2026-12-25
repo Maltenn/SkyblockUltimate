@@ -16,36 +16,36 @@ public final class DojoPatterns {
 
     /** Source: Skyblocker DojoManager.java TEST_OF_PATTERN; OBSERVED */
     public static final TextPattern TEST = TextPattern.anchored("chat.combat.dojo_test", "Test of",
-            " *Test of " + TEST_NAMES + " OBJECTIVES *",
+            "\\s*Test of " + TEST_NAMES + " OBJECTIVES\\s*",
             "                    Test of Force OBJECTIVES",
             "Test of Tenacity OBJECTIVES",
             "  Test of Swiftness OBJECTIVES  ");
 
     /** Source: Skyblocker DojoManager.java CHALLENGE_FINISHED_REGEX; OBSERVED */
     public static final TextPattern END = TextPattern.anchored("chat.combat.dojo_end", "CHALLENGE",
-            " *CHALLENGE (?<result>COMPLETED|FAILED) *",
+            "\\s*CHALLENGE (?<result>COMPLETED|FAILED)\\s*",
             "                 CHALLENGE COMPLETED",
             "  CHALLENGE FAILED");
 
-    /** Source: Skyblocker Area.java DOJO (Arena suffix UNVERIFIED); OBSERVED */
+    /** Source: Skyblocker Area.java, Skysoft SkyBlockLocationCatalog.kt DOJO (Arena suffix UNVERIFIED); OBSERVED */
     public static final TextPattern AREA = TextPattern.of("sidebar.combat.dojo_area",
             "(?:⏣ )?Dojo(?: Arena)?",
             "Dojo",
             "⏣ Dojo",
             "Dojo Arena");
 
-    /** Source: SkyHanni ScoreboardPattern.kt dojochallenge; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt dojochallenge; OBSERVED */
     public static final TextPattern CHALLENGE = TextPattern.of("sidebar.combat.dojo_challenge",
             "Challenge: " + TEST_NAMES + "",
             "Challenge: Force",
             "Challenge: Mastery");
 
-    /** Source: SkyHanni ScoreboardPattern.kt dojodifficulty; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt dojodifficulty; OBSERVED */
     public static final TextPattern DIFFICULTY = TextPattern.of("sidebar.combat.dojo_difficulty",
             "Difficulty: (?<difficulty>\\w+)",
             "Difficulty: Easy");
 
-    /** Source: SkyHanni ScoreboardPattern.kt dojopoints (negative UNVERIFIED, no reference example); OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt dojopoints (negative UNVERIFIED, no reference example); OBSERVED */
     public static final TextPattern POINTS = TextPattern.of("sidebar.combat.dojo_points",
             "Points: (?<points>-?\\d{1,9}(?:,\\d{3}){0,2})(?: \\((?<gain>[+-]\\d{1,9}(?:,\\d{3}){0,2})\\))?",
             "Points: 0",
@@ -54,7 +54,7 @@ public final class DojoPatterns {
             "Points: 1,040",
             "Points: -10");
 
-    /** Source: SkyHanni ScoreboardPattern.kt dojotime (minutes UNVERIFIED); OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt dojotime (minutes UNVERIFIED); OBSERVED */
     public static final TextPattern TIME = TextPattern.of("sidebar.combat.dojo_time",
             "Time: (?<time>(?:\\d+m )?\\d+s|\\d+m)(?: \\((?<extra>\\d+s)\\))?",
             "Time: 20s",
