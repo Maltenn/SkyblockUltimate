@@ -58,18 +58,21 @@ The Inferno minion fuel guard stops your first click on the fuel or the pickup b
 
 **Also:** a visitor guard (`farm-visitor-guard`) would stop your first click when you are about to refuse a rare Garden visitor or accept a loss, like the Inferno guard. On hold until you answer.
 
-### 8. Six features held back for a yes or no
+### 8. May we ship the SkyShards fusion list?
 
-*Marc · 5 min · found while building the 2026-12-24 batches*
+*Marc · 2 min · [#1438](https://github.com/Maltenn/SkyblockUltimate/issues/1438)*
 
-Each is wanted by players and possible, but close to a rule or a matter of taste. Nothing of it is built.
+Its licence is unclear. Our own, shorter list stays in use until you answer. **Recommended:** ask its author.
 
-1. **Places where Mineshaft corpses can lie.** A published MIT list has them. Marking every possible place narrows the search a lot. **Recommended:** no; keep to the distance the game's own sound gives.
-2. **A full-screen world map** of places you know. Hypixel's rules name minimaps as not allowed. **Recommended:** no.
-3. **Where to aim at the M7 dragons.** **Recommended:** no, it is close to aim help.
-4. **An outline on the player a Sven boss has possessed.** **Recommended:** yes, only for players you can already see.
-5. **Zorro's Cape:** stop the first click when you open contest rewards without it, on by default. **Recommended:** yes, one question, never a block.
-6. **The SkyShards fusion list** ([#1438](https://github.com/Maltenn/SkyblockUltimate/issues/1438)): its licence is unclear. **Recommended:** ask its author, use our own list until then.
+### Decided for now, Marc can change it (2026-12-25)
+
+Five features close to a rule or a matter of taste, decided by the assistants while Marc was away:
+
+- **Places where Mineshaft corpses can lie** (a published list): not built, it narrows the search a lot. The distance the game's own sound gives stays.
+- **A full-screen world map** of places you know: not built. Hypixel's rules name minimaps as not allowed.
+- **Where to aim at the M7 dragons:** not built, close to aim help.
+- **An outline on the player a Sven boss has possessed:** built, only on players you can already see.
+- **Zorro's Cape:** one question before you claim contest rewards without it, never a block, with a switch.
 
 ## This week
 
