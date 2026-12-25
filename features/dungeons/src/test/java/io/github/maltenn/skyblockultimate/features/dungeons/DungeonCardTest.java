@@ -55,7 +55,7 @@ class DungeonCardTest {
         clearing();
         values.put(DungeonCard.STAGE, "boss");
         values.put(ClassMilestone.STEP, 2L);
-        values.put(ClassMilestone.CARD, new MilestoneCard(2, false, DungeonClass.MAGE, 15_000_000L, true, false, null, null, null));
+        values.put(ClassMilestone.CARD, new MilestoneCard(2, false, DungeonClass.MAGE, 15_000_000L, false, true, false, null, null, null));
         assertTrue(card().contains("Milestone "), card());
         assertFalse(io.github.maltenn.skyblockultimate.core.ui.ElementLayout.warns(DungeonRun.content(reader)));
     }

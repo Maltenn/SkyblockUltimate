@@ -3272,7 +3272,8 @@ After `/sbu todo`, use these commands.
   appears. What is already there in the first three seconds after a start or a warp is only noted, never counted.
 - `template` lists packs. `template mining` adds Fetchur, `template dungeons` adds dungeon runs,
   `template routine` adds manual minion and Bazaar checks, and `npcs`, `crimson` and `rift` add the daily
-  visits there with the chat lines that tick them. `share` gives a clickable copy
+  visits there with the chat lines that tick them. The daily duel is one task for both sides, Rollim (Mage) and Kaus (Barbarian);
+  the line that ticks it, `En garde!`, is only known from Rollim, so with Kaus tick it by hand if it stays open. `share` gives a clickable copy
   link for definitions only. `import clipboard` or `import <string>` reads a validated
   `sbu-todo1:` share (up to 8000 characters). Packs and imports append, skipping existing IDs
   and overflow.

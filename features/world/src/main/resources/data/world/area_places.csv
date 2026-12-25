@@ -5,8 +5,8 @@
 # one row for each name.
 # Signs of one border are one entrance; notes, colour codes and typing errors are gone. Where the mapper stood, at
 # foot height: beside an NPC, just inside an area.
-# Baker is from NotEnoughUpdates-REPO (MIT), commit d4765041f8a1c2bc9b0e817265a3ba722a6cd00b; New Year Celebration
-# and Spooky Festival are our names for the places of Baker and Fear Mongerer.
+# Baker is our own row, from the Minecraft Wiki; New Year Celebration and Spooky Festival are our names for the places
+# of Baker and Fear Mongerer.
 # The Safari's biomes are insides: whether the sidebar names them is not known. Crystal Hollows: what is
 # the same in every lobby, not the structures.
 island,kind,name,places
@@ -68,7 +68,7 @@ hub,npc,Arthur,53 72 -113
 hub,npc,Auction Agent,-34 72 -17
 hub,npc,Auction Master,-39 72 -13
 hub,npc,Baha,113 68 -31
-hub,npc,Baker,-6 71 -47
+hub,npc,Baker,-37 69 16
 hub,npc,Banker,-29 72 -38
 hub,npc,Bartender,-84 74 -134
 hub,npc,Bea,12 72 -59
@@ -100,7 +100,7 @@ hub,npc,Fann,10 73 -63
 hub,npc,Farm Merchant,62 72 -113
 hub,npc,Farmer Rigby,61 72 -148
 hub,npc,Fear Mongerer,-31 69 6
-hub,npc,Feast Baker Scolt,55 73 -131
+hub,npc,Feast Baker Scott,55 73 -131
 hub,npc,Feast Chef Ted,46 73 -121
 hub,npc,Fisherman Gerald,70 67 -34
 hub,npc,Fisherwoman Enid,41 70 -24
@@ -185,7 +185,7 @@ hub,place,Election Booth,0 49 35
 hub,place,Fairy Pond,106 65 139
 hub,place,Hoppity House,19 76 115
 hub,place,Lighthouse,124 86 -36
-hub,place,New Year Celebration,-6 71 -47
+hub,place,New Year Celebration,-37 69 16
 hub,place,Rift Portal,42 120 96
 hub,place,Runic Pedestal,22 64 -135
 hub,place,Sea Creature Guide,98 64 -57

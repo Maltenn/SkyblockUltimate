@@ -2705,7 +2705,9 @@ at ❸ and then stays quiet. Hold details for the last amount, time and team sha
 [Wiki targets](game/dungeons.md#classes) have not been checked live. Mage and Berserk use
 total damage, Archer ranged damage, Tank damage tanked and dealt, Healer health healed.
 Healer thresholds are from the wiki table, check live. Mage F2 uses 2M for ❸.
-No targets for ❺–❽, Tank or Healer ❹, or Master Tank or Healer.
+Tank and Healer on Master floors know ❷ and ❸ from the [Master Mode guide](game/guides/master-mode.md#what-opens-each-floor):
+rounded, with the even floors halfway between, so the card and the boss line write them with `~`.
+No targets for ❺–❽, for Tank or Healer at ❹, or for their other steps in Master Mode.
 
 Team damage and healing come from Tab labels every ten ticks. Click Hypixel's own
 EXTRA STATS line for your final totals. We never send a command. Your share uses

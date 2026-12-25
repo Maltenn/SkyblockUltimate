@@ -17,7 +17,8 @@ final class TodoTemplates {
                     "dungeon.run_finished", "", "", "", List.of())),
             // The chat lines are the ones players tick the same tasks by in SkyHanni's list (SkyHanni-REPO, MIT).
             "npcs", List.of(chat("puzzler", "Puzzler", 24, "Puzzler gave you"),
-                    chat("rollim", "Rollim", 24, "En garde!"),
+                    // Kaus is the same duel for Barbarians. That he says it too is not proven: the task is ticked by hand if not.
+                    chat("rollim", "Daily duel (Rollim or Kaus)", 24, "En garde!"),
                     chat("experiments", "Experiments", 24, "You claimed the Superpairs rewards!")),
             "crimson", List.of(new TodoTask("faction", "Faction quests", "daily", 0, 0, 5, "", "", "",
                     "+* Mage Reputation | +* Barbarian Reputation", List.of())),
