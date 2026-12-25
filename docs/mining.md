@@ -784,7 +784,9 @@ Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-re
   the exact total can stand in for the player's share. A missing name leaves the share
   unknown. Without a total the profile estimate sums contribution lines.
   Gunpowder in Combat Collections is `SULPHUR`. Mining Sulphur (`SULPHUR_ORE`) is excluded.
-- **Miscellaneous** uses Bestiary's focused Scatha or Worm kills. Subsequent increases
+- **Miscellaneous** uses the kills of the Bestiary family **Stoneworm** (Crystal Hollows), which holds both worms with one
+  count (#1454; name and family from NotEnoughUpdates-REPO's `bestiary.json` and Skysoft). A fifth of them counts as Scathas, or
+  as many as are already known, so both stay estimates. Subsequent increases
   in the mining session spawn counters estimate kills until the next reading.
   Nucleus runs count only increases seen by SBU. They remain approximate, so an exact
   score currently requires disabling misc and reading every other input.
@@ -793,7 +795,7 @@ Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-re
 
 Under `mining.weight.`, `card` and `misc` default on. Choose `collections` = `own`
 (default) or `profile`. The default `islands` are `gold_mine,deep_caverns,dwarven_mines,crystal_hollows,glacite_mineshafts`.
-Set `bestiary_names` in Scatha,Worm order. Leave `costs` blank for bundled costs or
+`bestiary_names` is the family of both worms (`Stoneworm`), or two names in Scatha,Worm order. Leave `costs` blank for bundled costs or
 give positive integer overrides such as `xp=2400000,INK_SACK:4=1000000`, one per line
 or comma separated. Invalid overrides show the offending id in details and use defaults.
 
