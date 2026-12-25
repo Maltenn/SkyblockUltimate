@@ -17,6 +17,17 @@ class LeaveGuardTest {
     }
 
     @Test
+    void aKeyHeldDownIsOnePress() {
+        var presses = new LeaveGuard.Presses();
+        assertFalse(presses.passKey(0));
+        for (int at = 500; at < 8_000; at += 33) assertFalse(presses.passKey(at));
+        presses.released();
+        assertFalse(presses.passKey(9_000));
+        presses.released();
+        assertTrue(presses.passKey(10_000));
+    }
+
+    @Test
     void aFirstClickIsForgotten() {
         var presses = new LeaveGuard.Presses();
         assertFalse(presses.pass(10));

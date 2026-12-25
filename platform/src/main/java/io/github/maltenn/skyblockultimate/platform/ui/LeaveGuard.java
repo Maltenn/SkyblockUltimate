@@ -26,6 +26,8 @@ public final class LeaveGuard {
         /** A clock may start anywhere, below zero too, so no time stands for "never". */
         private boolean asked;
         private long first;
+        /** The key of the first press is still down. Holding it repeats it many times a second. */
+        private boolean held;
 
         boolean pass(long now) {
             if (!waiting(now)) {
@@ -34,6 +36,18 @@ public final class LeaveGuard {
                 return false;
             }
             return now - first >= DOUBLE_CLICK_MILLIS;
+        }
+
+        /** A press on the keyboard: only a new one counts, never one key held down. */
+        boolean passKey(long now) {
+            if (held) return false;
+            boolean through = pass(now);
+            held = !through;
+            return through;
+        }
+
+        void released() {
+            held = false;
         }
 
         boolean waiting(long now) {
@@ -60,9 +74,12 @@ public final class LeaveGuard {
         if (button == null) return;
         var guard = new Guard(button, values);
         ScreenMouseEvents.allowMouseClick(screen).register((current, event) ->
-                !event.buttonInfo().isLeftMouse() || !button.isActive() || !button.isMouseOver(event.x(), event.y()) || guard.press());
+                !event.buttonInfo().isLeftMouse() || !button.isActive() || !button.isMouseOver(event.x(), event.y()) || guard.press(false));
         ScreenKeyboardEvents.allowKeyPress(screen).register((current, event) ->
-                !event.isSelection() || current.getFocused() != button || guard.press());
+                !event.isSelection() || current.getFocused() != button || guard.press(true));
+        ScreenKeyboardEvents.beforeKeyRelease(screen).register((current, event) -> {
+            if (event.isSelection()) guard.presses.released();
+        });
         ScreenEvents.afterTick(screen).register(current -> guard.tick());
     }
 
@@ -85,11 +102,11 @@ public final class LeaveGuard {
             return System.nanoTime() / 1_000_000;
         }
 
-        boolean press() {
+        boolean press(boolean key) {
             if (failed) return true;
             try {
                 var stake = values.get(LeaveConfirm.STAKE);
-                if (stake.isEmpty() || presses.pass(now())) return true;
+                if (stake.isEmpty() || (key ? presses.passKey(now()) : presses.pass(now()))) return true;
                 asking = true;
                 String question = "Leave the " + stake.get() + "?";
                 button.setMessage(Component.literal(question));

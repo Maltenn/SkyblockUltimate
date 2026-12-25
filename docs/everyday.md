@@ -1131,7 +1131,7 @@ two words overlap, the longest one wins. After a sound the same word stays quiet
 
 In a dungeon or Kuudra run, or with your slayer boss up, the first click on Disconnect turns the button into a question
 (`Leave the dungeon run?`) and only a second click leaves. The question goes away after six seconds, and the second half of a double-click
-does not count. Everywhere else, and once the run is over, Disconnect works at once. On by default. The button and what it does stay the
+does not count, nor does a key held down. Everywhere else, and once the run is over, Disconnect works at once. On by default. The button and what it does stay the
 game's: only Fabric's screen events are used, and on any error the first click leaves. The value `everyday.leave_stake` holds what
 is at stake. Closing the window is not asked about. Its game test (`pause_menu`) has not run yet. The end of a run comes from the dungeon
 run stats and Kuudra splits; with those switched off it still asks after the run.
