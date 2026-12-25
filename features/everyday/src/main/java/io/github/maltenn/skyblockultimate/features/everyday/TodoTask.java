@@ -8,6 +8,7 @@ record TodoTask(String id, String label, String reset, int hour, int hours, int 
                 String trigger, String field, String value, String chat, List<String> islands, int minutes) {
     /** In the order of {@link java.time.DayOfWeek}. */
     static final List<String> DAYS = List.of("mon", "tue", "wed", "thu", "fri", "sat", "sun");
+    private static final String RESETS = "Say when it comes back: daily, daily 5, mon,fri 5, hours 12, minutes 30 or once";
 
     TodoTask {
         id = lower(id);
@@ -54,9 +55,10 @@ record TodoTask(String id, String label, String reset, int hour, int hours, int 
         for (String word : text.split("[,\\s]+")) {
             int day = word.length() < 3 ? -1 : DAYS.indexOf(word.substring(0, 3));
             if (day < 0 || !java.time.DayOfWeek.of(day + 1).name().toLowerCase(Locale.ROOT).startsWith(word))
-                throw new IllegalArgumentException("Say when it comes back: daily, daily 5, mon,fri 5, hours 12, minutes 30 or once");
+                throw new IllegalArgumentException(RESETS);
             days.add(day);
         }
+        if (days.isEmpty()) throw new IllegalArgumentException(RESETS);
         return String.join(",", days.stream().map(DAYS::get).toList());
     }
 
