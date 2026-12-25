@@ -161,11 +161,11 @@ class KeptMenusTest {
     @Test void aPriceLearnedFromTheLoreChangesTheWholeRow() {
         var game = new Game("Heart of the Forest", Set.of("foraging.hotf"));
         var unknown = icon(3, "Speed Boost", "Level 4/50", "ENABLED");
-        assertTrue(game.check(heart(100, 3), unknown).contains("?"));
+        assertTrue(game.check(heart(100, 3), unknown).contains("cost not read"));
         assertTrue(game.check(heart(100, 3), icon(3, "Speed Boost", "Level 4/50", "Cost: 216 Forest Whispers", "ENABLED"))
                 .contains("~216"));
         // The perk is what it was at first, but its price is known now.
-        assertFalse(game.paint(heart(100, 3), unknown).contains("?"));
+        assertFalse(game.paint(heart(100, 3), unknown).contains("cost not read"));
     }
 
     @Test void aCorrectedPatternReadsTheForestAgain() {
