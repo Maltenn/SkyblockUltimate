@@ -1378,6 +1378,8 @@ garden.bps_peak	Fastest second of this run
 garden.bps_run	Average speed of this run
 garden.bps_run_seconds	Time of this run
 garden.bps_state	State of the count
+garden.chip_next	Cheapest chip to level
+garden.chip_next_cost	Sowdust for the cheapest chip level
 garden.coins_per_brass	Coins per Brass at this visitor
 garden.composter_cheapest_matter	Cheapest crop to put in
 garden.composter_composts_per_hour	Compost per hour

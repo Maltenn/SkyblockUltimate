@@ -1538,7 +1538,45 @@ Values: `garden.sowdust_per_hour`, `garden.sowdust_session`, `garden.sowdust_goa
 `garden.sowdust_goal_seconds`. Trigger: `garden.sowdust_goal` (`goal`, `balance`).
 
 **Not verified yet:** how the line looks while farming, and the Manage Chips menu. Its title and
-`Level 7/10` line are known from Skyblocker, the price of the next level is not, so the goal is yours to type.
+`Level 7/10` line are known from Skyblocker. The price of the next level stands beside that menu ([Garden Chip prices](#garden-chip-prices-gardenchips)) once its lore
+is read as we expect; the goal stays yours to type.
+
+## Mutation recipes (`garden.mutations`)
+
+Point at a Greenhouse mutation in your sack, the Bazaar or your inventory and the tooltip says what it grows next to: `Grows next to 6 Coalroot,
+2 Thornshade`. The line is green when you own enough of every mutation it needs, in sacks and inventory together. Shift adds your
+stock, the ground, the chance a cycle, the stages and what the plant is used for. Icons in the Greenhouse's own guide get the recipe too,
+unless they already say how the plant grows (`Growth Surface:`). On by default in the Garden; `garden.mutations.tooltip` turns the lines off.
+
+`/sbu mutation <name>` prints the same in one chat line (`chlor` is enough), and `/sbu mutation` lists what your own mutations are enough for.
+
+**Slots, not plants.** `6 Snoozling slots` are two plants, since a 3x3 plant can fill three of the slots around it. Plants are not used up, so
+nothing is multiplied down to base crops, and base crops are never counted. Four mutations have a way of their own instead of plants
+(Lonelily, Shellfruit, Godseed, Jerryflower).
+
+**Data.** `data/garden/mutations.csv`, 40 mutations from [SkyShards-Greenhouse](https://github.com/Campionnn/SkyShards-Greenhouse), commit 8b0535c1, MIT,
+Copyright (c) 2026 Campion (`mutations.LICENSE.txt`), built by `tools/garden/build_mutations.py`. It agrees with the [Greenhouse guide](game/guides/greenhouse.md),
+except the chance of Ashwreath and Lonelily, where the guide's 15% and 6% stand.
+
+**Not verified yet.** No recipe was grown by us, and whether the guide's icons show their own recipe is not known.
+
+## Garden Chip prices (`garden.chips`)
+
+Beside **Manage Chips** (`/chips`) a card lists what each chip needs next, cheapest level first and green when your Sowdust is enough. A chip at its
+cap (level 10 or 15) needs copies of itself: the card says how many and what they cost on the Bazaar. Point at a chip for what is missing, how
+long that takes at your [Sowdust pace](#sowdust-pace-gardensowdust), what SkyMart (Brass) or Anita (Gold medals) ask instead, and the Sowdust from this cap to the next.
+On Ironman the Bazaar price is left out. Nothing shows outside this menu.
+
+**Where the numbers come from.** The price of a level is read from the chip's own lore, never guessed: without a price there the chip has no level
+row. We have no table of all levels, since every list we found is under a licence we may not use. Copies come from `Redeem 3 more Cropshot Chips to
+upgrade this chip to EPIC!`; without that line the whole step (4, then 16) is shown as "up to". Shop prices and the 8M and 11.75M between caps are
+from the [Greenhouse guide](game/guides/greenhouse.md#garden-chips-and-sowdust).
+
+Settings: `garden.chips.panel` and `garden.chips.hover`, both on. Values while the menu is open: `garden.chip_next` (name) and `garden.chip_next_cost`.
+
+**Not verified yet.** No recording shows the inside of Manage Chips. The title and the level line are from Skyblocker, the Redeem line and the shape
+`100,000 Sowdust` from game text captured by SkyBlockZH. That a chip shows its next price in this shape is assumed. Record the menu with a chip below, at and
+above a cap.
 
 ## Garden level and Stereo Harmony
 

@@ -837,7 +837,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-mantid | Mantid pest-kill stacks about to expire, quieter vacuum and hoe level-up | SH | done | med | M | done | PR #1178, #1165. `garden.mantid`, `garden.quiet` (both off). Live check pending. |
 | farm-replant-cost | Subtract Replenish planting costs from farming profit | SS | done | med | M | done | PR #1192, #1184. In `garden.farming`, its own row. Whether counters include the replanted item is UNVERIFIED. Live check pending. |
 | farm-tool-level | Held hoe XP, overclock requirement and overflow capsules | SH | done | med | M | done | PR #1285 (#1284). `garden.tool_level`, card starts hidden. XP table from SkyHanni-REPO (MIT). Needs a live check: how `levelable_exp` behaves when full and at level 50. Later: `levelable_overclocks` could name the next Overclocker before the level fills. |
-| farm-sowdust | Sowdust per hour and time to a goal | SH | missing | med | S | done | #31. `garden.sowdust`. SkyHanni knows the balance only. Chip levels and prices wait for a recording of Manage Chips. Live check pending. |
+| farm-sowdust | Sowdust per hour and time to a goal | SH | missing | med | S | done | #31. `garden.sowdust`. SkyHanni knows the balance only. Chip prices: `farm-chips`. Live check pending. |
+| farm-mutations | What each Greenhouse mutation grows from | ours | missing | med | S | done | #1437. `garden.mutations`, `/sbu mutation`. 40 recipes from SkyShards-Greenhouse (MIT), not checked live. |
+| farm-chips | Garden Chip prices beside Manage Chips | ours | missing | med | S | done | #1437. `garden.chips`. Needs a recording of the inside of Manage Chips: the shape of the price is assumed. |
 
 ### Dungeons
 
