@@ -50,7 +50,11 @@ public final class BingoMinions implements Feature {
         count = context.own(values.publish(COUNT));
         settings.get(SACKS);
         context.own(settings.onChange(SACKS, ignored -> dirty = true));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            // After a warp the inventory is read before the id: only a profile that went away takes it along.
+            if (id.isEmpty()) inventory = null;
+            reset();
+        }));
         context.own(values.observe(SkyblockValues.PROFILE_MODE, ignored -> dirty = true));
         context.own(values.observe(SackStock.STOCK, ignored -> dirty = true));
         context.own(values.observe(MinionHelper.UNIQUE, ignored -> {
@@ -61,12 +65,12 @@ public final class BingoMinions implements Feature {
             inventory = event;
             dirty = true;
         });
+        inventory = null;
         reset();
         context.scheduler().every(40, this::refresh);
     }
 
     private void reset() {
-        inventory = null;
         crafted = null;
         had.clear();
         dirty = true;

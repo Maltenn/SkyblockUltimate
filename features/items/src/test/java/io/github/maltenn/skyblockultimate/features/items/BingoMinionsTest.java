@@ -67,6 +67,19 @@ class BingoMinionsTest {
         assertEquals("", next());
     }
 
+    @Test void theInventoryReadBeforeTheProfileIdCounts() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Ⓑ Bingo"))));
+        hold("COBBLESTONE", 64, "COBBLESTONE", 16, "WOOD_PICKAXE", 1);
+        assertEquals("", next());
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + PROFILE), false));
+        game.ticks(41);
+        assertEquals("Cobblestone Minion I", next());
+    }
+
     @Test void sacksAndTheCraftedMenuCount() {
         game.session().values().publish(SackStock.STOCK).set(new SackStock(List.of(
                 new SackStock.Entry("Cobblestone", Optional.of("COBBLESTONE"), 500, true, 0))));
