@@ -2,7 +2,9 @@ package io.github.maltenn.skyblockultimate.core.world;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -20,6 +22,17 @@ class SoundQuietRegistryTest {
         assertTrue(registry.allow("mod:entity.phantom.flap", 0));
         assertEquals(2, registry.stopped(Set.of(FLAP, "entity.phantom.flap")));
         assertEquals(2, registry.stopped(Set.of("ENTITY.PHANTOM.FLAP")));
+    }
+
+    @Test
+    void aLevelForOnePitchLeavesTheOthers() {
+        var level = registry.add(new Sounds.Level(Set.of(FLAP), OptionalDouble.empty(), OptionalDouble.of(1.49), 0));
+        assertEquals(0, registry.gain(FLAP, 1, 1.4920635f));
+        assertEquals(1, registry.gain(FLAP, 1, 1.508f));
+        assertEquals(1, registry.gain(FLAP, 1));
+        assertEquals(1, registry.gain(CRY, 1, 1.49f));
+        level.close();
+        assertEquals(1, registry.gain(FLAP, 1, 1.49f));
     }
 
     @Test

@@ -22,6 +22,7 @@ class DiagnosticsReportTest {
     private final List<KillSwitchEntry> kills = new ArrayList<>();
     private final List<SettingLine> settings = new ArrayList<>();
     private final RecentProblems history = new RecentProblems(() -> 10);
+    private final List<String> hints = new ArrayList<>();
     private Session session = new Session(5, 0, false, false, 90000, 60000);
     private GameContext context = GameContext.skyblock("hub");
     private DataLine data = new DataLine(7, "cache", true, "up to date", Map.of(), kills, List.of(), List.of());
@@ -30,7 +31,7 @@ class DiagnosticsReportTest {
         return new DiagnosticsReport(new DiagnosticsInput(
                 new Versions("0.9.0", "26.4", "0.19", "0.169.4+26.4", "25", "OpenJDK", "Windows 11", "amd64", false),
                 mods, hooks, data, features, settings, new Location(context, "hub", "SKYBLOCK", "", "mini123A"),
-                new Patterns(List.of(), List.of(), Map.of()), session, history.snapshot(), 0), ScrubberTest.SCRUB);
+                new Patterns(List.of(), List.of(), Map.of()), session, history.snapshot(), hints, 0), ScrubberTest.SCRUB);
     }
 
     @Test
@@ -49,6 +50,27 @@ class DiagnosticsReportTest {
         assertTrue(full.indexOf("alpha") < full.indexOf("zoom"));
         Collections.reverse(mods);
         assertEquals(full, report().fullText());
+    }
+
+    @Test
+    void gameSettingsShowInChatWithoutCountingAsAProblem() {
+        assertFalse(report().fullText().contains("Game settings"));
+        hints.add(NarratorHint.of(true, 0, 1, true, false).orElseThrow());
+        var report = report();
+        assertTrue(report.shortText().contains("No problems found"));
+        assertTrue(report.chatLines().stream().anyMatch(s -> s.startsWith("[game] Minecraft's narrator is on")));
+        assertEquals(1, report.search("narrator").size());
+    }
+
+    @Test
+    void theNarratorHintNamesTheSliderAndTheKey() {
+        assertTrue(NarratorHint.of(false, 0, 0, true, false).isEmpty());
+        assertTrue(NarratorHint.of(true, 0.01f, 0.01f, true, false).isEmpty());
+        String voice = NarratorHint.of(true, 0, 1, true, false).orElseThrow();
+        assertTrue(voice.contains("Narrator/Voice") && voice.contains("Ctrl + B"), voice);
+        String master = NarratorHint.of(true, 0, 0, true, true).orElseThrow();
+        assertTrue(master.contains("Master Volume") && master.contains("Cmd + B"), master);
+        assertFalse(NarratorHint.of(true, 0, 1, false, false).orElseThrow().contains(" + B"));
     }
 
     @Test

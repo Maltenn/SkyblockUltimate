@@ -150,7 +150,7 @@ class CommandTableTest {
     void theExamplesOfTheListsWork() {
         String todo = TodoCommand.run("", "add fetchur Visit Fetchur").saved();
         String alias = AliasCommand.run("", "", "add cg warp garden").custom();
-        String nav = NavCommand.run("", "add farm WHEAT /warp garden").saved();
+        String nav = NavCommand.run("", "add farm WHEAT /warp garden", text -> Optional.empty()).saved();
         // The built-in wheel is full: one has to go first.
         String first = RadialCommand.run("", "list", text -> Optional.empty()).message().split("\n")[1].split(" ")[0];
         String space = RadialCommand.run("", "remove " + first, text -> Optional.empty()).saved();
@@ -163,7 +163,7 @@ class CommandTableTest {
                 switch (entry.word()) {
                     case "todo" -> assertDoesNotThrow(() -> TodoCommand.run(line.startsWith("add") ? "" : todo, input), line);
                     case "alias" -> assertDoesNotThrow(() -> AliasCommand.run(alias, "", input), line);
-                    case "nav" -> assertDoesNotThrow(() -> NavCommand.run(line.startsWith("add") ? "" : nav, input), line);
+                    case "nav" -> assertDoesNotThrow(() -> NavCommand.run(line.startsWith("add") ? "" : nav, input, text -> Optional.empty()), line);
                     case "radial" -> assertDoesNotThrow(
                             () -> RadialCommand.run(line.startsWith("add") ? space : radial, input, text -> Optional.empty()), line);
                     case "tag" -> assertDoesNotThrow(() -> PlayerTagCommand.run("", input), line);

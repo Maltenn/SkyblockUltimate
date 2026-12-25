@@ -1,13 +1,17 @@
 package io.github.maltenn.skyblockultimate.core.render;
 
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.render.HeldItems;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Objects;
+import java.util.Set;
 
 public final class HeldItemRegistry implements HeldItems {
     private final ClientThread thread;
     private final LinkedHashMap<Entry, View> entries = new LinkedHashMap<>();
+    private final Set<Object> still = new HashSet<>();
     private View current;
     private boolean available;
 
@@ -22,6 +26,22 @@ public final class HeldItemRegistry implements HeldItems {
         entries.put(entry, Objects.requireNonNull(view));
         current = view;
         return entry;
+    }
+
+    @Override
+    public Subscription keepStill() {
+        thread.check("HeldItems.keepStill");
+        var entry = new Object();
+        still.add(entry);
+        return () -> {
+            thread.check("HeldItems.keepStill.close");
+            still.remove(entry);
+        };
+    }
+
+    public boolean still() {
+        thread.check("HeldItems.still");
+        return !still.isEmpty();
     }
 
     private final class Entry implements Handle {

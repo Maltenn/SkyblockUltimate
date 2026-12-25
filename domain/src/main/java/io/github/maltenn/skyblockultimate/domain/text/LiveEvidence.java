@@ -28,7 +28,7 @@ public final class LiveEvidence {
             "tab.skyblock_level", "tab.gems", "tab.fairy_souls", "tab.bank",
             "menu.skyblock_menu", "menu.your_skills", "menu.skill", "menu.collections", "menu.collection_category",
             "menu.collection", "menu.bestiary", "menu.bazaar_category", "menu.bazaar_item", "menu.bank",
-            "menu.bank_deposit", "menu.bank_withdrawal", "menu.booster_cookie", "menu.calendar", "menu.fast_travel",
+            "menu.bank_deposit", "menu.bank_withdrawal", "menu.bank_upgrades", "menu.booster_cookie", "menu.calendar", "menu.fast_travel",
             "menu.profile_management", "menu.skyblock_leveling", "menu.fairy_souls", "menu.garden_upgrades",
             "chat.profile.joined", "chat.profile.id",
             // Audit 2026-12-21: the coverage report found these in the same recordings.

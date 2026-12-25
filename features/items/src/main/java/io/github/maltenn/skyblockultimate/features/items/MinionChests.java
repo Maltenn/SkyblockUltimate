@@ -20,7 +20,8 @@ final class MinionChests {
     static final TextPattern TITLE = TextPattern.of("menu.minion_storage.chest",
             "(?!.*➜)(?!.*Crafted Minions).*\\bMinion [^➜].*", "Minion Chest", "Minion Storage");
 
-    record Chest(Map<String, Long> stored, long total, int free, long at) {}
+    /** @param slots how many stacks it can hold, without the panes that fill the rest of its menu */
+    record Chest(Map<String, Long> stored, long total, int free, int slots, long at) {}
 
     private final Map<Vec3, Chest> chests = new LinkedHashMap<>();
     private EntityUsed minion;
@@ -49,7 +50,7 @@ final class MinionChests {
         beside = minion != null && minion.beside().stream().anyMatch(MinionChests::chest);
     }
 
-    private static boolean chest(String id) { return id.equals("minecraft:chest") || id.equals("minecraft:trapped_chest"); }
+    static boolean chest(String id) { return id.equals("minecraft:chest") || id.equals("minecraft:trapped_chest"); }
 
     /** Reads a chest the player just opened. Empty for any other menu. */
     Optional<Chest> read(Menu menu, long now) {
@@ -57,12 +58,15 @@ final class MinionChests {
                 || !TITLE.compiled().matcher(menu.title()).matches()) return Optional.empty();
         var stored = new HashMap<String, Long>();
         long total = 0;
+        int stacks = 0;
         for (var item : menu.items()) {
             if (item.skyblockId().filter(id -> !id.isBlank()).isEmpty()) continue;
             stored.merge(item.skyblockId().get(), (long) item.count(), Long::sum);
             total += item.count();
+            stacks++;
         }
-        var chest = new Chest(Map.copyOf(stored), total, menu.slots() - menu.items().size(), now);
+        int free = menu.slots() - menu.items().size();
+        var chest = new Chest(Map.copyOf(stored), total, free, free + stacks, now);
         chests.remove(block.position());
         chests.put(block.position(), chest);
         if (chests.size() > LIMIT) chests.remove(chests.keySet().iterator().next());
@@ -82,10 +86,15 @@ final class MinionChests {
 
     private Optional<Vec3> position() {
         if (minion == null) return Optional.empty();
-        double x = Math.floor(minion.position().x());
-        double y = Math.floor(minion.position().y() + 0.01);
-        double z = Math.floor(minion.position().z());
-        return chests.keySet().stream().filter(p -> p.y() == y
-                && Math.abs(p.x() - x) + Math.abs(p.z() - z) == 1).findFirst();
+        return chests.keySet().stream().filter(corner -> beside(minion.position(), corner)).findFirst();
     }
+
+    /** Whether the block at this corner touches a side of the block a minion stands in. */
+    static boolean beside(Vec3 feet, Vec3 corner) {
+        return corner.y() == Math.floor(feet.y() + 0.01)
+                && Math.abs(corner.x() - Math.floor(feet.x())) + Math.abs(corner.z() - Math.floor(feet.z())) == 1;
+    }
+
+    /** The corner of the chest that was read last. */
+    Vec3 corner() { return block.position(); }
 }

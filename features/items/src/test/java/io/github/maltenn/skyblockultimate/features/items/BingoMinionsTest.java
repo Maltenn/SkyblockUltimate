@@ -1,0 +1,93 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class BingoMinionsTest {
+    private static final String PROFILE = "00000000-0000-0000-0000-000000000001";
+    private ReplayHarness game;
+
+    @BeforeEach void start(@TempDir Path dir) {
+        var module = new GeneratedModule().modules().getFirst();
+        game = ReplayHarness.withServices(dir, () -> Instant.EPOCH, new ModuleDescriptor(module.id(), module.dependsOn(),
+                module.features().stream().filter(f -> Set.of("items.bingo_minions", "items.minion_helper")
+                        .contains(f.id().value())).toList()));
+        arrive("Ⓑ Bingo");
+    }
+
+    @AfterEach void healthy() {
+        assertEquals(List.of(), game.errors());
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    private void arrive(String mode) {
+        game.warp("mini1", "hub", "Apple", PROFILE);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(mode))));
+    }
+
+    private void hold(Object... items) {
+        var slots = new HashMap<Integer, SkyblockItem>();
+        for (int i = 0; i < items.length; i += 2) {
+            slots.put(i, ItemReader.read(Map.of("id", items[i]), (String) items[i], List.of(), (Integer) items[i + 1]).orElseThrow());
+        }
+        game.kernel().events().post(new InventorySnapshot(slots));
+        game.ticks(41);
+    }
+
+    private String next() {
+        return game.session().values().get(BingoMinions.NEXT).orElse("");
+    }
+
+    @Test void theFirstTierFromMaterialsAndTheNextOfACarriedOne() {
+        hold("COBBLESTONE", 64);
+        assertEquals("", next());
+        hold("COBBLESTONE", 64, "COBBLESTONE", 16, "WOOD_PICKAXE", 1);
+        assertEquals("Cobblestone Minion I", next());
+        hold("COBBLESTONE_GENERATOR_1", 1);
+        assertEquals("", next());
+        hold("COBBLESTONE_GENERATOR_1", 1, "COBBLESTONE", 64, "COBBLESTONE", 64, "COBBLESTONE", 64);
+        assertEquals("Cobblestone Minion II", next());
+        // Placed on the island: the first tier is not new any more, also after a warp.
+        arrive("Ⓑ Bingo");
+        hold("COBBLESTONE", 64, "COBBLESTONE", 64, "WOOD_PICKAXE", 1);
+        assertEquals("", next());
+    }
+
+    @Test void sacksAndTheCraftedMenuCount() {
+        game.session().values().publish(SackStock.STOCK).set(new SackStock(List.of(
+                new SackStock.Entry("Cobblestone", Optional.of("COBBLESTONE"), 500, true, 0))));
+        hold("WOOD_PICKAXE", 1);
+        assertEquals("Cobblestone Minion I", next());
+        game.kernel().settings().set(BingoMinions.SACKS, false);
+        game.ticks(41);
+        assertEquals("", next());
+        game.kernel().settings().set(BingoMinions.SACKS, true);
+        game.accept(new Facts.MenuOpened(1, GameText.of("(1/3) Crafted Minions"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(10, "minecraft:stone", null, 1,
+                GameText.of("Cobblestone Minion"), List.of(GameText.of("✔ Tier I"), GameText.of("✖ Tier II"))))));
+        game.ticks(41);
+        assertEquals("", next());
+    }
+
+    @Test void onlyOnBingoAndNoSlayerMinions() {
+        hold("REVENANT_FLESH", 64, "REVENANT_FLESH", 64, "REVENANT_FLESH", 64, "ENCHANTED_ROTTEN_FLESH", 64, "WOOD_SWORD", 1);
+        assertFalse(next().contains("Revenant"), next());
+        arrive("♲ Ironman");
+        hold("COBBLESTONE", 64, "COBBLESTONE", 64, "WOOD_PICKAXE", 1);
+        assertEquals("", next());
+    }
+}

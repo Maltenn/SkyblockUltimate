@@ -8,11 +8,16 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.AbiphonePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -34,19 +39,28 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * The account and the profile upgrade that run in the Community Shop. Only one of each can run, and a finished one blocks
- * the next until it is claimed, so its end is told once and again while it waits.
+ * the next until it is claimed, so its end is told once and again while it waits. An account upgrade counts for every
+ * profile of the account, so it is kept beside the profiles. The time left also stands beside the open shop.
  */
 @RegisterFeature(id = "items.shop_upgrades")
 public final class ShopUpgrades implements Feature {
     public static final String ID = "items.shop_upgrades";
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert", true);
     public static final Setting<Long> REPEAT_HOURS = Setting.wholeNumber(ID + ".repeat_hours", 12, 0, 168);
+    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
+    /** The account upgrade of each account: account id, then the upgrade. */
+    static final Setting<String> ACCOUNTS = Setting.text(ID + ".accounts", "");
+    private static final int MOST_ACCOUNTS = 8;
 
-    /** Names of claimed account upgrades: the claim may happen on another profile than the one that waits for it. */
-    static final Setting<String> CLAIMED = Setting.text(ID + ".claimed", "");
+    /** Elizabeth calls when an upgrade is done: leave her this many seconds before saying the same. */
+    static final long CALL = 60;
+    /** The player cannot leave for the shop there without losing something. */
+    private static final Set<String> BUSY = Set.of("dungeon", "kuudras_hollow", "the_rift", "glacite_mineshafts");
 
     private static final ValueKey<Card> CARD = ValueKey.of(ID + "_card", Card.class);
 
@@ -90,6 +104,13 @@ public final class ShopUpgrades implements Feature {
     private SkyblockState state;
     private ValuePublisher<Card> card;
     private ValuePublisher<Long> next, ready;
+    private final Map<String, ValuePublisher<String>> names = new HashMap<>();
+    private final Map<String, ValuePublisher<Long>> seconds = new HashMap<>();
+    private Values values;
+    private Party party;
+    private MenuPanels panels;
+    /** When Elizabeth called last. */
+    private long called;
 
     @Override
     public void activate(FeatureContext context) {
@@ -99,15 +120,27 @@ public final class ShopUpgrades implements Feature {
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("shop_upgrades"));
         state = context.service(SkyblockState.class);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
+        party = context.service(Party.class);
+        panels = context.service(MenuPanels.class);
+        called = Long.MIN_VALUE;
         card = context.own(values.publish(CARD));
         next = context.own(values.publish(ValueKey.of(ID + "_next_seconds", Long.class)));
         ready = context.own(values.publish(ValueKey.of(ID + "_ready", Long.class)));
+        // Ids written out in full: the build finds the names of values for the widget editor this way.
+        names.put("account", context.own(values.publish(ValueKey.of("upgrades.account", String.class))));
+        names.put("profile", context.own(values.publish(ValueKey.of("upgrades.profile", String.class))));
+        seconds.put("account", context.own(values.publish(ValueKey.of("upgrades.account_seconds", Long.class))));
+        seconds.put("profile", context.own(values.publish(ValueKey.of("upgrades.profile_seconds", Long.class))));
         offers.clear();
 
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), ShopUpgradePatterns.STARTED, m -> started(m.group("name").strip())));
         context.own(chat.on(context.featureId(), ShopUpgradePatterns.CLAIMED, m -> claimed(m.group("name").strip())));
+        context.own(chat.on(context.featureId(), AbiphonePatterns.OTHER, m -> {
+            if (m.group("caller").equals("Elizabeth")) called = now();
+        }));
+        context.own(panels.add(context.featureId(), this::panel));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignored -> restore())));
         restore();
         state.menu().ifPresent(this::menu);
@@ -129,21 +162,37 @@ public final class ShopUpgrades implements Feature {
 
     private void restore() {
         running.clear();
-        for (String kind : KINDS) {
-            tracker.label(kind).map(Upgrade::decode).ifPresent(upgrade -> running.put(kind, upgrade));
-        }
-        Upgrade account = running.get("account");
-        if (account != null && claimedNames().contains(account.name)) put("account", null);
+        tracker.label("profile").map(Upgrade::decode).ifPresent(upgrade -> running.put("profile", upgrade));
+        String prefix = account() + "\t";
+        settings.get(ACCOUNTS).lines().filter(line -> line.startsWith(prefix)).findFirst()
+                .map(line -> Upgrade.decode(line.substring(prefix.length())))
+                .ifPresent(upgrade -> running.put("account", upgrade));
+        // Kept with each profile before. A finished one may be claimed long ago on another profile.
+        tracker.label("account").map(Upgrade::decode).filter(old -> old.end > now() && !running.containsKey("account"))
+                .ifPresent(old -> put("account", old));
+        tracker.removeLabel("account");
         update();
     }
 
+    /** The Alpha network has its own upgrades. */
+    private String account() {
+        return (values.get(SkyblockValues.ALPHA).orElse(false) ? "alpha-" : "") + party.localId().orElse("me");
+    }
+
     private void put(String kind, Upgrade upgrade) {
-        if (upgrade == null) {
-            running.remove(kind);
-            tracker.removeLabel(kind);
-        } else if (!upgrade.equals(running.put(kind, upgrade))) {
-            tracker.setLabel(kind, upgrade.encode());
+        var before = upgrade == null ? running.remove(kind) : running.put(kind, upgrade);
+        if (Objects.equals(before, upgrade)) return;
+        if (kind.equals("profile")) {
+            if (upgrade == null) tracker.removeLabel(kind);
+            else tracker.setLabel(kind, upgrade.encode());
+            return;
         }
+        String prefix = account() + "\t";
+        List<String> lines = new ArrayList<>();
+        if (upgrade != null) lines.add(prefix + upgrade.encode());
+        settings.get(ACCOUNTS).lines().filter(line -> !line.isBlank() && !line.startsWith(prefix))
+                .limit(MOST_ACCOUNTS - 1).forEach(lines::add);
+        settings.set(ACCOUNTS, String.join("\n", lines));
     }
 
     private static String kind(Offer offer) {
@@ -153,28 +202,11 @@ public final class ShopUpgrades implements Feature {
     private void started(String name) {
         Offer offer = offers.get(name);
         if (offer == null || offer.seconds() <= 0) return; // the shop tells the next time it is open
-        known(offer, false);
         put(kind(offer), new Upgrade(name, now() + offer.seconds(), false, 0));
         update();
     }
 
-    /** Remembers an account upgrade as claimed, or forgets that: the shop shows it unclaimed (Alpha, another account). */
-    private void known(Offer offer, boolean claimed) {
-        if (!offer.account()) return;
-        List<String> names = new ArrayList<>(claimedNames());
-        if (claimed ? !names.contains(offer.name()) && names.add(offer.name()) : names.remove(offer.name())) {
-            settings.set(CLAIMED, String.join("\t", names));
-        }
-    }
-
-    private List<String> claimedNames() {
-        String saved = settings.get(CLAIMED);
-        return saved.isEmpty() ? List.of() : List.of(saved.split("\t"));
-    }
-
     private void claimed(String name) {
-        Offer offer = offers.get(name);
-        if (offer != null) known(offer, true);
         for (String kind : KINDS) {
             Upgrade upgrade = running.get(kind);
             if (upgrade != null && upgrade.name.equals(name)) put(kind, null);
@@ -191,18 +223,16 @@ public final class ShopUpgrades implements Feature {
             ShopUpgradePatterns.read(item).ifPresent(offer -> {
                 offers.put(offer.name(), offer);
                 shown.add(kind(offer));
-                if (offer.status() != Status.IDLE) active.put(kind(offer), offer);
+                if (offer.active()) active.put(kind(offer), offer);
             });
         }
         for (String kind : KINDS) {
             Offer offer = active.get(kind);
-            if (offer != null) {
-                known(offer, false);
-                put(kind, seen(running.get(kind), offer));
-            }
+            if (offer != null) put(kind, seen(running.get(kind), offer));
             else if (shown.contains(kind)) put(kind, null); // claimed by a co-op member, or on another computer
         }
         update();
+        panels.refresh();
     }
 
     private Upgrade seen(Upgrade known, Offer offer) {
@@ -210,7 +240,7 @@ public final class ShopUpgrades implements Feature {
         boolean same = known != null && known.name.equals(offer.name());
         // The player looks at it right now, so the reminder waits for its next turn.
         if (offer.status() == Status.DONE) return new Upgrade(offer.name(), same ? Math.min(known.end, now) : now, false, now);
-        if (offer.seconds() <= 0) return same ? known : null;
+        if (offer.seconds() <= 0) return same && known.end > now ? known : null; // its end cannot be told
         long latest = now + offer.seconds();
         // The time in the lore may be the whole or what is left: the earlier end is right for both.
         return same && known.end > now && known.end <= latest ? known : new Upgrade(offer.name(), latest, true, 0);
@@ -220,11 +250,18 @@ public final class ShopUpgrades implements Feature {
         long now = now();
         long nearest = Long.MAX_VALUE, done = 0;
         List<Line> lines = new ArrayList<>();
+        boolean busy = BUSY.contains(Islands.id(values.get(SkyblockValues.ISLAND).orElse("")));
         boolean shop = state.menu().filter(menu -> menu.type().equals("community_shop")).isPresent();
         for (String kind : KINDS) {
             Upgrade upgrade = running.get(kind);
-            if (upgrade == null) continue;
+            if (upgrade == null) {
+                names.get(kind).clear();
+                seconds.get(kind).clear();
+                continue;
+            }
             long left = upgrade.end - now;
+            names.get(kind).set(upgrade.name);
+            seconds.get(kind).set(Math.max(0, left));
             if (left > 0) {
                 nearest = Math.min(nearest, left);
                 lines.add(new Line(upgrade.name, (upgrade.rough ? "< " : "")
@@ -234,11 +271,14 @@ public final class ShopUpgrades implements Feature {
             done++;
             lines.add(new Line(upgrade.name, "Ready", true));
             long repeat = settings.get(REPEAT_HOURS) * 3_600;
-            if (shop || upgrade.told != 0 && (repeat == 0 || now - upgrade.told < repeat)) continue;
+            if (shop || busy || now - upgrade.end < CALL
+                    || upgrade.told != 0 && (repeat == 0 || now - upgrade.told < repeat)) continue;
             put(kind, new Upgrade(upgrade.name, upgrade.end, upgrade.rough, now));
             if (upgrade.told == 0) {
                 triggers.fire(Id.of(ID + "_done"), Map.of("name", upgrade.name, "kind", kind));
             }
+            // Elizabeth said it herself.
+            if (upgrade.told == 0 && called >= upgrade.end - CALL) continue;
             if (settings.get(ALERT)) {
                 alerts.notice("minecraft:emerald", upgrade.name + " is done, claim it from Elizabeth", 4);
             }
@@ -247,5 +287,27 @@ public final class ShopUpgrades implements Feature {
         ready.set(done);
         if (nearest == Long.MAX_VALUE) next.clear();
         else next.set(nearest);
+    }
+
+    /** Beside the shop: what runs, what can be claimed, and which of the two is free. */
+    private Element panel(MenuContents contents) {
+        var menu = contents.menu().filter(m -> m.type().equals("community_shop"));
+        if (menu.isEmpty() || !settings.get(PANEL)) return Element.EMPTY;
+        List<Offer> shown = menu.get().items().stream().filter(item -> item.slot() < menu.get().slots())
+                .flatMap(item -> ShopUpgradePatterns.read(item).stream()).toList();
+        if (shown.isEmpty()) return Element.EMPTY; // another page of the shop
+        List<Element> rows = new ArrayList<>();
+        for (String kind : KINDS) {
+            String title = kind.equals("account") ? "Account" : "Profile";
+            Upgrade upgrade = running.get(kind);
+            if (upgrade != null) {
+                long left = upgrade.end - now();
+                rows.add(left <= 0 ? Ui.row(title, "Ready", Tone.SUCCESS) : Ui.row(title, (upgrade.rough ? "< " : "")
+                        + SkyblockCalendar.countdown(Duration.ofSeconds(left)) + " left"));
+            } else if (shown.stream().anyMatch(o -> kind(o).equals(kind) && o.status() == Status.STARTABLE)) {
+                rows.add(Ui.row(title, "Free", Tone.ACCENT));
+            }
+        }
+        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Upgrades"), rows);
     }
 }

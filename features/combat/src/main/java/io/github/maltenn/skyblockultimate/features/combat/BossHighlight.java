@@ -41,6 +41,8 @@ public final class BossHighlight implements Feature {
     public static final Setting<Boolean> BOX = Setting.toggle("combat.boss_highlight.box", true);
     public static final Setting<String> COLOR = Setting.text("combat.boss_highlight.color", "FFFF5555");
 
+    private Mob shown;
+
     @Override
     public void activate(FeatureContext context) {
         Mobs mobs = context.service(Mobs.class);
@@ -55,6 +57,8 @@ public final class BossHighlight implements Feature {
         InstantSource clock = context.service(InstantSource.class);
         DamageRate rate = new DamageRate();
         WorldShapes.Handle box = context.own(context.service(WorldShapes.class).add(List.of()));
+        shown = null;
+        Runnable draw = () -> box.set(outline(shown, settings, values));
         context.own(mobs.need());
         context.on(MobsUpdated.class, e -> {
             Mob mob = ownedBoss(e.mobs());
@@ -66,7 +70,8 @@ public final class BossHighlight implements Feature {
                 dps.clear();
                 ttk.clear();
                 rate.reset();
-                box.set(List.of());
+                shown = null;
+                draw.run();
                 return;
             }
             mob.health().ifPresentOrElse(health::set, health::clear);
@@ -84,13 +89,28 @@ public final class BossHighlight implements Feature {
             mob.maxHealth().ifPresentOrElse(maxHealth::set, maxHealth::clear);
             FightPatterns.timer(mob.lines()).ifPresentOrElse(timer::set, timer::clear);
             phase(mob.lines()).ifPresentOrElse(phase::set, phase::clear);
-            if (settings.get(BOX) && mob.box().isPresent()) {
-                // Never through walls: the highlight shows only what you can already see.
-                box.set(List.of(new Shape.Outline(mob.box().get().grow(0.1), color(settings.get(COLOR)), false, false)));
-            } else {
-                box.set(List.of());
-            }
+            shown = mob;
+            draw.run();
         });
+        // The dagger feature may read the same mobs after us, and a dagger flips between two reads.
+        context.own(values.observe(BlazeDaggers.ATTUNEMENT, need -> draw.run()));
+        context.own(values.observe(BlazeDaggers.ACTION, action -> draw.run()));
+    }
+
+    /**
+     * Never through walls: the highlight shows only what you can already see. A Demonlord's box takes the colour of
+     * the attunement it needs, and is lightly filled while the dagger in your hand has it.
+     */
+    private static List<Shape> outline(Mob mob, Settings settings, Values values) {
+        if (mob == null || !settings.get(BOX) || mob.box().isEmpty()) {
+            return List.of();
+        }
+        var need = settings.get(BlazeDaggers.BOX) && values.get(BlazeDaggers.ATTUNEMENT).isPresent()
+                ? BlazeDaggers.need(mob.lines()) : null;
+        boolean ready = need != null && values.get(BlazeDaggers.ATTUNEMENT).filter(need.key()::equals).isPresent()
+                && values.get(BlazeDaggers.ACTION).filter("hit"::equals).isPresent();
+        return List.of(new Shape.Outline(mob.box().get().grow(0.1),
+                need == null ? color(settings.get(COLOR)) : need.argb, ready, false));
     }
 
     private static Mob ownedBoss(List<Mob> mobs) {

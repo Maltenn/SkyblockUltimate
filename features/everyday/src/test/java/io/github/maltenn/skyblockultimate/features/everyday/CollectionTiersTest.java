@@ -17,7 +17,7 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
 class CollectionTiersTest {
-    private static final Recording MENUS =
+    private static Recording menus =
             Recording.read(Path.of("../../testkit/src/test/resources/recordings/live/2026-12-14-menus.jsonl.gz"));
     private static final String APPLE = "00000000-0000-0000-0000-000000000001";
     private Instant now = Instant.EPOCH.plusSeconds(1_000_000);
@@ -35,6 +35,9 @@ class CollectionTiersTest {
         pass(4);
     }
 
+    /** The largest recording: do not hold it for the tests that follow. */
+    @AfterAll static void release() { menus = null; }
+
     @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
 
     private void pass(int seconds) {
@@ -45,7 +48,7 @@ class CollectionTiersTest {
     /** The recorded menus of one title, as Hypixel sent them. */
     private void open(String title) {
         boolean copying = false;
-        for (var timed : MENUS.facts()) {
+        for (var timed : menus.facts()) {
             if (timed.fact() instanceof Facts.MenuOpened opened) {
                 if (copying) break;
                 copying = opened.title().plain().equals(title);

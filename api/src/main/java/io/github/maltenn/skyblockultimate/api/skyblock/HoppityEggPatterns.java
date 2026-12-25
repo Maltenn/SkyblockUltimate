@@ -24,6 +24,38 @@ public final class HoppityEggPatterns {
             "^\\[NPC\\] Hoppity: Simply exquisite.*$",
             "[NPC] Hoppity: Simply exquisite! I don't think I'll ever get tired of chocolate.");
 
+    /** Source: SkyHanni HoppityEggsManager.kt rabbit.found.new; OBSERVED */
+    public static final TextPattern NEW = TextPattern.anchored("chat.everyday.hoppity_new", "NEW RABBIT!",
+            "^NEW RABBIT! (?:(?:\\+(?<chocolate>[0-9][0-9,]*) (?:\\p{Co} *)?Chocolate and )?\\+(?<multiplier>[0-9]+(?:\\.[0-9]+)?)x (?:\\p{Co} *)?Chocolate per second!|(?<other>.+))$",
+            "NEW RABBIT! +2 Chocolate and +0.003x Chocolate per second!",
+            "NEW RABBIT! +0.02x Chocolate per second!",
+            "NEW RABBIT! Your Time Tower charge time is now 7h!");
+
+    /** A page of Hoppity's Collection. Source: SkyHanni HoppityCollectionStats.kt page.current; OBSERVED */
+    public static final TextPattern COLLECTION_TITLE = TextPattern.anchored("menu.everyday.hoppity_collection_title",
+            "Hoppity's Collection", "(?:\\((?<page>\\d+)/(?<pages>\\d+)\\) )?Hoppity's Collection",
+            "(1/17) Hoppity's Collection", "(12/17) Hoppity's Collection", "Hoppity's Collection");
+
+    /** What a rabbit still asks for. Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.notmet.amount; OBSERVED */
+    public static final TextPattern REQUIREMENT = TextPattern.anchored("menu.everyday.hoppity_requirement", "Requirement",
+            "\\s*✖ Requirement (?<found>[0-9][0-9,]*)/(?<needed>[0-9][0-9,]*)\\s*",
+            "✖ Requirement 0/15", "✖ Requirement 6/20", "✖ Requirement 651/1,000");
+
+    /** Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.met; OBSERVED */
+    public static final TextPattern REQUIREMENT_MET = TextPattern.anchored("menu.hoppity.requirement_met", "Requirement",
+            "\\s*✔ Requirement\\s*", "✔ Requirement");
+
+    /** The lines below a requirement, joined. Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.location; OBSERVED */
+    public static final TextPattern EGG_LOCATIONS = TextPattern.anchored("world.egg_places.island", "unique egg locations",
+            "Find (?<needed>\\d+) unique egg locations in (?:the )?(?<island>[^.]+)\\..*",
+            "Find 15 unique egg locations in the Deep Caverns.");
+
+    /** Source: SkyHanni CFBarnManager.kt rabbit.crushed; OBSERVED */
+    public static final TextPattern CRUSHED = TextPattern.anchored("chat.everyday.hoppity_crushed", "BARN FULL!",
+            "^BARN FULL! (?<name>.+) got crushed! \\+(?<amount>[0-9][0-9,]*) (?:\\p{Co} *)?Chocolate$",
+            "BARN FULL! Arnie got crushed! +1,234 Chocolate",
+            "BARN FULL! Olivette got crushed! +290,241 Chocolate");
+
     /**
      * Shares go out in public chat: a SkyBlock level, a profile emblem and ranks can stand before the name, a guild
      * rank or badge after it. Source: SkyHanni PlayerChatManager.kt global, privateislandrank, guild.

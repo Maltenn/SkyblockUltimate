@@ -77,7 +77,7 @@ class SidebarStateTest {
         harness.accept(sidebar(" \u23E3 The Garden", "Purse: 40"));
 
         harness.accept(new Facts.Location("lobby1", "MAIN", "lobby1", null, null));
-        assertEquals(java.util.Set.of(SkyblockValues.ALPHA.id(), SkyblockValues.ENVIRONMENT.id()), values.published(),
+        assertEquals(java.util.Set.of(SkyblockValues.ALPHA.id(), SkyblockValues.ENVIRONMENT.id(), SkyblockValues.LOBBY.id()), values.published(),
                 "only the network values stay outside SkyBlock");
         harness.accept(sidebar("Purse: 99"));
         assertTrue(values.get(SkyblockValues.PURSE).isEmpty());

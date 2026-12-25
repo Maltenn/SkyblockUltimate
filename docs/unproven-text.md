@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod waits for 293 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 295 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
@@ -190,7 +190,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Potion timers | You have a God Potion active! 1 Day, 3 Hours (only 4 days was seen, one number) | Press Tab with a God Potion on, best on its last two days (`events.effects`) | The God Potion shows too little time, or Off |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (171, 6 off by default)
+### Regulars of one activity (173, 6 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -209,6 +209,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Auction alerts | Bid of 1,000,000 coins placed for Hyperion! / then Bidder: [VIP+] Player1 in its lore | Bid on an auction, then open it again (`hub.auction`) | Your bid is not noted, or does not count as leading |
 | Auction deals | Can buy in: 5s | Hover a listing that is a few seconds old (`hub.ah_browser`) | A new listing shows as ready to buy |
 | Storage search | Small Backpack ✦ (Slot #9) | Open a backpack whose title has a star, then search in /sbu storage (`hub.storage-search`) | A starred backpack is missing from the storage browser |
+| Compactors and Deletors | (1/2) Personal Farming Compactor and the line ENABLED under an item | Open the compactor of one skill, look at every page, then hover it (`hub.compactor`) | The compactor of a skill keeps saying Open it once, or No enabled items seen |
 | Bazaar price graph | Titles of stat pages other than Flat Bonuses and Additive Buffs | Open /stats, click a stat and open every page behind it (`hub.menus`) | Bazaar cards open beside a stats page |
 | Short warp commands | /warp trees, foraging, canyon, spring, deeper, mound, dragon and sepulture | Type each /warp once (`hub.chat`) | A completed or short command answers with an unknown destination |
 | Short warp commands | /atoll, /torrhus and /springs warp there | Type /atoll, /torrhus and /springs once each (`hub.chat`) | Short commands for the newest islands fail |
@@ -272,6 +273,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Shard fusion | Where the Fusion Box puts its shards | Open the Fusion Box (`foraging.fusion`) | Shards in other slots get no count |
 | Shard fusion | Confirm Fusion: the shard in the first lore line, the result in the middle, Required to fuse: 5 | Pick two shards in the Fusion Machine and hover all three icons in Confirm Fusion (`foraging.fusion`) | Profit, repeats and the fusion log are missing or name the wrong shard |
 | Daily Forest Lottery | Your Current Effect / ■ Gain +50 ☘ Mangrove Fortune. | Open /hotf and hover Lottery and Beekeeper (`foraging.lottery`) | Today's roll is unknown until the next new day |
+| Honeyhives | Click to loot! and Refill in: 23m 10s over a hive | Loot a hive and compare the text over it with our label (`foraging.honeyhive`) | A hive whose block always looks empty follows our own estimate of 60 minutes |
 | Critter Safari | The Sparkling icon before a name: SPARKLING Gimmiegold | Look at critters, also a Sparkling one (`foraging.safari`) | Critters are not marked, or Sparkling ones are missed |
 | Visitor log | Slots of the last row are filled in an offer of a visitor who is not charmed | Open the offer of a charmed and of another visitor, then the Logbook (`garden.charmed`) | A visitor whose charm ended stays marked as charmed |
 | Plot costs | Click to unlock! / ✖ Garden Level 7 | Open Configure Plots with enough Compost for a plot (`garden.arrive`) | A plot is marked locked instead of ready |

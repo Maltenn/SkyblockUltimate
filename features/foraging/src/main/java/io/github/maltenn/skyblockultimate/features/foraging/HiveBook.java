@@ -21,6 +21,10 @@ final class HiveBook {
     private final List<Hive> rows = new ArrayList<>();
     // Keep the actual rate with each accelerated loot across buff rotations.
     private final Map<Vec3, Integer> rates = new HashMap<>();
+    // Hives whose block has shown honey. Some never do on some lobbies, so their zero means nothing.
+    private final Set<Vec3> shows = new HashSet<>();
+    // When the text over the hive said it refills. Better than any timer of ours.
+    private final Map<Vec3, Long> until = new HashMap<>();
 
     List<Hive> hives() { return Collections.unmodifiableList(rows); }
     int percent(Hive hive) { return rates.isEmpty() ? 20 : rates.getOrDefault(hive.position(), 20); }
@@ -28,6 +32,36 @@ final class HiveBook {
     void clear() {
         rows.clear();
         rates.clear();
+        shows.clear();
+        until.clear();
+    }
+
+    boolean shows(Hive hive) { return shows.contains(hive.position()); }
+
+    boolean shows(Hive hive, boolean honey) {
+        return honey ? shows.add(hive.position()) : shows.remove(hive.position());
+    }
+
+    /** Until the hive is full: as the text over it said, else by our timer. */
+    long remaining(Hive hive, long base, long now) {
+        Long said = hive.full() ? null : until.get(hive.position());
+        return said == null ? new HiveTimer(base, percent(hive)).remaining(hive, now) : Math.max(0, said - now);
+    }
+
+    /** The text over the hive tells when it refills. Not a loot, so it starts no round. */
+    boolean seenRefilling(Hive hive, long at, long now) {
+        Long said = until.get(hive.position());
+        if (said != null && Math.abs(said - at) < 2000 && hive.confirmed && !hive.full) return false;
+        until.put(hive.position(), at);
+        rows.set(rows.indexOf(hive), new Hive(hive.x, hive.y, hive.z, hive.lastLoot, hive.fastAtLoot, true,
+                hive.skipLearn, now, false));
+        return true;
+    }
+
+    /** The hive under a floating text: in its column, from two blocks above the text to four below it. */
+    static boolean under(Vec3 corner, Vec3 text) {
+        double x = corner.x() + .5 - text.x(), z = corner.z() + .5 - text.z(), up = text.y() - corner.y();
+        return x * x + z * z <= 1.5 && up >= -2 && up <= 4;
     }
 
     Optional<Hive> nearest(Vec3 feet, double within) {
@@ -64,6 +98,7 @@ final class HiveBook {
     /** Seen full of honey, so ready whatever the timer says. */
     boolean seenFull(Hive hive, long now) {
         if (hive.full) return false;
+        until.remove(hive.position());
         rows.set(rows.indexOf(hive), new Hive(hive.x, hive.y, hive.z, hive.lastLoot, hive.fastAtLoot, true,
                 hive.skipLearn, now, true));
         return true;
@@ -72,6 +107,7 @@ final class HiveBook {
     /** Seen empty. After it was full that means emptied without a loot line, so its timer starts now. */
     boolean seenEmpty(Hive hive, long now) {
         if (!hive.full) return false;
+        until.remove(hive.position());
         rates.remove(hive.position());
         rows.set(rows.indexOf(hive), new Hive(hive.x, hive.y, hive.z, now, false, true, true, now));
         return true;
@@ -83,12 +119,14 @@ final class HiveBook {
         if (rows.size() > 64) {
             Hive oldest = Collections.min(rows, Comparator.comparing(Hive::confirmed).thenComparingLong(Hive::lastSeen));
             remove(oldest);
+            shows.remove(oldest.position());
         }
     }
 
     private void remove(Hive hive) {
         rows.remove(hive);
         rates.remove(hive.position());
+        until.remove(hive.position());
     }
 
     long loot(Vec3 corner, boolean fast, long now) {
@@ -119,8 +157,9 @@ final class HiveBook {
     String encode() {
         var result = new StringJoiner(";");
         for (Hive h : rows) {
-            result.add(h.x + "," + h.y + "," + h.z + "," + h.lastLoot + "," + h.flags()
-                    + "," + h.lastSeen + "," + percent(h));
+            result.add(h.x + "," + h.y + "," + h.z + "," + h.lastLoot + ","
+                    + (h.flags() | (shows(h) ? 16 : 0)) + "," + h.lastSeen + "," + percent(h)
+                    + (until.containsKey(h.position()) ? "," + until.get(h.position()) : ""));
         }
         return result.toString();
     }
@@ -129,16 +168,20 @@ final class HiveBook {
         clear();
         for (String row : data.split(";")) {
             String[] f = row.split(",");
-            if (f.length < 5 || f.length > 7) continue;
+            if (f.length < 5 || f.length > 8) continue;
             try {
                 long loot = Long.parseLong(f[3]);
                 int flags = Integer.parseInt(f[4]);
                 long seen = f.length > 5 ? Long.parseLong(f[5]) : Math.max(0, loot);
                 int rate = f.length > 6 ? Integer.parseInt(f[6]) : 20;
-                if (loot < -1 || flags < 0 || flags > 15 || seen < 0 || rate < 1 || rate > 99) continue;
+                long said = f.length > 7 ? Long.parseLong(f[7]) : -1;
+                if (loot < -1 || flags < 0 || flags > 31 || seen < 0 || rate < 1 || rate > 99) continue;
                 Hive h = new Hive(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2]),
                         loot, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0, seen, (flags & 8) != 0);
-                if (nearest(h.position(), 1).isEmpty()) insert(h, rate);
+                if (nearest(h.position(), 1).isPresent()) continue;
+                insert(h, rate);
+                if ((flags & 16) != 0) shows.add(h.position());
+                if (said >= 0) until.put(h.position(), said);
             } catch (NumberFormatException ignored) {
                 // Preserve other hives when a single entry is damaged.
             }

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import me.shedaniel.math.Point;
 import me.shedaniel.math.Rectangle;
+import me.shedaniel.rei.api.client.REIRuntime;
 import me.shedaniel.rei.api.client.gui.Renderer;
 import me.shedaniel.rei.api.client.gui.widgets.Widget;
 import me.shedaniel.rei.api.client.gui.widgets.Widgets;
@@ -35,6 +36,10 @@ import net.minecraft.world.item.ItemStack;
 public final class SbuReiPlugin implements REIClientPlugin {
     @Override
     public void registerCategories(CategoryRegistry registry) {
+        RecipeAccess.viewerSearch(() -> {
+            var field = REIRuntime.getInstance().getSearchTextField();
+            return field != null && field.isFocused();
+        });
         for (var kind : RecipeKind.values()) registry.add(new Category(kind));
         registry.registerVisibilityPredicate(category -> category instanceof Category ours
                 && !RecipeStacks.has(ours.kind()) ? EventResult.interruptFalse() : EventResult.pass());

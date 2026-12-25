@@ -47,6 +47,24 @@ class UpgradePartsTest {
         assertEquals(90, read("ACCESSORY", "\"talisman_enrichment\":\"speed\"").coins("accessory"));
     }
 
+    /** Foraging boosters (#1454): ids and names as in Hypixel's item list, prices from the Bazaar. */
+    @Test
+    void everyBoosterTierCounts() {
+        prices.bazaar("SWEEP_BOOSTER", 110, 100).bazaar("SWEEP_BOOSTER_UNCOMMON", 1100, 1000)
+                .bazaar("HUNTING_WISDOM_BOOSTER_COMMON", 11, 10);
+        var axe = read("AXE", "\"booster_tiers\":{\"sweep\":2,\"hunting_wisdom\":1,\"luck\":1,\"fighting\":0}");
+        assertEquals(java.util.Set.of("Sweep Booster", "Sweep Booster Uncommon", "Hunting Wisdom Booster Common",
+                "Luck Booster"), axe.parts().stream().map(Part::label).collect(java.util.stream.Collectors.toSet()));
+        assertEquals(PartPrice.of("SWEEP_BOOSTER", prices).coins().orElseThrow()
+                + PartPrice.of("SWEEP_BOOSTER_UNCOMMON", prices).coins().orElseThrow()
+                + PartPrice.of("HUNTING_WISDOM_BOOSTER_COMMON", prices).coins().orElseThrow(), axe.coins("mods"));
+        assertTrue(axe.coins("mods") >= 1110);
+        assertEquals(1, axe.unpriced(), "a tier without a price is said, not left out");
+        assertEquals(1, read("AXE", "\"boosters\":[\"sweep\"]").parts().size(), "the older list");
+        assertTrue(read("AXE", "\"booster_tiers\":\"sweep\"").parts().isEmpty());
+        assertEquals(8, read("AXE", "\"booster_tiers\":{\"sweep\":4000}").parts().size());
+    }
+
     @Test
     void cosmeticsAndPets() {
         prices.lowestBin("FIRE_RUNE;2", 400);

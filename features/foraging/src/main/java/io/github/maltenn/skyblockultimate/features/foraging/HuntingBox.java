@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.HuntingBoxStock;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
@@ -81,6 +82,7 @@ public final class HuntingBox implements Feature {
     private Triggers triggers;
     private Alerts alerts;
     private InstantSource clock;
+    private Values values;
     private MenuPanels panels;
     private Id owner;
     private Subscription panel;
@@ -91,6 +93,7 @@ public final class HuntingBox implements Feature {
     private final Set<String> notified = new HashSet<>();
     private String profile;
     private Set<String> saved = Set.of();
+    private ValuePublisher<HuntingBoxStock> stock;
     private BoxBook book = new BoxBook();
     private Menu open;
     /** The menu opened before the profile was known, read once it is. */
@@ -112,18 +115,19 @@ public final class HuntingBox implements Feature {
         alerts = context.service(Alerts.class);
         clock = context.service(InstantSource.class);
         panels = context.service(MenuPanels.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         for (var key : List.of(VALUE, SHARDS, KINDS, UNPRICED, SURPLUS_VALUE, SURPLUS_SHARDS, READY,
                 PAGES_UNREAD, READ_AGE_MINUTES, SENT_PENDING)) {
             numbers.put(key, context.own(values.publish(key)));
         }
         top = context.own(values.publish(TOP_SELL));
         card = context.own(values.publish(BoxCard.KEY));
+        stock = context.own(values.publish(HuntingBoxStock.STOCK));
         context.own(context.service(Hud.class).add(BoxCard.widget()));
         context.own(this::closePanels);
         overlays = context.service(SlotOverlays.class);
         for (Setting<?> setting : List.of(PRICE_SOURCE, PANEL, HOVER, REQUIRE_SHIFT, SLOT_MARKS, SLOT_TEXT,
-                ROWS, SORT, KEEP_EXTRA, KEEP_NAMES, SELL_MAXED, INCLUDE_SENT, STALE_HOURS)) {
+                ROWS, SORT, KEEP_EXTRA, KEEP_NAMES, SELL_MAXED, INCLUDE_SENT, STALE_HOURS, Attributes.SOURCES)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> publish()));
         }
@@ -162,6 +166,7 @@ public final class HuntingBox implements Feature {
         saved = Set.of();
         notified.clear();
         numbers.values().forEach(ValuePublisher::clear);
+        stock.clear();
         top.clear();
         card.clear();
     }
@@ -273,8 +278,13 @@ public final class HuntingBox implements Feature {
         total.sorted("surplus").stream().filter(row -> !npc || row.price().isPresent()).findFirst()
                 .ifPresentOrElse(row -> top.set(row.shard().name()), top::clear);
         var summary = BoxCard.summary(total, coverage, settings.get(STALE_HOURS), pricing);
-        if (coverage.pages() > 0) card.set(summary);
-        else card.clear();
+        if (coverage.pages() > 0) {
+            card.set(summary);
+            stock.set(new HuntingBoxStock(book.stock()));
+        } else {
+            card.clear();
+            stock.clear();
+        }
         if (open != null) refresh(summary, total, coverage, pricing, include);
         return total;
     }
@@ -328,7 +338,8 @@ public final class HuntingBox implements Feature {
         }
         if (!cards.isEmpty()) {
             boolean requireShift = settings.get(REQUIRE_SHIFT);
-            var made = new HoverCards<>(cards, row -> BoxCard.hover(row, pricing, include));
+            String island = settings.get(Attributes.SOURCES) ? values.get(SkyblockValues.ISLAND).orElse("") : null;
+            var made = new HoverCards<>(cards, row -> BoxCard.hover(row, pricing, include, island));
             hover = panels.addHover(owner, (menu, item, shift) -> menu.equals(open) && (!requireShift || shift)
                     ? made.get(item.slot()) : Element.EMPTY);
         }

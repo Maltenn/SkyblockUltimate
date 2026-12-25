@@ -33,6 +33,9 @@ final class CraftChoices {
         return selected;
     }
 
+    /** The guide without counting as a use, so asking does not keep it alive. */
+    Recipe peek(long now) { return now < last || now - last > TRIP ? null : selected; }
+
     boolean pinned(Recipe recipe) { return pins.contains(recipe); }
 
     void toggle(Recipe recipe) {

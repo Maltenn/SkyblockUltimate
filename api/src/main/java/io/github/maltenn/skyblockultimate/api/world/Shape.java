@@ -82,6 +82,19 @@ public sealed interface Shape {
     }
 
     /**
+     * Text over a moving entity, at the place it is drawn at in each frame, so it does not lag behind. Nothing is
+     * drawn when the entity is gone or invisible, and blocks in front always hide it.
+     * @param entityId an id the platform reported, such as {@link ReeledItem#id()}
+     * @param up blocks above its feet
+     */
+    @Experimental
+    record Tag(int entityId, double up, String text, int argb) implements Shape {
+        public Tag {
+            Objects.requireNonNull(text, "text");
+        }
+    }
+
+    /**
      * A small bar that always faces the player, in the mod's own look, with an optional short text at
      * its right end. For a mob in plain sight: blocks in front always hide it.
      * @param fill how much of it is full, 0 to 1
@@ -168,6 +181,26 @@ public sealed interface Shape {
             Objects.requireNonNull(state, "state");
             corners = List.copyOf(corners);
             boxes = List.copyOf(boxes);
+            if (!(opacity >= 0 && opacity <= 1)) throw new IllegalArgumentException("opacity is from 0 to 1: " + opacity);
+        }
+    }
+
+    /**
+     * See-through copies of one player head, as it looks standing on the ground, with a thin edge. Until its
+     * skin has loaded, or where the game cannot draw it, the box is filled instead. Blocks in front always hide it.
+     * @param texture the skin's hash, as in {@link HeadStand#texture()}
+     * @param corners the corners of the blocks they stand in; half a block more puts one between two
+     * @param opacity how solid it looks, 0 to 1
+     * @param argb the edge, and the filling when there is no picture
+     */
+    @Experimental
+    record GhostHead(String texture, List<Vec3> corners, double opacity, int argb) implements Shape {
+        /** The head inside its block. */
+        public static final Box HEAD = new Box(new Vec3(.25, 0, .25), new Vec3(.75, .5, .75));
+
+        public GhostHead {
+            if (!texture.matches("[0-9a-f]{32,64}")) throw new IllegalArgumentException("Not a skin hash: " + texture);
+            corners = List.copyOf(corners);
             if (!(opacity >= 0 && opacity <= 1)) throw new IllegalArgumentException("opacity is from 0 to 1: " + opacity);
         }
     }

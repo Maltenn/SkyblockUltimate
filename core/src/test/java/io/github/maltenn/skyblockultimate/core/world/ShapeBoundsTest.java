@@ -32,6 +32,7 @@ class ShapeBoundsTest {
         holds(new Shape.Quad(a, b, new Vec3(11, 60, 4), a, -1), 10, 60, -3, 12, 71, 4);
         holds(new Shape.Ghost("stone", List.of(a, b), 1, List.of(new Box(new Vec3(0, 0, 0), new Vec3(1, 1, 1))), -1),
                 10, 70, -3, 13, 72, 1);
+        holds(new Shape.GhostHead("a".repeat(64), List.of(a, b), 1, -1), 10.25, 70, -2.75, 12.75, 71.5, .75);
         var from = new Box(a, a.add(1, 1, 1));
         var to = new Box(b, b.add(1, 1, 1));
         holds(new Shape.Slide(from, to, 0, 200, -1, false), 10, 70, -3, 13, 72, 1);
@@ -55,6 +56,7 @@ class ShapeBoundsTest {
     void whatStartsAtThePlayerIsAlwaysDrawn() {
         assertFalse(bounds.of(new Shape.Lead(new Vec3(0, 0, 0), -1), MarkerLook.KEEP));
         assertFalse(bounds.of(new Shape.Guide(new Vec3(0, 0, 0), true, -1, false), MarkerLook.KEEP));
+        assertFalse(bounds.of(new Shape.Tag(1, 1, "a", -1), MarkerLook.KEEP), "it moves with its entity");
         assertFalse(bounds.of(new Shape.Arc(List.of(0.0, 1.0), 1, -1), MarkerLook.KEEP));
         assertFalse(bounds.of(new Shape.Ghost("stone", List.of(), 1, List.of(), -1), MarkerLook.KEEP));
     }

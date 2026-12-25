@@ -8,27 +8,46 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 
-record RabbitMenuRead(Summary summary, List<Head> heads) {
+/** @param page of the collection, 0 for the factory menu */
+record RabbitMenuRead(Summary summary, List<Head> heads, int page, int pages) {
     record Summary(long found, long total, double percent, Long rate, Double multiplier) {}
-    record Head(String name, Rarity rarity, boolean found, Long duplicates) {}
+    record Head(String name, Rarity rarity, boolean found, Long duplicates, Tie tie) {}
+    /**
+     * The islands a rabbit is tied to, each null without such a tie.
+     *
+     * @param eggs the island whose unique eggs it asks for, with how many are found and needed
+     */
+    record Tie(String resident, String hotspot, String eggs, long found, long needed) {}
 
     static boolean factory(Menu menu) {
         return menu.type().equals("chocolate_factory") || MILESTONES.compiled().matcher(menu.title()).matches();
     }
 
+    static boolean collection(Menu menu) {
+        return COLLECTION_TITLE.compiled().matcher(menu.title()).matches();
+    }
+
     static RabbitMenuRead read(Menu menu) {
-        boolean page = COLLECTION_TITLE.compiled().matcher(menu.title()).matches();
+        var title = COLLECTION_TITLE.compiled().matcher(menu.title());
+        boolean page = title.matches();
         if (!page && !menu.type().equals("chocolate_factory")) return null;
         Summary summary = null;
         List<Head> heads = new ArrayList<>();
         for (MenuItem item : menu.items()) {
             if (item.name().equals("Hoppity's Collection")) summary = summary(item);
-            else if (page && item.itemId().equals("minecraft:player_head")) {
+            else if (page && rabbit(item.itemId())) {
                 Head head = head(item);
                 if (head != null) heads.add(head);
             }
         }
-        return new RabbitMenuRead(summary, heads);
+        boolean numbered = page && title.group("page") != null;
+        return new RabbitMenuRead(summary, heads, numbered ? (int) number(title.group("page")) : page ? 1 : 0,
+                numbered ? (int) number(title.group("pages")) : page ? 1 : 0);
+    }
+
+    /** A found rabbit is a head and a missing one a dye. Source: SkyHanni HoppityCollectionStats.kt missingRabbitStackNeedsFix */
+    private static boolean rabbit(String itemId) {
+        return itemId.equals("minecraft:player_head") || itemId.endsWith("_dye");
     }
 
     private static Head head(MenuItem item) {
@@ -46,7 +65,30 @@ record RabbitMenuRead(Summary summary, List<Head> heads) {
             if (last.matches()) rarity = Rarity.parse(last.group("rarity")).orElse(null);
         }
         if (!missing && duplicates == null && rarity == null) return null;
-        return new Head(item.name(), rarity, !missing, missing ? Long.valueOf(0) : duplicates);
+        return new Head(item.name(), rarity, !missing, missing ? Long.valueOf(0) : duplicates, missing ? tie(item.lore()) : null);
+    }
+
+    private static Tie tie(List<String> lore) {
+        String resident = null, hotspot = null, eggs = null;
+        long found = 0, needed = 0;
+        for (int i = 0; i < lore.size(); i++) {
+            var home = RESIDENT.compiled().matcher(lore.get(i));
+            var spot = HOTSPOT.compiled().matcher(lore.get(i));
+            var open = REQUIREMENT.compiled().matcher(lore.get(i));
+            if (home.matches()) resident = home.group("island");
+            else if (spot.matches()) hotspot = spot.group("island");
+            else if (open.matches()) {
+                // What it asks for follows, wrapped over lines up to an empty one.
+                var text = new StringBuilder();
+                while (i + 1 < lore.size() && !lore.get(i + 1).isBlank()) text.append(lore.get(++i).strip()).append(' ');
+                var place = EGG_LOCATIONS.compiled().matcher(text.toString().strip());
+                if (!place.matches()) continue;
+                eggs = place.group("island");
+                found = number(open.group("found"));
+                needed = number(open.group("needed"));
+            }
+        }
+        return resident == null && hotspot == null && eggs == null ? null : new Tie(resident, hotspot, eggs, found, needed);
     }
 
     private static long number(String text) {

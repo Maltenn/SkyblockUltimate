@@ -52,9 +52,11 @@ public final class ProfileIcons implements Feature {
         /** Names the trigger has told already, the oldest first. */
         private final SequencedSet<String> seen = new LinkedHashSet<>();
         private long total;
+        /** A copy: this outlives the session, whose settings it must not hold on to. */
+        private long minutes;
 
-        Met(Settings settings) {
-            book = new ProfileBook(() -> settings.get(REMEMBER));
+        Met() {
+            book = new ProfileBook(() -> minutes);
         }
     }
 
@@ -72,7 +74,9 @@ public final class ProfileIcons implements Feature {
         var bingo = context.own(values.publish(BINGO_COUNT));
         var stranded = context.own(values.publish(STRANDED_COUNT));
         var decorated = context.own(values.publish(DECORATED));
-        var met = MET.of(values).updateAndGet(kept -> kept == null ? new Met(settings) : kept);
+        var met = MET.of(values).updateAndGet(kept -> kept == null ? new Met() : kept);
+        met.minutes = settings.get(REMEMBER);
+        context.own(settings.onChange(REMEMBER, minutes -> met.minutes = minutes));
         decorated.set(met.total);
         var book = met.book;
 

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -45,7 +46,16 @@ public interface Election {
     }
 
     @Experimental
-    record Perk(String name, String description) {}
+    record Perk(String name, String description) {
+        /** Whether this is the perk, whatever its case and punctuation: {@code AH CLOSED!!!} is "AH Closed". */
+        public boolean named(String plain) {
+            return letters(name).equals(letters(plain));
+        }
+
+        private static String letters(String text) {
+            return text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        }
+    }
 
     @Experimental
     record Minister(String name, Perk perk) {}

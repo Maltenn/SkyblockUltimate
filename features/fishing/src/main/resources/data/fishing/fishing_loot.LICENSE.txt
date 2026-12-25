@@ -1,5 +1,6 @@
-The items in fishing_loot.csv come from Feesh (https://github.com/Sleepy-Panda/Feesh),
-changed as said at the top of that file, under this licence:
+The named items in fishing_loot.csv come from Feesh (https://github.com/Sleepy-Panda/Feesh), changed as said
+at the top of that file, under the licence below. Items there also come from the SkyHanni data repository, under
+the MIT licence in fishing_places.LICENSE.txt.
 
                                  Apache License
                            Version 2.0, January 2004

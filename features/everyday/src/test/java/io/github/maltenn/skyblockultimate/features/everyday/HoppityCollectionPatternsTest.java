@@ -27,6 +27,10 @@ class HoppityCollectionPatternsTest {
         catalog.add(BOOST, Confidence.VERIFIED, "Recording 2026-12-14_09-51-05");
         catalog.add(RARITY, Confidence.UNVERIFIED, "no reference");
         catalog.add(MILESTONES, Confidence.OBSERVED, "SkyHanni HoppityApi.kt inventory.misc");
+        catalog.add(REQUIREMENT, Confidence.OBSERVED, "SkyHanni HoppityCollectionStats.kt rabbit.requirement.notmet.amount");
+        catalog.add(EGG_LOCATIONS, Confidence.OBSERVED, "SkyHanni HoppityCollectionStats.kt rabbit.requirement.location");
+        catalog.add(RESIDENT, Confidence.OBSERVED, "SkyHanni HoppityCollectionStats.kt rabbit.requirement.resident");
+        catalog.add(HOTSPOT, Confidence.OBSERVED, "SkyHanni HoppityCollectionStats.kt rabbit.hotspot");
         for (var pattern : ALL) {
             for (String example : pattern.examples()) {
                 assertTrue(catalog.compiled(pattern).matcher(example).matches(), example);
@@ -49,6 +53,8 @@ class HoppityCollectionPatternsTest {
         assertFalse(COLLECTION_TITLE.compiled().matcher("Chocolate Factory").matches());
         assertFalse(COLLECTION_TITLE.compiled().matcher("Hoppity").matches());
         assertFalse(NOT_FOUND.compiled().matcher("Duplicates Found: 0").matches());
+        assertFalse(REQUIREMENT.compiled().matcher("✔ Requirement").matches());
+        assertFalse(EGG_LOCATIONS.compiled().matcher("Find 15 unique egg").matches());
         var fresh = NEW.compiled().matcher("NEW RABBIT! +2 \ue001Chocolate and +0.003x \ue001 Chocolate per second!");
         assertTrue(fresh.matches());
         assertEquals("2", fresh.group("chocolate"));

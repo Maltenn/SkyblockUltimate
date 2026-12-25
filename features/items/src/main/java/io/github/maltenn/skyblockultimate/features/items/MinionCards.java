@@ -156,11 +156,12 @@ final class MinionCards {
         return result.toString();
     }
 
-    static Element island(MinionStatus status, List<MinionStatus.Entry> problems) {
+    static Element island(MinionStatus status, List<MinionStatus.Entry> problems, long hoppers) {
         var header = Ui.header("Minions", Ui.value(status.placed() + "/" + status.slots() + " placed",
                 status.placed() >= status.slots() ? Tone.SUCCESS : Tone.WARNING));
         List<Element> rows = new ArrayList<>();
         for (var e : problems.stream().limit(4).toList()) rows.add(Ui.row(e.label(), e.status(), Tone.DANGER));
+        if (hoppers > 0) rows.add(Ui.row("In hoppers", Format.coins(hoppers) + "+"));
         return Ui.card(header, rows);
     }
 }
