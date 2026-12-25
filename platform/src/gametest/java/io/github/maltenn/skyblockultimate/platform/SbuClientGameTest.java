@@ -2255,7 +2255,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             }));
             check("hidden cards are not on the canvas", context.computeOnClient(client -> {
                 var e = editorScreen(client).editor();
-                return e.catalog().widgets().stream().noneMatch(id -> e.entry(id).hidden() && e.onCanvas(id)
+                // Several cards may take turns at one place: the one drawn there must not be a hidden one.
+                return e.catalog().widgets().stream().noneMatch(id -> e.entry(e.face(id)).hidden() && e.onCanvas(id)
                         && !e.selection().contains(id));
             }));
             context.takeScreenshot("sbu-gametest-editor-widgets");

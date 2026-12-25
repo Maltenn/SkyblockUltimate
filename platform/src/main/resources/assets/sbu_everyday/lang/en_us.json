@@ -1030,7 +1030,7 @@
   "skyblockultimate.feature.everyday.scoreboard_lines.words": "sidebar custom scoreboard reorder order remove line bank on side",
   "skyblockultimate.setting.everyday.scoreboard_lines.lines": "My lines",
   "skyblockultimate.setting.everyday.scoreboard_lines.lines.desc": "Edit opens the list. Empty means as the server sends it.",
-  "skyblockultimate.feature.everyday.text_replace.words": "rename word nick censor swap custom names chat replace change find into hide my name",
+  "skyblockultimate.feature.everyday.text_replace.words": "rename nick censor swap custom names chat replace change a word find into hide my name",
   "skyblockultimate.feature.everyday.chat_motion.words": "smooth chat animation slide fade scroll animated animations moving",
   "skyblockultimate.feature.everyday.hub_selector": "Players in each hub",
   "skyblockultimate.feature.everyday.hub_selector.desc": "Shows player counts in the Hub Selector and marks quiet and crowded hubs.",
