@@ -207,7 +207,7 @@ Open your inventory in the Garden to see all 24 plots and the Barn beside it, in
 map shows numbers and still works.
 
 - Each tile shows the icon you gave the plot, or its number. A blue edge marks your plot, red
-  marks pests and a thin green bar shows how much of a 30-minute spray is left. Locked plots are bare.
+  marks pests and a thin green bar shows how much of the spray is left (30, 45 or 60 minutes by Sprayonator). Locked plots are bare.
 - Hover for the name, pests (**+** when the count is a minimum), spray and time left, preset
   and Greenhouse. The title counts all pests while there are any.
 - Click a plot to send one `/tptoplot <name>` (`barn` for the middle) through the same gate as

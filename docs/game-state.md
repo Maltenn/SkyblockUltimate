@@ -616,6 +616,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.pet.autopet` | observed | Skyblocker AutopetFilterTest.java · `Autopet equipped your [Lvl 42] Rabbit! VIEW RULE` |
 | `chat.pet.summon` | observed | SkyHanni CurrentPetApi.kt · `You summoned your Rabbit ✦!` |
 | `chat.pet.despawn` | observed | SBO PetReader.kt · `You despawned your Rabbit!` |
+| `chat.pet.item_given` | observed | SkyHanni PetStoragePatterns.kt · `Your pet is now holding Burnt Texts.` |
+| `chat.pet.item_removed` | observed | SkyHanni PetStoragePatterns.kt · `You removed Quick Claw from your pet!` |
 | `tab.pet.none` | observed | SBO PetReader.kt · `No pet summoned!` |
 | `pet.label` | observed | SkyHanni PetStoragePatterns.kt · `[Lvl 100] Ghoul`, `⭐ [Lvl 100] Ender Dragon` (a favourite in the Pets menu) |
 | `pet.xp` | observed | SkyHanni PetStoragePatterns.kt · `2,877.5/9.7k XP (29.7%)`, `303.5/670` |

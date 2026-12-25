@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -24,6 +26,14 @@ public final class PetReadings implements Feature {
     public static final SharedReading<PetReadings> READING = new SharedReading<>(PetReadings::new);
     private static final Id CHANGE = Id.of("pet.changed");
     private static final Id UP = Id.of("pet.level_up");
+
+    /** The pet you have out gets a new item. Source: SkyHanni PetStoragePatterns.kt; OBSERVED */
+    static final TextPattern HOLDING = TextPattern.anchored("chat.pet.item_given", "Your pet is now holding ",
+            "Your pet is now holding (?<item>.+?)\\.", "Your pet is now holding Burnt Texts.",
+            "Your pet is now holding Combat Exp Boost.");
+    /** Source: SkyHanni PetStoragePatterns.kt; OBSERVED */
+    static final TextPattern REMOVED = TextPattern.anchored("chat.pet.item_removed", " from your pet!",
+            "You removed (?<item>.+?) from your pet!", "You removed Quick Claw from your pet!");
 
     private final PetProgress progress = new PetProgress();
     private InstantSource clock;
@@ -83,6 +93,9 @@ public final class PetReadings implements Feature {
             identifiedById = true;
         })));
         context.on(PetReading.class, this::accept);
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), HOLDING, line -> hold(line.group("item"))));
+        context.own(chat.on(context.featureId(), REMOVED, line -> hold("")));
         context.scheduler().every(100, this::updateRate);
     }
 
@@ -107,6 +120,15 @@ public final class PetReadings implements Feature {
         if (profile != null) {
             history.remember(profile, active == null ? PetReading.identity("", 0, true) : active);
         }
+    }
+
+    private void hold(String held) {
+        if (active == null) return;
+        active = new PetReading(active.name(), active.level(), active.rarity(), active.xp(), active.required(),
+                active.percent(), held, active.max(), false);
+        observed = true;
+        save();
+        publish();
     }
 
     private void accept(PetReading fresh) {

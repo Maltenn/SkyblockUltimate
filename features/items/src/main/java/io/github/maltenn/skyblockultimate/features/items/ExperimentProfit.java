@@ -286,6 +286,8 @@ public final class ExperimentProfit implements Feature {
             tier = SuperpairsTier.of(board.group("tier"));
             boardTier = tier;
             for (var item : menu.items()) {
+                // The other ultra-rares have no ULTRA-RARE line, only their name.
+                if (RewardPricer.RARE_ITEMS.contains(pricer.id(item.name()))) rare(item.name());
                 var lore = item.lore();
                 if (lore.isEmpty() || !ULTRA_RARE.compiled().matcher(lore.getFirst()).matches()) continue;
                 lore.stream().skip(1).filter(s -> SuperpairsPatterns.BOOK.compiled().matcher(s).matches())
