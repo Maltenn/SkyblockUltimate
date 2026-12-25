@@ -6076,7 +6076,8 @@
             "Click the Forge anvil"
           ],
           "judge": [
-            "Forge card times = the slots"
+            "Forge card times = the slots",
+            "With an open slot, the card names a job you can start"
           ],
           "features": [
             "mine-forge"
@@ -7006,7 +7007,8 @@
             "Enter the Dwarven Mines: no King row before the first",
             "Talk to the King in the Royal Palace",
             "Wait near a Star Cult meeting start, or note the countdown",
-            "During Mithril Gourmand, carry and deliver Tasty Mithril"
+            "During Mithril Gourmand, carry and deliver Tasty Mithril",
+            "During a Raffle, hand in a few tickets"
           ],
           "judge": [
             "Check the named King against SkyHanni's rotation",
@@ -7016,7 +7018,8 @@
             "Check the pool (sidebar.mining.gourmand_remaining)",
             "Check deliveries (sidebar.mining.gourmand_yours)",
             "Note Don's full line (chat.mining.don_full)",
-            "Record any chat line when the Cult meeting starts"
+            "Record any chat line when the Cult meeting starts",
+            "Raffle row = tickets handed in (sidebar.mining.raffle_tickets)"
           ],
           "features": [
             "mine-dailies"

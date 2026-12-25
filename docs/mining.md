@@ -58,7 +58,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
 | `mining.commission_target` | Dwarven Mines, Crystal Hollows, mineshafts | Outlines matching mobs with progress labels and names the next mob or block on the Mining card |
 | `mining.powder` | same | Reads `Powders`. Counts only gains, so spending powder in the Heart of the Mountain does not drop the rate and the ten seconds after a reset (refunded powder) add nothing. Tracker `powder` |
-| `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell), also when the same short item starts again right away. Slots are saved per profile, so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor |
+| `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell), also when the same short item starts again right away. Slots are saved per profile, so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor. While a slot is open it also names [the job that pays most](#what-a-free-forge-slot-could-earn) |
 | `mining.call` | every island | [Call key](#calls-daily-bonus-and-the-commissions-menu): who is worth a call now, for one command key |
 | `mining.commission_menu` | Commissions menu | Green border on what can be claimed, the percentage on the rest, grey at 0% |
 | `mining.daily_commissions` | every island | Today's four bonus commissions, a row on the Mining card until they are done |
@@ -83,7 +83,7 @@ Values (all in `/sbu values`, usable in rules and custom widgets): `mining.commi
 `mining.commission_target`, `mining.commission_target_kind`, `mining.commission_targets`,
 `mining.commission_target_near`, `mining.commission_target_unknown`,
 `mining.powder_<mithril|gemstone|glacite>[_session|_per_hour]`, `mining.forge`, `mining.forge_ready`,
-`mining.forge_next`, `mining.ability`, `mining.ability_left`, `mining.event`, `mining.event_elapsed`, `mining.event_left`,
+`mining.forge_next`, `mining.forge_best`, `mining.forge_best_hour`, `mining.ability`, `mining.ability_left`, `mining.event`, `mining.event_elapsed`, `mining.event_left`,
 `mining.event_soon`. Triggers: `mining.commission_done` (`name`), `mining.forge_ready` (`item`),
 `mining.commission_target_changed` (`target`, `kind`, `commission`),
 `mining.commission_target_near` (`target`, `count`), `mining.event` (`name`, `state`), `mining.rare` (`what`).
@@ -98,6 +98,24 @@ Metal Detector values under `mining.metal_` include `state`, `distance` (metres)
 `x`, `y`, `z` (chest block), `error`, `hint`, `found_session` and `last_seconds`. Triggers with the same
 prefix are `solved` (x, y, z, readings, error, learned), `found` (seconds, readings), `failed`
 (reason `restarted`) and `all_tools`. Fire `mining.metal_reset` to clear the session.
+
+## What a free Forge slot could earn
+
+While a slot is empty or finished, the Forge card (`mining.forge`, off by default like before) adds `Next: Refined Umber 287k/h`:
+the job with the most coins per slot hour. With the details key it lists two more and the best single run
+(`Best per run: Mithril Plate 1.6M in 18h 0m`), for who looks in once a day. Setting `advice` (default on).
+
+- **Market:** material bought at once, product sold at once after your Bazaar tax. **NPC prices** (`prices.valuation`, Ironman):
+  what the product sells for more than its material would. Any unknown price leaves the job out. So Auction House items are
+  never named, nor Perfect gems, whose crystal has no price.
+- **Left out too:** a loss, jobs under 30 minutes (nobody refills every 30 seconds), and products sold at once fewer than 500
+  times a week: there the best buy order is one person's price.
+- **Time:** your Quick Forge level once you have opened `/hotm`, and Cole's Molten Forge while it is active. They multiply.
+- **Heart of the Mountain tier:** used when the recipe data carries it. Jobs above your tier are left out. While your tier is unknown
+  the row says what it needs (`· HotM 7`). The collections some recipes need are not in the data and not checked.
+- Locked slots do not count. Empty slots are remembered per profile for the other islands.
+
+**Not verified yet:** the tier line of the `/hotm` page (`menu.mining.hotm_tier`), and that instant sells a week mean what we take them for.
 
 ## Forge under Cole (`mining.forge_timing`)
 
@@ -326,6 +344,9 @@ nearest 10 get progress labels like `Goblin Slayer 64%`. Neither shows through w
 The near count covers all outlined mobs. When it rises from zero, the near trigger names
 the nearest match and reports the total. `near_sound` adds a ping (off by default).
 Both share `repeat_seconds`, default 30, range 5–600.
+
+Elusive Goblin Slayer (Golden Goblin Slayer until patch 0.24.3) marks Golden and Diamond Goblins. It has no place on the
+route, because those come to whoever mines. Boss Corleone Slayer is the full name of the Corleone commission.
 
 **Blocks.** With a mining tool in hand, the nearest 12 blocks an open commission asks for get an outline: within
 8 blocks, in sight, never through walls, and only in the right area (Royal Mines Titanium nowhere else). `blocks`
@@ -1520,7 +1541,7 @@ break without confirming a reward. Listen for `expired` or fire `reset` to clear
 
 ## Dwarven dailies (#617, `mining.dailies`)
 
-Safe and on by default. Three rows share the mining panel in the Dwarven Mines.
+Safe and on by default. Four rows share the mining panel in the Dwarven Mines.
 The clock runs everywhere. Visits, reward totals and reminder stamps survive restarts per profile.
 
 - **King.** Each reign lasts one SkyBlock day (20 minutes). SkyHanni's KingTalismanHelper
@@ -1540,17 +1561,21 @@ The clock runs everywhere. Visits, reward totals and reminder stamps survive res
   Deliver at least 10 for rewards. Filling all 200 doubles rewards. The panel shows
   how many of those 10 you gave and any Tasty Mithril you carry. If Don announces he is full
   while you still carry some, chat includes the count and `/tptodonexpresso` as plain text.
+- **Raffle.** The event pays nothing below 10 tickets, and the game does not say so ([guide](game/guides/commissions.md)).
+  The event's row on the mining card becomes `Raffle 7/10 tickets · 1m 20s left`, green from 10 on. With 30 seconds left one notice says how many
+  are missing, once per Raffle and only if you handed in at least one. `mining.raffle_ending` (`seconds`, `tickets`) fires with it.
+  The line `Tickets: 8 (17.4%)` is read by SkyHanni and Custom Scoreboard; we have no recording of it.
 
 Under `mining.dailies.`, `enabled` switches the feature and `hud` controls all rows.
 The King row and reminder start once you have met a King (#1118).
-`king_remind` and `don` default on, `sound` defaults off. `cult_remind_seconds` defaults to 60
+`king_remind`, `don` and `raffle` default on, `sound` defaults off. `cult_remind_seconds` defaults to 60
 (0 disables, maximum 600). `cult_anywhere` extends the warning beyond the mines
 (default off). `cult_hud_minutes` defaults to 10 (0–60).
 
 Values under `mining.` include `king_today`, `king_met_today`, `king_left_seconds`,
 `king_next_missing`, `king_next_missing_seconds`, `kings_met`, `king_talisman`, `king_show`,
 `cult_active`, `cult_seconds`, `cult_meetings`, `cult_show`, `gourmand_left`,
-`gourmand_yours`, `gourmand_carried` and `gourmand_show`. The next King is absent
+`gourmand_yours`, `gourmand_carried`, `gourmand_show`, `raffle_tickets` and `raffle_show`. The next King is absent
 when all are met. Attendance is absent until Dalir confirms it. Gourmand values
 clear when the event ends or you leave.
 

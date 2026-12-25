@@ -28,6 +28,9 @@ what does fetchur want > mining.fetchur
 flowstate counter > mining.flowstate
 forge ready reminder > mining.forge
 how long does my forge take > mining.forge
+what to make in the forge > mining.forge
+forge profit per hour > mining.forge
+raffle tickets > mining.dailies
 fossil excavator profit > mining.fossil_profit
 scrap excavation money > mining.fossil_profit
 fossil solver > mining.fossil_solver

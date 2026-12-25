@@ -2270,6 +2270,8 @@ mining.flowstate_level	Flowstate level
 mining.flowstate_maxed	Flowstate is at its highest
 mining.flowstate_streak	Blocks in a row
 mining.forge	Forge slots as text
+mining.forge_best	Best Forge job for an open slot
+mining.forge_best_hour	Coins an hour of that Forge job
 mining.forge_next	Seconds until the next item is ready
 mining.forge_warp	Warp name while the Forge has something ready
 mining.fossil_best	Best excavation
@@ -2452,6 +2454,7 @@ mining.puzzler_active	A block is marked
 mining.puzzler_arrows	Arrows of the puzzle
 mining.puzzler_distance	Distance to the block in blocks
 mining.puzzler_offset	Where the block is
+mining.raffle_tickets	Raffle tickets you handed in
 mining.raid_active	A Goblin Raid is on
 mining.raid_goal_left	Kills to your goal
 mining.raid_in_zone	You are at the raid
@@ -4009,6 +4012,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !mining.puzzler_clue	The Puzzler's block is known
 !mining.puzzler_expired	The Puzzler's puzzle runs out
 !mining.puzzler_mined	You mine the Puzzler's block
+!mining.raffle_ending	A Raffle ends and you need tickets
 !mining.raid	A Goblin Raid starts or ends
 !mining.raid_ending	A Goblin Raid ends soon
 !mining.raid_goal	A Goblin Raid reaches its goal

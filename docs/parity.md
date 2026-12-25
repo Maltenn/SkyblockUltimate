@@ -1176,6 +1176,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-hollows-pass | Time left on the Crystal Hollows pass | SH | missing | med | S | done | #1382, `mining.hollows_pass`. |
 | mine-scrap-fetch | Suspicious Scrap from sacks beside the Excavator | SH | missing | low | S | done | #1382, `mining.scrap_fetch`. |
 | mine-forge-mayor | Forge jobs timed with Cole's term | own | missing | med | S | done | #1417, in `mining.forge`. |
+| mine-forge-profit | What a free Forge slot could earn per hour | own | missing | med | M | done | #1490, in `mining.forge`. Needs the HotM tier in the recipe data and a look at the `/hotm` tier line. |
+| mine-raffle-tickets | Raffle tickets toward the 10 that pay | own | missing | med | S | done | #1490, in `mining.dailies`. Needs a recording: the Raffle's sidebar. |
 | mine-shaft-keys | Corpse keys you lack in this mineshaft | SH/SS | missing | med | S | done | #1381, `mining.shaft_supplies`. |
 | mine-rope-reminder | Escape Rope before the cold gets you | SH | missing | low | S | done | #1381, `mining.shaft_supplies`. |
 | rift-enigma-data | Bundled Enigma Soul positions | SH/SB | done | med | S | done | PR #1285 (#397). 52 places from SkyHanni-REPO (MIT), not checked live. Path to the soul: PR #1303. |
