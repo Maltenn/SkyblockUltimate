@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 
 /** Keys that change what a menu shows while they are held. Both start unbound and send nothing. */
@@ -32,7 +31,7 @@ public final class ItemViewKeys {
                 InputConstants.UNKNOWN.getValue(), category));
         name = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.tooltip_name",
                 InputConstants.UNKNOWN.getValue(), category));
-        ClientTickEvents.END_CLIENT_TICK.register(client -> overlays.labelKey(onKeyboard(labels), held(labels)));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> overlays.labelKey(onKeyboard(labels), onKeyboard(labels) && PressOnce.down(labels), usable()));
     }
 
     public boolean nameOnly() {
@@ -46,8 +45,13 @@ public final class ItemViewKeys {
     }
 
     private boolean held(KeyMapping key) {
-        return onKeyboard(key) && Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen
-                && !(screen.getFocused() instanceof EditBox) && !typing.getAsBoolean() && PressOnce.down(key);
+        return onKeyboard(key) && usable() && PressOnce.down(key);
+    }
+
+    /** Over a menu, and not while the player types: a name field, our search, the recipe book, JEI or REI. */
+    private boolean usable() {
+        return Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen
+                && !ItemKeys.typing(screen) && !typing.getAsBoolean();
     }
 
     /** Leaves the name and, on an auction, what the menu added below the item: price, seller and time. */
