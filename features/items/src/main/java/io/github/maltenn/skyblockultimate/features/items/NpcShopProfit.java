@@ -203,16 +203,7 @@ public final class NpcShopProfit implements Feature {
                 }
             });
         });
-        var lines = new HashMap<Integer, List<Tooltips.MenuLine>>();
-        if (own) menu.items().stream().filter(i -> i.slot() < menu.slots() && i.skyblockId().isEmpty()).forEach(icon ->
-                ShopTrade.costs(icon.lore(), prices::idForName).filter(this::counted).ifPresent(trade -> {
-                    if (stock.times(trade).orElse(0) > 0) {
-                        next.put(icon.slot(), SlotDecoration.corner(PAYABLE, SlotText.GREEN));
-                    }
-                    stockLine(trade).ifPresent(line -> lines.put(icon.slot(),
-                            List.of(new Tooltips.MenuLine(icon.lore().size() - 1, line))));
-                }));
-        icons = Map.copyOf(lines);
+        icons = own ? icons(menu, next) : Map.of();
         if (!(ranked.isEmpty() && icons.isEmpty()) && own && following == null) following = stock.follow(overlays, owner);
         updateMarks(next);
         ranked.sort(Comparator.comparingDouble((ShopQuote q) -> q.profit().orElse(Double.NEGATIVE_INFINITY))
@@ -226,6 +217,24 @@ public final class NpcShopProfit implements Feature {
                 : NpcShopCard.build(menu.title(), ranked, settings.get(ROWS), minimum, pricer.mode(),
                         prices.valuation() == Valuation.NPC, trade -> own ? stock.times(trade) : OptionalLong.empty());
         return card;
+    }
+
+    /** The lines for icons that are no SkyBlock item, and their ticks. By index: this runs in every menu. */
+    private Map<Integer, List<Tooltips.MenuLine>> icons(Menu menu, Map<Integer, SlotDecoration> next) {
+        Map<Integer, List<Tooltips.MenuLine>> lines = Map.of();
+        var items = menu.items();
+        for (int i = 0; i < items.size(); i++) {
+            var icon = items.get(i);
+            if (icon.slot() >= menu.slots() || icon.skyblockId().isPresent()) continue;
+            var trade = ShopTrade.costs(icon.lore(), prices::idForName).orElse(null);
+            if (trade == null || !counted(trade)) continue;
+            if (stock.times(trade).orElse(0) > 0) next.put(icon.slot(), SlotDecoration.corner(PAYABLE, SlotText.GREEN));
+            var line = stockLine(trade).orElse(null);
+            if (line == null) continue;
+            if (lines.isEmpty()) lines = new HashMap<>();
+            lines.put(icon.slot(), List.of(new Tooltips.MenuLine(icon.lore().size() - 1, line)));
+        }
+        return lines;
     }
 
     private static SlotDecoration mark(double profit, long minimum) {

@@ -666,7 +666,7 @@ fetches it, one item type per press: `/sbu key set 1 gfs {mining.shaft_fetch}`. 
 
 **Not verified yet:** that `/gfs` takes these ids with an amount.
 
-## Cold warnings (#214, `mining.cold`)
+## Glacite and Safari cold (#214, `mining.cold`)
 
 The panel shows `mining.cold` (0–100) above zero. After two increasing readings,
 `mining.cold_seconds_left` counts down from the measured rate over the last 30 seconds
