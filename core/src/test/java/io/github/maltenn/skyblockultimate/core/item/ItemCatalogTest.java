@@ -183,4 +183,26 @@ class ItemCatalogTest {
             assertEquals(2, catalog.size(), "the item itself stays");
         }
     }
+
+    @Test
+    void anAnswerThatIsNoItemListIsRefusedAndOddEntriesAreSkipped() throws DataFormatException {
+        for (String bad : new String[] {"", "null", "[]", "{", "{}", "{\"items\":{}}", "{\"success\":false,\"items\":[]}"}) {
+            assertThrows(DataFormatException.class, () -> ItemCatalog.parse(bad.getBytes(StandardCharsets.UTF_8)), bad);
+        }
+        var catalog = ItemCatalog.parse("""
+                {"items":[null,5,[],{"id":{},"material":"STICK"},
+                 {"id":"ODD","material":"STICK","durability":"x"},
+                 {"id":"COLOR","material":"LEATHER_CHESTPLATE","color":"255,0,300","npc_sell_price":-5,"name":" "},
+                 {"id":"SKIN","material":"SKULL_ITEM","skin":[],"npc_sell_price":1e300},
+                 {"id":"GOOD","material":"STICK","npc_sell_price":4,"name":"§aGood"}]}
+                """.getBytes(StandardCharsets.UTF_8));
+        assertEquals(java.util.OptionalDouble.of(4), catalog.npcSellPrice("GOOD"));
+        assertEquals(Optional.of("Good"), catalog.name("GOOD"));
+        assertTrue(catalog.npcSellPrice("COLOR").isEmpty());
+        assertTrue(catalog.npcSellPrice("SKIN").isEmpty(), "a price no item has is damage");
+        assertTrue(catalog.name("COLOR").isEmpty());
+        for (String text : new String[] {null, "", "1,2", "1,2,3,4", "a,b,c", "-1,0,0"}) {
+            assertTrue(ItemCatalog.color(text).isEmpty(), text);
+        }
+    }
 }

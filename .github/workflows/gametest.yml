@@ -29,7 +29,7 @@ jobs:
     steps:
       - id: parts
         run: |
-          if [[ -n $ARGS && $ARGS != *shuffle* ]]; then parts='["1/1"]'; else parts='["1/5","2/5","3/5","4/5","5/5"]'; fi
+          if [[ -n $ARGS && $ARGS != *shuffle* ]]; then parts='["1/1"]'; else parts='["1/5","2/5","3/5","4/5","5/5","more"]'; fi
           echo "parts=$parts" >> "$GITHUB_OUTPUT"
   play:
     needs: parts
@@ -57,20 +57,21 @@ jobs:
       - name: Play
         run: |
           read -ra extra <<< "$ARGS"
-          tools/cloud/gametest.sh -p "$PART" "${extra[@]}"
+          if [[ $PART == more ]]; then tools/cloud/gametest.sh more; else tools/cloud/gametest.sh -p "$PART" "${extra[@]}"; fi
         env:
           SBU_GAMETEST_LIMIT: 1800
       - name: Result
         if: always()
         run: |
-          folder=platform/build/run/gametest/part-${PART%/*}
-          result=$folder/sbu-gametest.txt
-          if [[ -s $result ]]; then
-            { echo "**$(head -1 "$result")**, $(grep -c '^PASS ' "$result") checks passed"; echo '```'
-              grep '^FAIL \|^in \|^TIME ' "$result"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            echo "The game stopped before the end: $(grep SECTION "$folder/out.log" | tail -1)" | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
+          for folder in platform/build/run/gametest/*/; do
+            result=${folder}sbu-gametest.txt
+            if [[ -s $result ]]; then
+              { echo "**$(basename "$folder"): $(head -1 "$result")**, $(grep -c '^PASS ' "$result") checks passed"; echo '```'
+                grep '^FAIL \|^in \|^TIME ' "$result"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "$(basename "$folder") stopped before the end: $(grep SECTION "${folder}out.log" | tail -1)" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          done
           echo "NAME=gametest-${PART//\//-of-}" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         if: always()

@@ -5,12 +5,11 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import java.io.ByteArrayInputStream;
+import io.github.maltenn.skyblockultimate.core.storage.SingleMemberGzip;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Base64;
 import java.util.List;
-import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /** The wrapping every share code has: a prefix, then Base64 of zipped JSON, whose checksum finds a cut or changed code. */
@@ -55,7 +54,7 @@ public final class CodeText {
         } catch (IllegalArgumentException wrong) {
             throw new IllegalArgumentException(DAMAGED);
         }
-        try (var zip = new GZIPInputStream(new ByteArrayInputStream(zipped))) {
+        try (var zip = new SingleMemberGzip(zipped)) {
             byte[] raw = zip.readNBytes(maxJson + 1);
             if (raw.length > maxJson) throw new IllegalArgumentException("This code holds too much");
             return JsonParser.parseString(new String(raw, UTF_8)).getAsJsonObject();
