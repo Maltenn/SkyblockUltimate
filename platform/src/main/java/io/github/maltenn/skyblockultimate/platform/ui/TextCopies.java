@@ -1,6 +1,5 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
-import java.util.function.Supplier;
 import net.minecraft.client.gui.Font;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -32,26 +31,29 @@ public final class TextCopies {
         letters = null;
     }
 
-    public static Font.PreparedText letters(Font font, FormattedCharSequence text, float x, float y, int color,
-            boolean shadow, boolean includeEmpty, int background, Supplier<Font.PreparedText> place) {
-        if (!on) return place.get();
-        if (letters == null || TextCopies.font != font || TextCopies.text != text || TextCopies.x != x || TextCopies.y != y
-                || TextCopies.color != color || TextCopies.shadow != shadow || TextCopies.includeEmpty != includeEmpty
-                || TextCopies.background != background) {
-            letters = place.get();
-            TextCopies.font = font;
-            TextCopies.text = text;
-            TextCopies.x = x;
-            TextCopies.y = y;
-            TextCopies.color = color;
-            TextCopies.shadow = shadow;
-            TextCopies.includeEmpty = includeEmpty;
-            TextCopies.background = background;
-        }
+    /** The last copy's letters if this one has the very same, else null. */
+    public static Font.PreparedText known(Font font, FormattedCharSequence text, float x, float y, int color,
+            boolean shadow, boolean includeEmpty, int background) {
+        return TextCopies.font == font && TextCopies.text == text && TextCopies.x == x && TextCopies.y == y
+                && TextCopies.color == color && TextCopies.shadow == shadow && TextCopies.includeEmpty == includeEmpty
+                && TextCopies.background == background ? letters : null;
+    }
+
+    public static Font.PreparedText keep(Font.PreparedText letters, Font font, FormattedCharSequence text, float x,
+            float y, int color, boolean shadow, boolean includeEmpty, int background) {
+        TextCopies.letters = letters;
+        TextCopies.font = font;
+        TextCopies.text = text;
+        TextCopies.x = x;
+        TextCopies.y = y;
+        TextCopies.color = color;
+        TextCopies.shadow = shadow;
+        TextCopies.includeEmpty = includeEmpty;
+        TextCopies.background = background;
         return letters;
     }
 
-    /** Whether copies are being drawn, asked before anything is set up for {@link #letters}. */
+    /** Whether copies are being drawn, asked before {@link #known}. */
     public static boolean on() {
         return on;
     }

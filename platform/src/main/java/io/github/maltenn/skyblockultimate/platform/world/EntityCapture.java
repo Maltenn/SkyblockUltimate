@@ -371,9 +371,8 @@ public final class EntityCapture {
                     variant, (long) living.tickCount, (double) living.getHealth(), (double) living.getMaxHealth()));
             if (mobs.bodyArmorAvailable()) {
                 try {
-                    String equipment = String.join(",", worn(living, EquipmentSlot.HEAD),
-                            worn(living, EquipmentSlot.CHEST), worn(living, EquipmentSlot.LEGS),
-                            worn(living, EquipmentSlot.FEET));
+                    String equipment = worn(living, EquipmentSlot.HEAD) + "," + worn(living, EquipmentSlot.CHEST) + ","
+                            + worn(living, EquipmentSlot.LEGS) + "," + worn(living, EquipmentSlot.FEET);
                     seen.add(new Facts.SeenEntity(living.getId(), "armor", type, living.getX(),
                             living.getY(), living.getZ(), 0, 0, equipment, null));
                 } catch (RuntimeException | LinkageError failure) {

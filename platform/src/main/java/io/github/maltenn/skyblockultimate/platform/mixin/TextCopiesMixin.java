@@ -18,7 +18,8 @@ abstract class TextCopiesMixin {
     private Font.PreparedText sbu$copies(Font font, FormattedCharSequence text, float x, float y, int color,
             boolean shadow, boolean includeEmpty, int background, Operation<Font.PreparedText> place) {
         if (!TextCopies.on()) return place.call(font, text, x, y, color, shadow, includeEmpty, background);
-        return TextCopies.letters(font, text, x, y, color, shadow, includeEmpty, background,
-                () -> place.call(font, text, x, y, color, shadow, includeEmpty, background));
+        Font.PreparedText known = TextCopies.known(font, text, x, y, color, shadow, includeEmpty, background);
+        return known != null ? known : TextCopies.keep(place.call(font, text, x, y, color, shadow, includeEmpty, background),
+                font, text, x, y, color, shadow, includeEmpty, background);
     }
 }
