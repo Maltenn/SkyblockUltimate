@@ -43,6 +43,9 @@ public final class ContestWatch implements Feature {
     public static final Setting<String> WANTED = Setting.text("garden.contest.crops", "");
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber("garden.contest.warn_minutes", 2, 0, 30);
 
+    /** For a player who waits for the contest in another window. */
+    public static final Setting<Boolean> FLASH = Setting.toggle("garden.contest.flash", false).more();
+
     /** Contests start an hour apart and the tab list rounds to minutes: closer than this is the same one. */
     private static final long SAME_CONTEST = 10 * 60_000;
     /** Start of the contest last warned about, so coming back to the Garden does not repeat it. */
@@ -103,6 +106,7 @@ public final class ContestWatch implements Feature {
                 + (list.isEmpty() ? "" : " · " + list), 3);
         OneVoice.of(context).tell(OneVoice.CONTEST_SOON);
         alerts.sound(Alerts.Sound.BELL);
+        if (context.service(Settings.class).get(FLASH)) alerts.attention();
         context.service(Triggers.class).fire(Id.of("garden.contest_soon"), Map.of("crops", list, "minutes", seconds / 60));
     }
 

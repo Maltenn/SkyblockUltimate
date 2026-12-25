@@ -122,7 +122,7 @@ public final class Carrolyn implements Feature {
             Boolean known = enough.put(id, now);
             if (!now || !Boolean.FALSE.equals(known)) return;
             triggers.fire(Id.of("items.carrolyn_enough"), Map.of("item", id));
-            if (settings.get(ALERT)) alerts.notice("minecraft:hay_block", "Enough " + name + " for Carrolyn", 4);
+            if (settings.get(ALERT)) alerts.notice("minecraft:hay_block", "Enough " + name + " for Carrolyn \u00B7 /sbu area carrolyn", 4);
         });
     }
 }

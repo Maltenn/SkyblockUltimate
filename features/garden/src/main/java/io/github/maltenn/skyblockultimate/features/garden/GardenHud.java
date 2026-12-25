@@ -284,6 +284,11 @@ public final class GardenHud implements Feature {
         } else if (!text.isEmpty()) {
             lines.add(Ui.row("Next pest in", text));
         }
+        if (!values.get(PestCooldown.PACE_SHOWN).orElse(false)) return;
+        values.get(PestCooldown.AVERAGE).ifPresent(seconds -> lines.add(Ui.row("Pests every",
+                "~" + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)))));
+        values.get(PestCooldown.MEASURED).ifPresent(seconds -> lines.add(Ui.row("Your cooldown",
+                SkyblockCalendar.countdown(Duration.ofSeconds(seconds)))));
     }
 
     private static FarmIncome.Part beforePlanting(FarmIncome.Part part, long cost) {

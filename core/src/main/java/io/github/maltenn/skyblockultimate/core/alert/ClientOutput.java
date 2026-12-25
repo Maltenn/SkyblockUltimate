@@ -52,6 +52,10 @@ public interface ClientOutput {
         }
     };
 
+    /** Flashes the taskbar icon while the game is in the background. */
+    default void attention() {
+    }
+
     /** A notice was raised. Its card is a HUD widget and needs nothing from here; the replay harness listens. */
     default void notice(String text) {
     }

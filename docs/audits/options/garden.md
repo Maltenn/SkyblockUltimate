@@ -38,9 +38,10 @@ Everything is on by default except the Composter card, because each speaks only 
 - ~~**Carrolyn helper** (what to fetch for the permanent bonuses): a new feature.~~ Built: `items.carrolyn`.
 - **No breaking of crops with a wrong item in hand:** our click guard knows no block breaking.
 - **Asking before a visitor is refused or accepted at a loss:** waits for Marc (docs/review-sheet.md).
-- **Visitor and pest chat hiding, average pest spawn time, own pest cooldown, repeated pest warning, contest
-  calendar, Greenhouse layouts:** another team has these in this round.
-- **Contest reminder while the game is in the background:** needs a system notification.
+- ~~**Visitor and pest chat hiding, average pest spawn time, own pest cooldown, repeated pest warning, contest
+  calendar, Greenhouse layouts.**~~ Built. Average and measured cooldown: `garden.pest_cooldown.pace`.
+- ~~**Contest reminder while the game is in the background:** needs a system notification.~~ Built without one:
+  `garden.contest.flash` flashes the taskbar icon.
 - **Fortune breakdown on the tool itself:** ours is in the Fortune menu. A second place waits until it is asked for.
 
 ## Deliberately not taken

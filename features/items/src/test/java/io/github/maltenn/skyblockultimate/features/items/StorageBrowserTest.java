@@ -457,6 +457,11 @@ class StorageBrowserTest {
                 java.util.Map.of("id", "ASPECT_OF_THE_VOID"), "Heroic Aspect of the Void", List.of(), 1).orElseThrow())
                 .stream().anyMatch(line -> line.text().equals("Tags: kit fast")));
         has(card(), "2 found", "2 pages", "Ender Chest 2", "Backpack 4");
+        var sword = game.session().values().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.HELD_ITEM).orElseThrow();
+        var slots = game.services().slotOverlays();
+        assertTrue(slots.decoration(sword, java.util.Optional.empty()).isEmpty(), "off until asked for");
+        game.kernel().settings().set(StorageBrowser.TAG_MARK, true);
+        assertEquals("#", slots.decoration(sword, java.util.Optional.empty()).orElseThrow().corner().orElseThrow());
         type("kit sharp 7");
         has(card(), "1 found", "Backpack 4");
         type("kit -fast");
@@ -474,6 +479,7 @@ class StorageBrowserTest {
         assertThrows(IllegalArgumentException.class, () -> tags.set("ASPECT_OF_THE_VOID", "words", " ,= "));
         assertEquals("No tags on Heroic Aspect of the Void now", run.run("storage tag").text());
         assertEquals("", game.kernel().settings().get(StorageBrowser.TAGS));
+        assertTrue(slots.decoration(sword, java.util.Optional.empty()).isEmpty());
         has(card(), "Not found");
         assertEquals(java.util.Map.of("A_B", "one two"), StorageTags.parse("a_b= One,,two=,=x,A_B=one  TWO"));
         healthy();

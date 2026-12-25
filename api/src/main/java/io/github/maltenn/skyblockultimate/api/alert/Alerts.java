@@ -48,6 +48,13 @@ public interface Alerts {
     /** Plays a sound to the player only. */
     void sound(Sound sound);
 
+    /**
+     * Flashes the game's icon in the taskbar until the player comes back, for something that waits for them while they
+     * are in another window. Does nothing while the game is in front. Only behind a setting that is off by default.
+     */
+    @Experimental
+    default void attention() { }
+
     @Experimental
     default void play(SoundChoice choice) {
         if (choice.kind() != SoundChoice.Kind.NONE) sound(choice.cue().orElse(Sound.PING));

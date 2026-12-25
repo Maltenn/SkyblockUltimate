@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.MenuSearch;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -24,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
@@ -42,6 +45,8 @@ public final class StorageBrowser implements Feature {
     /** The player's own words for items, see {@link StorageTags}. */
     public static final Setting<String> TAGS = Setting.text("items.storage.tags", "").more();
     public static final Setting<Boolean> TAG_LINE = Setting.toggle("items.storage.tag_line", true).more();
+    /** A small # on the slot itself, so tagged items stand out without hovering. */
+    public static final Setting<Boolean> TAG_MARK = Setting.toggle("items.storage.tag_mark", false).more();
     private static final long HOUR = 3_600_000L;
     private static final int SUGGESTIONS = 20;
 
@@ -55,6 +60,7 @@ public final class StorageBrowser implements Feature {
     private StoragePlaces places;
     private StoragePanel panel;
     private StorageTags tags;
+    private Subscription marks;
     private Subscription screen;
 
     @Override
@@ -81,16 +87,32 @@ public final class StorageBrowser implements Feature {
         context.own(settings.onChange(TAGS, ignored -> {
             // What a search found may be found by other words now.
             tags.read();
+            mark();
             finder.repriced();
             places.repriced();
             context.service(MenuPanels.class).refresh();
         }));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel, panel::part));
+        context.own(settings.onChange(TAG_MARK, ignored -> mark()));
+        context.own((Subscription) () -> {
+            if (marks != null) marks.close();
+            marks = null;
+        });
+        mark();
         context.own((Subscription) this::close);
         context.own(context.service(ModCommands.class).add(context.featureId(), "storage", new ModCommands.Command() {
             @Override public String run(String input) { return show(input); }
             @Override public List<String> suggest(String typed) { return names(typed); }
         }));
+    }
+
+    /** Set again for every change: answers are kept per item, and without tags no slot asks. */
+    private void mark() {
+        if (marks != null) marks.close();
+        marks = !settings.get(TAG_MARK) || tags.entries().isEmpty() ? null
+                : context.service(SlotOverlays.class).add(context.featureId(), (item, menu) ->
+                        tags.words(item.id().toLowerCase(Locale.ROOT)).isEmpty() ? Optional.empty()
+                                : Optional.of(SlotDecoration.corner("#", SlotText.AQUA)));
     }
 
     /** What the title of the open menu says. Every menu asks at every repaint, so a title is read once. */

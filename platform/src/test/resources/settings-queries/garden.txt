@@ -175,3 +175,4 @@ what does a mutation need > garden.mutations
 garden chips > garden.chips
 chip upgrade cost > garden.chips
 cheapest chip level > garden.chips
+average time between pests > garden.pest_cooldown

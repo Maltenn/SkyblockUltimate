@@ -139,6 +139,11 @@ public final class ReplayHarness {
                 }
 
                 @Override
+                public void attention() {
+                    alerts.add("attention");
+                }
+
+                @Override
                 public void notice(String text) {
                     alerts.add("title " + text);
                 }

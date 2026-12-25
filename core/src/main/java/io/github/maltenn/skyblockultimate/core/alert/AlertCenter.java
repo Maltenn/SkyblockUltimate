@@ -330,6 +330,12 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         play(SoundChoice.of(sound));
     }
 
+    @Override
+    public void attention() {
+        thread.check("Alerts.attention");
+        output.attention();
+    }
+
     private final SoundFolder folder;
     private final Consumer<String> problems;
     private final Set<String> reported = new HashSet<>();
@@ -479,6 +485,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
             public void line(String text, double seconds) { as(id, () -> AlertCenter.this.line(text, seconds)); }
             public void toast(String title, String text, double seconds) { as(id, () -> AlertCenter.this.toast(title, text, seconds)); }
             public void notice(String itemId, String text, double seconds) { as(id, () -> AlertCenter.this.notice(itemId, text, seconds)); }
+            public void attention() { as(id, AlertCenter.this::attention); }
             public void sound(Sound sound) { play(SoundChoice.of(sound)); }
             public void play(SoundChoice choice) { AlertCenter.this.play(id.value(), choice); }
         };

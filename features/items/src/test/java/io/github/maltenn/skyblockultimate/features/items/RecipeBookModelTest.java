@@ -360,10 +360,39 @@ class RecipeBookModelTest {
         sacks.set(new SackStock(List.of(new SackStock.Entry("Gem", Optional.of("GEM"), 59, true, 0))));
         var keys = List.of("BLADE");
         assertTrue(RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT).isEmpty());
-        var row = RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT, true).get("BLADE");
+        var row = RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT, RecipeBookNow.Reach.PARTS).get("BLADE");
         assertEquals(3, row.times(), "19 gems each");
         assertEquals("First 6\u00D7 " + ShoppingListBook.name(game.prices(), "GEM_BLOCK"), row.lore().getLast());
         sacks.set(new SackStock(List.of(new SackStock.Entry("Gem", Optional.of("GEM"), 18, true, 0))));
-        assertTrue(RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT, true).isEmpty(), "the last gem is missing");
+        assertTrue(RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT, RecipeBookNow.Reach.PARTS).isEmpty(), "the last gem is missing");
+    }
+
+    @Test void theForgeCountsOnlyWhenAskedAndSaysHowLong() {
+        var more = new RecipeRegistry(Runnable::run);
+        var bar = new Recipe("bar", RecipeKind.FORGE, List.of(new RecipeStack("GEM", 4, 0)),
+                List.of(new RecipeStack("BAR", 1, 0)), 0, Optional.of(java.time.Duration.ofHours(8)), Optional.empty(),
+                Optional.of("Heart of the Mountain 2"));
+        more.load(() -> List.of(bar, row("BLADE", RecipeKind.CRAFTING, 0, new RecipeStack("BAR", 2, 0))));
+        details = new RecipeBookDetails(more, game.prices(), details.costs(), settings, game.session().values(),
+                match -> false);
+        sacks(9);
+        var keys = List.of("BLADE", "BAR");
+        assertTrue(RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT, RecipeBookNow.Reach.PARTS).isEmpty());
+        var rows = RecipeBookNow.list(keys, details, RecipeBookNow.Sort.PROFIT, RecipeBookNow.Reach.FORGE);
+        assertEquals("First forge 2\u00D7 " + ShoppingListBook.name(game.prices(), "BAR") + " \u00B7 8h 0m each",
+                rows.get("BLADE").lore().getLast());
+        assertTrue(rows.get("BAR").lore().containsAll(List.of("2 in the Forge", "8h 0m each", "Heart of the Mountain 2")),
+                rows.get("BAR").lore().toString());
+    }
+
+    @Test void theButtonGoesFromReadyToPartsToForge() {
+        open("@now");
+        assertEquals("Only what is ready", slot(48).name());
+        menu.click(48, 0);
+        assertEquals("With parts to craft first", slot(48).name());
+        menu.click(48, 0);
+        assertEquals("With the Forge too", slot(48).name());
+        menu.click(48, 0);
+        assertEquals("Only what is ready", slot(48).name());
     }
 }
