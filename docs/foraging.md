@@ -771,7 +771,8 @@ profile, so the whole box is valued, not only the open page. It never clicks, se
   minus what is still needed to reach X minus `keep_extra`; never for a locked shard, an unknown
   rarity or a name in `keep_names`.
 - Beside the box: a panel with whole-box value, surplus, ready-to-level count and the top shards; a
-  hover card per shard (level, to next, to max, surplus, prices); slot marks for ready and surplus
+  hover card per shard (level, to next, to max, surplus, prices, and the Hunting level a shard above yours needs, which then does
+  not count as ready and gives no alert); slot marks for ready and surplus
   shards with the surplus count. The card refreshes slot marks at once when a setting changes.
 
 ### Values and rules
@@ -829,7 +830,8 @@ An `Owned:` line wins. Otherwise we use the profile's Hunting Box copy, includin
 transfers, adjusted for logged inputs and outputs since that page of the box was read. Counts stop at
 zero. An old copy shows its age using the Hunting Box stale threshold. Missing stock leaves
 repeats unknown. Only a complete copy can infer new shards from absence. The explicit
-`NEW SHARD` flag also counts. Locked attributes have no level projection.
+`NEW SHARD` flag also counts. Locked attributes have no level projection. A result that could level but needs a higher
+Hunting level than yours says `needs Hunting 20` and is not ready.
 
 Prices are gross Bazaar prices like the Hunting Box, before tax. Missing prices leave profit
 unknown. Ironman, Stranded and Bingo show counts only. The preview counts the shards this

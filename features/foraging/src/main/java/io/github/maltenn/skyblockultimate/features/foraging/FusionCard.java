@@ -23,12 +23,13 @@ final class FusionCard {
         String level = "level " + shard.level();
         if (shard.need().isEmpty()) return level;
         long remaining = shard.need().getAsInt() - s.owned().orElseThrow() - gain;
+        if (remaining <= 0 && s.hunting() > 0) return level + " · needs Hunting " + s.hunting();
         return level + (remaining <= 0 ? " · ready to level" : " · need " + number(remaining) + " for next");
     }
 
     private static Tone status(FusionPlan.Stock s, int gain) {
         if (s.fresh().orElse(false)) return Tone.NEUTRAL;
-        return s.attribute().filter(a -> a.ready(s.owned().orElseThrow() + gain)).isPresent()
+        return s.hunting() == 0 && s.attribute().filter(a -> a.ready(s.owned().orElseThrow() + gain)).isPresent()
                 ? Tone.SUCCESS : Tone.NEUTRAL;
     }
 
