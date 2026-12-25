@@ -31,6 +31,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.hud.CardIcons;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -151,17 +152,17 @@ public final class AlertCenter implements Alerts, SoundLibrary {
                 cards.add(notice(card));
             });
         }
-        return cards.isEmpty() ? Element.EMPTY : new Element.Flow(false, cards, NOTICE_GAP, Align.END);
+        return cards.isEmpty() ? Element.EMPTY : new Element.Flow(false, cards, NOTICE_GAP, Align.STRETCH);
     }
 
-    /** News: the picture in its own tile, what happened, one quiet line about it, and the time it has left. News of a rule or a feature without a picture has no tile. */
+    /** News: the picture in its own tile, what happened, one quiet line about it, and the time it has left. */
     private static Element notice(ToastStack.Card card) {
-        Element tile = card.item().isEmpty() ? null : new Element.Box(new Element.ItemIcon(card.item(), 16),
+        Element tile = new Element.Box(new Element.ItemIcon(card.item(), 16),
                 BoxStyle.NONE.withBackground(ThemeTokens.SURFACE_SUNKEN).withPadding(Insets.all(3)));
         Element title = Ui.value(card.title() + (card.count() > 1 ? "  ×" + card.count() : ""));
         Element words = card.text().isEmpty() ? title
                 : new Element.Flow(false, List.of(title, Ui.hint(card.text())), 1, Align.START);
-        return Ui.card(tile == null ? words : Element.row(6, tile, words), Ui.meter(card.left() / (float) ToastStack.STEPS, Tone.ACCENT));
+        return Ui.card(Element.row(6, tile, words), Ui.meter(card.left() / (float) ToastStack.STEPS, Tone.ACCENT));
     }
 
     @Override
@@ -182,7 +183,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         thread.check("Alerts.toast");
         log.add(speaker, "card", limit(heading + ": " + text));
         startExpiry();
-        stack.offer(tick, limit(heading), limit(text), duration(seconds));
+        stack.offer(tick, picture(""), limit(heading), limit(text), duration(seconds));
         publishCards();
     }
 
@@ -194,9 +195,18 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         String shown = limit(text);
         output.notice(shown);
         int split = shown.indexOf(" · ");
-        stack.offer(tick, itemId, split < 0 ? shown : shown.substring(0, split),
+        stack.offer(tick, picture(itemId), split < 0 ? shown : shown.substring(0, split),
                 split < 0 ? "" : shown.substring(split + 3), Math.max(duration(seconds), NOTICE_TICKS));
         publishCards();
+    }
+
+    /** Every piece of news has a picture: its own, else the one of the card it comes from, else a bell. */
+    private String picture(String itemId) {
+        if (!itemId.isEmpty()) {
+            return itemId;
+        }
+        CardIcons.Icon icon = speaker.isEmpty() ? null : CardIcons.of(Id.of(speaker));
+        return icon == null ? "minecraft:bell" : icon.item();
     }
 
     private static String limit(String text) {

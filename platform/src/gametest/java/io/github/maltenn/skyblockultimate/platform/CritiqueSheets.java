@@ -149,7 +149,7 @@ final class CritiqueSheets {
         context.runOnClient(client -> {
             var alerts = mod.services().alerts();
             alerts.forFeature(Id.of("garden.pests")).title("Pests in plot 4", 6);
-            alerts.forFeature(Id.of("everyday.event_timers")).notice("", "Dark Auction · in 2 minutes", 6);
+            alerts.forFeature(Id.of("everyday.event_timers")).notice("minecraft:clock", "Dark Auction · in 2 minutes", 6);
             alerts.forFeature(Id.of("items.cookie_bits")).notice("BOOSTER_COOKIE", "Booster Cookie · ends in 6 hours", 6);
         });
         context.waitTicks(8);

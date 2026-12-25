@@ -126,6 +126,16 @@ class AlertCenterTest {
     }
 
     @Test
+    void newsWithoutAPictureOfItsOwnStillHasOne() {
+        alerts.toast("Rule", "first", 2);
+        assertEquals("minecraft:bell", values.get(AlertCenter.SLOTS.getFirst()).orElseThrow().item());
+        alerts.forFeature(io.github.maltenn.skyblockultimate.api.Id.of("everyday.pet")).toast("Pet", "maxed", 2);
+        assertEquals(io.github.maltenn.skyblockultimate.core.hud.CardIcons.of(
+                io.github.maltenn.skyblockultimate.api.Id.of("everyday.pet")).item(),
+                values.get(AlertCenter.SLOTS.getFirst()).orElseThrow().item());
+    }
+
+    @Test
     void chatFallbacks() {
         List<String> log = new ArrayList<>();
         Alerts bare = new Alerts() {

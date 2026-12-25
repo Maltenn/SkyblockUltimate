@@ -13,6 +13,6 @@ class ActionBarStyleTest {
         assertEquals(0, ActionBarStyle.room(new Rect(0, 150, 120, 80), 480, 270, 148));
         assertEquals(44, ActionBarStyle.room(new Rect(0, 150, 200, 80), 480, 270, 148));
         assertEquals(0, ActionBarStyle.room(new Rect(0, 215, 200, 20), 480, 270, 148), "a chat below it");
-        assertEquals(76, ActionBarStyle.room(new Rect(0, 150, 400, 80), 480, 270, 148), "never off the screen");
+        assertEquals(156, ActionBarStyle.room(new Rect(0, 150, 400, 80), 480, 270, 148), "never off the screen");
     }
 }

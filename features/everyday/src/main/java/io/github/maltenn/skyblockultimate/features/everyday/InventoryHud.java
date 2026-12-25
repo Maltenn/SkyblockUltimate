@@ -75,10 +75,10 @@ public final class InventoryHud implements Feature {
         storage = context.own(values.publish(STORAGE));
         Hud hud = context.service(Hud.class);
         context.own(hud.add(HudWidget.builder(ID).name("Inventory")
-                .placement(Placement.screen(Anchor.BOTTOM_RIGHT, -8, -6)).show(Show.ALWAYS)
+                .placement(Placement.screen(Anchor.BOTTOM_RIGHT, -8, -8)).show(Show.ALWAYS)
                 .content(this::inventory).preview(STORAGE, preview()).build()));
         context.own(settings.onChange(COMPACT, ignored -> hud.invalidate(Id.of(ID))));
-        armor = new Gear(context, ARMOR, "Armor", ARMOR_KEYS, Placement.screen(Anchor.BOTTOM_LEFT, 8, -6),
+        armor = new Gear(context, ARMOR, "Armor", ARMOR_KEYS, Placement.screen(Anchor.BOTTOM_LEFT, 8, -8),
                 List.of("SUPERIOR_DRAGON_HELMET", "SUPERIOR_DRAGON_CHESTPLATE", "SUPERIOR_DRAGON_LEGGINGS", "SUPERIOR_DRAGON_BOOTS"));
         equipment = new Gear(context, EQUIPMENT, "Equipment", EQUIPMENT_KEYS,
                 new Placement(new Placement.Target.Widget(ARMOR.id()), Anchor.BOTTOM_RIGHT, Anchor.BOTTOM_LEFT, 4, 0, 1),

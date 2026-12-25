@@ -42,6 +42,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.Stream;
 
 /**
@@ -868,9 +869,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     free.add(id);
                 }
             });
+            ToDoubleFunction<Id> hang = id -> at.get(id).hangs ? CardLook.BADGE_OUT * entries.get(id).placement().scale() : 0;
+            CardFlow.margin(rects, id -> entries.get(id).placement(), free, hang, screen);
             CardFlow.settle(rects, List.copyOf(sizes.keySet()), id -> entries.get(id).placement(), free, loose,
                     Stream.concat(keepClear.stream().map(vanilla::get).filter(Objects::nonNull),
                             reserved.stream().map(space::toLayout)).toList(), screen);
+            CardFlow.hang(rects, free, hang, screen);
         }
         if (focus != null) {
             // Columns from the top left, in focus order: a card that would run off the bottom starts
@@ -1116,6 +1120,15 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     @Override
+    public float hang(Id widget) {
+        Slot slot = slot(widget);
+        if (slot.previewDirty) {
+            slot.rebuildPreview();
+        }
+        return slot.previewHangs ? CardLook.BADGE_OUT : 0;
+    }
+
+    @Override
     public void paintPreview(Id widget, DrawList out) {
         Slot slot = slot(widget);
         if (slot.previewDirty) {
@@ -1205,6 +1218,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         /** 1 while nothing lies over the card, 0 behind the open chat or the dialogue box; null before the first time. */
         Tween uncovered;
         boolean covered;
+        /** Whether a badge stands out of the card's panel. */
+        boolean hangs;
+        boolean previewHangs;
         Tween glideX;
         Tween glideY;
         java.util.function.Consumer<Boolean> visibility;
@@ -1384,7 +1400,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             // The editor shows a card as the HUD does (round 3: an organised editor, not every row).
             ElementLayout cards = previewCards();
             previewContent = styled(element, style);
-            LayoutNode node = cards.layout(dressed(previewContent, cards), Constraints.UNBOUNDED);
+            Element card = dressed(previewContent, cards);
+            previewHangs = CardLook.hangs(card);
+            LayoutNode node = cards.layout(card, Constraints.UNBOUNDED);
             cards.paint(node, 0, 0, theme, previewList);
             previewSize = new Size(node.width(), node.height());
         }
@@ -1406,6 +1424,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     : expanded || widget.id().equals(hovered) ? detailLayout
                     : compactLayouts[cardLook.single() ? 1 : widget.rows()];
             Element card = dressed(content, cards);
+            hangs = CardLook.hangs(card);
             LayoutNode node = cards.layout(card, Constraints.UNBOUNDED);
             Size before = natural;
             natural = new Size(node.width(), node.height());

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Keeps cards nobody has placed out of each other's way (round 8). Every feature picks a default
@@ -24,6 +25,8 @@ import java.util.function.Function;
 public final class CardFlow {
     /** Space between two cards the flow puts next to each other. */
     static final float GAP = 4;
+    /** The HUD's margin to the screen's edges, {@code hud_margin}. */
+    static final float MARGIN = 8;
     /** Default spots this close to the same edge count as one column, and line up. */
     private static final float SAME_COLUMN = 8;
     private static final int MAX_STEPS = 200;
@@ -106,6 +109,47 @@ public final class CardFlow {
             roots.put(id, root);
         }
         return roots;
+    }
+
+    /**
+     * Puts the free cards whose default spot is in a screen corner or at a side on the HUD's margin
+     * ({@link #MARGIN}, design-language.md 9.11), before they settle: features picked 4 in one place and 8 in another.
+     * At the top a badge hangs into the margin, so it is the panel that keeps it.
+     *
+     * @param hang how far a card's badge stands out of its panel, 0 without one
+     */
+    public static void margin(Map<Id, Rect> rects, Function<Id, Placement> placements, Set<Id> free,
+                              ToDoubleFunction<Id> hang, Rect screen) {
+        for (Id id : free) {
+            Rect r = rects.get(id);
+            Placement p = placements.apply(id);
+            if (r == null || !(p.target() instanceof Placement.Target.Screen)) {
+                continue;
+            }
+            float x = r.x();
+            float y = r.y();
+            if (p.at().fx() == 0 && p.self().fx() == 0 && p.offsetX() <= MARGIN) {
+                x = screen.x() + MARGIN;
+            } else if (p.at().fx() == 1 && p.self().fx() == 1 && p.offsetX() >= -MARGIN) {
+                x = screen.right() - MARGIN - r.width();
+            }
+            if (p.at().fy() == 0 && p.self().fy() == 0 && p.offsetY() <= MARGIN) {
+                y = screen.y() + MARGIN - (float) hang.applyAsDouble(id);
+            } else if (p.at().fy() == 1 && p.self().fy() == 1 && p.offsetY() >= -MARGIN) {
+                y = screen.bottom() - MARGIN - r.height();
+            }
+            rects.put(id, r.withPosition(x, y));
+        }
+    }
+
+    /** After they settled: the cards of the left column stand with their panels in one line, badges in the margin. */
+    public static void hang(Map<Id, Rect> rects, Set<Id> free, ToDoubleFunction<Id> hang, Rect screen) {
+        for (Id id : free) {
+            Rect r = rects.get(id);
+            if (r != null && solid(r) && Math.abs(r.x() - screen.x() - MARGIN) < 0.01f) {
+                rects.put(id, r.translate(-(float) hang.applyAsDouble(id), 0));
+            }
+        }
     }
 
     /**

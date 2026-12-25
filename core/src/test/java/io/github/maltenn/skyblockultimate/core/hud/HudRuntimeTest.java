@@ -112,6 +112,32 @@ class HudRuntimeTest {
     }
 
     @Test
+    void defaultsShareOneMarginAndAPlacedCardStaysToThePixel() {
+        hud.setCardLook(CardLook.BADGE);
+        Id badge = Id.of("everyday.pet");
+        Id plain = Id.of("test.plain");
+        Id mine = Id.of("test.mine");
+        Id right = Id.of("test.right");
+        for (Id id : List.of(badge, plain, mine)) {
+            hud.add(HudWidget.builder(id.value()).placement(Placement.screen(Anchor.TOP_LEFT, 4, id.equals(plain) ? 60 : 4))
+                    .content(v -> id.equals(plain) ? Element.text("Plain") : io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                            io.github.maltenn.skyblockultimate.api.ui.Ui.row("Word", "1"))).build());
+        }
+        hud.add(HudWidget.builder(right.value()).placement(Placement.screen(Anchor.TOP_RIGHT, -4, 60))
+                .content(v -> Element.text("Right")).build());
+        layout.put(null, mine, WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 5, 120)));
+        frame(null);
+        var drawn = hud.drawnRects();
+        // The badge hangs 5 into the margin, so both panels start at 8.
+        assertEquals(3, drawn.get(badge).x());
+        assertEquals(3, drawn.get(badge).y());
+        assertEquals(8, drawn.get(plain).x());
+        assertEquals(392, drawn.get(right).right());
+        assertEquals(5, drawn.get(mine).x());
+        assertEquals(120, drawn.get(mine).y());
+    }
+
+    @Test
     void aCardUnderTheOpenChatFadesOutAndComesBackWithoutCountingAsHidden() {
         var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
         hud = withClock(clock);
