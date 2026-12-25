@@ -98,7 +98,7 @@ public final class DianaGear implements Feature {
                 .happening(r -> r.get(CARD).isPresent() && !r.get(HudWidget.EXPANDED).orElse(false))
                 .content(r -> r.get(HudWidget.EXPANDED).orElse(false) ? Element.EMPTY
                         : r.get(CARD).map(DianaGearCard::render).orElse(Element.EMPTY))
-                .preview(CARD, new DianaGearCard("Golden Fleece", "~+12.4% · 15M")).build()));
+                .preview(CARD, new DianaGearCard("Golden Fleece", "+12.4% · 15M")).build()));
         var panels = ctx.service(MenuPanels.class);
         ctx.own(panels.add(ctx.featureId(), this::contents));
         ctx.own(panels.addHover(ctx.featureId(), (menu, item, shift) -> settings.get(HOVER) && visible()

@@ -21,7 +21,7 @@ final class MotesDisplay {
     private final DecimalFormat shortForm = new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(Locale.US));
 
     String compact(double amount) {
-        if (amount >= 1_000_000) return shortForm.format(amount / 1_000_000) + "m";
+        if (amount >= 1_000_000) return shortForm.format(amount / 1_000_000) + "M";
         if (amount >= 1000) return shortForm.format(amount / 1000) + "k";
         return full.format(amount);
     }
@@ -57,10 +57,10 @@ final class MotesDisplay {
         }
         if (items.isEmpty()) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Total", full.format(total), Tone.ACCENT));
+        rows.add(Ui.row("Total", full.format(total)));
         items.stream().sorted(Comparator.comparingDouble(Row::value).reversed()).limit(limit)
-                .forEach(row -> rows.add(Ui.row(row.label(), full.format(row.value()), Tone.INFO)));
-        if (learned) rows.add(Ui.hint("learned"));
+                .forEach(row -> rows.add(Ui.row(row.label(), full.format(row.value()))));
+        if (learned) rows.add(Ui.hint("Some prices learned"));
         return Ui.card("Motes", rows.toArray(Element[]::new));
     }
 }

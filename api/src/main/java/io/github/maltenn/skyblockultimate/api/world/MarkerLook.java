@@ -21,7 +21,7 @@ import java.util.List;
  * @param labelHideNear minimum label distance
  * @param throughWalls keep, always or never for depth overrides
  * @param labelOpacity percentage of original alpha, for labels
- * @param labelShadow draw a dark shadow behind labels
+ * @param labelShadow draw a dark outline around the letters of labels
  * @param lineWidth thickness of outlines and lines, {@link #LINE_WIDTH} for the usual one
  */
 @Experimental
@@ -49,12 +49,12 @@ public record MarkerLook(int opacity, int fadeNear, int fadeFar, int maxDistance
     /** Category ids in display order. */
     public static final List<String> CATEGORIES = List.of(PERSONAL, ROUTE, RACE, DIANA, SHARED, HELPERS);
 
-    /** The look before labels had their own opacity and shadow, and lines a width. */
+    /** The look before labels had their own opacity and outline, and lines a width. */
     public MarkerLook(int opacity, int fadeNear, int fadeFar, int maxDistance, boolean beam,
             int beamHeight, int beamHideNear, String box, boolean labels, String distanceText,
             double labelSize, int labelFar, int labelHideNear, String throughWalls) {
         this(opacity, fadeNear, fadeFar, maxDistance, beam, beamHeight, beamHideNear, box, labels, distanceText,
-                labelSize, labelFar, labelHideNear, throughWalls, 100, false, LINE_WIDTH);
+                labelSize, labelFar, labelHideNear, throughWalls, 100, true, LINE_WIDTH);
     }
 
     /** Whether this is a supported category id. */

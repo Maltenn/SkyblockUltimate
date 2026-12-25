@@ -370,7 +370,7 @@ public final class WarpSuggest implements Feature {
                 .name("Warp").happening(reader -> true).content(reader -> {
                     String id = reader.get(SUGGESTION).orElse("");
                     if (id.isEmpty()) return Ui.card("Warp", Ui.hint("Warp once to learn landings"));
-                    return Ui.card("Warp", Ui.row("/warp " + id, "−" + reader.get(SAVING).orElse(0L) + " m",
+                    return Ui.card("Warp", Ui.row("/warp " + id, "Saves " + reader.get(SAVING).orElse(0L) + " m",
                             Tone.SUCCESS), Ui.hint(widgetTarget + " · " + reader.get(DISTANCE).orElse(0L) + " m"));
                 }).preview(SUGGESTION, "castle").preview(SAVING, 180L).preview(DISTANCE, 215L).build());
     }

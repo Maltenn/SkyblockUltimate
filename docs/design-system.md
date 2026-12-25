@@ -450,8 +450,12 @@ visit shows 3 cards covering 7.7 % of the game-test window (6.1 % at 480 × 270)
 
 | What | Duration | Curve (CSS cubic-bezier) | Effect |
 | --- | --- | --- | --- |
-| Widget appears | `duration` 120 ms | .2, .8, .2, 1 | Fades in, in place |
-| Widget disappears | `duration_exit` 80 ms | .4, 0, 1, 1 | Fades out in place (old content kept for the fade) |
+| Widget appears | `duration` 120 ms | .2, .8, .2, 1 | Fades in while it slides its last `SLIDE_CARD` 12 px from its side of the screen (from below in the middle), 200 ms |
+| Widget disappears | `duration_exit` 80 ms | .4, 0, 1, 1 | Fades out towards that side (old content kept for the fade); a card that takes its exact place cross-fades instead |
+| Widget gains or loses a line | `CARD_MS` 200 ms | ease-out | Unrolls or closes to its new size (`SizePainter`) |
+| Value changes after 2.5 s or more | `RISE_MS` 220 ms | ease-out | The new value rises 3 px into place (`ListChange`); countdowns stay still |
+| Meter | 160 ms | ease-out | The fill travels from the length on screen |
+| World mark or guide line | 160 ms in, 120 ms out | linear | Fades (`MarkFades`); one that moves or is handed on never flickers |
 | Widget moves (stack reflow, context change) | `duration_slow` 160 ms | .2, .8, .2, 1 | Glides to the new place |
 | Editor opens | `duration` 120 ms | enter curve | Chrome and canvas fade in, `editor_scrim` tints in |
 | Status toast | 2.6 s, last 0.4 s fading | linear | Under the editor bar |
@@ -459,7 +463,7 @@ visit shows 3 cards covering 7.7 % of the game-test window (6.1 % at 480 × 270)
 
 Time comes from `AnimationClock` (steps clamped to 100 ms). Reduced motion, or a theme with
 durations of 0, makes everything instant. Item icons cannot be faded, so they appear once a fade
-passes 60 %. HUD cards only fade (no rise or sink), per design-language.md section 7.
+passes 60 %. Hit boxes and layout are at the final place from the first frame; only the picture moves.
 
 **Menus move (round 8).** Smoothness comes from movement now, not from shapes. The kit is
 `core.ui.anim.Motion` (durations and curves), `Mover` (a spring in closed form: it can be
@@ -474,7 +478,11 @@ retargeted mid-way and keeps its speed) and `core.ui.widget.Feel` (press and hov
 | Menu opens | `OPEN_MS` 240 in all | The sheet rises, rows and buttons follow in a short stagger (`Motion.assemble`) |
 | List opens or closes | `duration_expand` 220 (Lite 180) | Rows unroll with a spring, the name first; a second click turns them around where they are |
 | Page changes (tour) | `PAGE_MS` 200 | The new page slides in from the side it is on |
-| Chest menu, dropdown | `POP_MS` 140 | Rises 7 px; unrolls |
+| Chest menu, dropdown | `POP_MS` 140 | Slides 12 px; unrolls. The search box and buttons beside a menu move with it |
+| Panel beside a menu | `PAGE_MS` 200 | Slides 12 px in from its side; glides when it changes place or size |
+| Tab list | `POP_MS` 140 | Comes down its last 12 px; the HUD fades back when it closes |
+| Wheel scroll, page keys | about 100 ms | The list is scrolled at once, its picture follows (`Glide`) |
+| Command wheel | `PAGE_MS` 200 | Tiles open out from the middle; the chosen one leans out 3 px |
 
 Rules: input acts on the first frame, always, and hit boxes never move with the drawing; every
 movement can be interrupted; pass every offset through `Motion.px(value, pixel)`, which gives whole

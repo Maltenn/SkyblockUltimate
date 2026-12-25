@@ -272,6 +272,7 @@ final class CritiqueSheets {
         var sets = world.getServer().computeOnServer(s -> WardrobeGameTest.chest(s.registryAccess(), 1));
         menu(world, sets, "Armor Sets (1/2)", -1, "panel-wardrobe");
         menu(world, sets, "Armor Sets (1/2)", 9, "panel-wardrobe-set");
+        new CritiquePanels(context, mod, world, look, this::shot).run();
         context.runOnClient(client -> {
             mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "garden", "Garden"));
             mod.kernel().features().refresh();

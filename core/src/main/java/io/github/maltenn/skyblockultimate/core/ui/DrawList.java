@@ -33,6 +33,12 @@ public final class DrawList implements Painter {
     private static final int DRIFT = 14;
     private static final int LAYER = 15;
     private static final int WORN = 16;
+    /** Set on the operation that fills a meter, so {@link ListChange} can ease it. */
+    private static final int GAUGE = 1 << 8;
+    /** How many floats, ints and objects each operation holds, by its number. */
+    private static final int[] FLOATS = {0, 5, 6, 2, 3, 4, 0, 3, 0, 6, 6, 7, 6, 7, 6, 0, 4};
+    private static final int[] INTS = {0, 1, 1, 2, 0, 0, 0, 0, 0, 3, 3, 2, 0, 1, 2, 0, 0};
+    private static final int[] OBJECTS = {0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
     private static final TextShadow[] SHADOWS = TextShadow.values();
 
     private int[] ops = new int[16];
@@ -44,6 +50,7 @@ public final class DrawList implements Painter {
     private Object[] objects = new Object[8];
     private int objectCount;
     private float fade = 1;
+    private int mark;
 
     /**
      * Records everything that follows at {@code opacity} (0 to 1) of its own, until set back: for a
@@ -62,11 +69,17 @@ public final class DrawList implements Painter {
 
     public void clear() {
         fade = 1;
+        mark = 0;
         opCount = 0;
         floatCount = 0;
         intCount = 0;
         Arrays.fill(objects, 0, objectCount, null);
         objectCount = 0;
+    }
+
+    /** The next fill is how full a meter is; a change of it eases while the rest of the list snaps. */
+    public void gauge() {
+        mark = GAUGE;
     }
 
     public boolean isEmpty() {
@@ -248,18 +261,73 @@ public final class DrawList implements Painter {
         }
     }
 
+    /** Walks the texts and meters of a list for {@link ListChange}, without copying them. */
+    static final class Cursor {
+        private DrawList list;
+        private int op;
+        private int f;
+        private int o;
+        String text;
+        boolean gauge;
+        float width;
+
+        void start(DrawList from) {
+            list = from;
+            op = 0;
+            f = 0;
+            o = 0;
+        }
+
+        void end() {
+            list = null;
+            text = null;
+        }
+
+        /** Moves to the next text or meter; {@code false} at the end. */
+        boolean next() {
+            while (op < list.opCount) {
+                int code = list.ops[op++];
+                int kind = code & 0xFF;
+                gauge = (code & GAUGE) != 0;
+                text = kind == TEXT ? (String) list.objects[o] : null;
+                width = gauge ? list.floats[f + 2] : 0;
+                f += FLOATS[kind];
+                o += OBJECTS[kind];
+                if (gauge || text != null) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
     /** Sends every command to the painter, in order. */
-    @SuppressWarnings("unchecked")
     public void replay(Painter painter) {
+        replay(painter, null, 0);
+    }
+
+    /**
+     * {@link #replay(Painter)} while what changed since the list before is still settling: a new value
+     * rises into its place and a meter eases to its new length.
+     *
+     * @param change what changed, or {@code null} for a list at rest
+     * @param now UI time in milliseconds
+     */
+    @SuppressWarnings("unchecked")
+    public void replay(Painter painter, ListChange change, double now) {
+        int texts = 0;
+        int gauges = 0;
         float[] fl = floats;
         int[] in = ints;
         int fi = 0;
         int ii = 0;
         int oi = 0;
         for (int n = 0; n < opCount; n++) {
-            switch (ops[n]) {
+            float gauge = (ops[n] & GAUGE) == 0 ? -1
+                    : change == null ? fl[fi + 2] : change.width(gauges++, fl[fi + 2], now);
+            switch (ops[n] & 0xFF) {
                 case FILL -> {
-                    painter.fillRect(fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3], fl[fi + 4], in[ii]);
+                    painter.fillRect(fl[fi], fl[fi + 1], gauge < 0 ? fl[fi + 2] : gauge, fl[fi + 3], fl[fi + 4], in[ii]);
                     fi += 5;
                     ii += 1;
                 }
@@ -269,7 +337,9 @@ public final class DrawList implements Painter {
                     ii += 1;
                 }
                 case TEXT -> {
-                    painter.text((String) objects[oi], fl[fi], fl[fi + 1], (TextStyle) objects[oi + 1], in[ii],
+                    float risen = change == null ? 1 : change.risen(texts++, now);
+                    painter.text((String) objects[oi], fl[fi], risen >= 1 ? fl[fi + 1] : fl[fi + 1] + change.drop(risen),
+                            (TextStyle) objects[oi + 1], risen >= 1 ? in[ii] : ListChange.arriving(in[ii], risen),
                             SHADOWS[in[ii + 1]]);
                     fi += 2;
                     ii += 2;
@@ -325,7 +395,7 @@ public final class DrawList implements Painter {
                     ii += 1;
                 }
                 case DRIFT -> {
-                    painter.driftGradient(fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3], fl[fi + 4], in[ii], in[ii + 1],
+                    painter.driftGradient(fl[fi], fl[fi + 1], gauge < 0 ? fl[fi + 2] : gauge, fl[fi + 3], fl[fi + 4], in[ii], in[ii + 1],
                             fl[fi + 5]);
                     fi += 6;
                     ii += 2;
@@ -339,7 +409,8 @@ public final class DrawList implements Painter {
         if (opCount == ops.length) {
             ops = Arrays.copyOf(ops, opCount * 2);
         }
-        ops[opCount++] = op;
+        ops[opCount++] = op | mark;
+        mark = 0;
     }
 
     private void f(float a) {

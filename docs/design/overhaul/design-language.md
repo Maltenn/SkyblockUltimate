@@ -829,8 +829,12 @@ never clipped. A selected row keeps its selection bar while it is focused.
 **Round 8 replaces three rules here.** Controls press in and spring back, menus assemble with a
 short stagger, lists unroll with a spring and pages slide: 80 to 250 ms, interruptible, never
 holding up input, off with Reduce motion. SkyBlock chest menus rise 7 gp on the first open (pages of
-the same menu still swap at once). Still true: values never tween, nothing but colour moves while
-idle, HUD cards only fade.
+the same menu still swap at once). Still true: nothing but colour moves while idle.
+
+**The motion round (December 2026) replaces two more.** HUD cards slide 12 gp in from their side of the
+screen and unroll when they gain a line, and a new value rises 3 gp into place. The number itself is
+always the true one from the first frame; it is never counted up. Exact constants: the Motion section
+of [design-system.md](../../design-system.md#motion).
 
 | Token | ms | Easing | Use |
 | --- | --- | --- | --- |
@@ -844,10 +848,12 @@ idle, HUD cards only fade.
 **Rules:**
 - **Screen open:** the scrim fades in over 120 ms, and the sheet fades from 0 to 100 % alpha over
   120 ms while moving up exactly 2 gp, in whole-pixel steps. There is no scaling and no zoom.
-- **Values never tween.** Numbers snap. Only a meter's fill eases (160 ms).
+- **Numbers never count up.** A value that stood still for 2.5 s rises 3 gp into place when it changes
+  (220 ms); one that changes more often, such as a countdown, only changes. A meter's fill eases (160 ms).
 - **SkyBlock chest menus:** even the first open is instant, and page changes are instant.
-- **HUD cards:** a card appears with a 120 ms fade and no rise. It disappears with an 80 ms fade.
-  Neighbours settle into the freed space over 160 ms.
+- **HUD cards:** a card fades in over 120 ms while it slides its last 12 gp from the side of the screen
+  it stands on (from below in the middle), and leaves the same way. A line more or less unrolls the
+  card over 200 ms. Neighbours settle into the freed space over 160 ms.
 - **No spring, no pulse, no bounce.** Shapes never move while idle. Only the colour loops listed
   in 7.1 run while idle; nothing else loops. A threshold crossing changes the value's colour and
   adds its symbol instantly, and never animates.

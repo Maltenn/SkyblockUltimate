@@ -5,7 +5,10 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
+import io.github.maltenn.skyblockultimate.core.ui.SizePainter;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.board.Board;
 import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
@@ -167,10 +170,19 @@ public final class SidebarStyle {
             BoardLook.Pen pen = new BoardLook.Pen(MEASURE, theme, !UiFonts.smooth(), TextShadow.NONE,
                     (theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24) / 255f, live ? SidebarStyle::risen : BoardLook.Rise.STILL);
             BoardLook.Drawn drawn = live ? laid(board, look, pen) : look.draw(board, pen, look.width(board, pen));
-            float top = Math.round(height / 2f - drawn.height() * 2 / 3f);
+            float tall = live ? settledHeight(drawn.height()) : drawn.height();
+            float top = Math.round(height / 2f - tall * 2 / 3f);
+            // It comes in from its edge of the screen when it was not there, and unrolls when it gains a line.
+            float there = live && !still() ? ARRIVAL.of(VanillaStyle.host().clock(), Motion.PAGE_MS) : 1;
             painter.withEdge(VanillaStyle.edge());
-            painter.pushTransform(Math.round(right - drawn.width()), Math.max(MARGIN, top), 1);
-            drawn.list().replay(painter);
+            painter.pushTransform(Math.round(right - drawn.width()) - Motion.slide(there, Motion.SLIDE_MENU, !UiFonts.smooth()),
+                    Math.max(MARGIN, top), 1);
+            if (tall == drawn.height()) {
+                drawn.list().replay(painter);
+            } else {
+                drawn.list().replay(SIZER.begin(painter, drawn.width(), drawn.height(), drawn.width(), tall));
+                SIZER.end();
+            }
             painter.popTransform();
         } finally {
             if (hypixel) {
@@ -344,6 +356,9 @@ public final class SidebarStyle {
     private static final java.util.Map<String, Changed> CHANGED = new java.util.HashMap<>();
     private static final double RISE_MS = 260;
     private static Mover boardWidth;
+    private static Mover boardHeight;
+    private static final Arrival ARRIVAL = new Arrival();
+    private static final SizePainter SIZER = new SizePainter();
     private static BoardLook boardLook;
 
     private record Changed(String value, double at) {
@@ -378,5 +393,15 @@ public final class SidebarStyle {
         }
         boardWidth.to(want, 200, 0);
         return Math.round(boardWidth.value());
+    }
+
+    /** The same for its height, as lines come and go. */
+    private static float settledHeight(float want) {
+        if (still() || boardHeight == null || boardWidth == null) {
+            boardHeight = still() ? null : new Mover(VanillaStyle.host().clock(), want);
+            return want;
+        }
+        boardHeight.to(want, 200, 0);
+        return boardHeight.moving() ? Math.round(boardHeight.value()) : want;
     }
 }

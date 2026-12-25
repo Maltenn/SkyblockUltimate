@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.world.BarMesh;
+import io.github.maltenn.skyblockultimate.core.world.MarkFades;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerMath;
 import io.github.maltenn.skyblockultimate.core.world.RoundMesh;
@@ -37,6 +38,11 @@ import org.joml.Vector3f;
  */
 public final class WorldShapeRenderer {
     private static final float LINE_WIDTH = 2.5f;
+    /** A line on the ground is seen at a flat angle and has no second line beside it, as a box has. */
+    private static final float LEAD_WIDTH = 3.5f;
+    /** The dark rim of a line, on both sides together, and how strong it is. */
+    private static final float RIM_WIDTH = 2.5f, RIM_ALPHA = .55f;
+    private static final int RIM = 0x07061A;
     /** Beams reach this high, above any SkyBlock island. */
     private static final double BEAM_TOP = 320;
     private static final double BEAM_HALF_WIDTH = 0.25;
@@ -53,6 +59,8 @@ public final class WorldShapeRenderer {
     private final BooleanSupplier active;
     private final Supplier<Theme> theme;
     private GhostBlocks ghosts = new GhostBlocks();
+    private final MarkFades fades = new MarkFades();
+    private BooleanSupplier still = () -> false;
 
     /** @param active true while shapes may be drawn (on SkyBlock) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
@@ -64,6 +72,12 @@ public final class WorldShapeRenderer {
         this.looks = looks;
         this.shapes = shapes;
         this.active = active;
+    }
+
+    /** @param reduced true while nothing should move or fade */
+    public WorldShapeRenderer still(BooleanSupplier reduced) {
+        still = reduced;
+        return this;
     }
 
     public void register() {
@@ -126,7 +140,32 @@ public final class WorldShapeRenderer {
         if (client.player == null) return;
         Vec3 at = client.player.getPosition(client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         var feet = new io.github.maltenn.skyblockultimate.api.world.Vec3(at.x, at.y, at.z);
-        onTop(Gizmos.line(vec(guide.start(feet)), vec(guide.end(feet)), color, width), throughWalls);
+        onTop(Gizmos.line(vec(guide.start(feet)), vec(guide.end(feet)), afterSky(color), width), throughWalls);
+    }
+
+    /** Dark rims under every line first, so a bend of a path does not put one on the piece before it. */
+    private void rims(List<WorldShapeRegistry.Tagged> all) {
+        for (int i = 0; i < all.size(); i++) {
+            var group = all.get(i);
+            MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
+            float width = MarkerMath.width(look, LEAD_WIDTH) + RIM_WIDTH;
+            var batch = group.shapes();
+            for (int k = 0; k < batch.size(); k++) {
+                if (batch.get(k) instanceof Shape.Line l) {
+                    int rim = rim(l.argb(), look);
+                    if (rim >>> 24 != 0) onTop(Gizmos.line(vec(l.from()), vec(l.to()), rim, width),
+                            MarkerMath.throughWalls(look, l.throughWalls()));
+                } else if (batch.get(k) instanceof Shape.Guide g) {
+                    int rim = rim(g.argb(), look);
+                    if (rim >>> 24 != 0) guide(g, rim, width, MarkerMath.throughWalls(look, g.throughWalls()));
+                }
+            }
+        }
+    }
+
+    /** As faint as its line is. */
+    private static int rim(int argb, MarkerLook look) {
+        return withAlpha(argb & 0xFF000000 | RIM, RIM_ALPHA * MarkerMath.alpha(look, 0, false));
     }
 
     private void draw(LevelSubmitContext context) {
@@ -134,13 +173,14 @@ public final class WorldShapeRenderer {
             if (!drawAnywhere && !active.getAsBoolean()) {
                 return;
             }
-            List<WorldShapeRegistry.Tagged> all = shapes.tagged();
+            List<WorldShapeRegistry.Tagged> all = fades.of(shapes.tagged(), System.nanoTime() / 1e6, still.getAsBoolean());
             if (all.isEmpty()) {
                 return;
             }
             var view = context.levelState().cameraRenderState;
             Vec3 camera = view.pos;
             Facing facing = new Facing(view.orientation);
+            rims(all);
             for (int i = 0; i < all.size(); i++) {
                 var group = all.get(i);
                 MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
@@ -222,6 +262,30 @@ public final class WorldShapeRenderer {
         out.addText(at, text, style);
     }
 
+    /** Dark letters one font pixel out in the four diagonals, then the text: it reads over sky, snow and its own beam. */
+    private static void outlined(GizmoPrimitives out, Vec3 at, String text, TextGizmo.Style style, Facing facing) {
+        double pixel = style.scale() / 16;
+        var dark = new TextGizmo.Style(withAlpha(style.color() & 0xFF000000 | RIM, .85f), style.scale(), style.adjustLeft());
+        Vec3 behind = at.subtract(facing.near.scale(pixel * .2));
+        for (int side = -1; side <= 1; side += 2) {
+            out.addText(facing.at(behind, pixel * side, pixel), text, dark);
+            out.addText(facing.at(behind, pixel * side, -pixel), text, dark);
+        }
+        out.addText(at, text, new TextGizmo.Style(lighter(style.color()), style.scale(), style.adjustLeft()));
+    }
+
+    /** Three quarters to white: a hint of the mark's colour, while blue letters stay readable on the sky. */
+    private static int lighter(int argb) {
+        return argb & 0xFF000000 | 0xC0C0C0 + (argb >> 2 & 0x3F3F3F);
+    }
+
+    private static void label(String text, Vec3 at, int color, float scale, boolean outline, boolean throughWalls, Facing facing) {
+        TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(afterSky(color));
+        TextGizmo.Style sized = style.withScale(style.scale() * scale);
+        onTop(outline ? Gizmos.addGizmo((out, alpha) -> outlined(out, at, text, sized, facing))
+                : Gizmos.billboardText(text, at, sized), throughWalls);
+    }
+
     private void draw(Shape shape, Vec3 camera, Facing facing) {
         switch (shape) {
             case Shape.Outline o -> {
@@ -232,7 +296,7 @@ public final class WorldShapeRenderer {
             }
             case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
                     camera, facing);
-            case Shape.Line l -> onTop(Gizmos.line(vec(l.from()), vec(l.to()), l.argb(), LINE_WIDTH), l.throughWalls());
+            case Shape.Line l -> onTop(Gizmos.line(vec(l.from()), vec(l.to()), afterSky(l.argb()), LEAD_WIDTH), l.throughWalls());
             case Shape.Beam b -> {
                 AABB column = new AABB(b.base().x() - BEAM_HALF_WIDTH, b.base().y(), b.base().z() - BEAM_HALF_WIDTH,
                         b.base().x() + BEAM_HALF_WIDTH, Math.max(BEAM_TOP, b.base().y() + 1), b.base().z() + BEAM_HALF_WIDTH);
@@ -244,16 +308,14 @@ public final class WorldShapeRenderer {
             case Shape.Label t -> {
                 Vec3 at = vec(t.position());
                 double distance = at.distanceTo(camera);
-                String text = t.showDistance() ? t.text() + " (" + Math.round(distance) + "m)" : t.text();
-                float scale = labelScale(distance);
-                TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(t.argb());
-                onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * scale)), t.throughWalls());
+                label(MarkerMath.labelText(t.text(), t.showDistance(), distance), at, t.argb(), labelScale(distance),
+                        MarkerLook.KEEP.labelShadow(), t.throughWalls(), facing);
             }
             case Shape.Round r -> round(r, r.argb(), LINE_WIDTH);
             case Shape.Arc a -> arc(a, a.argb(), LINE_WIDTH);
             case Shape.Lead l -> lead(l, l.argb(), LINE_WIDTH);
             case Shape.Bar b -> bar(b, camera, facing);
-            case Shape.Guide g -> guide(g, g.argb(), LINE_WIDTH, g.throughWalls());
+            case Shape.Guide g -> guide(g, g.argb(), LEAD_WIDTH, g.throughWalls());
             case Shape.Quad q -> quad(q, q.argb());
             case Shape.Ghost g -> ghost(g);
         }
@@ -385,12 +447,9 @@ public final class WorldShapeRenderer {
                 int argb = target == null ? t.argb() : theme.get().color(target.text());
                 int color = withAlpha(argb, MarkerMath.labelAlpha(look, d));
                 if ((color >>> 24) == 0) return;
-                String text = MarkerMath.distanceText(look, t.showDistance())
-                        ? t.text() + " (" + Math.round(d) + "m)" : t.text();
-                TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(color);
-                TextGizmo.Style sized = style.withScale(style.scale() * MarkerMath.labelScale(look, d));
-                onTop(look.labelShadow() ? Gizmos.addGizmo((out, alpha) -> shadowed(out, at, text, sized, facing))
-                        : Gizmos.billboardText(text, at, sized), target == null && MarkerMath.throughWalls(look, t.throughWalls()));
+                label(MarkerMath.labelText(t.text(), MarkerMath.distanceText(look, t.showDistance()), d), at, color,
+                        MarkerMath.labelScale(look, d), look.labelShadow(),
+                        target == null && MarkerMath.throughWalls(look, t.throughWalls()), facing);
             }
             case Shape.Round r -> {
                 double d = distance(camera, r.center().x(), r.center().y(), r.center().z());
@@ -415,12 +474,12 @@ public final class WorldShapeRenderer {
             }
             case Shape.Guide g -> {
                 int color = withAlpha(g.argb(), MarkerMath.alpha(look, 0, false));
-                if ((color >>> 24) != 0) guide(g, color, width, MarkerMath.throughWalls(look, g.throughWalls()));
+                if ((color >>> 24) != 0) guide(g, color, MarkerMath.width(look, LEAD_WIDTH), MarkerMath.throughWalls(look, g.throughWalls()));
             }
             case Shape.Line l -> {
                 int color = withAlpha(l.argb(), MarkerMath.alpha(look, 0, false));
                 if ((color >>> 24) == 0) return;
-                onTop(Gizmos.line(vec(l.from()), vec(l.to()), color, width),
+                onTop(Gizmos.line(vec(l.from()), vec(l.to()), afterSky(color), MarkerMath.width(look, LEAD_WIDTH)),
                         MarkerMath.throughWalls(look, l.throughWalls()));
             }
         }

@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
@@ -136,12 +137,13 @@ public final class NotePage extends Component {
         if (Double.isNaN(openedAt)) {
             openedAt = now;
         }
-        float arrived = ctx.clock().reducedMotion() ? 1 : (float) Math.min(1, (now - openedAt) / Motion.OPEN_MS);
+        float arrived = ctx.clock().reducedMotion() ? 1
+                : Easing.EASE_OUT.apply((float) Math.min(1, (now - openedAt) / Motion.OPEN_MS));
         if (arrived < 1) {
             repaint();
         }
         out.fade(arrived);
-        out.pushTransform(0, Motion.slide(arrived, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 1);
+        out.pushTransform(Motion.slide(arrived, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
         Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
                 Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
         out.text("Note", sheet.x() + PAD, sheet.y() + PAD, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT),

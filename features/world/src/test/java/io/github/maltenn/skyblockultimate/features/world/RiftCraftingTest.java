@@ -115,7 +115,7 @@ class RiftCraftingTest {
         tab("Me", "Bob", "Sue");
         assertEquals(1L, values.get(LEFT).orElseThrow());
         String compact = hud(false);
-        for (String text : List.of("Punchcard", "1/20", "Rift Time", "+0:25", "Left here"))
+        for (String text : List.of("Punchcard", "1/20", "Rift Time", "+25s", "Left to punch"))
             assertTrue(compact.contains(text), compact);
         assertFalse(compact.contains("Sue"));
         chat(PunchPatterns.REPEAT.examples().getFirst());
@@ -156,7 +156,7 @@ class RiftCraftingTest {
     void fullOnce() {
         for (int i = 0; i < 20; i++) punch("Player" + i);
         chat(PunchPatterns.LIMIT.examples().getFirst());
-        assertEquals(List.of("Punchcard full · +8:20 Rift Time"), lines);
+        assertEquals(List.of("Punchcard full · +8m 20s Rift Time"), lines);
         assertEquals(List.of(Map.of("count", 20L, "seconds", 500L)), fills);
         assertTrue(values.get(FULL).orElseThrow());
         assertTrue(values.get(PunchCard.CARD).isEmpty());
