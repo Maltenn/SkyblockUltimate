@@ -149,4 +149,24 @@ class SlotLockTest {
         settings.set(SlotLock.PER_PROFILE, false);
         assertEquals(1L, harness.session().values().get(SlotLock.COUNT).orElseThrow());
     }
+
+    @Test
+    void aLockSetBeforeTheProfileIsKnownStays() {
+        String apple = "00000000-0000-0000-0000-000000000001";
+        settings.set(SlotLock.SLOTS, "5");
+        settings.set(SlotLock.PER_PROFILE, true);
+        var guard = harness.services().itemGuard();
+        // The first seconds on SkyBlock, and then those after a warp.
+        for (int slot : List.of(3, 4)) {
+            harness.accept(new Facts.Connection(true));
+            harness.accept(new Facts.HypixelHello("PRODUCTION"));
+            harness.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+            harness.kernel().events().post(new SlotKeyPressed(slot, Optional.of(stack), false));
+            assertTrue(guard.check(stack, Action.MOVE, slot).isPresent());
+            harness.warp("mini3", "hub", "Apple", apple);
+            assertTrue(guard.check(stack, Action.MOVE, slot).isPresent(), "slot " + slot);
+        }
+        assertEquals(3L, harness.session().values().get(SlotLock.COUNT).orElseThrow());
+        assertEquals("5", settings.get(SlotLock.SLOTS), "the shared set is not meant");
+    }
 }
