@@ -23,6 +23,7 @@ public final class DianaGear implements Feature {
     private static final String PREFIX = "world.diana_gear.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
+    public static final Setting<Boolean> SOURCES = Setting.toggle(PREFIX + "sources", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", false);
     public static final Setting<Boolean> ALWAYS = Setting.toggle(PREFIX + "always", false);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 9);
@@ -56,6 +57,7 @@ public final class DianaGear implements Feature {
     private DianaGearBook book;
     private DianaBlade blade = new DianaBlade();
     private DianaPetRules rules = new DianaPetRules();
+    private DianaSources sources = new DianaSources();
     private DianaHunter hunter;
     private boolean identified;
     private ValuePublisher<String> next;
@@ -89,7 +91,7 @@ public final class DianaGear implements Feature {
         cost = output(COST);
         gain = output(GAIN);
         card = output(CARD);
-        for (var setting : List.of(PANEL, HOVER, HUD, ALWAYS, ROWS, SORT, MAX, HIDE, STALE)) {
+        for (var setting : List.of(PANEL, HOVER, SOURCES, HUD, ALWAYS, ROWS, SORT, MAX, HIDE, STALE)) {
             settings.get(setting);
             ctx.own(settings.onChange(setting, ignored -> refresh()));
         }
@@ -150,9 +152,11 @@ public final class DianaGear implements Feature {
         ctx.on(MenuChanged.class, event -> {
             if (event.menu().isEmpty()) {
                 previous = null;
+                sources.closed();
                 return;
             }
             var facts = facts(event.menu().get());
+            if (!inRift() && sources.read(event.menu().get(), facts) && identified) sources.save(tracker);
             if (facts.isEmpty()) return;
             facts.forEach((key, amount) -> read("flat/" + key, new Piece("SOURCE", key, amount,
                     null, -1, -1, -1, -1, "")));
@@ -167,6 +171,7 @@ public final class DianaGear implements Feature {
         pending = null;
         previous = null;
         pages.clear();
+        sources.closed();
     }
 
     private void reset() {
@@ -200,6 +205,7 @@ public final class DianaGear implements Feature {
         book = identified ? DianaGearBook.load(tracker) : new DianaGearBook();
         blade = identified ? DianaBlade.load(tracker) : new DianaBlade();
         rules = identified ? DianaPetRules.load(tracker) : new DianaPetRules();
+        sources = identified ? DianaSources.load(tracker) : new DianaSources();
         reset();
         if (!inRift()) for (var key : ARMOR)
             values.get(key).ifPresent(i -> read(SLOTS.get(ARMOR.indexOf(key)), piece(i)));
@@ -271,6 +277,10 @@ public final class DianaGear implements Feature {
         if (!visible() || !settings.get(PANEL)) return Element.EMPTY;
         if (DianaPetRules.menu(menu)) return rules.panel(math());
         if (!panel(menu)) return Element.EMPTY;
+        if (settings.get(SOURCES) && !inRift()) {
+            var missing = sources.panel(menu, hidden(), this::price);
+            if (missing != Element.EMPTY) return missing;
+        }
         build();
         return panel;
     }
@@ -348,11 +358,21 @@ public final class DianaGear implements Feature {
                 : quotes.apply(id);
     }
 
+    private Set<String> hidden() {
+        return new HashSet<>(Arrays.asList(DianaGearPatterns.IDS.split(settings.get(HIDE).toUpperCase(Locale.ROOT))));
+    }
+
+    /** What it costs on the market, nothing on a profile that cannot buy there. */
+    private Optional<CraftQuote> price(String id) {
+        return ctx.service(Prices.class).valuation() == Valuation.NPC ? Optional.empty()
+                : quote(ctx.service(CraftCosts.class)::quote, id);
+    }
+
     private void refresh() {
         if (loading) return;
         var math = math();
         var attrs = values.get(ATTR).orElse(null);
-        var hide = new HashSet<>(Arrays.asList(DianaGearPatterns.IDS.split(settings.get(HIDE).toUpperCase(Locale.ROOT))));
+        var hide = hidden();
         var options = new DianaGearPlan.Options(ctx.service(Prices.class).valuation(), settings.get(SORT),
                 settings.get(MAX), hide);
         var costs = ctx.service(CraftCosts.class);
@@ -395,10 +415,10 @@ public final class DianaGear implements Feature {
         if (note.isEmpty() && helmet != null && !helmet.id().equals("EMPTY") && !book.owns("CROWN_OF_GREED")
                 && !helmet.id().equals("UNKNOWN") && !hide.contains("CROWN_OF_GREED") && (helmet.mf() == null || helmet.tracking() == null))
             note = "Crown of Greed · worn bonus unknown";
-        boolean npc = ctx.service(Prices.class).valuation() == Valuation.NPC;
         var steps = blade.steps(plan.rows().stream().noneMatch(r -> r.id().equals("ENCHANTMENT_LOOTING_7")),
-                id -> npc ? Optional.empty() : quote(ctx.service(CraftCosts.class)::quote, id));
+                this::price);
         panel = DianaGearCard.panel(plan, math, settings.get(ROWS).intValue(), age, List.of(note, rules.hint(),
+                settings.get(SOURCES) ? sources.hint(hide) : "",
                 steps.isEmpty() ? "" : "Blade: " + steps.size() + " enchantments to add · hover it"));
         hovers.clear();
         for (var entry : book.entries()) {

@@ -14,6 +14,9 @@ final class DianaGearPatterns {
             "Value: +19\uE01A", "Value: +0.5\uE01A", "Value: +2.4\uE01A");
     static final TextPattern PART = TextPattern.of("menu.diana.flat_part",
             "\\s*" + VALUE + "\\S*\\s+(?<name>.+)", " +19\uE01A Combat Skill", " +5\uE01A Divine Gift");
+    // SBO StatsMenuReader.readOverview: a list that hides the smaller sources.
+    static final TextPattern MORE = TextPattern.anchored("menu.diana.flat_more", "more...",
+            "\\s*And \\d+ more\\.\\.\\.\\s*", "And 7 more...", "And 6 more...");
     // SBO EventTasksReader.LINE, live tick 8647.
     static final TextPattern PERK = TextPattern.of("menu.diana.perk",
             "\\s*([✓✔✖✗])\\s*(.+?)(?:\\s+\\((\\d+)/(\\d+)\\))?",
@@ -62,13 +65,13 @@ final class DianaGearPatterns {
     static final TextPattern RULE_KILL = TextPattern.of("menu.diana.autopet_kill", "(?i).*Mythological Mob.*",
             "Mythological Mob");
     static final List<TextPattern> ALL = List.of(AUTOPET, RULE, RULE_WHEN, RULE_GRIFFIN, RULE_FISH, RULE_OFF, RULE_BURROW,
-            RULE_KILL, STORAGE, TITLE, FLAT, PART, PERK, FIND, BURROW, TIERS, CHAIN, SET);
+            RULE_KILL, STORAGE, TITLE, FLAT, PART, MORE, PERK, FIND, BURROW, TIERS, CHAIN, SET);
 
     static String source(TextPattern key) {
         if (key == STORAGE) return "SkyHanni StorageApi.kt and ChestValue.kt";
         if (key.key().toString().contains("menu.diana.autopet")) return "SBO PetRulesReader.kt";
         if (key == PERK) return "SBO EventTasksReader.LINE";
-        if (key == TITLE || key == FLAT || key == PART) return "SBO StatsMenuReader.kt";
+        if (key == TITLE || key == FLAT || key == PART || key == MORE) return "SBO StatsMenuReader.kt";
         return "Skysoft item_list/items.json";
     }
 }
