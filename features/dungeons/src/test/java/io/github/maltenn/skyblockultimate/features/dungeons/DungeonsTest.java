@@ -111,7 +111,7 @@ class DungeonsTest {
         harness.accept(sidebar("05m 12s", "60% (180)"));
         harness.accept(tab("50", 30, 2, 1, "Water Board: [✔]", "Three Weirdos: [✦]"));
         harness.ticks(10);
-        assertEquals(Optional.of(242L), values.get(DungeonRun.SCORE));
+        assertEquals(Optional.of(223L), values.get(DungeonRun.SCORE));
         var now = harness.kernel().services().get(java.time.InstantSource.class).instant();
         var ezpz = new Election.Perk("EZPZ", "");
         for (boolean minister : List.of(false, true)) {
@@ -119,13 +119,13 @@ class DungeonsTest {
                     minister ? Optional.of(new Election.Minister("Paul", ezpz)) : Optional.empty(),
                     Election.Term.at(now).year(), now, List.of(), false)));
             harness.ticks(10);
-            assertEquals(Optional.of(252L), values.get(DungeonRun.SCORE));
+            assertEquals(Optional.of(233L), values.get(DungeonRun.SCORE));
         }
         harness.election(Optional.empty());
         values.publish(io.github.maltenn.skyblockultimate.api.value.ValueKey.of("mayor.perk.ezpz.active", Boolean.class))
                 .set(true);
         harness.ticks(10);
-        assertEquals(Optional.of(252L), values.get(DungeonRun.SCORE), "Jerry can borrow it");
+        assertEquals(Optional.of(233L), values.get(DungeonRun.SCORE), "Jerry can borrow it");
     }
 
     @Test

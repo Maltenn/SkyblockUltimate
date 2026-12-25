@@ -89,9 +89,6 @@ public final class DungeonRun implements Feature {
         }
     }
 
-    /** Paul's perk adds 10 points (Skyblocker DungeonScore.java, Odin DungeonUtils.kt). */
-    private static final ValueKey<Boolean> EZPZ = ValueKey.of("mayor.perk.ezpz.active", Boolean.class);
-
     private static final KeptRun<Progress> RUN = new KeptRun<>();
     private Progress progress = new Progress();
     private Values values;
