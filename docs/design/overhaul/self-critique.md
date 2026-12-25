@@ -45,6 +45,10 @@ or mark on one of SkyBlock's menus gets that menu in `critique/menus.txt` (`pane
 | Badge cards | The first letter touched the badge in Lite | 3 px of air |
 | Commands in chat | The game's usage line lay on the chat tabs | The tabs wait while a command is typed |
 | Sign in Lite and Classic, sign and chat hints, held item's name, note box (2026-12-25) | Done lay on the hotbar and hearts in the two other looks; the price and calculator lines and the name over the hotbar were in the pixel font inside our look; the note box covered the hotbar on small windows; a dialog's title ran into its warning button | The hotbar steps aside in every look; those lines in our font; the box stands above the hotbar; the title ends before the button |
+| Cards, all of them (PR #1479, 2026-12-25) | Colours without a meaning, `?` for an unknown price, `x64`, a hyphen as minus sign, three ways to write a time | Values are plain and a colour means something; "No price", "Not seen", `×64`, `−`, "1h 0m". The rules for a new card are in `CLAUDE.md` |
+| Panels beside menus (PR #1479, PR #1480) | Long names cut, the value over the name, an empty line above a value without a name, actions that looked like text | Names wrap, a value moves under its name, no empty line, actions are buttons |
+| HUD editor (PR #1479) | The cards list shrank to one row beside the button strip | The list takes the roomier side and keeps its rows |
+| Full HUD (PR #1479) | Cards could overlap when nearly all of one activity were on | A card without a seat goes first in the next try (`CardFlow.pack`) |
 
 `GameScreenSheet` (gametest) takes the pictures of these screens, `crit-<scale>-overhaul-game-*`.
 
