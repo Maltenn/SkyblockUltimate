@@ -198,7 +198,10 @@ public final class CommandTable {
             cmd("storage", Group.FIND, "Search everything you own").also("backpack", "enderchest", "sacks", "items")
                     .needs("items.storage", SKYBLOCK)
                     .form("", "Open the storage screen")
-                    .form("<item>", "Open it with a search", "enchanted iron"),
+                    .form("<item>", "Open it with a search", "enchanted iron")
+                    .form("tag <words>", "Your own words for the held item", "tag fishing set")
+                    .form("tag", "Clear the held item's words")
+                    .form("tags", "Edit your item tags"),
             cmd("recipe", Group.FIND, "How to make an item, and what it is for").also("recipes", "craft", "forge")
                     .needs("items.recipe_book", "")
                     .form("", "Open the recipe book")

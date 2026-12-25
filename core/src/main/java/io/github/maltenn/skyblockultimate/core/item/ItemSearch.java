@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.OptionalDouble;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -35,7 +36,11 @@ public final class ItemSearch implements MenuSearch.Filter {
         }
     }
 
+    private static final UnaryOperator<String> NO_TAGS = id -> "";
+
     private final String text;
+    /** The player's own words for an item id. */
+    private final UnaryOperator<String> tags;
     private final List<Word> include = new ArrayList<>();
     private final List<String> exclude = new ArrayList<>();
     private final List<PriceFilter> prices = new ArrayList<>();
@@ -89,8 +94,9 @@ public final class ItemSearch implements MenuSearch.Filter {
         }
     }
 
-    private ItemSearch(String text) {
+    private ItemSearch(String text, UnaryOperator<String> tags) {
         this.text = text;
+        this.tags = tags;
         String before = "";
         for (String word : text.toLowerCase(Locale.ROOT).split("\\s+")) {
             if (word.isEmpty()) {
@@ -118,7 +124,18 @@ public final class ItemSearch implements MenuSearch.Filter {
     }
 
     public static ItemSearch parse(String text) {
-        return new ItemSearch(text == null ? "" : text.strip());
+        return parse(text, NO_TAGS);
+    }
+
+    /** @param tags words the player gave an item id, both in lower case; an empty text for none */
+    public static ItemSearch parse(String text, UnaryOperator<String> tags) {
+        return new ItemSearch(text == null ? "" : text.strip(), tags);
+    }
+
+    private boolean tagged(SearchText item, String word) {
+        if (item.id().isEmpty()) return false;
+        String words = tags.apply(item.id());
+        return words != null && !words.isEmpty() && words.contains(word);
     }
 
     public String text() {
@@ -134,12 +151,12 @@ public final class ItemSearch implements MenuSearch.Filter {
     public boolean matches(MenuSearch.Text item, Supplier<OptionalDouble> worth) {
         var found = (SearchText) item;
         for (Word word : include) {
-            if (!word.in(found)) {
+            if (!word.in(found) && !tagged(found, word.text)) {
                 return false;
             }
         }
         for (String word : exclude) {
-            if (found.all.contains(word)) {
+            if (found.all.contains(word) || tagged(found, word)) {
                 return false;
             }
         }
@@ -160,7 +177,8 @@ public final class ItemSearch implements MenuSearch.Filter {
     @Override
     public boolean names(MenuSearch.Text item) {
         var found = (SearchText) item;
-        return include.stream().allMatch(word -> found.names.contains(word.text) || found.initials(word.text));
+        return include.stream().allMatch(word -> found.names.contains(word.text) || found.initials(word.text)
+                || tagged(found, word.text));
     }
 
     /**

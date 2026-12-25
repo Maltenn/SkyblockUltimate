@@ -2156,6 +2156,14 @@ card says "names only".
 Not verified yet: Rift Storage's page size and titles on the live server (`menu.storage.rift_page`, optional
 playtest step `storage-search`).
 
+### Your own tags
+
+Hold an item and type `/sbu storage tag fishing set`: every search now finds it by "fishing" and "set" as well, in
+storage, sacks, the wardrobe, island chests and the search box of any menu. A tag belongs to the item's SkyBlock id,
+so every copy has it wherever it lies. `/sbu storage tag` alone clears the held item's tags and `/sbu storage tags`
+opens the list editor, which also takes an item by name. Tags are words to search by (`fishing -rod` works); they are
+never drawn on items. Up to 200 items (`items.storage.tags`). The experimental `MenuSearch.tags` is the hook.
+
 ## Menu panels (`MenuPanels` service)
 
 `MenuPanels.add(owner, contents -> element)` draws an `Element` beside the open menu in the HUD's

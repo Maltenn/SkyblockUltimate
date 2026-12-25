@@ -21,6 +21,7 @@ tell me when price drops > items.price_alerts
 price alert > items.price_alerts
 bazaar favorites > items.bazaar_pins
 pin bazaar product > items.bazaar_pins
+tag items > items.storage
 bazaar order typo protection > items.order_guard
 combine books anvil > items.anvil
 which books can i combine > items.anvil
