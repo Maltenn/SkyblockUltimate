@@ -44,6 +44,7 @@ public final class MiningEvents implements Feature {
     public static final Setting<Boolean> EVENT_ALERTS = Setting.toggle("mining.events.event_alerts", false);
     public static final Setting<Boolean> RARE_ALERTS = Setting.toggle("mining.events.rare_alerts", true);
 
+    /** Gone with the Wind ended with 0.27.2 (2026-10-06, docs/game/mining.md): kept to read older recordings. */
     private static final String EVENTS = "2X POWDER|GONE WITH THE WIND|BETTER TOGETHER|MITHRIL GOURMAND|GOBLIN RAID"
             + "|RAFFLE|MINING FIESTA";
 

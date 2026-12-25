@@ -98,7 +98,7 @@ public final class HollowsVeins implements Feature {
             var visits = VISITS.computeIfAbsent(values, ignored -> new LinkedHashMap<>());
             String key = saved.id() + "/" + server;
             visit = visits.computeIfAbsent(key, ignored -> new Visit(now));
-            if (now - visit.start > 520 * 60_000L) visits.put(key, visit = new Visit(now));
+            if (now - visit.start > HollowsBook.LIFETIME) visits.put(key, visit = new Visit(now));
             if (visits.size() > 8) visits.pollFirstEntry();
             places.arrive(server, now);
         }

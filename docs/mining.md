@@ -166,7 +166,7 @@ separately. His dialogue no longer marks the Goblin Queen's Den.
 | Key Guardian | No | — |
 
 The Nucleus and Hollows helpers share one in-memory book for the last eight server IDs.
-An ID revisited more than 520 minutes after first sight starts fresh. Restoring a lobby is silent.
+An ID revisited more than 700 minutes after first sight starts fresh. Restoring a lobby is silent.
 From weakest to strongest, evidence is area entry, solved compass, named party share, local
 confirmation and manual edit. A question mark flags area and party estimates. Walk farther
 from the entrance during the first minute to refine a pin, or lower in Khazad-dûm. Crystal
@@ -198,7 +198,7 @@ and the command's `edit` (action, place and coordinates when adding).
 - Check sidebar names, especially Khazad-dûm and Dragon's Lair, and confirm pins move inside each area.
 - Record full Odawa, Xalx and Golden Dragon lines, the Boss Corleone tag and the Amethyst temple pin.
 - Check ranks and emblems, one line per new party place and a named waypoint on a Skyblocker client.
-- Confirm silent same-lobby returns and the 520-minute lifetime.
+- Confirm silent same-lobby returns and the 700-minute lifetime.
 
 ### Not done yet
 
@@ -447,9 +447,9 @@ baseline determines the direction per profile. Until then the numerator is treat
 Pace uses changes over ten minutes, skipping gaps over three minutes. ETA needs at least one
 minute of active observations. Island, server and profile changes clear the pace window.
 Each block estimate rounds remaining points divided by weight up. The default weights are
-`titanium=8, gemstone=4, tungsten=4, umber=4, glacite=4, mithril=2` from the Glacite Tunnels
-page. The Mineshafts page disagrees on gemstones and metals. Invalid entries are ignored,
-with defaults if none survive.
+`tunnel gemstone=10, titanium=8, gemstone=8, tungsten=4, umber=4, glacite=4, mithril=2`, the values
+since 0.23.5. Tunnel gemstones are Aquamarine, Citrine, Onyx and Peridot; a list without them counts every
+gemstone alike. Invalid entries are ignored, with defaults if none survive.
 
 The estimate is 1 in N, with N equal to remaining points divided by
 `1 + 0.0075 × Surveyor level + 0.10 if Core of the Mountain is at least 9` (minimum N of 1).
@@ -1842,7 +1842,8 @@ result within five seconds, including a miss. The preview never aims or throws.
 Gold Mine, Deep Caverns and Dwarven Mines count known mining materials with
 air on a face. In the Glacite Tunnels and Great Glacite Lake we also accept
 infested cobblestone as Tungsten and infested stone or light grey carpet as
-Hard Stone. Pity uses `mining.mineshaft.weights` across all visible materials.
+Hard Stone. Pity uses `mining.mineshaft.weights` across all visible materials,
+halved because blocks from a blast count half.
 Crystal Hollows and Mineshafts count visible unknown blocks as Other.
 Air and bedrock never count.
 
@@ -2058,7 +2059,7 @@ second.
 
 A sample every four ticks brightens just the occupied cell. Teleports leave
 no connecting trail. The [places book](#crystal-hollows-places-mininghollows_locations)
-keeps up to eight lobbies for 520 minutes from first sight, also across a game restart
+keeps up to eight lobbies for 700 minutes from first sight, also across a game restart
 (hidden setting `mining.hollows_map.lobbies`, written at most every 10 s). A lobby ends long before
 that, so an old one never returns. Names of players who shared a place are not saved: after a
 restart the card says "shared in chat". A blank server ID records nothing. `/sbu hollows reset` forgets that lobby.
@@ -2097,7 +2098,7 @@ the search ends. Restores are silent. For entry and discovery use
   Nucleus sides. Cell centres determine colours, so small shifts can stay
   within the same cell.
 - Check that caves look like the real ones, the three height steps (105 and 147), and that a mined tunnel shows.
-- Check same-lobby returns, 520-minute expiry and the idle fade while mining.
+- Check same-lobby returns, 700-minute expiry and the idle fade while mining.
 - No committed fixture or December 14 or 17 raw recording covers a visit.
   Only the Crystal Hollows Sack appears. Use `/sbu record` with the Hollows map step.
 
