@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ConnectionSample;
@@ -56,7 +57,7 @@ public final class BloodCamp implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle("dungeons.blood.sound", false);
     public static final Setting<Long> LEAD_MS = Setting.wholeNumber("dungeons.blood.lead_ms", 250, 0, 2000);
     public static final Setting<Long> RADIUS = Setting.wholeNumber("dungeons.blood.radius", 20, 8, 40);
-    public static final Setting<String> COLOR_STOP = Setting.text("dungeons.blood.color_stop", "");
+    public static final Setting<String> COLOR_STOP = Setting.color("dungeons.blood.color_stop", "FF7AA2F7").onlyIf(MARKS);
     public static final Setting<Boolean> LEARN = Setting.toggle("dungeons.blood.learn", true).more();
     public static final Setting<String> RESET_FLOOR = Setting.text("dungeons.blood.reset_floor", "");
 
@@ -479,7 +480,7 @@ public final class BloodCamp implements Feature {
             double left = track.left(tick) / 20;
             String label = (flying.size() > 1 ? place + " · " : "")
                     + (left <= 0 ? "Now" : shortTime(left) + " ±" + shortTime(track.margin() / 20));
-            next.add(new Shape.Outline(Box.around(stop, 1, 2), color(settings.get(COLOR_STOP)), false, false));
+            next.add(new Shape.Outline(Box.around(stop, 1, 2), ColorCode.of(settings.get(COLOR_STOP), COLOR_STOP), false, false));
             next.add(new Shape.Line(track.current, stop, 0x997AA2F7, false));
             next.add(new Shape.Label(stop.add(0, 2.3, 0), label, 0xFFE0AF68, false, false));
         }
@@ -490,17 +491,6 @@ public final class BloodCamp implements Feature {
         if (drawn.equals(next)) return;
         drawn = next;
         shapes.set(next);
-    }
-
-    private static int color(String text) {
-        if (text.length() != 6 && text.length() != 8) return 0xFF7AA2F7;
-        int value = text.length() == 6 ? 255 : 0;
-        for (int i = 0; i < text.length(); i++) {
-            int digit = Character.digit(text.charAt(i), 16);
-            if (digit < 0) return 0xFF7AA2F7;
-            value = (value << 4) | digit;
-        }
-        return value;
     }
 
     private static String shortTime(double seconds) {

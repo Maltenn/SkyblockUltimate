@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -101,9 +103,11 @@ class RevenantTest {
         assertFalse(values.get(Revenant.INSIDE).orElseThrow());
         assertTrue(SlayerTracker.content(values).toString().contains("8.0 m · safe"));
         assertEquals(0xFF7DCFFF, ring().getFirst().argb());
+        SafeMarks.check(game, 0x7DCFFF, Tone.SUCCESS);
         game.kernel().settings().set(Revenant.RADIUS, 8L);
         assertTrue(values.get(Revenant.INSIDE).orElseThrow());
         assertEquals(0xFFFF5555, ring().getFirst().argb());
+        SafeMarks.check(game, 0xFF5555, Tone.DANGER, "Too close");
         now = 33000;
         game.ticks(2);
         assertEquals("Back off", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());

@@ -62,6 +62,7 @@ class CommandHelpTest {
         assertTrue(text(help.about("fps")).startsWith("/sbu perf"));
         assertEquals("No command for \"Flux capacitor\". Look in /sbu settings Flux capacitor", text(help.about("Flux capacitor")));
         assertEquals(help.overview(), help.about(" "));
+        assertTrue(text(help.about("timer start")).startsWith("/sbu timer"));
     }
 
     @Test
@@ -99,6 +100,10 @@ class CommandHelpTest {
     void aHalfTypedCommandGetsOneExample() {
         wrong("waypoint add", "/sbu waypoint add needs a name: /sbu waypoint add gate", "/sbu waypoint add ");
         wrong("key set", "/sbu key set needs a key number and a command: /sbu key set 1 warp garden", "/sbu key set ");
+        wrong("key move", "/sbu key move needs a key number, a position and a new position: /sbu key move 1 2 1", "/sbu key move ");
+        wrong("todo label", "/sbu todo label needs a task and what to do: /sbu todo label fetchur Bring Fetchur his item",
+                "/sbu todo label ");
+        wrong("nav confirm", "/sbu nav confirm needs a short name and on or off: /sbu nav confirm farm on", "/sbu nav confirm ");
         wrong("record", "/sbu record needs one more word: start or stop", "/sbu record ");
         wrong("chat", "/sbu chat needs one more word: find, hidden or history", "/sbu chat ");
     }
@@ -122,7 +127,7 @@ class CommandHelpTest {
         assertEquals("/sbu alias remove cg", CommandHelp.check("alias", "remvoe cg").orElseThrow().fill());
         assertEquals("No /sbu nav zzz. See /sbu help nav", CommandHelp.check("nav", "zzz").orElseThrow().text());
         assertEquals(Optional.empty(), CommandHelp.check("log", "zealot"));
-        for (String fine : List.of("", "list", "add g", "reset")) {
+        for (String fine : List.of("", "list", "add g", "ADD g", "reset")) {
             assertEquals(Optional.empty(), CommandHelp.check("alias", fine), fine);
         }
     }
@@ -173,5 +178,25 @@ class CommandHelpTest {
     void errorsReadAsSentences() {
         assertEquals("A quote is not closed", CommandHelp.sentence("a quote is not closed"));
         assertEquals("That did not work", CommandHelp.sentence(null));
+    }
+
+    @Test
+    void aNameThatIsAlsoAVerbStaysAName() {
+        for (String line : List.of("line clear water", "area list of gods", "area clear lake", "bestiary list x", "diana share x")) {
+            String[] parts = line.split(" ", 2);
+            assertEquals(parts[1], CommandHelp.translate(parts[0], parts[1]), line);
+        }
+        assertEquals("off", CommandHelp.translate("line", "clear"));
+        assertEquals("near", CommandHelp.translate("area", "list"));
+        assertEquals("clear Mithril", CommandHelp.translate("perk", "remove Mithril"));
+        assertEquals("reset profile", CommandHelp.translate("crown", "clear profile"));
+        assertEquals("copy all", CommandHelp.translate("room", "share all"));
+        assertEquals("paste SBU", CommandHelp.translate("profit", "import SBU"));
+    }
+
+    @Test
+    void removingANoteNeverWritesOne() {
+        assertEquals("Bob off", CommandHelp.translate("tag", "remove Bob the builder"));
+        assertEquals("* off Bob", CommandHelp.translate("tag", "clear Bob"));
     }
 }

@@ -266,6 +266,12 @@ class SupercraftPresetsTest {
         assertEquals(1, done.size());
         assertEquals(1, values.get(TARGETS_DONE).orElseThrow());
         assertEquals("Frozen Scythe target reached", values.get(LINE).orElseThrow());
+        var lines = new ArrayList<String>();
+        game.services().alerts().log().listen(entry -> {
+            if (entry.kind().equals("line")) lines.add(entry.text());
+        });
+        game.ticks(40);
+        assertTrue(lines.stream().noneMatch(line -> line.endsWith(" done")), "the Buy list follows this plan: " + lines);
     }
 
     @Test

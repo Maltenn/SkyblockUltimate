@@ -20,18 +20,18 @@ import static io.github.maltenn.skyblockultimate.features.items.FactoryRank.*;
 public final class ChocolateFactory implements Feature, Tooltips.ShiftProvider {
     private static final String ID = "items.chocolate_factory";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 5, 1, 10);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 5, 1, 10).onlyIf(PANEL);
     public static final Setting<Boolean> SLOT_MARKS = Setting.toggle(ID + ".slot_marks", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
     public static final Setting<Boolean> RANK_TOWER = Setting.toggle(ID + ".rank_tower", true);
-    public static final Setting<Long> TOWER_HOURS = Setting.wholeNumber(ID + ".tower_hours", 8, 4, 8);
+    public static final Setting<Long> TOWER_HOURS = Setting.wholeNumber(ID + ".tower_hours", 8, 4, 8).onlyIf(RANK_TOWER);
     public static final Setting<Long> ESTIMATE_MINUTES = Setting.wholeNumber(ID + ".estimate_minutes", 60, 0, 240);
     /** Clicking an upgrade that costs too much asks for one line once it is affordable. */
     public static final Setting<Boolean> GOAL = Setting.toggle(ID + ".goal", true);
     public static final Setting<Boolean> NOTIFY = Setting.toggle(ID + ".notify", false);
     /** On by default: a rabbit that finds the barn full is gone. */
     public static final Setting<Boolean> BARN = Setting.toggle(ID + ".barn", true);
-    public static final Setting<Long> BARN_LOW = Setting.wholeNumber(ID + ".barn_low", 4, 0, 20);
+    public static final Setting<Long> BARN_LOW = Setting.wholeNumber(ID + ".barn_low", 4, 0, 20).onlyIf(BARN);
 
     private static final ValueKey<Long> ACTIVE = ValueKey.of("everyday.time_tower_active", Long.class);
     public static final ValueKey<String> BEST = ValueKey.of("items.chocolate_upgrade_best", String.class);

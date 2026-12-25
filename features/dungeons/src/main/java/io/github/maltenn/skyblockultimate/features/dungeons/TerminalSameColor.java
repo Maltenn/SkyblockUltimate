@@ -79,9 +79,9 @@ public final class TerminalSameColor extends ColorTerminal<SameColorBoard.Board>
             int move = pane.getValue();
             if (move == 0) {
                 done++;
-                if (dim) marks.put(pane.getKey(), DIM);
+                if (dim) marks.put(pane.getKey(), dim(TerminalMark.DONE));
             } else {
-                marks.put(pane.getKey(), mark(move, button));
+                marks.put(pane.getKey(), mark(move, button || words));
             }
         }
         int count = board.steps().size();

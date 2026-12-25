@@ -52,6 +52,7 @@ class ReadyGearTest {
         liquid = values.publish(BOBBER_LIQUID);
         warp("crimson_isle");
         held.set(TREASURE_ROD);
+        game.kernel().settings().set(ReadyCheck.CHAT, true);
     }
 
     @AfterEach

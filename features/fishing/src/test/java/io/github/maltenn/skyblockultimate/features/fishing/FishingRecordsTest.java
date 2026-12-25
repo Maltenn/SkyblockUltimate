@@ -139,7 +139,7 @@ class FishingRecordsTest {
         assertTrue(values.get(FESTIVAL_SHARKS_DETAIL).isEmpty());
         assertTrue(values.get(FESTIVAL_SHARKS).isEmpty());
         assertTrue(values.get(FESTIVAL_GREAT_WHITES).isEmpty());
-        assertTrue(replay.alerts().contains("title Festival · 3 sharks"));
+        assertTrue(replay.alerts().stream().noneMatch(s -> s.startsWith("title Festival")), "chat says it");
         assertTrue(replay.alerts().contains("chat [SBU] Festival: 3 sharks (" + detail + ") · new best"));
         var zone = java.time.ZoneId.systemDefault();
         assertTrue(replay.hovers().contains("Sharks 3 · " + now.atZone(zone).toLocalDate()
@@ -224,6 +224,6 @@ class FishingRecordsTest {
     void oneSharkIsNotSharks() {
         chat(WHITE);
         chat(END);
-        assertTrue(replay.alerts().contains("title Festival · 1 shark"), replay.alerts().toString());
+        assertTrue(replay.alerts().stream().anyMatch(a -> a.contains("Festival: 1 shark (")), replay.alerts().toString());
     }
 }

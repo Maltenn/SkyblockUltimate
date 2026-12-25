@@ -45,9 +45,9 @@ public final class RiftCreatures implements Feature {
     // SkyHanni-REPO constants/Skulls.json RIFT_LARVA and MOB_ODONATA (MIT, notice in data/world/head_skins.LICENSE.txt),
     // read by SkyHanni RiftLarva.kt and RiftOdonata.kt. Not seen in our recordings.
     public static final Setting<String> LARVA_TEXTURES = Setting.text(PREFIX + "larva_textures",
-            "4ceb0ed8fc2272b3d3d820676d52a38e7b2e8da8c687a233e0dabaa16c0e96df");
+            "4ceb0ed8fc2272b3d3d820676d52a38e7b2e8da8c687a233e0dabaa16c0e96df").onlyIf(LARVA);
     public static final Setting<String> ODONATA_TEXTURES = Setting.text(PREFIX + "odonata_textures",
-            RiftSkins.ODONATA);
+            RiftSkins.ODONATA).onlyIf(ODONATA);
 
     static final ValueKey<Long> LARVAS = ValueKey.of("world.larvas_near", Long.class);
     static final ValueKey<Long> ODONATAS = ValueKey.of("world.odonatas_near", Long.class);

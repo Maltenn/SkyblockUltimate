@@ -74,6 +74,7 @@ final class SettingEnds {
             case WHOLE_NUMBER -> (long) (round % 2 == 0 ? setting.min() : setting.max());
             case NUMBER -> round % 2 == 0 ? setting.min() : setting.max();
             case TEXT -> TEXTS.get(round % TEXTS.size());
+            case COLOR -> List.of("000000", "FFFFFF", setting.defaultValue()).get(round % 3);
             case CHOICE -> setting.choices().get(round % setting.choices().size());
         };
         store.set(setting, setting.valueType().cast(value));

@@ -4,6 +4,8 @@ import static io.github.maltenn.skyblockultimate.features.world.BerberisSignals.
 import static io.github.maltenn.skyblockultimate.features.world.RiftBerberis.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
@@ -227,6 +229,7 @@ class RiftBerberisTest {
         assertEquals("0,70,0;3,70,0;6,70,0;9,70,0;12,70,0", settings.get(LEARNED));
         assertEquals(List.of(0xFF55E07A, 0xCCF0C541, 0x99E0525F), shapes().stream()
                 .filter(Shape.Outline.class::isInstance).map(Shape.Outline.class::cast).map(Shape.Outline::argb).toList());
+        SafeMarks.check(game, 0x55E07A, Tone.SUCCESS, "2", "3");
         assertEquals(2, shapes().stream().filter(Shape.Line.class::isInstance).count());
         broken(0);
         assertEquals(2L, values.get(TARGET).orElseThrow());

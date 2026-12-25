@@ -19,18 +19,4 @@ final class PuzzleSupport {
     }
 
     /** {@code RRGGBB} or {@code AARRGGBB} as a colour, {@code fallback} for anything else. */
-    static int color(String text, int fallback) {
-        if (text.length() != 6 && text.length() != 8) {
-            return fallback;
-        }
-        int value = text.length() == 6 ? 255 : 0;
-        for (int i = 0; i < text.length(); i++) {
-            int digit = Character.digit(text.charAt(i), 16);
-            if (digit < 0) {
-                return fallback;
-            }
-            value = value * 16 + digit;
-        }
-        return value;
-    }
 }

@@ -47,19 +47,20 @@ public final class MobHealth implements Feature {
     private static final double ABOVE_BODY = 0.25;
     private static final String PREFIX = "combat.health.";
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    public static final Setting<String> STYLE = Setting.choice(PREFIX + "style", "shape", "shape", "percent", "numbers", "bar");
+    public static final Setting<String> STYLE = Setting.choice(PREFIX + "style", "shape", "shape", "percent", "numbers", "bar")
+            .onlyIf(LABELS);
     /** What stands beside the drawn bar. The text styles carry their own. */
-    public static final Setting<String> NUMBER = Setting.choice(PREFIX + "number", "percent", "percent", "health", "off");
-    public static final Setting<Boolean> FULL = Setting.toggle(PREFIX + "full", false);
+    public static final Setting<String> NUMBER = Setting.choice(PREFIX + "number", "percent", "percent", "health", "off").onlyIf(LABELS);
+    public static final Setting<Boolean> FULL = Setting.toggle(PREFIX + "full", false).onlyIf(LABELS);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 16, 4, 48);
-    public static final Setting<Long> MAX = Setting.wholeNumber(PREFIX + "max", 12, 1, 40);
+    public static final Setting<Long> MAX = Setting.wholeNumber(PREFIX + "max", 12, 1, 40).onlyIf(LABELS);
     public static final Setting<Long> TARGET_RANGE = Setting.wholeNumber(PREFIX + "target_range", 12, 3, 32);
     public static final Setting<Boolean> OWN_BOSS = Setting.toggle(PREFIX + "own_boss", false);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", false);
     public static final Setting<Long> LOW_PERCENT = Setting.wholeNumber(PREFIX + "low_percent", 0, 0, 99);
-    public static final Setting<String> COLOR_HIGH = Setting.text(PREFIX + "color_high", "FF55FF55");
-    public static final Setting<String> COLOR_MID = Setting.text(PREFIX + "color_mid", "FFFFFF55");
-    public static final Setting<String> COLOR_LOW = Setting.text(PREFIX + "color_low", "FFFF5555");
+    public static final Setting<String> COLOR_HIGH = Setting.color(PREFIX + "color_high", "FF55FF55").onlyIf(LABELS);
+    public static final Setting<String> COLOR_MID = Setting.color(PREFIX + "color_mid", "FFFFFF55").onlyIf(LABELS);
+    public static final Setting<String> COLOR_LOW = Setting.color(PREFIX + "color_low", "FFFF5555").onlyIf(LABELS);
 
     public static final ValueKey<String> TARGET_NAME = ValueKey.of("combat.target_name", String.class);
     public static final ValueKey<Long> TARGET_LEVEL = ValueKey.of("combat.target_level", Long.class);
@@ -112,6 +113,9 @@ public final class MobHealth implements Feature {
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0x55FF55, Tone.SUCCESS);
+        shapes.meaning(0xFFFF55, Tone.WARNING);
+        shapes.meaning(0xFF5555, Tone.DANGER);
         Values values = context.service(Values.class);
         name = context.own(values.publish(TARGET_NAME));
         level = context.own(values.publish(TARGET_LEVEL));

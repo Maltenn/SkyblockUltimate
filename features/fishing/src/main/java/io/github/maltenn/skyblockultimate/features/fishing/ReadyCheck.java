@@ -43,15 +43,15 @@ public final class ReadyCheck implements Feature {
     public static final Setting<Boolean> BAIT_SACK = Setting.toggle(PREFIX + "bait_sack", true);
     public static final Setting<Boolean> BAIT = Setting.toggle(PREFIX + "bait", false);
     public static final Setting<Boolean> ARMOR = Setting.toggle(PREFIX + "armor", false);
-    public static final Setting<Long> ARMOR_PIECES = Setting.wholeNumber(PREFIX + "armor_pieces", 3, 1, 4);
-    public static final Setting<String> ARMOR_EXTRA = Setting.text(PREFIX + "armor_extra", "FROZEN_BLAZE_,EMBER_");
+    public static final Setting<Long> ARMOR_PIECES = Setting.wholeNumber(PREFIX + "armor_pieces", 3, 1, 4).onlyIf(ARMOR);
+    public static final Setting<String> ARMOR_EXTRA = Setting.text(PREFIX + "armor_extra", "FROZEN_BLAZE_,EMBER_").onlyIf(ARMOR);
     public static final Setting<Boolean> ROD_LIQUID = Setting.toggle(PREFIX + "rod_liquid", true);
     public static final Setting<Boolean> TROPHY = Setting.toggle(PREFIX + "trophy", true);
     public static final Setting<Boolean> WASTED_SPEED = Setting.toggle(PREFIX + "wasted_speed", true);
     public static final Setting<Boolean> WRONG_TOOL = Setting.toggle(PREFIX + "wrong_tool", true);
-    public static final Setting<Long> TOOL_TENTHS = Setting.wholeNumber(PREFIX + "tool_tenths", 20, 5, 100);
+    public static final Setting<Long> TOOL_TENTHS = Setting.wholeNumber(PREFIX + "tool_tenths", 20, 5, 100).onlyIf(WRONG_TOOL);
     public static final Setting<Long> IDLE_MINUTES = Setting.wholeNumber(PREFIX + "idle_minutes", 10, 1, 120);
-    public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", true);
+    public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", false);
     public static final Setting<String> SOUND = Setting.choice(PREFIX + "sound", "none",
             "warning", "ping", "bell", "none");
 

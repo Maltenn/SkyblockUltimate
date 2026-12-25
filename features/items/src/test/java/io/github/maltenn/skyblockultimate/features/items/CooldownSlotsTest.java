@@ -135,8 +135,12 @@ class CooldownSlotsTest {
         var settings = harness.kernel().settings();
         var slots = harness.services().slotOverlays();
         var tips = harness.services().tooltips();
-        settings.set(CooldownSlots.COLOR_COOLING, "80FF0000");
+        settings.set(CooldownSlots.COLOR_COOLING, "no color");
         assertEquals(SlotText.GOLD, slots.bar(staff).orElseThrow().rgb());
+        // The settings screen takes eight digits too, so the bar uses that color; it is always solid.
+        settings.set(CooldownSlots.COLOR_COOLING, "80FF0000");
+        dropCache();
+        assertEquals(0xFF0000, slots.bar(staff).orElseThrow().rgb());
         settings.set(CooldownSlots.BAR, false);
         dropCache();
         assertTrue(slots.bar(staff).isEmpty());

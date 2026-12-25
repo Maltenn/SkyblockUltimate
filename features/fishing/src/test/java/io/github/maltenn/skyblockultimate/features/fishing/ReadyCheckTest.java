@@ -88,6 +88,7 @@ class ReadyCheckTest {
 
     @Test
     void oneWarningWithBothFixesUntilIdle() {
+        game.kernel().settings().set(ReadyCheck.CHAT, true);
         off();
         values.publish(ARMOR_HELMET).set(item("OTHER", "", "Health: +100"));
         cast("water");

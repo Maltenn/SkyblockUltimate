@@ -45,7 +45,7 @@ public final class RiftTime implements Feature {
     public static final Setting<Boolean> CHANGES = Setting.toggle("world.rift_time.changes", true);
     public static final Setting<Boolean> REAL_TIME = Setting.toggle("world.rift_time.real_time", true);
     public static final Setting<Boolean> GATES = Setting.toggle("world.rift_time.gates", true);
-    public static final Setting<String> GATE_TIMES = Setting.text("world.rift_time.gate_times", RiftGates.TIMES).more();
+    public static final Setting<String> GATE_TIMES = Setting.text("world.rift_time.gate_times", RiftGates.TIMES).more().onlyIf(GATES);
 
     public static final ValueKey<Long> SECONDS = ValueKey.of("world.rift_seconds", Long.class);
     public static final ValueKey<Long> MAX_SECONDS = ValueKey.of("world.rift_max_seconds", Long.class);

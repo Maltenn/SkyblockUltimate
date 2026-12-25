@@ -1275,7 +1275,7 @@ class DianaBurrowsTest {
         settings.set(NUMBERS, false);
         assertTrue(shapes().toString().contains("Treasure"));
         assertFalse(shapes().toString().contains("1 · "));
-        for (String wrong : List.of("red", "12345", "zzzzzz", "#12345", "   ")) {
+        for (String wrong : List.of("reddish", "12345", "zzzzzz", "#12345", "   ")) {
             settings.set(COLOR_TREASURE, wrong);
             assertEquals(BurrowKind.TREASURE.colour, colour(), wrong);
         }

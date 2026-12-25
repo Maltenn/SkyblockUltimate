@@ -183,7 +183,7 @@ class ItemsTest {
     @Test
     void lowestBinShowsItsDayAndThreeDayMedians() {
         assertTrue(tooltip(item("{\"id\":\"HYPERION\"}", "Hyperion", 1, "LEGENDARY DUNGEON SWORD"))
-                .contains("Lowest BIN: 950M · average 1d 940M · 3d 925M"));
+                .contains("Lowest BIN: 950M · usual 1d 940M · 3d 925M"));
     }
 
     @Test

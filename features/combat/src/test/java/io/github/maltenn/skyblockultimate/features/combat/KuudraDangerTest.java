@@ -98,7 +98,7 @@ class KuudraDangerTest {
         change(GREEN, RED);
         now = 1099;
         scan();
-        assertEquals(List.of("title Floor cracks 1/6", "sound WARNING", "title Floor breaks · move! 6/6", "sound WARNING"),
+        assertEquals(List.of("title Floor cracks 1/6", "sound WARNING", "title Move! Floor 6/6", "sound WARNING"),
                 game.alerts());
         assertEquals(2, fired.size());
         assertEquals(Map.of("kind", "floor", "level", 6L, "distance", -1.0, "phase", "arrival"), fired.getLast());
@@ -127,10 +127,10 @@ class KuudraDangerTest {
         game.ticks(20);
         now = 999;
         scan();
-        assertEquals(1, Collections.frequency(game.alerts(), "title Floor breaks · move! 6/6"));
+        assertEquals(1, Collections.frequency(game.alerts(), "title Move! Floor 6/6"));
         now = 1000;
         scan();
-        assertEquals(2, Collections.frequency(game.alerts(), "title Floor breaks · move! 6/6"));
+        assertEquals(2, Collections.frequency(game.alerts(), "title Move! Floor 6/6"));
         assertEquals(1, Collections.frequency(game.alerts(), "sound WARNING"));
         assertEquals(1, fired.size());
         var supplies = Setting.toggle("combat.kuudra_supplies.enabled", true);

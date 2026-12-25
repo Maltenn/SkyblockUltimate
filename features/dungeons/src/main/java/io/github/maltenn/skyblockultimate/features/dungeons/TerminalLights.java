@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -36,6 +37,7 @@ public final class TerminalLights implements Feature {
     public static final ValueKey<Long> TOTAL = ValueKey.of("dungeon.terminal_lights_total", Long.class);
 
     private Settings settings;
+    private Values values;
     private Triggers triggers;
     private InstantSource clock;
     private SkyblockState game;
@@ -65,13 +67,14 @@ public final class TerminalLights implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         game = context.service(SkyblockState.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         rule = context.own(values.publish(RULE));
         left = context.own(values.publish(LEFT));
         total = context.own(values.publish(TOTAL));
         overlays = context.service(SlotOverlays.class);
         owner = context.featureId();
         context.own((Subscription) this::removeOverlay);
+        context.own(values.observe(Comfort.SAFE_COLORS, ignored -> refresh()));
         context.own(settings.onChange(LEARN_RULE, ignored -> refresh()));
         context.own(settings.onChange(SHOW_COUNT, ignored -> refresh()));
         context.own(settings.onChange(DIM_DONE, ignored -> refresh()));
@@ -169,15 +172,16 @@ public final class TerminalLights implements Feature {
         marks.clear();
         boolean count = settings.get(SHOW_COUNT);
         boolean dim = settings.get(DIM_DONE);
+        boolean words = Comfort.safeColors(values);
         for (var cell : board.cells()) {
             if (answer.contains(cell.slot())) {
                 marks.put(cell.slot(), count
                         ? new SlotDecoration(Optional.of(Integer.toString(answer.size())), 0xffffff,
                                 OptionalInt.of(0x403adf86))
-                        : SlotDecoration.highlight(0x403adf86));
+                        : TerminalMark.of(0x403adf86, TerminalMark.CLICK, words));
                 count = false;
             } else if (dim && cell.lit()) {
-                marks.put(cell.slot(), SlotDecoration.highlight(0x90000000));
+                marks.put(cell.slot(), TerminalMark.of(0x90000000, TerminalMark.DONE, words));
             }
         }
     }

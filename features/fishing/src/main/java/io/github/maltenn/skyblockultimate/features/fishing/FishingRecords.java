@@ -48,7 +48,7 @@ public final class FishingRecords implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", false);
     public static final Setting<Boolean> FESTIVAL_SUMMARY = Setting.toggle(PREFIX + "festival_summary", true);
-    public static final Setting<Long> MIN_ALERT = Setting.wholeNumber(PREFIX + "min_alert", 3, 0, 50);
+    public static final Setting<Long> MIN_ALERT = Setting.wholeNumber(PREFIX + "min_alert", 3, 0, 50).onlyIf(ALERT);
 
     public static final ValueKey<Long> DOUBLE_HOOK_STREAK = ValueKey.of("fishing.double_hook_streak", Long.class);
     public static final ValueKey<Long> DOUBLE_HOOK_BEST = ValueKey.of("fishing.double_hook_best", Long.class);
@@ -243,7 +243,6 @@ public final class FishingRecords implements Feature {
         if (silent || e.total() == 0 || !settings.get(FESTIVAL_SUMMARY)) return;
         boolean chat = e.source().equals("chat");
         String sharks = e.total() + (e.total() == 1 ? " shark" : " sharks");
-        if (chat) alerts.notice("minecraft:fishing_rod", "Festival · " + sharks, 3);
         alerts.chat("Festival: " + sharks + " (" + breakdown(counts) + ")"
                         + (e.newBest() ? " · new best" : " · best " + best),
                 "Sharks " + best + date(book.bestAt(Record.FESTIVAL_SHARKS))

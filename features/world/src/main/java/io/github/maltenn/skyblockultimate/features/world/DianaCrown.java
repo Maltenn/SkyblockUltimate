@@ -25,7 +25,7 @@ public final class DianaCrown implements Feature {
     private static final String PREFIX = "world.diana_crown.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> MAXED_LINE = Setting.toggle(PREFIX + "maxed_line", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(MAXED_LINE);
     public static final Setting<Boolean> REMIND = Setting.toggle(PREFIX + "remind", false);
     /** Told once per game and profile, so a warp says nothing again. */
     private static final Kept<boolean[]> TOLD = new Kept<>(() -> new boolean[1]);

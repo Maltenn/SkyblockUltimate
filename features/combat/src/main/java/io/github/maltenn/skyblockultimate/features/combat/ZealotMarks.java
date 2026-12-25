@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.world.CarriedBlock;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
@@ -25,14 +26,14 @@ final class ZealotMarks {
     static List<Shape> read(Mobs mobs, Settings settings) {
         List<Shape> shapes = new ArrayList<>();
         Set<Integer> carriers = new HashSet<>();
-        int special = BossHighlight.color(settings.get(Zealots.SPECIAL_COLOR));
+        int special = ColorCode.of(settings.get(Zealots.SPECIAL_COLOR), Zealots.SPECIAL_COLOR);
         for (CarriedBlock carried : mobs.carriedBlocks()) {
             carriers.add(carried.id());
             boolean rare = carried.block().equals(SPECIAL);
             if (shapes.size() >= MAX) continue;
             if (settings.get(rare ? Zealots.SPECIAL_BOX : Zealots.CHEST_BOX)) {
                 shapes.add(new Shape.Outline(carried.box().grow(ROOM),
-                        rare ? special : BossHighlight.color(settings.get(Zealots.CHEST_COLOR)), false, false));
+                        rare ? special : ColorCode.of(settings.get(Zealots.CHEST_COLOR), Zealots.CHEST_COLOR), false, false));
             }
             // A line to one behind a wall would give away where it is.
             if (rare && carried.inSight() && settings.get(Zealots.SPECIAL_LINE)) {
@@ -40,7 +41,7 @@ final class ZealotMarks {
             }
         }
         if (!settings.get(Zealots.PLAIN_BOX)) return shapes;
-        int plain = BossHighlight.color(settings.get(Zealots.PLAIN_COLOR));
+        int plain = ColorCode.of(settings.get(Zealots.PLAIN_COLOR), Zealots.PLAIN_COLOR);
         for (Mob mob : mobs.nearby()) {
             if (shapes.size() >= MAX) break;
             if (mob.box().isPresent() && !carriers.contains(mob.id())

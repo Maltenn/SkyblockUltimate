@@ -5,6 +5,8 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.
 import static io.github.maltenn.skyblockultimate.features.dungeons.ThreeWeirdos.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -87,6 +89,8 @@ class ThreeWeirdosTest {
         assertEquals(List.of("chat [SBU] Three Weirdos: open Baxter's chest"), game.alerts());
         var shapes = game.services().worldShapes().shapes();
         assertEquals(9, shapes.size());
+        SafeMarks.check(game, 0x55FF55, Tone.SUCCESS);
+        SafeMarks.check(game, 0xFF5555, Tone.DANGER);
         assertEquals(6, shapes.stream().filter(s -> s instanceof Shape.Outline o && !o.throughWalls()
                 || s instanceof Shape.Label l && !l.throughWalls()).count(), "walls hide the three people and their words");
         assertEquals(1, shapes.stream().filter(s -> s instanceof Shape.Outline o && o.filled()).count());
@@ -183,6 +187,7 @@ class ThreeWeirdosTest {
         solve();
         game.accept(chat("PUZZLE FAIL! Alex was fooled by Baxter!"));
         cleared();
+        game.ticks(1);
         assertEquals(1, java.util.Collections.frequency(lines, "Puzzle failed"));
     }
 

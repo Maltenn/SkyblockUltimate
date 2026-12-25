@@ -48,9 +48,9 @@ import java.util.OptionalDouble;
 public final class RiftMotes implements Feature {
     private static final String PREFIX = "world.rift_motes.";
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
-    public static final Setting<Boolean> STACK_TOTAL = Setting.toggle(PREFIX + "stack_total", true);
+    public static final Setting<Boolean> STACK_TOTAL = Setting.toggle(PREFIX + "stack_total", true).onlyIf(TOOLTIP);
     public static final Setting<Boolean> MENU_PANEL = Setting.toggle(PREFIX + "menu_panel", true);
-    public static final Setting<Long> MENU_ROWS = Setting.wholeNumber(PREFIX + "menu_rows", 5, 0, 12);
+    public static final Setting<Long> MENU_ROWS = Setting.wholeNumber(PREFIX + "menu_rows", 5, 0, 12).onlyIf(MENU_PANEL);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> SUMMARY = Setting.toggle(PREFIX + "summary", true);
     public static final Setting<Boolean> LEARN_BONUS = Setting.toggle(PREFIX + "learn_bonus", true).more();

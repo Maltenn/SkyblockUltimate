@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import static io.github.maltenn.skyblockultimate.features.dungeons.TerminalLights.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Comfort;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -85,6 +86,11 @@ class TerminalLightsTest {
         contents(10, 11, 12);
         assertEquals(GREEN, overlay(10));
         assertEquals(DIM, overlay(19));
+        var safe = values.publish(Comfort.SAFE_COLORS);
+        safe.set(true);
+        assertEquals("▶", overlay(10).orElseThrow().text().orElseThrow());
+        assertEquals("✔", overlay(19).orElseThrow().text().orElseThrow());
+        safe.set(false);
         assertEquals(9L, values.get(TOTAL).orElseThrow());
         assertEquals(3L, values.get(LEFT).orElseThrow());
         assertEquals("single", values.get(RULE).orElseThrow());

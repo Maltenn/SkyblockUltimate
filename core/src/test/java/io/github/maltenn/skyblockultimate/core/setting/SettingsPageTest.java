@@ -60,7 +60,7 @@ class SettingsPageTest {
     private static final Setting<String> SHOW = Setting.choice("look.style.show", "always", "always", "active", "never",
             "garden", "dungeons", "combat");
     private static final Setting<Long> OPACITY = Setting.wholeNumber("look.style.opacity", 92, 80, 100);
-    private static final Setting<String> COLOR = Setting.text("look.style.color", "#7C74FF");
+    private static final Setting<String> COLOR = Setting.color("look.style.color", "#7C74FF");
     private static final Setting<Boolean> MOTION = Setting.toggle("look.style.motion", true);
 
     private static final Setting<Long> BIG_AT = Setting.wholeNumber("big.card.at", 4, 0, 8);
@@ -769,8 +769,8 @@ class SettingsPageTest {
     /** The features read RRGGBB: with the # they fell back to their default while the row showed the chosen colour. */
     @Test
     void aColourTypedWithAHashIsStoredTheWayFeaturesReadIt() {
-        Setting<String> set = Setting.text("marks.one.color", "7C74FF");
-        Setting<String> empty = Setting.text("marks.one.color_next", "");
+        Setting<String> set = Setting.color("marks.one.color", "7C74FF");
+        Setting<String> empty = Setting.color("marks.one.color_next", "");
         catalog = new SettingsCatalog(List.of(new ModuleDescriptor(Id.of("marks"), Set.of(),
                 List.of(feature("marks.one", set.main(), empty.main())))), (key, fallback) -> fallback);
         SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "marks");
@@ -1046,6 +1046,28 @@ class SettingsPageTest {
         click(root[0], page.undoButton());
         assertEquals(0.5, store.get(SHARE), 1e-9);
         assertFalse(page.canUndo());
+    }
+
+    @Test
+    void aCutLineUnfoldsUnderThePointerAndTheKeyboard() {
+        Setting<Boolean> notes = Setting.toggle("shop.sale.notes", true);
+        String line = "Every offer that is cheaper than the usual price of the last three days, with the name of the seller "
+                + "and the time that is left";
+        catalog = new SettingsCatalog(List.of(new ModuleDescriptor(Id.of("shop"), Set.of(), List.of(feature("shop.sale", notes)))),
+                (key, fallback) -> key.endsWith("notes.desc") ? line : fallback);
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "shop");
+        UiRoot root = open(page, 320, 270);
+        root.pointerMove(new PointerEvent(1, 1, -1, 0));
+        assertFalse(says(root, "time that is left"), "cut while nobody asks");
+        Component row = control(page, "Notes");
+        root.pointerMove(new PointerEvent(rowOf(row).x() + 30, row.bounds().centerY(), -1, 0));
+        assertTrue(says(root, "left"), painted(root).toString());
+        root.pointerMove(new PointerEvent(1, 1, -1, 0));
+        assertFalse(says(root, "left"));
+        root.focus(row);
+        root.key(key(Key.UP));
+        root.key(key(Key.DOWN));
+        assertTrue(says(root, "left"), "also for the keyboard");
     }
 
     @Test

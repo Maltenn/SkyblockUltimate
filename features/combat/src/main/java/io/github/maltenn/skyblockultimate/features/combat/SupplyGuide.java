@@ -14,20 +14,6 @@ record SupplyGuide(List<Shape> shapes, Target target) {
 
     static final SupplyGuide EMPTY = new SupplyGuide(List.of(), new Target(Kind.NONE, null, 0));
 
-    static int color(String text, String fallback) {
-        return BossHighlight.color(hex(text, 8) ? text : fallback);
-    }
-
-    /** Whether {@code text} is {@code length} hexadecimal digits. Colours are read with every mob update. */
-    static boolean hex(String text, int length) {
-        if (text.length() != length) return false;
-        for (int i = 0; i < length; i++) {
-            char c = text.charAt(i);
-            if (!(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F')) return false;
-        }
-        return true;
-    }
-
     static SupplyGuide draw(SupplyRun.Snapshot run, Vec3 player, Options options) {
         return draw(run, player, options, null);
     }

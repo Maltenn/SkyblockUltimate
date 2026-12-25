@@ -209,7 +209,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Mouse lock](garden.md#mouse-lock-gardenmouse_lock) | Hold yaw, pitch or both on the Garden | `garden.mouse_lock` (GREY, off) with `enabled`, `axes`, `auto`, `tool_release`, `teleport_blocks`, `menu_release`, `movement_left`, `ground_only`, `pest_tools`, `mousemat`, `indicator` |
 | [Straight crops](garden.md#straight-crops-gardensteady_crops) | Centre tall flowers and keep pack variants uniform in the Garden | `garden.steady_crops` (SAFE, off) with `center` and `variants` (both on) and `everywhere` (off). Boolean values `garden.steady_crops_active` and `garden.steady_crops_available`. No triggers. |
 | [Farm start](garden.md#farm-start-and-last-stop-gardenfarm_start) | Last stop and farm start per crop and plot, distance and age | `garden.farm_start` (hidden by default) with `enabled`, `show`, `beam`, `through_walls`, `hud`, `all_plots`, `min_blocks`, `near_blocks`, `keep_hours`, `pin_start`, `unpin`, `forget` |
-| [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
+| [Hide bobbers in crowds](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Sky](performance.md#sky) | Clouds and Night Vision in air fog by island | `performance.sky` (off by default) with `cloud_islands`, `night_islands` and `night_brightness` (0 to 100) |
 | [Less fog](performance.md#less-fog-performanceair_fog) | Air haze farther away by island | `performance.air_fog` (off by default) with `islands` (`crimson_isle`) and `distance` (256 blocks, 96 to 512) |
@@ -235,7 +235,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) | Alignment meter, caster timers and players aligned | `combat.cells_alignment` with `hud`, `casters`, `only_kuudra`, `duration_seconds`, `cooldown_seconds`, `warn`, `warn_seconds`, `title`, `sound` |
 | [Kuudra perk dimming](combat-fishing.md#kuudra-perk-dimming-combatkuudra_perks) | Dim selected perks in the Perk Menu | `combat.kuudra_perks.enabled` off, `supplies`, `stun` and `extras` on, `keep` and `also_dim` empty (32 names each, keep wins), `strength` 55 (20–85) |
 | [Kuudra Fresh Tools](combat-fishing.md#kuudra-fresh-tools-combatkuudra_fresh) | Fresh row in Ballista and personal ×2 indicator | `combat.kuudra_fresh.enabled`, `row` and `party` on, `duration_seconds` 10 (3–30), `alert_self` off |
-| [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile, stun countdown and Fresh timers | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
+| [Ballista build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile, stun countdown and Fresh timers | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
 | [Kuudra pearl](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) | Pile distance, pitch, turn, flight time, landing countdown and miss | `combat.kuudra_spots` with `hud`, `arc`, `target`, `min_distance`, `supplies_only`, `safe_spots`, `stand_spots`, `pitch_offset`, `tolerance_degrees`, `tolerance` |
 | [Kuudra crate priority](combat-fishing.md#kuudra-crate-priority-combatkuudra_priority) | Which supply crate to take next from your pre spot and the missing crate | `combat.kuudra_priority` with `hud`, `title`, `sound`, `markers`, `advanced`, `pre`, `use_calls`, `infer` |
 | [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) | Held keys, short resources, reputation and cost to buy the rest | `combat.kuudra_keys` with `hud`, `panel`, `tier`, `keep`, `count_sacks`, `cost`, `run_warning`, `sound` |
@@ -567,7 +567,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Warp suggestions](combat-fishing.md#warp-suggestions-worldwarp_suggest-464) | Suggested warp, blocks saved, target and distance | `world.warp_suggest` with `.hud`, `.hud_learning`, `.target`, `.use_markers`, `.on_foot`, `.min_saving`, `.warp_cost` and `.chat_hint` |
 | [Ordered route](combat-fishing.md#ordered-routes-worldordered_route-513) | Next stop, distance, lap, best time, pace and skipped stops | `world.ordered_route` with `.hud`, `.route`, `.start`, `.jump`, `.reverse`, `.loop` and `.radius` |
 | [Races and Deep Caverns](combat-fishing.md#races-and-the-deep-caverns-descent-worldraces) | Dungeon Hub and Gunther timers, best splits, recorded routes and the way down the Deep Caverns | `world.races` with `.hide_players` (Gunther only, on), `.enabled`, `.hud`, `.guide`, `.ahead`, `.radius`, `.finish_radius`, `.spacing`, `.learn`, `.record`, `.result_line`, `.descent`, `.color_target`, `.color_ahead` |
-| [Walked paths](combat-fishing.md#walked-paths-worldwalked_paths) | Guide lines, the commission route and gem veins follow ground you have walked, else ready-made paths. `/sbu paths` tells how much is known here, `/sbu paths forget` deletes this island's | `world.walked_paths.enabled` (one switch for all), `.mapped` (ready-made paths) |
+| [Walked paths](combat-fishing.md#walked-paths-worldwalked_paths) | Guide lines, the commission route and gem veins follow ground you have walked, else ready-made paths. `/sbu paths` tells how much is known here, `/sbu paths clear` deletes this island's | `world.walked_paths.enabled` (one switch for all), `.mapped` (ready-made paths) |
 | [Block outline](combat-fishing.md#block-outline-worldblock_outline) | Style the selected block on SkyBlock, off by default | `world.block_outline` with `.color`, `.fill_color`, `.strength`, `.fill_strength`, `.width`, `.smooth`, `.when`, `.ids` and `.not_ids` |
 | [Waypoint look](combat-fishing.md#waypoint-look-worldwaypoint_style) | Opacity, fade, distance, beam, box and labels for waypoints, per category | `world.waypoint_style` with `.opacity`, `.fade_near`, `.fade_far`, `.max_distance`, `.beam`, `.beam_height`, `.beam_hide_near`, `.box`, `.labels`, `.distance_text`, `.label_size`, `.label_far`, `.label_hide_near`, `.label_opacity`, `.label_shadow`, `.line_width`, `.through_walls` and one override per category (`.personal`, `.route`, `.race`, `.diana`, `.shared`, `.helpers`) |
 | [Breakpoints](mining.md#tick-breakpoints-miningbreakpoints-467) | Target ticks, seconds, speed gap, bonuses and BP warning | `mining.breakpoints` with `.hud`, `.tool_only`, `.speed_override`, `.professional`, `.lapidary`, `.strong_arm`, `.ping_ticks` and `.alert_breakpoint` |
@@ -1017,8 +1017,8 @@ as of the last look at Manage Auctions.
 [Low air](combat-fishing.md#low-air) publishes `fishing.air_seconds` (whole seconds while
 measurable) and `fishing.low_air` (boolean). Its `fishing.low_air` trigger carries `seconds`
 once per dive. Set `fishing.air.seconds` from 1 to 15 (default 4). Extra Stats uses the
-estimate when available unless `everyday.extra_stats.measured_air` is off. Its fixed
-warning and `extra_stats.low_air` trigger only run when Low air is disabled.
+estimate when available unless `everyday.extra_stats.measured_air` is off. Its
+`extra_stats.low_air` trigger (3 seconds left) only runs when Low air is disabled.
 
 [In water](everyday.md#in-water-everydayin_water) publishes `player.in_water` (boolean) on every SkyBlock island and
 profile type while `everyday.in_water.enabled` is on. It changes when you step in or out. Use it as a condition,
@@ -1734,7 +1734,7 @@ the command saved by `set` runs instead. Existing keys keep that command as thei
 /sbu key set <n> <command>
 /sbu key when <n> <condition> do <command>
 /sbu key remove <n> <i>
-/sbu key move <n> <from> <to>
+/sbu key move <n> <position> <new position>
 /sbu key test <n>
 /sbu key combo <n> <keys|off>
 /sbu key edit
@@ -1826,7 +1826,7 @@ one line of at most 256 characters without controls or `§`.
 
 **Sharing.** Click the local `SBU-KEYS1:` line to copy the selected keys, or all
 non-empty keys if you omit the numbers. For strings that exceed the 256-character
-chat limit, copy the string and use `/sbu key import clipboard` to preview it locally.
+chat limit, copy the string and use `/sbu key import` to preview it locally.
 Review the contents before sharing because
 the string includes your command arguments. Settings presets never change keys.
 The separate key import previews replacements, skipped commands and errors. Check
@@ -1862,7 +1862,7 @@ Use `/sbu nav list` to see the order. After `/sbu nav`, use `add <id> <icon> <co
 An empty island list clears that filter. Try `/sbu nav add equipment minecraft:iron_chestplate equipment Equipment`
 and raise `max_buttons` to 15. Use a SkyBlock item ID or `minecraft:` ID. Commands take one word
 or `warp <destination>` here. For other arguments use the JSON setting.
-`/sbu nav share` gives a clickable copy link. Use `/sbu nav import clipboard` or
+`/sbu nav share` gives a clickable copy link. Use `/sbu nav import` or
 `/sbu nav import <string>` to replace the list. Commands that give items away, write in chat or change a party, guild or
 co-op are left out and named, as with command keys. Still review the commands
 with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact JSON.
@@ -2669,7 +2669,7 @@ line uses `combat.magma_boss.return_line`.
 
 All four controls start on. In Slot text, open More for Held pet item
 (`items.slot_text.pet_item`) and Pocket Sacks (`items.slot_text.pocket_sacks`).
-Equipped pet (`items.pet_active`) controls the Pets menu outline. Local calendar times
+Mark my pet in the menu (`items.pet_active`) controls the Pets menu outline. Local calendar times
 (`items.calendar_time`) uses the computer's time zone and regional clock format.
 These controls add no HUD cards, alerts or input actions.
 

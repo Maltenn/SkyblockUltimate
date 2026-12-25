@@ -35,7 +35,7 @@ public final class FarmLane implements Feature {
     public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", false);
     public static final Setting<String> SOUND = Setting.choice(ID + ".sound", "off", "off", "ping", "bell");
     public static final Setting<Boolean> MARKER = Setting.toggle(ID + ".marker", true);
-    public static final Setting<Boolean> THROUGH = Setting.toggle(ID + ".through_walls", true).more();
+    public static final Setting<Boolean> THROUGH = Setting.toggle(ID + ".through_walls", true).more().onlyIf(MARKER);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Long> MIN_PASS = Setting.wholeNumber(ID + ".min_pass", 10, 4, 60);
     public static final Setting<Boolean> FORGET = Setting.toggle(ID + ".forget", false).more();

@@ -123,12 +123,27 @@ class TrophyCollectionFeatureTest {
                 chat("TROPHY FISH! You caught " + (f.name().startsWith("O") ? "an " : "a ") + f.name() + " BRONZE."));
         assertEquals(List.of(Map.of("rank", "novice", "progress", 15L, "goal", 15L)), ready);
         assertTrue(game.alerts().contains("title Novice ready at Odger"));
+        assertEquals(16, game.alerts().stream().filter(a -> a.startsWith("title ")).count(), "one notice for a catch");
         assertEquals("adept", values.get(NEXT_RANK).orElseThrow());
     }
 
     private static SlotItem slot(int index, String name, String... lore) {
         return new SlotItem(index, "minecraft:player_head", null, 1, GameText.of(name),
                 List.of(lore).stream().map(GameText::of).toList());
+    }
+
+    @Test
+    void oneNoticeForANewTierAndForEveryDiamond() {
+        chat(LINE);
+        chat(LINE);
+        chat("TROPHY FISH! You caught a Moldfin DIAMOND.");
+        chat("TROPHY FISH! You caught a Moldfin DIAMOND.");
+        var said = List.of("title New: Moldfin BRONZE", "sound LEVEL_UP", "title New: Moldfin DIAMOND", "sound RARE",
+                "title Moldfin DIAMOND", "sound RARE");
+        assertEquals(said, game.alerts());
+        game.kernel().settings().set(CATCH_ALERT, false);
+        chat("TROPHY FISH! You caught a Moldfin GOLD.");
+        assertEquals(said, game.alerts());
     }
 
     @Test
@@ -479,5 +494,17 @@ class TrophyCollectionFeatureTest {
         profile(1);
         chat(LINE.replace("BRONZE", "GOLD"));
         assertFalse(game.alerts().contains("title New: Moldfin GOLD"), game.alerts().toString());
+    }
+
+    @Test
+    void everyGoldTrophyFishOnlyOnRequest() {
+        String gold = LINE.replace("BRONZE", "GOLD");
+        chat(gold);
+        int before = game.alerts().size();
+        chat(gold);
+        assertEquals(before, game.alerts().size());
+        game.kernel().settings().set(TrophyCollectionFeature.GOLD_ALERT, true);
+        chat(gold);
+        assertTrue(game.alerts().contains("title Moldfin GOLD"), game.alerts().toString());
     }
 }

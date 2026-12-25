@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -81,6 +82,7 @@ public final class SackPins implements Feature {
     private Settings settings;
     private Prices prices;
     private Alerts alerts;
+    private OneVoice voice;
     private Triggers triggers;
     private InstantSource clock;
     private Tracker saved;
@@ -105,6 +107,7 @@ public final class SackPins implements Feature {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);
+        voice = OneVoice.of(context);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         state = context.service(SkyblockState.class);
@@ -324,7 +327,10 @@ public final class SackPins implements Feature {
         String stock = certain ? SackCard.number(n) : amount(e);
         if (previous < goal && n >= goal) {
             triggers.fire(Id.of("items.sack_pin_goal"), Map.of("item", e.name(), "item_id", id, "amount", n, "goal", goal));
-            if (settings.get(GOAL_ALERT)) news.add(new News(e.name() + " goal reached", stock));
+            if (settings.get(GOAL_ALERT)) {
+                news.add(new News(e.name() + " goal reached", stock));
+                voice.tell(OneVoice.sackGoal(e.name()));
+            }
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
         if (previous >= mark && n < mark) {

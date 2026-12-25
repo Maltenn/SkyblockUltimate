@@ -387,6 +387,13 @@ final class CritiqueSheets {
         screen("settings-areas", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), ""));
         screen("settings-area", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "Garden"));
         screen("settings-feature", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.event_timers"));
+        // The pointer on a line that is cut shows all of it.
+        context.getInput().setCursorPos(610, 418);
+        context.waitTicks(4);
+        context.getInput().setCursorPos(620, 418);
+        context.waitTicks(12);
+        shot("settings-line");
+        screen("settings-color", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "ashfang color"));
         // The worst cases: the most settings with the fine tuning open, and the longest names and choices.
         screen("settings-many", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.chat_filter"));
         context.runOnClient(client -> {

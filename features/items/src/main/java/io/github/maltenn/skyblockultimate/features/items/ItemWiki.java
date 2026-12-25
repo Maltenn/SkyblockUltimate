@@ -18,8 +18,8 @@ import java.util.Map;
 public final class ItemWiki implements Feature {
     public static final Setting<String> DESTINATION = Setting.choice("items.wiki.destination", "fandom",
             "fandom", "official", "custom");
-    public static final Setting<String> CUSTOM_PAGE = Setting.text("items.wiki.custom_page", "");
-    public static final Setting<String> CUSTOM_SEARCH = Setting.text("items.wiki.custom_search", "");
+    public static final Setting<String> CUSTOM_PAGE = Setting.text("items.wiki.custom_page", "").onlyIf(DESTINATION, "custom");
+    public static final Setting<String> CUSTOM_SEARCH = Setting.text("items.wiki.custom_search", "").onlyIf(DESTINATION, "custom");
     /**
      * How a page opens. "auto" (default) asks to open it at once when the key is pressed in a menu,
      * where chat is hidden (the 2026-12-17 playtest: F4 looked like it did nothing), and offers the
@@ -57,7 +57,7 @@ public final class ItemWiki implements Feature {
                     settings.get(CUSTOM_SEARCH), target);
             if (urls.fallback() && !warned) {
                 warned = true;
-                alerts.chat("Your own wiki address does not work, so Fandom opens. It must start with https:// and hold {title} or {query}");
+                alerts.chat("Your own wiki address does not work, so Fandom opens. Both must start with https://, with {title} in the page and {query} in the search");
             }
             String open = settings.get(OPEN);
             if (open.equals("confirm") || open.equals("auto") && event.menuTitle().isPresent()) {

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
@@ -27,6 +28,28 @@ class WorldTest {
 
     WorldTest() {
         thread.bindToCurrentThread();
+    }
+
+    @Test
+    void safeColorsFollowWhatAMarkMeans() {
+        WorldShapeRegistry registry = new WorldShapeRegistry(thread);
+        Shape good = new Shape.Beam(new Vec3(1, 2, 3), 0x4055FF55), picked = new Shape.Beam(new Vec3(1, 2, 3), 0xFF55FF56);
+        var word = new Shape.Label(new Vec3(1, 4, 3), "Ready", 0xFF55FF55, false, false);
+        WorldShapes.Handle mark = registry.add(List.of());
+        WorldShapes.Handle name = registry.add(List.of(good));
+        mark.meaning(0x55FF55, Tone.SUCCESS);
+        mark.set(List.of(good, picked), List.of(word));
+        assertEquals(List.of(good, picked, good), registry.shapes());
+        assertSame(good, registry.shapes().getFirst(), "off, a mark is the very one the feature gave");
+        registry.setSafeColors(true);
+        assertEquals(List.of(new Shape.Beam(new Vec3(1, 2, 3), 0x4086DCFF), picked,
+                new Shape.Label(word.position(), "Ready", 0xFF86DCFF, false, false), good), registry.shapes(),
+                "only this group's green means good, and a color the player picked stays");
+        mark.set(List.of(picked));
+        assertEquals(List.of(picked, good), registry.shapes(), "the words go with their marks");
+        registry.setSafeColors(false);
+        name.close();
+        assertEquals(List.of(picked), registry.shapes());
     }
 
     @Test

@@ -19,7 +19,7 @@ import static io.github.maltenn.skyblockultimate.features.items.MuseumBook.Statu
 @RegisterFeature(id = "items.museum")
 public final class Museum implements Feature, ItemGuard.Guard {
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("items.museum.tooltip", true);
-    public static final Setting<Boolean> SPECIAL = Setting.toggle("items.museum.tooltip_special", false);
+    public static final Setting<Boolean> SPECIAL = Setting.toggle("items.museum.tooltip_special", false).onlyIf(TOOLTIP);
     public static final Setting<Boolean> PANEL = Setting.toggle("items.museum.panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber("items.museum.panel_rows", 8, 3, 20);
     public static final Setting<String> SORT = Setting.choice("items.museum.sort", "xp_per_coin", "xp_per_coin", "cheapest", "xp");

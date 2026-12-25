@@ -29,11 +29,15 @@ public final class AliasCommand {
             });
             return new Result(lines.toString(), null, null, null, null);
         }
-        if (parts.length == 1 && action.equals("reset")) return new Result("Your own short commands are gone, the built-in ones are on.", "", "", null, null);
+        // What the player made cannot be brought back, so it takes a second command.
+        if (parts.length == 1 && action.equals("reset") && !own.isEmpty()) return new Result("This deletes " + (own.size() == 1
+                ? "your 1 short command" : "all " + own.size() + " of your short commands") + ". To do it: /sbu alias reset confirm",
+                null, null, null, null);
+        if (action.equals("reset") && (parts.length == 1 || parts.length == 2 && parts[1].equalsIgnoreCase("confirm"))) return new Result("Your own short commands are gone, the built-in ones are on.", "", "", null, null);
         if (parts.length != (action.equals("add") ? 3 : 2)) throw usage();
         String name = parts[1].toLowerCase(Locale.ROOT);
         if (name.startsWith("/")) name = name.substring(1);
-        if (!AliasBook.allowed(name)) throw new IllegalArgumentException("/" + name + " cannot be used: it is a game command, or not 1 to 24 letters, digits or _");
+        if (!AliasBook.allowed(name)) throw new IllegalArgumentException("/" + name + " cannot be used: use 1 to 24 letters, digits or _, start with a letter, and no game command");
         boolean builtIn = AliasDefaults.ROWS.containsKey(name);
         switch (action) {
             case "add" -> {

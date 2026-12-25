@@ -35,8 +35,8 @@ import java.util.Set;
 public final class SecretChime implements Feature {
     private static final String PREFIX = "dungeons.secret_chime.";
     public static final Setting<String> SOUND = Setting.text(PREFIX + "sound", "game:block.note_block.chime 80% 1.6").main();
-    public static final Setting<String> ITEM_SOUND = Setting.text(PREFIX + "item_sound", "");
-    public static final Setting<String> BAT_SOUND = Setting.text(PREFIX + "bat_sound", "");
+    public static final Setting<String> ITEM_SOUND = Setting.text(PREFIX + "item_sound", "").onlyIf("dungeons.secret_chime.items");
+    public static final Setting<String> BAT_SOUND = Setting.text(PREFIX + "bat_sound", "").onlyIf("dungeons.secret_chime.bats");
     public static final Setting<Boolean> CHESTS = Setting.toggle(PREFIX + "chests", true);
     public static final Setting<Boolean> ESSENCE = Setting.toggle(PREFIX + "essence", true);
     public static final Setting<Boolean> ITEMS = Setting.toggle(PREFIX + "items", true);

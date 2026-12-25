@@ -65,6 +65,6 @@ record FillCard(List<Row> rows, String chip, Tone tone, String hint, boolean act
         var body = new ArrayList<Element>();
         for (Row row : rows) body.add(Ui.row(row.name, row.detail, row.tone));
         if (!hint.isEmpty()) body.add(Ui.hint(hint));
-        return Ui.card(Ui.header("Order fill", Ui.chip(chip, tone)), body);
+        return Ui.card(Ui.header("Bazaar fill", Ui.chip(chip, tone)), body);
     }
 }

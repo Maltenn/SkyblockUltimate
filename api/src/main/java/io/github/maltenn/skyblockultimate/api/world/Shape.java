@@ -79,6 +79,12 @@ public sealed interface Shape {
             Objects.requireNonNull(position, "position");
             Objects.requireNonNull(text, "text");
         }
+
+        /** A word just above a box, hidden by blocks in front. */
+        public static Label over(Box box, String text, int argb) {
+            Vec3 center = box.center();
+            return new Label(new Vec3(center.x(), box.max().y() + .3, center.z()), text, argb, false, false);
+        }
     }
 
     /**

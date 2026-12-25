@@ -44,7 +44,10 @@ class RadialBookTest {
         String code = RadialCommand.run(saved, "share", KeyShare::risk).share();
         assertTrue(code.startsWith("sbu-radial1:"));
         assertEquals(saved, edit("", "import " + code));
-        assertEquals("", edit(saved, "reset"));
+        String kept = saved;
+        assertThrows(IllegalArgumentException.class, () -> edit(kept, "reset zoom"));
+        assertNull(edit(saved, "reset"), "asks first");
+        assertEquals("", edit(saved, "Reset confirm"));
         assertEquals("sbu settings zoom", new RadialBook(edit("[]",
                 "add options STONE \"sbu settings zoom\" Settings")).entries.getFirst().command());
         for (String command : List.of("move hub 0", "move hub x", "add", "nonsense", "add full STONE pets", "remove nope",

@@ -34,7 +34,7 @@ public final class ChargeBottle implements Feature {
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> FULL_ALERT = Setting.toggle(PREFIX + "full_alert", true);
     public static final Setting<Boolean> REMINDER = Setting.toggle(PREFIX + "reminder", false);
-    public static final Setting<Long> REMINDER_MINUTES = Setting.wholeNumber(PREFIX + "reminder_minutes", 10, 1, 60);
+    public static final Setting<Long> REMINDER_MINUTES = Setting.wholeNumber(PREFIX + "reminder_minutes", 10, 1, 60).onlyIf(REMINDER);
 
     public static final ValueKey<Double> PERCENT = ValueKey.of("fishing.bottle_percent", Double.class);
     public static final ValueKey<String> KIND = ValueKey.of("fishing.bottle_kind", String.class);

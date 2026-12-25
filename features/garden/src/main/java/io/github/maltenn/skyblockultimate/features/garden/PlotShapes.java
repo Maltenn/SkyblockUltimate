@@ -54,6 +54,13 @@ final class PlotShapes {
         return key;
     }
 
+    /** The build limit is told from the plot's own lines by its colour alone. */
+    static List<Shape.Label> words(Optional<Standing> standing, View view, double floor) {
+        if (standing.isEmpty() || !view.buildLimit || !(view.borders.equals("current") || view.borders.equals("all"))) return List.of();
+        return List.of(new Shape.Label(PlotGrid.bounds(standing.get().cell(), floor + BUILD_LIMIT, 0).center(), "Build limit",
+                LIMIT_COLOR, false, false));
+    }
+
     static List<Shape> draw(PlotBook book, Optional<Standing> standing, View view, double floor, double x, double z) {
         Cell current = standing.map(Standing::cell).orElse(null);
         List<Shape> shapes = new ArrayList<>();

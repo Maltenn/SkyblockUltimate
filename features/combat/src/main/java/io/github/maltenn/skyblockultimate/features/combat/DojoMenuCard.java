@@ -13,14 +13,14 @@ final class DojoMenuCard {
     }
 
     static Element rows(Map<DojoTest, Long> scores) {
-        return rows(scores, Map.of());
+        return rows(scores, Map.of(), "Not seen yet");
     }
 
-    private static Element rows(Map<DojoTest, Long> scores, Map<DojoTest, String> ranks) {
+    private static Element rows(Map<DojoTest, Long> scores, Map<DojoTest, String> ranks, String none) {
         var rows = new ArrayList<Element>();
         for (var test : DojoTest.values()) {
             Long score = scores.get(test);
-            rows.add(Ui.row(test.name(), score == null ? "Not done"
+            rows.add(Ui.row(test.name(), score == null ? none
                     : SlayerTracker.grouped(score) + " · rank " + ranks.getOrDefault(test, DojoRanks.rank(score).name())));
         }
         return Element.column(Ui.ROW_GAP, rows);
@@ -28,7 +28,7 @@ final class DojoMenuCard {
 
     static Element panel(DojoBook book) {
         String gain = DojoRanks.gain(book.menu);
-        return Ui.card("Dojo", rows(book.menu, book.displayedRanks), Element.column(Ui.ROW_GAP, total(book)),
+        return Ui.card("Dojo", rows(book.menu, book.displayedRanks, "Not done"), Element.column(Ui.ROW_GAP, total(book)),
                 gain.isEmpty() || book.total() >= 7000 ? Element.EMPTY : Ui.row("Best gain", gain));
     }
 

@@ -88,6 +88,7 @@ public final class Cocoons implements Feature {
         mobs = context.service(Mobs.class);
         context.own(mobs.need());
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0xFF5555, Tone.DANGER);
         values = context.service(Values.class);
         count = context.own(values.publish(COUNT));
         hatch = context.own(values.publish(HATCH_SECONDS));

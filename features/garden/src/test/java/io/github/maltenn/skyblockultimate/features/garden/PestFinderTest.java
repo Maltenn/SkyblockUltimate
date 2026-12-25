@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.garden;
 import static io.github.maltenn.skyblockultimate.features.garden.PestFinder.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.testkit.SafeMarks;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -120,6 +122,7 @@ class PestFinderTest {
         assertTrue(values.get(NEXT_EXACT).orElseThrow());
         assertEquals(3, shapes().size());
         assertTrue(shapes().contains(new Shape.Beam(new Vec3(192, 66, 0), 0xffff5555)));
+        SafeMarks.check(game, 0xFF5555, Tone.DANGER);
         assertFalse(((Shape.Outline) shapes().getFirst()).throughWalls());
         assertTrue(game.services().worldShapes().tagged().getFirst().living(), "no look shows a pest through walls");
         settings.set(HIDE_CURRENT, false);

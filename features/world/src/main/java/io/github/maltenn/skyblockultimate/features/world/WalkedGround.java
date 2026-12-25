@@ -47,7 +47,7 @@ public final class WalkedGround implements Feature, ModCommands.Command {
 
     @Override
     public String run(String input) {
-        if (!input.isEmpty() && !input.equals("forget")) throw new IllegalArgumentException("/sbu paths counts what is known here, /sbu paths forget starts over");
+        if (!input.isEmpty() && !input.equals("forget")) throw new IllegalArgumentException("/sbu paths counts what is known here, /sbu paths clear starts over");
         if (!paths.here()) return "Paths are not remembered on this island";
         if (input.isEmpty()) {
             long known = paths.known();
@@ -59,6 +59,6 @@ public final class WalkedGround implements Feature, ModCommands.Command {
 
     @Override
     public List<String> suggest(String typed) {
-        return List.of("forget");
+        return List.of("clear");
     }
 }

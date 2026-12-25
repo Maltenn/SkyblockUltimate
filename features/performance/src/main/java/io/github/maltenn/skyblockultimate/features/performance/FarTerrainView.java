@@ -48,14 +48,14 @@ public final class FarTerrainView implements Feature {
             @Override
             public String run(String input) {
                 if (input.isEmpty()) return line(terrain.status());
-                if (!input.equals("forget")) throw new IllegalArgumentException("Use /sbu terrain or /sbu terrain forget");
+                if (!input.equals("forget")) throw new IllegalArgumentException("Use /sbu terrain or /sbu terrain clear");
                 terrain.forget();
                 return "All remembered terrain is deleted.";
             }
 
             @Override
             public List<String> suggest(String typed) {
-                return List.of("forget");
+                return List.of("clear");
             }
         };
     }

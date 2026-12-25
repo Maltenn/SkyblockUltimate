@@ -68,7 +68,7 @@ class ContestTest {
             assertTrue(text.contains("45 coupons + " + (miria ? 90 : 80)), text);
             assertEquals(Map.of("sister", sister, "points", 123700L, "bracket", "SPECIAL", "personal_best", true),
                     events.getLast());
-            assertTrue(block(sister, RANK, SCORE, PLACE).contains("-121194"));
+            assertTrue(block(sister, RANK, SCORE, PLACE).contains(" · 121194 below your best seen · "));
             assertEquals(123700L, values.get(BEST).orElseThrow());
             assertEquals(2506L, values.get(POINTS).orElseThrow());
             assertFalse(values.get(PB).orElseThrow());

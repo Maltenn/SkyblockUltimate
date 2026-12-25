@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -38,7 +39,7 @@ public final class Trevor implements Feature {
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Boolean> BUNDLED = Setting.toggle(ID + ".bundled", true).more();
     public static final Setting<Long> COOLDOWN = Setting.wholeNumber(ID + ".cooldown", 20, 0, 120).more();
-    public static final Setting<String> COLOR = Setting.text(ID + ".color", "FFC8915A").more();
+    public static final Setting<String> COLOR = Setting.color(ID + ".color", "FFC8915A").more();
     public static final Setting<String> FORGET = Setting.choice(ID + ".forget", "off", "off", "all").more();
     static final Setting<String> ZONES = Setting.text(ID + ".zones", "");
 
@@ -420,7 +421,7 @@ public final class Trevor implements Feature {
 
     private void drawAnimal() {
         outline.set(target != null && settings.get(OUTLINE)
-                ? TrevorShapes.animal(target, hunt.rarity, BossHighlight.color(settings.get(COLOR))) : List.of());
+                ? TrevorShapes.animal(target, hunt.rarity, ColorCode.of(settings.get(COLOR), COLOR)) : List.of());
     }
 
     private boolean inZone() {

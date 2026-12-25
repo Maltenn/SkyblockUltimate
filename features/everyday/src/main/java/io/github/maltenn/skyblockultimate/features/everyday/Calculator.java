@@ -27,13 +27,13 @@ import java.util.regex.Pattern;
 @RegisterFeature(id = "everyday.calculator")
 public final class Calculator implements Feature {
     public static final Setting<Boolean> CHAT = Setting.toggle("everyday.calculator.chat", true);
-    public static final Setting<String> CHAT_PREFIX = Setting.text("everyday.calculator.chat_prefix", "=");
-    public static final Setting<Boolean> CHAT_AUTO = Setting.toggle("everyday.calculator.chat_auto", false);
+    public static final Setting<String> CHAT_PREFIX = Setting.text("everyday.calculator.chat_prefix", "=").onlyIf(CHAT);
+    public static final Setting<Boolean> CHAT_AUTO = Setting.toggle("everyday.calculator.chat_auto", false).onlyIf(CHAT);
     public static final Setting<String> CHAT_REPLACE = Setting.choice("everyday.calculator.chat_replace",
-            "result", "result", "equation", "off");
+            "result", "result", "equation", "off").onlyIf(CHAT);
     public static final Setting<Boolean> SIGNS = Setting.toggle("everyday.calculator.signs", true);
     public static final Setting<String> SIGN_ROUND = Setting.choice("everyday.calculator.sign_round",
-            "down", "down", "nearest", "up");
+            "down", "down", "nearest", "up").onlyIf(SIGNS);
     public static final Setting<Boolean> COMMANDS = Setting.toggle("everyday.calculator.commands", true);
     public static final Setting<Boolean> SHORT_FORM = Setting.toggle("everyday.calculator.short_form", true);
     public static final ValueKey<Double> LAST = ValueKey.of("calculator.last", Double.class);
@@ -128,7 +128,7 @@ public final class Calculator implements Feature {
         Expression.Result result = Expression.evaluate(expression, ans, purse());
         if (result instanceof Expression.Failure failure) {
             return auto ? Optional.empty()
-                    : Optional.of(CalcFormat.warning(failure.reason() + ", letter " + failure.position()));
+                    : Optional.of(CalcFormat.warning(failure.reason() + place(input.text(), expression, failure.position())));
         }
         double value = ((Expression.Value) result).value();
         boolean abbreviated = settings.get(SHORT_FORM);
@@ -139,6 +139,12 @@ public final class Calculator implements Feature {
             pending = new Offer(input, expression, value, hint.replacement().get());
         }
         return Optional.of(hint);
+    }
+
+    /** Counts from 1 in what the player typed, prefix included. Nothing where the text just stops too early. */
+    private static String place(String typed, String expression, int position) {
+        if (position >= expression.length()) return "";
+        return " (character " + (typed.lastIndexOf(expression) + position + 1) + ")";
     }
 
     /** The sum at the end of {@code /gfs enchanted coal 3*64}, written back as the whole number the server takes. */

@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
@@ -83,6 +84,10 @@ public final class VisitorWorld implements Feature {
         unmarked = context.own(values.publish(UNMARKED));
         rare = context.own(values.publish(RARE));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.meaning(0x55FF55, Tone.SUCCESS);
+        shapes.meaning(0xFFAA00, Tone.WARNING);
+        shapes.meaning(0xFF5555, Tone.DANGER);
+        shapes.meaning(0xFFFF55, Tone.INFO);
         shapes.category(MarkerLook.HELPERS);
         shapes.living();
         var id = context.featureId();
@@ -277,6 +282,7 @@ public final class VisitorWorld implements Feature {
         boolean labels = settings.get(LABELS);
         boolean first = settings.get(FIRST_OFFER);
         List<Shape> output = new ArrayList<>();
+        List<Shape.Label> words = new ArrayList<>();
         Set<Integer> hidden = new HashSet<>();
         for (var mark : visible) {
             var entry = book.entry(mark.name());
@@ -284,7 +290,10 @@ public final class VisitorWorld implements Feature {
             if (hide) hidden.addAll(mark.clickTags());
             if (outline) mark.body().ifPresent(box ->
                     output.add(new Shape.Outline(box.grow(.1), color, false, false)));
-            if (!labels) continue;
+            if (!labels) {
+                if (outline) words.add(new Shape.Label(mark.top(), entry.state.label, color, false, false));
+                continue;
+            }
             output.add(new Shape.Label(mark.top(), entry.state.label, color, false, false));
             double y = .5;
             for (Rare reward : entry.rares) {
@@ -296,7 +305,7 @@ public final class VisitorWorld implements Feature {
                 output.add(new Shape.Label(mark.top().add(0, y, 0), "New to you", 0xff55ffff, false, false));
             }
         }
-        shapes.set(List.copyOf(output));
+        shapes.set(output, words);
         if (!hidden.equals(clickIds)) {
             clickIds = Set.copyOf(hidden);
             hider.refresh();
