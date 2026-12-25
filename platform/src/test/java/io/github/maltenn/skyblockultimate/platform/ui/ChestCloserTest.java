@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.features.dungeons.ChestClose;
+import io.github.maltenn.skyblockultimate.platform.SwallowedKey;
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +19,16 @@ class ChestCloserTest {
             assertFalse(ChestCloser.secret(Component.literal(other)), other);
         }
         assertFalse(ChestCloser.secret(Component.translatable("container.enderchest")));
+    }
+
+    @Test
+    void theKeyThatClosedDoesNothingElseWhileHeld() {
+        int release = 0, repeat = -1, t = 20, w = 26;
+        ChestCloser.closed(t, false);
+        assertTrue(SwallowedKey.GAME.repeat(repeat, t), "or it opens the chat");
+        assertFalse(SwallowedKey.GAME.repeat(release, t));
+        ChestCloser.closed(w, true);
+        assertFalse(SwallowedKey.GAME.repeat(repeat, w), "the player walks on");
     }
 
     @Test

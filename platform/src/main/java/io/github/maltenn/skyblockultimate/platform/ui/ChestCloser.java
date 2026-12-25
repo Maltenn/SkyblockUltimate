@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.dungeons.ChestClose;
+import io.github.maltenn.skyblockultimate.platform.SwallowedKey;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
@@ -62,12 +63,21 @@ public final class ChestCloser {
                 return false;
             }
             chest.onClose();
+            closed(key.key(), movement(options, key));
             return true;
         } catch (RuntimeException | LinkageError e) {
             failed = true;
             LOG.warn("Cannot close secret chests by key", e);
             return false;
         }
+    }
+
+    /**
+     * The game counts every repeat of a held key as a new press, so the key that closed the chest would open the chat
+     * or send its command next. A movement key goes on moving the player.
+     */
+    static void closed(int key, boolean movement) {
+        if (!movement) SwallowedKey.GAME.swallow(key);
     }
 
     /** Sneak and sprint are left out: Shift takes a whole stack and Ctrl belongs to shortcuts. */
