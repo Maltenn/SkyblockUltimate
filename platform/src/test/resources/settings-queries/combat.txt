@@ -42,6 +42,7 @@ way to the town board > combat.crimson_quests
 short damage numbers > combat.damage
 damage splash too long > combat.damage
 my dps > combat.damage
+how much did my implosion hit > combat.damage
 plasmaflux timer > combat.deployables
 flare running out > combat.deployables
 sos flare time left > combat.deployables

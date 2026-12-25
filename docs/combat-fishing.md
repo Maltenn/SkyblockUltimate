@@ -3973,6 +3973,11 @@ splash ids once within `dps_range` (8 blocks, adjustable from 2 to 32), includin
 Nearby players' hits and numeric holograms may count too. This measures nearby splashes across
 mobs. Target measures one mob's health drops. The card disappears after five quiet seconds.
 
+**Ability hits.** The game's line `Your Implosion hit 3 enemies for 1,234,567.8 damage.` adds a row for five seconds:
+the ability, its damage and mobs, and from the second hit on the average and best of that ability this session. It also shows
+the card alone when the mobs stood too far away to count. The totals last over warps and go with a profile switch or
+`/sbu tracker reset`. The **Chat filter** can hide the line itself. Values: `combat.ability_hit`, `combat.ability_hit_mobs`,
+`combat.ability_hit_damage`, `combat.ability_hit_average` and `combat.ability_hit_best`.
 - Rules can read `combat.damage_dps` (sum divided by five, or by elapsed seconds
   while the first hit is one to five seconds old), `combat.damage_hits` and `combat.damage_crit_percent` (at least five hits). Changing
   islands clears this window. `combat.damage_last` is the largest new hit in the latest read.

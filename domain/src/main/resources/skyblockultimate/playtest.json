@@ -3233,16 +3233,19 @@
           "todo": [
             "Go to the Graveyard in the Hub",
             "Go down to the Crypts, hit a Crypt Ghoul",
-            "Look at one you hit"
+            "Look at one you hit",
+            "Own a Spirit Sceptre or Implosion? Hit several"
           ],
           "judge": [
             "Health bar matches the name tag",
             "Damage numbers are compact",
-            "Target card follows that mob"
+            "Target card follows that mob",
+            "Note the chat line of the ability hit"
           ],
           "features": [
             "combat-health",
             "combat-damage",
+            "combat-last-hit",
             "combat-highlight",
             "perf-damage"
           ],

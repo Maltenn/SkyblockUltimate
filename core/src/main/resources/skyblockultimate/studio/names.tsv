@@ -179,6 +179,11 @@ collecting.percent	How full the collection tier is (%)
 collecting.seconds	Seconds to the next collection tier
 collection.filled	Items in your log
 collection.size	All items of the log
+combat.ability_hit	Last ability that hit
+combat.ability_hit_average	Average damage of that ability
+combat.ability_hit_best	Best damage of that ability
+combat.ability_hit_damage	Damage of your last ability
+combat.ability_hit_mobs	Mobs your last ability hit
 combat.alignment_active	Cells Alignment is on you
 combat.alignment_aligned_others	Other players aligned
 combat.alignment_by	Who cast it

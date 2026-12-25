@@ -613,6 +613,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-health | General mob health bars | SH/SB | partial | high | M | done | #347, PR #356; needs recording. Dedicated damage display currently focuses on Slayer bosses. |
 | combat-boss-timers | Area boss spawn and respawn timers | SH | missing | high | M | done | PR #291. One card for Broodmother, Protector, Dragon, Arachne with spawn windows; needs recording. |
 | combat-damage | Compact outgoing damage numbers | SH/SB | partial | high | M | done | #355, PR #359; needs recording. Performance limits cap numbers without compacting individual values. |
+| combat-last-hit | Damage of the last ability | SkyblockAddons | missing | low | S | done | #1462. On the Damage card of `combat.damage`, with the average and best per ability this session. Needs a recording. |
 | combat-ferocity | Ferocity and armor stack display | SH | missing | med | M | done | PR #636 (#629). `combat.stacks`: stack meter, decay estimate, Ferocity gain; needs recording. |
 | combat-deployables | Deployable duration and replacement reminders | SH | missing | high | M | done | PR #269 (#261); needs recording. Include flares, orbs and overlapping effects. |
 | combat-fire-freeze | Fire Freeze duration indicator | SH/SB/SBO | missing | med | M | done | PR #524 (#516), merged 2026-12-17. Display observed freeze duration and expiry. Beyond this: docs/mods/CW.md. |

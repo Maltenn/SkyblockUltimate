@@ -144,6 +144,7 @@ class CombatPatternsTest {
                 KuudraPatterns.PICKED,
                 KuudraPatterns.OPEN,
                 KuudraPatterns.CANNONBALL,
+                AbilityHits.HIT,
                 IchorPools.CAST,
                 IchorPools.PARTY,
                 KuudraPatterns.FUEL,
