@@ -36,7 +36,8 @@ final class UiCost {
         report.add(context.computeOnClient(client -> measure(client, scene)));
     }
 
-    /** Rectangles go to the game in batches (QuadBatch). Each corner must lie where the pose puts it, turned or not. */
+    /** Rectangles go to the game in batches (QuadBatch). Each corner must lie where the pose puts it, turned or not,
+     * and a turned one among straight ones is no reason for another element. */
     static boolean rectangles(Minecraft client, MinecraftPainter painter) {
         var state = new GuiRenderState();
         var graphics = new GuiGraphicsExtractor(client, state, 0, 0);
@@ -49,7 +50,7 @@ final class UiCost {
             for (int i = 0; i < 400; i++) {
                 pose.pushMatrix();
                 pose.translate(random.nextFloat() * 300, random.nextFloat() * 200).scale(.5f + random.nextFloat() * 2);
-                if (i / 9 % 4 == 1) pose.rotate(random.nextFloat() * 6);
+                if (i >= 100 && i / 9 % 4 == 1) pose.rotate(random.nextFloat() * 6);
                 float x = random.nextFloat() * 20, y = random.nextFloat() * 20;
                 float w = 1 + random.nextFloat() * 90, h = 1 + random.nextFloat() * 90;
                 painter.fillRect(x, y, w, h, 0, 0xFF000000 | i);
@@ -69,8 +70,12 @@ final class UiCost {
                     if (method.getName().equals("setColor")) drawn.getLast()[2] = (int) args[0] & 0xFFFFFF;
                     return method.getReturnType() == void.class ? null : proxy;
                 });
-        state.forEachElement(e -> e.buildVertices(sink[0]), GuiRenderState.TraverseRange.ALL);
-        if (drawn.size() != expected.size()) return false;
+        int[] elements = new int[1];
+        state.forEachElement(e -> {
+            elements[0]++;
+            e.buildVertices(sink[0]);
+        }, GuiRenderState.TraverseRange.ALL);
+        if (elements[0] != 1 || drawn.size() != expected.size()) return false;
         for (int i = 0; i < drawn.size(); i++) {
             for (int k = 0; k < 3; k++) if (Math.abs(drawn.get(i)[k] - expected.get(i)[k]) > .01f) return false;
         }

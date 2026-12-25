@@ -22,7 +22,7 @@ import org.joml.Matrix3x2fc;
  * rectangle goes to the game alone, as before. Client thread only.
  */
 public final class QuadBatch {
-    /** Numbers of one rectangle: all four corners, or two opposite ones while nothing is turned. */
+    /** Numbers of one rectangle: all four corners, or two opposite ones while nothing in the batch is turned. */
     private static final int TURNED = 8;
     private static final int STRAIGHT = 4;
     private static final int COLORS = 2;
@@ -84,16 +84,19 @@ public final class QuadBatch {
     static void add(GuiGraphicsExtractor out, int first, int last) {
         ScreenRectangle now = out.scissorStack.peek();
         Matrix3x2fc pose = out.pose();
-        int needs = pose.m01() == 0 && pose.m10() == 0 ? STRAIGHT : TURNED;
-        if (count > 0 && (graphics != out || clip != now || floats != needs)) {
+        boolean turned = pose.m01() != 0 || pose.m10() != 0;
+        if (count > 0 && (graphics != out || clip != now)) {
             flush();
         }
         if (count == 0) {
             graphics = out;
             clip = now;
-            floats = needs;
+            floats = STRAIGHT;
             left = top = Float.POSITIVE_INFINITY;
             right = bottom = Float.NEGATIVE_INFINITY;
+        }
+        if (turned && floats == STRAIGHT) {
+            allCorners();
         }
         int f = count * floats;
         if (f == corners.length) {
@@ -116,6 +119,28 @@ public final class QuadBatch {
         colors[count * COLORS] = first;
         colors[count * COLORS + 1] = last;
         count++;
+    }
+
+    /**
+     * A turned rectangle joins straight ones: they get all four corners too. A batch of its own for it would
+     * give the game twice the elements to sort in a look with bent edges.
+     */
+    private static void allCorners() {
+        floats = TURNED;
+        if (corners.length < count * TURNED) {
+            corners = Arrays.copyOf(corners, corners.length * 2);
+        }
+        for (int i = count - 1; i >= 0; i--) { // from the end: the wide ones lie over the narrow ones
+            float x = corners[i * STRAIGHT];
+            float y = corners[i * STRAIGHT + 1];
+            float toX = corners[i * STRAIGHT + 2];
+            float toY = corners[i * STRAIGHT + 3];
+            int f = i * TURNED;
+            corners[f] = corners[f + 2] = x;
+            corners[f + 1] = corners[f + 7] = y;
+            corners[f + 3] = corners[f + 5] = toY;
+            corners[f + 4] = corners[f + 6] = toX;
+        }
     }
 
     private static void corner(int at, float x, float y) {
