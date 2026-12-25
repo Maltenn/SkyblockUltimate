@@ -326,6 +326,40 @@ mode, ordinary fallbacks keep their placement but are hidden. Alert cards and ca
 warnings keep their normal layout. These are ordinary format-1 contexts, so existing files and
 `SBU-HUD1:` shares need no migration.
 
+### The game's own parts (`everyday.vanilla_hud`, #1452)
+
+The player moves six parts of the game's HUD in the same editor: hotbar, XP bar, health and mana (hearts,
+armour, hunger, air; our bars in their place), action bar, held item name and scoreboard. `/sbu hud`, Tab,
+**Game HUD**, switch a part on, drag it. The tab list, chat and boss bars stay where they are.
+
+- **Nothing moves by itself.** A part is a layout row like a card's (`everyday.vanilla_hud.hotbar`, `.xp`, `.stats`,
+  `.action_bar`, `.item_name`, `.scoreboard`), hidden until the player switches it on. Switched on it lies exactly on the
+  game's part; it counts as moved only once it was dragged or scaled. Until then no pose is touched and the reserved
+  zone at the bottom is the one there always was: `VanillaMovesTest.withNoChoiceMadeNothingMoves` and
+  `aPartSwitchedOnStaysWhereTheGameDrawsIt` hold that at every window size, GUI scale and HUD scale.
+- **Where it lives.** `core.hud.VanillaMoves` (no Minecraft) turns the rows into moves: from a box, to a box, a scale.
+  It is the experimental service `api.hud.HudParts`: a feature offers the parts (`HudParts.movable(part)`), so the
+  feature's switch, the kill switch and a pause all put the game's HUD back. Its `catalog(...)` wraps the card list
+  for the editor; `WidgetCatalog.moves(id)` says which element a row moves. `platform/ui/VanillaMover` wraps the
+  game's drawing steps (Fabric's `HudElementRegistry`) in a shifted pose, so whatever is drawn inside moves along: the
+  game's drawing, ours (`StatBars`, the action bar's backing, the scoreboard card) and other mods'.
+- **Cards know the real places.** `VanillaHudRects.at` returns the moved places, so a card set against the hotbar
+  follows it, and `reserved()` holds the bars still at the bottom plus each moved bar where it is now.
+- **A part differs from a card** in four ways: it is only ever placed against the screen (never against a card or
+  another part, whatever a file says), it drops exactly where it is released, it has no lock, and it is drawn in the
+  editor as a hairline box, because the game's own part is already under it.
+- **The scoreboard** steps down under news as before; it is moved from its place without that step, so the step
+  stays a step. Until our board was drawn once it has no box and stays.
+- **Fails open.** A drawing step that cannot be wrapped, or a move that cannot be read, leaves that part where the game
+  draws it. `/sbu diagnostics` has the line *Moved game HUD*.
+- **To add a part:** a constant in `VanillaElement` with its box in `VanillaLayout`, a line in `VanillaMoves.PARTS`
+  and `IDS`, its drawing steps in `VanillaMover.STEPS`, a name `hud.everyday.vanilla_hud.<part>` in the lang file,
+  and the part in `VanillaHud.PARTS`.
+
+Not done: a row of the held layer does not move a part; the chat's rise over a moved action bar and the bars'
+clearance for an open chat still reason from the game's own place. Nothing of this was seen on Hypixel yet
+(playtest step `vanilla_hud`).
+
 ## The editor
 
 `HudEditor` is the editor's whole behaviour without drawing; `HudEditorView` records how it looks.
