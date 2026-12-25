@@ -169,13 +169,13 @@ class BazaarGraphViewTest {
 
     @Test void theFlipTakesTheTaxAndTheBetterBuyer() {
         var prices = new FixedPrices().bazaar("W", 1000, 900);
-        String row = flip(prices, 0.0125, List.of("Buy order §f900", "Sell offer §f1,000§7, 987.5 after tax")).toString();
+        String row = flip(prices, 0.0125, List.of("Buy order §f900", "Sell offer §f1k§7, 987.5 after tax")).toString();
         assertTrue(row.contains("Flip after tax") && row.contains("+87.5 · 9.7%"), row);
         assertTrue(row.contains(Tone.SUCCESS.text().toString()), row);
-        row = flip(prices, 0.12, List.of("Buy order §f900", "Sell offer §f1,000§7, 880 after tax")).toString();
+        row = flip(prices, 0.12, List.of("Buy order §f900", "Sell offer §f1k§7, 880 after tax")).toString();
         assertTrue(row.contains("−20 · −2.2%") && row.contains(Tone.WARNING.text().toString()), row);
         prices.npc("W", 950);
-        assertTrue(flip(prices, 0.0125, List.of("Buy order §f900", "Sell offer §f1,000§7, 987.5 after tax"))
+        assertTrue(flip(prices, 0.0125, List.of("Buy order §f900", "Sell offer §f1k§7, 987.5 after tax"))
                 .toString().contains("Flip after tax"), "the NPC pays less than an offer leaves");
         row = flip(prices, 0.12, List.of("Buy order §f900", "NPC pays §f950")).toString();
         assertTrue(row.contains("Flip to NPC") && row.contains("+50 · 5.6%"), row);
