@@ -30,9 +30,8 @@ class MuseumTest {
     }
 
     private boolean page(boolean donated) {
-        game.accept(new Facts.MenuOpened(1, GameText.of("Museum ➜ Weapons"), 54));
-        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(10, donated ? "minecraft:stick" : "minecraft:gray_dye",
-                donated ? "X" : null, 1, GameText.of("Sword"), List.of()))));
+        game.menuInTwoParts(1, "Museum ➜ Weapons", List.of(new SlotItem(10, donated ? "minecraft:stick" : "minecraft:gray_dye",
+                donated ? "X" : null, 1, GameText.of("Sword"), List.of())));
         var panels = game.services().menuPanels();
         for (int i = 0; i < 20; i++) panels.tick();
         panels.update(new MenuContents(game.kernel().services().get(SkyblockState.class).menu(), List.of()),
@@ -43,9 +42,8 @@ class MuseumTest {
     }
 
     private void home(String percent) {
-        game.accept(new Facts.MenuOpened(2, GameText.of("Your Museum"), 54));
-        game.accept(new Facts.MenuContents(2, List.of(new SlotItem(10, "minecraft:stick", null, 1,
-                GameText.of("Weapons"), List.of(GameText.of("Items Donated: " + percent + "%"))))));
+        game.menuInTwoParts(2, "Your Museum", List.of(new SlotItem(10, "minecraft:stick", null, 1,
+                GameText.of("Weapons"), List.of(GameText.of("Items Donated: " + percent + "%")))));
     }
 
     private boolean tip(boolean flagged) {

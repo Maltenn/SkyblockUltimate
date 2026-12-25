@@ -63,6 +63,9 @@ final class BitsPatterns {
 
     private BitsPatterns() {}
 
+    /** Live recording 2026-12-14: the Booster Cookie of the SkyBlock Menu. */
+    private static final int COOKIE_SLOT = 51;
+
     /** {@code perCookie}: what the game says one cookie gives, with every bonus in it. */
     record Reading(Long available, Long seconds, Long purse, String rank, Long perCookie) {}
 
@@ -71,7 +74,9 @@ final class BitsPatterns {
         boolean sky = menu.type().equals("skyblock_menu");
         if (!sky && !menu.type().equals("community_shop") && !menu.type().equals("booster_cookie")) return null;
         var item = menu.item(sky ? "Booster Cookie" : "Bits");
-        if (sky && item.isEmpty()) return new Reading(0L, 0L, null, null, null);
+        // Another item in its place says there is no cookie. An empty place says nothing yet: the menu is still
+        // arriving, or the cookie was clicked and is gone until the server puts it back.
+        if (sky && item.isEmpty()) return menu.item(COOKIE_SLOT).isEmpty() ? null : new Reading(0L, 0L, null, null, null);
         List<String> lore = item.map(i -> i.lore()).orElse(List.of());
         Long seconds = null;
         String rank = null;
