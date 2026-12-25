@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
@@ -14,15 +16,17 @@ import net.minecraft.world.entity.LivingEntity.SwingDescription;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class HeldItemMixin {
-    @Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true, require = 0)
-    private void sbu$zoomed(CallbackInfo info) {
-        if (ZoomHook.hidesHand()) info.cancel();
+    @WrapMethod(method = "submitArmWithItem", require = 0)
+    private void sbu$zoomed(PlayerRenderState player, FirstPersonHandsAndItemsRenderState hands, float partial, float pitch,
+            InteractionHand hand, float swing, ItemStack stack, float equip, PoseStack poses, SubmitNodeCollector nodes,
+            int light, Operation<Void> original) {
+        if (!ZoomHook.hidesHand()) {
+            original.call(player, hands, partial, pitch, hand, swing, stack, equip, poses, nodes, light);
+        }
     }
 
     // Slot 6 is the hand's draw progress. Vanilla already pushed a pose for this hand.
