@@ -97,11 +97,31 @@ pub fn prepare(
     offline: bool,
     progress: &(dyn Fn(&str, usize, usize) + Sync),
 ) -> Result<Prepared, String> {
+    prepare_with(paths, fetcher, minecraft, loader, offline, false, progress)
+}
+
+/// `old_java`: with the Java that was last whole here, not the one an update that broke off has listed.
+fn prepare_with(
+    paths: &Paths,
+    fetcher: &dyn Fetcher,
+    minecraft: &str,
+    loader: &str,
+    offline: bool,
+    old_java: bool,
+    progress: &(dyn Fn(&str, usize, usize) + Sync),
+) -> Result<Prepared, String> {
     let ctx = RuleContext::current();
     progress("Checking Minecraft", 0, 0);
     let versions = paths.shared.join("versions");
-    let (_, list) = json(fetcher, mojang::VERSION_MANIFEST, None, &versions.join("version_manifest_v2.json"), offline)?;
-    let (url, sha1) = mojang::version_url(&list, minecraft).map_err(|e| e.to_string())?;
+    // A saved list may be older than this version or Java: then the server is asked after all.
+    let fresh = |find: &dyn Fn(bool) -> Result<(String, String), String>| {
+        find(offline).or_else(|e| if offline { find(false) } else { Err(e) })
+    };
+    let (url, sha1) = fresh(&|saved| {
+        let path = versions.join("version_manifest_v2.json");
+        let (_, list) = json(fetcher, mojang::VERSION_MANIFEST, None, &path, saved)?;
+        mojang::version_url(&list, minecraft).map_err(|e| e.to_string())
+    })?;
     let vanilla_path = versions.join(minecraft).join(format!("{minecraft}.json"));
     let (vanilla_bytes, _) = json(fetcher, &url, Some(&sha1), &vanilla_path, offline)?;
     let vanilla: VersionFile = serde_json::from_slice(&vanilla_bytes).map_err(|e| e.to_string())?;
@@ -115,23 +135,42 @@ pub fn prepare(
 
     let mut items = mojang::game_items(&version, &ctx).map_err(|e| e.to_string())?;
     let asset_index = version.asset_index.clone().ok_or("no asset index")?;
-    let index_path = paths.shared.join(format!("assets/indexes/{}.json", asset_index.id));
     let index_url = asset_index.url.as_deref().ok_or("no asset index URL")?;
-    let (_, index) = json(fetcher, index_url, asset_index.sha1.as_deref(), &index_path, offline)?;
+    // Several versions share one index name with other contents, so each keeps its own beside its version file.
+    let own_index = versions.join(minecraft).join("assets.json");
+    let (index_bytes, index) = json(fetcher, index_url, asset_index.sha1.as_deref(), &own_index, offline)?;
+    let index_path = paths.shared.join(format!("assets/indexes/{}.json", asset_index.id));
+    if std::fs::read(&index_path).ok().as_ref() != Some(&index_bytes) {
+        save(&index_path, &index_bytes)?;
+    }
     items.extend(mojang::asset_items(&index).map_err(|e| e.to_string())?);
     mojang::download_all(&paths.shared, &items, fetcher, 12, &|d, t| progress("Downloading game", d, t))
         .map_err(|e| e.to_string())?;
 
     let component = version.java_version.as_ref().map(|j| j.component.clone()).unwrap_or("java-runtime-epsilon".into());
     progress("Checking Java", 0, 0);
-    let (_, all) = json(fetcher, mojang::JAVA_RUNTIMES, None, &paths.runtimes.join("all.json"), offline)?;
-    let platform = mojang::java_platform(ctx.os, &ctx.arch);
-    let (murl, msha) = mojang::java_manifest_url(&all, platform, &component).map_err(|e| e.to_string())?;
-    let (_, runtime) = json(fetcher, &murl, Some(&msha), &paths.runtimes.join(format!("{component}.json")), offline)?;
+    // The list of the Java that was last put in place whole.
+    let whole_path = paths.runtimes.join(format!("{component}.whole.json"));
+    let whole = std::fs::read(&whole_path).ok();
+    let old = whole.as_ref().filter(|_| old_java).and_then(|b| Some((b.clone(), serde_json::from_slice(b).ok()?)));
+    let (runtime_bytes, runtime) = match old {
+        Some(old) => old,
+        None => {
+            let platform = mojang::java_platform(ctx.os, &ctx.arch);
+            let (murl, msha) = fresh(&|saved| {
+                let (_, all) = json(fetcher, mojang::JAVA_RUNTIMES, None, &paths.runtimes.join("all.json"), saved)?;
+                mojang::java_manifest_url(&all, platform, &component).map_err(|e| e.to_string())
+            })?;
+            json(fetcher, &murl, Some(&msha), &paths.runtimes.join(format!("{component}.json")), offline)?
+        }
+    };
     let runtime_dir = paths.runtimes.join(&component);
     let java_items = mojang::java_items(&runtime).map_err(|e| e.to_string())?;
     mojang::download_all(&runtime_dir, &java_items, fetcher, 12, &|d, t| progress("Downloading Java", d, t))
         .map_err(|e| e.to_string())?;
+    if whole.as_ref() != Some(&runtime_bytes) {
+        let _ = save(&whole_path, &runtime_bytes); // best effort: only an update that breaks off needs it
+    }
     Ok(Prepared { version, java: mojang::java_binary(&runtime_dir, ctx.os) })
 }
 
@@ -144,7 +183,7 @@ pub fn prepare_installed(
     progress: &(dyn Fn(&str, usize, usize) + Sync),
 ) -> Option<Prepared> {
     let set = GameDir::new(&paths.game_dir).complete()?;
-    prepare(paths, fetcher, &set.minecraft, &set.fabric_loader, true, progress).ok()
+    prepare_with(paths, fetcher, &set.minecraft, &set.fabric_loader, true, true, progress).ok()
 }
 
 /// How the player wants the game started (Settings sheet).
@@ -229,32 +268,41 @@ mod tests {
 
     /// Mojang's and Fabric's servers with a very small Minecraft.
     fn servers() -> MemoryFetcher {
+        servers_with("26.4", "sound", "java")
+    }
+
+    /// The same with another version, or with new contents of the asset index and Java, whose names never change.
+    fn servers_with(minecraft: &str, asset: &str, java: &str) -> MemoryFetcher {
         let host = "https://x";
         let ctx = RuleContext::current();
-        let (client, asset, java) = (b"client", b"sound", b"java");
+        let (client, asset, java) = (b"client", asset.as_bytes(), java.as_bytes());
         let hash = sha1_hex(asset);
         let index = json!({"objects":{"a":{"hash":hash,"size":asset.len()}}}).to_string();
-        let vanilla = json!({"id":"26.4","mainClass":"M","libraries":[],
+        let vanilla = json!({"id":minecraft,"mainClass":"M","libraries":[],
             "javaVersion":{"component":"java-runtime-epsilon","majorVersion":25},
             "assetIndex":{"id":"30","url":format!("{host}/index"),"sha1":sha1_hex(index.as_bytes())},
             "downloads":{"client":{"url":format!("{host}/client"),"sha1":sha1_hex(client),"size":client.len()}}})
         .to_string();
-        let list = json!({"versions":[{"id":"26.4","url":format!("{host}/26.4"),"sha1":sha1_hex(vanilla.as_bytes())}]});
-        let runtime = json!({"files":{"bin/java":{"type":"file","executable":true,
-            "downloads":{"raw":{"url":format!("{host}/java"),"sha1":sha1_hex(java),"size":java.len()}}}}})
-        .to_string();
+        let list = json!({"versions":[
+            {"id":minecraft,"url":format!("{host}/{minecraft}"),"sha1":sha1_hex(vanilla.as_bytes())}]});
+        let file = |name: &str, executable: bool| {
+            json!({"type":"file","executable":executable,
+                "downloads":{"raw":{"url":format!("{host}/{name}"),"sha1":sha1_hex(java),"size":java.len()}}})
+        };
+        let runtime = json!({"files":{"bin/java":file("java", true),"lib/modules":file("modules", false)}}).to_string();
         let all = json!({mojang::java_platform(ctx.os, &ctx.arch):{"java-runtime-epsilon":[
             {"manifest":{"url":format!("{host}/runtime"),"sha1":sha1_hex(runtime.as_bytes())}}]}});
         MemoryFetcher::new()
             .with(mojang::VERSION_MANIFEST, list.to_string())
-            .with("https://x/26.4", vanilla)
-            .with(&targets::fabric_profile_url("26.4", "0.20.1"), r#"{"id":"fabric","mainClass":"Knot"}"#)
+            .with(&format!("{host}/{minecraft}"), vanilla)
+            .with(&targets::fabric_profile_url(minecraft, "0.20.1"), r#"{"id":"fabric","mainClass":"Knot"}"#)
             .with("https://x/index", index)
             .with("https://x/client", client.to_vec())
             .with(&format!("{}/{}/{hash}", mojang::ASSET_HOST, &hash[..2]), asset.to_vec())
             .with(mojang::JAVA_RUNTIMES, all.to_string())
             .with("https://x/runtime", runtime)
             .with("https://x/java", java.to_vec())
+            .with("https://x/modules", java.to_vec())
     }
 
     #[test]
@@ -354,6 +402,56 @@ mod tests {
         std::fs::remove_file(paths.runtimes.join("all.json")).unwrap();
         prepare(&paths, &again, "26.4", "0.20.1", true, &|_, _, _| {}).unwrap();
         assert_eq!(again.requested().len(), 1);
+    }
+
+    #[test]
+    fn a_new_minecraft_is_looked_up_although_our_own_list_came_from_disk() {
+        let dir = tempfile::tempdir().unwrap();
+        let paths = Paths::new(dir.path());
+        prepare(&paths, &servers(), "26.4", "0.20.1", false, &|_, _, _| {}).unwrap();
+        // Our list for 26.5 was saved when the launcher opened; at Play its server is down, Mojang's is not.
+        let new = servers_with("26.5", "sound", "java");
+        prepare(&paths, &new, "26.5", "0.20.1", true, &|_, _, _| {}).unwrap();
+    }
+
+    #[test]
+    fn an_update_cut_off_halfway_leaves_the_old_game_ready() {
+        let dir = tempfile::tempdir().unwrap();
+        let paths = Paths::new(dir.path());
+        prepare(&paths, &servers(), "26.4", "0.20.1", false, &|_, _, _| {}).unwrap();
+        // A whole set of mods beside it.
+        let game = GameDir::new(&paths.game_dir);
+        std::fs::create_dir_all(game.root().join(".sbu-launcher")).unwrap();
+        std::fs::create_dir_all(game.mods()).unwrap();
+        std::fs::write(game.mods().join("a.jar"), "a").unwrap();
+        let sha512 = sbu_launcher_core::hash::sha512_hex(b"a");
+        let managed = json!({"serial":1,"files":{"a.jar":{"id":"a","version":"1","sha512":sha512}}}).to_string();
+        std::fs::write(game.root().join(".sbu-launcher/managed.json"), managed).unwrap();
+        game.mark_complete("26.4", "0.20.1", &game.managed().unwrap());
+
+        // Minecraft 26.5 with other assets under the same index name, and a new Java of which one file does not come.
+        let halfway = servers_with("26.5", "music", "java 2").with_status("https://x/modules", 503, "");
+        // Mojang's list names every version there ever was.
+        let versions = |f: &MemoryFetcher| -> Vec<Value> {
+            let list: Value = serde_json::from_slice(&f.get(mojang::VERSION_MANIFEST).unwrap()).unwrap();
+            list["versions"].as_array().unwrap().clone()
+        };
+        let both = [versions(&halfway), versions(&servers())].concat();
+        let halfway = halfway.with(mojang::VERSION_MANIFEST, json!({"versions":both}).to_string());
+        assert!(prepare(&paths, &halfway, "26.5", "0.20.1", false, &|_, _, _| {}).is_err());
+        for name in ["bin/java", "lib/modules"] {
+            let file = paths.runtimes.join("java-runtime-epsilon").join(name);
+            assert_eq!(std::fs::read_to_string(file).unwrap(), "java", "{name}: never two halves of a Java");
+        }
+        let gone = MemoryFetcher::new();
+        let old = prepare_installed(&paths, &gone, &|_, _, _| {}).expect("the old game starts without a network");
+        assert_eq!(old.version.inherits_from.as_deref(), Some("26.4"));
+        let index = std::fs::read(paths.shared.join("assets/indexes/30.json")).unwrap();
+        assert_eq!(Some(sha1_hex(&index)), old.version.asset_index.unwrap().sha1, "Minecraft reads its own index");
+
+        // The update still gets there, and Java is replaced whole.
+        prepare(&paths, &servers_with("26.5", "music", "java 2"), "26.5", "0.20.1", false, &|_, _, _| {}).unwrap();
+        assert_eq!(std::fs::read(paths.runtimes.join("java-runtime-epsilon/lib/modules")).unwrap(), b"java 2");
     }
 
     #[test]
