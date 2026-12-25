@@ -283,9 +283,9 @@ includes needs a recording.
 
 HUD widget `dungeons.score`, no title (the sidebar shows the floor and the run time): `Score 287 S`
 and `Secrets +6` (amber while secrets are missing) on the HUD; crypts, deaths, puzzles, full speed,
-PB and the run time while the HUD details key (Left Alt) is held and in the editor. It fades after
-10 s without a change of score, secrets, crypts, deaths or puzzles, and stays while it shows a
-warning. Alerts once per run at S (a small line) and S+ (one corner notice
+PB and the run time while the HUD details key (Left Alt) is held and in the editor. It stays up from
+the start of the run until you leave, so the blood room, the boss and a puzzle's answer never fade with it
+(until alpha.21 it went 10 s after the last change of the score and took them along). Alerts once per run at S (a small line) and S+ (one corner notice
 with a ping); settings `dungeons.score.s_alert`, `dungeons.score.s_plus_alert`. Values:
 `dungeon.floor`, `dungeon.seconds`, `dungeon.score`, `dungeon.rank`, `dungeon.secrets_needed`,
 `dungeon.crypts`, `dungeon.deaths`, `dungeon.puzzles`, `dungeon.full_speed_left`. Trigger
