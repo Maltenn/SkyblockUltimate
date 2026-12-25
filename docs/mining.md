@@ -887,11 +887,6 @@ compasses, oil, Sludge Juice and Yoggie can count toward the extra items. Turn o
 Power warnings have separate optional filters. These display settings leave discovery
 timers, sounds, loot counts and powder totals alone.
 
-**Worth and odds.** Every reward with a price counts. The hidden **Treasure chest loot** card (turn it on in `/sbu hud`)
-shows coins this session, per hour and per chest and what earned most. `/sbu chests` lists each reward this
-profile has had with its odds (1 in N chests), `/sbu chests last` the last ten chests. A reward without a price is
-marked, never counted as zero without a word.
-
 ### Settings
 
 Under `mining.treasure_chests` in `/sbu settings`:
@@ -931,8 +926,6 @@ All values use the prefix `mining.chests_`.
 - `lifetime` gives seconds in use and `lifetime_learned` says whether the median applies.
 - `found_session`, `session`, `expired_session` and `loot_session` count finds,
   openings, expiries and structure loot respectively. `per_hour` uses tracker active time.
-- `coins`, `coins_per_hour`, `coins_per_chest`, `coins_total` (profile), `coins_partial` (a reward
-  had no price) and `top` describe what the loot is worth.
 - `powder_session` adds all treasure powder kinds. `powder_per_chest` divides by
   openings with reward blocks and stays absent until the first one.
 
@@ -940,8 +933,8 @@ Rules can listen for `mining.chest_found` with `guessed`, `lifetime` and optiona
 `x`, `y`, `z` once matching finishes. `mining.chest_lost` gives `seconds_left`.
 `mining.chest_ending` gives `seconds` and `distance` (−1 if unknown).
 `mining.chest_expired` gives `age` and `learned` (whether this supplied a sample).
-`mining.chest_opened` gives `seconds_left`, `powder`, `coins` and comma-separated `kinds`
-after rewards. `mining.chest_loot` gives `powder` and `coins` separately. Fire
+`mining.chest_opened` gives `seconds_left`, `powder` and comma-separated `kinds`
+after rewards. `mining.chest_loot` gives `powder` separately. Fire
 `mining.chests_reset` to clear session counters while keeping lifetime samples.
 
 Everything stays local. There is no lock-spot highlight, lock counter, aiming,
@@ -1537,10 +1530,6 @@ tiles at least three quarters as likely as the marked one. `hide_dirt` (off) rem
 during a dig, `hide_tiles` (off) that of every tile: dirt, fossil and empty. The card then also shows the progress,
 so nothing the tooltip told is lost. With the card off, or while it says `No known fossil fits`, the tooltips stay,
 because only they tell the charges then. `tile_chance` (on) adds the chance of fossil to the tooltip of each undug tile. The start screen, the finished board and your own inventory keep theirs.
-
-**Scrap.** With the excavator open, no dig running and no Suspicious Scrap on you, one button beside the menu takes
-`scrap_amount` (16) from your sacks. When the sacks are known to be empty it opens the Bazaar page instead, and on
-profiles without the Bazaar it stays away. One click sends one command. `scrap_button` (on) turns it off.
 
 **What it knows.** Six fossils can lie in the ground in 204 ways: Tusk (8 tiles), Webbed (10), Clubbed (11),
 Spine (12), Footprint (13) and Ugly (16). Shapes and allowed turns are data from Skyblocker 6.12.0-beta.3

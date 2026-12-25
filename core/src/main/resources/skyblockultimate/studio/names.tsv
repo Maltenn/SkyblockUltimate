@@ -438,8 +438,6 @@ diana.lobby_players	Players in the lobby
 diana.lobby_strangers	Players not in your party
 diana.lootshare_contested	Others fight the mob too
 diana.lootshare_damage	Your damage to the mob
-diana.lootshare_party_left	Party members not safe yet
-diana.lootshare_party_safe	Party members whose loot share is safe
 diana.lootshare_progress	Damage for the loot in %
 diana.lootshare_secured	You did enough damage for the loot
 diana.magic_find_average	Average Magic Find of the drops
@@ -2064,11 +2062,6 @@ mining.break_power_missing	Breaking Power missing
 mining.break_softcap	You are at the soft cap
 mining.break_speed	Your Mining Speed
 mining.break_ticks	Ticks to break it
-mining.chests_coins	Coins from chests this session
-mining.chests_coins_partial	Some chest loot has no price
-mining.chests_coins_per_chest	Coins per chest
-mining.chests_coins_per_hour	Coins from chests per hour
-mining.chests_coins_total	Coins from chests in total
 mining.chests_ending	Seconds until the next chest is gone
 mining.chests_expired_session	Chests missed this session
 mining.chests_found_session	Chests found this session
@@ -2078,7 +2071,6 @@ mining.chests_nearest	Blocks to the nearest chest
 mining.chests_next	Next chest
 mining.chests_open	Chests open now
 mining.chests_session	Chests looted this session
-mining.chests_top	What the chests earned most with
 mining.cold	Your Cold
 mining.cold_seconds_left	Time until you freeze
 mining.commission_route	Stops as text
@@ -2844,8 +2836,6 @@ world.hoppity_call_ping	The call plays a sound
 world.hoppity_call_seconds	Time left to pick up
 world.hoppity_eggs_ready	Eggs to find now
 world.hoppity_found_hunt	Eggs found in this hunt
-world.hoppity_guess_distance	Distance to the Egglocator's egg
-world.hoppity_guess_place	Where the Egglocator points
 world.hoppity_hunt_active	Hoppity's Hunt is on
 world.hoppity_next_egg_seconds	Time to the next egg
 world.hoppity_next_meal	Next egg
@@ -3999,7 +3989,6 @@ zealots.since_eye	Zealots since the last eye
 !world.hiker_wants	The Hungry Hiker wants food
 !world.hoppity_call	Hoppity calls you
 !world.hoppity_egg_found	You find a Hoppity egg
-!world.hoppity_egg_guessed	The Egglocator points at a place
 !world.hoppity_egg_spawned	A Hoppity egg spawns
 !world.hoppity_egg_wasting	A Hoppity egg you missed is replaced soon
 !world.hoppity_fish_left	Rabbit the Fish is gone

@@ -52,7 +52,6 @@ navigate to waypoint > world.guide_line
 line to waypoint > world.guide_line
 mute egg jingle > world.hoppity_eggs
 egglocator pet warning > world.hoppity_eggs
-egglocator waypoint > world.hoppity_eggs
 where is the chocolate egg > world.hoppity_eggs
 hoppity egg waypoints > world.hoppity_eggs
 easter egg finder > world.hoppity_eggs

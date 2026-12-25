@@ -4152,15 +4152,6 @@ a depth-tested outline and `Egg spot · <name>`. Visited spots get only “Found
 No live stand becomes a marker. A chat share within 400 blocks can supply one guide destination
 for two minutes or until collection. Nothing is sent or clicked.
 
-**Follow the Egglocator.** Use it and the flying sparks are solved into the place they fly to, usually
-while they are still on the way. **Egg here** needs one known place (built in or your own) within five
-blocks of two solves in a row. Until then, or away from every known place, **Egg near here** shows a search
-area. Both come with a beam, the distance and a line along ways you have walked. The marker goes when you
-collect the egg, reach it and leave again, warp, or after ten minutes. A broken trail says so once.
-Nothing is sent and no head is searched for. `locator` starts on. Rules get
-`world.hoppity_guess_distance`, `world.hoppity_guess_place` and the trigger `world.hoppity_egg_guessed`
-(`place`, `distance`).
-
 Set `markers`, `marker_range` (48, range 16–128), `through_walls` (off), `shared`, `islands`,
 `textures`, `spots_per_island` (15) and [`learned`](game-state.md#hoppity-eggs).
 [Rule values and triggers](customization.md#hoppity-egg-rules) cover meal timers, progress,
@@ -5862,11 +5853,7 @@ message, Griffin requirement, ability and arrow eligibility, King hit phase,
 Sphinx body id and click delay. Capture video as well because `/sbu record`
 saves tags and chat but omits attacks.
 
-**Your party.** Players of SBO and Skysoft can let their mod tell the party that their loot share is safe.
-The **Party** row reads those lines (text from SBO `LootshareParty.kt` and Skysoft `DianaLootshareReadyMessage.kt`)
-and says `2 safe · not Ana`, or **All safe**. You count through your own estimate. Without such a line there is
-no row, and nothing is ever sent. `party` turns it off. `lootshare_ring` (off) draws the 30 block share range on the
-ground around the nearest rare mob. `diana.lootshare_party_safe` and `diana.lootshare_party_left` hold the counts.
+**Range on the ground.** `lootshare_ring` (off) draws the 30 block share range around the nearest rare mob.
 
 ### Values and triggers
 

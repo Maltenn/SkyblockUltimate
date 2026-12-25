@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.features.world;
 import static io.github.maltenn.skyblockultimate.features.world.DianaRare.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -406,37 +405,4 @@ class DianaRareTest {
         assertEquals(30, assertInstanceOf(Shape.Round.class, shapes().getFirst()).radius());
         settings.set(LOOTSHARE_RING, false);
     }
-
-    @Test
-    void partySaysWhoIsSafe() {
-        var ids = Map.of("Bob", "00000000-0000-4000-8000-00000000000b", "Cat", "00000000-0000-4000-8000-00000000000c",
-                "Me", "00000000-0000-4000-8000-00000000000a");
-        game.services().setParty(new Party() {
-            public boolean available() { return true; }
-            public boolean refresh() { return true; }
-            public Optional<String> uuid(String name) { return Optional.ofNullable(ids.get(name)); }
-            public Optional<String> name(String uuid) {
-                return ids.keySet().stream().filter(n -> ids.get(n).equals(uuid)).findFirst();
-            }
-            public Optional<Vec3> position(String uuid) { return Optional.empty(); }
-        });
-        game.accept(new Facts.PartyInfo(true, List.of(new Facts.PartyInfo.Member(ids.get("Me"), "LEADER", true),
-                new Facts.PartyInfo.Member(ids.get("Bob"), "MEMBER", false),
-                new Facts.PartyInfo.Member(ids.get("Cat"), "MEMBER", false))));
-        scan(body());
-        scan(body(), new SeenEntity(2, SeenEntity.NAME_TAG, "Minos Inquisitor", 3, 66, 0, .5, 1));
-        assertTrue(values.get(PARTY_SAFE).isEmpty());
-        say("Guild > Bob: Loot share secured!");
-        say("Party > Bob: hello");
-        assertTrue(values.get(PARTY_SAFE).isEmpty());
-        say("Party > [MVP+] Bob: Loot share secured!");
-        assertEquals(1L, values.get(PARTY_SAFE).orElseThrow());
-        assertEquals("Cat", values.get(PARTY_LEFT).orElseThrow());
-        assertTrue(hud().contains("not Cat"), hud());
-        say("Party > Cat: Lootshared Minos Inquisitor [SBO-LS]");
-        assertEquals(2L, values.get(PARTY_SAFE).orElseThrow());
-        assertTrue(values.get(PARTY_LEFT).isEmpty());
-    }
-
-    private void say(String line) { game.accept(new Facts.Chat(GameText.of(line), false, List.of())); }
 }

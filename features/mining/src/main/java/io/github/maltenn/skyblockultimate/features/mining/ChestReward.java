@@ -11,10 +11,10 @@ import java.util.Optional;
 
 /** A new header also closes an unterminated block. */
 final class ChestReward {
-    record Reward(boolean loot, Map<String, Long> powder, List<CorpseLoot.Item> items) {}
+    record Reward(boolean loot, Map<String, Long> powder, List<String> items) {}
 
     private final Map<String, Long> powder = new LinkedHashMap<>();
-    private final List<CorpseLoot.Item> items = new ArrayList<>();
+    private final List<String> items = new ArrayList<>();
     private boolean loot;
     private long deadline;
 
@@ -36,7 +36,7 @@ final class ChestReward {
                 if (words.length >= 2 && words[words.length - 1].equals("powder")) {
                     powder.merge(words[words.length - 2], count, Long::sum);
                 } else {
-                    items.add(new CorpseLoot.Item(name, count));
+                    items.add(name + " x" + count);
                 }
             }
         }

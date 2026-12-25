@@ -276,14 +276,13 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Gemstone profit](mining.md#gemstone-profit-348) | Gem income, live rates, Pristine share and sell advice | `mining.gem_profit.enabled` |
 | [Nucleus profit](mining.md#crystal-nucleus-profit-571) | Profit per Crystal Nucleus run with real costs, run time and history | `mining.nucleus_profit.enabled` with `.chat`, `.hover_min`, `.cost_price`, `.jungle_key`, `.goblin_egg`, `.sapphire`, `.powder_coins`, `.valuable`, `.valuable_alert`, `.only_nucleus` |
 | [Fossil excavation profit](mining.md#fossil-excavation-profit-miningfossil_profit) | Excavator net, scrap spent and charges | `mining.fossil_profit.enabled` with `.chat`, `.hover_min`, `.scrap_price`, `.dust_value`, `.powder_coins`, `.valuable`, `.valuable_alert`, `.fossil_alert`, `.only_center`, `.hud` |
-| [Fossil solver](mining.md#fossil-solver-miningfossil_solver) | Next tile to dig, possible fossils, chance to finish and per tile, scrap from the sacks | `mining.fossil_solver.enabled` with `.panel`, `.shade`, `.hide_dirt`, `.hide_tiles`, `.tile_chance`, `.scrap_button`, `.scrap_amount` |
+| [Fossil solver](mining.md#fossil-solver-miningfossil_solver) | Next tile to dig, possible fossils, chance to finish and per tile | `mining.fossil_solver.enabled` with `.panel`, `.shade`, `.hide_dirt`, `.hide_tiles`, `.tile_chance` |
 | [Fetchur](mining.md#fetchur-582-miningfetchur) | Fetchur's item of the day, amount, carried count, cost and completion | `mining.fetchur.enabled` with `.hud`, `.chat`, `.remind`, `.predict` |
 | [Fossil Muncher](mining.md#fossil-muncher-miningfossil_muncher) | Daily fossil, count or price, completion and distance label | `mining.fossil_muncher.enabled` with `.hud`, `.chat`, `.remind`, `.predict`, `.marker` |
 | [Puzzler](mining.md#puzzler-607-miningpuzzler) | Dwarven Mines answer block, distance and floor path | `mining.puzzler.enabled` with `.chat`, `.waypoint`, `.beam`, `.path`, `.timeout_minutes` |
 | [Dwarven dailies](mining.md#dwarven-dailies-617-miningdailies) | King visits, Star Cult meetings and Don Expresso deliveries | `mining.dailies.enabled` with `.hud`, `.king_remind`, `.cult_remind_seconds`, `.cult_anywhere`, `.cult_hud_minutes`, `.don`, `.sound` |
 | [Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) | Raid panel and alerts, Superprotectrons and personal goblin tracking | `mining.goblins.enabled`, `.alerts`, `.summary`, `.goal_kills`, `.ending_seconds`, `.superprotectron`, `.superprotectron_color`, `.own_goblin`, `.goblin_color`, `.diamond_color`, `.line`, `.despawn_seconds`, `.hud` |
 | [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
-| [Treasure chest loot](mining.md#treasure-chests-458) | Coins from chests, per hour and per chest, hidden until you turn it on | `mining.treasure_chests.enabled` |
 | [Commission targets](mining.md#commission-targets) | Outlined mobs and blocks of open commissions | `mining.commission_target.enabled` with `.highlight`, `.labels`, `.color`, `.blocks` (`titanium`, `all`, `none`), `.near_sound`, `.repeat_seconds` |
 | [Dark Monoliths](mining.md#dark-monoliths-miningmonolith) | Visible egg or next spot, checks and session rewards | `mining.monolith.hud` |
 | [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) | Distance and direction to tunnel veins, collector and chosen gems first | `mining.tunnel_gems.hud`, `.gem` |
@@ -1180,10 +1179,9 @@ Keep `mining.powder` on for balance alerts and `mining.hud` for progress.
 
 Under `mining.treasure_chests`, `quiet_discovery` and `quiet_opening` independently
 mute Crystal Hollows chest cues. Both start off. The expiry ping has its own
-`sound` switch. What the loot is worth is in `mining.chests_coins`, `mining.chests_coins_per_hour`,
-`mining.chests_coins_per_chest`, `mining.chests_coins_total`, `mining.chests_coins_partial` and `mining.chests_top`.
+`sound` switch.
 
-`/sbu chests`, `/sbu corpses [type]`, `/sbu fossils` and `/sbu nucleus` list your own loot with its odds, and with
+`/sbu corpses [type]`, `/sbu fossils` and `/sbu nucleus` list your own loot with its odds, and with
 `last` the last ten. `/sbu shafts [name]` lists the kinds of mineshaft you had, `/sbu ticks [speed]` the ticks for
 every block of the island.
 
@@ -1911,15 +1909,12 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 | `world.hoppity_spots_found_here` | Visited spots here |
 | `world.hoppity_spots_known_here` | Known spots here, built in or found on any profile |
 | `world.hoppity_hunt_active` | True during the Hunt |
-| `world.hoppity_guess_distance` | Blocks to the place the Egglocator points at |
-| `world.hoppity_guess_place` | Name of that place, only when it is a known one |
 
 Zero and unknown values are absent. Counts and seconds are Long.
 
 | Trigger | Fields |
 | --- | --- |
 | `world.hoppity_call` | None, once per call |
-| `world.hoppity_egg_guessed` | `place` (empty when unknown) and `distance`, once per Egglocator use |
 | `world.hoppity_call_answered` | None, on Hoppity's greeting |
 | `world.hoppity_call_missed` | None, on timeout only |
 | `world.hoppity_fish_seen` | `meal`, once per opened egg |
@@ -1995,7 +1990,6 @@ Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `
 Under `world.diana_rare.`, `lootshare` and `lootshare_alert` default on. `lootshare_percent` sets the target percentage of maximum health (1.0, range 0.1–10, SBO and Skysoft, unverified).
 Melee hits only. Ability and arrow damage is not counted.
 The shown assisted encounter supplies `diana.lootshare_damage` (Long) and `diana.lootshare_contested` (Boolean) after matched damage. Known maximum health adds `diana.lootshare_progress` (Long, 0–100 toward the target) and `diana.lootshare_secured` (Boolean).
-With `party` on, `diana.lootshare_party_safe` and `diana.lootshare_party_left` (both Long) count who of your party is safe, you included, once somebody's mod said so in party chat.
 The `diana.lootshare_secured` trigger carries `kind`, `damage` and `percent` of maximum health. With `fishing.lootshare.enabled`, `diana.lootshare_result` adds `secured`, `contested` and `received` for each such kill. Unknown percent is -1. One LOOT SHARE message pairs with one kill within five seconds either way, oldest first. Neither trigger includes names.
 
 Diana creature counts supplies `diana.creature_dug` for each dig and `diana.rare_streak` for each rare, with the same `kind` as `diana.rare_dug`.
