@@ -232,6 +232,7 @@ final class BarsGameTest {
                 new Waypoint("Half box", 9, 150, 1, 0x805BFFB0, Waypoint.Mark.BOX),
                 new Waypoint("Beam", 9, 150, 4, 0xFFFFB05B, Waypoint.Mark.BEAM),
                 new Waypoint("Name", 9, 150, 7, 0xFFFFFFFF, Waypoint.Mark.NAME));
+        var before = client(() -> service(Waypoints.class).savedOn("hub"));
         context.runOnClient(c -> points.forEach(p -> service(Waypoints.class).put("hub", p)));
         var settings = mod.kernel().settings();
         try {
@@ -267,8 +268,8 @@ final class BarsGameTest {
             context.runOnClient(c -> {
                 for (var setting : List.of(WaypointStyle.LABEL_SHADOW, WaypointStyle.LINE_WIDTH, WaypointStyle.LABEL_OPACITY))
                     settings.reset(setting);
-                points.forEach(p -> service(Waypoints.class).remove("hub", p.name()));
-                service(Waypoints.class).remove("hub", "Copied");
+                for (var point : service(Waypoints.class).savedOn("hub"))
+                    if (!before.contains(point)) service(Waypoints.class).remove("hub", point.name());
             });
             context.setScreen(() -> null);
         }
