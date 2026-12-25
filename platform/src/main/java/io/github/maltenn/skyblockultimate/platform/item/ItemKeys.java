@@ -315,7 +315,7 @@ public final class ItemKeys {
         }
         try {
             if (sack != null && sack.matches(key) && sackEnabled.getAsBoolean() && !typing(screen))
-                return openSack(screen, key.hasShiftDown());
+                return openSack(screen, key.hasShiftDown() || Minecraft.getInstance().hasShiftDown());
         } catch (RuntimeException | LinkageError missing) {
             sack = null;
             return true;

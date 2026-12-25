@@ -13,6 +13,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 /** A Greenhouse layout pasted from the clipboard, shown in the beds of plot 3, and {@code /sbu greenhouse edit}. */
 final class GreenhouseGameTest {
     /** Two Wheat Seeds, an Ashwreath, a Snoozling, and a place where a Dustgrain should grow. */
+    /** Some skin the crop list does not hold: every head on Hypixel has one. */
+    private static final String SKIN = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNW"
+            + "I1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YjViNWI1YiJ9fX0=";
     private static final String LAYOUT = "https://greenhouse.skyshards.com/?layout=M9DJ0DE0rsmqSUzUS9IjEiTrkQUcAQ";
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;
@@ -52,9 +55,10 @@ final class GreenhouseGameTest {
             SbuClientGameTest.frameShot(context, "sbu-greenhouse-layout");
             world.getServer().runCommand("setblock 91 74 -5 wheat");
             world.getServer().runCommand("summon armor_stand 94.5 72.6 -4.5 {Invisible:1b,NoGravity:1b,equipment:{head:"
-                    + "{id:\"minecraft:player_head\",count:1,components:{\"minecraft:custom_name\":\"Ashwreath\"}}}}");
+                    + "{id:\"minecraft:player_head\",count:1,components:{\"minecraft:custom_name\":\"Ashwreath\","
+                    + "\"minecraft:profile\":{properties:[{name:\"textures\",value:\"" + SKIN + "\"}]}}}}}");
             until(() -> heads() == 1 && blocks() == 1);
-            check.accept("a planted crop is no longer shown, by block and by the name of its head", heads() == 1 && blocks() == 1);
+            check.accept("a planted crop is no longer shown, by block and by the name of its head " + heads() + " " + blocks(), heads() == 1 && blocks() == 1);
             context.runOnClient(c -> c.getConnection().sendCommand("sbu greenhouse edit"));
             context.waitTicks(15);
             check.accept("/sbu greenhouse edit opens the saved layouts", context.computeOnClient(c ->

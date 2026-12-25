@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.features.mining.HollowsMap;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -82,14 +83,14 @@ final class WorldMarksGameTest {
         stand(7.5, 6.5, "head:{id:\"minecraft:gold_block\",count:1}");
         stand(6.5, -6.5, "head:{id:\"minecraft:gold_block\",count:1}");
         stand(6.5, 2.5, "head:{id:\"minecraft:gold_block\",count:1},mainhand:{id:\"minecraft:stick\",count:1}");
-        context.waitTicks(30);
+        until(() -> service(Mobs.class).encasedItems().size() == 2 && mod.session().values().get(IN_SIGHT).isPresent());
         var seen = client(() -> service(Mobs.class).encasedItems());
         check.accept("only treasure the player can see through the ice is read " + seen,
                 seen.size() == 2 && at(seen, new Vec3(6, 151, 0)) && at(seen, new Vec3(7, 151, -3)));
         check.accept("and marked", client(() -> mod.session().values().get(IN_SIGHT)).equals(java.util.Optional.of(2L)));
         SbuClientGameTest.frameShot(context, "sbu-frozen-treasure");
         run("setblock 6 151 0 air");
-        context.waitTicks(15);
+        until(() -> service(Mobs.class).encasedItems().size() == 1);
         check.accept("broken ice is no longer marked", client(() -> service(Mobs.class).encasedItems()).size() == 1);
         run("kill @e[tag=sbu_marks]");
         run("fill 5 150 -8 8 153 8 air");
@@ -103,12 +104,12 @@ final class WorldMarksGameTest {
         drop(5.5, 0.5, "NEW_RELIC", "New Relic", "0b");
         drop(5.7, 0.7, "OLD_RELIC", "Old Relic", "0b");
         drop(7.5, -2.5, "SHOP_RELIC", "Shop Relic", "1b");
-        context.waitTicks(30);
+        until(() -> service(GroundItems.class).current().size() == 2);
         var seen = client(() -> service(GroundItems.class).current());
         check.accept("dropped items are read, shop items are not " + seen, seen.size() == 2);
         SbuClientGameTest.frameShot(context, "sbu-ground-loot");
         run("kill @e[tag=sbu_marks]");
-        context.waitTicks(10);
+        until(() -> service(GroundItems.class).current().isEmpty());
         check.accept("picked up items leave", client(() -> service(GroundItems.class).current()).isEmpty());
     }
 
@@ -123,12 +124,12 @@ final class WorldMarksGameTest {
         island("combat_3", "Dragon's Nest");
         run("summon enderman 8.5 150 0.5 {Tags:[\"sbu_marks\"],NoAI:1b,Silent:1b,"
                 + "carriedBlockState:{Name:\"minecraft:end_portal_frame\"}}");
-        context.waitTicks(20);
+        until(() -> service(Mobs.class).carriedBlocks().stream().anyMatch(c -> c.inSight()));
         var seen = client(() -> service(Mobs.class).carriedBlocks());
         check.accept("the special Zealot is known by its block " + seen, seen.size() == 1 && seen.getFirst().inSight());
         SbuClientGameTest.frameShot(context, "sbu-special-zealot");
         run("fill 5 150 -4 5 155 4 stone");
-        context.waitTicks(15);
+        until(() -> service(Mobs.class).carriedBlocks().stream().noneMatch(c -> c.inSight()));
         check.accept("behind a wall it is not in sight",
                 client(() -> service(Mobs.class).carriedBlocks()).stream().noneMatch(c -> c.inSight()));
         run("fill 5 150 -4 5 155 4 air");
@@ -246,6 +247,12 @@ final class WorldMarksGameTest {
     }
 
     private <T> T service(Class<T> type) { return mod.kernel().services().get(type); }
+
+    /** Up to 30 seconds: on a slow machine the server is many ticks behind after a picture. */
+    private void until(BooleanSupplier done) {
+        long end = System.nanoTime() + 30_000_000_000L;
+        while (!client(done::getAsBoolean) && System.nanoTime() < end) context.waitTicks(2);
+    }
 
     private <T> T client(Supplier<T> read) { return context.computeOnClient(c -> read.get()); }
 
