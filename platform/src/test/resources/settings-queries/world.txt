@@ -130,3 +130,4 @@ visit all bells > world.areas
 shaft route > world.ordered_route
 diana friends whitelist > world.diana_lobby
 loot share range ring > world.diana_rare
+party loot share checkmark > world.diana_rare
