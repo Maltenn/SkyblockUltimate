@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
@@ -40,6 +41,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 
 /**
  * Play the recordings do not hold: a full inventory, its slots on screen, Diana's event and the Rift. Every text is made
@@ -71,6 +73,8 @@ final class Scenes {
     private final SkyblockItem[] slots = new SkyblockItem[SLOTS];
     private final ValuePublisher<SkyblockItem> held;
     Vec3 feet = new Vec3(.5, 70, .5);
+    /** The block under the crosshair, or {@code null}. */
+    TargetBlock target;
     boolean counted;
 
     private Scenes(ReplayHarness game, long[] millis, Painter painter, Map<String, Bench.Cost> table) {
@@ -91,6 +95,14 @@ final class Scenes {
 
             @Override public Optional<Look> look() {
                 return Optional.of(new Look(0, 0));
+            }
+
+            @Override public boolean targetAvailable() {
+                return target != null;
+            }
+
+            @Override public Optional<TargetBlock> target() {
+                return Optional.ofNullable(target);
             }
         });
         game.services().setParticles(new Particles() {
@@ -126,12 +138,19 @@ final class Scenes {
         new AreaScenes(scenes).play();
     }
 
-    /** Plays what holds for whole groups of features: every guide along the ground, every island and every line of chat. */
+    /**
+     * Plays what holds for whole groups of features: every guide along the ground, what a player adds
+     * himself, moments of one room or season, every island and every line of chat.
+     */
     static void tour(ReplayHarness game, long[] millis, Painter painter, Map<String, Bench.Cost> table) {
         var scenes = new Scenes(game, millis, painter, table);
         AreaScenes.nameObservers(game);
+        // Before the first feature starts, as in the game.
+        game.services().textRewrites().account(new UUID(0, 1));
         // The chat of the tour ends hunts for good, so the guides come first.
         new GuideScenes(scenes).play();
+        new PlayScenes(scenes).play();
+        new MomentScenes(scenes).play();
         new TourScenes(scenes).play();
     }
 

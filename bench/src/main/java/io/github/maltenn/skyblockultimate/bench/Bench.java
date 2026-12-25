@@ -54,6 +54,7 @@ public final class Bench {
     private static final int FRAMES_PER_TICK = 3;
     private static final int MOBS = 60;
     private static final int OWNERS = 8;
+    private static final int LINES = 20;
     private static final int MEMORY_ROUNDS = 8;
     private static final int IDLE_BYTES = 2_000;
     private static CostMeter meter;
@@ -165,10 +166,17 @@ public final class Bench {
     record Shares(Map<String, Long> counts, Map<String, List<CostMeter.Cost>> owners) {
         private void print() {
             System.out.printf("%n%-18s %-38s %9s %9s%n", "work", "costliest", "mean us", "bytes");
-            owners.forEach((work, list) -> list.stream()
+            owners.forEach((work, list) -> (work.startsWith(TourScenes.LINE) ? Stream.<CostMeter.Cost>empty() : list.stream())
                     .sorted(Comparator.comparingLong((CostMeter.Cost c) -> -c.bytes() / 4 - c.nanos())).limit(OWNERS)
                     .forEach(cost -> System.out.printf(Locale.ROOT, "%-18s %-38s %9.2f %9d%n", work, cost.owner(),
                             cost.nanos() / 1e3 / counts.get(work), cost.bytes() / counts.get(work))));
+            // Nearly two thousand lines of chat: the costliest are enough.
+            owners.entrySet().stream().filter(line -> line.getKey().startsWith(TourScenes.LINE))
+                    .flatMap(line -> line.getValue().stream().filter(cost -> !cost.owner().equals(ReplayHarness.BACKGROUND))
+                            .map(cost -> Map.entry(line.getKey(), cost)))
+                    .sorted(Comparator.comparingLong(entry -> -entry.getValue().bytes())).limit(LINES)
+                    .forEach(entry -> System.out.printf(Locale.ROOT, "%-38s %9.2f %9d  %s%n", entry.getValue().owner(),
+                            entry.getValue().nanos() / 1e3, entry.getValue().bytes(), entry.getKey()));
         }
     }
 

@@ -67,7 +67,7 @@ public record CollectionView(List<Tab> tabs, int filled, int size) {
 
     /**
      * The view after a {@code drop} or a kill of {@code source}. Every other source stays the same object;
-     * discovered drops are named again only while one still waits for the item list.
+     * discovered drops are listed again only when the item list has come to know one of them.
      */
     CollectionView with(CollectionCatalog catalog, CollectionBook book, Function<String, String> idForName,
             CollectionCatalog.Source source, boolean drop) {
@@ -82,9 +82,9 @@ public record CollectionView(List<Tab> tabs, int filled, int size) {
             next.set(t, new Tab(next.get(t).name(), List.copyOf(sources)));
         }
         var view = new CollectionView(List.copyOf(next), drop ? filled(next, catalog) : filled, size);
-        boolean unnamed = tabs.size() > catalog.tabs().size() && tabs.getLast().sources().getFirst().items().stream()
-                .anyMatch(item -> item.id().isEmpty());
-        return unnamed ? view.withDiscovered(catalog, book, idForName) : view;
+        boolean named = tabs.size() > catalog.tabs().size() && tabs.getLast().sources().getFirst().items().stream()
+                .anyMatch(item -> item.id().isEmpty() && !idForName.apply(item.name()).isEmpty());
+        return named ? view.withDiscovered(catalog, book, idForName) : view;
     }
 
     /** The view after a drop that fits no slot. */

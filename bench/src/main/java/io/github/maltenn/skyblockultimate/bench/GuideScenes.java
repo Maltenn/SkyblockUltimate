@@ -30,15 +30,17 @@ import java.util.function.Supplier;
  * Every guide that draws a line along the ground, one after another on its island, on the ways that come with the mod.
  *
  * <p>The player stands still, follows the line, walks away from it, and does it all again after a warp. Each of the
- * three has a name of its own ("souls still", "souls walk", "souls off"), since a guide that works while nobody moves
+ * three has a name of its own ("guide souls still", "guide souls walk", "guide souls off"), since a guide that works while nobody moves
  * hides in an average. One tick is one step, as in the game. The mobs come every fourth tick. The other guides of
  * the island are on as well and wait. A scene fails when the line of its guide does not move.
  */
 final class GuideScenes {
     /** Work of a guide by what the player does. */
     static final List<String> PARTS = List.of("still", "walk", "off");
+    /** Before a guide in the name of its work. */
+    static final String GUIDE = "guide ";
     static final String MOBS = "guides mobs", FRAME = "guides frame";
-    private static final int STILL = 60, WALK = 120, OFF = 60, ROUNDS = 2;
+    private static final int STILL = 40, WALK = 60, OFF = 40, ROUNDS = 2;
     private static final double PACE = 0.28;
 
     /** @param color of its line, without alpha */
@@ -186,14 +188,14 @@ final class GuideScenes {
             // The first ticks of a guide may load its places and work out a round.
             ticks("", Scenes.SETTLE, null);
             scenes.counted = true;
-            ticks(guide.name + " still", STILL, null);
-            ticks(guide.name + " walk", WALK, () -> along(guide));
+            ticks(GUIDE + guide.name + " still", STILL, null);
+            ticks(GUIDE + guide.name + " walk", WALK, () -> along(guide));
             double walked = scenes.feet.distanceTo(start);
             if (walked < WALK * PACE / 4) {
                 throw new IllegalStateException(guide + " leads nowhere: " + walked + " blocks walked");
             }
             drawn.add(line(guide));
-            ticks(guide.name + " off", OFF, () -> scenes.feet.add(-PACE, 0, PACE));
+            ticks(GUIDE + guide.name + " off", OFF, () -> scenes.feet.add(-PACE, 0, PACE));
             drawn.add(line(guide));
             scenes.counted = false;
         }
