@@ -25,7 +25,8 @@ The standalone item decoder uses the declared expressions because it has no sess
 | --- | --- | --- | --- |
 | `sidebar.plain_title` | SBO World.kt | fixed | Catalogue normal title for mode resets |
 | `tab.pet.header` | SkyHanni TabWidget.kt | fixed | Catalogue widget name |
-| `sidebar.server` | SkyHanni ScoreboardPattern.kt | matched | Kept wording |
+| `sidebar.server` | SkyHanni ScoreboardPattern.kt, DungeonApi.kt, MiningApi.kt | fixed | The line was not read in dungeons and mineshafts, where a room follows the id |
+| `sidebar.mineshaft_layout` | SkyHanni MineshaftDetection.kt | added | Record one mineshaft sidebar |
 | `sidebar.date` | SkyHanni ScoreboardPattern.kt | fixed | Allow days without ordinals |
 | `sidebar.time` | SkyHanni ScoreboardPattern.kt | fixed | Rain, lightning and attached symbols |
 | `sidebar.area` | SkyHanni ScoreboardPattern.kt | matched | Kept wording |

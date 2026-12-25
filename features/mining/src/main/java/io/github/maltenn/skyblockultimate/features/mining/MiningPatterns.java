@@ -20,11 +20,6 @@ final class MiningPatterns {
     /** Source: SkyHanni MiningApi.kt (area.minesofdivan); OBSERVED */
     static final TextPattern DIVAN = TextPattern.of("area.mining.mines_of_divan", "Mines of Divan", "Mines of Divan");
 
-    /** The code of the shaft ends one sidebar line. Source: SkyHanni MineshaftDetection.kt; OBSERVED */
-    static final TextPattern SHAFT = TextPattern.anchored("sidebar.mining.shaft_kind", "_",
-            "(?:.* )?\\w*(?<code>(?:TOPA|SAPP|AMET|AMBE|JADE|TITA|UMBE|TUNG|FAIR|RUBY|ONYX|AQUA|CITR|PERI|JASP|OPAL|LITT)_[12CL])\\w*",
-            "TOPA_1", "12/24/26 m2BC RUBY_C", "LITT_L");
-
     /** Source: SkyHanni HotmData.kt; OBSERVED */
     static final TextPattern POWDER = TextPattern.of("tab.mining.powder",
             "(?i)\\s*(?<type>Mithril|Gemstone|Glacite)(?: Powder)?:\\s*(?<amount>[\\d,]+(?:\\.\\d+)?\\s*[kmb]?)\\s*",

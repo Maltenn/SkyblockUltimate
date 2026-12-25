@@ -117,6 +117,8 @@ final class WaypointHost implements WaypointsPage.Host {
 
     @Override
     public String name(String island) {
+        int layout = island.indexOf('/');
+        if (layout > 0) return name(island.substring(0, layout)) + " " + island.substring(layout + 1);
         return known().stream().filter(i -> i.id().value().equals(island) || i.modes().contains(island))
                 .map(IslandInfo::name).findFirst().orElse(island);
     }

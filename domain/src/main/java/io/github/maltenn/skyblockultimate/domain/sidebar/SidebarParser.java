@@ -179,6 +179,8 @@ public final class SidebarParser {
             out.area = m.group("area").strip();
         } else if (out.server == null && (m = matches(SidebarPatterns.SERVER, line)) != null) {
             out.server = m.group("server");
+            String room = m.group("room");
+            if (room != null && matches(SidebarPatterns.SHAFT_LAYOUT, room) != null) out.shaftLayout = room;
         } else if (out.date == null && (m = matches(SidebarPatterns.DATE, line)) != null) {
             int day = Integer.parseInt(m.group("day"));
             if (day >= 1 && day <= 31) {

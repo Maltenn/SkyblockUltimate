@@ -267,7 +267,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.guest_title` | observed | SkyHanni HypixelLocationApi.kt and Skyblocker Utils.java check the GUEST suffix. The full example `SKYBLOCK GUEST` needs a recording. |
 | `sidebar.plain_title` | observed | SBO World.kt · `SKYBLOCK` |
 | `tab.pet.header` | verified | testkit recordings/live; SkyHanni TabWidget.kt · `Pet` |
-| `sidebar.server` | verified | testkit recordings/live · `12/14/26 m1A` |
+| `sidebar.server` | verified | testkit recordings/live · `12/14/26 m1A` · with a room after it observed: SkyHanni DungeonApi.kt, MiningApi.kt · `11/15/24 m4F 830,-420` |
+| `sidebar.mineshaft_layout` | observed | SkyHanni MineshaftDetection.kt MineshaftType, the room after the server id · `TOPA_1`, `RUBY_C`, `LITT_L` |
 | `sidebar.date` | verified | testkit recordings/live · `Late Winter 14th` |
 | `sidebar.time` | verified | testkit recordings/live · `8:50am` |
 | `sidebar.area` | observed | SkyHanni ScoreboardPattern.kt · `⏣ Village` (icon no longer sent as text in December 2026) |

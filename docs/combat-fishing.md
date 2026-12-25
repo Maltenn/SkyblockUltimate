@@ -6785,10 +6785,13 @@ room for inserts. Stop 15 fits between 10 and 20, never between 1 and 2.
 ### How it advances
 
 In auto mode the nearest stop within 24 blocks selects the route.
-**Mineshafts:** all of them share one waypoint list, but each kind is another map. A route named after a kind, such as `TOPA_1` or `RUBY_C`
-(SkyHanni names its routes the same way), starts by itself as soon as the sidebar says you are in one, however far away its
-first stop is, and never in another kind. `TOPA_1 left` waits for the nearest stop, also only there. `/sbu route` says the kind you are in.
-The sidebar text is from SkyHanni MineshaftDetection.kt, not recorded by us.
+**Mineshafts:** each kind (`TOPA_1`, `RUBY_C`) is another map, so what you save in one belongs to that kind. Your places and
+routes come back when the kind turns up again and show in no other. Its route starts by itself at stop 1, however far away you
+stand. Back in the same shaft it goes on where you were. With several routes the nearest wins. Any name works. A name
+with the kind in front (`TOPA_1`, `TOPA_1 left`, as SkyHanni names its routes) works from anywhere, for example when you import it
+in the Hub. Places saved before kinds were known show in every shaft until you set them again in one. `/sbu route` says the kind you are in,
+and a route picked for another island holds nothing back here.
+The code stands after the server id on the sidebar (SkyHanni MineshaftDetection.kt, DungeonApi.kt), not recorded by us.
  Once selected,
 the route stays active. Each inactive route shows only its start and stop count.
 The active target has a numbered label, distance and beam. Lines connect the
@@ -6884,8 +6887,7 @@ a 300-stop route with `/sbu perf`.
 ### Not in this run
 
 Renumber
-by hand for inserts. Mineshaft coordinates change per shaft, so there is no
-per-type auto-load. Route optimisation (`nav-route-tools`), sharing (`nav-share`)
+by hand for inserts. Route optimisation (`nav-route-tools`), sharing (`nav-share`)
 and progress across restarts are separate work. Segment lines cover the path
 without a crosshair-following line, which would need a camera API.
 

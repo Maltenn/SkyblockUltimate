@@ -41,6 +41,7 @@ public final class WaypointMarkers implements Feature {
         context.own(waypoints.onChange(redraw));
         context.own(values.observe(OrderedRoute.ROUTES, ignored -> redraw.run()));
         context.own(values.observe(SkyblockValues.ISLAND, island -> redraw.run()));
+        context.own(values.observe(SkyblockValues.MINESHAFT_LAYOUT, layout -> redraw.run()));
         context.own(settings.onChange(BEAMS, v -> redraw.run()));
     }
 

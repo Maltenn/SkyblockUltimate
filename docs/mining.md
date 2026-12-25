@@ -513,6 +513,11 @@ all 34 kinds and how many shafts ago you had one. `/sbu shafts [name]` lists the
 their share and age. Write names in `mining.mineshaft.kind_alert` ("vanguard, ruby crystal") for a notice and a sound
 on arrival. It is empty by default. Values are `mining.mineshaft_kind` and `mining.mineshaft_kind_since` (absent on the first of a
 kind). `mining.mineshaft_entered` fires once per shaft with `kind`, `since` and `seconds` (-1 when unknown).
+The kind ends with its server, so a new shaft never shows the last one's. Counts are per profile and wait up to five seconds for
+the profile after a warp. The same server and kind within an hour is the same shaft: a relog says and counts nothing.
+A kind added later goes by its code. In a party, `kind_share` (on) offers one line such as "Ruby Crystal mineshaft, corpses:
+2 Lapis, 1 Umber" to the [Share key](everyday.md#share-key-everydayshare) until the entrance closes. Only your press sends it.
+Places you save in a shaft [come back with that kind](combat-fishing.md#how-it-advances).
 Coming back to the same shaft after a warp or restart is one visit. Nothing is sent to your party.
 
 **Unverified until recorded.** Capture the Pity header, fraction, direction, island availability,
