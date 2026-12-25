@@ -77,6 +77,9 @@ ours is no better by then. Single prices that are zero, negative, no number or a
 Averages may be empty: after a long break of the job there is nothing to average. Retries come after 5 minutes,
 doubling up to 30, or when a `Retry-After` says (an hour at most). An unchanged file answers with 304 (ETag). A Bazaar that
 Hypixel has not rebuilt for 15 minutes (`lastUpdated`) shows that age instead of the download's.
+Ages are measured by the server's clock (its `Date` header), so they are right on a PC whose clock is hours off.
+The item list (`ItemCatalogService`) follows the same rules with its own numbers: one that lost more than half of its items is
+not taken until ours is three days old, and an NPC or Motes price above 10 trillion is left out.
 What the files must look like: `updated` in epoch milliseconds and never going back, `prices` (and `listings`) as objects,
 `day` and `three_days` as objects even when empty, below 8 MB each.
 

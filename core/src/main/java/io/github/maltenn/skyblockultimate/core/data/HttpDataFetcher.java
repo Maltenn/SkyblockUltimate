@@ -78,7 +78,7 @@ public final class HttpDataFetcher implements DataFetcher {
                     continue;
                 }
                 if (status == 304) {
-                    return new Response(304, new byte[0], etag);
+                    return new Response(304, new byte[0], etag, RetryAfter.served(response.headers()));
                 }
                 if (status != 200) {
                     throw new HttpStatusException(status,
@@ -88,7 +88,8 @@ public final class HttpDataFetcher implements DataFetcher {
                         || Long.parseLong(size) > maxBytes).isPresent()) {
                     throw new IOException("response larger than " + maxBytes + " bytes");
                 }
-                return new Response(200, BundleCodec.readLimited(body, maxBytes), response.headers().firstValue("ETag"));
+                return new Response(200, BundleCodec.readLimited(body, maxBytes), response.headers().firstValue("ETag"),
+                        RetryAfter.served(response.headers()));
             } finally {
                 limit.cancel(false);
             }

@@ -125,4 +125,11 @@ class HttpAnswersTest {
                 (a, b) -> a, TreeMap::new));
         return RetryAfter.read(HttpHeaders.of(all, (name, value) -> true), now, Duration.ofHours(1)).toSeconds();
     }
+
+    @Test
+    void theServersOwnTimeComesWithTheAnswer() throws IOException {
+        answer(ours, "/dated", 200, "{}");
+        Instant served = fetcher.fetch(at(ours, "/dated"), Optional.empty(), 100).served().orElseThrow();
+        assertTrue(Duration.between(served, Instant.now()).abs().compareTo(Duration.ofMinutes(1)) < 0, served::toString);
+    }
 }

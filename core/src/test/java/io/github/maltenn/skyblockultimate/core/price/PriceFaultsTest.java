@@ -328,4 +328,60 @@ class PriceFaultsTest {
         prices.tick(true);
         for (String file : List.of(LOWEST, CLEAN, AVERAGES)) assertTrue(limits.get(file) <= 8 * 1024 * 1024, file);
     }
+
+    /** The PC's clock is wrong by {@code off}, the server's is right. */
+    private PriceService withClockOff(Duration off) {
+        DataFetcher fetcher = (uri, etag, max) -> {
+            String body = server.get(uri.getPath().substring(uri.getPath().lastIndexOf('/') + 1));
+            if (body == null) throw missing(uri);
+            Optional<String> tag = Optional.of("\"" + body.hashCode() + "\"");
+            boolean same = tag.equals(etag);
+            return new DataFetcher.Response(same ? 304 : 200, same ? new byte[0] : body.getBytes(UTF_8), tag,
+                    Optional.of(now.minus(off).plusMillis(400)));
+        };
+        var service = new PriceService(fetcher,
+                Optional.of(new PriceService.Source(URI.create("https://github.com/x/" + LOWEST), fetcher)),
+                folder, Runnable::run, clock, () -> ItemCatalog.EMPTY, events::add);
+        service.tick(false);
+        return service;
+    }
+
+    @Test
+    void agesAreRightWhereThePcsClockIsNot() {
+        for (var off : List.of(Duration.ofHours(3), Duration.ofHours(-3), Duration.ofDays(900), Duration.ofDays(-900))) {
+            Instant right = START.minus(off);
+            server.put(LOWEST, bin(right.minus(Duration.ofMinutes(20)), 300, 5));
+            server.put(BAZAAR, bazaar(right.minusSeconds(40).toEpochMilli(), 300));
+            now = START;
+            var prices = withClockOff(off);
+            pass(Duration.ofDays(1)); // whatever an earlier round left on disk is due again
+            server.put(LOWEST, bin(right.plus(Duration.ofDays(1)).minus(Duration.ofMinutes(20)), 300, 5));
+            server.put(BAZAAR, bazaar(right.plus(Duration.ofDays(1)).minusSeconds(40).toEpochMilli(), 300));
+            prices.tick(true);
+            assertEquals(Optional.of(now.minus(Duration.ofMinutes(20))), prices.lowestBinUpdated(), off::toString);
+            assertEquals(Optional.of(now), prices.bazaarUpdated(), off::toString);
+            assertTrue(!line(prices, "Bazaar").contains("old"), line(prices, "Bazaar"));
+            events.clear();
+            Instant made = prices.lowestBinUpdated().orElseThrow();
+            pass(Duration.ofMinutes(10));
+            prices.tick(true);
+            assertEquals(Optional.of(made), prices.lowestBinUpdated(), "an unchanged file goes on ageing");
+            assertEquals(List.of(PricesUpdated.Source.BAZAAR), events.stream().map(PricesUpdated::source).toList());
+        }
+    }
+
+    @Test
+    void aFileMadeMomentsAheadOfThePcsClockStillAges() {
+        etags = true;
+        server.put(LOWEST, bin(START.plusSeconds(90), 300, 5)); // this PC is a minute or two behind
+        var prices = service();
+        prices.tick(true);
+        assertEquals(Optional.of(START), prices.lowestBinUpdated());
+        for (int i = 0; i < 18; i++) {
+            pass(Duration.ofMinutes(10));
+            prices.tick(true);
+        }
+        assertEquals(Optional.of(START.plusSeconds(90)), prices.lowestBinUpdated(), "the job stood still for three hours");
+        assertTrue(line(prices, "Lowest BIN").contains("2h old"), line(prices, "Lowest BIN"));
+    }
 }
