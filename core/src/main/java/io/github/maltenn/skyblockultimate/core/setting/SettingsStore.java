@@ -46,6 +46,7 @@ public final class SettingsStore implements Settings {
     /** Decoded answers, read many times a frame; emptied by any change. Only the client thread uses it. */
     private final Map<Setting<?>, Object> decoded = new IdentityHashMap<>();
     private Runnable onUserChange = () -> { };
+    private Runnable onEffect = () -> { };
     private CallbackGuard guard = CallbackGuard.NONE;
 
     public SettingsStore(ClientThread clientThread) {
@@ -66,6 +67,11 @@ public final class SettingsStore implements Settings {
     /** Sets what happens after a user value changed, normally "schedule a save". */
     public void onUserChange(Runnable action) {
         onUserChange = Objects.requireNonNull(action);
+    }
+
+    /** Sets what happens after any setting reads differently, after its own listeners: normally "rebuild the cards". */
+    public void onEffect(Runnable action) {
+        onEffect = Objects.requireNonNull(action);
     }
 
     @Override
@@ -270,6 +276,7 @@ public final class SettingsStore implements Settings {
                 listener.notifyChanged(this);
             }
         }
+        if (!before.equals(after)) onEffect.run();
     }
 
     private record Listener<T>(Setting<T> setting, Consumer<? super T> consumer) {

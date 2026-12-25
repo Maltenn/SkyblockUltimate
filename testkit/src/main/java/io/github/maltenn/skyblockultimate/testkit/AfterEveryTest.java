@@ -15,7 +15,7 @@ import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 /**
- * Five checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
+ * Six checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
  * from its own tests (docs/testing.md):
  *
  * <ol>
@@ -26,6 +26,7 @@ import org.junit.jupiter.api.extension.ExtensionContext;
  * <li>{@code /sbu tracker reset} for every tracker in use: a second later nothing may still show an amount of the
  * old session, which is what a warp would take away.
  * <li>A change to a profile never seen before: nothing may still show what was read from the old one's saves.
+ * <li>Every setting of the running features at its ends ({@link SettingEnds}): nothing may fail.
  * </ol>
  */
 public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallback {
@@ -82,11 +83,15 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
         fail(game, "with damaged saved labels");
         repair.run();
         warp(game);
-        if (clockRuns(game)) {
-            return; // countdowns move between two looks, so what differs proves nothing
+        // On the real clock countdowns move between two looks, so what differs proves nothing.
+        if (!clockRuns(game)) {
+            resetTrackers(game);
+            changeProfile(game);
         }
-        resetTrackers(game);
-        changeProfile(game);
+        for (int round = 0, rounds = SettingEnds.rounds(game); round < rounds; round++) {
+            SettingEnds.turn(game, round);
+            fail(game, "with every setting at an end, round " + round);
+        }
     }
 
     /** Whether the test plays on the real clock. */
