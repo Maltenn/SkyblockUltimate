@@ -48,6 +48,11 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         return Ui.row(u.title, prompt, Tone.NEUTRAL);
     }
 
+    /** Kernels and the Garden's currencies are never on one card, so its wallet does not mix them either. */
+    private static boolean counted(Unit unit, Kind shop) {
+        return (unit == Unit.KERNELS) == (shop == Kind.BAKERY);
+    }
+
     Element panel(Kind shop, int limit, boolean others) {
         var balance = new StringJoiner(DOT);
         var omitted = new StringJoiner(", ");
@@ -55,7 +60,7 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         for (Unit u : Unit.values()) {
             if (u.shop == shop) wallet.get(u).ifPresent(n -> balance.add(String.format(Locale.ROOT, "%,d ", n) + u.title));
             else if (others && u != Unit.KERNELS && shop != Kind.BAKERY) tail.add(other(u));
-            if (rates.worth(u, wallet).isEmpty() && (u != Unit.KERNELS || shop == Kind.BAKERY)) omitted.add(u.title);
+            if (counted(u, shop) && rates.worth(u, wallet).isEmpty()) omitted.add(u.title);
         }
         var hints = new StringJoiner(DOT);
         var rows = new ArrayList<Element>();
@@ -73,7 +78,7 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         if (rates.rows().stream().anyMatch(r -> r.unit().shop == shop && r.rate().isPresent())
                 && rates.best().keySet().stream().noneMatch(u -> u.shop == shop)) hints.add("no gain");
         if (rates.npc()) hints.add("NPC values");
-        var total = rates.total(wallet, Unit.values());
+        var total = rates.total(wallet, Arrays.stream(Unit.values()).filter(u -> counted(u, shop)).toArray(Unit[]::new));
         // Four comparisons and a wallet fill the five extra lines. Share the wallet line in that case.
         boolean share = tail.size() == 4 && total.isPresent() && rows.size() == limit && hints.length() > 0;
         if (!share && hints.length() > 0) tail.addFirst(Ui.hint(hints.toString()));

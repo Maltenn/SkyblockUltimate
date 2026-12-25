@@ -35,6 +35,7 @@ public final class ContestCape implements Feature, ItemGuard.Guard {
     private Tracker tracker;
     private InstantSource clock;
     private boolean owned, carried;
+    private String profile;
     private Menu open;
     private Set<Integer> waiting = Set.of();
     private Subscription guard, marks;
@@ -49,6 +50,7 @@ public final class ContestCape implements Feature, ItemGuard.Guard {
         waiting = Set.of();
         guard = null;
         owned = carried = false;
+        profile = null;
         marks = null;
         ctx.own(() -> {
             guard(false);
@@ -64,10 +66,9 @@ public final class ContestCape implements Feature, ItemGuard.Guard {
             if (worn()) own();
             update();
         }));
-        ctx.own(values.observe(StorageStock.STOCK, stock -> {
-            if (stock.isPresent() && stock.get().pages().stream()
-                    .filter(p -> clock.millis() - p.readMillis() < FORGET * 86_400_000L).flatMap(p -> p.entries().stream())
-                    .anyMatch(e -> e.priceKey().equals(CAPE))) own();
+        ctx.own(values.observe(StorageStock.STOCK, ignored -> {
+            if (stored()) own();
+            update();
         }));
         ctx.on(InventorySnapshot.class, next -> {
             carried = next.slots().values().stream().anyMatch(i -> i.id().equals(CAPE));
@@ -82,8 +83,19 @@ public final class ContestCape implements Feature, ItemGuard.Guard {
     private void load() {
         owned = values.get(SkyblockValues.PROFILE_ID).isPresent() && tracker.label("seen").map(ContestCape::day)
                 .filter(day -> today() - day <= FORGET).isPresent();
-        if (worn() || carried) own();
+        // What was last seen belongs to the profile before, until it is read again.
+        String next = values.get(SkyblockValues.PROFILE_ID).orElse(null);
+        boolean switched = profile != null && next != null && !next.equals(profile);
+        if (next != null) profile = next;
+        if (switched) carried = false;
+        else if (worn() || carried || stored()) own();
         update();
+    }
+
+    private boolean stored() {
+        return values.get(StorageStock.STOCK).filter(stock -> stock.pages().stream()
+                .filter(p -> clock.millis() - p.readMillis() < FORGET * 86_400_000L).flatMap(p -> p.entries().stream())
+                .anyMatch(e -> e.priceKey().equals(CAPE))).isPresent();
     }
 
     private void own() {

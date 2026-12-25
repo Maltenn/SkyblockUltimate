@@ -138,6 +138,7 @@ class GardenShopsTest {
         for (String token : List.of("Grand Bakery", "1,204 Kernels", "4 / Kernel · ×48", "1 no resale",
                 "no price: Freshly Baked Talisman")) assertTrue(text.contains(token), text);
         assertFalse(text.contains("open SkyMart"), "the Garden's shops are no comparison here");
+        assertTrue(text.contains("Wallet") && !text.contains("excl."), text);
         assertEquals(4d, values.get(rate(ShopRead.Unit.KERNELS)).orElseThrow());
         assertEquals("bakery", values.get(OPEN).orElseThrow());
         game.accept(new Facts.Chat(GameText.of(ShopPatterns.KERNEL_GAIN.examples().getFirst()), false));
@@ -148,6 +149,9 @@ class GardenShopsTest {
         board("Brass: 260");
         String sky = panel(menu("SkyMart Pests", a));
         assertTrue(sky.contains("Garden shops") && !sky.contains("Kernel"), sky);
+        double brass = values.get(ValueKey.of("garden.shop_brass_value", Double.class)).orElseThrow();
+        assertTrue(sky.lines().anyMatch(l -> l.contains("Wallet") && l.contains(GardenHud.compact(Math.round(brass)) + " · excl.")),
+                "4,820 coins in Kernels are not in this wallet: " + sky);
         profile(2);
         assertTrue(values.get(GardenShops.KERNELS).isEmpty());
     }

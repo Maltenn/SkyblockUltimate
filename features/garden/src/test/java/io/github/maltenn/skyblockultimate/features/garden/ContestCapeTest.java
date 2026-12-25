@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.core.ui.*;
@@ -114,6 +115,30 @@ class ContestCapeTest {
         game.warp("mini3", "hub", "Apple", PROFILE);
         open(GOLD);
         assertFalse(warns(), "sold, most likely");
+    }
+
+    @Test void storageCountsAlsoWhenReadBeforeTheStart() {
+        var entry = new StorageStock.Entry("ZORROS_CAPE", Optional.empty(), "Zorro's Cape", 1, false);
+        try (var stock = values.publish(StorageStock.STOCK)) {
+            stock.set(new StorageStock(List.of(new StorageStock.Page("ender_chest", 1, now.toEpochMilli(), List.of(entry)))));
+            var enabled = Setting.toggle("garden.contest_cape.enabled", true);
+            game.kernel().settings().set(enabled, false);
+            game.kernel().features().refresh();
+            game.kernel().settings().set(enabled, true);
+            game.kernel().features().refresh();
+            cloak.set("Lotus Cloak");
+            open(GOLD);
+            assertTrue(warns());
+        }
+    }
+
+    @Test void anotherProfileDoesNotInheritTheCape() {
+        cloak.set("Zorro's Cape");
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 12345678-1234-1234-1234-123456789ab2"), false));
+        assertEquals("12345678-1234-1234-1234-123456789ab2", values.get(SkyblockValues.PROFILE_ID).orElseThrow());
+        cloak.set("Lotus Cloak");
+        open(GOLD);
+        assertFalse(warns());
     }
 
     @Test void stopsAClickOnlyWhenChosen() {
