@@ -146,6 +146,10 @@ public final class HelpRegistry implements HelpOffers {
         return !(errand instanceof Fetch fetch) || fetch.count() <= 9_999_999 && ITEM.matcher(fetch.itemId()).matches();
     }
 
+    private static boolean sameThing(Errand a, Errand b) {
+        return a instanceof Fetch one && b instanceof Fetch two ? one.itemId().equals(two.itemId()) : a.equals(b);
+    }
+
     private final class Slot implements Handle {
         private final Id owner;
         private Errand errand, done;
@@ -169,6 +173,8 @@ public final class HelpRegistry implements HelpOffers {
             }
             if (value.equals(done)) return true;
             boolean fresh = !value.equals(errand);
+            // A press meant for the errand this one replaces must not send the new one. A new count alone is the same errand.
+            if (shown == this && errand != null && !sameThing(value, errand)) shownSince = clock.millis();
             errand = value;
             done = null;
             expires = clock.millis() + lifetimeMillis;
