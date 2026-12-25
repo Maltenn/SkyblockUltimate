@@ -39,7 +39,8 @@ public final class CosmeticsCacheGameTest {
     private static final String LOOKUP = "POST /v1/cosmetics/lookup";
     private static final String ACTIVITY = PartyFinder.ACTIVITIES.stream().sorted().findFirst().orElseThrow();
     private static final String LISTINGS = "GET /v1/party/" + ACTIVITY + "/listings";
-    private static final String EXPORT = "GET /v1/privacy/export";
+    private static final String EXPORT = "POST /v1/privacy/export";
+    private static final String ME = "GET /v1/me";
     private static final String FINISH = "POST /v1/auth/finish";
     private static final String START = "POST /v1/auth/start";
     private static final String NONCE = "0123456789abcdef0123456789abcdef01234567";
@@ -210,7 +211,8 @@ public final class CosmeticsCacheGameTest {
                 new Bad("a refusal", new Answer(403, "{\"error\":{\"a\":1}}", null), Kind.REFUSED),
                 new Bad("not found", new Answer(404, "null", null), Kind.REFUSED))) {
             start(address, Duration.ofSeconds(10));
-            answers.put(LISTINGS, bad.answer);
+            // Only the sign-in says for good that an account is blocked.
+            answers.put(bad.kind == Kind.BANNED ? FINISH : LISTINGS, bad.answer);
             load(ACTIVITY);
             String word = bad.kind.name().toLowerCase(java.util.Locale.ROOT);
             boolean heard = until(() -> !backend.status().equals("on"));
@@ -223,6 +225,10 @@ public final class CosmeticsCacheGameTest {
             boolean again = load(ACTIVITY);
             check.accept(bad.kind == Kind.BANNED ? "a blocked account does not try again" : "later it tries again and is well",
                     bad.kind == Kind.BANNED ? !again : again && until(() -> backend.status().equals("on")) && loaded.size() == 1);
+            if (bad.kind == Kind.BANNED) {
+                answer(EXPORT, 200, "{\"name\":\"Tester\"}");
+                check.accept("but still gets his data, and stays blocked", export() == null && !load(ACTIVITY));
+            }
         }
 
         start(address, Duration.ofSeconds(10));
@@ -245,18 +251,18 @@ public final class CosmeticsCacheGameTest {
         check.accept("Mojang's no is the player's to read", export() == Kind.SIGN_IN && count(FINISH) == 0);
         mojangRefuses = false;
         answer(FINISH, 200, finished("tok.en", NPC));
-        check.accept("an answer for another account is refused", export() == Kind.SIGN_IN && count(EXPORT) == 0);
+        check.accept("an answer for another account is refused", session() == Kind.SIGN_IN && count(ME) == 0);
         answer(FINISH, 200, finished("bad token\\r\\nX: y", me()));
-        check.accept("a token that is none is refused", export() == Kind.SIGN_IN && count(EXPORT) == 0);
+        check.accept("a token that is none is refused", session() == Kind.SIGN_IN && count(ME) == 0);
         usual();
-        answer(EXPORT, 200, "{\"name\":\"Tester\"}");
-        check.accept("a whole one works", export() == null);
+        answer(ME, 200, "{\"leaderboardOptIn\":false}");
+        check.accept("a whole one works", session() == null);
         long starts = count(START);
-        check.accept("and is used again", export() == null && count(START) == starts);
+        check.accept("and is used again", session() == null && count(START) == starts);
         now = now.plus(Duration.ofHours(13));
-        check.accept("until it runs out", export() == null && count(START) == starts + 1);
-        answer(EXPORT, 401, "{}");
-        check.accept("a session the server never takes is no loop", export() == Kind.SIGN_IN && count(START) == starts + 2);
+        check.accept("until it runs out", session() == null && count(START) == starts + 1);
+        answer(ME, 401, "{}");
+        check.accept("a session the server never takes is no loop", session() == Kind.SIGN_IN && count(START) == starts + 2);
     }
 
     private void timeouts(URI address) {
@@ -361,6 +367,14 @@ public final class CosmeticsCacheGameTest {
 
     private String status() {
         return context.computeOnClient(c -> backend.status());
+    }
+
+    /** Asks something that needs a session: why it failed, or null. */
+    private Kind session() {
+        var results = new ArrayList<BackendClient.Result<Boolean>>();
+        context.runOnClient(c -> backend.leaderboard(Optional.empty(), results::add));
+        if (!until(() -> !results.isEmpty())) throw new AssertionError("no answer about the leaderboard");
+        return results.getFirst().ok() ? null : results.getFirst().failure();
     }
 
     /** Runs an export into a folder of its own and gives why it failed, or null when the file is there. */
