@@ -318,7 +318,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 new Section("tooltips", 18, () -> new TooltipGameTest(context, world, mod, this::check).run(false)),
                 new Section("armor_color", 1, () -> armorColor(context, mod)),
                 new Section("tooltip_scroll", 13, () -> new TooltipScrollGameTest(context, world, mod, this::check).run()),
-                new Section("menu_scale", 16, () -> new MenuScaleGameTest(context, world, mod, this::check).run()));
+                new Section("menu_scale", 16, () -> new MenuScaleGameTest(context, world, mod, this::check).run()),
+                new Section("entity_capture", 25, () -> new EntityCaptureGameTest(context, world, mod, this::check).run()),
+                new Section("item_card_parts", 12, () -> new ItemCardPartsGameTest(context, world, mod, this::check).run()),
+                new Section("notices_privacy", 45, () -> new NoticesGameTest(context, world, mod, this::check).run()),
+                new Section("hooks_fail", 15, () -> new HookFailGameTest(context, world, mod, this::check).run()));
     }
 
     /** One section on a fresh scene. A section that stops half-way is a failure, and the others still run. */
@@ -664,10 +668,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * from before Hypixel's resource pack drew it, because the test has no such pack;
      * {@link #scoreboardScenes} also feeds the glyph the server sends now.
      */
-    private static final List<String> SIDEBAR = List.of("§712/15/26 §8m22DG", "  ", " Late Winter 14th",
+    static final List<String> SIDEBAR = List.of("§712/15/26 §8m22DG", "  ", " Late Winter 14th",
             " §710:40pm §e☀", " §7⏣ §bVillage", "   ", "§fPurse: §68,412,906", "§fBits: §b14,250", "    ",
             "§fObjective", "§eTalk to the Elder", "     ", "§ewww.hypixel.net");
-    private static final List<String> SIDEBAR_SLAYER = List.of("§712/14/26 §8m13DV", "  ", " Winter 18th",
+    static final List<String> SIDEBAR_SLAYER = List.of("§712/14/26 §8m13DV", "  ", " Winter 18th",
             " §74:30am §b☽", " §7\ue067 §cGraveyard", "   ", "§fPurse: §623,056,953 §e(+5)", "§fBits: §b16,278", "    ",
             "§fSlayer Quest", "§5Revenant Horror V", " §7(§e1,777§7/§c10k§7) Combat XP", "     ", "§ewww.hypixel.net");
     static final List<String> SIDEBAR_GARDEN = List.of("§712/14/26 §8m74K", "  ", " Winter 18th",
