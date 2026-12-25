@@ -107,7 +107,7 @@ public final class CatchName implements Feature {
     }
 
     private static String text(SkyblockItem item, double worth, boolean value) {
-        String name = item.count() > 1 ? item.count() + "x " + item.name() : item.name();
+        String name = item.count() > 1 ? item.name() + " ×" + item.count() : item.name();
         return value && worth >= 1 ? name + " · " + FishingProfit.compact(Math.round(worth)) : name;
     }
 }

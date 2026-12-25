@@ -51,6 +51,7 @@ or mark on one of SkyBlock's menus gets that menu in `critique/menus.txt` (`pane
 | Full HUD (PR #1479) | Cards could overlap when nearly all of one activity were on | A card without a seat goes first in the next try (`CardFlow.pack`) |
 | Spirit Leap in a small window (2026-12-25) | The panel said "3/4 ready" and showed no player: a badge beside a row found no room and the layout left out the whole line | A badge beside a row takes its room first; without any, the badge goes alone (`ElementLayout`) |
 | Moved action bar (2026-12-25) | At the side of the screen its first words were cut, because its text is wider than the box it is moved by | It steps in until it is whole (`VanillaMoves`) |
+| Storage buttons (2026-12-25) | Beside a menu in a small window the buttons of pages 8, 9, 17 and 18 were missing | A row of small buttons without room goes on below, under its first button (`ElementLayout.buttonLines`) |
 | Player list editor (2026-12-25) | "Players / Players"; in Classic, sections changed nothing and nobody said why | "Always on the left"; the title and `/sbu tablist` say that our list is off |
 | Newest cards (2026-12-25) | Coloured values the player never picked (Guides, Montezuma, Presents, Buttons, shard goals, Hollows pass), hyphens as minus signs | Plain values, `−` and `×` |
 
@@ -69,3 +70,11 @@ Oxanium has and with the game's font for the rest. **The colour** is a tint on t
 that turns their grey into `surface_raised`, so resource packs and new menus of the game keep working
 and their bevels come out as steps of our colour. Both only draw, both are optional hooks: a missing
 one leaves the game's look.
+
+## Words lost in little room
+
+The run also lays out every panel of the sample menus, and every card closed and held open, 80, 100 and 130 pixels wide,
+and writes a line `CRITIQUE LOST <look> <where> at <width>: [words]` to the log for each one that drops words. Panels get about
+117 pixels in the smallest window, so what is lost only at 80 is no fault by itself. HUD cards are never laid out this narrow in the
+game: their lines are a hint for a card that is also used in a menu. The `held` sheets show the cards while the details key is held,
+and `marks` shows marks in the world that need something rare.

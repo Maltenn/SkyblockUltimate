@@ -215,6 +215,7 @@ class VisitorValueTest {
         var panel = VisitorQuote.price(offer, harness.prices(), false, Optional.empty()).panel(offer, Optional.empty(), false, 0,
                 java.util.OptionalLong.of(125)).toString();
         assertTrue(panel.contains("3.00 coins each"), panel);
+        assertEquals("364k coins each", VisitorQuote.each(364_000));
         assertTrue(panel.contains("~2m"), panel);
     }
 }

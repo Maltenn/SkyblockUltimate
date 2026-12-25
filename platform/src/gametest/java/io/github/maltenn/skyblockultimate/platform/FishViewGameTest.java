@@ -103,7 +103,7 @@ final class FishViewGameTest {
                 check.accept("Name over the catch", mod.services().worldShapes().shapes().stream()
                         .anyMatch(shape -> shape instanceof Shape.Tag name && name.entityId() == ids[2]));
             });
-            context.takeScreenshot("sbu-catch-name");
+            DrawnFrame.save(context, net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("screenshots/sbu-catch-name.png"));
         } finally {
             context.runOnClient(c -> {
                 fade.close();

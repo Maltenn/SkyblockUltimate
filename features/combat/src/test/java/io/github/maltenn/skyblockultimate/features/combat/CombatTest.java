@@ -456,7 +456,7 @@ class CombatTest {
         harness.accept(chat("  NICE! SLAYER BOSS SLAIN!"));
         assertEquals(Optional.of(-50_000L), values.get(SlayerProfit.PROFIT_SESSION));
         harness.accept(chat("VERY RARE DROP! (2x Foul Flesh) (+150% ✯ Magic Find)"));
-        assertEquals(Optional.of("2x Foul Flesh 50k"), values.get(SlayerProfit.LAST_DROP));
+        assertEquals(Optional.of("Foul Flesh ×2 50k"), values.get(SlayerProfit.LAST_DROP));
         assertEquals(List.of(), lines, "below the alert value");
         harness.accept(chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)"));
         assertEquals(Optional.of(18_200_000L), values.get(SlayerProfit.PROFIT_SESSION));
@@ -553,7 +553,7 @@ class CombatTest {
         harness.accept(sidebar("Slayer Quest", "Voidgloom Seraph IV", "Slay the boss!"));
         harness.accept(chat("  NICE! SLAYER BOSS SLAIN!"));
         harness.accept(chat("VERY RARE DROP! (2x Foul Flesh) (+150% ✯ Magic Find)"));
-        assertEquals(Optional.of("2x Foul Flesh 40 NPC"), values.get(SlayerProfit.LAST_DROP));
+        assertEquals(Optional.of("Foul Flesh ×2 40 NPC"), values.get(SlayerProfit.LAST_DROP));
     }
 
     @Test

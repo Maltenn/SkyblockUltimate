@@ -81,7 +81,7 @@ public final class TermTimes implements Feature {
                 .placement(Placement.below(Id.of("dungeons.tick_timers"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(TermTimes::content)
                 .preview(CARD, new Card(new Terminal("Order 4.21s · −0.32s, new best", true, 83.0, 4500),
-                        "2/4 · 12.30s · −4.50s vs best", 3, "1 18.20s", true)).build()));
+                        "2/4 · 12.30s · −4.50s vs best", 3, "S1 18.20s", true)).build()));
         for (var setting : List.of(HUD, LINE, SECTIONS, TICKS, BEST_SOUND)) {
             context.own(settings.onChange(setting, ignored -> show()));
         }
@@ -201,7 +201,7 @@ public final class TermTimes implements Feature {
     private void recordSplit(TermSections.Split split) {
         if (split != null) {
             var result = book.section(floor(), split.number(), split.millis());
-            splits.add(split.number() + " " + duration(split.millis()) + (result.improved() ? " ★" : ""));
+            splits.add("S" + split.number() + " " + duration(split.millis()) + (result.improved() ? " ★" : ""));
             triggers.fire(Id.of("dungeon.term_section_done"), Map.of("section", (long) split.number(),
                     "seconds", split.millis() / 1000.0, "best", result.best() / 1000.0,
                     "new_best", result.improved(), "mine", sections.mine(self)));

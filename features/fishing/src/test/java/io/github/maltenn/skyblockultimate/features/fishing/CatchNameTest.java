@@ -59,10 +59,10 @@ class CatchNameTest {
     @Test
     void namesTheCatchInItsRarityAndAddsAWorthwhilePrice() {
         replay.prices().bazaar("RAW_FISH:1", 40, 30).bazaar("ENCHANTED_COD", 9_000, 8_000);
-        assertEquals(List.of(new Shape.Tag(5, .7, "3x Raw Salmon", 0xFFFFFFFF)),
+        assertEquals(List.of(new Shape.Tag(5, .7, "Raw Salmon ×3", 0xFFFFFFFF)),
                 reel(item(5, "RAW_FISH:1", "Raw Salmon", 3, Rarity.COMMON)));
         var text = ((Shape.Tag) reel(item(6, "ENCHANTED_COD", "Enchanted Cod", 2, Rarity.UNCOMMON)).getFirst()).text();
-        assertEquals("2x Enchanted Cod · 16k", text);
+        assertEquals("Enchanted Cod ×2 · 16k", text);
         settings.set(CatchName.SHOW_FROM, 20_000L);
         assertEquals(List.of(), replay.services().worldShapes().shapes());
     }
