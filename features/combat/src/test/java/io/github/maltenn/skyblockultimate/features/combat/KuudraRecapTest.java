@@ -5,15 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -82,6 +86,24 @@ class KuudraRecapTest {
         assertEquals(text, card().toString());
         game.ticks(400);
         assertEquals(Element.EMPTY, card());
+    }
+
+    @Test
+    void youAreOneRowAlsoWithoutTheSuppliesHelper() {
+        game.services().setParty(new Party() {
+            @Override public Optional<String> localName() { return Optional.of("Me"); }
+            @Override public boolean available() { return false; }
+            @Override public boolean refresh() { return false; }
+            @Override public Optional<String> name(String uuid) { return Optional.empty(); }
+            @Override public Optional<String> uuid(String name) { return Optional.empty(); }
+            @Override public Optional<Vec3> position(String uuid) { return Optional.empty(); }
+        });
+        settings.set(Setting.toggle("combat.kuudra_supplies.enabled", true), false);
+        game.kernel().features().refresh();
+        settings.set(KuudraOverview.RECAP, true);
+        run();
+        chat("KUUDRA DOWN!");
+        assertTrue(card().toString().contains("2 supplies · 1 death"), card().toString());
     }
 
     @Test

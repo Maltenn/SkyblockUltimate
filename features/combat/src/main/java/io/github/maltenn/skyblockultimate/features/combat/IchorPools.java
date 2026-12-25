@@ -97,7 +97,10 @@ final class IchorPools {
         Vec3 feet = player.feet().orElse(null);
         if (feet == null || !settings.get(AbilityAreas.ICHOR)) return;
         long x = (long) Math.floor(feet.x()), y = (long) Math.floor(feet.y()), z = (long) Math.floor(feet.z());
-        add(new Vec3(x + .5, y, z + .5));
+        Vec3 centre = new Vec3(x + .5, y, z + .5);
+        // Your own line is always a new pool, also where the last one still lies.
+        pools.removeIf(pool -> pool.centre.distanceTo(centre) <= SAME);
+        add(centre);
         if (kuudra()) offers.set(new ShareOffers.Offer("pool" + ++casts, "Ichor Pool", ShareOffers.Channel.PARTY,
                 "Ichor pool casted at " + x + " " + y + " " + z, 8_000, true));
     }

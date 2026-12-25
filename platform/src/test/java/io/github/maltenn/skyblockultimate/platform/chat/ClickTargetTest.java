@@ -51,6 +51,12 @@ class ClickTargetTest {
         String site = "a".repeat(40) + "." + "b".repeat(40) + ".example";
         assertEquals("Opens " + site + "/…",
                 ClickTarget.line(new ClickEvent.OpenUrl(URI.create("https://" + site + "/x")), "").orElseThrow().text());
+        assertEquals("Opens " + site,
+                ClickTarget.line(new ClickEvent.OpenUrl(URI.create("https://" + site)), "").orElseThrow().text());
+        // What stands before the @ is a name to sign in with. The site comes after it.
+        String fake = "hypixel.net" + "-".repeat(60) + "@evil.example";
+        assertEquals("Opens " + fake + "/…",
+                ClickTarget.line(new ClickEvent.OpenUrl(URI.create("https://" + fake + "?a=1")), "").orElseThrow().text());
     }
 
     @Test

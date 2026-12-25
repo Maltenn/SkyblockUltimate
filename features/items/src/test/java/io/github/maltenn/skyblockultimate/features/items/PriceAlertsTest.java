@@ -73,6 +73,28 @@ class PriceAlertsTest {
     }
 
     @Test
+    void aPriceThatStaysForHoursIsNoNewsAfterAWarp() {
+        command("alert booster cookie below 9m");
+        for (int hour = 0; hour < 8; hour++) {
+            cookie(8_900_000);
+            now = now.plusSeconds(3600);
+        }
+        assertEquals(1, told("Booster Cookie is"));
+        game.warp("mini2B", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        cookie(8_900_000);
+        assertEquals(1, told("Booster Cookie is"), game.said().toString());
+    }
+
+    @Test
+    void clearingOneByNameKeepsTheRest() {
+        command("alert Booster Cookie Below 9m");
+        command("alert hyperion above 10000b");
+        assertEquals("That removes every alert. For one: /sbu alert remove hyperion", command("alert clear hyperion"));
+        assertEquals("Booster Cookie below 9M · now 9.4M", command("alert").split("\n")[0]);
+        assertEquals(2, command("alert").split("\n").length, "the highest price allowed is kept too");
+    }
+
+    @Test
     void aSaleOnTheBazaarAndALowestBin() {
         assertEquals("Alert: Hyperion above 1B · now 950M", command("alert hyperion above 1b"));
         assertEquals("Alert: Booster Cookie above 9.5M · now 9.3M", command("alert BOOSTER_COOKIE > 9.5m"));

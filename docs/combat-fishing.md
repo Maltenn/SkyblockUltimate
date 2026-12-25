@@ -2277,7 +2277,7 @@ health threshold. Unknown health leaves the rings cyan. Step inside any pool
 to hide the label and dim that ring. No card, sound or automatic alert.
 
 **Ichor Pool** (`ichor`, on): the Hollow Wand's `Casting Spell: Ichor Pool!` puts a ring of 8 blocks where you stand,
-with the seconds left of 20 above it. The ring turns pale while you are in it. In Kuudra your place is offered on the
+with the seconds left of 20 above it. Cast again on the same spot, the time starts again. The ring turns pale while you are in it. In Kuudra your place is offered on the
 [Share key](everyday.md#share-key-everydayshare) for 8 seconds as `Ichor pool casted at -101 79 -106`, and that line from a
 teammate (Athen writes it too) puts a ring there, within 100 blocks. Nothing is sent by itself. Radius and time are the wand's text.
 The pet check reads the summoned name (`pet.combat.extinguish_wisp`, SkyHanni

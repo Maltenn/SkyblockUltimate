@@ -19,6 +19,7 @@ final class SlotNetting {
     private boolean paused;
     private boolean watching;
     private boolean watchingWorn;
+    private int wornListeners;
 
     void reset() {
         if (player != null) Arrays.fill(previous, null);
@@ -33,6 +34,12 @@ final class SlotNetting {
     void refreshSnapshot() {
         watching = false;
         watchingWorn = false;
+    }
+
+    /** One that starts beside another needs its first reading too: only changes follow. */
+    void wornListeners(int now) {
+        if (now > wornListeners) watchingWorn = false;
+        wornListeners = now;
     }
 
     void update(Object owner, SkyblockItem[] slots, Function<SkyblockItem, String> priceKey,

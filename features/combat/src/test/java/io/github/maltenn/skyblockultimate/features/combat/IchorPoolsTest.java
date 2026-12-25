@@ -94,6 +94,17 @@ class IchorPoolsTest {
     }
 
     @Test
+    void castingAgainOnTheSameSpotStartsTheTimeAgain() {
+        chat(CAST);
+        pass(15);
+        chat(CAST);
+        assertEquals(List.of("Ichor 20s"), labels().stream().map(Shape.Label::text).toList());
+        chat("Party > [MVP+] Me: Ichor pool casted at -101 79 -106");
+        pass(6);
+        assertEquals(List.of("Ichor 14s"), labels().stream().map(Shape.Label::text).toList());
+    }
+
+    @Test
     void aTeammatesPoolCountsInKuudraOnly() {
         chat("Party > Alex ቾ: Ichor pool casted at -95 79 -100");
         chat("Alex: Ichor pool casted at -80 79 -100");
