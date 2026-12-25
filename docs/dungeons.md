@@ -264,7 +264,7 @@ The stage comes from the boss entry and "Defeated" chat lines (`SplitCues`).
 ## Mimic, Prince and Bat (`dungeons.special`, #250)
 
 Hold Left Alt for the score card's Bonus row. A check means killed, a dash means open and
-`Mimic likely ✓` means 100% secrets suggested a kill. That guess counts for two points until confirmed.
+`Mimic probably ✓` means 100% secrets suggested a kill. That guess counts for two points until confirmed.
 The row turns green at full bonus points and amber when the Mimic is still open at 80% cleared.
 Only F6, F7, M6 and M7 show the Mimic or request mob tracking. Prince and Bat availability
 on every floor is unverified.
@@ -1505,7 +1505,7 @@ respect walls. Nothing moves the player, clicks, presses keys or sends
 anything to the server.
 
 If the block above a tile is unknown, the solver assumes that tile is open.
-The card says **Not sure** and a `?` marks the entry on a tentative
+The card says **Not sure** and the same words mark the entry on a tentative
 route. With incomplete evidence or a search limit, an unsuccessful search
 shows **No answer** and draws nothing. **Stuck** means the solver ruled
 out every path on a fully read board. Step off to reset.
@@ -1554,8 +1554,8 @@ The reader looks for groups of 3×3 plank footprints on the same layer in
 any rotation. It uses the chest to locate the middle column and the goal
 side, without room recognition. Otherwise it takes the entrance from where
 you stand outside the boxes and fits the grid to their outer edges. A
-short span can leave the frame uncertain. Look for **Not sure** and a
-`?` at the entrance. The reader requests 28 blocks sideways and 4 vertically.
+short span can leave the frame uncertain. Look for **Not sure** on the card and
+at the entrance. The reader requests 28 blocks sideways and 4 vertically.
 Without evidence beyond the usual 12-block cube it keeps earlier readings
 outside the cube. **Move closer** means more of the board needs a reading.
 
@@ -1613,7 +1613,7 @@ It never aims, shoots, clicks, moves you or sends anything to the server.
 The nearest creeper standing on a sea lantern or prismarine supplies the
 centre of its bounding box. Its support block is excluded. Without a visible
 creeper, the solver looks for a cluster where at least three segments cross.
-A `?` marks a tentative centre or a greedy plan. There are no room templates,
+**Not sure** marks a tentative centre or a greedy plan. There are no room templates,
 fixed heights or assumed beam counts.
 
 Only segments at least four blocks long passing within 0.9 blocks of the
@@ -1686,8 +1686,8 @@ three vertically outside the normal scan.
 
 Adjacent open border cells form a gate. With several gates the solver
 picks the one farthest from the first player position seen after opening
-and marks it `?`. Without obstacle data it treats all ice as free and
-marks any plan `?`. No route with missing obstacle data means
+and marks it **Not sure**. Without obstacle data it treats all ice as free and
+marks any plan the same way. No route with missing obstacle data means
 `unreadable`. No visible fish means no marks.
 
 Each push slides to the last free cell. Breadth-first search minimizes
@@ -1739,7 +1739,7 @@ movement assistance beyond drawing, and other puzzles are outside #540.
 ## Teleport Maze (`dungeons.teleport_maze`, #550)
 
 While Teleport Maze is open in the dungeon tab, the card counts unused
-outer pads. Used pads have a thin outline. A faint outline with `?` marks
+outer pads. Used pads have a thin outline. A faint outline with `Maybe` marks
 a possible answer. Look for a filled pad marked `Go` or `Go?`. The card
 gives its distance and compass direction. All marks respect walls.
 

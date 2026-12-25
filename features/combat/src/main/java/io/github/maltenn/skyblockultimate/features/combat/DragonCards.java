@@ -57,7 +57,7 @@ final class DragonCards {
             if (f.damage > 0) rows.add(Ui.row("Damage", compact(Math.max(1, Math.round(f.damage)))));
             long min = f.minimum();
             String next = DragonWeight.GATES.stream().filter(g -> g.allows(f.kind) && g.cost() > min).findFirst()
-                    .map(g -> " · " + g.name() + " " + "at " + g.cost()).orElse("");
+                    .map(g -> " · " + g.name() + " at " + g.cost()).orElse("");
             rows.add(Ui.row("Weight", min + "+" + next));
             if (f.unpriced()) rows.add(Ui.hint("No price for the eyes"));
             return new Card(Ui.card(header, rows), true);

@@ -236,7 +236,7 @@
   "skyblockultimate.setting.performance.stale.flash_stands": "Hide armor stands that flash up",
   "skyblockultimate.setting.performance.stale.grace": "Wait before hiding, seconds",
   "skyblockultimate.feature.performance.status_icons": "Fewer potion icons",
-  "skyblockultimate.feature.performance.status_icons.desc": "Hides icons of long effects until they are about to end. Potion effects can hide them all.",
+  "skyblockultimate.feature.performance.status_icons.desc": "Hides icons of long effects until they are about to end. To hide every icon, turn off \"Potion effects\".",
   "skyblockultimate.feature.performance.status_icons.words": "status effect effects top right corner haste mining fatigue hide buff",
   "skyblockultimate.setting.performance.status_icons.lasting": "Hide with more left than, seconds",
   "skyblockultimate.setting.performance.status_icons.keep_harmful": "Always show harmful effects",

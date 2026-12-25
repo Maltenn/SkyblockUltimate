@@ -12,7 +12,7 @@ Checked by the area's tests and `SettingsWordsTest`. Not looked at in the runnin
 | Boulder, Silverfish, Creeper Beams, Ice Fill, Teleport Maze | `plan`, `tentative (greedy)`, `no route`, `by facing ?` | Way found, Not sure, Stuck, Sure |
 | Quiz card | the question's internal name | the subject, such as "Fairy Souls" |
 | Livid finder | Tags only, Unsure (2), No signal | By name only, "Not sure, 2 possible", Color not seen |
-| F7 boss timers | the name of the clock used | "Counted in server ticks", "By your own clock, without lag" |
+| F7 boss timers | the name of the clock used | "Counted in server ticks", "By your own clock, lag not counted" |
 
 **Short forms and lone question marks.**
 
@@ -20,7 +20,7 @@ Checked by the area's tests and `SettingsWordsTest`. Not looked at in the runnin
 | --- | --- | --- |
 | Goldor tasks | `2T 0L 1D` | 2 terminals · 1 device |
 | Extra score | `Prince +1` | Prince killed · +1 score |
-| Score card | `Mimic ?` | Mimic likely ✓ |
+| Score card | `Mimic ?` | Mimic probably ✓ |
 | Blaze puzzle | `Multi-arrow bow: can fail Blaze` | Use a bow with one arrow |
 | Chest profit | `?`, `no market`, `1.2M min` | no price, not sold, at least 1.2M |
 | Teleport Maze and Silverfish marks | `go ?`, `?`, `hit ?` | Go?, Maybe, Hit from this side |

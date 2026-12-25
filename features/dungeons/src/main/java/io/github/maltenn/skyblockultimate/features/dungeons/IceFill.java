@@ -327,9 +327,10 @@ public final class IceFill implements Feature {
         if (board == null) return;
         if (settings.get(HUD)) {
             String hint = remaining + (remaining == 1 ? " block left" : " blocks left");
-            if (!board.obstaclesRead()) hint += " · room not fully seen";
-            if (limited) hint += " · no way found in time";
-            if (status.equals("no_route")) hint += " · step off the ice to start again";
+            // One reason at most, what to do first: the card has one short line.
+            if (status.equals("no_route")) hint += " · step off the ice to restart";
+            else if (limited) hint += " · no way found in time";
+            else if (!board.obstaclesRead()) hint += " · room not fully seen";
             Tone tone = switch (status) {
                 case "route" -> Tone.ACCENT;
                 case "off_route", "no_route" -> Tone.WARNING;

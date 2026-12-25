@@ -37,7 +37,7 @@ final class CreeperMarks {
             if (!beam.done()) shapes.add(new Shape.Line(CreeperMatch.mid(beam.a()), CreeperMatch.mid(beam.b()),
                     color, false));
         }
-        if (uncertain != null) shapes.add(new Shape.Label(uncertain, "?", later, false, false));
+        if (uncertain != null) shapes.add(new Shape.Label(uncertain, "Not sure", later, false, false));
         set(shapes);
     }
 }
