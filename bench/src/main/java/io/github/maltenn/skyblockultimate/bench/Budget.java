@@ -46,7 +46,7 @@ final class Budget {
             Map.entry("diana frame", new Limit(100, 5_500)),
             Map.entry("diana mobs", new Limit(250, 6_000)),
             Map.entry("diana inventory", new Limit(400, 18_000)),
-            Map.entry("diana held item", new Limit(2_500, 52_000)),
+            Map.entry("diana held item", new Limit(1_000, 24_000)),
             Map.entry("diana chat", new Limit(700, 23_000)),
             Map.entry("diana burrow", new Limit(700, 7_500)),
             Map.entry("diana spade", new Limit(2_500, 40_000)),

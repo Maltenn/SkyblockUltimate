@@ -208,8 +208,8 @@ class BudgetTest {
                 Map.Entry::getKey, e -> e.getValue().stream().map(c -> new CostMeter.Cost(c.owner(), c.calls(), 0, c.bytes()))
                         .toList())));
         List<String> over = Budget.over(bytes);
-        for (String work : List.of("inventory change", "diana inventory", "rift inventory", "player slots",
-                "player slots unchanged", "player slots, menu", "player slots, menu unchanged", "diana mobs", "rift mobs",
+        for (String work : List.of("inventory change", "diana inventory", "diana held item", "rift inventory",
+                "player slots", "player slots unchanged", "player slots, menu", "player slots, menu unchanged", "diana mobs", "rift mobs",
                 "diana prices", "diana burrow")) {
             assertTrue(over.stream().anyMatch(line -> line.startsWith("test.waste, each \"" + work + "\"")), work + over);
         }
@@ -217,8 +217,6 @@ class BudgetTest {
             String owner = work.endsWith(", panel") ? AreaScenes.PANELS.toString() : "test.waste";
             assertTrue(over.stream().anyMatch(line -> line.startsWith(owner + ", each \"" + work + "\"")), work + over);
         }
-        assertTrue(over.stream().anyMatch(line -> line.startsWith(Scenes.HELD + ", each \"diana held item\"")),
-                over.toString());
         assertTrue(length > 0);
     }
 
