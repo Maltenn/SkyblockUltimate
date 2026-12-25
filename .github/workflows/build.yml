@@ -1,11 +1,12 @@
 name: build
-# Saves Actions minutes (Marc's account ran out on 2026-12-16): no run for docs-only changes, and no
+# Saves Actions minutes (Marc's account ran out on 2026-12-16): no run for docs-only changes (data/ is
+# built into the jar and tested, so it does run), and no
 # second build after a merge (the PR already built it; manager runs build locally before merging).
 # Set the repository variable SBU_RUNNER to self-hosted to run on Marc's PC (docs/guides/self-hosted-runner.md).
 # Pull requests from forks always run on GitHub's runners, never on the PC (public repo safety).
 on:
   pull_request:
-    paths-ignore: ['docs/**', '**/*.md', 'mocks/**', 'data/**']
+    paths-ignore: ['docs/**', '**/*.md', 'mocks/**']
   workflow_dispatch:
 permissions:
   contents: read
