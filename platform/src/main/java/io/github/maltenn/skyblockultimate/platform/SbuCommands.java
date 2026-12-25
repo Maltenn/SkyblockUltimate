@@ -956,6 +956,10 @@ final class SbuCommands {
             say(ctx, "Waypoints are kept per SkyBlock island; join SkyBlock first");
             return 0;
         }
+        if (mod.session().context().visiting()) {
+            say(ctx, "You are visiting. Waypoints here are kept for your own island/Garden");
+            return 0;
+        }
         String name = StringArgumentType.getString(ctx, "name").strip();
         var pos = ctx.getSource().getPlayer().blockPosition();
         try {
