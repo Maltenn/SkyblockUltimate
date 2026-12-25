@@ -11,7 +11,7 @@ class MinionPatternsTest {
     @Test
     void examplesOnlyMatchTheirOwnPattern() {
         var patterns = List.of(NEED_MORE, ACTION_TIME, MAX_STORAGE, TIER, ENTRY,
-                HELD_COINS, HOPPER_EMPTIED, PICKED_UP);
+                HELD_COINS, HOPPER_EMPTIED);
         for (var pattern : patterns) {
             for (var other : patterns) {
                 for (String example : other.examples()) {

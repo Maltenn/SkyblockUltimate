@@ -30,7 +30,10 @@ final class BingoGuides {
 
     static Optional<Guide> find(BingoGoal goal) {
         if (known == null) known = load();
-        return Optional.ofNullable(known.get(key(goal.community() ? "community" : "personal", goal.name())));
+        if (!goal.community()) return Optional.ofNullable(known.get(key("personal", goal.name())));
+        // SkyHanni BingoApi.kt compares only the start of a community goal's name, so a tier may stand behind it.
+        return Optional.ofNullable(known.get(key("community", goal.name())))
+                .or(() -> Optional.ofNullable(known.get(key("community", goal.name().replaceFirst(" [IVX]+$", "")))));
     }
 
     private static String key(String type, String name) {

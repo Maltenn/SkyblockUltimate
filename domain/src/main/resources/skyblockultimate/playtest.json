@@ -12213,8 +12213,7 @@
           "todo": [
             "Open Advent Calendar from the SkyBlock Menu",
             "Open one day's gift and look at the calendar again",
-            "Note the time a new day unlocks",
-            "Note what the second and third gift ask for"
+            "Note the time a new day unlocks"
           ],
           "judge": [
             "Only days you can open without any gift yet are tinted",
@@ -12238,7 +12237,7 @@
             "Sell or cancel one auction and open Manage Auctions again"
           ],
           "judge": [
-            "One line, no repeat after the warp",
+            "One line about 4x taxes, no repeat after the warp",
             "Its auction count matches your running auctions"
           ],
           "features": [
