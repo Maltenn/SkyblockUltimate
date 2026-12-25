@@ -8679,6 +8679,30 @@
           ]
         },
         {
+          "id": "montezuma",
+          "title": "Montezuma's soul",
+          "where": "Rift, a Dead Cat Detector helps",
+          "optional": true,
+          "todo": [
+            "Visit the Rift without holding the Detector",
+            "Hold the Dead Cat Detector and hover it",
+            "Follow the line and click the piece",
+            "Click the same piece again"
+          ],
+          "judge": [
+            "Before the Detector: no card, no marks",
+            "The box sits on the piece, the hint fits",
+            "The count goes up by one, line by line",
+            "Detector lore shows Found: N/9 Soul Pieces"
+          ],
+          "features": [
+            "rift-montezuma"
+          ],
+          "enable": [
+            "world.montezuma"
+          ]
+        },
+        {
           "id": "vermin",
           "title": "Vermin and burgers",
           "where": "West Village then SkyBlock Menu",

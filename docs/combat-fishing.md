@@ -4304,8 +4304,8 @@ block), and Sun Gecko by four (z 20 there, z 16 here). Eight blocks cover either
 Moving the list into a `waypoints` data set in SkyblockUltimate-Data needs a future core
 DataService change. This release has no Guide click tracking (no menu click
 API), pre-find entity or head detection (needs orb recordings), bulk mark commands
-(platform work, use Guide sync), or export string. Montezuma pieces, Timecharms,
-and other Rift helpers are separate work. The buttons have [their own guide](#wooden-buttons-worldrift_buttons).
+(platform work, use Guide sync), or export string. Timecharms and
+other Rift helpers are separate work. The buttons have [their own guide](#wooden-buttons-worldrift_buttons), and so has [Montezuma](#montezumas-soul-worldmontezuma).
 
 ### Settings
 
@@ -4409,7 +4409,7 @@ bundled Rift place. Everything else shows nothing: we do not guess. An NPC with 
 objectives was not recorded yet, so how many match is not known.
 
 Hand-written waypoints per objective need a position list, which nobody publishes under a usable licence. Mirrorverse,
-Shen, Wizardman, Montezuma and Timecharms solvers are separate work. Enigma Soul pages
+Shen, Wizardman and Timecharms solvers are separate work, [Montezuma](#montezumas-soul-worldmontezuma) has its own guide. Enigma Soul pages
 belong to `world.enigma_souls`. Progression and mod-level rewards remain Lucas's area.
 
 ### Settings
@@ -4730,6 +4730,30 @@ unknown, `house`, `hit`, `total`) and `world.buttons_all_hit` (`total`).
 
 **Not verified yet.** No place was checked in the game by us. Record a new button, a second click on it, a shot, a new visit to the Rift
 (does the count go on?) and the last button. That a second click brings no line is assumed.
+
+## Montezuma's soul (`world.montezuma`)
+
+Nine pieces of Montezuma's soul lie across the Rift. Each adds 15 seconds of Rift Time once you own the cat. On by default in the Rift.
+
+**Quiet until you look for them.** Holding the Dead Cat Detector, clicking a piece or `/sbu montezuma` starts it. A box, a label, a beam and a line
+along [known ground](#walked-paths-worldwalked_paths) lead to the next piece, in a round by walking distance. The card shows the count, the
+zone, the distance and what the place takes ("Break the cracked wall: Horsezooka"). The piece in the Living Stillness comes last. Half an hour after the
+last sign of interest all of it is gone, and with nine pieces it never comes back.
+
+**Which ones you have.** `You found a piece of Montezuma's soul!` and `You have already found this Montezuma soul piece!` tick the place within 16
+blocks of you; no two are closer than 58. The detector's `Found: 6/9 Soul Pieces` corrects the count. When it knows more than we saw, the card
+says how many are not ticked: click them again, or `/sbu montezuma all` and `none` correct the list. Kept per profile.
+
+**Places.** `data/world/montezuma.csv`, nine places from [VolcAddons](https://github.com/zhenga8533/VolcAddons), commit c4c0cb01, MIT, Copyright (c) 2023
+Allen Zheng (`montezuma.LICENSE.txt`), built by `tools/world/build_places.py`. The [Rift guide](game/guides/rift.md#montezumas-nine-pieces-optional) has the same nine
+from Fandom, and SkyHanni-REPO's Rift graph has one of them. The hints are our own words.
+
+Settings under `world.montezuma.`: `markers` (marks and line, on), `beam` (on) and `alert` (on, one small line per piece).
+Values: `world.montezuma_found`, `world.montezuma_left` and, while it leads, `world.montezuma_distance`. Triggers: `world.montezuma_piece` (`index`, 0 without
+a place, `zone`, `found`, `left`) and `world.montezuma_all` (`total`).
+
+**Not verified yet.** No place was checked in the game by us. The chat lines come from VolcAddons and the lore line from NotEnoughUpdates-REPO,
+both older than patch 0.28. Record a new piece, a second click and the detector's lore after it.
 
 ## Larvas and Odonatas (world.rift_creatures)
 
@@ -7292,7 +7316,7 @@ ask for no ways, and draw their line again by themselves when the first one ends
 | `ASKED` | `/sbu line`, `/sbu area`, a chat marker with `follow_chat` on | You named this very place |
 | `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots), [wooden buttons](#wooden-buttons-worldrift_buttons) after a hit | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
 | `TIMED` | Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
-| `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a step of a [guide for new players](guides-menu.md), a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
+| `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a step of a [guide for new players](guides-menu.md), a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page, [Montezuma](#montezumas-soul-worldmontezuma) with the detector in hand | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `CHOSEN` | [Gem to farm](mining.md#glacite-gem-veins-miningtunnel_gems), the line to [Critter](foraging.md#critters-395) places (`spot_beam`) | You switched it on, but it is there on every visit |
 | `TASK` | [Commission route](mining.md#commission-route-362), [Park quests](foraging.md#park-access-quests-foragingquests) | On by default, and the task waits as long as it has to |
 | `SPARE` | Gem veins for a commission | Only leads where the commission route knows no way |

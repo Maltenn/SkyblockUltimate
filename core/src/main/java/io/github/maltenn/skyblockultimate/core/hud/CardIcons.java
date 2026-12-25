@@ -278,6 +278,7 @@ public final class CardIcons {
             Map.entry("world.diana_history", new Icon("minecraft:book", 0xF0C541)),
             Map.entry("world.enigma_souls", new Icon("minecraft:player_head", 0xB04FE0)),
             Map.entry("world.guides", new Icon("minecraft:book", 0x7AA2F7)),
+            Map.entry("world.montezuma", new Icon("minecraft:pink_tulip", 0x8FB6FF)),
             Map.entry("world.relics", new Icon("minecraft:cobweb", 0xFF9F6B)),
             Map.entry("world.fairy_souls", new Icon("minecraft:experience_bottle", 0xE08CFF)),
             Map.entry("world.hoppity_eggs", new Icon("minecraft:egg", 0xF0C541)),

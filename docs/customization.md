@@ -369,6 +369,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Kloon terminals](combat-fishing.md#kloon-terminals-worldrift_kloon) | Hacking marks, colour hints, profile count and visor markers | `world.rift_kloon.enabled`, `.solver`, `.color_guide`, `.markers`, `.hud`, `.done_alert` |
 | [Agaricus Cap timer](combat-fishing.md#agaricus-cap-timer-worldrift_agaricus) | Mushroom timers and an optional sound on red | `world.rift_agaricus.enabled`, `.ping` |
 | [Wooden buttons](combat-fishing.md#wooden-buttons-worldrift_buttons) | Buttons hit and left, the next house and its distance | `world.rift_buttons` with `.markers`, `.beam`, `.hud`, `.alert` |
+| [Montezuma's soul](combat-fishing.md#montezumas-soul-worldmontezuma) | Pieces found, the next place, its distance and what it takes | `world.montezuma` with `.markers`, `.beam`, `.alert` |
 | [Wilted Berberis](combat-fishing.md#wilted-berberis-worldrift_berberis) | Bush marks, learned routes, session rate and donkey sounds | `world.rift_berberis.enabled`, `.marker`, `.order`, `.order_alert`, `.mute_sounds`, `.hide_particles`, `.hud`, `.tracker` |
 | [Timite mining](combat-fishing.md#timite-mining-worldrift_timite) | Time Gun cues, expiry and mining totals | `world.rift_timite.enabled`, `.hud`, `.countdown`, `.target`, `.expiry`, `.warn`, `.range`, `.own_tool`, `.highlite_line`, `.forget` |
 | [Punchcard and Craft Room](combat-fishing.md#punchcard-and-craft-room-worldrift_crafting) | Punches, time gained, names left and mirrored hit spots | `world.rift_crafting.enabled`, `.card`, `.left_here`, `.full_line`, `.craft_room`, `.craft_names`, `.craft_health`, `.hide_players` |
@@ -1941,6 +1942,7 @@ Inferno menus publish `items.inferno_fuel` (String ID), `items.inferno_fuel_coun
 
 Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`, optional `x`, `y`, `z`, and `learned`) and `world.enigma_all_found` (`total`).
 Wooden buttons supply `world.button_hit` (`index`, 0 when unknown, `house`, `hit`, `total`) and `world.buttons_all_hit` (`total`).
+Montezuma's soul supplies `world.montezuma_piece` (`index`, 0 without a place, `zone`, `found`, `left`) and `world.montezuma_all` (`total`).
 [Guides](guides-menu.md) supply `world.guides_step_began` (`guide`, `step`, `number`) and `world.guides_finished` (`guide`).
 Spider's Den relics supply `world.relic_found` (`index`, `found`, `total`, `left`, optional `x`, `y`, `z`) and `world.relics_all_found` (`total`).
 Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone`, `done`, `total`) and `world.rift_guide_complete` (`total`).
