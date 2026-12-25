@@ -52,8 +52,8 @@ class WholeRunTest {
     }
 
     /**
-     * Four runs in a row as a Mage in a party of five: F1, F5 with a disconnect in the clear, F7 with one in the
-     * terminals, M7 with a death at Necron. The timeline is written to {@code build/whole-run.txt}: read it after
+     * Four runs in a row as a Mage in a party of five: F1 with a disconnect at Bonzo, F5 with one in the clear, F7
+     * with one in the terminals, M7 with a death at Necron. The timeline is written to {@code build/whole-run.txt}: read it after
      * changing what a dungeon feature shows or says.
      */
     @Test
@@ -91,7 +91,7 @@ class WholeRunTest {
         assertTrue(said.size() <= 10, said.toString());
         assertTrue(screen.mostCards <= 4, screen.crowd);
         assertTrue(screen.up.getOrDefault("dungeons.invincibility", 0) <= savers, "death savers rest: " + screen.up);
-        assertTrue(screen.up.getOrDefault("dungeons.teammates", 0) <= 120, "the team rests while all are well: " + screen.up);
+        assertTrue(screen.up.getOrDefault("dungeons.teammates", 0) <= 150, "the team rests while all are well: " + screen.up);
         for (String noise : List.of("???", "Talk to them", "Gate: ", "Ready up")) {
             assertEquals(List.of(), screen.run(noise), "nothing to act on");
         }
@@ -148,7 +148,12 @@ class WholeRunTest {
         screen.seconds(8);
         screen.say("[BOSS] The Watcher: That will be enough for now.",
                 "Mage Milestone ❷: You have dealt 750,000 Total Damage so far! 150s");
-        screen.seconds(20);
+        screen.say(" ☠ Player3 was killed by Shadow Assassin and became a ghost.");
+        screen.dead("Player3", true);
+        screen.seconds(6);
+        screen.say(" ❣ Player3 was revived by Player5!");
+        screen.dead("Player3", false);
+        screen.seconds(14);
         screen.say("PUZZLE FAIL! Player2 was fooled by Baxter! Yikes!");
         screen.tab(22, 70, 4, 1, "Water Board: [✔]", "Three Weirdos: [✖] (Player2)");
         screen.cleared(80);
@@ -170,7 +175,10 @@ class WholeRunTest {
         screen.say("[BOSS] Bonzo: Oh noes, you got me.. what ever will I do?!");
         screen.seconds(4);
         screen.say("[BOSS] Bonzo: Oh I'm dead!");
-        screen.seconds(25);
+        screen.seconds(10);
+        screen.rejoin(8);
+        screen.seconds(7);
+        assertTrue(screen.card("dungeons.copilot").contains("Kill Bonzo again"), "the fight goes on: " + screen.cards);
         screen.say("[BOSS] Bonzo: Alright, maybe I'm just weak after all..");
         screen.seconds(5);
         end(screen, "Bonzo");
