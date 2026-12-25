@@ -5,7 +5,7 @@
 # SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/FishingProfitItems.json,
 # commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2, text in fishing_places.LICENSE.txt.
 # Changed: only these columns, our price keys, the kinds, a few items added; without baits, coins, trophy fish,
-# bottles and what Feesh counts from chat alone. A row without a name is not in Feesh.
+# contest coupons, bottles and what Feesh counts from chat alone. A row without a name is not in Feesh.
 # Not checked in the game by us yet, and there may be more.
 id,name,kind,worth_id,worth_count
 AGARIMOO_TONGUE,Agarimoo Tongue,drop,,
@@ -256,7 +256,6 @@ MANGROVE_LOG,Mangrove Log,common,,
 MEGALODON;0,Megalodon,drop,,
 MEGALODON;3,,drop,,
 MEGALODON;4,,drop,,
-MIRIA_COUPON,,common,,
 MIRIA_PRIZE,,drop,,
 MITHRIL_ORE,Mithril,common,,
 MOBY_DUCK,Moby-Duck,drop,,

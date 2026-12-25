@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StashPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
@@ -211,6 +212,7 @@ final class FishingProfit {
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), FishingPatterns.CATCH, this::chat));
         context.own(chat.on(context.featureId(), AreaPatterns.DROP, this::drop));
+        context.own(chat.on(context.featureId(), StarlynPatterns.BRACKET, this::contest));
         context.own(chat.on(context.featureId(), FishingPatterns.MOBY, match -> {
             costs.spend("MOBY_DUCK_COLLECTOR_EDITION", "Moby-Duck", 1);
             publish();
@@ -382,6 +384,27 @@ final class FishingProfit {
             long got = settled.outcome().count(count);
             if (got > 0) item(key, name, (int) got, true);
         });
+    }
+
+    /**
+     * What a Starlyn contest pays, for a player who fished until its end: sea creatures give points like logs do. The
+     * rewards are claimed later, all at once, so the bracket line counts and the claimed coupons do not.
+     */
+    private void contest(TextMatch match) {
+        if (!fished(FishingTracker.IDLE) || trackers.paused()) return;
+        String sister = match.group("sister");
+        String bracket = match.group("bracket");
+        reward(sister.toUpperCase(Locale.ROOT) + "_COUPON", sister + "'s Coupon", StarlynPatterns.coupons(bracket));
+        reward("ESSENCE_FOREST", "Forest Essence", StarlynPatterns.forestEssence(sister, bracket));
+        publish();
+    }
+
+    /** Part of the profit, but no catch: no bait earned it and it is no valuable catch. */
+    private void reward(String key, String name, int count) {
+        if (leftOut(name, CatchGroup.OTHER)) return;
+        double unit = loot.value(key);
+        if (unknown(prices, unit)) tracker.count(UNPRICED, count);
+        add(name, CatchGroup.OTHER, count * unit);
     }
 
     /** The TROPHY FISH! line names the catch wherever it ends up, in the inventory or a sack. */
@@ -614,15 +637,20 @@ final class FishingProfit {
     private void credit(String name, CatchGroup group, int count, double unit) {
         double amount = count * unit;
         if (!Double.isFinite(amount) || amount <= 0 || leftOut(name, group)) return;
-        tracker.count(COINS, amount);
-        tracker.count("item." + name, amount);
-        tracker.count(group.counter, amount);
+        add(name, group, amount);
         costs.earned(amount);
-        ranked = -1;
         publish();
         if (amount > settings.get(FishingTracker.CATCH_VALUE)) {
             triggers.fire(VALUABLE, Map.of("item", name, "count", count, "value", Math.round(amount)));
         }
+    }
+
+    private void add(String name, CatchGroup group, double amount) {
+        if (!Double.isFinite(amount) || amount <= 0) return;
+        tracker.count(COINS, amount);
+        tracker.count("item." + name, amount);
+        tracker.count(group.counter, amount);
+        ranked = -1;
     }
 
     void publish() {
