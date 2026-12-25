@@ -102,10 +102,16 @@ final class TerrainCodec {
             return layers;
         }
         // Sky light the server leaves out is that of the lowest layer above it, or full day.
-        DataLayer below = FLAT[15];
+        DataLayer below = FLAT[15], above = null;
         for (int i = count - 1; i >= 0; i--) {
-            if (layers[i] == null) layers[i] = below;
-            else below = lowest(layers[i]);
+            if (layers[i] != null) {
+                above = layers[i];
+                continue;
+            }
+            // Worked out only where a gap follows: most layers have another one below.
+            if (above != null) below = lowest(above);
+            above = null;
+            layers[i] = below;
         }
         return layers;
     }

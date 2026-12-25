@@ -63,6 +63,9 @@ final class FarTerrainCostTest {
         context.runOnClient(c -> {
             c.gui.setScreen(null);
             mod.session().accept(new Facts.HypixelHello("PRODUCTION"));
+            // For the frames a second: as fast as the graphics card goes.
+            c.options.enableVsync().set(false);
+            c.options.framerateLimit().set(net.minecraft.client.Options.UNLIMITED_FRAMERATE_CUTOFF);
         });
         command("gamemode spectator @a");
         command("time set noon");
@@ -111,6 +114,7 @@ final class FarTerrainCostTest {
         turn();
         var off = histogram();
         long[] offDraw = turn();
+        int offFrames = frames();
         if (distance == 16) standing("standing, switch off");
 
         enable(true);
@@ -141,11 +145,14 @@ final class FarTerrainCostTest {
         standing("standing, " + distance, 400);
         var on = histogram();
         long[] again = turn();
+        int frames = frames();
         say("distance %d: heap for the larger view alone %.1f MB; for remembered ground %.1f MB just after, %.1f MB later (%.1f KB a chunk)",
                 distance, mb(empty) - mb(off), mb(early) - mb(empty), mb(on) - mb(empty), (mb(on) - mb(empty)) * 1024 / Math.max(1, shown));
         say("distance %d: biggest: %s", distance, top(empty, on));
         say("distance %d: drawn looking at four sides: %s, without %s, again %s", distance, Arrays.toString(draw), Arrays.toString(offDraw),
                 Arrays.toString(again));
+        // Says something only on a real graphics card: here the picture is drawn by the processor.
+        say("distance %d: %d frames a second looking north, %d without remembered ground", distance, frames, offFrames);
         for (String line : sodium()) say("distance %d: %s", distance, line);
         check.accept("ground is in view at " + distance + ", " + shown, shown > 4 * distance * distance * 3 / 4);
     }
@@ -341,6 +348,13 @@ final class FarTerrainCostTest {
             vertices += seen[2];
         }
         return new long[] {visible, sections, vertices};
+    }
+
+    /** The game counts its frames once a second. */
+    private int frames() {
+        look(180);
+        context.waitTicks(50);
+        return client(Minecraft::getFps);
     }
 
     /** Nothing with Sodium, which has its own lists: see {@link #sodium}. */
