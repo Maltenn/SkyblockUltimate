@@ -144,7 +144,7 @@ public final class WorldShapeRegistry implements WorldShapes {
         public void set(List<? extends Shape> next, List<Shape.Label> nextWords) {
             thread.check("WorldShapes.set");
             // Nine of ten calls hand over what is there already, and one new list has every mark of all features copied.
-            if (!closed && !shapes.equals(next)) {
+            if (!closed && !(shapes.equals(next) && words.equals(nextWords))) {
                 shapes = List.copyOf(next);
                 words = List.copyOf(nextWords);
                 dirty = true;

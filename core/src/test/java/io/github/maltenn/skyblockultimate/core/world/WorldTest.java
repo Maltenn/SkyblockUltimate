@@ -52,6 +52,23 @@ class WorldTest {
         assertEquals(List.of(picked), registry.shapes());
     }
 
+    /** A chest's box stays the same for many seconds while the seconds beside it run. */
+    @Test
+    void wordsChangeWhileTheirMarksStay() {
+        WorldShapeRegistry registry = new WorldShapeRegistry(thread);
+        registry.setSafeColors(true);
+        Shape box = new Shape.Beam(new Vec3(1, 2, 3), 0xFFFFFFFF);
+        var nine = new Shape.Label(new Vec3(1, 4, 3), "9s", 0xFFFFFFFF, false, false);
+        var eight = new Shape.Label(new Vec3(1, 4, 3), "8s", 0xFFFFFFFF, false, false);
+        WorldShapes.Handle mark = registry.add(List.of());
+        mark.set(List.of(box), List.of(nine));
+        assertEquals(List.of(box, nine), registry.shapes());
+        mark.set(List.of(box), List.of(eight));
+        assertEquals(List.of(box, eight), registry.shapes());
+        mark.set(List.of(box));
+        assertEquals(List.of(box), registry.shapes());
+    }
+
     @Test
     void shapesFollowTheirHandles() {
         WorldShapeRegistry registry = new WorldShapeRegistry(thread);
