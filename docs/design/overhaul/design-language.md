@@ -1799,6 +1799,13 @@ rows), all of the chrome is these four elements:
 > corners; guides pass under the cards; controls fade back during a drag; other cards hold still until
 > the drop, then glide; default spots never overlap (`CardFlow`); every count says what it counts
 > (`3 of 31 on`).
+>
+> **Review of 2026-12-24.** The drawer's tab says **Widgets** while the drawer is away. The drawer is as tall
+> as its rows and comes in at the height where it covers the fewest cards; the selected card stays in view
+> while there is room, and the drawer holds still until it closes or turns to a card's page. A card's page
+> replaces the selection bar (same controls). An opened activity scrolls to its cards. Rows say `Always` for
+> a card that always shows (was `Pinned`). Health and mana bars stand in the editor where they will be, also
+> before the action bar was read. The keys sheet takes two columns where one would not fit.
 
 **Opening:**
 - The editor shows `editor_scrim` over the live world, with no blur.

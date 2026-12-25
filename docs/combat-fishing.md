@@ -2256,7 +2256,7 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
 
 ### Slayer (`features/combat`, feature `combat.slayer`)
 
-- HUD widget **Slayer quest and tracker** (move it with `/sbu hud`), no title: the quest and its
+- HUD widget **Slayer** (move it with `/sbu hud`), no title: the quest and its
   progress are on the sidebar, so the card leaves them out. In a fight it shows the boss's health
   and the time left (a phase warning first); otherwise `Bosses 12  18/h` and the session profit.
   The rest (kill time estimate, average time from quest start to kill, profit per hour, last drop)

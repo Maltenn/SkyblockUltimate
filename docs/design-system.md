@@ -505,8 +505,8 @@ Overhaul look (design-language.md 9.13, mock `docs/design/overhaul/mocks/hud-edi
 - **Selection bar:** one bar beside the selected card, on the first free side (below, above, right,
   left), with the card's **name**, − scale % +, Show, lock and hide. Icons name themselves on hover.
   Hidden while dragging.
-- **Widget drawer:** slides in from the left edge behind a slim tab (10 x 34) that takes a free spot
-  on the edge. `Widgets` and every area say how many cards are on (`3 of 31 on`); area rows are raised, a
+- **Widget drawer:** slides in from the left edge behind a tab that says `Widgets` and takes a free spot
+  on the edge. It is as tall as its rows and comes in where it covers the fewest cards. Area rows are raised, a
   green dot marks a card on the HUD now, off cards are quieter. Tab or a click toggles it; it remembers
   its state and scrolls with the wheel (a thumb in its own gutter). It never lists the mod's own panels
   (`HudWidget.Builder.system()`). The wheel over a control never rescales the selected card, and only
@@ -521,7 +521,7 @@ Overhaul look (design-language.md 9.13, mock `docs/design/overhaul/mocks/hud-edi
   bar, drawer and switches from `Themes.blocky(theme)`: the same theme with no corner radius and
   that bevel and outline on raised surfaces. Lite was blocky already; Classic is unchanged. The
   selected card has no accent wash or glow any more: its ring and corner marks are the selection.
-  The drawer has its `Widgets` title back with the shown / total count.
+  The drawer has its `Widgets` title back.
 - **Canvas** (round 8: one mark at a time): no edge at rest; on hover four thin corner marks; the
   selection is one `accent_text` outline with heavy square corners (none on a locked card) that snap in.
   The only tag is the position, while dragging. The other cards hold still during a drag and glide to

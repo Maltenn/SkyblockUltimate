@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Align;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
@@ -315,6 +316,12 @@ public final class ElementLayout {
         }
         w = c.clampWidth(w);
         h = c.clampHeight(h);
+        if (stack.alignment() == Anchor.TOP_LEFT && !nodes.isEmpty() && nodes.getFirst().width() < w
+                && w == c.minWidth()) {
+            // Made wider than its content (a card lined up with its stack): the lowest layer is the
+            // ground the others stand on, so it reaches the edge.
+            nodes.set(0, layout(stack.children().getFirst(), new Constraints(w, w, 0, c.maxHeight())));
+        }
         float[] xs = new float[nodes.size()];
         float[] ys = new float[nodes.size()];
         for (int i = 0; i < nodes.size(); i++) {
