@@ -94,6 +94,7 @@ class WardrobeModelTest extends WardrobeSession {
     @Test void rowsShowSetsOfOtherPagesAlsoAfterAWarp() {
         looks();
         game.kernel().settings().set(Wardrobe.PANEL_ROWS, 27L);
+        game.kernel().settings().set(Wardrobe.VIEW, "all");
         var first = page(1, 3);
         open(first);
         feature.panel(contents(first));
@@ -108,6 +109,8 @@ class WardrobeModelTest extends WardrobeSession {
         var size = panels.update(contents(second), theme, layout);
         var cards = new LinkedHashSet<io.github.maltenn.skyblockultimate.api.item.PanelPart>();
         for (float y = 0; y < size.height(); y++) panels.partAt(size.width() / 2, y).ifPresent(cards::add);
+        assertTrue(cards.getFirst().local().isPresent(), "the switch stands first");
+        cards.removeFirst();
         assertEquals(18, cards.size());
         var shown = cards.getFirst();
         assertTrue(panels.card(shown, false, theme, layout).width() > 0);
@@ -117,6 +120,33 @@ class WardrobeModelTest extends WardrobeSession {
         panels.refresh();
         panels.update(contents(second), theme, layout);
         assertTrue(panels.partAt(size.width() / 2, size.height() / 2).isEmpty());
+    }
+
+    @Test void thisPageStandsSideBySideOnModels() {
+        looks();
+        var first = page(1, 3);
+        open(first);
+        var panels = game.services().menuPanels();
+        var layout = new ElementLayout(new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer());
+        var theme = io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN;
+        var size = panels.update(contents(first), theme, layout);
+        assertTrue(size.width() <= 146 && size.height() <= 232, size.toString());
+        var cards = new LinkedHashSet<io.github.maltenn.skyblockultimate.api.item.PanelPart>();
+        for (float y = 0; y < size.height(); y++) {
+            for (float x = 0; x < size.width(); x += 4) panels.partAt(x, y).ifPresent(cards::add);
+        }
+        var sets = cards.stream().filter(p -> p.card().isPresent()).toList();
+        assertEquals(9, sets.size());
+        assertEquals(List.of(4, 13, 22, 31, 40), sets.get(4).slots(), "the set's own column lights up");
+        var toggle = cards.stream().flatMap(p -> p.local().stream()).findFirst().orElseThrow();
+        toggle.run();
+        assertEquals("all", game.kernel().settings().get(Wardrobe.VIEW));
+        assertTrue(feature.panel(contents(first)).toString().contains("ItemIcon"));
+        toggle.run();
+        assertTrue(worn(feature.panel(contents(first))).isPresent());
+        game.kernel().settings().set(Wardrobe.MODEL, false);
+        assertTrue(worn(feature.panel(contents(first))).isEmpty(), "without the model only the list is left");
+        assertFalse(feature.panel(contents(first)).toString().contains("text=Page"));
     }
 
     @Test void theSetsNameStandsOnceAndMixedPiecesKeepTheirs() {

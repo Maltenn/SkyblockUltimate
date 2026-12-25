@@ -11,7 +11,8 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 class WardrobePanelTest extends WardrobeSession {
     @Test void quietFilteredAndLimited() {
         var settings = game.kernel().settings();
-        assertEquals(Element.EMPTY, WardrobePanel.overview(new WardrobeBook(), ARMOR, 1, new SetBook(), settings, new HashMap<>()));
+        assertEquals(Element.EMPTY, WardrobePanel.overview(new WardrobeBook(), ARMOR, 1, new SetBook(), settings, new HashMap<>(),
+                Element.EMPTY, null));
         var first = page(1, 3, true);
         open(first);
         var panel = feature.panel(contents(first)).toString();
