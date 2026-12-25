@@ -145,7 +145,7 @@ class RelicsTest {
         assertEquals(feet.add(0, 1.62, 0), ((Shape.Line) world.shapes().getFirst()).from());
         place(1000);
         assertTrue(values.get(BEST).isEmpty());
-        assertEquals(List.of("Red relic 1.00s · partial"), lines);
+        assertEquals(List.of("Red relic 1.00s · picked up earlier"), lines);
     }
 
     @Test

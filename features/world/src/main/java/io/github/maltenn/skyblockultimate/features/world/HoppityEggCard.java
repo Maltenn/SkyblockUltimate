@@ -21,15 +21,15 @@ record HoppityEggCard(List<String> rows, List<String> details) {
             long spawn = book.next(meal, clock);
             String left = time((spawn == 0 ? clock.end() : spawn) - clock.now());
             if (state == EggBook.State.READY) rows.add(meal.label + " · ready · " + left + " left");
-            String status = state == EggBook.State.UNKNOWN ? "?" : state.name().toLowerCase(Locale.ROOT);
-            details.add(meal.label + " · " + status + (spawn == 0 ? " · final" : " · next " + left));
+            String status = state == EggBook.State.UNKNOWN ? "not seen" : state.name().toLowerCase(Locale.ROOT);
+            details.add(meal.label + " · " + status + (spawn == 0 ? " · last one" : " · next " + left));
         }
         if (next != null) rows.add("Next " + next.label + " " + time(book.next(next, clock) - clock.now()));
         if (!progress.isEmpty()) rows.add(progress);
         details.add("Hunt ends in " + time(clock.end() - clock.now()));
         details.add(slots > 0 ? "Hitman catches missed eggs (" + slots + (slots == 1 ? " slot)" : " slots)")
-                : "Hitman · " + (slots == 0 ? "full" : "?"));
-        counts.forEach((id, count) -> details.add(id.replace('_', ' ') + " · " + count + " found"));
+                : slots == 0 ? "Hitman is full, missed eggs are lost" : "Hitman slots not read yet");
+        counts.forEach((id, count) -> details.add(AreaList.island(id) + " · " + count + " found"));
         return new HoppityEggCard(rows, details);
     }
 

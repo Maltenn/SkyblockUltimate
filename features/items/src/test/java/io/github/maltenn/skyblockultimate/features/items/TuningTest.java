@@ -106,7 +106,7 @@ class TuningTest {
         values.publish(ValueKey.of("accessory.tuning_stale", Boolean.class)).set(true);
         assertTrue(values.get(STALE).orElseThrow());
         assertTrue(values.get(UNSPENT).isEmpty());
-        assertTrue(draw(-1).contains("Auto-assigned"));
+        assertTrue(draw(-1).contains("Points changed"));
         open(stats(strength(35)));
         assertFalse(values.get(STALE).orElseThrow());
     }
@@ -114,10 +114,10 @@ class TuningTest {
     @Test void cardsAndSettings() {
         open(stats(strength(34), summary(3), load(13), item(14, "Load", "You are loading:", "Health: unknown")));
         String text = draw(-1);
-        assertTrue(text.contains("Strength") && text.contains("34 pts · +68"), text);
+        assertTrue(text.contains("Strength") && text.contains("34 points · +68"), text);
         assertTrue(text.contains("3 unspent") && text.contains("sneak adds 10"), text);
         assertTrue(draw(13).contains("34 → 0"));
-        assertTrue(draw(14).contains("Amounts unknown"));
+        assertTrue(draw(14).contains("Points not shown here"));
         assertFalse(draw(10).contains("Template"));
         game.kernel().settings().set(PANEL, false);
         game.kernel().settings().set(HOVER, false);
@@ -172,7 +172,7 @@ class TuningTest {
         assertTrue(values.get(EXACT).orElseThrow());
         free.set(0L);
         values.publish(ValueKey.of("accessory.mp_to_next_point", Long.class)).set(7L);
-        assertTrue(draw(-1).contains("Next point in 7 MP"));
+        assertTrue(draw(-1).contains("Next point in 7 Accessory Power"));
         open(maxwell(summary(3)));
         assertEquals(3L, values.get(UNSPENT).orElseThrow());
     }

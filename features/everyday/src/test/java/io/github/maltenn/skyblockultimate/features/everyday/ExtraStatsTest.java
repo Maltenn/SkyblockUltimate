@@ -166,7 +166,7 @@ class ExtraStatsTest {
         air(61, true);
         assertTrue(game.alerts().isEmpty());
         air(60, true);
-        assertEquals(List.of("title Air 3s", "sound PING"), game.alerts());
+        assertEquals(List.of("title Air: 3s left", "sound PING"), game.alerts());
         air(45, true);
         air(200, false);
         assertTrue(values.get(ExtraStatsCard.CARD).isPresent());

@@ -105,7 +105,7 @@ class MouseLockTest {
         press();
         assertFalse(values.get(AVAILABLE).orElseThrow());
         assertEquals(Lock.NONE, input.current());
-        assertEquals(List.of("chat [SBU] Mouse lock is unavailable (hook missing). See /sbu diagnostics."),
+        assertEquals(List.of("chat [SBU] Mouse lock does not work right now. See /sbu diagnostics."),
                 game.alerts());
     }
 
@@ -118,7 +118,7 @@ class MouseLockTest {
         settings.set(AXES, "yaw");
         press();
         report(true);
-        assertEquals(Ui.card(Ui.line("Yaw locked")), widget.content().apply(values));
+        assertEquals(Ui.card(Ui.line("Left and right locked")), widget.content().apply(values));
         report(false);
         report(true);
         assertEquals(List.of("key/yaw"), events);

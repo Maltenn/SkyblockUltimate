@@ -35,7 +35,7 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
         Element header = Ui.header(id, title, chip);
         if (!downloaded || !showRefresh || display.row().isEmpty()) return Ui.card(header, rows);
         var body = new ArrayList<>(rows);
-        body.add(Ui.row("Refresh", display.row(), display.rowTone()));
+        body.add(Ui.row("Prices update", display.row(), display.rowTone()));
         return Ui.card(header, body);
     }
 
@@ -108,7 +108,7 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
                         + Format.shortNumber(move) + "%"));
                 rows.add(volumePlot(tips));
             }
-            if (gaps) rows.add(Ui.hint("Points " + points));
+            if (gaps) rows.add(Ui.hint("Some prices missing"));
         }
     }
 
@@ -198,8 +198,8 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
         double buy = prices.bazaarBuy(id).orElse(0);
         double sell = prices.bazaarSell(id).orElse(0);
         Double spread = null;
-        if (buy > 0) rows.add(Ui.row("Buy", Format.coins(buy)));
-        if (sell > 0) rows.add(Ui.row("Sell", Format.coins(sell)));
+        if (buy > 0) rows.add(Ui.row("Instant buy", Format.coins(buy)));
+        if (sell > 0) rows.add(Ui.row("Instant sell", Format.coins(sell)));
         if (buy > 0 && sell > 0) {
             spread = percent(buy - sell, buy);
             rows.add(Ui.row("Spread", Format.coins(buy - sell) + " · " + Format.shortNumber(spread) + "%"));
@@ -230,7 +230,8 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
             ladder(rows, asks.levels, false, max, own, id, name, now);
             if (book != null && (buyDepth > 0 || sellDepth > 0)) {
                 downloaded = true;
-                rows.add(Ui.row("Depth", Format.shortNumber(buyDepth) + " · " + Format.shortNumber(sellDepth)));
+                rows.add(Ui.row("In orders", Format.shortNumber(buyDepth) + " buy · "
+                        + Format.shortNumber(sellDepth) + " sell"));
             }
         }
         if (options.volume && book != null) {
@@ -277,7 +278,7 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
             var cells = new ArrayList<Element>();
             cells.add(Ui.value(Format.coins(level.price())));
             cells.add(new Element.Flex(new Element.Bar((float) cumulative / max, 0, 3, tone.color(), ThemeTokens.BAR_TRACK), 1));
-            cells.add(Ui.line(Format.shortNumber(level.amount()) + " · " + level.orders()));
+            cells.add(Ui.line(Format.shortNumber(level.amount()) + " in " + level.orders()));
             if (own.orders.stream().anyMatch(o -> o.buy == buy && !o.full && o.remaining() > 0
                     && o.expiresAt > now.toEpochMilli()
                     && (o.id.isBlank() ? o.product.equalsIgnoreCase(name) : o.id.equalsIgnoreCase(id))

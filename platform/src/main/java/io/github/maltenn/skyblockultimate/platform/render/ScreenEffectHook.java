@@ -62,7 +62,7 @@ public final class ScreenEffectHook {
             if (next.percent() == 0 && from == 0 && target == 0 && pending == null && fall == null) return;
             long now = Util.getMillis();
             if (fall != null && fall.elapsed(now) >= 1) fall = null;
-            if (pending != null) fall = new Fall(pending, now);
+            if (pending != null && !HudHost.calm()) fall = new Fall(pending, now);
             int rgb = next.percent() == 0 ? color : hud.runtime().theme().color(next.tone().color()) & 0xffffff;
             if (next.percent() != target || rgb != color) {
                 float t = progress(now);
@@ -81,6 +81,7 @@ public final class ScreenEffectHook {
     }
 
     private static float progress(long now) {
+        if (HudHost.calm()) return 1;
         float t = Math.clamp((now - changed) / 500f, 0f, 1f);
         return t * t * (3 - 2 * t);
     }

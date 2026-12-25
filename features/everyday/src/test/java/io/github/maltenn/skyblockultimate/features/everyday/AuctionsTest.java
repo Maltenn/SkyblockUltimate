@@ -110,7 +110,7 @@ class AuctionsTest {
         assertEquals(100000L, value("last_outbid_by"));
         assertEquals(List.of(new Event("auction.outbid", Map.of("item", "Hyperion", "bidder", "Alex",
                 "by", 100000L, "top_bid", 1100000L))), events);
-        assertEquals(List.of("title Outbid on Hyperion", "chat [SBU] Alex +100,000 · top 1,100,000 · 10% over lowest BIN",
+        assertEquals(List.of("title Outbid on Hyperion", "chat [SBU] Alex bid 100,000 more · top bid 1,100,000 · 10% over lowest BIN",
                 "sound WARNING"), game.alerts());
         assertTrue(game.hud().previewSize(Id.of("everyday.auctions")).width() > 0);
     }
@@ -292,7 +292,7 @@ class AuctionsTest {
         chat(FIRST);
         menu("Your Bids", "Top bid: 1,000,000 coins", "Bidder: You", "Ends in: 1d 3h");
         advance(27 * 3600 - 60);
-        assertEquals(List.of("title Leading on Hyperion · ends within 1h 01m"), game.alerts());
+        assertEquals(List.of("title Hyperion · your bid leads, ends within 1h 01m"), game.alerts());
         assertEquals(1L, value("leading"));
         advance(1800);
         assertEquals(1L, value("leading"), "it may still run");
@@ -300,7 +300,7 @@ class AuctionsTest {
         assertEquals(1L, value("leading"));
         menu("Your Bids", "Top bid: 1,000,000 coins", "Bidder: You", "Ends in: 5m 0s");
         advance(250);
-        assertEquals("title Leading on Hyperion · 50s", game.alerts().getLast());
+        assertEquals("title Hyperion · your bid leads, ends in 50s", game.alerts().getLast());
         advance(50);
         assertEquals(0L, value("leading"));
     }

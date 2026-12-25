@@ -63,7 +63,7 @@ class TimiteClockTest {
         assertEquals(18, clock.left(1900, Ore.OBSOLITE));
         hold(TIMITE_BLOCK, 2000, 1600);
         assertEquals(1700, clock.change(new BlockChanged(TIMITE_BLOCK, OBSOLITE_BLOCK, p, 3600)).ms());
-        assertEquals("Obsolite · needs Chrono", clock.cue(Ore.TIMITE, 0));
+        assertEquals("Obsolite · needs Chrono Pickaxe", clock.cue(Ore.TIMITE, 0));
         assertEquals("Stop · Obsolite", clock.cue(Ore.OBSOLITE, 0));
     }
 }

@@ -5,7 +5,7 @@ import java.util.OptionalLong;
 
 record BreakerCard(long charges, long max, OptionalLong seconds) {
     Element render() {
-        return Ui.card(Ui.row("Breaker", charges + "/" + max),
-                seconds.isPresent() ? Ui.hint("full in " + seconds.getAsLong() + "s") : Element.EMPTY);
+        return Ui.card(Ui.row("Charges", charges + "/" + max),
+                seconds.isPresent() ? Ui.hint("Full in " + seconds.getAsLong() + "s") : Element.EMPTY);
     }
 }

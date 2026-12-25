@@ -17,15 +17,15 @@ record ParkQuestCard(ParkQuestChain quest, List<String> done, Long have, boolean
     Element render(boolean details) {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Talk to", quest.npc() + " · " + quest.area()));
-        if (quest.index() == 4) rows.add(Ui.hint("Stand in the campfire first · Trial of Fire I"));
+        if (quest.index() == 4) rows.add(Ui.hint("First stand in the campfire for Trial of Fire I"));
         if (quest.asks().isPresent()) {
             var live = objective.filter(o -> o.disagrees(quest));
             Long count = live.map(ParkQuestRead::have).orElse(have);
             long target = live.map(ParkQuestRead::need).orElseGet(quest.asks()::getAsLong);
             boolean ready = count != null && count >= target;
             Tone tone = ready ? Tone.SUCCESS : Tone.WARNING;
-            String amount = count == null ? "?" : (estimated && live.isEmpty() ? "~" : "") + count;
-            Element logs = Ui.row(quest.item(), amount + "/" + target, tone);
+            String amount = count == null ? "?" : (estimated && live.isEmpty() ? "about " : "") + count;
+            Element logs = Ui.row(quest.item(), count == null ? target + " needed" : amount + "/" + target, tone);
             rows.add(ready ? Element.row(Ui.ROW_GAP, Element.flex(logs), Ui.chip("Ready", tone)) : logs);
             if (count != null) rows.add(Ui.meter(Math.min(1, (float) count / target), tone));
         }

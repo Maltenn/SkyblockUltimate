@@ -39,8 +39,8 @@ class FossilLedgerTest {
                 12, 0, false), Optional.empty(), new FixedPrices().name("BOOK", "Enchanted Book").lowestBin("BOOK", 5),
                 new FossilLedger.Config("buy", "scrap", 0));
         assertTrue(missing.partial());
-        assertTrue(missing.hover(20000).contains("Enchanted Book  ?"));
-        assertTrue(missing.hover(20000).contains("Suspicious Scrap ?"));
+        assertTrue(missing.hover(20000).contains("Enchanted Book  no price"));
+        assertTrue(missing.hover(20000).contains("Suspicious Scrap no price"));
         assertEquals(0, missing.profit());
     }
 
@@ -59,11 +59,11 @@ class FossilLedgerTest {
         assertEquals(0, dig.dustCoins());
         assertFalse(dig.missingCost() || dig.missingDust());
         // The books have no NPC price.
-        assertEquals("+900 +?", dig.net());
+        assertEquals("+900, some unknown", dig.net());
         assertTrue(dig.hover(0).contains("Suspicious Scrap used") && !dig.hover(0).contains("Fossil Essence"), dig.hover(0));
         prices.npc("TUSK", 0);
         var unknown = FossilLedger.quote(new FossilLoot.Dig(List.of(new FossilLoot.Item("Tusk Fossil", 1)), 12, 0, false),
                 Optional.empty(), prices, new FossilLedger.Config("buy", "scrap", 0));
-        assertEquals("?", unknown.net());
+        assertEquals("price unknown", unknown.net());
     }
 }

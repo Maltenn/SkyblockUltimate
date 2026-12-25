@@ -34,13 +34,13 @@ record CapsuleCard(String target, int active, int number, CapsuleRun.Outcome out
         if (outcome != null) {
             chip = outcome == CapsuleRun.Outcome.CAUGHT
                     ? Ui.chip("Caught", Tone.SUCCESS) : Ui.chip("Escaped", Tone.WARNING);
-            rows.add(Ui.hint("took " + Math.round(elapsed / 100.0) / 10.0 + "s"));
+            rows.add(Ui.hint("Took " + Math.round(elapsed / 100.0) / 10.0 + "s"));
         } else {
-            chip = Ui.chip(active > 1 ? "Catching · " + active : "Catching", Tone.ACCENT);
+            chip = Ui.chip(active > 1 ? "Catching " + active : "Catching", Tone.ACCENT);
             String timing = "Waiting " + elapsed / 1000 + "s";
             if (left != null) {
                 rows.add(Ui.meter(left == 0 ? 1f : (float) (elapsed / stats.meanMillis()), Tone.ACCENT));
-                timing = left == 0 ? "any moment" : "~" + left + "s left";
+                timing = left == 0 ? "Any moment" : "About " + left + "s left";
             }
             rows.add(Ui.hint(timing + (number > 1 ? " · throw " + number : "")));
         }

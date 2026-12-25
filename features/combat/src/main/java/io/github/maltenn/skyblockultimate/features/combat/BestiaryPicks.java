@@ -79,16 +79,16 @@ final class BestiaryPicks {
 
     String run(String input, Collection<Family> known, BestiaryPage page) {
         if (input.isEmpty()) {
-            return picked.isEmpty() ? "No Bestiary mobs highlighted. /sbu bestiary <mob>"
+            return picked.isEmpty() ? "No Bestiary mobs highlighted. Example: /sbu bestiary Crypt Ghoul"
                     : "Highlighted: " + String.join(", ", picked.values());
         }
         if (input.equalsIgnoreCase("off")) {
             save(HighlightNames.read(settings.get(MobHighlight.NAMES)).stream().filter(e -> !e.exact()).toList());
-            return "Bestiary highlights off";
+            return "No Bestiary mobs highlighted anymore";
         }
         Family family = find(input, known, page);
         boolean on = toggle(family);
-        if (!on) return family.name() + " highlight off";
+        if (!on) return family.name() + " is no longer highlighted";
         return settings.get(HIGHLIGHT) ? "Highlighting " + family.name() + " where you can see it"
                 : family.name() + " picked. Turn on Mob highlight in /sbu settings to see it";
     }

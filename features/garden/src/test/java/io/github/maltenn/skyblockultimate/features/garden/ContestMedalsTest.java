@@ -105,7 +105,7 @@ class ContestMedalsTest {
         assertTrue(panel().contains("15m at 8.2k/min"));
         now = now.plusSeconds(60);
         farm("Collected 12,300");
-        assertTrue(panel().contains("needs 1.6x pace"), panel());
+        assertTrue(panel().contains("needs 1.6 times your pace"), panel());
         game.accept(new Facts.MenuOpened(2, GameText.of("Other"), 54));
         assertFalse(panel().contains("Medal targets"));
     }
@@ -121,13 +121,13 @@ class ContestMedalsTest {
             now = now.plusSeconds(60);
             farm("Collected 5,100");
             // 5,000 a minute with 400 Fortune is 100k in a contest, the target is 123k: (100 + 400) x 1.23 - 100.
-            assertTrue(panel().contains("needs ~515 Fortune (+115)"), panel());
+            assertTrue(panel().contains("needs about 515 Fortune (115 more)"), panel());
             assertEquals(515, values.get(ContestMedals.PLAN).orElseThrow().crops().get("Wheat").needed()
                     .get(ContestRead.Bracket.GOLD));
             var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
             assertTrue(hover(menu).contains("~515 Fortune (+115)"), hover(menu));
             settings.set(FORTUNE, false);
-            assertTrue(panel().contains("needs 1.3x pace"), panel());
+            assertTrue(panel().contains("needs 1.3 times your pace"), panel());
             assertFalse(hover(menu).contains("Fortune"), hover(menu));
             settings.set(FORTUNE, true);
             game.accept(new Facts.MenuClosed(1));
@@ -245,7 +245,7 @@ class ContestMedalsTest {
         now = now.plusSeconds(60);
         farm("Collected 8,300");
         assertEquals("Wheat · 18m 17s left | Gold in ~114.7k  need ~6.3k/min | Pace 8.2k/min  ends ~158.2k Gold", card(false));
-        assertEquals(card(false) + " | Collected  8.3k | Gold ~123k  need ~6.3k/min · safe ~123k"
+        assertEquals(card(false) + " | Collected  8.3k | Gold ~123k  need ~6.3k/min · safe from ~123k"
                 + " | 3 contests · newest 2d ago", card(true).replaceAll("newest \\d+d", "newest 2d"));
         farm("Collected 124,000");
         assertTrue(card(false).startsWith("Wheat · 18m 17s left  ~Gold | Gold  ~123k reached"), card(false));

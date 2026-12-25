@@ -54,7 +54,8 @@ public final class HollowsShare {
         HollowsPlace place = alias.isEmpty() ? area : HollowsPlace.byName(alias).orElse(null);
         if (alias.isEmpty() && place == null) place = nearest(spots, feet, 100);
         if (place == null || !spots.containsKey(place)) {
-            String warning = alias.isEmpty() ? "No Hollows place known here" : "Unknown place '" + alias + "'";
+            String warning = place != null ? place.name + " is not found in this lobby yet"
+                    : alias.isEmpty() ? "No place found near you yet" : "No place called \"" + alias + "\"";
             return Optional.of(new Offer(new Hint(warning, Tone.WARNING, Optional.empty()), "", channel));
         }
         Vec3 p = spots.get(place).pos();
@@ -63,7 +64,7 @@ public final class HollowsShare {
                 ? "x: " + x + ", y: " + y + ", z: " + z + " | " + place.name
                 : place.name + ": " + x + ", " + y + ", " + z);
         boolean repeat = line.equals(last);
-        String label = repeat ? "Same as last share: Hypixel may refuse it" : place.name + " · Enter fills · " + channel;
+        String label = repeat ? "Same as last share: Hypixel may refuse it" : place.name + " · Enter writes the coordinates · " + channel;
         return Optional.of(new Offer(new Hint(label, repeat ? Tone.WARNING : Tone.SUCCESS, Optional.of(line)),
                 place.name, channel));
     }

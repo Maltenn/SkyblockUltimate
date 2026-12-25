@@ -57,8 +57,8 @@ class SellMethodTest {
 
     @Test
     void offerFollowsRawPricesAndSharesStackSetting() {
-        assertEquals(new TooltipLine("Sell: Offer 118.5 (+19.8 vs instant)", TooltipLine.GREEN), lines(1).getLast());
-        assertEquals(new TooltipLine("Sell: Offer 474 (+79 vs instant)", TooltipLine.GREEN), lines(4).getLast());
+        assertEquals(new TooltipLine("Best sale: Sell offer 118.5 (+19.8 vs instant sell)", TooltipLine.GREEN), lines(1).getLast());
+        assertEquals(new TooltipLine("Best sale: Sell offer 474 (+79 vs instant sell)", TooltipLine.GREEN), lines(4).getLast());
         settings.set(PriceTooltips.STACK, false);
         assertEquals(lines(1), lines(4));
         settings.set(SellMethod.TOOLTIP, false);
@@ -69,14 +69,14 @@ class SellMethodTest {
     @Test
     void instantNpcAndNpcOnly() {
         harness.prices().bazaar("GEM", 101, 100);
-        assertEquals(new TooltipLine("Sell: Instant 98.8", TooltipLine.GRAY), lines(1).getLast());
+        assertEquals(new TooltipLine("Best sale: Instant sell 98.8", TooltipLine.GRAY), lines(1).getLast());
         harness.prices().npc("GEM", 110).npc("OTHER", 5);
-        assertEquals(new TooltipLine("Sell: NPC 440 (+41 vs Bazaar)", TooltipLine.GREEN), lines(4).getLast());
+        assertEquals(new TooltipLine("Best sale: NPC 440 (+41 vs Bazaar)", TooltipLine.GREEN), lines(4).getLast());
         var tips = harness.services().tooltips();
         var other = stack("OTHER", 4);
         assertEquals(1, tips.lines(other).size());
         settings.set(SellMethod.NPC_ONLY, true);
-        assertEquals(new TooltipLine("Sell: NPC 20", TooltipLine.GREEN), tips.lines(other).getLast());
+        assertEquals(new TooltipLine("Best sale: NPC 20", TooltipLine.GREEN), tips.lines(other).getLast());
     }
 
     private Size panel(String type, List<SkyblockItem> items) {

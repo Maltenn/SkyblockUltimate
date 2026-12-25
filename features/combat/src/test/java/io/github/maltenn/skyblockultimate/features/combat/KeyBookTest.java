@@ -27,13 +27,13 @@ class KeyBookTest {
         assertNull(book.plan(BASIC, r).keyCost());
         book.widget(MAGE, 0L);
         assertEquals(0L, book.reputation());
-        assertEquals(" ?", book.plan(BASIC, r).mark());
+        assertFalse(book.plan(BASIC, r).offer().materialsRead());
         var shop = new KeyShop.Reading(BARBARIAN, Map.of(BASIC, new KeyShop.Offer(123, 6, 3, true)));
         assertEquals(-1L, book.learn(shop).get(BASIC));
         assertTrue(book.learn(shop).isEmpty());
         book.widget(MAGE, 999L);
         assertEquals(BARBARIAN, book.faction());
-        assertEquals("", book.plan(BASIC, r).mark());
+        assertTrue(book.plan(BASIC, r).offer().materialsRead());
         book.lastRun = FIERY;
         var copy = KeyBook.decode(book.encode());
         assertEquals(book.encode(), copy.encode());

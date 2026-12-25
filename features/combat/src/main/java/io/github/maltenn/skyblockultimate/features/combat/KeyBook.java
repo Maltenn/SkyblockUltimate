@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 final class KeyBook {
     enum Source { UNKNOWN, SAVED, TAB, SHOP }
     record Stock(long amount, boolean sacksUnknown, boolean approximate) {
-        String mark() { return (approximate ? "~" : "") + amount + (sacksUnknown ? "?" : ""); }
+        String mark() { return (approximate || sacksUnknown ? "~" : "") + amount; }
     }
     record Plan(KeyTier tier, KeyFaction faction, long held, KeyShop.Offer offer, Stock material, Stock stars,
                 Long missingCoins, long missingMaterial, long missingStars, long affordable,
@@ -27,7 +27,10 @@ final class KeyBook {
                     Math.min(material.amount / offer.material(), stars.amount / offer.stars()));
         }
         boolean eligible() { return repShort == null ? tier == KeyTier.BASIC : repShort == 0; }
-        String mark() { return offer.materialsRead() ? "" : " ?"; }
+        /** Some of what is missing may be in the sacks, which nobody has opened yet. */
+        boolean sacksUnknown() {
+            return missingMaterial > 0 && material.sacksUnknown || missingStars > 0 && stars.sacksUnknown;
+        }
         String missing() {
             var parts = new ArrayList<String>();
             if (faction == null) parts.add("Faction unknown");
@@ -38,7 +41,7 @@ final class KeyBook {
             return String.join(", ", parts);
         }
         private static String shortage(long count, Stock stock) {
-            return (stock.approximate ? "~" : "") + count + (stock.sacksUnknown ? "? " : " ");
+            return (stock.approximate || stock.sacksUnknown ? "~" : "") + count + " ";
         }
     }
 

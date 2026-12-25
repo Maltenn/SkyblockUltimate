@@ -280,9 +280,14 @@ class CollectionLogTest {
         assertNull(CollectionCommand.run("kc revenant lots").edit());
         assertEquals(Map.of("action", "remove", "item", "Warden Heart"), CollectionCommand.run("remove Warden Heart").edit());
         assertNull(CollectionCommand.run("add").edit());
-        assertEquals("Unknown source nobody", CollectionCommand.run("kc nobody 5").message());
-        assertNull(CollectionCommand.run("kc nobody 5").edit());
-        assertEquals("Not in the log: No Such Drop", CollectionCommand.run("add No Such Drop").message());
-        assertNull(CollectionCommand.run("remove No Such Drop").edit());
+        assertEquals("f7", CollectionCommand.run("kc necron 40").edit().get("source"));
+        assertEquals("revenant", CollectionCommand.run("kc Revenant Horror 40").edit().get("source"));
+        for (String wrong : List.of("kc", "kc nobody 5", "kc floor 5", "kc 5", "add", "add Nothing Like This",
+                "remove", "remove Nothing Like This")) {
+            var answer = CollectionCommand.run(wrong);
+            assertNull(answer.edit(), wrong);
+            assertNull(answer.search(), wrong);
+            assertTrue(answer.message().length() > 10, wrong);
+        }
     }
 }

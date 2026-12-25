@@ -190,7 +190,7 @@ class CrystalNucleusTest {
         chat(share, "Party > name: 734 64 712");
         assertTrue(markers().isEmpty());
         chat("Party > " + share);
-        assertEquals("Khazad-dûm ?", markers().getFirst().name());
+        assertEquals("Khazad-dûm, about here", markers().getFirst().name());
         assertEquals(734, markers().getFirst().x());
         chat(HEADER, "Jade Crystal");
         board("m2B", "Jungle");
@@ -233,7 +233,7 @@ class CrystalNucleusTest {
         withoutLocations();
         board("m1A", "Goblin Queen's Den");
         harness.ticks(5);
-        assertEquals("Goblin Queen's Den ?", markers().getFirst().name());
+        assertEquals("Goblin Queen's Den, about here", markers().getFirst().name());
         assertEquals(450, markers().getFirst().x());
         feet = feet.add(20, 0, 0);
         harness.ticks(5);
@@ -242,7 +242,7 @@ class CrystalNucleusTest {
         harness.ticks(5);
         assertEquals(470, markers().getFirst().x(), "walking back out is not");
         chat("Party > [MVP+] name: Khazad-dum 734 64 712");
-        assertEquals(List.of("Goblin Queen's Den ?", "Khazad-dûm ?"),
+        assertEquals(List.of("Goblin Queen's Den, about here", "Khazad-dûm, about here"),
                 markers().stream().map(Waypoint::name).sorted().toList());
         harness.kernel().settings().set(CrystalNucleus.PARTY_COORDS, false);
         chat("Party > name: x: 234, y: 64, z: 712 Jungle Temple");
@@ -280,9 +280,9 @@ class CrystalNucleusTest {
         String normal = panel(false);
         assertTrue(normal.contains("Nucleus crystals 2/5"), normal);
         assertTrue(normal.contains("Next stop Goblin Queen's Den · 12 m"), normal);
-        assertFalse(normal.contains("Missing · known"), normal);
+        assertFalse(normal.contains("place known"), normal);
         String all = panel(true);
-        for (String row : List.of("Topaz Found", "Sapphire Placed", "Amber Missing · known", "Jade Missing · unknown"))
+        for (String row : List.of("Topaz Found", "Sapphire Placed", "Amber Missing · place known", "Jade Missing · place not found"))
             assertTrue(all.contains(row), row + "\n" + all);
         chat(HEADER, "Amber Crystal", HEADER, "Jade Crystal", HEADER, "Amethyst Crystal");
         assertTrue(panel(false).contains("Next stop Nucleus"), panel(false));

@@ -67,7 +67,7 @@ record NucleusLedger(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, Lis
 
     long profit() { return loot - cost; }
 
-    String net() { return costs.stream().allMatch(NucleusCosts.Cost::priced) ? CorpseLedger.amount(profit(), npcPartial) : "?"; }
+    String net() { return costs.stream().allMatch(NucleusCosts.Cost::priced) ? CorpseLedger.amount(profit(), npcPartial) : CorpseLedger.UNKNOWN; }
 
     static String time(long seconds) {
         return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
@@ -84,7 +84,7 @@ record NucleusLedger(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, Lis
                 value += reward.value();
             } else {
                 lines.add(reward.name() + (reward.count() > 1 ? " ×" + reward.count() : "")
-                        + "  " + (reward.priced() ? compact(reward.value()) : "?"));
+                        + "  " + (reward.priced() ? compact(reward.value()) : "no price"));
             }
         }
         if (cheap > 0) lines.add(cheap + " cheaper item" + (cheap == 1 ? "" : "s") + "  " + compact(value));
@@ -94,7 +94,7 @@ record NucleusLedger(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, Lis
                 if (charge == parts.getFirst()) lines.add("Robot parts ×" + parts.size() + " "
                         + signed(-parts.stream().mapToLong(NucleusCosts.Cost::value).sum()));
             } else {
-                lines.add(charge.name() + " " + (charge.priced() ? signed(-charge.value()) : "?"));
+                lines.add(charge.name() + " " + (charge.priced() ? signed(-charge.value()) : "no price"));
             }
         }
         block.powder().forEach((kind, count) -> lines.add(MiningTab.titleCase(kind) + " Powder +" + compact(count)));

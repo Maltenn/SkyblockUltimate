@@ -97,13 +97,13 @@ final class FruitBoard {
             String text = "";
             if (result != null && i == result.pick()) {
                 shapes.add(new Shape.Outline(box.grow(.01),0x6600ccff,true,false));
-                text = result.mode() + " " + Math.round(result.bombs()[i]*100) + "% bomb";
+                text = "Use " + result.mode() + " · " + Math.round(result.bombs()[i]*100) + "% bomb";
             }
             if (labels) {
                 if (cells[i] != null) text = cells[i].name();
                 else if (!empty[i] && result != null && result.likely()[i] != null) text += " ~" + result.likely()[i];
                 for (var clue : clues) if (clue.cell == i) {
-                    text += " " + (clue.bombs >= 0 ? clue.bombs + " bombs" : clue.best == null ? "none" : clue.best);
+                    text += " " + (clue.bombs >= 0 ? clue.bombs + " bombs" : clue.best == null ? "no fruit" : clue.best);
                 }
             }
             if (!text.isEmpty()) shapes.add(new Shape.Label(box.center().add(0,.65,0),text.strip(),-1,false,false));

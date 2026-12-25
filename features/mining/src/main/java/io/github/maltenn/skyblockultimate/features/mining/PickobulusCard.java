@@ -18,13 +18,12 @@ record PickobulusCard(long blocks, List<PickobulusModel.Material> materials, Lon
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Blocks", Long.toString(blocks), seconds > 0 ? Tone.NEUTRAL : Tone.ACCENT));
         rows.add(Ui.hint("Visible blocks only"));
-        if (seconds > 0) rows.add(Ui.hint(seconds + "s left"));
+        if (seconds > 0) rows.add(Ui.hint("Ready in " + seconds + "s"));
         for (var material : materials) rows.add(Ui.row(material.name(), Integer.toString(material.count())));
         if (pity != null) {
-            rows.add(Ui.row("Pity", pity.toString()));
-            rows.add(Ui.hint("Estimate"));
+            rows.add(Ui.row("Mineshaft pity", "about +" + pity));
         }
-        if (last != null) rows.add(Ui.row("Last", last.actual + " of " + last.predicted));
+        if (last != null) rows.add(Ui.row("Last throw", last.actual + " of " + last.predicted + " blocks"));
         return Ui.card(Ui.header("Pickobulus"), rows);
     }
 }

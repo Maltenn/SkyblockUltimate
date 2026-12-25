@@ -107,13 +107,13 @@ class MineshaftsTest {
         tab(1800);
         tab(1801);
         assertEquals(1, steps.size());
-        assertEquals(List.of("title Pity 90%", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Mineshaft pity 90%", "sound PING"), harness.alerts());
         chat("MINESHAFT! A mineshaft portal spawned nearby!");
         assertEquals(1, rare.size());
         assertEquals(List.of(Map.of("known", true, "progress", 1801L, "session", 1L, "total", 1L)), spawns);
         assertEquals(1801, values.get(Mineshafts.AVERAGE).orElseThrow());
         assertEquals(0, values.get(Mineshafts.PITY).orElseThrow());
-        assertTrue(hud().contains("Portal closes in 30s"), hud());
+        assertTrue(hud().contains("Mineshaft closes in 30s"), hud());
         later(20);
         later(1);
         assertEquals(List.of(Map.of("seconds", 10L)), closing);
@@ -135,7 +135,7 @@ class MineshaftsTest {
         tab(100);
         tab(1850);
         assertEquals(2, steps.size());
-        assertEquals(List.of("title Pity 90%", "sound PING", "title Pity 90%", "sound PING"), harness.alerts());
+        assertEquals(List.of("title Mineshaft pity 90%", "sound PING", "title Mineshaft pity 90%", "sound PING"), harness.alerts());
     }
 
     @Test
@@ -189,7 +189,7 @@ class MineshaftsTest {
         harness.kernel().events().post(new BlockBroken("stone", new Vec3(0, 1, 2), now.toEpochMilli()));
         assertEquals(1L, values.get(Mineshafts.BREAKS).orElseThrow());
         assertEquals(640L, values.get(Mineshafts.PITY).orElseThrow());
-        assertTrue(hud().contains("1/1360?"), hud());
+        assertTrue(hud().contains("1/1360 per block or better"), hud());
         harness.accept(new Facts.MenuOpened(1, GameText.of("Heart of the Mountain"), 54));
         harness.accept(new Facts.MenuContents(1, List.of(
                 new SlotItem(2, "minecraft:stone", null, 1, GameText.of("Surveyor"), List.of(GameText.of("Level 20"))),
@@ -198,7 +198,7 @@ class MineshaftsTest {
         assertEquals(1088, values.get(Mineshafts.CHANCE).orElseThrow());
         assertEquals(false, values.get(Mineshafts.PARTIAL).orElseThrow());
         chat("You used your Tunnel Vision Pickaxe Ability!");
-        assertTrue(hud().contains("1/1088 · Tunnel Vision"), hud());
+        assertTrue(hud().contains("1/1088 per block · Tunnel Vision"), hud());
         later(30);
         assertEquals(false, values.get(Mineshafts.VISION).orElseThrow());
     }

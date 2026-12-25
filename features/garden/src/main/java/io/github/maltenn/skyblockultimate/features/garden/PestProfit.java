@@ -537,6 +537,7 @@ public final class PestProfit implements Feature {
         values.get(PROFIT_PER_HOUR).filter(rate -> rate != 0)
                 .ifPresent(rate -> rows.add(amount("Profit/h", mark, rate)));
         values.get(PROFIT_PER_KILL).ifPresent(value -> rows.add(amount("Profit per kill", mark, value)));
+        if (!mark.isEmpty() && values.get(HudWidget.EXPANDED).orElse(false)) rows.add(Ui.hint("~ some drops have no price"));
         return Ui.card("Pest profit", rows.toArray(Element[]::new));
     }
 

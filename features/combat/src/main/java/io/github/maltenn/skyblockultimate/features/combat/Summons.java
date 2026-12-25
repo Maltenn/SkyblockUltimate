@@ -263,7 +263,7 @@ public final class Summons implements Feature {
         deaths.incrementAndGet();
         String message = gone.name() + " died";
         if (settings.get(DEATH_ALERT)) {
-            alerts.chat(message + " (" + SlayerTracker.shortNumber(gone.max()) + " max)");
+            alerts.chat(message + " (" + SlayerTracker.shortNumber(gone.max()) + " max health)");
             // Every summon counts as valuable until the player names the ones that matter.
             if (gone.wasValuable() && (settings.get(VALUABLE_HEALTH) > 0 || !settings.get(VALUABLE_NAMES).isBlank())) {
                 alerts.title(message, 1.5);

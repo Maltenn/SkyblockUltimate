@@ -382,24 +382,24 @@ public final class DianaGear implements Feature {
         long oldest = attrs == null ? Long.MAX_VALUE : attrs.readAtMillis();
         oldest = Math.min(oldest, book.oldestInUse());
         String age = oldest == Long.MAX_VALUE ? "" : DianaRateCard.age(now, oldest);
-        if (now - oldest > settings.get(STALE) * 3600000L) age += " · stale";
+        if (now - oldest > settings.get(STALE) * 3600000L) age += " · old";
         var cloak = book.worn("cloak");
         var helmet = book.worn("helmet");
         String note = "";
         if (cloak != null && cloak.mythos() && book.mythos() != null && !book.owns("GOLDEN_FLEECE")
                 && !cloak.id().equals("UNKNOWN") && !hide.contains("GOLDEN_FLEECE") && (cloak.mf() == null || cloak.tracking() == null))
-            note = "Golden Fleece · Mythos " + book.mythos() + " to " + (book.mythos() - 1) + " · unranked";
+            note = "Golden Fleece not ranked: takes your Mythos set from " + book.mythos() + " to " + (book.mythos() - 1);
         if (note.isEmpty() && cloak != null && !cloak.id().equals("EMPTY") && !book.owns("GOLDEN_FLEECE")
                 && !cloak.id().equals("UNKNOWN") && !hide.contains("GOLDEN_FLEECE") && (cloak.mf() == null || cloak.tracking() == null))
-            note = "Golden Fleece · worn bonus unknown";
+            note = "Golden Fleece not ranked: your cloak's bonus is unknown";
         if (note.isEmpty() && helmet != null && !helmet.id().equals("EMPTY") && !book.owns("CROWN_OF_GREED")
                 && !helmet.id().equals("UNKNOWN") && !hide.contains("CROWN_OF_GREED") && (helmet.mf() == null || helmet.tracking() == null))
-            note = "Crown of Greed · worn bonus unknown";
+            note = "Crown of Greed not ranked: your helmet's bonus is unknown";
         boolean npc = ctx.service(Prices.class).valuation() == Valuation.NPC;
         var steps = blade.steps(plan.rows().stream().noneMatch(r -> r.id().equals("ENCHANTMENT_LOOTING_7")),
                 id -> npc ? Optional.empty() : quote(ctx.service(CraftCosts.class)::quote, id));
         panel = DianaGearCard.panel(plan, math, settings.get(ROWS).intValue(), age, List.of(note, rules.hint(),
-                steps.isEmpty() ? "" : "Blade: " + steps.size() + " enchantments to add · hover it"));
+                steps.isEmpty() ? "" : "Blade: " + steps.size() + " enchantments to add, hover it to see them"));
         hovers.clear();
         for (var entry : book.entries()) {
             Piece p = entry.piece();

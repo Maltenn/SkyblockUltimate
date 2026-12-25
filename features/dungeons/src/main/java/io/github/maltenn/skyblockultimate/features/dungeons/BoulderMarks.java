@@ -51,7 +51,7 @@ final class BoulderMarks {
         }
         if (last != null) shapes.add(new Shape.Line(last,
                 last.add(-1.5 * board.dx(), 0, -1.5 * board.dz()), next, false));
-        if (!board.exact()) shapes.add(new Shape.Label(board.cellCentre(7, 3), "?", later, false, false));
+        if (!board.exact()) shapes.add(new Shape.Label(board.cellCentre(7, 3), "Not sure", later, false, false));
         set(shapes);
     }
 

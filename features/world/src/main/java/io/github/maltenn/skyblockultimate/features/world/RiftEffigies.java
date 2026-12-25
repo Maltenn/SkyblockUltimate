@@ -297,10 +297,10 @@ public final class RiftEffigies implements Feature {
             case DUE -> COLOR_DUE;
         });
         String status = switch (row.state()) {
-            case UNKNOWN -> "?";
+            case UNKNOWN -> "not seen";
             case BROKEN -> time(row.seconds());
             case STANDING -> "break";
-            case DUE -> "back?";
+            case DUE -> "may be back";
         };
         markers.add(new Shape.Outline(new Box(block.min(), block.max().add(0, 1, 0)), tint, false, false));
         markers.add(new Shape.Label(block.center().add(0, 2, 0), "Effigy " + slot.index + " " + status,
@@ -338,14 +338,14 @@ public final class RiftEffigies implements Feature {
                 rows.add(switch (row.state()) {
                     case STANDING -> Ui.row(name, "Break", Tone.DANGER);
                     case BROKEN -> Ui.row(name, "back in " + time(row.seconds()), Tone.ACCENT);
-                    case DUE -> Ui.row(name, "Back?", Tone.WARNING);
+                    case DUE -> Ui.row(name, "May be back", Tone.WARNING);
                     case UNKNOWN -> Ui.row(name, "Not seen", Tone.NEUTRAL);
                 });
             }
             if (reader.get(KNOWN).orElse(0L) < 6) rows.add(Ui.hint("Walk near the effigies to learn them"));
-            if (snapshot.reset()) rows.add(Ui.hint("States reset on a new server"));
+            if (snapshot.reset()) rows.add(Ui.hint("New server: look at them again"));
         });
-        return Ui.card(Ui.header("Effigies", Ui.value((seen ? count : "?") + "/6 standing",
+        return Ui.card(Ui.header("Effigies", Ui.value(seen ? count + "/6 standing" : "none seen yet",
                 !seen ? Tone.NEUTRAL : count > 0 ? Tone.DANGER : Tone.SUCCESS)), rows);
     }
 }

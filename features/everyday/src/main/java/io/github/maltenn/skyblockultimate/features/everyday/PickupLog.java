@@ -165,8 +165,9 @@ public final class PickupLog implements Feature {
             price = settings.get(PRICE).equals("npc") ? prices.npcSell(id).orElse(0)
                     : prices.worthOf(key).orElseGet(() -> key.equals(id) ? 0 : prices.npcSell(id).orElse(0));
         }
+        boolean left = ignored.contains(name.toUpperCase(Locale.ROOT)); // Players write names, not ids.
         var result = book.accept(clock.millis(), new PickupBook.Change(key, id, name, delta, source, price),
-                lifetime(), ignored);
+                lifetime(), left ? Set.of(id) : ignored);
         long count = result.remaining();
         tracker.add("items", result.gainedDelta());
         tracker.add("net", result.valueDelta());

@@ -46,15 +46,15 @@ record CollectionLogGameTest(ClientGameTestContext context, SkyblockUltimateClie
 
     /** What the command changes is in the log, and what it cannot do is said. */
     private void edits(boolean had) {
-        check.accept("a kill count is set", CommandsGameTest.says(context, "log kc revenant 1,532", "revenant set to 1532")
+        check.accept("a kill count is set", CommandsGameTest.says(context, "log kc revenant 1,532", "is now 1,532")
                 && context.computeOnClient(c -> revenant().kc() == 1532));
         if (!had) {
             CommandsGameTest.says(context, "log add Scythe Blade", "Marked");
             check.accept("a drop is marked", context.computeOnClient(c -> scythe().count() == 1 && scythe().firstKc() == 1532));
         }
-        for (String[] wrong : new String[][] {{"log kc", "Usage"}, {"log kc revenant many", "whole number"},
-                {"log add", "Usage"}, {"log kc nobody 5", "Unknown source"}, {"log add No Such Drop", "Not in the log"},
-                {"log remove No Such Drop", "Not in the log"}}) {
+        for (String[] wrong : new String[][] {{"log kc", "needs boss and kills"}, {"log kc revenant many", "whole number"},
+                {"log add", "needs an item"}, {"log kc nobody 5", "No boss called"}, {"log add No Such Drop", "No item called"},
+                {"log remove No Such Drop", "No item called"}}) {
             check.accept("/sbu " + wrong[0] + " says why not " + CommandsGameTest.answers(context, wrong[0]),
                     CommandsGameTest.says(context, wrong[0], wrong[1]));
         }

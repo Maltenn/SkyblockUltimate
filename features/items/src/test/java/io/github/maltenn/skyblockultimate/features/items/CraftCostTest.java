@@ -65,7 +65,7 @@ class CraftCostTest {
         var pair = stack(KEY, 2);
         var lines = feature.lines(pair, false);
         assertEquals("Craft cost 3.2k · saves 800", lines.getFirst().text());
-        assertEquals("Craft & sell +355", lines.getLast().text());
+        assertEquals("Craft and sell: +355", lines.getLast().text());
         var shift = feature.lines(pair, true);
         assertTrue(shift.getLast().text().contains("320× Enchanted Diamond · instant buy"));
         assertSame(lines, feature.lines(pair, false));
@@ -87,7 +87,7 @@ class CraftCostTest {
         assertEquals(1, feature.lines(block, false).size());
         game.prices().lowestBin(KEY, 3001).cleanBin(KEY, 2001, 2);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
-        assertEquals("Craft & sell +380", feature.lines(block, false).getLast().text());
+        assertEquals("Craft and sell: +380", feature.lines(block, false).getLast().text());
         assertTrue(events.isEmpty());
         game.kernel().settings().set(CraftCost.PROFIT, false);
         assertEquals(1, feature.lines(block, false).size());

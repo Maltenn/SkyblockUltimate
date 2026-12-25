@@ -206,7 +206,9 @@ public final class EnigmaSouls implements Feature {
         if (!result.souls().isEmpty()) look();
         save();
         settings.reset(IMPORT);
-        if (settings.get(ALERT)) alerts.line("Imported " + result.souls().size() + " souls (" + result.skipped() + " skipped)", 3);
+        alerts.chat(result.souls().isEmpty() ? "No soul in that text. Write them as name=x,y,z"
+                : "Added " + result.souls().size() + " Enigma Souls"
+                        + (result.skipped() > 0 ? ", " + result.skipped() + " not understood" : ""));
     }
 
     private void save() {
@@ -413,12 +415,12 @@ public final class EnigmaSouls implements Feature {
         return Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
     }
 
-    /** A question mark until the Rift Guide has said that this profile still needs the soul. */
-    private String doubt(Soul soul) { return book.checked(soul) ? "" : "?"; }
+    /** A note until the Rift Guide has said that this profile still needs the soul. */
+    private String doubt(Soul soul) { return book.checked(soul) ? "" : " (not checked)"; }
 
     private Waypoint waypoint(Soul soul, int argb) {
         var p = soul.pos().orElseThrow();
-        return new Waypoint(soul.label() + (book.done(soul) ? "" : doubt(soul)), p.x(), p.y(), p.z(), argb);
+        return new Waypoint(soul.label(), p.x(), p.y(), p.z(), argb);
     }
 
     private void draw(Map<Soul, Waypoint> shown, boolean guides) {
@@ -434,7 +436,7 @@ public final class EnigmaSouls implements Feature {
             looks.add(new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), false, guides || book.done(soul)));
             if (guides && !book.done(soul)) {
                 if (settings.get(BEAM) && next.filter(soul::equals).isPresent()) looks.add(new Shape.Beam(w.center(), w.argb()));
-                looks.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name(), w.argb(), true, true));
+                looks.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name() + doubt(soul), w.argb(), true, true));
             }
         });
         if (!drawn.equals(looks)) {
@@ -467,10 +469,10 @@ public final class EnigmaSouls implements Feature {
         String area = reader.get(SkyblockValues.AREA).orElse("");
         reader.get(ZONE_LEFT).ifPresent(left -> book.zone(area).ifPresent(p -> rows.add(Ui.row(area, p.encode(), tone))));
         if (done < max) {
-            if (reader.get(KNOWN).orElse(0L) == 0) rows.add(Ui.hint("Find souls or import a list"));
-            else if (!book.synced()) rows.add(Ui.hint("Open the Rift Guide to sync"));
+            if (reader.get(KNOWN).orElse(0L) == 0) rows.add(Ui.hint("Find a soul, or paste a list in the settings"));
+            else if (!book.synced()) rows.add(Ui.hint("Open the Rift Guide to see what you miss"));
             else if (next.isEmpty()) rows.add(Ui.hint("Open more areas in the Rift Guide"));
-            else if (!book.checked(next.get())) rows.add(Ui.hint("Not checked in the Rift Guide"));
+            else if (!book.checked(next.get())) rows.add(Ui.hint("Open its area in the Rift Guide to check it"));
         }
         return Ui.card("Enigma Souls", rows.toArray(Element[]::new));
     }

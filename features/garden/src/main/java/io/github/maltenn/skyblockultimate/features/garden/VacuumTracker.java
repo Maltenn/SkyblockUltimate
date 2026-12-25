@@ -169,7 +169,7 @@ public final class VacuumTracker implements Feature {
         long amount = VacuumBag.fortune(count);
         triggers.fire(Id.of("garden.vacuum_ready"), Map.of("pests", count, "fortune", amount));
         if (settings.get(ALERT)) {
-            alerts.line("Vacuum ready · +" + amount + " fortune", 3);
+            alerts.line("Vacuum ready · +" + amount + " Farming Fortune", 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
     }

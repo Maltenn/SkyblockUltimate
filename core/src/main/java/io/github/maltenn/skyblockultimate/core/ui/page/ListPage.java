@@ -587,7 +587,7 @@ public class ListPage extends Component {
 
         @Override
         public String label() {
-            return String.format(Locale.ROOT, "Colour %06X", argb & 0xFFFFFF);
+            return String.format(Locale.ROOT, "Color %06X", argb & 0xFFFFFF);
         }
 
         @Override

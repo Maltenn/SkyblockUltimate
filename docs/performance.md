@@ -451,7 +451,7 @@ Measure (above). After that, and only if the numbers ask for it:
 
 ## Fishing crowds (#354, `performance.fishing`)
 
-Off by default. Enable it anywhere on SkyBlock. The **Fishing focus** card is also hidden by
+Off by default. Enable it anywhere on SkyBlock. The **Crowded fishing spot** card is also hidden by
 default and can be pinned in `/sbu hud`. It shows the reason, hidden and nearby hooks, fishing
 particles dropped per second, sounds thinned and the last FPS comparison.
 
@@ -1236,9 +1236,9 @@ drops. The marker reports the mixin class, so verify both injections in game.
 
 ### Values and triggers
 
-The hidden **Particles** card shows the profile (warning tone in a storm), drops/s and
+The hidden **Particles** card shows the profile (with "many particles" in a storm), hidden particles a second and
 share, block effects/s, protected type count and relevant missing hooks. It sits below
-Fishing focus. Values use the prefix `performance.particles_`.
+Crowded fishing spot. Values use the prefix `performance.particles_`.
 
 - `active` means this feature has rules applied. `profile` is busy, combat, garden or other.
   `storm` indicates the stronger table and `protected` counts distinct watched and manual exemptions.

@@ -93,13 +93,13 @@ public final class SellMethod implements Feature {
         Optional<SellQuote> result = quote(new Product(item.id(), prices.priceKey(item)), count, npc);
         if (result.isEmpty()) {
             if (npc.isPresent() && settings.get(NPC_ONLY)) {
-                return List.of(new TooltipLine("Sell: NPC " + Format.coins(npc.getAsDouble() * count), TooltipLine.GREEN));
+                return List.of(new TooltipLine("Best sale: NPC " + Format.coins(npc.getAsDouble() * count), TooltipLine.GREEN));
             }
             return List.of();
         }
         SellQuote q = result.get();
         boolean instant = q.best().equals(SellQuote.INSTANT);
-        String text = "Sell: " + label(q.best()) + " " + Format.coins(q.total());
+        String text = "Best sale: " + label(q.best()) + " " + Format.coins(q.total());
         if (!instant && q.gain() > 0) {
             String other = q.best().equals(SellQuote.NPC) ? "Bazaar" : comparison(q.second());
             text += " (+" + Format.coins(q.gain()) + " vs " + other + ")";
@@ -158,22 +158,22 @@ public final class SellMethod implements Feature {
     }
 
     private static Element row(String method, OptionalDouble total, String winner) {
-        return Ui.row(label(method), total.isPresent() ? Format.coins(total.getAsDouble()) : "-",
+        return Ui.row(label(method) + (method.equals(winner) ? " · best" : ""), total.isPresent() ? Format.coins(total.getAsDouble()) : "-",
                 method.equals(winner) ? Tone.SUCCESS : Tone.NEUTRAL);
     }
 
     private static String label(String method) {
         return switch (method) {
-            case SellQuote.INSTANT -> "Instant";
-            case SellQuote.OFFER -> "Offer";
+            case SellQuote.INSTANT -> "Instant sell";
+            case SellQuote.OFFER -> "Sell offer";
             default -> "NPC";
         };
     }
 
     private static String comparison(String method) {
         return switch (method) {
-            case SellQuote.INSTANT -> "instant";
-            case SellQuote.OFFER -> "offer";
+            case SellQuote.INSTANT -> "instant sell";
+            case SellQuote.OFFER -> "sell offer";
             default -> "NPC";
         };
     }

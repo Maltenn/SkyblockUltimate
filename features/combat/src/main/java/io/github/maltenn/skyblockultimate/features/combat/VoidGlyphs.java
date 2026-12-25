@@ -315,7 +315,7 @@ public final class VoidGlyphs implements Feature {
             for (var skull : live) {
                 var p = skull.position().add(0, SKULL_OFFSET, 0);
                 draw.add(new Shape.Outline(Box.around(p, .7, .7), color, false, false));
-                draw.add(new Shape.Label(p.add(0, .8, 0), "Skull", color, false, true));
+                draw.add(new Shape.Label(p.add(0, .8, 0), "Head", color, false, true));
             }
         }
         shapes.set(draw);
