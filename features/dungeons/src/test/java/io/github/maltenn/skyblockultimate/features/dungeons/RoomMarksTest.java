@@ -38,15 +38,19 @@ class RoomMarksTest {
     private boolean sneaking;
     private EditList opened;
 
-    private static BlockArea column(int cell) {
+    private static BlockArea column(int cell) { return column(cell, "minecraft:dirt"); }
+
+    private static BlockArea column(int cell, String block) {
         var ids = new ArrayList<>(Collections.nCopies(129, "minecraft:air"));
-        ids.set(78, "minecraft:dirt");
+        ids.set(78, block);
         return new BlockArea(RoomGrid.centre(cell, 12), 1, 129, 1, ids);
     }
 
     @BeforeEach void setup(@TempDir Path folder) {
         var catalog = Map.of(RoomCore.read(column(0).ids().reversed()).orElseThrow().hash(),
-                new RoomCatalog.Room("Andesite", "normal", "1x1", 2, 0));
+                new RoomCatalog.Room("Andesite", "normal", "1x1", 2, 0),
+                RoomCore.read(column(0, "minecraft:stone").ids().reversed()).orElseThrow().hash(),
+                new RoomCatalog.Room("Logs", "normal", "1x1", 4, 0));
         var module = new GeneratedModule().modules().getFirst();
         var features = module.features().stream().filter(f -> f.id().equals(Id.of("dungeons.rooms"))
                 || f.id().equals(Id.of("dungeons.room_marks"))).map(f -> f.id().equals(Id.of("dungeons.rooms"))
@@ -376,6 +380,61 @@ class RoomMarksTest {
         assertTrue(command("route import").startsWith("Damaged"));
         settings.set(RoomMarks.ROUTE, false);
         assertEquals(0, lines());
+    }
+
+    @Test void aSecretFromBeforeTheRotationWasKnownMakesNoWay() {
+        settings.set(RoomMarks.ROUTE, true);
+        visit(0);
+        walk(3, 1);
+        chest(P.add(4, 0, 1));
+        walk(12, 1);
+        rotate(0, 0);
+        assertEquals(1, learned.size());
+        assertEquals("", settings.get(RoomMarks.ROUTES), "the player walked away from it, not to it");
+        walk(12, 10);
+        chest(P.add(12, 0, 11));
+        assertTrue(command("route").startsWith("Andesite: your route, 1 secrets"));
+    }
+
+    @Test void twoChestsSideBySideAreTwoSecrets() {
+        settings.set(RoomMarks.ROUTE, true);
+        settings.set(RoomMarks.BUILT_IN, true);
+        read(1);
+        read(1);
+        read(1, column(1, "minecraft:stone"));
+        read(1, column(1, "minecraft:stone"));
+        assertEquals("Logs", values.get(DungeonRooms.INFO).orElseThrow().name());
+        rotate(1, 0);
+        var frame = values.get(DungeonRooms.INFO).orElseThrow().frame();
+        Vec3 one = frame.toWorld(new Vec3(1, 70 - frame.top(), 23)), two = one.add(0, 0, 1);
+        feet = one.add(1.5, 0, .5);
+        long left = values.get(RoomMarks.LEFT).orElseThrow();
+        chest(two);
+        assertEquals(left - 1, values.get(RoomMarks.LEFT).orElseThrow());
+        assertEquals(one.add(.5, 1.6, .5), lead().position());
+        chest(one);
+        assertEquals(left - 2, values.get(RoomMarks.LEFT).orElseThrow());
+        assertEquals(2, learned.size());
+    }
+
+    @Test void theLineToADoorGoesFirst() {
+        settings.set(RoomMarks.ROUTE, true);
+        settings.set(RoomMarks.BUILT_IN, true);
+        visit(0);
+        rotate(0, 0);
+        assertEquals(1, lines());
+        try (var door = values.publish(DoorKeys.LINE_SHOWN)) {
+            door.set(true);
+            game.ticks(2);
+            assertEquals(0, lines());
+        }
+        game.ticks(2);
+        assertEquals(1, lines());
+    }
+
+    @Test void aCodeWithMoreRowsThanRoomsIsRefusedAtOnce() {
+        clipboard = RoomMarkCode.pack("SBU-RT1:", "a\n".repeat(130_000));
+        assertEquals("More routes than rooms", command("route import"));
     }
 
     @Test void releasesWatchesAndWorksWithoutRooms() {

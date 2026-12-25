@@ -229,6 +229,7 @@ public final class RoomMarks implements Feature {
         }
         if (next == null || room == null || !room.name().equals(next.name())) recorder.reset();
         room = next;
+        if (signals != null) signals.single(room == null || room.frame() == null ? Set.of() : RoomSecrets.chests(room.name(), room.frame()));
         green = values.get(DungeonMap.ROOM_STATE).filter("green"::equals).isPresent();
         refresh();
         if (listening && room.frame() != null && !waiting.isEmpty()) {
@@ -448,7 +449,8 @@ public final class RoomMarks implements Feature {
             Vec3 local = room.frame().toRelative(block);
             visited(find.kind(), local);
             var ours = RoomSecrets.taken(builtIn, kind(find.kind()), local, run.taken);
-            var result = book.learn(room.name(), find.kind(), local, run.taken, learning);
+            boolean exact = kind(find.kind()).equals("chest") && RoomSecrets.chests(room.name(), room.frame()).contains(block);
+            var result = book.learn(room.name(), find.kind(), local, run.taken, learning, exact);
             // After learning, which counts a find only once.
             boolean placed = book.take(room.name(), find.kind(), local, run.taken) || ours != null;
             if (ours != null) run.taken.add(ours.spot());

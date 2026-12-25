@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Where secrets are from the first visit on. A place the player found is more exact, so it takes the place of ours. */
 final class RoomSecrets {
@@ -45,10 +46,19 @@ final class RoomSecrets {
         for (var place : ROOMS.getOrDefault(room, List.of())) {
             int y = place.y - frame.top();
             if (!RoomMark.inBounds(place.x, y, place.z)) continue;
-            var mark = new RoomMark(room, place.kind, place.x, y, place.z, "", 2, "learned");
-            if (found.stream().noneMatch(m -> m.known() && same(m, m.kind(), mark.position()))) out.add(mark);
+            out.add(new RoomMark(room, place.kind, place.x, y, place.z, "", 2, "learned"));
+        }
+        // One find stands for one place: two chests may be side by side.
+        for (var m : found) {
+            if (m.known()) out.remove(taken(out, m.kind(), m.position(), Set.of()));
         }
         return out;
+    }
+
+    /** Chests of a room that are secrets of their own, in the world. */
+    static Set<Vec3> chests(String room, RoomFrame frame) {
+        return ROOMS.getOrDefault(room, List.of()).stream().filter(p -> p.kind.equals("chest"))
+                .map(p -> frame.toWorld(new Vec3(p.x, p.y - frame.top(), p.z))).collect(Collectors.toUnmodifiableSet());
     }
 
     /** Looser than for finds: the list may be a block off. */
