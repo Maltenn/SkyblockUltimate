@@ -65,8 +65,8 @@ public final class ShapeBounds {
             case Shape.Label t -> {
                 double d = distance(t.position());
                 double scale = TEXT * MarkerMath.labelScale(look, d);
-                // Letters are rounded to whole screen pixels, so they can be larger than that. One more to be sure.
-                if (height > 0) scale = Math.max(scale, 16 * (MarkerMath.labelPixels(look, d, focal, height) + 1) * d / focal);
+                // Letters are rounded to whole screen pixels, so they can be larger than that.
+                if (height > 0) scale = Math.max(scale, 16 * MarkerMath.labelPixels(look, d, focal, height) * d / focal);
                 add(t.position(), (t.text().length() + DISTANCE_LETTERS) * LETTER * scale / 2 + scale);
             }
             case Shape.Bar b -> {
