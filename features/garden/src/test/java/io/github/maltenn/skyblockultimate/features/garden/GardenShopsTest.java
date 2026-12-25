@@ -157,7 +157,10 @@ class GardenShopsTest {
         assertEquals(174L, values.get(gold).orElseThrow());
         profile(2);
         assertTrue(values.get(rate(GOLD)).isEmpty() && values.get(gold).isEmpty());
-        game.kernel().events().post(new MenuChanged(menu("Jacob", item("A", "GOLD medals: 12")).menu(), Optional.empty()));
+        var upper = menu("Jacob", item("A", "Contests")).menu();
+        game.kernel().events().post(new MenuChanged(upper, Optional.empty()));
+        game.kernel().events().post(new MenuChanged(menu("Jacob", item("A", "Contests"),
+                item("A", "GOLD medals: 12")).menu(), upper));
         panel(menu("Anita", item("B", "Cost", "Gold medal")));
         assertEquals(12L, values.get(gold).orElseThrow());
         profile(1);

@@ -3,9 +3,11 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.GummyPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 final class EffectPatterns {
     private static final String TIME = "(?<time>\\d{1,6}:[0-5]\\d(?::[0-5]\\d)?|\\d{1,6}[dhms](?: *\\d{1,6}[dhms]){0,3})";
@@ -48,9 +50,11 @@ final class EffectPatterns {
     private static final TextPattern REMAINING = TextPattern.of("effects.remaining", "Remaining: *" + TIME,
             "Remaining: 1h 23m 45s",
             "Remaining: 105:01:34");
-    /** Source: SkyHanni EffectApi.kt; OBSERVED */
-    private static final TextPattern PARTIAL = TextPattern.of("effects.partial",
-            "(?i).*(?:filter|next page|previous page|page \\d+).*", "Filter", "Filter: All", "Next Page");
+    /** The first icon of the menu; the filters and the pages leave the number alone. Source: live recording 2026-12-14; VERIFIED */
+    private static final TextPattern ACTIVE = TextPattern.of("effects.active_count",
+            "Currently Active: (?<count>\\d{1,4})", "Currently Active: 35");
+    /** In place of the time. Source: live recording 2026-12-14 (Night Vision II); VERIFIED */
+    private static final TextPattern INFINITE = TextPattern.of("effects.infinite", "Infinite", "Infinite");
     /** Source: SkyHanni EffectApi.kt; OBSERVED */
     private static final TextPattern TAB = TextPattern.of("effects.tab", "(?<name>[^:]+?)(?:: *| +)" + TIME,
             "God Potion: 4d", "Agility IV 12:34", "Hot Chocolate 1h 2m",
@@ -100,7 +104,7 @@ final class EffectPatterns {
             "SALT: Your Lushlilac has expired!");
     static final List<TextPattern> ALL = List.of(GOD, GAINED, GUMMY, CLEARED, MIXIN, EXPIRED,
             MOBY_DUCK_CONSUMED, MOBY_DUCK_EXPIRING, MOBY_DUCK_EXPIRED, SALT_EXPIRED,
-            REMAINING, PARTIAL, TAB, COUNT, HEADER, GOD_FOOTER, FOOTER_HINT);
+            REMAINING, ACTIVE, INFINITE, TAB, COUNT, HEADER, GOD_FOOTER, FOOTER_HINT);
     /** Source: SkyHanni EffectApi.kt; OBSERVED */
     private static final TextPattern UNIT = TextPattern.of("effects.unit", "(\\d+)([dhms])", "12h");
     /** Source: SkyHanni EffectApi.kt (tab.repellent, Pests widget); OBSERVED */
@@ -112,12 +116,21 @@ final class EffectPatterns {
     private static final TextPattern TIER = TextPattern.of("effects.tier", " [IVXLC]+$", " IV");
     /** Source: no reference; UNVERIFIED */
     private static final TextPattern POTION = TextPattern.of("effects.potion", " Potion$", " Potion");
-    /** Source: SkyHanni EffectApi.kt; OBSERVED */
-    private static final TextPattern PREFIX = TextPattern.of("effects.prefix", "Remaining:.*", "Remaining: 105:01:34");
 
     private EffectPatterns() {}
 
-    record Reading(Map<String, Long> times, boolean full, int count) {}
+    /**
+     * @param full whether every running effect is listed, so a missing one has ended
+     * @param godParts the effects of the God Potion, which stands in {@code times} as one
+     */
+    record Reading(Map<String, Long> times, boolean full, int count, Set<String> godParts) {
+        Reading(Map<String, Long> times, boolean full, int count) {
+            this(times, full, count, Set.of());
+        }
+    }
+
+    /** The God Potion's effects run out together. So many at the same second are not separate potions. */
+    private static final int GOD_PARTS = 4;
 
     static String name(String raw) {
         String clean = TIER.compiled().matcher(EverydayText.clean(raw)).replaceFirst("");
@@ -162,20 +175,40 @@ final class EffectPatterns {
     static Reading read(Menu menu) {
         if (!menu.type().equals("effects") || menu.items().isEmpty()) return null;
         Map<String, Long> times = new LinkedHashMap<>();
-        boolean full = menu.titleDetail().isEmpty();
+        int listed = 0, active = -1;
         for (var item : menu.items()) {
-            if (PARTIAL.compiled().matcher(item.name()).matches()) full = false;
             for (String raw : item.lore()) {
                 String line = EverydayText.clean(raw);
                 var match = REMAINING.compiled().matcher(line);
                 if (match.matches()) {
                     times.put(name(item.name()), seconds(match.group("time")));
+                    listed++;
                     break;
                 }
-                if (PREFIX.compiled().matcher(line).matches()) full = false;
+                if (INFINITE.compiled().matcher(line).matches()) listed++;
+                var count = ACTIVE.compiled().matcher(line);
+                if (count.matches()) active = Integer.parseInt(count.group("count"));
             }
         }
-        return new Reading(times, full, -1);
+        // Another page, a filter, half a menu and a clicked icon that is gone for a moment all list fewer.
+        return new Reading(times, listed == active, -1, godPotion(times));
+    }
+
+    /** Puts the God Potion in place of its effects. The menu has no icon of its own for it. */
+    private static Set<String> godPotion(Map<String, Long> times) {
+        Map<Long, Set<String>> together = new LinkedHashMap<>();
+        times.forEach((name, seconds) -> {
+            if (!EffectBook.group(name).equals("mixin") && !name.equals(EffectBook.GOD)) {
+                together.computeIfAbsent(seconds, s -> new HashSet<>()).add(name);
+            }
+        });
+        for (var entry : together.entrySet()) {
+            if (entry.getValue().size() < GOD_PARTS) continue;
+            times.keySet().removeAll(entry.getValue());
+            times.putIfAbsent(EffectBook.GOD, entry.getKey());
+            return entry.getValue();
+        }
+        return Set.of();
     }
 
     static Reading readTab(List<String> lines) {
