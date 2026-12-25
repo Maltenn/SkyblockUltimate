@@ -15,7 +15,7 @@ final class GreenhouseCode {
     private static final int LONGEST = 8192;
     private static final int UNPACKED = 16384;
     private static final int CELLS = GreenhousePlan.SIDE * GreenhousePlan.SIDE;
-    private static final Pattern CODE = Pattern.compile("(?:[?&]layout=|/share/)([A-Za-z0-9_=+$-]+)");
+    private static final Pattern CODE = Pattern.compile("(?:\\blayout=|/share/)([A-Za-z0-9_=+$-]+)");
     private static final Pattern BARE = Pattern.compile("[A-Za-z0-9_=+$-]+");
     private static final Pattern ENTRY = Pattern.compile(
             "\\s*\\[\\s*(\\d)\\s*,\\s*(\\d)\\s*,\\s*\"([A-Za-z' -]{1,40})\"\\s*,\\s*([01])\\s*]\\s*(?:,|$)");
