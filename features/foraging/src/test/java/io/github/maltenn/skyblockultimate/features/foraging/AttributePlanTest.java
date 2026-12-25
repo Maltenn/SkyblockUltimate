@@ -60,6 +60,7 @@ class AttributePlanTest {
         assertEquals(List.of("A", "C", "B", "Packrat"), names("max", true));
         assertEquals(List.of("Packrat", "C", "A", "B"), names("level", true));
         assertEquals(List.of("A", "B", "C", "Packrat", "Done"), names("name", false));
+        assertFalse(plan.byId().get("SHARD_DONE").waiting(), "Nothing is on order for a maxed one");
         var empty = new AttributeBook();
         empty.merge(page(1, 1, false, entry("Packrat", 0, 1, 64)), 0);
         var unknown = AttributePlan.build(empty, Map.of(), Map.of(), -1, prices, "insta_buy", true, "next", "all", true);
