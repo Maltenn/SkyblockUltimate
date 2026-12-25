@@ -17,10 +17,10 @@ final class KuudraKeyPatterns {
     static final TextPattern ITEM = TextPattern.of("menu.combat.key_cost_item",
             "(?:(?=(?:.* x)?(?<amount>\\d[\\d,]*)(?:x |$)))?(?:[\\d,]+x )?(?<name>.+?)(?: x[\\d,]+)?",
             "Gold medal x2", "8x Enchanted Pork", "Enchanted Pork");
-    /** Source: SkyHanni TabWidget.kt REPUTATION; OBSERVED */
+    /** Source: recording 2026-12-17 (Mage), SkyHanni TabWidget.kt REPUTATION; VERIFIED */
     static final TextPattern HEADER = TextPattern.anchored("tab.combat.reputation_header", " Reputation:",
             "(?<faction>Mage|Barbarian) Reputation:.*", "Barbarian Reputation:", "Mage Reputation:");
-    /** Source: SkyHanni CrimsonIsleReputationApi.kt tablistreputation; OBSERVED */
+    /** Source: recording 2026-12-17, SkyHanni CrimsonIsleReputationApi.kt tablistreputation; VERIFIED */
     static final TextPattern COUNT = TextPattern.of("tab.combat.reputation_count",
             "\\s*(?<rep>\\d+(?:,\\d{3})*)\\s*", "19,130", "635");
 

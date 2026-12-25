@@ -2,7 +2,7 @@
 
 Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
 
-27 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).* *Both price additions merged and Bobby approved, 2026-12-24.*
+29 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).* *Both price additions merged and Bobby approved, 2026-12-24.*
 
 ## Answer now
 
@@ -42,7 +42,7 @@ Links: [marc-steps §0](https://github.com/Maltenn/SkyblockUltimate/blob/main/do
 
 *Marc · 2 min*
 
-**First:** may players share dungeon secrets they learned themselves (#1042), or import Odin packs? Until you answer, a share code holds placed marks only. (A dungeon room browser stays on hold without a question for you: the only room layouts found come from a GPL project, which our licence cannot take in.)
+**First:** may players import Odin packs (#1042)? Their own routes can be shared by code since #1369. (A dungeon room browser stays on hold without a question for you: the only room layouts found come from a GPL project, which our licence cannot take in.)
 
 **Also:** may the feature runs make small wiring edits in `platform/ui` (no styling), so the HUD editor can move the hotbar, XP bar, action bar, health and mana (`hud-vanilla-position`)? The brief is ready. The same kind of edit (one line in `ContainerStyle`) would let `items.inventory_tidy` hide the 2x2 crafting grid (#1073).
 
@@ -146,23 +146,31 @@ Azure Artifact Signing, individual validation, about $10 a month. Needed for the
 
 Links: [#144](https://github.com/Maltenn/SkyblockUltimate/issues/144), [marc-steps §2](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/guides/marc-steps.md)
 
-### 3. Deploy the backend
+### 3. Update the running backend
 
 *Marc · 30 min*
 
-Sign-in, profiles, cosmetics sync and party finder are built and tested but not live. Needs your Cloudflare account.
+Sign-in, profiles, cosmetics sync, party finder, client ownership and the Discord admin commands are built and tested. The version you
+deployed on 2026-12-14 is older; the code from 2026-12-24 needs new database tables, so the order matters.
 
-**Recommended:** Do it together with the Cloudflare terms and rate limits. The mod's sign-in (#99) is built since 2026-12-23 (off, no address); the sign-in relay (#1235) is fixed on both sides, so a backend that already runs needs a new deploy before the mod gets its address. Please also say whether the backend is already deployed: decisions.md (3.1) says since 2026-12-14, the other docs say not.
+**Recommended:** `git pull --rebase`; in `tools\backend`: `npm ci`, `npm run db:migrate`, **then** `npm run deploy`, then open `<address>/v1/health`: it must say
+`"ok":true` and `"limits":true`. After that:
 
-Links: [backend README](https://github.com/Maltenn/SkyblockUltimate/blob/main/tools/backend/README.md), [#99](https://github.com/Maltenn/SkyblockUltimate/issues/99)
+- In Discord, give the bot **Manage Channels** and **Create Invite**, and hide the party voice channels from everyone else.
+- For the admin commands (optional), follow [discord.md](discord.md#backend-admin-commands), then try `/sbu-audit`.
 
-### 4. Cloudflare data terms and rate limits
+Links: [backend README](https://github.com/Maltenn/SkyblockUltimate/blob/main/tools/backend/README.md), [#99](https://github.com/Maltenn/SkyblockUltimate/issues/99), [#101](https://github.com/Maltenn/SkyblockUltimate/issues/101)
 
-*Marc · 15 min*
+### 4. Privacy before the beta
 
-Accept Cloudflare's Data Processing Addendum and add per-IP limits on sign-in and party finder. You are the privacy contact.
+*Marc · 20 min, plus a native speaker per language*
 
-**Recommended:** With the backend deploy above.
+Rate limits are now in the backend itself, so no Cloudflare dashboard rules are needed. Left: accept Cloudflare's Data Processing
+Addendum, and check that the privacy page names what the backend keeps: 18 months without a sign-in, bans and purchase records after a
+deletion, the admin log (two years), reports, Discord voice, and that worn items are visible to others. Someone who speaks each language
+should look over the [blocked word list](../tools/backend/src/words.json).
+
+**Recommended:** With the backend update above.
 
 Links: [#102](https://github.com/Maltenn/SkyblockUltimate/issues/102), [marc-steps §5](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/guides/marc-steps.md)
 
@@ -221,6 +229,39 @@ The manager takes rows from the top of the queue: 318 rows still todo. Set any r
 **Recommended:** Leave the order to the manager unless a feature matters to you or Lucas's audience.
 
 Links: [parity queue](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/parity.md)
+
+### 5. Backend rules
+
+*Marc · 5 min*
+
+Each one works today with the default shown. Say only what you want different.
+
+1. A purchase record stays when a player deletes their data, so they keep the client they paid for.
+2. The client works offline for 7 days before it must check the purchase again.
+3. A ban blocks the online features only; the bought client keeps working.
+4. A second order for the same Minecraft account is refused.
+5. The backend's off switch also stops purchase checks.
+6. The admin log keeps the UUID of a deleted player for two years.
+7. A party's voice channel closes when the party fills. **Suggested change:** keep it until its time runs out.
+8. A player who never signed in cannot be banned. **Suggested change:** allow it.
+9. Any Discord member who sees them can run the older to-do commands (`/done`, `/idea`), which write to GitHub with your token.
+   **Suggested change:** limit them to Developer under Server Settings > Integrations.
+
+Links: [backend.md](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/backend.md)
+
+### 6. What the price files count
+
+*Marc · 5 min*
+
+These would change what the price files mean, so they are not built:
+
+1. Clean prices look at single items only, so things sold in stacks come out too high (a Seal Treat Bag showed 30M; per piece from stacks it is 1.17M).
+2. Separate prices for New Year Cakes by year, party hats, potions, skinned pets, tool levels and shiny items.
+3. A message when prices stop updating for a day. GitHub switches scheduled jobs off after 60 days without a commit.
+
+**Recommended:** Yes to 1 and 3; for 2, start with New Year Cakes and skinned pets.
+
+Links: [prices.md](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/prices.md)
 
 ## Quick tidy-ups
 

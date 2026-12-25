@@ -28,7 +28,7 @@ class WarpAliasTest {
         game.services().triggers().listen(Id.of("everyday.warp_alias_used"),
                 fields -> used.add(fields.get("alias") + ":" + fields.get("command")));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
-        assertEquals(73L, values.get(count).orElseThrow());
+        assertEquals(100L, values.get(count).orElseThrow());
         assertTrue(values.get(last).isEmpty());
         assertEquals("warp crypt", registry.replace("crypt", "").orElseThrow());
         assertTrue(registry.replace("crypt", "now").isEmpty());
@@ -36,7 +36,7 @@ class WarpAliasTest {
         assertEquals("warp jerry", registry.replace("jerry", "").orElseThrow());
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "dynamic", null));
         assertTrue(registry.replace("jerry", "").isEmpty());
-        assertEquals(72L, values.get(count).orElseThrow());
+        assertEquals(99L, values.get(count).orElseThrow());
         settings.set(WarpAlias.CUSTOM, AliasCommand.run("", "", "add zz warp garden").custom());
         assertEquals("warp garden", registry.replace("zz", "").orElseThrow());
         settings.set(WarpAlias.OFF, "end");

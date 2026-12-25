@@ -17,14 +17,14 @@ final class WeatherPatterns {
             + "|Voidstorm|Wispfall|Blizzard|Blooming|Moonfall|Rockfall|Ashfall|Thunder|Breeze|Mist|Rain|Smog)";
     /**
      * One tab list line per weather event, anywhere in the tab list: "in" marks an upcoming event, "for" or no
-     * prefix a running one; Hypixel appends an icon. Source: Feesh WeatherTimer.kt; OBSERVED
+     * prefix a running one; Hypixel appends an icon. Source: live recording ("Rain: in 29m"), Feesh WeatherTimer.kt; VERIFIED
      */
     static final TextPattern LINE = TextPattern.of("tab.weather.line",
             EVENT + ": +(?:(?<prefix>in|for) +)?" + TIME + "(?: +left)?(?:\\s*[^\\p{L}\\d\\s].*)?",
             "Thunderstorm: in 7m", "Tropical Rain: in 2m 30s", "Tropical Rain: for 1m 0s", "Tropical Rain: for 5s",
             "Rain: 1m 24s", "Thunder: in 38m", "Thunder: in 2m 30s", "Thunder: 2m 30s left", "Blizzard: 10m 50s",
             "Blizzard: 0s", "Tropical Rain: for 1m 0s \u2602", "Rain: in 37m \ue09a");
-    /** The Park while it is dry. Source: Feesh WeatherTimer.kt and a 2026-12-21 recording; OBSERVED */
+    /** The Park while it is dry. Source: Feesh WeatherTimer.kt; OBSERVED */
     static final TextPattern NONE = TextPattern.of("tab.weather.none", "Rain: +No rain!", "Rain: No rain!");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern WIDGET = TextPattern.of("tab.weather.widget", "(?i)Weather(?: Forecast)?",

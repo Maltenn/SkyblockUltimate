@@ -21,7 +21,7 @@ final class RabbitCards {
     static Optional<SlotDecoration> mark(MenuItem item, Menu menu, HitmanState state, boolean highlight, boolean text) {
         if (menu.type().equals("chocolate_factory")) {
             if (text && state != null && state.purchased() > 0 && state.eggs() >= 0
-                    && item.name().equals("Rabbit Hitman")) {
+                    && RabbitPatterns.HITMAN_TITLE.compiled().matcher(item.name().strip()).matches()) {
                 long eggs = state.eggsNow();
                 String label = eggs + (state.purchased() == state.max() ? "" : "/" + state.purchased());
                 return Optional.of(SlotDecoration.text(label, eggs == state.purchased() ? SlotText.GOLD : SlotText.WHITE));

@@ -72,7 +72,7 @@ final class ChestProfitReader {
         if (open == null || reroll == null) return Optional.empty();
         for (var stack : contents.items()) {
             String name = stack.name().strip();
-            if (matches(OPEN_BUTTON, name) || matches(REROLL_BUTTON, name) || name.equals("Reroll Shard")) continue;
+            if (matches(OPEN_BUTTON, name) || matches(REROLL_BUTTON, name) || matches(REROLL_SHARD, name)) continue;
             drops.add(display(name) ? drop(name) : new Drop(name, stack.count(), stack));
         }
         boolean used = reroll.lore().stream().anyMatch(line -> matches(REROLLED, line));

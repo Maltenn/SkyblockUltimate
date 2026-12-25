@@ -405,7 +405,7 @@
       },
       {
        "id": "ULTIMATE_REITERATE;1",
-       "name": "Reiterate I",
+       "name": "Duplex I",
        "chance": 2.0
       },
       {
@@ -1490,7 +1490,7 @@
       },
       {
        "id": "MAGMARIZER;6",
-       "name": "Magmarizer VI",
+       "name": "Pyroclasm VI",
        "chance": 0.5
       },
       {
@@ -2495,7 +2495,7 @@
       },
       {
        "id": "COUNTER_STRIKE;5",
-       "name": "Counter Strike V",
+       "name": "Counter-Strike V",
        "chance": 0.5
       },
       {
@@ -2593,7 +2593,7 @@
       },
       {
        "id": "LOOTING_NEW;7",
-       "name": "Looting New VII",
+       "name": "Looting VII",
        "chance": 0.5
       },
       {
@@ -3077,7 +3077,7 @@
       },
       {
        "id": "ARCANE;6",
-       "name": "Arcane VI",
+       "name": "Woodsplitter VI",
        "chance": 1.0
       },
       {

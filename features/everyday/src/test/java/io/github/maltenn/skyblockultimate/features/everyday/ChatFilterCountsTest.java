@@ -52,7 +52,7 @@ class ChatFilterCountsTest {
             assertTrue(filter.decide("Alex: " + line).keeps());
         }
         harness.ticks(20);
-        assertEquals(4L, harness.session().values().get(Id.of("chat_filter.hidden_spade")).orElseThrow());
+        assertEquals(5L, harness.session().values().get(Id.of("chat_filter.hidden_spade")).orElseThrow());
         assertEquals(List.of(), harness.errors());
     }
 

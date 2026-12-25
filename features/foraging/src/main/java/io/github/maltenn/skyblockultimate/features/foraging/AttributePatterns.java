@@ -114,11 +114,12 @@ final class AttributePatterns {
             "Advanced Mode unlocked at (?<count>" + NUMBER + ")",
             "Advanced Mode unlocked at 30");
 
-    /** Source: SkyHanni AttributeShardsData.kt inventory.attributeshards.bazaar.shards.inventory; OBSERVED */
+    /** Source: live recording 2026-12-14; SkyHanni AttributeShardsData.kt inventory.attributeshards.bazaar.shards.inventory; VERIFIED */
     static final TextPattern BAZAAR = TextPattern.of("menu.bazaar_shards.title",
             PAGE + "Oddities ➜ Shards",
             "Oddities ➜ Shards",
-            "(1/3) Oddities ➜ Shards");
+            "(1/3) Oddities ➜ Shards",
+            "(12/12) Oddities ➜ Shards");
 
     /** Source: SkyHanni AttributeShardsData.kt chat.syphoned.colorless, Skysoft AttributeShardCatalog.kt, SBO AttributeMenuReader.kt SYPHONED; OBSERVED */
     static final TextPattern SYPHONED = TextPattern.anchored("chat.attribute.syphoned", "Attribute (Level",

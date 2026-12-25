@@ -567,7 +567,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                             Boolean.getBoolean("sbu.data.allowUnsigned")),
                     new HttpDataFetcher(HttpDataFetcher.GITHUB_HOSTS, "SkyblockUltimate/" + version),
                     SignatureVerifier.fromClasspath());
-            data = new DataService(client, kernel.clientThread(), downloads, Clock.systemUTC(), ModVersion.parse(version),
+            data = new DataService(client, kernel.clientThread(), downloads, Clock.systemUTC(), ModVersion.installed(version),
                     DataService.DEFAULT_INTERVAL, this::applyDirectives);
             GameData bundled = BundledData.load();
             data.start(bundled);
@@ -685,7 +685,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         List<FeatureDescriptor> features = kernel.modules().stream().flatMap(m -> m.features().stream()).toList();
         int killed = KillSwitchApplier.apply(directives, features, new SettingsFeatureToggles(kernel.settings()));
         // One call for chat and the game-state readers (sidebar, tab list, menus, profile).
-        var rejected = session.setPatternOverrides(directives.patternOverrides(), directives::isPatternKilled);
+        var rejected = session.setPatternOverrides(directives.patternOverrides(), directives.patternKillTest());
         ChatStyle.patternsChanged();
         ChatHistory.patternsChanged();
         rejected.forEach((key, reason) -> LOG.warn("Skyblock Ultimate: pattern override {} rejected: {}", key, reason));

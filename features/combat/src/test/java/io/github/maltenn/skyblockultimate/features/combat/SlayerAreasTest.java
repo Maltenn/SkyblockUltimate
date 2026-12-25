@@ -26,6 +26,10 @@ class SlayerAreasTest {
         assertEquals(WRONG_AREA, check(BLAZE, "crimson_isle", "Burning Desert"));
         assertEquals(NO_SLAYER_AREA, check(ENDERMAN, "mining_3", ""));
         assertEquals(IGNORED, check(ZOMBIE, "dungeon", ""));
+        // Only the wolf cave on Galatea is a slayer area, not the island.
+        assertEquals(OK, check(WOLF, "foraging_2", "Restless Cave"));
+        assertEquals(WRONG_AREA, check(ZOMBIE, "galatea", "Restless Cave"));
+        assertEquals(NO_SLAYER_AREA, check(WOLF, "foraging_2", "Moonglade Marsh"));
         // Our island ids work as well as Hypixel's modes.
         assertEquals(Set.of(SPIDER), island("spiders_den"));
         assertEquals(Set.of(WOLF), island("the_park"));
