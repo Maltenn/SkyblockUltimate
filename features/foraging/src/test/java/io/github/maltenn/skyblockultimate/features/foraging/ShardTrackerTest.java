@@ -359,4 +359,12 @@ class ShardTrackerTest {
         sacks(5, "+4 Sea Lumies (Fishing Sack)");
         assertEquals(7L, get(ITEM_COUNT));
     }
+
+    @Test void aResetAlsoClearsLootWithoutAShard() {
+        values.publish(SkyblockValues.HELD_ITEM).set(tool("ENTANGLER_LASSO", "LASSO"));
+        gain("SEA_LUMIES", 3);
+        assertEquals(3L, get(ITEM_COUNT));
+        tracker.resetSession();
+        assertEquals(0L, get(ITEM_COUNT));
+    }
 }

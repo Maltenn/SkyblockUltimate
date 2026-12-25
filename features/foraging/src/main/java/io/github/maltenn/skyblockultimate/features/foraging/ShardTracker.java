@@ -177,8 +177,8 @@ public final class ShardTracker implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> restore()));
         context.own(triggers.listen(Id.of("foraging.shards_reset"), ignored -> {
             tracker.resetSession();
-            restore();
         }));
+        context.own(tracker.onReset(this::restore));
         context.scheduler().every(20, this::followReset);
         restore();
         context.own(context.service(Hud.class).add(ShardCard.widget()));
