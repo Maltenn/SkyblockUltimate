@@ -500,6 +500,24 @@ ignores case and starts empty. If consecutive drops have the same name and quant
 but different sources within one second, only the first counts. Two catches from
 the same source both count. Transfers and fusion stay outside this check.
 
+### Other hunting drops
+
+`items` (on) also counts what else a hunt brings in. No line says that an item came from a hunt, so the tool in
+your hand decides: a lasso, a fishing net, a huntaxe or a Pocket Black Hole.
+
+- **Inventory:** an item counts while you hold the tool and for ten seconds after, for example with a weapon in between.
+  An axe, drill, hoe, shovel or fishing rod ends it at once. Menus never count.
+- **Sacks:** a `[Sacks]` message counts when you held the tool in the time it sums up and no gathering tool. In doubt it
+  counts nothing.
+- What is dropped, used, compacted or taken out of a sack is subtracted, never below zero.
+- Shards and the tools themselves are left out. An item without a price is counted without coins.
+
+The card adds one row, **Other drops**, and its total covers both. The details name the three dearest. The row waits for
+the first shard of the session. Items with no Bazaar price use the lowest BIN, then the NPC price. Values under
+`foraging.`: `hunting_items_session`, `hunting_item_coins_session`, `hunting_coins_session` and
+`hunting_coins_per_hour` (shards and the rest together). The `shard_coins` values stay shards only.
+Known gap: the Hunting Toolkit used from its own menu item is not seen as a tool.
+
 ### Values and rules
 
 `price_source` defaults to `auto`: instant sell, or NPC where only

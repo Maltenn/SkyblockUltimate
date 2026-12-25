@@ -5176,12 +5176,14 @@
           "todo": [
             "Set Day and night to Every change and fish at dawn or dusk",
             "Walk away from a Chum Bucket and then a Chumcap Bucket",
-            "Warp away from a placed bucket and check chat"
+            "Warp away from a placed bucket and check chat",
+            "Let a sea creature kill you; try a Dirt Rod"
           ],
           "judge": [
             "One line announces dawn at 6am or dusk at 7pm",
             "Record both pickup messages and check the bucket name",
-            "Chat stays visible and no reminder follows a warp"
+            "Chat stays visible and no reminder follows a warp",
+            "One line names the killer, one a Worm the Fish"
           ],
           "enable": [
             "fishing.notices"
@@ -7266,6 +7268,7 @@
           "judge": [
             "Lasso card shows progress",
             "Shards and box value right",
+            "Other drops counts only what the hunt gave",
             "In a crowd the card follows your own leash",
             "No spot marks before the first Hideonleaf; note empty spots",
             "The next spot is the next one on foot, and does not jump"

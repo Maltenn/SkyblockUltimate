@@ -52,6 +52,8 @@ public final class SeaCreatureSpecies implements Feature {
     public static final ValueKey<Long> LAST_TOTAL = ValueKey.of("fishing.species_last_total", Long.class);
     public static final ValueKey<Long> LAST_PER_HOUR = ValueKey.of("fishing.species_last_per_hour", Long.class);
     public static final ValueKey<String> TOP = ValueKey.of("fishing.species_top", String.class);
+    /** For the details of the card: how many of each and their share of the catches in that area. */
+    static final ValueKey<Shares> SHARES = ValueKey.of("fishing.species_shares", Shares.class);
     public static final ValueKey<String> CATEGORIES = ValueKey.of("fishing.species_categories", String.class);
     public static final ValueKey<Long> SEEN = ValueKey.of("fishing.species_seen", Long.class);
     public static final ValueKey<Long> KNOWN = ValueKey.of("fishing.species_known", Long.class);
@@ -101,6 +103,7 @@ public final class SeaCreatureSpecies implements Feature {
     private ValuePublisher<Long> lastTotal;
     private ValuePublisher<Long> lastPerHour;
     private ValuePublisher<String> top;
+    private ValuePublisher<Shares> shares;
     private ValuePublisher<String> categories;
     private ValuePublisher<Long> seen;
     private ValuePublisher<Long> known;
@@ -157,6 +160,7 @@ public final class SeaCreatureSpecies implements Feature {
         lastTotal = context.own(values.publish(LAST_TOTAL));
         lastPerHour = context.own(values.publish(LAST_PER_HOUR));
         top = context.own(values.publish(TOP));
+        shares = context.own(values.publish(SHARES));
         categories = context.own(values.publish(CATEGORIES));
         seen = context.own(values.publish(SEEN));
         known = context.own(values.publish(KNOWN));
@@ -287,15 +291,23 @@ public final class SeaCreatureSpecies implements Feature {
         breakdown(category);
     }
 
+    record Shares(List<Share> rows) {}
+
+    record Share(String name, long count, long percent) {}
+
     private record Entry(String name, long count) {
         String display() {
             return name + " " + count;
         }
     }
 
-    private static String ranked(List<Entry> entries, long limit) {
+    private static List<Entry> first(List<Entry> entries, long limit) {
         return entries.stream().sorted(Comparator.comparingLong(Entry::count).reversed().thenComparing(Entry::name))
-                .limit(limit).map(Entry::display).collect(Collectors.joining(" · "));
+                .limit(limit).toList();
+    }
+
+    private static String ranked(List<Entry> entries, long limit) {
+        return first(entries, limit).stream().map(Entry::display).collect(Collectors.joining(" · "));
     }
 
     private void breakdown(String category) {
@@ -317,8 +329,15 @@ public final class SeaCreatureSpecies implements Feature {
                 if (longest == null || gap > longest.count()) longest = new Entry(species.name(), gap);
             }
         }
-        if (leaders.isEmpty()) top.clear();
-        else top.set(ranked(leaders, settings.get(ROWS)));
+        if (leaders.isEmpty()) {
+            top.clear();
+            shares.clear();
+        } else {
+            long all = leaders.stream().mapToLong(Entry::count).sum();
+            top.set(ranked(leaders, settings.get(ROWS)));
+            shares.set(new Shares(first(leaders, settings.get(ROWS)).stream()
+                    .map(e -> new Share(e.name(), e.count(), Math.round(100.0 * e.count() / all))).toList()));
+        }
         if (longest == null) drought.clear();
         else drought.set(longest.display());
     }
@@ -342,7 +361,9 @@ public final class SeaCreatureSpecies implements Feature {
             return Element.EMPTY;
         }
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Most caught", values.get(TOP).orElse("")));
+        var shares = values.get(HudWidget.EXPANDED).orElse(false) ? values.get(SHARES).orElse(null) : null;
+        if (shares == null) rows.add(Ui.row("Most caught", values.get(TOP).orElse("")));
+        else for (Share each : shares.rows()) rows.add(Ui.row(each.name(), each.count() + " · " + each.percent() + "%"));
         rows.add(Ui.row("Caught by area", values.get(CATEGORIES).orElse("")));
         values.get(DROUGHT).ifPresent(text -> {
             long gap = Long.parseLong(text.substring(text.lastIndexOf(' ') + 1));

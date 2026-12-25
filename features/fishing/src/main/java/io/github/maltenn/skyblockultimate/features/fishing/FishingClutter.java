@@ -23,6 +23,7 @@ public final class FishingClutter implements Feature {
     public static final Setting<Long> LINGER_SECONDS = Setting.wholeNumber(PREFIX + "linger_seconds", 20, 0, 120);
     public static final Setting<Boolean> OTHER_BOBBERS = Setting.toggle(PREFIX + "other_bobbers", true);
     public static final Setting<Boolean> CHUM = Setting.toggle(PREFIX + "chum", true);
+    public static final Setting<Boolean> OWN_CHUM = Setting.toggle(PREFIX + "own_chum", false);
     public static final Setting<Boolean> TADGANG_TAGS = Setting.toggle(PREFIX + "tadgang_tags", true);
     public static final Setting<Boolean> PARTICLES = Setting.toggle(PREFIX + "particles", true);
     public static final Setting<Long> PARTICLE_RADIUS = Setting.wholeNumber(PREFIX + "particle_radius", 6, 1, 32);
@@ -61,7 +62,7 @@ public final class FishingClutter implements Feature {
         context.own(this::stop);
         fishing = false;
         ended = null;
-        for (Setting<?> setting : List.of(WHEN, LINGER_SECONDS, OTHER_BOBBERS, CHUM, PARTICLES, PARTICLE_RADIUS,
+        for (Setting<?> setting : List.of(WHEN, LINGER_SECONDS, OTHER_BOBBERS, CHUM, OWN_CHUM, PARTICLES, PARTICLE_RADIUS,
                 PARTICLE_IDS, SOUNDS, SOUND_GAP_MS, SOUND_IDS, TADGANG_TAGS)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
@@ -78,7 +79,7 @@ public final class FishingClutter implements Feature {
     }
 
     private void configure() {
-        configured = ClutterLimits.from(settings.get(OTHER_BOBBERS), settings.get(CHUM), settings.get(PARTICLES),
+        configured = ClutterLimits.from(settings.get(OTHER_BOBBERS), settings.get(CHUM), settings.get(OWN_CHUM), settings.get(PARTICLES),
                 settings.get(PARTICLE_RADIUS).intValue(), settings.get(PARTICLE_IDS), settings.get(SOUNDS),
                 settings.get(SOUND_GAP_MS).intValue(), settings.get(SOUND_IDS));
         if (handle != null) {

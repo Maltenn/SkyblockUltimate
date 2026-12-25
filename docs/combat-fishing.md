@@ -3735,6 +3735,7 @@ Double counts doubled catches. Trophy fish stay separate.
   The warning tone starts at 501. Before the first session catch only a lava bobber on the
   Crimson Isle selects a category (`crimson`).
 - Under `fishing.species`, `rows` sets the number of leaders (1–8, default 3).
+  Hold the details key for one row each with its share of the catches in that area, such as **42 · 55%**.
   `count_double` defaults on. Inline Double Hook or a standalone announcement up to one
   second before the next catch counts two, even if both signals appear. Another recognized
   catch consumes the announcement. `first_alert` (off) adds a new species title and
@@ -8291,6 +8292,7 @@ whether the feature holds a render limit.
 - `chum` hides another player's Chum or Chumcap title and nearby counter and bucket.
   Each plan checks all titles before pairing parts within half a block on each horizontal
   axis. Your title and ambiguous parts near it stay visible regardless of render order.
+- `own_chum` (off) hides your own bucket the same way, with or without `chum`.
 - `tadgang_tags` (on) hides the name tags of Tadgangs on Galatea. The creatures stay.
 - `particles` drops listed effects beyond `particle_radius` (6 blocks, adjustable from 1 to 32)
   from your hook, or from you between casts. Edit `particle_ids` to change the default
@@ -8304,7 +8306,7 @@ whether the feature holds a render limit.
   nobody stands in front of it. It starts with the cast, not with the catch, and stays three seconds between casts, so people do
   not flicker. Your party stays visible: until the party is known nobody is hidden, for at most two seconds.
 
-The other four switches start on. Both lists accept comma-separated namespaced ids. Distance is
+The other switches start on. Both lists accept comma-separated namespaced ids. Distance is
 a proxy for ownership, so another player's effects inside the radius can still come through.
 The filter leaves your bite marker alone. Separate bite and performance settings still apply
 through the shared strictest-wins limits. Only local drawing and playback change. No entity
@@ -8989,8 +8991,8 @@ line of sight. The helper reads its list every ten ticks, and only when it chang
 
 ## Lava view (`fishing.lava_view`)
 
-See the bobber, creatures and floor through warm-tinted lava on the Crimson Isle and
-in the Crystal Hollows. The Mod API supplies the island. This is a local visual change.
+See the bobber, creatures and floor through warm-tinted lava on every island with lava fishing:
+the Crimson Isle, the Crystal Hollows, Galatea and your private island. The Mod API supplies the island. This is a local visual change.
 It starts **off** because clear lava can be mistaken for safe water. Lava still burns.
 
 | Setting | Default | Effect |
@@ -9016,13 +9018,13 @@ checks cached values each frame.
 - Transparency sorting against water, stained glass and particles, and floor depth at each opacity.
 - Golden Fish, Trophy Fish and lava sea creature visibility under `ember`.
 - Rebuild hitch at full Crimson Isle render distance and interaction with the island's fog.
-- Magma Fields and Precursor lava in the Crystal Hollows.
+- Magma Fields and Precursor lava in the Crystal Hollows, and the Stride-Ember Fissure on Galatea.
 - Shader packs and resource packs with custom water sprites.
 
 ### Not in this run
 
-Nether-style Crimson Isle fog darkening, a custom colour picker, other islands
-(including Kuudra and private islands), changes to lava physics or bobbers,
+Nether-style Crimson Isle fog darkening, a custom colour picker, places
+without lava fishing (Kuudra, the Catacombs), changes to lava physics or bobbers,
 and hiding fire particles in lava.
 
 ## Fishing hotspots (`fishing.hotspots`)
@@ -9232,6 +9234,15 @@ Both reminders share an optional `sound` ping (off). No card or title.
 records the 0.28 change. The bait reader now publishes Epic and Legendary Bait for
 the former Dark and Light IDs. Their effects changed too, so only the literal old
 names can prompt a swap. The default stays silent for the current names.
+
+**What killed you** (`killed`, on): "☠ You were killed by Thunder." gives the small line **Thunder killed you**.
+Every sea creature counts, and so do a Jawbus Follower and a Wiki Tiki Laser Totem. The ones that are not rare share
+their names with mobs on land, so those need a cast in the last five minutes. `fishing.killed` tells rules the `name`,
+the `creature` it belongs to, its `species` key and `rarity`, also with the line switched off.
+
+**Worm the Fish** (`worm`, on): with a Dirt Rod in hand, a Worm the Fish within 16 blocks gives one line,
+**Worm the Fish · pick it up**, and `fishing.worm_the_fish` for rules. Dropped items are read only while you hold that
+rod. The game does not say whose fish it is. Both lines use the optional `sound`.
 
 ## Fade common creatures (`fishing.quiet_common`)
 

@@ -667,7 +667,8 @@ public final class RenderLimitRegistry implements RenderLimits {
         sounds.addAll(b.sounds());
         double radius = a.radius() == 0 || b.radius() == 0
                 ? Math.max(a.radius(), b.radius()) : Math.min(a.radius(), b.radius());
-        return new FishingFocus(particles, radius, sounds, Math.max(a.soundGapMs(), b.soundGapMs()));
+        return new FishingFocus(particles, radius, sounds, Math.max(a.soundGapMs(), b.soundGapMs()),
+                a.hideOwnChum() || b.hideOwnChum());
     }
 
     /** The smaller limit, where 0 means none. */
