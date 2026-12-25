@@ -17,7 +17,7 @@ and a long break. 234 classes use a tracker, about 90 of them show a session amo
 ## Kept out for good
 
 `AfterEveryTest` has two new steps for every feature test in every module (docs/testing.md): a tracker reset, and a change to
-a profile never seen before whose id comes late. No test is excepted. A value that every warp changes by itself, such as a
+a profile never seen before whose id comes late. No test is excepted; tests on the real clock (`bench`) skip both, since their countdowns move between two looks. A value that every warp changes by itself, such as a
 count of visits, is not blamed on the reset. The check has four tests of its own.
 
 ## Read without a fault

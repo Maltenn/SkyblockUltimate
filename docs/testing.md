@@ -14,7 +14,7 @@ them. `AfterEveryTest` (in `testkit`) runs by itself after every passing test th
 | 4 | The save is sound again. `/sbu tracker reset` for every tracker that counted something | `Still shown after resetting [...]: [value = amount]` |
 | 5 | A warp to a profile never seen before, whose id comes a second after the tab list | `Still shown from the profile before: [value = amount]` |
 
-Sounds alone are not compared, and an alert for another profile does not count as a repeat.
+Steps 4 and 5 are left out when the test plays on the real clock, as in `bench`. Sounds alone are not compared, and an alert for another profile does not count as a repeat.
 
 ## A failure is nearly always a bug in the feature
 

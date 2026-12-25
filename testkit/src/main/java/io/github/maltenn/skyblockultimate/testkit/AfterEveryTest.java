@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.testkit;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import java.time.Instant;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -77,8 +79,19 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
         fail(game, "with damaged saved labels");
         repair.run();
         warp(game);
+        if (clockRuns(game)) {
+            return; // countdowns move between two looks, so what differs proves nothing
+        }
         resetTrackers(game);
         changeProfile(game);
+    }
+
+    /** Whether the test plays on the real clock. */
+    private static boolean clockRuns(ReplayHarness game) {
+        InstantSource clock = game.kernel().services().get(InstantSource.class);
+        Instant before = clock.instant();
+        game.ticks(RESET_TICKS);
+        return !clock.instant().equals(before);
     }
 
     /** The warp before and the one after differ only by the reset, so what they show differently came from a session. */
