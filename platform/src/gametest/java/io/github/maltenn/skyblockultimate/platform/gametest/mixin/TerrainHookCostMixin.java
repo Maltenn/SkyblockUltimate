@@ -49,6 +49,14 @@ abstract class TerrainHookCostMixin {
         TerrainMeter.run("dropped", () -> original.call(in, x, z));
     }
 
+    /** Not in every version that is measured. */
+    @WrapMethod(method = "ready", require = 0)
+    private static boolean sbu$ready(ClientLevel in, long section, Operation<Boolean> original) {
+        boolean[] ready = new boolean[1];
+        TerrainMeter.run("ready", () -> ready[0] = original.call(in, section));
+        return ready[0];
+    }
+
     @Inject(method = "known", at = @At("HEAD"))
     private static void sbu$known(ClientLevel in, int x, int z, CallbackInfoReturnable<Boolean> cir) {
         TerrainMeter.count("known (count)");

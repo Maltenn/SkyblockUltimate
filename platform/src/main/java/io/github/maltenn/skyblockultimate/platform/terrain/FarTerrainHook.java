@@ -287,7 +287,13 @@ public final class FarTerrainHook {
     /** False while remembered ground around a section is still being unpacked. */
     public static boolean ready(ClientLevel in, long section) {
         var current = visit;
-        return current == null || current.level() != in || current.ready(section);
+        if (current == null || current.level() != in) return true;
+        try {
+            return current.ready(section);
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return true;
+        }
     }
 
     private static void guarded(ClientLevel in, java.util.function.Consumer<TerrainVisit> step) {

@@ -111,6 +111,7 @@ final class FarTerrainCostTest {
         turn();
         var off = histogram();
         long[] offDraw = turn();
+        if (distance == 16) standing("standing, switch off");
 
         enable(true);
         context.runOnClient(c -> mod.services().farTerrain().forget());

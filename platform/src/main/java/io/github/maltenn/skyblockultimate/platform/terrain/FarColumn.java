@@ -1,7 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.terrain;
 
-import java.util.Arrays;
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.ChunkPos;
@@ -41,8 +41,8 @@ final class FarColumn {
     private final Level level;
     /** Made when the renderer first asks, and let go with the unpacked ground. */
     private volatile Remembered chunk;
-    /** Written without a lock: a slot's parts are final, and a lost one is unpacked again. */
-    private final Slot[] open;
+    /** Any thread reads and writes. Two threads may unpack the same slot: both get the same ground, one stays. */
+    private final AtomicReferenceArray<Slot> open;
     private volatile byte[] packed;
     private volatile boolean opened;
     private volatile int read;
@@ -51,17 +51,17 @@ final class FarColumn {
 
     /** From the book. */
     FarColumn(Level level, int x, int z, byte[] packed) {
-        this(level, x, z, new Slot[TerrainCodec.slots(packed)], packed);
+        this(level, x, z, new AtomicReferenceArray<>(TerrainCodec.slots(packed)), packed);
     }
 
     /** Just left by the player: its slots are still the game's own, until they are packed. */
     FarColumn(Level level, int x, int z, Slot[] slots) {
-        this(level, x, z, slots, null);
+        this(level, x, z, new AtomicReferenceArray<>(slots), null);
         opened = true;
         read = clock;
     }
 
-    private FarColumn(Level level, int x, int z, Slot[] open, byte[] packed) {
+    private FarColumn(Level level, int x, int z, AtomicReferenceArray<Slot> open, byte[] packed) {
         this.level = level;
         this.x = x;
         this.z = z;
@@ -73,13 +73,13 @@ final class FarColumn {
 
     int z() { return z; }
 
-    int slots() { return open.length; }
+    int slots() { return open.length(); }
 
     /** False when a section has only air. */
     boolean solid(int index) {
         byte[] from = packed;
         // Still open while there is nothing to unpack it from.
-        return from == null ? open[index].solid : TerrainCodec.solid(from, index);
+        return from == null ? open.get(index).solid : TerrainCodec.solid(from, index);
     }
 
     /** What the renderer takes for the loaded chunk. Any thread. */
@@ -89,7 +89,7 @@ final class FarColumn {
         var none = level.palettedContainerFactory();
         var states = none.createForBlockStates();
         var biomes = none.createForBiomes();
-        var sections = new LevelChunkSection[open.length - 2];
+        var sections = new LevelChunkSection[open.length() - 2];
         for (int i = 0; i < sections.length; i++) sections[i] = new Section(this, i + 1, solid(i + 1), states, biomes);
         made = new Remembered(level, new ChunkPos(x, z), sections);
         chunk = made;
@@ -101,17 +101,17 @@ final class FarColumn {
     Slot slot(int index) {
         int now = clock;
         if (read != now) read = now;
-        Slot slot = open[index];
+        Slot slot = open.get(index);
         if (slot != null) return slot;
         slot = TerrainCodec.unpack(level, packed, index);
-        open[index] = slot;
+        open.set(index, slot);
         opened = true;
         return slot;
     }
 
     /** Any thread: null where nothing is remembered. */
     DataLayer light(boolean sky, int index) {
-        if (index < 0 || index >= open.length) return null;
+        if (index < 0 || index >= open.length()) return null;
         Slot slot = slot(index);
         return sky ? slot.sky : slot.block;
     }
@@ -119,10 +119,10 @@ final class FarColumn {
     /** Whether a slot and those above and below are unpacked; if not, the worker does it. Client thread. */
     boolean ready(int index, Executor worker) {
         boolean all = true;
-        for (int i = Math.max(0, index - 1); i <= Math.min(open.length - 1, index + 1); i++) {
-            if (open[i] != null) continue;
+        for (int i = Math.max(0, index - 1); i <= Math.min(open.length() - 1, index + 1); i++) {
+            if (open.get(i) != null) continue;
             all = false;
-            if (asked == null) asked = new boolean[open.length];
+            if (asked == null) asked = new boolean[open.length()];
             if (asked[i]) continue;
             asked[i] = true;
             int wanted = i;
@@ -133,12 +133,19 @@ final class FarColumn {
         return all;
     }
 
-    /** Unpacks what can be seen from outside, for a renderer that takes it all at once. */
+    /**
+     * Unpacks what can be seen from outside, for a renderer that takes it all at once. To build a section it
+     * also reads the ones above and below, so those are unpacked with it.
+     */
     void unpackSeen() {
         read = clock;
         chunk();
         byte[] from = packed;
-        for (int i = 0; from != null && i < open.length; i++) if (TerrainCodec.seen(from, i)) slot(i);
+        if (from == null) return;
+        int last = open.length() - 1;
+        for (int i = 0; i <= last; i++) {
+            if (TerrainCodec.seen(from, i) || i > 0 && TerrainCodec.seen(from, i - 1) || i < last && TerrainCodec.seen(from, i + 1)) slot(i);
+        }
     }
 
     /** From now on the unpacked ground can go. */
@@ -152,7 +159,7 @@ final class FarColumn {
         opened = false;
         asked = null;
         chunk = null;
-        Arrays.fill(open, null);
+        for (int i = 0; i < open.length(); i++) open.set(i, null);
     }
 
     static void tick() {

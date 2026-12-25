@@ -84,13 +84,19 @@ final class TerrainCodec {
     }
 
     /**
-     * The light of a column as the game drops it, with the gaps the server leaves out filled. The engine
-     * writes only to copies of what it shows, so its layers can be taken as they are.
+     * The light of a column as the game drops it, with the gaps the server leaves out filled. Client thread.
+     * A layer the server sent in this frame is still written to by the engine, so what is not the same all
+     * over is copied: a few layers at the surface, the rest share {@link #FLAT}.
      */
     static DataLayer[] light(LevelLightEngine engine, LightLayer layer, int x, int z, int bottom, int count) {
         var layers = new DataLayer[count];
         var listener = engine.getLayerListener(layer);
-        for (int i = 0; i < count; i++) layers[i] = listener.getDataLayerData(SectionPos.of(x, bottom + i, z));
+        for (int i = 0; i < count; i++) {
+            var live = listener.getDataLayerData(SectionPos.of(x, bottom + i, z));
+            if (live == null) continue;
+            int flat = flat(live);
+            layers[i] = flat >= 0 ? FLAT[flat] : live.copy();
+        }
         if (layer == LightLayer.BLOCK) {
             for (int i = 0; i < count; i++) if (layers[i] == null) layers[i] = FLAT[0];
             return layers;
