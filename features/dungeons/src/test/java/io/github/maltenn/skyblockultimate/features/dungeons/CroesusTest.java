@@ -333,7 +333,7 @@ class CroesusTest {
             harness.kernel().services().get(Triggers.class).fire(DungeonStats.BOSS_DEFEATED, java.util.Map.of("floor", "F7"));
             time = time.plusSeconds(1800);
         }
-        time = time.plusSeconds(60 * 3600 + 1800);
+        time = time.plusSeconds(62 * 3600);
         for (int i = 0; i < 6; i++) {
             travel("hub");
             travel("dungeon_hub");
