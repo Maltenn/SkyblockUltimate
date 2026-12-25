@@ -33,7 +33,7 @@ chimera magic find > world.diana_magic_find
 inquisitor alert > world.diana_rare
 inq highlight > world.diana_rare
 rare diana mob > world.diana_rare
-who got loot share > world.diana_rare
+inquisitor loot share party > world.diana_rare
 inquisitor chance > world.diana_rates
 diana odds > world.diana_rates
 share inquisitor > world.diana_share

@@ -89,7 +89,7 @@ public final class DianaRare implements Feature {
     public static final Setting<Double> LOOTSHARE_PERCENT = Setting.number(PREFIX + "lootshare_percent", 1, .1, 10);
     public static final Setting<Boolean> LOOTSHARE_PARTY = Setting.toggle(PREFIX + "lootshare_party", true);
     /** SBO only knows lines with its mark, Skysoft only the line without. */
-    public static final Setting<String> LOOTSHARE_REPORT = Setting.choice(PREFIX + "lootshare_report", "plain", "plain", "sbo", "off");
+    public static final Setting<String> LOOTSHARE_REPORT = Setting.choice(PREFIX + "lootshare_report", "plain", "plain", "sbo", "off").more();
     static final Setting<Boolean> FISHING = Setting.toggle("fishing.lootshare.enabled", true);
     static final ValueKey<Long> DAMAGE = ValueKey.of("diana.lootshare_damage", Long.class);
     static final ValueKey<Long> PROGRESS = ValueKey.of("diana.lootshare_progress", Long.class);
