@@ -144,6 +144,17 @@ class EggGuideTest {
         assertFalse(labels().contains("Egg · Castle"));
     }
 
+    @Test void aClickRightAfterTheEggIsForTheNextOne() {
+        cast("Castle");
+        pass(3);
+        feet = spot("Castle").point().add(1, 0, 0);
+        click("EGGLOCATOR");
+        chat(FOUND);
+        assertFalse(labels().contains("Egg · Castle"));
+        fly(EggTrailTest.middle(spot("Bazaar")), 0, 15);
+        assertEquals(List.of("Egg · Bazaar"), labels());
+    }
+
     @Test void lookedThereInVain() {
         cast("Bazaar");
         Vec3 there = spot("Bazaar").point();

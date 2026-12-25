@@ -45,6 +45,9 @@ final class EggTrail {
     /** Whether particles flew at all: after a click during the cooldown there are none, or a stray one. */
     boolean flew() { return points.size() >= 3; }
 
+    /** Whether the server answered the click yet. */
+    boolean began() { return !points.isEmpty(); }
+
     /** Another click meanwhile is refused by the item's cooldown and must not cut the trail. */
     boolean flying(long now) { return !points.isEmpty() && now - last < PAUSE && now - start < LISTEN; }
 

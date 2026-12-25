@@ -200,7 +200,9 @@ final class EggGuide {
     void collected() {
         Vec3 feet = position.feet().orElse(null);
         if (active() && guess.sure() && feet != null && middle(places.getFirst()).distanceTo(feet) > 10) return;
-        clear();
+        // A click right after the egg is answered after this message: its trail is for the next egg.
+        if (cast != null && !cast.began()) forget();
+        else clear();
     }
 
     private void listenNoMore() {
@@ -217,6 +219,10 @@ final class EggGuide {
     void clear() {
         listenNoMore();
         stop();
+        forget();
+    }
+
+    private void forget() {
         said = null;
         arrived.clear();
         if (active()) show(List.of());
