@@ -15,7 +15,7 @@ final class RouteRecorder {
     static final long WARP_MS = 800, PEARL_MS = 6_000;
 
     /** @param at the block the feet were in, or the block of a secret */
-    private record Point(String kind, Vec3 at) {
+    private record Point(String kind, Vec3 at, long time) {
         boolean secret() { return !kind.equals(RoomRoute.WALK) && !kind.equals(RoomRoute.WARP) && !kind.equals(RoomRoute.PEARL); }
     }
 
@@ -34,7 +34,9 @@ final class RouteRecorder {
 
     void used(String item, long now) {
         String kind = switch (item) {
-            case "ASPECT_OF_THE_VOID", "ASPECT_OF_THE_END", "ETHERWARP_CONDUIT" -> RoomRoute.WARP;
+            case "ASPECT_OF_THE_VOID", "ASPECT_OF_THE_END", "ETHERWARP_CONDUIT",
+                    // Wither Impact.
+                    "NECRON_BLADE", "HYPERION", "ASTRAEA", "SCYLLA", "VALKYRIE" -> RoomRoute.WARP;
             case "ENDER_PEARL" -> RoomRoute.PEARL;
             default -> "";
         };
@@ -59,15 +61,23 @@ final class RouteRecorder {
             return;
         }
         if (points.size() >= LIMIT) reset();
-        points.add(new Point(jump && !points.isEmpty() ? thrown : RoomRoute.WALK, feet));
-        if (jump) thrown = "";
+        points.add(new Point(jump && !points.isEmpty() ? thrown : RoomRoute.WALK, feet, now));
+        // A pearl lands once. Of several quick warps the later ones are still on their way when the first lands.
+        if (jump && thrown.equals(RoomRoute.PEARL)) thrown = "";
     }
 
-    /** Null while the way to it is unknown or does not fit. */
-    RoomRoute secret(String room, RoomFrame frame, String kind, Vec3 block) {
+    /**
+     * Null while the way to it is unknown or does not fit. The game confirms a chest or a lever a moment after the
+     * click, so the secret belongs where the player was then: steps and warps since are the way to the next one.
+     */
+    RoomRoute secret(String room, RoomFrame frame, String kind, Vec3 block, long now) {
         if (points.isEmpty()) return null;
-        points.add(new Point(kind, block));
-        leg = points.size();
+        int near = points.size() - 1;
+        for (int i = near - 1; i >= leg && now - points.get(i + 1).time <= SecretSignals.CONFIRM_MS; i--) {
+            if (points.get(i).at.distanceTo(block) < points.get(near).at.distanceTo(block)) near = i;
+        }
+        leg = Math.max(leg, near + 1) + 1;
+        points.add(leg - 1, new Point(kind, block, now));
         for (double slack = .7; slack < 4; slack *= 1.6) {
             var steps = steps(frame, slack);
             if (steps == null) return null;
@@ -79,14 +89,14 @@ final class RouteRecorder {
     private List<RoomRoute.Step> steps(RoomFrame frame, double slack) {
         var kept = new ArrayList<Point>();
         int from = 0;
-        while (from < points.size()) {
+        while (from < leg) {
             if (points.get(from).secret()) {
                 kept.add(points.get(from++));
                 continue;
             }
             // A stretch of walking begins with its first block or where a warp landed.
             int to = from;
-            while (to + 1 < points.size() && points.get(to + 1).kind.equals(RoomRoute.WALK)) to++;
+            while (to + 1 < leg && points.get(to + 1).kind.equals(RoomRoute.WALK)) to++;
             kept.add(points.get(from));
             thin(from, to, slack, kept);
             if (to > from) kept.add(points.get(to));

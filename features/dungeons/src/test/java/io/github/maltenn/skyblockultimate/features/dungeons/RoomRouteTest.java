@@ -23,7 +23,7 @@ class RoomRouteTest {
     private void step(double x, double z) { recorder.feet(at(x + .5, 70, z + .5), now += 100); }
 
     private RoomRoute secret(String kind, double x, double y, double z) {
-        return recorder.secret("Andesite", FRAME, kind, at(x, y, z));
+        return recorder.secret("Andesite", FRAME, kind, at(x, y, z), now);
     }
 
     private static List<String> kinds(RoomRoute route) { return route.steps().stream().map(RoomRoute.Step::kind).toList(); }
@@ -68,6 +68,40 @@ class RoomRouteTest {
         now += 5000;
         step(25, 20);
         assertEquals(1, secret("chest", 26, 70, 20).secrets(), "an old click is no warp");
+    }
+
+    @Test void aWarpRightAfterTheClickLeadsToTheNextSecret() {
+        walk(1, 1, 5, 1);
+        recorder.used("ASPECT_OF_THE_VOID", now);
+        step(25, 1);
+        // The game confirms the chest at 6, 1 only now.
+        var route = secret("chest", 6, 70, 1);
+        assertEquals(List.of("walk", "walk", "chest"), kinds(route));
+        assertEquals(4, route.cost(), 1.1);
+        walk(25, 1, 25, 10);
+        route = secret("chest", 25, 70, 11);
+        assertEquals(List.of("walk", "walk", "chest", "warp", "walk", "chest"), kinds(route));
+        // The way to the second one begins with the warp, and says so.
+        int first = kinds(route).indexOf("chest");
+        var shapes = new RouteGuide().draw(route, FRAME, at(5.5, 70, 1.5), Set.of(first), first);
+        assertTrue(shapes.stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Warp")
+                && l.position().equals(at(25.5, 71.2, 1.5))), shapes.toString());
+        shapes = new RouteGuide().draw(route, FRAME, at(25.5, 70, 4.5), Set.of(first), first);
+        assertTrue(shapes.stream().noneMatch(s -> s instanceof Shape.Label l && l.text().equals("Warp")), "already there");
+    }
+
+    @Test void quickWarpsAndWitherBladesAreTheirOwn() {
+        walk(1, 1, 3, 1);
+        recorder.used("ASPECT_OF_THE_VOID", now);
+        recorder.used("ASPECT_OF_THE_VOID", now + 150);
+        now += 100;
+        step(14, 1);
+        step(25, 1);
+        assertEquals(List.of("walk", "walk", "warp", "warp", "chest"), kinds(secret("chest", 26, 70, 1)));
+        now += 1000;
+        recorder.used("HYPERION", now);
+        step(15, 1);
+        assertEquals(2, secret("chest", 14, 70, 1).secrets());
     }
 
     @Test void nothingWithoutAWayAndLongVisitsStillFit() {

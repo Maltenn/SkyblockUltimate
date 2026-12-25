@@ -48,21 +48,25 @@ final class RouteGuide {
         at = spot.index;
         Vec3 from = spot.point.add(0, LIFT, 0);
         if (spot.point.distanceTo(feet) > 2.5) out.add(new Shape.Line(feet.add(0, LIFT, 0), from, faint(color), false));
+        // Right after a secret the way may begin with a warp.
+        String first = route.steps().get(begin).kind();
+        if (!first.equals(RoomRoute.WALK) && spot.point.equals(way.getFirst()) && spot.point.distanceTo(feet) > 2.5) land(out, spot.point, first);
         for (int i = at + 1; i < way.size(); i++) {
             Vec3 to = way.get(i).add(0, LIFT, 0);
             String kind = route.steps().get(begin + i).kind();
             boolean walk = kind.equals(RoomRoute.WALK);
             out.add(new Shape.Line(from, to, walk ? color : faint(color), false));
-            if (!walk) {
-                Vec3 land = way.get(i);
-                int tint = RoomMarkLook.kindColor(RoomMark.WARP);
-                out.add(new Shape.Outline(new Box(land.add(-.4, .01, -.4), land.add(.4, .06, .4)), tint, true, false));
-                out.add(new Shape.Label(land.add(0, 1.2, 0), kind.equals(RoomRoute.WARP) ? "Warp" : "Pearl", tint, false, true));
-            }
+            if (!walk) land(out, way.get(i), kind);
             from = to;
         }
         out.add(new Shape.Line(from, centre, color, false));
         return List.copyOf(out);
+    }
+
+    private static void land(List<Shape> out, Vec3 land, String kind) {
+        int tint = RoomMarkLook.kindColor(RoomMark.WARP);
+        out.add(new Shape.Outline(new Box(land.add(-.4, .01, -.4), land.add(.4, .06, .4)), tint, true, false));
+        out.add(new Shape.Label(land.add(0, 1.2, 0), kind.equals(RoomRoute.WARP) ? "Warp" : "Pearl", tint, false, true));
     }
 
     /** "2/5": which secret of the route this is. */

@@ -43,6 +43,7 @@ final class SecretSignals {
     private long nextSound;
     private String refill = "";
     private long refilledAt;
+    private Set<Vec3> single = Set.of();
 
     SecretSignals(long start) {
         ready = start + SETTLE_MS;
@@ -62,6 +63,9 @@ final class SecretSignals {
         mode = leverMode;
     }
 
+    /** Chests known as secrets of their own, so two side by side are not one double chest. */
+    void single(Set<Vec3> chests) { single = chests; }
+
     void discardPending() {
         pending.clear();
     }
@@ -72,8 +76,8 @@ final class SecretSignals {
         return true;
     }
 
-    private static boolean sameChest(Vec3 a, Vec3 b) {
-        return a.y() == b.y() && a.distanceTo(b) <= 1;
+    private boolean sameChest(Vec3 a, Vec3 b) {
+        return a.equals(b) || a.y() == b.y() && a.distanceTo(b) <= 1 && !(single.contains(a) && single.contains(b));
     }
 
     List<Chime> click(String block, Vec3 pos, long now) {
