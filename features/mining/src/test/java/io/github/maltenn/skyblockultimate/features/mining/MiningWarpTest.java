@@ -89,6 +89,20 @@ class MiningWarpTest {
         assertEquals(1, said("title Refined Diamond ready"), "a new item still counts");
     }
 
+    /** Hours away: every slot is ready on joining. One notice names them, and own rules still hear of each. */
+    @Test void aForgeThatFinishedWhileAwayIsOneNotice() {
+        var ready = listen("mining.forge_ready");
+        tab("Forges:", " 1) Refined Diamond: 1h", " 2) Refined Mithril: 2h", " 3) Refined Mithril: 2h",
+                " 4) Refined Titanium: 3h", " 5) Bejeweled Handle: 30s");
+        game.accept(new Facts.Connection(false));
+        now = now.plusSeconds(20_000);
+        game.warp("mini9", "hub", "Apple", ONE);
+        wait(1);
+        assertEquals(5, ready.size());
+        assertEquals(List.of("title 5 Forge items ready · Refined Diamond, Refined Mithril, Refined Titanium and 1 more",
+                "sound BELL"), game.alerts());
+    }
+
     @Test void abilityReadyComesOnceFromChatAndTab() {
         List<String> lines = new ArrayList<>();
         var line = ValueKey.of("sbu.alert.line", String.class);
