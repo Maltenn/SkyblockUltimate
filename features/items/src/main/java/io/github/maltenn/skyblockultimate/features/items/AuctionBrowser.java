@@ -303,13 +303,13 @@ public final class AuctionBrowser implements Feature {
             rows.add(Ui.itemRow(item.iconId(), item.name(), Format.coins(rated.price())));
             var where = new ArrayList<String>();
             if (entry.end() != Long.MAX_VALUE) where.add(remaining(entry.end() - now));
-            if (entry.page() != state.page()) where.add("p" + entry.page());
-            rows.add(Ui.row(String.join(" · ", where), (delta > 0 ? "+" : delta < 0 ? "−" : "") + Math.abs(delta) + "%"
-                    + (rated.verdict().uncertain() ? "?" : "")));
+            if (entry.page() != state.page()) where.add("page " + entry.page());
+            rows.add(Ui.row(String.join(" · ", where), (rated.verdict().uncertain() ? "~" : "")
+                    + (delta > 0 ? "+" : delta < 0 ? "−" : "") + Math.abs(delta) + "%"));
         }
         rows.add(Ui.hint(total + " seen · " + memory.pages() + (memory.pages() == 1 ? " page" : " pages")));
         if (hidden > 0) rows.add(Ui.hint(hidden + " dimmed"));
-        return Ui.card(Ui.header(null, "Browser", Ui.chip(state.page() + "/" + state.pages(), Tone.INFO)), rows);
+        return Ui.card(Ui.header(null, "Auction deals", Ui.chip(state.page() + "/" + state.pages(), Tone.INFO)), rows);
     }
 
     private static String remaining(long seconds) {

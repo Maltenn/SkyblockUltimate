@@ -102,7 +102,7 @@ class ChocolateShopTest {
         assertEquals(100.0, values.get(PRODUCTION).orElseThrow());
         var shop = menu("Chocolate Shop", cheap, bar, icon("Milestone", "Chocolate Spent: 1,500"));
         String text = panel(shop);
-        assertTrue(text.contains("Chocolate Shop") && text.contains("Your chocolate") && text.contains("buys 5"), text);
+        assertTrue(text.contains("Chocolate Shop") && text.contains("Balance worth") && text.contains("buys 5"), text);
         assertEquals(SlotDecoration.text("4.2k", SlotText.GREEN), mark(shop, 1).orElseThrow());
         assertEquals(bar.name(), values.get(BEST).orElseThrow());
         assertEquals(4200, values.get(RATE).orElseThrow(), 0.001);

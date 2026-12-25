@@ -426,12 +426,11 @@ public final class AuctionCompare implements Feature {
         var rows = new ArrayList<Element>();
         if (warning) rows.add(Ui.chip("Check before you confirm", Tone.DANGER));
         rows.add(Ui.row("Price", Format.coins(l.price())));
-        rows.add(switch (market.basis()) {
-            case "3d" -> Ui.row("Usual (3 days)", Format.coins(market.typical()));
-            case "1d" -> Ui.row("Usual (today)", Format.coins(market.typical()));
-            default -> Ui.row("Usual", "Unknown");
-        });
-        rows.add(Ui.row("Lowest BIN", market.lowest() > 0 ? Format.coins(market.lowest()) : "Unknown"));
+        // Without a median the typical price is the lowest BIN, which has its own row.
+        if (market.typical() > 0 && !market.basis().equals("lowest")) {
+            rows.add(Ui.row(market.basis().equals("1d") ? "Usual (today)" : "Usual (3 days)", Format.coins(market.typical())));
+        }
+        if (market.lowest() > 0) rows.add(Ui.row("Lowest BIN", Format.coins(market.lowest())));
         double estimate = quote.estimate().orElse(0) * l.item().count();
         if (estimate > market.lowest()) rows.add(Ui.row("Est. value", Format.coins(estimate)));
         if (v.basis().equals("npc")) rows.add(Ui.row("NPC sell", Format.coins(v.reference())));
@@ -444,9 +443,11 @@ public final class AuctionCompare implements Feature {
             case FAIR -> "Fair";
             case OVER -> "Overpriced";
             case FAR_OVER -> "Far overpriced";
-            case UNKNOWN -> "Not checked";
+            case UNKNOWN -> "";
         };
         if (v.level() != UNKNOWN) label += " " + signed(v);
-        return Ui.card(Ui.header(l.item().iconId(), "Listing", Ui.chip(label, tone)), rows);
+        // The reason below says why there is no verdict.
+        return Ui.card(v.level() == UNKNOWN ? Ui.header(l.item().iconId(), "Listing", Element.EMPTY)
+                : Ui.header(l.item().iconId(), "Listing", Ui.chip(label, tone)), rows);
     }
 }

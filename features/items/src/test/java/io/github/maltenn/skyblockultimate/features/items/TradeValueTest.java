@@ -98,7 +98,7 @@ class TradeValueTest {
         assertTrue(overlays.menuSlotDecoration(slot, outside).isEmpty());
         offer(null);
         assertEquals(1, Collections.frequency(game.alerts(), "sound PING"));
-        assertTrue(game.alerts().contains("title Trade changed: −12M"));
+        assertTrue(game.alerts().contains("title Their offer dropped by 12M"));
         now = now.plusSeconds(3);
         offer("B");
         offer(null);
@@ -154,10 +154,10 @@ class TradeValueTest {
         var quote = TradeQuote.of(menu(slot(0, null, "10M coins"), slot(5, "X", "Rare")),
                 List.of(item("X", "Rare", 1)), game.prices(), null);
         watch.accept(quote, now);
-        assertEquals(Ui.card(Ui.header(null, "Trade", Ui.value("~−10M (−100%)", Tone.INFO)), List.of(
+        assertEquals(Ui.card(Ui.header(null, "Trade", Ui.value("−10M", Tone.INFO)), List.of(
                 Ui.row("You give", "10M", Tone.NEUTRAL), Ui.row("Coins", "10M"), Ui.row("You get", "0+", Tone.NEUTRAL),
-                Ui.chip("Changed 3s ago", Tone.DANGER), Ui.hint("+Rare no price"), Ui.itemRow("X", "Rare", "no price"),
-                Ui.chip("1 without a price", Tone.WARNING), Ui.hint("Rare"), Ui.hint("Prices may be out of date"))),
+                Ui.chip("Changed 3s ago", Tone.DANGER), Ui.hint("+Rare"),
+                Ui.value("No price for", Tone.WARNING), Ui.hint("Rare"), Ui.hint("Prices may be out of date"))),
                 TradeValue.content(quote, watch, settings, game.prices(), now.plusSeconds(3)));
     }
 

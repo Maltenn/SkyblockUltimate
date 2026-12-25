@@ -12,7 +12,7 @@ final class MuseumPanel {
         for (var row : rows) {
             if (shown++ >= limit) break;
             body.add(Ui.itemRow(row.entry().pieces().getFirst(), row.name() + (row.owned() ? " · owned" : ""),
-                    row.xp() + " · " + row.cost()));
+                    row.xp() + (row.cost().isEmpty() ? "" : " · " + row.cost())));
             if (row.entry().pieces().size() > 1) {
                 var pieces = new StringJoiner(", ");
                 for (String piece : row.entry().pieces()) {

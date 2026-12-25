@@ -50,6 +50,15 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         return Format.coins(totals.value()) + (totals.unpriced() > 0 ? "+" : "");
     }
 
+    /** The value for a panel: nothing where nothing has a price. */
+    private static String worth(SackBook.Totals totals, String source) {
+        return totals.value() == 0 && totals.unpriced() > 0 ? "" : coins(totals) + source;
+    }
+
+    private static String joined(String left, String right) {
+        return left + (left.isEmpty() || right.isEmpty() ? "" : " · ") + right;
+    }
+
     static String age(long millis) {
         if (millis < 60000) return millis / 1000 + "s";
         if (millis < 3600000) return millis / 60000 + "m";
@@ -95,9 +104,9 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
 
     static List<Element> rows(SackBook book, List<SackBook.Entry> items, Map<String, Double> prices, long limit) {
         return items.stream().limit(limit).map(e -> {
-            String price = prices.containsKey(e.key()) ? Format.coins(prices.get(e.key())) : "no price";
+            String price = prices.containsKey(e.key()) ? Format.coins(prices.get(e.key())) : "";
             return Ui.itemRow(e.id().orElse("minecraft:chest"), e.name() + " " + times(book, e),
-                    fill(e) + (e.fill() < 0 ? " · " : " full · ") + price);
+                    joined(e.fill() < 0 ? "" : (e.approx() ? "~" : "") + percent(e.fill()) + " full", price));
         }).toList();
     }
 
@@ -118,19 +127,19 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         if (more > 0) body.add(Ui.hint("+" + more + " more"));
         String hint = "Read " + age(group.ageMillis()) + " ago" + (doubt ? " · ~ is a guess" : "");
         body.add(group.ageMillis() >= stale * 3600000 ? Ui.chip(hint, Tone.WARNING) : Ui.hint(hint));
-        return Ui.card(Ui.header(group.sack().name(), Ui.value(coins(total) + source)), body);
+        return Ui.card(Ui.header(group.sack().name(), Ui.value(worth(total, source))), body);
     }
 
     static Element panel(SackBook.Totals total, List<SackBook.Group> groups, List<String> unread, long missing, String source) {
         List<Element> body = new ArrayList<>();
         for (var group : groups) {
             var t = group.totals();
-            body.add(Ui.row(group.sack().name(), (t.fill() < 0 ? "" : percent(t.fill()) + " full · ") + coins(t),
+            body.add(Ui.row(group.sack().name(), joined(t.fill() < 0 ? "" : percent(t.fill()) + " full", worth(t, "")),
                     t.full() > 0 ? Tone.DANGER : Tone.NEUTRAL));
         }
         for (String name : unread) body.add(Ui.hint(name + " · open it once"));
         if (missing > 0) body.add(Ui.hint(missing + (missing == 1 ? " change" : " changes") + " missed · open your sacks again"));
         if (body.isEmpty()) body.add(Ui.hint("Open a sack to remember it"));
-        return Ui.card(Ui.header("Sacks", Ui.value(coins(total) + source)), body);
+        return Ui.card(Ui.header("Sacks", Ui.value(worth(total, source))), body);
     }
 }

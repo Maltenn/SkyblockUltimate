@@ -28,7 +28,6 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
     private Element trade(ShopRates.Row row) {
         var entry = row.entry();
         String label = entry.name() + (entry.count() > 1 ? " ×" + entry.count() : "");
-        if (row.rate().isEmpty()) return Ui.row(label, "No price for " + row.missing());
         double rate = row.rate().orElseThrow();
         String buys = row.buys(wallet).map(n -> n > 0 ? DOT + "×" + n
                 : DOT + row.shortage(wallet).orElseThrow() + " more needed").orElse("");
@@ -68,11 +67,13 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         var hints = new StringJoiner(DOT);
         var rows = new ArrayList<Element>();
         int unread = 0, unsold = 0;
+        var unpriced = new TreeSet<String>();
         for (Unit u : rates.order(shop, wallet)) {
             for (var row : rates.rows()) {
                 if (row.unit() != u) continue;
                 if (!row.entry().readable()) unread++;
                 else if (row.value().isEmpty()) unsold++;
+                else if (row.rate().isEmpty()) unpriced.add(row.missing());
                 else if (rows.size() < limit) rows.add(trade(row));
             }
         }
@@ -85,6 +86,7 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         // Four comparisons and a wallet fill the five extra lines. Share the wallet line in that case.
         boolean share = tail.size() == 4 && total.isPresent() && rows.size() == limit && hints.length() > 0;
         if (!share && hints.length() > 0) tail.addFirst(Ui.hint(hints.toString()));
+        if (!unpriced.isEmpty()) tail.addFirst(Ui.hint("No price for " + String.join(", ", unpriced)));
         total.ifPresent(n -> tail.add(Ui.row("Wallet value", coins(n)
                 + (omitted.length() == 0 ? "" : " without " + omitted)
                 + (share ? DOT + hints : ""))));

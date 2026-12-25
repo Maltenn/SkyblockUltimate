@@ -81,7 +81,7 @@ class ReforgeHelperTest {
 
     @Test void hoverAndRoll() {
         var tools = game.services().tooltips();
-        assertTrue(tools.lines(sword("gentle")).getFirst().text().contains("Gentle → Withered +120 Str"));
+        assertTrue(tools.lines(sword("gentle")).getFirst().text().contains("Gentle → Withered +120 Strength"));
         assertEquals(4, tools.lines(sword(""), true).size());
         assertTrue(tools.lines(pet()).isEmpty());
         open("Anvil");

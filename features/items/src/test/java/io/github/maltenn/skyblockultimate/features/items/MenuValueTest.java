@@ -9,8 +9,10 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.core.item.ItemSearch;
 import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
@@ -65,9 +67,9 @@ class MenuValueTest {
     }
 
     @Test
-    void labelsStayShortEnoughForTheLargestScale() {
+    void labelsKeepTheWholeName() {
         assertEquals("Enchanted Diamond", MenuValue.label(new MenuValue.Line("", "Enchanted Diamond", 1, 1, false)));
-        assertEquals("Heroic Aspect o\u2026 \u00D76",
+        assertEquals("Heroic Aspect of the Void \u00D76",
                 MenuValue.label(new MenuValue.Line("", "Heroic Aspect of the Void", 6, 1, false)));
         assertEquals("Hyperion \u00D72", MenuValue.label(new MenuValue.Line("", "Hyperion", 2, 1, false)));
     }
@@ -113,6 +115,38 @@ class MenuValueTest {
         assertTrue(panels.update(new MenuContents(menu("SkyBlock Menu"), items), Themes.MODERN, layout).height() > 0);
         assertTrue(MenuValue.isStorage(menu("Jumbo Backpack (Slot #3)")));
         assertTrue(MenuValue.isStorage(menu("Enchanted Agronomy Sack")));
+    }
+
+    @Test
+    void rewardChestsHaveOneTotal() {
+        MenuPanelRegistry panels = harness.services().menuPanels();
+        ElementLayout layout = new ElementLayout(new FixedWidthMeasurer());
+        var settings = harness.kernel().services().get(Settings.class);
+        var button = new MenuItem(31, "minecraft:chest", Optional.empty(), 1, "Open Reward Chest", List.of());
+        List<SkyblockItem> items = List.of(item("HYPERION", "Hyperion", 1));
+        for (String title : List.of("Gold Chest", "Bedrock", "Paid Chest", "Free Chest Chest")) {
+            boolean kuudra = title.contains("Paid") || title.contains("Free");
+            var panel = Setting.toggle(kuudra ? "combat.kuudra_profit.panel" : "dungeons.chest_profit.panel", true);
+            var reward = new MenuContents(Optional.of(
+                    new Menu(Menu.UNKNOWN, title, Optional.empty(), 54, List.of(button))), items);
+            for (boolean every : List.of(false, true)) {
+                settings.set(MenuValue.EVERY_MENU, every);
+                assertEquals(Size.ZERO, fresh(panels, reward, layout), title);
+            }
+            settings.set(MenuValue.EVERY_MENU, false);
+            if (title.endsWith("Chest")) {
+                settings.set(panel, false);
+                assertTrue(fresh(panels, reward, layout).height() > 0, title + " without the profit panel");
+                settings.set(panel, true);
+                assertTrue(fresh(panels, new MenuContents(menu(title), items), layout).height() > 0,
+                        title + " is a chest somebody named so");
+            }
+        }
+    }
+
+    private static Size fresh(MenuPanelRegistry panels, MenuContents contents, ElementLayout layout) {
+        for (int i = 0; i < 21; i++) panels.tick();
+        return panels.update(contents, Themes.MODERN, layout);
     }
 
     @Test

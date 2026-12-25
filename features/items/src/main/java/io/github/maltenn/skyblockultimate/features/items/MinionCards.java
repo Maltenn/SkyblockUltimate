@@ -28,7 +28,8 @@ final class MinionCards {
         else body.add(Ui.row(r.itemName(), "×" + amount(r.remaining())));
         if (sacks > 0 && r.remaining() > 0) body.add(Ui.row("In sacks", amount(sacks),
                 sacks >= r.remaining() ? Tone.SUCCESS : Tone.NEUTRAL));
-        body.add(Ui.row("Cost now", coins(price), price.orElse(0) > purse ? Tone.WARNING : Tone.NEUTRAL));
+        if (price.isPresent()) body.add(Ui.row("Cost now", Format.coins(price.getAsDouble()),
+                price.getAsDouble() > purse ? Tone.WARNING : Tone.NEUTRAL));
     }
 
     private static void materials(List<Element> body, Upgrade u, Function<String, String> names, long purse,
@@ -42,12 +43,14 @@ final class MinionCards {
             u.buy().entrySet().stream().limit(3).forEach(e ->
                     body.add(Ui.row("Buy", names.apply(e.getKey()) + " ×" + amount(e.getValue()))));
         }
-        body.add(price(u, purse));
+        var price = price(u, purse);
+        if (price != Element.EMPTY) body.add(price);
         u.where().ifPresent(npc -> body.add(Ui.row("At", npc.replace(" (NPC)", ""))));
     }
 
     private static Element price(Upgrade u, long purse) {
         if (u.ready() && u.fee() == 0) return Ui.row("Cost now", "Ready to craft", Tone.SUCCESS);
+        if (u.coins().isEmpty()) return Element.EMPTY;
         return Ui.row("Cost now", coins(u.coins()), u.coins().orElse(0) > purse ? Tone.WARNING : Tone.NEUTRAL);
     }
 
@@ -84,6 +87,15 @@ final class MinionCards {
         return Ui.card(Ui.header("Next tier", Ui.value(Format.roman(data.tier() + 1))), rows);
     }
 
+    private static String tenths(double value) {
+        String text = String.format(Locale.ROOT, "%.1f", value);
+        return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
+    }
+
+    private static String seconds(double value) {
+        return tenths(value) + "s";
+    }
+
     /** Adds what a tier gains and returns the extra actions in percent. */
     private static double stats(List<Element> rows, MinionMenuReading.Stats before, MinionMenuReading.Stats after,
                                 boolean storage) {
@@ -93,7 +105,7 @@ final class MinionCards {
             double newTime = after.time().getAsDouble();
             gain = 100 * (oldTime / newTime - 1);
             if (gain != 0) rows.add(Ui.row("Speed",
-                    String.format(Locale.ROOT, "%.1fs → %.1fs (%+.1f%%)", oldTime, newTime, gain).replace('-', '−')));
+                    seconds(oldTime) + " → " + seconds(newTime) + (gain > 0 ? " (+" : " (−") + tenths(Math.abs(gain)) + "%)"));
         }
         if (storage && before.storage().isPresent() && after.storage().isPresent()
                 && before.storage().getAsLong() != after.storage().getAsLong()) {
@@ -120,8 +132,9 @@ final class MinionCards {
         // Without every page the count is too low, so the price would be of another slot.
         slot.filter(p -> p.complete() && data.complete())
                 .ifPresent(p -> rows.add(Ui.row("Slot cost", "~" + Format.coins(p.coins()))));
-        if (!cheapest.isEmpty()) rows.add(Ui.header("Cheapest upgrades"));
-        for (var u : cheapest) {
+        var known = cheapest.stream().filter(u -> u.ready() || u.coins().isPresent() || u.held() > 0).toList();
+        if (!known.isEmpty()) rows.add(Ui.header("Cheapest upgrades"));
+        for (var u : known) {
             String label = u.minion() + " " + Format.roman(u.tier());
             if (u.ready()) rows.add(Ui.row(label, "Ready", Tone.SUCCESS));
             else rows.add(Ui.row(label, u.coins().isEmpty() && u.held() > 0
