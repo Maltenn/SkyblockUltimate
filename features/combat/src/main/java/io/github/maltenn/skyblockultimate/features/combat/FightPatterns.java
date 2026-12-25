@@ -9,12 +9,12 @@ final class FightPatterns {
     static final TextPattern TIMER = TextPattern.of("name.combat.slayer_fight_timer",
             "[0-9]{1,2}:[0-5][0-9]", "02:41", "0:09", "10:00");
 
-    /** Source: SkyHanni SlayerApi.kt; OBSERVED */
+    /** Source: live recording 2026-12-17, SkyHanni SlayerApi.kt; VERIFIED */
     static final TextPattern SLAY = TextPattern.of("sidebar.combat.slayer_fight", SlayerTracker.SLAY, SlayerTracker.SLAY);
     /** Source: recording 2026-12-14; VERIFIED */
     static final TextPattern QUEST = TextPattern.anchored("sidebar.combat.slayer_quest", "Slayer Quest",
             "Slayer Quest", "Slayer Quest");
-    /** Source: SkyHanni SlayerType.kt, Skyblocker SlayerType.java; OBSERVED */
+    /** Source: live recordings 2026-12-14 and 2026-12-17, SkyHanni SlayerType.kt, Skyblocker SlayerType.java; VERIFIED */
     static final TextPattern BOSS_LINE = TextPattern.of("sidebar.combat.slayer_boss",
             "(?<boss>[A-Za-z' ]+?) (?<tier>[IVX]+)", "Revenant Horror V", "Voidgloom Seraph II",
             "Atoned Horror V", "Conjoined Brood V", "Bloodfiend IV", "Riftstalker Bloodfiend V",

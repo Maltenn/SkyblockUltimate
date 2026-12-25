@@ -76,7 +76,7 @@ runes, trophy fish and enchanted books.
 | --- | --- | --- |
 | `menu.dungeon.meter`, `meter_title`, `meter_icon`, `meter_floor`, `meter_empty`, `meter_selected` (same prefix) | OBSERVED SkyHanni RngMeterInventory.kt | Plain title and lore. The shared RNG Meter suffix alone cannot identify a dungeon. |
 | `menu.dungeon.meter_score` | OBSERVED SkyHanni TestCopyRngMeterValues.kt | Dungeon Score pair, including comma groups, k/M and scores above goal |
-| `sidebar.dungeon.meter_queue`, `sidebar.dungeon.meter_tier` | UNVERIFIED, no reference | Catacombs queue and Roman floor, combined with the existing entry and run cues |
+| `sidebar.dungeon.meter_queue`, `sidebar.dungeon.meter_tier` | OBSERVED, SkyHanni 9.8.0 ScoreboardPattern.kt queued and queuetier; the `MM ` form UNVERIFIED | Catacombs queue and Roman floor, combined with the existing entry and run cues |
 | `chat.dungeon.meter_reselect` | OBSERVED SkyHanni DungeonsAchievements.kt | Reselection names a reward and normal floor. Clear the old progress until another reading. |
 | `menu.dungeon.meter_header`, `menu.dungeon.meter_progress` | UNVERIFIED for the Catacombs | Our recording of a slayer meter: the selected drop shows `Progress: 10.0%` and a padded `1,234/12,340`, an icon names the drop below `Selected Drop`. |
 | `menu.dungeon.meter_detail`, `menu.dungeon.meter_stored` | UNVERIFIED, no reference | Exact individual title prefix and standalone score wording need a recording. |
@@ -270,25 +270,25 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.server` | verified | testkit recordings/live · `12/14/26 m1A` |
 | `sidebar.date` | verified | testkit recordings/live · `Late Winter 14th` |
 | `sidebar.time` | verified | testkit recordings/live · `8:50am` |
-| `sidebar.area` | observed | SkyHanni ScoreboardPattern.kt · `⏣ Village` (icon no longer sent as text in December 2026) |
+| `sidebar.area` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt · `⏣ Village` (icon no longer sent as text in December 2026) |
 | `sidebar.area_after_time` | verified | testkit recordings/live · `Your Island`, `Plot - 12` (the line after the time) |
 | `sidebar.profile_mode` | verified | testkit recordings/live · `SKYBLOCK ♲` |
 | `sidebar.purse` | verified | testkit recordings/live · `Purse: 1,234,567` |
 | `sidebar.bits` | verified | testkit recordings/live · `Bits: 140,965` |
 | `sidebar.copper` | verified | testkit recordings/live · `Brass: 260` |
-| `sidebar.motes` | verified | testkit recordings/live · SkyHanni ScoreboardPattern.kt · `Motes: 2,868,062.5 (+10)` |
+| `sidebar.motes` | verified | testkit recordings/live · SkyHanni 9.8.0 ScoreboardPattern.kt · `Motes: 2,868,062.5 (+10)` |
 | `sidebar.north_stars` | verified | testkit recordings/live · `North Stars: 1,539` |
 | `sidebar.objective` | verified | testkit recordings/live · `Objective` |
 | `sidebar.footer` | verified | testkit recordings/live · `www.hypixel.net` |
-| `sidebar.combat.magma_boss` | observed | SkyHanni ScoreboardPattern.kt · Boss percentage |
-| `sidebar.combat.magma_soaked` | observed | SkyHanni ScoreboardPattern.kt · Damage Soaked header |
-| `sidebar.combat.magma_magmas` | observed | SkyHanni ScoreboardPattern.kt · Kill the Magmas header |
-| `sidebar.combat.magma_bar` | observed | SkyHanni ScoreboardPattern.kt · coloured segments |
-| `sidebar.combat.magma_forming` | observed | SkyHanni ScoreboardPattern.kt · forming or reforming |
-| `sidebar.combat.magma_health` | observed | SkyHanni ScoreboardPattern.kt · Boss Health header |
-| `sidebar.combat.magma_last` | observed | SkyHanni ScoreboardPattern.kt · remaining health out of 10M |
-| `sidebar.footer_alpha` | observed | SkyHanni ScoreboardPattern.kt footer and Feesh WorldUtils.kt readIsOnAlpha · `alpha.hypixel.net` |
-| `sidebar.combat.slayer_progress` | observed | `(1,777/10k) Combat` (live, 2026-12-14-guide-1.jsonl), `(1,200/2,400) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) · SkyHanni SlayerApi.kt, SlayerBossSpawnSoon.kt · fixed 2026-12-21: unit `Combat(?: XP)?` (#507) |
+| `sidebar.combat.magma_boss` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt · Boss percentage |
+| `sidebar.combat.magma_soaked` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt · Damage Soaked header |
+| `sidebar.combat.magma_magmas` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt · Kill the Magmas header |
+| `sidebar.combat.magma_bar` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt · coloured segments |
+| `sidebar.combat.magma_forming` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt · forming or reforming |
+| `sidebar.combat.magma_health` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt · Boss Health header |
+| `sidebar.combat.magma_last` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt · remaining health out of 10M |
+| `sidebar.footer_alpha` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt footer and Feesh WorldUtils.kt readIsOnAlpha · `alpha.hypixel.net` |
+| `sidebar.combat.slayer_progress` | observed | `(1,777/10k) Combat` (live, 2026-12-14-guide-1.jsonl), `(660/6.6k) Combat X` (live, 2026-12-17: the last word can be cut), `(1,200/2,400) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) · SkyHanni SlayerApi.kt, SlayerBossSpawnSoon.kt · fixed 2026-12-21: unit `Combat(?: XP)?` (#507) |
 | `sidebar.combat.kuudra_tier` | observed | `Kuudra's Hollow (T5)` (T1 to T5 in parentheses anywhere in the area line) · SkyHanni KuudraApi.kt · matched · Retained and tested |
 | `mob.combat.hellion_shield` | observed | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) · Skyblocker AttunementColors.java, SkyHanni DamageIndicatorManager.kt · matched · Retained and tested |
 | `mob.combat.hellion_immune` | observed | `IMMUNE` · Skyblocker AttunementColors.java · matched · Retained and tested |
@@ -384,13 +384,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `area.mining.royal_palace` | observed | `Royal Palace` · SkyHanni DiscordLocationKey.kt |
 | `chat.mining.cult_attended` | observed | `[NPC] Dalir: You’ve now attended 8 meetings of the Cult of the Fallen Star! As a reward, here's some Starfall!` gives `count` · SkyHanni StarCultAchievement.kt |
 | `chat.mining.don_full` | observed | `[NPC] Don Expresso: I DON'T FEEL SO GOOD...` · SkyHanni DonExpressoFeedingReminder.kt |
-| `sidebar.mining.gourmand_remaining` | observed | `Remaining: 80 Tasty Mithril` gives `left`, `Remaining: FULL` gives `full` · SkyHanni ScoreboardPattern.kt |
-| `sidebar.mining.gourmand_yours` | observed | `Your Tasty Mithril: 70 (+70)` gives `yours` · SkyHanni ScoreboardPattern.kt |
-| `sidebar.mining.event_name` | observed | `Event: RAFFLE` · SkyHanni ScoreboardPattern.kt |
-| `sidebar.mining.event_zone` | observed | `Zone: Goblin Burrows` · SkyHanni ScoreboardPattern.kt |
-| `sidebar.mining.raid_remaining` | observed | `Remaining: 1 goblin` · SkyHanni ScoreboardPattern.kt |
-| `sidebar.mining.raid_kills` | observed | `Your kills: 85 ☠` · SkyHanni ScoreboardPattern.kt |
-| `sidebar.mining.raid_hint` | observed | `Kill goblins!` · SkyHanni ScoreboardPattern.kt |
+| `sidebar.mining.gourmand_remaining` | observed | `Remaining: 80 Tasty Mithril` gives `left`, `Remaining: FULL` gives `full` · SkyHanni 9.8.0 ScoreboardPattern.kt |
+| `sidebar.mining.gourmand_yours` | observed | `Your Tasty Mithril: 70 (+70)` gives `yours` · SkyHanni 9.8.0 ScoreboardPattern.kt |
+| `sidebar.mining.event_name` | observed | `Event: RAFFLE` · SkyHanni 9.8.0 ScoreboardPattern.kt |
+| `sidebar.mining.event_zone` | observed | `Zone: Goblin Burrows` · SkyHanni 9.8.0 ScoreboardPattern.kt |
+| `sidebar.mining.raid_remaining` | observed | `Remaining: 1 goblin` · SkyHanni 9.8.0 ScoreboardPattern.kt |
+| `sidebar.mining.raid_kills` | observed | `Your kills: 85 ☠` · SkyHanni 9.8.0 ScoreboardPattern.kt |
+| `sidebar.mining.raid_hint` | observed | `Kill goblins!` · SkyHanni 9.8.0 ScoreboardPattern.kt |
 | `tab.mining.event_widget` | observed | `Mining Event: Goblin Raid` · SkyHanni MiningEventsApi.kt |
 | `tab.mining.event_none` | observed | `Mining Event: Not announced` · SkyHanni MiningEventsApi.kt |
 | `tab.mining.event_ends` | observed | `Ends in: 5m 30s` · SkyHanni MiningEventsApi.kt |
@@ -454,7 +454,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.fire_sale.stock` | verified | Live 2026-12-14, Skyblocker FireSaleWidget.java · `Sled Penguin: 1256/3k` |
 | `tab.fire_sale.starts` | verified for hours | Live 2026-12-17, Skyblocker FireSaleWidget.java · `Starts in: 45h` |
 | `tab.fire_sale.time` | observed for hours | `45h` · Days, minutes and seconds unverified (no reference) |
-| `tab.section.continuation` | observed | Skyblocker PlayerListManager.java, SkyHanni ScoreboardPattern.kt eventtime · `Ends in: 5m 30s` |
+| `tab.section.continuation` | observed | Skyblocker PlayerListManager.java, SkyHanni 9.8.0 ScoreboardPattern.kt eventtime · `Ends in: 5m 30s` |
 | `tab.section.empty_value` | observed | SkyHanni TabWidget.kt FULL_TRAPS and MiningEventsApi.kt · `None` |
 | `tab.section.never` | observed | SkyHanni TabWidget.kt ADVERTISEMENT · `Advertisement` |
 | `tab.section.header_count` | observed | SkyHanni TabWidget.kt ACTIVE_EFFECTS, VISITORS, DUNGEON_PUZZLE, DRAGON · `Active Effects: (2)` |
@@ -464,11 +464,11 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.section.group_traps` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt PEST_TRAPS · `Pest Traps` |
 | `tab.section.group_pet` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt PET_TRAINING · `Pet` |
 | `tab.section.group_area` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt AREA, SERVER · `Area` |
-| `tab.section.group_dungeon_party` | observed | Skyblocker DungeonPlayerWidget.java · `Dungeon Player 1` |
+| `tab.section.group_dungeon_party` | unverified | no reference (a name inside Skyblocker only) · `Dungeon Player 1` |
 | `area.fishing.blazing_volcano` | OBSERVED | SkyHanni DiscordLocationKey.kt and GeyserFishing.kt, Skysoft SkyBlockLocationCatalog.kt · exact `Blazing Volcano` in the cleaned area. Fishing catalogue test, live sidebar recording pending. |
 | `tab.fishing.volcano` | OBSERVED | SkyHanni TabWidget.kt VOLCANO and VolcanoExplosivityDisplay.kt confirm the header shape only. The words in `Volcano: INACTIVE` and `Volcano: ACTIVE` are our examples. |
 | `tab.fishing.volcano_erupting` | UNVERIFIED | no reference · `ERUPTING`, `Eruption` are guesses pending a Crimson recording. Both Volcano keys are feature-local. Live overrides require domain catalogue registration. |
-| `tab.fishing.event_ends` | observed | SkyHanni ScoreboardPattern.kt tablist-no-color eventtime (WRAPPED-REGEX-TEST " Ends In: 27h"), read under the tab EVENT widget as ScoreboardEventActiveTablist.kt does · `Ends In: 59m` (new 2026-12-21) |
+| `tab.fishing.event_ends` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt tablist-no-color eventtime (WRAPPED-REGEX-TEST " Ends In: 27h"), read under the tab EVENT widget as ScoreboardEventActiveTablist.kt does · `Ends In: 59m` (new 2026-12-21) |
 | `tab.area` | verified | testkit recordings/live · `Area: Hub` |
 | `tab.profile` | verified | testkit recordings/live · `Profile: Banana` |
 | `tab.skyblock_level` | verified | testkit recordings/live · `SB Level: [302] 45/100 XP` |
@@ -602,7 +602,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.foraging.contest_sweep` | observed | SkyHanni CompactStarlynSisters.kt |
 | `chat.foraging.contest_record` | observed | SkyHanni CompactStarlynSisters.kt |
 | `chat.foraging.contest_keep` | observed | SkyHanni CompactStarlynSisters.kt |
-| `sidebar.foraging.contest` | observed | SkyHanni ScoreboardPattern.kt, agathas-contest and miriasContestPattern |
+| `sidebar.foraging.contest` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt, agathas-contest and miriasContestPattern |
 | `tab.foraging.contest` | observed | SkyHanni TabWidget.kt, headings only |
 | `chat.dungeon.countdown` | observed | SkyHanni DungeonCopilot.kt · One-minute countdown, optional rank before the player. |
 | `chat.dungeon.ready` | observed | SkyHanni DungeonCopilot.kt · `[VIP] Player2 is now ready!` captures `player` without the rank. |
@@ -1040,7 +1040,7 @@ The separate `CLICK` stand sits below the name (SkyHanni VisitorListener.kt).
 | `garden.visitor.prefix` | observed | SkyHanni UtilsPatterns.kt |
 | `garden.visitor.required` | observed | SkyHanni GardenVisitorTooltip.kt |
 | `garden.visitor.reward` | observed | SkyHanni GardenVisitorCompactChat.kt |
-| `garden.visitor.rewards` | observed | SkyHanni VisitorToolTipParser.kt |
+| `garden.visitor.rewards` | observed | SkyHanni VisitorTooltipParser.kt |
 | `garden.visitor.refuse` | observed | SkyHanni VisitorRewardWarning.kt |
 | `garden.visitor.ready` | observed | SkyHanni GardenVisitorTooltip.kt, SkyHanni VisitorToolTipParserTest.kt, Skyblocker VisitorHelper.java |
 | `garden.visitor.missing_all` | observed | SkyHanni GardenVisitorTooltipTest.kt |
@@ -1196,8 +1196,8 @@ Record a Jerry term to check the examples and the five-second duplicate window.
 | Key | Plain example | Confidence |
 | --- | --- | --- |
 | `chat.spooky.chest` | `SPOOKY! A Trick or Treat Chest has appeared!`, `PARTY! A Party Chest has appeared!` | OBSERVED · SkyHanni SpookyChestAlert.kt, event.spooky.chat.chest |
-| `sidebar.spooky.festival` | `Spooky Festival 50:54` | OBSERVED · SkyHanni ScoreboardPattern.kt, spooky |
-| `tab.spooky.candy` | `Your Candy: 1 Green, 0 Purple (1 pts.)` | OBSERVED prefix · SkyHanni ScoreboardEventSpooky.kt, counts from its display sample only |
+| `sidebar.spooky.festival` | `Spooky Festival 50:54` | OBSERVED · SkyHanni 9.8.0 ScoreboardPattern.kt, spooky |
+| `tab.spooky.candy` | `Your Candy: 1 Green, 0 Purple (1 pts.)` | OBSERVED prefix · SkyHanni 9.8.0 ScoreboardEventSpooky.kt, counts from its display sample only |
 | `chat.spooky.result` | `                   Your Candy: 4,036 (Position #342)` | OBSERVED · SkyHanni SpookyAchievement.kt, spooky-candy |
 
 ## Gifts (#812)
@@ -1802,7 +1802,7 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | `foraging.hideyho.first_found` | observed | SkyHanni HideyhoFinder.kt first-found. `[MOB] Hideyho: Hehe, you found me!` |
 | `foraging.hideyho.hiding` | observed | SkyHanni HideyhoFinder.kt begin-hiding. `[MOB] Hideyho: No peeking!` |
 | `foraging.hideyho.found` | observed | SkyHanni HideyhoFinder.kt found-after-hiding. `[MOB] Hideyho: Aah! You found me!` |
-| `foraging.safari.captured` | observed | SkyHanni ScoreboardPattern.kt captured-mobs. `Captured Mobs: 0`, `Captured Mobs: 14`. Also accepts thousands separators. |
+| `foraging.safari.captured` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt captured-mobs. `Captured Mobs: 0`, `Captured Mobs: 14`. Also accepts thousands separators. |
 | `foraging.safari.tag` | observed | Skysoft SafariCritterDetector.kt (icon first and name last), Skyblocker SafariGlowAdder.java (SPARKLING). Constructed example `\uE087 SPARKLING Gimmiegold`. Confirm glyph and word order live. |
 | `foraging.shards.floor` | observed | SkyHanni AttributeShardsData.kt. `FLOOR DROP! You found Mossybit Shard on the ground!` Check single drops. |
 | `foraging.shards.boss` | observed | SkyHanni AttributeShardsData.kt. `SHARD! Your contribution earned you the End Stone Protector Shard!` Check article. |
@@ -1867,7 +1867,7 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `sidebar.dungeon.teammate` | observed | SkyHanni ScoreboardPattern.kt — `[B] Juniper 19,625❤`, `[A] Frost_9 [Lv36]` or `[T] Dusk DEAD`. Check cleaning, suffixes, lobby levels and disconnects. |
+| `sidebar.dungeon.teammate` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt — `[B] Juniper 19,625❤`, `[A] Frost_9 [Lv36]` or `[T] Dusk DEAD`. Check cleaning, suffixes, lobby levels and disconnects. |
 | `chat.dungeon.revived` | unverified | no reference — `❣ Frost_9 was revived by Juniper!` or `You were revived!` Check punctuation, sources and self-revives. |
 | `tab.dungeon.ult_cooldown` | observed | Skyblocker DungeonsTabPlaceholder.java (captured tab) — ` Ultimate: N/A`, `READY` or seconds; old label `Ult Cooldown:` kept as fallback (fixed 2026-12-21). READY and seconds forms still need a live check (playtest `run`). |
 | `tab.dungeon.revive_stones` | observed | Skyblocker DungeonsTabPlaceholder.java — ` Revive Stones: 0`; old label `Revives:` kept as fallback (fixed 2026-12-21). |
@@ -2054,7 +2054,7 @@ requires registration in the domain catalogue.
 | `menu.rift.motes_grubber` | observed | Skyblocker McGrubberUpdater.java — `Motes Grubber` or `The Motes Grubber` opens the sale window. |
 | `tab.rift.lifetime_motes` | observed | SkyHanni MotesSession.kt — `Lifetime Motes: 1,208,480.5` under Good to know or Rift Info gives the cumulative `amount`. |
 | `tab.rift.motes_widget` | observed | SkyHanni TabWidget.kt — Good to know: or Rift Info. |
-| `sidebar.rift.motes_present` | observed | SkyHanni ScoreboardPattern.kt — Motes: line present. The verified sidebar.motes reader supplies the value. |
+| `sidebar.rift.motes_present` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt — Motes: line present. The verified sidebar.motes reader supplies the value. |
 
 ## Punchcard and Craft Room
 
@@ -2065,7 +2065,7 @@ requires registration in the domain catalogue.
 | `chat.rift.gecko_modifier` | unverified | No reference for a full line. SkyHanni SunGeckoHelper.kt searches for seven names. Also accept Combo Maniac for Combo Manic. |
 | `menu.rift.gecko_modifiers` | observed | SkyHanni SunGeckoHelper.kt · Modifiers |
 | `mob.rift.gecko` | observed | SkyHanni SunGeckoHelper.kt · Sun Gecko with a possible question mark |
-| `sidebar.rift.big_damage` | observed | SkyHanni ScoreboardPattern.kt · Big damage in: 2m 59s, also minutes or seconds alone |
+| `sidebar.rift.big_damage` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt · Big damage in: 2m 59s, also minutes or seconds alone |
 | `chat.rift.bacte_grow` | observed | SkyHanni BacteApi.kt, rift.colosseum.bacte.chat.name — `Bac is growing into Bact!` and `B is growing into Ba!` Only one letter at a time. |
 | `chat.rift.bacte_kill_zone` | observed | SkyHanni KillZoneWarning.kt, rift.colosseum.bacte.chat.kill-zone — `⚠ Get back in the arena or you will DIE! ⚠` The examples have 1, 3, 6 or 12 exclamation marks. |
 | `mob.rift.bacte` | observed | SkyHanni BacteApi.kt, rift.colosseum.bacte.name and IslandExceptions.kt — boss names B, Ba, Bac, Bact and Bacte after MobReader. |
@@ -2206,7 +2206,7 @@ shard name determines the product.
 | `foraging.quest.gate_tag` | OBSERVED | SkyHanni ForagingTutorialQuest.kt onPlayerSpawn | `Requires The Campfire Cult Quest` |
 | `foraging.quest.task_done` | UNVERIFIED | no reference | ` ✔ Into the Woods` |
 | `foraging.quest.task_open` | UNVERIFIED | no reference | ` ✖ Into the Woods` |
-| `foraging.quest.objective_progress` | OBSERVED | SkyHanni ScoreboardPattern.kt thirdobjectiveline | `  (1/100)` |
+| `foraging.quest.objective_progress` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt thirdobjectiveline | `  (1/100)` |
 
 The existing `sidebar.objective` reader supplies the objective. Only the same
 section can supply progress. The task symbols need a fresh Park recording.
@@ -2245,7 +2245,7 @@ Hives are `minecraft:bee_nest` blocks without a `minecraft:birch_fence` above (S
 | `chat.items.dark_auction_item` | observed | SkyHanni DarkAuctionItemDisplay.kt chat.darkauction.itemdisplay.next-item · first or next item and starting bid |
 | `chat.items.dark_auction_sold` | observed | SkyHanni DarkAuctionItemDisplay.kt highest-bid and ShortenCoins.kt · winning amount |
 | `chat.items.dark_auction_unsold` | observed | SkyHanni DarkAuctionItemDisplay.kt highest-bid · no bids, with or without a following sentence |
-| `sidebar.items.dark_auction_item` | observed | SkyHanni ScoreboardPattern.kt darkauction.currentitem and ScoreboardEventDarkAuction.kt · `Current Item:` followed by `Travel Scroll to Sirius` |
+| `sidebar.items.dark_auction_item` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt darkauction.currentitem and 9.8.0 ScoreboardEventDarkAuction.kt · `Current Item:` followed by `Travel Scroll to Sirius` |
 | `items.bazaar_tax` | observed | SkyHanni BazaarApi.kt and Skysoft BazaarTrackerParsing.kt · `Current tax: 1%` |
 | `chat.bazaar.cancelled_buy` | observed | SkyHanni BazaarOrderApi.kt · `[Bazaar] Buy Order Cancelled! Refunded 320 coins!` |
 | `chat.bazaar.cancelled_sell` | observed | SkyHanni ChatFilter.kt · `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
@@ -2642,8 +2642,8 @@ locally against the parsed mob name.
 | `chat.combat.theodolite_level` | observed | SkyHanni TrevorFeatures.kt | `You are at the exact height!` |
 | `tab.combat.trevor_zone` | observed | SkyHanni TrevorFeatures.kt and TrapperMobArea.kt | `Location: Mushroom Gorge` or `Oasis` |
 | `tab.combat.trevor_time_left` | unverified | SkyHanni TrevorFeatures.kt checks only the prefix | `Time Left: 4m 12s` (guess) |
-| `sidebar.combat.trevor_pelts` | observed | SkyHanni ScoreboardPattern.kt | `Pelts: 1,711` |
-| `sidebar.combat.trevor_location` | observed | SkyHanni ScoreboardPattern.kt and ScoreboardEventTrapper.kt | `Tracker Mob Location:` followed by `Mushroom Gorge` |
+| `sidebar.combat.trevor_pelts` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt | `Pelts: 1,711` |
+| `sidebar.combat.trevor_location` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt and 9.8.0 ScoreboardEventTrapper.kt | `Tracker Mob Location:` followed by `Mushroom Gorge` |
 | `mob.combat.trevor_animal` | observed | Skyblocker MushroomDesertGlowAdder.java and SkyHanni TrevorSolver.kt | `Elusive Horse` |
 
 ## Ubik's Cube (needs recording)
@@ -2967,7 +2967,7 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `menu.dungeon.terminal_prefix` | unverified | no reference |
 | `mob.dungeon.weirdo` | observed | Skyblocker ThreeWeirdos.java |
 | `pet.dungeon.phoenix` | unverified | no reference |
-| `sidebar.dungeon.cleared` | observed | SkyHanni ScoreboardPattern.kt |
+| `sidebar.dungeon.cleared` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt |
 | `sidebar.dungeon.floor` | observed | SkyHanni DungeonApi.kt |
 | `sidebar.dungeon.time` | observed | SkyHanni DungeonApi.kt |
 | `tab.dungeon.crypts` | observed | Skyblocker DungeonScore.java |
@@ -3251,8 +3251,8 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `tab.combat.protector_phase` | unverified (wiki words, no reference reads them) | wiki phase words (docs/game/combat-slayers.md) · SkyHanni TabWidget.kt reads the widget as any text · `Protector: Resting` |
 | `chat.combat.end_your_damage` | observed | SkyHanni DragonFeatures.kt (chat.end.position) · `Your Damage: 88,966 (Position #5)` |
 | `chat.combat.end_damager` | observed | SkyHanni DragonFeatures.kt (chat.end.place) · `1st Damager - [VIP] Jarre07 - 9,659,033` |
-| `sidebar.combat.end_boss_hp` | observed | SkyHanni ScoreboardPattern.kt (bosshp) · `Protector HP: 4,600,000 ❤` |
-| `sidebar.combat.end_damage` | observed | SkyHanni ScoreboardPattern.kt (bossdamage) · `Your Damage: 0` |
+| `sidebar.combat.end_boss_hp` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt (bosshp) · `Protector HP: 4,600,000 ❤` |
+| `sidebar.combat.end_damage` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt (bossdamage) · `Your Damage: 0` |
 
 ## Ender Nodes (#786)
 
@@ -3686,9 +3686,9 @@ The sidebar crop time comes from examples. The tab examples are constructed from
 
 | Key | Confidence | Source · example |
 | --- | --- | --- |
-| `sidebar.garden.contest_title` | OBSERVED | SkyHanni ScoreboardPattern.kt farming.jacobscontest and Skyblocker GardenGlowAdder.java · `Jacob's Contest` |
-| `sidebar.garden.contest_crop` | OBSERVED | SkyHanni FarmingContestApi.kt sidebarcrop.colorless and ScoreboardEventJacobContest.kt, Skyblocker GardenGlowAdder.java · ` ○ Cocoa Beans 15m14s`, cleaned glyph variant `  Wheat 18m17s` |
-| `sidebar.garden.contest_collected` | UNVERIFIED | no reference · SkyHanni ScoreboardEventJacobContest.kt display sample only · ` Collected 8,264` |
+| `sidebar.garden.contest_title` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt farming.jacobscontest and Skyblocker GardenGlowAdder.java · `Jacob's Contest` |
+| `sidebar.garden.contest_crop` | OBSERVED | SkyHanni FarmingContestApi.kt sidebarcrop.colorless and 9.8.0 ScoreboardEventJacobContest.kt, Skyblocker GardenGlowAdder.java · ` ○ Cocoa Beans 15m14s`, cleaned glyph variant `  Wheat 18m17s` |
+| `sidebar.garden.contest_collected` | UNVERIFIED | no reference · SkyHanni 9.8.0 ScoreboardEventJacobContest.kt display sample only · ` Collected 8,264` |
 | `sidebar.garden.contest_bracket` | UNVERIFIED | no reference · constructed · ` GOLD with 1,240,000` |
 | `tab.garden.contest_top` | OBSERVED | Skyblocker JacobsContestWidget.java CROP_PATTERN · `○ Wheat ◆ Top 1.5%` |
 
@@ -3721,7 +3721,7 @@ UNVERIFIED on the current server, from SkyHanni MantidKillDisplay.kt, PestApi.kt
 | Key | Confidence | Source · example |
 | --- | --- | --- |
 | `menu.garden.shop_anita` | OBSERVED | SkyHanni AnitaMedalProfit.kt · `Anita` |
-| `menu.garden.shop_skymart` | OBSERVED | SkyHanni SkyMartCopperPrice.kt · prefix only, wiki example `SkyMart Pests` |
+| `menu.garden.shop_skymart` | OBSERVED | SkyHanni 9.8.0 SkyMartCopperPrice.kt · prefix only, wiki example `SkyMart Pests` |
 | `menu.garden.shop_pesthunter` | OBSERVED | SkyHanni PesthunterProfit.kt · `Pesthunter's Wares` |
 | `menu.garden.shop_click` | OBSERVED | SkyHanni LoreCostUtils.kt trade.click · `Click to trade!` |
 | `menu.garden.shop_brass` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount · `250 Copper`. The word `Brass` comes from our sidebar reading |
@@ -3729,7 +3729,7 @@ UNVERIFIED on the current server, from SkyHanni MantidKillDisplay.kt, PestApi.kt
 | `menu.garden.shop_medal` | OBSERVED | SkyHanni LoreCostUtils.kt, ItemUtilsTest.kt, SkyblockCurrency.kt and SkyOcean IngredientParser.kt · `Gold medal x2` |
 | `menu.garden.shop_coins` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount · `29.1 Coins` |
 | `menu.garden.shop_item` | OBSERVED | SkyHanni UtilsPatterns.kt item.amount.front and item.amount.behind, ItemUtilsTest.kt · `Jacob's Ticket x32` |
-| `sidebar.garden.medals` | OBSERVED | SkyHanni CurrencyApi.kt medal.amount and ScoreboardPattern.kt medals · `SILVER medals: 1,154` |
+| `sidebar.garden.medals` | OBSERVED | SkyHanni CurrencyApi.kt medal.amount and 9.8.0 ScoreboardPattern.kt medals · `SILVER medals: 1,154` |
 
 ## Chocolate Shop
 
@@ -3863,9 +3863,9 @@ attribute_shards.json, Crimson and Essence of Crimson).
 
 | Key | Confidence | Source and examples |
 | --- | --- | --- |
-| `mob.dungeon.f3_guardian` | observed | Skyblocker GuardianHealth.java and SkyHanni ScoreboardPattern.kt (floor3guardians) · `Healthy Guardian 1.2M❤`, `Reinforced Guardian 900k❤`, `Laser Guardian 1M❤`, `Chaos Guardian 120M❤` |
+| `mob.dungeon.f3_guardian` | observed | Skyblocker GuardianHealth.java and SkyHanni 9.8.0 ScoreboardPattern.kt (floor3guardians) · `Healthy Guardian 1.2M❤`, `Reinforced Guardian 900k❤`, `Laser Guardian 1M❤`, `Chaos Guardian 120M❤` |
 | `mob.dungeon.f3_professor` | observed | Skyblocker GuardianHealth.java · `﴾ The Professor 3M❤ ﴿`, `﴾ The Professor 600M❤ ﴿` |
-| `sidebar.dungeon.f3_guardian` | observed | SkyHanni ScoreboardPattern.kt (floor3guardians) · `- Chaos 1`, `- Healthy 1.2M❤`, `- Laser 850k`, `- Reinforced` |
+| `sidebar.dungeon.f3_guardian` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt (floor3guardians) · `- Chaos 1`, `- Healthy 1.2M❤`, `- Laser 850k`, `- Reinforced` |
 
 Reuses `chat.dungeon.boss_entry`, `chat.dungeon.phase.guardians` and `chat.dungeon.run_end`.
 
@@ -3891,12 +3891,12 @@ Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
 | `chat.winter.reindrake_caught` | OBSERVED | Skyblocker SeaCreature.java · `A Reindrake forms from the depths.` |
 | `chat.season_locked` | OBSERVED | SkyHanni SeasonLockedChat.kt · `Jerry's Workshop is only available during the season of Late Winter!` |
 | `tab.winter.closes_in` | OBSERVED label | SkyHanni TabWidget.kt, Feesh JerryWorkshopTracker.kt · `Island closes in: 1h` (sample time only) |
-| `sidebar.winter.event_start` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Event Start: 2:38` |
-| `sidebar.winter.next_wave` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Next Wave: Soon!`, `Next Wave: 0:32` |
-| `sidebar.winter.wave` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Wave 5` |
-| `sidebar.winter.magma_left` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Magma Cubes Left: -4` |
-| `sidebar.winter.total_damage` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Your Total Damage: 13,804 (#` |
-| `sidebar.winter.cube_damage` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Your Cube Damage: 303` |
+| `sidebar.winter.event_start` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt · `Event Start: 2:38` |
+| `sidebar.winter.next_wave` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt · `Next Wave: Soon!`, `Next Wave: 0:32` |
+| `sidebar.winter.wave` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt · `Wave 5` |
+| `sidebar.winter.magma_left` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt · `Magma Cubes Left: -4` |
+| `sidebar.winter.total_damage` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt · `Your Total Damage: 13,804 (#` |
+| `sidebar.winter.cube_damage` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt · `Your Cube Damage: 303` |
 
 ## Wilted Berberis
 
@@ -3978,10 +3978,10 @@ and mob types. The goal reuses `tab.combat.faction_quest`. No reference reads a 
 | `chat.combat.dojo_test` | observed | Skyblocker DojoManager.java TEST_OF_PATTERN · `Test of Force OBJECTIVES` |
 | `chat.combat.dojo_end` | observed | Skyblocker DojoManager.java CHALLENGE_FINISHED_REGEX · `CHALLENGE COMPLETED` |
 | `sidebar.combat.dojo_area` | observed | Skyblocker Area.java DOJO (Arena suffix UNVERIFIED) · `Dojo` |
-| `sidebar.combat.dojo_challenge` | observed | SkyHanni ScoreboardPattern.kt dojochallenge · `Challenge: Force` |
-| `sidebar.combat.dojo_difficulty` | observed | SkyHanni ScoreboardPattern.kt dojodifficulty · `Difficulty: Easy` |
-| `sidebar.combat.dojo_points` | observed | SkyHanni ScoreboardPattern.kt dojopoints (negative UNVERIFIED, no reference example) · `Points: 0` |
-| `sidebar.combat.dojo_time` | observed | SkyHanni ScoreboardPattern.kt dojotime (minutes UNVERIFIED) · `Time: 20s` |
+| `sidebar.combat.dojo_challenge` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt dojochallenge · `Challenge: Force` |
+| `sidebar.combat.dojo_difficulty` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt dojodifficulty · `Difficulty: Easy` |
+| `sidebar.combat.dojo_points` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt dojopoints (negative UNVERIFIED, no reference example) · `Points: 0` |
+| `sidebar.combat.dojo_time` | observed | SkyHanni 9.8.0 ScoreboardPattern.kt dojotime (minutes UNVERIFIED) · `Time: 20s` |
 | `menu.combat.dojo_menu` | observed | SkyHanni DojoRankDisplay.kt inventoryName · `Challenges` |
 | `menu.combat.dojo_test_item` | observed | SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.name · `Test of Force` |
 | `menu.combat.dojo_rank` | observed | SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.rank · `Your Rank: S (1043)` |
@@ -4007,14 +4007,14 @@ keys need recordings. The shared Time Left line is read only alongside a game ti
 | Key | Confidence | Reader | Example |
 | --- | --- | --- | --- |
 | `sidebar.everyday.carnival_area` | OBSERVED | Skyblocker Area.java Hub.CARNIVAL | `⏣ Carnival` |
-| `sidebar.everyday.carnival_game` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.tasks | `Fruit Digging` |
-| `sidebar.everyday.carnival_tokens` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.tokens | `Carnival Tokens: 129` |
-| `sidebar.everyday.carnival_score` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.score | `Score: 600` |
-| `sidebar.everyday.carnival_fruits` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.fruits | `Fruits: 2/10` |
-| `sidebar.everyday.carnival_streak` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.catchstreak | `Catch Streak: 0` |
-| `sidebar.everyday.carnival_accuracy` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.accuracy | `Accuracy: 81.82%` |
-| `sidebar.everyday.carnival_kills` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.kills | `Kills: 8` |
-| `sidebar.everyday.carnival_time_left` | OBSERVED | SkyHanni ScoreboardPattern.kt timeleft | `Time Left: 11` |
+| `sidebar.everyday.carnival_game` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt carnival.tasks | `Fruit Digging` |
+| `sidebar.everyday.carnival_tokens` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt carnival.tokens | `Carnival Tokens: 129` |
+| `sidebar.everyday.carnival_score` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt carnival.score | `Score: 600` |
+| `sidebar.everyday.carnival_fruits` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt carnival.fruits | `Fruits: 2/10` |
+| `sidebar.everyday.carnival_streak` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt carnival.catchstreak | `Catch Streak: 0` |
+| `sidebar.everyday.carnival_accuracy` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt carnival.accuracy | `Accuracy: 81.82%` |
+| `sidebar.everyday.carnival_kills` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt carnival.kills | `Kills: 8` |
+| `sidebar.everyday.carnival_time_left` | OBSERVED | SkyHanni 9.8.0 ScoreboardPattern.kt timeleft | `Time Left: 11` |
 | `chat.everyday.carnival_fruit_start` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.started | `[NPC] Carnival Pirateman: Good luck, matey!` |
 | `chat.everyday.carnival_shootout_start` | OBSERVED | SkyHanni CarnivalZombieShootout.kt shootout.start | `[NPC] Carnival Cowboy: Good luck, pal!` |
 | `chat.everyday.carnival_end` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.end and CarnivalZombieShootout.kt shootout.end | `                               Fruit Digging` |
@@ -4199,7 +4199,7 @@ The End (`combat_3` or `the_end`) uses positional `minecraft:entity.enderman.` s
 
 ### Magma Chamber sidebar
 
-SkyHanni ScoreboardPattern.kt supplies seven OBSERVED keys under `sidebar.combat.magma_`
+SkyHanni 9.8.0 ScoreboardPattern.kt supplies seven OBSERVED keys under `sidebar.combat.magma_`
 (`boss`, `soaked`, `magmas`, `bar`, `forming`, `health`, `last`). Both the live mode and data
 id are `crimson_isle`. Cleaned lines identify the headers and final health even when
 the private-use heart disappears. `Sidebar.barPercent()` indexes whole segment rows by

@@ -24,7 +24,7 @@ final class DungeonText {
     static final TextPattern TIME = TextPattern.of("sidebar.dungeon.time",
             "Time Elapsed: ?(?:(?<d>\\d+)d ?)?(?:(?<h>\\d+)h ?)?(?:(?<m>\\d+)m ?)?(?:(?<s>\\d+)s)?",
             "Time Elapsed: 01m 17s", "Time Elapsed: 14s", "Time Elapsed: 48s");
-    /** Source: SkyHanni ScoreboardPattern.kt, Odin DungeonListener.kt; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt, Odin DungeonListener.kt; OBSERVED */
     static final TextPattern CLEARED = TextPattern.of("sidebar.dungeon.cleared",
             "Cleared: ?(?<pct>\\d+(?:[.,]\\d+)?)%(?: ?\\((?<score>\\d[\\d,.]*)\\))?",
             "Cleared: 90% (275)", "Cleared: 99.5%");

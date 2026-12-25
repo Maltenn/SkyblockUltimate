@@ -4,27 +4,27 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
 final class GoblinPatterns {
-    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     static final TextPattern EVENT_NAME = TextPattern.anchored("sidebar.mining.event_name", "Event: ",
             "Event: (?<event>[A-Z0-9][A-Z0-9 ]*[A-Z0-9])",
             "Event: RAFFLE", "Event: GOBLIN RAID", "Event: MITHRIL GOURMAND");
 
-    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     static final TextPattern EVENT_ZONE = TextPattern.anchored("sidebar.mining.event_zone", "Zone: ",
             "Zone: (?<zone>.+)",
             "Zone: Goblin Burrows");
 
-    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED. Accepting commas is our extension. */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED. Accepting commas is our extension. */
     static final TextPattern RAID_REMAINING = TextPattern.anchored("sidebar.mining.raid_remaining", "Remaining: ",
             "Remaining: (?<left>[\\d,]+) goblins?",
             "Remaining: 1 goblin", "Remaining: 2 goblins");
 
-    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED. The example with a tail is ours. */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED. The example with a tail is ours. */
     static final TextPattern RAID_KILLS = TextPattern.anchored("sidebar.mining.raid_kills", "Your kills: ",
             "Your kills: (?<kills>[\\d,]+)(?: ☠)?(?: \\(\\+(?<gained>[\\d,]+)\\))?",
             "Your kills: 85", "Your kills: 85 ☠", "Your kills: 85 ☠ (+1)");
 
-    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED */
+    /** Source: SkyHanni 9.8.0 ScoreboardPattern.kt; OBSERVED */
     static final TextPattern RAID_HINT = TextPattern.anchored("sidebar.mining.raid_hint", "Kill goblins!",
             "Kill goblins!",
             "Kill goblins!");
