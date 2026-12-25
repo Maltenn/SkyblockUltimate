@@ -3,10 +3,12 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
@@ -17,6 +19,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -40,6 +43,10 @@ class PackmasterTest {
         game.services().triggers().listen(Id.of("slayer.packmaster_vulnerable"), open::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        quest(quest);
+    }
+
+    private void quest(String quest) {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slayer Quest"),
                 GameText.of(quest), GameText.of("Slay the boss!"))));
     }
@@ -76,6 +83,38 @@ class PackmasterTest {
 
     private String card() {
         return SlayerTracker.content(values).toString();
+    }
+
+    @Test
+    void theWolfRepellentIsMutedOnlyDuringAWolfQuest() {
+        setup("Voidgloom Seraph IV");
+        var rules = new ArrayList<Sounds.Exact>();
+        game.services().setSounds(new Sounds() {
+            @Override public boolean available() { return true; }
+            @Override public boolean quietAvailable() { return true; }
+            @Override public Subscription watch(Set<String> ids) { return () -> {}; }
+            @Override public Subscription quiet(Sounds.Exact rule) {
+                rules.add(rule);
+                return () -> assertTrue(rules.remove(rule));
+            }
+        });
+        var settings = game.kernel().settings();
+        settings.set(Packmaster.MUTE_REPELLENT, true);
+        assertEquals(List.of(), rules, "another quest");
+        quest("Sven Packmaster V");
+        assertEquals(Packmaster.REPELLENT, rules);
+        settings.set(Packmaster.MUTE_REPELLENT, false);
+        assertEquals(List.of(), rules);
+        settings.set(Packmaster.MUTE_REPELLENT, true);
+        assertEquals(Packmaster.REPELLENT, rules);
+        quest("Voidgloom Seraph IV");
+        assertEquals(List.of(), rules);
+
+        var whoosh = Packmaster.REPELLENT.getFirst();
+        assertEquals(0, whoosh.gapMs(), "muted, not thinned out");
+        assertTrue(whoosh.matches(1, 113 / 63f));
+        assertFalse(whoosh.matches(1, 1), "a thrown trident sounds as always");
+        assertTrue(Packmaster.REPELLENT.getLast().matches(.5f, 100 / 63f));
     }
 
     @Test

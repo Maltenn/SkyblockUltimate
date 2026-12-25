@@ -2756,6 +2756,8 @@ the boss only passes does not take over the mark.
 
 **Settings** under `combat.packmaster`: `mark` on (`combat.boss_highlight.line` adds a line, off), `color` FF55FFFF. Both warnings start off: `vulnerable_alert` (title
 and ping) and `frenzy_alert` (stacks from 1 to 20, one small line and a ping, 0 is off).
+`mute_repellent` (off) silences the Wolf Repellent's two sounds while you have a wolf quest of any tier: a riptide whoosh
+at pitch 113/63 and an extinguished fire at 100/63. The same sounds at another pitch stay.
 
 **Everything else for slayers knows tier V too:** 1,500 Slayer XP, 100,000 coins, the fight record, minibosses Follower Soul
 and Primal Soul, and the time left when the tag also carries the boss's state. The chiefs wear the boss's skull and your name;
@@ -2765,9 +2767,9 @@ they no longer count as your boss, so its health and outline stay right.
 
 **Not verified yet.** Names, tag and sound ids come from SkyHanni (WolfSlayerFeatures.kt), the rest from the boss's own item
 text in NotEnoughUpdates-REPO. Record one tier V fight: the whole state tag with its glyphs, whether the tag stays over the
-wolf in phase 2, and whether tiers I to IV show the stacks.
+wolf in phase 2, and whether tiers I to IV show the stacks. Use a Wolf Repellent too: its sounds and pitches come from SkyHanni.
 
-**Not done yet.** Muting the Wolf Repellent, and telling a possessed Warrior Wolf by its speed.
+**Not done yet.** Telling a possessed Warrior Wolf by its speed.
 
 #### Tarantula Broodfather (`combat.tarantula`)
 

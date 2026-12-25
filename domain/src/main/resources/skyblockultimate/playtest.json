@@ -4882,13 +4882,15 @@
             "Start a tier V Sven quest and /sbu record start",
             "Watch which wolf the boss goes into, then kill it",
             "Hit the boss while it is open, below 66% and 33% too",
-            "Smash its Bloodfrenzy with a wolf sword once"
+            "Smash its Bloodfrenzy with a wolf sword once",
+            "Turn on Mute the Wolf Repellent and use one"
           ],
           "judge": [
             "Possessed sits on the right wolf, also below 66%",
             "Boss health and Time left never jump to a wolf",
             "Hit the boss counts the seconds of the tag",
-            "Bloodfrenzy matches the tag; note its icons"
+            "Bloodfrenzy matches the tag; note its icons",
+            "The repellent is silent, other sounds stay"
           ],
           "features": [
             "slayer-wolf"
@@ -9669,6 +9671,30 @@
           ],
           "enable": [
             "dungeons.secret_chime"
+          ],
+          "optional": true
+        },
+        {
+          "id": "chest-close",
+          "title": "Close chests by key",
+          "where": "Inside a dungeon, before the boss",
+          "todo": [
+            "Open a secret chest and press W",
+            "Hold W while a chest opens",
+            "Open a chest and Shift-click in it",
+            "Open a reward chest after the boss and press W"
+          ],
+          "judge": [
+            "One press closes the chest and you walk on",
+            "A held key does not close it",
+            "Note where the secret's item ends up",
+            "The reward chest stays open"
+          ],
+          "features": [
+            "dungeon-chest-close"
+          ],
+          "enable": [
+            "dungeons.chest_close"
           ],
           "optional": true
         },

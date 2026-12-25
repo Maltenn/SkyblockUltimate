@@ -635,7 +635,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-wrong | Wrong quest and missing requirement warnings | SH | missing | med | M | done | #570, PR #575 (batch). Needs recording (live area spellings). |
 | slayer-revenant | Revenant explosive attack countdown | SH | missing | med | M | done | PR #670 (#659). `combat.revenant`; charge length and radius unproven. Needs recording. |
 | slayer-spider | Tarantula egg sacs and invulnerability | SH | missing | med | M | done | Merged in batch PR #832 (2026-12-21 21:20; local gate 6,593 tests, game test 623 checks, CI green). Relaunched 2026-12-21 20:44: the first run stopped at a preflight grep that matched two collection-log item ids; the brief now allows them. #824, started 2026-12-21 20:22 (brief by a subagent: `combat.tarantula`, rows in the Slayer card, no api change).  Promoted 2026-12-21 20:05 to keep 10 queued (med, no input handling, no UI styling); brief still to write. Needs Spider Slayer encounter recordings. |
-| slayer-wolf | Packmaster Soul (Sven V): possessed wolf, phases and Bloodfrenzy | SH | done | high | M | done | #34. `combat.packmaster`, and tier V across the slayer features. SkyHanni 10.0.0 (PR 6707). Needs recording. |
+| slayer-wolf | Packmaster Soul (Sven V): possessed wolf, phases and Bloodfrenzy | SH | done | high | M | done | #34. `combat.packmaster`, and tier V across the slayer features. SkyHanni 10.0.0 (PR 6707). Wolf Repellent mute: #1504. Needs recording. |
 | slayer-void-hits | Voidgloom hit shield counter | SH/SB | done | high | S | done | Current phase reader exposes remaining hits. |
 | slayer-void-glyph | Yang Glyph warning and beacon marker | SH/SB | missing | high | M | done | #329, PR #336 (batch, local gate); also covers Nukekubi skulls (slayer-void-heads). Needs recording. |
 | slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | done | #407, merged in batch PR #419 (2026-12-17). Needs recording. |
@@ -1012,6 +1012,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-term-times | Per-terminal times and personal bests | Odin | missing | med | S | done | PR #670 (#658). Melody title unverified. Needs recording. |
 | dungeon-term-practice | Client-only terminal practice simulator | Odin | missing | med | M | done | #894, PR #907 (2026-12-22 04:05 batch) as `dungeons.term_practice` (`/sbu practice`); second fix pass (held Shift, opening-tick guard) proven by the client game test, 680 checks |
 | dungeon-spirit-bear | F4 Spirit Bear spawn countdown | Odin | done | low | S | done | PR #1039 (#1027). `dungeons.spirit_bear`. Needs a Thorn recording. |
+| dungeon-chest-close | Close a secret chest with a key | Odin | missing | low | S | done | #1504. `dungeons.chest_close`, off by default. Needs recording. |
 | dungeon-chest-reveal | Reveal animation for Obsidian and Bedrock chests | SO | missing | low | M | done | #1056, PR #1062. `dungeons.chest_reveal`, off by default. Needs recording. |
 | dungeon-requeue | Automatic dungeon and Kuudra requeue | Odin | missing | low | S | skip | Sends a command on a timer without a key press (Hypixel automation rule). |
 | dungeon-party-kick | Automatic party kick by stats | Odin | missing | low | S | skip | Sends /p kick automatically; dungeon-party shows joiners' stats instead. |

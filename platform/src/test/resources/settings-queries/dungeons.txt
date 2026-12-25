@@ -16,6 +16,7 @@ who died in dungeon > dungeons.callouts
 is this dungeon chest worth it > dungeons.chest_profit
 dungeon chest profit > dungeons.chest_profit
 kismet reroll > dungeons.chest_profit
+close secret chest with any key > dungeons.chest_close
 chest opening animation > dungeons.chest_reveal
 case opening dungeon > dungeons.chest_reveal
 class milestone 3 > dungeons.class_milestone

@@ -150,6 +150,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.Styles;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
+import io.github.maltenn.skyblockultimate.platform.ui.ChestCloser;
 import io.github.maltenn.skyblockultimate.platform.ui.LeaveGuard;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Words;
@@ -765,6 +766,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> kernel.features().state(SEARCH_FEATURE) == FeatureState.ACTIVE,
                 () -> kernel.settings().get(SEARCH_KEEP), () -> Optional.ofNullable(prices), hud);
         menuExtras.register();
+        ChestCloser.register(session.values(), menuExtras::searchFocused);
         itemHooks.extras(menuExtras);
         new PriceSign(services.signSuggestions(), () -> session.context().onSkyblock(),
                 () -> hud.runtime().theme().color(Tone.ACCENT.text())).register();

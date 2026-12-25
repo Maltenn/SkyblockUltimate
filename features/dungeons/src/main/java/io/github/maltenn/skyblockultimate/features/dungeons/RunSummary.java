@@ -15,19 +15,22 @@ import java.util.stream.Collectors;
  * soon as it is known. It takes the place of the score card's live rows.
  *
  * @param best the best time before this run, 0 for none
+ * @param lag seconds lost to the server, 0 when none or unknown
  */
 record RunSummary(String floor, long seconds, long score, String rank, boolean won, long best,
-        List<DungeonScore.Loss> losses) {
+        List<DungeonScore.Loss> losses, double lag) {
     static final ValueKey<RunSummary> KEY = ValueKey.of("dungeon.run_summary", RunSummary.class);
     /** Losses named on the card; a third small one only adds noise. */
     private static final int NAMED = 2;
+    /** Less than this is in every run. */
+    private static final double LAG_SHOWN = 2;
 
     RunSummary {
         losses = List.copyOf(losses);
     }
 
     RunSummary victory() {
-        return new RunSummary(floor, seconds, score, rank, true, best, losses);
+        return new RunSummary(floor, seconds, score, rank, true, best, losses, lag);
     }
 
     boolean improved() {
@@ -51,6 +54,7 @@ record RunSummary(String floor, long seconds, long score, String rank, boolean w
             rows.add(improved() ? Ui.row("New best", DungeonRun.clock(-off) + " faster", Tone.SUCCESS)
                     : Ui.row("Best", DungeonRun.clock(best) + (off == 0 ? "" : " · +" + DungeonRun.clock(off))));
         }
+        if (lag >= LAG_SHOWN) rows.add(Ui.row("Server lag", String.format(Locale.ROOT, "%.1fs lost", lag)));
         DungeonRun.ownSecrets(values).ifPresent(rows::add);
         values.get(ChestProfit.BEST).ifPresent(tier -> rows.add(Ui.row(tier + " chest",
                 values.get(ChestProfit.BEST_PROFIT).map(p -> ChestProfitCard.number(p) + " profit").orElse("No price"), Tone.SUCCESS)));
