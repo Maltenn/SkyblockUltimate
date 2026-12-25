@@ -93,7 +93,7 @@ quests need first.
 | Making money at each stage | [making-money.md](making-money.md) | high | current (order by budget, rates by stage with sample size, live NPC prices, death protection; open: tracked rates after 0.28) | 2026-12-25 |
 | Foraging: the Park, Galatea and Heart of the Forest | [foraging.md](foraging.md) | medium | current (Hub to Helix Trees, Sweep, gear, Heart of the Forest path, contests; open: income before the endgame) | 2026-12-25 |
 | Hunting: shards, attributes and fusion | [hunting.md](hunting.md) | medium | current (every shard source, tools, syphon table, fusion chains, attributes by activity, Safari; open: Hunting Fortune formula) | 2026-12-25 |
-| Bingo profiles | [bingo.md](bingo.md) | low | current (rules, first hours, points and lines, goals counted over 26 cards, shop order; open: January 2027 card) | 2026-12-25 |
+| Bingo profiles | [bingo.md](bingo.md) | low | current (rules, first hours, points and lines, goals counted over 34 cards, Lucky Looter after 0.27.3, shop order; open: January 2027 card) | 2026-12-25 |
 | The Private Island: size, tools, storage, visitors | [private-island.md](private-island.md) | low | current (size, menus, tools, limits, storage, portals, co-op risks, alpha blocks marked as not live; open: Creeper block damage) | 2026-12-25 |
 | Quests from NPCs across islands (one per island) | [npc-quests.md](npc-quests.md) | medium | current (quests on every island with place, cost and reward, what 0.28 removed; open: five Crystal Hollows rewards) | 2026-12-25 |
 | Dungeon runs: puzzles, secrets and an S+ score | [dungeon-runs.md](dungeon-runs.md) | high | current (a run from start to chest, every puzzle, secrets, score and S+ needs; open: late-time loss on F7) | 2026-12-25 |
