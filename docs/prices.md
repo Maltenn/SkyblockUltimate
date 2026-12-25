@@ -357,7 +357,7 @@ lists by item type (future `items.upgrade_audit`) and Experimentation Table help
 
 Open Armor Sets, Equipment Sets or Loadouts on any SkyBlock island. Visit each page once.
 `items.loadouts` remembers each set by the number in its name and takes the page from the
-menu title. The list beside the menu includes other pages (`p2` means page 2). Armor and
+menu title. The list beside the menu includes other pages (`p2` means page 2, and the worn and favorite sets say so after their name). Armor and
 equipment labels use the top piece in the column. Loadouts show the helmet and pet without
 the pet level. Labels stop at 40 characters. The separate storage value panel still prices
 the wardrobe.

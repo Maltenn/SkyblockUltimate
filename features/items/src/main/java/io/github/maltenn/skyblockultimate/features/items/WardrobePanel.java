@@ -34,7 +34,7 @@ final class WardrobePanel {
             boolean favourite = favourites.favourite(kind, set.number());
             boolean equipped = set.state() == State.EQUIPPED;
             Tone tone = equipped ? Tone.SUCCESS : favourite ? Tone.ACCENT : Tone.NEUTRAL;
-            String marks = (equipped ? " ✓" : "") + (favourite ? " ★" : "")
+            String marks = (equipped ? " · Worn" : favourite ? " · Favorite" : "")
                     + (page == set.page() ? "" : " p" + set.page());
             var parts = new ArrayList<Element>();
             // Fixed columns: the icons of every row stand below each other, whatever the row carries.

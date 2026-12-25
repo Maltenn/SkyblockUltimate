@@ -59,6 +59,23 @@ class PriceCardsTest {
         assertTrue(cards.card(item("{\"id\":\"UNKNOWN\"}", 1)).isEmpty());
     }
 
+    /** Live menus dress buttons as items: "Loadout 1" carries a helmet's id, a skill page shows "Wheat XXIII". */
+    @Test
+    void menuButtonsDressedAsItemsHaveNoPrice() {
+        prices.name("WHEAT", "Wheat").bazaar("WHEAT", 6, 4);
+        for (String name : List.of("Wheat XXIII", "Loadout 1", "Plot - 9")) {
+            var button = ItemReader.read(ItemReader.parseJson("{\"id\":\"WHEAT\"}"), name, List.of("Click to view!"), 1).orElseThrow();
+            assertTrue(cards.card(button).isEmpty(), name);
+            assertEquals(List.of(), PriceTooltips.lines(button, prices, settings), name);
+        }
+        for (String name : List.of("Wheat", "Wheat x64")) {
+            var product = ItemReader.read(ItemReader.parseJson("{\"id\":\"WHEAT\"}"), name, List.of(), 1).orElseThrow();
+            assertEquals(6, cards.card(product).orElseThrow().coins(), name);
+        }
+        var renamed = ItemReader.read(ItemReader.parseJson("{\"id\":\"WHEAT\"}"), "Renamed", List.of("COMMON"), 1).orElseThrow();
+        assertEquals(6, cards.card(renamed).orElseThrow().coins(), "a real item says its rarity");
+    }
+
     @Test
     void oldAuctionPricesSaySo() {
         prices.lowestBin("WOLF", 100).binUpdated(Instant.EPOCH).npc("DIRT", 1);

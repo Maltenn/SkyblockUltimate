@@ -43,6 +43,7 @@ public final class PriceTooltips implements Feature {
     }
 
     static List<TooltipLine> lines(SkyblockItem item, Prices prices, Settings settings) {
+        if (MenuPicture.is(item, prices)) return List.of();
         List<TooltipLine> lines = new ArrayList<>();
         String key = prices.priceKey(item);
         int count = settings.get(STACK) ? Math.max(1, item.count()) : 1;

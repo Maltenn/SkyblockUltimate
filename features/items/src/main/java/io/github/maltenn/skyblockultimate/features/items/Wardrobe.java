@@ -325,7 +325,7 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
             int p = page;
             boolean favourite = book.known(ARMOR).stream().anyMatch(s -> s.page() == p && favourites.favourite(ARMOR, s.number()));
             boolean equipped = book.equipped(ARMOR).filter(s -> s.page() == p).isPresent();
-            String text = page + (equipped ? " ✓" : "") + (favourite ? " ★" : "");
+            String text = "Page " + page + (equipped ? " · Worn" : favourite ? " · Favorite" : "");
             result.add(new MenuButton("wardrobe_" + page, text, "minecraft:leather_chestplate", "wd " + page,
                     page == SetBook.page(current) ? MenuButtons.State.CURRENT : MenuButtons.State.NORMAL, false));
         }
