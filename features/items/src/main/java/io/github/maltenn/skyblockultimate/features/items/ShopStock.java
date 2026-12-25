@@ -7,7 +7,9 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.items.CraftPlanner.Stock;
 import java.util.HashMap;
@@ -19,7 +21,8 @@ import java.util.OptionalLong;
 import java.util.function.Function;
 
 /**
- * What the player holds of a shop's costs: inventory, sacks, purse, essence and Brass. The inventory
+ * What the player holds of a shop's costs: inventory, sacks, purse, essence, Brass, and currencies that are no items
+ * (Safari Tickets, medals, Gems), which the open shop or another reader counts. The inventory
  * snapshot pauses while a menu is open, so the drawn player slots keep it current during a purchase.
  */
 final class ShopStock {
@@ -30,7 +33,15 @@ final class ShopStock {
         }
     }
 
+    /** Currencies that are no items, counted by other readers. The shop's own count wins. */
+    static final Map<String, ValueKey<Long>> COUNTED = Map.of("gem", SkyblockValues.GEMS,
+            "north star", SkyblockValues.NORTH_STARS,
+            "gold medal", ValueKey.of("garden.medals_gold", Long.class),
+            "silver medal", ValueKey.of("garden.medals_silver", Long.class),
+            "bronze medal", ValueKey.of("garden.medals_bronze", Long.class));
+
     private final Values values;
+    private final Map<String, Long> told = new HashMap<>();
     private final Map<Integer, SkyblockItem> inventory = new HashMap<>();
     private Function<CraftPlanBook.Item, Stock> stock;
     private boolean read;
@@ -63,6 +74,51 @@ final class ShopStock {
         });
     }
 
+    /** Reads the balances written on the icons of an open shop. They count for this menu only. */
+    void menu(Menu menu) {
+        told.clear();
+        if (menu == null) return;
+        for (var item : menu.items()) {
+            if (item.slot() >= menu.slots()) continue;
+            told(item.name().strip());
+            for (String line : item.lore()) told(line.strip());
+        }
+    }
+
+    private void told(String line) {
+        if (line.isEmpty() || !Character.isDigit(line.charAt(line.length() - 1)) || !line.contains(": ")) return;
+        var match = NpcShopPatterns.BALANCE.compiled().matcher(line);
+        boolean sign = false;
+        if (!match.matches()) {
+            match = NpcShopPatterns.TICKET_SIGN.compiled().matcher(line);
+            sign = match.matches();
+            if (!sign) return;
+        }
+        String what = match.group("what");
+        String name = sign ? what + " Safari Ticket" : what.equals("Your Tokens") ? "Carnival Token"
+                : what.equals("Your Kernels") ? "Kernel" : what;
+        try {
+            told.put(one(name), Long.parseLong(match.group("amount").replace(",", "")));
+        } catch (NumberFormatException ignored) {
+            // Too large to be a balance.
+        }
+    }
+
+    /** "Pelts" and "Gold medal" as the counters are named: lower case, one of it. */
+    private static String one(String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        return lower.endsWith("s") ? lower.substring(0, lower.length() - 1) : lower;
+    }
+
+    /** The count of a currency that is no item: neither the inventory nor the sacks show it to the player. */
+    OptionalLong counter(ShopTrade.Cost cost) {
+        if (!(cost instanceof ShopTrade.Material m)) return OptionalLong.empty();
+        String name = one(m.name());
+        Long count = told.get(name);
+        if (count == null && COUNTED.containsKey(name)) count = values.get(COUNTED.get(name)).orElse(null);
+        return count == null ? OptionalLong.empty() : OptionalLong.of(count);
+    }
+
     void invalidate() {
         stock = null;
         changed = true;
@@ -91,6 +147,8 @@ final class ShopStock {
 
     private Optional<Held> held(ShopTrade.Material material) {
         if (material.name().equals("Brass")) return values.get(SkyblockValues.BRASS).map(count -> new Held(count, ""));
+        var counter = counter(material);
+        if (counter.isPresent()) return Optional.of(new Held(counter.getAsLong(), ""));
         String key = material.key().orElse("");
         if (key.startsWith("ESSENCE_")) {
             return values.get(Essence.BALANCES).map(all -> all.get(key.substring(8).toUpperCase(Locale.ROOT)))

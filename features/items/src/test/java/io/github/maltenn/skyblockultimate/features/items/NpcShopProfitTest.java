@@ -384,6 +384,51 @@ class NpcShopProfitTest {
         }
     }
 
+    /** Balance wording from SkyHanni CurrencyApi.kt; the tickets are icons without a SkyBlock item. */
+    private Menu exchange(String balance, String... cost) {
+        var lore = new ArrayList<>(List.of("Cost"));
+        lore.addAll(List.of(cost));
+        lore.addAll(List.of("", "Click to trade!"));
+        return new Menu(Menu.UNKNOWN, "Ticket Exchange", Optional.empty(), 54, List.of(
+                new MenuItem(11, "paper", Optional.empty(), 1, "Premium Safari Ticket", lore),
+                new MenuItem(49, "sign", Optional.empty(), 1, "Your tickets", List.of("- Basic: 1", balance)),
+                new MenuItem(60, "paper", Optional.empty(), 1, "Economy Safari Tickets: 99", List.of())));
+    }
+
+    private String icon(Menu menu) {
+        panel(new MenuContents(Optional.of(menu), List.of()));
+        return game.services().tooltips().menuLines(menu, menu.items().getFirst()).stream()
+                .map(line -> line.line().text()).reduce("", String::concat);
+    }
+
+    @Test
+    void safariTicketsAreCountedFromTheShop() {
+        var three = exchange("- Economy: 7", "Economy Safari Ticket x2");
+        assertEquals("You can buy 3 · have 7", icon(three));
+        assertEquals("\u2714", game.services().slotOverlays().menuSlotDecoration(three.items().getFirst(), three)
+                .orElseThrow().corner().orElseThrow());
+        assertEquals("Missing 2 Economy Safari Tickets · have 1",
+                icon(exchange("Economy Safari Tickets: 1", "Economy Safari Ticket x3")));
+        assertEquals("Missing 1 Basic Safari Ticket · have 1", icon(exchange("- Economy: 7", "Basic Safari Ticket x2")));
+        assertEquals("", icon(exchange("No balance here", "Economy Safari Ticket x2")), "the player's own slots tell nothing");
+        assertEquals("", icon(exchange("- Economy: 7", "20 Coins")), "an ordinary icon stays as it is");
+        settings.set(STOCK, false);
+        assertEquals("", icon(three));
+    }
+
+    @Test
+    void otherCurrenciesThatAreNoItems() {
+        var shop = menu(Menu.UNKNOWN, "Anita", trade("CANDY_RING", "Ring", "Gold medal x2"));
+        assertTrue(lines(shop.items().getFirst(), false).stream().noneMatch(line -> line.contains("have")));
+        try (var medals = game.session().values().publish(ShopStock.COUNTED.get("gold medal"))) {
+            medals.set(4L);
+            panel(shop);
+            assertTrue(lines(shop.items().getFirst(), false).contains("You can buy 2 · have 4"));
+        }
+        assertEquals("Missing 10 Pelts · have 65", icon(exchange("Pelts: 65", "75 Pelts")));
+        assertEquals("You can buy 2 · have 100", icon(exchange("Your Tokens: 100", "50 Carnival Tokens")));
+    }
+
     @Test
     void npcProfilesSellToTheNpc() {
         game.prices().bazaar("CANDY_RING", 9_000_000, 8_000_000).valuation(Valuation.NPC);

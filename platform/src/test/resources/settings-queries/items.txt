@@ -144,6 +144,7 @@ combine books cheaper > items.book_route
 cheapest ultimate enchant > items.book_route
 npc shop profit > items.npc_shop
 npc flipping > items.npc_shop
+safari tickets i have > items.npc_shop
 fishy treat prices > items.npc_shop
 exp share > items.exp_share
 show sharing rates > items.exp_share
