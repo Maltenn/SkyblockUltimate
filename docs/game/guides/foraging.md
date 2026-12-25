@@ -2,11 +2,12 @@
 
 > **Topic:** Foraging, the Park, Galatea (Moonglade Marsh and Torrhus Canyon), gear, Heart of the Forest, Tree Gifts, Starlyn Contests and money · **Area file:** [fishing-foraging-hunting.md](../fishing-foraging-hunting.md) (its Foraging part is from before 0.27) · Related guides: [hunting.md](hunting.md) (shards, attributes, Critter Safari), [skills.md](skills.md), [collections.md](collections.md), [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md), [making-money.md](making-money.md), [pets.md](pets.md)
 > **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08), which changed little for foragers. The rules below come from **0.27** (2026-08-04) and its patch of **2026-08-24**.
+> **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
 > - Patch notes ([0.27](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_4), [2026-08-24](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/August_24), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8), others beside them): August 4 807306, August 24 823335, September 1 829692, October 6 864524, November 17 878636, December 8 902630, December 15 900593 (nothing on foraging). Long notes were searched for foraging words.
-> - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/Foraging), page and revision: Foraging 896995, Heart of the Forest 898673, Sweep 904774, Tree Gifts 831516, Starlyn Contest 873610, Agatha 903836, Miria 895797, Swoop 884047, Rosemary 883365, Amaury 893152, Ryan 883396, Axes 859291, Boosters 880089, Foraging Fortune 881315, Timber 897841, The Park 902311, Galatea 828514, Moonglade Marsh 903688, Torrhus Canyon 902316, Moonglade Beacon 872316, Torrhus Beacon 871493, Starborn Temples 901436, Pots of Honeycomb 899874, Forest Whispers 891007, Desert Whispers 890999, Jade Dragon Pet 898351, Fig 893165, Mangrove 892029, Helix Log 881752, Figstone 893791, Helixis 893794, Flexbone 897276.
-> - [Fandom](https://hypixel-skyblock.fandom.com/wiki/Foraging), all from before 0.27: Foraging 624764, Sweep 624789, Starlyn Contest 623727, Tree Gifts/List 605636, The Park 617540, Molbert 623004. Used to date changes.
-> - Item stats and recipes: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT). Prices: [SkyCofl](https://sky.coflnet.com) Bazaar snapshots of 2026-12-23.
+> - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/Foraging), page and revision: Foraging 896995, Heart of the Forest 898673, Sweep 904774, Tree Gifts 831516, Starlyn Contest 873610, Agatha 903836, Miria 895797, Swoop 884047, Rosemary 883365, Amaury 893152, Ryan 883396, Axes 859291, Boosters 880089, Foraging Fortune 881315, Timber 897841, The Park 902311, Galatea 828514, Moonglade Marsh 903688, Torrhus Canyon 902316, Moonglade Beacon 872316, Torrhus Beacon 871493, Starborn Temples 901436, Pots of Honeycomb 899874, Forest Whispers 891007, Desert Whispers 890999, Jade Dragon Pet 898351, Fig 893165, Mangrove 892029, Helix Log 881752, Figstone 893791, Helixis 893794, Flexbone 897276, Hina 881800, Molbert 882559, Treecapitator 885918, Sloth Pet 902126, Frog Pet 901637, Safari Belt 903425, David's Cloak 898165, Morning Dew 882593, Missile 870532.
+> - [Fandom](https://hypixel-skyblock.fandom.com/wiki/Foraging), all from before 0.27: Foraging 624764, Sweep 624789, Starlyn Contest 623727, Tree Gifts/List 605636, The Park 617540, Molbert 623004, David's Cloak 622807. Used to date changes.
+> - Item stats and recipes: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT). NPC prices and collection steps: Hypixel's public item and collection data (2026-12-24). Prices: [SkyCofl](https://sky.coflnet.com) Bazaar snapshots of 2026-12-23.
 > - Videos: `[v1]` MashClash, [The COMPLETE Guide To Foraging Progression](https://www.youtube.com/watch?v=dje2QES1ecE) (2026-11-24); `[v2]` Asxent, [The ONLY Foraging Progression Guide](https://www.youtube.com/watch?v=_2djuvmoYoA) (2026-11-13, four days before 0.27.3). Most timestamps are the start of the chapter.
 > - Lines marked *(ours)* are our own sums or advice.
 
@@ -62,7 +63,7 @@ Extra Sweep does nothing until it reaches the next step, because there are no pa
 
 - Toughness in the table is for the trunk. Branches of Fig (5) and Mangrove (25) are half as tough.
 - **Break speed reads only the Sweep in your Stats menu.** Bonuses against one tree, such as Helix Sharpening, add logs per hit but no speed.
-- In the Hub and the Park each Sweep is one extra log, up to 36 in one hit. A Treecapitator alone nearly fills that.
+- In the Hub and the Park each Sweep is one extra log, up to 36 in one hit. A Treecapitator alone cuts 26; a level 100 legendary Monkey adds the last 10 in the Park.
 
 ## Stage 1: the Hub and the Park (Foraging 0 to XII)
 
@@ -73,14 +74,14 @@ Extra Sweep does nothing until it reaches the next step, because there are no pa
 | 3 | Kelly, Spruce Woods, -350 94 33 | 128 Spruce | Kelly's T-Shirt, Dark Thicket |
 | 4 | Ryan, Dark Thicket, -364 102 -90 | Stand 10 seconds in the campfire, then 256 Dark Oak | Campfire badge, Savanna Woodland |
 | 5 | Worker Xavier, -424 110 -15, then Melody, -411 109 71 | 512 Acacia | Melody's Shoes, the Harp, Jungle Island |
-| 6 | Molbert, Jungle Island, -465 120 -42 | 512 Jungle, come back later, free him from his trap | Mole Hat |
+| 6 | Molbert, Jungle Island, -465 120 -42 | 512 Jungle, place his traps, come back later, free him from one | Mole Hat |
 
 - **The four clothes are Park Armor:** +6 Foraging Fortune each. Wear them until Galatea.
 - **Every Park log gives 6 XP,** whatever the tree. Foraging XII is about 3,740 logs without boosts *(ours)*. Pick the trees that stand closest together.
 - **Treecapitator:** 32 Enchanted Jungle Logs and a Spruce Axe (Jungle Log VII to craft, no level to use). +25 Sweep and, in the Park,
   +100 Foraging Fortune. It cost about 100,000 coins in November `[v1 11:05]`. It stays the best axe for the Park.
 - **For faster XP** use a Booster Cookie, a God Potion and an Ocelot pet (up to +30 Foraging Wisdom).
-- The wolf caves next to the Park paths hit hard at this stage. They are for [slayers](slayers.md).
+- The wolves in the caves beside the Park paths hit hard at this stage. They are for [slayers](slayers.md).
 
 ## Stage 2: Moonglade Marsh (Foraging XII)
 
@@ -95,7 +96,7 @@ Extra Sweep does nothing until it reaches the next step, because there are no pa
 prices)*. Cut Mangrove for what only it gives: Hina's later chapters, 14 Sweep from its gift milestones, more XP per gift, the collection
 (150,000 logs for one Foraging level cap) and the Jade Dragon's strength. The game itself says Mangrove needs 70 Sweep to be worthwhile.
 
-**Hina's chapters** (69 tasks) run alongside. They pay **40,500 Heart of the Forest XP** in all *(ours)*, 10,500 of it before Tier 4.
+**Hina's chapters** (69 tasks, many of them hunting and fishing) run alongside. They pay **40,500 Heart of the Forest XP** in all *(ours)*, 10,500 of it before Tier 4.
 What each asks of a forager:
 
 | Chapter | Tree Gifts | Agatha bracket | Other foraging tasks | Heart XP for the chapter |
@@ -106,21 +107,20 @@ What each asks of a forager:
 | IV | 250 Fig | Rare | Tune the beacon, buy a perk from Rosemary | 2,500 |
 | V | 10 Mangrove | Epic | 50 Sweep, hold a Figstone Splitter, apply a booster | 5,000 |
 | VI | 100 Mangrove | Legendary | Forest Temple benefactor, Agatha IV, Heart Tier 4 | 10,000 |
-| VII | 500 Mangrove | | Full Fig Armor, 200 Sweep, find Tree the Fish | 20,000 |
+| VII | 500 Mangrove | | Full Fig Armor, 200 Sweep, buy a Shiniest (20 Agatha's Prizes), find Tree the Fish | 20,000 |
 
 ## Stage 3: Torrhus Canyon (Heart of the Forest 4)
 
 - **Way in:** the launch pad at Moonglade's Edge, once you have Heart of the Forest **Tier 4**. Foraging XII alone is not enough.
-- **First:** Helia near the entrance (63 tasks in 7 chapters, 12,250 Heart XP in all *(ours)*), then Miria, the second contest host.
+- **First:** Helia near the entrance (7 chapters, 12,250 Heart XP in all *(ours)*), then Miria, the second contest host.
 - **Do these before you grind Helix:** pick up the cheap early chapters, tune the Torrhus Beacon, loot honeyhives as you pass, and use contest
   tickets for the Critter Safari, because its **Safari Belt** grows into the best belt for foraging.
-- **When to switch from Fig:** `[v2 10:45]` says 700 to 750 Sweep. The table agrees: 740 is 12 logs per hit. Bonuses
+- **When to switch from Fig:** `[v2 10:45]` says 700 to 750 Sweep. The table agrees: 740 is 12 logs per hit, and the next goal is 1,190 for 15 `[v2 16:11]`. Bonuses
   against Helix count here: Helix Sharpening and both Echo attributes at X give up to 195, so 545 in the menu is then enough *(ours)*.
-- **Next goal:** 1,190, which is 15 logs per hit `[v2 16:11]`.
 - **Torrhus Springs** needs Pressure Resistance. The Desert Temple at its bottom gives Hunting Fortune, not Foraging Fortune.
 
-**After Torrhus:** Galatea's third island, Lunarise, is announced but not out. Hypixel said on 2026-09-01 that Foraging is too cut off from
-the rest of the game and that other areas will get uses for its materials. No date was given.
+**After Torrhus:** Galatea's third island, Lunarise, is named but not out. On 2026-09-01 Hypixel promised uses for foraging materials in the
+rest of the game. 0.28 brought the first: 128 Helixis in the Plasmaflux Power Orb and 32 Figstone in the Pooch Sword.
 
 ## Gear by stage
 
@@ -142,26 +142,29 @@ the rest of the game and that other areas will get uses for its materials. No da
 | Splitter to Helix Chopper | 3 Helixis, 8 Flexbone | 1.6M, plus Flexbone |
 | Fig to Helix Armor | 24 Helixis | 12.4M |
 
-- **The videos disagree on the middle.** `[v1]` takes Fig Hew at XII, Splitter and Fig Armor at XV. `[v2]` keeps the Treecapitator to XX and
-  cheap armor to XXV. *(ours)*: the Splitter is cheap and gives 35 Fortune on Galatea, so take it. Fig Armor is not wasted, because Helix Armor is made from it.
+- **The videos disagree on the middle.** `[v1]` takes the Splitter and Fig Armor at XV, `[v2]` waits until XX and XXV. *(ours)*: take both at XV.
+  The Splitter is cheap, and Helix gear is made from them, so nothing is wasted.
+- **Skip the Decent Axe** (1M coins at Amaury, level XV, 24 Sweep): the Splitter has more Sweep, seven times the Fortune, and grows *(ours)*.
 - **Flexbone** comes from fishing in the Tomb Floodway: 25% of treasure catches become Flexbone, more per catch at higher tiers. It is on the Bazaar.
 
 ### The other slots
 
 | Slot | Start | Goal |
 | --- | --- | --- |
-| Pet | Frog from Agatha (20 coupons): 10 Sweep, 80 Fortune for 20 seconds after each jump | **Jade Dragon** |
-| Pet item | Winding Ivy: +10 Sweep, 250 Miria's Coupons | the same |
+| Pet | Common Frog from Agatha or, in Torrhus, common Sloth from Miria (20 coupons each); Kat upgrades them with treats or claws from the same shop | **Jade Dragon** |
+| Pet item | Winding Ivy: +10 Sweep, 250 Miria's Coupons, needs her Milestone IV | the same |
 | Necklace | Mangrove Locket: 1 Sweep, 5 Fortune | Honeycomb Necklace: 5 and 25 |
 | Gloves | Mangrove Grippers: 1 and 5 | Veilshroom Bracelet: 5 and 25 |
 | Belt | Moonglade Belt: 1 and 5, +5% contest points | Safari Belt: up to 50 Fortune. For contests, Torrhus Belt: +10% points |
-| Cloak | David's Cloak | David's Cloak at its best: 100 Sweep (150 different attributes) and 50 Fortune (500 forest shards) |
+| Cloak | David's Cloak | David's Cloak at its best: 100 Sweep from unlocking different attributes, 50 Fortune from hunting Forest creatures |
 
-- **Sloth or Frog?** `[v2]` prefers the legendary Sloth (25 Sweep always, more on throws), `[v1]` the Frog as the better cheap pet. Early on Sweep counts most, which speaks for the Sloth *(ours)*.
+- **Sloth or Frog?** At level 100 every Sloth gives 25 Sweep, the legendary one 40 more on throws. A legendary Frog gives 10 Sweep and 80 Fortune for
+  20 seconds after each jump. `[v2]` prefers the Sloth, `[v1]` the Frog as the better cheap pet. Early on Sweep counts most, so take the Sloth once you can get one *(ours)*.
 - **Monkey:** its Sweep works only in the Park. **Ocelot:** only for the XP climb to about XXV `[v1 4:34]`.
 - **Jade Dragon:** 500M coins, 1 Shiniest and 64 each of Figstone, Mangcore and Helixis (about 93M more *(ours)*). The Shiniest costs 20 Agatha's
   Prizes, about 100 Legendary contests on average *(ours)*. It adds 4 Sweep and 15 Fortune per digit of your Mangrove collection and
-  0.1% Sweep per **maxed attribute**, so it is weak without attributes.
+  0.1% Sweep per **maxed attribute**, so it is weak without attributes. You buy an **egg**: it gives nothing until it
+  reaches level 100 and hatches. Agatha sells the Shiniest only from her Milestone V.
 
 ### Small upgrades, cheapest first
 
@@ -176,6 +179,7 @@ the rest of the game and that other areas will get uses for its materials. No da
 7. **Forest Essence at Rosemary:** Lumberjack (+20 Fortune, 18,375 essence), Forest Training (+6 Wisdom, 6,500), Axed (+2% axe foraging stats, 5,000).
 8. **Fig, Mangrove and Helix Fortune in the contest shops:** good up to about level 20, then the price climbs `[v1 18:41]`.
 9. **Attributes** are the largest late source of Sweep: +50 on Fig, +100 on Mangrove, +150 on Helix from the Crow, Heron and Vulture shards.
+   Agatha sells Crow (Milestone II) and Heron (IV) for 15 coupons, Miria sells Vulture (IV) for 25.
    Ember (Heart XP) and Pangolin (whispers) are worth having first. How to get them: [hunting.md](hunting.md).
 
 ## Heart of the Forest
@@ -193,10 +197,11 @@ Eight tiers, opened with Heart XP. Each tier gives **tokens** to unlock perks. *
 | 7 | 347,000 | 13 | Half Full, Half Empty, Ricochet |
 | 8 | 547,000 | 15 | Forest Strength, Forest Speed, Timber, Essence Fortune, Monster Hunter, Beekeeper, Two-for-one |
 
-Center of the Forest gives two more tokens (levels 1 and 5), so **17 is the most**. The full tree needs 35: you must choose.
+Center of the Forest gives two more tokens (levels 1 and 5), so **17 is the most**. The other perks cost 35 together, one each *(ours)*: you must choose.
 
-**Two kinds of whispers.** Forest Whispers (Fig, Mangrove, Agatha, berries) pay for the perks of Tiers 1 to 3. Desert Whispers (Helix, Torrhus,
-Miria) pay for Tiers 4 to 8. So a new Tier 4 player opens the free one-level perks first and levels the rest once Helix pays.
+**Two kinds of whispers.** Forest Whispers (Fig, Mangrove, Agatha, berries) pay for the perks of Tiers 1 to 3. Desert Whispers (Helix, Miria,
+floor drops) pay for Tiers 4 to 8. **Contests pay far more than trees:** one Epic Agatha contest is 10,500, a Fig gift 20 to 40. So a new Tier 4 player
+opens the free one-level perks first and gets the first Desert Whispers from Miria's contests, even before Helix pays.
 
 **Where Heart XP comes from:** Tree Gifts (10 Fig, 20 Mangrove, 30 Helix, before the doubling below), contest brackets (100 to 900), chapters, and
 **1,200 for each of the first three contests of a real day**. Three Epic Agatha contests a day are 5,100 XP. Together with chapters I to V,
@@ -221,7 +226,6 @@ Tier 4 then takes under six days even without counting trees *(ours)*.
 - **A perk opens when a neighbour is open.** Plan the way before you spend a token: the menu shows the layout.
 - **Resets give back whispers and tokens,** except what went into Center of the Forest. Tree loadouts exist, so you can keep two builds.
 - **Daily Wishes** is worth levelling early: level 10 costs 2,772 Desert Whispers and pays 4,000 Forest or 8,000 Desert **every day** for your first log. Cut Helix first if you want Desert Whispers.
-- **Later, swap Tree Whisperer out** once you no longer need whispers `[v1 19:29]`.
 - **At Tier 8** the 1,200 bonus becomes 1,200 whispers, and extra Heart XP turns into whispers one to one.
 
 ## Tree Gifts
@@ -234,7 +238,7 @@ better**. So up to three players can share a tree with full rewards each. Big tr
 | Forest Essence | 2 | 3 | 4 |
 | Foraging XP | 100 | 500 | 1,500 |
 | Heart XP | 10 | 20 | 30 |
-| Whispers | Forest, amount disputed | 20 to 40 Forest | 75 to 150 Desert |
+| Whispers | 20 to 40 Forest | 20 to 40 Forest | 75 to 150 Desert |
 | Material | 0 to 1 Tender Wood | 0 to 1 Vinesap | |
 | Craft item | Stretching Sticks 10% | Deep Root 4% | |
 | Sweep Booster | 0.5% | 1% | |
@@ -243,7 +247,7 @@ better**. So up to three players can share a tree with full rewards each. Big tr
 | Hummingbird Shard | 0.15% | 0.25% | 0.3% |
 | Chameleon Shard | 0.08% | 0.08% | 0.1% |
 | Creatures | Phanpyre 11.8%, Phanflare 7.1%, Dreadwing 1.2% | same as Fig | Firefox and Groundhog 15% each, Drybark and Puck 5% each, Grizzly Bear 1% |
-| Very rare | Tree the Fish 0.05% (pity 1,000 gifts), Mango Dye | same | Forest's Favor 0.02% (Karma V to VI), Mango Dye 1 in 100,000 |
+| Very rare | Tree the Fish 0.05% (pity 1,000 gifts), Mango Dye 1 in 1,000,000 | Tree the Fish the same, Mango Dye 1 in 500,000 | Forest's Favor 0.02% (Karma V to VI), Mango Dye 1 in 100,000 |
 
 **Protected trees:** some trees carry a Tree Protection Order and cannot be cut. Rub one with a Pot of Honeycomb and a critter comes: after 60 minutes (Fun-Sized), 30, 15, or at once (Behemoth, Foraging XXX).
 
@@ -252,19 +256,21 @@ better**. So up to three players can share a tree with full rewards each. Big tr
 One contest per SkyBlock day, 20 real minutes each, back to back, so three an hour. Agatha counts what you do in Moonglade Marsh, Miria what you
 do in Torrhus Canyon. **Collect rewards often:** the two together keep only 28.
 
-| Bracket | Agatha points | Miria points | Coupons | Foraging XP, Agatha / Miria | Heart XP, Agatha / Miria | Also from Miria |
+| Bracket | Points | Coupons | Foraging XP | Heart XP | Whispers, Forest / Desert | Also from Miria |
 | --- | --- | --- | --- | --- | --- | --- |
-| Common | 25 | 50 | 10 | 10,000 / 15,000 | 100 / 150 | |
-| Uncommon | 250 | 250 | 15 | 20,000 / 30,000 | 200 / 250 | Basic Safari Ticket |
-| Rare | 1,000 | 1,000 | 20 | 30,000 / 45,000 | 350 / 400 | Economy Ticket |
-| Epic | 2,000 | 2,500 | 25 | 40,000 / 60,000 | 500 / 550 | Premium Ticket |
-| Legendary | 3,000 | 5,000 | 30 | 50,000 / 75,000 | 700 / 900 | First-Class Ticket |
-| Hidden three | 5,000, 8,000, 12,000 | 10,000, 15,000, 20,000 | 35, 40, 45 | as Legendary | 700 to 750 / 900 | First-Class Ticket |
+| Common | 25 / 50 | 10 | 10,000 / 15,000 | 100 / 150 | 2,500 / 3,000 | |
+| Uncommon | 250 | 15 | 20,000 / 30,000 | 200 / 250 | 5,000 / 5,000 | Basic Safari Ticket |
+| Rare | 1,000 | 20 | 30,000 / 45,000 | 350 / 400 | 7,500 / 8,000 | Economy Ticket |
+| Epic | 2,000 / 2,500 | 25 | 40,000 / 60,000 | 500 / 550 | 10,500 / 12,000 | Premium Ticket |
+| Legendary | 3,000 / 5,000 | 30 | 50,000 / 75,000 | 700 / 900 | 12,500 / 18,000 | First-Class Ticket |
+| Hidden three | 5,000, 8,000, 12,000 / 10,000, 15,000, 20,000 | 35, 40, 45 | as Legendary | 700 to 750 / 900 | up to 20,000 / 36,000 | First-Class Ticket |
 
-- A **Prize** drops at 10% from Epic and 20% from Legendary up. The hidden brackets add coupons, whispers, essence and Bits, but no better Prize chance.
+Two numbers mean Agatha / Miria.
+
+- A **Prize** drops at 10% from Epic and 20% from Legendary up. The hidden brackets give no better chance.
 - Contest XP ignores Foraging Wisdom.
-- **Shop milestones** open at 100, 500, 1,500 and 3,000 coupons earned. Milestones IV and V each sell **+1 Foraging level cap**, at both hosts: 250 coupons and 2 Prizes, then 500 and 5. See [skills.md](skills.md) for all seven caps above 50.
-- They also raise that host's whispers from contests by 50% to 200%.
+- **Shop milestones** open at 100, 500, 1,500 and 3,000 coupons earned. Milestones IV and V each sell **+1 Foraging level cap**, at both hosts: 250 coupons and 2 Prizes, then 500 and 5. All seven caps: [skills.md](skills.md).
+- They also raise that host's whispers from contests by 50% (II) to 200% (V).
 
 **Points:**
 
@@ -283,7 +289,6 @@ do in Torrhus Canyon. **Collect rewards often:** the two together keep only 28.
   Legendary is about 167 bushes without cutting a tree *(ours)*.
 - **Miria:** dive in Torrhus Springs for Solar, Ember and the Ruby Veilshrooms in the air pockets.
 - **Honey trees:** `[v2 14:46]` calls Legendary almost guaranteed with Pots of Honeycomb. Since 2026-08-24 each pot works once, and we found no measured points per pot, so try a few before you buy many.
-- **Queen Ants** were the trick of the late summer. 0.27.2 cut their Helix Log drops from 8 to 16 enchanted logs to 1 or 2.
 
 ## Before a long session
 
@@ -293,6 +298,7 @@ do in Torrhus Canyon. **Collect rewards often:** the two together keep only 28.
 3. **Forest Temple** (-636 60 75): solve it once for a permanent bonus that grows with the number of donors in the whole game (10 Fortune at 1,000 donors,
    25 at a million). 70,000 coins and 2 Enchanted Fig Logs double it for a day.
 4. **Weather:** Moonfall gives +10 and a Thunderstorm +25 Foraging Fortune in Moonglade Marsh, the storm also 10% more Forest Whispers.
+   It comes every hour from xx:35 to xx:55 UTC, and every third one is a Thunderstorm.
 5. Use a teleport item and a fixed loop. Bind a warp to the start of it, for example the Murkwater Loch scroll.
 
 ## Coins per hour
@@ -314,18 +320,15 @@ shows one measured hour: 54M. We found **no measured rate for a mid-level setup*
 | Stone | NPC | Bazaar, instant sell | Bazaar, sell offer | Better |
 | --- | --- | --- | --- | --- |
 | Figstone | 204,800 | 371,000 | 395,000 | Bazaar |
-| Mangcore | 358,400 *(ours)* | 518,000 | 537,000 | Bazaar |
+| Mangcore | 358,400 | 518,000 | 537,000 | Bazaar |
 | Helixis | 512,000 | 497,000 | 517,000 | **NPC** (Bazaar tax eats the difference) |
 
-- **Levelling axes:** a Chopper sells for more once its log counter is high. `[v1 22:48]` counts 10M to 20M per hour for it. The market is small.
-- **Levelling pets** on the side can add more, but depends on the pet market. See [pets.md](pets.md).
+- **Levelling axes:** a Chopper with a high log counter sells for more, 10M to 20M per hour `[v1 22:48]`. The market is small.
 - **Forest Essence** was 174 to 188 coins on 2026-12-24. Sell it only after Rosemary's perks.
 
 ## Mistakes that cost time
 
-- Cutting Fig from the top, or Mangrove from the trunk: half your Sweep is gone.
-- Staying in Torrhus the day it opens. Do the chapters, then return to Fig until the Sweep is there.
-- Buying a Jade Dragon with few maxed attributes.
+- Buying a Jade Dragon with few maxed attributes, or without a plan to level the egg to 100.
 - Following a guide from before August 2026: Fig had Toughness 7, one hit could take 35 logs, and the perk tree was laid out differently.
 
 ## What changed when
@@ -335,26 +338,18 @@ shows one measured hour: 54M. We found **no measured rate for a mid-level setup*
 | 2025-06-23 | 0.23 | Galatea, Sweep, Heart of the Forest with 7 tiers, Tree Gifts, Agatha, levels 51 to 54 |
 | 2026-08-04 | **0.27** | Torrhus Canyon, Helix, Miria, Critter Safari, Tier 8, Desert Whispers, levels 55 to 57, Uncommon boosters. Tree rearranged. Fig Toughness 7 to 10. Most percentage Sweep became flat Sweep. Milestones halved (last step 5,000 to 2,500 gifts). Jade Dragon asks for 64 of each stone instead of 100 |
 | 2026-08-24 | patch | New Sweep steps, cap 35 to 20 logs. Mangrove gift 20 and Helix 30 Heart XP. Miria pays more XP and points. Timber becomes a stat. Marshy reforge. Honey pots on the Bazaar |
-| 2026-09-01 | 0.27.1 | Mango Dye from Tree Gifts |
-| 2026-10-06 | 0.27.2 | Frog's Spirit (double jump on Fig and Helix Boots, 5,000 essence), Frog pet gives Jump Boost IV, Marsh weather, Queen Ant logs cut, boosters salvage for 5 essence instead of 6 |
-| 2026-11-17 | 0.27.3 | New drop tables for Marsh and Park mobs. Hypixel says it will not raise Foraging income for now |
-| 2026-12-08 | 0.28 | Restless Cave with wolves in the Marsh, wider Park caves with scrolls. "Axed" counts only foraging stats and costs 5,000 instead of 10,000 (difference refunded). Galatea's Might works in the Park. Ricochet and Homing Axe choose better logs. The Wolf Slayer's Mastiff Armor needs 256 Enchanted Fig Logs |
+| 2026-10-06 | 0.27.2 | Frog's Spirit (double jump on Fig and Helix Boots, 5,000 essence), Frog pet gives Jump Boost IV, Marsh weather, Queen Ants (the contest trick of the summer) drop 1 or 2 enchanted logs instead of 8 to 16, boosters salvage for 5 essence instead of 6 |
+| 2026-11-17 | 0.27.3 | New drop tables for Marsh and Park mobs. Jade Dragon trades 10 Magic Find for 1 Timber. Hypixel says it will not raise Foraging income for now |
+| 2026-12-08 | 0.28 | Restless Cave with wolves in the Marsh, wider Park caves with scrolls. "Axed" counts only foraging stats and costs 5,000 instead of 10,000 (difference refunded). Galatea's Might works in the Park. Ricochet and Homing Axe choose better logs. Mastiff Armor needs 256 Enchanted Fig Logs |
 
 ## For the mod
 
 - **Contest counter:** "1 of 3 bonus contests done today", reset on the real day, and a hint when 28 rewards are close.
 - **Next Sweep step:** show what the next +5 really gives ("12 logs at 740, you have 731"), and keep menu Sweep (speed) apart from Sweep against the tree (logs).
 - **Heart planner:** the path above with 17 tokens, and the two whisper kinds shown apart.
-- **Where to sell:** compare Helixis at the NPC with the Bazaar after tax.
-- **Daily start:** remind to cut the right wood first when Daily Wishes is open, since the first log decides the whisper kind.
-- **Quest steps** (progression, Lucas's design): Foraging XII, Hina, first Legendary contest, Tier 4 and the 2,500-gift milestones are all visible in the game.
 
 ## Open questions
 
-1. **Fig Tree Gift:** the Minecraft Wiki lists 100 Foraging XP, Fandom (2025) 1,000. The whispers (10 or 20 to 40) differ too.
-2. **Helix Log IX:** 250,000 logs in Hypixel's collection data and on the Foraging page, 150,000 on the Helix Log page. We trust the first.
-3. **NPC price of Fig and Mangrove Logs:** the 0.27 notes say 7 and 15, the item pages 8 and 14. The Figstone price (204,800) fits 8.
-4. **First three contests:** counted per day across both hosts or per host? The wiki text can be read both ways.
-5. **Legendary at Agatha:** 700 Heart XP on both wikis, 750 in SkyHanni's data.
-6. **Center of the Forest and tokens:** does opening it cost one? The wiki's count of 35 for the full tree only works if it does not *(ours)*.
-7. **Rates before the endgame:** nobody we read measured Fig at 60 to 150 Sweep.
+1. **Fig Tree Gift:** the Minecraft Wiki lists 100 Foraging XP, Fandom (2025) 1,000.
+2. **First three contests:** counted per day across both hosts or per host? The wiki text can be read both ways.
+3. **Rates before the endgame:** nobody we read measured Fig at 60 to 150 Sweep.

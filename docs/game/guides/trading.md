@@ -2,10 +2,11 @@
 
 > **Topic:** where to sell what, every fee and limit, how to price an item, which flips are worth trying, how scams work, and the Dark Auction · **Area file:** [economy-minions.md](../economy-minions.md) · Related guides: [making-money.md](making-money.md) (income by stage, NPC prices), [minions.md](minions.md), [pets.md](pets.md) (Kat), [events-calendar.md](events-calendar.md), [accessories.md](accessories.md)
 > **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08; the fixes of 2026-12-15 do not mention trading). The last big changes: **2026-12-07** (Darker Auctions gone, their items spread out), **0.27.2** (2026-10-06: Dark Auction books, cheaper Seal of the Family).
+> **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
-> - Patch notes on the Minecraft Wiki: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-07](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_7/0) (rev 895231), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (rev 900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (rev 878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [2024-10-21](https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/October_21) (rev 803239). The long ones were searched for trading words, not read whole.
-> - Minecraft Wiki: [Bazaar](https://hypixelskyblock.minecraft.wiki/w/Bazaar) (rev 871925), [Auction House](https://hypixelskyblock.minecraft.wiki/w/Auction_House) (854639), [Trading](https://hypixelskyblock.minecraft.wiki/w/Trading) (831514), [Dark Auction](https://hypixelskyblock.minecraft.wiki/w/Dark_Auction) (904657), [Scams](https://hypixelskyblock.minecraft.wiki/w/Scams) (877830), [Derpy](https://hypixelskyblock.minecraft.wiki/w/Derpy) (895735), [Diaz](https://hypixelskyblock.minecraft.wiki/w/Diaz) (884865), [Coins](https://hypixelskyblock.minecraft.wiki/w/Coins) (904285), [Account & Profile Upgrades](https://hypixelskyblock.minecraft.wiki/w/Account_%26_Profile_Upgrades) (896810), [Kat](https://hypixelskyblock.minecraft.wiki/w/Kat) (901455), [Attribute Fusion](https://hypixelskyblock.minecraft.wiki/w/Attribute_Fusion) (864825), [Anvil](https://hypixelskyblock.minecraft.wiki/w/Anvil) (902030), [Lucius](https://hypixelskyblock.minecraft.wiki/w/Lucius) (896917), [Seal of the Family](https://hypixelskyblock.minecraft.wiki/w/Seal_of_the_Family) (902818), [Midas' Sword](https://hypixelskyblock.minecraft.wiki/w/Midas%27_Sword) (882480), [Midas Staff](https://hypixelskyblock.minecraft.wiki/w/Midas_Staff) (903335), [Hegemony Artifact](https://hypixelskyblock.minecraft.wiki/w/Hegemony_Artifact) (899797), [Zarina](https://hypixelskyblock.minecraft.wiki/w/Zarina) (899988), [Stonks Auction](https://hypixelskyblock.minecraft.wiki/w/Stonks_Auction) (889016), [Shen's Auction](https://hypixelskyblock.minecraft.wiki/w/Shen%27s_Auction) (869571).
-> - Fandom: [Bazaar](https://hypixel-skyblock.fandom.com/wiki/Bazaar) (rev 625233, 2026-09-17), [Auction House](https://hypixel-skyblock.fandom.com/wiki/Auction_House) (561918, 2025-01), [Dark Auction](https://hypixel-skyblock.fandom.com/wiki/Dark_Auction) (624138, 2026-04), [Trading](https://hypixel-skyblock.fandom.com/wiki/Trading) (437507, 2023), [Bazaar flipping](https://hypixel-skyblock.fandom.com/wiki/Tutorial:Bazaar_Flipping) (611131, 2025-12) and [AH flipping](https://hypixel-skyblock.fandom.com/wiki/Tutorial:AH_Flipping) (448508, 2023).
+> - Patch notes on the Minecraft Wiki: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-07](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_7/0) (rev 895231), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (rev 900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (rev 878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), [2024-10-21](https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/October_21) (rev 803239), [0.23.5](https://hypixelskyblock.minecraft.wiki/w/Changelog/2025/October_15) (rev 844907), [0.19.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2023/July_12) (rev 836715). The long ones were searched for trading words, not read whole.
+> - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/), page (revision): Bazaar (871925), Auction House (854639), Trading (831514), Dark Auction (904657), Scams (877830), Derpy (895735), Diaz (884865), Coins (904285), Account & Profile Upgrades (896810), Kat (901455), Attribute Fusion (864825), Anvil (902030), Lucius (896917), Seal of the Family (902818), Midas' Sword (882480), Midas Staff (903335), Hegemony Artifact (899797), Zarina (899988), Stonks Auction (889016), Shen's Auction (869571), Stock of Stonks (898457), Mayor Election (894531).
+> - Fandom: [Bazaar](https://hypixel-skyblock.fandom.com/wiki/Bazaar) (rev 625233, 2026-09-17), [Auction House](https://hypixel-skyblock.fandom.com/wiki/Auction_House) (561918, 2025-01), its [menu page](https://hypixel-skyblock.fandom.com/wiki/Auction_House/UI) (391491, 2022-12), [Dark Auction](https://hypixel-skyblock.fandom.com/wiki/Dark_Auction) (624138, 2026-04), [Trading](https://hypixel-skyblock.fandom.com/wiki/Trading) (437507, 2023) and [AH flipping](https://hypixel-skyblock.fandom.com/wiki/Tutorial:AH_Flipping) (448508, 2023).
 > - Advice and prices: SkyCofl [fees and losses](https://sky.coflnet.com/guides/avoid-taxes-and-losses), [how to flip](https://sky.coflnet.com/guides/how-to-flip) and [NPC flips](https://sky.coflnet.com/guides/npc-flipping-guide) (all updated 2026-12-20), its [Kat](https://sky.coflnet.com/kat) and [fusion](https://sky.coflnet.com/fusion) lists and Bazaar snapshots (dated below); NotEnoughCoins on [AH](https://notenoughcoins.pages.dev/guides/ah-flipping-guide-2026), [craft](https://notenoughcoins.pages.dev/guides/craft-flipping-guide-2026) and [BIN](https://notenoughcoins.pages.dev/guides/bin-sniping-guide-2026) flips (2026-10-29).
 > - Video `[v]`: ["The Lazy Way to Bazaar Flip"](https://www.youtube.com/watch?v=SyJvIZL5lLM) (2026-10-31). It advertises its maker's own mod, so its profit claims are not used here.
 >
@@ -19,9 +20,9 @@
 4. **Use orders, not the instant buttons,** when you can wait. Always look at the NPC price too before you sell.
 5. **Search the Auction House before you list.** Compare with the same rarity, stars, enchantments and pet level, then list a little below the cheapest match.
 6. **Sell as BIN** (Buy It Now) in most cases. Use a bidding auction for things without a known price.
-7. **First flip:** one fast Bazaar item, a small amount, buy order then sell offer. Only try items where the gap is over 3% *(SkyCofl's advice; below about 1.3% you lose)*.
+7. **First flip:** one fast Bazaar item, a small amount, buy order then sell offer. Look for items that leave about 3% **after** tax, so a gap of about 4.3% *(SkyCofl's advice, our sum)*. With a gap below 1.3% you lose.
 8. **Never trade in two steps,** never lend, and read every item again if a trade is reopened. Hypixel does not give scammed items back.
-9. **Leave the Dark Auction** until you have millions to spare. The door asks for 400,000 coins in your purse, but most items start far higher.
+9. **Leave the Dark Auction** until you have millions to spare. The door asks for 400,000 coins in your purse, but most items start between 500,000 and 20M.
 
 ## Where to sell what
 
@@ -35,7 +36,6 @@
 | Soulbound items | Nowhere | Co-op Soulbound items can still move inside your co-op |
 
 **Special profiles:** Ironman and Stranded can only buy Booster Cookies at the Bazaar, and Bingo cannot use it at all. All three are kept out of normal player trades.
-Fandom's older page says Ironman and Stranded may trade inside their co-op.
 
 ## The Bazaar
 
@@ -65,7 +65,7 @@ Fandom's older page says Ironman and Stranded may trade inside their co-op.
 | Open orders and offers | 14 | 21 | 28 |
 | Tax on sales | 1.25% | 1.125% | 1% |
 | Upgrade cost | | free, 5 days | 100 SkyBlock Gems, 10 days |
-| Sell price needed per 1,000 coins paid *(ours)* | 1,012.7 | 1,011.4 | 1,010.1 |
+| Sell price needed per 1,000 coins paid *(ours)* | 1,012.7 | 1,011.4 | 1,010.2 |
 | Same under mayor Derpy *(ours)* | 1,052.7 | 1,047.2 | 1,041.7 |
 
 - Tax falls on **sales** only, instant ones too. For a sell offer it is taken **when you claim**, not when you list.
@@ -88,10 +88,10 @@ Fandom's older page says Ironman and Stranded may trade inside their co-op.
 | Best for | Anything with matching listings | Unique items, rare skins, odd combinations |
 | Danger | A typing mistake is bought within seconds | Few bidders look, and it sells for the start price |
 
-- A new BIN cannot be bought for **20 seconds**. You can cancel any auction **without bids**, so check your price at once.
+- A new BIN stays hidden and cannot be bought for **20 seconds**. You can cancel any auction **without bids**, so check your price at once.
 - **Bids:** each must be 2.5% above the last. Your coins leave the purse and come back when you are outbid. A bid in the last 2 minutes sets the clock to 2 minutes.
 - A bidding auction disappears from the browser at 4 minutes 45 seconds left. Early bidders only see it in their own list.
-- **Longest time:** 14 days, for 55,200 coins. Short times cost little: a 2022 menu showed 350 coins for a day and 1,200 for two days.
+- **Longest time:** 14 days, for 55,200 coins. Short times cost little. A 2022 menu showed 20 coins for 1 hour, 45 for 6 hours, 100 for 12 hours, 350 for a day and 1,200 for two days.
 - **Common items** cannot start above five times their NPC price.
 
 ### What you pay
@@ -127,8 +127,7 @@ The collect tax never pushes your payout below 1M. For a bidding auction, 5% of 
 3. **Look at sales, not only at offers.** One silly cheap or dear listing means nothing. Sales sites show the middle price of the last days and how many were sold.
 4. **Do not add up upgrades.** A buyer rarely pays full price for books and stars. When you want to buy, a finished item is often the bargain. When you sell, a clean item may sell faster *(ours)*.
 5. **List a little below** the cheapest honest match. If the next one is far above, you need not go lower than one step under it.
-6. **Subtract the fees** from the table and ask again if it is worth it.
-7. **Not sold after two days?** Look at the price again before you pay a second listing fee.
+6. **Subtract the fees** from the table, and look at the price again before you pay a second listing fee.
 
 **After a patch, wait.** Prices jump for days. 0.28 moved many pets to Common drops, and 0.27.3 changed accessories and drop chances, so older price charts mislead for those items *(ours)*.
 
@@ -138,18 +137,18 @@ The collect tax never pushes your payout below 1M. For a bidding auction, 5% of 
 | --- | --- | --- |
 | **Derpy** | All taxes four times as high: Bazaar 5% (4% with Flipper II), Auction collect tax 4%. Listing and time fees stay | Claim sales **before** his term or **after** it. Bazaar tax is taken at the claim. Pause order flips |
 | **Diaz** | Shopping Spree: NPC daily stock 10 times as high | The best time for buying from NPCs. Not at Kiara |
-| **Diaz** | Stock Exchange: a Stonks Auction every SkyBlock month, bids from 2M, Trade Center (-32.5 70 -80.5) | Bid for a place: the top 100 get 25 Stocks of Stonks, everybody at least 1. Compare the cost per Stock with the Bazaar first |
+| **Diaz** | Stock Exchange: a Stonks Auction every SkyBlock month, bids from 2M, Trade Center (-32.5 70 -80.5) | The top 100 bidders get 25 Stocks of Stonks, everybody at least 1. Compare the cost per Stock with the Bazaar first: 3.5M to 3.7M on 2026-12-24, but expect less while the auctions supply more *(ours)* |
 
-Derpy last ran in the Year 512 election (2026-09-05). Special candidates come every 8 years and take turns, so by the old cycle he would run again in Year 536, about **2027-01-07** *(ours; the cycle may change now that Scorpius is gone)*.
+Derpy last ran in the Year 512 election (2026-09-05). The wiki expects him again in Year 536, which is about **2027-01-07** *(date ours)*.
 He no longer closes the Auction House. That was his perk before July 2024.
 
 ## Trading with a player
 
 - Send it with `/trade <player>`, by sneaking and right-clicking, or from the profile menu. You must be within **9 blocks**. There is room for 16 stacks, and coins go in as an amount.
 - No fee and no tax.
-- **Coins per day:** 50 million below SkyBlock Level 50, 1 billion from Level 50, 10 billion from Level 100. The current number is in the trade menu.
+- **Coins per day:** 50 million below SkyBlock Level 50, 1 billion from Level 50, 10 billion from Level 100. The trade menu shows your number. (One wiki page says 100 million for the first step; patch 0.19.1 says 50.)
 - Players using a nickname cannot trade.
-- In the Rift, accepting a trade request swaps your places instead.
+- In the Rift, accepting a trade request swaps your places instead, unless you share a co-op.
 
 **Use the Auction House instead of a trade whenever the item can go there** *(ours)*. The fee is small compared with a scam, and the item is checked by the game.
 
@@ -173,8 +172,7 @@ Hypixel punishes scammers but **never returns the items**. Nearly every trick is
 | **Co-op invitation** | "Type `/coopadd ...` to cancel my invite" gives him your island | Never type `/coopadd` for a stranger |
 | **Links, mods, "verify" pages** | They steal your account | No passwords, codes or e-mail. Mods only from sources you trust |
 
-Coins for real money and gambling between players break the rules. So do programs that click or trade for you.
-Fandom also warns that very large, unusual deals can be flagged as boosting, and that you should note whom you dealt with.
+Coins for real money, gambling between players, and programs that click or trade for you break the rules.
 
 ## Flips: buy, improve or wait, sell
 
@@ -194,7 +192,7 @@ Do them in this order. **Coins you cannot afford to have stuck for a week do not
 
 ### Bazaar orders, step by step
 
-1. Pick an item with **high weekly numbers on both sides** and a gap above 3%. SkyCofl asks for about 10,000 traded a day.
+1. Pick an item with **high weekly numbers on both sides** and a gap above 4%. SkyCofl asks for about 10,000 traded a day.
 2. **Do the sum:** sell price x 0.9875 minus buy price. The gap shown on a website is usually before tax.
 3. Place a **small** buy order, just above the best one.
 4. Look again after 10 to 30 minutes. If you were outbid, move only while the sum still works.
@@ -209,61 +207,59 @@ Why the sum matters, with real prices *(ours, tax 1.25%)*:
 | Enchanted Diamond Block | 202,114 | 204,896 | 1.4% | 221 (0.1%) | 2026-12-24 05:03 UTC |
 | Booster Cookie | 13,744,162 | 14,101,143 | 2.6% | 180,716 (1.3%) | 2026-12-23 21:48 UTC |
 
-So the famous, busy items often pay almost nothing. A big gap on a quiet item is a trap too: your order may never fill.
+Famous, busy items often pay almost nothing. A big gap on a quiet item is a trap too: your order may never fill.
 A price far above its 7-day average may be **pumped**: do not buy into it.
-Checking in a few times a day works as well as sitting there for an hour. The video suggests short visits between other activities and the free order slots first `[v 1:27-1:45]`.
+The video suggests short visits between other activities, and the free order slots first `[v 1:27-1:45]`.
 
 ### NPC flips
 
 - **Buying:** most shops sell 640 of an item per day, new at midnight GMT. Two different shops can both have the item. Builder has no limit on most blocks.
-- Examples with a fixed price: Packed Ice 9 coins (Builder; SkyCofl saw 12 at the Bazaar), Grand Experience Bottle 5,000 (Mage Emissary), Viper Shard 100,000 (Kiara).
-- **Selling:** SkyCofl's example is Enchanted Snow Block, 592 by buy order and 600 at an NPC. That is 8 coins each, 573,440 for a full order of 71,680.
+- Examples with a fixed price: Packed Ice 9 coins (Builder; SkyCofl saw 12 at the Bazaar), Grand Experience Bottle 5,000 (Mage Emissary), Viper Shard 100,000 (Kiara, 10 a day).
+- **Selling:** Enchanted Snow Block had a best buy order of 565.6 on 2026-12-24 and an NPC pays 600. That is 34 coins each, about 2.5M for a full order of 71,680 *(ours)*. SkyCofl's older example left only 8 each.
 - **500 million coins a day** is the most NPCs pay you. NPC prices never move, so only the buying side can surprise you.
-- The Shady Ring line (see the Dark Auction) makes most shops 1% to 3% cheaper.
 
 ### Craft, book and forge flips
 
 - Price **every** part, and check that you own the recipe. NotEnoughCoins shows the difference that patience makes: 160 Diamonds into one Enchanted Diamond lost about 26 coins with instant trades and gained about 270 with orders (2026-10-29, before a check of fees).
 - **Books:** an Anvil joins two equal books for no experience. It takes 2 books for one level up, 4 for two, 16 for four. Many books of level VI and higher cannot be made this way. Few people buy each book, so make one or two and wait.
-- **Finished items** sell because buyers are lazy or lack the recipe. If the recipe is easy, the profit is small.
-- Buy the parts of a flip only after you checked how many of the finished item were sold this week.
+- Check how many of the finished item were sold this week before you buy parts. An easy recipe leaves little profit.
 
 ### Shard fusion
 
 - Most shards need **5** of each input, reptiles, amphibians and elementals only **2**. A special fusion gives 2 shards, an ID fusion gives 1.
-- Shards are on the Bazaar, so both ends move while you work. On 2026-12-24 SkyCofl's list showed 20,000 to 33,000 coins per fusion for the best ones, for example 2 Toad and 5 Solar into 2 Tide (36,606 in, 68,660 out). It does not say whether tax is taken off.
-- Look at the amount sold. Ten fusions a day of a quiet shard fill its market.
+- Shards are on the Bazaar, so both ends move while you work. On 2026-12-24 SkyCofl's list showed 20,000 to 33,000 coins per fusion for the best ones, for example 2 Toad and 5 Solar into 2 Tide (36,606 in, 68,660 out). That is before tax.
+- Look at the amount sold, not only at the profit.
 
 ### Kat flips
 
-Kat takes one pet at a time, for days. Read the median price yourself, because a list's "profit" can hide a loss. From SkyCofl's page of 2026-12-24 *(net is ours: median minus all costs, 2% or 2.5% listing fee and 1% tax)*:
+Kat takes one pet at a time, for days. Read the median price yourself, because a list's "profit" can hide a loss. Prices are from SkyCofl on 2026-12-24, days and materials from the wiki and the item data *(net is ours: median minus all costs, 2% or 2.5% listing fee and 1% tax)*:
 
-| To Legendary | Pet and upgrade cost | Middle price | Left after fees | Days |
-| --- | --- | --- | --- | --- |
-| Parrot, level 1 | 33.0M | 47.8M | 13.4M | 14 |
-| Squid, level 65 | 8.1M | 20.0M | 11.3M | 5 |
-| Hound, level 1 | 3.4M | 15.0M | 11.1M | 10 |
-| Scatha, level 100 | 279.3M | 294.0M | 4.4M | 7 |
-| Glacite Golem, level 100 | 41.2M | 40.0M | **2.4M lost** | 5 |
+| Epic to Legendary | Pet and upgrade cost | Middle price | Left after fees | Days | Per day |
+| --- | --- | --- | --- | --- | --- |
+| Squid, level 1 | 7.4M | 20.0M | 12.0M | 7 | 1.7M |
+| Hound, level 1 | 3.4M | 14.5M | 10.7M | 7 | 1.5M |
+| Parrot, level 1 | 33.0M | 47.8M | 13.4M | 10 | 1.3M |
+| Scatha, level 100 | 280.6M | 294.0M | 3.1M | 7 | 0.4M |
+| Glacite Golem, level 100 | 41.2M | 40.0M | **2.4M lost** | 5 | loss |
 
-The level changes the price, and the middle price mixes levels, so check your exact pet. The page did not state the starting rarity for Squid and Hound.
-Compare **per day of Kat**: here Squid is best. A higher pet level lowers Kat's coins by up to 30%. Costs of all pets are in [pets.md](pets.md).
+**Do not trust SkyCofl's days and Squid recipe.** It lists 14 days for Parrot, 10 for Hound and 5 for Squid, and 64 Enchanted Ink Sacs where Kat now wants one Enchanted Ink Puddle (1.9M).
+The middle price mixes levels, so check your exact pet. A higher pet level lowers Kat's coins by up to 30%. Costs of all pets are in [pets.md](pets.md).
 
 ### Auction House resale
 
 - Learn **one group of items** and nothing else at first: one pet, one armor set.
-- Work out your highest price before you look: usual sale price x 0.97, minus the profit you want. Then do not go above it.
-- Cheap BINs are gone within seconds, because many players watch with tools. Somebody clicking first is no plan.
-- Bidding auctions that end at quiet hours are the calmer way. Set a limit and leave.
+- Work out your highest price before you look: the usual sale price minus the fees from the table above (x 0.97 between 10M and 100M), minus the profit you want. Then do not go above it.
+- Cheap BINs are gone within seconds, so clicking first is no plan.
+- Bidding auctions that end at quiet hours are calmer. Set a limit and leave.
 - Never put your whole purse into one item. SkyCofl suggests 5 to 10 different ones.
 
 ## The Dark Auction
 
-**When:** every 3 SkyBlock days, which is **every real hour at :55**. **Where:** Sirius's shack in the Hub wilderness, 91 75 176, or `/warp da` with its Travel Scroll.
+**When:** every 3 SkyBlock days, which is **every real hour at :55**. **Where:** Sirius's shack in the Hub wilderness, 91 75 176, or `/warp da` with its Travel Scroll (needs MVP+).
 **Entry:** no level, but **400,000 coins in your purse**. Lobbies hold 5 to 12 players and the richest get in first. Bingo profiles cannot join.
 
 **How it runs:** five items. Each is shown for 5 seconds, then bidding is open, and the clock goes back to 10 seconds after every bid. You can only bid the steps on offer. Coins are taken at the bid and returned when you are outbid.
-Bank, Bazaar and Auction House are closed inside, so **bring all your coins**. If you win and lose your connection, the item waits at Jerry's Lost & Found.
+Bank, Bazaar and Auction House are closed inside, so **bring all your coins**. If you win and lose your connection, the item waits at Jerry's Lost & Found. `/claimdarewards` fetches unclaimed items.
 
 ### What can appear
 
@@ -289,7 +285,7 @@ An item appears at most once per auction. The chances are the wiki's.
 
 ### What is worth your bid *(ours)*
 
-1. **Know the price first.** Look the item up at the Auction House before :55, write down your limit and stop there. In the heat of bidding, players often pay more than a BIN costs.
+1. **Know the price first.** Look the item up at the Auction House before :55, write down your limit and stop there.
 2. **Collect cheap wins for the Seal of the Family.** Lucius counts every item you win. Since 0.27.2 you need far fewer:
 
 | From Lucius | Wins needed | Price | Shop discount | Accessory Power |
@@ -298,10 +294,10 @@ An item appears at most once per auction. The chances are the wiki's.
 | Crooked Artifact | 3 | 2M | 2% | 8 |
 | Seal of the Family | 7 | 10M | 3% | 12 |
 
-   They are Soulbound. Each one becomes the next, so the whole line costs 12.5M plus your seven wins. The discount is not for the Bazaar, the Auction House or Kat.
-3. **Books, the Midas weapons and the Flower Minion** have the lowest starting bids, so look there for cheap wins. What they really sell for was not found.
+   They are Soulbound. Each one becomes the next, so the whole line costs 12.5M plus your seven wins. The discount works in most NPC shops, not at the Bazaar, the Auction House or Kat.
+3. **The lowest starting bids** are the Midas weapons (100,000), five of the six books and the Epic Turtle (500,000), then the Phone Number, the Travel Scroll, the Parrots and the Legendary Turtle (1M). Look there for cheap wins. Usual winning bids were not found.
 4. **Midas weapons grow with the bid.** The Sword reaches its highest bonus at 50M, the Staff at 100M. With Golden Fragments the limits are 250M and 500M. A Midas weapon bought for the lowest bid is weak.
-   Zarina in the Mint can raise the paid price later for the difference plus 3 Stocks of Stonks.
+   Zarina can raise the paid price later for the difference plus 3 Stocks of Stonks (about 11M on 2026-12-24). Since 0.28 she stands in the Mint, 58 101 -297.
 5. **Sirius' Phone Number** makes later wins 1% cheaper. It is only worth it if you come often.
 
 ### Where the Darker Auction items went
@@ -323,33 +319,23 @@ Mayor Scorpius is gone since 2026-12-07 and will not run again. His eight-item a
 
 There is also **Shen's Auction**, once per SkyBlock year in the Auction House basement. It opens at Museum milestone 10 ([museum.md](museum.md)).
 
-## All daily limits in one place
-
-| Limit | Amount | Resets |
-| --- | --- | --- |
-| Coins from NPC sales | 500M | midnight GMT |
-| Buying one item from one NPC | 640 (6,400 with Diaz) | midnight GMT |
-| Value of Bazaar orders placed | 15B | midnight GMT |
-| Coins in player trades | 50M, 1B from Level 50, 10B from Level 100 | daily |
-
 ## What changed when
 
 | Date | Patch | Change |
 | --- | --- | --- |
-| 2020-05-19 | | BIN added |
-| 2022-10-11 | | Bazaar opens at Level 7 instead of 12 |
 | 2023-05-31 | 0.18.5 | BIN listing fees depend on the price |
 | 2023-07-12 | 0.19.1 | Trade limit down to 50M a day, more at higher levels; `/auctionsearch` |
 | 2024-04-24 | 0.20.1 | Five Dark Auction rounds instead of four |
 | 2024-07-02 | 0.20.3 | Derpy: four times the taxes instead of a closed Auction House. Diaz: Stonks Auction, 10 times the NPC stock |
 | 2024-07-09 | 0.20.4 | Bazaar warnings, 7-day average, sell offers capped at 10 times the average |
 | 2024-10-21 | | Highest listing 50B; bid limits follow SkyBlock Level |
+| 2025-10-15 | 0.23.5 | NPC sales cap up from 200M to 500M a day |
 | 2026-01-19 to 27 | 0.24.1 | Dark Auction: lobbies of 5 to 12, about three times the servers, lowest bids per item |
-| 2026-02-24 | 0.24.2 | Auction House moved with the new Hub; Spirit Mask left the Dark Auction |
+| 2026-02-24 | 0.24.2 | Auction House moved with the new Hub; Spirit Mask left the Dark Auction; new BINs hidden for their first 20 seconds |
 | 2026-10-06 | 0.27.2 | Seal of the Family for 1, 3 and 7 wins instead of 5, 10 and 15. Prosecute VI and Execute VI replace Sharpness VI and Protection VI |
 | 2026-11-09 | | Looting VI and VII and Smoldering VI on the Bazaar |
 | 2026-12-07 | | Scorpius and Darker Auctions gone, items moved |
-| 2026-12-08 | 0.28 | Orders go into Sacks with Shift-click, new Bazaar groups, Plasma Nucleus to Wolf Slayer |
+| 2026-12-08 | 0.28 | Orders go into Sacks with Shift-click, new Bazaar groups, Plasma Nucleus to Wolf Slayer, Zarina to the Mint |
 
 ## For the mod
 
@@ -360,16 +346,15 @@ We already have the order watch, fill estimate, daily Bazaar limit, flips, sell 
 - **Trade switched:** when a trade with the same player is reopened within a minute and an item changed, mark the changed slot. That is the most common scam and we can see it.
 - **Digit check:** a warning when a BIN costs many times the lowest BIN, before the player confirms.
 - **Seal counter:** wins at the Dark Auction toward 1, 3 and 7.
-- **Kat and craft lists:** always show net after fees and per day, never the raw gap.
-- **Quest steps** (Lucas's design): first Bazaar order, first BIN, Bazaar Flipper started, first Dark Auction. All show in a menu or chat.
+- **Kat and craft lists:** show net after fees and per day, with days from the item data: SkyCofl's are out of date.
+- **Quest steps** (Lucas's design): first Bazaar order, first BIN, Bazaar Flipper started, first Dark Auction.
 - Only show and warn. Never buy, bid or list by itself.
 
 ## Open questions
 
-1. **Trade limit below Level 50:** 50M (Trading page, both wikis, 0.19.1) or 100M (Coins page). The trade menu shows it; look there. We use 50M.
-2. **The 15B Bazaar limit** is marked for confirmation on the wiki, also how one order above 1B counts. Our own tracker counts up to 2.147B per trade.
-3. **NPC sale cap:** 500M (Minecraft Wiki and SkyCofl). Fandom's older tutorial says 200M; no patch note found for the change.
-4. **Time fees** for auctions under 14 days come from a 2022 menu. A look at the Create Auction menu settles it.
-5. **Exactly 10M and exactly 100M:** which fee applies on the step itself is not written down.
-6. **Usual winning bids** at the Dark Auction after the January and October changes were not found. Recordings will tell.
-7. **Not read:** a second video ([AH flipping, 2026-07-26](https://www.youtube.com/watch?v=whSF-cOAcOU)) opened without a transcript. The BIN rules on Ironman profiles are left to the profile types guide.
+None of these changes what you should do.
+
+1. **The 15B Bazaar limit** is marked for confirmation on the wiki, also how one order above 1B counts.
+2. **Time fees** under 14 days come from a 2022 menu. A look at the Create Auction menu settles it.
+3. **Exactly 10M and exactly 100M:** which fee applies on the step itself is not written down. We count the higher one.
+4. **Usual winning bids** at the Dark Auction since January. Recordings will tell.

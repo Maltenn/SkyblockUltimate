@@ -2,14 +2,15 @@
 
 > **Topic:** what to wear and hold at each stage of combat, per class, what it needs, what it costs and what to skip · **Area file:** [items-gear.md](../items-gear.md) · Related guides: [first-day.md](first-day.md), [dungeons.md](dungeons.md), [slayers.md](slayers.md), [accessories.md](accessories.md), [pets.md](pets.md), [crimson-isle.md](crimson-isle.md), [making-money.md](making-money.md)
 > **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08) and its fixes of 2026-12-15. The notes of 2026-12-16 are for the alpha server and are not used.
+> **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
 > - Patch notes on the Minecraft Wiki (MCW): [0.26](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_8) (rev 865313), [0.26.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_22/Main) (rev 822669), 07-23 (rev 794202), 0.27 (rev 807306), 08-06 (rev 809061), 0.27.1 (rev 829692), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (rev 864524), 0.27.3 RC 2 (rev 872446), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (rev 878636), [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), 12-15 (rev 900593). The long ones were filtered for gear, not read line by line.
-> - MCW community guides: [Ultimate Guide](https://hypixelskyblock.minecraft.wiki/w/Tutorials/Ultimate_Guide) (rev 901472, 2026-12-18), Armor Guide (rev 898627, says itself that parts are outdated), Berserk (rev 868538), Archer (rev 890738), Right-Click Mage (rev 868690), Left-Click Mage (rev 868699), Tank (rev 868693), Healer (rev 868659), Kuudra (rev 865238, outdated banner).
-> - MCW item pages, found under their own names, among them [Crimson Armor](https://hypixelskyblock.minecraft.wiki/w/Crimson_Armor) (rev 880517), Glacite Armor (rev 881503), Golem Armor (rev 903388), Ender Armor (rev 891802), Void Sword (rev 898373), Warden Helmet (rev 895510), Primordial Helmet (rev 904636), Terminator (rev 895690), Hyperion (rev 900898), Kuudra (rev 888602), Loadouts (rev 863710).
+> - MCW community guides: [Ultimate Guide](https://hypixelskyblock.minecraft.wiki/w/Tutorials/Ultimate_Guide) (rev 901472, 2026-12-18), Armor Guide (rev 898627, says itself that parts are outdated), Berserk (rev 868538), Archer (rev 890738), Right-Click Mage (rev 868690), Left-Click Mage (rev 868699), Tank (rev 868693), Healer (rev 868659), Kuudra (rev 865238, outdated).
+> - MCW item pages, found under their own names, among them [Crimson Armor](https://hypixelskyblock.minecraft.wiki/w/Crimson_Armor) (rev 880517), Glacite Armor (rev 881503), Golem Armor (rev 903388), Ender Armor (rev 891802), Void Sword (rev 898373), Warden Helmet (rev 895510), Primordial Helmet (rev 904636), Terminator (rev 895690), Hyperion (rev 900898), Kuudra (rev 888602), Loadouts (rev 863710), Lone Adventurer (rev 893845), Dragon Shortbow (rev 898232), Enderman (rev 899115), Ophelia (rev 898542), Unstable Dragon Armor (rev 903110). Older requirement changes: the notes of [2023-09-12](https://hypixelskyblock.minecraft.wiki/w/Changelog/2023/September_12) (rev 808534).
 > - Fandom, for cross-checks: [Crimson Armor](https://hypixel-skyblock.fandom.com/wiki/Crimson_Armor) (rev 622557), Glacite Armor (rev 622697), Shadow Assassin (rev 624997), Warden Helmet (rev 623629), Terminator (rev 624980), Hyperion (rev 625358). Most of that wiki stopped between April and August 2026.
 > - Item stats and requirements: [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT).
 > - Videos by Asxent, automatic transcripts, one player's opinion: **[V1]** [armor](https://www.youtube.com/watch?v=bH7ZIoUVfCM) (2026-12-10), **[V2]** [weapons](https://www.youtube.com/watch?v=P3WQrIZftjY) (2026-12-07, one day before 0.28), **[V3]** [dungeon weapons](https://www.youtube.com/watch?v=xZjrtiFPUqw) (2026-12-17). V2 and V3 are cited by minute.
-> - **Prices:** lowest Auction House offers from [sky.coflnet.com](https://sky.coflnet.com), one snapshot of 2026-12-24. Read them as rough sizes: one cheap or greedy seller moves such a number. "M" is million, "k" is thousand. They are for clean items without stars or enchantments.
+> - **Prices:** lowest Auction House offers from [sky.coflnet.com](https://sky.coflnet.com), one snapshot of 2026-12-24. Read them as rough sizes: one cheap or greedy seller moves such a number. "M" is million, "k" is thousand. They are for clean items without stars or enchantments. The second reader could not load the auction prices again, so they rest on that one reading.
 >
 > *(ours)* marks our own sums and advice. "Cata" is the Catacombs level, "F" a dungeon floor, "M" before a floor number Master Mode. EHP is effective health: how much raw damage you survive, health x (1 + Defense / 100), here always counted with 100 base health and unupgraded pieces.
 
@@ -17,14 +18,14 @@
 
 1. **No gear:** take the free Undead Sword from the Bartender, buy Glacite Armor (about 31k for the set) or craft Golem Armor (24 Enchanted Iron, about 11k). See [first-day.md](first-day.md).
 2. **As soon as you have 400k:** buy an Aspect of the End. You keep its teleport for the whole game.
-3. **Combat 12:** go to The End. Buy the Void Sword for 200,000 coins after the Lone Adventurer's first task, collect the Ender set by killing Endermen, and do his quests for the Dragon Shortbow.
-4. **Next weapon, the item needs no level:** Cleaver, then Super Cleaver at Ophelia for 80,000 coins. This is the best damage per coin for groups of enemies.
+3. **Combat 12:** go to The End. Buy the Void Sword for 200,000 coins after the Lone Adventurer's first task, then collect all eight Ender pieces. He asks for the full set before his quest for the free Dragon Shortbow goes on.
+4. **Next weapon, the item needs no level:** Cleaver for 8,000 coins, then Super Cleaver for 80,000 more, both at Ophelia in the Dungeon Hub.
 5. **Combat 16:** one dragon set. Unstable (about 1.6M) is the cheap damage set. Mages take Wise. Do not buy Superior.
 6. **Dungeons, F3 to F6:** Hyper Cleaver (F3), Spirit Sceptre for mages (F4), Shadow Assassin (F5), Giant Cleaver (F6). Every one of these unlocks by finishing the floor once.
 7. **In between:** raise Accessory Power, slayer levels and pets. A weapon with weak accessories behind it is wasted money. See [accessories.md](accessories.md).
 8. **F7:** three pieces of Necron's (melee, bow) or Storm's (mage) and a better helmet: Primordial or Warden for damage, Wither Goggles for mages.
 9. **Bow:** Juju or Mosquito Shortbow, not both. Then save for a Terminator.
-10. **Crimson Isle, Combat 22:** Basic Kuudra armor is cheap and good while you have no F7 armor. If you own Necron's or Storm's, wait for the **Burning** tier before you switch.
+10. **Crimson Isle, Combat 22:** Basic Kuudra armor is cheap and good while you have no F7 armor. You must clear Kuudra's Basic tier once to wear it. If you own Necron's or Storm's, wait for the **Burning** tier before you switch.
 11. **Endgame:** Terminator, Hyperion with its scrolls, Warden Helmet, then Fiery and Infernal Kuudra armor.
 
 Three rules that save the most coins *(ours)*:
@@ -35,7 +36,7 @@ Three rules that save the most coins *(ours)*:
 
 ## Stage by stage: general combat
 
-This is the melee path. It is also the best first path for everybody, because it is cheap. The class split comes after it.
+This is the melee path, and the best first path for everybody, because it is cheap. The class split comes after it.
 
 | Stage | Armor | Weapon | Equipment | Pet | Move on when |
 | --- | --- | --- | --- | --- | --- |
@@ -46,7 +47,7 @@ This is the melee path. It is also the best first path for everybody, because it
 | **4. Wither armor** (F7) | 3 pieces of Necron's and a Primordial or Warden Helmet | Giant Cleaver, slayer swords for slayers, Juju or Mosquito Shortbow | Molten set | the same pet at level 100 | you can clear Burning Kuudra |
 | **5. Endgame** (Master Mode, Kuudra) | Burning, Fiery, then Infernal Crimson; Warden Helmet; Necron's stays for dungeons | Terminator, Hyperion | the best Kuudra and slayer pieces | Golden Dragon only with about 1B in the bank | |
 
-Pets are compared in [pets.md](pets.md). A pet matters from stage 1 on, and unlike armor you keep it.
+Pets are compared in [pets.md](pets.md). Unlike armor, you keep a pet.
 
 ### Stage 0: no gear
 
@@ -66,14 +67,13 @@ Healing: kill Tier I zombie slayers until Zombie Slayer 1 for the Wand of Healin
 
 | Item | What it gives | Needs | Get it from | Cost |
 | --- | --- | --- | --- | --- |
-| **Void Sword** | 125 Damage, and 20 Strength for each Ender armor or equipment piece you wear, up to 160 | Combat 12 | Lone Adventurer, after his task of 5 Endermen; bound to you | 200,000 coins |
+| **Void Sword** | 125 Damage, and 20 Strength for each Ender armor or equipment piece you wear, up to 160 | Combat 12 to enter The End; Cata 8 for the dungeon version | Lone Adventurer, after his task of 5 Endermen; bound to you | 200,000 coins |
 | **Ender Armor** | 90 Health, 170 Defense, doubled in The End | Combat 12 | Endermen, 2.5% per piece since 0.27.3 (it was 1%); bound to your co-op | free |
-| Ender equipment | 15 Health and 10 Defense each | Combat 12 | necklace and cloak from Seers, belt from Obsidian Defenders, gauntlet from Ender Nodes | free, or cheap |
-| **Dragon Shortbow** | 120 Damage, 40 Strength, 15 Crit Chance, 50 Crit Damage | Cata 8 for the dungeon version | Lone Adventurer and Pearl Dealer quests | the wiki names 100,000 coins on the way; V2 and V3 call it free |
-| **Super Cleaver** | 105 Damage, 20 Strength, hits enemies next to your target | nothing | Ophelia in the Dungeon Hub, for a Cleaver and 80,000 coins | about 80k; 207k on the Auction House |
-| Tarantula Helmet | 1 Crit Damage per 10 Strength, up to 100 | Spider 4, Cata 16 for the dungeon version | craft or Auction House | 1.2M |
+| Ender equipment | 15 Health and 10 Defense each | Combat 12 | necklace from Endermen, cloak from Seers, belt from Obsidian Defenders (2.5% each), gauntlet from Ender Nodes (about 3%); bound to your co-op | free |
+| **Dragon Shortbow** | 120 Damage, 40 Strength, 15 Crit Chance, 50 Crit Damage | Cata 8 for the dungeon version | wear all 8 Ender pieces, finish the Pearl Dealer's quests, get the Lone Adventurer's lost bow from a Seer (10%), bring it back, then talk to the Pearl Dealer | free; Rusty sells a lost one again for 100,000 coins |
+| **Super Cleaver** | 105 Damage, 20 Strength, hits enemies next to your target | nothing | Ophelia in the Dungeon Hub, for a Cleaver (8,000 coins there since 0.28) and 80,000 coins | 88k; 207k on the Auction House |
 
-The Void Sword is better than its 125 Damage looks: with all eight Ender pieces it has 160 Strength, more than the Aspect of the End. Without them it is a plain sword.
+With all eight Ender pieces the Void Sword beats the Aspect of the End. Without them it is a plain sword.
 
 ### Stage 2: dragon armor (Combat 16)
 
@@ -81,18 +81,18 @@ All dragon sets cost 240 fragments of their dragon if you craft them (helmet 50,
 
 | Set | Health / Defense | Extra | EHP | Cata to use the dungeon version | Set price |
 | --- | --- | --- | ---: | --- | ---: |
-| **Unstable** | 350 / 500 | 20 Crit Chance, 60 Crit Damage | 2,700 | 10 (the Archer guide says 15) | about 1.6M |
+| **Unstable** | 350 / 500 | 20 Crit Chance, 60 Crit Damage | 2,700 | 10 | about 1.6M |
 | Young | 350 / 500 | 80 Speed on the pieces, 70 more above half health, Speed cap 100 higher | 2,700 | 10 | not priced |
-| Strong | 350 / 500 | 100 Strength | 2,700 | 12 | about 3.3M |
+| Strong | 350 / 500 | 100 Strength; Aspect of the End gets 75 Damage and 2 blocks more | 2,700 | 12 | about 3.3M |
 | **Wise** | 350 / 500 | 350 Intelligence, abilities cost two thirds of the mana | 2,700 | 12 | about 2.4M without the leggings |
 | Old | 450 / 500 | tank set | 3,300 | 10 | about 2.1M |
-| Holy | 545 / 500 | 40 Mending | 3,870 | 10 | about 2.9M |
+| Holy | 545 / 500 | 40 Mending, 75 Health Regen for you and players near you | 3,870 | 10 | about 2.9M |
 | Superior (Combat 20) | 450 / 600 | 40 Strength, 8 Crit Chance, 40 Crit Damage, 100 Intelligence, 5% more combat stats | 3,850 | 14 | about 5.6M |
 
 Which one:
 
 - **Unstable** if your Crit Chance is below 100%. Most players at this stage are.
-- **Strong** only once you have 100% Crit Chance without the set.
+- **Strong** once you have 100% Crit Chance without the set, or if the Aspect of the End is your weapon.
 - **Young** if you already kill everything in one hit and want to move faster. V1 (0:57) puts it before Unstable for that reason. The wiki guides do not.
 - **Wise** if you go for mage. V1 (7:37) says no other mage armor is worth buying between Wise and Storm's.
 - **Skip Superior** *(ours)*. It costs three times as much as Unstable, and Shadow Assassin beats its damage a few floors later. Its old Magic Find bonus is gone since 0.27.3.
@@ -118,18 +118,18 @@ You unlock dungeons at Combat 15. Floors: [dungeons.md](dungeons.md).
 
 - **The Shadow Assassin chestplate alone costs 5M.** The Zombie Knight chestplate (80k, Cata 14) or, for bows, the Skeleton Master chestplate (75k, Cata 12) does the job until F7. Both the wiki and V1 (1:47) give this tip. You lose Shadow Assassin's full set effect.
 - Shadow Assassin pieces go up to Legendary with 8 Livid Fragments each (292k per fragment, so 2.3M per piece *(ours)*). Do it only if F7 is still far away.
-- **Convert and star.** Dragon armor, bows and swords that are not dungeon items must be converted by Malik in the Dungeon Hub before they get the dungeon stat boost. Then give your main weapon its five stars. This costs some essence and few coins and is a large boost inside dungeons (V3, minute 10).
+- **Convert and star.** Dragon armor, bows and swords that are not dungeon items must be converted by Malik in the Dungeon Hub before they get the dungeon stat boost. Then give your main weapon its five stars. It costs little and is a large boost inside dungeons (V3, minute 10).
 - **Melee stops growing here.** V2 (minute 3) and V3 (minute 4) both say the Giant Cleaver carries you to the end of the normal floors, and that later melee swords are not worth it outside slayers.
 
 **Helmets are the real upgrade at this stage:**
 
 | Helmet | Effect | Needs | Price |
 | --- | --- | --- | ---: |
-| Tarantula | 1 Crit Damage per 10 Strength, up to 100 | Spider 4 | 1.2M |
+| Tarantula | 1 Crit Damage per 10 Strength, up to 100 | Spider 4; Cata 16 for the dungeon version | 1.2M |
 | **Primordial** | 1.5 Crit Damage per 10 Strength, up to 150 | Spider 7 | 17M |
 | **Warden** | halves your Speed; 20% more weapon damage per 25 Speed, up to 161% at the 400 Speed cap | Zombie 8 | 70M |
 
-The Warden Helmet is only good with a lot of Speed.
+The Warden Helmet is only good with a lot of Speed. The cap counts before the halving, so 400 Speed leaves 200, and a higher Speed cap raises the bonus.
 
 ### Stage 5: Kuudra armor (Combat 22 and up)
 
@@ -155,13 +155,15 @@ The step price is ten stars plus the upgrade itself:
 
 One Basic piece brought to Infernal costs about 227M at these prices, a set of four about 907M *(ours)*. Up to Fiery, upgrading your own piece costs a little less than buying the next tier. For Infernal, compare first: leggings were cheaper to buy that day, the helmet was not *(ours)*.
 
-| Basic set (725 Health, 210 Defense, EHP 2,558) | For | Extra | Set price |
+Crimson, Terror and Aurora have the same body: 725 Health, 210 Defense, EHP 2,558.
+
+| Basic set | For | Extra | Set price |
 | --- | --- | --- | ---: |
 | Crimson | melee | 120 Strength, 80 Crit Damage, extra swipes | about 1.0M |
 | Terror | bow | 200 Crit Damage, 48 Speed, extra arrows from two pieces on | helmet 325k, leggings 518k, the rest not listed |
 | Aurora | mage | 800 Intelligence, 16% ability damage | about 0.8M |
-| Fervor | tank | defensive | about 0.25M |
-| Hollow | support | healing and mana | not priced |
+| Fervor | tank | 815 Health, 440 Defense, EHP 4,941 | about 0.25M |
+| Hollow | support | 800 Health, 230 Defense, EHP 2,970; 385 Intelligence, 20 Mending | not priced |
 
 **When to switch.** Basic Aurora is the best buy in this guide *(ours)*: 0.8M for more than twice the Intelligence of Wise Dragon Armor. But it is weak on defense and is not a dungeon set. If you already have Necron's or Storm's, stay with them until you can pay for **Burning** Crimson or Aurora (V1 3:35 and 7:54, one source).
 
@@ -171,8 +173,8 @@ One Basic piece brought to Infernal costs about 227M at these prices, a set of f
 | --- | --- | --- | ---: |
 | Molten set (4 pieces) | 30 Health, 20 Defense, 20 Strength each | Combat 22, Kuudra | about 4.1M |
 | Rift Necklace | up to 150 Health, 30 Defense, 25 Strength, 85 Intelligence | 8 Timecharms, see [rift.md](rift.md) | free |
-| Implosion Belt | 70 Defense | Combat 22, Sulphur IX | 1.9M |
-| Gauntlet of Contagion | damage gloves | Combat 22, Mycelium X | 2.2M |
+| Implosion Belt | 70 Defense, 25% more explosion damage | Combat 22, Sulphur IX | 1.9M |
+| Gauntlet of Contagion | 15 Strength; a killed enemy explodes for 10% of its health | Combat 22, Mycelium X | 2.2M |
 | Destruction, Annihilation Cloak | slayer cloaks, 1.025x and 1.05x damage to slayer bosses since 0.28 | Blaze 5, Blaze 7 | 96M, 215M |
 
 ## The class split
@@ -185,26 +187,25 @@ This is the stage table above. Inside dungeons the switch points are: Hyper Clea
 
 ### Archer
 
-Bows use the same Strength and Crit Damage as swords, so **the armor is the Berserk armor**.
+Bows use the same Strength and Crit Damage as swords, so **the armor is the Berserk armor**. The first bow is the Dragon Shortbow from [stage 1](#stage-1-the-end-combat-12).
 
 | Bow | Stats | Needs | Price |
 | --- | --- | --- | ---: |
-| Dragon Shortbow | 120 Damage, 40 Strength, 50 Crit Damage | the End quests, Cata 8 | see stage 1 |
 | Spirit Shortbow | 210 Damage, 100 Strength | F4 | not listed |
 | Last Breath | 200 Damage, 180 Strength, 50 Crit Damage | F5 | 5.7M |
 | **Juju Shortbow** | 310 Damage, 40 Strength, 110 Crit Damage | Enderman 5, Cata 15 | 12M |
 | **Mosquito Shortbow** | 319 Damage, 151 Strength, 39 Crit Damage | Spider 7, Cata 13 | 49M |
 | **Terminator** | 310 Damage, 50 Strength, 250 Crit Damage, three arrows, Crit Chance divided by 4 | Enderman 7, Cata 27 | 362M |
 
-- Juju and Mosquito do the same job. **Juju is four times cheaper** today *(ours)*. Take Mosquito if you already have Spider 7 or do Tarantula slayers, where V2 (minute 9) calls it the best bow.
-- The Terminator needs about 400% Crit Chance to always crit, because it divides by four. That takes roughly 800 to 1,000 Accessory Power (Archer guide). Below that it is a bad buy.
+- Juju and Mosquito do the same job. **Juju is four times cheaper** today *(ours)*, but the Archer guide wants 450 Accessory Power for it and says Mosquito does more damage since 0.26.1. Take Mosquito if you already have Spider 7 or do Tarantula slayers, where V2 (minute 9) calls it the best bow.
+- The Terminator needs about 400% Crit Chance to always crit, because it divides by four. The Archer guide leaves the starter reforge (Hasty) at about 800 Accessory Power, and the Berserk guide asks for 1,000 to use the bow in F7. Below that it is a bad buy.
 - Pet: Skeleton while levelling.
 
 ### Mage
 
 | Stage | Armor | Helmet | Weapon | Needs |
 | --- | --- | --- | --- | --- |
-| Entrance to F3 | Wise | Dark Goggles (150 Intelligence, 25% ability damage) | Dreadlord Sword (941 coins); Frozen Scythe is optional | Cata 3, Combat 16, Cata 12 |
+| Entrance to F3 | Wise | Dark Goggles (150 Intelligence, 25% ability damage) | Dreadlord Sword (941 coins); Frozen Scythe is optional | Combat 16; in dungeons Cata 3 for the sword, 10 for the scythe, 12 for Wise |
 | F3 | Wise | Shadow Goggles (200, 35%) | the same | F3 |
 | **F4 to F6** | Wise, or Basic Aurora outside | the same | **Spirit Sceptre** | F4 |
 | F6 | the same | **Wither Goggles** (300, 45%) | the same, Fire Veil Wand beside it (Combat 22) | F6 |
@@ -213,8 +214,8 @@ Bows use the same Strength and Crit Damage as swords, so **the armor is the Bers
 
 - Ophelia sells the goggles: Dark for 80,000 coins, then 800,000 and 5M for the two upgrades (V1 6:48). On the Auction House today they are 174k, 1.0M and 6.1M.
 - Storm's set costs about 89M, three pieces with Wither Goggles about 75M.
-- **Hyperion** (F7) is about 495M empty. The three scrolls add about 502M, so the useful version is close to **1 billion** *(ours)*. An empty Hyperion is a sword without its famous ability.
-- **Left-click mage** (melee hits as a beam) is the best mage in high Master Mode, but needs about Cata 40 and billions of coins for a Dark Claymore (178M clean) and its enchantments. V3 (minute 9) advises most players to buy a Terminator and play another class. A Giant's Sword (F6, 42M) is the budget form for bosses.
+- **Hyperion** (F7) is about 495M empty. The three scrolls add about 502M, so the useful version is close to **1 billion** *(ours)*. Without them it lacks its famous ability, so keep the Spirit Sceptre until you can pay for all of it.
+- **Left-click mage** (melee hits as a beam) is the best mage in high Master Mode, but needs about Cata 40, an M7 clear for the Dark Claymore (178M clean) and, says its guide, 2 to 10 billion coins for the whole setup. V3 (minute 9) advises most players to buy a Terminator and play another class. A Giant's Sword (F6, 42M) is the budget form for bosses.
 
 ### Tank
 
@@ -227,13 +228,12 @@ The cheapest class to gear.
 | F7 | **Goldor's** (970 Health, 860 Defense, EHP 10,272; about 21M) | Reaper Mask (Zombie 7, 7.4M, Cata 24 for the dungeon version) as helmet |
 | Pet | Blue Whale (12M) or Turtle (21M) | |
 
-Goldor's is the cheapest F7 set by far. Necromancer Lord is almost as strong, so if you are close to F7, wait. The Tank guide says Heavy Armor is not worth it.
+Goldor's is the cheapest F7 set by far. Necromancer Lord is almost as strong, so if you are close to F7, wait.
 
 ### Healer
 
 - Healers clear rooms too, so the guides use a **damage set** (Strong, then Shadow Assassin, then Necron's), or a mage set with the Spirit Sceptre, and only change the helmet.
-- Mender helmets: Mender Fedora (F3, 65 Mending, 900k), Mender Crown (F6, 80 Mending, 6.3M).
-- For more safety use Necromancer Lord from F6.
+- Mender helmets: Mender Helmet (50 Mending), Mender Fedora (F3, 65), Mender Crown (F6, 80), from Ophelia for the same three prices as the goggles.
 - Orbs and wands do the healing, see below. Power Orbs: Radiant (Wolf 2, 202k), Mana Flux (Wolf 4, 4.2M).
 
 ## How healing works now
@@ -243,40 +243,36 @@ Goldor's is the cheapest F7 set by far. Necromancer Lord is almost as strong, so
 - **Vitality** is now a resource with a base of 100 that refills by 5% per second. Healing items spend it.
 - Wands (Healing, Mending, Restoration, Atonement; Zombie 1, 3, 6 and 7) cost 25 Vitality and heal 60, 80, 100 and 120 health per second for 5 to 6 seconds. The Wand of Restoration (1.35M) is only 20 per second behind Atonement (3.6M).
 - Power Orbs cost 50 Vitality and half of your mana.
-- Hyperion's Wither Shield **no longer heals**. It costs 50 Vitality and gives an absorption shield (about 1,000 at Cata 25, 1,400 at Cata 50).
-- Life Steal and Vampirism heal a flat amount.
-- Enemies hit less hard in return, and Kuudra's mobs do half the damage.
+- Hyperion's Wither Shield **no longer heals**. It costs 50 Vitality and gives an absorption shield (1,000 at Cata 25, 1,400 at Cata 50); what is left of the shield gives Vitality back.
+- Life Steal and Vampirism heal a flat amount. In return, Kuudra's mobs do half the damage.
 - The zombie hearts and the Reaper Mask now give flat Vitality and Mending: 30, 40, 50 and 60.
 
 ## Loadouts: use them from the first second set
 
-Since 0.26 (2026-07-08) `/loadout` or `/ld` changes armor, equipment, pet, Accessory Power, tuning, Heart of the Mountain and Heart of the Forest in one click. June 2026 was only the alpha test.
+Since 0.26 (2026-07-08) `/loadout` or `/ld` changes armor, equipment, pet, Accessory Power, tuning, Heart of the Mountain and Heart of the Forest in one click.
 
-- Slots: 4 without a rank, up to 18 with the highest, and up to 9 more at Elizabeth for 500 gems each. You do not need those.
+- Slots: 4 without a rank, 6 with VIP, 10 with VIP+, 14 with MVP, 18 with MVP+, and up to 9 more at Elizabeth for 500 gems each. You do not need those.
 - The Wardrobe starts with 4 slots (it was 2). The new Equipment Wardrobe (`/eq`) starts with 2.
 - Heart of the Mountain and Heart of the Forest can only be swapped every 10 minutes.
 - Good first four *(ours)*: dungeon, slayer, gathering with speed, and mining.
 
 ## What not to buy
 
+Besides the advice in the stages above:
+
 | Waste | Better |
 | --- | --- |
 | Golem chestplate for 61k, Hardened Diamond chestplate for 100k or Growth chestplate for 399k on the Auction House | craft them; the whole Golem set is about 11k in iron |
-| Super Cleaver (207k) or Hyper Cleaver (1.5M) on the Auction House | Ophelia: 80,000, then 800,000 more |
-| Superior Dragon Armor (5.6M) | Unstable (1.6M), then Shadow Assassin |
-| Superior or Ender Dragon pet for Magic Find | that bonus is gone since 0.27.3 |
+| Superior Dragon Armor or an Ender Dragon pet for Magic Find | that bonus is gone since 0.27.3 |
 | Maximum quality dungeon drops for a higher rarity | since 0.27.3 quality no longer raises the rarity |
 | Giant's Sword (42M) for clearing rooms | Giant Cleaver (6.1M); the Giant's Sword is for left-click mages |
-| Juju **and** Mosquito Shortbow | one of them |
-| Terminator with low Crit Chance and little Accessory Power | accessories first |
-| Hyperion without scrolls | Spirit Sceptre until you can pay for all of it |
-| **Golden Dragon** (522M) without about 1B in the bank | Lion, Tiger or Ender Dragon; its power comes from your bank |
+| **Golden Dragon** (522M) without about 1B in the bank | Lion, Tiger or Ender Dragon; 1B gives the full 250% damage at level 200, half that at level 100; its Strength comes from your Gold collection, up to 100M |
 | Spirit Mask (78M) before M4 | you cannot wear it without Cata 15 **and** M4 since 0.27.2 |
 | Recombobulators and costly enchantments on stages 0 to 3 | save them for Necron's, Storm's and your last weapon |
 
 ## Slayer gear
 
-Use the sword made for that boss. The lists and the order are in [slayers.md](slayers.md). Three sets are worth having: Primordial helmet and chestplate for spiders (Spider 7), Armor of the Pack (Wolf 3) and later Mastiff (Wolf 5) for wolves, and Final Destination for Endermen (Enderman 3). V1 (12:57) keeps Final Destination until **Fiery** Crimson.
+Use the sword made for that boss. The lists and the order are in [slayers.md](slayers.md). Three sets are worth having: Primordial helmet and chestplate for spiders (Spider 7), Armor of the Pack (Wolf 3), then Mastiff (Wolf 5) and the new Wolfhound (Wolf 7) for wolves, and Final Destination for Endermen (Enderman 3). V1 (12:57) keeps Final Destination until **Fiery** Crimson.
 
 ## Mining, farming and fishing gear
 
@@ -300,23 +296,18 @@ From the MCW Berserk and Mage guides, written before the November accessory reva
 | 2026-07-23, 08-06 | | Berserk healing on hit came back; Mastiff Armor lost its drawbacks and gives Crit Damage from Defense |
 | 2026-09-17 | | Golden Dragon Egg stock unlimited |
 | 2026-10-06 | 0.27.2 | Basic reforges cost a flat 500 coins; stone reforges cost by the rarity of the stone; Spirit Mask needs M4 |
-| 2026-11-17 | 0.27.3 | Fixed rarities for dungeon drops, see below; Ender Armor 2.5%; Superior and Ender Dragon pets lose Magic Find; Golden Dragon rework; accessory bag revamp; Catacombs Gobbler turns dungeon drops into 10% of their essence |
-| 2026-12-08 | 0.28 | Golem Armor from 24 Enchanted Iron at Iron Ingot IV; Golem Sword at VII; Hardened Diamond at Diamond V; cheaper Growth Armor; Armor of the Pack at Wolf 3, Mastiff at Wolf 5; all reforging needs Mining V; upgrades with Slayer Fragments for slayer gear; dying costs 10% of your purse |
-
-**Dungeon rarities since 0.27.3.** Rare: Bouncy, Dreadlord Sword, Earthen Blade, Heavy, Rotten, Skeleton Grunt, Soulstealer Bow. Epic: Skeleton Lord, Skeleton Soldier, Sniper, Super Heavy, Zombie Commander, Zombie Knight, Zombie Lord, Zombie Soldier. Legendary: Skeleton Master, Skeletor. A star beside the Gear Score marks a maximum roll.
+| 2026-11-17 | 0.27.3 | Dungeon drops have one fixed rarity, for example Skeleton Grunt Rare, Zombie Knight Epic, Skeleton Master Legendary, and a star beside the Gear Score marks a maximum roll; Ender Armor 2.5%; Superior Dragon Armor and the Ender Dragon and Golden Dragon pets lose Magic Find, Golden Dragon gains Strength; accessory bag revamp; Catacombs Gobbler turns dungeon drops into 10% of their essence |
+| 2026-12-08 | 0.28 | Cleaver sold by Ophelia for 8,000 coins instead of crafted, Damage from 40 to 60; Emerald Blade counts coins in your bank, not your purse; Golem Armor from 24 Enchanted Iron at Iron Ingot IV; Golem Sword at VII; Hardened Diamond at Diamond V; cheaper Growth Armor; Armor of the Pack at Wolf 3, Mastiff at Wolf 5; all reforging needs Mining V; upgrades with Slayer Fragments for slayer gear; dying costs 10% of your purse (it was 50%) |
 
 ## For the mod
 
 - **Next upgrade card:** worn set, Combat, slayer, Cata and best floor are enough to name the next stage. Say what is missing ("F5 not done"), not only what is best.
-- **Cheaper elsewhere:** warn on the Auction House when Ophelia or a craft gives the same item for less (cleavers, goggles, Golem, Growth, Hardened Diamond). `items.craft_cost` has the recipes; Ophelia's upgrades are not crafts and need their own small table.
+- **Cheaper elsewhere:** warn on the Auction House when Ophelia or a craft gives the same item for less. `items.craft_cost` has the recipes; Ophelia's upgrades need their own small table.
 - **Bank and crit checks:** Golden Dragon bonus at the player's own bank; Terminator Crit Chance divided by 4.
 - **Kuudra armor:** upgrade cost against buying the next tier, with live essence, pearl and tooth prices.
 
 ## Open questions
 
 1. No damage measurements were made. The order of sets follows guides and base stats. "Burning is where Kuudra armor beats Necron's" rests on one video.
-2. Unstable Dragon Armor in dungeons: Cata 10 (item page) or 15 (Archer guide)?
-3. The Accessory Power targets are older than the 0.27.3 revamp. No newer list was found.
-4. V2 calls the Dragon Shortbow free, the wiki names 100,000 coins. A player who does the quests can settle it.
-5. No price was found for Young Dragon Armor, Wise leggings, the Spirit Shortbow, two Terror pieces and the Atomsplit Katana.
-6. The MCW Armor Guide says Combat 47 for Infernal armor. The item data, both wikis' Crimson pages and V1 say 42, which is used here.
+2. The Accessory Power targets are older than the 0.27.3 revamp. No newer list was found.
+3. No price was found for Young Dragon Armor, Wise leggings, the Spirit Shortbow, two Terror pieces and the Atomsplit Katana.

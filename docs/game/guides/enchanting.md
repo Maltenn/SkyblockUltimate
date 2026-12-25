@@ -2,10 +2,11 @@
 
 > **Topic:** which enchants to put on, where each level comes from, what it costs, and how to play the three Experiments for XP and coins · **Area file:** [items-gear.md](../items-gear.md) (Enchantments, Experimentation Table) · Neighbours: [skills.md](skills.md) (all skills), [item-upgrades.md](item-upgrades.md) (every other upgrade), [pets.md](pets.md) (Guardian Pet), [slayers.md](slayers.md), [dungeons.md](dungeons.md), [museum.md](museum.md) (The Hex)
 > **Checked:** 2026-12-24 · **Current as of:** patch 0.28 (2026-12-08) and the fixes of 2026-12-15. The 2026-12-16 alpha notes do not touch enchanting.
+> **Fact-checked:** 2026-12-24, second reader
 > **Sources:**
-> - Minecraft Wiki (MCW), read whole through the browser: [Experiments](https://hypixelskyblock.minecraft.wiki/w/Experiments) (rev 901170, 2026-12-17), [Experimentation Table](https://hypixelskyblock.minecraft.wiki/w/Experimentation_Table) (881117), [Enchantments](https://hypixelskyblock.minecraft.wiki/w/Enchantments) (901502, 2026-12-18), [Enchantment Table](https://hypixelskyblock.minecraft.wiki/w/Enchantment_Table) (893023), [Anvil](https://hypixelskyblock.minecraft.wiki/w/Anvil) (902030), [Enchanting](https://hypixelskyblock.minecraft.wiki/w/Enchanting) (886176), [Enchanting Wisdom](https://hypixelskyblock.minecraft.wiki/w/Enchanting_Wisdom) (881023), [Stacking Enchantments](https://hypixelskyblock.minecraft.wiki/w/Stacking_Enchantments) (868364), [Ultimate Enchantments](https://hypixelskyblock.minecraft.wiki/w/Ultimate_Enchantments) (873961), [Endcap](https://hypixelskyblock.minecraft.wiki/w/Endcap) (902962), [Metaphysical Serum](https://hypixelskyblock.minecraft.wiki/w/Metaphysical_Serum) (882476), [Titanic Experience Bottle](https://hypixelskyblock.minecraft.wiki/w/Titanic_Experience_Bottle) (886986), [Guardian Pet](https://hypixelskyblock.minecraft.wiki/w/Guardian_Pet) (901673), [Ananke Feather](https://hypixelskyblock.minecraft.wiki/w/Ananke_Feather) (893934), [Experience Ring](https://hypixelskyblock.minecraft.wiki/w/Experience_Ring) (897142), [Elder Paige](https://hypixelskyblock.minecraft.wiki/w/Elder_Paige) (897618), [Bookshelf](https://hypixelskyblock.minecraft.wiki/w/Bookshelf) (893030), [Tomioka](https://hypixelskyblock.minecraft.wiki/w/Tomioka) (893974), [Dark Auction](https://hypixelskyblock.minecraft.wiki/w/Dark_Auction) (904657), [The Hex](https://hypixelskyblock.minecraft.wiki/w/The_Hex) (884747).
-> - MCW pages of single enchants: Absorb (901583), Cultivating (899451), Looting (899460), Sharpness (899437), Protection (900010), Growth (900586), Giant Killer (894326), Power (894384), Critical (900053), Ender Slayer (902029), Life Steal (900507), Execute (900054), Cleave (900176), First Strike (870225), Smoldering (892263), Respite (879198), Infinite Quiver (843895), Counter-Strike (894310), Vicious (903288), Big Brain (894301).
-> - Patch notes on MCW: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [0.27.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/September_1) (829692), [alpha 2026-07-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_15) (780819, went live as 0.26.1), [0.26](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_8) (865313), [0.24.4](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/April_28) (808874). The pages for 0.26.1 (07-22), 0.24.3 (03-31) and 2026-12-07 are empty stubs, so those changes come from page histories.
+> - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/Enchantments) (MCW), pages by name with revision id: Experiments (rev 901170, 2026-12-17), Experimentation Table (881117), Enchantments (901502, 2026-12-18), Enchantment Table (893023), Anvil (902030), Enchanting (886176), Enchanting Wisdom (881023), Stacking Enchantments (868364), Ultimate Enchantments (873961), Endcap (902962), Metaphysical Serum (882476), Titanic Experience Bottle (886986), Guardian Pet (901673), Ananke Feather (893934), Experience Ring (897142), Elder Paige (897618), Bookshelf (893030), Tomioka (893974), Dark Auction (904657), The Hex (884747), Experience (900813), Colossal Experience Bottle (815607), End Stone Idol (891800), Mage Emissary (898502).
+> - MCW pages of single enchants: Absorb (901583), Cultivating (899451), Looting (899460), Sharpness (899437), Protection (900010), Growth (900586), Giant Killer (894326), Power (894384), Critical (900053), Ender Slayer (902029), Life Steal (900507), Execute (900054), Cleave (900176), First Strike (870225), Smoldering (892263), Respite (879198), Infinite Quiver (843895), Counter-Strike (894310), Vicious (903288), Big Brain (894301), Legion (888398), Scavenger (900108), Fortune (900107), Venomous (896357).
+> - Patch notes on MCW: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524), [0.27.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/September_1) (829692), [alpha 2026-07-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_15) (780819, went live as 0.26.1), [0.26](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_8) (865313), [0.24.4](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/April_28) (808874). The pages for 0.26.1, 0.24.3 and 2026-12-07 are empty, so those changes come from page histories.
 > - Fandom (older, used for comparison): Experiments (rev 613651, 2026-01-14), Experimentation Table (585730), Enchantments (624762, 2026-06-07), Enchanting (611656), Titanic Experience Bottle (605095), Experience (618531).
 > - Level costs and conflicts: [NotEnoughUpdates-REPO `constants/enchants.json`](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/blob/master/constants/enchants.json); maximum levels: [SkyHanni-REPO `constants/Enchants.json`](https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/Enchants.json) (both MIT). Where they lag behind a patch, the patch wins.
 > - Videos: [v1] M_RSkyblock, [Experimentation Table Guide](https://www.youtube.com/watch?v=QuiwCbn-4SI) (2026-08-27); [v2] fightBck, [How to MAX Your RNG on the Experimentation Table](https://www.youtube.com/watch?v=lUok7d6T8mE) (2026-01-13).
@@ -18,15 +19,16 @@
 2. **Spend levels while you have few of them.** Levels get more expensive the higher you are. Open one Grand Experience
    Bottle, enchant, open the next. Do not open a Titanic for a 30-level enchant.
 3. **At Enchanting X craft the Experimentation Table** (8 Oak Logs around 1 Experience Bottle), place it on your island,
-   and use all charges every day. It is the best Enchanting XP in the game.
+   and use all charges every day. Nothing gives more Enchanting XP.
 4. **Play both add-ons before Superpairs**, and reach the chain that gives all extra clicks. Always take the highest stake
    you have unlocked. The big steps are Enchanting 30, 40 and 50.
 5. **Then buy cheap level VI books:** Critical VI, Power VI and Giant Killer VI cost far less than Growth VI and
    Protection VI. Leave level VII books for the end.
-6. **Pick one cheap ultimate per item:** Ultimate Wise V on an ability weapon, Last Stand V or Wisdom V on armor.
+6. **Pick one cheap ultimate per item:** Ultimate Wise V on an ability weapon (Enchanting 20), Last Stand V on armor (Enchanting 30).
+   Wisdom V only pays while you carry 100 levels, so it does not fit with spending them.
 7. **Buy your stacking enchant early** (Compact, Cultivating, Absorb, Expertise, Champion). It only counts what you do after
    it is on the item.
-8. **Set the RNG Meter** at the table before you play. It fills with every Superpairs game.
+8. **Set the RNG Meter** at the table before you play, and drink three Metaphysical Serums once you play for click rewards.
 
 ## How the table works
 
@@ -40,12 +42,12 @@
 | Removing | Click the level you already have. It costs the same levels, and pays the same Enchanting XP. Since 0.26 this works for every enchant, also VI and VII, stacking and endcap ones. **You do not get the book back** |
 | Books | Cannot be enchanted at the table. Books come from drops, shops, recipes, Experiments and the Bazaar |
 | Need a skill level | Most enchants need an Enchanting level to apply and to work. Examples: Critical 9, Execute 14, Thunderlord 14, Titan Killer 28, One For All 38. The full list is on the skill's level page |
-| Discounts | Gravel IV still takes 25% off Sharpness. 0.28 removed the same discount for Protection (Iron), Execute (Diamond) and Cleave (Pufferfish) |
+| Discounts | Some collections take 25% off one enchant: Gravel IV (Sharpness), Gravel VI (First Strike), Dark Oak VII (Growth), Bone III (Power). 0.28 removed those for Protection, Execute, Critical and Cleave |
 
 **Anvil.** Two equal books make one of the next level. It costs no levels and gives no Enchanting XP. One level V book takes
 16 level I books. Level V does not combine into VI when VI has its own source. Since 0.27.2 the anvil also refuses to waste a
 book, for example a VII with a VI. Putting a new book on an item costs the "Apply Cost" on its tooltip: usually 75 to 100 levels
-for VI, 200 for VII, and usually 50, 100, 150, 200 or 250 for ultimate level I to V.
+for VI, 200 for VII and for ultra-rare VI and V books, and usually 50, 100, 150, 200 or 250 for ultimate level I to V.
 
 **The Hex** in the Hub does the same work in one menu and can buy the missing books, but it needs
 [Museum milestone 8](museum.md).
@@ -62,8 +64,8 @@ Seven enchants of 50 levels cost about 37,000 orbs if you refill in between, and
 
 ### Stage 1: everything from the table
 
-A full sword at table levels costs about 800 levels. With Grand Bottles between the clicks that is roughly 100,000 to 200,000
-coins at Enchanting 20. Armor is far cheaper.
+A full sword at table levels costs about 790 levels. With Grand Bottles between the clicks that is roughly 130,000
+coins at Enchanting 20 (Smoldering waits until 23). Armor is far cheaper.
 
 | Item | Put on |
 | --- | --- |
@@ -87,10 +89,10 @@ follow older guides that price it at over 100 million.
 | Critical VI | Crit Damage 50 to 70% | 0.08M (2026-12-06) | Sven Packmaster Tier III and up, 0.25% |
 | Ender Slayer VI | damage to Ender mobs 30 to 40% | 0.26M (2026-10-12) | Pearl Dealer, 1.5M coins |
 | Ultimate Wise V | ability mana cost -50% | 0.52M | dungeon chests |
-| Giant Killer VI | up to 45% instead of 30% *(cap disputed, see below)* | 0.9M | Superpairs, Dark Auction |
+| Giant Killer VI | up to 45% instead of 30% | 0.9M | Superpairs, Dark Auction |
 | Sharpness VI | melee damage 30 to 40% | 1.6M | Superpairs; Tomioka 10M |
 | Last Stand V | +25% Defense below 40% Health | 1.7M | dungeon chests, Floor III up |
-| Wisdom V | up to 100 Intelligence per piece | 2.4M | dungeon chests |
+| Wisdom V | up to 100 Intelligence per piece, 5 for every 5 levels you carry | 2.4M | dungeon chests |
 
 ### Stage 3: expensive books
 
@@ -109,8 +111,7 @@ follow older guides that price it at over 100 million.
 | Power VII | 117M | |
 | Sharpness VII | 137M (2026-11-23) | Before Blaze Slayer began to drop it |
 
-Growth VII gives 15 Health more than Growth VI. Spend on weapon upgrades, stars and reforges first
-([item-upgrades.md](item-upgrades.md)).
+Growth VII gives only 15 Health more than VI. Weapon upgrades, stars and reforges come first ([item-upgrades.md](item-upgrades.md)).
 
 ### Pairs you cannot have together
 
@@ -119,7 +120,7 @@ Growth VII gives 15 Health more than Growth VI. Spend on weapon upgrades, stars 
 | Protection, Blast, Fire or Projectile Protection | Protection, unless you gear for one boss |
 | Giant Killer or Titan Killer | Giant Killer for high-Health targets, Titan Killer (Enchanting 28) for high Defense |
 | First Strike or Triple-Strike | First Strike when you kill in one or two hits |
-| Execute or Prosecute | Execute grows as the target gets low, Prosecute is strong at the start |
+| Execute or Prosecute | Execute V is better below about 59% of the target's Health, Prosecute V above it |
 | Thunderlord or Thunderbolt | Thunderlord for one target, Thunderbolt for groups |
 | Mana Steal or Life Steal; Mana Steal or Drain | Life Steal and Drain fit together since 2026-12-14 (page history, one source) |
 | Rejuvenate or Respite | Respite gives three times the Health Regen, but only out of combat |
@@ -141,7 +142,7 @@ Feather Falling go on to X).
 | Giant Killer | VI: Superpairs, Dark Auction | VII: ultra-rare, Master Mode Floor VI Bedrock chest |
 | Power | VI: Superpairs, Dark Auction | VII: ultra-rare, Superior Dragon 1% |
 | Critical | VI: Sven Packmaster Tier III up | VII: **Pointy Eye** (endcap): ultra-rare, Sven Tier V 0.075% |
-| Ender Slayer | VI: Pearl Dealer | VII: **End Stone Idol**: ultra-rare, Voidgloom Tier IV. 21.5M |
+| Ender Slayer | VI: Pearl Dealer | VII: **End Stone Idol**: ultra-rare, Voidgloom Tier IV 0.075% (Enderman Slayer VII). 21.5M |
 | Smite | VI: Zombie Slayer | VII: **Severed Hand**: ultra-rare, Atoned Horror. 10M |
 | Bane of Arthropods | VI: Spider Slayer | VII: **Ensnared Snail**: ultra-rare, Primordial Broodfather |
 | Execute, Prosecute | VI: Dark Auction, ultra-rare Superpairs | |
@@ -149,8 +150,9 @@ Feather Falling go on to X).
 | First Strike, Triple-Strike | V: ultra-rare Superpairs only | |
 | Life Steal | IV: Superpairs, Fear Mongerer (1.5M coins and 32 Purple Candy) | V: ultra-rare |
 | Smoldering | VI: Inferno Demonlord Tier III and IV, 0.25% | |
-| Looting | VI: Einary, 25 North Stars | VII: Sphinx 0.5% |
-| Scavenger | IV: Einary; V: Superpairs, Tomioka 15M | VI: **Golden Bounty**: ultra-rare, or Liz for 20 Stocks of Stonks. 63M |
+| Looting | VI: Einary, 25 North Stars | VII: Diana's Sphinx, 0.25% Legendary, 0.5% Mythic (patch notes; marked as a temporary source) |
+| Scavenger | IV: Einary, 10 North Stars; V: Superpairs, Tomioka 15M | VI: **Golden Bounty**: ultra-rare, or Liz for 20 Stocks of Stonks while Diaz's Stock Exchange perk is active. 63M |
+| Fortune | IV: Crystal Nucleus, 3.7% per bundle | |
 | Efficiency | VI to X: one **Silex** per level (Hard Stone VII) | |
 | Pesterminator | combine to V | VI: **A Beginner's Guide to Pesthunting**: Phillip, 500 pests. 2.4M |
 | Thorns | IV: **Prickly Creeper** | |
@@ -158,7 +160,7 @@ Feather Falling go on to X).
 | Turbo-Crop | combine to V (IV and V need a Bronze and a Silver contest medal) | VI and VII: **Turbo Gourd**, then the Enchanted one |
 
 Fishing endcaps (Gold Bottle Cap, Troubled Bubble, Severed Pincer, Octopus Tendril, Chain of the End Times, Vibrant Coral) are all
-in the ultra-rare Superpairs pool too. Vicious III (Barbarian Duke X), Big Brain III (Voidgloom Tier III and IV, 0.25%) and
+in the ultra-rare Superpairs pool too. Vicious III (Barbarian Duke X, 2%; the Dark Auction sells V), Big Brain III (Voidgloom Tier III and IV, 0.25%) and
 Counter-Strike V (Mage Outlaw, 0.5%) moved out of the Darker Auction, which ended on 2026-12-07.
 
 ## Ultimate enchants
@@ -203,7 +205,7 @@ will keep: the counter belongs to that item.
 
 At X: Compact +10 Mining Wisdom; Cultivating and Absorb +10 Wisdom and +20 Fortune; Expertise +20 Fishing Wisdom and +6 Sea Creature
 Chance; Champion +10 Combat Wisdom; Toxophilite +10% Combat XP and +10 Crit Chance; Hecatomb +1% Catacombs and +2% class XP, doubled on S+.
-Cultivating got its lower goals in 0.24.3 and Absorb in 0.27.1. Some wiki tables still show 100M and 50M.
+Some wiki tables still show the old last goals, 100M for Cultivating and 50M for Absorb.
 
 ## The Experimentation Table
 
@@ -235,7 +237,7 @@ Cultivating got its lower goals in 0.24.3 and Absorb in 0.27.1. Some wiki tables
 | Transcendent | 30 | 7x4 | 5,000 | 100,000 | same |
 | Metaphysical | 40 | 9x4 | 7,000 | 140,000 | and 9 numbers: +3 |
 
-This answers question 5 of [skills.md](skills.md): both wikis give the same numbers. The colours in Ultrasequencer always follow the
+The colours in Ultrasequencer always follow the
 same order (white, light blue, blue, purple, magenta, pink, red, orange, yellow, lime, green, cyan, then again), so you can use them as a second
 clue. If XP matters to you, go on after the last click reward up to 15 notes and 20 numbers.
 
@@ -252,8 +254,7 @@ Turn over tiles two at a time and match rewards. You keep only what you matched.
 | Transcendent | 40 | 200 | 7x4 | 16 | 300,000 | 25,000 to 130,000 | 1 or 2 Titanics |
 | Metaphysical | 50 | 350 | 7x4 | 12, add-on clicks count double | 400,000 | 25,000 to 150,000 | Experiment the Fish |
 
-Fandom has higher finishing XP (75k, 200k, 300k, 400k, 500k, 600k). We use MCW: its players corrected the table during July to September
-2026, and pairs of 148,000 and 150,000 in [v1 5:24] fit its Metaphysical row, not Fandom's 200,000.
+The finishing XP is MCW's. An older Fandom table is higher (600,000 on Metaphysical), but pairs of 148,000 and 150,000 in [v1 5:24] fit MCW's row.
 
 **How to play a board** *(from [v1 2:49 to 5:40], reasoning checked)*
 
@@ -275,8 +276,7 @@ in 100 has one, so one certain book comes about once in 3,500 games. A Mythic Gu
   Superpairs and have gained 15 SkyBlock XP. It drops in about 1% of games from Grand up; 0.11M on 2026-10-10. **Buy all three early.**
 - **Guardian Pet** from Superpairs: +25 Enchanting Wisdom at Rare, +30 from Epic up, at level 100. Autopet can switch to it when you click
   the table ([pets.md](pets.md)). [v1 2:04] rather levels another pet there; that costs you the Wisdom.
-- **Wisdom that lasts a session:** Booster Cookie +25, Enchanting XP Boost III or God Potion +20. Guardian, cookie and potion make +75. The most
-  that MCW counts is 85.5, or 87.5 with luck at a weekend.
+- **Wisdom that lasts a session:** Booster Cookie +25, Enchanting XP Boost III or God Potion +20. Guardian, cookie and potion make +75.
 
 ### RNG Meter
 
@@ -296,8 +296,7 @@ use.
 
 ### XP per day *(ours)*
 
-Three charges, both add-ons at full XP each time, finishing XP only. Matched XP pairs come on top. We assume that add-ons pay again for
-each charge.
+Three charges, both add-ons at full XP each time (assumed to pay again for each charge), finishing XP only. Matched pairs come on top.
 
 | Enchanting | One round | Three charges | With +75 Wisdom |
 | --- | --- | --- | --- |
@@ -308,7 +307,7 @@ each charge.
 | 40 | 530,000 | 1,590,000 | 2,782,500 |
 | 50 | 630,000 | 1,890,000 | 3,307,500 |
 
-At those rates with +75 Wisdom, Enchanting 40 to 50 (29.65M XP) takes 11 days at most, and 50 to 60 (56.5M) takes 18. XP pairs and bonus
+At those rates with +75 Wisdom, Enchanting 40 to 50 (29.65M XP) takes about 11 days, and 50 to 60 (56.5M) about 18. XP pairs and bonus
 charges shorten it.
 
 ### Is it worth the coins?
@@ -324,8 +323,8 @@ The cost is experience, and the bottle depends on the stake *(ours; bottles at 4
 | Metaphysical, 50 | 496,595 | 95 Grands or 1 Titanic | 473,000 to 594,000 |
 
 One Growth VI (sells for 3.1M) or a Titanic pair pays for the game. [making-money.md](making-money.md) quotes 12M to 26M coins per hour of play
-for the table, but it lasts only for the few minutes your charges do. We found no measured average per game. Bonus charges: [v2 1:28] calls the first
-two always worth it and the third only if Bits are plenty. That fits the Bit price: 150, 300, 500.
+for the table, but it lasts only for the few minutes your charges do. Bonus charges: [v2 1:28] calls the first
+two always worth it and the third only if Bits are plenty.
 
 ## Experience bottles
 
@@ -333,50 +332,50 @@ two always worth it and the third only if Bits are plenty. That fits the Bit pri
 | --- | --- | --- | --- |
 | Grand | 1,500 | 5,250 | 5,000 |
 | Titanic | 250,000 | 875,000 | 594,000 (sells for 569,000) |
-| Colossal | 500,000 | 1,750,000 | not read |
+| Colossal | 500,000 | 1,750,000 | skip it: two Titanics give the same for less |
 
 - Each Enchanting level gives **+5% orbs**, so a bottle is worth four times as much at 60 as at 0. The Experience Ring (new in 0.28, Lapis Lazuli V, 72 Enchanted Lapis) adds
-  10%, and an Experience Potion or God Potion more. These add up; they do not multiply.
+  10%, its upgrade the Experience Artifact (Lapis VII) 25%, and an Experience Potion up to 20%. These add up; they do not multiply (Fandom).
 - **Titanic Bottles come from** Superpairs, Obsidian Ender Nodes (1.31%), fishing (0.1%), the recipe (6 Enchanted Lapis Blocks and a Glass Bottle, Lapis VIII), or
-  the Mage Emissary in Scarleton: 750,000 coins, up to 20% off with reputation. With the full discount that is 600,000, no better than the Bazaar now.
-- **Opening bottles gives no Enchanting XP.** Only spending levels does.
+  the Mage Emissary in Scarleton (Mages with 1,000 reputation): 750,000 coins, 600,000 with the full discount. The Bazaar is no dearer now.
+- Opening bottles gives no Enchanting XP. Only spending levels does.
 
 ### Bottles into Enchanting XP
 
 Spending L levels at once pays 3.5 x L^1.5 Enchanting XP, and the table pays at most 500,000 a day. A 50-level click gives 1,237 XP, so the full cap takes about 404 clicks
-and as many Grand Bottles: close to **2.0M coins** at Enchanting 50 *(ours)*. You can add and remove the same enchant, since both pay. It is slow and dull, and one more
-Metaphysical game for Bits gives more XP. Use it only to finish a level. Titanic Bottles are wrong here, because each click from level 450 costs far more orbs.
+and 411 Grand Bottles: about **2.05M coins** at Enchanting 50 *(ours)*. You can add and remove the same enchant, since both pay. One more
+Metaphysical game for Bits gives more XP, so use this only to finish a level. Titanic Bottles are wrong here, because each click from level 450 costs far more orbs.
 
 ## What changed when
 
 - **2026-12-14:** Life Steal and Drain can be on one weapon (page history).
 - **0.28, 2026-12-08:** Enchanted Cult with Elder Paige and Cultist Callum; Experience Ring; Grand Bottle recipe moved to Lapis IV; Smelting Touch removed for the Smelting Talisman; Critical VII
-  became Pointy Eye; three level discounts gone; endcaps stand in the matching enchant tabs of the Bazaar. 2026-12-15: Compact counts Pure Copper.
+  became Pointy Eye; five level discounts gone; endcaps stand in the matching enchant tabs of the Bazaar. 2026-12-15: Compact counts Pure Copper.
 - **2026-12-07:** Darker Auctions ended; their books moved to bosses, Master Mode and Superior Dragon.
 - **0.27.3, 2026-11-17:** Looting, Luck and Chance became one Looting (up to +25 Magic Find; `/reclaim` helps with old books); Smoldering I to V at the table; Legion, Bobbin' Time and Habanero
   Tactics reworked; Ananke Feathers only for this meter; Nadeshiko Dye 2.5 times as common.
 - **0.27.2, 2026-10-06:** Dark Auction lost Sharpness VI and Protection VI, gained Execute VI and Prosecute VI; no more wasteful combining.
 - **0.27.1, 2026-09-01:** Absorb X from 50M to 25M logs.
-- **0.26.1, 2026-07-22:** Bookshelf Power removed. **0.26, 2026-07-08:** every enchant can be removed.
+- **0.26.1, 2026-07-22:** Bookshelf Power removed; Life Steal heals a flat 2.4 per level per hit (III: 7.2). **0.26, 2026-07-08:** every enchant can be removed.
 - **0.24.3 and 0.24.4, spring 2026:** Cultivating X from 100M to 25M; Sunder removed; Turbo Gourd, Prickly Creeper and Sunset added.
 - **0.23.5, 2025-10-15:** Sharpness and Ender Slayer level VII set to 50%. **0.21.1, 2025-01-21:** RNG Meter; level I to V of the main enchants left Superpairs.
 - **0.20.1, 2024-04-24:** level costs of bonus charges halved. **0.19.4, 2023-09-12:** the +3 clicks only on Metaphysical.
 
 ## For the mod
 
-- **Experiment timer:** three charges back 24 hours after the last use, and bonus charges at 00:00 GMT. Two different clocks; show both.
-- **Add-on goal line:** "clicks full at 12" while playing, less the Serums used, and "XP full at 15".
-- **Before Superpairs:** warn if no RNG Meter goal is set, no Guardian Pet is out, or an add-on is not claimed.
-- **Bottle adviser:** cheapest bottles for the chosen stake at today's prices, and a warning before a Titanic for a small enchant.
-- **Upgrade audit:** order missing enchants by price per stat; know the 0.27.3 Looting change; mark old Luck and Chance books.
+- **Experiment timer:** charges come back 24 hours after the last use, bonus charges at 00:00 GMT. Show both clocks.
+- **Add-on goal line:** "clicks full at 12", less the Serums used, and "XP full at 15" (20 for Ultrasequencer).
+- **Before Superpairs:** warn when no RNG Meter goal is set, no Guardian Pet is out or an add-on is not claimed.
+- **Bottle adviser:** cheapest bottles for the stake, and a warning before a Titanic for a small enchant.
+- **Upgrade audit:** missing enchants by price per stat; mark old Luck and Chance books; our bundled item data can lag behind 0.27.3 (Legion, Looting).
 - **Quests (Lucas):** Elder Paige, first Experiment at X, three Serums, stakes at 30, 40 and 50, a stacking enchant at X.
 
 ## Open questions
 
-1. **Below Enchanting 25** the Ultrasequencer is locked, and below 20 the Chronomatron too, yet the wiki says both add-ons come before Superpairs. Probably locked ones are skipped. Needs a low-level recording.
-2. **Clicks on Metaphysical:** MCW says add-on clicks count double there, which gives 24 without Serums; [v1 2:23] speaks of six extra clicks, and it is not said how the 2 from the Serums fit in.
-3. **Does a new charge pay add-on XP again?** Our XP table assumes yes. MCW says one charge returns after 24 hours in one place and that the games reset after the last charge in another; Fandom says all charges return.
-4. **Giant Killer's cap:** MCW's table says up to 30% at V and 65% at VII, while the notes on the same page and Fandom work out 12.5% and 17.5%. The table looks newer.
-5. **Slayer endcap odds:** End Stone Idol from Voidgloom Tier IV is 0.014% on the Endcap page and 0.075% on Ender Slayer's.
-6. **Apply cost:** wikis say raising an existing enchant with a book is free; the tooltip shows a cost for new books. We did not check which applies to a VI book over a V.
-7. **Profit per game** was not measured; `items` already records it (Experiment profit), so our own logs can answer this.
+None of these changes what to do next.
+
+1. **Below Enchanting 25** Ultrasequencer is locked, and below 20 Chronomatron too. The wiki does not say how Superpairs opens then; probably locked add-ons are skipped.
+2. **Clicks on Metaphysical:** if add-on clicks count double, full add-ons give 24, or 26 with the Serums *(ours)*; [v1 2:23] speaks of six extra clicks.
+3. **Charges:** does each one pay add-on XP again (our XP table assumes yes), and do they return one by one or all at once? The wikis differ.
+4. **Apply cost:** MCW says that raising an enchant you already have with a book is free, while the tooltip shows a cost. Look at the anvil before you save up levels.
+5. **Profit per game** is not measured; the mod's Experiment profit can answer it from our own logs.
