@@ -109,7 +109,7 @@ class MagicalPowerTest {
         assertEquals(126L, values.get(POINTS).orElseThrow());
         assertEquals("Strange New Power", values.get(POWER).orElseThrow());
         assertEquals(3L, values.get(UNASSIGNED).orElseThrow());
-        assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("1,263", Tone.ACCENT)), List.of(
+        assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("1,263")), List.of(
                 Ui.row("Unassigned", "3 points", Tone.WARNING),
                 Ui.row("Power", String.format(java.util.Locale.US, "Strange New Power · ×%.1f stats", PowerMath.multiplier(1263))),
                 Ui.row("To next point", "7 MP"))), content(values));
@@ -156,10 +156,10 @@ class MagicalPowerTest {
         now = now.plusSeconds(8 * 86400);
         game.ticks(20);
         assertEquals(192.0, values.get(AGE).orElseThrow());
-        assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("~0", Tone.ACCENT)), List.of(
+        assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("~0")), List.of(
                 Ui.row("Power", "None · ×0.0 stats"), Ui.hint("Open Your Bags to refresh"))), content(values));
         game.kernel().settings().set(STALE_DAYS, 0L);
-        assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("0", Tone.ACCENT)), List.of(
+        assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("0")), List.of(
                 Ui.row("Power", "None · ×0.0 stats"), Ui.row("To next point", "10 MP"))), content(values));
     }
 
@@ -211,7 +211,7 @@ class MagicalPowerTest {
                 button(4, "Crit Damage", "Stat has: 20 points"), button(5, "Stats Tuning", "Unassigned Points: 1!"));
         assertEquals(1, fired("tuning_unassigned"));
         assertTrue(game.alerts().isEmpty());
-        assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("630", Tone.ACCENT)), List.of(
+        assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("630")), List.of(
                 Ui.row("Unassigned", "1 point", Tone.WARNING),
                 Ui.row("Power", String.format(java.util.Locale.US, "Bloody · ×%.1f stats", PowerMath.multiplier(630))),
                 Ui.row("Tuning", "34 Str · 20 CD · 7 CC"), Ui.row("To next point", "10 MP"))), content(values));

@@ -89,7 +89,7 @@ class HiddenJerryTest {
         advance(164);
         assertEquals(192L, values.get(HiddenJerry.COOLDOWN_LEFT).orElseThrow());
         var detail = Ui.row("This session", "1 found · last Blue");
-        assertEquals(Ui.card(Ui.row("Next Jerry", "in 3m 12s", Tone.NEUTRAL), Ui.meter(1 - 192f / 360, Tone.INFO),
+        assertEquals(Ui.card(Ui.row("Next Jerry", "in 3m 12s", Tone.NEUTRAL), Ui.meter(1 - 192f / 360),
                 detail), HiddenJerry.content(values));
         advance(192);
         advance(1);
@@ -116,7 +116,7 @@ class HiddenJerryTest {
         assertEquals(1L, values.get(HiddenJerry.GOLDEN).orElseThrow());
         assertEquals(List.of("title Golden Jerry!", "sound MOB"), game.alerts());
         assertEquals(Ui.card(Ui.row("Next Jerry", "in " + SkyblockCalendar.countdown(Duration.ofSeconds(300)), Tone.NEUTRAL),
-                Ui.meter(0, Tone.INFO), Ui.chip("Golden", Tone.WARNING)), HiddenJerry.content(values));
+                Ui.meter(0), Ui.chip("Golden", Tone.WARNING)), HiddenJerry.content(values));
         advance(60);
         assertEquals(List.of("jerry.found", "jerry.found", "jerry.golden"), events);
     }
