@@ -178,6 +178,18 @@ class IslandWaysTest {
     }
 
     @Test
+    void aRefusedWarpLeavesTheLineThePlayerAskedFor() {
+        game.services().triggers().fire(GuideLine.COMMAND, Map.of("text", "50 60 0 Test"));
+        assertEquals("Test", values.get(GuideLine.NAME).orElse(""));
+        refuse("/warp end");
+        assertEquals("Test", values.get(GuideLine.NAME).orElse(""), "their own line stays");
+        assertEquals("", target());
+        assertEquals(List.of("Pad to Spider's Den \u00b7 needs Combat 1 \u00b7 The End needs Combat 12"), lines);
+        arrive("combat_1", "Spider's Den", new Vec3(-200, 84, -230));
+        assertEquals("", target(), "and no way begins later");
+    }
+
+    @Test
     void theRefusalOfAShortCommandCounts() {
         game.services().commandAliases().used(new CommandAliases.Use("park", "warp park"));
         game.accept(new Facts.Chat(GameText.of("You haven't unlocked this fast travel destination!"), false));

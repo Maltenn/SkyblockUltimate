@@ -723,10 +723,14 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         var leg = onFoot(to);
         if (leg == null) return;
         var wish = memory.wish;
-        // They may have asked for a place there first.
-        walk(wish != null && wish.goal.island().equals(to) ? wish.goal
-                : new Goal(to, Kind.PLACE, AreaList.island(to), false), leg);
-        alerts.line((leg.warp.isEmpty() ? "" : "/warp " + leg.warp + ", then ") + step(leg) + gate(leg, to), 5);
+        String text = (leg.warp.isEmpty() ? "" : "/warp " + leg.warp + ", then ") + step(leg) + gate(leg, to);
+        // A line that is running was asked for, this one was not: it stays, and the way is only said.
+        if (!values.get(GuideLine.ACTIVE).orElse(false)) {
+            // They may have asked for a place there first.
+            walk(wish != null && wish.goal.island().equals(to) ? wish.goal
+                    : new Goal(to, Kind.PLACE, AreaList.island(to), false), leg);
+        }
+        alerts.line(text, 5);
     }
 
     /** The landing closest to one of the points. One the player may not have yet has to be worth the try. */
