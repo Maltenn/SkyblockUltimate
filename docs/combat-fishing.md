@@ -4290,7 +4290,7 @@ and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorve
 
 The big enderman of the Rift takes all your Rift Time. While one is in sight, every guide line of the mod keeps 8 blocks away from it
 (experimental `WalkedPaths.dangers`, for all trails at once), and for ten seconds after it was last seen. Where no way around is known
-there is no line, and marks stay. Coming within 10 blocks shows one small line; it speaks again only after you were 20 blocks away.
+there is no line, and marks stay. Coming within 10 blocks shows one small line; each pillar is named once.
 `avoid` and `warn` turn off either half.
 
 SkyHanni switches path nodes within 7 blocks off and reroutes every second, for its own path finder only, and does not warn. Ours looks for a new
