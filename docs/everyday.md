@@ -1265,6 +1265,16 @@ Existing settings carry over. Changes apply to the next line.
 | `heals` | Self heals and incoming heals | Any | No |
 | `teleport_pads` | Pad transfers and missing destinations | Any | Yes |
 | `show_off` | Public `/show` item and pet lines | Any | No |
+| `slayer_quests` | Quest started and complete, boss slain, level and mini-boss credit lines | Any | No |
+| `order_setup` | Bazaar orders set up or cancelled, the auction pickup hint | Any | No |
+| `gifts` | Gift rewards, North Stars, unique gifts, refunds and gifts meant for someone else | Any | No |
+| `npc_tips` | Jacob’s contest and accessory lines, Feast Chef Ted’s thanks | Any | No |
+| `blocked_actions` | Slow down, please wait, not in combat, not salvageable, no Pests | Any | No |
+| `snow_cannon` | Who mounted a Snow Cannon | Any | No |
+| `pickaxe_ability` | Pickaxe ability used, expired and available | Any | No |
+| `small_notices` | 0 coin interest, bait catches, Blessing drops, removed Power Orbs | Any | No |
+| `burrows` | Dug Griffin Burrows, finished chains, coins and Griffin Feathers, never a mob or a rare drop | Any | No |
+| `cheap_drops` | Rare drop and rare crop lines worth less than `cheap_drops_below` (10,000 coins) for the whole line | Any | No |
 | `guild_exp` | Guild and event EXP | Any | Yes |
 | `sky_mall` | Daily buff and message settings hint | Any | No |
 | `announcements` | Fire Sale, store and rank promotions | Any | Yes |
@@ -1280,25 +1290,6 @@ Existing settings carry over. Changes apply to the next line.
 | `spade` | Arrow hint, blocked path, missing burrow and defender warning | Hub | No |
 | `tool_warnings` | Insufficient Breaking Power | Any | No |
 | `radio` | Blazetekk™ Ham Radio signal lines, except the first after a drop | Any | No |
-| `slayer_quests` | Quest started and complete, boss slain, level and mini-boss credit lines | Any | No |
-| `order_setup` | Bazaar orders set up or cancelled, the auction pickup hint | Any | No |
-| `gifts` | Gift rewards, North Stars, unique gifts, refunds and gifts meant for someone else | Any | No |
-| `event_levels` | Event Level, Event Silver and their level-up line | Any | No |
-| `factory` | Promoted rabbits, barn capacity and Chocolate Factory upgrades | Any | No |
-| `eggs` | Hoppity egg appeared and hunt started | Any | No |
-| `sacrifices` | Other players’ dragon sacrifices and their bonus loot, never yours | Any | No |
-| `parkour` | Parkour starts, checkpoints, finishes and cancels | Any | No |
-| `reward_reminders` | Unclaimed seasonal rewards and legacy items | Any | No |
-| `trees` | Trees that regrow or are too tough | Any | No |
-| `hunting` | Side comments of a catch, never the catch | Any | No |
-| `npc_tips` | Jacob’s contest and accessory lines, Feast Chef Ted’s thanks, Swoop’s axe hint | Any | No |
-| `forest_perks` | Daily Lottery and Beekeeper buffs | Any | No |
-| `blocked_actions` | Slow down, please wait, not in combat, not salvageable, no Pests | Any | No |
-| `snow_cannon` | Who mounted a Snow Cannon | Any | No |
-| `pickaxe_ability` | Pickaxe ability used, expired and available | Any | No |
-| `small_notices` | 0 coin interest, tips, bait catches, Blessing drops, removed Power Orbs | Any | No |
-| `burrows` | Dug Griffin Burrows, finished chains, coins and Griffin Feathers, never a mob or a rare drop | Any | No |
-| `cheap_drops` | Rare drop and rare crop lines worth less than `cheap_drops_below` (10,000 coins) for the whole line | Any | No |
 
 `cheap_drops` asks the price your profile uses, so Ironman, Stranded and Bingo compare NPC prices. A drop without a
 known price stays, and so does every pet. SkyHanni hides a fixed list instead.
@@ -1343,7 +1334,7 @@ Crystal Nucleus lines are folded by [Compact chat](#reward-summaries) and Arachn
 
 ### Destinations (#366)
 
-Under `/sbu settings chat`, each of the 46 switches has a matching
+Under `/sbu settings chat`, each of the 37 switches has a matching
 `everyday.chat_filter.route_<id>` choice. The switch, quiet preset and island determine
 which lines match. A destination alone never enables a category. Player rules that hide
 or replace a line take priority. All features and rules still receive the original chat.

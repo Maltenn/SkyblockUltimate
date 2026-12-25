@@ -77,11 +77,11 @@ class ChatFilterCountsTest {
         var counts = new FilterCounts();
         for (int i = 1; i <= 20; i++) counts.hide("warping", "Sending to server mini" + i + "...");
         counts.hide("blank_lines", " ");
-        counts.hide("parkour", "Started parkour cocoa!");
+        counts.hide("snow_cannon", "☃ Alex mounted a Snow Cannon!");
         assertEquals(FilterCounts.SHOWN, counts.recent("").size());
-        assertEquals("Started parkour cocoa!", counts.recent("").getLast().text());
+        assertEquals("☃ Alex mounted a Snow Cannon!", counts.recent("").getLast().text());
         assertEquals(List.of("Sending to server mini20..."), counts.recent("MINI20").stream().map(FilterCounts.Hidden::text).toList());
-        assertEquals(1, counts.recent("parkour").size());
+        assertEquals(1, counts.recent("snow cannon").size());
         assertEquals(22, counts.total());
     }
 
@@ -93,7 +93,7 @@ class ChatFilterCountsTest {
                 && row.feature().id().equals(FILTER)));
         var options = catalog.rows("").stream().filter(row -> row.kind() == SettingsCatalog.Kind.OPTION
                 && row.feature().id().equals(FILTER)).toList();
-        assertEquals(97, options.size());
+        assertEquals(79, options.size());
         assertEquals(ChatFilters.PRESET, options.getFirst().setting());
         assertEquals(8, SettingsCatalog.split(options).main().size());
     }

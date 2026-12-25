@@ -188,23 +188,12 @@ hide radio messages > everyday.chat_filter
 slayer spam in chat > everyday.chat_filter
 hide buy order setup messages > everyday.chat_filter
 hide gift messages > everyday.chat_filter
-hide event level up > everyday.chat_filter
-hide rabbit promoted messages > everyday.chat_filter
-hide egg appeared messages > everyday.chat_filter
-hide sacrifice messages > everyday.chat_filter
-hide parkour messages > everyday.chat_filter
 feast chef ted spam > everyday.chat_filter
-summer rewards reminder > everyday.chat_filter
-tree is regenerating message > everyday.chat_filter
-hide frog is exhausted > everyday.chat_filter
 hide jacob messages > everyday.chat_filter
-hide lottery message > everyday.chat_filter
 whoa slow down there > everyday.chat_filter
-legacy items message > everyday.chat_filter
 slow down message > everyday.chat_filter
 hide snow cannon > everyday.chat_filter
 mining speed boost spam > everyday.chat_filter
-you tipped players message > everyday.chat_filter
 hide griffin burrow messages > everyday.chat_filter
 hide useless rare drops > everyday.chat_filter
 blazetekk radio spam > everyday.chat_filter
