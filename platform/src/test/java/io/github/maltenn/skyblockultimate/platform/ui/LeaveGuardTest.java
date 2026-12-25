@@ -1,0 +1,27 @@
+package io.github.maltenn.skyblockultimate.platform.ui;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class LeaveGuardTest {
+    @Test
+    void theSecondClickLeavesButNotADoubleClick() {
+        var presses = new LeaveGuard.Presses();
+        assertFalse(presses.waiting(10));
+        assertFalse(presses.pass(10));
+        assertFalse(presses.pass(200));
+        assertTrue(presses.waiting(1_000));
+        assertTrue(presses.pass(1_000));
+    }
+
+    @Test
+    void aFirstClickIsForgotten() {
+        var presses = new LeaveGuard.Presses();
+        assertFalse(presses.pass(10));
+        assertFalse(presses.waiting(6_010));
+        assertFalse(presses.pass(6_010));
+        assertTrue(presses.pass(7_000));
+    }
+}

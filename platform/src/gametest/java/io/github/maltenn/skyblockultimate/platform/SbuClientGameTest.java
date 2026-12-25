@@ -5583,7 +5583,34 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
     }
 
+    /** In a dungeon the first click on Disconnect only asks. */
+    private void leaveConfirm(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        context.runOnClient(client -> {
+            mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "gametest", "SKYBLOCK", null, "dungeon", "Dungeon"));
+            mod.kernel().features().refresh();
+        });
+        context.waitTicks(15);
+        context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+        context.waitTicks(10);
+        clickWidget(context, "menu.returnToMenu");
+        context.waitTicks(2);
+        check("Disconnect asks first in a dungeon", context.computeOnClient(client -> client.level != null
+                && client.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen screen
+                && screen.children().stream().anyMatch(w -> w instanceof net.minecraft.client.gui.components.AbstractWidget button
+                        && button.getMessage().getString().equals("Leave the dungeon run?"))));
+        context.takeScreenshot("sbu-menus-pause-leave");
+        context.setScreen(() -> null);
+        context.runOnClient(client -> {
+            mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "gametest", "SKYBLOCK", null, "hub", "Hub"));
+            mod.kernel().features().refresh();
+        });
+        context.waitTicks(3);
+    }
+
     private void pauseMenu(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        leaveConfirm(context, mod);
         var settings = mod.kernel().settings();
         VanillaMenus.collapse();
         // The name plate with each level display (round 9), as on SkyBlock.

@@ -1046,6 +1046,15 @@ separator characters and Windows/macOS modifier delivery, especially layouts whe
 The optional hook logs once if the first chat screen closes without an observed right click.
 If hit testing fails, the client logs it once and leaves the click alone.
 
+## Ask before I disconnect (`everyday.leave_confirm`)
+
+In a dungeon or Kuudra run, or with your slayer boss up, the first click on Disconnect turns the button into a question
+(`Leave the dungeon run?`) and only a second click leaves. The question goes away after six seconds, and the second half of a double-click
+does not count. Everywhere else, and once the run is over, Disconnect works at once. On by default. The button and what it does stay the
+game's: only Fabric's screen events are used, and on any error the first click leaves. The value `everyday.leave_stake` holds what
+is at stake. Closing the window is not asked about. Its game test (`pause_menu`) has not run yet. The end of a run comes from the dungeon
+run stats and Kuudra splits; with those switched off it still asks after the run.
+
 ## Recent alerts (`/sbu recent`)
 
 What the mod told you this session, newest first, up to 120: the words, how long ago and which feature said it. A sound stands

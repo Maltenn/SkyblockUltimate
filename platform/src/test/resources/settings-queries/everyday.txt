@@ -244,5 +244,7 @@ turn off alert sounds > everyday.sounds
 next fire sale > everyday.fire_sale
 scroll chat while moving > everyday.chat_peek
 position in queue > everyday.queue
+accidentally disconnected > everyday.leave_confirm
+confirm before leaving > everyday.leave_confirm
 minister > everyday.mayor
 low on arrows > everyday.quiver

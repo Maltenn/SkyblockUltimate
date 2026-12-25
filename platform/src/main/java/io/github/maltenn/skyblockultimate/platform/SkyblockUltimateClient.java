@@ -350,6 +350,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         LevelPlate.setValues(session::values);
         XpBarHook.setValues(session::values);
         VanillaMenus.register(session::context, () -> requestSettings(""));
+        io.github.maltenn.skyblockultimate.platform.ui.LeaveGuard.register(session.values());
         guide = new GuideHost(session.patterns(), session.values(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         guide.register(hud.runtime());

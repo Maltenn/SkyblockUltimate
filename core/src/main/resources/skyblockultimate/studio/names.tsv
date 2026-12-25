@@ -873,6 +873,7 @@ everyday.beacon_state	Island Beacon state
 everyday.beacon_tier	Island Beacon tier
 everyday.cake_claimed	You got this year's cake
 everyday.cakes_in_bag	Cakes in your bag
+everyday.leave_stake	What you would leave by disconnecting
 everyday.cakes_missing	Cakes you do not have
 everyday.cakes_newest	Newest cake in your bag
 everyday.cakes_owned	Cakes you have
