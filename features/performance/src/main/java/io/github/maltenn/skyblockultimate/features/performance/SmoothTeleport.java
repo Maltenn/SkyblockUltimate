@@ -68,6 +68,13 @@ public final class SmoothTeleport implements Feature {
         return use.sneaking() && use.item().number("ethermerge").orElse(0).intValue() == 1;
     }
 
+    /** A Necron's Blade teleports only with all three scrolls. Ids: SkyHanni SkyBlockItemModifierUtils.kt; OBSERVED */
+    private static boolean witherImpact(ItemUsed use) {
+        return use.item().attribute("ability_scroll").orElse(null) instanceof List<?> scrolls
+                && (scrolls.contains("ULTIMATE_WITHER_SCROLL") || scrolls.containsAll(
+                        List.of("IMPLOSION_SCROLL", "WITHER_SHIELD_SCROLL", "SHADOW_WARP_SCROLL")));
+    }
+
     static int range(ItemUsed use, boolean etherwarp) {
         var item = use.item();
         int tuning = Math.clamp(item.number("tuned_transmission").orElse(0).intValue(), 0, 8);
@@ -80,7 +87,7 @@ public final class SmoothTeleport implements Feature {
                             ? (etherwarp ? 57 + tuning : 0) : 8 + tuning;
             case "ETHERWARP_CONDUIT" -> etherwarp ? 57 + tuning : 0;
             case "SINSEEKER_SCYTHE" -> 4 + tuning;
-            case "NECRON_BLADE", "ASTRAEA", "HYPERION", "SCYLLA", "VALKYRIE" -> 10;
+            case "NECRON_BLADE", "ASTRAEA", "HYPERION", "SCYLLA", "VALKYRIE" -> witherImpact(use) ? 10 : 0;
             default -> 0;
         };
     }
