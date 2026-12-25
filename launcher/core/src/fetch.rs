@@ -132,7 +132,9 @@ impl Fetcher for MemoryFetcher {
     fn send(&self, request: &Request) -> Result<Vec<u8>, FetchError> {
         self.requests.lock().unwrap().push(request.clone());
         let url = request.url().to_string();
-        match self.answers.get(&url) {
+        // An answer may be set for the address without its query (a random `requestId`, for one).
+        let answer = self.answers.get(&url).or_else(|| self.answers.get(url.split('?').next().unwrap_or(&url)));
+        match answer {
             Some(Ok(body)) => Ok(body.clone()),
             Some(Err((status, body))) => Err(FetchError::Status { url, status: *status, body: body.clone() }),
             None => Err(FetchError::NotFound { url }),

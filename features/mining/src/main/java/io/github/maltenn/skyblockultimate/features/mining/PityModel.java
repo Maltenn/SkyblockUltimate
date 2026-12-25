@@ -3,19 +3,23 @@ package io.github.maltenn.skyblockultimate.features.mining;
 import io.github.maltenn.skyblockultimate.features.mining.PityLine.Reading;
 import java.util.ArrayDeque;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.OptionalLong;
+import java.util.Set;
 
 final class PityModel {
-    // Unverified wiki bonuses and Glacite Tunnels weights. The Mineshafts page disagrees.
+    // docs/game/mining.md. Weights since 0.23.5 (2025-10-15); SkyHanni counts the same.
     private static final double SURVEYOR = 0.0075;
     private static final double CORE = 0.10;
-    static final String DEFAULTS = "titanium=8, gemstone=4, tungsten=4, umber=4, glacite=4, mithril=2";
+    static final String DEFAULTS = "tunnel gemstone=10, titanium=8, gemstone=8, tungsten=4, umber=4, glacite=4, mithril=2";
 
     record Snapshot(long progress, long max, long remaining, double percent, double chancePerBlock,
                     Map<String, Long> blocksLeft, double perMinute, OptionalLong etaSeconds,
                     boolean stale, String direction, boolean partial, boolean tunnelVision) {}
+    private static final Set<Gem.Type> TUNNEL =
+            EnumSet.of(Gem.Type.AQUAMARINE, Gem.Type.CITRINE, Gem.Type.ONYX, Gem.Type.PERIDOT);
     private record Sample(long at, long raw) {}
 
     private final ArrayDeque<Sample> samples = new ArrayDeque<>();
@@ -59,6 +63,12 @@ final class PityModel {
             }
         }
         return result.isEmpty() ? parseWeights(DEFAULTS) : result;
+    }
+
+    /** A list without "tunnel gemstone" counts every gemstone alike. */
+    static int gemWeight(Map<String, Integer> weights, Gem.Type gem) {
+        int plain = weights.getOrDefault("Gemstone", 0);
+        return TUNNEL.contains(gem) ? weights.getOrDefault("Tunnel Gemstone", plain) : plain;
     }
 
     void direction(String next) {

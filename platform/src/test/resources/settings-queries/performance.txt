@@ -18,6 +18,7 @@ small hand > performance.held_item
 swing speed > performance.held_item
 sword too big > performance.held_item
 hide other players > performance.limits
+hide other players pets > performance.limits
 damage numbers > performance.limits
 more fps > performance.limits
 fps boost > performance.limits

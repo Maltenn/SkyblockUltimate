@@ -1,8 +1,12 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.api.hud.SidebarLines;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
+import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTagList;
 import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
@@ -11,6 +15,8 @@ import io.github.maltenn.skyblockultimate.features.everyday.NavList;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.features.everyday.Radial;
 import io.github.maltenn.skyblockultimate.features.everyday.RadialList;
+import io.github.maltenn.skyblockultimate.features.everyday.ScoreboardLines;
+import io.github.maltenn.skyblockultimate.features.everyday.ScoreboardList;
 import io.github.maltenn.skyblockultimate.features.everyday.TodoList;
 import io.github.maltenn.skyblockultimate.features.everyday.Todos;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
@@ -31,14 +37,19 @@ final class PlayerLists {
 
     private PlayerLists() {}
 
-    static Optional<EditList> of(String setting, Settings settings) {
-        return Optional.ofNullable(LISTS.get(setting)).map(list -> list.apply(settings));
+    static Optional<EditList> of(String setting, Kernel kernel) {
+        if (setting.equals(ScoreboardLines.LINES.id().value())) {
+            // This one also shows what the scoreboard says now.
+            return Optional.of(new ScoreboardList(kernel.settings(), kernel.services().get(SkyblockState.class),
+                    kernel.services().get(SidebarLines.class), kernel.services().get(DisplayMasks.class)));
+        }
+        return Optional.ofNullable(LISTS.get(setting)).map(list -> list.apply(kernel.settings()));
     }
 
     /** Opens the editor for {@code edit}. False for any other input. */
     static boolean edit(SkyblockUltimateClient mod, Setting<?> setting, String input) {
         if (!input.strip().equalsIgnoreCase("edit")) return false;
-        mod.requestList(of(setting.id().value(), mod.kernel().settings()).orElseThrow());
+        mod.requestList(of(setting.id().value(), mod.kernel()).orElseThrow());
         return true;
     }
 }

@@ -197,4 +197,20 @@ class PlantsTest {
         assertTrue(marks().isEmpty());
         assertEquals(1, seen.size());
     }
+
+    /** The server takes the block the player digs, and the client predicts no break. */
+    private void serverMined(String block, Vec3 at, String to, long millis) {
+        game.session().minedBlocks().digging(at, millis);
+        game.session().minedBlocks().changed(block, to, at, millis);
+        game.kernel().events().post(new BlockChanged(block, to, at, millis));
+    }
+
+    @Test
+    void pickCountsWhenOnlyTheServerTakesThePlant() {
+        read(block(SEA_LUMIES, 1, 4L));
+        serverMined(SEA_LUMIES.block, pos, "minecraft:air", now);
+        read();
+        read();
+        assertEquals(1, picked.size());
+    }
 }

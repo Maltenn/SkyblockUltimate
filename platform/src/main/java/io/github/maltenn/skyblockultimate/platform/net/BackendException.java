@@ -16,7 +16,7 @@ final class BackendException extends Exception {
         BUSY("The online service is busy. Try again later."),
         CLOSED("The online service is switched off for now."),
         SIGN_IN("Minecraft did not confirm your account. Restart the game and try again."),
-        BANNED("This account is blocked from the online service."),
+        BANNED("This account is blocked from the online service. /sbu privacy export and delete still work."),
         REFUSED("The online service refused the request."),
         FILE("The file could not be written.");
 

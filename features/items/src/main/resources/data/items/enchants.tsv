@@ -1,0 +1,154 @@
+# From NotEnoughUpdates-REPO (MIT, enchants.LICENSE.txt), commit d4765041f8a1c2bc9b0e817265a3ba722a6cd00b. Rebuild with tools/recipes/build_enchants.py.
+# id	name	top level	table up to	Bazaar from	types	conflicts
+absorb	Absorb	1	0	1	AXE	
+aiming	Dragon Tracer	5	5	0	BOW	
+angler	Angler	6	5	6	FISHING ROD	
+aqua_affinity	Aqua Affinity	1	1	0	HELMET	
+arcane	Woodsplitter	6	5	6	AXE	
+bane_of_arthropods	Bane of Arthropods	7	5	6	SWORD|LONGSWORD|GAUNTLET	
+big_brain	Big Brain	5	0	3	HELMET	small_brain
+blast_protection	Blast Protection	7	5	6	HELMET|CHESTPLATE|LEGGINGS|BOOTS	fire_protection|protection|projectile_protection
+blessing	Blessing	6	5	6	FISHING ROD	
+bug_blender	Bug Blender	5	0	1	VACUUM	
+butcher	Butcher	7	5	6	SWORD|LONGSWORD|GAUNTLET	
+caster	Caster	6	5	6	FISHING ROD	
+cayenne	Cayenne	5	0	4	GLOVES|BELT|NECKLACE|BRACELET|CLOAK	
+champion	Champion	1	0	1	SWORD|LONGSWORD|GAUNTLET	
+chance	Chance	5	3	4	BOW	
+charm	Charm	6	0	1	FISHING ROD	
+cleave	Cleave	6	5	6	SWORD|LONGSWORD|GAUNTLET	
+compact	Compact	1	0	1	PICKAXE|DRILL|GAUNTLET	
+corruption	Corruption	5	0	1	FISHING ROD	
+counter_strike	Counter-Strike	5	0	5	CHESTPLATE	
+critical	Critical	7	5	6	SWORD|LONGSWORD|GAUNTLET	
+cubism	Cubism	6	5	6	SWORD|LONGSWORD|GAUNTLET|BOW	
+cultivating	Cultivating	1	0	1	FARMING TOOL	
+dedication	Dedication	4	0	1	FARMING TOOL	
+delicate	Delicate	5	0	5	FARMING TOOL	
+depth_strider	Depth Strider	3	3	0	BOOTS	
+divine_gift	Divine Gift	3	0	1	SWORD|LONGSWORD|GAUNTLET|BOW	
+dragon_hunter	Gravity	6	5	6	SWORD|LONGSWORD|GAUNTLET|BOW	
+efficiency	Efficiency	5	5	0	PICKAXE|DRILL|GAUNTLET|AXE|SHOVEL	
+ender_slayer	Ender Slayer	7	5	6	SWORD|LONGSWORD|GAUNTLET	
+execute	Execute	6	5	6	SWORD|LONGSWORD|GAUNTLET	prosecute
+experience	Experience	5	3	4	SWORD|PICKAXE|LONGSWORD|DRILL|GAUNTLET	
+expertise	Expertise	1	0	1	FISHING ROD	
+feast	Feast	5	0	1	FARMING TOOL	
+feather_falling	Feather Falling	10	5	6	BOOTS	
+ferocious_mana	Vivacious Vitality	10	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	hardened_mana|strong_mana|mana_vampire
+fire_aspect	Fire Aspect	3	2	3	SWORD|LONGSWORD|GAUNTLET	
+fire_protection	Fire Protection	7	5	6	HELMET|CHESTPLATE|LEGGINGS|BOOTS	protection|blast_protection|projectile_protection
+first_strike	First Strike	5	4	5	SWORD|LONGSWORD|GAUNTLET	triple_strike
+flame	Flame	2	2	0	BOW	
+forest_pledge	Forest Pledge	6	0	3	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+fortune	Fortune	4	3	4	PICKAXE|DRILL|GAUNTLET	silk_touch
+frail	Frail	7	5	6	FISHING ROD	
+giant_killer	Giant Killer	7	5	6	SWORD|LONGSWORD|GAUNTLET	titan_killer
+great_spook	Great Spook	1	0	0	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+green_thumb	Green Thumb	5	0	1	GLOVES|BELT|NECKLACE|BRACELET|CLOAK	
+growth	Growth	7	5	6	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+hardened_mana	Hardened Vitality	10	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	strong_mana|ferocious_mana|mana_vampire
+harvesting	Harvesting	6	5	6	FARMING TOOL	
+hecatomb	Hecatomb	1	0	1	HELMET	
+ice_cold	Ice Cold	5	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+impaling	Impaling	5	5	0	FISHING ROD|SWORD|LONGSWORD|GAUNTLET|BOW	
+infinite_quiver	Infinite Quiver	10	5	6	BOW	
+karma	Karma	5	0	1	AXE	
+knockback	Knockback	2	2	0	SWORD|LONGSWORD|GAUNTLET	
+lapidary	Lapidary	5	0	1	PICKAXE|DRILL|GAUNTLET	
+lethality	Lethality	6	5	6	SWORD|LONGSWORD|GAUNTLET	
+life_steal	Life Steal	5	3	4	SWORD|LONGSWORD|GAUNTLET	mana_steal
+looting_new	Looting	7	5	6	FISHING ROD|SWORD|PICKAXE|DRILL|AXE|LONGSWORD|GAUNTLET|BOW	
+luck	Luck	7	5	6	SWORD|LONGSWORD|GAUNTLET	
+luck_of_the_sea	Luck of the Sea	7	5	6	FISHING ROD	
+lure	Lure	6	5	6	FISHING ROD	
+magmarizer	Pyroclasm	6	5	6	FISHING ROD|SWORD|LONGSWORD|GAUNTLET	
+magnet	Magnet	6	5	6	FISHING ROD	
+mana_steal	Mana Steal	3	0	1	SWORD|LONGSWORD|GAUNTLET	life_steal|syphon
+mana_vampire	Vampiric Vitality	10	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	hardened_mana|ferocious_mana|strong_mana
+overload	Overload	5	0	1	BOW	
+paleontologist	Paleontologist	5	0	1	PICKAXE|DRILL|GAUNTLET	
+pesterminator	Pesterminator	6	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+petalfall	Petalfall	5	0	1	AXE	
+piercing	Piercing	1	1	0	BOW	
+piscary	Piscary	7	5	6	FISHING ROD	
+power	Power	7	5	6	BOW	
+pristine	Prismatic	5	0	1	PICKAXE|DRILL|GAUNTLET	
+projectile_protection	Projectile Protection	7	5	6	HELMET|CHESTPLATE|LEGGINGS|BOOTS	fire_protection|blast_protection|protection
+prosecute	Prosecute	6	5	6	SWORD|LONGSWORD|GAUNTLET	execute
+prosperity	Prosperity	5	0	1	GLOVES|BELT|NECKLACE|BRACELET|CLOAK	
+protection	Protection	7	5	6	HELMET|CHESTPLATE|LEGGINGS|BOOTS	fire_protection|blast_protection|projectile_protection
+punch	Punch	2	2	0	BOW	
+quantum	Quantum	5	0	3	NECKLACE	
+quick_bite	Quick Bite	5	0	1	FISHING ROD	
+rainbow	Rainbow	3	1	0	SHEARS	
+reflection	Reflection	5	0	1	CHESTPLATE	thorns
+rejuvenate	Rejuvenate	5	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	respite
+replenish	Replenish	1	0	1	FARMING TOOL	
+respiration	Respiration	4	3	4	HELMET	
+respite	Respite	5	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	rejuvenate
+scavenger	Scavenger	6	3	4	SWORD|LONGSWORD|GAUNTLET	
+scuba	Scuba	5	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+sharpness	Sharpness	7	5	6	SWORD|LONGSWORD|GAUNTLET	
+silk_touch	Silk Touch	1	1	0	PICKAXE|DRILL|GAUNTLET|AXE|SHOVEL	fortune
+small_brain	Small Brain	5	0	3	HELMET	big_brain
+smarty_pants	Smarty Pants	5	0	1	LEGGINGS	
+smite	Smite	7	5	6	SWORD|LONGSWORD|GAUNTLET	
+smoldering	Smoldering	6	5	6	SWORD|LONGSWORD|BOW|GAUNTLET	
+snipe	Snipe	4	3	4	BOW	
+spiked_hook	Spiked Hook	7	5	6	FISHING ROD	
+stealth	Stealth	6	0	1	BOOTS	
+strong_mana	Strong Vitality	10	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	hardened_mana|ferocious_mana|mana_vampire
+sugar_rush	Sugar Rush	3	0	1	BOOTS	
+syphon	Drain	5	3	4	SWORD|LONGSWORD|GAUNTLET	mana_steal
+tabasco	Tabasco	3	0	2	FISHING ROD|SWORD|AXE|LONGSWORD|GAUNTLET|BOW	
+thorns	Thorns	4	3	0	HELMET|CHESTPLATE|LEGGINGS|BOOTS	reflection
+thunderbolt	Thunderbolt	7	5	6	SWORD|LONGSWORD|GAUNTLET	thunderlord
+thunderlord	Thunderlord	7	5	6	SWORD|LONGSWORD|GAUNTLET	thunderbolt
+tidal	Tidal	3	0	1	LEGGINGS	
+titan_killer	Titan Killer	7	5	6	SWORD|LONGSWORD|GAUNTLET	giant_killer
+toxophilite	Toxophilite	1	0	1	BOW	
+transylvanian	Transylvanian	5	0	4	HELMET	
+triple_strike	Triple-Strike	5	4	5	SWORD|LONGSWORD|GAUNTLET	first_strike
+true_protection	True Protection	1	0	1	CHESTPLATE	
+turbo_cactus	Turbo-Cacti	7	0	1	FARMING TOOL	
+turbo_cane	Turbo-Cane	7	0	1	FARMING TOOL	
+turbo_carrot	Turbo-Carrot	7	0	1	FARMING TOOL	
+turbo_coco	Turbo-Cocoa	7	0	1	FARMING TOOL	
+turbo_melon	Turbo-Melon	7	0	1	FARMING TOOL	
+turbo_moonflower	Turbo-Moonflower	7	0	1	FARMING TOOL	
+turbo_mushrooms	Turbo-Mushrooms	7	0	1	FARMING TOOL	
+turbo_potato	Turbo-Potato	7	0	1	FARMING TOOL	
+turbo_pumpkin	Turbo-Pumpkin	7	0	1	FARMING TOOL	
+turbo_rose	Turbo-Rose	7	0	1	FARMING TOOL	
+turbo_sunflower	Turbo-Sunflower	7	0	1	FARMING TOOL	
+turbo_warts	Turbo-Warts	7	0	1	FARMING TOOL	
+turbo_wheat	Turbo-Wheat	7	0	1	FARMING TOOL	
+ultimate_bank	Bank	5	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+ultimate_bobbin_time	Bobbin' Time	5	0	3	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+ultimate_chimera	Chimera	5	0	1	SWORD|LONGSWORD|GAUNTLET	
+ultimate_combo	Combo	5	0	1	SWORD|LONGSWORD|GAUNTLET	
+ultimate_crop_fever	Crop Fever	5	0	1	FARMING TOOL	
+ultimate_fatal_tempo	Fatal Tempo	5	0	1	FISHING ROD|SWORD|LONGSWORD|AXE|BOW|GAUNTLET	
+ultimate_first_impression	First Impression	5	0	1	AXE	
+ultimate_flash	Flash	5	0	1	FISHING ROD	
+ultimate_flowstate	Flowstate	3	0	1	PICKAXE|DRILL|GAUNTLET	
+ultimate_habanero_tactics	Habanero Tactics	5	0	4	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+ultimate_inferno	Inferno	5	0	1	FISHING ROD|SWORD|LONGSWORD|AXE|BOW|GAUNTLET	
+ultimate_last_stand	Last Stand	5	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+ultimate_legion	Legion	5	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+ultimate_missile	Missile	5	0	1	AXE	
+ultimate_no_pain_no_gain	No Pain No Gain	5	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+ultimate_one_for_all	One For All	1	0	1	SWORD|LONGSWORD	
+ultimate_refrigerate	Refrigerate	5	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+ultimate_reiterate	Duplex	5	0	1	BOW	
+ultimate_rend	Rend	5	0	1	BOW	
+ultimate_soul_eater	Soul Eater	5	0	1	SWORD|LONGSWORD|BOW	
+ultimate_sunset	Sunset	5	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+ultimate_swarm	Swarm	5	0	1	SWORD|LONGSWORD|BOW	
+ultimate_the_one	The One	5	0	4	NECKLACE	
+ultimate_wisdom	Wisdom	5	0	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS	
+ultimate_wise	Ultimate Wise	5	0	1	FISHING ROD|WAND|SHOVEL|PICKAXE|DRILL|SHEARS|SWORD|FARMING TOOL|LONGSWORD|AXE|BOW|GAUNTLET	
+vampirism	Vampirism	6	5	6	SWORD|LONGSWORD|GAUNTLET	
+venomous	Venomous	7	5	6	SWORD|LONGSWORD|GAUNTLET	
+vicious	Vicious	5	0	3	SWORD|LONGSWORD|BOW|GAUNTLET	

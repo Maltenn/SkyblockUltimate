@@ -672,24 +672,27 @@ limit. A `dungeon.run_finished` event repeats the reminder if still low. The `qu
 provides `type`, `arrows` and `minutes_left` (−1 if unknown). Server warnings can still fire
 the rule once without a second title, even with both local limits off.
 
-## Magical Power
+## Accessory Power
 
-Open Your Bags with `/bags` to read MP and the selected power from the Accessory Bag button.
+Patch 0.26.1 (July 2026) renamed Magical Power to Accessory Power (AP). Ids and rule names keep `magical_power`
+and `mp`, the search finds both words, and the menus are read in both.
+
+Open Your Bags with `/bags` to read AP and the selected power from the Accessory Bag button.
 At Maxwell in the Hub, Accessories Breakdown gives the total, the selected slot names the power
 and the Stats Tuning button gives the point counts. Open Stats Tuning for the split by stat.
-The card remembers each profile separately. It stays hidden until it knows MP. A missing line
-keeps the last reading. A Redstone lock means zero. Dungeon MP is ignored.
+The card remembers each profile separately. It stays hidden until it knows AP. A missing line
+keeps the last reading. A Redstone lock means zero. Dungeon AP is ignored.
 The per-stat bonus and tuning templates are in [Tuning overview](prices.md#tuning-overview-587-itemstuning).
 
-The card shows the power's stat multiplier and the gap to the next point (one per 10 MP).
-A warning puts unused points first. A `~` on that count means an estimate from MP minus the
-last split. Auto-assignment suspends estimates until you reopen Stats Tuning. A `~` on MP means
+The card shows the power's stat multiplier and the gap to the next point (one per 10 AP).
+A warning puts unused points first. A `~` on that count means an estimate from AP minus the
+last split. Auto-assignment suspends estimates until you reopen Stats Tuning. A `~` on AP means
 the reading is old. Open Your Bags to refresh it. Power selection chat updates the name immediately.
 
 Under `everyday.magical_power`, `stale_days` defaults to 7 (0 disables the age mark, maximum 60).
 `unassigned_alert` enables a title and a soft bell once per profile per session. `tooltip` shows
-accessory MP and potential recombination gain. Both switches start on. Hegemony doubles MP and
-Rift Prism gives 11. Other items use their displayed rarity.
+accessory AP and potential recombination gain. Both switches start on. Hegemony doubles AP.
+Other items use their displayed rarity; Special and Very Special give none since patch 0.27.3 and show no line.
 
 Values under `accessory.` include `magical_power`, `power`, `power_multiplier`, `mp_to_next_point`,
 `read_age_hours`, `tuning_points`, `tuning` (largest allocations first), `tuning_stale`,
@@ -701,14 +704,14 @@ and `accessory.tuning_unassigned` (points, once per profile per session). The fi
 after a game start is the baseline for the first and third. A warp between two readings does not matter.
 
 ```
-/sbu widget add {accessory.power} | {accessory.magical_power} MP
+/sbu widget add {accessory.power} | {accessory.magical_power} AP
 /sbu rule add tuning trigger accessory.tuning_point_gained do title "Tuning points gained: {points}"
 ```
 
 **Needs a live capture.** Record Your Bags, Accessory Bag Thaumaturgy and Stats Tuning titles and lore.
-Check Magical vs Accessory Power on the bag and breakdown, the Redstone lock, the selected
+Check which of the two names stands on the bag and breakdown, the Redstone lock, the selected
 marker, tuning button and stat lines, both power chat messages, auto-assignment and whether
-dungeon doubling appears in the menus. See [the pattern list](game-state.md#magical-power).
+dungeon doubling appears in the menus. See [the pattern list](game-state.md#accessory-power).
 
 [What to buy next: items.accessories](prices.md#accessory-helper-926-itemsaccessories)
 
@@ -768,6 +771,20 @@ Under `everyday.event_timers`, choose `local_format` (24h by default or 12h) and
 (Early Autumn 1 to Late Autumn 31, or all year while Finnegan's Grand Feast is active) and the **Year of the
 Seal, Witch and Pig** (years 534, 536 and 539, then every twelfth, all year). Their reminders start off. Values:
 `event.harvest_feast.seconds`, `event.year_of_the_seal.active` and so on.
+
+**Fishing Festival** is on the card, and reminded, only while somebody in office holds the perk: the first three days
+of every month (one real hour, every 10 h 20 min) until the term ends. With Foxy's **Extra Event** the one extra Fishing
+or Spooky Festival stands on Late Summer 22 to 24; the perk's text in Hypixel's election data says which of the two.
+`event.fishing_festival.seconds` has no value while none is coming. Features ask `Election.window(event, now)`, not
+`SkyblockEvent` alone: the Spooky card and the Shark and Spooky Bait warnings do. What Jerry borrows is left out, his
+festival does not follow the calendar. The monthly date agrees with our recording of 2026-12-14; the extra event is from
+the wiki, and neither start has been watched live. SkyHanni reads such events in the open calendar only, Skyblocker
+and Skysoft get them from a server of their own.
+
+**Dark Auction and the purse** (`AuctionEntry`, #1437): the door asks for 400,000 coins in the purse. With less, the event's
+name says so from five minutes before the start, on the card and in the one reminder: `Dark Auction · bring 400k in 4m 10s`.
+No extra alert, and nothing at all while it cannot be acted on: an unread purse, a bank that would not cover the rest, or a
+Bingo profile, which cannot join. The amount is from both wikis; nobody has recorded being turned away at the door.
 
 An event that runs for hours (`isLong()`) leads the card only for the first `soon_minutes`; after that it
 stands behind whatever starts within the hour, so the Hunt or the Feast never hides the next Dark Auction.
@@ -967,10 +984,34 @@ within five seconds count once. Further changes during the title cooldown still 
 the card and [rules](customization.md). Use Hypixel's original CLICK to return to the auction.
 
 The `auctions` tracker saves bids by display name on each profile. Identically named auctions
-can overlap. Entries leave the card at the estimated end and are removed ten minutes later. An expired one is remembered for a day after you last saw it, so it is named once.
+can overlap. Entries leave the card at the estimated end and are removed ten minutes later.
+A long countdown (`1d 3h`) shows whole hours or days only, so the real end is up to that much later: such a bid
+carries a `~`, stays until the latest possible end, and its reminder says `ends within 1h 01m`. Open Your Bids
+in the last day for the exact time.
 Without a known end they age out after fourteen days. The leading reminder is saved with
 the bid so reopening a menu won't repeat it. [Text patterns](game-state.md#auctions)
 await live verification.
+
+**Your own auctions.** Hypixel says when an auction sells, not when its time runs out. Manage Auctions is
+remembered per profile with every listing on its own, also two of one name. When the time of one is up, a small
+notice says so once, also at the next login, and `auction.listing_ended` fires. It never comes early: with a rough
+countdown it waits for the latest end. A sale in chat takes the listing out. An auction you cancel stays known
+until you open Manage Auctions again. The notice does not say unsold, since it may have sold while you were away.
+
+## Bank interest
+
+`everyday.bank_interest`. The card (hidden, add it in the HUD editor) shows the time to the next interest, the
+amount Hypixel expects from the tab list, and what was paid so far on this profile. Interest is paid as a season of
+three SkyBlock months begins, every 31 hours: in the 2026-12-14 recording the tab list changed to `14 Hours` as
+Winter 18th began, exactly 15 hours before Early Spring 1st. The countdown therefore works without the tab widget.
+**Remind me to deposit** (off by default) gives one small notice 10 minutes before, with at least 1M in the purse.
+Values are `bank.interest_seconds`, `bank.interest_expected`, `bank.interest_last` and `bank.interest_total`.
+The trigger `bank.interest` carries `coins`, `account` (`personal` or `co-op`) and `away`.
+
+Coins per hour leaves bank transfers out: a deposit or withdrawal in chat is paired with the purse change of the
+same size within five seconds, whichever comes first. Shortened amounts (`56.2M`) match within a tenth of their unit.
+
+Not verified live: a transfer from start to end, and the interest line at the start of a season.
 
 ## Copy chat (286)
 
@@ -1921,6 +1962,42 @@ drops and Supercraft reconciliation. A Supercraft into sacks may currently count
 **Live checks pending.** Track one ore, mine for two minutes and compare after the sack message.
 Record a warp, a personal compactor and one Supercraft. Check the delay across travel, whether
 loss and product arrive on the same tick and whether Supercraft appears in sack reports.
+
+## Collection progress (`everyday.collections`)
+
+Open the page of a collection, such as **Sand Collection**, or type `/sbu collection sand`. While you gather it, a
+card shows how much is left to the next tier, the time at your rate, and with the details key the rate and the first
+reward. It leaves three minutes after the last gain. Nothing shows before you opened or named one.
+
+- `/sbu collection sand 1m` sets an amount of your own, also past the last tier. One quiet notice when it is reached.
+- `/sbu collection` names the closest tiers, `/sbu collection off` forgets the chosen one.
+- Beside **Collections** and each category page, **Closest tiers** lists the unfinished ones, the fullest first.
+  Pages you have not opened yet are missing there.
+
+The menu is always right. Between two looks we add what you pick up and what sack messages report, and mark the
+amount with `~`. Enchanted items count only as far as raw ones went into them, so a compactor counts once and an
+enchanted drop not at all. Items from co-op members and minions, Gemstones and boss kills show up at the next look.
+A finished co-op collection has only rounded amounts in its category page; its own page has the exact number.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `which` | `chosen` | `unfinished` shows any unfinished collection that grows |
+| `panel` | on | Closest tiers beside the menus |
+
+Values under `collecting.`: `name`, `have`, `left`, `percent`, `per_hour`, `seconds`, only while the card has something
+to show. Trigger `collecting.goal_reached` with `collection` and `amount`.
+
+### Not verified yet
+
+The menu text comes from our recording of 2026-12-14. Check live: the count against the menu after a sack message, with
+a Personal Compactor, and whether Hypixel really leaves enchanted drops out (SkyHanni assumes the same).
+The tab list can show a `Collection:` section (SkyHanni TabWidget.kt); record its rows, they would keep the number exact.
+
+## SkyBlock XP left (`everyday.level_tasks`)
+
+Beside **Ways to Level Up** and its category pages, one list of the tasks with the most SkyBlock XP left, and the sum.
+These are Hypixel's own numbers. Tasks without a maximum have none. If that menu's
+**Hide Progress Bars** button leaves the numbers out (not recorded), the list stays away. `rows` (8) sets its length.
 
 ## Griffin pet check (#400)
 
@@ -2928,17 +3005,16 @@ in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server respons
 | Private Island | `home`, `island` |
 | Hub | `village`, `museum`, `da`, `castle`, `crypt`, `crypts`, `elizabeth`, `taylor`, `wizard_tower`, `wizard`, `wiz`, `tower`, `carnival`, `stonks` |
 | Dungeon Hub | `dungeon_hub`, `dungeons`, `dhub`, `dh` |
-| Farming Islands | `barn`, `desert`, `trapper`, `trap`, `glowing`, `moby`, `farming` |
-| The Park | `park`, `jungle`, `howl`, `howling_cave`, `trees`, `foraging` |
-| Galatea | `galatea`, `moonglade`, `murkwater`, `murk`, `loch` |
-| Torrhus Canyon | `torrhus`, `torrhus_canyon`, `canyon`, `spring`, `springs` |
+| Farming Islands | `barn`, `farming`, `desert`, `trapper`, `trap`, `glowing`, `moby` |
+| The Park | `park`, `trees`, `foraging`, `jungle`, `howl`, `howling_cave`, `soul`, `soul_cave`, `spirit`, `spirit_cave` |
+| Galatea | `galatea`, `moonglade`, `murkwater`, `murk`, `loch`, `restless`, `restless_cave` |
+| Torrhus Canyon | `torrhus`, `torrhus_canyon`, `canyon`, `spring`, `springs`, `safari` |
 | Lotus Atoll | `atoll`, `lotus` |
-| Safari | `safari` |
 | Gold Mine | `gold`, `golem`, `golemforge` |
 | Deep Caverns | `deep`, `deeper` |
 | Dwarven Mines | `dwarves`, `mines`, `dmines`, `forge`, `basecamp`, `base`, `camp`, `glacite`, `tunnel`, `tunnels`, `gt` |
 | Crystal Hollows | `crystals`, `hollows`, `ch`, `nucleus`, `nuc`, `cn` |
-| Spider's Den | `spider`, `spiders`, `top`, `nest`, `mound`, `arachne` |
+| Spider's Den | `spider`, `spiders`, `top`, `nest`, `mound`, `arachne`, `sanctuary` |
 | The End | `end`, `drag`, `dragon`, `dragons`, `void`, `sepulture` |
 | Crimson Isle | `isle`, `crimson`, `ci`, `nether`, `smold`, `smoldering`, `smoldering_tomb`, `kuudra`, `skull`, `wasteland`, `scarleton`, `dragontail` |
 | Garden | `garden` |
@@ -3343,6 +3419,35 @@ An island inherits held cards from everywhere unless you edit them for that isla
 
 - A visible editor control for the layer and a dedicated player-list hold option.
 - A synthetic `hud.held` value for card content and multiple held layers.
+
+## Scoreboard lines (`everyday.scoreboard_lines`)
+
+Choose what the scoreboard says. On by default, and nothing changes until you change something.
+`/sbu scoreboard edit` (or **Edit** beside *My lines* in the settings) lists every line that is there now.
+Switch one off, move it with **Up** and **Down**, or add one of your own.
+
+- **Hide.** Each line goes by what it is, not by its numbers, so `Bits: 250` stays hidden at 300, on every island and
+  after a restart. A heading such as *Objective* or *Slayer Quest* goes with everything under it. A new line from Hypixel
+  always shows until you hide it.
+- **Move.** Lines you moved keep their order wherever they appear. A line that is not there now keeps its place for
+  later. Date, place, coins and the website stay where every look puts them. They can be hidden.
+- **Add.** Up to ten lines with any value the mod knows, written as in your own widgets:
+  `/sbu scoreboard add Bank: {skyblock.bank:short}`, with `&a` for a color. `/sbu values` lists the names. A line stays
+  away while none of its values is known. New lines stand under the coins.
+- **Room.** The game shows 15 lines. Blank lines give way first, then your own, never the server's.
+
+Other commands: `list`, `hide <line>`, `show <line>`, `remove <n>` and `reset`. It works in all three looks and on the
+game's own scoreboard. Only the picture changes: values, trackers and recordings still read the server's lines.
+Streamer mode and text replacements apply on top. A scoreboard that counts something (kills, points) and anything outside
+SkyBlock stay as sent. `/sbu status` says whether the hook is in.
+
+### Not verified yet
+
+The line shapes come from our recordings of 2026-12-14. Dungeon and Kuudra scoreboards were not in them: a teammate's
+line there counts as a heading of its own. Playtest step `scoreboard_lines`.
+
+A card docked beside the scoreboard still measures the server's lines, so a long line of your own can reach under it. The
+fix is one read in `platform/ui/VanillaHudRects`, which waits with `hud-vanilla-position` for Marc (docs/review-sheet.md).
 
 ## Tab widgets (`everyday.tab_widgets`)
 

@@ -2,19 +2,19 @@
 # One line each: the id, a tab, the name. An event has a "!" before its id.
 # A value reads like a label: what it is, with its unit. An event reads on from "When": "A pet levels up".
 accessory.best	Best accessory to get
-accessory.best_coins_per_mp	Coins per Magical Power of the best one
+accessory.best_coins_per_mp	Coins per Accessory Power of the best one
 accessory.best_cost	Price of the best accessory
-accessory.best_mp	Magical Power of the best one
+accessory.best_mp	Accessory Power of the best one
 accessory.duplicates	Accessories you have twice
 accessory.free_slots	Free slots in your bag
-accessory.magical_power	Magical Power
+accessory.magical_power	Accessory Power
 accessory.missing	Accessories you do not have
-accessory.mp_to_next_point	Magical Power to the next tuning point
+accessory.mp_to_next_point	Accessory Power to the next tuning point
 accessory.pages_unread	Bag pages not read yet
 accessory.plan_cost	Price of the whole plan
-accessory.plan_mp	Magical Power of the whole plan
-accessory.power	Accessory power you use
-accessory.power_multiplier	Strength of your Magical Power
+accessory.plan_mp	Accessory Power of the whole plan
+accessory.power	Power you chose at Maxwell
+accessory.power_multiplier	Strength of your Accessory Power
 accessory.read_age_hours	Hours since your bag was read
 accessory.stale_days	Days after which the bag counts as old
 accessory.tuning	How your points are used
@@ -51,12 +51,17 @@ area_boss.dragon_state	Dragon state
 area_boss.next	Next area boss
 area_boss.protector_stage	End Stone Protector stage
 auctions.happening	There is auction news
-auctions.last_outbid_by	Who outbid you last
+auctions.last_outbid_by	Coins you were outbid by last
 auctions.last_outbid_item	Last item you were outbid on
 auctions.leading	Auctions you lead
+auctions.listings	Your running auctions
 auctions.next_end_seconds	Time until your next auction ends
-auctions.outbid	Auctions you are outbid on
-auctions.sold_coins	Coins to collect
+auctions.outbid	Times you were outbid this session
+auctions.sold_coins	Coins from auctions sold this session
+bank.interest_expected	Expected bank interest
+bank.interest_last	Last bank interest
+bank.interest_seconds	Time until bank interest
+bank.interest_total	Bank interest earned
 away.kick_count	Kicks this session
 away.kick_seconds	Time until you are kicked
 away.kind	Where you are while away
@@ -166,6 +171,12 @@ cocoon.hatch_seconds	Time until a cocoon hatches
 cocoon.last_name	Last mob you cocooned
 cocoon.session	Mobs cocooned this session
 cocoon.slayer	Your slayer boss is cocooned
+collecting.have	Amount in the collection you fill
+collecting.left	Items to the next collection tier
+collecting.name	Collection you are filling
+collecting.per_hour	Collection gained per hour
+collecting.percent	How full the collection tier is (%)
+collecting.seconds	Seconds to the next collection tier
 collection.filled	Items in your log
 collection.size	All items of the log
 combat.alignment_active	Cells Alignment is on you
@@ -274,6 +285,8 @@ combat.kuudra_keys_missing_cost	Price of what is missing
 combat.kuudra_keys_rep_short	Reputation missing for the key
 combat.kuudra_keys_reputation	Your reputation
 combat.kuudra_keys_tier	Tier of the key
+combat.kuudra_lair_health	Kuudra health in the lair
+combat.kuudra_lair_percent	Kuudra health in the lair in %
 combat.kuudra_missing	Missing crates
 combat.kuudra_objective	What to do now
 combat.kuudra_overview.then	What comes next
@@ -923,11 +936,13 @@ fishing.area_since_top	Catches since the first rare one
 fishing.armor_pieces	Fishing armour pieces you wear
 fishing.bait_bag_left	Bait in the fishing bag
 fishing.bait_casts_per_minute	Casts per minute
+fishing.bait_cost	Cost of the bait you used
 fishing.bait_is_low	Your bait is low
 fishing.bait_left	Bait left
 fishing.bait_minutes_left	Minutes until the bait is gone
 fishing.bait_sack_on	Bait from your sack is on
 fishing.bait_type	Bait you use
+fishing.bait_used	Bait used this session
 fishing.barn_at_cap	You have the most sea creatures
 fishing.barn_cap	Most sea creatures you can have
 fishing.barn_cycles	Clears this session
@@ -1021,6 +1036,8 @@ fishing.night	It is night
 fishing.outstanding_best	Most OUTSTANDING catches in a row
 fishing.outstanding_streak	OUTSTANDING catches in a row now
 fishing.profit	Profit this session
+fishing.profit_net	Profit after bait
+fishing.profit_net_per_hour	Profit after bait per hour
 fishing.profit_per_hour	Profit per hour
 fishing.profit_total	Profit in total
 fishing.puddle_hops	Catches at this puddle
@@ -1383,6 +1400,8 @@ garden.bps_peak	Fastest second of this run
 garden.bps_run	Average speed of this run
 garden.bps_run_seconds	Time of this run
 garden.bps_state	State of the count
+garden.chip_next	Cheapest chip to level
+garden.chip_next_cost	Sowdust for the cheapest chip level
 garden.coins_per_brass	Coins per Brass at this visitor
 garden.composter_cheapest_matter	Cheapest crop to put in
 garden.composter_composts_per_hour	Compost per hour
@@ -1580,7 +1599,9 @@ garden.shop_pest_value	Coins per pest
 garden.shop_wallet_value	Value of your Brass, medals and pests
 garden.sowdust	Sowdust you have
 garden.sowdust_goal_eta	Time to your Sowdust goal
+garden.sowdust_goal_left	Sowdust left to your goal
 garden.sowdust_per_hour	Sowdust per hour
+garden.sowdust_session	Sowdust this session
 garden.speed	Your speed
 garden.speed_delta	Speed too fast or too slow
 garden.speed_state	State of your speed
@@ -1799,6 +1820,8 @@ items.chrono_phase	Watch or repeat
 items.chrono_round	Round
 items.chrono_step	Step you are at
 items.chrono_tier	Kind of experiment
+items.shop_upgrades_next_seconds	Time until a shop upgrade is done
+items.shop_upgrades_ready	Finished shop upgrades to claim
 items.city_project_missing	Items missing for the project
 items.city_project_seconds	Time until you can give again
 items.craft_cost_item	Item this is for
@@ -2140,6 +2163,7 @@ mining.cult_meetings	Star Cult meetings you went to
 mining.cult_seconds	Time to or left of the Star Cult meeting
 mining.event	Mining event
 mining.event_elapsed	Seconds the event runs
+mining.event_left	Seconds left of the event
 mining.event_soon	Event that starts soon
 mining.daily_commissions	Daily bonus commissions done
 mining.daily_commissions_left	Daily bonus commissions left
@@ -2172,8 +2196,8 @@ mining.fossil_charges_used	Charges used
 mining.fossil_cost	Price of the chisels and scrap
 mining.fossil_digs	Excavations this session
 mining.fossil_digs_total	Excavations in total
-mining.fossil_dust	Fossil Dust this session
-mining.fossil_dust_coins	Value of the Fossil Dust
+mining.fossil_dust	Fossil Essence this session
+mining.fossil_dust_coins	Value of the Fossil Essence
 mining.fossil_empty_digs	Excavations without loot
 mining.fossil_finds	Fossils this session
 mining.fossil_hidden	~The profit card is off
@@ -2464,6 +2488,7 @@ power_stones.learned	Power Stones you know
 power_stones.missing	Stones you do not have
 power_stones.missing_cost	Price of all missing stones
 power_stones.total	All Power Stones
+prices.bazaar_tax_percent	Share the Bazaar keeps of a sale in %
 privacy.masked	Names hidden this session
 privacy.streamer	Streamer mode is on
 profile.known_worth	Value of what was read
@@ -2900,6 +2925,9 @@ world.mirror_room	Room
 world.mirror_seconds	Run time
 world.mirror_stop	Jump you go to
 world.mirror_stops	Jumps of the parkour
+world.montezuma_distance	Distance to the next Montezuma piece in blocks
+world.montezuma_found	Montezuma pieces found
+world.montezuma_left	Montezuma pieces left
 world.motes_bonus_percent	Motes bonus in %
 world.motes_earned_visit	Motes earned this visit
 world.motes_inventory_value	Motes your inventory is worth
@@ -2979,6 +3007,7 @@ world.ubik_ready	Ubik's Cube can be played
 world.vermin_bin	Vermin in the bin
 world.vermin_fly	Flies in total
 world.vermin_left	Vermin left to your goal
+world.vermin_near	Vermin near you
 world.vermin_silverfish	Silverfish in total
 world.vermin_spider	Spiders in total
 world.vermin_total	Vermin in total
@@ -2998,9 +3027,10 @@ zealots.kills	Zealots killed this session
 zealots.kills_per_eye	Zealots per Summoning Eye
 zealots.kills_per_hour	Zealots per hour
 zealots.since_eye	Zealots since the last eye
-!accessory.cheap_mp	Magical Power is cheap to get now
-!accessory.magical_power_changed	Your Magical Power changes
-!accessory.power_changed	You choose another accessory power
+zealots.special_left	Zealots until a Special Zealot is certain
+!accessory.cheap_mp	Accessory Power is cheap to get now
+!accessory.magical_power_changed	Your Accessory Power changes
+!accessory.power_changed	You choose another Power at Maxwell
 !accessory.tuning_point_gained	You get a tuning point
 !accessory.tuning_unassigned	You have unused tuning points
 !arachne.bored	Arachne leaves without a fight
@@ -3016,7 +3046,10 @@ zealots.since_eye	Zealots since the last eye
 !area_boss.spawning	An area boss spawns soon
 !auction.collected	You collect the coins of an auction
 !auction.ending_soon	An auction with your bid ends soon
+!auction.listing_ended	The time of your auction runs out
+!bank.interest	The bank pays you interest
 !beach_ball.done	A beach ball pays its Fishy Treats
+!items.shop_upgrades_done	A Community Shop upgrade is done
 !bestiary.near	A Bestiary tier is almost reached
 !bestiary.tier_up	A Bestiary tier is reached
 !bits.drain_before_cookie	Your bits run out before your Booster Cookie
@@ -3048,6 +3081,7 @@ zealots.since_eye	Zealots since the last eye
 !cocoon.caught	You cocoon a mob
 !cocoon.hatched	A cocoon hatches
 !cocoon.slayer	Your slayer boss is cocooned
+!collecting.goal_reached	A collection reaches your goal
 !collection.logged	A drop is added to your collection log
 !collection.new_slot	A new item fills your collection log
 !combat.alignment_ended	Cells Alignment runs out
@@ -4044,6 +4078,8 @@ zealots.since_eye	Zealots since the last eye
 !world.mirror_fall	You fall in the Mirrorverse
 !world.mirror_learned	The route of a Mirrorverse parkour is learned
 !world.mirror_start	A Mirrorverse parkour starts
+!world.montezuma_all	You have all of Montezuma's soul
+!world.montezuma_piece	You find a piece of Montezuma's soul
 !world.motes_bonus_learned	Your Motes bonus is learned
 !world.motes_visit_end	The Motes of a Rift visit are counted
 !world.mushroom_found	You find a Glowing Mushroom

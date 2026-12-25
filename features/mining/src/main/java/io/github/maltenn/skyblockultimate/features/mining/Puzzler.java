@@ -14,7 +14,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -106,7 +106,7 @@ public final class Puzzler implements Feature {
         for (var toggle : List.of(WAYPOINT, BEAM, PATH)) {
             ctx.own(settings.onChange(toggle, ignored -> draw()));
         }
-        ctx.on(BlockBroken.class, this::broken);
+        ctx.on(BlockMined.class, this::broken);
         ctx.scheduler().every(20, this::tick);
     }
 
@@ -132,7 +132,7 @@ public final class Puzzler implements Feature {
                 "south", (long) result.south()));
     }
 
-    private void broken(BlockBroken event) {
+    private void broken(BlockMined event) {
         Vec3 pos = event.position();
         if (answer == null || Math.round(pos.x()) != answer.x() || Math.round(pos.y()) != answer.y()
                 || Math.round(pos.z()) != answer.z()) return;

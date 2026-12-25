@@ -49,7 +49,7 @@ panel. The values stay, as the pest finder, plot map, visitor marks and spray ad
 
 Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.pest_plots`,
 `garden.pest_cooldown`, `garden.spray`, `garden.repellent`, `garden.pest_traps`, `garden.visitors`,
-`garden.visitor_names`, `garden.next_visitor`, `garden.organic_matter`, `garden.composter_fuel`,
+`garden.visitor_names`, `garden.visitor_queue_full`, `garden.next_visitor`, `garden.organic_matter`, `garden.composter_fuel`,
 `garden.composter_time_left`, `garden.stored_compost`, `garden.contest_crops`,
 `garden.contest_starts_in` (seconds), `garden.crop`, `garden.crops_per_second` (tenths),
 `garden.crops_per_hour`, `garden.coins_per_hour`, `garden.crop_icon`, `garden.price_source`
@@ -733,7 +733,7 @@ Open **Composter** or **Composter Upgrades** for a read-only ranking by coins pe
 matter or fuel. The highlighted item in each list drives profit. Each count rounds down to
 avoid waste. The total buys that many items, and the gap shows how much one more would waste.
 Without tab readings the panel still ranks items. Missing prices drop out. Biofuel uses the
-cheaper of the Bazaar quote and the bundled shop price, including the shop alone when available.
+cheaper of the Bazaar quote and the bundled shop price (5,000 coins since 0.27.2), including the shop alone when available.
 
 **base** means unseen upgrades count as level zero. Open **Composter Upgrades** to save
 levels per profile. Cost divides the two inputs consumed in a cycle by expected Compost
@@ -871,10 +871,12 @@ The milestone goal and Sowdust also work with Farming rate off.
   farm. `warn` announces your goal (default), every tier or nothing, `lead_seconds` (10) before, once per
   crop and tier. It needs five seconds of steady farming. Counts from the tab list are approximate: open
   **Crop Milestones** once for exact ones.
-- **Sowdust.** `Sowdust/h` counts farming time only. While Sowdust rises the sidebar shortens it
+- **Sowdust.** The rate per hour counts farming time only. While Sowdust rises the sidebar shortens it
   (`30.1M (+798)`), so a short number counts at the moment it steps, and a large balance needs two steps
-  or a pause. Spending, Greenhouse gains and breaks do not bend the rate. Set `goal` for the time left and
-  one notice when you have it.
+  or a pause. Spending, Greenhouse gains and breaks do not bend the rate, and the last one measured stays
+  until there is a new one. Farmed time comes from `garden.farming`: without that feature there is no rate.
+  Set `goal` (a chip upgrade, say) for what is left, the time it takes and one notice when you have it
+  (`goal_alert`), never for a balance you already had. The balance itself is `skyblock.sowdust` everywhere.
 - **Atmospheric Filter.** Shows the perk of the season and the time left, for owners only: open your
   Accessory Bag once with the filter in it. The text comes from your item's lore, so an upgraded filter
   shows its own numbers. Reading every bag page without finding it removes the line.
@@ -886,13 +888,16 @@ The milestone goal and Sowdust also work with Farming rate off.
 | `garden.milestone.goal`, `garden.milestone.goal_remaining`, `garden.milestone.goal_eta` | Tier, crops and seconds, while farming below the goal |
 | `garden.milestone.soon` (`crop`, `tier`, `seconds`) | With each warning |
 | `garden.sowdust`, `garden.sowdust_per_hour`, `garden.sowdust_goal_eta` | The whole balance (absent while shortened), rate and seconds |
-| `garden.sowdust_goal` (`goal`) | The goal is reached |
+| `garden.sowdust_session`, `garden.sowdust_goal_left` | All Sowdust that came in this session, also from the Greenhouse; Sowdust left to the goal |
+| `garden.sowdust_goal` (`goal`, `balance`) | The goal is reached |
 | `garden.season`, `garden.season_perk`, `garden.season_left` | Season, perk text and seconds left |
 | `garden.season_changed` (`season`, `perk`) | The season changes while you play |
 | `garden.visitor_queue_full` | The tab list says that no more visitors fit |
 
 **Not verified yet:** how the pest cooldown counts and rounds live, whether swapping gear moves it, the
 Sowdust line while farming (from SkyHanni's examples), and whether Filter Upgrade changes the numbers in the lore.
+The price of the next level in Manage Chips is not known yet (its title and `Level 7/10` line come from Skyblocker),
+so the Sowdust goal is yours to type.
 
 ## Best crop to farm (#313)
 
@@ -1568,6 +1573,43 @@ The fortune calculation comes from [game notes](game/farming-garden.md) pending 
 
 No extra slot overlay, calls to Phillip, warps, shop profit per pest
 (`farm-shops`), pest-count fortune penalty or kill counting.
+
+## Mutation recipes (`garden.mutations`)
+
+Point at a Greenhouse mutation in your sack, the Bazaar or your inventory and the tooltip says what it grows next to: `Grows next to 6 Coalroot,
+2 Thornshade`. The line is green when you own enough of every mutation it needs, in sacks and inventory together. Shift adds your
+stock, the ground, the chance a cycle, the stages and what the plant is used for. Icons in the Greenhouse's own guide get the recipe too,
+unless they already say how the plant grows (`Growth Surface:`). On by default in the Garden; `garden.mutations.tooltip` turns the lines off.
+
+`/sbu mutation <name>` prints the same in one chat line (`chlor` is enough), and `/sbu mutation` lists what your own mutations are enough for.
+
+**Slots, not plants.** `6 Snoozling slots` are two plants, since a 3x3 plant can fill three of the slots around it. Plants are not used up, so
+nothing is multiplied down to base crops, and base crops are never counted. Four mutations have a way of their own instead of plants
+(Lonelily, Shellfruit, Godseed, Jerryflower).
+
+**Data.** `data/garden/mutations.csv`, 40 mutations from [SkyShards-Greenhouse](https://github.com/Campionnn/SkyShards-Greenhouse), commit 8b0535c1, MIT,
+Copyright (c) 2026 Campion (`mutations.LICENSE.txt`), built by `tools/garden/build_mutations.py`. It agrees with the [Greenhouse guide](game/guides/greenhouse.md),
+except the chance of Ashwreath and Lonelily, where the guide's 15% and 6% stand.
+
+**Not verified yet.** No recipe was grown by us, and whether the guide's icons show their own recipe is not known.
+
+## Garden Chip prices (`garden.chips`)
+
+Beside **Manage Chips** (`/chips`) a card lists what each chip needs next, cheapest level first and green when your Sowdust is enough. A chip at its
+cap (level 10 or 15) needs copies of itself: the card says how many and what they cost on the Bazaar. Point at a chip for what is missing, how
+long that takes at your [Sowdust pace](#farming-alerts-gardenpest_cooldown-gardenmilestone_alert-gardensowdust-gardenseason_perk), what SkyMart (Brass) or Anita (Gold medals) ask instead, and the Sowdust from this cap to the next.
+On Ironman the Bazaar price is left out. Nothing shows outside this menu.
+
+**Where the numbers come from.** The price of a level is read from the chip's own lore, never guessed: without a price there the chip has no level
+row. We have no table of all levels, since every list we found is under a licence we may not use. Copies come from `Redeem 3 more Cropshot Chips to
+upgrade this chip to EPIC!`; without that line the whole step (4, then 16) is shown as "up to". Shop prices and the 8M and 11.75M between caps are
+from the [Greenhouse guide](game/guides/greenhouse.md#garden-chips-and-sowdust).
+
+Settings: `garden.chips.panel` and `garden.chips.hover`, both on. Values while the menu is open: `garden.chip_next` (name) and `garden.chip_next_cost`.
+
+**Not verified yet.** No recording shows the inside of Manage Chips. The title and the level line are from Skyblocker, the Redeem line and the shape
+`100,000 Sowdust` from game text captured by SkyBlockZH. That a chip shows its next price in this shape is assumed. Record the menu with a chip below, at and
+above a cap.
 
 ## Garden level and Stereo Harmony
 

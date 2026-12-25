@@ -290,7 +290,7 @@ separated. Therefore **buying a used, upgraded item is often as cheap as upgradi
 ## For the mod
 
 - **`items.upgrade_audit`** lists what is missing. This guide adds the **order**: sort by coins per stat point, and name only the next one or two steps.
-- **`items.reforge` is out of date:** `ReforgeTable.rollCost` still uses the item's rarity (250 to 50,000 coins). Use 500 coins, the stone's rarity, and the Mining V gate of 0.28.
+- **`items.reforge`** follows this guide: 500 coins a roll, stone fees by the stone's rarity, and the Mining V gate of 0.28.
 - **Skip advice:** no Master Star hint for players without a Master Mode clear, no star hint above three on items worn outside dungeons.
 - **Buy or build:** beside a plain item, compare "this plus the missing upgrades" with the lowest BIN that already has them. `items.value` has the parts.
 - **Sell check:** before an auction is created, remind the player of Flawless and Perfect gems still in the item, with the removal fee.

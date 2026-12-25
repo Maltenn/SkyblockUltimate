@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
@@ -65,6 +66,9 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         Instant renewAt;
     }
 
+    /** What the backend keeps after a delete. */
+    enum Kept { BAN, PURCHASE }
+
     private interface Job<T> {
         T run(Session session) throws BackendException;
     }
@@ -95,7 +99,8 @@ public final class BackendClient implements Cosmetics, PartyFinder {
     /** Set by the worker, so that what is already queued heeds it too; for the next session as well. */
     private volatile Instant askedToWait = Instant.MIN;
     private Kind last;
-    private UUID banned;
+    /** The account a sign-in was refused for. Set by the worker; only signing in again clears it. */
+    private volatile UUID banned;
     /**
      * From asking to delete the account until that is confirmed. Even a delete that failed may have gone through, and
      * then the next lookup would sign in and make a new account. Only the player goes on from here.
@@ -267,10 +272,10 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         return true;
     }
 
-    /** Everything the backend keeps about the player, as a new file in {@code folder}. */
+    /** Everything the backend keeps about the player, as a new file in {@code folder}. Also for a banned player. */
     void export(Path folder, Consumer<Result<Path>> then) {
         ask(s -> {
-            JsonObject data = call(s, "GET", "/v1/privacy/export", null);
+            JsonObject data = prove(s, "/v1/privacy/export");
             Path file = folder.resolve("online-data-" + DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss")
                     .withZone(ZoneOffset.UTC).format(clock.instant()) + ".json");
             try {
@@ -285,19 +290,19 @@ public final class BackendClient implements Cosmetics, PartyFinder {
     }
 
     /**
-     * Deletes the player's account there. The session ends with it: any further request would sign in again,
-     * and signing in makes a new account.
+     * Deletes the player's account there, also a banned one. The session ends with it: any further request would
+     * sign in again, and signing in makes a new account. The answer names what stays all the same.
      */
-    void delete(Consumer<Result<Boolean>> then) {
+    void delete(Consumer<Result<Set<Kept>>> then) {
         if (blocked() == null) {
             deleting = true;
             onDelete.run();
         }
         ask(s -> {
-            call(s, "DELETE", "/v1/privacy/account", null);
+            JsonObject answer = prove(s, "/v1/privacy/delete");
             s.open = false;
             s.token = null;
-            return true;
+            return BackendJson.kept(answer);
         }, then);
     }
 
@@ -409,7 +414,8 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         if (failure == null || failure.kind == Kind.FILE) {
             failures = 0;
             quietUntil = Instant.MIN;
-            last = null;
+            // Export and delete also work for a banned player, so they do not mean that the ban is over.
+            last = last == Kind.BANNED && banned != null ? last : null;
             return;
         }
         long wait = Math.min(LONGEST_WAIT.toSeconds(), FIRST_WAIT.toSeconds() << Math.min(failures++, 10));
@@ -418,9 +424,6 @@ public final class BackendClient implements Cosmetics, PartyFinder {
             log.accept("Online features: " + failure.getMessage());
         }
         last = failure.kind;
-        if (last == Kind.BANNED) {
-            banned = mojang.account().id();
-        }
     }
 
     // From here on: the worker's thread.
@@ -443,8 +446,16 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         return checked(answer);
     }
 
-    private void signIn(Session s, MojangJoin.Account account) throws BackendException {
-        s.token = null;
+    /**
+     * Asks something only the player may ask, proven by a join at Mojang alone. A banned player gets no session but
+     * can still see and delete what is kept, and without a session no account is made just to be deleted.
+     */
+    private JsonObject prove(Session s, String path) throws BackendException {
+        return checked(send(s, "POST", path, null, join(s, mojang.account())));
+    }
+
+    /** Joins at Mojang with a new nonce. Returns what the backend needs to check that: name and nonce. */
+    private JsonObject join(Session s, MojangJoin.Account account) throws BackendException {
         var start = new JsonObject();
         start.addProperty("name", account.name());
         String nonce = BackendJson.text(checked(send(s, "POST", "/v1/auth/start", null, start)), "nonce", NONCE);
@@ -453,10 +464,24 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         }
         stillOpen(s);
         mojang.join(account, nonce);
-        var finish = new JsonObject();
-        finish.addProperty("name", account.name());
-        finish.addProperty("nonce", nonce);
-        JsonObject answer = checked(send(s, "POST", "/v1/auth/finish", null, finish));
+        var proof = new JsonObject();
+        proof.addProperty("name", account.name());
+        proof.addProperty("nonce", nonce);
+        return proof;
+    }
+
+    private void signIn(Session s, MojangJoin.Account account) throws BackendException {
+        s.token = null;
+        JsonObject answer;
+        try {
+            answer = checked(send(s, "POST", "/v1/auth/finish", null, join(s, account)));
+            banned = null;
+        } catch (BackendException e) {
+            if (e.kind == Kind.BANNED) {
+                banned = account.id();
+            }
+            throw e;
+        }
         String token = BackendJson.text(answer, "token", TOKEN);
         if (token.isEmpty() || !BackendJson.text(answer, "uuid", "[0-9a-f]{32}").equals(BackendJson.plain(account.id()))) {
             throw new BackendException(Kind.SIGN_IN);
