@@ -48,7 +48,7 @@ public final class CraftingHelper implements Feature {
     }
 
     private Element action(String label, Runnable run) {
-        var row = Ui.row(label, ">");
+        var row = Ui.chip(label, Tone.ACCENT);
         actions.put(row, PanelPart.local(run));
         return row;
     }
