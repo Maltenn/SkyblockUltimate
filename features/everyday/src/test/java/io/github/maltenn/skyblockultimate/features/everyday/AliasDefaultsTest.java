@@ -1,13 +1,14 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class AliasDefaultsTest {
     @Test void bundledRows() {
         var lines = AliasDefaults.resource().lines().toList();
         assertEquals("name,command,not_on,note", lines.getFirst());
-        assertEquals(73, AliasDefaults.ROWS.size());
+        assertEquals(83, AliasDefaults.ROWS.size());
         assertEquals(lines.size() - 1, AliasDefaults.ROWS.size());
         for (String line : lines.subList(1, lines.size())) {
             String[] fields = line.split(",", -1);
@@ -16,6 +17,9 @@ class AliasDefaultsTest {
             assertEquals("warp " + fields[0], fields[1]);
             assertEquals(fields[1], AliasDefaults.ROWS.get(fields[0]).command());
         }
+        // Warps of docs/game/guides/islands-and-travel-scrolls.md; lotus, torrhus, moonglade and golem are recorded.
+        for (String warp : List.of("lotus", "torrhus", "springs", "safari", "moonglade", "golem", "soul", "spirit", "restless"))
+            assertTrue(AliasDefaults.ROWS.containsKey(warp), warp);
         assertTrue(AliasDefaults.ROWS.get("jerry").excluded().contains("private_island"));
     }
 }

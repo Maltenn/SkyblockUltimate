@@ -29,6 +29,25 @@ PLACES = {
     "winter": "Jerry's Workshop",
 }
 
+# NPCs that NEU still has where they stood before the new Hub (0.24.2, 2026-02-24) or an older island.
+# Baker, Damia, Shen's Agent, the Hungry Hiker and Molbert: their Minecraft Wiki pages (Baker rev 894985) or docs/game/guides.
+# The Carnival (Chantelle and Doug belong to it) and Hootie: SkyHanni-REPO (MIT) cf1cf3a7, island_graphs/HUB.json;
+# docs/game/guides/events-calendar.md has the same Carnival. Drop a line once NEU has the new place.
+MOVED = {
+    ("hub", "Baker (NPC)"): (-37, 69, 16),
+    ("hub", "Carnival Cowboy (NPC)"): (-104, 71, 38),
+    ("hub", "Carnival Fisherman (NPC)"): (-81, 73, 29),
+    ("hub", "Carnival Leader (NPC)"): (-89, 72, 10),
+    ("hub", "Carnival Pirateman (NPC)"): (-107, 74, 28),
+    ("hub", "Chantelle (NPC)"): (-84, 72, 11),
+    ("hub", "Damia (NPC)"): (-16, 55, -10),
+    ("hub", "Doug (NPC)"): (-78, 70, 22),
+    ("hub", "Hootie (NPC)"): (11, 74, -65),
+    ("hub", "Shen's Agent (NPC)"): (6, 53, -15),
+    ("farming_1", "Hungry Hiker (NPC)"): (269, 48, -480),
+    ("foraging_1", "Molbert (NPC)"): (-465, 120, -42),
+}
+
 
 def plain(text):
     text = re.sub("§.", "", text).replace("\t", " ").replace("|", "/")
@@ -49,7 +68,8 @@ def main(root):
     for stem, item in items.items():
         if "island" in item and "x" in item and "(NPC)" in item.get("displayname", "") or stem.endswith("_NPC") and "x" in item:
             name = plain(item["displayname"])
-            npcs.add(("N", name, item["island"], *(str(int(item[a])) for a in "xyz")))
+            place = MOVED.get((item["island"], name)) or tuple(int(item[a]) for a in "xyz")
+            npcs.add(("N", name, item["island"], *map(str, place)))
         for recipe in item.get("recipes", []):
             if recipe["type"] == "trade":
                 trades.add(("T", key(recipe["result"]), key(recipe["cost"])))

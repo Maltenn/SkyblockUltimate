@@ -295,9 +295,9 @@ public final class MagicalPower implements Feature {
                 || !(item.type().contains("ACCESSORY") || item.type().contains("HATCESSORY"))) return List.of();
         var rarity = item.rarity().orElseThrow();
         int factor = item.id().equals("HEGEMONY_ARTIFACT") ? 2 : 1;
-        boolean prism = item.id().equals("RIFT_PRISM");
-        int mp = prism ? 11 : factor * PowerMath.mpFor(rarity, item.recombobulated());
-        int gain = prism || item.recombobulated() ? 0 : factor * PowerMath.gain(rarity);
+        int mp = factor * PowerMath.mpFor(rarity, item.recombobulated());
+        if (mp == 0) return List.of();
+        int gain = item.recombobulated() ? 0 : factor * PowerMath.gain(rarity);
         return List.of(new TooltipLine("+" + mp + " Magical Power" + (gain > 0 ? " · recomb +" + gain : ""), TooltipLine.GRAY));
     }
 

@@ -636,8 +636,8 @@ the reading is old. Open Your Bags to refresh it. Power selection chat updates t
 
 Under `everyday.magical_power`, `stale_days` defaults to 7 (0 disables the age mark, maximum 60).
 `unassigned_alert` enables a title and a soft bell once per profile per session. `tooltip` shows
-accessory MP and potential recombination gain. Both switches start on. Hegemony doubles MP and
-Rift Prism gives 11. Other items use their displayed rarity.
+accessory MP and potential recombination gain. Both switches start on. Hegemony doubles MP.
+Other items use their displayed rarity; Special and Very Special give none since patch 0.27.3 and show no line.
 
 Values under `accessory.` include `magical_power`, `power`, `power_multiplier`, `mp_to_next_point`,
 `read_age_hours`, `tuning_points`, `tuning` (largest allocations first), `tuning_stale`,
@@ -2931,9 +2931,11 @@ in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server respons
 | Hub | `village`, `museum`, `da`, `castle`, `crypt`, `crypts`, `elizabeth`, `taylor`, `wizard_tower`, `wizard`, `wiz`, `tower`, `carnival`, `stonks` |
 | Dungeon Hub | `dungeon_hub`, `dungeons`, `dhub`, `dh` |
 | Farming Islands | `barn`, `desert`, `trapper`, `trap`, `glowing` |
-| The Park | `park`, `jungle`, `howl` |
-| Galatea | `galatea`, `murkwater`, `murk`, `loch` |
-| Gold Mine | `gold` |
+| The Park | `park`, `jungle`, `howl`, `soul`, `spirit`, `restless` |
+| Galatea | `galatea`, `murkwater`, `murk`, `loch`, `moonglade` |
+| Torrhus Canyon | `torrhus`, `springs`, `safari` |
+| Lotus Atoll | `lotus` |
+| Gold Mine | `gold`, `golemforge`, `golem` |
 | Deep Caverns | `deep` |
 | Dwarven Mines | `dwarves`, `mines`, `dmines`, `forge`, `basecamp`, `base`, `camp`, `glacite`, `tunnel`, `tunnels`, `gt` |
 | Crystal Hollows | `crystals`, `hollows`, `ch`, `nucleus`, `cn` |
