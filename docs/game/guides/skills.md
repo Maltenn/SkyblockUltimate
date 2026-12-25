@@ -1,231 +1,335 @@
-# How to level every skill to 50 the cheapest way
+# How to level every skill the cheapest way
 
-> **Topic:** Skills 0 to 50 (and the caps above 50), each skill · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) (sections Skills overview, Skill XP formulas, XP tables)
-> **Checked:** 2026-12-17 · **Current as of:** patch 0.28 (2026-12-08): Sand Mining XP 3 to 1, Combat XP needed to summon Wolf Slayer bosses roughly tripled, Fishing levels give +4% damage to sea creatures each, Taming gives Pet Growth instead of Pet Luck, Basic Reforging needs Mining V, the Dwarven Mines need no Mining level any more.
+> **Topic:** all thirteen skills from 0 to their caps: what pays XP, what multiplies it, the order to do them in · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) (full XP table, level rewards) · Skills with a guide of their own: [foraging.md](foraging.md), [hunting.md](hunting.md), [enchanting.md](enchanting.md), [fishing.md](fishing.md)
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). The 2026-12-15 fixes change no skill XP. Mob XP is from **0.27.2** (2026-10-06).
+> **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
-> - Minecraft Wiki (read 2026-12-17 with WebFetch; pages over 100k characters were cut off, so most revision ids and some History tables were not readable):
->   [Skills](https://hypixelskyblock.minecraft.wiki/w/Skills), [Wisdom](https://hypixelskyblock.minecraft.wiki/w/Wisdom),
->   [Farming](https://hypixelskyblock.minecraft.wiki/w/Farming), [Mining](https://hypixelskyblock.minecraft.wiki/w/Mining) (carries an "out of date" notice: still lists Mining V for the Deep Caverns and XII for the Dwarven Mines),
->   [Combat](https://hypixelskyblock.minecraft.wiki/w/Combat), [Foraging](https://hypixelskyblock.minecraft.wiki/w/Foraging),
->   [Fishing](https://hypixelskyblock.minecraft.wiki/w/Fishing), [Enchanting](https://hypixelskyblock.minecraft.wiki/w/Enchanting),
->   [Experimentation Table](https://hypixelskyblock.minecraft.wiki/w/Experimentation_Table), [Superpairs](https://hypixelskyblock.minecraft.wiki/w/Superpairs),
->   [Alchemy](https://hypixelskyblock.minecraft.wiki/w/Alchemy), [Carpentry](https://hypixelskyblock.minecraft.wiki/w/Carpentry) (footer: edited 2026-09-05),
->   [Taming](https://hypixelskyblock.minecraft.wiki/w/Taming), [Hunting](https://hypixelskyblock.minecraft.wiki/w/Hunting).
-> - Patch notes: [0.28, 2026-12-08](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8); older dates from the History tables of the pages above.
-> - Written guides: SkyKings [Alchemy guide](https://www.skykings.net/guides/alchemy) and [Mining guide](https://skykings.net/guides/mining) (both "updated 2026-12-15", neither mentions 0.28's Mining Remastered); [skyresources.vercel.app/skills](https://skyresources.vercel.app/skills) (updated 2026-04-05; several claims are out of date, used only where another source agrees).
-> - Fandom wiki: not reached this run (cloud fetch blocked, no browser on Marc's PC). The area file's Fandom snapshot (2026-12-14) was used for comparison.
-> - Video: none reached (YouTube blocked from the cloud; the summary sites found carried no content or only 2024-2025 mining guides from before Mining Remastered). Level-band advice marked *(ours)* is our own reading of the XP numbers, not a source's.
+> - Patch notes on the Minecraft Wiki, searched for skill terms: [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (rev 902630), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15) (900593), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (878636), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (864524).
+> - [Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/Skills) (MCW), page and revision: Skills 901947, Wisdom 841844, Farming 894984, Mining 897198, Combat 885883, Foraging 896995, Fishing 900592, Enchanting 886176, Alchemy 878221, Alchemy Guide 814358, Carpentry 832387, Taming 900591, Dungeoneering 903301, Runecrafting 841796, Social 844639, Combat Wisdom 902806, Mining Wisdom 901204, Fishing Wisdom 881260, Farming Wisdom 881158, Alchemy Wisdom 899800, Carpentry Wisdom 880257, Taming Wisdom 884073, Booster Cookie 880088, George 881445, Pets 903953, Visitors 895018, The Garden 893226, Minions 901212, Lazulian Brain 904811, Ghost 904532, Shaman Sword 898580, Flaming Spider 900468, Revenant Horror 892174, Moby-Duck: Collector's Edition 894205, Anita 897535.
+> - [Fandom](https://hypixel-skyblock.fandom.com/wiki/Skills), older: Skills 625100, Skill XP Calculation 402009 (2023), Farming 625256, The Garden 625344, Alchemy 623292, Carpentry 562697, Taming 570846, Pets 624575.
+> - Numbers from neighbour guides are linked where they stand. No video transcript could be read. Lines marked *(ours)* are our own sums or advice.
 
 ## The short version
 
-1. **Every skill except Runecrafting, Social and Dungeoneering uses one XP table:** 55,172,425 XP
-   from 0 to 50, 111,672,425 to 60 (table in the area file). Level 20 is only 1% of level 50's XP
-   (522k), level 30 is 15% (8.0M), level 40 is 46% (25.5M). So the early levels come from playing
-   normally; from about 25 up, one repeatable method per skill does the work.
-2. **Wisdom is the multiplier**: XP x (1 + Wisdom/100). Stack the skill's pet, a Skill XP Boost
-   potion (or God Potion), the Booster Cookie and any skill-specific gear before a long session.
-   Fixed rewards (Garden milestones, commission milestones) ignore Wisdom.
-3. **Coins-only skills first** *(ours)*: Alchemy and Carpentry can be bought outright with Bazaar
-   materials, Enchanting has a daily free source (the Experimentation Table, from Enchanting X).
-   Doing the daily Experiments from day one costs nothing and adds up.
-4. **Activity skills follow the island gates** (see [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md)):
-   Combat XII opens the End, Combat XXII the Crimson Isle, Foraging XII Galatea, Fishing X the
-   Lotus Atoll, Hunting XV the Critter Safari. Since 0.28 Mining no longer gates the Dwarven
-   Mines (chapters do), but Mining V gates reforging.
-5. **Taming levels itself** from the skill XP you earn with a pet out; use a pet whose type
-   matches the skill. Its cap above 50 comes from giving George pets.
+1. **Bring every skill to 25 first.** That is 3.0M XP and pays 200 SkyBlock XP. Levels 26 to 50 cost 52.2M XP for 500 more. Per point that
+   is seven times as dear *(ours)*.
+2. **Start the slow daily things now:** the [Experimentation Table](enchanting.md) from Enchanting X, Garden visitors, five dungeon runs with the daily bonus.
+3. **Always have a pet out that fits the skill.** It gives Wisdom, levels itself and earns all your Taming XP.
+4. **Before a long session, stack Wisdom:** Booster Cookie +25, God Potion +20, the skill's pet +30. Together that is 75% more XP.
+5. **Buy Alchemy.** It needs only coins and about two hours. The level rewards alone are 17.3M coins.
+6. **Then follow the gates:** Combat XII, Foraging XII, Fishing X, Combat XV, Hunting XV, Combat XXII (table below).
+7. **Plan the caps early.** Farming needs Gold medals, Foraging needs collections and contest prizes, Taming needs ten pets.
+8. **Leave Carpentry and the last ten levels for the end.** They cost the most and open the least.
+
+## How much XP it takes
+
+All skills except Dungeoneering, Runecrafting and Social use one table. The full table is in the
+[area file](../skills-collections-progression.md#universal-skill-xp-table-all-skills-except-runecrafting-social-dungeoneering).
+
+| Level | Total XP | Part of the way to 50 *(ours)* | SkyBlock XP so far |
+| --- | --- | --- | --- |
+| 10 | 9,925 | under 0.1% | 50 |
+| 15 | 67,425 | 0.1% | 100 |
+| 20 | 522,425 | 1% | 150 |
+| 25 | 3,022,425 | 5% | 200 |
+| 30 | 8,022,425 | 15% | 300 |
+| 40 | 25,522,425 | 46% | 500 |
+| 50 | 55,172,425 | 100% | 700 |
+| 60 | 111,672,425 | 202% | 1,000 |
+
+- **Coins:** each level also pays coins: 17,259,100 in all up to 50, 27,259,100 up to 60.
+- **Level 50 is not the middle.** The last ten levels cost as much as the first fifty.
+- **Skill average** counts every skill except Dungeoneering, Runecrafting and Social.
+
+## Which levels open something
+
+| Level | Opens |
+| --- | --- |
+| Combat I | Spider's Den |
+| **Mining V** | All reforging (0.28). Also needed for a task in the [Golemforge chapters](mining-chapters.md) |
+| Fishing V | Better sinkers and the Backwater gear for the Bayou |
+| **Enchanting X** | Experimentation Table |
+| **Fishing X** | Lotus Atoll |
+| **Combat XII** | The End |
+| **Foraging XII** | Galatea |
+| Combat XV | The Catacombs; Intermediate Powers for your accessories |
+| **Hunting XV** | Critter Safari (it asks for more, see [hunting.md](hunting.md)) |
+| Combat XX, XXV | Zealot Bruiser Hideout, Void Sepulture |
+| **Combat XXII** | Crimson Isle |
+| Carpentry III | Quick Crafting (needs VIP, or VIP+ on Stranded; free for all on Bingo) |
+| Carpentry XX, XXV | More functions of [The Hex](item-upgrades.md) |
+| Taming 10, 20, 25 | Kat upgrades to Epic, Legendary, Mythic |
+
+**No Mining level opens the mining islands any more.** Since 0.28 the Golemforge chapters open the Deep Caverns, and the fourth Deep Caverns chapter
+opens the Dwarven Mines. The level table on MCW's Mining page still shows the old gates (V and XII). See
+[islands-and-travel-scrolls.md](islands-and-travel-scrolls.md).
 
 ## Caps above 50
 
-| Skill | Max | How the cap rises above 50 | Source |
-| --- | --- | --- | --- |
-| Farming | 60 | 10 upgrades from Anita (Farmhouse), each needs a GOLD placement in a Jacob's contest for a new crop type | MCW Farming |
-| Mining | 60 | no unlock (open to 60) | MCW Mining |
-| Combat | 60 | no unlock | MCW Combat |
-| Enchanting | 60 | no unlock | MCW Enchanting |
-| Foraging | 57 | 7 unlocks in any order: Fig Log IX (150k), Mangrove Log IX (150k), Helix Log IX (250k) collections, plus Agatha's and Miria's Milestones IV and V from the Starlyn shop (250 or 500 Coupons plus Prizes each) | MCW Foraging |
-| Taming | 60 | George takes 10 listed pets (Epic Rift Ferret, Slug, Spirit, Giraffe, Jellyfish, Bal, Baby Yeti, Legendary Black Cat, Rare Frost Wisp, Mythic Enderman); pets are not returned, so give level 1 ones. Taming 60 itself also costs 3,000 Motes and 12 Riftwart Roots | MCW Taming |
-| Fishing, Alchemy, Carpentry, Hunting | 50 | none | MCW pages |
-| Runecrafting, Social | 25 | own XP curves (area file) | area file |
-| Catacombs and classes | 50 | own XP curve | area file |
+| Skill | Cap | How to raise it |
+| --- | --- | --- |
+| Combat, Mining, Enchanting | 60 | Nothing to do |
+| Farming | 60 | Anita sells ten raises, 16 Gold medals and 1,550 tickets in all. Raise N asks for Gold in N different crops ([jacobs-contests.md](jacobs-contests.md)) |
+| Foraging | 57 | Seven raises in any order: Fig Log IX (150,000), Mangrove Log IX (150,000), Helix Log IX (250,000), and two each from Agatha and Miria: 250 coupons and 2 Prizes at Milestone IV, 500 and 5 at V |
+| Taming | 60 | Ten pets for George in Pet Care, one level each (below) |
+| Fishing, Alchemy, Carpentry, Hunting | 50 | No way yet |
+| Catacombs and classes | 50 | Cosmetic levels after that, 200M XP each |
+| Runecrafting, Social | 25 | Without a rank Runecrafting stops at 3 |
+
+**George's ten pets:** Epic Rift Ferret, Slug, Spirit, Giraffe, Jellyfish, Bal and Baby Yeti, Legendary Black Cat, Rare Frost Wisp, Mythic Enderman.
+A higher rarity also counts. He talks about it from Taming 50. You do not get the pets back, so give him level 1 ones.
+The Rift Ferret also takes Rift goods (3,000 Motes and 12 Riftwart Roots). Since 0.28 Enderman pets drop as Common only, so the Mythic one means
+paying Kat or buying it ([pets.md](pets.md)).
+
+## Wisdom: the multiplier
+
+**XP = base XP x (1 + Wisdom / 100).** Wisdom points are added together first. The Booster Cookie is **+25 Wisdom for every skill** since
+2022-08-27. The x1.2 in older guides and on Fandom is out of date.
+
+| Skill | Pet at level 100 | Other good sources |
+| --- | --- | --- |
+| Farming | Rabbit +30 (Epic up) | Tool up to +18, Sowledge Chip up to +30, Atmospheric Filter +20 in Summer, Sunny and Lunar reforges |
+| Mining | Silverfish +30 (Legendary) | Cole +60 and his Mining Fiesta +25, Compact X +10, Seasoned Mineman up to +15, Dwarven Training up to +10 |
+| Combat | Wolf +30 everywhere. **+50 against one kind:** Ghoul (zombies), Tarantula (spiders), Hound (wolves), Mythic Enderman (Endermen), Wisp (blazes) | First slayer kills up to +38, slayer weapons +15 to +45, Champion up to +10, Essence Shop training on its own island, weather +5 or +10 |
+| Fishing | Squid +30 (Legendary) | Marina +50, Moby-Duck: Collector's Edition +30 for an hour and +1 for good, Expertise up to +20 |
+| Foraging | Ocelot +30 | Heart of the Forest up to +15, Moonglade reforge +1 to +6 |
+| Enchanting | Guardian +30 (Epic up) | [enchanting.md](enchanting.md) |
+| Alchemy | Witch +5 | Spider Slayer VIII +5, Witch's Artifact +1.5 |
+| Carpentry | none | Paint Drying Simulator +3.5 for good, Celestial Mason Jar +3 |
+| Taming | Owl +5, also when it is not out | Pet Wisdom (Condor Shard) up to +5 |
+
+- **God Potion or a level III Skill XP Boost: +20** for Farming, Mining, Combat, Foraging, Fishing, Enchanting and Alchemy. Not for Carpentry, Taming or Hunting.
+- **The +38 from slayers** is permanent: +1 for the first kill of each Tier I to III and +2 for each Tier IV and V, over all six bosses.
+- **Mayor and event bonuses work on public islands.** Cole does not help in your own mine at home.
+- **Mayor Derpy gives +50% skill XP** on top of Wisdom, not added to it. He may be on the next special ballot, with a term from
+  2027-01-11 if he wins ([mayors.md](mayors.md)). Save Alchemy ingredients, full minions and experiment Bits for him.
+- **Expertise** on a rod multiplies separately from the rest of your Fishing Wisdom.
+
+**XP that ignores Wisdom:** crop and visitor milestones, commission milestones, Bestiary milestones, Starlyn Contests. Do not hold these back for a cookie.
+
+## Minions
+
+You get skill XP when you **take items out**, and Wisdom raises it. So open full minions with cookie, potion and the fitting pet active. Items a hopper
+sold give no XP. If your co-op empties them while you are away, you get your XP on your next visit to the island.
+
+**Lazulian Brain** (0.28, Lapis VI: 160 Enchanted Lapis Lazuli and 4 Enchanted Rotten Flesh) removes half of a minion's drops and pays twice their skill XP in Experience Bottles.
+Two of them remove all drops for three times the XP. Do not use it in an Inferno Minion: while you are away it eats special drops for nothing.
+MCW lists it for all minions, but the XP per item is tiny (0.1 to 0.5 for most), so it helps minions you do not need the items from *(ours)*.
 
 ## Skill by skill
 
-### Farming (cap 50, 60 with Anita)
+### Farming
 
-- **XP per crop broken** (MCW): mushrooms (red, spore, glowing) 6; Pumpkin 4.5; Wheat, Potato,
-  Carrot, Melon, Cocoa, Nether Wart, Moonflower, Sunflower, Wild Rose 4; Sugar Cane and Cactus 2.
-  Farming Fortune does not raise XP, only drops.
-- **Garden fixed XP** (no Wisdom): crop milestones and offers accepted up to 50,000 each,
-  unique visitors up to 30,000; pests 1,500 each (Field Mouse 6,000). Visitor offers give XP by a
-  formula the wiki marks unconfirmed.
-- **Method by level** *(ours)*: 0 to 10 Hub and Barn wheat while doing the first-day quests;
-  then a Garden plot of a 4-XP crop with a Rabbit or Elephant-type farming pet and a matching
-  tool. Pests, visitors and milestones come for free on top. Pumpkin gives the most XP per block
-  among the plain crops; mushrooms give 6 but are slower to farm.
-- skyresources claims a "3x XP in the Garden" multiplier; no wiki page or patch note says so.
-  Not used (open question).
+| Crop | XP per block |
+| --- | --- |
+| Mushrooms (red, brown, glowing, spores) | 6 |
+| Pumpkin | 4.5 |
+| Wheat, Carrot, Potato, Melon, Cocoa, Nether Wart, Moonflower, Sunflower, Wild Rose | 4 |
+| Sugar Cane, Cactus | 2 |
 
-### Mining (cap 60)
+- **Only blocks count.** Farming Fortune gives more items but no more XP.
+- **Nobody breaks more than 20 blocks a second.** A 4-XP crop therefore gives at most 288,000 XP an hour, or 504,000 with +75 Wisdom. From 0 to 50 that is
+  at least 109 hours of blocks alone, or 73 with perfect mushrooms *(ours)*. Real farms are slower.
+- **Fixed rewards shorten it.** One crop's 46 milestones pay 1,854,350 XP. All 13 crops together pay 24.1M, which is 44% of level 50 *(ours)*.
+- **Pests pay 1,500 each**, a Field Mouse 6,000. Visitors pay by crop, amount and rarity.
 
-- **XP per block** (MCW, pre-0.28 page plus the 0.28 note): Cobblestone 1, Sand 1 (was 3 before
-  0.28), Gravel 4, Netherrack 0.5, Ice 0.2, End Stone 3, Coal and Iron Ore 5, Gold 6, Lapis and
-  Redstone 7, Emerald 9, Diamond 10, Glowstone 7, Obsidian 20, Pure ores 20, Mithril 45,
-  Gemstone 70, Titanium 100.
-- **Commissions** (SkyKings): about 5-10k per commission in the Dwarven Mines, 10-20k in the
-  Crystal Hollows, 12.5-25k in the Glacite Tunnels; commission milestones add 100k (I) up to
-  1.6M (VI). Wisdom boosts commission XP but not milestone XP.
-- **Wisdom:** Silverfish pet (+30 at level 100, cheap), Mining XP Boost potion, cookie, Mining
-  Fiesta and Cole as mayor, Divan's Drill, Seasoned Mineman.
-- **Method by level** *(ours)*: since 0.28, play the Golemforge chapters (Copper, Iron, Gold
-  mines) and then the Deep Caverns chapters; their ores pay 5-20 XP each and the chapters open
-  the Dwarven Mines. From there, commissions plus Mithril carry to the 30s; gemstones and
-  Crystal Hollows or Glacite commissions after that. Get Mining V early: reforging needs it.
-  Chapter XP rewards are not on the wiki yet (open question).
+**Order** *(ours)*:
 
-### Combat (cap 60)
+1. Hub and Barn wheat until SkyBlock Level 5 opens the [Garden](garden.md). Fortune does not work on your Private Island.
+2. Farm each crop you unlock to its first milestones. The low ones are quick and also level the Garden.
+3. Accept visitors, kill pests from Garden V.
+4. Choose one crop that also makes money and keep to it. Change crops only for contests, because you need Gold in ten of them.
 
-- XP per kill depends on the mob; no XP from mobs on the Private Island. Other sources: combat
-  minion drops, Bestiary milestones (boosted by pet XP, not Combat Wisdom), slayer bosses.
-- **0.28:** the Combat XP needed to *spawn* Wolf Slayer bosses went up: T1 250 to 750, T2 650 to
-  2,000, T3 1,500 to 5,000, T4 3,000 to 10,000 (more mob kills per boss). New Combat Wisdom
-  sources: Ethologist Talisman, Ring, Artifact (+1/+2/+3), Gordian Knot, Blade Oil, Shaman Sword
-  (+15 against animals).
-- **Method by level** *(ours, routes agree with skyresources)*: Hub and Spider's Den mobs to XII,
-  The End (Zealots, Endermen) to the low 20s, then slayer bosses and Dungeons; Dungeon runs also
-  level Catacombs. Use a Combat Wisdom pet and keep a Booster Cookie on.
+There is **no 3x XP bonus in the Garden**, although one site says so. The only "3x" there is the visitor timer, which runs faster while you farm.
 
-### Foraging (cap 57)
+### Mining
 
-- **XP per block** (MCW): flowers 1; Oak, Birch, Spruce, Jungle, Acacia, Dark Oak logs 6; Fig Log,
-  Lushlilac, Sea Lumies 15; Ruby Veilshroom 16; Mangrove Log 20; Helix Log 25.
-- **Starlyn contests on Galatea** (per contest): Agatha's (Moonglade Marsh) 10k to 50k by bracket,
-  Miria's (Torrhus Canyon) 20k to 60k.
-- **Wisdom:** Ocelot pet (up to 30), Heart of the Forest Efficient Forager (up to 15), Foraging XP
-  Boost or God Potion (up to 20), Moonglade reforge (+1 to +6), cookie (25).
-- **Method by level** *(ours)*: Park logs to XII (Galatea needs Foraging XII), then Fig Logs (2.5x
-  the XP of a Park log) and Mangrove later, joining every Starlyn contest you can. The same logs
-  feed the Foraging 51-57 collection unlocks.
+| Block | XP | Block | XP |
+| --- | --- | --- | --- |
+| Cobblestone, Sand (3 before 0.28) | 1 | Diamond Ore | 10 |
+| End Stone | 3 | Obsidian, Pure ores | 20 |
+| Gravel | 4 | Mithril | 45 |
+| Coal, Iron, Nether Quartz | 5 | Gemstone | 70 |
+| Gold | 6 | Titanium | 100 |
+| Lapis, Redstone, Glowstone | 7 | Netherrack | 0.5 |
+| Emerald Ore | 9 | Ice | 0.2 |
 
-### Fishing (cap 50)
+**Order:**
 
-- XP from catches (treasure, trophy fish) and from killing sea creatures; none for sea creatures
-  killed on the Private Island. Higher levels unlock creatures that give more XP: an average sea
-  creature is worth about 47 XP in the Hub, 87 in the Bayou, 522 at the Lotus Atoll and 1,860 to
-  2,360 in Crimson Isle lava (worked out in [fishing.md](fishing.md)).
-- **0.28:** each level gives +4% damage to sea creatures (+200% at 50), which replaced the Angler
-  and Backwater set bonuses; base Fishing Speed of rods 5 to 20; Hub Fishing Speed capped at 100.
-  Watermen's Encyclopedia now gives Fishing Wisdom on non-sea-creature catches.
-- **Method by level** *(ours)*: Fishing Outpost chapters first (they also open the Ship and the
-  Bayou), Hub or Bayou water to X, Lotus Atoll from X, then lava fishing on the Crimson Isle once
-  the rod allows it (skyresources calls it the best XP per hour; no number given).
+1. **[Golemforge and Deep Caverns chapters](mining-chapters.md):** 13,300 Mining XP in all, which is level 10 and more. Reach Mining V before the reforge task.
+2. **Dwarven Mines [commissions](commissions.md):** 5,000 to 10,000 XP each. The first five also give Milestone I with 100,000 XP. That alone is level 16.
+3. **Crystal Hollows:** 10,000 to 20,000 each. **Glacite Tunnels:** 12,500 to 25,000 each.
+4. **All six commission milestones** (750 commissions) pay 4.3M XP, as much as level 26 needs from zero *(ours)*.
+5. From there mine **gemstones** with commissions running. Level 50 from zero would be about 450,000 gemstone blocks with +75 Wisdom *(ours)*.
 
-### Enchanting (cap 60)
+**Wait for Cole** if you want 50 or 60. His +60 and the Mining Fiesta's +25 lift a normal +75 to +160, so you get about half again as much XP *(ours)*.
 
-- **Enchanting table or anvil:** XP = 3.5 x L^1.5 for L levels spent; table enchanting pays at most
-  500,000 Enchanting XP a day. Book on book in the anvil gives none (area file).
-- **Experimentation Table** (from Enchanting X), Superpairs completion XP and the level each stake
-  needs (MCW):
+### Combat
 
-| Stake | Completion XP | Pair XP range | Clicks | Needs Enchanting | Costs (XP levels) |
-| --- | --- | --- | --- | --- | --- |
-| Beginner | 50,000 | 3,500-50,000 | 10 | 10 | 25 |
-| High | 75,000 | 5,000-60,000 | 12 | 20 | 50 |
-| Grand | 100,000 | 5,000-90,000 | 12 | 25 | 75 |
-| Supreme | 200,000 | 5,000-120,000 | 14 | 30 | 100 |
-| Transcendent | 300,000 | 25,000-130,000 | 16 | 40 | 200 |
-| Metaphysical | 400,000 | 25,000-150,000 | 12 (+2 Add-On) | 50 | 350 |
+**How much a mob gives:** since 0.27.2 almost every mob's XP follows from its health and damage. Level = (log10(health x damage) - 2)^2.6, and
+XP = level x 1.5, both rounded down. Minibosses get much more. Ghosts, Flaming Spiders, the spiders of the Spider's Den and Rift vampires have hand-set values.
 
-  Chronomatron and Ultrasequencer XP were not in the readable text. Games reset 24 hours after the
-  last charge; extra charges bought with Bits reset daily at 00:00 GMT.
-- Grand and Titanic Experience Bottles (fished) also give Enchanting XP.
-- **Method** *(MCW's own advice)*: the Experimentation Table every day at the highest stake you
-  can, plus Bits charges if you have spare Bits; fill the 500k daily table cap with cheap
-  enchants on top when pushing.
+| Mob | Health | Combat XP |
+| --- | --- | --- |
+| Spider's Den spiders, levels 42 / 45 / 50 | not read | 30 / 40 / 50 |
+| Zealot | 13,000 | 109 |
+| Flaming Spider, Crimson Isle | 500,000 | 125 (set by hand) |
+| Zealot Bruiser | 65,000 | 172 |
+| Voidling Fanatic | 750,000 | 274 |
+| Voidling Extremist | 8,000,000 | 457 |
+| Ghost | 1,000,000 | 100 |
 
-### Alchemy (cap 50)
+- **Kill what dies in one hit.** An Extremist has over 600 times the health of a Zealot and pays about four times the XP. More kills per minute beat bigger
+  mobs until your damage makes no difference *(ours, from the formula)*.
+- **Slayer bosses themselves pay 5 Combat XP** since 0.27.2. Slayers still level Combat, because you kill hundreds of mobs to call the boss.
+- **Ghosts are no longer a Combat XP farm.** They pay 100 XP for a million health.
+- **No XP on your Private Island.**
+- **Bestiary milestones** pay Combat XP: 530,000 in all up to milestone 50, then more per step ([bestiary.md](bestiary.md)). Claim them by hand.
 
-- XP is paid when the potion is taken out of the stand and depends mainly on the first ingredient
-  after the Awkward Potion. Glowstone adds none. Examples (MCW): Sugar 5, Enchanted Sugar 300,
-  Enchanted Sugar Cane 15,000; Blaze Powder 10, Enchanted Blaze Rod 23,000; Enchanted Fermented
-  Spider Eye 15,000; Enchanted Cookie 12,000; Nether Wart 1, Awkward Potion 5.
-- **Method** (SkyKings, updated 2026-12-15): Speed V from Enchanted Sugar Cane, or Weakness V from
-  Enchanted Fermented Spider Eye straight onto Water Bottles, 15,000 XP per potion either way;
-  about 19 stacks of the ingredient reach 50 with no boost, about 12.5 with cookie and God Potion.
-  Add one Glowstone and sell the level VI potions to win back part of the cost. MCW calls Alchemy
-  one of the easiest skills to max, since it needs only coins.
-- **Wisdom:** cookie, Alchemy XP Boost potion or God Potion. There is no Alchemy pet (area file).
+**Order** *(ours)*:
 
-### Carpentry (cap 50)
+1. **To XII (22,425 XP):** Hub mobs, then the Spider's Den. Do Revenant I to III and Tarantula on the way for permanent Wisdom ([slayers.md](slayers.md)).
+2. **XII to XXII:** [The End](dragons-and-the-end.md). About 6,300 Zealots with +75 Wisdom. You collect free Ender Armor and sell Summoning Eyes meanwhile.
+   Take Bruisers from XX if you can one-hit them.
+3. **From XV:** some [dungeon](dungeons.md) runs a day, for Catacombs levels more than for Combat.
+4. **XXII and up:** [Crimson Isle](crimson-isle.md) mobs or Bruisers, always with a slayer quest open and the pet for that mob type.
 
-- XP = 3% of the NPC sell value of the ingredients, only for SkyBlock recipes in the 3x3 grid (most
-  vanilla recipes and the 2x2 grid give none). Rank multipliers were removed in 0.14 (2022).
-  Quick Craft at level 3 (VIP or higher on normal profiles).
-- **Method** (MCW): items that tier up (Perfect Armor, Griffin Upgrade Stones) are the most
-  efficient; Sapphire Power Scrolls give decent XP and resell on the Auction House. For a
-  Bazaar-only route MCW points to a community calculator at skyblocktools.dev.
+**Levels give power:** +4% damage to mobs per level up to 50 (+1% after that), 0.5 Crit Chance, and Magic Find since 0.27.3 (+15 at 50, +20 at 60).
 
-### Taming (cap 60)
+### Foraging
 
-- Earned from skill XP while a pet is out; a pet of another type than the skill gives less. Each
-  level: +0.2% Exp Share and, since 0.28, +1 Pet Growth (was Pet Luck). Kat upgrades need Taming
-  10, 20 and 25. Totals: level 50 gives 10% Exp Share, +50 Pet Growth.
-- **Method** *(ours)*: keep a matching pet out in every other skill; push George's cap early with
-  the cheapest listed pets at level 1.
+Park and Hub logs give 6 XP, Fig 15, Mangrove 20, Helix 25; Lushlilac and Sea Lumies 15, Ruby Veilshroom 16, flowers 1.
 
-### Hunting (cap 50)
+1. **To XII:** the Park's quests and logs, about 3,740 of them without boosts.
+2. **Then Galatea:** Fig first, because it needs little Sweep.
+3. **Join the Starlyn Contests while you cut.** There is one every 20 minutes. Agatha's pay 10,000 to 50,000 XP, Miria's 15,000 to 75,000 (patch of 2026-08-24; the
+   Foraging page has older numbers).
+4. The same logs count for the cap collections and for coins.
 
-- Shard XP by rarity (MCW): Hunting 75/150/300/500/1,000 (Common to Legendary), Charming ten times
-  that (750 to 10,000), Fusion 18.75 to 250. Glacite Walkers and Ghosts pay half. Since 0.27.2
-  each dropped shard also gives XP.
-- Critter Safari (Hunting XV): +5,000 per unique critter, up to 185,000 per run; floor drops
-  2,500-10,000; Safari and Critterdex milestones. David Hunterborough's Trap and Salt Hunt
-  milestones and the Lushlilac, Tender Wood and Vinesap collections also pay XP.
-- **Method** *(ours)*: Charming pays ten times Hunting per shard, so charm wherever you can;
-  reach XV for the Critter Safari's flat XP.
+Trees, gear, order and Sweep steps: [foraging.md](foraging.md).
+
+### Fishing
+
+XP comes from sea creatures and other catches, not from creatures killed on your Private Island. Average per sea creature, from [fishing.md](fishing.md):
+
+| Where | From | Average XP |
+| --- | --- | --- |
+| Hub | I | 47 |
+| Backwater Bayou | V | 87 |
+| Lotus Atoll | X | 522 |
+| Crystal Hollows, Flaming Worms | XIX | 1,150 |
+| Crimson Isle lava | XXVII | 1,860 and more |
+
+1. Do the [Fishing Outpost chapters](fishing-outpost-chapters.md) and Marvin's Hub challenge (4,100 XP).
+2. Leave the Bayou at **X**. Older guides praise it, but 0.28 cut its XP.
+3. Stay on the Atoll until you can kill 100,000 to 500,000 health quickly, then go to lava.
+
+Each level gives +4% damage to sea creatures (+200% at 50, new in 0.28) and +1 Fishing Speed, so the skill makes itself faster.
+For a long push wait for **Marina** (+50 Wisdom on public islands).
+
+### Enchanting
+
+1. Enchant your own gear and tools until X. Spending 50 levels in one click pays about 1,240 XP.
+2. Build the **Experimentation Table** and play every charge, every day, at the highest stake. Finishing three rounds with both add-ons pays about 1.1M XP a day at Enchanting 30 and
+   1.9M at 50, before Wisdom and matched pairs.
+3. Table enchanting is capped at 500,000 XP a day. Use it only to finish a level.
+4. Combining two books gives nothing.
+
+Stakes, add-ons, costs and how to play: [enchanting.md](enchanting.md).
+
+### Alchemy: buy it
+
+XP depends on the **first ingredient after the Awkward Potion** and is paid when you take the potion out. One ingredient serves three bottles.
+Glowstone adds no XP, but one Glowstone Dust makes level VI, which an NPC pays much more for.
+
+| Ingredient, on | Potion | XP per bottle | Needed to 50, no Wisdom | With +45 Wisdom *(ours)* |
+| --- | --- | --- | --- | --- |
+| Enchanted Cookie, Awkward | Adrenaline | 12,000 | 1,533 | 1,057 |
+| Enchanted Sugar Cane, Awkward | Speed | 15,000 | 1,227 | 846 |
+| Enchanted Fermented Spider Eye, **Water Bottle** | Weakness | 15,000 | 1,227 | 846 |
+| Enchanted Gold Block, Awkward | Absorption | 15,000 | 1,227 | 846 |
+
+- **Cheapest on 2026-12-24:** Cookies, about 14M coins after selling the potions, then Sugar Cane with about 26M. You must pay up to 41M first. Table with prices:
+  [cookies-bits-potions.md](cookies-bits-potions.md#alchemy-50-the-cheapest-quick-way).
+- **Fastest:** Spider Eyes, because Water Bottles need no Nether Wart round.
+- **What you need:** ten or more Brewing Stands, bottles, Nether Wart, and the ingredients split by three. Drink the potion and eat the cookie **before you take potions out**.
+- **Ironman:** farm Sugar Cane or mine Pure Gold, and use a Sugar Cane or Gold Minion. Enchanted Gold (300 XP) is the short way to 20 on Bingo.
+
+### Carpentry
+
+- **Unlock:** bring the Carpenter 64 wool.
+- **XP is 3% of what an NPC would pay for the ingredients.** Only the 3x3 grid counts, and most vanilla recipes give nothing.
+- **What that means** *(ours, without Wisdom)*: level 3 takes ingredients worth 12,500 coins, level 20 about 17.4M, level 25 about 100.7M, level 50 about **1.84 billion** (1.47 with a cookie).
+  You do not lose that money: you keep the crafted item, and only the gap between buying and selling is the cost.
+- **Best crafts:** items that are used again for the next tier, such as Perfect Armor or Griffin Upgrade Stones, because the same value counts again at each step.
+  Sapphire Power Scrolls (48 Enchanted Paper, 16 Fine Sapphire) sell on the Auction House. A forum member's
+  [calculator](https://skyblocktools.dev/carpentry-xp-calculator) looks for Bazaar crafts (linked by both wikis, not tested by us).
+- **Order** *(ours)*: go to 3 at once for Quick Crafting. Then keep a cookie on when you craft something big anyway. Push to 20 for The Hex, and further only when you have coins to spare.
+
+### Taming
+
+- **You get it only with a pet out,** from the XP you earn in other skills. A pet of the wrong type earns about a third. Carpentry, Dungeoneering, Runecrafting and Social give nothing.
+- **A level 100 pet still earns Taming XP.** So you can keep the best Wisdom pet out.
+- Each level gives +1 Pet Growth (Pet Luck before 0.28) and +0.2% Exp Share. At 60 that is +60 and 12%.
+- **Do not grind it.** Level the other skills with the right pet, and it follows. An [Autopet](pets.md) rule per activity stops you from forgetting.
+
+### Hunting
+
+Shards pay 75 (Common) to 1,000 (Legendary) when hunted, ten times that when **charmed**, and a quarter when fused.
+
+1. **To XV (67,425 XP):** traps, nets and lassos on the Marsh, with a salt running while you do other things.
+2. **From XV: Critter Safari.** 5,000 XP for each different critter, at most 185,000 per visit.
+
+All methods and tickets: [hunting.md](hunting.md).
+
+### Catacombs and classes
+
+- They have their own curve: 569.8M XP to 50, more than two thirds of it in the last five levels.
+- Always reach class **Milestone 3** in a run, or the Catacombs XP drops sharply.
+- The first five runs of a day give +40%. Do those before anything else ([dungeons.md](dungeons.md)).
+
+### Runecrafting and Social
+
+Both are cosmetic, give no stats and do not count for skill average. **Runecrafting** comes from fusing runes and killing runic mobs and bosses; your rank multiplies it (VIP 1.1x to MVP++ 3x), and
+without a rank it ends at 3. **Social** gives 10 XP for each new guest, 2 per minute with guests on your island, and 1 per minute as a guest while the owner is online.
+What Social opens is in [private-island.md](private-island.md#social-skill).
+
+## Traps
+
+- **Wrong pet out.** You lose the Wisdom and about two thirds of the pet and Taming XP.
+- **Starting the potion before you have everything.** Collect ingredients first, then drink.
+- **Following skill guides from before October 2026.** Mob, sea creature and slayer XP were all redone in 0.27.2, and Bayou fishing in 0.28.
+- **Farming on your Private Island.** Fortune is off there, and milestones count only in the Garden.
+- **Selling the pets George wants.** Check the list before you clear out your pet menu.
+- **Reaching a cap with no raise ready.** Get the first Gold medal or the first collection before 50.
 
 ## What changed when (keep this current)
 
-- **0.28, 2026-12-08:** Sand Mining XP 3 to 1; Wolf Slayer spawn XP about tripled; Fishing +4%
-  sea-creature damage per level; Taming Pet Luck replaced by Pet Growth; Basic Reforging and all
-  reforge stones need Mining V; Dwarven Mines open by Deep Caverns Chapter IV with no Mining level;
-  new Combat and Fishing Wisdom sources; Lazulian Brain turns half a minion's drops into skill XP.
-- **0.27.2, 2026-10-06:** Hunting XP per shard dropped.
-- **0.27, 2026-08-04:** Foraging 55-57 and Hunting 26-50 added.
-- **0.23.1, 2025-07-08:** Enchanting unlocks: Flowstate at XV, Bobbin' Time at XXIV.
-- **0.23, 2025-06-23:** Hunting added (cap 25), Foraging 51-54, Hunting Wisdom.
-- **0.20.3, 2024-07-02:** Taming Exp Share. **0.19.9, 2023-12-12:** Taming Wisdom.
-- **0.14, 2022-08-18:** Wisdom stats added; Carpentry gives Health, its rank multipliers removed.
+| Date | Patch | Change |
+| --- | --- | --- |
+| 2026-12-08 | 0.28 | Sand 3 to 1 Mining XP; reforging needs Mining V; no Mining level for the Dwarven Mines; Combat XP to call Wolf bosses about tripled; +4% sea creature damage per Fishing level; Pet Luck became Pet Growth; Lazulian Brain; Ethologist line (+1, +2, +3 Combat Wisdom); Edible Mace +15 Combat Wisdom against animals (Shaman Sword +30, Pooch Sword +45) |
+| 2026-11-17 | 0.27.3 | Combat levels give Magic Find |
+| 2026-10-06 | 0.27.2 | Mob XP from health and damage; slayer bosses 5 XP; slayer pets from 1.5x to +50 Wisdom; Ghosts set to 100; Mining Fiesta +25 Wisdom for the whole term |
+| 2026-08-04 | 0.27 | Foraging 55 to 57; Hunting to 50 |
+| 2025-06-23 | 0.23 | Hunting added |
+| 2024-07-02 | 0.20.3 | Taming gives Exp Share |
+| 2023-08-22 | 0.19.3 | Much higher coin rewards per level |
+| 2022-08-27 | | Cookie +25 Wisdom for all skills |
+| 2022-08-18 | 0.14 | Wisdom stats; Carpentry gives Health and lost its rank bonus |
 
 ## For the mod
 
-- **Skill planner widget:** current XP, XP to next level and to 50/60 from the universal table,
-  and "time to next level" from the rolling XP rate the skill tracker already measures (milestone
-  A). Show the active Wisdom total for the skill so a missing pet or expired cookie is obvious.
-- **Wisdom check before grinding:** when a skill's XP starts flowing, warn if the matching pet is
-  not out or no XP Boost potion is active (alert, not chat spam).
-- **Cap reminders:** Foraging 51-57 and Farming 51-60 have unlocks the player can miss; show which
-  ones are still open (collection levels, Starlyn shop, Anita upgrades).
-- **Daily Experiments timer:** the table resets 24 h after the last charge; a HUD timer plus the
-  best stake for the player's Enchanting level from the table above.
-- **Alchemy and Carpentry cost calculators:** coins per XP from live Bazaar prices (data repo job),
-  picking the cheapest ingredient today.
-- **Progression quests (Lucas):** one quest per gate level (Mining V, Combat XII and XXII, Foraging
-  XII, Fishing X, Hunting XV, Enchanting X) fits the provable-quests list.
+- **Skill planner:** XP to the next level, to 25, to 50 and to the cap from the shared table; time left from the rate the skill tracker measures.
+- **Wisdom check:** when XP of a skill starts to flow for a while and the fitting pet is not out, one small line. Not again in the same session.
+- **Cap list:** the ten George pets, the ten Gold crops and the seven Foraging raises with what is still open. Show it from level 45.
+- **Combat XP estimate:** the 0.27.2 formula gives the XP of a mob from health and damage. Round the level down first, then the XP:
+  that matches Zealot, Bruiser, Fanatic and Extremist exactly *(ours)*. Hand-set mobs need a list.
+- **Alchemy calculator:** coins per XP from live prices with the NPC value of level VI taken off. Same idea for Carpentry with 3% of NPC value.
+- **"Empty your minions now":** when cookie, potion and Derpy are active together.
+- **Quests (Lucas):** Mining V, Enchanting X, Fishing X, Combat XII, Foraging XII, Combat XV, Hunting XV and Combat XXII are natural steps.
 
 ## Open questions
 
-1. **Booster Cookie:** the area file (Fandom formula page) treats it as x1.2; MCW Foraging lists it
-   as +25 Foraging Wisdom, and SkyKings' Alchemy numbers (15,000 to 20,250 per potion) imply
-   x1.35. Which is current, and is it the same for every skill?
-2. **Area file is out of date:** it gives Foraging cap 54 (now 57 since 0.27) and Taming "Pet
-   Luck" (now Pet Growth since 0.28). Its Hunting reward line also predates levels 26-50.
-3. **MCW Mining page** still lists Deep Caverns at Mining V and Dwarven Mines at XII (pre-0.28).
-   How much Mining XP do the Golemforge and Deep Caverns chapters give?
-4. **Garden XP multiplier:** skyresources says the Garden gives 3x Farming XP; nothing else
-   supports it. Check in game.
-5. **Chronomatron and Ultrasequencer XP:** not in the readable part of the wiki. Needs Fandom or a
-   recording. (Fishing XP per sea creature is answered in [fishing.md](fishing.md) since 2026-12-22.)
-6. **Pet XP share:** answered in [pets.md](pets.md) (matched pet full, off-skill 0.33, Alchemy and
-   Enchanting off-skill 0.083); an older Fandom copy says 1/4, so a recording still has to confirm it.
-7. No video and no Fandom read this run: needed before this guide can be `current`.
+1. How many Taming points one point of skill XP gives. MCW says only that it depends on skill and pet type; the Skills page says "a quarter" for pets, the Pets page says otherwise.
+   A recording of the skill menu before and after a session can answer it.
+2. Real XP per hour after 0.27.2 for Combat and after 0.28 for Fishing. No source we could read has measured it.

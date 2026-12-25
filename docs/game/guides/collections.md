@@ -1,21 +1,24 @@
 # Collections that unlock key recipes
 
 > **Topic:** Collections and the recipes, bags and travel items they unlock · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) (Collections section)
-> **Checked:** 2026-12-20 · **Current as of:** patch 0.28 (2026-12-08): game data version `0.28.0.13`, which already carries the 0.28 mining, Gold, Lapis, Emerald, Diamond, Coal, Sand and Lily Pad reworks and the new Copper Ingot collection.
+> **Checked:** 2026-12-25 · **Current as of:** patch 0.28 (2026-12-08). The 2026-12-15 fixes change no collection.
+> **Fact-checked:** 2026-12-25, second reader
 > **Sources:**
-> - Hypixel's public game data: [`/v2/resources/skyblock/collections`](https://api.hypixel.net/v2/resources/skyblock/collections) (no key; version `0.28.0.13`, `lastUpdated` 1797634639225; read through a fetch service that summarises, so a raw read should confirm counts). Every tier amount and unlock below comes from here unless marked.
-> - Minecraft Wiki: [Collections](https://hypixelskyblock.minecraft.wiki/w/Collections) (rules: what counts, ranking thresholds; the page is cut off at 120k characters inside the Farming tables), [Boss Collections](https://hypixelskyblock.minecraft.wiki/w/Boss_Collections) (rules only, tier tables not reached), [Coal/Collection UI](https://hypixelskyblock.minecraft.wiki/w/Coal/Collection_UI) (last edited 2022-12-27, pre-0.28, so not used for tiers). Revision ids not readable from the cloud.
-> - Patch notes: [0.28, 2026-12-08](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (collections section: Copper, Iron, Gold, Lapis, Redstone, Emerald, Diamond, Cobblestone, Coal, Sand reworks, Lily Pad, Pufferfish and Ink Sac changes).
-> - Not reached: Fandom wiki and YouTube (cloud blocked, no built-in browser on Marc's PC this run); no collections video or written guide after 0.28 was found by search.
+> - Minecraft Wiki, by page name (revision): Collections, also reached as Boss Collections (897910, read whole; it has no Copper table yet), Copper Ingot (904019), Raw Cod (904197), Helix Log (881752), Honeycomb (896649), Kuudra (888602), Bonzo (887466), Personal Bank (899279), Ophelia (898542), Golden Heads (898438), Diamond Heads (898331), SkyBlock Levels/Tasks (891108, before 0.28).
+> - Patch notes on the same wiki: 0.28 (902630), 2026-12-15 (900593), 0.27.3 (878636), 0.27.2 (864524), 0.19.4 of 2023-09-12 (808534).
+> - Fandom: Collections (596502), Bosses/Collection UI (559114), Kuudra (624985), Kuudra Teeth (615993), Co-op (567354), Personal Bank (503935, old tiers), Changelog 2022/December 8 (388655), Changelog 2026/February 24 (621916).
+> - Hypixel's public collections data, version `0.28.0.13`, read on 2026-12-20 through a service that summarises. Where it and the wiki differed, the wiki's item page was read again.
+> - Recipe requirements: NotEnoughUpdates-REPO (MIT, commit d4765041). The total XP: our live menu recording of 2026-12-14, through [skyblock-level.md](skyblock-level.md).
 
 ## The short version
 
 1. A collection counts what **you** gather by hand or with **minions**. Each base item adds 1;
    an enchanted form adds as many base items as it took to craft (Enchanted Rotten Flesh 160).
    **Bazaar, NPC shops and trades do not count**, so buying the item does nothing for the tier.
-2. Every tier gives **+4 SkyBlock XP** and its rewards: recipes, sometimes skill XP, bag slots,
-   trades or a 25% enchanting XP discount. Recipes unlocked by one co-op member are unlocked for
-   the whole co-op (area file).
+2. Every item tier gives **+4 SkyBlock XP** and its rewards: recipes, sometimes skill XP, bag slots,
+   trades or a 25% enchanting XP discount. There are 91 item collections with 792 tiers, so
+   **3,168 XP** in all. Co-op members share the counts and the recipes.
+   The 8 [boss collections](#boss-collections-8) pay 10 to 30 XP a tier, **1,015** in all.
 3. Open them with `/collection` (searchable) or SkyBlock Menu → Collections. Ranking shows after
    25,000 items (5,000 for Fishing, 250 for Rift).
 4. **First things worth chasing** (our pick, from what each tier unlocks):
@@ -30,7 +33,7 @@
    - **Tropical Fish IV (100):** the Small Sack of Sacks, with +4/+4/+4/+4/+5 slots at V to IX.
    - **Nether Wart II (100):** Potion Bag, +9 slots at V, VIII, X and XII.
    - **String III (250):** Quiver, +9 slots at VI and IX.
-   - **Emerald VII (10,000):** the Personal Bank (and `/bank` with a Booster Cookie).
+   - **Emerald VII (10,000):** the [Personal Bank](#personal-bank) (and `/bank` with a Booster Cookie).
    - **Jungle Log VII (5,000):** Treecapitator.
    - **Nether Quartz V (2,500):** Minion Expander.
    - **Ender Pearl VIII (25,000):** Aspect of the End.
@@ -39,8 +42,49 @@
    Zombie (Rotten Flesh VIII), Emerald (Emerald IX). Weapons: Spider Sword (Spider Eye II),
    Fancy Sword (Gold III), Zombie Sword (Rotten Flesh VII), Golem Sword (Iron VII), Hurricane Bow
    (Bone VII), Runaan's Bow (Bone IX), Silver Fang (Ghast Tear V), Emerald Blade (Emerald VIII).
-6. Minion recipes for a resource sit at **tier I** of its collection (except Sunflower at II and
-   the newer collections that have no minion).
+6. Minion recipes for a resource sit at **tier I** of its collection (Sunflower at II). Higher minion
+   tiers need no higher collection tier, see [minions.md](minions.md). Some collections have no
+   minion, among them Seeds, Feather, Gemstone, Glacite, Umber, Tungsten and the Galatea ones.
+
+## A practical order
+
+| Stage | Do this | Why |
+| --- | --- | --- |
+| First day | Cobblestone I (50) by hand, then a minion. Take 50 to 100 of every log, crop, ore and mob drop you pass | Tier I of all 91 is 364 XP *(ours)*, and most of them open a minion. See [first-day.md](first-day.md) |
+| Golemforge | Copper I to III (250), Iron IV (1,000), Gold III (250), Coal II (100) | Weather Wand, Golem Armor, Fancy Sword and the first Mining Sack; the chapters ask for part of it, see [mining-chapters.md](mining-chapters.md) |
+| First bags | Leather III and VI, Redstone Dust II to VI (5,000), String III, Nether Wart II, Tropical Fish IV | Backpacks, 30 Accessory Bag slots, Quiver, Potion Bag and Sack of Sacks |
+| Minions running | Cobblestone V and IX, Nether Quartz V, Leather IX | Compactors, Minion Expander and the Large Backpack |
+| Next tools | Emerald VII, Jungle Log VII, Ender Pearl VIII | Personal Bank, Treecapitator, Aspect of the End |
+| Long run | Redstone Dust IX, Gemstone, Glacite, Umber, Tungsten, Magmafish, Garden flowers | They come from playing those areas. Leave one minion on whatever is closest to a tier you want |
+
+**Traps**
+
+- **A hopper that sells minion items gives no collection.** Empty the minion by hand. Picking up a
+  minion also counts what is inside it (since 0.19.4).
+- **A tier opens the recipe, not the item.** You still craft it. Buy the materials if you like: only the
+  count must be your own. Many finished items can be bought without the collection.
+- **Iron and Gold Ore drop raw metal since 0.28.** The Smelting Talisman (Coal I) turns your ores into
+  ingots while you mine; you can switch it off.
+- **Old guides are wrong about mining tiers.** Everything written before 2026-12-08 has other
+  numbers for Coal, Cobblestone, Iron, Gold, Lapis, Redstone, Emerald, Diamond and Sand.
+- **Old guides are wrong about Personal Compactors.** Since 0.27.3 each skill has its own one, which you
+  toggle per item and which works inside your sacks: Farming at Carrot IV, Husbandry at Leather IV,
+  Mining at Redstone II, Combat at Spider Eye IV, Foraging at Spruce IV, Fishing at Clay Ball IV.
+
+### Personal Bank
+
+It opens the bank from the SkyBlock Menu, then rests; the rest starts only when you move coins.
+Guy in Slimehold (Deep Caverns) shortens it, for emerald blocks instead of coins since 0.28.
+
+| Tier | Needs | Price in Enchanted Emerald Blocks | Rest | SkyBlock XP |
+| --- | --- | --- | --- | --- |
+| I | Emerald VII (10,000) | free | 1 hour | none |
+| II | Emerald VIII (25,000) | 2 | 20 minutes | 25 |
+| III | Emerald IX (50,000) | 16 | 5 minutes | 35 |
+| IV | the page names no higher tier | 128 | none | 50 |
+
+One block is 25,600 emeralds, so tier IV alone is about 3.3 million *(ours)*. Talking to a banker
+also resets the wait.
 
 ## Every collection: max tier and the unlocks that matter
 
@@ -53,7 +97,7 @@ Bold = an unlock players plan around.
 | Collection | Max (tier: amount) | Key unlocks (tier: amount → unlock) |
 | --- | --- | --- |
 | Wheat | XI: 100,000 | I: 50 minion; II: 100 **Beginner Agronomy Sack**, Farmhand armor; V: 1,000 Small Agronomy Sack; VI: 2,500 Haymaker armor, Farming Island; VII: 10,000 Farming Talisman; VIII: 15,000 Medium sack; X: 50,000 Large sack; XI: 100,000 Large Enchanted sack |
-| Seeds | VII: 25,000 | trades only (Dirt, Clay Ball, Long Grass, Fern, Dead Bush, Double Tallgrass); VII: Box of Seeds |
+| Seeds | VII: 25,000 | trades at I to VI (Dirt, Clay Ball, Long Grass, Fern, Dead Bush, Double Tallgrass); VII: Box of Seeds |
 | Carrot | IX: 100,000 | I: 100 minion; II: 250 Simple Carrot Candy; IV: 1,750 Personal Farming Compactor 4000; VI: 10,000 Great Carrot Candy; VIII: 50,000 Sprout armor; IX: 100,000 Superb Carrot Candy |
 | Potato | IX: 100,000 | I: 100 minion; II: 200 Portal to The Barn; III: 500 Vaccine Talisman; VI: 10,000 Travel Scroll to The Barn; VIII: 50,000 **Hot Potato Book**; IX: 100,000 Tater armor |
 | Pumpkin | XI: 250,000 | I: 40 minion; II: 100 Farmer Orb; V: 2,500 Training Dummy; VII: 10,000 Lantern Helmet; VIII: 25,000 Farm Crystal; IX: 50,000 **Farmer Boots**; XI: 250,000 Rancher's Boots |
@@ -73,7 +117,7 @@ Bold = an unlock players plan around.
 | Sunflower | VIII: 1,000,000 | II: 5,000 Sunflower minion, Sunflower Head; III: Dayswitch; VII: Sundial; VIII: Sunshine Crystal |
 | Wild Rose | VIII: 1,000,000 | III: 10,000 Plot Eraser; VII: 500,000 **Bachelor's Rose** (needed for Special Garden visitors, see [garden.md](garden.md)); VIII: Prickly Kiss |
 
-### Mining (26 read; see Open questions)
+### Mining (26 collections)
 
 | Collection | Max | Key unlocks |
 | --- | --- | --- |
@@ -132,7 +176,7 @@ Bold = an unlock players plan around.
 | Jungle Log | IX: 25,000 | III: Ocelot pet, Portal to Jungle Island; VII: 5,000 **Treecapitator** |
 | Mangrove Log (Galatea) | IX: 150,000 | I: 500 Travel Scroll to Murkwater Loch; III: Mangrove Locket; IV: Moonglade Belt; IX: +1 Foraging level cap |
 | Fig Log (Galatea) | IX: 150,000 | IV: Fig Hew; VI: Figstone Splitter; VIII: Fig armor; IX: +1 Foraging level cap |
-| Helix Log | IX: 250,000 | I: 500 Travel Scroll to Torrhus Canyon; III: Lumberjack Talisman (V Ring, VIII Artifact); VI: Helix Chopper; VIII: Helix armor; IX: +1 Foraging level cap |
+| Helix Log | IX: 150,000 | I: 500 Travel Scroll to Torrhus Canyon; III: Lumberjack Talisman (V Ring, VIII Artifact); VI: Helix Chopper; VIII: Helix armor; IX: +1 Foraging level cap |
 | Sea Lumies | X: 10,000 | I: 25 Basic Fishing Net (V Medium, IX Turbo, X Gigantic); V: Pressure Talisman; VI: Diver's armor; VIII: Abyssal armor |
 | Vinesap | IX: 1,000 | I: 10 Worn Huntaxe, Abysmal Lasso; then Huntaxe and Lasso upgrades every tier or two |
 | Tender Wood | IX: 1,000 | I: 10 Small Huntrap; Huntraps and Fish Bowls up to IX: Astral Huntrap |
@@ -144,8 +188,8 @@ Bold = an unlock players plan around.
 
 | Collection | Max | Key unlocks |
 | --- | --- | --- |
-| Raw Cod | IX: 10,000 | I: 25 minion, **Beginner Fishing Sack**; II: Basic Bait; III: Small Bait Sack (V, VI); VI: Bait Talisman (VII Ring, IX Artifact) |
-| Lily Pad | IX: 25,000 | II: Small Fishing Sack (VI, VIII, IX); III/V/VII/IX: Common to Epic Hook; VI: 2,500 **Rod of Champions**; VIII: 10,000 Rod of Legends |
+| Raw Cod | IX: 10,000 | I: 20 minion, **Beginner Fishing Sack**; II: Basic Bait; III: Small Bait Sack (V, VI); VI: Bait Talisman (VII Ring, IX Artifact) |
+| Lily Pad | IX: 25,000 | II: Small Fishing Sack (VI, VIII, IX); IX: Condensed Lily Pad; III/V/VII/IX: Common to Epic Hook; VI: 2,500 **Rod of Champions**; VIII: 10,000 Rod of Legends |
 | Tropical Fish | IX: 4,000 | IV: 100 **Small Sack of Sacks**; V to IX: +21 Sack of Sacks slots in all; VII: Tropical Cloak |
 | Sponge | IX: 10,000 | IV: 250 **Sea Creature Talisman** (VI Ring, VIII Artifact); V: Sponge Belt; IX: Sponge armor |
 | Raw Salmon | IX: 10,000 | V: Fish Bait; VI: Salmon armor |
@@ -166,11 +210,55 @@ Bold = an unlock players plan around.
 | Living Metal Heart | V: 100 | IV: Bluetooth Ring; V: Polarvoid Book |
 | Wilted Berberis, Caducous Stem, Agaricus Cap, Half-Eaten Carrot | IV each | Rift consumables and tools (Berberis Blowgun, Caducous Feeder, Orange Chestplate) |
 
-### Boss collections (8, not read this run)
+### Boss collections (8)
 
-Bonzo, Scarf, The Professor, Thorn, Livid, Sadan, Necron (Catacombs floors) and Kuudra. They
-advance per boss kill; harder versions add more. They also give one-time claimable items. Not in
-the collections game data; the wiki tier tables were past the fetch cut.
+They count **boss kills**, not items. Rewards are items you **claim once** in the menu
+(Collections, then Boss Collections). All unlock tiers below are total points.
+
+- A normal Catacombs clear is **1 point**, a Master Mode clear is **2** (since 0.19.4). Master Floor I
+  counts for Bonzo, Master Floor VII for Necron. The Entrance has no collection.
+- Kuudra gives **1 point on Basic up to 5 on Infernal**. The notes name only those two; Hot 2,
+  Burning 3 and Fiery 4 are the obvious reading.
+
+| Boss (floor) | 25 | 50 | 100 | 150 | 250 | 1,000 | XP |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Bonzo (I) | Red Nose | Bonzo's Mask | Golden Head | Bonzo's Staff | Recombobulator 3000 | Diamond Head | 120 |
+| Scarf (II) | Red Scarf | Scarf's Thesis | Golden Head | Adaptive Blade | Recombobulator 3000 | Diamond Head | 120 |
+| The Professor (III) | Suspicious Vial | Adaptive Leggings | Golden Head | Adaptive Chestplate | Recombobulator 3000 | Diamond Head | 120 |
+
+| Boss (floor) | 50 | 100 | 150 | 250 | Then | 1,000 | XP |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Thorn (IV) | Spirit Stone | Golden Head | Spirit Shortbow | Recombobulator 3000 | 400: Spirit Boots | Diamond Head | 120 |
+| Livid (V) | Dark Orb | Golden Head | Livid Dagger | Recombobulator 3000 | 500: Last Breath; 750: Shadow Assassin Chestplate | Diamond Head | 145 |
+| Sadan (VI) | Giant Tooth | Golden Head | Necromancer Lord Helmet | Recombobulator 3000 | 500: Necromancer Lord Chestplate; 750: Necromancer Sword | Diamond Head | 145 |
+| Necron (VII) | Wither Blood | Golden Head | Wither Helmet | Recombobulator 3000 | 500: Wither Leggings; 750: Wither Chestplate | Diamond Head | 145 |
+
+The first three tiers of every Catacombs boss pay 15 SkyBlock XP each, all later ones 25.
+
+**The heads are bought now.** The 100 tier also pays 250 Gold Essence and opens that boss's Golden Head at
+**Ophelia** in the Dungeon Hub for 1 Gold Essence. The 1,000 tier pays 1,000 Diamond Essence and opens the
+Diamond Head, which keeps the upgrades of the golden one. A head doubles its stats on its own floor.
+
+| Kuudra | Points | Rewards | XP | Infernal clears *(ours)* |
+| --- | --- | --- | --- | --- |
+| I | 10 | Common Kuudra Pet, 400 Crimson Essence, 1 Kuudra Teeth | 10 | 2 |
+| II | 100 | Kuudra Chunk, 1,000 essence, 2 teeth | 15 | 20 |
+| III | 500 | Meaty Kuudra Chunk, 2,500 essence, 4 teeth | 20 | 100 |
+| IV | 2,000 | Hardened Kuudra Chunk, 10,000 essence, 8 teeth | 25 | 400 |
+| V | 5,000 | Enriched Kuudra Chunk, 20,000 essence, 12 teeth | 30 | 1,000 |
+
+The chunks upgrade the pet. Kuudra IV and V also give two SkyBlock Level emblems (Kuudra Slayer and
+Master Kuudra Slayer).
+
+**What to do with this**
+
+1. **Do not farm a floor only for the XP.** Going from 0 to 250 points on Floor I pays 95 XP; the last 750
+   points pay 25 *(ours)*.
+2. **The seven Recombobulators at 250 points are the prize for everyone.** In Master Mode that is 125 clears.
+3. **Missing one piece?** 150 points promise a Bonzo's Staff, Spirit Shortbow, Livid Dagger or Wither
+   Helmet, so bad luck in the chests has an end.
+4. How to run the floors: [dungeons.md](dungeons.md), [dungeon-runs.md](dungeon-runs.md),
+   [master-mode.md](master-mode.md) and [kuudra.md](kuudra.md).
 
 ## What changed when
 
@@ -185,9 +273,19 @@ the collections game data; the wiki tier tables were past the fetch cut.
   unlocks: Anomaly Detector, Living Alloy, Endless Bushel, Experience Ring, Lazulian Brain, Ore
   Laser, Slimerald, Emerald Talisman, Trade Token, Speckled set, Crossguard Polish, Diamond Flesh,
   Redstone Repulsor, Liquid Tuning, Haste Talisman, Smelting Talisman, Enchanted Glass, Spiked
-  Talisman and Ring. Pond Island moved from Pufferfish to Ink Sac II. The "collection unlocked"
-  chat message and its hover were reworded.
-- **Earlier** (from the area file, Fandom snapshot 2026-12-14): Gemstone and Hard Stone (0.12);
+  Talisman and Ring. Pond Island moved from Pufferfish to Ink Sac II. Personal Bank upgrades need
+  lower Emerald tiers and cost emerald blocks. The "collection unlocked" chat message and its hover
+  were reworded. The notes contradict themselves in small places (Redstone Repulsor at V and VI,
+  Pond Island at two places); the tables here follow the finished recipes.
+- **0.27.3 (2026-11-17):** one Personal Compactor per skill, early in a collection, working in sacks.
+- **0.27.2 (2026-10-06):** the Fishing Bag became the Bait Sack line (Raw Cod III, V, VI); Hotspot
+  Talisman, Ring and Artifact came into Clay Ball.
+- **0.27 (2026-08-04):** Helix Log and Honeycomb.
+- **0.25 (2026-05-26):** Lotus. **0.24 (2025-12-15):** Sunflower, Moonflower and Wild Rose.
+- **0.24.2 (2026-02-24):** boss collections pay 250 Gold and 1,000 Diamond Essence at the head tiers, the
+  heads moved to Ophelia, and a level-up shows a chat message.
+- **0.19.4 (2023-09-12):** Master Mode clears count twice. **0.17.1 (2022-12-08):** Kuudra collection.
+- **Earlier:** Gemstone and Hard Stone (0.12);
   Mycelium, Red Sand, Sulphur, Magmafish (0.13); Chili Pepper (2022-08); Rift collections
   (2023-05); Glacite, Umber, Tungsten (0.20); maxed collections show their total since 0.19.10.
 
@@ -209,23 +307,14 @@ the collections game data; the wiki tier tables were past the fetch cut.
   (Magnetic Talisman, Golden Hopper, Diamond Scales, Weather Wand).
 - **Minion planner:** pick collections to push with minions by the next key unlock and time left.
 
+- **Boss collections:** show points to the next claim and count Master clears double. Say when a reward
+  waits to be claimed, and when 250 points (a Recombobulator) are ten clears away.
+
 ## Open questions
 
-- **Counts:** the fetch service listed 26 Mining collections but said 27; with Farming 20,
-  Combat 11, Foraging 15, Fishing 12 and Rift 7 that is 91 or 92, while the Minecraft Wiki says
-  86 item collections (likely not yet updated for 0.28 and Galatea). A raw read of the data
-  settles it.
-- **Total SkyBlock XP:** the tiers read add up to 792 (3,168 SkyBlock XP at 4 each), while the
-  area file's task table says 3,024 (756 tiers, pre-0.28) and the Minecraft Wiki task page 3,172
-  (0.27.2). [skyblock-level.md](skyblock-level.md) now uses 3,168 as the 0.28 maximum (organizer
-  2026-12-20); check against the SkyBlock Leveling menu in game.
-- **Lily Pad VIII vs IX:** the 0.28 notes put Condensed Lily Pad at VIII; the game data has it
-  at IX. The notes also say both "Pond Island moved to Ink Sac II" and "unlocks at Pufferfish
-  III"; the data has Ink Sac II.
-- **Boss collection tiers** (kills per tier, F/M weighting, Kuudra tiers): not read.
-- **Minion tiers per collection:** "Minion Recipes" at tier I is the data's wording; whether
-  higher minion tiers need more than tier I was not checked.
-- **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) says
-  `x/83` collections and lists pre-0.28 mining; it now carries an out-of-date banner pointing
-  here (organizer 2026-12-20).
-- **Fandom and video:** not read this run.
+None changes what to do.
+
+- **Helix Log IX:** two wiki pages say 150,000, like Fig and Mangrove. The summarised game data of
+  2026-12-20 said 250,000. The menu in game settles it.
+- **Honeycomb III and IV:** the wiki lists 500 for both, probably a slip.
+- **Boss collections in a co-op:** no source says whether two members in one run add two points.
