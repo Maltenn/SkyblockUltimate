@@ -52,6 +52,7 @@ reindrake present sound > fishing.mute
 dolphin pet noise > fishing.mute
 box around sea creatures > fishing.rare_highlight
 highlight jawbus > fishing.rare_highlight
+jawbus shield followers > fishing.rare_highlight
 thunder takes no damage > fishing.rare_highlight
 someone elses thunder nearby > fishing.rare_highlight
 not ready to fish > fishing.ready_check

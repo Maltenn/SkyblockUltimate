@@ -2,7 +2,7 @@
 
 Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
 
-29 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).* *Both price additions merged and Bobby approved, 2026-12-24.*
+30 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).* *Both price additions merged and Bobby approved, 2026-12-24.*
 
 ## Answer now
 
@@ -61,6 +61,22 @@ The Inferno minion fuel guard stops your first click on the fuel or the pickup b
 **Also:** may one key press click one slot of an open menu? It would let the arrow keys turn pages in the Auction House, as Skyblocker does. One press, one click, never a series. On hold until you answer.
 
 **Also:** Discord status could show a button to your SkyCrypt profile, as SkyHanni's does. Everybody on Discord could then see the Minecraft name behind it. **Recommended:** leave it out.
+
+### 8. May we ship the SkyShards fusion list?
+
+*Marc · 2 min · [#1438](https://github.com/Maltenn/SkyblockUltimate/issues/1438)*
+
+Its licence is unclear. Our own, shorter list stays in use until you answer. **Recommended:** ask its author.
+
+### Decided for now, Marc can change it (2026-12-25)
+
+Five features close to a rule or a matter of taste, decided by the assistants while Marc was away:
+
+- **Places where Mineshaft corpses can lie** (a published list): not built, it narrows the search a lot. The distance the game's own sound gives stays.
+- **A full-screen world map** of places you know: not built. Hypixel's rules name minimaps as not allowed.
+- **Where to aim at the M7 dragons:** not built, close to aim help.
+- **An outline on what a Sven boss has possessed:** already there (`combat.packmaster`). In the game it is one of its wolves, never a player. Only in your own fight, never through walls.
+- **Zorro's Cape:** one question before you claim contest rewards without it, never a block, with a switch.
 
 ## This week
 

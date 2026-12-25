@@ -2,8 +2,10 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
+import java.util.Optional;
 
-record ShoppingListPrice(Route route, double instant, double order, boolean approximate) {
+/** @param shop what a shop asks in another currency, when coins do not buy it */
+record ShoppingListPrice(Route route, double instant, double order, boolean approximate, Optional<ShopOffer> shop) {
     enum Route { BAZAAR, AUCTION, FORGE, GATHER }
 
     double unit(boolean orders) {
@@ -31,8 +33,10 @@ record ShoppingListPrice(Route route, double instant, double order, boolean appr
             }
             order = buy;
         }
-        if (prices.valuation() == Valuation.NPC) return new ShoppingListPrice(route, -1, -1, false);
-        return new ShoppingListPrice(route, buy, order, route == Route.BAZAAR && bid < 0);
+        boolean npc = prices.valuation() == Valuation.NPC;
+        var shop = npc || route == Route.GATHER ? ShopOffer.find(recipes, prices, key) : Optional.<ShopOffer>empty();
+        if (npc) return new ShoppingListPrice(route, -1, -1, false, shop);
+        return new ShoppingListPrice(route, buy, order, route == Route.BAZAAR && bid < 0, shop);
     }
 
     private static double valid(double value) {

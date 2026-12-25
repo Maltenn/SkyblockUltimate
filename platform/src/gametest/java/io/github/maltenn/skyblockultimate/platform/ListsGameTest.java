@@ -85,6 +85,7 @@ final class ListsGameTest {
             }
             scale(4);
             muting();
+            recent();
             refusal();
             pack();
             fromTheSettings();
@@ -190,6 +191,18 @@ final class ListsGameTest {
         check.accept("and changes nothing", client(() -> mod.kernel().settings().toJson()).equals(before));
         context.runOnClient(c -> c.keyboardHandler.setClipboard(clipboard));
         context.setScreen(() -> null);
+    }
+
+    /** An alert that is gone from the screen stands in the list with its feature's switch. */
+    private void recent() {
+        context.runOnClient(c -> mod.services().alerts().forFeature(io.github.maltenn.skyblockultimate.api.Id.of("everyday.todos"))
+                .notice("minecraft:chest", "Collect minions", 1));
+        command("recent");
+        context.waitTicks(5);
+        check.accept("/sbu recent lists what was said", client(() -> screen() instanceof ListScreen
+                && page().entry() != null && page().entry().name().equals("Collect minions")
+                && page().control("everyday.todos.enabled") != null));
+        context.takeScreenshot("sbu-lists-recent-4");
     }
 
     private void refusal() {

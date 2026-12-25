@@ -78,7 +78,7 @@ public final class MenuButtonsHost {
             if (button.confirm() && (!button.equals(previous) || now >= deadline)) {
                 armed = button;
                 deadline = now + 3_000_000_000L;
-            } else if (sender.send(button.command(), "Menu button " + button.id(), "")) {
+            } else if (sender.send(button.command(), "Menu button " + button.id(), "", button.confirm())) {
                 registry.used(button);
             }
             return false;

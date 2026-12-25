@@ -55,6 +55,15 @@ public interface VisibleBlocks {
     default Optional<FacePlane> facePlane(int max) { return Optional.empty(); }
 
     /**
+     * The aimed block and the ones of the same id connected to it by their sides, at most max (clamped to 1..256). Cells are
+     * the blocks themselves, the aimed one first. Only blocks with a clear line from the eyes to one of their sides
+     * are reported and lead on. Partial means max was reached, covered that the search was cut short. It never
+     * says that something is hidden. Empty on a miss or without a player or service.
+     */
+    @Experimental
+    default Optional<FacePlane> cluster(int max) { return Optional.empty(); }
+
+    /**
      * The level line the Builder's Ruler works on. Standing: free cells from the one in front of the
      * aimed face, the way the player looks. Sneaking: blocks with the aimed block's id, away from the
      * aimed side, or the way the player looks for a top or bottom. Ends at the first cell without a clear

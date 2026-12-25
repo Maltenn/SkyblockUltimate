@@ -320,6 +320,9 @@ public final class StandardServices {
             @Override public Optional<FacePlane> facePlane(int max) {
                 return available() ? visible.facePlane(max) : Optional.empty();
             }
+            @Override public Optional<FacePlane> cluster(int max) {
+                return available() ? visible.cluster(max) : Optional.empty();
+            }
             @Override public Optional<BlockCube> cube(Vec3 corner, int low, int high) {
                 return available() ? visible.cube(corner, low, high) : Optional.empty();
             }

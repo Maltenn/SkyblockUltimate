@@ -31,6 +31,28 @@ public interface RenderLimits {
         }
     }
 
+    /**
+     * Particles not to draw right in front of the eyes, in first person only.
+     *
+     * @param particles full particle ids such as {@code minecraft:bubble}
+     * @param radius blocks around the camera, above 0 and at most 16
+     */
+    @Experimental
+    record ClearView(Set<String> particles, double radius) {
+        public ClearView {
+            particles = Set.copyOf(particles);
+            if (!(radius > 0) || radius > 16) throw new IllegalArgumentException("Radius must be above 0 and at most 16");
+        }
+
+        public boolean hides(String particle, double distanceSquared) {
+            return distanceSquared <= radius * radius && particles.contains(particle);
+        }
+    }
+
+    /** Applies until closed. Particle observers still see every particle. Unsupported platforms draw all of them. */
+    @Experimental
+    default Subscription clearView(ClearView rule) { return () -> {}; }
+
     /** Thin confirmed dust lines after particle observers. Unsupported platforms keep all dust. */
     @Experimental
     default Subscription hideWhipTrails(WhipTrails rule) { return () -> {}; }

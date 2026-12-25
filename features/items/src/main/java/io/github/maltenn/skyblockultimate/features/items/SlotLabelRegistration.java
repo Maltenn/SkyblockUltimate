@@ -25,7 +25,8 @@ final class SlotLabelRegistration implements Subscription {
                 KUUDRA_KEY, DUNGEON_POTION, RANCHERS_SPEED, RANCHERS_CAP, EVOLVING, PREHISTORIC_EGG,
                 LARVA_HOOK, VACUUM_PESTS, SKYBLOCK_LEVEL, BESTIARY_TIER, UPGRADE_TIER, STATS_TUNING,
                 GUIDE_MARKS, COMMUNITY_UPGRADES, DUNGEON_LEVELS, CHIP_LEVELS, ESSENCE_PERKS, ESSENCE_AMOUNT,
-                AUTOPET_LEVEL, DUNGEON_HEAD, EDITION, BINGO_PLACE, BOOK_NAME, TOOLKIT_MARK, BREWING, TAB_WIDGETS)) {
+                AUTOPET_LEVEL, DUNGEON_HEAD, EDITION, BINGO_PLACE, BOOK_NAME, TOOLKIT_MARK, BREWING, TAB_WIDGETS,
+                COUNTERS)) {
             context.own(settings.onChange(setting, ignored -> {
                 current.close();
                 current = register.get();

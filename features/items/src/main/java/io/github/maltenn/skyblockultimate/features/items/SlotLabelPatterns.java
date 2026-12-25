@@ -243,6 +243,18 @@ final class SlotLabelPatterns {
     static final TextPattern TAB_CLICK = TextPattern.anchored("menu.slot_label.tab_click", "Click to ",
             "Click to (?:(?<on>disable)|enable)!", "Click to disable!", "Click to enable!");
 
+    /**
+     * What an accessory counts. Source: live recording 2026-12-14 (Accessory Bag): Blood God Crest, Runebook,
+     * General's Medallion, Pulse Artifact, Soulflow Battery, Archaeologist's Compass, Stalwart Beastmaster Crest;
+     * VERIFIED. "Counter: None yet!" (same recording) has nothing to show and does not match.
+     */
+    static final TextPattern ACCESSORY_COUNTER = TextPattern.anchored(
+            "item.slot_label.accessory_counter", ": ",
+            "(?:Counter|Charge|Internalized|Relics Found|Kills to next upgrade): (?<count>" + COUNT + ")"
+                    + "(?:/(?<goal>" + COUNT + "))?(?: Thunder|\u2E0E Soulflow)?",
+            "Counter: 184,726", "Counter: 622", "Charge: 150,000 Thunder", "Internalized: 94,664\u2E0E Soulflow",
+            "Relics Found: 11/28", "Kills to next upgrade: 1,512/2,500");
+
     static final List<TextPattern> ALL = List.of(
             TAB_MENU, TAB_PAGE, TAB_STATE, TAB_CLICK,
             KUUDRA_KEY, DUNGEON_POTION, RANCHER_SPEED, EVOLVING_BONUS, EGG_DISTANCE, LARVA_HARVESTS,
@@ -251,5 +263,5 @@ final class SlotLabelPatterns {
             UPGRADE_STATE, DUNGEON_MENU, CLASS_LEVEL, CATACOMBS, LEVEL_SUFFIX,
             BAZAAR_BOOK, CHIP_MENU, CHIP_LEVEL, ESSENCE_MENU, ESSENCE_OWNED, CHOOSE_PET, PET_LEVEL,
             PET_EXCEPTION, BINGO_CARD, BINGO_DONE, BINGO_RANK, TOOLKIT,
-            BREW_IDLE, BREW_TIME);
+            BREW_IDLE, BREW_TIME, ACCESSORY_COUNTER);
 }

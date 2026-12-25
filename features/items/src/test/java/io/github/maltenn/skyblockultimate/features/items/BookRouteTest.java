@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
@@ -103,6 +104,8 @@ class BookRouteTest {
     void listProductPageAndHeldBooks(@TempDir Path folder) {
         var game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        // The pin line of a product page is another feature's.
+        game.kernel().settings().set(Setting.toggle("items.bazaar_pins.enabled", true), false);
         game.prices().bazaar(id("ULTIMATE_THE_ONE", 4), 124_900_000, 40_000_000)
                 .bazaar(id("ULTIMATE_THE_ONE", 5), 300_000_000, 116_300_000);
         game.accept(new Facts.HypixelHello("PRODUCTION"));

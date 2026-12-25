@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.authlib.GameProfile;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ClearView;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Local;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Spot;
@@ -59,6 +60,7 @@ final class RoomCleanupGameTest {
             titles();
             players();
             particles();
+            eyes();
             slide();
         } finally {
             WorldShapeRenderer.drawAnywhere = anywhere;
@@ -160,6 +162,22 @@ final class RoomCleanupGameTest {
         context.waitTicks(10);
         check.accept("and come back", context.computeOnClient(c ->
                 RenderLimitHook.mayCreate(ParticleTypes.FIREWORK, at.x + 1, at.y, at.z)));
+    }
+
+    /** What the player's own dye gives off, right in front of the camera. */
+    private void eyes() {
+        var at = context.computeOnClient(c -> c.gameRenderer.mainCamera().position());
+        var handle = context.computeOnClient(c -> mod.services().renderLimits()
+                .clearView(new ClearView(Set.of("minecraft:bubble"), 2)));
+        context.waitTicks(10);
+        check.accept("only the dye's particles close to the eyes go", context.computeOnClient(c ->
+                !RenderLimitHook.mayCreate(ParticleTypes.BUBBLE, at.x + 1, at.y, at.z)
+                        && RenderLimitHook.mayCreate(ParticleTypes.BUBBLE, at.x + 4, at.y, at.z)
+                        && RenderLimitHook.mayCreate(ParticleTypes.FLAME, at.x + 1, at.y, at.z)));
+        context.runOnClient(c -> handle.close());
+        context.waitTicks(10);
+        check.accept("and they come back", context.computeOnClient(c ->
+                RenderLimitHook.mayCreate(ParticleTypes.BUBBLE, at.x + 1, at.y, at.z)));
     }
 
     private void slide() {

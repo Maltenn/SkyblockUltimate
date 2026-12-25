@@ -18,6 +18,13 @@ auction search suggestions > items.ah_search
 what price should i list my item for > items.ah_undercut
 undercut lowest bin > items.ah_undercut
 auction fee > items.ah_undercut
+wrong price buy order > items.order_guard
+tell me when price drops > items.price_alerts
+price alert > items.price_alerts
+bazaar favorites > items.bazaar_pins
+pin bazaar product > items.bazaar_pins
+tag items > items.storage
+bazaar order typo protection > items.order_guard
 combine books anvil > items.anvil
 which books can i combine > items.anvil
 exotic armor > items.armor_color
@@ -326,6 +333,12 @@ pet maxed notification > items.pet_leveling
 minion problem alert > items.minion_helper
 stonks bid reminder > items.stonks
 coins from selling to npc > items.npc_limit
+block zapper preview > items.wand_preview
+which potion effects are turned off > items.menu_state
+completed tasks > items.menu_state
+accidentally remove sack > items.sack_guard
+sack of sacks left click > items.sack_guard
+blood god crest kills on icon > items.slot_text
 what is my equipment worth > items.equipment
 sack name in slot > items.slot_text
 open bazaar for missing craft materials > items.supercraft_presets

@@ -475,4 +475,29 @@ class FairySoulsTest {
         assertTrue(each < 30_000, each + " bytes a second");
         System.out.println("Fairy Souls, walking past 120 places: " + each + " bytes a second");
     }
+
+    @Test void guideMarksWhatIsMissing() {
+        boot(CompletableFuture.completedFuture(DATA));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Fairy Souls Guide"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(icon(1, "Hub", "Fairy Souls: 12/13"),
+                icon(2, "Galatea", "Fairy Souls: 5/5"), icon(3, "Miscellaneous", "Fairy Souls: 10/17"),
+                icon(4, "Close", "Close"))));
+        assertEquals(List.of("1", "", "7", ""), marks());
+        game.accept(new Facts.MenuClosed(1));
+        game.kernel().settings().set(GUIDE_MARKS, false);
+        game.accept(new Facts.MenuOpened(2, GameText.of("Fairy Souls Guide"), 54));
+        game.accept(new Facts.MenuContents(2, List.of(icon(1, "Hub", "Fairy Souls: 12/13"))));
+        assertEquals(List.of(""), marks());
+    }
+
+    private static SlotItem icon(int slot, String name, String line) {
+        return new SlotItem(slot, "minecraft:player_head", null, 1, GameText.of(name), List.of(GameText.of(line)));
+    }
+
+    private List<String> marks() {
+        var menu = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class)
+                .menu().orElseThrow();
+        return menu.items().stream().map(item -> game.services().slotOverlays().menuSlotDecoration(item, menu)
+                .flatMap(mark -> mark.text()).orElse("")).toList();
+    }
 }

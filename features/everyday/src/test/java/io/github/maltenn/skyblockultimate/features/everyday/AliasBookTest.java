@@ -17,6 +17,24 @@ class AliasBookTest {
         }
     }
 
+    @Test void aPartToFillIn() {
+        var book = new AliasBook(true, "ah2 ahs {text}\nmid warp {text} now", "");
+        assertEquals("backpack 18", book.lookup("18", "", "hub").orElseThrow());
+        assertEquals("backpack 3", book.lookup("B", " 3 ", "hub").orElseThrow());
+        assertEquals("enderchest 2", book.lookup("e", " 2", "hub").orElseThrow());
+        assertEquals("ahs Aspect of the End", book.lookup("ah2", " Aspect of the End", "hub").orElseThrow());
+        assertEquals("warp {text} now", book.lookup("mid", " {text}", "hub").orElseThrow(), "what was typed is not filled in again");
+        for (String rest : new String[] {"", " ", " x", " 3 4", " -3", " 1234567890"}) {
+            assertTrue(book.lookup("b", rest, "hub").isEmpty(), rest);
+        }
+        assertTrue(book.lookup("ah2", " ", "hub").isEmpty());
+        assertTrue(book.lookup("18", " 2", "hub").isEmpty());
+        assertTrue(book.lookup("{number}", "", "hub").isEmpty());
+        assertTrue(new AliasBook(true, "", "{number}").lookup("18", "", "hub").isEmpty());
+        assertEquals("enderchest 4", new AliasBook(false, "{number} enderchest {number}", "").lookup("4", "", "hub").orElseThrow());
+        assertTrue(new AliasBook(false, "", "").lookup("18", "", "hub").isEmpty());
+    }
+
     @Test void overridesOffAndDamage() {
         var book = new AliasBook(true, "crypt Warp Home\njerry warp home", "garden");
         assertEquals("Warp Home", book.lookup("crypt", "", "hub").orElseThrow());

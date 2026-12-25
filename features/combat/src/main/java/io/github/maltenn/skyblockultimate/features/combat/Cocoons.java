@@ -28,6 +28,8 @@ public final class Cocoons implements Feature {
     public static final Setting<Boolean> SLAYER_SOUND = Setting.toggle(PREFIX + "slayer_sound", false);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true);
     public static final Setting<Boolean> SLAYER_ONLY = Setting.toggle(PREFIX + "slayer_only", false);
+    /** Our own warp keys ask for a second press while a rare mob of yours is in a cocoon. */
+    public static final Setting<Boolean> WARP_GUARD = Setting.toggle(PREFIX + "warp_guard", true);
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true).more();
     public static final Setting<String> WARN_NAMES = Setting.text(PREFIX + "warn_names", "");
     public static final Setting<String> COCOON_TEXTURES = Setting.text(PREFIX + "cocoon_textures", "");
@@ -39,10 +41,14 @@ public final class Cocoons implements Feature {
     public static final ValueKey<Double> HATCH_SECONDS = ValueKey.of("cocoon.hatch_seconds", Double.class);
     public static final ValueKey<String> TEXTURE = ValueKey.of("cocoon.texture", String.class);
     public static final ValueKey<Long> SESSION = ValueKey.of("cocoon.session", Long.class);
+    /** Your rare mob or slayer boss while its cocoon holds. Whoever sends a warp for a key asks first. */
+    public static final ValueKey<String> RARE = ValueKey.of("cocoon.rare", String.class);
     private static final ValueKey<Element> CARD = ValueKey.of("cocoon.card", Element.class);
     private static final int EARLY = 0xff55ff88;
     private static final int SOON = 0xffffcc55;
     private static final int BURST = 0xffff5555;
+    /** A cocoon may open a little later than the others did. */
+    private static final long LATE_MILLIS = 1000;
 
     private final CocoonTimes times = new CocoonTimes();
     private final CocoonWatch watch = new CocoonWatch();
@@ -60,6 +66,9 @@ public final class Cocoons implements Feature {
     private ValuePublisher<Double> hatch;
     private ValuePublisher<String> texture;
     private ValuePublisher<Boolean> slayer;
+    private ValuePublisher<String> rare;
+    private String rareMob = "";
+    private long rareUntil;
     private boolean rift;
     private long armedUntil;
     private long slayerUntil;
@@ -84,6 +93,7 @@ public final class Cocoons implements Feature {
         hatch = context.own(values.publish(HATCH_SECONDS));
         texture = context.own(values.publish(TEXTURE));
         slayer = context.own(values.publish(SLAYER));
+        rare = context.own(values.publish(RARE));
         card = context.own(values.publish(CARD));
         var session = context.own(values.publish(SESSION));
         var name = context.own(values.publish(LAST_NAME));
@@ -95,6 +105,9 @@ public final class Cocoons implements Feature {
         reset(values.get(SkyblockValues.ISLAND).orElse(""));
         textures = entries(settings.get(COCOON_TEXTURES));
         context.own(settings.onChange(COCOON_TEXTURES, csv -> textures = entries(csv)));
+        context.own(settings.onChange(WARP_GUARD, on -> {
+            if (!on) release();
+        }));
         context.own(settings.onChange(DEFAULT_HATCH, ignored -> estimate()));
         context.own(settings.onChange(HUD, ignored -> redraw()));
         context.own(settings.onChange(LABELS, ignored -> redraw()));
@@ -109,6 +122,7 @@ public final class Cocoons implements Feature {
             last = match.group("name").strip();
             lastUntil = clock.millis() + 20_000;
             arm(last);
+            if (CocoonRares.contains(last)) hold(last);
             name.set(last);
             session.set(catches.incrementAndGet());
             Set<String> targets = entries(settings.get(WARN_NAMES).toLowerCase(Locale.ROOT));
@@ -122,6 +136,7 @@ public final class Cocoons implements Feature {
         context.own(chat.on(context.featureId(), CocoonPatterns.SLAYER, ignored -> {
             if (rift) return;
             arm("");
+            hold("Slayer boss");
             slayerUntil = clock.millis() + 6000;
             slayer.set(true);
             context.scheduler().after(120, this::refresh);
@@ -149,8 +164,21 @@ public final class Cocoons implements Feature {
         watch.arm(name);
     }
 
+    private void hold(String mob) {
+        if (!settings.get(WARP_GUARD)) return;
+        rareMob = mob;
+        rare.set(mob);
+        rareUntil = clock.millis() + Math.round(estimate * 1000) + LATE_MILLIS;
+    }
+
+    private void release() {
+        rareUntil = 0;
+        rare.clear();
+    }
+
     private void reset(String island) {
         rift = island.equals("rift");
+        release();
         watch.clear();
         times.clear();
         live = List.of();
@@ -186,7 +214,9 @@ public final class Cocoons implements Feature {
             for (var end : update.ended()) if (end.whole()) times.record(end.lifetimeMillis() / 1000.0);
             estimate();
             for (var end : update.ended()) {
-                if (end.hatched()) triggers.fire(Id.of("cocoon.hatched"),
+                if (!end.hatched()) continue;
+                if (rareUntil != 0 && end.cocoon().name().equals(rareMob)) release();
+                triggers.fire(Id.of("cocoon.hatched"),
                         Map.of("name", end.cocoon().name(), "seconds", end.lifetimeMillis() / 1000.0));
             }
         }
@@ -211,6 +241,7 @@ public final class Cocoons implements Feature {
             slayerUntil = 0;
             slayer.set(false);
         }
+        if (rareUntil != 0 && now >= rareUntil) release();
         boolean recent = now < lastUntil;
         if (!recent && live.isEmpty()) {
             if (painted != 0) {

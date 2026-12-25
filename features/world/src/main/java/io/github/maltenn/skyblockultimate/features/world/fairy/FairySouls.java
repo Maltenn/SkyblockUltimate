@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -31,6 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
@@ -44,6 +46,7 @@ public final class FairySouls implements Feature {
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 40);
     public static final Setting<Long> THROUGH_WALLS_RANGE = Setting.wholeNumber(PREFIX + "through_walls_range", 48, 0, 200);
     public static final Setting<Boolean> SHOW_FOUND = Setting.toggle(PREFIX + "show_found", false);
+    public static final Setting<Boolean> GUIDE_MARKS = Setting.toggle(PREFIX + "guide_marks", true);
     public static final Setting<Boolean> FIND_LINE = Setting.toggle(PREFIX + "find_line", false);
     public static final Setting<String> IMPORT = Setting.text(PREFIX + "import", "");
     public static final Setting<Boolean> FOUND_HERE = Setting.toggle(PREFIX + "found_here", false);
@@ -223,6 +226,9 @@ public final class FairySouls implements Feature {
         // Every change: live the first items of a menu can arrive a tick before the rest (recording 2026-12-14:
         // ten islands of the guide, then all eighteen).
         context.on(MenuChanged.class, change -> change.menu().ifPresent(this::guide));
+        var overlays = context.service(SlotOverlays.class);
+        context.own(overlays.addMenuSlots(context.featureId(), (item, menu) -> settings.get(GUIDE_MARKS)
+                ? GuideMenuRead.missing(item, menu) : Optional.empty()));
         for (var setting : List.of(HUNTING_ONLY, MARKERS, ROUTE, ROUTE_LENGTH, MAX_MARKERS,
                 THROUGH_WALLS_RANGE, SHOW_FOUND))
             context.own(settings.onChange(setting, ignored -> refresh(true)));

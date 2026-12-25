@@ -170,6 +170,7 @@ chumcap.speed	Fishing Speed from Chum Cap
 cocoon.count	Cocoons near you
 cocoon.hatch_seconds	Time until a cocoon hatches
 cocoon.last_name	Last mob you cocooned
+cocoon.rare	Your rare mob in a cocoon
 cocoon.session	Mobs cocooned this session
 cocoon.slayer	Your slayer boss is cocooned
 collecting.have	Amount in the collection you fill
@@ -180,6 +181,11 @@ collecting.percent	How full the collection tier is (%)
 collecting.seconds	Seconds to the next collection tier
 collection.filled	Items in your log
 collection.size	All items of the log
+combat.ability_hit	Last ability that hit
+combat.ability_hit_average	Average damage of that ability
+combat.ability_hit_best	Best damage of that ability
+combat.ability_hit_damage	Damage of your last ability
+combat.ability_hit_mobs	Mobs your last ability hit
 combat.alignment_active	Cells Alignment is on you
 combat.alignment_aligned_others	Other players aligned
 combat.alignment_by	Who cast it
@@ -251,6 +257,8 @@ combat.healing_pool_distance	Distance to the healing pool in blocks
 combat.healing_pool_inside	You stand in a healing pool
 combat.healing_pools	Healing pools near you
 combat.health_bars	Health bars shown
+combat.ichor_pool_inside	You stand in an Ichor Pool
+combat.ichor_pool_seconds	Seconds your Ichor Pool has left
 combat.kuudra_boss_distance	Distance to Kuudra in blocks
 combat.kuudra_boss_dps	Damage per second on Kuudra
 combat.kuudra_boss_gap	Distance to Kuudra's body in blocks
@@ -268,6 +276,8 @@ combat.kuudra_build_piles_total	All piles
 combat.kuudra_build_rate	Progress per second in %
 combat.kuudra_build_stun_target	Where to stun
 combat.kuudra_carrying	You carry supplies
+combat.kuudra_countdown	Time until the next Kuudra step
+combat.kuudra_countdown_to	What the Kuudra countdown leads to
 combat.kuudra_danger_close	A danger is close
 combat.kuudra_danger_level	Level of the danger
 combat.kuudra_danger_tiles	Dangerous tiles near you
@@ -889,6 +899,7 @@ everyday.bingo_goals_done	Bingo goals done
 everyday.bingo_goals_left	Bingo goals left
 everyday.cake_claimed	You got this year's cake
 everyday.cakes_in_bag	Cakes in your bag
+everyday.leave_stake	What you would leave by disconnecting
 everyday.cakes_missing	Cakes you do not have
 everyday.cakes_newest	Newest cake in your bag
 everyday.cakes_owned	Cakes you have
@@ -1322,10 +1333,14 @@ foraging.safari_biome	Biome you are in
 foraging.safari_biome_left	Kinds left in this biome
 foraging.safari_captured	Captures in the sidebar
 foraging.safari_captures_run	Your captures on this Safari
+foraging.safari_coins	Coins the shards of this Safari are worth
+foraging.safari_group_kinds	Kinds your group caught on this Safari
 foraging.safari_kinds_run	Kinds you caught on this Safari
 foraging.safari_nearest_new	Nearest kind you do not have
 foraging.safari_nearest_new_distance	Distance to the nearest new kind in blocks
+foraging.safari_seconds	Seconds on this Safari
 foraging.safari_sparkling	A sparkling critter is near
+foraging.safari_visits	Safari visits so far
 foraging.sea_lumies_nearby	Sea Lumies near you
 foraging.shard_coins_per_hour	Coins per hour
 foraging.shard_coins_session	Coins this session
@@ -2681,6 +2696,8 @@ slayer.blaze_attunement	Attunement of the boss
 slayer.blaze_dagger	Dagger you hold
 slayer.blaze_dagger_mode	Mode of your dagger
 slayer.blaze_hits_left	Hits left on this attunement
+slayer.blaze_vengeance	Time until your Vengeance hit
+slayer.blaze_vengeance_ready	Your Vengeance hit will count
 slayer.blaze_wrong_hits	Hits with the wrong dagger
 slayer.boss_dps	Damage per second on the boss
 slayer.boss_health	Boss health
@@ -3147,6 +3164,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !auction.listing_ended	The time of your auction runs out
 !bank.interest	The bank pays you interest
 !beach_ball.done	A beach ball pays its Fishy Treats
+!items.price_alert	A price you set an alert for is reached
 !items.shop_upgrades_done	A Community Shop upgrade is done
 !bestiary.near	A Bestiary tier is almost reached
 !bestiary.tier_up	A Bestiary tier is reached
@@ -3643,6 +3661,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !foraging.quest_done	You finish a Park quest
 !foraging.quest_gate	A Park quest needs your next step
 !foraging.quest_ready	You have all items for a Park quest
+!foraging.safari_ended	You leave the Safari
 !foraging.safari_new_kind	You catch a new kind of Safari critter
 !foraging.safari_sparkling	A sparkling critter is caught
 !foraging.shard_gained	You get a shard

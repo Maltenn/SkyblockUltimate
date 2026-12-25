@@ -8,8 +8,8 @@ class AliasDefaultsTest {
     @Test void bundledRows() {
         var lines = AliasDefaults.resource().lines().toList();
         assertEquals("name,command,not_on,note", lines.getFirst());
-        assertEquals(107, AliasDefaults.ROWS.size());
-        assertEquals(lines.size() - 1, AliasDefaults.ROWS.size());
+        assertEquals(110, AliasDefaults.ROWS.size());
+        assertEquals(lines.size() - 1 + 3, AliasDefaults.ROWS.size(), "the warps, and three for storage pages");
         for (String line : lines.subList(1, lines.size())) {
             String[] fields = line.split(",", -1);
             assertEquals(4, fields.length);

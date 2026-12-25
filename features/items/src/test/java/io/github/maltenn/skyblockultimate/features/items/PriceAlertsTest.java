@@ -1,0 +1,157 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.features.items.AlertList.Alert;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class PriceAlertsTest {
+    private ReplayHarness game;
+    private Instant now = Instant.parse("2026-12-25T12:00:00Z");
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.prices().name("BOOSTER_COOKIE", "Booster Cookie").bazaar("BOOSTER_COOKIE", 9_400_000, 9_300_000)
+                .name("HYPERION", "Hyperion").lowestBin("HYPERION", 950_000_000)
+                .name("ENCHANTED_COOKIE", "Enchanted Cookie").bazaar("ENCHANTED_COOKIE", 60_000, 59_000);
+        game.warp("mini1A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+    }
+
+    private String command(String line) {
+        return game.services().modCommands().run(line).text();
+    }
+
+    private void cookie(double buy) {
+        game.prices().bazaar("BOOSTER_COOKIE", buy, buy - 100_000);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+    }
+
+    private long told(String words) {
+        return game.said().stream().filter(line -> line.contains(words)).count();
+    }
+
+    @Test
+    void anAlertSpeaksOnceWhenThePriceArrives() {
+        assertEquals("Alert: Booster Cookie below 9M · now 9.4M", command("alert booster cookie below 9m"));
+        assertEquals("BOOSTER_COOKIE<9000000", game.kernel().settings().get(PriceAlerts.LIST));
+        assertEquals(0, told("Booster Cookie is"));
+        cookie(8_900_000);
+        assertEquals(1, told("Booster Cookie is 8.9M"), game.said().toString());
+        cookie(8_800_000);
+        cookie(9_050_000);
+        cookie(8_950_000);
+        assertEquals(1, told("Booster Cookie is"), "half a percent back up is no new arrival");
+        cookie(9_300_000);
+        cookie(8_990_000);
+        assertEquals(2, told("Booster Cookie is"));
+        game.warp("mini2B", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        cookie(8_980_000);
+        assertEquals(2, told("Booster Cookie is"), "a warp is no news");
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    @Test
+    void aPriceThatLeavesAfterAWarpAndComesBackIsNews() {
+        command("alert booster cookie below 9m");
+        cookie(8_900_000);
+        assertEquals(1, told("Booster Cookie is"));
+        game.warp("mini2B", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        cookie(9_300_000);
+        cookie(8_800_000);
+        assertEquals(1, told("Booster Cookie is 8.8M"), game.said().toString());
+        assertEquals(2, told("Booster Cookie is"));
+    }
+
+    @Test
+    void aPriceThatStaysForHoursIsNoNewsAfterAWarp() {
+        command("alert booster cookie below 9m");
+        for (int hour = 0; hour < 8; hour++) {
+            cookie(8_900_000);
+            now = now.plusSeconds(3600);
+        }
+        assertEquals(1, told("Booster Cookie is"));
+        game.warp("mini2B", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        cookie(8_900_000);
+        assertEquals(1, told("Booster Cookie is"), game.said().toString());
+    }
+
+    @Test
+    void clearingOneByNameKeepsTheRest() {
+        command("alert Booster Cookie Below 9m");
+        command("alert hyperion above 10000b");
+        assertEquals("That removes every alert. For one: /sbu alert remove hyperion", command("alert clear hyperion"));
+        assertEquals("Booster Cookie below 9M · now 9.4M", command("alert").split("\n")[0]);
+        assertEquals(2, command("alert").split("\n").length, "the highest price allowed is kept too");
+    }
+
+    @Test
+    void aSaleOnTheBazaarAndALowestBin() {
+        assertEquals("Alert: Hyperion above 1B · now 950M", command("alert hyperion above 1b"));
+        assertEquals("Alert: Booster Cookie above 9.5M · now 9.3M", command("alert BOOSTER_COOKIE > 9.5m"));
+        assertEquals("Hyperion above 1B · now 950M\nBooster Cookie above 9.5M · now 9.3M", command("alert"));
+        game.prices().lowestBin("HYPERION", 1_100_000_000);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertEquals(1, told("Hyperion is 1.1B"), game.said().toString());
+        // What a sale gives at once counts, not what a purchase costs.
+        cookie(9_550_000);
+        assertEquals(0, told("Booster Cookie is"));
+        cookie(9_700_000);
+        assertEquals(1, told("Booster Cookie is 9.6M"), game.said().toString());
+        // A new target is a new alert, also for a price that is already there.
+        assertEquals("Alert: Hyperion above 1B · now 1.1B", command("alert hyperion above 1.02b"));
+        assertEquals(2, told("Hyperion is 1.1B"));
+        assertEquals("Removed the alert for Hyperion", command("alert remove hyperion"));
+        assertEquals("Removed 1 alert", command("alert clear"));
+        assertEquals("No alerts yet. Try /sbu alert booster cookie below 9m", command("alert list"));
+    }
+
+    @Test
+    void wrongWordsGetOneHelpfulLine() {
+        assertEquals("Several items fit: Booster Cookie, Enchanted Cookie", command("alert cookie below 9m"));
+        assertEquals("No item called \"cooky\". Type its name as the game writes it", command("alert cooky below 9m"));
+        assertTrue(command("alert booster cookie below cheap").startsWith("Type a price such as 9m"));
+        assertTrue(command("alert booster cookie").startsWith("Say the item, below or above"));
+        assertTrue(command("alert below 9m").startsWith("Say which item"), "no Bazaar page is open");
+        assertEquals("", game.kernel().settings().get(PriceAlerts.LIST));
+    }
+
+    @Test
+    void theListIsReadAndWrittenAsText() {
+        var list = AlertList.parse("BOOSTER_COOKIE<9000000, HYPERION>1.5,,nonsense,X<0,BAT;4>12.25,BOOSTER_COOKIE<8000000");
+        assertEquals(List.of(new Alert("BOOSTER_COOKIE", true, 8_000_000), new Alert("HYPERION", false, 1.5),
+                new Alert("BAT;4", false, 12.25)), list);
+        assertEquals("BOOSTER_COOKIE<8000000,HYPERION>1.5,BAT;4>12.25", AlertList.save(list));
+        assertEquals(12_500, AlertList.coins("12,500"));
+        assertEquals(0.7, AlertList.coins("0.7"));
+        assertEquals(2_500_000_000.0, AlertList.coins("2.5B"));
+        assertThrows(IllegalArgumentException.class, () -> AlertList.coins("-5"));
+        assertEquals("Bank III", AlertList.name("ENCHANTMENT_ULTIMATE_BANK_3", game.prices()));
+    }
+
+    @Test
+    void theEditorChangesTheSameList() {
+        var settings = game.kernel().settings();
+        var editor = new AlertEditList(settings, game.prices());
+        assertTrue(editor.entries().isEmpty());
+        String id = editor.add(Map.of("item", "booster cookie", "side", "below", "price", "9m"));
+        assertEquals("Booster Cookie below 9M", editor.entries().getFirst().name());
+        assertEquals("Now 9.4M", editor.entries().getFirst().detail());
+        editor.set(id, "price", "8.5m");
+        editor.set(id, "side", "above");
+        assertEquals("BOOSTER_COOKIE>8500000", settings.get(PriceAlerts.LIST));
+        assertThrows(IllegalArgumentException.class, () -> editor.set(id, "price", "soon"));
+        assertThrows(IllegalArgumentException.class, () -> editor.add(Map.of("item", "", "price", "1")));
+        editor.remove(id);
+        assertEquals("", settings.get(PriceAlerts.LIST));
+    }
+}

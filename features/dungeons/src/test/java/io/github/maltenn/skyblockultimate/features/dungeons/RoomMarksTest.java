@@ -204,6 +204,50 @@ class RoomMarksTest {
         assertEquals("", settings.get(RoomMarks.SAVED));
     }
 
+    private void locked() {
+        click("chest", P);
+        game.accept(DungeonsTest.chat("That chest is locked!"));
+        now += 400;
+        game.ticks(4);
+    }
+
+    @Test void lockedChestKeepsARedMarkUntilALeverOpensSomething() {
+        visit(0);
+        game.accept(DungeonsTest.chat("That chest is locked!"));
+        assertEquals(List.of(), shapes(), "no chest was clicked");
+        locked();
+        assertEquals(2, shapes().size(), "also before the rotation is known");
+        assertEquals(P.add(-.02, -.02, -.02), ((Shape.Outline) shapes().getFirst()).box().min());
+        assertEquals("Locked", ((Shape.Label) shapes().getLast()).text());
+        assertTrue(learned.isEmpty());
+        settings.set(RoomMarks.LOCKED, false);
+        assertEquals(List.of(), shapes());
+        settings.set(RoomMarks.LOCKED, true);
+        assertEquals(2, shapes().size());
+        // Another room, and back.
+        read(14);
+        read(14);
+        read(14, column(14, "minecraft:stone"));
+        read(14, column(14, "minecraft:stone"));
+        assertTrue(values.get(DungeonRooms.INFO).isEmpty());
+        assertEquals(List.of(), shapes());
+        visit(0);
+        assertEquals(2, shapes().size());
+        click("lever", P.add(3, 0, 0));
+        game.accept(DungeonsTest.chat("You hear the sound of something opening..."));
+        assertEquals(List.of(), shapes());
+        // A teammate pulled the lever: the chest itself tells.
+        locked();
+        assertEquals(2, shapes().size());
+        chest(P);
+        assertEquals(List.of(), shapes());
+        // The next run knows nothing of it.
+        locked();
+        join("2B", 5);
+        visit(0);
+        assertEquals(List.of(), shapes());
+    }
+
     @Test void openingLineAndLoot() {
         visit(0);
         rotate(0, 0);
@@ -696,6 +740,8 @@ class RoomMarksTest {
         assertEquals(1, watches);
         settings.set(RoomMarks.LEARN, false);
         settings.set(RoomMarks.HIDE_TAKEN, false);
+        assertEquals(1, watches, "a locked chest is known by the click on it");
+        settings.set(RoomMarks.LOCKED, false);
         assertEquals(0, watches);
         settings.set(RoomMarks.LEARN, true);
         assertEquals(1, watches);

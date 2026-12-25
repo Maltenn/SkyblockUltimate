@@ -31,6 +31,9 @@ final class CroesusLore {
     static final TextPattern FLOOR = pattern("floor", "(?:Master )?(?:Catacombs - )?Floor ([IV]+)", "Floor VII", "Floor V");
     /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
     static final TextPattern TIER = pattern("tier", "(Basic|Hot|Burning|Fiery|Infernal) Tier", "Hot Tier", "Infernal Tier");
+    /** Only to leave the line out when a run is recognized. Source: drt CroesusPartyParserTest.java; OBSERVED */
+    static final TextPattern COMPLETED = pattern("completed", "Completed: .+ ago", "Completed: 15 secs ago",
+            "Completed: 4 minutes ago");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern EXPIRY = pattern("expiry",
             "Chests? expire(?:s)? in:? ((?:\\d{1,4}[dhms] *)+)!?", "Chests expire in 1d 4h");

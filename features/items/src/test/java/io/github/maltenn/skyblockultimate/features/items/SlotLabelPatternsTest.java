@@ -11,6 +11,7 @@ class SlotLabelPatternsTest {
     void examplesAndNearMisses() {
         var misses = Map.ofEntries(
                 Map.entry(SlotLabelPatterns.KUUDRA_KEY, "Hot Kuudra Key Fragment"),
+                Map.entry(SlotLabelPatterns.ACCESSORY_COUNTER, "Counter: None yet!"),
                 Map.entry(SlotLabelPatterns.DUNGEON_POTION, "Dungeon Potion"),
                 Map.entry(SlotLabelPatterns.RANCHER_SPEED, "Speed: +50"),
                 Map.entry(SlotLabelPatterns.EVOLVING_BONUS, "Current Bonus: +"),

@@ -19,10 +19,12 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import java.time.InstantSource;
 import java.util.HashSet;
 import java.util.Locale;
@@ -41,6 +43,8 @@ public final class Scatha implements Feature {
     public static final Setting<Boolean> PET_TITLE = Setting.toggle(ID + ".pet_title", false);
     public static final Setting<Boolean> READY_ALERT = Setting.toggle(ID + ".ready_alert", false);
     public static final Setting<Boolean> COUNT_KILLS = Setting.toggle(ID + ".count_kills", true);
+    /** Blocks before the bedrock around the Hollows, 0 for never. */
+    public static final Setting<Long> EDGE = Setting.wholeNumber(ID + ".edge", 8, 0, 32).main();
     public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 12, 4, 32);
     public static final Setting<Long> COOLDOWN_SECONDS = Setting.wholeNumber(ID + ".cooldown_seconds", 30, 10, 120);
 
@@ -71,6 +75,7 @@ public final class Scatha implements Feature {
     private Rarity early;
 
     private final ScathaClock clock = new ScathaClock();
+    private final HollowsEdge edge = new HollowsEdge();
     private final Set<Integer> known = new HashSet<>();
     private InstantSource time;
     private Tracker tracker;
@@ -124,6 +129,11 @@ public final class Scatha implements Feature {
         context.on(MobsUpdated.class, ignored -> resolve());
         context.on(KillCredited.class, kill -> death(kill.death()));
         context.on(ItemGained.class, this::gain);
+        PlayerPosition position = context.service(PlayerPosition.class);
+        context.on(BlockMined.class, ignored -> edge.mined(time.millis()));
+        context.scheduler().every(5, () -> position.feet().ifPresent(feet ->
+                edge.walk(feet, time.millis(), settings.get(EDGE).intValue()).ifPresent(left ->
+                        alerts.line(left == 0 ? "At the edge" : left == 1 ? "Edge in 1 block" : "Edge in " + left + " blocks", 2.5))));
         context.scheduler().every(20, this::tick);
         helmet = HelmetDrops.open(context);
     }
@@ -143,6 +153,7 @@ public final class Scatha implements Feature {
 
     private void reset() {
         clock.clear();
+        edge.clear();
         known.clear();
         drop = null;
         wormCooldown.clear();

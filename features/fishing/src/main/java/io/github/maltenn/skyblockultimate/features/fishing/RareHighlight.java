@@ -170,7 +170,7 @@ public final class RareHighlight implements Feature {
                 .ifPresentOrElse(seconds::set, seconds::clear);
         if (alive.isEmpty()) rows.clear();
         else rows.set(new Rows(alive.stream().limit(4)
-                .map(c -> new Row(c.species(), c.own(), c.health(), c.seconds(), c.immune())).toList()));
+                .map(c -> new Row(c.species(), c.own(), c.health(), c.seconds(), c.immune(), c.shield())).toList()));
         draw(alive);
         demand();
         tracker.drain().forEach(this::fire);
@@ -209,7 +209,8 @@ public final class RareHighlight implements Feature {
                 shapes.add(new Shape.Outline(box, color, false, false));
                 if (settings.get(LABEL)) {
                     Vec3 at = new Vec3(box.center().x(), box.max().y() + .25, box.center().z());
-                    String text = c.species().name() + "  " + immune(c.immune()) + (c.health().isPresent() ? health(c.health()) + "  " : "") + time(c.seconds())
+                    String text = c.species().name() + "  " + immune(c.immune())
+                            + (c.shield().isEmpty() ? "" : c.shield() + "  ") + (c.health().isPresent() ? health(c.health()) + "  " : "") + time(c.seconds())
                             + (c.own() ? "" : " · other player");
                     shapes.add(new Shape.Label(at, text, color, false, false));
                 }
@@ -251,7 +252,7 @@ public final class RareHighlight implements Feature {
 
     // Only display fields participate in HUD invalidation, never movement or entity ids.
     private record Rows(List<Row> entries) {}
-    private record Row(Species species, boolean mine, OptionalLong hp, long left, long immune) {
+    private record Row(Species species, boolean mine, OptionalLong hp, long left, long immune, String shield) {
         Element element() {
             Tone tone = !mine ? Tone.INFO : switch (species.rarity()) {
                 case "mythic" -> Tone.DANGER;
@@ -260,6 +261,8 @@ public final class RareHighlight implements Feature {
             };
             String prefix = !mine ? "Other player" : hp.isPresent() ? health(hp) : "Yours";
             if (immune > 0) return Ui.row(species.name(), "Immune " + immune + "s", Tone.INFO);
+            if (!shield.isEmpty()) return Ui.row(species.name(),
+                    Character.toUpperCase(shield.charAt(0)) + shield.substring(1), Tone.WARNING);
             if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left", tone);
             return Ui.row(species.name(), new Span(prefix + " · ", tone.text(), true),
                     new Span(time(left) + " left", Tone.WARNING.text(), true));
@@ -272,8 +275,8 @@ public final class RareHighlight implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(RareHighlight::content).activity(NEARBY).preview(NEARBY, 2L)
                 .preview(ROWS, new Rows(List.of(
-                        new Row(SeaCreatureCatalog.byKey("lord_jawbus").orElseThrow(), true, OptionalLong.of(12300000), 261, 0),
-                        new Row(SeaCreatureCatalog.byKey("thunder").orElseThrow(), false, OptionalLong.empty(), 182, 0))))
+                        new Row(SeaCreatureCatalog.byKey("lord_jawbus").orElseThrow(), true, OptionalLong.of(12300000), 261, 0, ""),
+                        new Row(SeaCreatureCatalog.byKey("thunder").orElseThrow(), false, OptionalLong.empty(), 182, 0, ""))))
                 .build();
     }
 

@@ -14,8 +14,9 @@ public final class InventoryWatch {
     private boolean failed;
     private boolean worn;
 
-    public void watchWorn(boolean enabled) {
-        worn = enabled;
+    public void watchWorn(int listeners) {
+        worn = listeners > 0;
+        netting.wornListeners(listeners);
     }
 
     public void refreshSnapshot() {
