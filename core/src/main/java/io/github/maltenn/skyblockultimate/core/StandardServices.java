@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.core;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.api.skyblock.ElectionUpdated;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
 import io.github.maltenn.skyblockultimate.api.command.PromptKeys;
@@ -10,6 +13,7 @@ import io.github.maltenn.skyblockultimate.core.command.ShareRegistry;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.core.price.BazaarTaxReader;
 import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
 import io.github.maltenn.skyblockultimate.api.item.MenuScale;
 import io.github.maltenn.skyblockultimate.core.item.MenuScaleRegistry;
@@ -183,6 +187,8 @@ public final class StandardServices {
     private Sounds sounds;
     private TooltipScroll tooltipScroll;
     private Party party;
+    /** The latest result; the service itself is registered later. */
+    private Election election = Optional::empty;
     private BlockChanges blockChanges;
     private PlayerPosition position;
     private DungeonMaps maps = new DungeonMaps() {};
@@ -513,6 +519,17 @@ public final class StandardServices {
             if (id.isPresent()) {
                 trackers.setProfile(id);
             }
+        });
+        // After the trackers' own observer, so its label is already the new profile's.
+        var tax = new BazaarTaxReader(kernel.settings(), trackers.tracker(Id.of("core.bazaar_tax")),
+                () -> election.office(clock.instant()).flatMap(s -> s.perk("QUAD TAXES!!!")).isPresent(),
+                values.publish(BazaarTax.PERCENT));
+        services.register(BazaarTax.class, tax);
+        values.observe(SkyblockValues.PROFILE_ID, tax::profile);
+        kernel.events().subscribe(OWNER, MenuChanged.class, EventPriority.EARLY, tax::menu);
+        kernel.events().subscribe(OWNER, ElectionUpdated.class, EventPriority.EARLY, e -> {
+            election = e::snapshot;
+            tax.refresh();
         });
         nameTagText = new NameTagTextRegistry(kernel.clientThread(), errors);
         services.register(NameTagText.class, nameTagText);

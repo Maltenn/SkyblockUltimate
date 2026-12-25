@@ -242,7 +242,7 @@ public final class EventTimers implements Feature {
                 long left = running ? 0 : Math.floorDiv(window.start().toEpochMilli() - now.toEpochMilli(), 1_000L);
                 seconds.get(event).set(left);
                 active.get(event).set(running);
-                remind(event, window, left, running, primed && !fresh, settings, alerts, triggers);
+                remind(event, window, left, running, primed && !fresh, settings, alerts, triggers, values);
             }
             primed = true;
         };
@@ -302,7 +302,7 @@ public final class EventTimers implements Feature {
     }
 
     private void remind(SkyblockEvent event, SkyblockEvent.Window window, long left, boolean running,
-                        boolean primed, Settings settings, Alerts alerts, Triggers triggers) {
+                        boolean primed, Settings settings, Alerts alerts, Triggers triggers, ValueReader reader) {
         if (running) {
             Instant previous = startedFor.put(event, window.start());
             if (primed && !window.start().equals(previous)) {
@@ -321,7 +321,7 @@ public final class EventTimers implements Feature {
         triggers.fire(STARTING_SOON, Map.of("event", event.id(), "name", event.displayName(), "seconds", left));
         if (settings.get(REMIND) && settings.get(REMIND_EVENT.get(event))) {
             String name = event == SkyblockEvent.TRAVELING_ZOO && settings.get(ZOO_PET)
-                    ? zooName(ZooPet.at(window.start()).label) : event.displayName();
+                    ? zooName(ZooPet.at(window.start()).label) : AuctionEntry.name(event, left, reader);
             alerts.notice("minecraft:clock", name + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
             alerts.sound(Alerts.Sound.PING);
         }
@@ -404,7 +404,8 @@ public final class EventTimers implements Feature {
         boolean running = reader.get(ACTIVE.get(event)).orElse(false);
         long left = reader.get(SECONDS.get(event)).orElse(0L);
         String name = event == SkyblockEvent.TRAVELING_ZOO
-                ? reader.get(ZOO_PET_NAME).map(EventTimers::zooName).orElse(event.displayName()) : event.displayName();
+                ? reader.get(ZOO_PET_NAME).map(EventTimers::zooName).orElse(event.displayName())
+                : running ? event.displayName() : AuctionEntry.name(event, left, reader);
         return running ? Ui.row(name, "Now", Tone.SUCCESS)
                 : Ui.row(name, "in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)));
     }

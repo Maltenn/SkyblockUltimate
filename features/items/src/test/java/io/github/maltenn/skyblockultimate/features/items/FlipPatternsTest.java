@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static io.github.maltenn.skyblockultimate.features.items.BazaarMenusTest.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.BazaarPatterns;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -12,13 +13,13 @@ class FlipPatternsTest {
     void tax() {
         for (String value : List.of("1", "1.25", "1.1")) {
             var screen = menu("Bazaar", button("Other"), button("Sell", "  Current tax: " + value + "% "));
-            assertEquals(Double.parseDouble(value) / 100, FlipPatterns.tax(screen).orElseThrow());
+            assertEquals(Double.parseDouble(value) / 100, BazaarPatterns.tax(screen).orElseThrow());
         }
         for (String line : List.of("Current tax:", "Tax: 1%", "Current tax: -1%")) {
-            assertFalse(FlipPatterns.TAX.compiled().matcher(line).matches());
+            assertFalse(BazaarPatterns.TAX.compiled().matcher(line).matches());
         }
         for (String line : List.of("Current tax: 0%", "Current tax: 50%")) {
-            assertTrue(FlipPatterns.tax(menu("Bazaar", button("Sell", line))).isEmpty());
+            assertTrue(BazaarPatterns.tax(menu("Bazaar", button("Sell", line))).isEmpty());
         }
     }
 
