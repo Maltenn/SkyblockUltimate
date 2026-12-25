@@ -185,7 +185,8 @@ The card ranks the top two by votes from Hypixel's public election data. Enable 
 tab widget for more recent percentages. Each visible percentage replaces that candidate's
 API estimate. Missing vote totals leave the lead unknown. Voting in year Y opens on Late
 Summer 27 and ends on Late Spring 27 of Y+1. The special every eight years is a prediction
-from the [calendar cycle](game/islands-events-mayors.md#4-mayors-ministers-elections).
+from the [calendar cycle](game/islands-events-mayors.md#4-mayors-ministers-elections); the card
+names it as the game does, by the year the ballot closes (`Derpy Y537` opens in Year 536).
 
 Jerry's timer runs without a Calendar visit. His borrowed perks change every six hours,
 with four hours in the last step. Opening Calendar and Events can identify the borrowed
