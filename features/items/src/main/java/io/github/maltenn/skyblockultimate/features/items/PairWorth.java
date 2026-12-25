@@ -50,7 +50,8 @@ final class PairWorth {
     /** Slots of pairs the clicks left do not reach, once the better ones are taken. */
     Set<Integer> beyond(PairBoard board) {
         int affordable = affordable(board);
-        if (affordable >= board.knownPairs()) return Set.of();
+        // With no pair in reach there is nothing to choose, so all of them keep their mark.
+        if (affordable == 0 || affordable >= board.knownPairs()) return Set.of();
         var slots = new HashSet<Integer>();
         ranked(board).stream().skip(affordable).forEach(card -> {
             slots.add(card.slot());

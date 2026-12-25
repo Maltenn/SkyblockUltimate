@@ -248,7 +248,7 @@ stranded npcs > items.island_npcs
 place npc on island > items.island_npcs
 ironman minion coins > items.minion_storage
 pets for taming 60 > items.george
-shared pet xp per hour > items.exp_share
+what sharing pets earn > items.exp_share
 rabbit barn full > items.chocolate_factory
 rabbits getting crushed > items.chocolate_factory
 stop selling items i need for museum > items.museum
