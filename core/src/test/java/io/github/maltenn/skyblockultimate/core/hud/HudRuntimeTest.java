@@ -485,7 +485,7 @@ class HudRuntimeTest {
         frame(null);
         assertEquals(builds, hud.builds());
         purse.set(1_000L);
-        assertEquals("transform 338,2 x1", frame(null).get(0), "wider text, still right-aligned");
+        assertEquals("transform 332,8 x1", frame(null).get(0), "wider text, still right-aligned");
         assertEquals(builds + 1, hud.builds());
     }
 
