@@ -52,13 +52,15 @@ export async function forgetReports(env, uuid) {
 
 /**
  * For the privacy export. Reports about the caller appear once they are handled and never say who
- * sent them: that could put the player who asked for help in danger.
+ * sent them: that could put the player who asked for help in danger. For the same reason they show the day
+ * and not the minute. The outcome is left out, because a shadow flag must not show.
  */
 export async function exportReports(env, uuid) {
   const [sent, about] = await env.DB.batch([
     env.DB.prepare('SELECT activity, listing_id, target_name, reason, at, status FROM reports WHERE reporter = ?1 ORDER BY id').bind(uuid),
     env.DB.prepare(
-      "SELECT activity, tier, note, earlier, reason, at, outcome, closed_at FROM reports WHERE target = ?1 AND status = 'closed' ORDER BY id",
+      `SELECT activity, tier, note, earlier, reason, at - at % ${DAY} AS at, closed_at - closed_at % ${DAY} AS closed_at
+       FROM reports WHERE target = ?1 AND status = 'closed' ORDER BY id`,
     ).bind(uuid),
   ]);
   return { sent: sent.results, about: about.results.map((r) => ({ ...r, earlier: JSON.parse(r.earlier) })) };
