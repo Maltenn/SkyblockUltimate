@@ -1106,7 +1106,7 @@ with over a day left and no upcoming expiry leaves the screen clear.
 
 The God Potion stands for its bundled effects. Mixins such as Hot Chocolate pause while
 it is off. Other timers, including Pest Repellent and unfamiliar names, run independently.
-The Cookie Buff stays with Cookie and Bits. Open `/effects` for exact times. Only an unfiltered,
+The Cookie Buff stays with Cookie and Bits. Open `/effects` for exact times; the footer's whole days never replace a counted time that fits them. Only an unfiltered,
 unpaged menu replaces the list. The footer count prompts you to open it if entries are missing.
 Timed drinks set deadlines, and mixin drinks extend them. Untimed lines wait for a reading
 instead of guessing a duration. Tab estimates yield to menu or chat for 60 seconds and
