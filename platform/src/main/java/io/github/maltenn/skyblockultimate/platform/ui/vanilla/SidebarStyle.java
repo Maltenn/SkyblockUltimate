@@ -63,10 +63,13 @@ public final class SidebarStyle {
     private static final long READ_NANOS = 50_000_000L;
 
     private static Board last;
+    /** The server's lines behind {@link #last}. */
+    private static Board lastRead;
     private static String linesText = "";
     private static BoardLines lines = BoardLines.parse("");
     /** Each line's word with what it said last this session, for the editor. */
     private static final java.util.Map<String, String> SEEN = new java.util.LinkedHashMap<>();
+    private static final int MOST_SEEN = 100;
     private static Objective readFrom;
     private static BoardLook readFor;
     private static long readAt;
@@ -108,9 +111,14 @@ public final class SidebarStyle {
         return java.util.Collections.unmodifiableMap(SEEN);
     }
 
+    /** Read twenty times a second, while its lines change about once. */
     private static Board chosen(Board read) {
-        SEEN.putAll(BoardLines.words(read));
         String text = VanillaStyle.choice(VanillaStyle.SCOREBOARD_LINES);
+        if (last != null && read.equals(lastRead) && text.equals(linesText)) return last;
+        lastRead = read;
+        BoardLines.words(read).forEach((word, said) -> {
+            if (SEEN.size() < MOST_SEEN || SEEN.containsKey(word)) SEEN.put(word, said);
+        });
         if (!text.equals(linesText)) {
             linesText = text;
             lines = BoardLines.parse(text);

@@ -268,6 +268,8 @@ public final class EntityCapture {
     private record Shown(ItemStack stack, String id, boolean watched) {}
     private final Map<Integer, Shown> displays = new HashMap<>();
     private Set<String> shownIds = Set.of();
+    /** Far more than are ever in reach at once; ids of displays that are gone are never used again. */
+    private static final int MOST_DISPLAYS = 1024;
 
     private void captureShown(Display.ItemDisplay display, Set<String> watched, List<Facts.SeenEntity> seen) {
         try {
@@ -282,6 +284,7 @@ public final class EntityCapture {
                 String match = watched.contains(id) ? id : skyblockId.apply(stack).filter(watched::contains)
                         .orElseGet(() -> skin(stack).filter(watched::contains).orElse(null));
                 known = new Shown(stack, match == null ? id : match, match != null);
+                if (displays.size() >= MOST_DISPLAYS) displays.clear();
                 displays.put(display.getId(), known);
             }
             int glide = display.getPosRotInterpolationDuration();
