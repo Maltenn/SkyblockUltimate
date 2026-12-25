@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.Kernel;
@@ -12,9 +13,12 @@ import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.hud.LayoutCodec;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
+import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
+import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AmbientClock;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -59,6 +63,8 @@ public final class HudHost {
     private final AnimationClock clock = new AnimationClock();
     /** The one clock of the ambient colour loops (design-language.md 7.1), on UI time. */
     private final AmbientClock ambient = new AmbientClock(clock);
+    private final Arrival arrival = new Arrival();
+    private final AlphaPainter fader = new AlphaPainter();
     private int lastGuiScale;
     private boolean lastSmooth;
     /** The space of the last HUD frame, for pointer hits in the open chat. */
@@ -169,6 +175,7 @@ public final class HudHost {
     }
 
     private void drawMeasured(GuiGraphicsExtractor graphics) {
+        advanceClocks(); // also while the cards step aside: the tab list moves on this clock
         if (TabListStyle.open()) {
             return;
         }
@@ -178,12 +185,14 @@ public final class HudHost {
             return;
         }
         try {
-            advanceClocks();
             HudSpace space = HudSpace.of(graphics.guiWidth(), graphics.guiHeight(), client.getWindow().getGuiScale(), layout);
             lastSpace = space;
             hover(client, space);
             runtime.setKeepClear(vanilla.showing());
-            runtime.frame(painter.begin(graphics).withEdge(edge), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
+            // The cards step aside for the tab list and come back softly.
+            float back = arrival.of(clock, runtime.theme().number(ThemeTokens.DURATION, 0));
+            Painter target = painter.begin(graphics).withEdge(edge);
+            runtime.frame(back >= 1 ? target : fader.wrap(target, back), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
             frames++;
         } catch (RuntimeException | LinkageError | AssertionError e) {
             if (drawFailures++ < 3) {

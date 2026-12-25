@@ -1,10 +1,25 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
+import io.github.maltenn.skyblockultimate.platform.radial.RadialScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
@@ -18,10 +33,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -52,6 +70,10 @@ final class MotionSheets {
             settings(look);
             tour(look);
             chest(look, openChest, closeChest);
+            cards(look);
+            tabList(look);
+            log(look);
+            wheel(look);
         }
         context.computeOnClient(client -> {
             Looks.choose(mod.kernel().settings(), "overhaul");
@@ -157,6 +179,118 @@ final class MotionSheets {
         hold(false);
         close.run();
         context.waitTicks(3);
+    }
+
+    /** A HUD card on the right: it comes in, gains two lines, changes a value and its bar, and goes. */
+    private void cards(String look) {
+        Id id = Id.of("test.motion_card");
+        AtomicReference<Element> content = new AtomicReference<>(card(412, 0.3f, false));
+        hold(true);
+        Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
+        AtomicReference<Subscription> shown = new AtomicReference<>();
+        context.runOnClient(client -> shown.set(hud().add(HudWidget.builder(id.value()).show(Show.ALWAYS)
+                .placement(Placement.screen(Anchor.TOP_RIGHT, 8, 40)).content(v -> content.get()).build())));
+        Rect area = context.computeOnClient(client -> new Rect(client.getWindow().getGuiScaledWidth() - 170, 30, 170, 90));
+        sheet(look + "-card-in", clock, area, 0, 20, 30, 30, 40, 40, 60, 60);
+        for (int i = 0; i < 40; i++) {
+            step(clock, 100);
+        }
+        say(id, content, card(412, 0.3f, true));
+        sheet(look + "-card-grow", clock, area, 0, 20, 30, 30, 40, 40, 60, 60);
+        for (int i = 0; i < 40; i++) {
+            step(clock, 100);
+        }
+        say(id, content, card(438, 0.8f, true));
+        sheet(look + "-card-value", clock, area, 0, 20, 30, 30, 40, 40, 60, 60);
+        context.runOnClient(client -> shown.get().close());
+        context.waitTicks(2);
+        check.accept(look + ": the card is gone", context.computeOnClient(client ->
+                !mod.hud().runtime().drawnRects().containsKey(id)));
+        hold(false);
+    }
+
+    private static Element card(int kills, float progress, boolean more) {
+        List<Element> rows = new ArrayList<>(List.of(Ui.line("Kills " + kills), Ui.meter(progress, Tone.ACCENT)));
+        if (more) {
+            rows.add(Ui.line("Magic Find 212"));
+            rows.add(Ui.line("Next boss 3:20"));
+        }
+        return Ui.card("Slayer", rows.toArray(Element[]::new));
+    }
+
+    private Hud hud() {
+        return mod.kernel().services().get(Hud.class);
+    }
+
+    private void say(Id id, AtomicReference<Element> content, Element next) {
+        context.runOnClient(client -> {
+            content.set(next);
+            hud().invalidate(id);
+        });
+    }
+
+    private void tabList(String look) {
+        var fakes = context.computeOnClient(SbuClientGameTest::addTabEntries);
+        hold(true);
+        context.getInput().holdKey(options -> options.keyPlayerList);
+        context.waitTicks(1);
+        sheet(look + "-tab-list", client -> mod.hud().clock(), null, 0, 30, 30, 40, 60);
+        context.getInput().releaseKey(options -> options.keyPlayerList);
+        hold(false);
+        context.runOnClient(client -> SbuClientGameTest.removeTabEntries(client, fakes));
+        context.waitTicks(3);
+    }
+
+    private void log(String look) {
+        context.setScreen(() -> {
+            var screen = new CollectionLogScreen(mod.hud(), mod.kernel().services().get(Values.class), "");
+            screen.clock().hold(true);
+            return screen;
+        });
+        Function<Minecraft, AnimationClock> clock = client -> ((CollectionLogScreen) client.gui.screen()).clock();
+        sheet(look + "-log-open", clock, null, 0, 40, 40, 60, 100);
+        for (int i = 0; i < 5; i++) {
+            step(clock, 100);
+        }
+        context.runOnClient(client -> ((CollectionLogScreen) client.gui.screen()).page().selectTab(1));
+        sheet(look + "-log-tab", clock, null, 0, 30, 40, 50, 60, 100);
+        close();
+    }
+
+    /** The command wheel opening, then one tile leaning out. */
+    private void wheel(String look) {
+        KeyMapping key = context.computeOnClient(client -> KeyMapping.get("key.skyblockultimate.radial"));
+        var bound = context.computeOnClient(client -> KeyMappingHelper.getBoundKeyOf(key));
+        bind(key, InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_R));
+        double x = context.computeOnClient(client -> client.getWindow().getScreenWidth() / 2.0);
+        double y = context.computeOnClient(client -> client.getWindow().getScreenHeight() / 2.0);
+        context.getInput().setCursorPos(x, y);
+        context.getInput().holdKey(InputConstants.KEY_R);
+        hold(true);
+        List<MenuButton> slices = new ArrayList<>();
+        for (String word : List.of("Hub", "Garden", "Storage", "Pets", "Wardrobe", "Dungeon Hub")) {
+            slices.add(new MenuButton(word, word, "COMPASS", word, MenuButtons.State.NORMAL, false));
+        }
+        context.setScreen(() -> new RadialScreen(mod.hud(), key, slices, new boolean[] {true, true, true, true, true, true},
+                true, false, () -> true, slice -> {}));
+        Rect area = context.computeOnClient(client -> new Rect(client.getWindow().getGuiScaledWidth() / 2f - 110,
+                client.getWindow().getGuiScaledHeight() / 2f - 100, 220, 200));
+        Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
+        sheet(look + "-wheel-open", clock, area, 0, 30, 30, 40, 60, 80);
+        context.getInput().setCursorPos(x + 60, y);
+        context.waitTicks(1);
+        sheet(look + "-wheel-lean", clock, area, 0, 40, 40, 80);
+        hold(false);
+        close();
+        context.getInput().releaseKey(InputConstants.KEY_R);
+        bind(key, bound);
+    }
+
+    private void bind(KeyMapping key, InputConstants.Key to) {
+        context.runOnClient(client -> {
+            key.setKey(to);
+            KeyMapping.resetMapping();
+        });
     }
 
     private void pause() {

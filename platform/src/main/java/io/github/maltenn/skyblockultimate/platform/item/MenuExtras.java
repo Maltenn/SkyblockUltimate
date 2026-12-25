@@ -17,13 +17,20 @@ import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.item.ItemSearch;
 import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
 import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
+import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.SizePainter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.KeyText;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
@@ -95,6 +102,11 @@ public final class MenuExtras {
     private List<Rect> covered = List.of();
     /** The standing panels' place this frame, and the last one while the same menu is open. */
     private Rect panel;
+    /** The panels come in from their side of the menu, and glide when they make room or grow. */
+    private final Arrival panelArrival = new Arrival();
+    private final SizePainter panelSize = new SizePainter();
+    private final AlphaPainter panelFade = new AlphaPainter();
+    private Mover[] panelAt;
     private Rect lastPanel;
     private final Set<String> noRoomLogged = new HashSet<>();
     private Rect lastHover;
@@ -278,16 +290,23 @@ public final class MenuExtras {
             Theme theme = solid(hud.runtime().theme());
             MinecraftPainter painter = hud.painter().begin(graphics);
             try {
-                Rect frame = io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.frame(screen);
+                Rect frame = ContainerStyle.frame(screen);
                 if (frame == null) {
                     frame = Rect.between(minX - 8, minY - 18, maxX + 8, maxY + 8);
                 }
                 var rail = buttons.arrange(screen, screen instanceof InventoryScreen ? Optional.empty() : state.menu(),
                         frame, graphics.guiWidth(), graphics.guiHeight());
-                if (wantSearch) {
-                    drawSearch(graphics, painter, theme, slots, minX, (int) frame.y(), maxX, rail);
+                // What belongs to the menu slides in with it; clicks land where it will rest.
+                float opening = ContainerStyle.opening(screen);
+                painter.pushTransform(opening, 0, 1);
+                try {
+                    if (wantSearch) {
+                        drawSearch(graphics, painter, theme, slots, minX, (int) frame.y(), maxX, rail);
+                    }
+                    buttons.draw(graphics, painter, theme);
+                } finally {
+                    painter.popTransform();
                 }
-                buttons.draw(graphics, painter, theme);
                 if (rail.side().equals("right")) maxX += (int) rail.occupied().width() + PANEL_GAP;
                 if (rail.side().equals("left")) minX -= (int) rail.occupied().width() + PANEL_GAP;
                 if (screen != lastScreen || UiFonts.guiScale() != lastGui) {
@@ -420,9 +439,7 @@ public final class MenuExtras {
             }
             return;
         }
-        painter.pushTransform(at.x(), at.y(), 1);
-        panels.drawList().replay(painter);
-        painter.popTransform();
+        panel(painter, theme, size, at, room.frame());
         panel = lastPanel = at;
         if (at.contains(graphics.mouseX(), graphics.mouseY())) {
             panels.partAt(graphics.mouseX() - at.x(), graphics.mouseY() - at.y()).ifPresent(part -> {
@@ -430,6 +447,43 @@ public final class MenuExtras {
                 if (part.card().isPresent()) drawCard(graphics, painter, theme, part, room.frame(), taken, at, minX);
             });
         }
+    }
+
+    private void panel(MinecraftPainter painter, Theme theme, Size size, Rect at, Rect frame) {
+        float there = panelArrival.of(hud.clock(), Motion.PAGE_MS);
+        float[] want = {at.x(), at.y(), size.width(), size.height()};
+        if (panelAt == null) {
+            panelAt = new Mover[] {new Mover(hud.clock(), at.x()), new Mover(hud.clock(), at.y()),
+                    new Mover(hud.clock(), size.width()), new Mover(hud.clock(), size.height())};
+        }
+        boolean moving = false;
+        for (int i = 0; i < want.length; i++) {
+            if (there <= 0) {
+                panelAt[i].snap(want[i]);
+            } else {
+                panelAt[i].to(want[i], Motion.SWITCH_MS, 0);
+            }
+            moving |= panelAt[i].moving();
+        }
+        if (there >= 1 && !moving) {
+            painter.pushTransform(at.x(), at.y(), 1);
+            panels.drawList().replay(painter);
+            painter.popTransform();
+            return;
+        }
+        boolean pixel = Surfaces.pixel(theme);
+        float side = at.x() < frame.x() ? 1 : -1; // Motion.slide starts left of the place
+        Painter target = there >= 1 ? painter : panelFade.wrap(painter, there);
+        target.pushTransform(at.x() + Motion.px(panelAt[0].value() - at.x(), pixel) + side * Motion.slide(there, Motion.SLIDE_MENU, pixel),
+                at.y() + Motion.px(panelAt[1].value() - at.y(), pixel), 1);
+        if (panelAt[2].moving() || panelAt[3].moving()) {
+            panels.drawList().replay(panelSize.begin(target, size.width(), size.height(),
+                    Motion.px(panelAt[2].value(), pixel), Motion.px(panelAt[3].value(), pixel)));
+            panelSize.end();
+        } else {
+            panels.drawList().replay(target);
+        }
+        target.popTransform();
     }
 
     /** The card of the panel row under the pointer, on the other side of the menu like a slot's. */
@@ -481,7 +535,7 @@ public final class MenuExtras {
         var local = part.flatMap(PanelPart::local);
         if (player == null || !player.containerMenu.getCarried().isEmpty()) {
             // Beside the menu a click throws the carried stack on the ground, so a card never lets one through.
-            var frame = io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.frame(screen);
+            var frame = ContainerStyle.frame(screen);
             return part.filter(p -> p.click().isPresent() || p.local().isPresent()).isEmpty()
                     && frame != null && frame.contains((float) event.x(), (float) event.y());
         }
@@ -508,7 +562,7 @@ public final class MenuExtras {
             Prices priceService = prices.get().orElse(null);
             graphics.nextStratum(); // over the item icons
             for (SlotWidget slot : slots) {
-                if (io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.hidden(slot)) {
+                if (ContainerStyle.hidden(slot)) {
                     continue; // a hidden filler pane stays hidden while searching
                 }
                 ItemStack stack = slot.slot().getItem();

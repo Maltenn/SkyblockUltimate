@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.world.BarMesh;
+import io.github.maltenn.skyblockultimate.core.world.MarkFades;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerMath;
 import io.github.maltenn.skyblockultimate.core.world.RoundMesh;
@@ -53,6 +54,8 @@ public final class WorldShapeRenderer {
     private final BooleanSupplier active;
     private final Supplier<Theme> theme;
     private GhostBlocks ghosts = new GhostBlocks();
+    private final MarkFades fades = new MarkFades();
+    private BooleanSupplier still = () -> false;
 
     /** @param active true while shapes may be drawn (on SkyBlock) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
@@ -64,6 +67,12 @@ public final class WorldShapeRenderer {
         this.looks = looks;
         this.shapes = shapes;
         this.active = active;
+    }
+
+    /** @param reduced true while nothing should move or fade */
+    public WorldShapeRenderer still(BooleanSupplier reduced) {
+        still = reduced;
+        return this;
     }
 
     public void register() {
@@ -134,7 +143,7 @@ public final class WorldShapeRenderer {
             if (!drawAnywhere && !active.getAsBoolean()) {
                 return;
             }
-            List<WorldShapeRegistry.Tagged> all = shapes.tagged();
+            List<WorldShapeRegistry.Tagged> all = fades.of(shapes.tagged(), System.nanoTime() / 1e6, still.getAsBoolean());
             if (all.isEmpty()) {
                 return;
             }

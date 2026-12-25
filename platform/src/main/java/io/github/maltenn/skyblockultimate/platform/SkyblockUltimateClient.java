@@ -408,7 +408,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
         BlockOutlineHook.install(services.blockOutlines(), hud.clock()::reducedMotion);
         new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> hud.runtime().theme(),
-                () -> session.context().onSkyblock()).register();
+                () -> session.context().onSkyblock()).still(hud.clock()::reducedMotion).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.
         MenuScaleHook.install(services.menuScale(), session.patterns());

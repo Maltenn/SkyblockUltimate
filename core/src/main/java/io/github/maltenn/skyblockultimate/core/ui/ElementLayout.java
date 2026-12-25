@@ -437,6 +437,7 @@ public final class ElementLayout {
                     float fr = Math.min(r, filled / 2);
                     // The default meter (accent) is the signature gradient across its fill, drifting
                     // on the ambient clock (sections 2.3 and 7.1); a status meter stays flat.
+                    out.gauge();
                     if (ThemeTokens.ACCENT.equals(b.fill())) {
                         Surfaces.signatureFill(out, theme, x, y, filled, node.height(), fr);
                     } else {

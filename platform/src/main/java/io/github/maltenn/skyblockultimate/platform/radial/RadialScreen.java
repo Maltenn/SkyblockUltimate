@@ -11,7 +11,9 @@ import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
-import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
@@ -32,6 +34,7 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
     public record Anchor(double x, double y) {}
 
     private static final int DEAD = 16;
+    private static final float LIFT = 3;
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
     private final HudHost hud;
     private final KeyMapping key;
@@ -42,7 +45,9 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
     private final boolean instant;
     private final BooleanSupplier valid;
     private final Consumer<MenuButton> send;
-    private final long opened = System.nanoTime();
+    private final Arrival arrival = new Arrival();
+    /** How far each tile stands out towards the pointer. */
+    private Mover[] lifts = {};
     private RadialLayout layout;
     private Anchor anchor;
     private double lastX, lastY;
@@ -53,7 +58,7 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
     private String[] labels;
     private float[] widths;
 
-    RadialScreen(HudHost hud, KeyMapping key, List<MenuButton> slices, boolean[] enabled, boolean clickSelect,
+    public RadialScreen(HudHost hud, KeyMapping key, List<MenuButton> slices, boolean[] enabled, boolean clickSelect,
                  boolean instant, BooleanSupplier valid, Consumer<MenuButton> send) {
         super(Component.translatable("key.skyblockultimate.radial"));
         this.hud = hud;
@@ -78,6 +83,8 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
         hover = -1;
         labels = new String[slices.size()];
         widths = new float[slices.size()];
+        lifts = new Mover[slices.size()];
+        for (int i = 0; i < lifts.length; i++) lifts[i] = new Mover(hud.clock(), 0);
         for (int i = 0; i < labels.length; i++) {
             String label = slices.get(i).label();
             while (label.length() > 1 && MEASURE.width(label, TextStyle.MEDIUM) > radius * 2 - 34) {
@@ -167,6 +174,7 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
                 finish(index);
                 return;
             }
+            hud.advanceClocks();
             var painter = hud.painter().begin(graphics);
             try {
                 draw(painter, hud.runtime().theme());
@@ -180,7 +188,8 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
     }
 
     private void draw(Painter out, Theme theme) {
-        float fade = instant ? 1 : Easing.EASE_OUT.apply(Math.min(1, (System.nanoTime() - opened) / 120_000_000f));
+        float there = arrival.of(hud.clock(), Motion.PAGE_MS);
+        float fade = instant ? 1 : Math.min(1, there * 1.3f);
         float cx = width / 2f, cy = height / 2f;
         boolean block = Surfaces.blocky(theme);
         int border = Colors.scaleAlpha(theme.color(ThemeTokens.BORDER), fade);
@@ -188,8 +197,14 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
         out.radialLight(cx, cy, radius + 36, radius + 36, surface);
         if (hover < 0) out.strokeRect(cx - DEAD, cy - DEAD, DEAD * 2, DEAD * 2, 1, DEAD, border);
         for (int i = 0; i < slices.size(); i++) {
-            float x = cx + layout.centerX(i) - 12, y = cy + layout.centerY(i) - 12;
             boolean selected = hover == i && enabled[i];
+            // The tiles open out from the middle, and the one that is meant leans out; aiming is by direction alone.
+            lifts[i].to(selected ? LIFT : 0, Motion.HOVER_MS, Motion.SNAP);
+            float further = instant ? 0 : Motion.slide(there, Motion.SLIDE_PART, false) + lifts[i].value();
+            float ux = layout.centerX(i) / radius, uy = layout.centerY(i) / radius;
+            boolean pixel = Surfaces.pixel(theme);
+            float x = cx + layout.centerX(i) - 12 + Motion.px(ux * further, pixel);
+            float y = cy + layout.centerY(i) - 12 + Motion.px(uy * further, pixel);
             float round = block ? 0 : 12;
             int fill = selected ? Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE_HOVER), fade) : surface;
             if (block) Surfaces.control(out, theme, Surfaces.Kind.RAISED, x, y, 24, 24, 1, 0, fill);
