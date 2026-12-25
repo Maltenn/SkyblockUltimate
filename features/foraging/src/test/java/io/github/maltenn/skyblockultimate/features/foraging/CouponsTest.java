@@ -109,7 +109,7 @@ class CouponsTest {
                 sacks.set(new SackStock(List.of(new SackStock.Entry("Coupon", Optional.of("AGATHA_COUPON"), 75, exact, 1))));
                 assertEquals(exact ? 120 : 45, values.get(OWNED).orElseThrow());
             }
-            assertTrue(draw(shop).contains("x2"));
+            assertTrue(draw(shop).contains("×2"));
             assertEquals(1, values.get(AFFORDABLE).orElseThrow());
         }
         game.prices().bazaar("TREAT", 900000, 300000);

@@ -41,7 +41,7 @@ final class AttributeCard {
 
     private static String hint(AttributePlan p, AttributeBook.Coverage c, long staleHours) {
         if (c.stale()) return "Open the Attribute Menu";
-        if (c.read() < c.pages()) return c.read() + " of " + c.pages() + " pages read" + (c.filtered() ? " · filter on" : "");
+        if (c.read() < c.pages()) return c.read() + "/" + c.pages() + " pages read" + (c.filtered() ? " · filter on" : "");
         if (c.filtered()) return "Filter on";
         if (c.advanced() == AttributeRead.Advanced.OFF || c.advanced() == AttributeRead.Advanced.LOCKED)
             return "Advanced Mode off: unfound not listed";

@@ -138,7 +138,7 @@ class AttributesTest {
         assertEquals(9, values.get(UNPRICED).orElseThrow());
         var card = draw(19, false);
         assertTrue(card.contains("Almighty Echo V"), card);
-        assertTrue(card.contains("3 of 2 in box"), card);
+        assertTrue(card.contains("3/2 in box"), card);
         assertTrue(card.contains("17 · 14 to buy"), card);
         assertEquals("5", mark(19).orElseThrow().text().orElseThrow());
         assertTrue(mark(19).orElseThrow().highlight().isPresent());
@@ -166,7 +166,7 @@ class AttributesTest {
         assertEquals(1, gains.size());
         assertEquals(5L, gains.getFirst().get("from"));
         assertEquals(0, values.get(READY).orElseThrow());
-        assertTrue(draw(9, false).contains("1 of 3 in box"), draw(9, false));
+        assertTrue(draw(9, false).contains("1/3 in box"), draw(9, false));
         now = now.plusSeconds(4);
         chat("and 7 more...");
         assertFalse(values.get(STALE).orElseThrow());

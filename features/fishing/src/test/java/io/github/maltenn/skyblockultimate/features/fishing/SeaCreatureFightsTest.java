@@ -127,7 +127,7 @@ class SeaCreatureFightsTest {
         assertEquals(29L, values.get(SeaCreatureFights.KILL_AVG_TENTHS).orElseThrow());
         assertEquals(29L, values.get(SeaCreatureFights.KILL_BEST_TENTHS).orElseThrow());
         assertEquals("Sea Walker 2.9s · avg 2.9s", values.get(LINE).orElseThrow());
-        assertEquals(Ui.card("Fights", Ui.row("Sea Walker ×1", "avg 2.9s · best 2.9s"),
+        assertEquals(Ui.card("Kill times", Ui.row("Sea Walker ×1", "avg 2.9s · best 2.9s"),
                 Ui.hint("Last Sea Walker 2.9s")), SeaCreatureFights.content(values));
     }
 
