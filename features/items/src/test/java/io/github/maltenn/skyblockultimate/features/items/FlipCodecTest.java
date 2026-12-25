@@ -13,7 +13,6 @@ class FlipCodecTest {
         ledger.lots.add(new FlipLedger.Lot(item, 2, 3.5, 100, true));
         ledger.orders.add(new FlipLedger.Open(false, item, 2, 0, 1, 5, 80));
         ledger.totals.put(item, new FlipLedger.ItemResult(item, 3, 15, 12, .25));
-        ledger.readRate = .011;
         ledger.unsure = true;
         String encoded = FlipCodec.encode(ledger);
         var next = FlipCodec.decode(encoded);

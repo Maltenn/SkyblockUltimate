@@ -130,7 +130,7 @@ final class UpgradeParts {
         return letter ? id : "";
     }
 
-    private static int number(Object value, boolean flag) {
+    static int number(Object value, boolean flag) {
         if (Boolean.TRUE.equals(value)) return 1;
         if (value instanceof Number n) {
             double d = n.doubleValue();

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
 import io.github.maltenn.skyblockultimate.platform.mixin.BossHealthOverlayAccessor;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import java.util.ArrayList;
@@ -208,7 +209,7 @@ public final class VanillaHudRects {
             if (objective != null) {
                 Font font = client.font;
                 sidebarWidth = font.width(objective.getDisplayName());
-                for (PlayerScoreEntry entry : scoreboard.listPlayerScores(objective)) {
+                for (PlayerScoreEntry entry : SidebarLinesHook.drawn(scoreboard, objective)) {
                     if (entry.isHidden() || sidebarLines >= MAX_SIDEBAR_LINES) {
                         continue;
                     }

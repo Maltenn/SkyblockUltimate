@@ -241,6 +241,36 @@ class NextFloorTest {
         assertFalse(beside().contains("M2 clear"), beside());
     }
 
+    /** The icon as recorded on 2026-12-14. */
+    private static SlotItem mastery(String percent) {
+        return item(12, null, "The Catacombs 24", "Complete this dungeon to", "demonstrate your mastery, earning",
+                "experience and unlocking new", "rewards!", "", "Progress to Mastery 25: " + percent + "%",
+                "                           67,093.7/180k", "", "Current Mastery Reward:",
+                "Your Dungeon Items' stats are", "increased by 225% while in The", "Catacombs.", "", "Click to view!");
+    }
+
+    @Test
+    void theMenuGivesTheXpToo() {
+        open("Dungeoneering", mastery("37.3"));
+        assertEquals(488_640 + 67_140, values.get(CataProgress.KEY).orElseThrow().xp(), "0.1% of 180,000 is as near as it says");
+        run("M1", "10,000");
+        assertTrue(card().contains("M2 needs") && card().contains("Cata 26 · ~35 M1 clears"), card());
+        warp("dungeon_hub");
+        // 77,140 are 42.9% of the level: the menu says the same, only rounder.
+        open("Dungeoneering", mastery("42.9"));
+        assertEquals(488_640 + 77_140, values.get(CataProgress.KEY).orElseThrow().xp());
+        open("Dungeoneering", mastery("60"));
+        assertEquals(488_640 + 108_000, values.get(CataProgress.KEY).orElseThrow().xp(), "runs without the mod");
+    }
+
+    @Test
+    void anIconWithoutANumberIsLevelZero() {
+        open("Dungeoneering", item(12, null, "The Catacombs"), item(30, null, "Mage"));
+        assertEquals(0, values.get(CataProgress.KEY).orElseThrow().level());
+        open("Catacombs Gate");
+        assertTrue(beside().contains("F1 needs") && beside().contains("Cata 1 · Entrance clear"), beside());
+    }
+
     @Test
     void malik() {
         open("Convert to Dungeon Item", item(13, "ASPECT_OF_THE_DRAGON", "Aspect of the Dragons"));

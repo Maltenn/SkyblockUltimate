@@ -187,6 +187,16 @@ class MinionHelperTest {
     }
 
     @Test
+    void theMenusOwnTotalCountsFromTheFirstPage() {
+        var menu = open("(1/3) Crafted Minions", icon(4, "Crafted Minions", "Crafted minions: 668/798"),
+                icon(7, "Snow Minion", "✔ Tier I", "✖ Tier II"));
+        assertEquals(668, values.get(UNIQUE).orElseThrow());
+        assertEquals(32, values.get(TO_SLOT).orElseThrow());
+        var panel = draw(menu, -1);
+        assertTrue(panel.contains("668") && !panel.contains("668+"), panel);
+    }
+
+    @Test
     void advicePersistsAndLabelsStayInTheMenu() {
         game.kernel().settings().set(PANEL, true);
         var own = open("Snow Minion I", icon(1, "Info", "Time Between Actions: 14s", "Max Storage: 64"),

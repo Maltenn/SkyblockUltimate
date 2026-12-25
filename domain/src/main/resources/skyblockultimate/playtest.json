@@ -184,17 +184,37 @@
           "optional": true
         },
         {
+          "id": "scoreboard_lines",
+          "title": "Scoreboard lines",
+          "where": "Hub, then your Garden",
+          "todo": [
+            "Run /sbu scoreboard edit and switch off Bits",
+            "Add the line Bank: {skyblock.bank:short}",
+            "Go to the Garden and move Brass down",
+            "Run /sbu scoreboard reset"
+          ],
+          "judge": [
+            "Bits stay away on both islands",
+            "The bank stands under the purse",
+            "Brass moves and its number still changes",
+            "Reset brings back the scoreboard as it was"
+          ],
+          "features": ["hud-scoreboard"],
+          "enable": ["everyday.scoreboard_lines"],
+          "optional": true
+        },
+        {
           "id": "text_replace",
           "title": "Private text replacements",
           "where": "Hub",
           "todo": [
-            "Run /sbu replace add Sword => &aBlade",
+            "Run /sbu replace add Sword => &#55FF55-#3366FFBlade",
             "Hover a sword in inventory and the Auction House",
             "Warp and check again. Find its n with /sbu replace list",
             "Use /sbu replace where n chat, then /sbu replace remove n"
           ],
           "judge": [
-            "Green Blade in inventory, even after the warp",
+            "Blade fades green to blue in inventory, also after the warp",
             "Auction titles and mod prices stay unchanged",
             "Chat only restores the inventory name",
             "Copying a changed message gives the original"
@@ -337,6 +357,7 @@
           ],
           "judge": [
             "Clock and next event match tab",
+            "Fishing Festival (Marina) at the time tab says",
             "Clock card time = sidebar time, not 10 min behind",
             "Pet card matches your pet",
             "Cookie and Bits match tab",
@@ -652,6 +673,25 @@
           ]
         },
         {
+          "id": "collections",
+          "title": "Collection progress",
+          "where": "Somewhere you fill an unfinished collection",
+          "todo": [
+            "Open /collection and the page of that collection",
+            "Gather it for two minutes, wait for the sack message",
+            "Open the page again and compare the number",
+            "Open Ways to Level Up in the SkyBlock Leveling menu"
+          ],
+          "judge": [
+            "Left on the card is close to the menu's number",
+            "A compactor or an enchanted drop adds nothing extra",
+            "Both menu panels list the right tiers and tasks"
+          ],
+          "features": ["collection-progress", "level-tasks"],
+          "enable": ["everyday.collections", "everyday.level_tasks"],
+          "optional": true
+        },
+        {
           "id": "custom_profit",
           "title": "My profit",
           "where": "At an ore vein with a Mining Sack",
@@ -786,11 +826,14 @@
             "In the Auction House menu",
             "Click Create Auction",
             "Put in any item you own",
+            "Open the price sign, press Tab, then type 5000000",
+            "Click Done, hover the confirm button for its fees",
             "Stop before you confirm"
           ],
           "judge": [
             "A suggested price appears",
-            "The copy button copies it"
+            "Tab fills the price in the right line",
+            "Under the sign: what you keep, as on the button"
           ],
           "features": [
             "ah-undercut",
@@ -1003,7 +1046,8 @@
             "One press opens the page it names",
             "Count and page of each item are right",
             "Ages match when you last opened a page",
-            "Rift Storage 1 and 2 are remembered apart"
+            "Rift Storage 1 and 2 are remembered apart",
+            "Items there look as in the menu, not like paper"
           ],
           "features": [
             "item-storage"
@@ -1060,7 +1104,7 @@
             "A renamed loadout keeps its number",
             "Pet XP and level match the menu",
             "George offer matches the tooltip",
-            "Magical Power matches the bag",
+            "Accessory Power matches the bag",
             "No Bazaar cards on the stat pages"
           ],
           "features": [
@@ -1176,6 +1220,7 @@
             "Enchants are grouped and coloured",
             "Shift marks edited lines and names the feature",
             "Stars and essence costs show",
+            "Shift lists what the item still lacks",
             "Slot numbers match the items"
           ],
           "features": [
@@ -1455,14 +1500,16 @@
             "Walk away from a party member, then back",
             "Promote a member to moderator, then to leader",
             "Have one member switch servers, then leave the party",
-            "Turn on performance.armor next to a friend"
+            "Turn on performance.armor next to a friend",
+            "Set Hide other players to Everywhere for a moment"
           ],
           "judge": [
             "The card lists everyone with the right leader",
             "Distance and mark change near 30 blocks",
             "Roles update after promote and demote",
             "Away and leave show without /party list",
-            "Friend's armor gone, skull helmet stays; NPCs as before"
+            "Friend's armor gone, skull helmet stays; NPCs as before",
+            "Hidden players take their pets along; yours never blinks"
           ],
           "features": [
             "hud-party",
@@ -1589,6 +1636,29 @@
           ],
           "features": ["nav-area"],
           "enable": ["world.areas", "world.guide_line", "world.warp_suggest"]
+        },
+        {
+          "id": "guides",
+          "title": "Guides for new players",
+          "where": "Hub",
+          "optional": true,
+          "todo": [
+            "Type /sbu guides and open First days",
+            "Press step 4, Talk to the Lazy Miner",
+            "Follow the line and talk to him",
+            "Warp away and back",
+            "Type /sbu guides your first dungeon",
+            "Open Your Skills if the step still says Combat XV",
+            "Type /sbu guides stop"
+          ],
+          "judge": [
+            "The line and the marker leave at the Lazy Miner",
+            "The next step comes when he speaks",
+            "The step is the same after the warps, with no message",
+            "Combat XV is ticked off if you have it"
+          ],
+          "features": ["nav-area"],
+          "enable": ["world.guides", "world.walked_paths"]
         },
         {
           "id": "walked_paths",
@@ -2253,7 +2323,7 @@
             "In the Auction House, hover an owned accessory"
           ],
           "judge": [
-            "Rows go from cheapest MP per coin up",
+            "Rows go from cheapest coins per Accessory Power up",
             "Missing count matches the grey items",
             "With purse fits the coins you carry",
             "Slots 1 to 5 match the card's order",
@@ -3190,6 +3260,7 @@
             "Go to Maddox (Hub tavern)",
             "Click Maddox, open RNG Meter",
             "Hover locked tiers, open Boss Leveling Rewards",
+            "Hover each boss and tier: note any kill count line",
             "Check RNG lore with and without a drop selected",
             "Call Maddox: answered, unanswered, poor reception",
             "Back, start any slayer quest"
@@ -3796,6 +3867,32 @@
           "optional": true
         },
         {
+          "id": "packmaster",
+          "title": "Packmaster Soul",
+          "where": "Hub Ruins or Howling Cave, tier V Sven quest",
+          "todo": [
+            "Start a tier V Sven quest and /sbu record start",
+            "Watch which wolf the boss goes into, then kill it",
+            "Hit the boss while it is open, below 66% and 33% too",
+            "Smash its Bloodfrenzy with a wolf sword once"
+          ],
+          "judge": [
+            "Possessed sits on the right wolf, also below 66%",
+            "Boss health and Time left never jump to a wolf",
+            "Hit the boss counts the seconds of the tag",
+            "Bloodfrenzy matches the tag; note its icons"
+          ],
+          "features": [
+            "slayer-wolf"
+          ],
+          "enable": [
+            "combat.packmaster",
+            "combat.slayer",
+            "combat.boss_highlight"
+          ],
+          "optional": true
+        },
+        {
           "id": "tarantula",
           "title": "Tarantula hatchlings and Egg Sacs",
           "where": "Spider's Den, tier IV or V Spider quest",
@@ -4173,7 +4270,8 @@
           "judge": [
             "Bobber timer counts up",
             "Bite alert comes on the bite",
-            "Catch, species, bait cards right"
+            "Catch, species, bait cards right",
+            "Bait used goes up by one a cast, sack loot counts once"
           ],
           "features": [
             "fish-bobber",
@@ -4786,6 +4884,7 @@
             "Go to one commission's area",
             "Mine for a minute, use ability",
             "Check ability status in Tab",
+            "In Commissions, open Commission Milestones, hover its items",
             "If a mining event is close, stay until it starts"
           ],
           "judge": [
@@ -5983,6 +6082,8 @@
             "Inputs, owned and output match the menu",
             "Profit and repeats look right",
             "Fusion Box counts after one Confirm",
+            "After a fusion the Fusion Box lists it with both shards",
+            "Second preview counts as many shards as you got",
             "Note Owned lines in Fusion Box and Shard Fusion",
             "Note the full PURE REPTILE line if it shows",
             "Card does not cover the item tooltip"
@@ -6006,6 +6107,7 @@
           "judge": [
             "Levels and to-max match the menu",
             "Cheapest list and costs look right",
+            "A shard you have a buy order for is On order",
             "Syphon line updates the level and owned",
             "Note the chat lines after a mass syphon",
             "Note the Search lore while searching",
@@ -6431,11 +6533,11 @@
           ],
           "judge": [
             "Countdown matches Tab, one warning per spawn",
-            "Goal time and Sowdust per hour look right",
+            "Goal time looks right",
             "Filter perk matches your item, no line without one"
           ],
-          "features": ["farm-pest-cooldown", "farm-milestone-soon", "farm-season-perk", "farm-sowdust-rate"],
-          "enable": ["garden.hud", "garden.pest_cooldown", "garden.milestone_alert", "garden.sowdust", "garden.season_perk"],
+          "features": ["farm-pest-cooldown", "farm-milestone-soon", "farm-season-perk"],
+          "enable": ["garden.hud", "garden.pest_cooldown", "garden.milestone_alert", "garden.season_perk"],
           "optional": true
         },
         {
@@ -6598,6 +6700,72 @@
           "features": ["farm-garden-xp"],
           "enable": ["garden.level", "garden.stereo", "garden.hud"],
           "optional": true
+        },
+        {
+          "id": "sowdust",
+          "title": "Sowdust and chips",
+          "todo": [
+            "Record with /sbu record and note your Sowdust",
+            "Farm one crop for three minutes, then stand still",
+            "Set Sowdust goal a little above your Sowdust",
+            "Open /chips, hover every chip, level one if you can"
+          ],
+          "judge": [
+            "Sidebar number while farming: full or shortened?",
+            "Sowdust per hour = gain times 20 after 3 minutes",
+            "One line at the goal, none again after a warp",
+            "Chip lore shows the price of the next level"
+          ],
+          "features": ["farm-sowdust-rate"],
+          "enable": ["garden.sowdust", "garden.farming", "garden.hud"],
+          "optional": true
+        },
+        {
+          "id": "chips",
+          "title": "Chip prices",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record and open /chips",
+            "Hover a chip below its cap",
+            "Hover a chip at level 10 or 15",
+            "Level one chip if you can"
+          ],
+          "judge": [
+            "The list shows the price from the chip's lore",
+            "Copies agree with the Redeem line",
+            "Green means your Sowdust is enough",
+            "List and card follow after a new level"
+          ],
+          "features": [
+            "farm-chips"
+          ],
+          "enable": [
+            "garden.chips",
+            "garden.sowdust"
+          ]
+        },
+        {
+          "id": "mutations",
+          "title": "Mutation recipes",
+          "optional": true,
+          "todo": [
+            "Open the Mutations Sack and hover a mutation",
+            "Hold Shift on it",
+            "Open the guide with all mutations, hover two",
+            "Type /sbu mutation"
+          ],
+          "judge": [
+            "The recipe agrees with the game's guide",
+            "Your stock under Shift is right",
+            "Guide icons: no recipe twice",
+            "The list names only what you can grow"
+          ],
+          "features": [
+            "farm-mutations"
+          ],
+          "enable": [
+            "garden.mutations"
+          ]
         },
         {
           "id": "visitor_world",
@@ -7318,6 +7486,7 @@
             "Hover timed and free chests for expiry units and cost",
             "Record the lore of a run rerolled with a feather",
             "Press Tab and note the Essence widget lines",
+            "Mort: open your Catacombs Profile, hover each floor",
             "Claim a chest with a rare item, record the chat lines"
           ],
           "judge": [
@@ -7961,6 +8130,7 @@
           "features": [
             "dungeon-terminal-text",
             "dungeon-terminal-color",
+            "dungeon-terminal-melody",
             "dungeon-arrow",
             "dungeon-term-times"
           ],
@@ -8586,11 +8756,12 @@
             "Stay for the question to queue again"
           ],
           "judge": [
-            "Supply spots are marked",
+            "Supply marks sit on the crates",
+            "All six drop places are marked in the first run",
             "Pearl lands where the card said",
             "Safe and Throw here marks are on the right block",
             "Learned piles are marked in the next run",
-            "Kuudra health and outline are right",
+            "Kuudra health and outline are right, on T5 240M in the lair",
             "Poison warning fires if low",
             "Pickup and delivery counts match",
             "Check build percent and helper count",
@@ -8817,18 +8988,68 @@
           ]
         },
         {
+          "id": "rift_buttons",
+          "title": "Wooden buttons",
+          "where": "West Village, Rift",
+          "optional": true,
+          "todo": [
+            "Click a wooden button in a house",
+            "Click the same button again",
+            "Hit the rest there and follow the line",
+            "Leave the Rift, come back, click one more"
+          ],
+          "judge": [
+            "Before the first click: no card, no marks",
+            "Each mark sits on a button",
+            "Second click: note whether a chat line comes",
+            "Count goes on after the new visit"
+          ],
+          "features": [
+            "rift-buttons"
+          ],
+          "enable": [
+            "world.rift_buttons"
+          ]
+        },
+        {
+          "id": "montezuma",
+          "title": "Montezuma's soul",
+          "where": "Rift, a Dead Cat Detector helps",
+          "optional": true,
+          "todo": [
+            "Visit the Rift without holding the Detector",
+            "Hold the Dead Cat Detector and hover it",
+            "Follow the line and click the piece",
+            "Click the same piece again"
+          ],
+          "judge": [
+            "Before the Detector: no card, no marks",
+            "The box sits on the piece, the hint fits",
+            "The count goes up by one, line by line",
+            "Detector lore shows Found: N/9 Soul Pieces"
+          ],
+          "features": [
+            "rift-montezuma"
+          ],
+          "enable": [
+            "world.montezuma"
+          ]
+        },
+        {
           "id": "vermin",
           "title": "Vermin and burgers",
           "where": "West Village then SkyBlock Menu",
           "optional": true,
           "todo": [
             "Hold the Turbomax Vacuum",
+            "Look at a Silverfish, a Spider and a Fly",
             "Vacuum one Silverfish, one Spider and one Fly",
             "Open the Vermin Bin",
             "Open /sblevels then Consumable Items and check the burger",
             "Eat a burger if you have one and read the stacks line"
           ],
           "judge": [
+            "Each vermin has an outline around it, none behind walls",
             "Counts per kind match the vacuum item",
             "The Vermin card follows each vacuum chat line",
             "Burger stacks match the Consumable Items percentage"
@@ -9543,7 +9764,7 @@
             "Guesses and burrows show the right step, like 2/4",
             "The last burrow of a chain has the end colour",
             "Finished and failed chains leave the count",
-            "Count survives a lobby change, step labels clear",
+            "Burrows and guesses are still true after a lobby change",
             "Note the exact dig line, the counter colour and spacing",
             "Note whether an 8-step chain shows (n/8)"
           ],
@@ -10191,7 +10412,7 @@
             "Open your Hunting Box, then every /attributemenu page",
             "/pets: hover a favourite pet, then open Exp Sharing",
             "/wardrobe, Loadouts: hover a full, empty and locked one",
-            "SkyBlock Leveling: open Tasks, then Core"
+            "SkyBlock Leveling: open Tasks, Core, then a task's own page"
           ],
           "judge": [
             "Every panel agrees with its menu",

@@ -207,6 +207,8 @@ class GardenTest {
         queue(6, "11m");
         queue(7, "Queue Full!");
         assertTrue(harness.alerts().size() > seen, "a place was free in between");
+        queue(0, "Not Unlocked!");
+        assertFalse(plain(GardenHud.content(values)).contains("Not Unlocked"));
     }
 
     @Test

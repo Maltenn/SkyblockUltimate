@@ -25,8 +25,8 @@ class AccessoryCardsTest {
         assertEquals("2", marks.get(11).text().orElseThrow());
         assertTrue(marks(advice, 1, 0).isEmpty());
         var card = panel(advice, book, Optional.empty(), 1, true).toString();
-        assertTrue(card.contains("10/MP"));
-        assertFalse(card.contains("20/MP") || card.contains("Open pages") || card.contains("Duplicates") || card.contains("text=Bag"));
+        assertTrue(card.contains("10/AP"));
+        assertFalse(card.contains("20/AP") || card.contains("Open pages") || card.contains("Duplicates") || card.contains("text=Bag"));
         assertTrue(hover(advice.details.get(new AccessoryAdvice.Position(1, 14)), Optional.empty()).toString().contains("Get it"));
         book.put(new Page(List.of(owned(10, TAL, Rarity.COMMON), owned(12, RING, Rarity.UNCOMMON)),
                 List.of(dye(14, "B")), Optional.of(new Slots(2, 2)), 1, 3, ""), 20);
@@ -43,7 +43,7 @@ class AccessoryCardsTest {
                 new FixedPrices().lowestBin(WITHER, 12000), ITEMS, true, 125);
         assertEquals("Already owned", tooltip(advice, ring).getFirst().text());
         assertEquals("You own a higher tier", tooltip(advice, stack(TAL, Rarity.COMMON, false)).getFirst().text());
-        assertEquals("Upgrade · +3 MP", tooltip(advice, stack("SCAVENGER_ARTIFACT", Rarity.RARE, false)).getFirst().text());
-        assertEquals("New · +12 MP · 1k/MP", tooltip(advice, stack(WITHER, Rarity.EPIC, false)).getFirst().text());
+        assertEquals("Upgrade · +3 AP", tooltip(advice, stack("SCAVENGER_ARTIFACT", Rarity.RARE, false)).getFirst().text());
+        assertEquals("New · +12 AP · 1k/AP", tooltip(advice, stack(WITHER, Rarity.EPIC, false)).getFirst().text());
     }
 }

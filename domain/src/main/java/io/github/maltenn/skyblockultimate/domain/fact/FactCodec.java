@@ -32,6 +32,7 @@ public final class FactCodec {
         register("menu_contents", Facts.MenuContents.class);
         register("menu_closed", Facts.MenuClosed.class);
         register("entities", Facts.Entities.class);
+        register("entity_look", Facts.EntityLook.class);
         register("network", Facts.Network.class);
         register("heartbeat", Facts.Heartbeat.class);
         register("title", Facts.Title.class);

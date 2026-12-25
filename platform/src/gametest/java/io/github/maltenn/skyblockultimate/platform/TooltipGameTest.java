@@ -357,7 +357,7 @@ final class TooltipGameTest {
         install(service, "averages", averages);
     }
 
-    /** The Bazaar feed holds prices and order books together (since #861); the test has prices only. */
+    /** The Bazaar feed holds prices and order books together (since #861) with the time of the last rebuild; the test has prices only. */
     private static Object bazaarTable(Map<String, double[]> prices) {
         try {
             var type = Class.forName("io.github.maltenn.skyblockultimate.core.price.PriceTables$BazaarTable");

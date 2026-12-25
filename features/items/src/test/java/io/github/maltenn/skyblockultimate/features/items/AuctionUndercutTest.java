@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
@@ -118,5 +119,36 @@ class AuctionUndercutTest {
         close();
         harness.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "garden", null));
         assertEquals("", sign());
+    }
+
+    private String typed(String text) {
+        return harness.services().textInputs().hint(new TextInputs.Input(TextInputs.Kind.SIGN, text,
+                List.of(text, "", "", ""), 0)).map(TextInputs.Hint::label).orElse("");
+    }
+
+    @Test
+    void aTypedPriceShowsWhatIsKept() {
+        assertEquals("", typed("5000000"));
+        open("create_bin_auction", "GEM");
+        close();
+        assertEquals("You keep 4.9M · fee to list 50k", typed("5000000"));
+        assertEquals("You keep more at 9,999,999", typed("10,050,000"));
+        assertEquals("", typed("336"));
+        assertEquals("", typed("5m"));
+        assertEquals("", typed("99999999999"));
+        settings.set(AuctionUndercut.FEES, false);
+        assertEquals("", typed("5000000"));
+        settings.set(AuctionUndercut.FEES, true);
+        open("create_auction", "UNPRICED");
+        close();
+        assertEquals("", sign());
+        assertEquals("You keep 4.7M · fee to list 250k", typed("5000000"));
+        now = now.plusSeconds(30);
+        assertEquals("", typed("5000000"));
+    }
+
+    @Test
+    void feeCommand() {
+        assertTrue(harness.services().modCommands().run("fee 12.5m").toString().contains("12,125,000"));
     }
 }

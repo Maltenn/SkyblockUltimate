@@ -22,7 +22,7 @@ class TimiteBookTest {
 
     @Test
     void recentLocalBreakOnly() {
-        var broken = new BlockBroken(TIMITE_BLOCK, new Vec3(0, 0, 0), 100);
+        var broken = new BlockMined(TIMITE_BLOCK, new Vec3(0, 0, 0), 100);
         var item = new ItemGained("TIMITE", "TIMITE", "", 1);
         assertFalse(TimiteBook.accepts(null, item, 100));
         assertFalse(TimiteBook.accepts(broken, item, 99));

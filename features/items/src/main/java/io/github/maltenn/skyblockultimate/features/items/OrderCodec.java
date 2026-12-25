@@ -18,7 +18,8 @@ final class OrderCodec {
                     .append('\t').append(o.expiresAt).append('\t').append(o.estimated).append('\t').append(o.filled)
                     .append('\t').append(o.full).append('\t').append(o.claimable).append('\t').append(o.rank)
                     .append('\t').append(o.best).append('\t').append(o.beatenAlertAt).append('\t').append(o.alertedFilled)
-                    .append('\t').append(o.alertedStale).append('\t').append(o.alertedExpiry).append('\t').append(o.source);
+                    .append('\t').append(o.alertedStale).append('\t').append(o.alertedExpiry).append('\t').append(o.source)
+                    .append('\t').append(o.placed);
         }
         return text.toString();
     }
@@ -38,7 +39,7 @@ final class OrderCodec {
         }
         while (lines.hasNext() && book.orders.size() < OrderBook.LIMIT) {
             String[] f = lines.next().split("\t", -1);
-            if (f.length != 21) continue;
+            if (f.length != 21 && f.length != 22) continue;
             try {
                 Tracked o = new Tracked(flag(f[0]), unescape(f[1]), Long.parseLong(f[4]),
                         Double.parseDouble(f[5]), Long.parseLong(f[6]));
@@ -58,6 +59,7 @@ final class OrderCodec {
                 o.alertedStale = flag(f[18]);
                 o.alertedExpiry = flag(f[19]);
                 o.source = OrderBook.Source.valueOf(f[20]);
+                o.placed = f.length > 21 && flag(f[21]);
                 if (!o.product.isBlank() && o.amount > 0 && o.filled >= 0 && o.filled <= o.amount
                         && o.claimable >= 0 && !Double.isInfinite(o.price) && !(o.price <= 0)) book.orders.add(o);
             } catch (IllegalArgumentException invalid) {

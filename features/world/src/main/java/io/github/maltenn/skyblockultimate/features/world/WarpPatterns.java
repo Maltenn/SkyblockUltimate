@@ -7,9 +7,9 @@ public final class WarpPatterns {
     /** Source: live 2026-12 recordings and Skyblocker FastTravelMenu.java; VERIFIED */
     public static final TextPattern MENU_TITLE = TextPattern.of("world.warp.menu_title",
             "(?i)(?:Fast Travel|(?<island>.+) Warps)", "Fast Travel", "The End Warps", "Hub Warps", "Dwarven Mines Warps");
-    /** Source: live 2026-12 recordings, the first lore line; VERIFIED */
+    /** Source: live 2026-12 recordings, the first lore line of every warp; VERIFIED */
     public static final TextPattern MENU_COMMAND = TextPattern.of("world.warp.menu_command",
-            "(?i)(?:.*\\s)?/warp\\s+(?<id>[a-z_]+)\\b.*", "/warp castle", "Command: /warp wizard_tower");
+            "(?i)(?:.*\\s)?/warp\\s+(?<id>[a-z_]+)\\b.*", "/warp castle", "/warp dungeon_hub", "Command: /warp wizard_tower");
     /**
      * Source: live 2026-12 recordings ("Warp not unlocked!", "Scroll bought in", "Scroll bought from"); VERIFIED.
      * The crafted, drops, found and winter lines have no reference.

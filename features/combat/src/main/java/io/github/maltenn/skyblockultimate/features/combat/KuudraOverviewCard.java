@@ -36,7 +36,7 @@ final class KuudraOverviewCard {
             case "dps", "lair" -> {
                 rows.add(Ui.line(objective));
                 if (tier >= 3) {
-                    reader.get(KuudraHealth.PERCENT).filter(n -> n > 0)
+                    reader.get(KuudraHealth.LAIR_PERCENT).or(() -> reader.get(KuudraHealth.PERCENT)).filter(n -> n > 0)
                             .ifPresent(n -> rows.add(Ui.row("Health", n + "%")));
                     reader.get(KuudraHealth.DPS).filter(n -> n > 0)
                             .ifPresent(n -> rows.add(Ui.row("Team damage/s", HealthLabel.number(n))));

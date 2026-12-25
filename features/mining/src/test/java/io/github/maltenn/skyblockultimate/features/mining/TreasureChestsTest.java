@@ -318,6 +318,19 @@ class TreasureChestsTest {
         assertEquals(2L, values.get(EXPIRED_SESSION).orElseThrow());
     }
 
+    /** Two chests in sight: only the block the player dug says which one is new. */
+    @Test
+    void aBlockTheServerBrokeTellsWhichChest() {
+        var found = listen("found");
+        ServerMining.gone(game, "minecraft:stone", new Vec3(5, 70, 9), now);
+        ServerMining.own(game, "minecraft:stone", new Vec3(2, 70, 9), now);
+        chat(FOUND);
+        read(5, 2);
+        assertEquals(1, found.size());
+        assertEquals(2L, found.getFirst().get("x"));
+        assertEquals(false, found.getFirst().get("guessed"));
+    }
+
     @Test
     void thePanelCountsOpenChestsAndTheFirstToGo() {
         String before = MiningTest.plain(MiningHud.content(values));

@@ -49,7 +49,9 @@ final class NetWorthBook {
 
     void merge(NetWorthBook early) {
         early.pages.forEach((page, reading) -> pages.merge(page, reading,
-                (saved, recent) -> saved.seen() > recent.seen() ? saved : recent));
+                (saved, recent) -> saved.seen() > recent.seen() || recent.seen() - saved.seen() < REFRESH
+                        && recent.items().equals(saved.items()) && Objects.equals(recent.lump(), saved.lump())
+                        ? saved : recent));
         if (early.worn > 0) worn = early.worn;
         if (itemized()) pages.remove(STORAGE_SUM);
     }

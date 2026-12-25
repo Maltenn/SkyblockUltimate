@@ -78,8 +78,7 @@ record DianaGearCard(String name, String detail) {
             if (book != null) rows.add(Ui.row("Looting " + p.looting(), "~+" + number(book.getFirst().amount())
                     + " MF · " + book.getFirst().source()));
         }
-        if (p.id().equals("GRIFFIN;4")) rows.add(Ui.hint("King of Kings · Legendary amount unknown"));
-        if (power != null && power > 0) rows.add(Ui.row("Magical Power", power.toString()));
+        if (power != null && power > 0) rows.add(Ui.row("Accessory Power", power.toString()));
         for (var row : plan.rows()) if (row.slot().equals(slot) || row.id().equals(p.id())) {
             var card = of(row);
             rows.add(Ui.row(card.name(), card.detail()));

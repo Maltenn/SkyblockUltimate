@@ -428,7 +428,7 @@ public final class SweepStats implements Feature {
         Optional.ofNullable(swing.baseLogs()).ifPresentOrElse(logsBase::set, logsBase::clear);
         penalty.set(swing.penalty());
         tip.set(swing.tip());
-        if (swing.baseLogs() != null) {
+        if (swing.baseLogs() != null && !SweepCurve.branch(swing.tree(), swing.toughness())) {
             if (model.observe(swing.tree(), swing.sweep(), swing.baseLogs()) && profile != null) tracker.setLabel("curve", model.saved());
         }
         add("swings", 1);
@@ -561,15 +561,14 @@ public final class SweepStats implements Feature {
         var expected = new StringJoiner(" · ");
         r.get(EXPECTED_FIG).ifPresent(n -> expected.add("Fig " + mark(confidence, "fig") + fmt(n)));
         r.get(EXPECTED_MANGROVE).ifPresent(n -> expected.add("Mangrove " + mark(confidence, "mangrove") + fmt(n)));
-        r.get(EXPECTED_HELIX).ifPresent(n -> expected.add("Helix " + fmt(n)));
+        // Out of reach at first: no "0" beside every Galatea reading.
+        r.get(EXPECTED_HELIX).filter(n -> n > 0).ifPresent(n -> expected.add("Helix " + mark(confidence, "helix") + fmt(n)));
         rows.add(Ui.row("Logs per swing", expected.toString(), confidence.contains("mismatch") ? Tone.WARNING : Tone.NEUTRAL));
         if (!card.classic().isEmpty()) rows.add(Ui.row("Classic woods", card.classic().substring("Classic ".length())));
         String type = r.get(TreeProgress.TYPE).or(() -> r.get(TREE)).orElse("fig");
-        boolean mangrove = type.equals("mangrove");
-        if (mangrove || type.equals("fig")) {
-            r.get(mangrove ? NEXT_MANGROVE : NEXT_FIG).ifPresent(next -> {
-                double whole = Math.floor(SweepCurve.expected(type, amount).orElseThrow());
-                double previous = SweepCurve.threshold(type, whole).orElseThrow();
+        if (Set.of("fig", "mangrove", "helix").contains(type)) {
+            SweepCurve.nextLog(type, amount).ifPresent(next -> {
+                double previous = SweepCurve.threshold(type, SweepCurve.expected(type, amount).orElseThrow()).orElseThrow();
                 rows.add(Ui.row("Next log at", mark(confidence, type) + fmt(next) + " Sweep", Tone.NEUTRAL));
                 rows.add(Ui.meter((float) ((amount - previous) / (next - previous))));
             });

@@ -11,14 +11,25 @@ final class SpreadMapMeter {
     private final ArrayDeque<Sample> samples = new ArrayDeque<>();
     private record Window(Vec3 origin, long start, Set<Vec3> cleared) {}
     private final ArrayDeque<Window> pending = new ArrayDeque<>();
+    private record Change(Vec3 at, long time) {}
+    /** Changes without a break beside them yet: the server clears the spread blocks first. */
+    private final ArrayDeque<Change> early = new ArrayDeque<>();
     private int total, faceOnly;
 
     void own(Vec3 p, long now) {
-        pending.addLast(new Window(p, now, new HashSet<>()));
+        var window = new Window(p, now, new HashSet<>());
+        early.removeIf(c -> now < c.time() || now - c.time() > 250 || c.at().equals(p));
+        boolean unclear = false;
+        for (Change c : early) {
+            double distance = c.at().distanceTo(p);
+            if (distance <= 2) window.cleared().add(c.at());
+            else unclear |= distance <= 5;
+        }
+        early.removeIf(c -> window.cleared().contains(c.at()));
+        if (!unclear) pending.addLast(window);
     }
 
     void changed(Vec3 p, long now) {
-        if (pending.isEmpty()) return;
         Window nearest = null;
         double range = 2;
         for (Window window : pending) {
@@ -30,12 +41,18 @@ final class SpreadMapMeter {
                 range = distance;
             }
         }
-        if (nearest != null) nearest.cleared().add(p);
-        else pending.removeIf(w -> now >= w.start() && now - w.start() <= 250 && p.distanceTo(w.origin()) <= 5);
+        if (nearest != null) {
+            nearest.cleared().add(p);
+            return;
+        }
+        if (early.size() == 64) early.removeFirst();
+        early.addLast(new Change(p, now));
+        pending.removeIf(w -> now >= w.start() && now - w.start() <= 250 && p.distanceTo(w.origin()) <= 5);
     }
 
     void cancel() {
         pending.clear();
+        early.clear();
     }
 
     boolean expire(long now) {

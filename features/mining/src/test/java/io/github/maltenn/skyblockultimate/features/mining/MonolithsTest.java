@@ -199,4 +199,13 @@ class MonolithsTest {
                     assertFalse(Files.readString(file).contains(forbidden), file.toString());
         }
     }
+
+    @Test void anEggTheServerTakesAwayIsLearnedOnlyWhenDug() {
+        ServerMining.gone(game, MonolithHunt.EGG, p, 500);
+        game.accept(new Facts.Chat(GameText.of(MonolithPatterns.FOUND.examples().getFirst()), false));
+        assertTrue(settings.get(LEARNED).isEmpty());
+        ServerMining.own(game, MonolithHunt.EGG, p, 500);
+        game.accept(new Facts.Chat(GameText.of(MonolithPatterns.FOUND.examples().getFirst()), false));
+        assertEquals("Royal Mines|1|2|3", settings.get(LEARNED));
+    }
 }

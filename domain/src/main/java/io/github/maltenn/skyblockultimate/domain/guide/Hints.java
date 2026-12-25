@@ -61,6 +61,11 @@ final class Hints {
             optional("menu.melody", "The Park", "Talk to Melody on Melody's Plateau"),
             optional("menu.harp", "The Park", "Start a song at Melody's harp"),
             hint("menu.loadouts", "Menus", "Open Loadouts from the wardrobe"),
+            hint("menu.catacombs_profile", "Dungeon Hub", "Talk to Mort, open Catacombs Profile, hover floors you finished"),
+            hint("menu.commission_milestones", "Dwarven Mines", "In the Commissions menu, open Commission Milestones"),
+            hint("menu.xp_task", "Menus", "SkyBlock Leveling > Ways to Level Up > Slaying Tasks > Defeat Slayers"),
+            hint("lore.progress.task_open", "Menus", "On that page, have a step you have not done yet"),
+            optional("lore.progress.boss_none", "Menus", "Open Boss Collections with a boss you never killed"),
             hint("menu.crafted_minions", "Menus", "Open Collections, then Crafted Minions"),
             hint("menu.confirm", "Menus", "Any confirmation screen, for example buying something that asks to confirm"));
 

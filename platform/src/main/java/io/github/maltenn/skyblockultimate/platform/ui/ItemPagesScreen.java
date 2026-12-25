@@ -62,7 +62,7 @@ public final class ItemPagesScreen extends PageScreen<ItemPagesPage> {
         var tip = page().tip().orElse(null);
         if (tip == null) return;
         if (!tip.equals(shownTip)) {
-            stack = TipStack.of(tip, host.painter().stack(tip.itemId()));
+            stack = PackPictures.tag(TipStack.of(tip, host.painter().stack(tip.itemId())), tip.itemId());
         }
         if (!tip.equals(shownTip) || !page().hint().equals(shownHint)) {
             shownHint = page().hint();

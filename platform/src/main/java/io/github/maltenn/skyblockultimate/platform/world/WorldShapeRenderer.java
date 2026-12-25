@@ -21,6 +21,7 @@ import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.gizmos.GizmoPrimitives;
 import net.minecraft.gizmos.GizmoProperties;
 import net.minecraft.gizmos.GizmoStyle;
@@ -53,6 +54,7 @@ public final class WorldShapeRenderer {
     public static volatile boolean plainGhosts;
     private static volatile long frames;
     private static volatile int failures;
+    private static volatile int unseen;
 
     private final WorldShapeRegistry shapes;
     private final MarkerLookRegistry looks;
@@ -61,6 +63,7 @@ public final class WorldShapeRenderer {
     private GhostBlocks ghosts = new GhostBlocks();
     private final MarkFades fades = new MarkFades();
     private BooleanSupplier still = () -> false;
+    private final ShapeSight sight = new ShapeSight();
 
     /** @param active true while shapes may be drawn (on SkyBlock) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
@@ -151,6 +154,7 @@ public final class WorldShapeRenderer {
             float width = MarkerMath.width(look, LEAD_WIDTH) + RIM_WIDTH;
             var batch = group.shapes();
             for (int k = 0; k < batch.size(); k++) {
+                if (!sight.sees(batch.get(k), look)) continue;
                 if (batch.get(k) instanceof Shape.Line l) {
                     int rim = rim(l.argb(), look);
                     if (rim >>> 24 != 0) onTop(Gizmos.line(vec(l.from()), vec(l.to()), rim, width),
@@ -180,16 +184,23 @@ public final class WorldShapeRenderer {
             var view = context.levelState().cameraRenderState;
             Vec3 camera = view.pos;
             Facing facing = new Facing(view.orientation);
+            look(context.levelState());
             rims(all);
+            int left = 0;
             for (int i = 0; i < all.size(); i++) {
                 var group = all.get(i);
                 MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
                 var batch = group.shapes();
                 for (int k = 0; k < batch.size(); k++) {
+                    if (!sight.sees(batch.get(k), look)) {
+                        left++;
+                        continue;
+                    }
                     if (look == MarkerLook.KEEP && group.target() == null) draw(batch.get(k), camera, facing);
                     else draw(batch.get(k), camera, facing, look, group.target());
                 }
             }
+            unseen = left;
             frames++;
         } catch (RuntimeException | LinkageError e) {
             // Drawing must never take the game down; three reports are enough to find the cause.
@@ -197,6 +208,23 @@ public final class WorldShapeRenderer {
                 org.slf4j.LoggerFactory.getLogger("skyblockultimate").error("Could not draw world shapes", e);
             }
         }
+    }
+
+    /** A hit, dying, a portal and nausea turn or stretch the whole picture after the camera is placed. */
+    private void look(LevelRenderState level) {
+        var view = level.cameraRenderState;
+        var eyes = view.entityRenderState;
+        var player = level.playerRenderState;
+        if (eyes.hurtTime > 0 || eyes.isDeadOrDying || player.portalEffectIntensity > 0 || player.nauseaEffectIntensity > 0) {
+            sight.everything();
+        } else {
+            sight.from(view.projectionMatrix, view.viewRotationMatrix, view.pos.x, view.pos.y, view.pos.z);
+        }
+    }
+
+    /** Shapes the last frame left out because they were outside the view. */
+    public static int unseen() {
+        return unseen;
     }
 
     /** Frames in which at least one shape was drawn, for the tests. */

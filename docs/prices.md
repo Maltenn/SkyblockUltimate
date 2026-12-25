@@ -132,7 +132,7 @@ after it, shards `+`). `?` means nothing in it has a price. Amounts booked befor
 the total as they were. Gems, wood and shards are stored as counts, so their session follows the new prices.
 
 **Costs** nobody can pay at the market are left out where only NPC prices count: corpse keys, Nucleus keys
-and robot parts, and Suspicious Scrap, with Fossil Dust that is worth a share of it. Fishing never counts bait.
+and robot parts, and Suspicious Scrap, with Fossil Essence that is worth a share of it. Fishing never counts bait.
 
 ## Tooltips and slot overlays
 
@@ -192,7 +192,7 @@ the title and size only. Check the optional Harp step in The Park.
 | [`items.bazaar_key`](#bazaar-key-itemsbazaar_key) | F8 over an item opens its Bazaar page, or searches the auctions | `bazaar_key.auction` |
 | `items.price_history` | Hover shortcut (bind in Controls), `/sbu history` or `/sbu history <name>` | `price_history.open` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
-| `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
+| `items.ah_undercut` | Stack price, typical BIN, estimated proceeds, Tab in the sign, what you keep of a typed price and `/sbu fee` | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
 | `items.george` | George's price against net auction proceeds for pets | `george.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | `items.pet_leveling` | Leveling profit 1 → 100 (and 100 → 200 for dragons) after AH fees, coins per XP, XP left, Pets menu ranking and picks, maxed line | `pet_leveling.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title`, `.levels`, `.levels_from` |
@@ -204,7 +204,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
-| `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
+| [`items.upgrade_audit`](#missing-upgrades-itemsupgrade_audit) | On Shift: what gear can still take, cheapest first with today's cost, and the enchantments it has no level of | `upgrade_audit.enchants` (on) |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
@@ -310,7 +310,7 @@ single unused ID at the same level. Ambiguous names stay blue. A blank line must
 block within 60 lines. Custom data determines grades even when the displayed numeral differs.
 
 Ultimate enchants are bold purple, maximum gold, above table green, table level blue and
-underleveled grey. Unknown grades stay blue. Local caps are unverified. A higher Bazaar
+underleveled grey. Unknown grades stay blue. Caps come from the books' own text. A higher Bazaar
 book raises a cap, and a new ID can get a cap from the Bazaar alone. Efficiency starts with
 a cap of X on pickaxes, drills, gauntlets and shovels and V elsewhere.
 
@@ -354,8 +354,34 @@ from its ID. Compare the SkyBlock numeral settings and check the rewritten lines
 theme in game.
 
 Outside this feature are `/show` chat hovers, book slot abbreviations and ultimate markers,
-hiding vanilla enchant lines, custom grade colours, Bazaar menu icons, missing enchant
-lists by item type (future `items.upgrade_audit`) and Experimentation Table helpers.
+hiding vanilla enchant lines, custom grade colours, Bazaar menu icons and Experimentation Table helpers.
+Enchantments the item has no level of are in [Missing upgrades](#missing-upgrades-itemsupgrade_audit).
+
+## Missing upgrades (`items.upgrade_audit`)
+
+Hold Shift on gear. The first part lists what the item can still take, cheapest first, what has no price last, with
+the sum in the title (`+` when a part has no price or is your choice, such as the reforge):
+
+- everything: Recombobulator, and a reforge when the lore says `This item can be reforged!` (no accessory, wand or
+  vacuum says so, so none of them is missing one);
+- weapons and armour: Hot Potato and Fuming Potato Books; The Art of War or The Art of Peace;
+- Farming for Dummies, Bookworm's Favorite Book, Wet Book, Polarvoid Book, Wood Singularity, Mana Disintegrator and
+  Silex on the tools that take them; an Enrichment on Legendary and Mythic accessories;
+- stars, then master stars, and gem slots that are open and empty or still locked, from Hypixel's item list, with the
+  cost of the essence, gems and coins.
+
+The second part lists enchantments the item has no level of: those the enchanting table gives, and those that come from
+books, with what the first level of each costs. Enchantments that conflict with one on the item are left out, and of
+several that exclude each other it says `Execute or Prosecute` or `any Protection`. An item with One For All has none
+missing. It says what fits, not what is worth having. Switch this part off with `upgrade_audit.enchants`.
+
+On Ironman, Stranded and Bingo there are no coins, only names. Slayer weapons count as weapons, here and in the reforge
+advice.
+
+Which enchantment goes on what, its top level, its conflicts and where it comes from are in `data/items/enchants.tsv`,
+read from the text of the game's own books in NotEnoughUpdates-REPO (MIT); rebuild it with
+`tools/recipes/build_enchants.py`. The top levels there also raise the caps of Enchantment lore. Not checked live: the
+data can lag behind a patch, and Overclocker 3000 is left out because it depends on the tool's level.
 
 ## Wardrobe and loadouts (#337)
 
@@ -548,7 +574,16 @@ use the same breakdown as Item Value and never raise the suggestion.
 **You keep** estimates proceeds at the suggested price, excluding duration fees. Assumed listing
 rates are 1% below 10M, 2% from 10M through 100M and 2.5% above for BIN, or 5% for classic.
 Claim tax is 1% above 1M, limited to the excess over 1M. The actual final bid may differ.
-`fees` hides this row when off. The `panel`, `fees` and `sign` switches default on and work independently.
+**Fee to list** is what leaves the purse when listing. The rate jumps at 10M and above 100M, so a BIN just
+over a step keeps less than one just below it: 10.1M keeps 9.797M, 9,999,999 keeps 9.8M. `round` mode
+then suggests the last price below the step and says so.
+
+**Your own price:** while the price sign of a listing is open, a typed whole number shows what you keep and
+the fee to list, or the price just below a step that keeps more. This also works for an item without a lowest BIN.
+Shorthand such as `5m` belongs to the calculator, whose Enter turns it into a number. Anywhere,
+`/sbu fee 12.5m` answers for a BIN, `/sbu fee 12.5m auction` for a classic auction and
+`/sbu fee keep 10m` names the lowest BIN price that keeps 10M. Nothing is sent.
+`fees` hides these rows and the sign line when off. The `panel`, `fees` and `sign` switches default on and work independently.
 
 Rules can read `items.ah_undercut_price`, `items.ah_undercut_lowest_bin`, `items.ah_undercut_net`
 (whole-stack coins when known) and `items.ah_undercut_flag` (`ok`, `low_outlier`, `above_usual`,
@@ -1006,7 +1041,8 @@ Even with the panel hidden, rules can read `items.sell_method_best` (`insta_sell
 
 Live recordings still need to confirm the tax rate and how the Community Shop Bazaar Flipper
 upgrade appears, the `bazaar_item` title, the product slot and whether it has a SkyBlock ID.
-Check actual NPC payouts against the item list. The tax setting is manual for now.
+Check actual NPC payouts against the item list. Your own Bazaar page sets the rate
+([one Bazaar tax](#one-bazaar-tax-for-every-feature-1437)); the setting only counts until then.
 
 ## George pet sale (#552, `items.george`)
 
@@ -1191,7 +1227,7 @@ changes promised XP. The card stays hidden without an XP offer on slot 22.
 
 Talk to Maxwell in the Hub. The card beside Thaumaturgy and Stats Tuning shows the largest
 allocations first, with points and the bonus each gives. The spent meter and one hint show
-whether to spend points, reopen the menu after auto-assignment or earn more MP. The Stats Tuning
+whether to spend points, reopen the menu after auto-assignment or earn more AP. The Stats Tuning
 button shows unspent points in gold, otherwise assigned points in white, capped at `999+`.
 
 Stats Tuning supplies the points, bonuses and Load buttons saved for each profile. The reader
@@ -1202,10 +1238,10 @@ slot. Rounded bonuses carry a `~` and never replace a fresh, precise bonus.
 The selected template is highlighted green. Hover Load to compare the template with your
 current points, for example `Strength 34 → 0`. Unchanged entries share one row. When the lore
 has names alone the card lists them with “Amounts unknown”. The hover uses the menu panel
-beside the tooltip. An optional HUD card below Magical Power shows up to four bonuses and
+beside the tooltip. An optional HUD card below Accessory Power shows up to four bonuses and
 the unspent count. It starts hidden and stays out of the Rift.
 
-[Magical Power](everyday.md#magical-power) supplies totals, the next MP threshold, the only
+[Accessory Power](everyday.md#accessory-power) supplies totals, the next AP threshold, the only
 unassigned alert and the auto-assign flag. A menu count takes priority. A `~` on the chip
 means an estimate and `?` means unknown. Without Magical Power the overview still sums the
 stat slots and uses the menu's unassigned count, but cannot detect auto-assignment.
@@ -1219,7 +1255,7 @@ stat slots and uses the menu's unassigned count, but cannot detect auto-assignme
 ### Values and triggers
 
 `items.tuning_assigned` sums the last split. `items.tuning_unspent` uses the menu count,
-then Magical Power's count, then total minus assigned while fresh. `items.tuning_unspent_exact`
+then Accessory Power's count, then total minus assigned while fresh. `items.tuning_unspent_exact`
 distinguishes measured counts from estimates. `items.tuning_bonus` lists bonuses by allocation
 and `items.tuning_top_stat` names the largest. `items.tuning_templates` counts Load buttons,
 `items.tuning_selected_template` gives the selected slot when known and `items.tuning_stale`
@@ -1242,11 +1278,11 @@ Use the optional Hub step `tuning` and `/sbu record` at Maxwell to check:
 
 Loadouts' `Your tuning:` block, an optimiser based on player goals and API profile-viewer
 tuning are outside this feature. It uses a HUD card in place of scoreboard lines. It is
-display only and will never click or spend points. Magical Power and Slot Text are unchanged.
+display only and will never click or spend points. Accessory Power and Slot Text are unchanged.
 
 ## Accessory helper (#926, `items.accessories`)
 
-Open `/accessorybag` and visit each page. The side card ranks ways to add Magical Power (MP).
+Open `/accessorybag` and visit each page. The side card ranks ways to add Accessory Power (AP, called Magical Power until patch 0.26.1).
 Numbers on slots match the ranking. Hover a grey dye or an upgrade to compare tiers and
 read Hypixel’s instructions. A × marks a lower tier owned alongside a higher one. The card
 shows their combined sale value when all prices are known. Outside the bag, tooltips flag
@@ -1258,7 +1294,8 @@ Skyblocker’s AccessoriesHelper.java confirms the grey dye rule. Hypixel suppli
 names (including transferable Rift items), upgrade hints after the long spacer, per-item
 `Accessory Power: +N` and used/total slots. The public item list resolves names, tiers,
 origin, transfer and recombination flags. An omitted accessory tier counts as COMMON.
-Owned power takes priority over rarity estimates. Forecasts double Hegemony and fix Rift Prism at 11.
+Owned power takes priority over rarity estimates. Forecasts double Hegemony. Special and Very Special give none, and the
+Rift Prism counts as the Rare it is, since patch 0.27.3.
 
 `accessory-upgrades.json` derives from the MIT NEU recipes in `recipes.json` (notice kept)
 and Hypixel’s public item list. Rebuild with
@@ -1272,8 +1309,8 @@ accessory gains by its raised rarity only on the crafting route.
 Buy at Bazaar instant buy, then lowest BIN. Sell after Bazaar tax (`items.sell_method.tax_percent`) or auction fees. Craft costs include coins
 and every other input. The generated `extraCopies` map prices additional copies of the starting
 item for 20 recipes, including Master Skulls. Eligible recombs compete per item at the Recombobulator 3000 price.
-The cheapest coins per MP wins. Unpriced gains follow by descending MP. NPC profiles
-(Ironman, Stranded and Bingo) see MP and how-to text without market prices.
+The cheapest coins per AP wins. Unpriced gains follow by descending AP. NPC profiles
+(Ironman, Stranded and Bingo) see AP and how-to text without market prices.
 The plan takes affordable steps in order, reserving a free slot per missing family.
 Without a slot reading it only plans upgrades and recombs. This greedy estimate assumes
 the old item sells at its quoted value.
@@ -1287,7 +1324,7 @@ the old item sells at its quoted value.
 | rows | 6 | Candidate rows, 3–12 |
 | budget | 0 | Coins up to 100 billion, zero uses the purse |
 | include_recomb | on | Compare recombobulation |
-| alert_per_mp | 0 | Whole coins per MP, zero disables alerts |
+| alert_per_mp | 0 | Whole coins per AP, zero disables alerts |
 
 | Value under `accessory.` | Meaning |
 | --- | --- |
@@ -1316,7 +1353,7 @@ the old item sells at its quoted value.
 
 No full-screen search, filters, wiki actions, milestone pricing, contact forecasts,
 enrichment or reforge advice. Power Stones belong to `items.power_stones`.
-Follow up by sharing the MP table through the API and letting everyday read the bag header total.
+Follow up by sharing the AP table through the API and letting everyday read the bag header total.
 
 ## Power Stones (#626, `items.power_stones`)
 
@@ -1329,9 +1366,9 @@ plus favourites and their focus values. Auto uses your largest scaled stat befor
 Visit each page to fill in the book for this profile. The mod reads selection from
 `everyday.magical_power` and uses the guide and selectable powers to identify learned powers.
 
-When Magical Power changes, the mod multiplies scaled stats by the new multiplier divided by
+When Accessory Power changes, the mod multiplies scaled stats by the new multiplier divided by
 the recorded one. It keeps unique bonuses fixed and marks estimates with `~`. Reopen Maxwell
-for fresh numbers if MP was zero or unknown when the page was read.
+for fresh numbers if AP was zero or unknown when the page was read.
 
 In the Power Stones Guide, hover a missing power for the stone, price for nine, Combat
 requirement if shown and focus comparison if known. The panel counts learned and missing
@@ -1382,19 +1419,20 @@ EHP (Health + Defense) are simple sums of flat stats. Neither models actual comb
 Options with equal scores sort by lower total cost, unknown last, then name.
 Missing or unknown modifiers start at zero. Pets and accessories are excluded.
 
-The bundled `data/items/reforges.tsv` holds every reforge of NotEnoughUpdates-REPO (MIT): what it goes on, its
-stone, the Mining level in the stone's lore and the stats by rarity (`tools/recipes/build_reforges.py`). The wiki
-tables it replaced were behind the game: Calcified and Festive in our recordings have NEU's numbers.
-Application fees come from [`reforge_fees.tsv`](#estimated-value-parts-itemsvalue-issue), since NEU's
-current data has one flat fee per stone where the wiki still listed older fees per rarity.
+The bundled `data/items/reforges.tsv` is built with `python3 -I tools/recipes/build_reforges.py <NEU checkout>`
+from NotEnoughUpdates-REPO (MIT): all 50 basic reforges and 93 stones, what each goes on, its stats by rarity up to
+Divine and the Mining level from the stone's lore (at least 5, which every reforge needs since patch 0.28). The wiki
+tables it replaced were behind the game: Calcified and Festive in our recordings have NEU's numbers. The wikis still
+list more for Odd at Common and Uncommon; NEU's numbers stand until seen in play.
+Application fees come from [`reforge_fees.tsv`](#estimated-value-parts-itemsvalue-issue): since patch 0.27.2 they
+follow the stone's rarity, not the item's, and a basic roll is 500 coins.
 Special and Very Special use Mythic stats. Divine needs an explicit cell.
 Unsupported rarities and known unmet Mining levels show warnings.
 Stone totals use Bazaar buy, falling back to lowest BIN, plus the application fee.
 A question mark means a missing quote or fee. Apply stones at the advanced Blacksmith,
 Malik or The Hex. Basic prices are per roll. Successful rolls use the button price when
-readable, otherwise the rarity price. The estimate assumes equal independent odds, so
-nine available basic rolls imply nine attempts on average. The introductory Coal
-payment is outside this estimate.
+readable, otherwise 500 coins, the price for every item since patch 0.27.2. The estimate assumes equal independent odds, so
+nine available basic rolls imply nine attempts on average.
 
 ### Settings
 
@@ -1748,7 +1786,10 @@ Changes apply on the next hover. No values or triggers are added.
 
 With `/sbu record` active, hover maxed gear, a fitted drill and rod, an AOTV with Etherwarp and
 tuners, an enriched accessory, a dyed or skinned helmet, a runed item and a Necron blade with
-scrolls. Check every field name and shape in `value_upgrades.tsv`, the modifier ids in
+scrolls. SkyHanni's SkyBlockItemModifierUtils.kt reads `artOfPeaceApplied`, `bookworm_books`, `jalapeno_count`,
+`wet_book_count`, `levelable_overclocks`, `sack_pss`, `polarvoid`, `wood_singularity_count`,
+`mana_disintegrator_count`, `tuned_transmission` and `farming_for_dummies_count` live.
+Check every other field name and shape in `value_upgrades.tsv`, the modifier ids in
 `reforge_fees.tsv` and whether `enchantments` reports actual stacking levels.
 Compare one unlock price at the Gemstone Grinder with the **Gem slots** row, and one fee in the Anvil
 or at the Blacksmith with the reforge row. The `gemstone_slots` field names come from SkyHanni's
@@ -2791,7 +2832,8 @@ on your own island while a minion needs attention.
 - `items.minion_next_cost` and `items.minion_next_ready` clear on menu close or unknown readings.
   `items.minion_ready` fires once per minion and target tier during activation with `minion` and `tier`.
 - `items.minion_slot_cost` is the slot cost while a Crafted Minions page is open.
-- `items.minion_unique_crafts` counts seen ticks. `items.minion_crafts_to_next_slot` clears at the cap.
+- `items.minion_unique_crafts` is the menu's own total (`Crafted minions: 668/798`), known from the first page;
+  without it, the ticks seen so far. `items.minion_crafts_to_next_slot` clears at the cap.
 - `items.minions_placed`, `items.minion_slots` and `items.minions_attention` clear away from the
   island or without the widget. Attention includes grouped counts. `items.minion_status` carries
   `minion`, `tier` and `status` on entering attention, independently of alerts. The same name and
@@ -3699,6 +3741,29 @@ auction. Check all menu and chat text, especially the position, final rank,
 glyphs and last seconds. Check round length, whether a term change cuts a
 round short and when Richard allows claims. Use the optional `stonks` step.
 
+## One Bazaar tax for every feature (#1437)
+
+Every feature that shows coins after tax asks the experimental `api.price.BazaarTax`: Selling prices, crafting cost,
+the recipe book, NPC and chocolate shops, accessories, flips, Garden shops and Starlyn coupons. No feature may keep a rate
+or a second `Setting` of its own. In order:
+
+1. `items.sell_method.tax_percent` at 0 leaves the tax out everywhere.
+2. The rate your own Bazaar page showed last (`Current tax: 1%`), kept per profile, whichever features are on.
+3. Else the setting (hundredths of a percent, 125 by default). Its id stayed, so saved choices still count.
+
+While a mayor with `QUAD TAXES!!!` rules, a rate read before his term and the setting count four times; a rate read during
+the term is taken as it stands, and a quarter of it counts again afterwards. **Not checked live:** whether the page shows
+the quadrupled rate, and that `1.1%` is how it writes 1.125%. Derpy may rule again from 2027-01-11.
+
+Use `points()` or `rate()`, `BazaarTax.points(values)` where only the values are at hand, and observe
+`BazaarTax.PERCENT` (value `prices.bazaar_tax_percent`) to work a shown figure out again. Stonks and custom profit
+lists show coins before tax and say so. The Auction House's own fees are `AuctionFees`; they do not follow Quad Taxes yet.
+
+**Free order slots are not shown.** The guide gives 14, 21 and 28 orders for Bazaar Flipper 0, I and II, but no reference
+mod and none of our recordings has a line with the limit, and nothing says whether filled orders you have not claimed
+or a co-op member's orders take a slot. A guess would call the list full too early or too late. To settle it: record
+**Your Bazaar Orders** and the refusal when one order too many is placed, with one order filled but not claimed.
+
 ## Bazaar flips (items.bazaar_flip)
 
 Flips follows your Bazaar chat on every island. It only displays information. Invested coins
@@ -3713,7 +3778,7 @@ less their cost. Unmatched units contribute only to Cost unknown, counted by sal
 We treat offer claims as received and estimate tax from the difference between the listed
 price times quantity and the receipt. Only exact figures with a positive gap up to 6% qualify.
 An unknown tax displays as ?. Instant sales deduct the current rate. The last Bazaar menu
-reading for this profile takes priority over `items.sell_method.tax_percent` (default 1.25%).
+reading for this profile comes first, see [one Bazaar tax](#one-bazaar-tax-for-every-feature-1437).
 A rate change affects future sales only.
 
 Expected profit shows profit on the stock covering open offers, after estimated tax. For direct flips
@@ -4423,6 +4488,20 @@ Hover a calendar event to see a grey local time under its countdown. An hour est
 "about Fri 9 PM" in a US locale. A more precise timer can show minutes. A matching scheduled
 event uses its exact boundary when consistent with the countdown. Month days show their local
 start under the day name. Opening the calendar provides a fresh time reference.
+
+## Shop upgrades (`items.shop_upgrades`)
+
+Only one account and one profile upgrade run at a time in the Community Shop, and a finished one blocks the next
+until it is claimed. The shop page teaches the kind and time of every upgrade; `You started the ... upgrade!` starts
+the clock. A small notice says when it is done, once, and again every `repeat_hours` (12, 0 for once) while it waits,
+also after a restart. It stays quiet while the shop is open. An upgrade first seen while it runs shows `<` and the
+latest end. Claiming it, or a shop page without a running upgrade of that kind, clears it. The card starts hidden.
+Values are `items.shop_upgrades_next_seconds` and `items.shop_upgrades_ready`, the trigger is
+`items.shop_upgrades_done` (`name`, `kind`). Kept per SkyBlock profile, so an account upgrade is known on the
+profile where the shop was open. A claim on any profile ends its reminders.
+
+Text from SkyHanni's UpgradeReminder.kt. **UNVERIFIED:** how `Duration:` writes its time and whether it counts down
+while the upgrade runs (both are handled). Record the account upgrade page idle, running and done.
 
 ## City Project (items.city_project)
 

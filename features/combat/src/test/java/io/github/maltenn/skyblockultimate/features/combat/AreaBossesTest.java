@@ -183,6 +183,15 @@ class AreaBossesTest {
     }
 
     @Test
+    void protectorWordsAreReadAndRestIsQuiet() {
+        location("combat_3");
+        tab("Protector: Resting");
+        assertEquals(Element.EMPTY, AreaBosses.content(values));
+        tab("Protector: Agitated");
+        assertEquals(Ui.card("Bosses", Ui.row("Protector", "Stage 2/5", Tone.NEUTRAL)), AreaBosses.content(values));
+    }
+
+    @Test
     void nestAndServerChanges() {
         location("combat_3");
         board("m1A", "Dragon's Nest");
