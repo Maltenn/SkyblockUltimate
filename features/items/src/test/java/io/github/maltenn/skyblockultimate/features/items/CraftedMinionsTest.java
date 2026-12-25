@@ -43,7 +43,8 @@ class CraftedMinionsTest {
         assertEquals(1, CraftedMinions.nextSlot(4).orElseThrow().remaining());
         assertEquals(10, CraftedMinions.nextSlot(5).orElseThrow().remaining());
         assertEquals(150, CraftedMinions.nextSlot(149).orElseThrow().at());
-        assertTrue(CraftedMinions.nextSlot(650).isEmpty());
-        assertTrue(CraftedMinions.nextSlot(651).isEmpty());
+        // Live on 2026-12-14: 668 crafted, "Craft 32 more unique minions to unlock".
+        assertEquals(new CraftedMinions.Milestone(700, 32), CraftedMinions.nextSlot(668).orElseThrow());
+        assertTrue(CraftedMinions.nextSlot(700).isEmpty());
     }
 }

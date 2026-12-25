@@ -70,6 +70,15 @@ public final class MenuTypes {
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("collection", "(?<detail>[^➜]+?) Collection(?: (?<tier>[IVXL]+))?",
                     "Carrot Collection", "Chili Pepper Collection IX"),
+            /* Source: live recording 2026-12-14; VERIFIED. Before bestiary and bazaar_item: "A ➜ B" is their title too. */
+            verified("xp_tasks", "Ways to Level Up|Skill Related Tasks|Tasks ➜ (?<detail>.+)",
+                    "Ways to Level Up", "Skill Related Tasks", "Tasks ➜ Slaying", "Tasks ➜ Essence Shop"),
+            /* Source: SkyHanni SkyblockGuideHighlightFeature.kt; OBSERVED. "Mining ➜ Iron" stays a Bazaar page. */
+            observed("xp_task", "SkyHanni SkyblockGuideHighlightFeature.kt",
+                    "(?:(?:Core|Event|Dungeon|Essence Shop|Slaying|Miscellaneous|Story|Complete Dungeons) ➜ "
+                            + "|Mining ➜ (?=Rock Milestones)|Fishing ➜ (?=Dolphin Milestones))(?<detail>.+)",
+                    "Core ➜ Fast Travels Unlocked", "Dungeon ➜ Complete Dungeons", "Slaying ➜ Defeat Slayers",
+                    "Miscellaneous ➜ Abiphone Contac", "Mining ➜ Rock Milestones"),
             /* Source: live recording 2026-12-14; VERIFIED. Fishing sub-pages ("Fishing ➜ Lava") from
                Skyblocker BestiaryLevelAdder.java; other examples from SkyHanni REGEX-TESTs. Before bazaar_item. */
             verified("bestiary", "(?:\\(\\d+/\\d+\\) )?(?:Bestiary(?: ➜ |$)|(?=Fishing ➜ ))(?<detail>.+)?",
@@ -118,7 +127,7 @@ public final class MenuTypes {
             new Type("calendar_month", MenuItemPatterns.CALENDAR_MONTH, Confidence.OBSERVED,
                     "Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt"),
             /* Source: live recording 2026-12-14; VERIFIED */
-            verified("fast_travel", "Fast Travel", "Fast Travel"),
+            verified("fast_travel", "Fast Travel|(?<detail>.+) Warps", "Fast Travel", "Hub Warps", "Dwarven Mines Warps"),
             observed("stash", "Skyblocker ChestValue.java", "(?i)View Stash", "View Stash"),
             /* Source: SkyHanni SackApi.kt / SBO DianaState.kt; OBSERVED */
             observed("sack", "SkyHanni SackApi.kt / SBO DianaState.kt", "(?:.+ Sack|Sack of Sacks)", "Large Mining Sack", "Sack of Sacks",
@@ -184,6 +193,12 @@ public final class MenuTypes {
             new Type("catacombs_gate", TextPattern.of("menu.dungeon.catacombs_gate", "Catacombs Gate",
                     "Catacombs Gate"), Confidence.OBSERVED, "SkyHanni DungeonFinderFeatures.kt catacombs.gate"),
             verified("party_finder", "Party Finder", "Party Finder"),
+            // The title and its floor names are proven, the lore (completions, best score) is not.
+            observed("catacombs_profile", "Catharsis repo/guis/npc/mort/catacombs_profile/catacombs_profile.json",
+                    "Catacombs Profile", "Catacombs Profile"),
+            // The name of its button (docs/game/mining.md); nobody has captured the page.
+            new Type("commission_milestones", TextPattern.of("menu.commission_milestones", "Commission Milestones",
+                    "Commission Milestones"), Confidence.UNVERIFIED, "no reference"),
             /* Source: live recording 2026-12-14; VERIFIED */
             // Abiphone model names ("Abiphone X Plus") from SkyHanni MagicalPowerDisplay.kt, which reads them as item names:
             // a title equal to the model name is not proven (playtest: open an Abiphone, note its title).
@@ -245,6 +260,7 @@ public final class MenuTypes {
         catalog.observed("Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt, Marc calendar recordings",
                 MenuItemPatterns.CALENDAR_TIMER);
         LorePatterns.register(catalog);
+        ProgressState.register(catalog);
         // Their file has patterns only, no example strings.
         catalog.observed(
                 "SkyHanni HighlightPlaceableNpcs.kt stranded.highlightplacement.location (pattern only, no example strings)",

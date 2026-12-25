@@ -50,6 +50,9 @@ All through `api`, never by reading Minecraft or raw text:
   with the same prefix while waiting for the ID.
 - **Sack stock** (`SackStock.STOCK`, `items.sack_stock`) exposes per-profile counts,
   certainty and sack read times through `Values`. A missing entry means unknown.
+- **Profile progress** (`skyblock.xp_tasks`, `skyblock.warp_access`, `skyblock.boss_collections`,
+  `skyblock.crafted_minions`, `skyblock.minion_limit`): see
+  [below](#what-the-profile-did-before-the-mod).
 - **Store** (`SkyblockState` service): the current `Sidebar` (lines, blank-line sections, unparsed
   lines), `TabList` (players, widgets, footer) and open `Menu` (type, title detail, items with
   plain name and lore).
@@ -176,6 +179,20 @@ Verified so far: the keys in `LiveEvidence` (domain/text), from a live recording
    and every text no reader recognised.
 4. Change those patterns to `Confidence.VERIFIED`. `LiveRecordingsTest` fails if a pattern is marked
    verified that no live recording contains, so the label stays honest.
+
+## What the profile did before the mod
+
+`ProgressState` (domain/menu, #96) reads the menus that show old progress. Each page the player opens adds to
+what is known for that profile; a warp hides the values until the profile id is back; nothing is saved to disk.
+
+| Value | From | Holds |
+| --- | --- | --- |
+| `skyblock.xp_tasks` | Ways to Level Up, `Tasks ➜ X`, a task's own page | Per task: XP, maximum, steps done or open, how many steps exist |
+| `skyblock.warp_access` | Fast Travel, `Hub Warps` and the other island pages | Per `/warp` name: open or locked. A warp that says neither stays unknown |
+| `skyblock.boss_collections` | Boss Collections | Count per dungeon boss and Kuudra. Master Mode kills count twice |
+| `skyblock.crafted_minions`, `skyblock.minion_limit` | Crafted Minions, any page | `Crafted minions: 668/798`, `Minion limit: 31/33` |
+
+A step the page does not list (`And 13 more...`) is unknown, never open: `XpTasks.done` answers empty.
 
 ## Guided recording (`/sbu guide`)
 
@@ -483,6 +500,26 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.collection_category` | verified | testkit recordings/live · `Farming Collections` |
 | `menu.collection` | verified | testkit recordings/live · `Carrot Collection` |
 | `menu.bestiary` | verified | testkit recordings/live · `Bestiary`, plus `(1/2) Bestiary ➜ Critter Safari` (SkyHanni BestiaryApi.kt) |
+| `menu.xp_tasks` | verified | testkit recordings/live · `Ways to Level Up`, `Skill Related Tasks`, `Tasks ➜ Core` |
+| `menu.xp_task` | observed | SkyHanni SkyblockGuideHighlightFeature.kt · `Miscellaneous ➜ Abiphone Contac` (long titles arrive cut off) |
+| `menu.catacombs_profile` | observed | Catharsis repo/guis/npc/mort/catacombs_profile/catacombs_profile.json · title only; its lore needs a recording |
+| `menu.commission_milestones` | unverified | no reference · `Commission Milestones` |
+| `lore.progress.task` | verified | testkit recordings/live · `▶ Anita's Shop Upgrades` |
+| `lore.progress.task_xp` | verified | testkit recordings/live · `255/255 XP` |
+| `lore.progress.task_total` | verified | testkit recordings/live · `Total Progress: 100%` |
+| `lore.progress.task_gained` | verified | testkit recordings/live · `XP Gained from Task: 990 XP` |
+| `lore.progress.task_count` | verified | testkit recordings/live · `6 Tasks` |
+| `lore.progress.task_step` | verified | testkit recordings/live · `✔ SkyBlock Hub - Museum` |
+| `lore.progress.task_done` | verified | testkit recordings/live · `You have completed this task!` |
+| `lore.progress.task_open` | observed | SkyHanni SkyblockGuideHighlightFeature.kt · `This task can only be completed once!` |
+| `lore.progress.warp` | verified | testkit recordings/live · `/warp wizard_tower` |
+| `lore.progress.warp_open` | verified | testkit recordings/live · `You are here!` |
+| `lore.progress.warp_locked` | verified | testkit recordings/live · `Warp not unlocked!` |
+| `lore.progress.crafted_minions` | verified | testkit recordings/live · `Crafted minions: 668/798` |
+| `lore.progress.minion_limit` | verified | testkit recordings/live · `Minion limit: 31/33` |
+| `lore.progress.boss_next` | verified | testkit recordings/live · `Progress to Kuudra II: 14%` |
+| `lore.progress.boss_bar` | verified | testkit recordings/live · `22/1k` |
+| `lore.progress.boss_none` | observed | SkyHanni SkyblockGuideHighlightFeature.kt · `Kill this boss once to view collection` |
 | `menu.crafted_minions` | verified | testkit recordings/live · `(1/3) Crafted Minions` |
 | `menu.minion` | verified | testkit recordings/live · `Cobblestone Minion I`, `Inferno Minion 1` · SkyHanni InfernoMinionFeatures.kt |
 | `menu.minion.need_more` | observed | SkyHanni MinionUpgradeHelper.kt · `You need 64 more Enchanted Cobblestone.` |
@@ -522,7 +559,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.calendar.timer` | observed | Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt and recorded menus · `Starts in: 44h`, `Ends in: 23h`, `All day: Traveling Zoo (40h)` |
 | `menu.calendar` | verified | testkit recordings/live · `Calendar and Events` |
 | `menu.stash` | observed | Skyblocker ChestValue.java · `View Stash` |
-| `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel` · Skyblocker FastTravelMenu.java |
+| `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel`, `Hub Warps` · Skyblocker FastTravelMenu.java |
 | `menu.sack` | observed | SkyHanni SackApi.kt / SBO DianaState.kt · `Large Mining Sack`, `Sack of Sacks` |
 | `menu.items.sack_of_sacks` | observed | SkyHanni HideNotClickableItemsFeature.kt and SackApi.kt / SBO DianaState.kt via `menu.sack` · `Sack of Sacks` |
 | `autocomplete.warp` | unverified | no reference · `Command: /warp garden` |
