@@ -316,7 +316,7 @@ class AuctionsTest {
         chat(FIRST);
         menu("Your Bids", "Top bid: 1,000,000 coins", "Bidder: You", "Ends in: 1d 3h");
         advance(27 * 3600 - 60);
-        assertEquals(List.of("title Hyperion · your bid leads, ends within 1h 01m"), game.alerts());
+        assertEquals(List.of("title Hyperion · your bid leads, ends within 1h 1m"), game.alerts());
         assertEquals(1L, value("leading"));
         advance(1800);
         assertEquals(1L, value("leading"), "it may still run");

@@ -312,7 +312,7 @@ public final class Summons implements Feature {
             rows.add(Ui.meter(row.fraction, row.tone));
         }
         if (card.souls > 0) rows.add(Ui.row("Souls to take", card.souls + " near"));
-        return Ui.card(Ui.header("Summons", Ui.chip(card.rows.size() + " alive", Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Summons", Ui.chip(card.rows.size() + " alive", Tone.NEUTRAL)), rows);
     }
 
     private void closeDisplay() {

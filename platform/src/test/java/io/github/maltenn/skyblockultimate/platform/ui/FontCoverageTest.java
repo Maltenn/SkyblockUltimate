@@ -26,6 +26,18 @@ class FontCoverageTest {
     }
 
     @Test
+    void ourOwnFontAddsTheSignsWeWrite() {
+        BitSet symbols = FontCoverage.read("/assets/skyblockultimate/font/sbu/symbols.ttf");
+        for (int c : "✓✔✗✘✖←↑→↓↖↗↘↙★▶◀▲▼●○◆⚠≈".codePoints().toArray()) {
+            assertTrue(symbols.get(c), "draws " + Character.toString(c));
+        }
+        assertFalse(symbols.intersects(read("medium")), "never a second drawing of a character Oxanium has");
+        assertFalse(symbols.get('❤') || symbols.get('✯') || symbols.get('■'), "Hypixel's own signs stay the game's");
+        BitSet both = UiFonts.coverage();
+        assertTrue(both.get('a') && both.get('✓'));
+    }
+
+    @Test
     void anUnreadableFontCountsAsAscii() {
         BitSet ascii = read("missing");
         assertTrue(ascii.get('a') && ascii.get(' ') && ascii.get('~'));

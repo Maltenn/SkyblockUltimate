@@ -288,10 +288,10 @@ class FetchurTest {
         askedBefore();
         island(MINES);
         inventory(Map.of(0, stack("STAINED_GLASS:4", "", 3)));
-        assertRow("probably Yellow Stained Glass · have 3/20", Tone.INFO);
+        assertRow("probably 3/20 Yellow Stained Glass", Tone.NEUTRAL);
         chat(NPC + "theyre yellow and see through");
         inventory(Map.of(0, stack("STAINED_GLASS:4", "", 20)));
-        assertRow("Yellow Stained Glass · have 20/20", Tone.SUCCESS);
+        assertRow("20/20 Yellow Stained Glass", Tone.SUCCESS);
         chat(THANKS);
         assertEquals(Element.EMPTY, MiningHud.content(values));
     }

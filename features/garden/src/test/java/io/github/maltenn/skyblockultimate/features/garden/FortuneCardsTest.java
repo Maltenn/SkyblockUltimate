@@ -11,7 +11,7 @@ class FortuneCardsTest {
     @Test void quietAndExpanded() {
         assertSame(Element.EMPTY, hud(null, true, true));
         assertSame(Element.EMPTY, hud(PREVIEW, false, true));
-        assertTrue(hud(new Card("wheat", null, 0, null, List.of()), true, false).toString().contains("/widget"));
+        assertTrue(hud(new Card("wheat", null, 0, null, List.of()), true, false).toString().contains("Open Stats & Equipment"));
         String small = hud(PREVIEW, true, false).toString();
         assertFalse(small.contains("Pests"));
         assertFalse(small.contains("Armor"));
@@ -37,6 +37,6 @@ class FortuneCardsTest {
         assertTrue(panel.indexOf("Potato") < panel.indexOf("Wheat"));
         assertTrue(panel.indexOf("Wheat") < panel.indexOf("Sunflower"));
         assertTrue(panel.contains(Ui.row("Wheat", "564", Tone.ACCENT).toString()));
-        assertTrue(panel.contains("From this menu"));
+        assertTrue(panel.contains("Farming Fortune"));
     }
 }

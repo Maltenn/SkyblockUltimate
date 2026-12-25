@@ -41,7 +41,7 @@ record RunSummary(String floor, long seconds, long score, String rank, boolean w
     Element render(ValueReader values) {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Score", score + " " + rank, rank.equals("S+") ? Tone.SUCCESS : Tone.NEUTRAL));
-        if (!won) rows.add(Ui.row("Lost", "boss not beaten", Tone.WARNING));
+        if (!won) rows.add(Ui.row("Lost", "Boss not beaten", Tone.WARNING));
         else if (!rank.equals("S+") && !losses.isEmpty()) {
             rows.add(Ui.row("Lost", losses.stream().limit(NAMED).map(l -> title(l.what()) + " " + l.points())
                     .collect(Collectors.joining(" · "))));
@@ -53,7 +53,7 @@ record RunSummary(String floor, long seconds, long score, String rank, boolean w
         }
         DungeonRun.ownSecrets(values).ifPresent(rows::add);
         values.get(ChestProfit.BEST).ifPresent(tier -> rows.add(Ui.row(tier + " chest",
-                values.get(ChestProfit.BEST_PROFIT).map(ChestProfitCard::number).orElse("?"), Tone.SUCCESS)));
+                values.get(ChestProfit.BEST_PROFIT).map(p -> ChestProfitCard.number(p) + " profit").orElse("No price"), Tone.SUCCESS)));
         rows.addAll(NextFloor.rows(values));
         String name = floor.isEmpty() ? "Catacombs" : "Catacombs " + floor;
         return Ui.card(Ui.header(name, seconds > 0 ? Ui.value(DungeonRun.clock(seconds)) : Element.EMPTY), rows);

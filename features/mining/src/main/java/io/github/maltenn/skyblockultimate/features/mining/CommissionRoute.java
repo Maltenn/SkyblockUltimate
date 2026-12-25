@@ -393,7 +393,7 @@ public final class CommissionRoute implements Feature {
                 String prefix = s.place() + " ";
                 String summary = s.commissions().stream().map(c -> c.startsWith(prefix) ? c.substring(prefix.length()) : c)
                         .collect(Collectors.joining(", "));
-                text.add(new Shape.Label(p.add(0, 2, 0), s.order() + " · " + s.place() + " · " + summary,
+                text.add(new Shape.Label(p.add(0, 2, 0), summary,
                         color, true, true));
             }
         }

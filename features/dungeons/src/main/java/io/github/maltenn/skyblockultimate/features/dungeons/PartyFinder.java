@@ -232,7 +232,7 @@ public final class PartyFinder implements Feature {
             var tint = settings.get(TINT) ? OptionalInt.of(dim ? 0x773B131B : verdict.status().tint)
                     : OptionalInt.empty();
             var label = settings.get(LABEL) && !listing.floor().isEmpty()
-                    ? Optional.of(listing.floor() + (listing.open() ? "·" : "")) : Optional.<String>empty();
+                    ? Optional.of(listing.floor()) : Optional.<String>empty();
             if (label.isPresent() || tint.isPresent()) {
                 marks.put(slot, new SlotDecoration(label, dim ? 0x999999 : 0xFFFFFF, tint));
             }

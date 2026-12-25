@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
@@ -52,6 +53,7 @@ public final class ChatSheet {
     private static float tabsLeft;
     private static float tabsTop;
     private static boolean tabsShown;
+    private static float sheetEnd;
     private static Mover slideX;
     private static Mover slideW;
     private static float pillX;
@@ -59,6 +61,7 @@ public final class ChatSheet {
     private static long lastNanos;
     private static long sheets;
     private static String lastSheet = "none";
+    private static Rect drawnRect;
 
     private ChatSheet() {
     }
@@ -66,8 +69,10 @@ public final class ChatSheet {
     /**
      * Draws the sheet, tabs and input well in place of the game's input fill. Returns
      * {@code false} when the game should draw its own fill (our chat look is off).
+     *
+     * @param command whether a command is being typed: the game writes how it goes on where the tabs are
      */
-    public static boolean draw(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight) {
+    public static boolean draw(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight, boolean command) {
         if (!VanillaStyle.on(VanillaStyle.Area.CHAT)) {
             tabsShown = false;
             gameMark(graphics, screenHeight);
@@ -80,7 +85,7 @@ public final class ChatSheet {
             ChatComponent chat = minecraft.gui.hud.getChat();
             int lines = chat instanceof ChatStyle.View view ? view.sbu$visibleLines() : 0;
             findMark();
-            paint(painter, theme, screenWidth, screenHeight, lines, graphics.mouseX(), graphics.mouseY());
+            paint(painter, theme, screenWidth, screenHeight, lines, command, graphics.mouseX(), graphics.mouseY());
             return true;
         } catch (RuntimeException | LinkageError e) {
             VanillaStyle.fail(VanillaStyle.Area.CHAT, e);
@@ -137,7 +142,7 @@ public final class ChatSheet {
     }
 
     /** The sheet, tabs and input well for a screen of this size with {@code lines} chat lines showing. */
-    static void paint(MinecraftPainter painter, Theme theme, int screenWidth, int screenHeight, int lines, int mouseX,
+    static void paint(MinecraftPainter painter, Theme theme, int screenWidth, int screenHeight, int lines, boolean command, int mouseX,
             int mouseY) {
         float scale = ChatStyle.scale();
         double spacing = ChatStyle.spacing(Minecraft.getInstance().options.chatLineSpacing().get());
@@ -173,12 +178,15 @@ public final class ChatSheet {
             sheets++;
             lastSheet = "x " + sheetX + " y " + top + " w " + (sheetRight - sheetX) + " h " + (bottom - top);
         }
+        drawnRect = new Rect(sheetX, Math.min(top, bottom), sheetRight - sheetX, Math.max(0, bottom - top));
+        tabs &= !command;
         if (tabs) {
             tabsLeft = sheetX + 4;
             tabsTop = screenHeight - TABS_FROM_BOTTOM;
             drawTabs(painter, theme, mouseX, mouseY);
         }
         tabsShown = tabs;
+        sheetEnd = sheetRight;
         drawInput(painter, theme, screenWidth, screenHeight, radius);
     }
 
@@ -286,6 +294,22 @@ public final class ChatSheet {
                 Colors.withAlpha(accent, 0x80), 0.5f, Colors.withAlpha(accent, 0x10));
     }
 
+    /**
+     * How far the game's line about a command's arguments moves, right and down: it would lie on the tabs.
+     * It stands beside the chat where the screen has room for it, else just over the tabs.
+     */
+    public static int[] usageShift(int x, int width, int screenWidth) {
+        return tabsShown && ChatStyle.tabsOn() ? usageShift(x, width, screenWidth, Mth.ceil(sheetEnd)) : new int[2];
+    }
+
+    static int[] usageShift(int x, int width, int screenWidth, int sheetEnd) {
+        int beside = sheetEnd + 4;
+        if (x - 1 >= sheetEnd) return new int[2];
+        if (beside + width + 2 <= screenWidth) return new int[] {beside - x + 1, 0};
+        // The game's line begins 27 above the screen's bottom and is 12 high.
+        return new int[] {0, 27 - 12 - TABS_FROM_BOTTOM - 1};
+    }
+
     private static boolean hit(double mx, double my, float x, float y, float w, float h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
@@ -320,6 +344,18 @@ public final class ChatSheet {
     /** Whether the open chat shows the row of tabs. */
     public static boolean tabsShown() {
         return tabsShown;
+    }
+
+    /**
+     * What the open chat lies on, in GUI pixels: the sheet as last drawn, and the input along the bottom.
+     * Empty while our chat look is off.
+     */
+    public static List<Rect> places(int screenWidth, int screenHeight) {
+        if (!VanillaStyle.on(VanillaStyle.Area.CHAT)) {
+            return List.of();
+        }
+        Rect input = new Rect(2, screenHeight - INPUT_TOP_FROM_BOTTOM, screenWidth - 4, 14);
+        return drawnRect == null ? List.of(input) : List.of(drawnRect, input);
     }
 
     /** Sheets drawn and the last one's geometry, for the game test report. */

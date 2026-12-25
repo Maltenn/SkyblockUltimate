@@ -201,7 +201,7 @@ class PrecisionTargetTest {
         tick(1000);
         assertEquals(100L, values.get(BLOCK).orElseThrow());
         assertTrue(hud().contains("Precision"), hud());
-        assertTrue(hud().contains("100% on target"), hud());
+        assertTrue(hud().contains("100%"), hud());
         corner = corner.add(1, 0, 0);
         tick(50);
         quiet();

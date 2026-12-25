@@ -7,29 +7,31 @@ import java.util.*;
 
 record DianaGearCard(String name, String detail) {
     static String number(Double n) {
-        return n == null ? "unknown" : BigDecimal.valueOf(n).stripTrailingZeros().toPlainString();
+        return n == null ? "" : BigDecimal.valueOf(n).stripTrailingZeros().toPlainString();
     }
 
     static DianaGearCard of(DianaGearPlan.Row row) {
         String gain = row.percent() == null ? "2 more rare mobs"
-                : row.percent() < .05 ? "<+0.1%" : String.format(Locale.ROOT, "~+%.1f%%", row.percent());
+                : row.percent() < .05 ? "under +0.1%" : String.format(Locale.ROOT, "+%.1f%%", row.percent());
         return new DianaGearCard(row.name(), gain + (row.cost() == null ? "" : " · " + DianaCrownCard.compact(row.cost())));
     }
 
-    Element render() { return Ui.card("Diana gear", Ui.row(name, detail, Tone.ACCENT)); }
+    Element render() { return Ui.card("Diana gear", Ui.row(name, detail)); }
 
     static Element panel(DianaGearPlan plan, DianaGearMath math, int limit, String age, List<String> notes) {
         var rows = new ArrayList<Element>();
         for (var row : plan.rows().stream().limit(limit).toList()) {
             var card = of(row);
-            rows.add(Ui.row(card.name(), card.detail(), Tone.ACCENT));
+            rows.add(Ui.row(card.name(), card.detail()));
         }
         for (String note : notes) if (!note.isEmpty()) rows.add(Ui.hint(note));
-        rows.add(Ui.hint("Magic Find " + number(math.mf()) + " · Tracking " + number(math.tracking())
-                + (plan.hint().isEmpty() ? age : "")));
+        String stats = (math.mf() == null ? "" : " · Magic Find " + number(math.mf()))
+                + (math.tracking() == null ? "" : " · Tracking " + number(math.tracking()))
+                + (plan.hint().isEmpty() ? age : "");
+        if (stats.startsWith(" · ")) rows.add(Ui.hint(stats.substring(3)));
         if (!plan.hint().isEmpty()) rows.add(Ui.hint(plan.hint()));
-        rows.add(Ui.hint("% is more rare drops · sorted by " + plan.order()));
-        return Ui.card(Ui.header("Diana gear", Ui.chip("Upgrades", Tone.ACCENT)), rows);
+        if (!plan.rows().isEmpty()) rows.add(Ui.hint("Estimated gain in rare drops"));
+        return Ui.card(Ui.header("Diana gear", Ui.value("Upgrades")), rows);
     }
 
     /** Hypixel's word for a column of the table. */
@@ -70,25 +72,22 @@ record DianaGearCard(String name, String detail) {
                          Double menuM, Double menuT, Double crown, List<Element> more) {
         var rows = new ArrayList<Element>();
         if (!state.isEmpty()) rows.add(Ui.hint(state));
-        if (p.mf() == null && crown != null && crown > 0) rows.add(Ui.row("Magic Find", "+" + number(crown) + " · crown"));
-        if (p.mf() == null && crown == null && menuM != null && menuM > 0) rows.add(Ui.row("Magic Find", "+" + number(menuM) + " · menu"));
-        if (p.tracking() == null && menuT != null && menuT > 0) rows.add(Ui.row("Tracking", "+" + number(menuT) + " · menu"));
-        if (p.mf() != null && p.mf() > 0) rows.add(Ui.row("Magic Find", "+" + number(p.mf()) + " · item"));
+        if (p.mf() == null && crown != null && crown > 0) rows.add(Ui.row("Magic Find", "+" + number(crown)));
+        if (p.mf() == null && crown == null && menuM != null && menuM > 0) rows.add(Ui.row("Magic Find", "+" + number(menuM)));
+        if (p.tracking() == null && menuT != null && menuT > 0) rows.add(Ui.row("Tracking", "+" + number(menuT)));
+        if (p.mf() != null && p.mf() > 0) rows.add(Ui.row("Magic Find", "+" + number(p.mf())));
         if (p.tracking() != null && p.tracking() > 0)
-            rows.add(Ui.row("Tracking", "+" + number(p.tracking()) + " · item"));
-        if (p.chain() > 0) rows.add(Ui.row("Chain", p.chain() + " burrows · item"));
+            rows.add(Ui.row("Tracking", "+" + number(p.tracking())));
+        if (p.chain() > 0) rows.add(Ui.row("Chain", p.chain() + " burrows"));
         if (p.mythos()) {
-            if (p.level() > 0) rows.add(Ui.row("Unearthed", p.level() + "/8 · item"));
-            rows.add(Ui.hint("2x armor stats in the Hub · set bonus not counted"));
+            if (p.level() > 0) rows.add(Ui.row("Unearthed", p.level() + "/8"));
+            rows.add(Ui.hint("2× armor stats in the Hub"));
         }
         for (var f : DianaGearTable.DATA.getOrDefault(p.id(), List.of())) {
             if (f.stat().equals("mf") && (p.mf() != null || menuM != null || crown != null)
                     || f.stat().equals("tracking") && (p.tracking() != null || menuT != null)
                     || f.stat().equals("chain") && p.chain() != -1) continue;
-            if (f.amount() == null) {
-                rows.add(Ui.hint(stat(f.stat()) + " not known"));
-                continue;
-            }
+            if (f.amount() == null) continue;
             int multiplier = switch (f.per()) {
                 case "tier" -> p.tiers();
                 case "level" -> p.level();
@@ -97,16 +96,14 @@ record DianaGearCard(String name, String detail) {
             String per = multiplier > 0 ? "" : per(f.per());
             rows.add(Ui.row(stat(f.stat()), "~" + amount(f.stat(), f.amount() * Math.max(1, multiplier)) + per));
         }
-        if (p.chain() < -1) rows.add(Ui.hint("~" + -p.chain() + " burrows in a chain with Erudite"));
-        if (!p.held().isEmpty()) rows.add(Ui.hint(p.held()));
-        if (p.held().equals("FOUR_EYED_FISH")) rows.add(Ui.hint("~+5 Magic Find · +2,000 coins per burrow"));
+        if (p.chain() < -1) rows.add(Ui.hint("About " + -p.chain() + " burrows with Erudite"));
+        if (p.held().equals("FOUR_EYED_FISH")) rows.add(Ui.hint("Four-Eyed Fish: +5 Magic Find, +2,000 coins per burrow"));
         if (p.blade() && p.looting() >= 6) {
             var book = DianaGearTable.DATA.get("ENCHANTMENT_LOOTING_" + p.looting());
             if (book != null) rows.add(Ui.row("Looting " + p.looting(), "~+" + number(book.getFirst().amount())
                     + " Magic Find"));
         }
-        if (p.id().equals("GRIFFIN;4")) rows.add(Ui.hint("King of Kings bonus not counted"));
-        if (power != null && power > 0) rows.add(Ui.row("Accessory Power", power.toString()));
+        if (power != null && power > 0) rows.add(Ui.row("Accessory Power", String.format(Locale.ROOT, "%,d", power)));
         for (var row : plan.rows()) if (row.slot().equals(slot) || row.id().equals(p.id())) {
             var card = of(row);
             rows.add(Ui.row(card.name(), card.detail()));

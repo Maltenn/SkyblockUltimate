@@ -10,7 +10,6 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -107,8 +106,8 @@ class SeaCreatureFightsTest {
         game.ticks(20);
         assertEquals(600L, values.get(SeaCreatureFights.HEALTH).orElseThrow());
         assertEquals(2L, values.get(SeaCreatureFights.SECONDS).orElseThrow());
-        assertEquals(Ui.card("Fights", Ui.row("Sea Walker", "600/1.5k❤ · 2s in", Tone.WARNING),
-                Ui.meter(.4f, Tone.WARNING)), SeaCreatureFights.content(values));
+        assertEquals(Ui.card(Ui.row("Sea Walker", "600/1.5k HP · 2s in"),
+                Ui.meter(.4f)), SeaCreatureFights.content(values));
         now = now.plusMillis(900);
         read(-1);
         assertTrue(values.get(SeaCreatureFights.TARGET).isEmpty());
@@ -127,7 +126,7 @@ class SeaCreatureFightsTest {
         assertEquals(29L, values.get(SeaCreatureFights.KILL_AVG_TENTHS).orElseThrow());
         assertEquals(29L, values.get(SeaCreatureFights.KILL_BEST_TENTHS).orElseThrow());
         assertEquals("Sea Walker 2.9s · avg 2.9s", values.get(LINE).orElseThrow());
-        assertEquals(Ui.card("Fights", Ui.row("Sea Walker ×1", "avg 2.9s · best 2.9s"),
+        assertEquals(Ui.card("Kill times", Ui.row("Sea Walker ×1", "avg 2.9s · best 2.9s"),
                 Ui.hint("Last Sea Walker 2.9s")), SeaCreatureFights.content(values));
     }
 
@@ -181,12 +180,24 @@ class SeaCreatureFightsTest {
         assertEquals(1L, values.get(SeaCreatureFights.NEARBY).orElseThrow());
         assertEquals(Element.EMPTY, SeaCreatureFights.content(values));
         game.kernel().settings().set(SeaCreatureFights.OTHERS, true);
-        assertEquals(Ui.card("Fights", Ui.row("Sea Walker", "1.5k/1.5k❤ · other player", Tone.INFO)),
+        assertEquals(Ui.card(Ui.row("Sea Walker", "Other · 1.5k/1.5k HP")),
                 SeaCreatureFights.content(values));
         read(0);
         assertEquals(false, kills.getFirst().get("own"));
         assertEquals(0, tracker.total("kills"));
         assertTrue(values.get(LINE).isEmpty());
+    }
+
+    @Test
+    void aTagWithoutANumberKeepsTheCard() {
+        values.publish(SkyblockValues.BOBBER_TENTHS).set(1L);
+        game.kernel().settings().set(SeaCreatureFights.OTHERS, true);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(2, Facts.SeenEntity.MOB, null, 2, 64, 0, .6, 2.9),
+                new Facts.SeenEntity(3, Facts.SeenEntity.NAME_TAG, "[Lv4] Sea Walker 20 Hits", 2, 67.4, 0, .5, 1.975))));
+        assertEquals(1L, values.get(SeaCreatureFights.NEARBY).orElseThrow());
+        assertEquals(Ui.card(Ui.row("Sea Walker", "Other · HP unknown")), SeaCreatureFights.content(values));
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 
     @Test

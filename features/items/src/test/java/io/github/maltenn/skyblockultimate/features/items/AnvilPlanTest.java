@@ -37,8 +37,8 @@ class AnvilPlanTest {
         check(item("SWORD", "sharpness", 6), five, KEEP_WASTED, 6, "Sharpness VI kept · book V wasted");
         check(five, book("growth", 6), ADD, 6, "Growth VI added");
         check(book("critical", 6), book("critical", 6), AT_CAP, 6, "Critical VI at max for books");
-        check(book("unknown", 5), book("unknown", 5), UNKNOWN, -1, "Unknown V + V → ?");
-        assertEquals("Smite V + V → ?", AnvilPlan.text(new AnvilPlan.Step("smite", 5, 5, -1, UNKNOWN)));
+        check(book("unknown", 5), book("unknown", 5), UNKNOWN, -1, "Unknown V + V");
+        assertEquals("Smite V + V", AnvilPlan.text(new AnvilPlan.Step("smite", 5, 5, -1, UNKNOWN)));
     }
 
     @Test

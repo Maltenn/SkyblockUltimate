@@ -232,7 +232,9 @@ public final class ChestProfit implements Feature {
             var mark = Croesus.decorate(row, ranking, settings.get(SLOT_MARKS));
             boolean star = row.lines().stream().anyMatch(l -> starred.contains(l.name()));
             marks.put(slot, star ? mark.withCorner(ChestProfitCard.STAR, GOLD) : mark);
-            if (settings.get(HOVER)) hover.put(slot, ChestProfitCard.hover(row, notes));
+            // The panel already lists the best chest line by line.
+            boolean listed = settings.get(PANEL) && settings.get(BREAKDOWN) && open == null && ChestProfitCard.listed(ranking, row);
+            if (settings.get(HOVER) && !listed) hover.put(slot, ChestProfitCard.hover(row, notes));
         });
         // While a chest is being revealed, a mark would tell what is in it.
         if (open != null && !values.get(ChestReveal.ACTIVE).orElse(false)) {

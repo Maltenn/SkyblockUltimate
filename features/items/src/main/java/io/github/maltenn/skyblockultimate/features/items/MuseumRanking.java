@@ -14,7 +14,7 @@ final class MuseumRanking {
         }
 
         String cost() {
-            return entry.bound() ? "Soulbound" : Double.isFinite(price) ? Format.shortNumber(price) : "no price";
+            return entry.bound() ? "Soulbound" : Double.isFinite(price) ? Format.shortNumber(price) : "";
         }
         String xp() { return "+" + entry.xp() + " XP"; }
         /** Giving it away costs as much as buying it would. */

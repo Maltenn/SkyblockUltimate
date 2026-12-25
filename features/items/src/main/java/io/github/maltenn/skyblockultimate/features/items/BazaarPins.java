@@ -90,14 +90,14 @@ public final class BazaarPins implements Feature {
         if (open != null) {
             boolean pinned = ids.contains(open);
             if (pinned || ids.size() < BazaarPinBook.LIMIT) {
-                Element toggle = Ui.hint(pinned ? "Unpin this product" : "Pin this product");
+                Element toggle = Ui.chip(pinned ? "Unpin" : "Pin this product", Tone.ACCENT);
                 String id = open;
                 found.put(toggle, PanelPart.local(() -> book.toggle(id)));
                 rows.add(toggle);
             }
         }
         if (ids.size() > 1) {
-            Element edit = Ui.hint("Edit");
+            Element edit = Ui.chip("Edit list", Tone.ACCENT);
             found.put(edit, PanelPart.local(() -> editor.open(book)));
             rows.add(edit);
         }

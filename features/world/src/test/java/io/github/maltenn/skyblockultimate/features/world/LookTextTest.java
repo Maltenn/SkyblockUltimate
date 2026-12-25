@@ -39,8 +39,8 @@ class LookTextTest {
 
     @Test
     void labelsAndLinesRoundTrip() {
-        var look = LookText.apply(MarkerLook.KEEP, "opacity=30 label_opacity=80 label_shadow=ON line_width=20");
-        assertEquals(new MarkerLook(30, 0, 0, 0, true, 0, 0, "keep", true, "keep", 1, 64, 0, "keep", 80, true, 8), look);
-        assertEquals("opacity=30 label_opacity=80 label_shadow=on line_width=8.0", LookText.describe(look));
+        var look = LookText.apply(MarkerLook.KEEP, "opacity=30 label_opacity=80 label_shadow=OFF line_width=20");
+        assertEquals(new MarkerLook(30, 0, 0, 0, true, 0, 0, "keep", true, "keep", 1, 64, 0, "keep", 80, false, 8), look);
+        assertEquals("opacity=30 label_opacity=80 label_shadow=off line_width=8.0", LookText.describe(look));
     }
 }

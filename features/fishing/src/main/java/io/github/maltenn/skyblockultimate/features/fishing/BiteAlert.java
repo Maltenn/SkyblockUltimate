@@ -148,7 +148,7 @@ public final class BiteAlert implements Feature {
     static Element line(ValueReader values) {
         if (values.get(SkyblockValues.BITE).orElse(false)) return Ui.row("Bite", "Reel in", Tone.SUCCESS);
         var left = values.get(SkyblockValues.BITE_COUNTDOWN_TENTHS);
-        if (left.isPresent()) return Ui.row("Bite in", tenths(left.get()), Tone.INFO);
+        if (left.isPresent()) return Ui.row("Bite in", tenths(left.get()));
         return values.get(SkyblockValues.BOBBER_TENTHS).map(out -> Ui.row("Bobber out", tenths(out)))
                 .orElse(Element.EMPTY);
     }

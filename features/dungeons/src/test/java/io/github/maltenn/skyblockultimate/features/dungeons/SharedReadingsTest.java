@@ -96,11 +96,11 @@ class SharedReadingsTest {
         start(folder);
         String[] lore = {"Dungeon: The Catacombs", "Floor: Floor VII", " Ash: Mage (30)"};
         page("Party Finder", icon(10, "Ash's Party", lore), icon(11, "Bay's Party", lore));
-        assertEquals("F7·", mark(10).orElseThrow().text().orElseThrow());
+        assertEquals("F7", mark(10).orElseThrow().text().orElseThrow());
         repaint(icon(10, "Ash's Party", "Dungeon: Master Mode The Catacombs", "Floor: Floor III", " Ash: Mage (30)"),
                 icon(11, "Bay's Party", lore));
-        assertEquals("M3·", mark(10).orElseThrow().text().orElseThrow());
-        assertEquals("F7·", mark(11).orElseThrow().text().orElseThrow());
+        assertEquals("M3", mark(10).orElseThrow().text().orElseThrow());
+        assertEquals("F7", mark(11).orElseThrow().text().orElseThrow());
         TextPattern.applyRemote(Map.of(), PartyFinderPatterns.DUNGEON.key()::equals);
         repaint(icon(10, "Ash's Party", lore), icon(11, "Bay's Party", lore));
         assertTrue(mark(11).isEmpty());
@@ -111,8 +111,10 @@ class SharedReadingsTest {
         var next = new SplitHud.Row("Boss entry", 0, 10_300, 0, 65_300);
         for (long live = 0; live < 2_000; live += 100) {
             var row = new SplitHud.Row("Blood clear", live, 30_000, 0, 55_000);
-            String card = new SplitHud.Table(List.of(past, row, next), 1, 65_300).card().toString();
-            for (var one : List.of(past, row, next)) assertTrue(card.contains(one.detail().toString()));
+            var table = new SplitHud.Table(List.of(past, row, next), 1, 65_300);
+            String details = table.card(true).toString();
+            String card = table.card(false).toString();
+            for (var one : List.of(past, row, next)) assertTrue(details.contains(one.detail().toString()));
             assertTrue(card.contains(past.compact(false).toString()));
             assertTrue(card.contains(row.compact(true).toString()));
         }

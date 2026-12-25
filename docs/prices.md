@@ -396,7 +396,7 @@ data can lag behind a patch, and Overclocker 3000 is left out because it depends
 
 Open Armor Sets, Equipment Sets or Loadouts on any SkyBlock island. Visit each page once.
 `items.loadouts` remembers each set by the number in its name and takes the page from the
-menu title. The list beside the menu includes other pages (`p2` means page 2). Armor and
+menu title. The list beside the menu includes other pages (`p2` means page 2, and the worn and favorite sets say so after their name). Armor and
 equipment labels use the top piece in the column. Loadouts show the helmet and pet without
 the pet level. Labels stop at 40 characters. The separate storage value panel still prices
 the wardrobe.
@@ -517,7 +517,7 @@ Press E on any SkyBlock island to see the last known necklace, cloak, belt and g
 or bracelet. The card stays hidden until you open Stats & Equipment once. SkyBlock equipment has no
 vanilla inventory slots, so the card shows remembered readings. The chip ages from
 the oldest known slot. A new cloak alone cannot make an old belt look fresh.
-`Empty` means a known empty slot and `?` means no reading yet.
+`Empty` means a known empty slot and `Not seen` means no reading yet.
 
 The reader identifies pieces by SkyBlock id and rarity-and-type lore. In Stats & Equipment
 or Your Equipment and Stats it waits for the bottom row before clearing missing kinds.
@@ -703,7 +703,7 @@ On by default wherever you open Auctions Browser or its search results. Hypixel 
 all navigation. The card shows the current page and active choices. It replaces the comparison
 summary while visible and leaves View and Confirm alone. A known comparison is required.
 Prices and percentages use the same stack totals, NPC floor, upgrade checks and stale cutoff
-as Auction comparison. A question mark flags uncertainty. A bid can still rise.
+as Auction comparison. A `~` before the percentage flags uncertainty. A bid can still rise.
 
 Only pages you opened count. A row marked `page 3` was last seen on page 3 and might have sold.
 The latest observation wins by item UUID, falling back to name, price and seller. Identical
@@ -908,8 +908,8 @@ chat, otherwise at first sight. Last fill means the last observed increase.
 Between readings, Bazaar chat covers setup, fill, claim, cancellation and flip. A fill
 goes to the highest matching buy or lowest matching sell, oldest first on ties. A buy
 refund has to match one remaining cost within 1%. A sell refund matches product and
-remaining amount. **Check Manage Orders** means the book needs confirmation. An unknown
-price (including a new flip) shows as `?` and contributes no coins until the next reading.
+remaining amount. **Open Manage Orders to update** means the book needs confirmation. An unknown
+price (including a new flip) shows as **No price** and contributes no coins until the next reading.
 Before profile identification, chat waits up to two minutes.
 
 Even outside menus, each Bazaar refresh compares buys with the top buy (`bazaarSell`)
@@ -1516,7 +1516,7 @@ requirement if shown and focus comparison if known. The panel counts learned and
 powers across visited pages. It shows the cheapest priced power and a total only when all
 missing stones have prices. The three cheapest are listed: click one to open the Bazaar on its stone
 (`bazaar_click`, on), one command per click. Each quote uses Bazaar instant buy first, then lowest BIN.
-An unknown item or quote shows “no price”. Slot Text still owns the learned marks.
+A stone without a quote shows no price row. Slot Text still owns the learned marks.
 
 ### Settings
 
@@ -1551,6 +1551,7 @@ Powers in Loadouts.
 Hover supported gear to compare the current modifier with the highest ranked eligible
 option. Shift shows gains, costs and requirements. In Reforge Item, the card separates
 random rolls from stones. The Hex mixes both and marks a visible target stone blue.
+The card names the best five of each kind, with "+n more"; reforges with the stats the item already has are left out.
 Green marks the target on the item. Red warns that rolling will replace a stone reforge.
 The warning estimates the stone price alone. Nothing clicks, cancels or hides chat.
 
@@ -1632,7 +1633,7 @@ one-day auction median. Either auction quote works alone. Bazaar tax comes from
 `items.sell_method.tax_percent` (125 basis points by default). Auction estimates deduct
 listing and claim fees. NPC sell is the final fallback without fees.
 
-Missing prices never count as 0. Only complete trades get profit. For a single material,
+Missing prices never count as 0. Only complete trades get profit, and one line counts the trades without a price. For a single material,
 divide net resale less coins by the quantity to see the return per unit, even for Copper
 or medals. When one of several costs has no price, that one gets what is left after paying for the others.
 The card highlights the best return when a majority of trades use that material.
@@ -1695,7 +1696,7 @@ The amount menu narrows the card to the matching item when possible. Hoppity use
 ranking for chocolate entries. **To buy** counts click prompts across currencies. A missing
 prompt could mean an earlier purchase or insufficient funds.
 
-The balance is an estimate from your last `/cf` visit on this profile. The ≈ includes production
+The balance is an estimate from your last `/cf` visit on this profile. The ~ includes production
 up to the time limit. After that the estimate freezes and shows the reading's age. Without a
 rate it uses the reading and its age. Matching purchase messages during shopping or within
 five seconds of closing the shop or amount menu deduct chocolate. Reopen `/cf` to reset it.
@@ -1898,7 +1899,7 @@ Hovering a three-star Hyperion shows the next 900 Wither and the remaining 2,400
 five stars. Dungeon items with five catalog entries then switch to the five master star items.
 At the current tier's cap the tooltip shows the next prestige when available. Purchase estimates
 use Bazaar instant buy or lowest BIN for auction materials. A trailing `+` marks a known subtotal
-and `?` flags missing prices. A known balance comes from the Essence tab widget first, then the
+and a cost without a price is left out. A known balance comes from the Essence tab widget first, then the
 last shop header on this profile. Switching profiles clears the cache.
 
 The shop panel totals one next tier per visible perk, skips unlocked and maxed perks and lists
@@ -2453,7 +2454,7 @@ second argument. Accepting a suggestion only fills the player's chat box.
 
 ### Certainty and age
 
-A plain count is an exact menu reading. **↻** means tracked by chat since the reading,
+A plain count is a menu reading, kept up by chat since,
 a trailing **+** means at least this much and **~** marks doubt. A withdrawal below
 zero clamps the count to zero and puts it in doubt. Truncated summaries count the omitted
 items. A summary covers its last seconds (`Last 30s.`), so a sack opened inside them can already
@@ -2467,7 +2468,7 @@ A summary or an opened sack in the seconds after a warp, before the profile is k
 counted once the profile is known. Pinned sacks and Sack watch do the same.
 
 Fill uses only entries with known capacity. Compact capacities within 1% of one, two or three
-identical [sack tiers](game/economy-minions.md#sacks) snap to the exact capacity. **≈** marks
+identical [sack tiers](game/economy-minions.md#sacks) snap to the exact capacity. **~** marks
 other compact estimates. Gemstone qualities have separate counts. Items use the menu ID,
 then a price lookup by name, then a local name key. A missing price shows **?** and leaves
 a **+** on the known total.
@@ -2539,7 +2540,7 @@ item in a sack, any menu or your inventory. Press again to unpin. Goals and mark
 
 IDs take priority over keys, exact names and unique parts of names. Unmatched or
 ambiguous pins stay visible. Open the item's sack to teach the card its contents.
-There is no online sack list. A plain count comes from a menu, ↻ tracks changes since
+There is no online sack list. A plain count comes from a menu and follows the changes since
 that reading, a trailing + means at least this much (chat alone) and ~ means the amount is in doubt.
 Missing or truncated hover details can leave counts uncertain until a fresh reading.
 
@@ -2838,8 +2839,8 @@ An exact amount in coin lore takes priority over the short name. Estimates match
 and storage, including enchantments, gemstones, potato books, Art of War, Recombobulator
 and, with `items.value.stars`, stars and prestige.
 
-A total ending in `+` is incomplete: an item has no price, or a part on it has none, as in its tooltip. A leading `~` marks an uncertain net. Missing prices get
-a count, names and gold `?` marks. The verdict is informational if missing value could reverse
+A total ending in `+` is incomplete: an item has no price, or a part on it has none, as in its tooltip. The percentage is left out while either side is incomplete. Items without a price are
+named once per side and get a gold `?` on their slot. The verdict is informational if missing value could reverse
 the outcome. Otherwise gains and break-even use success, small losses warning and large losses
 danger. NPC-only prices may understate value. The panel flags the largest lowest BIN deviation
 per side against the three-day median in either direction. A dip or inflated listing can distort
@@ -3015,8 +3016,8 @@ when visiting another player. None are saved.
 
 Open a minion to see what its next tier still needs and what those materials cost now. The
 helper prices only the remaining materials, less what your sacks hold. The game's own "You need X
-more" already leaves out your inventory. A minion has no market price. Unknown names and
-missing quotes show **no price**. If the menu does not say what is missing, the recipe does. The cost turns amber above your purse. The menu's action
+more" already leaves out your inventory. A minion has no market price. Without a quote
+the cost row is left out. If the menu does not say what is missing, the recipe does. The cost turns amber above your purse. The menu's action
 times give the increase in actions per hour, calculated as `100 × (current seconds / next seconds − 1)`.
 The panel shows storage gains and the cost per percentage point of extra speed when available.
 A next-tier stats slot without a remaining requirement is treated as ready. Reopen after crafting
@@ -3965,7 +3966,7 @@ neither cap comes from the data repository.
 
 ## Daily Bazaar limit (items.bazaar_limit)
 
-**Seen today** adds the pre-tax coins in your instant buys, instant sales, buy order setups
+The share **used** adds the pre-tax coins in your instant buys, instant sales, buy order setups
 and sell offer setups since 00:00 UTC. Each trade counts up to 2,147,483,647 coins. Details
 show any excess as **Not counted**. Flips, claims and cancellations leave the total alone.
 Trades made elsewhere or while tracking was off are missing. All your profiles share one total, as in
@@ -4103,20 +4104,20 @@ include open buys (from Orders when available, otherwise from chat) and unsold s
 Listing or cancelling a sell offer leaves that stock in place. Claiming a purchase adds stock,
 as does flipping a known order directly. Exact claim totals take priority over unit prices.
 For a rounded total we use a matching order price, then the claim price. A rounded fallback
-price marks the session profit with ≈ once that stock sells.
+price marks the session profit with ~ once that stock sells.
 
 Each sale uses the oldest matching purchases first. Profit is the proceeds for matched units
-less their cost. Unmatched units contribute only to **Unknown cost**, counted by sale and coins.
+less their cost. Unmatched units contribute only to Cost unknown, counted by sale and coins.
 We treat offer claims as received and estimate tax from the difference between the listed
 price times quantity and the receipt. Only exact figures with a positive gap up to 6% qualify.
 An unknown tax says unknown, and a rate from the setting says assumed. Instant sales deduct the current rate. The last Bazaar menu
 reading for this profile comes first, see [one Bazaar tax](#one-bazaar-tax-for-every-feature-1437).
 A rate change affects future sales only.
 
-**Expected profit** shows profit on the stock covering open offers, after estimated tax. For direct flips
-we prorate the game's estimate. Neither enters booked profit. **Stock worth now** uses instant-sell prices
+Expected profit shows profit on the stock covering open offers, after estimated tax. For direct flips
+we prorate the game's estimate. Neither enters booked profit. Stock value uses instant-sell prices
 after tax and compares only priced lots with their cost. Missing prices are counted separately.
-**Kept, not sold** shows cost retired from investment after the age limit, with no effect on profit.
+Kept items shows cost retired from investment after the age limit, with no effect on profit.
 What you craft from bought goods keeps their cost (`crafts`, on): when you offer or sell a product with
 no stock of its own, its recipe takes the ingredients from stock, through several steps if needed. Missing
 ingredients leave that part under No cost, and a product with more than one fitting recipe is marked ≈.
@@ -4941,7 +4942,7 @@ A set costs the sum of its pieces and grants XP once. Shared pieces alone cannot
 identify a set. Owned means all required pieces appear in inventory or saved Storage.
 The panel shows known missing entries in the open category, or across pages at home.
 Prices follow `prices.valuation`, with a craft estimate for missing market quotes,
-`?` for unknown prices and a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
+nothing for unknown prices and a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
 so a set is found by the words its piece names share, then by its ID. The Museum icon on a
 player's profile is another player's and is never read. The footer combines Museum counts
 and the Museum Donations task under SkyBlock Leveling → Tasks → Core.

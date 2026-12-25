@@ -33,6 +33,12 @@ public final class ListScreen extends PageScreen<ListPage> {
         return page().first();
     }
 
+    /** Text that cannot be saved is said once before the screen closes over it, as with Esc. */
+    @Override
+    void leave() {
+        if (page().leaves()) onClose();
+    }
+
     @Override
     void keep() {
         page().finish();

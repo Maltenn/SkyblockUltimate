@@ -247,7 +247,7 @@ class InfernoMinionTest {
         for (var action : List.of(Action.MOVE, Action.DROP, Action.SELL)) assertTrue(guard.check(fuel, action).isEmpty());
         assertTrue(guard.check(collect, Action.MENU).isEmpty());
         for (var item : List.of(fuel, pickup)) {
-            assertEquals("fuel worth ≈ 100", guard.check(item, Action.MENU).orElseThrow());
+            assertEquals("fuel worth ~100", guard.check(item, Action.MENU).orElseThrow());
             assertTrue(guard.check(item, Action.MENU).isEmpty());
         }
         assertEquals(List.of(Map.of("what", "fuel"), Map.of("what", "minion")), guarded);

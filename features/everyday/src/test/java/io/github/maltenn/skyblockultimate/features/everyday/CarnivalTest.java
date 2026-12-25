@@ -61,7 +61,7 @@ class CarnivalTest {
         chat(START);
         shooting();
         String card = values.get(Carnival.CARD).orElseThrow().toString();
-        for (var text : List.of("Score","2,300 · 23 tokens","Kills","41 · 82%")) assertTrue(card.contains(text),card);
+        for (var text : List.of("Score","2,300 · 23 tokens","Kills","41 · 82% hit")) assertTrue(card.contains(text),card);
         chat(DONE);
         chat(DONE);
         chat("                             Zombie Shootout");

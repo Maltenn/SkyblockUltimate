@@ -25,7 +25,7 @@ record DianaCrownCard(long coins, double magicFind, long session, long rate, lon
         if (worth.profit(session) > 0) rows.add(Ui.row("Profit", compact(worth.profit(session))
                 + Ui.perHour(rate, compact(worth.profit(rate))), Tone.SUCCESS));
         if (coins > 0) {
-            rows.add(Ui.row("Crown", compact(coins) + "/1B · " + percent() + "%"));
+            rows.add(Ui.row("Crown", compact(coins) + "/1B"));
             rows.add(Ui.meter((float) coins / DianaCrownWatch.MAX));
         }
         var details = new ArrayList<Element>();
@@ -55,7 +55,7 @@ record DianaCrownCard(long coins, double magicFind, long session, long rate, lon
     private static String duration(long seconds) {
         if (seconds < 60) return seconds + "s";
         if (seconds < 3600) return seconds / 60 + "m";
-        return seconds / 3600 + "h " + seconds / 60 % 60 + "m";
+        return TimeText.clock(seconds);
     }
 
     private static String decimal(double value) {

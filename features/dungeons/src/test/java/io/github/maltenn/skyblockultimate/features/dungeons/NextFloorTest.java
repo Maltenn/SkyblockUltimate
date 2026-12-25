@@ -196,9 +196,9 @@ class NextFloorTest {
         side("F5", "0s");
         tab("Skills: Catacombs 18: 95%");
         run("F5", "3,000");
-        assertTrue(card().contains("F6") && card().contains("open now"), card());
+        assertTrue(card().contains("F6") && card().contains("Open now"), card());
         run("F5", "3,000");
-        assertFalse(card().contains("open now"), card());
+        assertFalse(card().contains("Open now"), card());
         assertTrue(card().contains("F7 needs") && card().contains("Cata 24 · F6 clear"), card());
     }
 
@@ -208,7 +208,7 @@ class NextFloorTest {
         side("F5", "0s");
         tab("Skills: Catacombs 42: 12.3%");
         run("F5", "3,000");
-        assertFalse(card().contains("needs") || card().contains("open now"), card());
+        assertFalse(card().contains("needs") || card().contains("Open now"), card());
     }
 
     @Test
@@ -274,7 +274,7 @@ class NextFloorTest {
     @Test
     void malik() {
         open("Convert to Dungeon Item", item(13, "ASPECT_OF_THE_DRAGON", "Aspect of the Dragons"));
-        assertTrue(beside().contains("Cata 12") && beside().contains("?"), beside());
+        assertTrue(beside().contains("Cata 12") && beside().contains("Not seen yet"), beside());
         open("Dungeoneering", item(12, null, "Catacombs IX"));
         open("Convert to Dungeon Item", item(13, "ASPECT_OF_THE_DRAGON", "Aspect of the Dragons"));
         assertTrue(beside().contains("Cata 12") && beside().contains("Cata 9"), beside());

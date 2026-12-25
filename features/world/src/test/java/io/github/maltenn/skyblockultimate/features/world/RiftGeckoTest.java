@@ -183,7 +183,7 @@ class RiftGeckoTest {
         bar(2, 5);
         bar(3, 3);
         bar(3, 1);
-        assertEquals(List.of("Hit now · x3"), titles);
+        assertEquals(List.of("Hit now · ×3"), titles);
         assertEquals(List.of(Alerts.Sound.WARNING), sounds);
         assertEquals(List.of(UP, LOW), events);
         assertEquals(10L, values.get(LEFT).orElseThrow());
@@ -192,7 +192,7 @@ class RiftGeckoTest {
         game.services().setInventory(test -> test.test(TimiteSignalsTest.item("TIME_KNIFE")));
         bar(3, 5);
         bar(3, 4);
-        assertEquals("Throw a shuriken · x3", titles.getLast());
+        assertEquals("Throw a shuriken · ×3", titles.getLast());
         assertEquals(1, sounds.size());
         settings.set(CUE, false);
         bar(3, 5);

@@ -132,14 +132,13 @@ public final class QueueEstimate implements Feature {
         if (!visible(v)) return Element.EMPTY;
         long seconds = v.get(ETA).orElseThrow();
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Time left", (seconds < 60 ? "" : "~") + duration(seconds)));
         double rate = v.get(SPEED).orElse(0.0);
         if (rate >= 0.1) {
             String places = rate == Math.floor(rate) ? Long.toString((long) rate) : Double.toString(rate);
-            rows.add(Ui.row("Speed", places + "/min"));
+            rows.add(Ui.row("Moving", places + " places/min"));
         }
         rows.add(Ui.row("Time waited", duration(v.get(WAITED).orElse(0L))));
-        return Ui.card(Ui.header("Queue"), rows);
+        return Ui.card(Ui.header("Queue", Ui.value((seconds < 60 ? "" : "~") + duration(seconds) + " left")), rows);
     }
 
     private static String duration(long seconds) {

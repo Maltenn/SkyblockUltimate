@@ -33,7 +33,7 @@ class SettingsPageTourTest {
     }
 
     @Test
-    void theAppearanceAreaOffersTheTourAndAClickOpensIt() {
+    void theBarOffersTheTourAndAClickOpensIt() {
         ClientThread thread = new ClientThread();
         thread.bindToCurrentThread();
         SettingsStore store = new SettingsStore(thread);
@@ -66,6 +66,14 @@ class SettingsPageTourTest {
 
         page.selectArea("garden");
         root.layout();
-        assertFalse(page.root().children().contains(page.tourButton()), "only on the Appearance area");
+        assertTrue(page.root().children().contains(page.tourButton()), "the bar stays the same in every area");
+        assertEquals(b, page.tourButton().bounds());
+
+        root.resize(new Rect(0, 0, 250, 240));
+        root.layout();
+        assertFalse(page.root().children().contains(page.tourButton()), "a small window shows it with Appearance only");
+        page.selectArea("appearance");
+        root.layout();
+        assertTrue(page.root().children().contains(page.tourButton()));
     }
 }

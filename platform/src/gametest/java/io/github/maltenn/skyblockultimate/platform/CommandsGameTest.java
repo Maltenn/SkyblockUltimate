@@ -77,7 +77,7 @@ record CommandsGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
     }
 
     private void aliases() {
-        expect("alias add " + NAME + " warp garden", "/" + NAME + " → /warp garden");
+        expect("alias add " + NAME + " warp garden", "/" + NAME + " runs /warp garden");
         check.accept("the alias is saved", setting(WarpAlias.CUSTOM).equals(NAME + " warp garden"));
         expect("alias", "Yours: /" + NAME);
         expect("alias off " + NAME, "off");

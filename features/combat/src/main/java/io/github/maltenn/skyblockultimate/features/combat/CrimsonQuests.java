@@ -364,7 +364,7 @@ public final class CrimsonQuests implements Feature {
             triggers.fire(Id.of(ready ? "combat.crimson_quest_ready" : "combat.crimson_quest_claimed"),
                     Map.of("category", q.category().name().toLowerCase(Locale.ROOT), "name", q.name(), "faction", faction()));
             if (ready && isle) offerFetch(settings.get(READY_LINE) ? q.name() : "");
-            if (ready && settings.get(READY_LINE)) alerts.line(q.category() + " quest ready: claim at the Town Board", 4);
+            if (ready && settings.get(READY_LINE)) alerts.line(q.category() + " quest ready · Town Board", 4);
         }
     }
 

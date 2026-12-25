@@ -336,7 +336,7 @@ public final class M7Dragons implements Feature {
                 lastSeconds.set(seconds);
                 best.set(result.best());
                 if (settings.get(KILL_LINE)) {
-                    alerts.line(k.label + " killed in " + DragonCard.timer(Math.round(seconds * 10), false)
+                    alerts.line(k.label + " " + DragonCard.timer(Math.round(seconds * 10), false)
                             + " · best " + DragonCard.timer(Math.round(result.best() * 10), false), 3);
                 }
             }

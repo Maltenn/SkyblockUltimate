@@ -75,7 +75,7 @@ class ForgeTimingTest {
         warp("hub");
         left(3 * 3600);
         assertEquals(1, said().size());
-        assertTrue(said().getFirst().contains("Forge bonus ends in 3h 00m · 1 slot open"), said().toString());
+        assertTrue(said().getFirst().contains("Forge bonus ends in 3h 0m · 1 slot open"), said().toString());
         warp("dynamic");
         left(1800);
         assertEquals(1, said().size());
@@ -97,7 +97,7 @@ class ForgeTimingTest {
         election(List.of(), Optional.of(new Minister("Cole", MOLTEN)), 9, 1);
         tab(" 1) Mole: 2d 20h", " 2) EMPTY");
         left(3600);
-        assertTrue(said().getFirst().contains("Forge bonus may end in 1h 00m"), said().toString());
+        assertTrue(said().getFirst().contains("Forge bonus may end in 1h 0m"), said().toString());
     }
 
     @Test
@@ -128,7 +128,7 @@ class ForgeTimingTest {
         assertEquals(List.of(), said(), "a 68 h job gains 17 h at most");
         left(10 * 3600);
         assertEquals(1, said().size());
-        assertTrue(said().getFirst().contains("If Cole wins in 10h 00m, Forge jobs over 1d 16h are done sooner"),
+        assertTrue(said().getFirst().contains("If Cole wins in 10h 0m, Forge jobs over 1d 16h are done sooner"),
                 said().toString());
         warp("mining_3");
         tab(" 1) Mole: 2d 20h", " 2) EMPTY");
@@ -157,7 +157,7 @@ class ForgeTimingTest {
             assertEquals(List.of(), said());
             seconds.set(2 * 3600L);
             game.ticks(200);
-            assertTrue(said().getFirst().contains("ends in 2h 00m"), said().toString());
+            assertTrue(said().getFirst().contains("ends in 2h 0m"), said().toString());
         }
     }
 }

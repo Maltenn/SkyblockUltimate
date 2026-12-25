@@ -697,20 +697,20 @@ public final class Timers implements Feature {
     static Element content(TimerSlot slot, ValueReader reader) {
         Card c = reader.get(cardKey(slot)).orElse(null);
         if (c == null || !visible(slot, reader)) return Element.EMPTY;
+        // Name and time share one line. A running timer is seen running; the other states have their word.
         Element status = switch (c.state) {
-            case RUNNING -> Ui.value("Running", Tone.SUCCESS);
-            case PAUSED -> Ui.value("Paused", Tone.WARNING);
-            case DONE -> Ui.value("Done", Tone.ACCENT);
-            case IDLE -> Ui.value("Ready", Tone.NEUTRAL);
+            case RUNNING -> Ui.value(c.time, c.warn ? Tone.WARNING : Tone.NEUTRAL);
+            case PAUSED -> Ui.value(c.time + " · paused");
+            case DONE -> Ui.value(c.time + " · done", Tone.SUCCESS);
+            case IDLE -> Ui.value(c.time, Tone.NEUTRAL);
         };
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.value(c.time, Tone.ACCENT));
         if (c.meter >= 0) rows.add(Ui.meter(c.meter, c.warn ? Tone.WARNING : Tone.ACCENT));
         for (Lap lap : c.laps) rows.add(Ui.row("Lap " + lap.number, lap.time, lap.fastest ? Tone.SUCCESS : Tone.NEUTRAL));
-        if (!c.best.isEmpty()) rows.add(Ui.row("Best time", c.best, Tone.ACCENT));
+        if (!c.best.isEmpty()) rows.add(Ui.row("Best time", c.best));
         if (!c.last.isEmpty()) rows.add(Ui.row("Last time", c.last, c.improved ? Tone.SUCCESS : Tone.NEUTRAL));
         if (!c.invalid.isEmpty()) rows.add(Ui.hint(c.invalid));
-        if (reader.get(HudWidget.HOVERED).orElse(false)) rows.add(Ui.hint("Click start · pause, double-click reset"));
+        if (reader.get(HudWidget.HOVERED).orElse(false)) rows.add(Ui.hint("Click: start or pause · double-click: reset"));
         return Ui.card(Ui.header(c.name, status), rows);
     }
 }

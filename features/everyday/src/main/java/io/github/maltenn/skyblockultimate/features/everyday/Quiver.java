@@ -26,7 +26,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -334,7 +333,7 @@ public final class Quiver implements Feature {
         double threshold = Math.max(settings.get(WARN), settings.get(MINUTES) * speed);
         if (threshold <= 0 || count > threshold) return;
         warned.putIfAbsent(selected, Math.min(FULL - 1, threshold));
-        alerts.notice("minecraft:arrow", "Quiver low (" + count + " left)", 2);
+        alerts.notice("minecraft:arrow", "Quiver low · " + count + " left", 2);
         alerts.sound(Alerts.Sound.BELL);
         fire(count, speed);
     }
@@ -354,9 +353,9 @@ public final class Quiver implements Feature {
 
     static Element content(ValueReader reader) {
         if (!reader.get(VISIBLE).orElse(false) || reader.get(ARROWS).isEmpty()) return Element.EMPTY;
-        String label = String.format(Locale.US, "%,d %s", reader.get(ARROWS).orElseThrow(), reader.get(TYPE).orElse("Arrow"));
+        String label = String.format(Locale.US, "%s ×%,d", reader.get(TYPE).orElse("Arrow"), reader.get(ARROWS).orElseThrow());
         String estimate = reader.get(ETA).map(n -> "~" + Math.round(n) + "m left").orElse("");
-        return Ui.card(Ui.header(label, Ui.value(estimate, Tone.ACCENT)),
-                List.of(Ui.meter((float) (reader.get(PERCENT).orElse(0.0) / 100), Tone.ACCENT)));
+        return Ui.card(Ui.header(label, Ui.value(estimate)),
+                List.of(Ui.meter((float) (reader.get(PERCENT).orElse(0.0) / 100))));
     }
 }

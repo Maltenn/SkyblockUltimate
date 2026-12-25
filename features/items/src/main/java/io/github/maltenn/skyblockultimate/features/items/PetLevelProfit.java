@@ -224,7 +224,7 @@ public final class PetLevelProfit implements Feature {
     }
 
     private static String signed(long value) {
-        return (value < 0 ? "-" : "+") + amount(value);
+        return (value < 0 ? "−" : "+") + amount(value);
     }
 
     private static String profit(PetLevelQuote q) {

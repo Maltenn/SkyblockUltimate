@@ -49,6 +49,6 @@ record ToolLevelCard(int level, boolean last, long xp, long needed, long seconds
         rows.add(Ui.row("XP", ShortNumber.of(xp) + "/" + ShortNumber.of(needed)));
         if (capsules > 0) rows.add(Ui.row("Capsules seen", ShortNumber.of(capsules)));
         rows.add(Ui.meter((float) xp / needed, needs == null ? Tone.ACCENT : Tone.WARNING));
-        return Ui.card(Ui.header("Tool level", Ui.value(Integer.toString(level), Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Tool level", Ui.value(Integer.toString(level))), rows);
     }
 }

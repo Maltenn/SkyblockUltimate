@@ -9,7 +9,11 @@ import java.util.Locale;
 final class Format {
     // Features format on the client thread. DecimalFormat itself is mutable.
     private static final ThreadLocal<DecimalFormat> ONE = ThreadLocal.withInitial(
-            () -> new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(Locale.ROOT)));
+            () -> {
+                var symbols = DecimalFormatSymbols.getInstance(Locale.ROOT);
+                symbols.setMinusSign('−');
+                return new DecimalFormat("0.#", symbols);
+            });
     private static final String[] UNITS = {"k", "M", "B", "T"};
     private static final String[] ROMAN = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"};
 

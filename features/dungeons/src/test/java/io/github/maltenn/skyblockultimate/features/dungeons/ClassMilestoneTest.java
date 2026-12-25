@@ -94,7 +94,7 @@ class ClassMilestoneTest {
         assertTrue(values.get(LINE).isEmpty());
         game.accept(chat(ENTRY));
         game.accept(chat(ENTRY));
-        assertEquals("Milestone ❶: no chest yet · ❷ at 750K", values.get(LINE).orElseThrow());
+        assertEquals("Milestone ❶: no chest yet · ❷ at 750k", values.get(LINE).orElseThrow());
         assertEquals(1, warnings.size());
         assertEquals(750000L, warnings.getFirst().get("target"));
         assertEquals(List.of("sound PING"), game.alerts());
@@ -202,7 +202,7 @@ class ClassMilestoneTest {
         side("M2");
         settings.set(BOSS_WARN, false);
         game.accept(chat(ENTRY));
-        assertEquals("—", values.get(CARD).orElseThrow().glyph());
+        assertEquals("0", values.get(CARD).orElseThrow().glyph());
         assertTrue(values.get(LINE).isEmpty());
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "dynamic", null));
         side("F7");

@@ -49,12 +49,12 @@ public final class LividFinder implements Feature {
     record Card(String color, String label, Tone tone, Long distance, long wrong, long changes, long hitIn) {
         Element render() {
             var rows = new ArrayList<Element>();
-            if (distance != null) rows.add(Ui.row("Distance", distance + " m"));
-            rows.add(Ui.chip(label, tone));
+            // Found is what the colour says already; only a doubt or the end needs a word.
+            if (!label.equals("Found")) rows.add(Ui.value(label, tone));
             if (hitIn > 0) rows.add(Ui.row("Can be hit in", hitIn + "s"));
             if (wrong > 0) rows.add(Ui.row("Wrong kills", Long.toString(wrong)));
             if (changes > 1) rows.add(Ui.row("Color changes", Long.toString(changes)));
-            return Ui.card(Ui.header("Livid", Ui.value(color)), rows);
+            return Ui.card(Ui.header("Livid", Ui.value(distance == null ? color : color + " · " + distance + " m")), rows);
         }
     }
 

@@ -102,9 +102,9 @@ class FossilProfitTest {
         assertEquals(1191200L, values.get(FossilProfit.PROFIT).orElseThrow());
         assertEquals(18, tracker.session("charges_max"));
         assertEquals(1, replay.alerts().stream().filter(s -> s.startsWith("chat ")).count());
-        assertTrue(replay.alerts().contains("title Fossil found · Tusk Fossil"));
-        assertTrue(replay.alerts().contains("title Tusk Fossil!"));
-        assertTrue(replay.hovers().getFirst().contains("Suspicious Scrap -10k"));
+        // One card, also when the fossil is valuable.
+        assertEquals(1, replay.alerts().stream().filter("title Tusk Fossil!"::equals).count());
+        assertTrue(replay.hovers().getFirst().contains("Suspicious Scrap −10k"));
         now = now.plusSeconds(30);
         empty();
         assertEquals(14.0, values.get(FossilProfit.CHARGES_AVG).orElseThrow());
@@ -144,7 +144,7 @@ class FossilProfitTest {
         empty();
         assertEquals(1L, values.get(FossilProfit.SCRAP_FOUND).orElseThrow());
         assertEquals(1L, values.get(FossilProfit.SCRAP_USED).orElseThrow());
-        assertTrue(FossilProfit.content(values).toString().contains("used 1 · found 1"));
+        assertTrue(FossilProfit.content(values).toString().contains("1 used · 1 found"));
     }
 
     @Test
@@ -217,7 +217,7 @@ class FossilProfitTest {
             var card = FossilProfit.content(fake);
             assertTrue(card.toString().contains("not seen"));
             assertTrue(hasTone(card, n > 0 ? Tone.SUCCESS : n < 0 ? Tone.DANGER : Tone.NEUTRAL));
-            assertTrue(hasTone(card, Tone.WARNING));
+            assertFalse(hasTone(card, Tone.WARNING)); // a cost is not a warning
         }
     }
 

@@ -222,6 +222,114 @@ class EditorChromeTest {
         assertTrue(buttons(Action.HIDE).isEmpty() && buttons(Action.MORE).isEmpty());
     }
 
+    /** COINS is on the canvas at x, y of the 400 x 300 screen. */
+    private void coinsAt(float x, float y) {
+        editor.select(COINS);
+        Rect at = editor.rects().get(COINS);
+        editor.nudge(x - at.x(), y - at.y());
+    }
+
+    private Rect drawer() {
+        return buttons(Action.BACK).isEmpty() ? buttons(Action.GROUP).getFirst().rect() : buttons(Action.BACK).getFirst().rect();
+    }
+
+    @Test
+    void theDrawerComesInWhereTheSelectedCardStaysInView() {
+        chrome.setWidgetListOpen(false);
+        coinsAt(10, 10);
+        paint();
+        chrome.openCard(COINS, "Coins");
+        chrome.setWidgetListOpen(true);
+        paint();
+        Rect card = editor.rects().get(COINS);
+        assertFalse(chrome.covers(card.centerX(), card.centerY()), "the card is not under its own page");
+        assertTrue(buttons(Action.MORE).getFirst().rect().bottom() <= 296, "the whole page fits");
+        assertEquals(Rect.EMPTY, chrome.selectionBar(), "the page has the same controls");
+        float y = drawer().y();
+        coinsAt(10, 200);
+        paint();
+        assertEquals(y, drawer().y(), "it never moves while it is open");
+    }
+
+    @Test
+    void aCardsPageIsNeverCutAndNeverOnTheStrip() {
+        boolean low = false;
+        for (int wide = 240; wide <= 400; wide += 40) {
+            editor.setScreen(wide, 300, 2, Map.of());
+            for (float scale : new float[] {1, 3, 8}) {
+                for (int y = 5; y < 200; y += 25) {
+                    editor.select(COINS);
+                    editor.setScale(scale);
+                    coinsAt(10, y);
+                    chrome.setWidgetListOpen(false);
+                    chrome.paint(editor, Themes.MODERN, new DrawList(), wide, 300, 0, 0, false, "", 0);
+                    chrome.openCard(COINS, "Coins");
+                    chrome.setWidgetListOpen(true);
+                    chrome.paint(editor, Themes.MODERN, new DrawList(), wide, 300, 0, 0, false, "", 0);
+                    String at = wide + " wide, scale " + scale + ", card at " + y;
+                    Rect last = buttons(Action.MORE).getFirst().rect();
+                    Rect bar = chrome.bar();
+                    low |= bar.y() > 150;
+                    assertTrue(chrome.covers(last.x() - 2, last.bottom() + 1), "the panel reaches its last row: " + at);
+                    assertTrue(last.bottom() <= 296, "the page is on the screen: " + at);
+                    assertTrue(bar.x() >= last.right() || bar.y() >= last.bottom() || bar.bottom() <= drawer().y(),
+                            "the strip is free: " + at);
+                }
+            }
+        }
+        assertTrue(low, "a strip near the hotbar was among them");
+    }
+
+    @Test
+    void theListKeepsAFewRowsWhereverTheStripGoes() {
+        chrome.setKeepClear(java.util.Set.of(VanillaElement.BOSS_BAR, VanillaElement.HOTBAR));
+        boolean middle = false;
+        // The list opens while the strip is near the hotbar, then the strip moves up.
+        editor.setScreen(320, 270, 2, Map.of(VanillaElement.BOSS_BAR, new Rect(0, 0, 320, 100)));
+        chrome.setWidgetListOpen(false);
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 320, 270, 0, 0, false, "", 0);
+        chrome.openGroup("mining");
+        chrome.setWidgetListOpen(true);
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 320, 270, 0, 0, false, "", 0);
+        for (int top = 0; top < 120; top += 5) {
+            // The strip stands between a tall boss bar and what is over the hotbar.
+            editor.setScreen(320, 270, 2, Map.of(VanillaElement.BOSS_BAR, new Rect(0, 0, 320, top),
+                    VanillaElement.HOTBAR, new Rect(0, top + 40, 320, 230 - top)));
+            chrome.paint(editor, Themes.MODERN, new DrawList(), 320, 270, 0, 0, false, "", 0);
+            Rect bar = chrome.bar();
+            middle |= bar.y() > 40 && bar.bottom() < 180;
+            var rows = new java.util.ArrayList<>(buttons(Action.GROUP));
+            rows.addAll(buttons(Action.SELECT_WIDGET));
+            assertTrue(rows.size() >= 3, "only " + rows.size() + " rows with the strip at " + bar);
+            for (var row : rows) {
+                assertFalse(row.rect().intersects(bar), "a row under the strip at " + bar);
+            }
+        }
+        assertTrue(middle, "a strip in the middle of the screen was among them");
+    }
+
+    @Test
+    void theListIsAsTallAsItsRowsAndItsTabSaysWhatIsBehindIt() {
+        chrome.openGroup(null);
+        paint();
+        Rect last = buttons(Action.GROUP).getLast().rect();
+        assertTrue(chrome.covers(20, last.bottom() + 2));
+        assertFalse(chrome.covers(20, last.bottom() + 8), "no empty panel under the last row");
+        float open = buttons(Action.WIDGETS).getFirst().rect().width();
+        chrome.setWidgetListOpen(false);
+        paint();
+        assertTrue(buttons(Action.WIDGETS).getFirst().rect().width() > open + 20, "the word stands on it");
+    }
+
+    @Test
+    void anOpenedActivityScrollsToItsCards() {
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 110, 0, 0, false, "", 0);
+        chrome.openGroup("mining");
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 110, 0, 0, false, "", 0);
+        assertEquals(List.of(MINING), buttons(Action.WIDGET).stream().map(Button::target).toList());
+        assertTrue(buttons(Action.GROUP).stream().anyMatch(b -> b.label().equals("mining")));
+    }
+
     private List<String> calls(float pointerX, float pointerY) {
         DrawList out = new DrawList();
         chrome.paint(editor, Themes.MODERN, out, 400, 300, pointerX, pointerY, false, "", 0);

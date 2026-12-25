@@ -176,7 +176,7 @@ class CopilotRulesTest implements ValueReader {
         data.put(DungeonCard.STAGE, "done");
         data.put(ChestProfit.BEST, "Obsidian");
         data.put(ChestProfit.BEST_PROFIT, 1500L);
-        assertEquals("Open the Obsidian chest · 1.5k", line());
+        assertEquals("Open the Obsidian chest · 1.5k profit", line());
     }
 
     @Test void leaped() {

@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextInputs.Kind;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.core.text.TextInputRegistry;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractSignEditScreenAccessor;
+import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.function.Function;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -80,10 +82,11 @@ public final class InputHints {
                     EditBox field = refresh();
                     if (field == null || hint == null) return;
                     int tint = color.apply(hint.tone());
+                    Font font = MenuSkin.hintFont(client.font);
                     if (kind == Kind.CHAT) {
-                        graphics.text(client.font, label, field.getX(), field.getY() - 12, tint);
+                        graphics.text(font, label, field.getX(), field.getY() - 12, tint);
                     } else {
-                        graphics.centeredText(client.font, label, width / 2, fields.getLast().getBottom() + 14, tint);
+                        graphics.centeredText(font, label, width / 2, fields.getLast().getBottom() + 14, tint);
                     }
                 } catch (RuntimeException | LinkageError | AssertionError e) {
                     disable(kind, e);

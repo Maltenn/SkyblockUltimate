@@ -88,12 +88,12 @@ class MiningTest {
         tab("Powders:\n Gemstone: 200");
         String first = plain(MiningHud.content(values));
         assertTrue(first.contains("Mole 47 12k left"), first);
-        assertFalse(first.contains("about"));
+        assertFalse(first.contains("~"));
         later(30);
         assertFalse(plain(MiningHud.content(values)).contains("Mole"));
         tab("Powders:\n Gemstone: 500");
         String measured = plain(MiningHud.content(values));
-        assertTrue(measured.contains("Mole 47 12k left, about"), measured);
+        assertTrue(measured.contains("Mole 47 12k left · ~"), measured);
         tab("Powders:\n Gemstone: 50");
         assertFalse(plain(MiningHud.content(values)).contains("Mole"));
         tab("Powders:\n Gemstone: 12,500");
@@ -396,7 +396,7 @@ class MiningTest {
         sidebar("Cold: -80❄");
         assertEquals(Optional.of(105L), values.get(Cold.LEFT));
         later(5);
-        assertEquals("Cold 80/100 · freeze in ~1m 40s", plain(MiningHud.content(values)));
+        assertEquals("Cold 80/100 · freezes in ~1m 40s", plain(MiningHud.content(values)));
         sidebar("Cold: -60❄");
         assertTrue(values.get(Cold.LEFT).isEmpty());
         later(4);

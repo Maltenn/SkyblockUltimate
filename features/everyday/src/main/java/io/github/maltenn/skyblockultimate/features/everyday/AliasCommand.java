@@ -67,7 +67,7 @@ public final class AliasCommand {
     }
 
     private static String describe(String name, String target, boolean off, Predicate<String> declared) {
-        return "/" + name + " → /" + target + (off ? " (off)" : "")
+        return "/" + name + " runs /" + target + (off ? " (off)" : "")
                 + (declared.test(name) ? " (not used here: server command)" : "");
     }
 

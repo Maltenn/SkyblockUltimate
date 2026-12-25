@@ -334,8 +334,8 @@ public final class FishingAreas implements Feature {
                 .content(FishingAreas::content)
                 .preview(FishingTracker.ACTIVE, true)
                 .preview(CARD, new Card("Crimson Isle", 412, 860, 412000L, 1200000, false,
-                        new AreaBook.Rows("Thunder 120 · Jawbus 870", false, "Vial ×1 · 1/860 (0.5%)",
-                                "Last Thunder · 14 caught · avg every 310")))
+                        new AreaBook.Rows("Thunder 120 · Jawbus 870", false, "Vial ×1 · 1 in 860 · 0.5% chance",
+                                "Last Thunder · 14 caught · 1 per 310 catches")))
                 .build();
     }
 
@@ -348,7 +348,10 @@ public final class FishingAreas implements Feature {
         else lines.add(Ui.row("Catches since", rows.since(), rows.warning() ? Tone.WARNING : Tone.NEUTRAL));
         if (view.coins() != null) lines.add(Ui.row("Profit", FishingProfit.amount(view.coins(), view.partial())
                 + Ui.perHour(view.coinRate(), FishingProfit.compact(view.coinRate()))));
-        if (!rows.drops().isEmpty()) lines.add(Ui.row("Drops", rows.drops()));
+        if (!rows.drops().isEmpty()) {
+            int name = rows.drops().indexOf(" · ");
+            lines.add(Ui.row(rows.drops().substring(0, name), rows.drops().substring(name + 3)));
+        }
         if (!rows.hint().isEmpty()) lines.add(Ui.hint(rows.hint()));
         return Ui.card(view.rate() > 0 ? Ui.header(view.name(), Ui.value(view.rate() + " catches/h")) : Ui.header(view.name()), lines);
     }

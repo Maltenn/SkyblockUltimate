@@ -22,14 +22,14 @@ record ServerCard(String id, String state, long here, long settled, List<Row> ro
         Element badge = switch (state) {
             case "back" -> Ui.chip("Back", Tone.ACCENT);
             case "restarted" -> Ui.chip("Restarted", Tone.WARNING);
-            default -> id.isEmpty() ? Element.EMPTY : Ui.value(id, Tone.ACCENT);
+            default -> id.isEmpty() ? Element.EMPTY : Ui.value(id);
         };
         var lines = new ArrayList<Element>();
         lines.add(Ui.row("Time here", here + "m"));
         for (Row row : rows) {
             lines.add(Ui.row(row.name, row.ago + " ago" + (expanded ? " · stayed " + row.stay : "")));
         }
-        return Ui.card(Ui.header("Servers", badge), lines);
+        return Ui.card(Ui.header("Server", badge), lines);
     }
 
     static HudWidget widget(InstantSource clock) {

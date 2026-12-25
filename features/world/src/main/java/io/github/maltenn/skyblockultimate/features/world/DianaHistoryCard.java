@@ -47,7 +47,7 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
             case "rate" -> money(number, valuation()) + "/h";
             case "burrow" -> money(number, valuation()) + " each";
             default -> money(number, valuation());
-        }, Tone.ACCENT);
+        });
         return Ui.header("Diana " + chosen.year(), chosen.running()
                 ? Element.row(4, Ui.chip("Now", Tone.ACCENT), value) : value);
     }
@@ -95,7 +95,7 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
             boolean mixed = chosen.then().filter(w -> w.valuation() != today).isPresent()
                     || archive.eligible("profit").anyMatch(e -> valuation(e) != valuation());
             rows.add(Ui.row("Average", averageMoney(average, "profit")
-                    + (mixed ? "" : " · " + (change > 0 ? "+" : "") + change + "%")));
+                    + (mixed ? "" : " · " + (change > 0 ? "+" : change < 0 ? "−" : "") + Math.abs(change) + "%")));
         }
         long rate = chosen.perHour(archive.historical()).orElse(0);
         if (rate > 0) {

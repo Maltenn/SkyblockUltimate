@@ -94,7 +94,7 @@ class VisitorLogTest {
         assertEquals(List.of(Map.of("name", "Sam", "profit", -17300L, "brass", 150L,
                 "rarity", "rare", "priced", true)), events);
         var card = values.get(VisitorLog.CARD).orElseThrow();
-        assertEquals("Sam -17.3k", card.last());
+        assertEquals("Sam −17.3k", card.last());
         assertTrue(card.hud().toString().contains("Profit"));
     }
 

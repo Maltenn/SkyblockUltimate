@@ -180,7 +180,7 @@ public final class KuudraPoison implements Feature {
         Tone tone = switch (reader.get(STATE).orElseThrow()) {
             case "missing" -> Tone.DANGER;
             case "low" -> Tone.WARNING;
-            default -> Tone.SUCCESS;
+            default -> Tone.NEUTRAL;
         };
         return Ui.card(Ui.header("Arrow poison", Ui.value(reader.get(TOTAL).orElseThrow().toString(), tone)), List.of(
                 Ui.row("Arrows left", reader.get(ARROWS).map(Object::toString).orElse("Unknown")),

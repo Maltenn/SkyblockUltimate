@@ -273,10 +273,10 @@ public final class BestCrop implements Feature {
     private Element panel() {
         var data = values.get(DISPLAY).orElse(null);
         if (data == null) return Element.EMPTY;
-        header = Ui.header(!data.coins().isEmpty() ? "Coins/h" : data.xp() ? "Garden XP/h" : "Time to next tier");
+        header = Ui.header(!data.coins().isEmpty() ? "Coins/h" : data.xp() ? "Garden XP/h · next tier" : "Time to next tier");
         List<Element> rows = rows(values, data, true);
         if (!data.average().isEmpty()) rows.add(Ui.row("Average tier", data.average()));
-        rows.add(Ui.hint("Click title to re-sort"));
+        rows.add(Ui.hint("Click the title to re-sort"));
         return Ui.card(header, rows);
     }
 
@@ -296,14 +296,14 @@ public final class BestCrop implements Feature {
         for (var pick : data.picks()) {
             boolean farming = pick.crop().equals(current);
             if (panel || rows.size() < data.top() || (data.showCurrent() && farming)) {
-                rows.add(row(pick, data.xp(), rows.isEmpty(), farming, contest.contains(pick.crop())));
+                rows.add(row(pick, data.xp(), panel, farming, contest.contains(pick.crop())));
             }
         }
         for (var earned : data.coins()) {
             boolean farming = earned.crop().equals(current);
             if (panel || rows.size() < data.top() || (data.showCurrent() && farming)) {
-                rows.add(line(earned.crop(), GardenHud.compact(earned.perHour()) + " coins/h", earned.estimated(),
-                        rows.isEmpty(), farming, contest.contains(earned.crop())));
+                rows.add(line(earned.crop(), (earned.estimated() ? "~" : "") + GardenHud.compact(earned.perHour())
+                        + (panel ? "" : " coins/h"), farming, contest.contains(earned.crop())));
             }
         }
         if (rows.isEmpty()) {
@@ -312,24 +312,21 @@ public final class BestCrop implements Feature {
         return rows;
     }
 
-    private static Element row(CropRanking.Pick pick, boolean xp, boolean first, boolean farming, boolean contest) {
-        String text = "tier " + pick.target() + " in "
-                + SkyblockCalendar.countdown(Duration.ofSeconds(pick.seconds()));
-        if (xp) {
-            text += " · " + GardenHud.compact(pick.xpPerHour()) + " XP/h";
-        }
-        return line(pick.crop(), text, pick.estimated(), first, farming, contest);
+    private static Element row(CropRanking.Pick pick, boolean xp, boolean panel, boolean farming, boolean contest) {
+        String about = pick.estimated() ? "~" : "";
+        String time = SkyblockCalendar.countdown(Duration.ofSeconds(pick.seconds()));
+        // On the panel the title names both numbers, and the crop's slot shows its tier.
+        String text = panel ? about + (xp ? GardenHud.compact(pick.xpPerHour()) + " · " : "") + time
+                : "Tier " + pick.target() + " in " + about + time
+                        + (xp ? " · " + about + GardenHud.compact(pick.xpPerHour()) + " XP/h" : "");
+        return line(pick.crop(), text, farming, contest);
     }
 
-    private static Element line(String crop, String text, boolean estimated, boolean first, boolean farming,
-                                boolean contest) {
+    private static Element line(String crop, String text, boolean farming, boolean contest) {
         String icon = FarmingRate.TOOLS.values().stream().filter(c -> c.name().equals(crop))
                 .map(FarmingRate.Crop::icon).findFirst().orElse("");
-        Tone tone = first ? Tone.SUCCESS : farming ? Tone.ACCENT : Tone.NEUTRAL;
-        Span detail = Span.of(text, tone.text());
-        Span estimate = Span.of(estimated ? " estimated" : "", Tone.INFO.text());
-        Element line = icon.isEmpty() ? Ui.row(crop, detail, estimate)
-                : Ui.itemRow(icon, crop, detail, estimate);
-        return contest ? Element.row(Ui.LABEL_GAP, line, Ui.chip("Contest", Tone.WARNING)) : line;
+        Span detail = Span.of(text, (farming ? Tone.ACCENT : Tone.NEUTRAL).text());
+        Span next = Span.of(contest ? " · Contest" : "", Tone.NEUTRAL.text());
+        return icon.isEmpty() ? Ui.row(crop, detail, next) : Ui.itemRow(icon, crop, detail, next);
     }
 }

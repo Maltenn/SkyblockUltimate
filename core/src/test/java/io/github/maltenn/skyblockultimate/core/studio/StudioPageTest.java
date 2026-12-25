@@ -130,11 +130,6 @@ class StudioPageTest {
         public void play(SoundChoice choice) {
             shown.add("try " + choice.spec());
         }
-
-        @Override
-        public void close() {
-            closed++;
-        }
     };
 
     @BeforeEach
@@ -163,6 +158,7 @@ class StudioPageTest {
 
     private void open(Boolean rules, Names names) {
         page = new StudioPage(content, values, names, host, memory, rules);
+        page.closeButton().onClose(() -> closed++);
         var clock = new AnimationClock();
         clock.setReducedMotion(true);
         root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), clock, clipboard));
@@ -222,7 +218,7 @@ class StudioPageTest {
     void nothingYetOffersTheExamplesAndOneMakesAWidgetThatStandsInTheHud() {
         open(false);
         assertTrue(page.choosing());
-        assertTrue(draw().contains("Start from an example"));
+        assertTrue(draw().contains("New widget"));
         assertTrue(page.starts().row(1).width() > 200);
         click(page.starts().row(1));
         assertEquals("Purse and bank", content.widgets().getFirst().title());
@@ -458,7 +454,7 @@ class StudioPageTest {
         assertEquals(0, content.widgets().size());
         assertTrue(page.choosing());
         key(Key.ESCAPE);
-        click("Done");
+        click("Close");
         assertEquals(1, closed);
     }
 

@@ -42,6 +42,10 @@ and never touches the player. It is rebuilt only when the pieces, the skin or th
 costs one entity draw per frame. The game has one texture for entities in the GUI, so a second set in the
 same frame would show the wrong armor: show one at a time.
 
+A menu panel gets the width and height of the free side. A row too long for it puts its value under the name
+(`NarrowRows`), so a name is never cut for its value; a sentence wraps at its words. A column too tall folds its tallest
+cards (`PanelFold`): title and warnings stay, the last line counts the missing rows, and the wheel over the card moves them.
+
 A row of a menu panel can open a card beside the menu: return `PanelPart.card(shift -> ...)` from the
 panel's `PartProvider`. It shares its place with the card of a hovered slot.
 
@@ -478,6 +482,9 @@ are checked in the game by the client game test.
   the pack on Hypixel, and Catharsis, which had no 26.4 build on 2026-12-24. Not done: art the list does not name
   (SBO finds trophy fish and the Safari Belt by file name), attribute shards, and letting a pack hide our menu parts
   (`catharsis:imc/hidden_gui_elements`, which Skyblocker offers).
+- **Stand-ins without the pack.** About 1,060 list entries have the material `PAPER` and only a model of that pack;
+  `core.item.ItemStandIns` gives them a fitting game item, and `ItemCatalog.picture` does so for keys the list leaves out
+  (essence, shards, `INK_SACK:15`).
 - **Every vanilla element.** `core.hud.VanillaLayout` computes all ten rectangles from vanilla's
   layout rules plus a `State` the platform measures once per tick (`VanillaHudRects.tick`): boss
   bar count (`BossHealthOverlayMixin` hands over the overlay when the game creates it, since the

@@ -1,14 +1,19 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
-import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
+import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Arrival;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import io.github.maltenn.skyblockultimate.core.ui.widget.CloseButton;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
 import io.github.maltenn.skyblockultimate.platform.MenuSounds;
@@ -32,6 +37,8 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
     private final P page;
     private final UiRoot root;
     private final AnimationClock clock = new AnimationClock();
+    private final Arrival arrival = new Arrival();
+    private final AlphaPainter fader = new AlphaPainter();
     private int drawFailures;
 
     /** @param back the screen to return to, or null for the game */
@@ -52,6 +59,7 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
             }
         }));
         root.onSound(MenuSounds::screen);
+        if (page instanceof CloseButton.Host sheet) sheet.closeButton().onClose(this::leave);
     }
 
     /** What has the focus when the screen opens, or null. */
@@ -94,6 +102,11 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
         return false;
     }
 
+    /** What the cross does: closes, unless the page still has something to say first. */
+    void leave() {
+        onClose();
+    }
+
     @Override
     public void onClose() {
         if (minecraft != null) minecraft.gui.setScreen(back.get());
@@ -101,7 +114,7 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
-        graphics.fill(0, 0, width, height, theme().color(ThemeTokens.SCRIM_OPAQUE));
+        Backdrop.draw(host, theme(), graphics, width, height, false, this::extractBlurredBackground);
     }
 
     @Override
@@ -114,7 +127,16 @@ public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.co
             root.setContext(new UiContext(old.measurer(), theme(), old.clock(), old.clipboard()));
         }
         try {
-            root.render(host.painter().begin(graphics));
+            Painter painter = host.painter().begin(graphics);
+            // The page slides its last pixels into place as it opens, like the settings; it can be used at once.
+            float there = arrival.of(clock, Motion.OPEN_MS);
+            if (there >= 1) {
+                root.render(painter);
+            } else {
+                painter.pushTransform(Motion.slide(there, Motion.SLIDE_PANEL, Surfaces.pixel(theme())), 0, 1);
+                root.render(fader.wrap(painter, there));
+                painter.popTransform();
+            }
         } catch (RuntimeException e) {
             if (drawFailures++ < 3) LOG.error("Skyblock Ultimate could not draw {}", title.getString(), e);
         } finally {

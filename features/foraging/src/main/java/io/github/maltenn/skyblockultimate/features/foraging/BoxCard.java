@@ -37,7 +37,7 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
     }
 
     private Element header() {
-        return Ui.header("Hunting Box", Ui.value(value, Tone.SUCCESS));
+        return Ui.header("Hunting Box", Ui.value(value));
     }
 
     static Element render(ValueReader reader) {
@@ -47,33 +47,34 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         long unread = reader.get(PAGES_UNREAD).orElse(0L);
         var lines = new ArrayList<Element>();
         lines.add(Ui.row("Spare", card.surplus));
-        lines.add(Ui.row("Ready to level", number(reader.get(READY).orElse(0L)) + " shards"));
+        long ready = reader.get(READY).orElse(0L);
+        if (ready > 0) lines.add(Ui.row("Ready to level", number(ready) + (ready == 1 ? " shard" : " shards"), Tone.SUCCESS));
         lines.add(Ui.row("Oldest read", (minutes < 60 ? minutes + "m" : minutes / 60 + "h") + " ago"));
         if (card.partial) lines.add(Ui.hint(unread > 0 ? unread + (unread == 1 ? " page" : " pages") + " not read yet" : "Not every page read"));
-        if (minutes >= card.staleHours * 60) lines.add(Ui.chip("Old count · open the box again", Tone.WARNING));
+        if (minutes >= card.staleHours * 60) lines.add(Ui.chip("Old count · reopen the box", Tone.WARNING));
         return Ui.card(card.header(), lines);
     }
 
     Element panel(BoxBook.Totals t, BoxBook.Coverage c, String sort, long limit, boolean pricing, boolean include) {
         var lines = new ArrayList<Element>();
         lines.add(Ui.row("Stored", number(t.shards()) + " shards · " + t.kinds() + " kinds"));
-        lines.add(Ui.row("Spare", pricing ? number(t.surplus()) + " · " + surplus : surplus, Tone.SUCCESS));
-        lines.add(Ui.row("Ready to level", number(t.ready()), Tone.ACCENT));
+        lines.add(Ui.row("Spare", pricing ? number(t.surplus()) + " · " + surplus : surplus));
+        if (t.ready() > 0) lines.add(Ui.row("Ready to level", number(t.ready()), Tone.SUCCESS));
         boolean sell = sort.equals("surplus");
         for (var row : t.sorted(sort).stream().limit(limit).toList()) {
             String count = "×" + number(sell ? row.surplus() : row.amount());
-            if (pricing) count += " · " + coins(row, sell ? row.sell() : row.value());
+            if (pricing && row.price().isPresent()) count += " · " + coins(sell ? row.sell() : row.value());
             lines.add(Ui.row(row.shard().name(), count));
         }
-        lines.add(Ui.hint(c.read() + " of " + c.pages() + " pages read" + (c.searching() ? " · clear the search to see all" : "")));
-        if (c.skipped() > 0) lines.add(Ui.hint(c.skipped() + " not readable, left out"));
+        if (!c.complete() || c.searching()) lines.add(Ui.hint(c.read() + "/" + c.pages() + " pages read" + (c.searching() ? " · clear the search to see all" : "")));
+        if (c.skipped() > 0) lines.add(Ui.hint(c.skipped() + " not readable"));
         if (t.pending() > 0) lines.add(Ui.hint("+" + number(t.pending()) + " sent to the box since" + (include ? "" : ", not counted")));
         if (pricing && t.unpriced() > 0) lines.add(Ui.hint(number(t.unpriced()) + " without a price"));
         return Ui.card(header(), lines);
     }
 
-    private static String coins(BoxBook.Row row, double amount) {
-        return row.price().isPresent() ? number(Math.round(amount)) : "no price";
+    private static String coins(double amount) {
+        return number(Math.round(amount));
     }
 
     /** @param island where the player is, or null for no word on who drops the shard */
@@ -81,23 +82,22 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         var s = row.shard();
         var lines = new ArrayList<Element>();
         String pending = row.pending() == 0 ? "" : " +" + row.pending() + (include ? " on the way" : " on the way, not counted");
-        lines.add(Ui.row(s.rarity().map(Enum::name).orElse("Unknown rarity"), "level " + s.level() + "/10"));
-        if (s.locked()) lines.add(Ui.chip("Locked", Tone.WARNING));
-        lines.add(Ui.row("Owned", s.owned() + pending));
-        lines.add(Ui.row("To next level", s.maxed() ? "Maxed" : amount(s.need()), row.ready() ? Tone.ACCENT : Tone.NEUTRAL));
-        lines.add(Ui.row("To max", amount(s.toMax())));
-        lines.add(Ui.row("Spare", row.surplus() == 0 ? "Keep all" : Long.toString(row.surplus())));
-        if (pricing) {
-            lines.add(Ui.row("Price each", coins(row, row.price().orElse(0))));
-            lines.add(Ui.row("Worth of all", coins(row, row.value())));
-            if (row.surplus() > 0) lines.add(Ui.row("Worth of spare", coins(row, row.sell()), Tone.SUCCESS));
+        s.rarity().ifPresent(r -> lines.add(Ui.row("Rarity", r.word())));
+        lines.add(Ui.row("Level", s.level() + "/10"));
+        if (s.locked()) lines.add(Ui.chip("Locked", Tone.NEUTRAL));
+        lines.add(Ui.row("Owned", number(s.owned()) + pending));
+        if (!s.maxed()) {
+            s.need().ifPresent(n -> lines.add(Ui.row("To next level", number(n), row.ready() ? Tone.SUCCESS : Tone.NEUTRAL)));
+            s.toMax().ifPresent(n -> lines.add(Ui.row("To max", number(n))));
         }
+        lines.add(Ui.row("Spare", row.surplus() == 0 ? "Keep all" : number(row.surplus())));
+        if (pricing && row.price().isPresent()) {
+            lines.add(Ui.row("Price each", coins(row.price().orElse(0))));
+            lines.add(Ui.row("Worth of all", coins(row.value())));
+            if (row.surplus() > 0) lines.add(Ui.row("Worth of spare", coins(row.sell())));
+        } else if (pricing) lines.add(Ui.hint("No price"));
         if (island != null && !s.maxed()) lines.addAll(ShardCatalog.rows(s.id(), island, 3));
         return Ui.card(Ui.header(s.name()), lines);
-    }
-
-    private static String amount(OptionalInt amount) {
-        return amount.isPresent() ? amount.getAsInt() + (amount.getAsInt() == 1 ? " shard" : " shards") : "unknown";
     }
 
     private static final Optional<SlotDecoration> READY_MARK = Optional.of(SlotDecoration.highlight(0x704EA6FF));

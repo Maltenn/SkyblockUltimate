@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -26,6 +27,7 @@ import io.github.maltenn.skyblockultimate.features.fishing.GoldenFishClock.State
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -232,8 +234,8 @@ public final class GoldenFish implements Feature {
     private void drawMark(Instant now) {
         if (!clock.up()) return;
         boolean reel = clock.state(now, limits) == State.WEAK || clock.hooks() >= HOOKS_NEEDED;
-        mark.draw((reel ? "Reel in!" : "Golden Fish " + clock.hooks() + "/" + HOOKS_NEEDED)
-                + " · " + format(clock.despawnIn(now, limits)), reel ? GREEN : GOLD);
+        mark.draw((reel ? "Reel in!" : "Golden Fish · " + clock.hooks() + "/" + HOOKS_NEEDED + " hooks")
+                + " · " + format(clock.despawnIn(now, limits)) + " left", reel ? GREEN : GOLD);
     }
 
     private void reset() {
@@ -406,7 +408,7 @@ public final class GoldenFish implements Feature {
             int samples, long caught, long saving) {}
 
     private static String format(long seconds) {
-        return seconds < 0 ? "-" : seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+        return seconds < 0 ? "?" : SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
     }
 
     static Element content(ValueReader values) {
@@ -420,16 +422,16 @@ public final class GoldenFish implements Feature {
             rows.add(Ui.row("Leaves in", format(c.leaves), c.leaves <= c.danger ? Tone.DANGER : Tone.NEUTRAL));
         } else {
             boolean window = c.phase == State.WINDOW || c.phase == State.OVERDUE;
-            value = Ui.value(c.elapsed < 0 ? "Not started" : "waited " + format(c.elapsed), window ? Tone.ACCENT : Tone.NEUTRAL);
+            value = Ui.value(c.elapsed < 0 ? "Not started" : "waited " + format(c.elapsed));
             Tone urgency = c.left < 0 ? Tone.NEUTRAL : c.left < 5 ? Tone.DANGER
                     : c.left <= Math.max(c.warn, CARD_WARN_SECONDS) ? Tone.WARNING : Tone.NEUTRAL;
             if (c.left >= 0) rows.add(Ui.row("Cast within", format(c.left), urgency));
-            else if (!c.issue.equals("water")) rows.add(Ui.hint("Cast into lava to start"));
-            if (c.issue.equals("water")) rows.add(Ui.hint("Your last cast was in water. Cast into lava."));
+            if (c.issue.equals("water")) rows.add(Ui.hint("Last cast was in water, use lava"));
+            else if (c.left < 0) rows.add(Ui.hint("Cast into lava to start"));
             if (c.phase == State.WAITING) {
                 rows.add(Ui.row("Earliest", "in " + format(c.first)));
                 rows.add(Ui.row("Latest", "in " + format(c.last)));
-                rows.add(Ui.meter((float) c.elapsed / (c.elapsed + c.last), Tone.NEUTRAL));
+                rows.add(Ui.meter((float) c.elapsed / (c.elapsed + c.last)));
             } else if (window) {
                 rows.add(Ui.row("Spawn window", c.share + "% passed"));
                 boolean late = c.phase == State.OVERDUE;
@@ -441,7 +443,7 @@ public final class GoldenFish implements Feature {
             rows.add(Ui.row("Last wait", format(c.previous)));
             rows.add(Ui.row("Avg of " + c.samples + (c.samples == 1 ? " wait" : " waits"), format(c.average)));
         }
-        rows.add(Ui.row("Caught", Long.toString(c.caught)));
+        if (c.caught > 0) rows.add(Ui.row("Caught", Long.toString(c.caught)));
         if (c.saving > 0) rows.add(Ui.row("Gold Bait saves", format(c.saving)));
         return Ui.card(Ui.header("Golden Fish", value), rows);
     }

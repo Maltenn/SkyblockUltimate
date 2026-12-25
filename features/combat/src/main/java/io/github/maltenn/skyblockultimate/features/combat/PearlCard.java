@@ -7,9 +7,9 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.world.Look;
 import java.util.ArrayList;
 
-record PearlCard(double distance, String pitch, String turn, long tenths, String miss, Tone tone) {
+record PearlCard(double distance, String pitch, String aim, String turn, long tenths, String miss, Tone tone) {
     static PearlCard preview() {
-        return new PearlCard(32, "-68.0° · 2.1° low", "1.5° right", 37, null, Tone.NEUTRAL);
+        return new PearlCard(32, "-68.0°", "2.1° up", "1.5° right", 37, null, Tone.NEUTRAL);
     }
 
     static Element content(ValueReader values) {
@@ -22,16 +22,16 @@ record PearlCard(double distance, String pitch, String turn, long tenths, String
 
     static PearlCard guide(double distance, Double needed, Long duration, Look look,
                            double error, double turn, boolean ready, double yaw) {
-        if (needed == null) return new PearlCard(distance, null, null, 0, null, Tone.WARNING);
-        String pitch = degrees(needed);
-        if (look != null) pitch += " · " + degrees(Math.abs(error)) + (error > 0 ? " low" : error < 0 ? " high" : "");
+        if (needed == null) return new PearlCard(distance, null, null, null, 0, null, Tone.WARNING);
+        // A positive pitch looks down, so looking too low has to go up.
+        String aim = look == null ? null : degrees(Math.abs(error)) + (error > 0 ? " up" : error < 0 ? " down" : "");
         String heading = look == null ? degrees(yaw)
                 : degrees(Math.abs(turn)) + (turn > 0 ? " right" : turn < 0 ? " left" : "");
-        return new PearlCard(distance, pitch, heading, duration, null, ready ? Tone.SUCCESS : Tone.NEUTRAL);
+        return new PearlCard(distance, degrees(needed), aim, heading, duration, null, ready ? Tone.SUCCESS : Tone.NEUTRAL);
     }
 
     static PearlCard landing(double distance, long left, String miss) {
-        return new PearlCard(distance, null, null, left, miss, Tone.NEUTRAL);
+        return new PearlCard(distance, null, null, null, left, miss, Tone.NEUTRAL);
     }
 
     private Element render() {
@@ -43,8 +43,14 @@ record PearlCard(double distance, String pitch, String turn, long tenths, String
         } else if (pitch == null) {
             rows.add(Ui.row("Aim", "Out of reach", tone));
         } else {
-            rows.add(Ui.row("Pitch", pitch));
-            rows.add(Ui.row("Turn", turn));
+            if (aim != null) {
+                // One row: the HUD shows only the first, and a throw needs both.
+                rows.add(Ui.row("Aim", aim + " · " + turn));
+                rows.add(Ui.row("Pitch", pitch.replace('-', '−')));
+            } else {
+                rows.add(Ui.row("Pitch", pitch.replace('-', '−')));
+                rows.add(Ui.row("Yaw", turn));
+            }
             rows.add(Ui.row("Flight time", time));
         }
         return Ui.card(Ui.header("Pearl", Ui.value((tone == Tone.SUCCESS ? "Throw now · " : "") + distance + " m", tone)), rows);

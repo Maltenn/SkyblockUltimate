@@ -135,8 +135,9 @@ class ElementLayoutTest {
 
     @Test
     void aTooNarrowLineIsCutAtTheLastWordThatHasRoom() {
-        Element text = Element.text(Span.of("Purse "), Span.of("1,234,567"));
-        java.util.function.Function<Float, String> shown = width -> {
+        // One word in two colours has no place to break.
+        Element word = Element.text(Span.of("Purse:"), Span.of("1,234,567"));
+        java.util.function.BiFunction<Element, Float, String> shown = (text, width) -> {
             DrawList list = new DrawList();
             ElementLayout beside = layout.forNarrowPanels();
             beside.paint(beside.layout(text, Constraints.loose(width, 100)), 0, 0, Themes.MODERN, list);
@@ -144,9 +145,14 @@ class ElementLayoutTest {
             list.replay(painter);
             return String.join("", painter.calls.stream().map(c -> c.replaceAll("^text (.*) \\S+ #\\w+$", "$1")).toList());
         };
-        assertEquals("Purse 1,234,567", shown.apply(90f));
-        assertEquals("Purse 1,…", shown.apply(54f));
-        assertEquals("Purs…", shown.apply(30f));
+        assertEquals("Purse:1,234,567", shown.apply(word, 90f));
+        assertEquals("Purse:1,…", shown.apply(word, 54f));
+        assertEquals("Purs…", shown.apply(word, 30f));
+        // Two words take two lines, and nothing is cut.
+        Element words = Element.text(Span.of("Purse "), Span.of("1,234,567"));
+        assertEquals("Purse 1,234,567", shown.apply(words, 90f));
+        assertEquals("Purse1,234,567", shown.apply(words, 54f));
+        assertEquals("Purs…", shown.apply(words, 30f));
     }
 
     @Test
@@ -171,5 +177,30 @@ class ElementLayoutTest {
         Element warning = Element.text(new Span("Full", io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.WARNING, false));
         assertTrue(ElementLayout.warns(new Element.Stack(List.of(new Element.Spacer(1, 1), Element.flex(warning)), Anchor.CENTER)));
         assertFalse(ElementLayout.warns(new Element.Stack(List.of(new Element.Spacer(1, 1), Element.text("Full")), Anchor.CENTER)));
+    }
+
+    @Test
+    void aFoldedCardKeepsDangerThenWarningThenTheRest() {
+        java.util.function.BiFunction<String, ColorRef, Element> row = (text, color) ->
+                Element.text(new Span(text, color, false));
+        var plain = io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.TEXT;
+        Element.Box card = new Element.Box(new Element.Flow(false, List.of(row.apply("A", plain),
+                row.apply("Soon", io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.WARNING), row.apply("B", plain),
+                row.apply("Dead", io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.DANGER)), 2, Align.START),
+                io.github.maltenn.skyblockultimate.api.ui.BoxStyle.HUD_PANEL);
+        java.util.function.IntFunction<List<String>> kept = max -> ((Element.Flow) ElementLayout.fold(card, max, false).child())
+                .children().stream().map(e -> ((Element.Text) e).spans().getFirst().text()).toList();
+        assertEquals(List.of("Dead"), kept.apply(1));
+        assertEquals(List.of("Soon", "Dead"), kept.apply(2), "in the card's own order");
+        assertEquals(List.of("A", "Soon", "Dead"), kept.apply(3));
+        assertFalse(ElementLayout.warns(row.apply("−2M", io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.DANGER)),
+                "a loss does not hold a card on the HUD");
+    }
+
+    @Test
+    void aMeterWithoutAMeaningIsTheNormalGradient() {
+        var ui = io.github.maltenn.skyblockultimate.api.ui.Ui.meter(0.5f);
+        assertEquals(ui, io.github.maltenn.skyblockultimate.api.ui.Ui.meter(0.5f,
+                io.github.maltenn.skyblockultimate.api.ui.Tone.NEUTRAL), "never a white bar");
     }
 }

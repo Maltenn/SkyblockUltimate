@@ -181,7 +181,7 @@ class BroodmotherTest {
         body(4);
         assertEquals(3200L, values.get(HP).orElseThrow());
         assertEquals("mob", values.get(SOURCE).orElseThrow());
-        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive · 3.2k/6k", Tone.DANGER)), AreaBosses.content(values));
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive · 3.2k/6k", Tone.SUCCESS)), AreaBosses.content(values));
         death();
         tab("Slain");
         assertEquals(1L, values.get(KILLS_NEAR_TOTAL).orElseThrow());

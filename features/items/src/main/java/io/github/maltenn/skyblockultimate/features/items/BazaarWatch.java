@@ -238,7 +238,7 @@ public final class BazaarWatch implements Feature {
         triggers.fire(Id.of("items.bazaar_order_filled"), Map.of("side", o.side(), "item", o.product,
                 "amount", o.amount, "price", Double.isFinite(o.price) ? o.price : "?"));
         if (settings.get(ALERT_FILLED)) {
-            alert((o.buy ? "Buy order" : "Sell offer") + " filled · " + o.amount + "x " + o.product);
+            alert((o.buy ? "Buy order" : "Sell offer") + " filled · " + o.product + " ×" + o.amount);
         }
     }
 
@@ -338,8 +338,8 @@ public final class BazaarWatch implements Feature {
                         && o.filled == line.filled() && o.owner.equals(line.owner().orElse(""))).findFirst())
                 .map(o -> {
                     long now = clock.millis();
-                    String progress = o.filled == 0 ? "no fills yet" : "last fill " + OrderCard.age(now - o.progressAt) + " ago";
-                    return List.of(new TooltipLine("Placed " + OrderCard.age(now - o.placedAt) + " ago · " + progress,
+                    String progress = o.filled == 0 ? "no fills yet" : "last fill " + OrderCard.ago(now - o.progressAt);
+                    return List.of(new TooltipLine("Placed " + OrderCard.ago(now - o.placedAt) + " · " + progress,
                             TooltipLine.GRAY));
                 }).orElse(List.of());
     }

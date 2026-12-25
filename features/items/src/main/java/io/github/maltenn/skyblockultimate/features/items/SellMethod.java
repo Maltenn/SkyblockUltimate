@@ -158,7 +158,7 @@ public final class SellMethod implements Feature {
     }
 
     private static Element row(String method, OptionalDouble total, String winner) {
-        return Ui.row(label(method) + (method.equals(winner) ? " · best" : ""), total.isPresent() ? Format.coins(total.getAsDouble()) : "-",
+        return Ui.row(label(method) + (method.equals(winner) ? " · best" : ""), total.isPresent() ? Format.coins(total.getAsDouble()) : "No price",
                 method.equals(winner) ? Tone.SUCCESS : Tone.NEUTRAL);
     }
 

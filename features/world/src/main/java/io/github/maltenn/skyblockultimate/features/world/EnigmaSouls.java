@@ -480,12 +480,12 @@ public final class EnigmaSouls implements Feature {
         if (done == 0 && !book.synced() && !book.hasWanted()) return Element.EMPTY;
         Tone tone = done == max ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Found", done + "/" + max, tone));
+        rows.add(Ui.row("Found", done + "/" + max));
         rows.add(Ui.meter((float) done / max, tone));
         reader.get(NEAREST).ifPresent(name -> rows.add(Ui.row(name + next.map(this::doubt).orElse(""),
-                reader.get(NEAREST_DISTANCE).map(d -> d + " m").orElse(""), tone)));
+                reader.get(NEAREST_DISTANCE).map(d -> Math.round(d) + " m").orElse(""))));
         String area = reader.get(SkyblockValues.AREA).orElse("");
-        reader.get(ZONE_LEFT).ifPresent(left -> book.zone(area).ifPresent(p -> rows.add(Ui.row(area, p.encode(), tone))));
+        reader.get(ZONE_LEFT).ifPresent(left -> book.zone(area).ifPresent(p -> rows.add(Ui.row(area, p.encode()))));
         if (done < max) {
             if (reader.get(KNOWN).orElse(0L) == 0) rows.add(Ui.hint("Find a soul, or paste a list in the settings"));
             else if (!book.synced()) rows.add(Ui.hint("Open the Rift Guide to see what you miss"));

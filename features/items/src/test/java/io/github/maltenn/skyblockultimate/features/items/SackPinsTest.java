@@ -179,7 +179,7 @@ class SackPinsTest {
         mining(6);
         now -= 31_000;
         move("-14");
-        assertEquals("Coal ↻6", values.get(TEXT).orElseThrow());
+        assertEquals("Coal 6", values.get(TEXT).orElseThrow());
         assertEquals(-14L, changes.getLast().get("delta"));
         assertEquals(List.of(Map.of("item", "Coal", "item_id", "COAL", "amount", 6L, "low", 10L)), lows);
     }
@@ -246,7 +246,7 @@ class SackPinsTest {
         assertEquals("Coal 42", values.get(TEXT).orElseThrow());
         mining(120);
         move("+4");
-        assertEquals("Coal ↻124", values.get(TEXT).orElseThrow());
+        assertEquals("Coal 124", values.get(TEXT).orElseThrow());
         game.services().triggers().fire(Id.of("items.sacks_forget"), Map.of());
         cleared();
         assertEquals(before, keys.stream().map(tracker::label).toList());
@@ -257,14 +257,14 @@ class SackPinsTest {
         settings.set(ITEMS, "");
         move("+4");
         assertTrue(changes.isEmpty());
-        assertTrue(SackPins.content(values).toString().contains("Recent items"));
+        assertTrue(SackPins.content(values).toString().contains("Recent"));
         assertEquals(0L, values.get(COUNT).orElseThrow());
         assertEquals(0.0, values.get(VALUE).orElseThrow());
         settings.set(FILL, "none");
         assertTrue(SackPins.content(values).toString().contains("Pick items"));
         settings.set(ITEMS, "Coal,Unknown:bad");
         assertEquals(1L, values.get(UNRESOLVED).orElseThrow());
-        assertTrue(SackPins.content(values).toString().contains("1 entry not read"));
+        assertTrue(SackPins.content(values).toString().contains("1 entry not understood"));
         assertEquals(16.0, values.get(VALUE).orElseThrow());
         game.prices().bazaar("COAL", 6, 5);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
@@ -288,7 +288,7 @@ class SackPinsTest {
         game.prices().npc("COAL", 0);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.NPC));
         assertTrue(values.get(VALUE).isEmpty());
-        assertTrue(SackPins.content(values).toString().contains("no price"));
+        assertTrue(SackPins.content(values).toString().contains("No price"));
         settings.set(PRICE, "insta_sell");
         assertEquals(16, values.get(VALUE).orElseThrow());
     }

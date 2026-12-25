@@ -249,7 +249,7 @@ public final class Scatha implements Feature {
         String word = rarity == null ? "unknown" : rarity.name().toLowerCase(Locale.ROOT);
         if (rarity != null) tracker.add("pets_" + word, pending.count());
         scathaLastPet.set(word);
-        if (settings.get(PET_TITLE)) alerts.notice("minecraft:stone", rarity == null ? "Scatha Pet!" : rarity.name() + " Scatha!", 4);
+        if (settings.get(PET_TITLE)) alerts.notice("minecraft:stone", rarity == null ? "Scatha Pet!" : MiningTab.titleCase(rarity.name()) + " Scatha Pet!", 4);
         triggers.fire(Id.of("mining.scatha_pet"), Map.of("rarity", word, "magic_find", pending.magicFind(),
                 "scathas_before", pending.before()));
     }

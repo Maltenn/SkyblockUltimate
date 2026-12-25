@@ -115,7 +115,16 @@ public final class SettingsCatalog {
     /** With at most this many features found, their settings are listed too. */
     private static final int FEW = 3;
 
-    private record Found(Item feature, List<Row> options, int score) {
+    private record FoundOption(Row row, int score) {
+    }
+
+    /** @param options the settings that fit better than the feature itself, or null when none does */
+    private record Found(Item feature, List<FoundOption> options, int score) {
+        Found from(int least) {
+            if (options == null) return this;
+            var good = options.stream().filter(o -> o.score() >= least).toList();
+            return new Found(feature, good.isEmpty() ? null : good, score);
+        }
     }
 
     private record FoundGroup(Row section, List<Found> features, int score) {
@@ -190,7 +199,7 @@ public final class SettingsCatalog {
                 int best = total(own, terms, weights, missing);
                 best += best * SettingsSearch.phrase(fg.feature().text(), query) / 4;
                 boolean named = best > 0;
-                List<Row> options = new ArrayList<>();
+                List<FoundOption> options = new ArrayList<>();
                 for (Item option : fg.options()) {
                     int[] both = own.clone();
                     boolean itself = false;
@@ -204,7 +213,7 @@ public final class SettingsCatalog {
                     }
                     int score = itself ? total(both, terms, weights, missing) : 0;
                     if (score > 0) {
-                        options.add(option.row());
+                        options.add(new FoundOption(option.row(), score * 8 / 10));
                         best = Math.max(best, score * 8 / 10);
                     }
                 }
@@ -218,9 +227,11 @@ public final class SettingsCatalog {
             }
         }
         // Far weaker matches than the best one only push it out of sight.
-        int least = found.stream().mapToInt(FoundGroup::score).max().orElse(0) * WEAK / 100;
-        found.replaceAll(g -> new FoundGroup(g.section(), g.features().stream().filter(f -> f.score() >= least).toList(),
-                g.score()));
+        int most = found.stream().mapToInt(FoundGroup::score).max().orElse(0);
+        long many = found.stream().flatMap(g -> g.features().stream()).filter(f -> f.score() >= most * WEAK / 100).count();
+        int least = most * (many > CROWD ? WEAK_IN_A_CROWD : WEAK) / 100;
+        found.replaceAll(g -> new FoundGroup(g.section(), g.features().stream().filter(f -> f.score() >= least)
+                .map(f -> f.from(least)).toList(), g.score()));
         found.removeIf(g -> g.features().isEmpty());
         found.sort(java.util.Comparator.comparingInt((FoundGroup g) -> -g.score()));
         boolean few = found.stream().mapToInt(g -> g.features().size()).sum() <= FEW;
@@ -230,7 +241,7 @@ public final class SettingsCatalog {
             for (Found f : group.features()) {
                 out.add(f.feature().row());
                 if (f.options() != null) {
-                    out.addAll(f.options());
+                    f.options().forEach(o -> out.add(o.row()));
                 } else if (few) {
                     out.addAll(split(optionsOf(f.feature().row())).main());
                 }
@@ -241,6 +252,9 @@ public final class SettingsCatalog {
 
     /** Matches under this share of the best one's score, in percent, are left out. */
     private static final int WEAK = 40;
+    /** With more features than this only the good matches are listed: a long list hides them. */
+    private static final int CROWD = 12;
+    private static final int WEAK_IN_A_CROWD = 60;
 
     /** How much each word tells: one that fits few features says more than one that fits a hundred. */
     private double[] weights(List<SettingsSearch.Term> terms, boolean typos) {

@@ -24,11 +24,11 @@ final class AttributeCard {
         var lines = new ArrayList<Element>();
         String hint = hint(plan, coverage, staleHours);
         if (plan.maxed() < plan.all()) {
-            if (plan.levels() > 0) lines.add(Ui.row("Levels", plan.levels() + "/" + plan.levelsMax()));
+            if (plan.levels() > 0) lines.add(Ui.row("Levels", grouped(plan.levels()) + "/" + grouped(plan.levelsMax())));
             if (plan.shardsToMax() > 0) {
                 String coins = plan.costToMax() > 0 ? number(plan.costToMax()) + " coins"
                         + (plan.unpriced().isEmpty() ? "" : "+") + " · " : "";
-                lines.add(Ui.row("To max", coins + plan.shardsToMax() + " shards", Tone.ACCENT));
+                lines.add(Ui.row("To max", coins + number(plan.shardsToMax()) + " shards"));
             }
             if (plan.ready() > 0) lines.add(Ui.row("Ready to level", plan.ready() + (plan.ready() == 1 ? " attribute" : " attributes"), Tone.SUCCESS));
             if (plan.coming() > 0) lines.add(Ui.row("On order", plan.coming() + (plan.coming() == 1 ? " level" : " levels"), Tone.SUCCESS));
@@ -36,7 +36,7 @@ final class AttributeCard {
             for (var row : plan.ranked()) {
                 if (count++ >= limit || lines.size() >= (hint.isEmpty() ? 8 : 7)) break;
                 var e = row.entry();
-                String step = e.level() == 0 ? "unlock" : row.maxed() ? "maxed"
+                String step = e.level() == 0 ? "Unlock" : row.maxed() ? "Maxed"
                         : ROMAN.get(e.level()) + "→" + ROMAN.get(e.level() + 1);
                 var line = Ui.row(e.name(), step + purchase(row.buyNext(), row.costNext()));
                 lines.add(line);
@@ -45,6 +45,10 @@ final class AttributeCard {
         }
         if (!hint.isEmpty()) lines.add(Ui.hint(hint));
         return Ui.card(header, lines);
+    }
+
+    private static String grouped(long n) {
+        return String.format(java.util.Locale.ROOT, "%,d", n);
     }
 
     /** Details beside the menu. A click opens the shard in the Bazaar, as the player would type it. */
@@ -56,8 +60,8 @@ final class AttributeCard {
     }
 
     private static String hint(AttributePlan p, AttributeBook.Coverage c, long staleHours) {
-        if (c.stale()) return "Open the Attribute Menu to update";
-        if (c.read() < c.pages()) return c.read() + " of " + c.pages() + " pages read" + (c.filtered() ? " · clear the menu's filter" : "");
+        if (c.stale()) return "Open the Attribute Menu";
+        if (c.read() < c.pages()) return c.read() + "/" + c.pages() + " pages read" + (c.filtered() ? " · clear the menu's filter" : "");
         if (c.filtered()) return "Clear the menu's filter to see all";
         if (c.advanced() == AttributeRead.Advanced.OFF || c.advanced() == AttributeRead.Advanced.LOCKED)
             return "Advanced Mode lists the missing ones";
@@ -77,15 +81,13 @@ final class AttributeCard {
     static Element hover(AttributePlan.Row row, String island) {
         var e = row.entry();
         var lines = new ArrayList<Element>();
-        var detail = new StringJoiner(" · ");
-        e.category().ifPresent(detail::add);
-        e.rarity().ifPresent(r -> detail.add(r.name()));
-        if (detail.length() > 0) lines.add(Ui.hint(detail.toString()));
+        e.category().ifPresent(category -> lines.add(Ui.hint(category)));
+        e.rarity().ifPresent(r -> lines.add(Ui.row("Rarity", r.word())));
         if (!e.syphonable()) lines.add(Ui.hint("Cannot be leveled with shards"));
-        else if (e.maxed()) lines.add(Ui.hint("Highest level"));
+        else if (e.maxed()) lines.add(Ui.hint("Maxed"));
         else {
             if (e.need() > 0) {
-                String stock = row.owned() >= 0 ? row.owned() + " of " + e.need() + " in box" : "" + e.need();
+                String stock = row.owned() >= 0 ? row.owned() + "/" + e.need() + " in box" : "" + e.need();
                 lines.add(Ui.row("Next", stock + purchase(row.buyNext(), row.costNext()),
                         row.ready() ? Tone.SUCCESS : Tone.NEUTRAL));
             }

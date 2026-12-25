@@ -111,7 +111,7 @@ class HoppityRabbitsTest {
             assertEquals(30L, values.get(WAIT).orElseThrow());
             advance(7);
             factory(total);
-            assertTrue(panel().contains("0:23"));
+            assertTrue(panel().contains("23s"));
             show(null);
             assertTrue(values.get(WAIT).isEmpty());
             factory(pane);

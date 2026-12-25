@@ -330,7 +330,7 @@ The mob's name stays intact. The nearest four matching Jerries fit on the board.
 
 Under `everyday.jerry_marker`, `enabled`, `outline`, `line`, `label`, `golden_beam` and `hud`
 default on. Each body gets its colour outline and Golden gets a short column that walls hide. The line and label guide
-you to your nearest Jerry. The card shows e.g. **Green Jerry** 12 m ↖ ahead left, plus up or
+you to your nearest Jerry. The card shows e.g. **Green Jerry** 12 m ahead left, plus up or
 down at four blocks of height difference, positive Hits and a count of additional Jerries.
 It uses compass words without a view angle. Turn on `others` for other players' outlines only.
 
@@ -420,7 +420,7 @@ while after a roll. Reset with `/sbu tracker reset everyday.dice_ledger`.
 - Roll cost and payout come from the lore of the dice in your inventory. Before it was seen, the amounts
   in `DiceTier` count: 666,666 and 6,666,666 a roll, 15M and 100M for a 6. The lore shows 666.7k and 6.7M.
 - A missing dye price makes the result "at least", a missing dice price "at most", both "about".
-- "One 6 pays for" is how many rolls one six pays for, after the lost dice. It is no chance or advice.
+- "A six pays for" is how many rolls one six pays for, after the lost dice. It is no chance or advice.
 
 Values: `dice.rolls`, `sixes`, `sevens`, `coins_in`, `coins_out`, `net`, `net_text`, `total_rolls`,
 `total_net`, `total_text`, `break_even`, and `normal` and `high` per dice. Trigger `dice.rolled`: dice
@@ -498,7 +498,7 @@ Nothing is typed, copied, clicked or sent. Unsupported expressions leave chat un
 
 The timer starts at the summon and estimates `max(0, 360 − 3 × Fear)` seconds using live
 Fear. SkyHanni TheGreatSpook.kt is the only source. Without the stat the timer uses the full
-base and says "or sooner". Add Fear to the tab Stats widget for exact timing. Changing
+base and marks the time with "~". Add Fear to the tab Stats widget for exact timing. Changing
 islands keeps the timer. Ready gives one two-second notice per spawn, never on initial load.
 
 Under `everyday.great_spook`, `hud`, `math`, `speaking_hint` and `ready_notice` start on.
@@ -1826,8 +1826,8 @@ and every ingredient the others still need, added up over all of them.
 - Amounts read have / need. "Have" is your inventory plus your sacks. The largest gap comes first,
   what you already have comes last. `everyday.witch_stew.rows` (8) sets how many are listed, the rest
   fold into "+3 more".
-- `?/64` means the sack was never read, `12+/64` that you carry 12 and the sacks may hold more, and
-  `~1,100/2,000` that the sack amount is rounded or older than Sack Contents trusts. "?: open your sacks" says so once.
+- `×64` means the sack was never read, `12+/64` that you carry 12 and the sacks may hold more, and
+  `~1,100/2,000` that the sack amount is rounded or older than Sack Contents trusts. **Open your sacks** says so once.
 - An ingredient no item is known for shows its name and the need alone. A line without a readable amount
   shows as it stands in the lore.
 - In the menu, eaten stews get a tick and stews you can hand in are gold (`everyday.witch_stew.marks`).
@@ -2120,8 +2120,8 @@ conversion. The feature sends nothing to chat or Discord.
 
 On Hypixel, including lobbies and Limbo, **Connection** appears under the boss bar during
 trouble. Choose Always in the HUD editor to pin it. The card shows server ticks per second
-(TPS) and ping in milliseconds. Hold details for the last cause and age, meter, average here,
-server id when known and counts. The shared HUD folds long cards after four lines in details,
+(TPS) and ping in milliseconds. The title line carries the ping. Hold details for the last cause and age, meter, how far the ping
+varies, average here, server id when known and the freezes there were. The shared HUD folds long cards after four lines in details,
 so later rows may be hidden. A missing tick hook adds a hint to check `/sbu status`.
 
 ### Values and rules
@@ -2158,7 +2158,7 @@ These estimates can miss simultaneous problems or multiple gaps within one sampl
 
 Ping is the median of up to 60 passive round trips over 15 seconds. Jitter is the median
 absolute change between successive readings. Exact round trips require F3 network charts
-or another mod requesting pings. Otherwise the card says **from tab list** or **Not known yet**. A listed 1 ms is Hypixel's
+or another mod requesting pings. Otherwise the card says **from tab list** or **No ping yet**. A listed 1 ms is Hypixel's
 placeholder and counts as unknown.
 
 **Outside this change** — no outgoing ping timer (architecture §10, requires Marc's decision),
@@ -2752,6 +2752,8 @@ independently in `/sbu hud`. Each has a preview. The vanilla hotbar and bars sta
   to gloves or bracelet. Each card defaults to showing a gap while a known slot is empty
   and showing swaps for five seconds. Choose Always separately for each. A fully empty
   card stays hidden. The first reading after a warp sets a baseline.
+- Armor and Equipment start side by side under the chat, Inventory beside the hotbar at the right; on a
+  screen too narrow for that it moves up, never over the bars.
 - Keep `items.equipment` on and open Stats & Equipment or the equipped set in Equipment
   Sets. These are the last menu readings, so reopen after a change. Unknown slots never
   count as missing. Readings follow the equipment island settings and clear on profile
@@ -2845,8 +2847,8 @@ local line together. Rules still receive every drop.
   Hover for lifetime quantity, lootshared quantity, first date, shortest and average
   intervals, best and average personal Magic Find and known coins.
 - Add **Rare drops** in the HUD editor. It starts hidden. `card_rows` shows 1–10 recent
-  drops (default 5) with quantities, values when available, LS marks and ages.
-  The footer totals this session's drop lines and known value.
+  drops (default 5) with quantities, values when available, a Shared mark for loot share and ages.
+  The title line totals this session's drops and known value.
 
 ### Full names
 
@@ -3418,7 +3420,7 @@ current chat wording and whether the line precedes or follows the move.
 
 On Hypixel or Alpha, `everyday.queue` watches for “You are #12 in the queue!” in a title
 or subtitle. After two changes and at least 20 seconds, the Queue card shows the estimated
-wait under the title. Hold the details key for places per minute and time already spent
+wait beside the title. Hold the details key for places per minute and time already spent
 waiting. The card stays hidden without net progress or when the estimate exceeds three hours.
 
 Speed uses the last five minutes, up to 40 changes, keeping at least three when movement
@@ -3596,7 +3598,7 @@ to clear personal entries and the off list. With chat autocomplete active, Tab o
 up to eight matching names, shortest first, with the command each sends.
 
 Under `everyday.warp_alias`, `enabled`, `built_in`, `hint` and `locked` default on. The first use
-of each name per game session shows a three-second line like `/crypt → /warp crypt`.
+of each name per game session shows a three-second line like `/crypt runs /warp crypt`.
 The editor stores personal entries in `custom` and space-separated disabled names in `off`.
 Changes apply immediately.
 
@@ -3897,7 +3899,8 @@ small card above the action bar shows the exact line, where it goes and the key.
   sent line is in the log.
 - **The newest one wins.** Sending it brings back the one before, if it still holds.
 - **What you see is what you send.** If the card is hidden, or changed less than 0.4 s ago, the first
-  press only shows the line above the action bar. Press again within 10 s to send it.
+  press sends nothing: the card shows the line, or the space above the action bar does when you hid the
+  card. Press again within 10 s to send it.
 - **Party, guild, co-op or all chat**, chosen per feature, party by default. Party lines stay hidden
   while Hypixel says you are not in a party. All chat gets a warning colour on the card.
 - **Nothing waiting?** The press shows the line with your own block and area, the next one sends it.

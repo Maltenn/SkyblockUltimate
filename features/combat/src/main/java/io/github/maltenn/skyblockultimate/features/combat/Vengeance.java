@@ -164,7 +164,7 @@ final class Vengeance {
         values.get(SECONDS).ifPresent(left -> {
             boolean on = values.get(READY).orElse(false);
             String time = String.format(Locale.ROOT, "%.1fs", left);
-            rows.add(Ui.row("Vengeance", on ? "in " + time : "break shield · " + time, on ? Tone.SUCCESS : Tone.WARNING));
+            rows.add(Ui.row("Vengeance", on ? "in " + time : "Break shield · " + time, on ? Tone.NEUTRAL : Tone.WARNING));
         });
     }
 }

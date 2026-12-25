@@ -22,17 +22,17 @@ record BazaarLimitCard(BazaarLimitDay.Snapshot day, long limit, long warning) {
 
     String countdown() {
         long minutes = (day.seconds() + 59) / 60;
-        return Format.shortNumber(minutes / 60) + "h " + Format.shortNumber(minutes % 60) + "m";
+        return CookieAndBits.duration(minutes * 60);
     }
 
     Element draw() {
         Tone tone = percent() >= 100 ? Tone.DANGER : warning > 0 && percent() >= warning ? Tone.WARNING : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Left", Format.coins(left()) + " · resets in " + countdown()));
-        rows.add(Ui.row("Bought", Format.coins(day.bought()) + " · sold " + Format.coins(day.sold())));
-        if (day.uncounted() > 0) rows.add(Ui.row("Not counted", Format.coins(day.uncounted())));
         rows.add(Ui.meter((float) Math.min(1, percent() / 100), tone));
-        String share = "Seen today " + Format.coins(day.total()) + " · " + Format.shortNumber(Math.floor(percent())) + "%";
-        return Ui.card(Ui.header("Bazaar limit", Ui.value(share, tone)), rows);
+        rows.add(Ui.row("Traded", Format.coins(day.bought()) + " bought · " + Format.coins(day.sold()) + " sold"));
+        if (day.uncounted() > 0) rows.add(Ui.row("Not counted", Format.coins(day.uncounted())));
+        String share = Format.shortNumber(Math.floor(percent())) + "% used";
+        return Ui.card(Ui.header("Bazaar limit", Ui.value(share, tone == Tone.ACCENT ? Tone.NEUTRAL : tone)), rows);
     }
 }

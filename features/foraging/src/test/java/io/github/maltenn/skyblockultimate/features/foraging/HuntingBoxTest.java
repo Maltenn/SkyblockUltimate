@@ -119,7 +119,7 @@ class HuntingBoxTest {
         assertEquals(20L, values.get(VALUE).orElseThrow());
         assertEquals(1L, values.get(PAGES_UNREAD).orElseThrow());
         assertEquals(false, reads.getFirst().get("complete"));
-        assertTrue(draw(-1, false).contains("1 of 2 pages read"));
+        assertTrue(draw(-1, false).contains("1/2 pages read"));
         now = now.plusSeconds(90000);
         second();
         assertEquals(2, reads.size());
@@ -236,10 +236,10 @@ class HuntingBoxTest {
         assertTrue(values.get(TOP_SELL).isEmpty(), "nothing to sell");
         settings.set(SORT, "value");
         String panel = draw(-1, false);
-        assertFalse(panel.contains("coins") || panel.contains("?") || panel.contains("unpriced"), panel);
+        assertFalse(panel.contains("coins") || panel.contains("?") || panel.contains("without a price"), panel);
         assertTrue(panel.indexOf("Birries") < panel.indexOf(".Bat.") && panel.indexOf(".Bat.") < panel.indexOf("Cinderbat"),
                 "most owned first: " + panel);
-        assertFalse(draw(10, false).contains("Unit price"));
+        assertFalse(draw(10, false).contains("Price each"));
         assertTrue(mark(10).isPresent());
         game.prices().npc("SHARD_BIRRIES", 3);
         valuation(Valuation.NPC);

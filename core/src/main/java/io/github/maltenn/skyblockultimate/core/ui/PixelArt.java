@@ -39,6 +39,15 @@ public final class PixelArt {
         }
     }
 
+    /**
+     * How large one pixel of the coin is drawn in a square of {@code size}: the most whole device
+     * pixels that fit, {@code device} of them per unit. In a square too small for that it just fits.
+     */
+    public static float coinPixel(float size, float device) {
+        float fits = size * device / COIN;
+        return (fits < 1 ? fits : (float) Math.floor(fits + 0.001f)) / device;
+    }
+
     /** A diamond of five pixels centred on {@code x}. */
     public static void gem(Painter out, float x, float y, int argb) {
         int light = Colors.mix(argb, 0xFFFFFFFF, 0.45f);

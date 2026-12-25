@@ -125,6 +125,7 @@ public final class ItemCatalog {
                 }
                 // Interned: the price tables, the recipes and the features' own lists name the same items.
                 String key = id.toUpperCase(Locale.ROOT).intern();
+                if (modern.equals(ItemStandIns.PAPER)) modern = ItemStandIns.of(key, string(item, "category"));
                 items.put(key, upgrades.one(new ItemAppearance(modern.intern(), skin, color(string(item, "color")),
                         bool(item, "glowing"), model(string(item, "item_model")))));
                 // Some head skins are shared (Overflux and the Dungeon Master Key). For a
@@ -399,6 +400,11 @@ public final class ItemCatalog {
     /** The appearance of a SkyBlock item id, in any letter case. */
     public Optional<ItemAppearance> appearance(String skyblockId) {
         return Optional.ofNullable(items.get(skyblockId.toUpperCase(Locale.ROOT)));
+    }
+
+    /** {@link #appearance}, else a stand-in for the kinds of key the list leaves out: essence, shards, {@code INK_SACK:15}. */
+    public Optional<ItemAppearance> picture(String key) {
+        return appearance(key).or(() -> ItemStandIns.missing(key).map(ItemAppearance::of));
     }
 
     boolean flag(String skyblockId, int bit) {

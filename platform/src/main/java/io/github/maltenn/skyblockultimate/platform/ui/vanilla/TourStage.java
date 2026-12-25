@@ -327,7 +327,7 @@ public final class TourStage {
             lines = lines.subList(lines.size() - room, lines.size());
         }
         if (typing && ours) {
-            ChatSheet.paint(out, theme, Math.round(w), Math.round(h), lines.size(), -1, -1);
+            ChatSheet.paint(out, theme, Math.round(w), Math.round(h), lines.size(), false, -1, -1);
         } else if (typing) {
             out.fillRect(2, h - 14, w - 4, 12, 0, 0x80000000);
         }
@@ -777,7 +777,8 @@ public final class TourStage {
         out.withEdge(value);
         TextStyle style = new TextStyle(TextStyle.Weight.MEDIUM, 12);
         out.text("Text", Math.round(r.centerX() - MEASURE.width("Text", style) / 2),
-                Math.round(r.y() + (r.height() - 12) / 2), style, 0xFFFFFFFF, TextShadow.NONE);
+                // Its letters, not its line box, stand in the middle.
+                Math.round(r.y() + r.height() / 2 + 4.4f - MEASURE.baseline(style)), style, 0xFFFFFFFF, TextShadow.NONE);
     }
 
     private void accent(String name, Rect r) {
@@ -803,6 +804,13 @@ public final class TourStage {
                     r.y() + Math.max(3, (r.height() - tall) / 2), scale);
             drawn.list().replay(out);
             out.popTransform();
+            if (tall > r.height() - 3) {
+                // The rest fades out instead of ending in the middle of a line.
+                int well = theme.color(ThemeTokens.SURFACE_SUNKEN) | 0xFF000000;
+                float fade = Math.min(16, r.height() / 3);
+                out.fillGradient(r.x(), r.bottom() - fade, r.width(), fade, 0, well & 0x00FFFFFF, well & 0x00FFFFFF | 0xB0000000,
+                        0.5f, well);
+            }
         } finally {
             UiFonts.setGameFont(before);
         }

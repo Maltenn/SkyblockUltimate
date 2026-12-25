@@ -311,7 +311,7 @@ public final class KuudraDanger implements Feature {
             next.add(new Shape.Outline(box.grow(.1), color, false, false));
             Vec3 center = box.center();
             Vec3 top = new Vec3(center.x(), box.max().y() + .5, center.z());
-            next.add(new Shape.Label(top, "Dropship " + Math.round(ship.distance()) + "m", color, false, false));
+            next.add(new Shape.Label(top, "Dropship · " + Math.round(ship.distance()) + " m", color, false, false));
         }
         replace(next);
     }
@@ -327,15 +327,14 @@ public final class KuudraDanger implements Feature {
         if (!reader.get(VISIBLE).orElse(false)) return Element.EMPTY;
         long level = reader.get(LEVEL).orElse(0L);
         var ship = reader.get(DROPSHIP_DISTANCE);
-        String status = level > 0 ? "Floor " + level + "/6" : ship.isPresent() ? "Dropship"
+        String status = level > 0 ? "Cracks " + level + "/6" : ship.isPresent() ? "Dropship"
                 : reader.get(CLOSE).orElse(false) ? "Kuudra" : "Safe";
         Tone tone = level >= 5 ? Tone.DANGER : status.equals("Safe") ? Tone.SUCCESS : Tone.WARNING;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Floor", level > 0 ? "Cracks " + level + "/6" : "Safe"));
-        rows.add(Ui.row("Dropship", ship.map(m -> m + " m away").orElse("Not seen")));
-        rows.add(Ui.row("Kuudra", reader.get(BOSS_GAP).map(m -> m + " m away").orElse("Not seen")));
+        ship.ifPresent(m -> rows.add(Ui.row("Dropship", m + " m")));
+        reader.get(BOSS_GAP).ifPresent(m -> rows.add(Ui.row("Kuudra", m + " m")));
         if (!reader.get(FLOOR_AVAILABLE).orElse(false)) rows.add(Ui.hint("Cannot read the floor right now"));
-        if (reader.get(KuudraHealth.SEEN).isEmpty()) rows.add(Ui.hint("Turn on Kuudra health to see how close he is"));
+        if (reader.get(KuudraHealth.SEEN).isEmpty()) rows.add(Ui.hint("Turn on Kuudra health to see how close it is"));
         return Ui.card(Ui.header("Danger", Ui.value(status, tone)), rows);
     }
 }

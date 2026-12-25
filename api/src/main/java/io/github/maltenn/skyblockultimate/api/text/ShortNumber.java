@@ -20,7 +20,7 @@ public final class ShortNumber {
         return value > -1_000 && value < 1_000 ? Long.toString(value) : of((double) value);
     }
 
-    /** One decimal also below 1,000: {@code 170.5}. Negative numbers keep their sign. */
+    /** One decimal also below 1,000: {@code 170.5}. A loss has the real minus sign ({@code −1.2k}): this text is read, never parsed. */
     public static String of(double value) {
         double size = Math.abs(value);
         double step = 0.1; // a tenth of the unit; dividing once keeps 2,550,000 at exactly 25.5 steps
@@ -31,7 +31,7 @@ public final class ShortNumber {
         }
         long tenths = unit == 0 ? Math.round(size * 10) : Math.round(size / step);
         var text = new StringBuilder(8);
-        if (value < 0 && tenths > 0) text.append('-');
+        if (value < 0 && tenths > 0) text.append('−');
         text.append(tenths / 10);
         if (tenths % 10 != 0) text.append('.').append(tenths % 10);
         return text.append(UNITS[unit]).toString();

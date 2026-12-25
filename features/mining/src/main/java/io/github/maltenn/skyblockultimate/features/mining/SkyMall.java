@@ -205,7 +205,7 @@ public final class SkyMall implements Feature {
                 "wanted", notify, "source", source));
         boolean onIsland = mining();
         if (notify && onIsland) {
-            alerts.notice("minecraft:golden_pickaxe", "Sky Mall: " + display, 2);
+            alerts.notice("minecraft:golden_pickaxe", "Sky Mall · " + display, 2);
             alerts.sound(Alerts.Sound.PING);
         }
         // Tracker totals retain delivery dates across restarts and profile switches. Zero means unset.
@@ -257,11 +257,11 @@ public final class SkyMall implements Feature {
         long stamp = today + 1;
         if (remind && tracker.total("pending") == stamp && tracker.total("reminded") != stamp) {
             tracker.replace("reminded", stamp);
-            alerts.line("Sky Mall: " + reading.text(), 3);
+            alerts.line("Sky Mall · " + reading.text(), 3);
         }
         if (ending > 0 && seconds <= ending && tracker.total("ended") != stamp) {
             tracker.replace("ended", stamp);
-            alerts.line("Sky Mall " + reading.text() + " ends in "
+            alerts.line("Sky Mall · " + reading.text() + " ends in "
                     + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)), 3);
             triggers.fire(Id.of(ID + "_ending"), Map.of("buff", reading.kind().key(), "seconds", seconds));
         }

@@ -39,8 +39,7 @@ public final class IceFill implements Feature {
 
     record Card(int number, String hint, String label, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Ice Fill", Ui.value("Floor " + number + "/3", Tone.NEUTRAL)),
-                    List.of(Ui.hint(hint), Ui.chip(label, tone)));
+            return DungeonCard.step("Ice Fill", "Floor " + number + "/3", label.isEmpty() ? hint : label, tone);
         }
     }
 
@@ -98,7 +97,7 @@ public final class IceFill implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.ice_fill").takesTurns("dungeons.score", 50).name("Ice Fill")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
-                .preview(CARD, new Card(2, "14 blocks left", "Way found", Tone.ACCENT)).build()));
+                .preview(CARD, new Card(2, "14 blocks left", "", Tone.ACCENT)).build()));
         context.own(this::release);
         for (var setting : List.of(ROUTE, AHEAD, FULL_ROUTE, TURN_MARKS, HUD, COLOR_ROUTE, COLOR_NEXT)) {
             context.own(settings.onChange(setting, value -> redraw()));
@@ -339,7 +338,6 @@ public final class IceFill implements Feature {
             String hint = remaining + (remaining == 1 ? " block left" : " blocks left");
             if (!board.obstaclesRead()) hint += " · room not fully seen";
             if (limited) hint += " · no way found in time";
-            if (status.equals("no_route")) hint += " · step off the ice to start again";
             Tone tone = switch (status) {
                 case "route" -> Tone.ACCENT;
                 case "off_route", "no_route" -> Tone.WARNING;
@@ -347,12 +345,10 @@ public final class IceFill implements Feature {
                 default -> Tone.NEUTRAL;
             };
             card.set(new Card(board.number(), hint, switch (status) {
-                case "route" -> "Way found";
-                case "off_route" -> "New way from here";
-                case "no_route" -> "No way from here";
-                case "unreadable" -> "No answer";
+                case "no_route" -> "No way left: step off to reset";
+                case "off_route" -> "New route · " + hint;
                 case "done" -> "Done";
-                default -> "Reading";
+                default -> "";
             }, tone));
         } else {
             card.clear();

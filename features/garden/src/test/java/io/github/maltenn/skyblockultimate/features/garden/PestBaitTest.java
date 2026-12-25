@@ -187,7 +187,7 @@ class PestBaitTest {
         settings.set(Sprays.AIM, "Fly");
         assertEquals(List.of(new TooltipLine("Attracts Fly, Beetle · your target", TooltipLine.GREEN)), tips.lines(dung));
         assertTrue(tips.lines(item("WHEAT")).isEmpty());
-        assertTrue(tips.lines(item("MOONDEW")).getFirst().text().endsWith("(unconfirmed)"));
+        assertTrue(tips.lines(item("MOONDEW")).getFirst().text().endsWith(", not confirmed"));
         settings.set(PestBait.TOOLTIP, false);
         assertTrue(tips.lines(dung).isEmpty());
         settings.set(PestBait.TOOLTIP, true);
@@ -233,10 +233,12 @@ class PestBaitTest {
         settings.set(enabled, true);
         game.kernel().features().refresh();
         assertTrue(panel().contains("In trap"));
-        game.prices().bazaar("DUNG", 1200, 1100);
+        // The bait in the trap is paid for: only the others show what they cost.
+        game.prices().bazaar("DUNG", 7700, 7600);
+        game.prices().bazaar("PLANT_MATTER", 1200, 1100);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
         game.ticks(20);
-        assertTrue(panel().contains("1.2k"), panel());
+        assertTrue(panel().contains("1.2k") && !panel().contains("7.7k"), panel());
         settings.set(PestBait.PRICES, false);
         game.ticks(20);
         assertFalse(panel().contains("1.2k"));

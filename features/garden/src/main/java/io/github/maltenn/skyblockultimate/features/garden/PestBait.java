@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -207,7 +208,7 @@ public final class PestBait implements Feature {
         return BaitGuide.forId(item.id()).map(b -> {
             boolean selected = b.id().equals(targetId);
             String text = BaitGuide.attracts(b) + (selected ? " · your target" : "")
-                    + (b.confirmed() ? "" : " (unconfirmed)");
+                    + (b.confirmed() ? "" : ", not confirmed");
             return List.of(new TooltipLine(text, selected ? TooltipLine.GREEN : TooltipLine.GRAY));
         }).orElse(List.of());
     }
@@ -218,26 +219,25 @@ public final class PestBait implements Feature {
         for (Bait b : BaitGuide.all()) {
             if (!b.confirmed()) continue;
             String text = String.join(", ", b.pests());
-            if (settings.get(PRICES)) {
+            if (settings.get(PRICES) && !loaded.contains(b)) {
                 var price = prices.bazaarBuy(b.id());
                 if (price.isPresent()) text += " · " + GardenHud.compact(Math.round(price.getAsDouble()));
             }
             Tone tone = b.id().equals(targetId) ? Tone.ACCENT : Tone.NEUTRAL;
-            rows.add(withChip(b, Ui.itemRow(b.id(), b.material(), Span.of(text, tone.text()))));
+            rows.add(Ui.itemRow(b.id(), b.material(), Span.of(text, tone.text()), inTrap(b)));
         }
         if (loaded.isEmpty()) rows.add(Ui.hint("No bait in this trap"));
         rows.add(Ui.hint("Field Mouse: any bait"));
         Bait moon = BaitGuide.all().getLast();
-        String note = moon.material() + ": " + String.join(", ", moon.pests()) + " (unconfirmed)";
-        rows.add(withChip(moon, moon.id().equals(targetId) ? Ui.value(note, Tone.ACCENT) : Ui.hint(note)));
+        String note = moon.material() + ": " + String.join(", ", moon.pests()) + ", not confirmed";
+        rows.add(Ui.flat(Span.of(note, moon.id().equals(targetId) ? Tone.ACCENT.text() : ThemeTokens.HUD_LABEL),
+                inTrap(moon)));
         return Ui.card(Ui.header("DUNG", "Bait", trailing), rows);
     }
 
-    private Element withChip(Bait b, Element row) {
-        if (!loaded.contains(b)) {
-            return b.id().equals(targetId) ? Element.row(Ui.ROW_GAP, row, Ui.chip("Your target", Tone.ACCENT)) : row;
-        }
+    private Span inTrap(Bait b) {
+        if (!loaded.contains(b)) return Span.of("", Tone.NEUTRAL.text());
         Tone tone = targetId.isEmpty() || b.id().equals(targetId) ? Tone.SUCCESS : Tone.WARNING;
-        return Element.row(Ui.ROW_GAP, row, Ui.chip("In trap", tone));
+        return Span.of(" · In trap", tone.text());
     }
 }

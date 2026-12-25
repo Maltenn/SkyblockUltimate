@@ -172,7 +172,7 @@ class TuningTest {
         assertTrue(values.get(EXACT).orElseThrow());
         free.set(0L);
         values.publish(ValueKey.of("accessory.mp_to_next_point", Long.class)).set(7L);
-        assertTrue(draw(-1).contains("Next point in 7 Accessory Power"));
+        assertTrue(draw(-1).contains("Next point in 7 AP"));
         open(maxwell(summary(3)));
         assertEquals(3L, values.get(UNSPENT).orElseThrow());
     }
@@ -181,7 +181,7 @@ class TuningTest {
         assertEquals(Element.EMPTY, content(values));
         open(stats(strength(34), summary(3), load(13)));
         assertTrue(content(values).toString().contains("Tuning"));
-        assertTrue(content(values).toString().contains("+68 ❁ Strength"));
+        assertTrue(content(values).toString().contains("text=Strength") && content(values).toString().contains("text=+68"));
         game.accept(new Facts.MenuClosed(1));
         profile("Pear", 2);
         assertTrue(values.get(ASSIGNED).isEmpty());

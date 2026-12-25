@@ -64,22 +64,22 @@ class MagmaBossTest {
     @Test
     void bossAndBarCanCoexistAndColourAloneChangesTheValue() {
         board(BOSS);
-        assertEquals(Ui.card("Magma Boss", Ui.row("Boss", "45%")), card());
+        assertEquals(Ui.card(Ui.header("Magma Boss", Ui.value("45%")), List.of()), card());
         board("§7Boss: §645%");
         board("§7Boss: §e44%");
         assertEquals(44L, values.get(PERCENT).orElseThrow());
         assertTrue(changes.isEmpty());
         board(BOSS, SOAK, MOST);
-        assertEquals(Ui.card("Magma Boss", Ui.row("Boss", "45%"), Ui.row("Damage soaked", "80%")), card());
+        assertEquals(Ui.card(Ui.header("Magma Boss", Ui.value("45%")), List.of(Ui.row("Damage soaked", "80%"))), card());
         assertEquals(80L, values.get(SOAKED).orElseThrow());
         board(BOSS, SOAK, "§a§7" + "▎".repeat(25));
         assertEquals(0L, values.get(SOAKED).orElseThrow());
-        assertEquals(Ui.card("Magma Boss", Ui.row("Boss", "45%")), card());
+        assertEquals(Ui.card(Ui.header("Magma Boss", Ui.value("45%")), List.of()), card());
         board(BOSS, SOAK, "§b" + "▎".repeat(25));
         assertEquals(100L, values.get(SOAKED).orElseThrow());
         assertEquals(List.of(Map.of("previous", "boss", "phase", "soaked")), changes);
         board(KILL, FIFTH);
-        assertEquals(Ui.card("Magma Boss", Ui.row("Magmas", "20%"), Ui.line("Kill the magmas")), card());
+        assertEquals(Ui.card("Magma Boss", Ui.row("Kill the magmas", "20%")), card());
         assertEquals(20L, values.get(MAGMAS).orElseThrow());
         assertTrue(values.get(SOAKED).isEmpty());
         assertTrue(values.get(PERCENT).isEmpty());
@@ -104,7 +104,7 @@ class MagmaBossTest {
         assertTrue(values.get(CARD).isEmpty());
         for (String icon : List.of("❤", "\uE010", "")) {
             board(HEALTH, "§e389.6k§f/§a10M§c" + icon);
-            assertEquals(Ui.card("Magma Boss", Ui.row("Last phase", "389.6k / 10M HP")), card());
+            assertEquals(Ui.card("Magma Boss", Ui.row("Last phase", "389.6k/10M HP")), card());
         }
         board(HEALTH, "1,000,000/10M");
         assertEquals("1,000,000", values.get(CARD).orElseThrow().health());

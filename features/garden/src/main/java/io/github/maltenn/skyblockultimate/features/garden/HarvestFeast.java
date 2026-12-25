@@ -221,15 +221,19 @@ public final class HarvestFeast implements Feature {
         List<Element> rows = new ArrayList<>();
         if (!p.ends.isEmpty()) rows.add(Ui.row("Ends in", p.ends));
         if (!p.current.isEmpty()) {
-            if (p.known) rows.add(Ui.row("In season", p.left + " left", Tone.SUCCESS));
-            for (String crop : p.current) rows.add(Ui.itemRow(FeastRead.ICONS.get(crop), crop, "In season", Tone.SUCCESS));
+            rows.add(CropIcons.row("In season", p.current, null));
         }
         if (!p.known) rows.add(Ui.hint("Ask Ted for the crops"));
-        for (String line : p.upcoming) rows.add(Ui.row("Next crop", line));
+        for (String line : p.upcoming) {
+            int split = line.indexOf(" in ");
+            String crop = line.substring(0, split);
+            rows.add(Ui.itemRow(FeastRead.ICONS.get(crop), crop, line.substring(split + 1)));
+        }
         if (p.seasoning > 0) {
             long step = FeastSeason.step(p.seasoning);
             rows.add(Ui.row("Seasoning", p.seasoning + (step == 0 ? "" : "/" + step)));
         }
-        return Ui.card(p.title, rows.toArray(Element[]::new));
+        Element left = p.current.isEmpty() || p.left.isEmpty() ? Element.EMPTY : Ui.value(p.left + " left");
+        return Ui.card(Ui.header(p.title, left), rows);
     }
 }

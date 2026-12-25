@@ -330,7 +330,7 @@ public final class InfernoMinion implements Feature, ItemGuard.Guard {
                     ? "would replace fuel worth ≈ " + Format.coins(unit * slot.count()) : "would replace the Inferno fuel");
         }
         if (!matchesFuel(item) && (pickup == null || !pickup.name().equals(item.name()))) return Optional.empty();
-        return Optional.of(unit > 0 ? "fuel worth ≈ " + Format.coins(unit * slot.count()) : "Inferno fuel inside");
+        return Optional.of(unit > 0 ? "fuel worth ~" + Format.coins(unit * slot.count()) : "Inferno fuel inside");
     }
 
     @Override public Runnable blocked(List<SkyblockItem> items, Action action) {

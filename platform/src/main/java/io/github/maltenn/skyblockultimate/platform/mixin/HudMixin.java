@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.HeldNameStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StyledText;
@@ -46,6 +47,21 @@ abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Side
             require = 0)
     private Component sbu$heldName(ItemStack stack, Operation<Component> original) {
         return io.github.maltenn.skyblockultimate.platform.item.ItemLookHook.name(stack, original.call(stack));
+    }
+
+    /** The held item's name in our font where the action bar is (the game places and fades it). */
+    @WrapOperation(method = "extractSelectedItemName", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V"),
+            require = 0)
+    private void sbu$heldNameFont(GuiGraphicsExtractor graphics, Font font, Component name, int x, int y, int width,
+            int color, Operation<Void> original) {
+        Component styled = HeldNameStyle.restyle(name);
+        if (styled == name) {
+            original.call(graphics, font, name, x, y, width, color);
+            return;
+        }
+        int styledWidth = font.width(styled);
+        original.call(graphics, font, styled, x + (width - styledWidth) / 2, y, styledWidth, color);
     }
 
     // Enclose both our cancellable HEAD and vanilla, including exceptions and early returns.

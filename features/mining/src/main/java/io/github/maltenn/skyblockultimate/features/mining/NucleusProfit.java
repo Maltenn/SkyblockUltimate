@@ -344,7 +344,7 @@ public final class NucleusProfit implements Feature {
                 .placement(Placement.below(Id.of("mining.gem_profit"), 4)).activity(PROFIT, RUNS, WAITING)
                 .content(NucleusProfit::content).preview(PROFIT, 3_300_000L).preview(RATE, 1_900_000L)
                 .preview(RUNS, 3L).preview(PER_RUN, 1_100_000L).preview(COST, 950_000L)
-                .preview(LAST, "+1.2M · 9:42").preview(TOP, "Pickonimbus 2000 1.1M")
+                .preview(LAST, "+1.2M · 9m 42s").preview(TOP, "Pickonimbus 2000 1.1M")
                 .preview(BEST, 3_400_000L).preview(AVERAGE, 980_000L).build();
     }
 
@@ -364,8 +364,8 @@ public final class NucleusProfit implements Feature {
             values.get(COST).filter(coins -> coins != 0).ifPresent(coins -> rows.add(Ui.row("Cost", signed(-coins))));
             values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last run", s.replace(" · ", " in "))));
         }
-        if (waiting) rows.add(Ui.row("Loot bundle", "Not opened yet", Tone.WARNING));
-        values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
+        if (waiting) rows.add(Ui.row("Loot Bundle", "Not opened yet", Tone.SUCCESS));
+        values.get(TOP).ifPresent(s -> MiningTab.topRows(s, rows));
         values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best run", signed(n))));
         values.get(AVERAGE).ifPresent(n -> rows.add(Ui.row("Avg all time", amount(n, partial.profile()))));
         return Ui.card(Ui.header("Nucleus"), rows);

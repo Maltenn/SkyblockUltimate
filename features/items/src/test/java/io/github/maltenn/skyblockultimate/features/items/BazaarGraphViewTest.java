@@ -54,7 +54,7 @@ class BazaarGraphViewTest {
         assertEquals(12, bar(flat.plot(tips).children().get(22)).height());
         assertEquals("0%", flat.signed());
         var down = chart(List.of(point(4, 10), point(3, 9), point(1, 7)), DAY, false, NOW);
-        assertEquals("-30%", down.signed());
+        assertEquals("−30%", down.signed());
         assertEquals(Tone.DANGER, down.tone());
     }
 

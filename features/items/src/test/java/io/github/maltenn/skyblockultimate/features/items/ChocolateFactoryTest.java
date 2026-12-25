@@ -84,7 +84,7 @@ class ChocolateFactoryTest {
         var icon = ChocolateReadTest.icon(employee.name(), employee.lore().toArray(String[]::new));
         var tips = game.services().tooltips().lines(icon, true).stream().map(TooltipLine::text).toList();
         assertTrue(tips.contains("Best upgrade"), tips.toString());
-        assertTrue(tips.contains("Multiplier 4x · base 100/s"));
+        assertTrue(tips.contains("Multiplier ×4 · base 100/s"));
         assertTrue(tips.getFirst().contains("pays back"));
         assertEquals(tips, game.services().tooltips().iconLines(employee.lore(), true).stream()
                 .map(TooltipLine::text).toList(), "a button without a SkyBlock id");

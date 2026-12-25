@@ -70,6 +70,12 @@ final class ValueBreakdown implements Tooltips.ShiftProvider, Tooltips.PriceProv
         last = item;
         expanded = null;
         npc = npcOnly;
+        if (MenuPicture.is(item, prices)) {
+            estimate = Optional.empty();
+            card = Optional.empty();
+            summary = List.of();
+            return;
+        }
         if (npc) {
             estimate = Optional.empty();
             var each = prices.worth(item);

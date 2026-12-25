@@ -10,12 +10,11 @@ final class ChronoCard {
 
     static Element panel(ChronoBoard board, SuperpairsTier tier, int goal, boolean observed, boolean follow) {
         var rows = new ArrayList<Element>();
-        String round = board.round() > 0 ? Integer.toString(board.round()) : "unknown";
-        rows.add(Ui.row("Round", round));
+        if (board.round() > 0) rows.add(Ui.row("Round", Integer.toString(board.round())));
         int length = board.sequence().size();
         int start = 0;
         if (board.phase() == ChronoFrame.Phase.WATCH) {
-            rows.add(Ui.row("Seen", board.round() > 0 ? length + "/" + round : Integer.toString(length)));
+            rows.add(Ui.row("Seen", length + (board.round() > 0 ? "/" + board.round() : "")));
         } else if (!board.trusted()) {
             rows.add(Ui.hint("Missed a color, use your memory"));
         } else if (follow) {

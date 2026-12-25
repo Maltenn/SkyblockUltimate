@@ -20,12 +20,12 @@ record GeckoCard(int combo, int hits, int filled, int percent, long health, long
 
     Element render(boolean expanded) {
         var rows = new ArrayList<Element>();
-        if (hits >= 0) rows.add(Ui.row("Next", hits + (hits == 1 ? " hit" : " hits")));
+        if (hits >= 0) rows.add(Ui.row("Next combo", hits + (hits == 1 ? " hit" : " hits")));
         else if (filled >= 0) rows.add(Ui.row("Green squares", Integer.toString(filled)));
         if (health >= 0) rows.add(Ui.row("Health", health + "/" + max));
         if (expanded && deadline >= 0 && deadline <= 60) rows.add(Ui.row("Damage grows in", deadline + "s"));
         if (expanded && mods >= 0) rows.add(Ui.row("Modifiers", Integer.toString(mods)));
         if (percent >= 0) rows.add(Ui.meter(percent / 100f));
-        return Ui.card(Ui.header("Sun Gecko", combo > 0 ? Ui.chip("x" + combo, Tone.SUCCESS) : Element.EMPTY), rows);
+        return Ui.card(Ui.header("Sun Gecko", combo > 0 ? Ui.chip("×" + combo, Tone.SUCCESS) : Element.EMPTY), rows);
     }
 }

@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
-import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.collection.CollectionLogPage;
 import io.github.maltenn.skyblockultimate.core.collection.LogIcons;
@@ -44,7 +43,6 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
     private final AnimationClock clock = new AnimationClock();
     private CollectionView last;
     private int drawFailures;
-    private boolean blurBroken;
 
     public CollectionLogScreen(HudHost host, Values values, String query) {
         super(Component.literal("Collection log"));
@@ -67,6 +65,7 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
         };
         this.root = new UiRoot(page, new UiContext(new MinecraftTextMeasurer(), theme(), clock, clipboard));
         root.onSound(MenuSounds::screen);
+        page.closeButton().onClose(this::onClose);
         last = values.get(CollectionView.VIEW).orElse(null);
     }
 
@@ -95,6 +94,10 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
         return Themes.blocky(host.runtime().theme());
     }
 
+    public AnimationClock clock() {
+        return clock;
+    }
+
     public CollectionLogPage page() {
         return page;
     }
@@ -118,19 +121,7 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
-        Theme theme = theme();
-        boolean blurred = false;
-        if (!blurBroken && minecraft != null && minecraft.level != null
-                && minecraft.options.menuBackgroundBlurriness().get() > 0) {
-            try {
-                extractBlurredBackground(graphics);
-                blurred = true;
-            } catch (RuntimeException e) {
-                blurBroken = true;
-                LOG.warn("Skyblock Ultimate: the menu blur is unavailable, using the opaque scrim", e);
-            }
-        }
-        graphics.fill(0, 0, width, height, theme.color(blurred ? ThemeTokens.SCRIM : ThemeTokens.SCRIM_OPAQUE));
+        Backdrop.draw(host, theme(), graphics, width, height, false, this::extractBlurredBackground);
     }
 
     @Override

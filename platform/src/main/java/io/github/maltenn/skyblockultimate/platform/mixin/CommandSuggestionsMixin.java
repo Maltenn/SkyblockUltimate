@@ -1,13 +1,17 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatSheet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -30,7 +34,22 @@ abstract class CommandSuggestionsMixin {
     @Shadow private boolean keepSuggestions;
     @Shadow private CompletableFuture<Suggestions> pendingSuggestions;
     @Shadow public abstract void showSuggestions(boolean narrateFirstSuggestion);
+    @Shadow private int commandUsagePosition;
+    @Shadow private int commandUsageWidth;
     @Unique private Suggestions sbu$ranked;
+
+    @WrapMethod(method = "extractUsage", require = 0)
+    private void sbu$besideTheTabs(GuiGraphicsExtractor graphics, Operation<Void> original) {
+        int[] shift = screen instanceof ChatScreen
+                ? ChatSheet.usageShift(commandUsagePosition, commandUsageWidth, screen.width) : new int[2];
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(shift[0], shift[1]);
+        try {
+            original.call(graphics);
+        } finally {
+            graphics.pose().popMatrix();
+        }
+    }
 
     @Inject(method = "updateCommandInfo", at = @At("TAIL"), require = 0)
     private void sbu$complete(CallbackInfo ci) {

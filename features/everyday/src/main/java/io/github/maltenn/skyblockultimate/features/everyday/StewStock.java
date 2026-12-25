@@ -55,12 +55,12 @@ record StewStock(String name, long need, long have, long rough, State state) {
         return new StewStock(name, need, have, read && !exact ? sack.amount() : 0, state);
     }
 
-    /** "12/64", "12+/64" when there may be more, "~1,100/2,000" when rough, "?/64" when nothing is known. */
+    /** "12/64", "12+/64" when there may be more, "~1,100/2,000" when rough, "×64" when nothing is known. */
     String amount() {
-        if (state == State.UNMATCHED) return "×" + number(need, true);
+        if (state == State.UNMATCHED || state == State.UNKNOWN && have == 0 && rough == 0) return "×" + number(need, true);
         String have = state != State.UNKNOWN ? number(this.have, false)
                 : rough > 0 ? "~" + number(this.have + rough, false)
-                : this.have > 0 ? number(this.have, false) + "+" : "?";
+                : number(this.have, false) + "+";
         return have + "/" + number(need, true);
     }
 

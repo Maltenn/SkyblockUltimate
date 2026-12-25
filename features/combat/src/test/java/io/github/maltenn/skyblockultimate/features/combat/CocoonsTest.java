@@ -149,10 +149,10 @@ class CocoonsTest {
         read(HEAD);
         assertEquals(1L, values.get(COUNT).orElseThrow());
         assertEquals("abc", values.get(TEXTURE).orElseThrow());
-        label("Enderman 6.4s");
+        label("Enderman · 6.4s");
         now = now.plusSeconds(7);
         game.ticks(20);
-        label("Enderman hatching");
+        label("Enderman · hatching");
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "rift", null));
         chat(CAUGHT);
         read(TAG, BODY, HEAD);
@@ -185,7 +185,7 @@ class CocoonsTest {
         settings.set(COCOON_TEXTURES, "foo, abc");
         settings.set(DEFAULT_HATCH, 70L);
         read(TAG, BODY, HEAD);
-        label("Crypt Ghoul 7.0s");
+        label("Crypt Ghoul · 7.0s");
         assertTrue(values.get(TEXTURE).isEmpty());
     }
 
@@ -206,7 +206,7 @@ class CocoonsTest {
         settings.set(DEFAULT_HATCH, 70L);
         for (int i = 0; i < 3; i++) {
             read(TAG, BODY, new SeenEntity(10 + i, SeenEntity.HEAD, "texture:abc", 1, 64, 0, 1, 2, 80L));
-            label("Crypt Ghoul 3.0s");
+            label("Crypt Ghoul · 3.0s");
             now = now.plusSeconds(3);
             read(TAG, BODY);
         }

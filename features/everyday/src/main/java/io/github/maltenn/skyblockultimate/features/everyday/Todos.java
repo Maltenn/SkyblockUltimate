@@ -65,9 +65,9 @@ public final class Todos implements Feature {
     private record Card(int done, int total, List<Row> rows, int more, boolean invalidZone) {}
     private static final ValueKey<Card> CARD = ValueKey.of("todos.card", Card.class);
     private static final Card PREVIEW = new Card(1, 3, List.of(
-            new Row("runs", "Dungeon runs", "2/5", Tone.ACCENT),
+            new Row("runs", "Dungeon runs", "2/5", Tone.NEUTRAL),
             new Row("minions", "Collect minions", "Open", Tone.NEUTRAL),
-            new Row("fetchur", "Fetchur", "✓ resets in 4h 12m", Tone.SUCCESS)), 0, false);
+            new Row("fetchur", "Fetchur", "Done · resets in 4h 12m", Tone.SUCCESS)), 0, false);
 
     /** Ticks made before the game named a profile, as in the main lobby: they belong to the first one it names. */
     private static final class Lobby {
@@ -381,14 +381,14 @@ public final class Todos implements Feature {
             if (state.progress() < task.count()) {
                 boolean multiple = task.count() > 1;
                 rows.add(new Row(task.id(), task.label(), multiple ? state.progress() + "/" + task.count() : "Open",
-                        multiple ? Tone.ACCENT : Tone.NEUTRAL));
+                        Tone.NEUTRAL));
             } else {
                 var reset = TodoClock.nextReset(task, now, zone, Optional.of(Instant.ofEpochMilli(state.finishedAtMillis())));
-                String status = "✓";
+                String status = "Done";
                 if (reset.isPresent()) {
                     long left = Duration.between(now, reset.get()).toSeconds();
                     soonest = Math.min(soonest, left);
-                    status += " resets in " + (left < 3600 ? TimerFormat.compact(left) : left / 3600 + "h " + left / 60 % 60 + "m");
+                    status += " · resets in " + (left < 3600 ? TimerFormat.compact(left) : left / 3600 + "h " + left / 60 % 60 + "m");
                 }
                 completed.add(new Row(task.id(), task.label(), status, Tone.SUCCESS));
             }
@@ -419,7 +419,7 @@ public final class Todos implements Feature {
         }
         if (c.more > 0) rows.add(Ui.hint("+" + c.more + " more"));
         if (c.invalidZone) rows.add(Ui.hint("Time zone not found · using " + DEFAULT_ZONE));
-        return Ui.card(Ui.header("To-do", Ui.value(c.done + "/" + c.total,
-                c.done == c.total ? Tone.SUCCESS : Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("To-do", Ui.value(c.done + "/" + c.total + " done",
+                c.done == c.total ? Tone.SUCCESS : Tone.NEUTRAL)), rows);
     }
 }

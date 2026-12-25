@@ -161,7 +161,7 @@ class KuudraProfitTest {
         open("Free", "Already opened!");
         assertTrue(claims.isEmpty());
         open("Free", "Click to open!");
-        assertTrue(open("Paid", "Click to open!").contains("Difference"));
+        assertTrue(open("Paid", "Click to open!").contains("Paid"));
         open("Free", "Already opened!");
         open("Free", "Already opened!");
         assertEquals(1, claims.size());
@@ -176,9 +176,9 @@ class KuudraProfitTest {
                 icon(2, "Paid", "Reward", "Infernal Kuudra Key", ""));
         assertEquals("4M", mark(0).text().orElseThrow());
         assertEquals(0x403adf86, mark(0).highlight().orElseThrow());
-        assertEquals("991.98k", mark(1).text().orElseThrow());
+        assertEquals("992k", mark(1).text().orElseThrow());
         assertTrue(mark(1).highlight().isEmpty());
-        assertTrue(panel().contains("Difference"));
+        assertTrue(panel().contains("Free") && panel().contains("Paid"), this::panel);
         assertTrue(values.get(RECENT).isEmpty());
         settings.set(KEY_COST, "off");
         assertTrue(mark(1).highlight().isPresent());
@@ -201,7 +201,7 @@ class KuudraProfitTest {
         assertTrue(mark(0).highlight().isPresent());
         assertTrue(mark(1).highlight().isPresent());
         assertTrue(mark(2).highlight().isEmpty());
-        assertEquals("?", mark(2).text().orElseThrow());
+        assertTrue(mark(2).text().isEmpty());
         assertTrue(panel().contains("skip"));
         game.prices().valuation(Valuation.NPC);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
@@ -522,11 +522,11 @@ class KuudraProfitTest {
         open("Paid", "Click to open!");
         stock(false);
         String text = card(false);
-        for (String part : List.of("Kuudra · T5", "+991.98k", "Chest  4M", "Key  −3.01M", "Session  +991.98k · 1 run"))
+        for (String part : List.of("Kuudra T5", "+992k", "Chest value  4M", "Key cost  ~3M", "Session profit  +992k · 1 run"))
             assertTrue(text.contains(part), part + " in " + text);
-        assertFalse(text.contains("Lifetime"), text);
+        assertFalse(text.contains("All time"), text);
         text = card(true);
-        assertTrue(text.contains("Lifetime  +991.98k | Best  +991.98k"), text);
+        assertTrue(text.contains("All time  +992k | Best run  +992k"), text);
         settings.set(CARD, false);
         assertEquals("", card(true));
     }
