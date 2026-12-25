@@ -41,7 +41,6 @@ public final class QuietNpcs implements Feature {
 
     private Settings settings;
     private Values values;
-    private SkyblockState sky;
     private Party party;
     private RenderLimits.Handle limits;
     private Limits applied;
@@ -53,13 +52,12 @@ public final class QuietNpcs implements Feature {
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
-        sky = context.service(SkyblockState.class);
         party = context.service(Party.class);
         var mobs = context.service(Mobs.class);
         limits = context.own(context.service(RenderLimits.class).apply(Limits.NONE));
         applied = Limits.NONE;
         npcs = Set.of();
-        roster = sky.party().orElse(null);
+        roster = context.service(SkyblockState.class).party().orElse(null);
         ready = roster != null;
         asked = ready;
         context.own(mobs.need());
@@ -88,7 +86,7 @@ public final class QuietNpcs implements Feature {
         String island = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
         var found = new HashSet<Vec3>();
         if (!island.isEmpty() && !NOT_HERE.contains(island)) {
-            var click = sky.compiled(CLICK);
+            var click = CLICK.compiled();
             for (var tag : mobs.nameTags()) if (click.matcher(tag.text()).matches()) found.add(tag.position());
         }
         npcs = found;

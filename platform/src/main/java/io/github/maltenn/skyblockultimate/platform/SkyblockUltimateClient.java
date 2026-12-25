@@ -128,6 +128,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.Styles;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
+import io.github.maltenn.skyblockultimate.platform.ui.LeaveGuard;
 import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Words;
@@ -350,7 +351,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         LevelPlate.setValues(session::values);
         XpBarHook.setValues(session::values);
         VanillaMenus.register(session::context, () -> requestSettings(""));
-        io.github.maltenn.skyblockultimate.platform.ui.LeaveGuard.register(session.values());
+        LeaveGuard.register(session.values());
         guide = new GuideHost(session.patterns(), session.values(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         guide.register(hud.runtime());
