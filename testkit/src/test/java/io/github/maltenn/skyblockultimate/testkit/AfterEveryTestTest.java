@@ -13,6 +13,8 @@ import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -22,6 +24,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -33,7 +36,10 @@ class AfterEveryTestTest {
     private Instant now = Instant.EPOCH;
 
     private ReplayHarness game(Feature feature) {
-        var descriptor = new FeatureDescriptor(FEATURE, Scope.islands("hub"), RulesRating.SAFE, true, () -> feature);
+        return game(new FeatureDescriptor(FEATURE, Scope.islands("hub"), RulesRating.SAFE, true, () -> feature));
+    }
+
+    private ReplayHarness game(FeatureDescriptor descriptor) {
         return ReplayHarness.withServices(folder, () -> now,
                         new ModuleDescriptor(Id.of("test"), Set.of(), List.of(descriptor)))
                 .accept(new Facts.HypixelHello("PRODUCTION"))
@@ -82,5 +88,25 @@ class AfterEveryTestTest {
         });
         var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game));
         assertTrue(error.getMessage().contains("damaged"), error.getMessage());
+    }
+
+    @Test
+    @NoWarpAfter("breaks on purpose")
+    void aSettingWhoseEndBreaksTheFeatureFails() {
+        Setting<Long> size = Setting.wholeNumber("test.boss.size", 4, 0, 8);
+        Setting<String> names = Setting.text("test.boss.names", "Boss");
+        for (Setting<?> broken : List.of(size, names)) {
+            Feature feature = context -> {
+                Settings settings = context.service(Settings.class);
+                context.own(settings.onChange(broken, value -> {
+                    if (value instanceof Long number) assertTrue(100 / number > 0);
+                    else Pattern.compile((String) value);
+                }));
+            };
+            var descriptor = new FeatureDescriptor(FEATURE, Scope.islands("hub"), RulesRating.SAFE, true, () -> feature,
+                    () -> List.of(broken));
+            var error = assertThrows(AssertionError.class, () -> AfterEveryTest.check(game(descriptor)));
+            assertTrue(error.getMessage().contains("setting"), error.getMessage());
+        }
     }
 }

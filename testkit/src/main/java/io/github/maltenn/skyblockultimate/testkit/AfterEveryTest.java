@@ -7,13 +7,14 @@ import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 /**
- * Two checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
+ * Three checks after every passing test that used a {@link ReplayHarness}, so a new feature gets them
  * from its own tests (docs/testing.md):
  *
  * <ol>
  * <li>A warp to the same kind of place, which restarts every feature: nothing may be announced again,
  * and nothing may fail.
  * <li>The same with every saved label damaged: nothing may fail.
+ * <li>Every setting of the running features at its ends ({@link SettingEnds}): nothing may fail.
  * </ol>
  */
 public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallback {
@@ -65,6 +66,10 @@ public final class AfterEveryTest implements BeforeEachCallback, AfterEachCallba
         game.services().trackers().damageLabels();
         warp(game);
         fail(game, "with damaged saved labels");
+        for (int round = 0, rounds = SettingEnds.rounds(game); round < rounds; round++) {
+            SettingEnds.turn(game, round);
+            fail(game, "with every setting at an end, round " + round);
+        }
     }
 
     private static void warp(ReplayHarness game) {

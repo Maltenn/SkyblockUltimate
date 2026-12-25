@@ -11,6 +11,7 @@ them. `AfterEveryTest` (in `testkit`) runs by itself after every passing test th
 | 1 | The test's last scene is played for 5 more seconds | |
 | 2 | A warp to the same place: new connection, every feature restarts, same server, profile, sidebar and tab list | `Announced again after a warp: [...]` or `Failed after a warp: ...` |
 | 3 | Every label in the save file is damaged, then the same warp | `Failed with damaged saved labels: ...` |
+| 4 | Every setting of the running features goes to its ends while they run: lowest and highest number, no text and odd text, each choice in turn | `Failed with every setting at an end, round <n>: ...` |
 
 Sounds alone are not compared, and an alert for another profile does not count as a repeat.
 
@@ -31,6 +32,8 @@ Sounds alone are not compared, and an alert for another profile does not count a
 - **State lost.** This one the check cannot see, so think of it: what has to survive a warp goes in the
   profile's `Tracker` (for good), in `Kept` (until the game closes, per profile) or in `AcrossWarps`.
   Test it with `ReplayHarness.warp(...)`; a bare `Facts.Location` restarts nothing.
+- **A setting at its end.** The settings screen allows it, so the feature has to live with it: a 0 it divides by, an
+  empty list, a text that is no pattern or colour. Narrow the setting or handle the value.
 - **Damaged labels.** Read numbers with `SavedNumbers`, names with a lookup that may find nothing, and
   start fresh when a saved text makes no sense.
 
