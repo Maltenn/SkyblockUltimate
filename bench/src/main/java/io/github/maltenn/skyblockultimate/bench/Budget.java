@@ -1,10 +1,13 @@
 package io.github.maltenn.skyblockultimate.bench;
 
 import io.github.maltenn.skyblockultimate.core.CostMeter;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 
 /**
  * The most one feature may cost each time something happens, on average over the recordings.
@@ -116,6 +119,35 @@ final class Budget {
             Map.entry("soul found", new Limit(700, 36_000)),
             Map.entry("souls frame", new Limit(100, 10_500)));
 
+    /** For {@link PlayScenes}, made the same way. */
+    static final Map<String, Limit> PLAY = Map.ofEntries(
+            Map.entry("role tick", new Limit(240, 1_500)),
+            Map.entry("role mobs", new Limit(200, 900)),
+            Map.entry("role sidebar", new Limit(1_200, 5_000)),
+            Map.entry("role frame", new Limit(120, 2_600)),
+            Map.entry("own sidebar", new Limit(1_600, 13_000)),
+            Map.entry("own chat", new Limit(600, 12_000)),
+            Map.entry("own frame", new Limit(100, 650)),
+            Map.entry("replace line", new Limit(110, 600)),
+            Map.entry("marks unchanged", new Limit(100, 100)),
+            Map.entry("marks moved", new Limit(100, 5_000)),
+            Map.entry(GuideScenes.MOBS, new Limit(100, 750)),
+            Map.entry(GuideScenes.FRAME, new Limit(100, 800)));
+
+    /**
+     * One limit for every guide and one for every island by the last word of the work, so that a new guide or island
+     * has one as well. Made the same way.
+     */
+    static final Map<String, Limit> GUIDES = Map.of("still", new Limit(120, 1_000), "walk", new Limit(450, 2_400),
+            "off", new Limit(350, 2_350));
+    static final Map<String, Limit> ISLANDS = Map.of("tick", new Limit(100, 600), "mobs", new Limit(450, 3_600),
+            "frame", new Limit(100, 1_100), "inventory", new Limit(700, 9_500));
+    /**
+     * For one line of chat, whatever it says. It is heard once a round, so a pause of the machine is all there is to its
+     * time: only a disaster counts. The costliest saves a long list for each of several drops.
+     */
+    static final Limit LINE = new Limit(10_000, 70_000);
+
     /** Work of one feature that already cost far more than the rest. Make it cheaper and drop its line; add none. */
     record Own(String work, String owner) {
     }
@@ -131,13 +163,26 @@ final class Budget {
         over(LIMITS, shares, out);
         over(SCENES, shares, out);
         over(AREAS, shares, out);
+        over(PLAY, shares, out);
+        Map<String, Limit> tour = new TreeMap<>();
+        shares.counts().keySet().forEach(work -> limit(work).ifPresent(limit -> tour.put(work, limit)));
+        over(tour, shares, out);
         return out;
+    }
+
+    private static Optional<Limit> limit(String work) {
+        String kind = work.substring(work.lastIndexOf(' ') + 1);
+        return Optional.ofNullable(work.startsWith(TourScenes.LINE) ? LINE : work.startsWith(TourScenes.AT) ? ISLANDS.get(kind)
+                : work.startsWith(GuideScenes.GUIDE) ? GUIDES.get(kind) : null);
     }
 
     private static void over(Map<String, Limit> limits, Bench.Shares shares, List<String> out) {
         limits.forEach((work, common) -> {
             long count = shares.counts().getOrDefault(work, 0L);
             for (CostMeter.Cost cost : shares.owners().getOrDefault(work, List.of())) {
+                if (cost.owner().equals(ReplayHarness.BACKGROUND)) {
+                    continue; // not on the client thread in the game
+                }
                 Limit limit = OWN.getOrDefault(new Own(work, cost.owner().toString()), common);
                 double micros = cost.nanos() / 1e3 / count;
                 long bytes = cost.bytes() / count;

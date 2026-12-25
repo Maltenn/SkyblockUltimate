@@ -21,9 +21,11 @@ final class TourScenes {
             "foraging_3", "mining_1", "mining_2", "mining_3", "crystal_hollows", "mineshaft", "combat_1", "combat_3",
             "crimson_isle", "kuudra", "dungeon_hub", "dungeon", "rift", "fishing_1", "winter", "safari", "lotus_atoll");
     static final List<String> PARTS = List.of("tick", "mobs", "frame", "inventory");
+    /** Before an island in the name of its work. */
+    static final String AT = "at ";
     /** Before a line of chat in the name of its work. */
     static final String LINE = "line ";
-    private static final int TICKS = 80;
+    private static final int TICKS = 40;
 
     private final Scenes scenes;
     private final Set<String> heard = new HashSet<>();
@@ -49,14 +51,14 @@ final class TourScenes {
 
     private void step(String island, int step) {
         scenes.feet = scenes.feet.add(step % 40 < 20 ? .28 : -.28, 0, 0);
-        scenes.tick(island + " tick");
+        scenes.tick(AT + island + " tick");
         if (step % 4 == 0) {
-            scenes.accept(island + " mobs", mobs(step));
+            scenes.accept(AT + island + " mobs", mobs(step));
         }
         if (step % 4 == 2) {
-            scenes.changeOne(step, island + " inventory");
+            scenes.changeOne(step, AT + island + " inventory");
         }
-        scenes.frame(island + " frame");
+        scenes.frame(AT + island + " frame");
     }
 
     private Facts.Entities mobs(int step) {

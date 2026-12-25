@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 
 /**
  * Play the recordings do not hold: a full inventory, its slots on screen, Diana's event and the Rift. Every text is made
@@ -126,12 +127,18 @@ final class Scenes {
         new AreaScenes(scenes).play();
     }
 
-    /** Plays what holds for whole groups of features: every guide along the ground, every island and every line of chat. */
+    /**
+     * Plays what holds for whole groups of features: every guide along the ground, what a player adds
+     * himself, every island and every line of chat.
+     */
     static void tour(ReplayHarness game, long[] millis, Painter painter, Map<String, Bench.Cost> table) {
         var scenes = new Scenes(game, millis, painter, table);
         AreaScenes.nameObservers(game);
+        // Before the first feature starts, as in the game.
+        game.services().textRewrites().account(new UUID(0, 1));
         // The chat of the tour ends hunts for good, so the guides come first.
         new GuideScenes(scenes).play();
+        new PlayScenes(scenes).play();
         new TourScenes(scenes).play();
     }
 

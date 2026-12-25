@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
 import io.github.maltenn.skyblockultimate.testkit.Recording;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.io.IOException;
@@ -34,6 +35,7 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -136,6 +138,52 @@ class BudgetTest {
         assertEquals(List.of(), Budget.over(shares), "Over budget in a made-up scene: docs/own-cost.md");
     }
 
+    /** Every guide along the ground, a speedrun role, what players add themselves, every island and every line of chat. */
+    @Test
+    void noFeatureCostsMoreThanItsBudgetOnTheTour() {
+        Bench.Shares shares = Bench.tour(folder, 1);
+        for (String work : Budget.PLAY.keySet()) {
+            assertTrue(shares.counts().getOrDefault(work, 0L) > 0, "the scenes no longer hold any \"" + work + "\"");
+        }
+        for (String island : TourScenes.ISLANDS) {
+            for (String kind : Budget.ISLANDS.keySet()) {
+                assertTrue(shares.counts().getOrDefault(TourScenes.AT + island + " " + kind, 0L) > 0, island + " " + kind);
+            }
+        }
+        assertTrue(shares.counts().keySet().stream().filter(work -> work.startsWith(TourScenes.LINE)).count() > 700,
+                "hardly a line of chat was heard");
+        for (var seen : List.of(Map.entry("line", "world.guide_line"), Map.entry("souls", "world.fairy_souls"),
+                Map.entry("radar", "fishing.hotspots"), Map.entry("area", "world.areas"),
+                Map.entry("park", "foraging.quests"), Map.entry("critters", "foraging.critters"),
+                Map.entry("hives", "foraging.honeyhive"), Map.entry("hideyho", "foraging.safari"),
+                Map.entry("floor drops", "foraging.floor_drops"), Map.entry("area round", "world.areas"),
+                Map.entry("commission", "mining.commission_route"), Map.entry("gems", "mining.tunnel_gems"),
+                Map.entry("relics", "world.relics"), Map.entry("enigma", "world.enigma_souls"),
+                Map.entry("quest", "combat.crimson_quests"), Map.entry("rescue", "combat.rescue"))) {
+            for (String kind : Budget.GUIDES.keySet()) {
+                assertOwner(shares, GuideScenes.GUIDE + seen.getKey() + " " + kind, seen.getValue());
+            }
+        }
+        assertOwner(shares, "role tick", "dungeons.roles");
+        assertOwner(shares, "role tick", "dungeons.map");
+        assertOwner(shares, "own frame", "custom.purse_and_bank0");
+        assertOwner(shares, "own chat", PlayScenes.OWN.toString());
+        assertOwner(shares, "replace line", PlayScenes.REPLACE.toString());
+        assertOwner(shares, "marks moved", PlayScenes.MARKS.toString());
+        // A trigger, a chat filter and a value: whoever listens pays for what he does then.
+        for (String owner : List.of("everyday.collection_log", "garden.pest_profit", "fishing.species", "everyday.chat_alerts")) {
+            assertTrue(shares.owners().entrySet().stream().filter(work -> work.getKey().startsWith(TourScenes.LINE))
+                    .flatMap(work -> work.getValue().stream()).anyMatch(cost -> cost.owner().toString().equals(owner)
+                            && cost.bytes() > 0), owner);
+        }
+        assertEquals(List.of(), Budget.over(shares), "Over budget on the tour: docs/own-cost.md");
+    }
+
+    private static void assertOwner(Bench.Shares shares, String work, String owner) {
+        assertTrue(shares.owners().getOrDefault(work, List.of()).stream()
+                .anyMatch(cost -> cost.owner().toString().equals(owner) && cost.bytes() > 0), work + ": " + owner);
+    }
+
     /** Reads every stack again on each change, looks at lore while drawing, and does heavy work for each mob update. */
     private static void wasteful(FeatureContext context) {
         context.on(InventorySnapshot.class, snapshot -> read(snapshot.slots().values()));
@@ -161,6 +209,10 @@ class BudgetTest {
             return Element.EMPTY;
         }));
         context.on(MenuChanged.class, event -> everyExpression());
+        context.own(context.service(ChatFilter.class).add(context.featureId(), line -> {
+            everyExpression();
+            return ChatFilter.Decision.KEEP;
+        }));
         context.on(SidebarChanged.class, event -> read(sample()));
         context.on(BlockBroken.class, event -> read(sample()));
         // A card made again each tick, since a value it reads never stays the same.
@@ -201,13 +253,7 @@ class BudgetTest {
 
     @Test
     void aWastefulFeatureIsOverBudgetInTheScenes() {
-        var waste = new FeatureDescriptor(Id.of("test.waste"), Scope.skyblock(), RulesRating.SAFE, true,
-                () -> BudgetTest::wasteful);
-        var shares = Bench.scenes(folder, 0, new ModuleDescriptor(Id.of("test"), Set.of(), List.of(waste)));
-        var bytes = new Bench.Shares(shares.counts(), shares.owners().entrySet().stream().collect(Collectors.toMap(
-                Map.Entry::getKey, e -> e.getValue().stream().map(c -> new CostMeter.Cost(c.owner(), c.calls(), 0, c.bytes()))
-                        .toList())));
-        List<String> over = Budget.over(bytes);
+        List<String> over = overInBytes(Bench.scenes(folder, 0, waste()));
         for (String work : List.of("inventory change", "diana inventory", "rift inventory", "player slots",
                 "player slots unchanged", "player slots, menu", "player slots, menu unchanged", "diana mobs", "rift mobs",
                 "diana prices", "diana burrow")) {
@@ -220,6 +266,33 @@ class BudgetTest {
         assertTrue(over.stream().anyMatch(line -> line.startsWith(Scenes.HELD + ", each \"diana held item\"")),
                 over.toString());
         assertTrue(length > 0);
+    }
+
+    @Test
+    void aWastefulFeatureIsOverBudgetOnTheTour() {
+        var shares = Bench.tour(folder, 0, waste());
+        List<String> over = overInBytes(shares);
+        for (String work : shares.counts().keySet()) {
+            // What follows belongs to the player or to nobody: a feature cannot take part in it.
+            if (work.startsWith("marks ") || work.equals("replace line")) {
+                continue;
+            }
+            assertTrue(over.stream().anyMatch(line -> line.startsWith("test.waste, each \"" + work + "\"")), work);
+        }
+        assertTrue(shares.owners().values().stream().flatMap(List::stream)
+                .anyMatch(cost -> cost.owner().equals(ReplayHarness.BACKGROUND)));
+        assertTrue(over.stream().noneMatch(line -> line.startsWith(ReplayHarness.BACKGROUND.toString())));
+    }
+
+    private static ModuleDescriptor waste() {
+        return new ModuleDescriptor(Id.of("test"), Set.of(), List.of(new FeatureDescriptor(Id.of("test.waste"),
+                Scope.skyblock(), RulesRating.SAFE, true, () -> BudgetTest::wasteful)));
+    }
+
+    private static List<String> overInBytes(Bench.Shares shares) {
+        return Budget.over(new Bench.Shares(shares.counts(), shares.owners().entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey, e -> e.getValue().stream().map(c -> new CostMeter.Cost(c.owner(), c.calls(), 0, c.bytes()))
+                        .toList()))));
     }
 
     /** One pause of the machine is nobody's fault; what is slow in every round, or wasteful, still counts. */
