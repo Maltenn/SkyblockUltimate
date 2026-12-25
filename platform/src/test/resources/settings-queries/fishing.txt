@@ -19,6 +19,7 @@ thunder bottle charge > fishing.charge_bottle
 hurricane in a bottle > fishing.charge_bottle
 hide other peoples bobbers > fishing.clutter
 other players rods > fishing.clutter
+hide players near my bobber > fishing.clutter
 splash particles fishing > fishing.clutter
 shorten fishing messages > fishing.compact_catch
 fishing chat spam > fishing.compact_catch
@@ -34,6 +35,10 @@ hotspot radar > fishing.hotspots
 find fishing hotspots > fishing.hotspots
 why are my books red > fishing.junk_books
 cheap enchanted books > fishing.junk_books
+friend caught a yeti > fishing.party_catches
+party member rare catch > fishing.party_catches
+slugfish > fishing.slugfish
+how long to wait for slugfish > fishing.slugfish
 see through lava > fishing.lava_view
 clear lava > fishing.lava_view
 loot share distance > fishing.lootshare
@@ -45,6 +50,7 @@ reindrake present sound > fishing.mute
 dolphin pet noise > fishing.mute
 box around sea creatures > fishing.rare_highlight
 highlight jawbus > fishing.rare_highlight
+thunder takes no damage > fishing.rare_highlight
 someone elses thunder nearby > fishing.rare_highlight
 not ready to fish > fishing.ready_check
 wearing wrong armor for fishing > fishing.ready_check
@@ -66,11 +72,13 @@ totem of corruption timer > fishing.totem
 corruption totem range > fishing.totem
 treasure catch tracker > fishing.treasure
 outstanding catch > fishing.treasure
+treasure dye odds > fishing.treasure
 trophy fish list > fishing.trophy_collection
 odger fillet > fishing.trophy_collection
 trophy fish chat > fishing.trophy_collection
 trophy frogs > fishing.trophy_frogs
 frog collection > fishing.trophy_frogs
+how much lotus for a frog > fishing.trophy_frogs
 sulphur skitter > fishing.trophy_spots
 steaming hot flounder > fishing.trophy_spots
 volcano eruption > fishing.volcano

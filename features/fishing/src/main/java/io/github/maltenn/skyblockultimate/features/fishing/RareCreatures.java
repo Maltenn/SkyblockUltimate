@@ -24,6 +24,10 @@ final class RareCreatures {
     private static final Map<String, Species> NAMES = SeaCreatureCatalog.all().stream()
             .collect(Collectors.toUnmodifiableMap(s -> normalize(s.name()), Function.identity()));
     private static final int CLAIM_MS = 1500;
+    static final int IMMUNE_MS = 5000;
+    /** Another player's creature counts as just spawned only this close, and not in the first reads: those
+     * show what was there before you came. */
+    private static final int SPAWN_BLOCKS = 20, SETTLE_MS = 2000;
 
     /** Cocoons open after about 6.4 seconds (SkyHanni CocoonAPI.kt). */
     private static final int HATCH_MS = 15_000;
@@ -59,6 +63,7 @@ final class RareCreatures {
         boolean visible;
         boolean announced;
         boolean warned;
+        boolean spawned;
 
         Track(Species species, Instant first, boolean own) {
             this.species = species;
@@ -91,6 +96,13 @@ final class RareCreatures {
                     && (health.getAsLong() == 0 || health.getAsLong() < maximum.orElse(0) * .02);
         }
 
+        /** Seconds until it takes damage, 0 when it does or when nobody saw it appear. */
+        long immune(Instant now) {
+            if (!spawned || firstHit != null || !species.immuneAtFirst()) return 0;
+            long left = IMMUNE_MS - Duration.between(first, now).toMillis();
+            return left <= 0 ? 0 : Math.min(5, (left + 999) / 1000);
+        }
+
         long age(Instant now) {
             return Math.max(0, Duration.between(first, now).getSeconds());
         }
@@ -109,6 +121,7 @@ final class RareCreatures {
     // An expired estimate or a dying body can still be in the next snapshot.
     private final Set<Integer> ended = new HashSet<>();
     private Optional<Vec3> player = Optional.empty();
+    private Instant reading, lastRead;
     private int minimum = SeaCreatureCatalog.RARITIES.indexOf("legendary");
     private long lifetime = 360;
 
@@ -143,6 +156,7 @@ final class RareCreatures {
         finished.clear();
         events.clear();
         player = Optional.empty();
+        reading = lastRead = null;
     }
 
     boolean tracking() {
@@ -215,6 +229,8 @@ final class RareCreatures {
 
     void snapshot(List<Mob> mobs, Optional<Vec3> self, Instant now) {
         player = self;
+        if (lastRead == null || now.isAfter(lastRead.plusMillis(SETTLE_MS))) reading = now;
+        lastRead = now;
         names.begin();
         expireClaims(now);
         Map<Integer, Candidate> byId = new HashMap<>();
@@ -250,7 +266,10 @@ final class RareCreatures {
                 track = new Track(species, now, claim(species, mob, now));
                 tracks.add(track);
             }
+            boolean initial = track.mob == null;
             track.update(mob, now);
+            if (initial) track.spawned = track.own || track.fresh && candidate.distance <= SPAWN_BLOCKS
+                    && !now.isBefore(reading.plusMillis(SETTLE_MS));
         }
         for (Track t : tracks) {
             if (t.visible || distance(t.mob) > 20) t.missingNear = null;
@@ -346,7 +365,7 @@ final class RareCreatures {
                         .thenComparing(t -> t.lastDamage, Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparingDouble(t -> distance(t.mob)))
                 .map(t -> new Fight(t.mob.id(), t.species, t.own, t.health, t.maximum,
-                        Optional.ofNullable(t.firstHit), distance(t.mob), t.visible)).toList();
+                        Optional.ofNullable(t.firstHit), distance(t.mob), t.visible, t.immune(now))).toList();
     }
 
     List<Event> drain() {
@@ -359,7 +378,7 @@ final class RareCreatures {
     List<RareCreature> alive(Instant now) {
         if (tracks.isEmpty()) return List.of();
         return tracks.stream().map(t -> new RareCreature(t.species, t.own, t.first, t.health,
-                Math.max(0, lifetime - t.age(now)), distance(t.mob), t.visible ? t.mob.box() : Optional.empty()))
+                Math.max(0, lifetime - t.age(now)), distance(t.mob), t.visible ? t.mob.box() : Optional.empty(), t.immune(now)))
                 .sorted(Comparator.comparing(RareCreature::own).reversed().thenComparingDouble(RareCreature::distance))
                 .toList();
     }

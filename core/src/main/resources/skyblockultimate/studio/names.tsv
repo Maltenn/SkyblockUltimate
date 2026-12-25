@@ -66,6 +66,18 @@ away.limbo_count	Times in Limbo this session
 away.limbo_seconds	Time in Limbo
 away.longest_limbo	Longest time in Limbo in seconds
 away.seconds	Time away
+beach_ball.balls	Beach balls this session
+beach_ball.best	Most bounces with one ball
+beach_ball.bounces	Bounces of your ball
+beach_ball.giant	The ball is a giant one
+beach_ball.last_bounces	Bounces of the last ball
+beach_ball.last_treats	Fishy Treats from the last ball
+beach_ball.seconds_left	Seconds left for the giant ball
+beach_ball.treats	Fishy Treats this session
+beach_ball.treats_per_hour	Fishy Treats per hour
+beach_ball.treats_total	Fishy Treats in total
+beach_ball.up	Your beach ball is in the air
+beach_ball.worth	Value of this session's Fishy Treats
 bestiary.closest	Family closest to its next tier
 bestiary.closest_left	Kills left for the closest family
 bestiary.complete_families	Complete families
@@ -107,11 +119,13 @@ carnival.active	The Carnival is on
 carnival.best	Best score of this game
 carnival.game	Game you play
 carnival.goals_left	Goals left
+carnival.perk_tokens_left	Tokens left for all perks
 carnival.score	Score now
 carnival.tickets_claimed_today	You got today's tickets
 carnival.time_left	Game time left in seconds
 carnival.tokens	Carnival Tokens
 carnival.tokens_earned	Carnival Tokens this session
+carnival.tokens_per_game	Tokens you get per game
 chat.bridge_count	Messages from Discord this session
 chat.bridge_last_message	Last message from Discord
 chat.bridge_last_name	Who wrote last from Discord
@@ -834,6 +848,7 @@ ender_nodes.per_hour	Ender Nodes per hour
 ender_nodes.profit	Profit this session
 equipment_set.label	Name of your equipment set
 equipment_set.slot	Number of your equipment set
+event.traveling_zoo.pet	Legendary pet of the next Traveling Zoo
 everyday.beacon_ends_at	When the power ends
 everyday.beacon_include_stat	The card shows the stat
 everyday.beacon_known	Your Island Beacon was read
@@ -1027,6 +1042,7 @@ fishing.rod_sinker	Sinker on your rod
 fishing.share_fills	Messages put in the chat box
 fishing.share_last	Last catch you could share
 fishing.since_rare	Catches since the last rare one
+fishing.slugfish_seconds	Seconds until a bite can be a Slugfish
 fishing.species_categories	Kinds you caught by place
 fishing.species_cocooned	Creatures cocooned this session
 fishing.species_double_hooks	Double hooks
@@ -1063,6 +1079,7 @@ fishing.treasure_dry	Catches since the last treasure
 fishing.treasure_dry_dye	Catches since the last dye
 fishing.treasure_dry_great	Catches since the last GREAT one
 fishing.treasure_dry_outstanding	Catches since the last OUTSTANDING one
+fishing.treasure_dye_percent	Chance of a dye by now in %
 fishing.treasure_dyes	Dyes caught
 fishing.treasure_good	GOOD treasures
 fishing.treasure_great	GREAT treasures
@@ -1390,7 +1407,9 @@ garden.contest_claimed_bits	Bits claimed
 garden.contest_claimed_medals	Medals claimed
 garden.contest_claimed_tickets	Jacob's Tickets claimed
 garden.contest_crops	Crops of the next contest
+garden.contest_gold_per_contest	Gold medals per contest
 garden.contest_history_count	Contests in your history
+garden.contest_known	Contests you know from the calendar
 garden.contest_last	Last contest
 garden.contest_likely_new	Contests that may have a reward
 garden.contest_now_collected	Crops collected
@@ -1405,6 +1424,9 @@ garden.contest_now_target	Medal you aim for
 garden.contest_now_target_score	Crops for the medal
 garden.contest_now_to_target	Crops left to the medal
 garden.contest_now_top_percent	Your placement in %
+garden.contest_planned_boosted	Boosted crop of your next contest
+garden.contest_planned_crops	Your crops in the next contest
+garden.contest_planned_in	Seconds until your next contest
 garden.contest_starts_in	Seconds until the next contest
 garden.contest_unclaimed	Rewards to claim
 garden.contest_unclaimed_brackets	Rewards to claim by medal
@@ -1470,6 +1492,7 @@ garden.income_rare_crops	Coins per hour from rare crops
 garden.income_replanting	Coins per hour lost to replanting
 garden.income_seeds	Coins per hour from seeds
 garden.infested_plots	Plots with pests
+garden.kernels	Kernels you have
 garden.lane_blocks_left	Blocks left in this lane
 garden.lane_heading	Direction you farm in
 garden.lane_length	Length of this lane in blocks
@@ -1483,6 +1506,9 @@ garden.mantid_next_seconds	Time until the next stacks end
 garden.mantid_stacks	Mantid stacks
 garden.milestone.best	Fastest crop to its next milestone
 garden.milestone.eta	Time to the next milestone
+garden.milestone.goal	Crop tier you aim for
+garden.milestone.goal_eta	Time to your crop tier
+garden.milestone.goal_remaining	Crops to your crop tier
 garden.milestone.percent	Milestone progress in %
 garden.milestone.remaining	Crops to the next milestone
 garden.milestone.tier	Milestone tier
@@ -1512,6 +1538,7 @@ garden.pest_profit_per_hour	Profit per hour
 garden.pest_profit_per_kill	Profit per pest
 garden.pest_profit_session	Profit this session
 garden.pest_profit_total	Profit in total
+garden.pest_ready_in	Seconds until pests can spawn
 garden.pest_spray_cost	Price of the sprays used
 garden.pest_top_drop	Drop that earned most
 garden.pest_traps	Pest traps as shown
@@ -1552,12 +1579,18 @@ garden.rare_crop_total	Rare crops in total
 garden.repellent	Pest repellent as shown
 garden.repellent_left	Repellent left in seconds
 garden.repellent_tier	Kind of repellent
+garden.season	Season of your Atmospheric Filter
+garden.season_left	Time left in this season
+garden.season_perk	What your Atmospheric Filter does now
 garden.shop_affordable	Good items you can pay for
 garden.shop_brass_value	Coins per Brass
 garden.shop_medal_value	Coins per bronze medal
 garden.shop_open	Shop that is open
 garden.shop_pest_value	Coins per pest
 garden.shop_wallet_value	Value of your Brass, medals and pests
+garden.sowdust	Sowdust you have
+garden.sowdust_goal_eta	Time to your Sowdust goal
+garden.sowdust_per_hour	Sowdust per hour
 garden.speed	Your speed
 garden.speed_delta	Speed too fast or too slow
 garden.speed_state	State of your speed
@@ -1599,6 +1632,7 @@ garden.visitor_brass	Brass from this visitor
 garden.visitor_cost	Price of the items asked for
 garden.visitor_names	Names of the visitors
 garden.visitor_profit	Profit from this visitor
+garden.visitor_queue_full	No more visitors fit
 garden.visitor_rare	Visitors with a rare reward
 garden.visitor_reward_value	Value of the reward
 garden.visitor_stock_cost	Price of all missing items
@@ -2069,6 +2103,10 @@ mining.break_precision_ticks	Ticks on the precision spot
 mining.break_softcap	You are at the soft cap
 mining.break_speed	Your Mining Speed
 mining.break_ticks	Ticks to break it
+mining.call	Who is worth a call now
+mining.call_forge	~Fred can be called for the Forge
+mining.call_hand_in	~Queen Mismyla can take the commission
+mining.call_why	Why that call is worth it
 mining.chests_ending	Seconds until the next chest is gone
 mining.chests_expired_session	Chests missed this session
 mining.chests_found_session	Chests found this session
@@ -2082,6 +2120,7 @@ mining.cold	Your Cold
 mining.cold_seconds_left	Time until you freeze
 mining.commission_route	Stops as text
 mining.commission_route_hand_in	You can hand in a commission
+mining.commission_route_hand_in_distance	Blocks to the nearest hand in
 mining.commission_route_leads	A line shows the way
 mining.commission_route_next	Next stop
 mining.commission_route_next_distance	Distance to the next stop in blocks
@@ -2116,6 +2155,10 @@ mining.cult_seconds	Time to or left of the Star Cult meeting
 mining.event	Mining event
 mining.event_elapsed	Seconds the event runs
 mining.event_soon	Event that starts soon
+mining.daily_commissions	Daily bonus commissions done
+mining.daily_commissions_left	Daily bonus commissions left
+mining.daily_commissions_partial	Counting began in the middle of today
+mining.daily_commissions_reset	Seconds until the daily bonus resets
 mining.fetchur_amount	How many Fetchur wants
 mining.fetchur_cost	Price of the item
 mining.fetchur_done	You gave the item today
@@ -2134,6 +2177,7 @@ mining.flowstate_maxed	Flowstate is at its highest
 mining.flowstate_streak	Blocks in a row
 mining.forge	Forge slots as text
 mining.forge_next	Seconds until the next item is ready
+mining.forge_warp	Warp name while the Forge has something ready
 mining.fossil_best	Best excavation
 mining.fossil_charges	Charges left and all
 mining.fossil_charges_avg	Average charges used
@@ -2732,6 +2776,7 @@ trophy.synced_minutes	Minutes since Odger was read
 trophy.total	Trophy Fish caught
 trophy_frog.cells	Frogs and tiers you have
 trophy_frog.found	Kinds of frog found
+trophy_frog.held_lotus	Lotus for the frogs in your inventory
 trophy_frog.last_new	Last new frog or tier
 trophy_frog.missing	Frogs you do not have
 trophy_frog.session_new	New frogs and tiers this session
@@ -2987,6 +3032,7 @@ zealots.since_eye	Zealots since the last eye
 !area_boss.spawning	An area boss spawns soon
 !auction.collected	You collect the coins of an auction
 !auction.ending_soon	An auction with your bid ends soon
+!beach_ball.done	A beach ball pays its Fishy Treats
 !bestiary.near	A Bestiary tier is almost reached
 !bestiary.tier_up	A Bestiary tier is reached
 !bits.drain_before_cookie	Your bits run out before your Booster Cookie
@@ -3391,6 +3437,7 @@ zealots.since_eye	Zealots since the last eye
 !fishing.nessie_destination	It is known where Nessie flies
 !fishing.nessie_ready	Nessie has landed
 !fishing.not_ready	You are not ready to fish
+!fishing.party_catch	A party member catches a rare sea creature
 !fishing.puddle_soon	The Puddle Jumper moves soon
 !fishing.rare_catch	You catch a rare sea creature
 !fishing.rare_despawn_soon	A rare sea creature leaves soon
@@ -3399,6 +3446,7 @@ zealots.since_eye	Zealots since the last eye
 !fishing.record	You beat a fishing record
 !fishing.reeled	You reel in
 !fishing.share_filled	Your catch message is in the chat box
+!fishing.slugfish_ready	The next bite can be a Slugfish
 !fishing.species_caught	You catch a sea creature
 !fishing.species_first	You catch a sea creature for the first time
 !fishing.streak_ended	A fishing streak ends
@@ -3532,6 +3580,7 @@ zealots.since_eye	Zealots since the last eye
 !garden.look_off	You look the wrong way for this crop
 !garden.look_saved	You save the look for a crop
 !garden.mantid_ending	Mantid stacks end soon
+!garden.milestone.soon	A crop milestone is close
 !garden.milestone.tier_up	You reach a crop milestone
 !garden.mouse_lock_off	The mouse lock is turned off
 !garden.mouse_lock_on	The mouse lock is turned on
@@ -3542,6 +3591,7 @@ zealots.since_eye	Zealots since the last eye
 !garden.pest_kill	You kill a pest
 !garden.pest_plot_cleared	A plot has no pests any more
 !garden.pest_plot_infested	A plot gets pests
+!garden.pest_ready_soon	Pests can spawn soon
 !garden.pest_valuable_drop	A pest drops something valuable
 !garden.pest_warp_ready	The pest warp key has a plot to go to
 !garden.pests_clear	All pests are gone
@@ -3552,8 +3602,10 @@ zealots.since_eye	Zealots since the last eye
 !garden.plot_unlocked	You unlock a plot
 !garden.rare_crop	You get a rare crop
 !garden.repellent_ended	Your pest repellent ends
+!garden.season_changed	Your Atmospheric Filter changes with the season
 !garden.shop_best_changed	Another Garden shop item is the best buy
 !garden.shop_read	A Garden shop is read
+!garden.sowdust_goal	You reach your Sowdust goal
 !garden.speed_tuned	You change the speed for a crop
 !garden.speed_wrong	Your speed is wrong for this crop
 !garden.spray_applied	You spray a plot
@@ -3735,6 +3787,7 @@ zealots.since_eye	Zealots since the last eye
 !mining.cult_attended	You meet the Star Cult
 !mining.cult_soon	The Star Cult meets soon
 !mining.cult_started	The Star Cult meets
+!mining.daily_commissions_full	You finish the last daily bonus commission
 !mining.don_full	You carry all the food Don needs
 !mining.event	A mining event starts, ends or is near
 !mining.fetchur_done	You give Fetchur his item

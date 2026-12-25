@@ -174,6 +174,8 @@ Read the last one before picking up anything the other side started.
 - **Batch #1336 (2026-12-24):** your click or the owner line decides whose deployable it is, and `/sbu area safari bell` is a round (`EACH` in `AreaPlaces`).
   Before a constant or an owner is guessed, look in the live recordings: they settled both here.
 - **Batch #1343 (2026-12-24):** Income features default to a price source `auto`, which follows `prices.valuation` (NPC on Ironman). A saved source wins, no NPC price means unknown, and market costs are left out there.
+- **Swarm batch 1 (2026-12-24):** Beach Ball, players still to gift, Carnival perks, contest calendar, Egglocator trail, commission calls, fishing cues and Garden
+  alerts. Several features may now write lines on one menu icon (`Tooltips.addMenu`). A player name in a pattern example must be made up, never copied from a mod's comment or a recording.
 - **Own kills (PR #1359, #1361, 2026-12-24):** to count the player's kills use the experimental `api.world.KillCredited` (left clicks, and bow or ability kills through
   Combat XP); `MobDied` is every death in sight. A feature test that posts a hand-made event does not prove the game ever sends it: also feed real facts once.
 - **One guide line at a time (PR #1348, 2026-12-24):** the experimental `api.world.GuideLines` decides which guide of all modules draws its ground line. A guide that

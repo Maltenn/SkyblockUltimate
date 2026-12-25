@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.*;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -29,6 +30,7 @@ public final class GardenShops implements Feature {
     static final ValueKey<Double> WALLET = ValueKey.of("garden.shop_wallet_value", Double.class);
     static final ValueKey<String> OPEN = ValueKey.of("garden.shop_open", String.class);
     static final ValueKey<Long> AFFORDABLE = ValueKey.of("garden.shop_affordable", Long.class);
+    static final ValueKey<Long> KERNELS = ValueKey.of("garden.kernels", Long.class);
     static ValueKey<Double> rate(Unit u) { return ValueKey.of(prefix(u) + "_rate", Double.class); }
     static ValueKey<String> best(Unit u) { return ValueKey.of(prefix(u) + "_best", String.class); }
     private static String prefix(Unit u) { return "garden.shop_" + (u == Unit.PESTS ? "pest" : u.key()); }
@@ -36,6 +38,7 @@ public final class GardenShops implements Feature {
     private final Map<Unit, ValuePublisher<Double>> rates = new EnumMap<>(Unit.class);
     private final Map<Unit, ValuePublisher<String>> names = new EnumMap<>(Unit.class);
     private final Map<Unit, ValuePublisher<Long>> medals = new EnumMap<>(Unit.class);
+    private ValuePublisher<Long> kernels;
     private ValuePublisher<Double> brass, medal, pest, total;
     private ValuePublisher<String> shop;
     private ValuePublisher<Long> affordable;
@@ -72,6 +75,7 @@ public final class GardenShops implements Feature {
         brass = ctx.own(values.publish(ValueKey.of("garden.shop_brass_value", Double.class)));
         medal = ctx.own(values.publish(ValueKey.of("garden.shop_medal_value", Double.class)));
         pest = ctx.own(values.publish(ValueKey.of("garden.shop_pest_value", Double.class)));
+        kernels = ctx.own(values.publish(KERNELS));
         total = ctx.own(values.publish(WALLET));
         shop = ctx.own(values.publish(OPEN));
         affordable = ctx.own(values.publish(AFFORDABLE));
@@ -107,7 +111,14 @@ public final class GardenShops implements Feature {
                 for (var item : e.menu().orElseThrow().items()) changed |= wallet.medals(item.lore());
                 if (changed) saveMedals();
             }
+            if (e.contentsArrived() && !e.menu().orElseThrow().known() && island().equals("hub")) {
+                for (var item : e.menu().orElseThrow().items()) {
+                    ownKernels(item.lore()).ifPresent(this::kernels);
+                }
+            }
         });
+        ctx.own(ctx.service(ChatPatterns.class).on(ctx.featureId(), ShopPatterns.KERNEL_GAIN,
+                line -> wallet.get(Unit.KERNELS).ifPresent(n -> kernels(n + 1))));
         load();
         sidebar(ctx.service(SkyblockState.class).sidebar().lines());
     }
@@ -116,6 +127,12 @@ public final class GardenShops implements Feature {
         if (sidebar.equals(lines)) return;
         sidebar = lines;
         if (wallet.medals(sidebar)) saveMedals();
+    }
+
+    private void kernels(long owned) {
+        if (!wallet.set(Unit.KERNELS, Optional.of(owned))) return;
+        if (known) tracker.setLabel("kernels", Long.toString(owned));
+        show();
     }
 
     private String island() { return values.get(SkyblockValues.ISLAND).map(Islands::id).orElse(""); }
@@ -144,17 +161,27 @@ public final class GardenShops implements Feature {
             pending.all().forEach(book::add);
             wallet.restore(tracker.label("medals").orElse(""));
             tracker.setLabel("medals", wallet.encode());
+            if (wallet.get(Unit.KERNELS).isEmpty()) wallet.set(Unit.KERNELS, tracker.label("kernels").flatMap(GardenShops::count));
+            wallet.get(Unit.KERNELS).ifPresent(n -> tracker.setLabel("kernels", Long.toString(n)));
             if (!pending.all().isEmpty()) save();
         }
         readBalances();
         refresh();
     }
 
+    private static Optional<Long> count(String label) {
+        try {
+            return Optional.of(Long.parseLong(label)).filter(n -> n >= 0);
+        } catch (NumberFormatException damaged) {
+            return Optional.empty();
+        }
+    }
+
     private void save() {
         if (!known) return;
         var pages = book.all();
         tracker.label("pages").orElse("").lines().filter(k -> !pages.containsKey(k))
-                .filter(k -> k.startsWith("skymart.") || k.equals("anita") || k.equals("pesthunter"))
+                .filter(k -> k.startsWith("skymart.") || k.equals("anita") || k.equals("pesthunter") || k.equals("bakery"))
                 .forEach(tracker::removeLabel);
         pages.forEach((key, sheet) -> tracker.setLabel(key, sheet.encode()));
         tracker.setLabel("pages", String.join("\n", pages.keySet()));
@@ -184,7 +211,9 @@ public final class GardenShops implements Feature {
     private Element panel(MenuContents contents) {
         if (contents.equals(last)) return card;
         var page = contents.menu().flatMap(m -> kind(m.title()))
-                .filter(p -> p.kind() == Kind.ANITA || island().equals("garden")).orElse(null);
+                .filter(p -> p.kind() == Kind.ANITA || island().equals("garden"))
+                .or(() -> contents.menu().filter(m -> !m.known() && island().equals("hub") && bakery(contents))
+                        .map(m -> new Page(Kind.BAKERY, ""))).orElse(null);
         if (!Objects.equals(open, page)) close();
         last = contents;
         if (page == null) return Element.EMPTY;
@@ -252,6 +281,7 @@ public final class GardenShops implements Feature {
 
     private void show() {
         if (quotes == null) return;
+        publish(kernels, wallet.get(Unit.KERNELS));
         medals.forEach((u, out) -> publish(out, wallet.get(u)));
         publish(brass, quotes.worth(Unit.BRASS, wallet));
         publish(medal, quotes.total(wallet, Unit.GOLD, Unit.SILVER, Unit.BRONZE));

@@ -37,6 +37,8 @@ record VisitorLogCard(long accepted, long total, long profit, boolean incomplete
         rows.add(Ui.row("Not accepted", number(t.open())));
         rows.add(Ui.row("Never accepted", number(t.never().size())));
         t.never().stream().limit(3).forEach(name -> rows.add(Ui.hint(name)));
+        // Nothing about charming for the many players who never did it.
+        if (t.charmed() > 0) rows.add(Ui.row("Charmed", number(t.charmed()) + " of " + number(t.entries())));
         rows.addAll(below);
         return Ui.card(Ui.header("Logbook", chip), rows);
     }
@@ -45,12 +47,14 @@ record VisitorLogCard(long accepted, long total, long profit, boolean incomplete
         return String.format(Locale.US, "%,d", n);
     }
 
-    static Element hover(String name, VisitorTally.History history, long now) {
+    static Element hover(String name, VisitorTally.History history, boolean charmed, long now) {
         long age = Math.max(0, now - history.time());
         String elapsed = age >= 86400 ? age / 86400 + "d" : age >= 3600 ? age / 3600 + "h"
                 : age >= 60 ? age / 60 + "m" : age + "s";
-        return Ui.card(name, Ui.row("Accepted", number(history.accepted())),
+        List<Element> rows = new ArrayList<>(List.of(Ui.row("Accepted", number(history.accepted())),
                 Ui.row("Refused", number(history.refused())), Ui.row("Left", number(history.left())),
-                Ui.row("Last seen", elapsed + " ago"));
+                Ui.row("Last seen", elapsed + " ago")));
+        if (charmed) rows.add(Ui.row("Charmed", "Yes", Tone.SUCCESS));
+        return Ui.card(name, rows.toArray(Element[]::new));
     }
 }

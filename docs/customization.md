@@ -325,7 +325,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
 | [Century Raffle](everyday.md#century-raffle-everydayraffle) | Tint unfinished tasks and unrevealed prizes, with an optional count | `everyday.raffle.enabled` |
 | [New Year Cakes](everyday.md#new-year-cakes-everydaycakes) | Track years, mark missing auctions and remind collectors about the Baker | `everyday.cakes.enabled` |
-| [Gifts](everyday.md#gifts-812-everydaygifts) | Automatic gift costs, rewards, net and unique players. Hidden by default | `everyday.gifts.enabled` |
+| [Beach ball](everyday.md#beach-ball-everydaybeach_ball) | Bounces, where to stand and Fishy Treats in the Year of the Seal | `everyday.beach_ball` with `.enabled`, `.landing`, `.full_line` |
+| [Gifts](everyday.md#gifts-812-everydaygifts) | Automatic gift costs, rewards, net and unique players (card hidden by default), and a tick on players you gifted | `everyday.gifts.enabled`, `.players` |
 | [Jerry's Workshop](everyday.md#jerrys-workshop-856-everydaywinter) | Closing warning, Reindrake titles, defense and locked-season countdown | `everyday.winter.enabled`, `everyday.season_locked.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | Shortcut wheel | [Bind in Controls and edit with `/sbu radial`](everyday.md#shortcut-wheel-everydayradial) | `everyday.radial.enabled`, `.slices`, `.click_select` |
@@ -730,7 +731,7 @@ or taking out a farming tool. `look.shown` reports whether the place, tool and i
 
 Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.area`,
 `skyblock.health`, `skyblock.mana`, `skyblock.overflow_mana`, `skyblock.defense`, `clock.date`,
-`clock.time`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
+`clock.time`, `event.traveling_zoo.pet`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
 `coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`.
 
 [Local time](everyday.md#local-time) publishes `clock.local` (String) and `clock.local_hour`
@@ -1903,6 +1904,7 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 
 `world.hoppity_eggs.jingle` accepts `keep` (default), `soft` or `mute`.
 `world.hoppity_eggs.pet_line` opts into a quiet Egglocator reminder.
+`world.hoppity_eggs.locator` (on) marks where the Egglocator points and leads there.
 `items.hoppity_rabbits.stray_wait` starts on and works independently of the statistics panel.
 
 | Value | Meaning |
@@ -2172,7 +2174,7 @@ Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback th
 
 Settings under `everyday.carnival` are `card`, `goals`, `goal_line`, `tickets`, `sound`,
 `fruit_solver`, `fruit_labels`, `fish`, `shootout`, `result_seconds` and `solver_boards`.
-See [Carnival](everyday.md#carnival-everydaycarnival) for limits.
+See [Carnival](everyday.md#carnival-everydaycarnival) for limits. `everyday.carnival_perks` has only its switch.
 
 | Value | Type | When present |
 | --- | --- | --- |
@@ -2182,6 +2184,8 @@ See [Carnival](everyday.md#carnival-everydaycarnival) for limits.
 | `carnival.tokens_earned` | Long | Whole tokens earned |
 | `carnival.time_left` | Long | Sidebar seconds during game |
 | `carnival.tokens` | Long | Sidebar token balance |
+| `carnival.tokens_per_game` | Long | Perk active in Hub, after a finished game; average of about ten |
+| `carnival.perk_tokens_left` | Long | Tokens for all remaining perks, once all six shops were opened |
 | `carnival.tickets_claimed_today` | Boolean | Known profile in Carnival, true after claim |
 | `carnival.goals_left` | Long | Unfinished yearly goals after menu reading |
 | `carnival.best` | Long | Best in current or completed game |
@@ -2478,6 +2482,10 @@ while the profile is unknown. A saved observation fires `items.island_chest_save
 numeric `used` and `free` slot counts and boolean `double`. The experimental
 `IslandChestStock.STOCK` publishes the contents separately from `StorageStock.STOCK`.
 There is no HUD card or alert.
+
+[Farming alerts](garden.md#farming-alerts-gardenpest_cooldown-gardenmilestone_alert-gardensowdust-gardenseason_perk)
+lists the values and triggers for the pest cooldown, milestone goal, Sowdust and season.
+
 ## Garden tool values
 
 [Mantid and quiet tools](garden.md#mantid-and-quiet-tools) start off. `garden.mantid_stacks`

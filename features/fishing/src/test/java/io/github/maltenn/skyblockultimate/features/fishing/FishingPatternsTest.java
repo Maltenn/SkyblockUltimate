@@ -46,6 +46,8 @@ class FishingPatternsTest {
         patterns.addAll(GoldenFishPatterns.ALL);
         patterns.addAll(TotemPatterns.ALL);
         patterns.addAll(LootsharePatterns.ALL);
+        patterns.addAll(PartyCatchPatterns.ALL);
+        patterns.add(SlugfishTimer.QUEST);
         patterns.addAll(TreasurePatterns.ALL);
         patterns.addAll(RecordPatterns.ALL);
         patterns.addAll(ReadyPatterns.ALL);

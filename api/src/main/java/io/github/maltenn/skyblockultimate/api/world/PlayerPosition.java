@@ -66,6 +66,12 @@ public interface PlayerPosition {
         return Optional.empty();
     }
 
+    /** Your own fishing bobber, in the air too. Empty without one or without this read. */
+    @Experimental
+    default Optional<Vec3> bobber() {
+        return Optional.empty();
+    }
+
     /** Whether the player sneaks right now. */
     @Experimental
     default boolean sneaking() {
