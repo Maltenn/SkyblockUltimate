@@ -21,8 +21,8 @@ public final class RiftCrafting implements Feature {
     public static final Setting<Boolean> LEFT_HERE = Setting.toggle(PREFIX + "left_here", true);
     public static final Setting<Boolean> FULL_LINE = Setting.toggle(PREFIX + "full_line", true);
     public static final Setting<Boolean> CRAFT_ROOM = Setting.toggle(PREFIX + "craft_room", true);
-    public static final Setting<Boolean> CRAFT_NAMES = Setting.toggle(PREFIX + "craft_names", true);
-    public static final Setting<Boolean> CRAFT_HEALTH = Setting.toggle(PREFIX + "craft_health", true);
+    public static final Setting<Boolean> CRAFT_NAMES = Setting.toggle(PREFIX + "craft_names", true).onlyIf(CRAFT_ROOM);
+    public static final Setting<Boolean> CRAFT_HEALTH = Setting.toggle(PREFIX + "craft_health", true).onlyIf(CRAFT_ROOM);
     public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", true);
 
     static final ValueKey<Long> COUNT = ValueKey.of("world.punch_count", Long.class);

@@ -21,9 +21,9 @@ public final class DungeonQuality implements Feature {
     private static final int WHITE = 0xFFFFFF;
 
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
-    public static final Setting<Boolean> TIER = Setting.toggle(PREFIX + "tier", true);
+    public static final Setting<Boolean> TIER = Setting.toggle(PREFIX + "tier", true).onlyIf(TOOLTIP);
     public static final Setting<Boolean> SLOT = Setting.toggle(PREFIX + "slot", true);
-    public static final Setting<Long> SLOT_MIN = Setting.wholeNumber(PREFIX + "slot_min", 0, 0, DungeonQualityReading.MAX);
+    public static final Setting<Long> SLOT_MIN = Setting.wholeNumber(PREFIX + "slot_min", 0, 0, DungeonQualityReading.MAX).onlyIf(SLOT);
 
     @Override
     public void activate(FeatureContext context) {

@@ -42,7 +42,7 @@ public final class EnchantedClock implements Feature {
     private static final String LABEL = "charges";
     public static final Setting<Boolean> CARD = Setting.toggle(ID + ".card", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false).onlyIf(ALERT);
     public static final Setting<Boolean> MINIONS = Setting.toggle(ID + ".minions", true);
     public static final Setting<Boolean> FACTORY = Setting.toggle(ID + ".chocolate_factory", true);
     public static final Setting<Boolean> FORGE = Setting.toggle(ID + ".forge", true);

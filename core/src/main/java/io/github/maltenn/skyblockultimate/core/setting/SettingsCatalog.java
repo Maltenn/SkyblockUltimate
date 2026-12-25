@@ -55,6 +55,7 @@ public final class SettingsCatalog {
     }
 
     private final List<Group> groups = new ArrayList<>();
+    private final java.util.Map<io.github.maltenn.skyblockultimate.api.Id, Row> byId = new java.util.HashMap<>();
     private final Labels labels;
     private final SettingsSearch search;
 
@@ -99,6 +100,12 @@ public final class SettingsCatalog {
             groups.add(new Group(new Item(new Row(Kind.SECTION, m, null, null, moduleLabel, ""),
                     SettingsSearch.Text.of(moduleLabel, "", m, "", "")),
                     features));
+        }
+        for (Group group : groups) {
+            for (FeatureGroup fg : group.features()) {
+                byId.put(fg.feature().row().setting().id(), fg.feature().row());
+                fg.options().forEach(o -> byId.putIfAbsent(o.row().setting().id(), o.row()));
+            }
         }
     }
 
@@ -317,7 +324,7 @@ public final class SettingsCatalog {
                 case MORE -> true;
                 case AUTO -> switch (option.setting().kind()) {
                     case TOGGLE, CHOICE -> false;
-                    case NUMBER, WHOLE_NUMBER, TEXT -> true;
+                    case NUMBER, WHOLE_NUMBER, TEXT, COLOR -> true;
                 };
             };
             (tuning ? more : main).add(option);
@@ -375,6 +382,11 @@ public final class SettingsCatalog {
             }
         }
         return out;
+    }
+
+    /** The row of a setting or a feature's switch, by the setting's id. */
+    java.util.Optional<Row> row(io.github.maltenn.skyblockultimate.api.Id id) {
+        return java.util.Optional.ofNullable(byId.get(id));
     }
 
     /** Number of settings in the catalog, switches included. */

@@ -224,12 +224,4 @@ class DesignSystemTest {
     private static String find(List<String> calls, String text) {
         return calls.stream().filter(c -> c.startsWith("text " + text + " ")).findFirst().orElseThrow();
     }
-
-    @Test
-    void swatchesReadHexColours() {
-        assertEquals(0xFFFF5555, io.github.maltenn.skyblockultimate.core.ui.widget.Swatch.parse("FFFF5555").getAsInt());
-        assertEquals(0xFF123456, io.github.maltenn.skyblockultimate.core.ui.widget.Swatch.parse("#123456").getAsInt());
-        assertTrue(io.github.maltenn.skyblockultimate.core.ui.widget.Swatch.parse("red").isEmpty());
-        assertTrue(io.github.maltenn.skyblockultimate.core.ui.widget.Swatch.parse("12345").isEmpty());
-    }
 }

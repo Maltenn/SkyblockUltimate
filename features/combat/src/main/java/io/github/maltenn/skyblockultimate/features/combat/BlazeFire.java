@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -24,18 +25,18 @@ public final class BlazeFire implements Feature {
 
     public static final Setting<Boolean> TITLE = Setting.toggle("combat.blaze_fire.title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle("combat.blaze_fire.sound", true);
-    public static final Setting<Boolean> URGENT = Setting.toggle("combat.blaze_fire.urgent", true);
+    public static final Setting<Boolean> URGENT = Setting.toggle("combat.blaze_fire.urgent", true).onlyIf(SOUND);
     public static final Setting<Long> WARN_AT = Setting.wholeNumber("combat.blaze_fire.warn_at", 5, 2, 7);
     public static final Setting<Long> PACE_HITS = Setting.wholeNumber("combat.blaze_fire.pace_hits", 3, 1, 8);
     public static final Setting<Boolean> OTHERS = Setting.toggle("combat.blaze_fire.others", false);
     public static final Setting<Long> LINK_RANGE = Setting.wholeNumber("combat.blaze_fire.link_range", 16, 6, 32);
     public static final Setting<Boolean> MARKER = Setting.toggle("combat.blaze_fire.marker", true);
-    public static final Setting<String> MARKER_COLOR = Setting.text("combat.blaze_fire.marker_color", "FFFFAA00");
-    public static final Setting<String> URGENT_COLOR = Setting.text("combat.blaze_fire.urgent_color", "FFFF3333");
+    public static final Setting<String> MARKER_COLOR = Setting.color("combat.blaze_fire.marker_color", "FFFFAA00").onlyIf(MARKER);
+    public static final Setting<String> URGENT_COLOR = Setting.color("combat.blaze_fire.urgent_color", "FFFF3333").onlyIf(MARKER);
     public static final Setting<Boolean> WARN_PITS = Setting.toggle("combat.blaze_fire.pits", true);
-    public static final Setting<String> PIT_PERCENTS = Setting.text("combat.blaze_fire.pit_percents", "33");
-    public static final Setting<Long> PIT_LEAD = Setting.wholeNumber("combat.blaze_fire.pit_lead", 15, 5, 40);
-    public static final Setting<String> PIT_BLOCKS = Setting.text("combat.blaze_fire.pit_blocks", "");
+    public static final Setting<String> PIT_PERCENTS = Setting.text("combat.blaze_fire.pit_percents", "33").onlyIf(WARN_PITS);
+    public static final Setting<Long> PIT_LEAD = Setting.wholeNumber("combat.blaze_fire.pit_lead", 15, 5, 40).onlyIf(WARN_PITS);
+    public static final Setting<String> PIT_BLOCKS = Setting.text("combat.blaze_fire.pit_blocks", "").onlyIf(WARN_PITS);
 
     public static final ValueKey<Double> PILLAR_SECONDS = ValueKey.of("slayer.fire_pillar_seconds", Double.class);
     public static final ValueKey<Long> PILLAR_HITS = ValueKey.of("slayer.fire_pillar_hits", Long.class);
@@ -192,7 +193,8 @@ public final class BlazeFire implements Feature {
         publish(focus);
         if (focus != null && focus.own() && settings.get(MARKER)) {
             Vec3 feet = focus.position().add(0, -TAG_GAP - PILLAR_HEIGHT, 0);
-            int color = BossHighlight.color(settings.get(focus.urgent() ? URGENT_COLOR : MARKER_COLOR));
+            var key = focus.urgent() ? URGENT_COLOR : MARKER_COLOR;
+            int color = ColorCode.of(settings.get(key), key);
             draw.add(new Shape.Outline(Box.around(feet, 1, PILLAR_HEIGHT), color, false, false));
         }
         if (pit != null) updatePits(now, read, draw);

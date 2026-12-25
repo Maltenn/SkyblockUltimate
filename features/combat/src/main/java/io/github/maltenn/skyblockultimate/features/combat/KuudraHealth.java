@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -26,9 +27,9 @@ public final class KuudraHealth implements Feature {
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<String> STYLE = Setting.choice(PREFIX + "style", "percent", "percent", "numbers");
+    public static final Setting<String> STYLE = Setting.choice(PREFIX + "style", "percent", "percent", "numbers").onlyIf(LABEL);
     public static final Setting<Long> ALERT_PERCENT = Setting.wholeNumber(PREFIX + "alert_percent", 0, 0, 99);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FFFF55FF");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFFF55FF").onlyIf(BOX);
 
     public static final ValueKey<Long> HEALTH = ValueKey.of("combat.kuudra_boss_health", Long.class);
     public static final ValueKey<Long> MAX_HEALTH = ValueKey.of("combat.kuudra_boss_max_health", Long.class);
@@ -234,7 +235,7 @@ public final class KuudraHealth implements Feature {
         lastColor = color;
         var next = new ArrayList<Shape>(2);
         if (settings.get(BOX)) {
-            next.add(new Shape.Outline(box.grow(0.2), BossHighlight.color(settings.get(COLOR)), false, false));
+            next.add(new Shape.Outline(box.grow(0.2), ColorCode.of(settings.get(COLOR), COLOR), false, false));
         }
         if (!label.isEmpty()) {
             Vec3 center = box.center();

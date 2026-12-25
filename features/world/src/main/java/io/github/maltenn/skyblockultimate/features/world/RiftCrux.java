@@ -41,7 +41,7 @@ import java.util.Optional;
 public final class RiftCrux implements Feature {
     private static final String PREFIX = "world.rift_crux.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 4, 1, 8);
+    public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 4, 1, 8).onlyIf(HUD);
     public static final Setting<Boolean> ESTIMATE = Setting.toggle(PREFIX + "estimate", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);

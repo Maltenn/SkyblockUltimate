@@ -22,11 +22,11 @@
   "skyblockultimate.setting.appearance.chat.merge_repeats.desc": "The same message again shows as ×2, ×3 on one line.",
   "skyblockultimate.setting.appearance.chat.stat_bars.desc": "In place of the hearts and hunger.",
   "skyblockultimate.setting.hud_editor.activities.words": "move hud position edit gui locations drag cards layout",
-  "skyblockultimate.setting.appearance.chat.fold_lobby.desc": "Still in the System tab, while tabs are on.",
-  "skyblockultimate.setting.appearance.chat.fold_ability.desc": "Still in the System tab, while tabs are on.",
-  "skyblockultimate.setting.appearance.chat.fold_ads.desc": "Still in the System tab, while tabs are on.",
-  "skyblockultimate.setting.appearance.chat.fold_sky_mall.desc": "Still in the System tab, while tabs are on.",
+  "skyblockultimate.setting.appearance.chat.fold_lobby.desc": "Still in the System tab, while tabs are on. To hide them everywhere: Chat filter.",
+  "skyblockultimate.setting.appearance.chat.fold_ability.desc": "Still in the System tab, while tabs are on. To hide them everywhere: Chat filter.",
+  "skyblockultimate.setting.appearance.chat.fold_ads.desc": "Still in the System tab, while tabs are on. To hide them everywhere: Chat filter.",
+  "skyblockultimate.setting.appearance.chat.fold_sky_mall.desc": "Still in the System tab, while tabs are on. To hide it everywhere: Chat filter.",
   "skyblockultimate.setting.appearance.chat.fold_sacks.desc": "Still in the System tab, while tabs are on.",
-  "skyblockultimate.setting.appearance.chat.fold_travel.desc": "Still in the System tab, while tabs are on.",
-  "skyblockultimate.setting.appearance.chat.fold_presence.desc": "Still in the System tab, while tabs are on."
+  "skyblockultimate.setting.appearance.chat.fold_travel.desc": "Still in the System tab, while tabs are on. To hide warps everywhere: Chat filter.",
+  "skyblockultimate.setting.appearance.chat.fold_presence.desc": "Still in the System tab, while tabs are on. To hide logins everywhere: Chat filter."
 }

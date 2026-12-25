@@ -42,9 +42,9 @@ public final class FrozenTreasure implements Feature {
     private static final String ID = "everyday.frozen_treasure";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> CAVE_ONLY = Setting.toggle(ID + ".cave_only", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 5, 1, 12);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 5, 1, 12).onlyIf(HUD);
     public static final Setting<Boolean> RARE_TITLE = Setting.toggle(ID + ".rare_title", true);
-    public static final Setting<String> RARE_ITEMS = Setting.text(ID + ".rare_items", "Einary's Red Hoodie");
+    public static final Setting<String> RARE_ITEMS = Setting.text(ID + ".rare_items", "Einary's Red Hoodie").onlyIf(RARE_TITLE);
     public static final Setting<Boolean> HIGHLIGHT = TreasureMarks.HIGHLIGHT;
     public static final Setting<String> HIGHLIGHT_COLOR = TreasureMarks.COLOR;
     public static final Setting<String> CHAT = Setting.choice(ID + ".chat", "keep", "keep", "compact", "hide");

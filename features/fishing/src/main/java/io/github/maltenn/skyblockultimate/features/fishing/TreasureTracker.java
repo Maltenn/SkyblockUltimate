@@ -39,12 +39,12 @@ public final class TreasureTracker implements Feature {
     private static final String UNPRICED = "npc_unpriced";
     private static final String DYE_ID = "DYE_TREASURE";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "session", "session", "profile");
+    public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "session", "session", "profile").onlyIf(HUD);
     public static final Setting<Boolean> ALERT_OUTSTANDING = Setting.toggle(PREFIX + "alert_outstanding", true);
     public static final Setting<Boolean> ALERT_DYE = Setting.toggle(PREFIX + "alert_dye", true);
     public static final Setting<Long> STREAK_ALERT = Setting.wholeNumber(PREFIX + "streak_alert", 0, 0, 50);
     public static final Setting<Long> DRY_ALERT = Setting.wholeNumber(PREFIX + "dry_alert", 0, 0, 100000);
-    public static final Setting<Boolean> SHOW_VALUE = Setting.toggle(PREFIX + "value", true);
+    public static final Setting<Boolean> SHOW_VALUE = Setting.toggle(PREFIX + "value", true).onlyIf(HUD);
 
     public static final ValueKey<Long> SESSION = ValueKey.of("fishing.treasure_session", Long.class);
     public static final ValueKey<Long> GOOD = ValueKey.of("fishing.treasure_good", Long.class);

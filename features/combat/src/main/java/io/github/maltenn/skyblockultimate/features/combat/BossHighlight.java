@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -40,7 +41,7 @@ public final class BossHighlight implements Feature {
     /** Seconds until the boss dies at that rate. */
     public static final ValueKey<Long> TIME_TO_KILL = ValueKey.of("slayer.boss_time_to_kill", Long.class);
     public static final Setting<Boolean> BOX = Setting.toggle("combat.boss_highlight.box", true);
-    public static final Setting<String> COLOR = Setting.text("combat.boss_highlight.color", "FFFF5555");
+    public static final Setting<String> COLOR = Setting.color("combat.boss_highlight.color", "FFFF5555").onlyIf(BOX);
 
     @Override
     public void activate(FeatureContext context) {
@@ -87,7 +88,7 @@ public final class BossHighlight implements Feature {
             phase(mob.lines()).ifPresentOrElse(phase::set, phase::clear);
             if (settings.get(BOX) && mob.box().isPresent()) {
                 // Never through walls: the highlight shows only what you can already see.
-                box.set(List.of(new Shape.Outline(mob.box().get().grow(0.1), color(settings.get(COLOR)), false, false)));
+                box.set(List.of(new Shape.Outline(mob.box().get().grow(0.1), ColorCode.of(settings.get(COLOR), COLOR), false, false)));
             } else {
                 box.set(List.of());
             }
@@ -114,16 +115,5 @@ public final class BossHighlight implements Feature {
             }
         }
         return Optional.empty();
-    }
-
-    /** {@code AARRGGBB} or {@code RRGGBB} hex; anything else is the default red. */
-    static int color(String hex) {
-        String h = hex.strip().replace("#", "");
-        try {
-            long v = Long.parseLong(h, 16);
-            return h.length() <= 6 ? (int) (0xFF000000L | v) : (int) v;
-        } catch (NumberFormatException e) {
-            return 0xFFFF5555;
-        }
     }
 }

@@ -1,7 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.setting;
 
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
-import io.github.maltenn.skyblockultimate.core.ui.widget.Swatch;
 import java.util.Locale;
 
 /** What the settings screen says about a setting's value. */
@@ -35,12 +35,14 @@ final class SettingText {
             case NUMBER -> String.format(Locale.ROOT, "%.2f", (Double) value);
             case CHOICE -> catalog.choiceName(setting, (String) value);
             case TEXT -> (String) value;
+            case COLOR -> ColorCode.parse((String) value).stream().mapToObj(ColorCode::nameOf).findFirst()
+                    .flatMap(name -> name).orElse((String) value);
         };
     }
 
     /** Whether the setting holds the player's own words or something the mod learned, which a click must not throw away. */
     static boolean ownWords(Setting<?> setting) {
-        return setting.kind() == Setting.Kind.TEXT && Swatch.parse((String) setting.defaultValue()).isEmpty();
+        return setting.kind() == Setting.Kind.TEXT;
     }
 
     /** Whether the mod keeps this text itself: it is no change the player made. */

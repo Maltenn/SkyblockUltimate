@@ -34,7 +34,7 @@ public final class WandPreview implements Feature {
     public static final Setting<Boolean> COUNT = Setting.toggle(ID + ".count", true);
     public static final Setting<Boolean> RULER = Setting.toggle(ID + ".ruler", true);
     public static final Setting<Long> OPACITY = Setting.wholeNumber(ID + ".opacity", 35, 10, 80);
-    public static final Setting<Long> TEXTURE_OPACITY = Setting.wholeNumber(ID + ".texture_opacity", 60, 10, 100);
+    public static final Setting<Long> TEXTURE_OPACITY = Setting.wholeNumber(ID + ".texture_opacity", 60, 10, 100).onlyIf(TEXTURE);
     public static final ValueKey<Long> BLOCKS = ValueKey.of(ID + "_blocks", Long.class);
     public static final ValueKey<String> BLOCK = ValueKey.of(ID + "_block", String.class);
     public static final ValueKey<Boolean> PARTIAL = ValueKey.of(ID + "_partial", Boolean.class);

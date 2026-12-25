@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -54,13 +55,13 @@ public final class PlotBorders implements Feature {
     public static final Setting<Long> EDGE_BLOCKS = Setting.wholeNumber(PREFIX + "edge_blocks", 6, 1, 48);
     public static final Setting<Long> HEIGHT = Setting.wholeNumber(PREFIX + "height", 12, 2, 40);
     public static final Setting<String> LABELS = Setting.choice(PREFIX + "labels", "off", "off", "current", "nearby", "all");
-    public static final Setting<Boolean> DETAILS = Setting.toggle(PREFIX + "label_details", true).more();
+    public static final Setting<Boolean> DETAILS = Setting.toggle(PREFIX + "label_details", true).more().onlyIfNot(LABELS, "off");
     public static final Setting<Boolean> NEIGHBOUR = Setting.toggle(PREFIX + "neighbour_label", true).more();
     public static final Setting<Boolean> BUILD_LIMIT = Setting.toggle(PREFIX + "build_limit", true);
     public static final Setting<Boolean> THROUGH = Setting.toggle(PREFIX + "through_walls", false);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FF5599FF");
-    public static final Setting<String> EDGE_COLOR = Setting.text(PREFIX + "edge_color", "FFFFAA00");
-    public static final Setting<String> LOCKED_COLOR = Setting.text(PREFIX + "locked_color", "FF777777");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FF5599FF");
+    public static final Setting<String> EDGE_COLOR = Setting.color(PREFIX + "edge_color", "FFFFAA00");
+    public static final Setting<String> LOCKED_COLOR = Setting.color(PREFIX + "locked_color", "FF777777");
 
     private Tracker tracker;
     private PlayerPosition position;
@@ -134,8 +135,8 @@ public final class PlotBorders implements Feature {
 
     private void configure(Settings s) {
         view = new View(borders(s.get(BORDERS), pressed[0]), s.get(EDGE_BLOCKS), s.get(HEIGHT), s.get(LABELS),
-                s.get(DETAILS), s.get(NEIGHBOUR), s.get(THROUGH), color(s.get(COLOR), COLOR),
-                color(s.get(EDGE_COLOR), EDGE_COLOR), color(s.get(LOCKED_COLOR), LOCKED_COLOR),
+                s.get(DETAILS), s.get(NEIGHBOUR), s.get(THROUGH), ColorCode.of(s.get(COLOR), COLOR),
+                ColorCode.of(s.get(EDGE_COLOR), EDGE_COLOR), ColorCode.of(s.get(LOCKED_COLOR), LOCKED_COLOR),
                 s.get(BUILD_LIMIT));
         settingsVersion++;
     }
@@ -154,15 +155,6 @@ public final class PlotBorders implements Feature {
     static String borders(String chosen, boolean pressed) {
         if (!pressed) return chosen;
         return chosen.equals("edge") || chosen.equals("off") ? "current" : "off";
-    }
-
-    static int color(String text, Setting<String> setting) {
-        String hex = text.strip();
-        if (hex.length() == 6) hex = "FF" + hex;
-        if (hex.length() != 8 || !hex.chars().allMatch(c -> Character.digit(c, 16) >= 0)) {
-            hex = setting.defaultValue();
-        }
-        return Integer.parseUnsignedInt(hex, 16);
     }
 
     private void profile() {

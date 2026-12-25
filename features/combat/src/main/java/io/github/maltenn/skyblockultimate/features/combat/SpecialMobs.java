@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -57,9 +58,9 @@ public final class SpecialMobs implements Feature {
     public static final Setting<Boolean> ALERT_RUNIC = Setting.toggle(PREFIX + "alert_runic", false);
     public static final Setting<Boolean> ALERT_CORRUPTED = Setting.toggle(PREFIX + "alert_corrupted", false);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 4, 64);
-    public static final Setting<String> RUNIC_COLOR = Setting.text(PREFIX + "runic_color", "FFFF55FF");
-    public static final Setting<String> CORRUPTED_COLOR = Setting.text(PREFIX + "corrupted_color", "FFAA00AA");
-    public static final Setting<String> BOTH_COLOR = Setting.text(PREFIX + "both_color", "FFFF5555");
+    public static final Setting<String> RUNIC_COLOR = Setting.color(PREFIX + "runic_color", "FFFF55FF");
+    public static final Setting<String> CORRUPTED_COLOR = Setting.color(PREFIX + "corrupted_color", "FFAA00AA");
+    public static final Setting<String> BOTH_COLOR = Setting.color(PREFIX + "both_color", "FFFF5555");
 
     public static final ValueKey<Long> RUNIC_NEAR = ValueKey.of("combat.runic_near", Long.class);
     public static final ValueKey<Long> CORRUPTED_NEAR = ValueKey.of("combat.corrupted_near", Long.class);
@@ -300,11 +301,7 @@ public final class SpecialMobs implements Feature {
             case CORRUPTED -> CORRUPTED_COLOR;
             case BOTH -> BOTH_COLOR;
         };
-        String hex = settings.get(setting).strip();
-        if (hex.startsWith("#")) {
-            hex = hex.substring(1);
-        }
-        int color = BossHighlight.color(SupplyGuide.hex(hex, 6) || SupplyGuide.hex(hex, 8) ? hex : setting.defaultValue());
+        int color = ColorCode.of(settings.get(setting), setting);
         if (settings.get(BOX)) {
             draw.add(new Shape.Outline(box, color, false, false));
         }

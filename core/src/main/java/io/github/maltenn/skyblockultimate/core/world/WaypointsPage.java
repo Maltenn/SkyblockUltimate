@@ -1,12 +1,12 @@
 package io.github.maltenn.skyblockultimate.core.world;
 
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import io.github.maltenn.skyblockultimate.core.ui.page.ListPage;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint.Mark;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
-import io.github.maltenn.skyblockultimate.core.ui.widget.Swatch;
 import java.util.List;
 import java.util.Locale;
 
@@ -68,7 +68,7 @@ public final class WaypointsPage extends ListPage {
                 case "marker" -> mark = Mark.valueOf(value.toUpperCase(Locale.ROOT));
                 case "opacity" -> argb = (int) Math.round(Integer.parseInt(value) * 2.55) << 24 | argb & 0xFFFFFF;
                 // Takes the colour, keeps the opacity.
-                case "color" -> argb = argb & 0xFF000000 | Swatch.parse(value).orElse(argb) & 0xFFFFFF;
+                case "color" -> argb = argb & 0xFF000000 | ColorCode.of(value, argb) & 0xFFFFFF;
                 default -> { }
             }
             if (argb != old.argb() || mark != old.mark())

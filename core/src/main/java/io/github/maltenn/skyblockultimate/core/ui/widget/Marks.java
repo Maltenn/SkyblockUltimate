@@ -71,6 +71,16 @@ public final class Marks {
         }
     }
 
+    /** A 7 x 5 check: a short and a long stroke. */
+    public static void check(Painter out, float x, float y, int argb) {
+        for (float t = 0; t <= 2.0001f; t += 0.5f) {
+            out.fillRect(x + t, y + 1 + t, 1, 1, 0, argb);
+        }
+        for (float t = 0; t <= 4.0001f; t += 0.5f) {
+            out.fillRect(x + 2 + t, y + 3 - t, 1, 1, 0, argb);
+        }
+    }
+
     /** A 7 x 7 cross (the close button), from half-pixel steps. */
     public static void cross(Painter out, float x, float y, float size, int argb) {
         float step = 0.5f;

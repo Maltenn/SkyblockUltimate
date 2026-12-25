@@ -22,8 +22,8 @@ public final class WaterBoardSolver implements Feature {
     public static final Setting<Boolean> PATH = Setting.toggle("dungeons.water_board.path", true);
     public static final Setting<Boolean> PREVIEW = Setting.toggle("dungeons.water_board.preview", true);
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.water_board.hud", true);
-    public static final Setting<String> COLOR_NEXT = Setting.text("dungeons.water_board.color_next", "");
-    public static final Setting<String> COLOR_LATER = Setting.text("dungeons.water_board.color_later", "");
+    public static final Setting<String> COLOR_NEXT = Setting.color("dungeons.water_board.color_next", "FF7AA2F7");
+    public static final Setting<String> COLOR_LATER = Setting.color("dungeons.water_board.color_later", "FF8795A9");
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.water_board_state", String.class);
     public static final ValueKey<String> NEXT = ValueKey.of("dungeon.water_board_next", String.class);

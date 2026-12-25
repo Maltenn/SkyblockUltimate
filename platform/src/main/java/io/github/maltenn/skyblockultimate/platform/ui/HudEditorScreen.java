@@ -94,9 +94,18 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     private float mouseX = -1;
     private float mouseY = -1;
 
+    /** The screen to return to, or null for the game. */
+    private final java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back;
+
     public HudEditorScreen(HudHost host) {
+        this(host, null);
+    }
+
+    /** @param back the screen that opened the editor, made again when it closes, or null for the game */
+    public HudEditorScreen(HudHost host, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
         super(Component.translatable("skyblockultimate.hud_editor.title"));
         this.host = host;
+        this.back = back;
         this.motion = new CanvasMotion(host.clock());
         this.editor = new HudEditor(host.layout(), new TranslatingCatalog(host.runtime()), this::openSettings);
         chrome.setFeatureOn(this::featureOn);
@@ -154,6 +163,15 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public void onClose() {
+        if (back == null) {
+            super.onClose();
+        } else {
+            minecraft.gui.setScreen(back.get());
+        }
     }
 
     @Override

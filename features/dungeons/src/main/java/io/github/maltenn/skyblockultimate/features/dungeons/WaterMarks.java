@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.nio.IntBuffer;
@@ -46,8 +47,8 @@ final class WaterMarks {
 
     private static Box box(Vec3 p) { return new Box(p, p.add(1, 1, 1)); }
 
-    private int accent() { return PuzzleSupport.color(settings.get(COLOR_NEXT), 0xFF7AA2F7); }
-    private int muted() { return PuzzleSupport.color(settings.get(COLOR_LATER), 0xFF8795A9); }
+    private int accent() { return ColorCode.of(settings.get(COLOR_NEXT), COLOR_NEXT); }
+    private int muted() { return ColorCode.of(settings.get(COLOR_LATER), COLOR_LATER); }
 
     void order(WaterFrame frame, List<Integer> positions, WaterPlanner.Plan plan, int step, int elapsed) {
         var key = settings.get(MARKS) && plan != null

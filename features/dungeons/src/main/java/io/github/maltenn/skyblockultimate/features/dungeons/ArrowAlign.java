@@ -22,8 +22,8 @@ public final class ArrowAlign implements Feature {
     public static final Setting<Boolean> SHOW_DONE = Setting.toggle(ID + ".show_done", false);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<String> LEARNED = Setting.text(ID + ".learned", "");
-    public static final Setting<String> COLOR_NEXT = Setting.text(ID + ".color_next", "");
-    public static final Setting<String> COLOR_UNSURE = Setting.text(ID + ".color_unsure", "");
+    public static final Setting<String> COLOR_NEXT = Setting.color(ID + ".color_next", "FF9ECE6A");
+    public static final Setting<String> COLOR_UNSURE = Setting.color(ID + ".color_unsure", "FFE0AF68");
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.arrow_state", String.class);
     public static final ValueKey<Long> CLICKS_LEFT = ValueKey.of("dungeon.arrow_clicks_left", Long.class);
@@ -196,7 +196,7 @@ public final class ArrowAlign implements Feature {
         exact.set(solution.exact());
         if (done || !settings.get(MARKS)) marks.clear();
         else marks.update(new ArrowMarks.View(board, solution, settings.get(SHOW_DONE),
-                PuzzleSupport.color(settings.get(COLOR_NEXT), 0xFF9ECE6A), PuzzleSupport.color(settings.get(COLOR_UNSURE), 0xFFE0AF68)));
+                ColorCode.of(settings.get(COLOR_NEXT), COLOR_NEXT), ColorCode.of(settings.get(COLOR_UNSURE), COLOR_UNSURE)));
         String count = clicks + (clicks == 1 ? " click" : " clicks");
         if (done) show(new Card(count, "0 frames left", "Done", Tone.SUCCESS));
         else if (solution.exact()) show(new Card(count, frames(left) + " left", "Answer known", Tone.ACCENT));

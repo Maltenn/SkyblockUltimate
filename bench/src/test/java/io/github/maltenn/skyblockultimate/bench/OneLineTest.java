@@ -185,7 +185,7 @@ class OneLineTest {
     }
 
     private Guide byHand() {
-        settings.set(Setting.text("world.guide_line.color", "FF7AA2F7"), "FF010203");
+        settings.set(Setting.color("world.guide_line.color", "FF7AA2F7"), "FF010203");
         return guide("world.guide_line", "GuideLine", Rank.ASKED, 0x010203, () -> line((int) (feet.x() + 25) + " "
                 + (int) feet.y() + " " + (int) (feet.z() + 20)));
     }

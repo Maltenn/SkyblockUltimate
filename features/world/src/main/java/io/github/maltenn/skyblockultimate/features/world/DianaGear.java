@@ -25,7 +25,7 @@ public final class DianaGear implements Feature {
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", false);
     public static final Setting<Boolean> ALWAYS = Setting.toggle(PREFIX + "always", false);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 9);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 9).onlyIf(PANEL);
     public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "value", "value", "gain", "price");
     public static final Setting<Long> MAX = Setting.wholeNumber(PREFIX + "max_price", 0, 0, 1000000);
     public static final Setting<String> HIDE = Setting.text(PREFIX + "hide", "");

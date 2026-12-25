@@ -55,7 +55,7 @@ public final class SlayerWrong implements Feature {
     public static final Setting<Boolean> MENU_MARKS = Setting.toggle(PREFIX + "menu_marks", true).more();
     public static final Setting<Boolean> LEARNED = Setting.toggle(PREFIX + "learned", true).more();
     public static final Setting<Long> KILLS = Setting.wholeNumber(PREFIX + "kills", 2, 1, 10);
-    public static final Setting<Long> UNCOUNTED_KILLS = Setting.wholeNumber(PREFIX + "uncounted_kills", 3, 2, 20);
+    public static final Setting<Long> UNCOUNTED_KILLS = Setting.wholeNumber(PREFIX + "uncounted_kills", 3, 2, 20).onlyIf(UNCOUNTED);
     public static final Setting<Long> COOLDOWN = Setting.wholeNumber(PREFIX + "cooldown_seconds", 60, 10, 600);
     public static final Setting<Long> GRACE = Setting.wholeNumber(PREFIX + "grace_seconds", 5, 0, 30);
 
@@ -68,7 +68,7 @@ public final class SlayerWrong implements Feature {
     private static final ValueKey<Boolean> SHOW_ROW = ValueKey.of("slayer.wrong_row", Boolean.class);
 
     public static final Setting<Boolean> GUMMY = Setting.toggle(PREFIX + "gummy", true);
-    public static final Setting<Boolean> GUMMY_HABANERO = Setting.toggle(PREFIX + "gummy_habanero", true).more();
+    public static final Setting<Boolean> GUMMY_HABANERO = Setting.toggle(PREFIX + "gummy_habanero", true).more().onlyIf(GUMMY);
     static final ValueKey<Long> SMOLDERING = ValueKey.of("effects.smoldering_seconds_left", Long.class);
     private static final List<ValueKey<SkyblockItem>> ARMOR = List.of(
             SkyblockValues.ARMOR_HELMET, SkyblockValues.ARMOR_CHESTPLATE,

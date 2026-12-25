@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
@@ -23,7 +24,6 @@ import io.github.maltenn.skyblockultimate.features.mining.CommissionTargets.Targ
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -41,7 +41,7 @@ public final class CommissionTarget implements Feature {
     public static final ValueKey<Long> UNKNOWN = ValueKey.of(ID + "_unknown", Long.class);
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle(ID + ".highlight", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
-    public static final Setting<String> COLOR = Setting.text(ID + ".color", "FFFFD54F");
+    public static final Setting<String> COLOR = Setting.color(ID + ".color", "FFFFD54F");
     public static final Setting<Boolean> NEAR_SOUND = Setting.toggle(ID + ".near_sound", false);
     public static final Setting<Long> REPEAT_SECONDS = Setting.wholeNumber(ID + ".repeat_seconds", 30, 5, 600);
     static final int MAX = 30;
@@ -146,7 +146,7 @@ public final class CommissionTarget implements Feature {
     }
 
     private void draw() {
-        int color = color(settings.get(COLOR));
+        int color = ColorCode.of(settings.get(COLOR), COLOR);
         boolean labels = settings.get(LABELS);
         List<Shape> next = new ArrayList<>();
         int previous = count;
@@ -199,20 +199,5 @@ public final class CommissionTarget implements Feature {
                 }
             }
         }
-    }
-
-    private static int color(String text) {
-        String hex = text.strip();
-        if (hex.startsWith("#")) {
-            hex = hex.substring(1);
-        }
-        if (hex.length() == 8 || hex.length() == 6) {
-            try {
-                return HexFormat.fromHexDigits(hex) | (hex.length() == 6 ? 0xFF000000 : 0);
-            } catch (IllegalArgumentException ignored) {
-                // Fall back to the default below.
-            }
-        }
-        return HexFormat.fromHexDigits(COLOR.defaultValue());
     }
 }

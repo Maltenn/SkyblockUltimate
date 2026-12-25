@@ -52,9 +52,12 @@ public final class CrimsonMinibosses implements Feature {
     private static final String ID = "combat.crimson_minibosses";
     private static final String PREFIX = "crimson_miniboss.";
     private static final List<CrimsonBoss> BOSSES = List.of(CrimsonBoss.values());
-    public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
-    public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", false).more();
+    public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", false)
+            .onlyIf("combat.crimson_minibosses.alert_scope", "all", "zone");
+    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false)
+            .onlyIf("combat.crimson_minibosses.alert_scope", "all", "zone");
+    public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", false).more()
+            .onlyIf("combat.crimson_minibosses.alert_scope", "all", "zone");
     public static final Setting<Long> REMIND = Setting.wholeNumber(ID + ".remind_seconds", 15, 0, 120);
     public static final Setting<String> SCOPE = Setting.choice(ID + ".alert_scope", "zone", "all", "zone", "off");
     // Unverified fallback. Wiki pages disagree even for the same boss.

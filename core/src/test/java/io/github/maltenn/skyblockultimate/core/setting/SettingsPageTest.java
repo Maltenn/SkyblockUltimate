@@ -56,7 +56,7 @@ class SettingsPageTest {
     private static final Setting<String> SHOW = Setting.choice("look.style.show", "always", "always", "active", "never",
             "garden", "dungeons", "combat");
     private static final Setting<Long> OPACITY = Setting.wholeNumber("look.style.opacity", 92, 80, 100);
-    private static final Setting<String> COLOR = Setting.text("look.style.color", "#7C74FF");
+    private static final Setting<String> COLOR = Setting.color("look.style.color", "#7C74FF");
     private static final Setting<Boolean> MOTION = Setting.toggle("look.style.motion", true);
 
     private static final Setting<Long> BIG_AT = Setting.wholeNumber("big.card.at", 4, 0, 8);

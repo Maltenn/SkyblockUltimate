@@ -73,13 +73,13 @@ public final class SlayerTracker implements Feature {
     static final String COIN_ICON = "gold_ingot";
     public static final Setting<Boolean> KILLS_BY_MOB = Setting.toggle("combat.slayer.kills_by_mob", true);
     public static final Setting<Long> KILLS_BY_MOB_ROWS =
-            Setting.wholeNumber("combat.slayer.kills_by_mob_rows", 1, 0, 3);
+            Setting.wholeNumber("combat.slayer.kills_by_mob_rows", 1, 0, 3).onlyIf(KILLS_BY_MOB);
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.slayer.spawn_alert", true);
     public static final Setting<Boolean> SPAWN_SOON = Setting.toggle("combat.slayer.spawn_soon", true);
     public static final Setting<Long> SPAWN_SOON_PERCENT =
-            Setting.wholeNumber("combat.slayer.spawn_soon_percent", 85, 50, 99);
+            Setting.wholeNumber("combat.slayer.spawn_soon_percent", 85, 50, 99).onlyIf(SPAWN_SOON);
     public static final Setting<Long> SPAWN_SOON_SECONDS =
-            Setting.wholeNumber("combat.slayer.spawn_soon_seconds", 10, 0, 300);
+            Setting.wholeNumber("combat.slayer.spawn_soon_seconds", 10, 0, 300).onlyIf(SPAWN_SOON);
     public static final Setting<Long> SPAWN_SOON_KILLS =
             Setting.wholeNumber("combat.slayer.spawn_soon_kills", 2, 0, 100);
 

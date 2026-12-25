@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
@@ -43,15 +44,15 @@ public final class RiftEffigies implements Feature {
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(ALERT);
     public static final Setting<Long> SOON_SECONDS = Setting.wholeNumber(PREFIX + "soon_seconds", 0, 0, 600).main();
     public static final Setting<Long> RESPAWN_MINUTES = Setting.wholeNumber(PREFIX + "respawn_minutes", 20, 1, 60);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", false);
     public static final Setting<Boolean> HIDE_BROKEN = Setting.toggle(PREFIX + "hide_broken", false).more();
-    public static final Setting<String> COLOR_STANDING = Setting.text(PREFIX + "color_standing", "FFFF687A");
-    public static final Setting<String> COLOR_BROKEN = Setting.text(PREFIX + "color_broken", "80A9B1D6");
-    public static final Setting<String> COLOR_DUE = Setting.text(PREFIX + "color_due", "FFFFCD65");
-    public static final Setting<String> COLOR_UNKNOWN = Setting.text(PREFIX + "color_unknown", "80FFFFFF");
+    public static final Setting<String> COLOR_STANDING = Setting.color(PREFIX + "color_standing", "FFFF687A");
+    public static final Setting<String> COLOR_BROKEN = Setting.color(PREFIX + "color_broken", "80A9B1D6");
+    public static final Setting<String> COLOR_DUE = Setting.color(PREFIX + "color_due", "FFFFCD65");
+    public static final Setting<String> COLOR_UNKNOWN = Setting.color(PREFIX + "color_unknown", "80FFFFFF");
     public static final Setting<Boolean> FORGET = Setting.toggle(PREFIX + "forget", false).more();
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
 
@@ -276,10 +277,7 @@ public final class RiftEffigies implements Feature {
     }
 
     private int color(Setting<String> key) {
-        String hex = settings.get(key).strip();
-        if (hex.length() == 8 && hex.chars().allMatch(c -> Character.digit(c, 16) >= 0))
-            return Integer.parseUnsignedInt(hex, 16);
-        return Integer.parseUnsignedInt(key.defaultValue(), 16);
+        return ColorCode.of(settings.get(key), key);
     }
 
     private static String time(long seconds) {

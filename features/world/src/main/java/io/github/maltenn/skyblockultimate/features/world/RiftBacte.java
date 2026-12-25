@@ -20,13 +20,13 @@ public final class RiftBacte implements Feature {
     private static final String PREFIX = "world.rift_bacte.";
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Boolean> TENTACLES = Setting.toggle(PREFIX + "tentacles", true);
-    public static final Setting<Boolean> HITS = Setting.toggle(PREFIX + "hits", true);
+    public static final Setting<Boolean> HITS = Setting.toggle(PREFIX + "hits", true).onlyIf(TENTACLES);
     public static final Setting<Boolean> KILL_ZONE = Setting.toggle(PREFIX + "kill_zone", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true).onlyIf(KILL_ZONE);
     public static final Setting<Boolean> WAY_BACK = Setting.toggle(PREFIX + "way_back", true);
     public static final Setting<Boolean> KILL_LINE = Setting.toggle(PREFIX + "kill_line", true).more();
     public static final Setting<Boolean> PHASE_LINE = Setting.toggle(PREFIX + "phase_line", false).more();
-    public static final Setting<Long> MAX_MARKS = Setting.wholeNumber(PREFIX + "max_marks", 6, 1, 12);
+    public static final Setting<Long> MAX_MARKS = Setting.wholeNumber(PREFIX + "max_marks", 6, 1, 12).onlyIf(TENTACLES);
 
     static final ValueKey<Long> PHASE = ValueKey.of("world.bacte_phase", Long.class);
     static final ValueKey<Long> HEALTH = ValueKey.of("world.bacte_health", Long.class);

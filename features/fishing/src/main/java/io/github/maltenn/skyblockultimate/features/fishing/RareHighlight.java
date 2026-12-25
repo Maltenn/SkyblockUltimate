@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -41,17 +42,17 @@ import java.util.OptionalLong;
 public final class RareHighlight implements Feature {
     private static final String PREFIX = "fishing.rare_highlight.";
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
-    public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
-    public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true);
+    public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true).onlyIf(BOX);
+    public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true).onlyIf(BOX);
     public static final Setting<Boolean> OTHERS_TITLE = Setting.toggle(PREFIX + "others_title", true);
     public static final Setting<Boolean> OTHERS_SOUND = Setting.toggle(PREFIX + "others_sound", true);
     public static final Setting<Boolean> DESPAWN_ALERT = Setting.toggle(PREFIX + "despawn_alert", true);
     public static final Setting<Long> DESPAWN_MINUTES = Setting.wholeNumber(PREFIX + "despawn_minutes", 6, 1, 15);
-    public static final Setting<Long> MAX = Setting.wholeNumber(PREFIX + "max", 10, 1, 30);
+    public static final Setting<Long> MAX = Setting.wholeNumber(PREFIX + "max", 10, 1, 30).onlyIf(BOX);
     public static final Setting<String> MIN_RARITY = Setting.text(PREFIX + "min_rarity", "legendary").main();
-    public static final Setting<String> COLOR_EPIC = Setting.text(PREFIX + "color_epic", "FFAA00AA");
-    public static final Setting<String> COLOR_LEGENDARY = Setting.text(PREFIX + "color_legendary", "FFFFAA00");
-    public static final Setting<String> COLOR_MYTHIC = Setting.text(PREFIX + "color_mythic", "FFFF55FF");
+    public static final Setting<String> COLOR_EPIC = Setting.color(PREFIX + "color_epic", "FFAA00AA").onlyIf(BOX);
+    public static final Setting<String> COLOR_LEGENDARY = Setting.color(PREFIX + "color_legendary", "FFFFAA00").onlyIf(BOX);
+    public static final Setting<String> COLOR_MYTHIC = Setting.color(PREFIX + "color_mythic", "FFFF55FF").onlyIf(BOX);
 
     public static final ValueKey<Long> NEARBY = ValueKey.of("fishing.rare_nearby", Long.class);
     public static final ValueKey<Long> OWN = ValueKey.of("fishing.rare_own", Long.class);
@@ -216,15 +217,7 @@ public final class RareHighlight implements Feature {
             case "legendary" -> COLOR_LEGENDARY;
             default -> COLOR_EPIC;
         };
-        String hex = settings.get(key).strip();
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        int argb;
-        try {
-            if (hex.length() == 6) hex = "FF" + hex;
-            argb = Integer.parseUnsignedInt(hex.length() == 8 ? hex : key.defaultValue(), 16);
-        } catch (NumberFormatException e) {
-            argb = Integer.parseUnsignedInt(key.defaultValue(), 16);
-        }
+        int argb = ColorCode.of(settings.get(key), key);
         return c.own() ? argb : (argb & 0xffffff) | ((argb >>> 25) << 24);
     }
 

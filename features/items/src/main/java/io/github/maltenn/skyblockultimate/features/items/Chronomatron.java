@@ -21,7 +21,7 @@ import java.util.*;
 public final class Chronomatron implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle("items.chronomatron.panel", true);
     public static final Setting<Boolean> MARK_NEXT = Setting.toggle("items.chronomatron.mark_next", true);
-    public static final Setting<Boolean> LOOK_AHEAD = Setting.toggle("items.chronomatron.look_ahead", true);
+    public static final Setting<Boolean> LOOK_AHEAD = Setting.toggle("items.chronomatron.look_ahead", true).onlyIf(MARK_NEXT);
     public static final Setting<Boolean> FOLLOW = Setting.toggle("items.chronomatron.follow", true);
     public static final Setting<Boolean> GOAL_LINE = Setting.toggle("items.chronomatron.goal_line", false);
 

@@ -26,10 +26,10 @@ import java.util.*;
 public final class CrimsonQuests implements Feature {
     private static final String ID = "combat.crimson_quests";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    public static final Setting<Boolean> HIDE_CLAIMED = Setting.toggle(ID + ".hide_claimed", true);
+    public static final Setting<Boolean> HIDE_CLAIMED = Setting.toggle(ID + ".hide_claimed", true).onlyIf(HUD);
     public static final Setting<Boolean> READY_LINE = Setting.toggle(ID + ".ready_line", true);
     public static final Setting<Boolean> TITLE_LINE = Setting.toggle(ID + ".title_line", true);
-    public static final Setting<Boolean> DAILY_ROWS = Setting.toggle(ID + ".daily_rows", true);
+    public static final Setting<Boolean> DAILY_ROWS = Setting.toggle(ID + ".daily_rows", true).onlyIf(HUD);
     public static final Setting<Boolean> LEAD = Setting.toggle(ID + ".lead", true);
     public static final Setting<Boolean> OTHERS = Setting.toggle(ID + ".others", true);
 

@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -74,7 +75,7 @@ public final class EnigmaSouls implements Feature {
     public static final Setting<Boolean> MENU_MARKS = Setting.toggle(PREFIX + "menu_marks", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
+    public static final Setting<String> COLOR = Setting.color(PREFIX + "color", "FFBB9AF7");
     public static final Setting<String> IMPORT = Setting.text(PREFIX + "import", "");
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
 
@@ -378,7 +379,7 @@ public final class EnigmaSouls implements Feature {
         }
         Map<Soul, Waypoint> shown = new LinkedHashMap<>();
         if (markers && feet.isPresent()) {
-            int color = color(settings.get(COLOR));
+            int color = ColorCode.of(settings.get(COLOR), COLOR);
             for (Soul s : ahead) if (guides || s.distance(feet.get()) <= PASSING_BY) shown.put(s, waypoint(s, color));
             if (settings.get(SHOW_FOUND)) {
                 for (Soul s : book.nearbyFound(feet.get()))
@@ -399,7 +400,7 @@ public final class EnigmaSouls implements Feature {
             ground().lead(!way.isEmpty() || ground().leads() && lead.there(feet));
             if (hunts) always.rest();
         }
-        line.show(way, color(settings.get(COLOR)));
+        line.show(way, ColorCode.of(settings.get(COLOR), COLOR));
     }
 
     private GuideLines.Line ground() { return hunts ? hunting : always; }
@@ -407,12 +408,6 @@ public final class EnigmaSouls implements Feature {
     private void step() {
         follow();
         if (lead.news()) refresh();
-    }
-
-    private static int color(String text) {
-        String hex = text.strip();
-        if (!HexColor.valid(hex)) return PURPLE;
-        return Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
     }
 
     /** A note until the Rift Guide has said that this profile still needs the soul. */

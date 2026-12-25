@@ -27,8 +27,8 @@ public final class Revenant implements Feature {
     public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
     public static final Setting<Long> RADIUS = Setting.wholeNumber(PREFIX + "radius", 7, 3, 15);
     public static final Setting<Long> BOOM_TENTHS = Setting.wholeNumber(PREFIX + "boom_tenths", 50, 10, 100);
-    public static final Setting<String> COLOR_DANGER = Setting.text(PREFIX + "color_danger", "FFFF5555");
-    public static final Setting<String> COLOR_SAFE = Setting.text(PREFIX + "color_safe", "FF7DCFFF");
+    public static final Setting<String> COLOR_DANGER = Setting.color(PREFIX + "color_danger", "FFFF5555");
+    public static final Setting<String> COLOR_SAFE = Setting.color(PREFIX + "color_safe", "FF7DCFFF");
 
     public static final ValueKey<String> STATE = ValueKey.of("slayer.revenant_state", String.class);
     public static final ValueKey<Double> SECONDS = ValueKey.of("slayer.revenant_boom_seconds", Double.class);
@@ -231,7 +231,8 @@ public final class Revenant implements Feature {
             alerts.line("Back off", 1.5);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
-        int color = BossHighlight.color(settings.get(danger ? COLOR_DANGER : COLOR_SAFE));
+        var key = danger ? COLOR_DANGER : COLOR_SAFE;
+        int color = ColorCode.of(settings.get(key), key);
         var draw = new ArrayList<Shape>();
         if (settings.get(RING)) {
             var center = boss.position().add(0, .1, 0);

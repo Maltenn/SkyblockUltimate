@@ -19,10 +19,10 @@ import java.util.regex.Pattern;
 public final class Boulder implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.boulder.hud", true);
     public static final Setting<Boolean> MARKS = Setting.toggle("dungeons.boulder.marks", true);
-    public static final Setting<Boolean> PATH = Setting.toggle("dungeons.boulder.path", true);
-    public static final Setting<Long> AHEAD = Setting.wholeNumber("dungeons.boulder.ahead", 2, 1, 10);
-    public static final Setting<String> COLOR_NEXT = Setting.text("dungeons.boulder.color_next", "");
-    public static final Setting<String> COLOR_LATER = Setting.text("dungeons.boulder.color_later", "");
+    public static final Setting<Boolean> PATH = Setting.toggle("dungeons.boulder.path", true).onlyIf(MARKS);
+    public static final Setting<Long> AHEAD = Setting.wholeNumber("dungeons.boulder.ahead", 2, 1, 10).onlyIf(MARKS);
+    public static final Setting<String> COLOR_NEXT = Setting.color("dungeons.boulder.color_next", "FF9ECE6A").onlyIf(MARKS);
+    public static final Setting<String> COLOR_LATER = Setting.color("dungeons.boulder.color_later", "FF7AA2F7").onlyIf(MARKS);
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.boulder_state", String.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.boulder_presses_left", Long.class);
@@ -309,7 +309,7 @@ public final class Boulder implements Feature {
         int count = Math.min(settings.get(AHEAD).intValue(), plan.presses().size());
         marks.draw(board, plan.presses().subList(0, count),
                 status.equals("open") && settings.get(PATH) ? plan.path() : List.of(), buttons, done,
-                PuzzleSupport.color(settings.get(COLOR_NEXT), 0xFF9ECE6A), PuzzleSupport.color(settings.get(COLOR_LATER), 0xFF7AA2F7));
+                ColorCode.of(settings.get(COLOR_NEXT), COLOR_NEXT), ColorCode.of(settings.get(COLOR_LATER), COLOR_LATER));
     }
 
     private Card view() {

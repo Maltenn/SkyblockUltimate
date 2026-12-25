@@ -53,7 +53,7 @@ public final class Ghosts implements Feature {
     public static final Setting<String> KILL_SOURCE = Setting.choice("combat.ghosts.kill_source",
             "auto", "auto", "bestiary", "xp");
     public static final Setting<Boolean> MOB_COINS = Setting.toggle("combat.ghosts.coins", true);
-    public static final Setting<Long> COINS_CAP = Setting.wholeNumber("combat.ghosts.coins_cap", 15_000, 100, 999_999);
+    public static final Setting<Long> COINS_CAP = Setting.wholeNumber("combat.ghosts.coins_cap", 15_000, 100, 999_999).onlyIf(MOB_COINS);
     public static final Setting<Boolean> SACK_LOOT = Setting.toggle("combat.ghosts.sack_loot", true);
     public static final Setting<Long> ALERT_VALUE = Setting.wholeNumber("combat.ghosts.alert_value",
             1_000_000, 0, 10_000_000_000L);

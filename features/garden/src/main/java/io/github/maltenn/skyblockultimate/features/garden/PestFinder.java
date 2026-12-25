@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -61,18 +62,18 @@ public final class PestFinder implements Feature {
 
     private static final String PREFIX = "garden.pest_finder.";
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
-    public static final Setting<String> SHOW_WHEN = Setting.choice(PREFIX + "show_when", "always", "always", "vacuum");
-    public static final Setting<Long> VACUUM_SECONDS = Setting.wholeNumber(PREFIX + "vacuum_seconds", 10, 0, 60);
+    public static final Setting<String> SHOW_WHEN = Setting.choice(PREFIX + "show_when", "always", "always", "vacuum").onlyIf(MARKERS);
+    public static final Setting<Long> VACUUM_SECONDS = Setting.wholeNumber(PREFIX + "vacuum_seconds", 10, 0, 60).onlyIf(SHOW_WHEN, "vacuum");
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
-    public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
-    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
-    public static final Setting<Boolean> HIDE_CURRENT = Setting.toggle(PREFIX + "hide_current", true).more();
-    public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 8, 1, 24);
-    public static final Setting<String> PLOT_COLOR = Setting.text(PREFIX + "plot_color", "FFFF5555");
+    public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true).onlyIf(MARKERS);
+    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true).onlyIf(MARKERS);
+    public static final Setting<Boolean> HIDE_CURRENT = Setting.toggle(PREFIX + "hide_current", true).more().onlyIf(MARKERS);
+    public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 8, 1, 24).onlyIf(MARKERS);
+    public static final Setting<String> PLOT_COLOR = Setting.color(PREFIX + "plot_color", "FFFF5555").onlyIf(MARKERS);
     public static final Setting<Boolean> PEST_OUTLINES = Setting.toggle(PREFIX + "pest_outlines", true);
-    public static final Setting<String> PEST_COLOR = Setting.text(PREFIX + "pest_color", "FFFFAA00");
+    public static final Setting<String> PEST_COLOR = Setting.color(PREFIX + "pest_color", "FFFFAA00").onlyIf(PEST_OUTLINES);
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true).more();
-    public static final Setting<Long> GUESS_SECONDS = Setting.wholeNumber(PREFIX + "guess_seconds", 20, 5, 60);
+    public static final Setting<Long> GUESS_SECONDS = Setting.wholeNumber(PREFIX + "guess_seconds", 20, 5, 60).onlyIf(GUESS);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false).more();
     public static final Setting<Boolean> CLEAR_TITLE = Setting.toggle(PREFIX + "clear_title", false).more();
 
@@ -528,11 +529,11 @@ public final class PestFinder implements Feature {
     private void draw(long now, List<Target> route, Target next, String standing, List<Mob> pests,
             Optional<Vec3> closest) {
         List<Shape> output = new ArrayList<>();
-        int color = color(settings.get(PEST_COLOR), 0xffffaa00);
+        int color = ColorCode.of(settings.get(PEST_COLOR), PEST_COLOR);
         boolean show = settings.get(SHOW_WHEN).equals("always") || vacuum
                 || putAway != null && now - putAway < 1000 * settings.get(VACUUM_SECONDS);
         if (settings.get(MARKERS) && show) {
-            int red = color(settings.get(PLOT_COLOR), 0xffff5555);
+            int red = ColorCode.of(settings.get(PLOT_COLOR), PLOT_COLOR);
             boolean walls = settings.get(THROUGH_WALLS);
             long remaining = settings.get(MAX_MARKERS);
             boolean hideCurrent = settings.get(HIDE_CURRENT);
@@ -586,14 +587,5 @@ public final class PestFinder implements Feature {
                 + (t.count.exact() ? "" : "+");
         int brighter = (color & 0xff000000) | ((color & 0xfefefe) >>> 1) + 0x808080;
         output.add(new Shape.Label(base.add(0, 8, 0), text, next ? brighter : color, walls, true));
-    }
-
-    private static int color(String raw, int fallback) {
-        if (raw.length() != 6 && raw.length() != 8) return fallback;
-        try {
-            return Integer.parseUnsignedInt(raw.length() == 6 ? "FF" + raw : raw, 16);
-        } catch (NumberFormatException ignored) {
-            return fallback;
-        }
     }
 }

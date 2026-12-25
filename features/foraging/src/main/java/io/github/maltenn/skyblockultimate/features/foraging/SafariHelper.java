@@ -27,13 +27,13 @@ public final class SafariHelper implements Feature {
 
     public static final Setting<String> MARK = Setting.choice(PREFIX + "mark", "uncaught", "uncaught", "all", "off");
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 24, 8, 48);
-    public static final Setting<Long> MAX_MARKS = Setting.wholeNumber(PREFIX + "max_marks", 8, 0, 20);
+    public static final Setting<Long> MAX_MARKS = Setting.wholeNumber(PREFIX + "max_marks", 8, 0, 20).onlyIfNot(MARK, "off");
     public static final Setting<Boolean> SPARKLING = Setting.toggle(PREFIX + "sparkling", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> HIDEYHO = Setting.toggle(PREFIX + "hideyho", true);
-    public static final Setting<Long> SPOT_MARKERS = Setting.wholeNumber(PREFIX + "spot_markers", 5, 0, 10);
-    public static final Setting<Boolean> SPOTS_THROUGH_WALLS = Setting.toggle(PREFIX + "spots_through_walls", true);
-    public static final Setting<Long> SEARCH_MINUTES = Setting.wholeNumber(PREFIX + "search_minutes", 5, 1, 15);
+    public static final Setting<Long> SPOT_MARKERS = Setting.wholeNumber(PREFIX + "spot_markers", 5, 0, 10).onlyIf(HIDEYHO);
+    public static final Setting<Boolean> SPOTS_THROUGH_WALLS = Setting.toggle(PREFIX + "spots_through_walls", true).onlyIf(HIDEYHO);
+    public static final Setting<Long> SEARCH_MINUTES = Setting.wholeNumber(PREFIX + "search_minutes", 5, 1, 15).onlyIf(HIDEYHO);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> CHECKLIST = Setting.toggle(PREFIX + "checklist", true);
     static final Setting<String> SPOTS_DATA = Setting.text(PREFIX + "spots_data", "");

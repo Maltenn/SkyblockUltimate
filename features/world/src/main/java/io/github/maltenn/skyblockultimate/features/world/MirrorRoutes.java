@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns;
@@ -51,8 +52,8 @@ public final class MirrorRoutes implements Feature {
             "lava_maze", "upside_down", "tubulator").more();
     public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", true);
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
-    public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF5B8CFF");
-    public static final Setting<String> COLOR_AHEAD = Setting.text(PREFIX + "color_ahead", "FF9AB8FF");
+    public static final Setting<String> COLOR_TARGET = Setting.color(PREFIX + "color_target", "FF5B8CFF");
+    public static final Setting<String> COLOR_AHEAD = Setting.color(PREFIX + "color_ahead", "FF9AB8FF");
 
     static final ValueKey<String> ROOM = ValueKey.of("world.mirror_room", String.class);
     static final ValueKey<String> SOURCE = ValueKey.of("world.mirror_source", String.class);
@@ -233,7 +234,7 @@ public final class MirrorRoutes implements Feature {
     }
 
     private int color(Setting<String> key) {
-        return HexColor.parse(settings.get(key), key.defaultValue());
+        return ColorCode.of(settings.get(key), key);
     }
 
     /** The maze turns every one or two blocks with its lanes two apart, so there a step counts from half as far. */

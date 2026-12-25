@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -47,11 +48,11 @@ public final class Honeyhives implements Feature {
     public static final Setting<Boolean> SHOW_UNKNOWN = Setting.toggle(PREFIX + "show_unknown", false);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 64, 16, 128);
     public static final Setting<Boolean> REMIND = Setting.toggle(PREFIX + "remind", true);
-    public static final Setting<Boolean> REMIND_ELSEWHERE = Setting.toggle(PREFIX + "remind_elsewhere", false);
+    public static final Setting<Boolean> REMIND_ELSEWHERE = Setting.toggle(PREFIX + "remind_elsewhere", false).onlyIf(REMIND);
     public static final Setting<Boolean> QUEEN_ALERT = Setting.toggle(PREFIX + "queen_alert", true);
     public static final Setting<Long> REFILL_MINUTES = Setting.wholeNumber(PREFIX + "refill_minutes", 60, 5, 240);
-    public static final Setting<String> READY_COLOR = Setting.text(PREFIX + "ready_color", "FF55FF55");
-    public static final Setting<String> WAITING_COLOR = Setting.text(PREFIX + "waiting_color", "FFAAAAAA");
+    public static final Setting<String> READY_COLOR = Setting.color(PREFIX + "ready_color", "FF55FF55");
+    public static final Setting<String> WAITING_COLOR = Setting.color(PREFIX + "waiting_color", "FFAAAAAA");
 
     public static final ValueKey<Long> KNOWN = ValueKey.of("foraging.honeyhives_known", Long.class);
     public static final ValueKey<Long> READY = ValueKey.of("foraging.honeyhives_ready", Long.class);
@@ -511,7 +512,7 @@ public final class Honeyhives implements Feature {
         var next = feet == null ? WalkedPaths.Route.NONE : lead.follow(feet);
         ground.lead(!next.isEmpty() || feet != null && ground.leads() && lead.there(feet));
         if (next.isEmpty() && way.isEmpty()) return;
-        int argb = ready ? color(settings.get(READY_COLOR), 0xFF55FF55) : color(settings.get(WAITING_COLOR), 0xFFAAAAAA);
+        int argb = ready ? ColorCode.of(settings.get(READY_COLOR), READY_COLOR) : ColorCode.of(settings.get(WAITING_COLOR), WAITING_COLOR);
         if (next == way && argb == wayColor) return;
         way = next;
         wayColor = argb;
@@ -527,8 +528,8 @@ public final class Honeyhives implements Feature {
         var words = new ArrayList<Shape.Label>();
         timers.sort(Comparator.comparing((Countdown t) -> t != first).thenComparingDouble(Countdown::distance));
         boolean beam = settings.get(BEAM);
-        int green = color(settings.get(READY_COLOR), 0xFF55FF55);
-        int grey = color(settings.get(WAITING_COLOR), 0xFFAAAAAA);
+        int green = ColorCode.of(settings.get(READY_COLOR), READY_COLOR);
+        int grey = ColorCode.of(settings.get(WAITING_COLOR), WAITING_COLOR);
         for (var timer : timers.subList(0, Math.min(MAX, timers.size()))) {
             Hive hive = timer.hive;
             Box box = Box.block(hive.x(), hive.y(), hive.z());
@@ -569,11 +570,5 @@ public final class Honeyhives implements Feature {
 
     private static Box at(Vec3 place) {
         return Box.block((int) place.x(), (int) place.y(), (int) place.z());
-    }
-
-    private static int color(String text, int fallback) {
-        if (text.length() != 6 && text.length() != 8) return fallback;
-        if (!text.chars().allMatch(c -> Character.digit(c, 16) >= 0)) return fallback;
-        return Integer.parseUnsignedInt(text.length() == 6 ? "FF" + text : text, 16);
     }
 }

@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -24,12 +25,12 @@ import java.util.regex.Pattern;
 @RegisterFeature(id = "dungeons.ice_fill", islands = {"dungeon"})
 public final class IceFill implements Feature {
     public static final Setting<Boolean> ROUTE = Setting.toggle("dungeons.ice_fill.route", true);
-    public static final Setting<Long> AHEAD = Setting.wholeNumber("dungeons.ice_fill.ahead", 3, 1, 49);
-    public static final Setting<Boolean> FULL_ROUTE = Setting.toggle("dungeons.ice_fill.full_route", true);
-    public static final Setting<Boolean> TURN_MARKS = Setting.toggle("dungeons.ice_fill.turn_marks", true);
+    public static final Setting<Long> AHEAD = Setting.wholeNumber("dungeons.ice_fill.ahead", 3, 1, 49).onlyIf(ROUTE);
+    public static final Setting<Boolean> FULL_ROUTE = Setting.toggle("dungeons.ice_fill.full_route", true).onlyIf(ROUTE);
+    public static final Setting<Boolean> TURN_MARKS = Setting.toggle("dungeons.ice_fill.turn_marks", true).onlyIf(ROUTE);
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.ice_fill.hud", true);
-    public static final Setting<String> COLOR_ROUTE = Setting.text("dungeons.ice_fill.color_route", "");
-    public static final Setting<String> COLOR_NEXT = Setting.text("dungeons.ice_fill.color_next", "");
+    public static final Setting<String> COLOR_ROUTE = Setting.color("dungeons.ice_fill.color_route", "FF7AA2F7").onlyIf(ROUTE);
+    public static final Setting<String> COLOR_NEXT = Setting.color("dungeons.ice_fill.color_next", "FF9ECE6A").onlyIf(ROUTE);
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.ice_fill_state", String.class);
     public static final ValueKey<Long> BOARD = ValueKey.of("dungeon.ice_fill_board", Long.class);
@@ -364,7 +365,7 @@ public final class IceFill implements Feature {
                 if (before.x() != after.x() && before.z() != after.z()) turns.add(points.get(i));
             }
         }
-        marks.update(new IceMarks.View(points, ahead, turns, PuzzleSupport.color(settings.get(COLOR_ROUTE), 0xFF7AA2F7),
-                PuzzleSupport.color(settings.get(COLOR_NEXT), 0xFF9ECE6A), board.obstaclesRead(), board.centre(board.entry()), preview));
+        marks.update(new IceMarks.View(points, ahead, turns, ColorCode.of(settings.get(COLOR_ROUTE), COLOR_ROUTE),
+                ColorCode.of(settings.get(COLOR_NEXT), COLOR_NEXT), board.obstaclesRead(), board.centre(board.entry()), preview));
     }
 }

@@ -43,7 +43,7 @@ import java.util.stream.Collectors;
 public final class FossilProfit implements Feature {
     private static final String PREFIX = "mining.fossil_profit.";
     public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", true);
-    public static final Setting<Long> HOVER_MIN = Setting.wholeNumber(PREFIX + "hover_min", 20_000, 0, 1_000_000);
+    public static final Setting<Long> HOVER_MIN = Setting.wholeNumber(PREFIX + "hover_min", 20_000, 0, 1_000_000).onlyIf(CHAT);
     public static final Setting<String> SCRAP_PRICE = Setting.choice(PREFIX + "scrap_price", "buy", "buy", "sell", "free");
     public static final Setting<String> DUST_VALUE = Setting.choice(PREFIX + "dust_value", "scrap", "scrap", "none").more();
     public static final Setting<Double> POWDER_COINS = Setting.number(PREFIX + "powder_coins", 0, 0, 1000);

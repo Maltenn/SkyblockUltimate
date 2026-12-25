@@ -23,7 +23,7 @@ public final class DianaCrown implements Feature {
     private static final String PREFIX = "world.diana_crown.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> MAXED_LINE = Setting.toggle(PREFIX + "maxed_line", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(MAXED_LINE);
     private static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<DianaCrownCard> CARD = ValueKey.of("diana.crown_card", DianaCrownCard.class);
     static final ValueKey<Long> SESSION = ValueKey.of("diana.crown_session", Long.class);

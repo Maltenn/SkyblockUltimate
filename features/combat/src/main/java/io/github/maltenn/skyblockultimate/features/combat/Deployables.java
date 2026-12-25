@@ -57,7 +57,8 @@ public final class Deployables implements Feature {
     public static final Setting<Boolean> WARN_OTHERS = Setting.toggle("combat.deployables.warn_others", false).more();
     public static final Setting<Boolean> RANGE_WARNING = Setting.toggle("combat.deployables.range_warning", true);
     public static final Setting<Boolean> REMIND = Setting.toggle("combat.deployables.remind", true);
-    public static final Setting<Long> REMIND_DELAY_SECONDS = Setting.wholeNumber("combat.deployables.remind_delay_seconds", 5, 0, 30).more();
+    public static final Setting<Long> REMIND_DELAY_SECONDS = Setting.wholeNumber("combat.deployables.remind_delay_seconds", 5, 0, 30).more()
+            .onlyIf(REMIND);
     public static final Setting<Boolean> SHOW_COVERED = Setting.toggle("combat.deployables.show_covered", true).more();
     public static final Setting<Boolean> SHOW_RANGE = Setting.toggle("combat.deployables.show_range", false);
 

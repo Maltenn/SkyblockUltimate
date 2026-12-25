@@ -20,7 +20,7 @@ public final class AuctionBrowser implements Feature {
     static final ValueKey<Boolean> OPEN = ValueKey.of("items.ah_browser_open", Boolean.class);
     static final ValueKey<String> DIM = ValueKey.of("items.ah_browser_dim", String.class);
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 10);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 10).onlyIf(PANEL);
     public static final Setting<String> RANK = Setting.choice(PREFIX + "rank", "deal", "deal", "price", "ending", "gap");
     public static final Setting<Long> MEMORY_PAGES = Setting.wholeNumber(PREFIX + "memory_pages", 10, 1, 30);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true).more();

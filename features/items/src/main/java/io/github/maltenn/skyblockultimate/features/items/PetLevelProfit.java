@@ -52,14 +52,14 @@ public final class PetLevelProfit implements Feature {
     private static final String ID = "items.pet_leveling";
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", false);
-    public static final Setting<Boolean> PICKS = Setting.toggle(ID + ".picks", true).more();
+    public static final Setting<Boolean> PICKS = Setting.toggle(ID + ".picks", true).more().onlyIf(PANEL);
     public static final Setting<Boolean> FANN = Setting.toggle(ID + ".fann", true);
-    public static final Setting<Boolean> FANN_COMPARE = Setting.toggle(ID + ".fann_compare", true).more();
-    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12);
+    public static final Setting<Boolean> FANN_COMPARE = Setting.toggle(ID + ".fann_compare", true).more().onlyIf(FANN);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12).onlyIf(PANEL);
     public static final Setting<Boolean> MAXED_CHAT = Setting.toggle(ID + ".maxed_chat", true);
     public static final Setting<Boolean> MAXED_TITLE = Setting.toggle(ID + ".maxed_title", false);
     public static final Setting<Boolean> LEVELS = Setting.toggle(ID + ".levels", false);
-    public static final Setting<Long> LEVELS_FROM = Setting.wholeNumber(ID + ".levels_from", 80, 2, 199);
+    public static final Setting<Long> LEVELS_FROM = Setting.wholeNumber(ID + ".levels_from", 80, 2, 199).onlyIf(LEVELS);
 
     public static final ValueKey<Long> ACTIVE_GAIN = ValueKey.of(ID + "_active_gain", Long.class);
     public static final ValueKey<Double> ACTIVE_PER_XP = ValueKey.of(ID + "_active_per_xp", Double.class);

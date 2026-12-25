@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -29,7 +30,6 @@ import io.github.maltenn.skyblockultimate.api.world.NameTagText.Edit;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText.Tag;
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -46,12 +46,12 @@ import java.util.stream.Collectors;
 public final class MobTypes implements Feature {
     private static final String PREFIX = "combat.mob_types.";
     public static final Setting<Boolean> TAGS = Setting.toggle(PREFIX + "tags", true);
-    public static final Setting<String> NAMES = Setting.choice(PREFIX + "names", "long", "long", "short");
-    public static final Setting<Boolean> KEEP_ICON = Setting.toggle(PREFIX + "keep_icon", false);
+    public static final Setting<String> NAMES = Setting.choice(PREFIX + "names", "long", "long", "short").onlyIf(TAGS);
+    public static final Setting<Boolean> KEEP_ICON = Setting.toggle(PREFIX + "keep_icon", false).onlyIf(TAGS);
     public static final Setting<String> COLORS = Setting.text(PREFIX + "colors", "").more();
     public static final Setting<Boolean> DUNGEONS = Setting.toggle(PREFIX + "dungeons", false);
     public static final Setting<Boolean> VALUES = Setting.toggle(PREFIX + "values", true).more();
-    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 8, 2, 32).more();
+    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 8, 2, 32).more().onlyIf(VALUES);
 
     public static final ValueKey<String> TARGET_TYPES = ValueKey.of("combat.target_types", String.class);
     public static final ValueKey<String> TARGET_TYPE_IDS = ValueKey.of("combat.target_type_ids", String.class);
@@ -123,16 +123,14 @@ public final class MobTypes implements Feature {
         if (!input.isBlank()) {
             for (String entry : input.split(",", -1)) {
                 int split = entry.indexOf('=');
-                String hex = entry.substring(split + 1).strip();
-                if (hex.startsWith("#")) hex = hex.substring(1);
-                if (split < 1 || (hex.length() != 6 && hex.length() != 8)
-                        || !hex.chars().allMatch(HexFormat::isHexDigit)) {
+                var color = ColorCode.parse(entry.substring(split + 1));
+                if (split < 1 || color.isEmpty()) {
                     bad++;
                     continue;
                 }
                 try {
                     var type = MobType.valueOf(entry.substring(0, split).strip().toUpperCase(Locale.ROOT));
-                    colours.put(type, BossHighlight.color(hex) & 0xFFFFFF);
+                    colours.put(type, color.getAsInt() & 0xFFFFFF);
                 } catch (IllegalArgumentException invalidId) {
                     bad++;
                 }

@@ -22,8 +22,8 @@ public final class LavaView implements Feature {
     private static final String PREFIX = "fishing.lava_view.";
     public static final Setting<String> WHEN = Setting.choice(PREFIX + "when", "rod", "island", "rod");
     public static final Setting<Boolean> SEE = Setting.toggle(PREFIX + "see", true);
-    public static final Setting<Long> OPACITY = Setting.wholeNumber(PREFIX + "opacity", 45, 10, 100);
-    public static final Setting<String> TINT = Setting.choice(PREFIX + "tint", "ember", "ember", "red", "blue", "water");
+    public static final Setting<Long> OPACITY = Setting.wholeNumber(PREFIX + "opacity", 45, 10, 100).onlyIf(SEE);
+    public static final Setting<String> TINT = Setting.choice(PREFIX + "tint", "ember", "ember", "red", "blue", "water").onlyIf(SEE);
     public static final Setting<Boolean> FOG = Setting.toggle(PREFIX + "fog", true);
 
     static final ValueKey<Boolean> ACTIVE = ValueKey.of("fishing.lava_view_active", Boolean.class);

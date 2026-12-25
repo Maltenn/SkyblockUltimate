@@ -34,9 +34,9 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
     public static final Setting<Boolean> SELL = Setting.toggle("items.protection.sell", true);
     public static final Setting<Boolean> SALVAGE = Setting.toggle("items.protection.salvage", true);
     public static final Setting<Boolean> TRADE = Setting.toggle("items.protection.trade", true);
-    public static final Setting<Double> SELL_RATIO = Setting.number("items.protection.sell_ratio", 0.5, 0, 1);
+    public static final Setting<Double> SELL_RATIO = Setting.number("items.protection.sell_ratio", 0.5, 0, 1).onlyIf(SELL);
     public static final Setting<Long> SELL_MIN_LOSS = Setting.wholeNumber("items.protection.sell_min_loss",
-            100_000, 0, Long.MAX_VALUE);
+            100_000, 0, Long.MAX_VALUE).onlyIf(SELL);
     public static final Setting<String> LOCKED = ItemLocks.LOCKED;
     public static final ValueKey<Long> BLOCKED = ValueKey.of("item_protection.blocked", Long.class);
     public static final ValueKey<Double> SAVED = ValueKey.of("item_protection.coins_saved", Double.class);

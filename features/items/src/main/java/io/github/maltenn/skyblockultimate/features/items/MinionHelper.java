@@ -55,16 +55,16 @@ public final class MinionHelper implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", false);
     public static final Setting<Boolean> CRAFTED_LABELS = Setting.toggle(PREFIX + "crafted_labels", true);
     public static final Setting<Boolean> CHEAPEST = Setting.toggle(PREFIX + "cheapest", true);
-    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "cheapest_rows", 5, 1, 12);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "cheapest_rows", 5, 1, 12).onlyIf(CHEAPEST);
     public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "insta_buy", "insta_buy", "buy_order", "bin");
     public static final Setting<Boolean> SACKS = Setting.toggle(PREFIX + "sacks", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> STATUS_ALERT = Setting.toggle(PREFIX + "status_alert", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).onlyIf(STATUS_ALERT);
     public static final Setting<String> OK = Setting.text(PREFIX + "ok_statuses", "ACTIVE");
     public static final Setting<Boolean> MARK_OPENED = Setting.toggle(PREFIX + "mark_opened", false);
-    public static final Setting<Long> MARK_SECONDS = Setting.wholeNumber(PREFIX + "mark_seconds", 60, 10, 600);
-    public static final Setting<String> MARK_COLOR = Setting.text(PREFIX + "mark_color", "55BBFF");
+    public static final Setting<Long> MARK_SECONDS = Setting.wholeNumber(PREFIX + "mark_seconds", 60, 10, 600).onlyIf(MARK_OPENED);
+    public static final Setting<String> MARK_COLOR = Setting.color(PREFIX + "mark_color", "55BBFF").onlyIf(MARK_OPENED);
     public static final ValueKey<Long> OPENED = ValueKey.of("items.minions_opened", Long.class);
 
     static final ValueKey<Double> COST = ValueKey.of("items.minion_next_cost", Double.class);

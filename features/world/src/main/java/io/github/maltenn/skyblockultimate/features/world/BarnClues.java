@@ -30,7 +30,7 @@ public final class BarnClues implements Feature {
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Boolean> TREASURE = Setting.toggle(PREFIX + "treasure", true);
     public static final Setting<Boolean> MARKER = Setting.toggle(PREFIX + "marker", true);
-    public static final Setting<Boolean> ARRIVE_LINE = Setting.toggle(PREFIX + "arrive_line", true);
+    public static final Setting<Boolean> ARRIVE_LINE = Setting.toggle(PREFIX + "arrive_line", true).onlyIf(TREASURE);
     public static final Setting<Boolean> HIKER = Setting.toggle(PREFIX + "hiker", true);
 
     static final ValueKey<String> PLACE = ValueKey.of("world.treasure_place", String.class);

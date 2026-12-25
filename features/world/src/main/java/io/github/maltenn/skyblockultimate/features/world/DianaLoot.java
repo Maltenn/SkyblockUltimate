@@ -35,7 +35,7 @@ public final class DianaLoot implements Feature {
     public static final Setting<Long> PAUSE = Setting.wholeNumber(PREFIX + "pause_after", 2, 1, 60);
     public static final Setting<String> EXTRA = Setting.text(PREFIX + "extra_items", "");
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "drop_line", false);
-    public static final Setting<Long> MIN = Setting.wholeNumber(PREFIX + "line_min", 1000000, 0, 100000000000L);
+    public static final Setting<Long> MIN = Setting.wholeNumber(PREFIX + "line_min", 1000000, 0, 100000000000L).onlyIf(LINE);
     public static final Setting<Long> GOAL = Setting.wholeNumber(PREFIX + "goal", 0, 0, 100000000000L);
     static final ValueKey<DianaLootCard> CARD = ValueKey.of(OUTPUT + "card", DianaLootCard.class);
     static final ValueKey<Boolean> RECENT = ValueKey.of(OUTPUT + "recent", Boolean.class);

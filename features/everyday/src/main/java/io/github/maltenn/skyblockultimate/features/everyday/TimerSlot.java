@@ -39,11 +39,11 @@ final class TimerSlot {
         name = Setting.text(prefix + "name", "").more();
         Setting<String> modes = Setting.choice(prefix + "mode", defaultMode, "stopwatch", "countdown");
         mode = first ? modes.main() : modes.more();
-        Setting<Long> length = Setting.wholeNumber(prefix + "seconds", 60, 1, 86400);
+        Setting<Long> length = Setting.wholeNumber(prefix + "seconds", 60, 1, 86400).onlyIf(mode, "countdown");
         seconds = first ? length.main() : length.more();
-        warnSeconds = Setting.wholeNumber(prefix + "warn_seconds", 0, 0, 3600);
-        repeat = Setting.toggle(prefix + "repeat", false).more();
-        best = Setting.choice(prefix + "best", "fastest", "fastest", "longest", "off").more();
+        warnSeconds = Setting.wholeNumber(prefix + "warn_seconds", 0, 0, 3600).onlyIf(mode, "countdown");
+        repeat = Setting.toggle(prefix + "repeat", false).more().onlyIf(mode, "countdown");
+        best = Setting.choice(prefix + "best", "fastest", "fastest", "longest", "off").more().onlyIf(mode, "stopwatch");
         startOn = Setting.text(prefix + "start_on", "");
         stopOn = Setting.text(prefix + "stop_on", "");
         startChat = Setting.text(prefix + "start_chat", "");

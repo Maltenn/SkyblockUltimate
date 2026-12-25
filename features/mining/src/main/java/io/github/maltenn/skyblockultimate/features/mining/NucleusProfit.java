@@ -46,7 +46,7 @@ import java.util.stream.Collectors;
 public final class NucleusProfit implements Feature {
     private static final String ID = "mining.nucleus_profit";
     public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", true);
-    public static final Setting<Long> HOVER_MIN = Setting.wholeNumber(ID + ".hover_min", 20_000, 0, 1_000_000);
+    public static final Setting<Long> HOVER_MIN = Setting.wholeNumber(ID + ".hover_min", 20_000, 0, 1_000_000).onlyIf(CHAT);
     public static final Setting<String> COST_PRICE = Setting.choice(ID + ".cost_price", "buy", "buy", "sell");
     public static final Setting<Boolean> JUNGLE_KEY = Setting.toggle(ID + ".jungle_key", true).more();
     public static final Setting<Boolean> GOBLIN_EGG = Setting.toggle(ID + ".goblin_egg", true).more();

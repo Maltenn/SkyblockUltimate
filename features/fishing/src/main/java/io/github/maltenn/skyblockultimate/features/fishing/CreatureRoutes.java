@@ -32,10 +32,10 @@ public final class CreatureRoutes implements Feature {
     private static final String PREFIX = "fishing.creature_routes.";
     static final Setting<Boolean> ENABLED = Setting.toggle(PREFIX + "enabled", true);
     public static final Setting<Boolean> NESSIE = Setting.toggle(PREFIX + "nessie", true);
-    public static final Setting<Boolean> MARKER = Setting.toggle(PREFIX + "nessie_marker", true);
-    public static final Setting<Boolean> READY = Setting.toggle(PREFIX + "nessie_ready", true);
+    public static final Setting<Boolean> MARKER = Setting.toggle(PREFIX + "nessie_marker", true).onlyIf(NESSIE);
+    public static final Setting<Boolean> READY = Setting.toggle(PREFIX + "nessie_ready", true).onlyIf(NESSIE);
     public static final Setting<Boolean> PUDDLE = Setting.toggle(PREFIX + "puddle", true);
-    public static final Setting<Long> DELAY = Setting.wholeNumber(PREFIX + "puddle_seconds", 40, 30, 50);
+    public static final Setting<Long> DELAY = Setting.wholeNumber(PREFIX + "puddle_seconds", 40, 30, 50).onlyIf(PUDDLE);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
 

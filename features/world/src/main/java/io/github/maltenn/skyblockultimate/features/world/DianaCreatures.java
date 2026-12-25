@@ -30,7 +30,7 @@ import java.util.*;
 public final class DianaCreatures implements Feature {
     private static final String PREFIX = "world.diana_mobs.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> HUD_ALWAYS = Setting.toggle(PREFIX + "hud_always", false).more();
+    public static final Setting<Boolean> HUD_ALWAYS = Setting.toggle(PREFIX + "hud_always", false).more().onlyIf(HUD);
     public static final Setting<String> SCOPE = Setting.choice(PREFIX + "scope", "term", "session", "term", "profile");
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
     public static final Setting<Boolean> PERCENT = Setting.toggle(PREFIX + "percent", true);

@@ -35,7 +35,7 @@ import java.util.Map;
 public final class InventoryHud implements Feature {
     static final String ID = "everyday.inventory_hud";
     public static final Setting<String> MODE = Setting.choice(ID + ".mode", "low", "low", "always", "details");
-    public static final Setting<Long> THRESHOLD = Setting.wholeNumber(ID + ".threshold", 3, 0, 27);
+    public static final Setting<Long> THRESHOLD = Setting.wholeNumber(ID + ".threshold", 3, 0, 27).onlyIf(MODE, "low");
     public static final Setting<Boolean> COMPACT = Setting.toggle(ID + ".compact", false);
     public static final Setting<String> ARMOR = Setting.choice(ID + ".armor", "quiet", "quiet", "always");
     public static final Setting<String> EQUIPMENT = Setting.choice(ID + ".equipment", "quiet", "quiet", "always");

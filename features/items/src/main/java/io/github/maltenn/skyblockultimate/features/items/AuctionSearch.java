@@ -26,14 +26,14 @@ public final class AuctionSearch implements Feature {
     public static final Setting<Boolean> NAMES = Setting.toggle(PREFIX + "names", true).more();
     public static final Setting<Boolean> PRICES = Setting.toggle(PREFIX + "prices", true).more();
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", false);
-    public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(PREFIX + "panel_rows", 6, 1, 9);
+    public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(PREFIX + "panel_rows", 6, 1, 9).onlyIf(PANEL);
     public static final Setting<Boolean> COMMANDS = Setting.toggle(PREFIX + "commands", true).more();
     public static final Setting<Long> HISTORY = Setting.wholeNumber(PREFIX + "history", 8, 0, 20);
     public static final Setting<String> SAVED = Setting.text(PREFIX + "saved", "").main();
     public static final Setting<String> RECENT = Setting.text(PREFIX + "recent", "");
 
     public static final Setting<Boolean> CHOICES = Setting.toggle(PREFIX + "choices", true);
-    public static final Setting<Long> CHOICE_ROWS = Setting.wholeNumber(PREFIX + "choice_rows", 8, 3, 12);
+    public static final Setting<Long> CHOICE_ROWS = Setting.wholeNumber(PREFIX + "choice_rows", 8, 3, 12).onlyIf(CHOICES);
     public static final Setting<Boolean> BAZAAR = Setting.toggle(PREFIX + "bazaar", true);
     public static final Setting<Boolean> MUSEUM = Setting.toggle(PREFIX + "museum", true);
     public static final Setting<String> RECENT_BAZAAR = Setting.text(PREFIX + "recent_bazaar", "");

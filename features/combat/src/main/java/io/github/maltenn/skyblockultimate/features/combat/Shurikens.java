@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.setting.ColorCode;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -22,7 +23,6 @@ import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 
@@ -38,8 +38,8 @@ public final class Shurikens implements Feature {
     public static final Setting<Boolean> MISSING = Setting.toggle(PREFIX + "missing", true);
     public static final Setting<Boolean> TAGGED = Setting.toggle(PREFIX + "tagged", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 24, 4, 48);
-    public static final Setting<String> COLOR_MISSING = Setting.text(PREFIX + "color_missing", "FFFF5555");
-    public static final Setting<String> COLOR_TAGGED = Setting.text(PREFIX + "color_tagged", "FF55FF55");
+    public static final Setting<String> COLOR_MISSING = Setting.color(PREFIX + "color_missing", "FFFF5555").onlyIf(MISSING);
+    public static final Setting<String> COLOR_TAGGED = Setting.color(PREFIX + "color_tagged", "FF55FF55").onlyIf(TAGGED);
     public static final ValueKey<Long> COUNT = ValueKey.of("combat.shurikens", Long.class);
     public static final ValueKey<Boolean> NEAREST = ValueKey.of("combat.shuriken_tagged", Boolean.class);
 
@@ -104,15 +104,9 @@ public final class Shurikens implements Feature {
     private void configure() {
         options = new ShurikenBook.Options(ShurikenBook.Options.parse(settings.get(NAMES)),
                 settings.get(MISSING), settings.get(TAGGED), settings.get(RANGE),
-                color(settings.get(COLOR_MISSING), 0xFFFF5555), color(settings.get(COLOR_TAGGED), 0xFF55FF55));
+                ColorCode.of(settings.get(COLOR_MISSING), COLOR_MISSING),
+                ColorCode.of(settings.get(COLOR_TAGGED), COLOR_TAGGED));
         refresh();
-    }
-
-    private static int color(String text, int fallback) {
-        String hex = text.strip();
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        return (hex.length() == 6 || hex.length() == 8) && hex.chars().allMatch(HexFormat::isHexDigit)
-                ? BossHighlight.color(hex) : fallback;
     }
 
     private void location() {

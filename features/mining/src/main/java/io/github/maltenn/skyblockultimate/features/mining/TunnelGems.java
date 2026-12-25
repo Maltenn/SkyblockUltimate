@@ -44,7 +44,7 @@ import java.util.stream.Collectors;
 public final class TunnelGems implements Feature {
     private static final String ID = "mining.tunnel_gems";
     public static final Setting<Boolean> MARKERS = Setting.toggle(ID + ".markers", true);
-    public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
+    public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true).onlyIf(MARKERS);
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(ID + ".through_walls", false);
     public static final Setting<String> SHOW = Setting.choice(ID + ".show", "commission", "all", "commission");
     /** The ten gems of the Tunnels. */
