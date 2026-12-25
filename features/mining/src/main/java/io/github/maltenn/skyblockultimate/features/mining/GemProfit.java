@@ -227,7 +227,7 @@ public final class GemProfit implements Feature {
         context.on(BlockMined.class, event -> {
             if (event.block().contains("stained_glass")) {
                 ledger.mining(clock.millis());
-                tracker.add("blocks", 1);
+                tracker.count("blocks", 1);
                 publish(false);
             }
         });
@@ -269,9 +269,9 @@ public final class GemProfit implements Feature {
         long count = line.number("count");
         long units = count * Tier.FLAWED.rough().orElseThrow();
         ledger.pristine(type, count, clock.millis());
-        tracker.add("pristine", 1);
-        tracker.add("pristine_flawed", count);
-        tracker.add("pristine_rough", units);
+        tracker.count("pristine", 1);
+        tracker.count("pristine_flawed", count);
+        tracker.count("pristine_rough", units);
         publish(false);
         var fields = new HashMap<String, Object>();
         fields.put("gem", type.label());
@@ -366,14 +366,14 @@ public final class GemProfit implements Feature {
         else if (!incomplete && gains.isEmpty()) return;
         if (incomplete && tracker.session("partial") == 0) tracker.add("partial", 1);
         long matched = ledger.takeMatched();
-        if (matched > 0) tracker.add("matched_rough", matched * Tier.FLAWED.rough().orElseThrow());
+        if (matched > 0) tracker.count("matched_rough", matched * Tier.FLAWED.rough().orElseThrow());
         String source = prices.source(settings.get(PRICE_SOURCE));
         String tier = settings.get(SELL_TIER);
         gains.forEach((type, amount) -> {
             double units = Math.max(-tracker.session(type.counter()), amount);
-            tracker.add(type.counter(), units);
+            tracker.count(type.counter(), units);
             // Coins at the price of this moment: the Earnings card adds up days and weeks over all gems.
-            prices.current(type, source, tier).ifPresent(choice -> tracker.add("coins", units * choice.perRough()));
+            prices.current(type, source, tier).ifPresent(choice -> tracker.count("coins", units * choice.perRough()));
         });
         publish(true);
     }
@@ -385,7 +385,7 @@ public final class GemProfit implements Feature {
     private void publish(boolean checkMilestones) {
         long now = clock.millis();
         long expired = ledger.missed(now);
-        if (expired > 0) tracker.add("missed", expired);
+        if (expired > 0) tracker.count("missed", expired);
         long unseen = (long) tracker.session("missed");
         missed.set(unseen);
         String source = prices.source(settings.get(PRICE_SOURCE));

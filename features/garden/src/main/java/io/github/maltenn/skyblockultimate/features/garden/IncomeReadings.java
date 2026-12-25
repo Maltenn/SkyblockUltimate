@@ -142,6 +142,10 @@ final class IncomeReadings {
         income.sack(net, Long.parseLong(summary.group("seconds")), clock.millis());
     }
 
+    double cowPerHour() {
+        return income.cowPerHour();
+    }
+
     void clear() {
         blockShare = 0;
         total.clear();

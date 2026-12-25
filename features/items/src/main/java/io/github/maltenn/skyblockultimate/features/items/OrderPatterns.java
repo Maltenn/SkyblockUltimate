@@ -48,6 +48,10 @@ public final class OrderPatterns {
     static final TextPattern OWNER = TextPattern.of("items.bazaar_order_owner",
             "(?:By|Owner|Placed by|Order by|Offer by): (?:\\[[^]]+] )?(?<owner>\\w{1,16})",
             "By: [MVP+] hannibal2", "By: hannibal2", "Owner: BlueJay", "Placed by: [VIP] Cloud9");
+    /** Heads the list of players who traded with the order. Source: SkyHanni BazaarOrderTooltip.kt; OBSERVED */
+    static final TextPattern PARTNERS = TextPattern.of("items.bazaar_order_partners",
+            "(?:Vendors|Single vendor|Customers|Single customer):",
+            "Vendors:", "Single vendor:", "Customers:", "Single customer:");
     /** Source: Skyblocker BazaarHelper.java; OBSERVED */
     static final TextPattern EXPIRY = TextPattern.of("items.bazaar_order_expiry",
             "(?i)(?:(?:Order |Offer )?(?<expired>expired)|Expires(?: in)?:? "
@@ -102,7 +106,7 @@ public final class OrderPatterns {
             "Order Flipped! 20x Gold Ingot (Expected profit: 140 coins)");
 
     static final List<TextPattern> CHAT = List.of(SETUP, NOTICE, BUY_CLAIM, SELL_CLAIM, BUY_CANCEL, SELL_CANCEL, FLIP);
-    public static final List<TextPattern> ALL = List.of(MENU, NAME, AMOUNT, FILLED, PRICE, CLAIM, OWNER, EXPIRY,
+    public static final List<TextPattern> ALL = List.of(MENU, NAME, AMOUNT, FILLED, PRICE, CLAIM, OWNER, PARTNERS, EXPIRY,
             SETUP, NOTICE, BUY_CLAIM, SELL_CLAIM, BUY_CANCEL, SELL_CANCEL, FLIP);
 
     private static TextPattern chat(String key, String regex, String... examples) {

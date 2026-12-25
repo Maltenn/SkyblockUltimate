@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -59,6 +60,8 @@ public final class BazaarWatch implements Feature {
     public static final Setting<Long> STALE_HOURS = Setting.wholeNumber(ID + ".stale_hours", 24, 1, 168);
     public static final Setting<Long> EXPIRE_WARN_HOURS = Setting.wholeNumber(ID + ".expire_warn_hours", 12, 0, 72);
     public static final Setting<Boolean> REMIND_ON_JOIN = Setting.toggle(ID + ".remind_on_join", true);
+    public static final Setting<Boolean> HIDE_OWNER = Setting.toggle(ID + ".hide_owner", false).more();
+    public static final Setting<Boolean> HIDE_PARTNERS = Setting.toggle(ID + ".hide_partners", false).more();
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
 
     public static final ValueKey<Long> OPEN = ValueKey.of("items.bazaar_orders_open", Long.class);
@@ -122,6 +125,8 @@ public final class BazaarWatch implements Feature {
                 profile != null && settings.get(PANEL) && contents.menu().filter(BazaarWatch::orders).isPresent()
                         ? panel() : Element.EMPTY));
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
+        var names = new OrderNames(settings, context.service(Party.class));
+        context.own(context.service(Tooltips.class).hideMenuLore(context.featureId(), names::hidden));
         var chat = context.service(ChatPatterns.class);
         for (var pattern : OrderPatterns.CHAT) context.own(chat.on(context.featureId(), pattern, this::chat));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::identify, this::reset)));

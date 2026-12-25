@@ -60,6 +60,37 @@ class TrackerStoreTest {
     }
 
     @Test
+    void aPauseStopsGainsAndTimeButNotState() {
+        TrackerStore store = store();
+        Tracker coins = store.tracker(Id.of("coins")), other = store.tracker(Id.of("other"));
+        List<Boolean> told = new ArrayList<>();
+        var listener = store.onPause(() -> told.add(store.paused()));
+        assertTrue(coins.count("net", 100));
+        other.add("n", 1);
+        now = now.plusSeconds(60);
+        store.setPaused(true);
+        store.setPaused(true);
+        now = now.plusSeconds(120);
+        assertFalse(coins.count("net", 50));
+        coins.add("since_drop", 1);
+        other.add("n", 1);
+        assertEquals(Duration.ofSeconds(60), coins.activeTime());
+        assertEquals(Duration.ofSeconds(60), coins.activeTime(TrackPeriod.TODAY));
+        assertEquals(Duration.ofSeconds(180), other.activeTime(), "a tracker that only keeps state goes on");
+        store.setPaused(false);
+        now = now.plusSeconds(30);
+        coins.count("net", 10);
+        now = now.plusSeconds(30);
+        assertEquals(110, coins.total("net"));
+        assertEquals(110, coins.amount(TrackPeriod.TODAY, "net"));
+        assertEquals(1, coins.session("since_drop"));
+        assertEquals(Duration.ofSeconds(90), coins.activeTime(), "time starts again with the first gain");
+        listener.close();
+        store.setPaused(true);
+        assertEquals(List.of(true, false), told);
+    }
+
+    @Test
     void alphaStartsEmptyAndBothNetworksResumeTheirOwnTotals() throws Exception {
         TrackerStore store = store();
         Tracker coins = store.tracker(Id.of("coins"));

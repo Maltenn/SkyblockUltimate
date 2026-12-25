@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -39,6 +40,7 @@ public final class MetalDetector implements Feature {
     public static final Setting<Boolean> CHAT = Setting.toggle("mining.metal.chat", false);
     public static final Setting<Boolean> ALL_TOOLS_ALERT = Setting.toggle("mining.metal.all_tools_alert", true);
     public static final Setting<Boolean> LEARN = Setting.toggle("mining.metal.learn", true);
+    public static final Setting<Boolean> STOP = Setting.toggle("mining.metal.stop_with_tools", false);
 
     static final ValueKey<String> STATE = ValueKey.of("mining.metal_state", String.class);
     static final ValueKey<String> HINT = ValueKey.of("mining.metal_hint", String.class);
@@ -101,6 +103,7 @@ public final class MetalDetector implements Feature {
         foundSession = ctx.own(values.publish(FOUND_SESSION));
         lastSeconds = ctx.own(values.publish(LAST_SECONDS));
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         ctx.own((Subscription) this::closeMarker);
         ctx.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
         ctx.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
@@ -176,6 +179,12 @@ public final class MetalDetector implements Feature {
     private void read(TreasureDistance event) {
         if (values.get(SkyblockValues.HELD_ITEM).filter(i -> !"DWARVEN_METAL_DETECTOR".equals(i.id())).isPresent()) return;
         checkTools();
+        if (allTools && settings.get(STOP)) {
+            if (!"done".equals(values.get(STATE).orElse(""))) clearSearch();
+            state.set("done");
+            hint.set("All four tools found");
+            return;
+        }
         if (!position.available()) {
             clearSearch();
             return;
@@ -260,6 +269,7 @@ public final class MetalDetector implements Feature {
                 if (anchor != null) memory.learn(anchor, solver.best().add(0, -MetalSolver.REFERENCE_ABOVE_CHEST, 0));
             });
         }
+        if (count > 0 && settings.get(CHAT)) context.service(Alerts.class).chat("Treasure found in " + seconds + "s");
         clearSearch();
         foundSession.set(++finds);
         lastSeconds.set(seconds);

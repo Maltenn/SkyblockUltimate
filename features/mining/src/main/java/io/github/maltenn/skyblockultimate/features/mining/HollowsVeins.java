@@ -65,6 +65,7 @@ public final class HollowsVeins implements Feature {
         mobs = c.service(Mobs.class);
         clipboard = c.service(ClipboardText.class);
         shapes = c.own(c.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         places = HollowsBook.of(values, settings, clock.millis());
         c.own((Subscription) () -> { stopWatching(); flush(); });
         c.on(BlockMined.class, e -> mine(e.block(), e.position(), e.atMillis()));

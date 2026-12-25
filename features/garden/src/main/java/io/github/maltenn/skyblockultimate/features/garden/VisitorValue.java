@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -15,16 +16,21 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalLong;
 import java.util.Set;
 
 /** Last offer per visitor in this Garden session. Never intercepts menu clicks. */
@@ -53,6 +59,8 @@ public final class VisitorValue implements Feature {
     private Settings settings;
     private Values values;
     private Triggers triggers;
+    private Recipes recipes;
+    private Tracker milestones;
     private ValuePublisher<Double> cost;
     private ValuePublisher<Double> reward;
     private ValuePublisher<Double> profit;
@@ -69,6 +77,8 @@ public final class VisitorValue implements Feature {
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
+        recipes = context.service(Recipes.class);
+        milestones = context.service(Trackers.class).tracker(Id.of("garden.milestones"));
         cost = context.own(values.publish(COST));
         reward = context.own(values.publish(REWARD));
         profit = context.own(values.publish(PROFIT));
@@ -141,7 +151,7 @@ public final class VisitorValue implements Feature {
         brass.set(offer.brass());
         exchange.ifPresentOrElse(best -> rate.set(best.rate()), rate::clear);
         long minimum = settings.get(RARE_MIN);
-        panel = active.panel(offer, exchange, order, minimum);
+        panel = active.panel(offer, exchange, order, minimum, farm(offer));
         tint = active.profit().isEmpty() ? Optional.empty() : Optional.of(
                 SlotDecoration.highlight(active.profit().getAsDouble() < 0 ? 0x60FF5555 : 0x6055FF55));
         if (!fired && active.profit().isPresent()) {
@@ -155,6 +165,16 @@ public final class VisitorValue implements Feature {
                         "item", line.item().name(), "value", line.value().getAsDouble()));
             }
         }
+    }
+
+    private OptionalLong farm(VisitorOffer offer) {
+        List<Map.Entry<String, Long>> items = new ArrayList<>();
+        for (var item : offer.requests()) {
+            var id = prices.idForName(item.name());
+            if (id.isEmpty()) return OptionalLong.empty();
+            items.add(Map.entry(id.get(), item.count()));
+        }
+        return FarmTime.seconds(items, recipes, CropMilestones.read(milestones).rates());
     }
 
     private static void publish(ValuePublisher<Double> publisher, OptionalDouble amount) {

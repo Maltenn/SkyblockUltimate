@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -174,6 +175,11 @@ public final class Honeyhives implements Feature {
             if (watch == null || !NEST.equals(click.block())) return;
             pending = click;
             context.scheduler().after(60, () -> expire(click));
+        });
+        context.on(FeatureKeyPressed.class, key -> {
+            if (!key.feature().equals(context.featureId()) || lead.target() == null || ground.waits()) return;
+            lead.skip();
+            update();
         });
         context.scheduler().every(20, this::update);
         context.scheduler().every(10, this::follow);

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import static io.github.maltenn.skyblockultimate.features.garden.ContestRewards.*;
 import static io.github.maltenn.skyblockultimate.features.garden.ContestRewardPatterns.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -318,5 +319,15 @@ class ContestRewardsTest {
         game.ticks(20);
         assertEquals(1, claims.size());
         assertEquals(1L, values.get(CLAIMED_TICKETS).orElseThrow());
+    }
+
+    @Test void personalBestSaysWhatItAdded() {
+        List<String> lines = new ArrayList<>();
+        game.session().values().observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
+        profile(1);
+        chat(BEST_NEW.examples().getFirst());
+        chat(BEST_OLD.examples().getFirst());
+        chat(BEST_FORTUNE.examples().getLast());
+        assertEquals(List.of("Potato best · +7.48 Fortune"), lines);
     }
 }

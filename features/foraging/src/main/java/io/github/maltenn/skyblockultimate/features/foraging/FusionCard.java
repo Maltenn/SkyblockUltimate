@@ -52,7 +52,10 @@ final class FusionCard {
         }
         p.output().ifPresentOrElse(s -> {
             String progress = progress(s, p.gain());
-            lines.add(Ui.row(s.icon().name(), "x" + p.gain() + (progress.isEmpty() ? "" : " · " + progress), status(s, p.gain())));
+            // What you have already decides whether you want another one.
+            String have = s.owned().isEmpty() ? "x" + p.gain()
+                    : (p.gain() > 1 ? "x" + p.gain() + " · " : "") + amount(s.owned()) + " owned";
+            lines.add(Ui.row(s.icon().name(), have + (progress.isEmpty() ? "" : " · " + progress), status(s, p.gain())));
             if (p.makes() == 0 && plan.pricing) hints.add("Counts one until you fuse it once");
             if (!s.age().isEmpty()) hints.add(s.age());
         }, () -> hints.add("Result not read yet"));
@@ -73,7 +76,12 @@ final class FusionCard {
     }
 
     private static String recipe(FusionPlan.Preview p) {
-        return String.join(" + ", p.inputs().stream().map(i -> i.required() + " " + i.stock().icon().name()).toList());
+        var out = new StringBuilder(48);
+        for (var i : p.inputs()) {
+            if (!out.isEmpty()) out.append(" + ");
+            out.append(i.required()).append(' ').append(i.stock().icon().name());
+        }
+        return out.toString();
     }
 
     private static Element again(FusionPlan plan, FusionPlan.Preview p) {
@@ -104,10 +112,23 @@ final class FusionCard {
         return Ui.card(Ui.header(s.icon().name(), plan.pricing ? Ui.value(s.unit().isPresent() ? amount(s.unit()) : "no price") : Element.EMPTY), lines);
     }
 
-    /** @param known fusions that can be repeated now, best first, two lines each at the top */
-    static Element page(FusionPlan plan, List<FusionPlan.Ingredient> items, List<FusionPlan.Preview> known,
-                        boolean box, long rows) {
+    /** The shard last made in this visit, with what the box holds now. */
+    static List<Element> made(FusionPlan.Stock s, long doubled) {
         var lines = new ArrayList<Element>();
+        String progress = progress(s, 0);
+        lines.add(Ui.row(s.icon().name(), (s.owned().isEmpty() ? "made" : amount(s.owned()) + " owned")
+                + (progress.isEmpty() || progress.equals("new") ? "" : " · " + progress), status(s, 0)));
+        if (doubled > 0) lines.add(Ui.row("Pure Reptile", "×" + number(doubled), Tone.ACCENT));
+        return lines;
+    }
+
+    /**
+     * @param made lines about the shard just made, on top
+     * @param known fusions that can be repeated now, best first, two lines each
+     */
+    static Element page(FusionPlan plan, List<Element> made, List<FusionPlan.Ingredient> items,
+                        List<FusionPlan.Preview> known, boolean box, long rows) {
+        var lines = new ArrayList<>(made);
         int shown = (int) Math.min(Math.min(3, known.size()), (rows + 1) / 2);
         for (var p : known.subList(0, shown)) {
             lines.add(again(plan, p));
@@ -116,24 +137,33 @@ final class FusionCard {
         long limit = Math.max(0, rows - 2L * shown);
         var hints = new LinkedHashSet<String>();
         ToLongFunction<FusionPlan.Ingredient> rank = i -> box ? i.repeats().orElse(0) : i.stock().unit().orElse(-1);
-        items.stream().filter(i -> !box || rank.applyAsLong(i) > 0)
-                .sorted(Comparator.comparingLong(rank).reversed().thenComparing(i -> i.stock().icon().name()))
-                .limit(limit).forEach(i -> {
-                    var s = i.stock();
-                    if (box) {
-                        var set = plan.setValue(i);
-                        lines.add(Ui.row(s.icon().name(), "×" + amount(i.repeats())
-                                + (set.isPresent() ? " · " + amount(set) : "")));
-                        if (!s.age().isEmpty()) hints.add(s.age());
-                    } else {
-                        if (!plan.pricing && !s.age().isEmpty()) hints.add(s.age());
-                        boolean fresh = s.fresh().orElse(false);
-                        String label = s.icon().name() + (fresh ? " · new" : "");
-                        lines.add(Ui.row(label, !plan.pricing ? amount(s.owned()) + " owned" : s.unit().isPresent() ? amount(s.unit()) : "no price",
-                                fresh ? Tone.INFO : Tone.NEUTRAL));
-                    }
-                });
-        long unknown = items.stream().filter(i -> i.required() == 0).count();
+        var ranked = new ArrayList<FusionPlan.Ingredient>(items.size());
+        int unknown = 0;
+        for (var i : items) {
+            if (limit > 0 && (!box || rank.applyAsLong(i) > 0)) ranked.add(i);
+            if (i.required() == 0) unknown++;
+        }
+        ranked.sort((a, b) -> {
+            int order = Long.compare(rank.applyAsLong(b), rank.applyAsLong(a));
+            return order != 0 ? order : a.stock().icon().name().compareTo(b.stock().icon().name());
+        });
+        for (int n = 0; n < Math.min(limit, ranked.size()); n++) {
+            var i = ranked.get(n);
+            var s = i.stock();
+            if (box) {
+                var set = plan.setValue(i);
+                lines.add(Ui.row(s.icon().name(), "×" + amount(i.repeats())
+                        + (set.isPresent() ? " · " + amount(set) : "")));
+                if (!s.age().isEmpty()) hints.add(s.age());
+            } else {
+                if (!plan.pricing && !s.age().isEmpty()) hints.add(s.age());
+                boolean fresh = s.fresh().orElse(false);
+                String label = s.icon().name() + (fresh ? " · new" : "");
+                lines.add(Ui.row(label, !plan.pricing ? amount(s.owned()) + " owned"
+                        : s.unit().isPresent() ? amount(s.unit()) : "no price",
+                        fresh ? Tone.INFO : Tone.NEUTRAL));
+            }
+        }
         if (box && unknown > 0) hints.add(unknown + " with no known fusion cost yet");
         if (plan.noMarket) hints.add("No Bazaar on this profile");
         if (!hints.isEmpty()) lines.add(Ui.hint(String.join(" · ", hints)));

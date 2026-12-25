@@ -317,6 +317,7 @@ final class SbuCommands {
                                 .executes(ctx -> listValues(ctx, mod, StringArgumentType.getString(ctx, "filter")))))
                 .then(ClientCommands.literal("tracker").executes(ctx -> listTrackers(ctx, mod))
                         .then(ClientCommands.literal("list").executes(ctx -> listTrackers(ctx, mod)))
+                        .then(ClientCommands.literal("pause").executes(ctx -> pauseTrackers(ctx, mod)))
                         .then(ClientCommands.literal("reset")
                                 .then(ClientCommands.argument("tracker", StringArgumentType.word())
                                         .suggests((ctx, builder) -> {
@@ -1346,6 +1347,13 @@ final class SbuCommands {
             return 0;
         }
         say(ctx, "This session of " + name + " starts again");
+        return 1;
+    }
+
+    private static int pauseTrackers(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        var trackers = mod.services().trackers();
+        trackers.setPaused(!trackers.paused());
+        say(ctx, trackers.paused() ? "Trackers paused. Go on with /sbu tracker pause" : "Trackers go on");
         return 1;
     }
 

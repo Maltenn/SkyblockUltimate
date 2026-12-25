@@ -253,7 +253,7 @@ public final class CustomProfit implements Feature {
     private void purse(long difference) {
         long now = clock.millis();
         if (now < ready || !menuCoins.found(difference, now)) return;
-        for (Account a : accounts.values()) if (a.here && a.spec.countsCoins()) a.count(COINS, difference);
+        for (Account a : accounts.values()) if (a.here && a.spec.countsCoins()) a.coins(difference);
         publishChanges();
     }
 
@@ -494,6 +494,12 @@ public final class CustomProfit implements Feature {
                 if (!next.items().containsKey(key) && tracker.total(key) > 0) keys.add(key);
             }
             if (!keys.isEmpty()) tracker.setLabel("removed", String.join(",", keys));
+        }
+
+        void coins(double difference) {
+            if (difference == 0 || !tracker.count(COINS, difference)) return;
+            basket.lastGain = clock.millis();
+            dirty = true;
         }
 
         void count(String key, double difference) {

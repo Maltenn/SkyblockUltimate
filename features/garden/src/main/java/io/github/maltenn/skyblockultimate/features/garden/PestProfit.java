@@ -236,7 +236,7 @@ public final class PestProfit implements Feature {
         }
         if ("garden".equals(values.get(SkyblockValues.ISLAND).orElse(""))
                 && (values.get(FarmingRate.CROP).isPresent() || values.get(Pests.ALIVE).orElse(0L) > 0)) {
-            tracker.add("active_seconds", 1);
+            tracker.count("active_seconds", 1);
             profitPerHour.set(Math.round(perHour()));
         }
     }
@@ -260,8 +260,8 @@ public final class PestProfit implements Feature {
             paid = false;
             killNumber++;
             killValue = 0;
-            tracker.add("kills", 1);
-            tracker.add("kills_" + pest, 1);
+            tracker.count("kills", 1);
+            tracker.count("kills_" + pest, 1);
             for (var ignored : ledger.claim(pest, now)) book(waiting.removeFirst(), pest, true);
         }
         book(drop, pest, false);
@@ -396,11 +396,11 @@ public final class PestProfit implements Feature {
     private void book(Drop drop, String owner, boolean rare) {
         drop.owner = owner;
         drop.kill = owner.equals(pest) && ledger.recentKill(clock.millis(), PestLedger.RARE_MS) ? killNumber : -1;
-        tracker.add("item_" + drop.id, drop.count);
-        tracker.add(PestDrops.COUNT + owner + "." + drop.id, drop.count);
+        tracker.count("item_" + drop.id, drop.count);
+        tracker.count(PestDrops.COUNT + owner + "." + drop.id, drop.count);
         tracker.setLabel("name_" + drop.id, drop.name);
         PestDrops.remember(tracker, drop.name, drop.id);
-        if (!drop.priced) tracker.add("unpriced", 1);
+        if (!drop.priced) tracker.count("unpriced", 1);
         if (last == null || last.time <= drop.time) last = drop;
         credit(drop, drop.value);
         triggers.fire(Id.of("garden.pest_drop"), Map.of("pest", owner, "item", drop.name,
@@ -408,17 +408,17 @@ public final class PestProfit implements Feature {
     }
 
     private void credit(Drop drop, long delta) {
-        tracker.add("value_" + drop.id, delta);
-        tracker.add(PestDrops.VALUE + drop.owner + "." + drop.id, delta);
-        tracker.add("drops", delta);
+        tracker.count("value_" + drop.id, delta);
+        tracker.count(PestDrops.VALUE + drop.owner + "." + drop.id, delta);
+        tracker.count("drops", delta);
         profit(drop.owner, delta);
         if (drop.kill == killNumber) {
             killValue += delta;
             lastKill.set(display(pest) + (killValue == 0 && drop.npc && !drop.priced ? "" : " " + signed(killValue)));
         }
         if (last == drop) lastDrop.set(drop.label());
-        if (drop.priced && (best == drop || drop.value > tracker.session("best_value"))) {
-            tracker.add("best_value", drop.value - tracker.session("best_value"));
+        if (drop.priced && (best == drop || drop.value > tracker.session("best_value"))
+                && tracker.count("best_value", drop.value - tracker.session("best_value"))) {
             tracker.setLabel("best_label", drop.label());
             best = drop;
             topDrop.set(drop.label());
@@ -434,8 +434,8 @@ public final class PestProfit implements Feature {
     }
 
     private void profit(String owner, double value) {
-        tracker.add("profit", value);
-        tracker.add("profit_" + owner, value);
+        tracker.count("profit", value);
+        tracker.count("profit_" + owner, value);
     }
 
     private void gain(ItemGained event) {
@@ -463,7 +463,7 @@ public final class PestProfit implements Feature {
             long previous = drop.value;
             drop.estimate = false;
             drop.value = Math.round(exact.getAsDouble() * drop.count);
-            if (drop.owner != null && !drop.priced) tracker.add("unpriced", -1);
+            if (drop.owner != null && !drop.priced && tracker.session("unpriced") > 0) tracker.count("unpriced", -1);
             drop.priced = true;
             if (drop.owner != null) {
                 credit(drop, drop.value - previous);
@@ -501,7 +501,7 @@ public final class PestProfit implements Feature {
                 || !ledger.recentKill(clock.millis(), COIN_MS)
                 || !values.get(SkyblockValues.MENU).orElse("").isEmpty()) return;
         paid = true;
-        tracker.add("coins", rise);
+        tracker.count("coins", rise);
         profit(pest, rise);
         publish();
     }
@@ -513,8 +513,8 @@ public final class PestProfit implements Feature {
                 || !ledger.recentKill(clock.millis(), PestLedger.RARE_MS)) return;
         long rise = current - previous;
         double value = rise * settings.get(BITS_VALUE);
-        tracker.add("bits", rise);
-        tracker.add("bits_value", value);
+        tracker.count("bits", rise);
+        tracker.count("bits_value", value);
         profit(pest, value);
         publish();
     }
@@ -524,16 +524,16 @@ public final class PestProfit implements Feature {
         long count = line.group("amount") == null ? 1 : line.number("amount");
         var price = SprayTable.idForMaterial(line.group("material")).map(prices::bazaarBuy)
                 .orElse(OptionalDouble.empty());
-        tracker.add("spray_count", count);
+        tracker.count("spray_count", count);
         // Nobody bought these at the Bazaar where only NPC prices count.
         if (FarmingRate.npcOnly(settings, prices)) {
             publish();
             return;
         }
-        if (price.isEmpty()) tracker.add("unpriced", 1);
+        if (price.isEmpty()) tracker.count("unpriced", 1);
         double cost = count * price.orElse(0);
-        tracker.add("sprays", -cost);
-        tracker.add("profit", -cost);
+        tracker.count("sprays", -cost);
+        tracker.count("profit", -cost);
         publish();
     }
 

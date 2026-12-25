@@ -113,6 +113,14 @@ class SeaCreatureSpeciesTest {
         assertEquals(7L, values.get(SeaCreatureSpecies.TOTAL).orElseThrow());
         assertEquals(values.get(FishingTracker.CAUGHT_SESSION), values.get(SeaCreatureSpecies.TOTAL));
         assertEquals("Squid 3 · Night Squid 1 · Water Hydra 1", values.get(SeaCreatureSpecies.TOP).orElseThrow());
+        assertEquals(List.of(60L, 20L, 20L), values.get(SeaCreatureSpecies.SHARES).orElseThrow().rows().stream()
+                .map(SeaCreatureSpecies.Share::percent).toList());
+        assertTrue(SeaCreatureSpecies.content(values).toString().contains("Most caught"));
+        var details = values.publish(io.github.maltenn.skyblockultimate.api.hud.HudWidget.EXPANDED);
+        details.set(true);
+        String card = SeaCreatureSpecies.content(values).toString();
+        assertTrue(card.contains("3 · 60%") && !card.contains("Most caught"), card);
+        details.clear();
         assertEquals("Water 5 · Crimson 2", values.get(SeaCreatureSpecies.CATEGORIES).orElseThrow());
         assertEquals(5, tracker.total("category.water"));
         assertEquals(3, tracker.session("species.squid"));

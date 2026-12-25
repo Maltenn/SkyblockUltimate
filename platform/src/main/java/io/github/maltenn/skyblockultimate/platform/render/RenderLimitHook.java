@@ -455,7 +455,7 @@ public final class RenderLimitHook {
             cacheLocal(now.local());
             boolean entityRules = distances || !now.local().players().isEmpty() || now.hideDecorativeStands() || now.hideOtherPlayers()
                     || now.nameTagDistance() > 0 || now.maxNameTags() > 0 || now.maxDamageNumbers() > 0
-                    || now.hideOtherBobbers() || now.hideChum() || now.maxItems() > 0;
+                    || now.hideOtherBobbers() || now.hideChum() || now.fishingFocus().hideOwnChum() || now.maxItems() > 0;
             if (!inGame || (!entityRules && !now.otherHooks().watch())) {
                 hidden = Set.of();
                 hiddenHooks = EMPTY;
@@ -514,7 +514,7 @@ public final class RenderLimitHook {
                 var stack = stand.getItemBySlot(slot);
                 if (!stack.isEmpty()) {
                     wears = true;
-                    if (!limits.hideChum()) {
+                    if (!limits.hideChum() && !limits.fishingFocus().hideOwnChum()) {
                         break;
                     }
                     if (slot == EquipmentSlot.HEAD || slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) {

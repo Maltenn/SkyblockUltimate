@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import java.util.Optional;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
@@ -47,6 +50,7 @@ import java.util.stream.Collectors;
 public final class Auctions implements Feature {
     public static final Setting<Boolean> OUTBID = Setting.toggle("everyday.auctions.outbid", true);
     public static final Setting<Boolean> SOLD = Setting.toggle("everyday.auctions.sold", true);
+    public static final Setting<Boolean> MARKS = Setting.toggle("everyday.auctions.marks", true);
     public static final Setting<Boolean> ENDING_SOON = Setting.toggle("everyday.auctions.ending_soon", true);
     public static final Setting<Long> COOLDOWN = Setting.wholeNumber("everyday.auctions.outbid_cooldown", 30, 0, 3600);
     public static final Setting<Long> WARN = Setting.wholeNumber("everyday.auctions.ending_warn", 60, 1, 3600);
@@ -118,6 +122,10 @@ public final class Auctions implements Feature {
                         new Row("Firedust Dagger", 559083, 193, false, State.OUTBID))))
                 .build()));
 
+        SlotOverlays overlays = context.service(SlotOverlays.class);
+        context.own(overlays.addMenuSlots(context.featureId(), (slot, menu) -> settings.get(MARKS)
+                ? mark(slot, menu) : Optional.empty()));
+        context.own(settings.onChange(MARKS, ignored -> overlays.refreshMarks()));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), AuctionPatterns.BID_PLACED, this::placed));
         context.own(chat.on(context.featureId(), AuctionPatterns.OUTBID, this::outbid));
@@ -211,6 +219,18 @@ public final class Auctions implements Feature {
         if (listings.sold(item, amount)) saveListings();
         triggers.fire(Id.of("auction.sold"), Map.of("item", item, "buyer", match.group("buyer"), "coins", amount));
         if (settings.get(SOLD)) alerts.notice("minecraft:gold_ingot", "Sold " + item + " · " + coins(amount), 3);
+    }
+
+    /** Green: coins or an item wait to be claimed. Red: an expired auction to take back. Orange: outbid. */
+    static Optional<SlotDecoration> mark(MenuItem slot, Menu menu) {
+        boolean own = menu.type().equals("manage_auctions");
+        if (!own && !menu.type().equals("your_bids") || slot.slot() >= menu.slots()) return Optional.empty();
+        return AuctionBid.status(slot).flatMap(state -> switch (state) {
+            case ENDED -> Optional.of(SlotDecoration.highlight(0x6050FA7B));
+            case EXPIRED -> Optional.of(SlotDecoration.highlight(0x60F7768E));
+            case OUTBID -> own ? Optional.empty() : Optional.of(SlotDecoration.highlight(0x60FF9E64));
+            default -> Optional.empty();
+        });
     }
 
     private void menu(Menu menu) {

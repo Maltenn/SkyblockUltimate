@@ -43,6 +43,17 @@ class RoundLeadTest {
         for (int i = 0; i < 5; i++) assertEquals(B, at(16, A, B));
     }
 
+    @Test void aSkippedPlaceIsNotTheNextOneWhenAllWereSkipped() {
+        assertEquals(A, at(10, A, B));
+        lead.skip();
+        assertEquals(B, at(10, A, B));
+        assertEquals(B, at(90, A, B));
+        lead.skip();
+        assertEquals(A, at(90, A, B), "B was skipped just now");
+        lead.skip();
+        assertEquals(B, at(90, B), "the only one there is");
+    }
+
     private final class OpenGround implements WalkedPaths {
         @Override public Subscription learn(Id owner) { return () -> {}; }
         @Override public Subscription mapped(Id owner) { return () -> {}; }

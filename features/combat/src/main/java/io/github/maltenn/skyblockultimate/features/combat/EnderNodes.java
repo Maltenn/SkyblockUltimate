@@ -99,6 +99,7 @@ public final class EnderNodes implements Feature {
         particles = context.service(Particles.class);
         changes = context.service(BlockChanges.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         near = context.own(values.publish(NEAR));
         nearest = context.own(values.publish(NEAREST));
         triggers = context.service(Triggers.class);

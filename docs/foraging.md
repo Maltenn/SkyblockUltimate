@@ -130,14 +130,13 @@ Prefix each name with `foraging.`. Types are `oak`, `spruce`, `birch`, `jungle`,
 Open `/hotf` anywhere. The Heart shows unused tokens. Perks show level numbers
 between zero and the cap, green at max and red when disabled. Locked slots stay
 untinted. Missing status stays unknown. Under `foraging.hotf`, `disabled_highlight`,
-`panel` and `hud` default on. Set `levels` to 1–200 (default 10).
+`panel`, `hover` and `hud` default on. Set `levels` to 1–200 (default 10).
 
-The panel shows this page's next price, next N through the cap, whispers to max,
-percent invested and levels affordable per perk. One line each explains T (tokens), `?` and ~, which marks
-a single observation or the tentative Daily Wishes rate. Affordability
-checks funds only. Cheapest next ranks up to five whisper upgrades across pages,
-breaking ties by name. Reset previews refundable whispers and spent tokens.
-Center of the Forest stays. A question mark means evidence is missing.
+The panel is short: your whispers, up to five cheapest next whisper upgrades across pages
+(ties by name) and what a reset gives back. Center of the Forest stays in a reset.
+Hover a perk (`hover`) for its details: next level, the next N levels through the cap, to max, spent with
+its percentage, and how many levels your funds cover. A row is left out when nothing is known.
+A hint says “Estimate” after a single observation and for the tentative Daily Wishes rate.
 
 Lore supplies the cap and replaces the next cost exactly once. Level one normally
 uses a token. Sweep uses the cube of target level plus one. Daily Wishes projects
@@ -347,7 +346,11 @@ to match the beacon's beat. Upgrade Signal Strength adds an enchanted set in the
 same panel. Each update reads the moving panes and the current control lore again.
 The upper pane is the target. A green control with ✓ matches, 3→ means three
 forward, ←2 means two back and ? means the count is unknown. The helper only
-displays guidance. It never sends, changes or blocks a click.
+displays guidance and never sends or changes a click.
+
+A click on a button that already matches is stopped once (`stop_done`, on): it can only undo the match.
+Click again within three seconds to do it anyway. The match is by the button's name, so when the plain and
+the enchanted set share a name, nothing is stopped until both are right.
 
 Colour uses control lore first and your pane as a fallback. The panel flags disagreement.
 The starting cycle is White, Orange, Magenta, Light Blue, Yellow, Lime, Pink, Cyan,
@@ -497,6 +500,24 @@ as their own source. `ignore` takes comma-separated names without the Shard suff
 ignores case and starts empty. If consecutive drops have the same name and quantity
 but different sources within one second, only the first counts. Two catches from
 the same source both count. Transfers and fusion stay outside this check.
+
+### Other hunting drops
+
+`items` (on) also counts what else a hunt brings in. No line says that an item came from a hunt, so the tool in
+your hand decides: a lasso, a fishing net, a huntaxe or a Pocket Black Hole.
+
+- **Inventory:** an item counts while you hold the tool and for ten seconds after, for example with a weapon in between.
+  An axe, drill, hoe, shovel or fishing rod ends it at once. Menus never count.
+- **Sacks:** a `[Sacks]` message counts when you held the tool in the time it sums up and no gathering tool. In doubt it
+  counts nothing.
+- What is dropped, used, compacted or taken out of a sack is subtracted, never below zero.
+- Shards and the tools themselves are left out. An item without a price is counted without coins.
+
+The card adds one row, **Other drops**, and its total covers both. The details name the three dearest. The row waits for
+the first shard of the session. Items with no Bazaar price use the lowest BIN, then the NPC price. Values under
+`foraging.`: `hunting_items_session`, `hunting_item_coins_session`, `hunting_coins_session` and
+`hunting_coins_per_hour` (shards and the rest together). The `shard_coins` values stay shards only.
+Known gap: the Hunting Toolkit used from its own menu item is not seen as a tool.
 
 ### Values and rules
 
@@ -787,6 +808,8 @@ anywhere. The feature is SAFE and on by default. Nothing is clicked, sent or fus
 - **Fusion Box** shows how many fusions each stack covers. Visit Confirm Fusion to teach it
   the required count for a shard. A later reading replaces that count. Unknown requirements
   stay blank. The panel ranks positive counts and shows the value of one input set.
+- For a minute after a fusion the Fusion Box and Shard Fusion pages begin with the shard you made: how many you
+  own now, its progress, and how many Pure Reptile doubles came in a row.
 - **Worth repeating.** Above that, up to three fusions you confirmed before, that your shards
   allow now and that earn coins at the current prices: result, repeats, what all of them earn
   and the two inputs. Hover a shard for the fusions it goes into. Without a market the list
@@ -796,7 +819,7 @@ anywhere. The feature is SAFE and on by default. Nothing is clicked, sent or fus
 - **Shard Fusion** ranks shard icons on this page by unit value. Hover for owned count,
   level and remaining shards for the next level. The layout may include inputs too.
 - **Confirm Fusion** shows each input's cost, stock and remainder, the output and its
-  progress after one shard, gross value in and out, profit, affordable repeats and their
+  progress after one shard, how many of it you own already, gross value in and out, profit, affordable repeats and their
   total profit. Two slots using the same shard share one combined requirement. An ambiguous
   result leaves the inputs visible and says `Result not read yet`.
 
@@ -831,8 +854,8 @@ All keys below start with `foraging.`. Unknown values are absent.
 
 ### Settings
 
-Under `foraging.fusion.`, panel, hover, slot_text, known (fusions worth repeating) and log default on. require_shift defaults
-off. rows defaults to 5 (1–12). price_source defaults to insta_sell (instant sell), with
+Under `foraging.fusion.`, panel, hover, slot_text, known (fusions worth repeating) and log default on. require_shift
+defaults off and is under “more”. rows defaults to 5 (1–12). price_source defaults to insta_sell (instant sell), with
 sell_order (instant buy) and none available.
 
 ### Not verified yet
@@ -898,7 +921,7 @@ cheapest next levels. It also appears beside Oddities ➜ Shards in the Bazaar. 
 details, click it to search that shard in the Bazaar (`/bz`, one command per click, only where you can buy).
 On any Bazaar page every shard carries your level and the same card. Hover an
 attribute for its category, rarity, level, stock, next and maximum costs and disabled state.
-Icons carry their level and a tint when ready. Reptiloid cannot be syphoned and is excluded
+Icons carry their level and a tint when ready. One you unlocked and switched off is red: it gives nothing. Reptiloid cannot be syphoned and is excluded
 from totals. Disabled attributes keep their levels.
 
 ### Values and rules
@@ -1463,6 +1486,17 @@ The card also names the biome you are in and what is left there this run, rarest
 where nothing is listed. For any other id the sidebar area counts when it names a biome, else the nearest tagged critter
 within 32 blocks, else the last biome known. The ids come from the code of Skysoft and Skyblocker and are not checked live. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
 
+**The centre** (`signs`, on): each of the four ways out carries the name of its biome and how many kinds you still miss
+there, grey once all are caught. The labels show through walls, since the ways are always the same. When you come back
+with a catch, the card lists what is left per biome. The four points come from SkyHanni-REPO (MIT).
+
+The ice over your screen in the Icy biome is [`performance.frost`](performance.md).
+
+**Skip key** (“Skip to the next place”, not bound, in Minecraft's key settings): checks off the place a line leads you
+to and goes on to the next. It serves Hideyho, critter places, honeyhives and Floor Drops.
+
+A [locked slot](prices.md#slot-locks-436-itemsslot_lock) lets go of Shining Coins in the Haunted biome, where they are thrown into the water.
+
 **Critters without a tag** (`untagged`, on) are marked too: the Rockmite mound in the Cavern, Hideonfloor (a green
 shulker or its box, moving or not) in the Forest, Bloodbat in the Haunted biome. Only what the game draws counts, in
 the biome it belongs to, and not until that biome is known. They follow the same rules as
@@ -1535,7 +1569,7 @@ local timer as `timeout`.
 
 Under `foraging.safari.`, `mark` defaults to `uncaught` with `all` and `off` available.
 `range` (24 blocks, 8–48) and `max_marks` (8, 0–20) limit ordinary marks.
-`sparkling`, `hideyho`, `hud` and `checklist` default on, `sound` off. `spot_markers` (5, 0–10)
+`sparkling`, `hideyho`, `hud`, `checklist` and `signs` default on, `sound` off. `spot_markers` (5, 0–10)
 limits marked places. Turn off `spots_through_walls` to remove beams and depth-test
 places. `search_minutes` defaults to 5 (1–15). Hidden `spots_data` holds personal finds.
 
@@ -1548,6 +1582,8 @@ find message, titles, action bar or sidebar area names. Confirm Captured Mobs, t
 tag glyph and SPARKLING position, and compare tag names with `foraging.shard_gained`
 for Mantis Shrimp and Hideyho.
 
+Check that the four names stand over the right ways out of the centre and that a Shining Coin (`SHINING_COIN`) leaves a locked slot in the Haunted biome only.
+
 Check that each critter without a tag gets one mark, that decorations gliding in the Haunted biome get none, and that
 a nest loses its outline when you open it.
 The biome ids come from the code of Skysoft and Skyblocker, not from a visit of ours.
@@ -1558,7 +1594,7 @@ only open during a visit.
 
 ### Not in this run
 
-No commands, key binds, clicks or outgoing chat. Moving Gimmiegold heads get a mark only with their tag.
+No commands, clicks or outgoing chat. Moving Gimmiegold heads get a mark only with their tag.
 
 ## Park access quests (`foraging.quests`)
 

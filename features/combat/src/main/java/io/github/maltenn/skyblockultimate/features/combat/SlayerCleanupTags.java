@@ -4,11 +4,19 @@ import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import java.util.*;
 
-record SlayerCleanupTags(boolean others, boolean pups, Set<String> keep) {
+record SlayerCleanupTags(boolean others, boolean pups, boolean full, Set<String> keep) {
     static Set<String> names(String csv) {
         Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         for (String name : csv.split(",")) names.add(name.strip());
         return names;
+    }
+
+    /** An ordinary mob nobody has hit yet. Anything rare, and a miniboss, keeps its name. */
+    private boolean untouched(Mob mob) {
+        return mob.health().isPresent() && mob.health().equals(mob.maxHealth()) && mob.spawnedBy().isEmpty()
+                && !keep.contains(mob.name()) && !MinibossRoster.known(mob.name())
+                && !MobHighlight.roamer(mob.name())
+                && !SpecialPatterns.CORRUPTED.compiled().matcher(mob.name()).matches();
     }
 
     Set<Integer> hidden(SlayerLevels line, List<Mob> mobs, List<NameTag> tags) {
@@ -18,7 +26,7 @@ record SlayerCleanupTags(boolean others, boolean pups, Set<String> keep) {
             boolean chosen = mob.boss()
                     ? others && !mob.ownedByPlayer() && mob.spawnedBy().isPresent()
                         && !keep.contains(mob.spawnedBy().get()) && SlayerLevels.fromBoss(mob.name()) != null
-                    : pups && line == SlayerLevels.WOLF && SlayerCleanupPatterns.PUP.compiled().matcher(mob.name()).find();
+                    : full && untouched(mob) || pups && line == SlayerLevels.WOLF && SlayerCleanupPatterns.PUP.compiled().matcher(mob.name()).find();
             if (!chosen && !mob.boss()) continue;
             for (NameTag tag : tags) {
                 if (!mob.lines().contains(tag.text())) continue;

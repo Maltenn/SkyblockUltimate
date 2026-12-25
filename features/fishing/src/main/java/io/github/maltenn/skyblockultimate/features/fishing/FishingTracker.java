@@ -83,6 +83,7 @@ public final class FishingTracker implements Feature {
     /** True while fishing: a cast or a catch within {@link #IDLE}. Kept by {@link FishingActivity}. */
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("fishing.active", Boolean.class);
     public static final Setting<Boolean> TROPHY_ALERTS = Setting.toggle("fishing.tracker.trophy_alerts", true);
+    public static final Setting<Boolean> GOLD_ALERTS = Setting.toggle("fishing.tracker.gold_alerts", false);
     public static final Id TROPHY_TRACKER = Id.of("trophy_fish");
     static final Duration IDLE = Duration.ofMinutes(3);
     static final String CAUGHT = "caught";
@@ -264,7 +265,8 @@ public final class FishingTracker implements Feature {
             trophyLast.set(last.trophy);
             caught.run();
             triggers.fire(Id.of("fishing.trophy"), Map.of("fish", fish, "tier", tier, "first", first));
-            if (settings.get(TROPHY_ALERTS) && (first || tier.equals("DIAMOND"))) {
+            if (settings.get(TROPHY_ALERTS) && (first || tier.equals("DIAMOND")
+                    || tier.equals("GOLD") && settings.get(GOLD_ALERTS))) {
                 alerts.notice("minecraft:tropical_fish", (first ? "New: " : "") + fish + " " + tier, 3);
                 alerts.sound(tier.equals("DIAMOND") ? Alerts.Sound.RARE : Alerts.Sound.LEVEL_UP);
             }
@@ -307,14 +309,6 @@ public final class FishingTracker implements Feature {
                 .preview(TROPHY_TOTAL, 132L)
                 .preview(TROPHY_LAST, "Moldfin SILVER")
                 .build()));
-    }
-
-    /** {@code   12.3s} while the bobber is out, {@code   !!!} on a bite, else nothing. */
-    static String bobber(ValueReader values) {
-        if (values.get(SkyblockValues.BITE).orElse(false)) {
-            return "  !!!";
-        }
-        return values.get(SkyblockValues.BOBBER_TENTHS).map(t -> "  " + t / 10 + "." + t % 10 + "s").orElse("");
     }
 
     /** Bait in its own row, and all costs together once there is more than bait in them. */

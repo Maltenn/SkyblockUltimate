@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import static io.github.maltenn.skyblockultimate.features.garden.PlotBorders.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -199,6 +202,28 @@ class PlotBordersTest {
         assertEquals(2, game.services().worldShapes().shapes().size());
         assertEquals(0, press());
         press(); // leave the shared memory as it was
+    }
+
+    @Test
+    void aSprayonatorOutlinesItsPlot() {
+        move(-96, 0);
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        try (var held = values.publish(SkyblockValues.HELD_ITEM)) {
+            held.set(ItemReader.read(ItemReader.parseJson("{\"id\":\"SPRAYONATOR\"}"), "Sprayonator", List.of(), 1).orElseThrow());
+            game.ticks(4);
+            assertFalse(game.services().worldShapes().shapes().isEmpty());
+            location("hub");
+            location("garden");
+            move(-96, 0);
+            assertFalse(game.services().worldShapes().shapes().isEmpty(), "still in hand after a warp");
+            settings.set(SPRAYONATOR, false);
+            game.ticks(4);
+            assertTrue(game.services().worldShapes().shapes().isEmpty());
+            settings.set(SPRAYONATOR, true);
+            held.clear();
+            game.ticks(4);
+            assertTrue(game.services().worldShapes().shapes().isEmpty());
+        }
     }
 
     private void sidebar(String title, String plot) {

@@ -19,8 +19,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
@@ -61,7 +61,8 @@ public final class TrophyCollectionFeature implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 6);
     public static final Setting<Long> SELL_MARGIN = Setting.wholeNumber(PREFIX + "sell_margin", 20, 0, 500);
     public static final Setting<Long> STALE_HINT_DAYS = Setting.wholeNumber(PREFIX + "stale_hint_days", 7, 1, 60);
-    public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact");
+    public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact", "silver");
+    public static final Setting<Boolean> ODGER = Setting.toggle(PREFIX + "odger", true);
 
     static final ValueKey<Long> CELLS = ValueKey.of("trophy.cells", Long.class);
     static final ValueKey<Long> FISH_FOUND = ValueKey.of("trophy.fish_found", Long.class);
@@ -200,6 +201,8 @@ public final class TrophyCollectionFeature implements Feature {
                         ? TrophyMenus.panel(book, held, readThisOpen, settings.get(ROWS).intValue(), comparison)
                         : Element.EMPTY));
         context.own(context.service(Hud.class).add(widget()));
+        var odger = new OdgerMark(context, values, clock);
+        context.scheduler().every(20, () -> odger.update(settings.get(ODGER), held == null ? 0 : held.fillet()));
         context.scheduler().every(1200, this::freshness);
         // Generic session resets have no event.
         context.scheduler().every(20, () -> sessionNew.set(Math.round(tracker.session("new_cells"))));
@@ -260,10 +263,10 @@ public final class TrophyCollectionFeature implements Feature {
         long count = match.group("count") == null ? 1 : Math.max(1, Long.parseLong(match.group("count")));
         long after = book.count(key, tier) + pending.merge(tier.counter(key), count, Long::sum);
         boolean fresh = after == count;
-        String mode = settings.get(CATCH_LINE);
-        if (mode.equals("off")) return Decision.KEEP;
-        if (mode.equals("compact") && !fresh && tier == TrophyTier.BRONZE) return Decision.HIDE;
-        return Decision.replace(line + " (#" + after + (fresh ? " · new)" : " · duplicate)"));
+        Fish kind = fish.get();
+        return TrophyLine.decide(settings.get(CATCH_LINE), line, tier, after, fresh,
+                TrophyLine.tiers(kind.name(), t -> book.count(key, t), tier, after)
+                        + "\nFillet: " + kind.fillet().get(tier.ordinal()) + " Magmafish\n" + kind.how());
     }
 
     private void caught(TextMatch match) {

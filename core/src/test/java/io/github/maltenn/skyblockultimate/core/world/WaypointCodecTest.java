@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.core.data.IslandInfo;
 import io.github.maltenn.skyblockultimate.core.world.WaypointCodec.Read;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Group;
 import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Point;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Base64;
@@ -59,13 +60,23 @@ class WaypointCodecTest {
     }
 
     @Test
+    void ourOwnExportKeepsTheWholeLook() {
+        var gem = new Group("gem", MINE, false, List.of(
+                new Point("a", 1, 2, 3, 0x807AA2F7, Waypoint.Mark.OUTLINE, true),
+                new Point("b", 4, 5, 6, 0xFF7AA2F7, Waypoint.Mark.FULL, false)));
+        var result = read(WaypointCodec.write(WaypointFormat.SBU, List.of(gem), ISLANDS), "sbu");
+        assertEquals(List.of(gem), result.groups());
+        assertEquals(List.of("1 disabled point stays hidden"), result.notes());
+    }
+
+    @Test
     void skytilsVariants() throws IOException {
         String points = """
                 [{"x":-129.1,"y":64.2,"z":-45,"name":1,"enabled":false,"color":255},
                  {"x":512,"y":70,"z":488,"name":"2"}]
                 """;
         String json = "{\"categories\":[{\"name\":\"gem\",\"island\":\"MINING_3\",\"waypoints\":" + points + "}]}";
-        var expected = List.of(new Point("1", -130, 64, -45, 0xff0000ff), new Point("2", 512, 70, 488, BLUE));
+        var expected = List.of(new Point("1", -130, 64, -45, 0xff0000ff, null, false), new Point("2", 512, 70, 488, BLUE));
         for (String input : List.of(json, Base64.getEncoder().encodeToString(json.getBytes(UTF_8)), TILS + zip(json))) {
             var ok = read(input, "skytils");
             assertEquals(List.of(new Group("gem", MINE, true, expected)), ok.groups());
@@ -88,7 +99,7 @@ class WaypointCodecTest {
                  {"pos":[-130,64,-45],"name":"vein b"}]
                 """;
         var ok = read(BLOCKER + zip("[{\"name\":\"gem\",\"island\":\"alt\",\"waypoints\":" + points + "}]"), "skyblocker");
-        assertEquals(new Group("gem", MINE, false, List.of(new Point("vein a", 512, 70, 488, 0xffff8000),
+        assertEquals(new Group("gem", MINE, false, List.of(new Point("vein a", 512, 70, 488, 0xffff8000, null, false),
                 new Point("vein b", -130, 64, -45, BLUE))), ok.groups().getFirst());
         assertTrue(ok.notes().getFirst().contains("1 disabled"));
         fails(points, "Skyblocker data without its header");

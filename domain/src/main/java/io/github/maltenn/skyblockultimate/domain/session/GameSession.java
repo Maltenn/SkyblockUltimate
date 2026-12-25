@@ -34,6 +34,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.ActionBarReceived;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextLeaving;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -295,6 +296,7 @@ public final class GameSession {
                 GardenIconPatterns.OVERFLOW, GardenIconPatterns.ICON)) {
             patterns.add(pattern, Confidence.OBSERVED, "live recording 2026-12-14_09-51-05");
         }
+        patterns.observed("SkyHanni GardenApi.kt", GardenIconPatterns.TOOLKIT);
         patterns.observed("SkyHanni PestApi.kt stereo", GardenIconPatterns.STEREO,
                 GardenIconPatterns.PLAYING, GardenIconPatterns.ACTIVE);
         patterns.observed("Skyblocker VacuumCache.java", GardenIconPatterns.STOP);
@@ -473,6 +475,9 @@ public final class GameSession {
                     actionBar = line.text();
                     if (context.onSkyblock()) {
                         guard(ACTION_BAR, "action bar", () -> actionBarState.accept(line.text().plain(), line.text().formatted()));
+                        if (kernel.events().hasSubscribers(ActionBarReceived.class)) {
+                            kernel.events().post(new ActionBarReceived(line.text().plain()));
+                        }
                     }
                 } else if (!line.text().plain().startsWith(AlertCenter.CHAT_PREFIX)) {
                     // What the mod writes itself comes back here. A chat rule that writes the line it saw would

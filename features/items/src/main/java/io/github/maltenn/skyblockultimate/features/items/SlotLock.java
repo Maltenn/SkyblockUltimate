@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotKeyPressed;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -46,6 +47,7 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
 
     private final Map<SkyblockItem, Integer> stopped = new IdentityHashMap<>();
     private SlotSet slots;
+    private PlayerPosition player;
     private boolean drop;
     private boolean move;
     private boolean sell;
@@ -59,6 +61,7 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
     @Override
     public void activate(FeatureContext context) {
         Settings settings = context.service(Settings.class);
+        player = context.service(PlayerPosition.class);
         Alerts alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         Values values = context.service(Values.class);
@@ -106,6 +109,9 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
     @Override
     public Optional<String> reason(SkyblockItem item, Action action, int slot) {
         if (!slots.contains(slot)) return Optional.empty();
+        // A quest item of the Safari that is there to be thrown into the water, and gone after the visit.
+        if (action == Action.DROP && item.id().equals("SHINING_COIN")
+                && player.biome().filter("hypixel:haunted"::equals).isPresent()) return Optional.empty();
         boolean protect = switch (action) {
             case DROP, FRAME -> drop;
             case MOVE -> move;

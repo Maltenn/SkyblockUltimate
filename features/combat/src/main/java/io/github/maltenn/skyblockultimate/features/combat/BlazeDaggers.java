@@ -78,6 +78,7 @@ public final class BlazeDaggers implements Feature {
         }
     }
 
+    private WorldShapes.Handle boxes;
     private InstantSource clock;
     private InventoryQuery inventory;
     private Settings settings;
@@ -87,7 +88,6 @@ public final class BlazeDaggers implements Feature {
     private ValuePublisher<Long> hits, wrongHits;
     private Values values;
     private Shield visible, fallback;
-    private WorldShapes.Handle boxes;
     private SpawnOwners owners;
     private List<Mob> demons = List.of();
     private Instant expires;
@@ -126,7 +126,8 @@ public final class BlazeDaggers implements Feature {
             update();
             draw();
         }));
-        context.own(context.service(Mobs.class).need());
+        Mobs mobs = context.service(Mobs.class);
+        context.own(mobs.need());
         context.on(MobsUpdated.class, event -> {
             lines.begin(IMMUNE.compiled(), SHIELD.compiled());
             demons = demons(event.mobs());

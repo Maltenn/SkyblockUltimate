@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -65,7 +66,9 @@ final class QuestLead {
         settings = context.service(Settings.class);
         player = context.service(PlayerPosition.class);
         mark = context.own(context.service(WorldShapes.class).add(List.of()));
+        mark.category(MarkerLook.HELPERS);
         others = context.own(context.service(WorldShapes.class).add(List.of()));
+        others.category(MarkerLook.HELPERS);
         context.own(settings.onChange(CrimsonQuests.OTHERS, ignored -> update()));
         line = new WayLine(context);
         var paths = context.service(WalkedPaths.class);

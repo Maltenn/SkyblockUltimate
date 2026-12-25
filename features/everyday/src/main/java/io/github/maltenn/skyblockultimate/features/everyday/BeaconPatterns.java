@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -77,13 +78,22 @@ final class BeaconPatterns {
     }
 
     static String activeStat(Menu menu) {
-        if (!MENU.compiled().matcher(EverydayText.clean(menu.title())).matches()) return null;
+        if (!choosing(menu)) return null;
         for (var item : menu.items()) {
-            for (String line : item.lore()) {
-                if (ACTIVE.compiled().matcher(EverydayText.clean(line)).matches()) return EverydayText.clean(item.name());
-            }
+            if (active(item)) return EverydayText.clean(item.name());
         }
         return null;
+    }
+
+    static boolean choosing(Menu menu) {
+        return MENU.compiled().matcher(EverydayText.clean(menu.title())).matches();
+    }
+
+    static boolean active(MenuItem item) {
+        for (String line : item.lore()) {
+            if (ACTIVE.compiled().matcher(EverydayText.clean(line)).matches()) return true;
+        }
+        return false;
     }
 
     private static Integer tier(String name) {

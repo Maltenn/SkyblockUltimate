@@ -178,3 +178,9 @@ visit all bells > world.areas
 shaft route > world.ordered_route
 diana friends whitelist > world.diana_lobby
 loot share range ring > world.diana_rare
+hide burrows while inquisitor is alive > world.diana_burrows
+no spade particles > world.diana_burrows
+siamese lynx > world.diana_info
+hide players around inquisitor > world.diana_rare
+line to shared inquisitor > world.diana_share
+all eggs out > world.hoppity_eggs

@@ -201,4 +201,151 @@ class ChocolateFactoryTest {
             assertEquals(5L, values.get(BEST_IN).orElseThrow());
         }
     }
+
+    private void click(int slot, int button) {
+        game.kernel().events().post(new MenuClick(slot, button, 0));
+    }
+
+    private boolean goalFramed(Menu m) {
+        return mark(m, m.items().get(1)).flatMap(d -> d.outline().stream().boxed().findFirst()).isPresent();
+    }
+
+    @Test void clickedUpgradeIsRememberedThroughWarpsAndToldOnce() {
+        profile(1);
+        var m = factory(14, 400);
+        int bro = m.items().get(1).slot();
+        show(m);
+        assertFalse(goalFramed(m));
+        click(bro, 1);
+        assertFalse(goalFramed(m), "a right click chooses nothing");
+        click(bro, 0);
+        assertTrue(goalFramed(m));
+        var icon = ChocolateReadTest.icon(m.items().get(1).name(), m.items().get(1).lore().toArray(String[]::new));
+        assertTrue(game.services().tooltips().lines(icon, false).stream().anyMatch(l -> l.text().startsWith("Reminder in")));
+        show(null);
+        game.warp("mini9", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(20);
+        assertTrue(lines.isEmpty());
+        // Far past the time the balance is estimated for.
+        now = now.plusSeconds(20_000);
+        game.ticks(20);
+        assertEquals(1, lines.size(), lines.toString());
+        assertTrue(lines.getFirst().contains("Rabbit Bro 15"));
+        game.warp("mini8", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(40);
+        assertEquals(1, lines.size());
+    }
+
+    private Menu richFactory(String balance, String total) {
+        return menu(production(), bro(14, 1200),
+                item(13, balance + " Chocolate", "400 per second", "All-time Chocolate: " + total));
+    }
+
+    /** As the server sends it: the click asks which menu is open. */
+    private Menu open(String title, MenuItem icon) {
+        game.accept(new Facts.MenuOpened(7, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(7, List.of(new SlotItem(icon.slot(), "minecraft:paper", null, 1,
+                GameText.of(icon.name()), icon.lore().stream().map(GameText::of).toList()))));
+        return game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+    }
+
+    private void closeMenu() {
+        game.accept(new Facts.MenuClosed(7));
+    }
+
+    private boolean framed(Menu m) {
+        return mark(m, m.items().getFirst()).flatMap(d -> d.outline().stream().boxed().findFirst()).isPresent();
+    }
+
+    @Test void shopItemIsAGoalThroughWarpsAndEndsWithTheLine() {
+        profile(1);
+        show(richFactory("400", "5,000"));
+        show(null);
+        var bar = item(20, "Supreme Chocolate Bar", "Cost", "2,000,400 Chocolate", "", "You don't have enough!");
+        var shop = open("Chocolate Shop", bar);
+        assertFalse(framed(shop));
+        click(20, 0);
+        assertTrue(framed(shop));
+        var tip = game.services().tooltips().menuLines(shop, shop.items().getFirst());
+        assertTrue(tip.getFirst().line().text().startsWith("Reminder in"), tip.toString());
+        closeMenu();
+        game.warp("mini9", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        now = now.plusSeconds(4_990);
+        game.ticks(20);
+        assertTrue(lines.isEmpty());
+        now = now.plusSeconds(20);
+        game.ticks(20);
+        assertEquals(List.of("You can buy Supreme Chocolate Bar \u00b7 /cf"), lines);
+        now = now.plusSeconds(5_000);
+        game.ticks(40);
+        assertEquals(1, lines.size());
+    }
+
+    @Test void shopGoalEndsWithASecondClickOrThePurchaseAndReplacesTheUpgrade() {
+        profile(1);
+        var m = factory(14, 400);
+        show(m);
+        click(m.items().get(1).slot(), 0);
+        show(null);
+        var bar = item(20, "Supreme Chocolate Bar", "Cost", "2,000,400 Chocolate");
+        var shop = open("Chocolate Shop", bar);
+        click(20, 0);
+        assertTrue(framed(shop));
+        show(m);
+        assertFalse(goalFramed(m), "one goal at a time");
+        show(null);
+        click(20, 0);
+        assertFalse(framed(shop));
+        click(20, 0);
+        assertTrue(framed(shop));
+        game.accept(new Facts.Chat(GameText.of("You bought Supreme Chocolate Bar!"), false));
+        assertFalse(framed(shop));
+        now = now.plusSeconds(20_000);
+        game.ticks(20);
+        assertTrue(lines.isEmpty(), lines.toString());
+    }
+
+    @Test void allTimeMilestoneIsAGoalAndSpendingMilestonesAreNot() {
+        profile(1);
+        show(richFactory("400", "5,000"));
+        show(null);
+        var spend = open("Chocolate Shop Milestones", item(11, "2nd Shop Milestone", "Spend 2M Chocolate in the Chocolate"));
+        click(11, 0);
+        assertFalse(framed(spend));
+        var made = open("Chocolate Factory Milestones", item(10, "4th Chocolate Milestone", "Reach 9k Chocolate all-time to"));
+        click(10, 0);
+        assertTrue(framed(made));
+        closeMenu();
+        // 4,000 more at 400 a second, and the moment kept free for the other feature's line.
+        now = now.plusSeconds(11);
+        game.ticks(20);
+        assertTrue(lines.isEmpty());
+        now = now.plusSeconds(4);
+        game.ticks(20);
+        assertEquals(List.of("Chocolate milestone 9k reached \u00b7 /cf"), lines);
+    }
+
+    @Test void goalEndsWithASecondClickAPurchaseOrTheOtherProfile() {
+        profile(1);
+        var m = factory(14, 400);
+        int bro = m.items().get(1).slot();
+        show(m);
+        click(bro, 0);
+        click(bro, 0);
+        assertFalse(goalFramed(m));
+        click(bro, 0);
+        profile(2);
+        now = now.plusSeconds(20_000);
+        game.ticks(20);
+        assertTrue(lines.isEmpty());
+        profile(1);
+        show(factory(15, 0));
+        show(null);
+        game.ticks(40);
+        assertTrue(lines.isEmpty(), "bought meanwhile");
+        var rich = factory(15, 5000);
+        show(rich);
+        click(bro, 0);
+        assertFalse(goalFramed(rich), "affordable already");
+    }
 }

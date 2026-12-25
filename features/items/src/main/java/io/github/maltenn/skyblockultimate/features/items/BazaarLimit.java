@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
-import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -29,7 +28,6 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Instant;
 import java.time.InstantSource;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -50,7 +48,8 @@ public final class BazaarLimit implements Feature {
 
     private InstantSource clock;
     private Values values;
-    private Tracker tracker;
+    /** The allowance belongs to the player, so the day is saved with the account. Older versions saved it per profile. */
+    private Tracker tracker, older;
     private Settings settings;
     private Alerts alerts;
     private Triggers triggers;
@@ -59,8 +58,6 @@ public final class BazaarLimit implements Feature {
     private ValuePublisher<Long> used, left, resets;
     private ValuePublisher<Double> percent;
     private ValuePublisher<BazaarLimitCard> card;
-    /** The day so far by network: the allowance belongs to the player, not to a profile. Alpha keeps its own. */
-    private static final AcrossWarps<Map<Boolean, BazaarLimitDay>> PLAYER = new AcrossWarps<>(HashMap::new);
     private BazaarLimitDay day = new BazaarLimitDay();
     private String profile;
     private long limit;
@@ -69,7 +66,8 @@ public final class BazaarLimit implements Feature {
     public void activate(FeatureContext context) {
         var owner = context.featureId();
         clock =context.service(InstantSource.class);
-        tracker = context.service(Trackers.class).tracker(owner);
+        tracker = context.service(Trackers.class).account(owner);
+        older = context.service(Trackers.class).tracker(owner);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
@@ -123,21 +121,24 @@ public final class BazaarLimit implements Feature {
         // Only the anonymous ledger can be carried over, and only to the first known profile.
         var pending = profile == null ? day.read(now) : null;
         profile = id;
-        boolean copy = false;
+        boolean moved = false;
         if (id == null) day = new BazaarLimitDay();
         else {
-            // Each profile stores the player's whole day. The one with more trades is the later one.
-            var days = PLAYER.of(values);
-            var known = days.get(Profiles.alpha(id));
-            day = BazaarLimitDay.load(now, tracker.label("day").orElse(""));
-            if (known != null && known.read(now).trades() > day.read(now).trades()) {
-                day = known;
-                copy = true;
+            day = BazaarLimitDay.load(now, tracker.label(label()).orElse(""));
+            // Each older copy held the player's whole day as well. The one with more trades is the later one.
+            var copy = BazaarLimitDay.load(now, older.label("day").orElse(""));
+            if (copy.read(now).trades() > day.read(now).trades()) {
+                day = copy;
+                moved = true;
             }
-            days.put(Profiles.alpha(id), day);
         }
         if (pending != null) day.include(now, pending);
-        refresh(now, copy || pending != null && pending.trades() > 0);
+        refresh(now, moved || pending != null && pending.trades() > 0);
+    }
+
+    /** The Alpha network has an allowance of its own. */
+    private String label() {
+        return Profiles.alpha(profile) ? "alpha_day" : "day";
     }
 
     private void trade(TextMatch match, boolean instant) {
@@ -181,7 +182,7 @@ public final class BazaarLimit implements Feature {
         // Wait for the saved alert flags before announcing an anonymous trade.
         if (profile == null || !changed) return;
         var crossing = day.check(now, limit, view.warning(), limit > previous);
-        tracker.setLabel("day", day.encode(now));
+        tracker.setLabel(label(), day.encode(now));
         switch (crossing) {
             case NONE -> { return; }
             case NEAR -> {

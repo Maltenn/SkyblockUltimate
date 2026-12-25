@@ -277,4 +277,17 @@ class SlayerMinibossesTest {
         assertEquals(List.of("sound PING", "title " + MINI), harness.alerts());
         assertEquals(2, spawns.size());
     }
+
+    @Test
+    void lineLeadsToYourMinibossWhenAsked() {
+        settings.set(SlayerMinibosses.LINE, true);
+        quest(QUEST);
+        spawn(MINI);
+        read(MINI, 3);
+        assertEquals(1, harness.services().worldShapes().shapes().stream()
+                .filter(Shape.Lead.class::isInstance).count());
+        settings.set(SlayerMinibosses.LINE, false);
+        read(MINI, 3);
+        assertEquals(1, boxes().size());
+    }
 }

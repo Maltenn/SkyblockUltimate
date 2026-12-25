@@ -39,13 +39,13 @@ import java.util.Optional;
 @RegisterFeature(id = "foraging.tree_progress", islands = {"galatea", "torrhus_canyon", "foraging_2", "foraging_3"})
 public final class TreeProgress implements Feature {
     private static final String PREFIX = "foraging.tree_progress.";
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
-    public static final Setting<Long> ALMOST_PERCENT = Setting.wholeNumber(PREFIX + "almost_percent", 90, 50, 99);
-    public static final Setting<Boolean> ALMOST_SOUND = Setting.toggle(PREFIX + "almost_sound", false);
     public static final Setting<Boolean> AXE_ONLY = Setting.toggle(PREFIX + "axe_only", true);
     public static final Setting<Boolean> ANY_TREE = Setting.toggle(PREFIX + "any_tree", false);
     public static final Setting<Boolean> COMPACT = Setting.toggle(PREFIX + "compact", false);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> ALMOST_SOUND = Setting.toggle(PREFIX + "almost_sound", false);
+    public static final Setting<Long> ALMOST_PERCENT = Setting.wholeNumber(PREFIX + "almost_percent", 90, 50, 99);
 
     public static final ValueKey<String> TYPE = ValueKey.of("foraging.tree_type", String.class);
     public static final ValueKey<Long> PERCENT = ValueKey.of("foraging.tree_percent", Long.class);

@@ -168,7 +168,7 @@ public final class MobTypes implements Feature {
     }
 
     private Optional<Edit> rewrite(Tag tag) {
-        if (quiet || !settings.get(TAGS)) return Optional.empty();
+        if (quiet || !settings.get(TAGS) || SlayerCleanup.hides(tag.entityId())) return Optional.empty();
         try {
             StringBuilder key = new StringBuilder(tag.plain()).append('\0');
             for (var span : tag.spans()) {

@@ -4,11 +4,15 @@ import static io.github.maltenn.skyblockultimate.features.foraging.ShardTracker.
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.ItemLost;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -270,5 +274,70 @@ class ShardTrackerTest {
         assertTrue(values.get(COINS).isEmpty());
         assertEquals(Element.EMPTY, ShardCard.render(values));
         assertEquals(1, tracker.total("n_shard_water_snake"));
+    }
+
+    private static SkyblockItem tool(String id, String type) {
+        return new SkyblockItem(id, java.util.Optional.empty(), id, List.of(), 1, java.util.Optional.empty(), type, false,
+                java.util.Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), java.util.Optional.empty(), Map.of());
+    }
+
+    private void gain(String id, int count) {
+        game.kernel().events().post(new ItemGained(id, id, id, count));
+    }
+
+    private void sacks(int seconds, String row) {
+        game.accept(new Facts.Chat(GameText.of("[Sacks] +1 item. (Last " + seconds + "s.)"), false, List.of(row)));
+    }
+
+    @Test void whatElseComesInWithAHuntingToolCounts() {
+        game.prices().bazaar("SEA_LUMIES", 3000, 2000).name("SEA_LUMIES", "Sea Lumies").npc("SOMETHING", 5);
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        gain("SEA_LUMIES", 9);
+        assertEquals(0L, get(ITEM_COUNT), "no tool, no hunt");
+        held.set(tool("ENTANGLER_LASSO", "LASSO"));
+        gain("SEA_LUMIES", 3);
+        gain("SOMETHING", 2);
+        gain("ATTRIBUTE_SHARD", 1);
+        gain("BASIC_FISHING_NET", 1);
+        assertEquals(5L, get(ITEM_COUNT));
+        assertEquals(6010L, get(ITEM_COINS));
+        assertEquals(Element.EMPTY, ShardCard.render(values), "waits for the first shard");
+        chat(HUNT);
+        assertEquals(100_000L, get(COINS));
+        assertEquals(106_010L, get(HUNT_COINS));
+        String card = ShardCard.render(values).toString();
+        assertTrue(card.contains("Other drops") && card.contains("106k") && !card.contains("SEA_LUMIES"), card);
+        now = now.plusSeconds(5);
+        sacks(5, "+4 Sea Lumies (Fishing Sack)");
+        assertEquals(9L, get(ITEM_COUNT));
+        sacks(5, "-2 Sea Lumies (Fishing Sack)");
+        game.kernel().events().post(new ItemLost("SOMETHING", "SOMETHING", "SOMETHING", 64));
+        assertEquals(5L, get(ITEM_COUNT));
+        assertEquals(10_000L, get(ITEM_COINS));
+
+        held.set(tool("TREECAPITATOR_AXE", "AXE"));
+        now = now.plusSeconds(1);
+        gain("SEA_LUMIES", 50);
+        held.set(tool("ENTANGLER_LASSO", "LASSO"));
+        now = now.plusSeconds(5);
+        sacks(30, "+500 Sea Lumies (Fishing Sack)");
+        assertEquals(5L, get(ITEM_COUNT), "chopped in between");
+        held.clear();
+        now = now.plusSeconds(9);
+        gain("SEA_LUMIES", 1);
+        now = now.plusSeconds(2);
+        gain("SEA_LUMIES", 1);
+        assertEquals(6L, get(ITEM_COUNT));
+
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "foraging_3", null));
+        assertEquals(6L, get(ITEM_COUNT));
+        settings.set(ITEMS, false);
+        assertEquals(0L, get(ITEM_COUNT));
+        assertEquals(get(COINS), get(HUNT_COINS));
+        settings.set(ITEMS, true);
+        tracker.resetSession();
+        game.ticks(20);
+        assertEquals(0L, get(ITEM_COUNT));
+        assertTrue(values.get(HUNT_COINS).isEmpty());
     }
 }

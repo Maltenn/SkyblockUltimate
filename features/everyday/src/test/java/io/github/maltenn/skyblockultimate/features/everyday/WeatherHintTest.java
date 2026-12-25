@@ -23,7 +23,7 @@ class WeatherHintTest {
         assertTrue(WeatherHint.hint("/warp", "spiders_den", types, book, 0, 4).isEmpty());
         assertTrue(WeatherHint.hint("/warp", "hub", types, book, 0, 3).isEmpty());
         book.observe("galatea", WeatherPatterns.read(List.of("Thunderstorm")).orElseThrow(), "tab", 0, true);
-        assertEquals("/warp galatea", WeatherHint.hint("/warp", "hub", types, book, 0, 5)
+        assertEquals("/warp moonglade", WeatherHint.hint("/warp", "hub", types, book, 0, 5)
                 .orElseThrow().replacement().orElseThrow());
     }
 }

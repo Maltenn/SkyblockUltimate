@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,8 @@ public final class AreaWalls implements Feature {
     public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
     public static final Setting<Boolean> FLOOR = Setting.toggle(ID + ".floor", true).more();
     public static final Setting<Boolean> NUCLEUS = Setting.toggle(ID + ".nucleus", true);
+    /** Which zone lies behind which corner, while standing in the Nucleus. */
+    public static final Setting<Boolean> NAMES = Setting.toggle(ID + ".names", false);
     public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 8, 4, 48);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
@@ -67,7 +70,8 @@ public final class AreaWalls implements Feature {
     private long nextSave, revision;
     private String saved;
     private ZoneLines.Key key;
-    private List<Shape> drawn = List.of();
+    private ZoneNames.Key namesKey;
+    private List<Shape> drawn = List.of(), lines = List.of(), names = List.of();
 
     @Override
     public void activate(FeatureContext context) {
@@ -98,7 +102,7 @@ public final class AreaWalls implements Feature {
             confirmed = null;
             refresh();
         }));
-        for (Setting<?> option : List.of(LINES, FILL, LABELS, FLOOR, NUCLEUS, RANGE, HUD, LEARN)) {
+        for (Setting<?> option : List.of(LINES, FILL, LABELS, FLOOR, NUCLEUS, NAMES, RANGE, HUD, LEARN)) {
             context.own(settings.onChange(option, ignored -> {
                 if (option == LEARN) trail.clear();
                 revision++;
@@ -162,7 +166,7 @@ public final class AreaWalls implements Feature {
         commissions.clear();
         clearNext();
         card.clear();
-        draw(null);
+        draw(null, null);
     }
 
     private void clearNext() {
@@ -209,15 +213,24 @@ public final class AreaWalls implements Feature {
         if (settings.get(HUD) && !hidden) {
             card.set(ZoneCard.make(here, borders, feet, player.look(), wanted, map.sides(), visible));
         } else card.clear();
-        draw(settings.get(LINES) ? ZoneLines.key(feet, here, map.version(), revision, borders, range) : null);
+        draw(settings.get(LINES) ? ZoneLines.key(feet, here, map.version(), revision, borders, range) : null,
+                here == HollowsZone.NUCLEUS && settings.get(NAMES) ? ZoneNames.key(feet, map.version()) : null);
     }
 
-    private void draw(ZoneLines.Key nextKey) {
-        if (Objects.equals(key, nextKey)) return;
-        key = nextKey;
-        var marks = key == null ? List.<Shape>of() : ZoneLines.draw(key, settings.get(LABELS), settings.get(FILL));
+    private void draw(ZoneLines.Key nextKey, ZoneNames.Key nextNames) {
+        if (Objects.equals(key, nextKey) && Objects.equals(namesKey, nextNames)) return;
+        if (!Objects.equals(key, nextKey)) {
+            key = nextKey;
+            lines = key == null ? List.of() : ZoneLines.draw(key, settings.get(LABELS), settings.get(FILL));
+        }
+        if (!Objects.equals(namesKey, nextNames)) {
+            namesKey = nextNames;
+            names = namesKey == null ? List.of() : ZoneNames.draw(namesKey, map);
+        }
+        var marks = new ArrayList<Shape>(lines);
+        marks.addAll(names);
         if (drawn.equals(marks)) return;
-        drawn = marks;
-        shapes.set(marks);
+        drawn = List.copyOf(marks);
+        shapes.set(drawn);
     }
 }

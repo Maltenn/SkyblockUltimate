@@ -29,6 +29,7 @@ import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -81,6 +82,7 @@ public final class IslandChests implements Feature {
         checks = new ChestChecks(context.service(Mobs.class));
         context.own(ChestMarks.of(values).serve(this::mark));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         known = context.own(values.publish(KNOWN));
         free = context.own(values.publish(FREE));
         stock = context.own(values.publish(IslandChestStock.STOCK));

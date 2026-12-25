@@ -227,6 +227,22 @@ final class SlotLabelPatterns {
                     + "|(?<clock>[0-9]{1,2}):(?<rest>[0-5][0-9]))\\)?(?: (?:left|remaining))?[.!]?",
             "12s", "Brewing... 12s", "Time Left: 1m 5s", "Time Remaining: 0:12", "8.5s remaining", "12 seconds left");
 
+    /** Source: SkyHanni TabWidgetSettings.kt gui; OBSERVED */
+    static final TextPattern TAB_MENU = TextPattern.anchored("menu.slot_label.tab_menu", "Widgets ",
+            PAGE + "Widgets (?:in|on) [^ ].*",
+            "Widgets on Private Island", "Widgets in Crystal Hollows", "(1/2) Widgets on Galatea");
+    /** Source: SkyHanni TabWidgetSettings.kt show; OBSERVED. SkyHanni gives no title for the "Shown" half. */
+    static final TextPattern TAB_PAGE = TextPattern.anchored("menu.slot_label.tab_page", " Setting",
+            PAGE + "(?:Shown [^ ].* Setting.*|[^ ].* Widget Settings)",
+            "Profile Widget Settings", "Shown Profile Settings");
+    /** Source: SkyHanni TabWidgetSettings.kt main.colorless and is.enabled.colorless; OBSERVED */
+    static final TextPattern TAB_STATE = TextPattern.anchored("menu.slot_label.tab_state", "Currently: ",
+            "Currently: (?:(?<on>(?:ALWAYS )?ENABLED)|DISABLED)",
+            "Currently: ALWAYS ENABLED", "Currently: ENABLED", "Currently: DISABLED");
+    /** Source: SkyHanni TabWidgetSettings.kt click.disable.colorless; OBSERVED. The other half is its counterpart. */
+    static final TextPattern TAB_CLICK = TextPattern.anchored("menu.slot_label.tab_click", "Click to ",
+            "Click to (?:(?<on>disable)|enable)!", "Click to disable!", "Click to enable!");
+
     /**
      * What an accessory counts. Source: live recording 2026-12-14 (Accessory Bag): Blood God Crest, Runebook,
      * General's Medallion, Pulse Artifact, Soulflow Battery, Archaeologist's Compass, Stalwart Beastmaster Crest;
@@ -240,6 +256,7 @@ final class SlotLabelPatterns {
             "Relics Found: 7/28", "Kills to next upgrade: 1,200/2,500");
 
     static final List<TextPattern> ALL = List.of(
+            TAB_MENU, TAB_PAGE, TAB_STATE, TAB_CLICK,
             KUUDRA_KEY, DUNGEON_POTION, RANCHER_SPEED, EVOLVING_BONUS, EGG_DISTANCE, LARVA_HARVESTS,
             VACUUM_PESTS, LISTED, SKYBLOCK_LEVEL, BESTIARY_FAMILY, BESTIARY_KILLS, BESTIARY_COMPLETE, UPGRADE_MENU,
             UPGRADE_TIER, TUNING_STAT, TUNING_UNASSIGNED, GUIDE, GUIDE_MARK, STONE_LEARNED,

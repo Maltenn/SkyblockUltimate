@@ -18,7 +18,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-@RegisterFeature(id = "fishing.lava_view", islands = {"crimson_isle", "crystal_hollows"}, enabledByDefault = false)
+@RegisterFeature(id = "fishing.lava_view", islands = {"crimson_isle", "crystal_hollows", "galatea", "foraging_2",
+        "private_island", "dynamic"}, enabledByDefault = false)
 public final class LavaView implements Feature {
     private static final String PREFIX = "fishing.lava_view.";
     public static final Setting<String> WHEN = Setting.choice(PREFIX + "when", "rod", "island", "rod");

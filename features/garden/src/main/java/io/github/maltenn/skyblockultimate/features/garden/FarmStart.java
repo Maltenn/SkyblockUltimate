@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.garden.FarmStartBook.Farm;
 import io.github.maltenn.skyblockultimate.features.garden.FarmStartBook.Start;
@@ -113,6 +114,7 @@ public final class FarmStart implements Feature {
         position = ctx.service(PlayerPosition.class);
         mobs = ctx.service(Mobs.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         crop = new Output<>(ctx, CROP);
         plot = new Output<>(ctx, PLOT);
         distance = new Output<>(ctx, DISTANCE);

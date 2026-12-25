@@ -1453,6 +1453,8 @@ Fishing notices publish `fishing.night` only with a readable sidebar clock.
 `fishing.bucket_returned` supplies `bucket` on every matching pickup, even after a warp.
 `fishing.light_changed` supplies `phase` (Day or Night) only while fishing. Turning off
 the individual reminders leaves both triggers available.
+`fishing.killed` supplies `name`, `creature`, `species` and `rarity` when a sea creature killed you, and
+`fishing.worm_the_fish` fires once per Worm the Fish near you while you hold a Dirt Rod.
 
 [Quiet fishing sounds](combat-fishing.md#quiet-fishing-sounds-fishingmute) supplies these widget and rule values while enabled on SkyBlock.
 
