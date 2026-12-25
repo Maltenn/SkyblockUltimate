@@ -12,7 +12,10 @@ final class PlotCostPatterns {
     static final TextPattern ITEM = TextPattern.of("menu.garden.plot_cost_item",
             "(?<item>[\\p{L}][^:]{0,79}?) x(?<amount>[0-9]+(?:,[0-9]{3})*)",
             "Compost Bundle x8", "Compost x64", "Compost x1,000");
-    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed) ("✔ Garden Level 7", "5"), no reference mod; VERIFIED for ✔. The unmet mark is a guess. */
+    /**
+     * Source: SBU raw recording 2026-12-14_09-51-05 (not committed) ("✔ Garden Level 7", "5"), no reference mod; VERIFIED for ✔.
+     * The unmet ✖ is seen on Anita's requirements in the same recording, not on a plot.
+     */
     static final TextPattern REQUIREMENT = TextPattern.anchored("menu.garden.plot_requirement", " Garden Level ",
             "(?<mark>(?<met>[✔✓])|[✖✗✘×❌]) Garden Level (?<level>[0-9]+|[IVX]+)",
             "✔ Garden Level 7", "✖ Garden Level III");

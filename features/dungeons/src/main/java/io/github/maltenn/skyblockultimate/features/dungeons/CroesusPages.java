@@ -123,7 +123,7 @@ final class CroesusPages {
                 entries.add(new Entry(key, expires, run.status() == CroesusLore.Status.UNOPENED));
             });
         }
-        if (entries.isEmpty() && menu.item("No Treasures!").isEmpty()) return;
+        if (entries.isEmpty() && menu.items().stream().noneMatch(item -> CroesusLore.EMPTY.compiled().matcher(item.name()).matches())) return;
         save(0, now, List.of());
         save(current, now, entries);
         for (int i = last + 1; i <= 3; i++) save(i, now, List.of());
