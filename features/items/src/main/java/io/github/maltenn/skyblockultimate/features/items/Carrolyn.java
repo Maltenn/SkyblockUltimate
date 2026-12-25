@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.HashMap;
@@ -83,9 +84,13 @@ public final class Carrolyn implements Feature {
             names.put(item.id(), item.name());
         }
         if (names.isEmpty() || carried.equals(before)) return;
+        // For a few seconds after a warp nobody knows whose sacks and storage count.
+        if (values.get(SkyblockValues.PROFILE_ID).isEmpty()) return;
         var enough = ENOUGH.of(values);
         names.forEach((id, name) -> {
-            boolean now = count(id) >= NEEDED;
+            long count = count(id);
+            // What goes into a sack is missing until its message comes, so only a real drop starts it over.
+            boolean now = count >= NEEDED || count >= NEEDED / 2 && Boolean.TRUE.equals(enough.get(id));
             Boolean known = enough.put(id, now);
             if (!now || !Boolean.FALSE.equals(known)) return;
             triggers.fire(Id.of("items.carrolyn_enough"), Map.of("item", id));
