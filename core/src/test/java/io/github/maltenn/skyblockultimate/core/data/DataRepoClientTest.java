@@ -29,6 +29,8 @@ class DataRepoClientTest {
     private static final String RELEASES = "https://github.com/test/SkyblockUltimate-Data/releases";
     private static final String KILL = "{\"schema\":1,\"entries\":[{\"id\":\"k1\",\"kind\":\"feature\","
             + "\"target\":\"garden.*\",\"reason\":\"Rule change\",\"issued\":\"2026-12-14\"}]}";
+    /** Far above the copy in data/, which every sync raises; an older release would be ignored. */
+    private static final long NEWER = 1_000_000;
 
     @TempDir
     Path cache;
@@ -89,25 +91,25 @@ class DataRepoClientTest {
 
     @Test
     void downloadsVerifiesAndCachesANewRelease() throws Exception {
-        publish(3, KILL, key);
+        publish(NEWER, KILL, key);
         DataRepoClient client = client(key);
 
         DataRepoClient.Result result = client.refresh();
 
         GameData data = assertInstanceOf(DataRepoClient.Result.Updated.class, result).data();
-        assertEquals(3, data.sequence());
+        assertEquals(NEWER, data.sequence());
         assertEquals(1, data.killSwitch().size());
         assertEquals(bundled.islands(), data.islands(), "data sets missing from the bundle keep the bundled copy");
         assertTrue(Files.exists(cache.resolve("bundle.json.gz")));
 
         GameData restarted = client(key).current();
         assertEquals(GameData.Origin.CACHE, restarted.origin());
-        assertEquals(3, restarted.sequence());
+        assertEquals(NEWER, restarted.sequence());
     }
 
     @Test
     void anUnchangedIndexDownloadsNothingElse() throws Exception {
-        publish(3, KILL, key);
+        publish(NEWER, KILL, key);
         DataRepoClient client = client(key);
         client.refresh();
         requests.clear();
@@ -118,7 +120,7 @@ class DataRepoClientTest {
     @Test
     void aForeignSignatureIsRefusedAndNothingIsCached() throws Exception {
         KeyPair attacker = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
-        publish(3, KILL, attacker);
+        publish(NEWER, KILL, attacker);
         DataRepoClient client = client(key);
         assertInstanceOf(DataRepoClient.Result.Failed.class, client.refresh());
         assertEquals(GameData.Origin.BUNDLED, client.current().origin());
@@ -127,8 +129,8 @@ class DataRepoClientTest {
 
     @Test
     void aTamperedBundleIsRefused() throws Exception {
-        publish(3, KILL, key);
-        URI bundle = URI.create(RELEASES + "/download/data-3/bundle.json.gz");
+        publish(NEWER, KILL, key);
+        URI bundle = URI.create(RELEASES + "/download/data-" + NEWER + "/bundle.json.gz");
         byte[] bytes = server.get(bundle).clone();
         bytes[bytes.length - 5] ^= 1;
         server.put(bundle, bytes);
@@ -138,18 +140,18 @@ class DataRepoClientTest {
 
     @Test
     void anOlderReleaseCannotRollTheDataBack() throws Exception {
-        publish(5, KILL, key);
+        publish(NEWER + 1, KILL, key);
         DataRepoClient client = client(key);
         client.refresh();
-        publish(4, "{\"schema\":1,\"entries\":[]}", key);
+        publish(NEWER, "{\"schema\":1,\"entries\":[]}", key);
         assertInstanceOf(DataRepoClient.Result.Unchanged.class, client.refresh());
-        assertEquals(5, client.current().sequence());
+        assertEquals(NEWER + 1, client.current().sequence());
         assertEquals(1, client.current().killSwitch().size());
     }
 
     @Test
     void withoutABuiltInKeyNothingIsDownloaded() throws Exception {
-        publish(3, KILL, key);
+        publish(NEWER, KILL, key);
         DataRepoClient client = client();
         assertInstanceOf(DataRepoClient.Result.Failed.class, client.refresh());
         assertTrue(requests.isEmpty());
@@ -157,7 +159,7 @@ class DataRepoClientTest {
 
     @Test
     void aDamagedCacheFallsBackToTheBundledData() throws Exception {
-        publish(3, KILL, key);
+        publish(NEWER, KILL, key);
         client(key).refresh();
         Files.writeString(cache.resolve("bundle.json.gz"), "garbage");
         Files.deleteIfExists(cache.resolve("bundle.json.gz.bak"));
@@ -166,7 +168,7 @@ class DataRepoClientTest {
 
     @Test
     void aReleaseAppliesEvenWhenItCannotBeCached() throws Exception {
-        publish(3, KILL, key);
+        publish(NEWER, KILL, key);
         cache = Files.writeString(cache.resolve("a-file"), "x").resolve("below"); // no folder can be made here
         assertInstanceOf(DataRepoClient.Result.Updated.class, client(key).refresh());
     }

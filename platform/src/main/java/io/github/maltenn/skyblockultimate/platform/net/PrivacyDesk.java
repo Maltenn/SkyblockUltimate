@@ -100,6 +100,9 @@ public final class PrivacyDesk {
                 say.accept("Your online account is deleted. Online features are off now;"
                         + " using them again makes a new account.");
             } else {
+                if (backend.deleting()) {
+                    say.accept("Until your account is confirmed as deleted, the mod sends nothing by itself.");
+                }
                 say.accept("Not confirmed as deleted. " + result.failure().text);
             }
         });

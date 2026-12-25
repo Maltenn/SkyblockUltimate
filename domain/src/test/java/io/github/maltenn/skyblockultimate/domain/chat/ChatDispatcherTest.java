@@ -117,4 +117,85 @@ class ChatDispatcherTest {
         TextPattern clash = TextPattern.of("test.coins", "other (?<amount>\\d+)", "other 1");
         assertThrows(IllegalArgumentException.class, () -> chat.on(OWNER, clash, m -> { }));
     }
+
+    private static final TextPattern GEMS = TextPattern.of("test.gems", "(?<n>\\d+) gems", "4 gems");
+    private static final List<TextPattern> BOTH = List.of(COINS, GEMS);
+
+    @Test
+    void aListIsHeardLikeItsPatternsOneByOneInTheOrderTheyCame() {
+        chat.on(OWNER, GEMS, m -> log.add("alone " + m.group("n")));
+        Subscription list = chat.onAny(OWNER, BOTH, m -> log.add("list " + m.pattern().key()));
+        chat.on(OWNER, GEMS, m -> log.add("last"));
+        chat.onAny(Id.of("test.other"), BOTH, m -> log.add("other " + m.text()));
+        assertEquals(2, chat.activePatterns(), "both lists and the single ones share the match");
+        chat.dispatch("4 gems");
+        chat.dispatch("You earned 2 coins!");
+        assertEquals(List.of("alone 4", "list test.gems", "last", "other 4 gems",
+                "list test.coins", "other You earned 2 coins!"), log);
+
+        log.clear();
+        list.close();
+        list.close();
+        chat.dispatch("5 gems");
+        assertEquals(List.of("alone 5", "last", "other 5 gems"), log);
+    }
+
+    @Test
+    void aClosedListLeavesNothingAndCanComeBack() {
+        chat.onAny(OWNER, BOTH, m -> log.add("first")).close();
+        assertEquals(0, chat.activePatterns());
+        chat.onAny(OWNER, BOTH, m -> log.add("again"));
+        chat.dispatch("4 gems");
+        assertEquals(List.of("again"), log);
+    }
+
+    @Test
+    void anotherListWithTheSamePatternWorksToo() {
+        chat.onAny(OWNER, BOTH, m -> log.add("both"));
+        Subscription gems = chat.onAny(OWNER, List.of(GEMS), m -> log.add("gems"));
+        chat.dispatch("4 gems");
+        gems.close();
+        chat.dispatch("4 gems");
+        assertEquals(List.of("both", "gems", "both"), log);
+    }
+
+    @Test
+    void handlersMayCloseAndAddWhileALineIsDelivered() {
+        List<Subscription> open = new ArrayList<>();
+        chat.onAny(OWNER, BOTH, m -> {
+            log.add("one");
+            open.getFirst().close();
+            chat.onAny(OWNER, BOTH, n -> log.add("added"));
+        });
+        open.add(chat.onAny(OWNER, BOTH, m -> log.add("closed")));
+        chat.dispatch("4 gems");
+        assertEquals(List.of("one"), log);
+    }
+
+    @Test
+    void aFailureInAListIsReportedAgainstItsOwnerAndPattern() {
+        chat.onAny(OWNER, BOTH, m -> {
+            throw new IllegalStateException("boom");
+        });
+        chat.onAny(Id.of("test.other"), BOTH, m -> log.add("ok"));
+        chat.dispatch("4 gems");
+        assertEquals(List.of("ok"), log);
+        assertEquals(List.of("test.feature: chat pattern test.gems"), errors);
+    }
+
+    @Test
+    void theNextOverrideReplacesTheLastForFeaturesThatStartAgain() {
+        for (String word : List.of("received", "got")) {
+            chat.setOverrides(Map.of(COINS.key(), "You (?:earned|" + word + ") (?<amount>[\\d,]+) coins!"));
+            for (int island = 0; island < 2; island++) {
+                Subscription list = chat.onAny(OWNER, BOTH, m -> log.add(word));
+                chat.dispatch("You " + word + " 7 coins!");
+                list.close();
+            }
+        }
+        chat.setOverrides(Map.of());
+        chat.onAny(OWNER, BOTH, m -> log.add("never"));
+        chat.dispatch("You got 7 coins!");
+        assertEquals(List.of("received", "received", "got", "got"), log);
+    }
 }

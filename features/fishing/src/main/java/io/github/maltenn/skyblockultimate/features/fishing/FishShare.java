@@ -112,10 +112,11 @@ public final class FishShare implements Feature {
             doubled = hookLine;
             hookLine = false;
         });
-        SeaCreatureSpecies.PATTERNS.forEach((species, pattern) -> context.own(chat.on(owner, pattern, match -> {
+        context.own(chat.onAny(owner, SeaCreatureSpecies.LINES, match -> {
+            var species = SeaCreatureSpecies.species(match);
             if (species.rare() || any()) remember(new ShareCatch("sea creature", species.name(), species.rarity(),
                     species.category(), doubled || match.group("double") != null, "", "", 1, clock.millis()));
-        })));
+        }));
         context.own(chat.on(owner, TreasurePatterns.TREASURE, this::treasure));
         context.own(chat.on(owner, FishingTracker.TROPHY, match -> {
             String tier = match.group("tier");

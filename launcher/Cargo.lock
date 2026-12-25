@@ -3188,6 +3188,7 @@ dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
  "getrandom 0.3.4",
+ "libc",
  "md-5",
  "semver",
  "serde",
@@ -3197,6 +3198,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "ureq",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

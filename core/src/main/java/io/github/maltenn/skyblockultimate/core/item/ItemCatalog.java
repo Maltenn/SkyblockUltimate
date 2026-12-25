@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.core.item;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
@@ -12,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
+import io.github.maltenn.skyblockultimate.core.data.JsonRows;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,6 +35,9 @@ import java.util.OptionalInt;
 public final class ItemCatalog {
     public static final ItemCatalog EMPTY = new ItemCatalog(
             Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), new Upgrades(), 0, 0);
+
+    /** Nothing on SkyBlock sells for ten trillion; a number above it is damage, and would drown every total. */
+    private static final double MOST_COINS = 1e13;
 
     static final int AUCTION_YES = 1, AUCTION_NO = 2, TRADE_YES = 4, TRADE_NO = 8, SALVAGEABLE = 16, SOLO = 32, COOP = 64;
 
@@ -84,42 +87,25 @@ public final class ItemCatalog {
     }
 
     public static ItemCatalog parse(byte[] json) throws DataFormatException {
-        JsonObject root;
-        try {
-            JsonElement element = JsonParser.parseString(new String(json, StandardCharsets.UTF_8));
-            if (!element.isJsonObject()) {
-                throw new DataFormatException("item list is not a JSON object");
-            }
-            root = element.getAsJsonObject();
-        } catch (JsonParseException e) {
-            throw new DataFormatException("item list is not valid JSON", e);
-        }
-        if (root.has("success") && !bool(root, "success")) {
-            throw new DataFormatException("item list answered success=false");
-        }
-        if (!root.has("items") || !root.get("items").isJsonArray()) {
-            throw new DataFormatException("item list has no items array");
-        }
-        JsonArray array = root.getAsJsonArray("items");
-        Map<String, ItemAppearance> items = new HashMap<>(array.size() * 2);
+        Map<String, ItemAppearance> items = new HashMap<>(8192);
         Map<String, Double> npcPrices = new HashMap<>();
         Map<String, Double> motesPrices = new HashMap<>();
-        Map<String, String> names = new HashMap<>(array.size() * 2);
+        Map<String, String> names = new HashMap<>(8192);
         Map<String, String> textures = new HashMap<>();
         Upgrades upgrades = new Upgrades();
-        int skipped = 0;
-        for (JsonElement entry : array) {
+        int[] skipped = {0};
+        JsonObject root = JsonRows.read(json, "item list", "items", (none, entry) -> {
             try {
                 if (!entry.isJsonObject()) {
-                    skipped++;
-                    continue;
+                    skipped[0]++;
+                    return;
                 }
                 JsonObject item = entry.getAsJsonObject();
                 String id = string(item, "id");
                 String material = string(item, "material");
                 if (id == null || id.isBlank() || material == null || material.isBlank()) {
-                    skipped++;
-                    continue;
+                    skipped[0]++;
+                    return;
                 }
                 int durability = item.has("durability") && item.get("durability").isJsonPrimitive()
                         ? item.get("durability").getAsInt() : 0;
@@ -129,8 +115,10 @@ public final class ItemCatalog {
                     // A skin only shows on a player head; some entries carry one with another material.
                     modern = "minecraft:player_head";
                 }
-                String key = id.toUpperCase(Locale.ROOT);
-                items.put(key, new ItemAppearance(modern, skin, color(string(item, "color")), bool(item, "glowing")));
+                // Interned: the price tables, the recipes and the features' own lists name the same items.
+                String key = id.toUpperCase(Locale.ROOT).intern();
+                items.put(key, upgrades.one(new ItemAppearance(modern.intern(), skin, color(string(item, "color")),
+                        bool(item, "glowing"))));
                 // Some head skins are shared (Overflux and the Dungeon Master Key). For a
                 // stand, prefer a deployable to a generic item regardless of catalogue order.
                 skin.flatMap(ItemCatalog::textureHash).ifPresent(hash -> {
@@ -141,26 +129,38 @@ public final class ItemCatalog {
                     }
                 });
                 upgrades.read(key, item);
-                JsonElement npc = item.get("npc_sell_price");
-                if (npc != null && npc.isJsonPrimitive() && npc.getAsJsonPrimitive().isNumber() && npc.getAsDouble() > 0) {
-                    npcPrices.put(key, npc.getAsDouble());
+                double npc = price(item.get("npc_sell_price"));
+                if (npc > 0) {
+                    npcPrices.put(key, npc);
                 }
-                JsonElement motes = item.get("motes_sell_price");
-                if (motes != null && motes.isJsonPrimitive() && motes.getAsJsonPrimitive().isNumber()
-                        && motes.getAsDouble() > 0 && Double.isFinite(motes.getAsDouble())) {
-                    motesPrices.put(key, motes.getAsDouble());
+                double motes = price(item.get("motes_sell_price"));
+                if (motes > 0) {
+                    motesPrices.put(key, motes);
                 }
                 String name = string(item, "name");
                 if (name != null && !name.isBlank()) {
                     names.put(key, name.replaceAll("\u00a7.", ""));
                 }
             } catch (RuntimeException e) {
-                skipped++;
+                skipped[0]++;
             }
+        });
+        if (root.has("success") && !bool(root, "success")) {
+            throw new DataFormatException("item list answered success=false");
+        }
+        if (!root.has("items") || !root.get("items").isJsonArray()) {
+            throw new DataFormatException("item list has no items array");
         }
         long lastUpdated = root.get("lastUpdated") instanceof JsonPrimitive when && when.isNumber() ? when.getAsLong() : 0;
         return new ItemCatalog(Map.copyOf(items), Map.copyOf(npcPrices), motesPrices, Map.copyOf(names), textures,
-                upgrades, lastUpdated, skipped);
+                upgrades, lastUpdated, skipped[0]);
+    }
+
+    /** A price that can be one, else 0. */
+    private static double price(JsonElement value) {
+        if (!(value instanceof JsonPrimitive number) || !number.isNumber()) return 0;
+        double coins = number.getAsDouble();
+        return coins > 0 && coins <= MOST_COINS ? coins : 0;
     }
 
     private static final class Upgrades {
@@ -174,6 +174,15 @@ public final class ItemCatalog {
         int skipped;
 
         final List<MuseumEntry> memberships = new ArrayList<>();
+        /** Most stars and gem slots cost the same as many others, and most items look like many others. */
+        private final Map<Object, Object> known = new HashMap<>();
+
+        /** The first of all equal ones, for values that never change. */
+        @SuppressWarnings("unchecked")
+        <T> T one(T value) {
+            Object first = known.putIfAbsent(value, value);
+            return first == null ? value : (T) first;
+        }
 
         private void museum(String id, JsonObject item) {
             boolean bound = item.has("soulbound") && !"false".equals(string(item, "soulbound"));
@@ -193,8 +202,8 @@ public final class ItemCatalog {
             }
             for (String key : sets == null ? List.of(id) : sets.keySet()) {
                 int xp = (sets == null ? data.get("donation_xp") : sets.get(key)).getAsInt();
-                memberships.add(new MuseumEntry(id, data.get("category").getAsString(),
-                        Optional.ofNullable(string(data, "game_stage")).orElse(""), xp,
+                memberships.add(new MuseumEntry(id, data.get("category").getAsString().intern(),
+                        Optional.ofNullable(string(data, "game_stage")).map(String::intern).orElse(""), xp,
                         sets == null ? Optional.empty() : Optional.of(key),
                         Optional.ofNullable(parents == null ? null : string(parents, key)), mapped, false, bound));
             }
@@ -260,10 +269,10 @@ public final class ItemCatalog {
             }
             String category = string(item, "category");
             if (category != null) {
-                facts.put(key, new CatalogFacts(category,
+                facts.put(key, one(new CatalogFacts(category.intern(),
                         Optional.ofNullable(string(item, "tier")).flatMap(Rarity::parse),
                         Optional.ofNullable(string(item, "origin")), bool(item, "rift_transferrable"),
-                        Optional.ofNullable(string(item, "can_recombobulate")).map(Boolean::valueOf)));
+                        Optional.ofNullable(string(item, "can_recombobulate")).map(Boolean::valueOf))));
             }
             JsonElement levels = item.get("upgrade_costs");
             if (levels != null && levels.isJsonArray()) {
@@ -272,7 +281,7 @@ public final class ItemCatalog {
                     // Preserve star indices even if an entire row is unreadable.
                     rows.add(costs(level));
                 }
-                stars.put(key, List.copyOf(rows));
+                stars.put(key, one(List.copyOf(rows)));
             } else if (levels != null) {
                 skipped++;
             }
@@ -312,13 +321,13 @@ public final class ItemCatalog {
                 JsonElement costs = entry.getAsJsonObject().get("costs");
                 boolean free = costs == null || costs.isJsonArray() && costs.getAsJsonArray().isEmpty();
                 List<UpgradeCost> paid = free ? List.of() : costs(costs);
-                String slot = type + "_" + (seen.merge(type, 1, Integer::sum) - 1);
+                String slot = (type + "_" + (seen.merge(type, 1, Integer::sum) - 1)).intern();
                 // A cost read only in part would look cheap, so such a slot stays unknown.
                 if (free || costs.isJsonArray() && paid.size() == costs.getAsJsonArray().size()) {
                     result.put(slot, paid);
                 }
             }
-            this.gemSlots.put(key, Map.copyOf(result));
+            this.gemSlots.put(key, one(Map.copyOf(result)));
         }
 
         private List<UpgradeCost> costs(JsonElement row) {
@@ -333,7 +342,7 @@ public final class ItemCatalog {
                     UpgradeCost.Kind kind = UpgradeCost.Kind.valueOf(string(obj, "type"));
                     if (kind == UpgradeCost.Kind.COINS) {
                         // Seen on gem slots only.
-                        result.add(new UpgradeCost(kind, UpgradeCost.COINS, coins(obj)));
+                        result.add(one(new UpgradeCost(kind, UpgradeCost.COINS, coins(obj))));
                         continue;
                     }
                     boolean essence = kind == UpgradeCost.Kind.ESSENCE;
@@ -344,12 +353,12 @@ public final class ItemCatalog {
                         skipped++;
                         continue;
                     }
-                    result.add(new UpgradeCost(kind, essence ? "ESSENCE_" + product : product, count));
+                    result.add(one(new UpgradeCost(kind, essence ? ("ESSENCE_" + product).intern() : product, count)));
                 } catch (RuntimeException malformed) {
                     skipped++;
                 }
             }
-            return List.copyOf(result);
+            return one(List.copyOf(result));
         }
 
         private static int coins(JsonObject obj) {
@@ -361,7 +370,7 @@ public final class ItemCatalog {
         private static String id(JsonObject obj, String field) {
             String value = string(obj, field);
             return value == null || value.isBlank() || !obj.getAsJsonPrimitive(field).isString()
-                    ? null : value.toUpperCase(Locale.ROOT);
+                    ? null : value.toUpperCase(Locale.ROOT).intern();
         }
     }
 

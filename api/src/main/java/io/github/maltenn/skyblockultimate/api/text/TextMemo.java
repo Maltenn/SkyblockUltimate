@@ -1,8 +1,8 @@
 package io.github.maltenn.skyblockultimate.api.text;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -19,10 +19,22 @@ import java.util.function.Function;
  */
 @Experimental
 public final class TextMemo<T> {
+    private static final class Known<T> {
+        final T meaning;
+        /** The read that asked for it last. */
+        int read;
+
+        Known(T meaning) {
+            this.meaning = meaning;
+        }
+    }
+
     private final Function<String, T> reader;
-    private Map<String, T> current = new HashMap<>();
-    private Map<String, T> previous = new HashMap<>();
-    private List<Object> basis = List.of();
+    private final Map<String, Known<T>> lines = new HashMap<>();
+    private Object[] basis = {};
+    private int read;
+    /** How many of the lines this read asked for. */
+    private int asked;
 
     /** @param reader reads one line; its answer may depend only on the line and on the basis */
     public TextMemo(Function<String, T> reader) {
@@ -36,32 +48,39 @@ public final class TextMemo<T> {
      *     force; when it differs from the last read's, everything is read afresh
      */
     public void begin(Object... basis) {
-        List<Object> next = List.of(basis);
-        if (!next.equals(this.basis)) {
-            this.basis = next;
+        for (Object part : basis) {
+            Objects.requireNonNull(part, "basis");
+        }
+        if (!Arrays.equals(basis, this.basis)) {
+            this.basis = basis.clone();
             clear();
             return;
         }
-        Map<String, T> oldest = previous;
-        previous = current;
-        oldest.clear();
-        current = oldest;
+        if (asked < lines.size()) {
+            lines.values().removeIf(known -> known.read != read);
+        }
+        read++;
+        asked = 0;
     }
 
     /** What this line means. */
     public T get(String line) {
-        T known = current.get(line);
-        if (known != null || current.containsKey(line)) {
-            return known;
+        Known<T> known = lines.get(line);
+        if (known == null) {
+            known = new Known<>(reader.apply(line));
+            known.read = read - 1;
+            lines.put(line, known);
         }
-        T meaning = previous.containsKey(line) ? previous.get(line) : reader.apply(line);
-        current.put(line, meaning);
-        return meaning;
+        if (known.read != read) {
+            known.read = read;
+            asked++;
+        }
+        return known.meaning;
     }
 
     /** Forgets every line. */
     public void clear() {
-        current.clear();
-        previous.clear();
+        lines.clear();
+        asked = 0;
     }
 }

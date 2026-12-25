@@ -52,6 +52,9 @@ public final class ProfileViewer implements Feature {
     private ProfileMenu menu;
     private InventorySnapshot inventory;
     private boolean unsaved;
+    /** The capture holds news the book does not have yet, last read at {@code changedAt}. */
+    private boolean waiting;
+    private long changedAt;
     private final List<String> ids = new ArrayList<>();
 
     public static List<String> names(Settings settings) { return ProfileCommand.names(settings.get(SHEETS)); }
@@ -151,6 +154,7 @@ public final class ProfileViewer implements Feature {
         String key = values.get(SkyblockValues.PROFILE_ID)
                 .filter(k -> Profiles.alpha(k) == Profiles.alpha(fallback)).orElse(fallback);
         if (key.equals(book.current().key())) return;
+        settle();
         boolean identifying = !key.equals(fallback) && book.current().key().equals(fallback);
         ProfileCapture early = identifying ? capture : null;
         if (!identifying) save();
@@ -208,17 +212,29 @@ public final class ProfileViewer implements Feature {
 
     private void changed() {
         if (!capture.dirty) return;
-        book.update(capture.build(book.current(), clock.millis()));
+        capture.sum();
+        changedAt = clock.millis();
+        waiting = true;
+        if (menu != null) settle();
         publish();
         schedule();
     }
 
+    /** Copies what was read into the book. An open screen, a save or another profile needs it, a new purse does not. */
+    private void settle() {
+        if (!waiting) return;
+        waiting = false;
+        book.update(capture.build(book.current(), changedAt));
+    }
+
     private void publish() {
         var sheet = book.current();
-        profiles.set((long) book.profiles().size());
-        sections.set((long) ProfilePages.known(sheet).size() + (net.visible() ? 1 : 0));
-        SkillReaders.average(sheet.skills()).ifPresentOrElse(average::set, average::clear);
-        if (sheet.worth() > 0) worth.set(sheet.worth());
+        long total = waiting ? capture.total : sheet.worth();
+        var pages = waiting ? ProfilePages.known(capture.rows, total, capture.mode) : ProfilePages.known(sheet);
+        profiles.set((long) book.count());
+        sections.set((long) pages.size() + (net.visible() ? 1 : 0));
+        SkillReaders.average(waiting ? capture.skills : sheet.skills()).ifPresentOrElse(average::set, average::clear);
+        if (total > 0) worth.set(total);
         else worth.clear();
         if (menu != null) menu.changed();
     }
@@ -235,6 +251,7 @@ public final class ProfileViewer implements Feature {
         if (!unsaved) return;
         if (pending != null) pending.close();
         pending = null;
+        settle();
         var sheet = book.current();
         if (!sheet.key().isEmpty() && !sheet.provisional()) tracker.setLabel(sheet.key(), ProfileSheetCodec.save(sheet));
         net.save();
@@ -244,6 +261,7 @@ public final class ProfileViewer implements Feature {
 
     private void show(Map<String, Object> fields) {
         if (screen != null) return;
+        settle();
         var command = ProfileCommand.run(fields.getOrDefault("profile", "").toString());
         var alerts = context.service(Alerts.class);
         if (!command.error().isEmpty()) {

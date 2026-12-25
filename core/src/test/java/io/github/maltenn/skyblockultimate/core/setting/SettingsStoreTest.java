@@ -134,6 +134,42 @@ class SettingsStoreTest {
     }
 
     @Test
+    void listenersOfOneSettingKeepTheirOrderWhoeverLeaves() {
+        List<String> heard = new ArrayList<>();
+        List<Subscription> all = new ArrayList<>();
+        for (String name : List.of("a", "b", "c", "d")) {
+            all.add(store.onChange(SECONDS, v -> heard.add(name + v)));
+        }
+        all.get(1).close();
+        all.get(1).close();
+        store.set(SECONDS, 60L);
+        assertEquals(List.of("a60", "c60", "d60"), heard);
+        all.get(3).close();
+        all.get(0).close();
+        heard.clear();
+        all.add(store.onChange(SECONDS, v -> heard.add("e" + v)));
+        store.set(SECONDS, 61L);
+        assertEquals(List.of("c61", "e61"), heard);
+        all.forEach(Subscription::close);
+        store.set(SECONDS, 62L);
+        assertEquals(List.of("c61", "e61"), heard);
+    }
+
+    @Test
+    void aChangeReachesThoseWhoListenedWhenItCame() {
+        List<String> heard = new ArrayList<>();
+        List<Subscription> later = new ArrayList<>();
+        store.onChange(SECONDS, v -> {
+            heard.add("first");
+            later.getFirst().close();
+            store.onChange(SECONDS, w -> heard.add("added"));
+        });
+        later.add(store.onChange(SECONDS, v -> heard.add("leaving")));
+        store.set(SECONDS, 60L);
+        assertEquals(List.of("first", "leaving"), heard);
+    }
+
+    @Test
     void overridesWinButAreNeverSaved() {
         int[] saves = {0};
         store.onUserChange(() -> saves[0]++);

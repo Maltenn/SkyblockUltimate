@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerMath;
 import io.github.maltenn.skyblockultimate.core.world.RoundMesh;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.core.world.ViewCone;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import java.util.List;
 import java.util.OptionalDouble;
@@ -45,6 +46,8 @@ public final class WorldShapeRenderer {
     public static volatile boolean drawAnywhere;
     /** For the tests: draw block previews as if their textures had failed. */
     public static volatile boolean plainGhosts;
+    /** For the tests: also draw the marks that cannot be on screen, to compare the pictures. */
+    public static volatile boolean drawUnseen;
     private static volatile long frames;
     private static volatile int failures;
 
@@ -53,6 +56,8 @@ public final class WorldShapeRenderer {
     private final BooleanSupplier active;
     private final Supplier<Theme> theme;
     private GhostBlocks ghosts = new GhostBlocks();
+    /** The game builds every mark it is given, also behind the player, so those are not handed over. */
+    private final ViewCone cone = new ViewCone();
 
     /** @param active true while shapes may be drawn (on SkyBlock) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
@@ -106,9 +111,60 @@ public final class WorldShapeRenderer {
                 : GizmoStyle.strokeAndFill(ghost.argb(), LINE_WIDTH, withAlpha(ghost.argb(), 0.25f));
         for (var cell : ghost.corners()) {
             for (Box part : ghost.boxes()) {
-                Gizmos.cuboid(aabb(part).inflate(textured ? -.002 : -.01).move(cell.x(), cell.y(), cell.z()), style);
+                AABB box = aabb(part).inflate(textured ? -.002 : -.01).move(cell.x(), cell.y(), cell.z());
+                if (sees(box)) box(box, style);
             }
         }
+    }
+
+    private static GizmoProperties box(AABB box, GizmoStyle style) {
+        return Gizmos.addGizmo(new BoxGizmo(box, style));
+    }
+
+    /** Reads this frame's view. Nausea and portals bend the picture as it is drawn, so then nothing is left out. */
+    private void look(LevelSubmitContext context) {
+        var view = context.levelState().cameraRenderState;
+        var player = context.levelState().playerRenderState;
+        cone.open();
+        if (drawUnseen || view.isPanoramicMode || player.portalEffectIntensity > 0 || player.nauseaEffectIntensity > 0) return;
+        var look = view.orientation.transform(new Vector3f(0, 0, -1));
+        cone.look(view.pos.x, view.pos.y, view.pos.z, look.x, look.y, look.z,
+                1 / view.projectionMatrix.m00(), 1 / view.projectionMatrix.m11());
+    }
+
+    /** Half a block more than the mark itself: the view sways while the player walks. */
+    private static final double SWAY = 0.5;
+
+    private boolean sees(AABB box) {
+        double x = box.maxX - box.minX, y = box.maxY - box.minY, z = box.maxZ - box.minZ;
+        return cone.sees((box.minX + box.maxX) * .5, (box.minY + box.maxY) * .5, (box.minZ + box.maxZ) * .5,
+                Math.sqrt(x * x + y * y + z * z) * .5 + SWAY);
+    }
+
+    private boolean sees(io.github.maltenn.skyblockultimate.api.world.Vec3 from,
+            io.github.maltenn.skyblockultimate.api.world.Vec3 to) {
+        return cone.sees(from.x(), from.y(), from.z(), to.x(), to.y(), to.z(), SWAY);
+    }
+
+    /** A column stands on its middle, so it is looked at as a line. */
+    private boolean seesColumn(AABB box) {
+        double x = (box.minX + box.maxX) * .5, z = (box.minZ + box.maxZ) * .5;
+        return cone.sees(x, box.minY, z, x, box.maxY, z, SWAY + BEAM_HALF_WIDTH * 2);
+    }
+
+    /** No letter of any font here is wider than 32 pixels, and a pixel is a sixteenth of the scale in blocks. */
+    private boolean seesText(Vec3 at, String text, float scale) {
+        return cone.sees(at.x, at.y, at.z, (text.length() + 1) * scale + SWAY);
+    }
+
+    private boolean sees(Shape.Round r) {
+        return cone.sees(r.center().x(), r.center().y(), r.center().z(), r.radius() + SWAY);
+    }
+
+    private boolean sees(Shape.Quad q) {
+        // The first corner with the farthest other corner around it.
+        double reach = Math.max(q.a().distanceTo(q.b()), Math.max(q.a().distanceTo(q.c()), q.a().distanceTo(q.d())));
+        return cone.sees(q.a().x(), q.a().y(), q.a().z(), reach + SWAY);
     }
 
     private static void quad(Shape.Quad q, int color) {
@@ -141,6 +197,7 @@ public final class WorldShapeRenderer {
             var view = context.levelState().cameraRenderState;
             Vec3 camera = view.pos;
             Facing facing = new Facing(view.orientation);
+            look(context);
             for (int i = 0; i < all.size(); i++) {
                 var group = all.get(i);
                 MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
@@ -194,6 +251,7 @@ public final class WorldShapeRenderer {
         Vec3 at = vec(bar.position());
         double scale = BarMesh.scale(bar.marked(), at.distanceTo(camera));
         float text = (float) (BarMesh.HEIGHT * scale * 2);
+        if (!cone.sees(at.x, at.y, at.z, BarMesh.WIDTH * scale + (bar.text().length() + 1) * 2 * text + SWAY)) return;
         Theme colors = theme.get();
         Gizmos.addGizmo((out, alpha) -> {
             BarMesh.build(bar.fill(), bar.argb(), bar.marked(), colors, (left, bottom, right, top, argb) ->
@@ -225,20 +283,27 @@ public final class WorldShapeRenderer {
     private void draw(Shape shape, Vec3 camera, Facing facing) {
         switch (shape) {
             case Shape.Outline o -> {
+                AABB box = aabb(o.box());
+                if (!sees(box)) return;
                 GizmoStyle style = o.filled()
                         ? GizmoStyle.strokeAndFill(o.argb(), LINE_WIDTH, withAlpha(o.argb(), 0.25f))
                         : GizmoStyle.stroke(o.argb(), LINE_WIDTH);
-                onTop(Gizmos.cuboid(aabb(o.box()), style), o.throughWalls());
+                onTop(box(box, style), o.throughWalls());
             }
             case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
                     camera, facing);
-            case Shape.Line l -> onTop(Gizmos.line(vec(l.from()), vec(l.to()), l.argb(), LINE_WIDTH), l.throughWalls());
+            case Shape.Line l -> {
+                if (sees(l.from(), l.to())) {
+                    onTop(Gizmos.line(vec(l.from()), vec(l.to()), l.argb(), LINE_WIDTH), l.throughWalls());
+                }
+            }
             case Shape.Beam b -> {
                 AABB column = new AABB(b.base().x() - BEAM_HALF_WIDTH, b.base().y(), b.base().z() - BEAM_HALF_WIDTH,
                         b.base().x() + BEAM_HALF_WIDTH, Math.max(BEAM_TOP, b.base().y() + 1), b.base().z() + BEAM_HALF_WIDTH);
+                if (!seesColumn(column)) return;
                 // Drawn over blocks: a beam is for finding a place from afar, and in the 2026-12-17
                 // playtest a building in front hid the whole column, so no beam showed at all.
-                onTop(Gizmos.cuboid(column, GizmoStyle.strokeAndFill(withAlpha(b.argb(), 0.8f), 1.5f,
+                onTop(box(column, GizmoStyle.strokeAndFill(withAlpha(b.argb(), 0.8f), 1.5f,
                         withAlpha(b.argb(), 0.35f))), true);
             }
             case Shape.Label t -> {
@@ -247,14 +312,19 @@ public final class WorldShapeRenderer {
                 String text = t.showDistance() ? t.text() + " (" + Math.round(distance) + "m)" : t.text();
                 float scale = labelScale(distance);
                 TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(t.argb());
-                onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * scale)), t.throughWalls());
+                TextGizmo.Style sized = style.withScale(style.scale() * scale);
+                if (seesText(at, text, sized.scale())) onTop(Gizmos.billboardText(text, at, sized), t.throughWalls());
             }
-            case Shape.Round r -> round(r, r.argb(), LINE_WIDTH);
+            case Shape.Round r -> {
+                if (sees(r)) round(r, r.argb(), LINE_WIDTH);
+            }
             case Shape.Arc a -> arc(a, a.argb(), LINE_WIDTH);
             case Shape.Lead l -> lead(l, l.argb(), LINE_WIDTH);
             case Shape.Bar b -> bar(b, camera, facing);
             case Shape.Guide g -> guide(g, g.argb(), LINE_WIDTH, g.throughWalls());
-            case Shape.Quad q -> quad(q, q.argb());
+            case Shape.Quad q -> {
+                if (sees(q)) quad(q, q.argb());
+            }
             case Shape.Ghost g -> ghost(g);
         }
     }
@@ -352,6 +422,8 @@ public final class WorldShapeRenderer {
             case Shape.Outline o -> {
                 if (!MarkerMath.boxShown(look)) return;
                 Box box = o.box();
+                AABB bounds = aabb(box);
+                if (!sees(bounds)) return;
                 double d = distance(camera, (box.min().x() + box.max().x()) * .5,
                         (box.min().y() + box.max().y()) * .5, (box.min().z() + box.max().z()) * .5);
                 if (!MarkerMath.shown(look, d)) return;
@@ -362,7 +434,7 @@ public final class WorldShapeRenderer {
                         ? GizmoStyle.strokeAndFill(stroke, width,
                                 withAlpha(argb, .25f * MarkerMath.alpha(look, d, true)))
                         : GizmoStyle.stroke(stroke, width);
-                onTop(Gizmos.cuboid(aabb(box), style), target == null && MarkerMath.throughWalls(look, o.throughWalls()));
+                onTop(box(bounds, style), target == null && MarkerMath.throughWalls(look, o.throughWalls()));
             }
             case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
                     camera, facing, look, target);
@@ -375,7 +447,8 @@ public final class WorldShapeRenderer {
                 if ((stroke >>> 24) == 0) return;
                 AABB column = new AABB(base.x() - BEAM_HALF_WIDTH, base.y(), base.z() - BEAM_HALF_WIDTH,
                         base.x() + BEAM_HALF_WIDTH, MarkerMath.beamTop(look, base.y()), base.z() + BEAM_HALF_WIDTH);
-                onTop(Gizmos.cuboid(column, GizmoStyle.strokeAndFill(stroke, MarkerMath.width(look, 1.5f),
+                if (!seesColumn(column)) return;
+                onTop(box(column, GizmoStyle.strokeAndFill(stroke, MarkerMath.width(look, 1.5f),
                         withAlpha(b.argb(), .35f * alpha))), true);
             }
             case Shape.Label t -> {
@@ -389,13 +462,14 @@ public final class WorldShapeRenderer {
                         ? t.text() + " (" + Math.round(d) + "m)" : t.text();
                 TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(color);
                 TextGizmo.Style sized = style.withScale(style.scale() * MarkerMath.labelScale(look, d));
+                if (!seesText(at, text, sized.scale())) return;
                 onTop(look.labelShadow() ? Gizmos.addGizmo((out, alpha) -> shadowed(out, at, text, sized, facing))
                         : Gizmos.billboardText(text, at, sized), target == null && MarkerMath.throughWalls(look, t.throughWalls()));
             }
             case Shape.Round r -> {
                 double d = distance(camera, r.center().x(), r.center().y(), r.center().z());
                 int color = withAlpha(r.argb(), MarkerMath.alpha(look, d, false));
-                if (MarkerMath.shown(look, d) && (color >>> 24) != 0) round(r, color, width);
+                if (MarkerMath.shown(look, d) && (color >>> 24) != 0 && sees(r)) round(r, color, width);
             }
             case Shape.Arc a -> {
                 int color = withAlpha(a.argb(), MarkerMath.alpha(look, 0, false));
@@ -411,7 +485,7 @@ public final class WorldShapeRenderer {
                 double d = distance(camera, (q.a().x() + q.c().x()) * .5, (q.a().y() + q.c().y()) * .5,
                         (q.a().z() + q.c().z()) * .5);
                 int color = withAlpha(q.argb(), MarkerMath.alpha(look, d, true));
-                if (MarkerMath.shown(look, d) && (color >>> 24) != 0) quad(q, color);
+                if (MarkerMath.shown(look, d) && (color >>> 24) != 0 && sees(q)) quad(q, color);
             }
             case Shape.Guide g -> {
                 int color = withAlpha(g.argb(), MarkerMath.alpha(look, 0, false));
@@ -419,7 +493,7 @@ public final class WorldShapeRenderer {
             }
             case Shape.Line l -> {
                 int color = withAlpha(l.argb(), MarkerMath.alpha(look, 0, false));
-                if ((color >>> 24) == 0) return;
+                if ((color >>> 24) == 0 || !sees(l.from(), l.to())) return;
                 onTop(Gizmos.line(vec(l.from()), vec(l.to()), color, width),
                         MarkerMath.throughWalls(look, l.throughWalls()));
             }
