@@ -47,6 +47,8 @@ public final class WorldShapeRenderer {
     public static volatile boolean drawAnywhere;
     /** For the tests: draw block previews as if their textures had failed. */
     public static volatile boolean plainGhosts;
+    /** For the tests: also draw the marks that cannot be on screen, to compare the pictures. */
+    public static volatile boolean drawUnseen;
     private static volatile long frames;
     private static volatile int failures;
     private static volatile int unseen;
@@ -110,9 +112,13 @@ public final class WorldShapeRenderer {
                 : GizmoStyle.strokeAndFill(ghost.argb(), LINE_WIDTH, withAlpha(ghost.argb(), 0.25f));
         for (var cell : ghost.corners()) {
             for (Box part : ghost.boxes()) {
-                Gizmos.cuboid(aabb(part).inflate(textured ? -.002 : -.01).move(cell.x(), cell.y(), cell.z()), style);
+                box(aabb(part).inflate(textured ? -.002 : -.01).move(cell.x(), cell.y(), cell.z()), style);
             }
         }
+    }
+
+    private static GizmoProperties box(AABB box, GizmoStyle style) {
+        return Gizmos.addGizmo(new BoxGizmo(box, style));
     }
 
     private static void quad(Shape.Quad q, int color) {
@@ -176,7 +182,7 @@ public final class WorldShapeRenderer {
         var view = level.cameraRenderState;
         var eyes = view.entityRenderState;
         var player = level.playerRenderState;
-        if (eyes.hurtTime > 0 || eyes.isDeadOrDying || player.portalEffectIntensity > 0 || player.nauseaEffectIntensity > 0) {
+        if (drawUnseen || eyes.hurtTime > 0 || eyes.isDeadOrDying || player.portalEffectIntensity > 0 || player.nauseaEffectIntensity > 0) {
             sight.everything();
         } else {
             sight.from(view.projectionMatrix, view.viewRotationMatrix, view.pos.x, view.pos.y, view.pos.z);
@@ -259,10 +265,11 @@ public final class WorldShapeRenderer {
     private void draw(Shape shape, Vec3 camera, Facing facing) {
         switch (shape) {
             case Shape.Outline o -> {
+                AABB box = aabb(o.box());
                 GizmoStyle style = o.filled()
                         ? GizmoStyle.strokeAndFill(o.argb(), LINE_WIDTH, withAlpha(o.argb(), 0.25f))
                         : GizmoStyle.stroke(o.argb(), LINE_WIDTH);
-                onTop(Gizmos.cuboid(aabb(o.box()), style), o.throughWalls());
+                onTop(box(box, style), o.throughWalls());
             }
             case Shape.Slide s -> draw(new Shape.Outline(at(s), s.argb(), s.filled(), false),
                     camera, facing);
@@ -272,7 +279,7 @@ public final class WorldShapeRenderer {
                         b.base().x() + BEAM_HALF_WIDTH, Math.max(BEAM_TOP, b.base().y() + 1), b.base().z() + BEAM_HALF_WIDTH);
                 // Drawn over blocks: a beam is for finding a place from afar, and in the 2026-12-17
                 // playtest a building in front hid the whole column, so no beam showed at all.
-                onTop(Gizmos.cuboid(column, GizmoStyle.strokeAndFill(withAlpha(b.argb(), 0.8f), 1.5f,
+                onTop(box(column, GizmoStyle.strokeAndFill(withAlpha(b.argb(), 0.8f), 1.5f,
                         withAlpha(b.argb(), 0.35f))), true);
             }
             case Shape.Label t -> {
@@ -281,7 +288,8 @@ public final class WorldShapeRenderer {
                 String text = t.showDistance() ? t.text() + " (" + Math.round(distance) + "m)" : t.text();
                 float scale = labelScale(distance);
                 TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(t.argb());
-                onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * scale)), t.throughWalls());
+                TextGizmo.Style sized = style.withScale(style.scale() * scale);
+                onTop(Gizmos.billboardText(text, at, sized), t.throughWalls());
             }
             case Shape.Round r -> round(r, r.argb(), LINE_WIDTH);
             case Shape.Arc a -> arc(a, a.argb(), LINE_WIDTH);
@@ -386,6 +394,7 @@ public final class WorldShapeRenderer {
             case Shape.Outline o -> {
                 if (!MarkerMath.boxShown(look)) return;
                 Box box = o.box();
+                AABB bounds = aabb(box);
                 double d = distance(camera, (box.min().x() + box.max().x()) * .5,
                         (box.min().y() + box.max().y()) * .5, (box.min().z() + box.max().z()) * .5);
                 if (!MarkerMath.shown(look, d)) return;
@@ -396,7 +405,7 @@ public final class WorldShapeRenderer {
                         ? GizmoStyle.strokeAndFill(stroke, width,
                                 withAlpha(argb, .25f * MarkerMath.alpha(look, d, true)))
                         : GizmoStyle.stroke(stroke, width);
-                onTop(Gizmos.cuboid(aabb(box), style), target == null && MarkerMath.throughWalls(look, o.throughWalls()));
+                onTop(box(bounds, style), target == null && MarkerMath.throughWalls(look, o.throughWalls()));
             }
             case Shape.Slide s -> draw(new Shape.Outline(at(s), s.argb(), s.filled(), false),
                     camera, facing, look, target);
@@ -409,7 +418,7 @@ public final class WorldShapeRenderer {
                 if ((stroke >>> 24) == 0) return;
                 AABB column = new AABB(base.x() - BEAM_HALF_WIDTH, base.y(), base.z() - BEAM_HALF_WIDTH,
                         base.x() + BEAM_HALF_WIDTH, MarkerMath.beamTop(look, base.y()), base.z() + BEAM_HALF_WIDTH);
-                onTop(Gizmos.cuboid(column, GizmoStyle.strokeAndFill(stroke, MarkerMath.width(look, 1.5f),
+                onTop(box(column, GizmoStyle.strokeAndFill(stroke, MarkerMath.width(look, 1.5f),
                         withAlpha(b.argb(), .35f * alpha))), true);
             }
             case Shape.Label t -> {

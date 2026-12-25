@@ -4,9 +4,9 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Event;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
-import java.util.Arrays;
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -20,14 +20,9 @@ import java.util.function.Consumer;
  * run.
  */
 public final class SimpleEventBus {
-    private static final Listener<?>[] NONE = new Listener<?>[0];
-    private static final Comparator<Listener<?>> ORDER =
-            Comparator.<Listener<?>, EventPriority>comparing(l -> l.priority).thenComparingLong(l -> l.sequence);
-
     private final ClientThread clientThread;
     private final ErrorSink errors;
-    private final Map<Class<?>, Listener<?>[]> listeners = new HashMap<>();
-    private long nextSequence;
+    private final Map<Class<?>, Listeners> listeners = new HashMap<>();
 
     public SimpleEventBus(ClientThread clientThread, ErrorSink errors) {
         this.clientThread = Objects.requireNonNull(clientThread);
@@ -39,12 +34,8 @@ public final class SimpleEventBus {
         clientThread.check("EventBus.subscribe");
         Listener<E> listener = new Listener<>(
                 Objects.requireNonNull(owner), type, Objects.requireNonNull(priority),
-                Objects.requireNonNull(handler), nextSequence++);
-        Listener<?>[] old = listeners.getOrDefault(type, NONE);
-        Listener<?>[] updated = Arrays.copyOf(old, old.length + 1);
-        updated[old.length] = listener;
-        Arrays.sort(updated, ORDER);
-        listeners.put(type, updated);
+                Objects.requireNonNull(handler));
+        listeners.computeIfAbsent(type, t -> new Listeners()).add(listener);
         return () -> remove(listener);
     }
 
@@ -54,24 +45,21 @@ public final class SimpleEventBus {
             return;
         }
         listener.active = false;
-        Listener<?>[] old = listeners.getOrDefault(listener.type, NONE);
-        Listener<?>[] updated = Arrays.stream(old).filter(l -> l != listener).toArray(Listener<?>[]::new);
-        if (updated.length == 0) {
+        Listeners all = listeners.get(listener.type);
+        all.remove(listener);
+        if (all.list.isEmpty()) {
             listeners.remove(listener.type);
-        } else {
-            listeners.put(listener.type, updated);
         }
     }
 
     /** Delivers {@code event} to the current subscribers of its exact class. */
     public void post(Event event) {
         clientThread.check("EventBus.post");
-        // The array is replaced, never mutated, so subscribing or closing during dispatch is safe.
-        Listener<?>[] snapshot = listeners.get(event.getClass());
-        if (snapshot == null) {
+        Listeners all = listeners.get(event.getClass());
+        if (all == null) {
             return;
         }
-        for (Listener<?> listener : snapshot) {
+        for (Listener<?> listener : all.snapshot()) {
             if (listener.active) {
                 listener.deliver(event, errors);
             }
@@ -83,20 +71,49 @@ public final class SimpleEventBus {
         return listeners.containsKey(type);
     }
 
+    /** Everything subscribed to one class: by priority, then in the order it came. */
+    private static final class Listeners {
+        final List<Listener<?>> list = new ArrayList<>();
+        /**
+         * What {@link #post} walks, or {@code null} after a change. An island change makes hundreds at once. The
+         * array is replaced, never mutated, so subscribing or closing during dispatch is safe.
+         */
+        private Listener<?>[] snapshot;
+
+        void add(Listener<?> listener) {
+            int at = list.size();
+            while (at > 0 && list.get(at - 1).priority.compareTo(listener.priority) > 0) {
+                at--;
+            }
+            list.add(at, listener);
+            snapshot = null;
+        }
+
+        void remove(Listener<?> listener) {
+            list.remove(listener);
+            snapshot = null;
+        }
+
+        Listener<?>[] snapshot() {
+            if (snapshot == null) {
+                snapshot = list.toArray(Listener<?>[]::new);
+            }
+            return snapshot;
+        }
+    }
+
     private static final class Listener<E extends Event> {
         final Id owner;
         final Class<E> type;
         final EventPriority priority;
         final Consumer<? super E> handler;
-        final long sequence;
         boolean active = true;
 
-        Listener(Id owner, Class<E> type, EventPriority priority, Consumer<? super E> handler, long sequence) {
+        Listener(Id owner, Class<E> type, EventPriority priority, Consumer<? super E> handler) {
             this.owner = owner;
             this.type = type;
             this.priority = priority;
             this.handler = handler;
-            this.sequence = sequence;
         }
 
         void deliver(Event event, ErrorSink errors) {

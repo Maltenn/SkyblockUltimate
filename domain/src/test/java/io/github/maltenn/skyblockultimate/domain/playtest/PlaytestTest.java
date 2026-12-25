@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -80,6 +81,24 @@ class PlaytestTest {
     }
 
     @Test
+    void theRouteIsReadWhenSomebodyAsksForIt() {
+        int[] reads = {0};
+        Playtest run = new Playtest(() -> {
+            reads[0]++;
+            return PlaytestScript.parse(new StringReader(SMALL));
+        }, List.of("a.one", "gone.step"));
+        assertFalse(run.running());
+        assertEquals(Optional.empty(), run.current());
+        assertEquals(0, run.enables().size());
+        run.stop();
+        assertEquals(0, reads[0]);
+        assertEquals(List.of("a.one"), run.done());
+        assertTrue(run.start("", true));
+        assertEquals("a.two", run.current().orElseThrow().id());
+        assertEquals(1, reads[0]);
+    }
+
+    @Test
     void theQuickRunStaysOutOfTheWholeRoute() {
         PlaytestScript script = PlaytestScript.builtIn();
         var quick = script.area("quick").orElseThrow();
@@ -88,7 +107,7 @@ class PlaytestTest {
         assertTrue(script.route().stream().noneMatch(s -> s.area().equals("quick")));
         assertEquals(script.steps().size() - quick.steps().size(), script.route().size());
 
-        Playtest run = new Playtest(script, List.of("quick.menus"));
+        Playtest run = new Playtest(() -> script, List.of("quick.menus"));
         assertTrue(run.start("quick", false));
         assertEquals("quick.dungeon", run.current().orElseThrow().id());
         assertEquals(quick.steps().size(), run.length());
@@ -113,7 +132,7 @@ class PlaytestTest {
     @Test
     void walksARunAndResumesAtTheFirstOpenStep() {
         PlaytestScript script = PlaytestScript.parse(new StringReader(SMALL));
-        Playtest run = new Playtest(script, List.of("a.one", "gone.step"));
+        Playtest run = new Playtest(() -> script, List.of("a.one", "gone.step"));
         assertEquals(List.of("a.one"), run.done());
         assertFalse(run.current().isPresent());
         assertTrue(run.start("", false));

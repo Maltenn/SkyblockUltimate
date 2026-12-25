@@ -24,10 +24,16 @@ tasks.named('run') {
     if (project.hasProperty('sbuJfr')) {
         jvmArgs "-XX:StartFlightRecording=filename=${layout.buildDirectory.get()}/bench.jfr,settings=profile"
     }
+    if (project.hasProperty('sbuPlain')) { // no escape analysis: the bytes the limits of the scenes are made from
+        jvmArgs '-XX:TieredStopAtLevel=1'
+    }
 }
 
 // BudgetTest: no feature may cost more than its share (docs/own-cost.md).
 tasks.named('test') {
+    if (project.hasProperty('sbuPlain')) {
+        jvmArgs '-XX:TieredStopAtLevel=1'
+    }
     systemProperty 'sbu.recordings', project(':testkit').file('src/test/resources/recordings/live')
     inputs.dir project(':testkit').file('src/test/resources/recordings/live')
 }

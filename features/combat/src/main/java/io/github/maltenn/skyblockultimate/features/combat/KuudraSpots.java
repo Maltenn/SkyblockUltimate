@@ -67,7 +67,7 @@ public final class KuudraSpots implements Feature {
     private ValuePublisher<Long> flight, landing, known;
     private ValuePublisher<Boolean> aligned;
     private ValuePublisher<PearlCard> card;
-    private final SafeSpots bundled = SafeSpots.bundled();
+    private final SafeSpots bundled = SafeSpots.BUNDLED;
     private List<SafeSpots.Spot> safe = List.of();
     private List<SafeSpots.Spot> stands = List.of();
     private SpotBook book;

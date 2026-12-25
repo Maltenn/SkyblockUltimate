@@ -258,11 +258,10 @@ public final class Boulder implements Feature {
         }
         var missing = missing(player);
         if (missing == null) return;
-        var blocks = mobs.blocks().stream().filter(b -> b.holder() == BlockSeen.Holder.PLACED
-                && BoulderScan.IDS.contains(b.block())).toList();
         long hash = Objects.hash(Math.floor(player.x()), Math.floor(player.y()), Math.floor(player.z()), missing);
         // Nearest-first order changes as the player moves within one block.
-        for (var b : blocks) {
+        for (var b : mobs.blocks()) {
+            if (!ofRoom(b)) continue;
             Vec3 pos = b.position();
             long key = ((long) pos.x() << 38) ^ (((long) pos.z() & 0x3ffffff) << 12)
                     ^ ((long) pos.y() & 0xfff) ^ b.block().hashCode();
@@ -271,6 +270,7 @@ public final class Boulder implements Feature {
         }
         if (signature != null && signature == hash) return;
         signature = hash;
+        var blocks = mobs.blocks().stream().filter(Boulder::ofRoom).toList();
         var read = BoulderScan.read(blocks, player, memory, known, missing);
         memory = read.memory();
         if (read.board().isEmpty()) {
@@ -281,6 +281,10 @@ public final class Boulder implements Feature {
         }
         buttons = blocks.stream().filter(b -> BoulderScan.BUTTON.equals(b.block())).map(BlockSeen::position).toList();
         update(read.board().orElseThrow());
+    }
+
+    private static boolean ofRoom(BlockSeen b) {
+        return b.holder() == BlockSeen.Holder.PLACED && BoulderScan.IDS.contains(b.block());
     }
 
     private void update(BoulderBoard current) {
