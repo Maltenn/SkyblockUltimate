@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -33,6 +34,7 @@ public final class BazaarPins implements Feature {
     private Settings settings;
     private Prices prices;
     private MenuPanels panels;
+    private InstantSource clock;
     private ListEditor editor;
     private BazaarPinBook book;
     private Map<Element, PanelPart> parts = Map.of();
@@ -42,6 +44,7 @@ public final class BazaarPins implements Feature {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         panels = context.service(MenuPanels.class);
+        clock = context.service(InstantSource.class);
         editor = context.service(ListEditor.class);
         book = new BazaarPinBook(settings, prices);
         parts = Map.of();
@@ -73,7 +76,7 @@ public final class BazaarPins implements Feature {
             var lore = new ArrayList<String>();
             buy.ifPresent(coins -> lore.add("Buy now: " + Format.coins(coins)));
             prices.bazaarSell(id).ifPresent(coins -> lore.add("Sell now: " + Format.coins(coins)));
-            change.ifPresent(percent -> lore.add("Since yesterday: " + BazaarPinBook.percent(percent)));
+            change.ifPresent(percent -> lore.add(book.since(id, clock.instant()) + ": " + BazaarPinBook.percent(percent)));
             alerts.stream().filter(alert -> alert.id().equals(id)).forEach(alert -> lore.add("Alert " + alert.words()));
             Optional<MenuButton> click = Optional.empty();
             if (!id.equals(open) && sendable(name)) {

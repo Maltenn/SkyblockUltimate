@@ -86,6 +86,18 @@ class BazaarPinsTest {
     }
 
     @Test
+    void aShortHistoryIsNotCalledYesterday() {
+        var hour = new ArrayList<PricePoint>();
+        for (int i = 0; i < 8; i++) hour.add(new PricePoint(now.minusSeconds(2_400 - i * 300L), 40_000, 39_000));
+        game.prices().bazaarHistory("ENCHANTED_DIAMOND", Duration.ofDays(1), hour);
+        game.kernel().settings().set(BazaarPins.LIST, "ENCHANTED_DIAMOND");
+        open("Bazaar ➜ Farming", "Wheat");
+        panel();
+        var lore = parts().stream().filter(part -> part.click().isPresent()).findFirst().orElseThrow().tip().orElseThrow().lore();
+        assertTrue(lore.contains("In the last 40m: -10%"), lore.toString());
+    }
+
+    @Test
     void theListKeepsItsOrderAndItsLimit() {
         var book = new BazaarPinBook(game.kernel().settings(), game.prices());
         assertTrue(book.toggle("BOOSTER_COOKIE") && book.toggle("ENCHANTED_DIAMOND"));

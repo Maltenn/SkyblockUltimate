@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -63,6 +64,14 @@ final class BazaarPinBook implements EditList {
 
     static OptionalDouble change(String id, Prices prices) {
         return change(prices.bazaarHistory(id, Duration.ofDays(1)), prices.bazaarBuy(id).orElse(0));
+    }
+
+    /** The time {@link #change} speaks of: we only have samples from while the player was on, so it can be one hour. */
+    String since(String id, Instant now) {
+        long minutes = prices.bazaarHistory(id, Duration.ofDays(1)).stream().filter(point -> point.buy() > 0).findFirst()
+                .map(point -> Duration.between(point.at(), now).toMinutes()).orElse(0L);
+        if (minutes >= 18 * 60) return "Since yesterday";
+        return "In the last " + (minutes >= 60 ? minutes / 60 + "h" : Math.max(1, minutes) + "m");
     }
 
     @Override public String title() { return "Pinned products"; }
