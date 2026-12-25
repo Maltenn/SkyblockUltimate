@@ -44,6 +44,7 @@ or mark on one of SkyBlock's menus gets that menu in `critique/menus.txt` (`pane
 | Pop-ups (2026-12-24) | Some without a picture, each its own width | Every one has a picture (its own, its card's, else a bell); one width per stack |
 | Badge cards | The first letter touched the badge in Lite | 3 px of air |
 | Commands in chat | The game's usage line lay on the chat tabs | The tabs wait while a command is typed |
+| Sign in Lite and Classic, sign and chat hints, held item's name, note box (2026-12-25) | Done lay on the hotbar and hearts in the two other looks; the price and calculator lines and the name over the hotbar were in the pixel font inside our look; the note box covered the hotbar on small windows; a dialog's title ran into its warning button | The hotbar steps aside in every look; those lines in our font; the box stands above the hotbar; the title ends before the button |
 
 `GameScreenSheet` (gametest) takes the pictures of these screens, `crit-<scale>-overhaul-game-*`.
 
