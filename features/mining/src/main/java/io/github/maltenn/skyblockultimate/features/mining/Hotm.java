@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -53,12 +54,13 @@ public final class Hotm implements Feature {
     }
 
     static final ValueKey<Tree> TREE = ValueKey.of("mining.hotm_tree", Tree.class);
-    private final HotmPerk.Reader reader = new HotmPerk.Reader();
+    private HotmPerk.Reader reader;
 
     @Override
     public void activate(FeatureContext context) {
         HotmReading.READING.join(context);
         Settings settings = context.service(Settings.class);
+        reader = HotmReading.PERKS.of(context.service(Values.class));
         context.own(context.service(SlotOverlays.class).addIcons(context.featureId(), (name, lore, menu) ->
                 TYPE.equals(menu.type()) ? decorate(name, lore, settings.get(DISABLED_HIGHLIGHT)) : Optional.empty()));
     }

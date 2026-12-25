@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.SharedReading;
@@ -28,6 +29,8 @@ import java.util.StringJoiner;
  */
 final class HotmReading implements Feature {
     static final SharedReading<HotmReading> READING = new SharedReading<>(HotmReading::new);
+    /** Shared with the marks on the page, so a perk is read once for both. */
+    static final AcrossWarps<HotmPerk.Reader> PERKS = new AcrossWarps<>(HotmPerk.Reader::new);
     private static final Id TRACKER = Id.of("mining.hotm");
     private static final List<String> LABELS = List.of("ability", "tokens", "spent", "tier");
 
@@ -44,13 +47,14 @@ final class HotmReading implements Feature {
     private final Map<String, String> fields = new LinkedHashMap<>();
     private ValuePublisher<Hotm.Tree> tree;
     private final Map<String, HotmPerk> ranks = new LinkedHashMap<>();
-    private final HotmPerk.Reader reader = new HotmPerk.Reader();
+    private HotmPerk.Reader reader;
 
     @Override
     public void activate(FeatureContext context) {
         Values values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(TRACKER);
         triggers = context.service(Triggers.class);
+        reader = PERKS.of(values);
         ability = context.own(values.publish(Hotm.ABILITY));
         tokens = context.own(values.publish(Hotm.TOKENS));
         spent = context.own(values.publish(Hotm.SPENT));
