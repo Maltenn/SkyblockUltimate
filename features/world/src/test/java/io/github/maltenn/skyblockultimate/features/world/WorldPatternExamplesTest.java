@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.HoppityEggPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.stream.Stream;
@@ -28,7 +29,9 @@ class WorldPatternExamplesTest {
                 io.github.maltenn.skyblockultimate.api.skyblock.LobbyPatterns.ALL.stream(),
                 EnigmaPatterns.ALL.stream(), InfoPatterns.ALL.stream(), MotesPatterns.ALL.stream(),
                 RarePatterns.ALL.stream(), RiftGuidePatterns.ALL.stream(), WarpPatterns.ALL.stream(),
-                VerminPatterns.ALL.stream(), DianaSharePatterns.ALL.stream(), EggWarpPatterns.ALL.stream(), PadPatterns.ALL.stream(),
+                VerminPatterns.ALL.stream(), DianaSharePatterns.ALL.stream(), PadPatterns.ALL.stream(),
+                Stream.of(HoppityEggPatterns.COLLECTION_TITLE, HoppityEggPatterns.REQUIREMENT,
+                        HoppityEggPatterns.REQUIREMENT_MET, HoppityEggPatterns.EGG_LOCATIONS),
                 ShyPatterns.ALL.stream(),
                 SphinxPatterns.ALL.stream(),
                 DianaCrownPatterns.ALL.stream(),

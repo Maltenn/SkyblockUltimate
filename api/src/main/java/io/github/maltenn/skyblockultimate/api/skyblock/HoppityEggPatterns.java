@@ -31,6 +31,25 @@ public final class HoppityEggPatterns {
             "NEW RABBIT! +0.02x Chocolate per second!",
             "NEW RABBIT! Your Time Tower charge time is now 7h!");
 
+    /** A page of Hoppity's Collection. Source: SkyHanni HoppityCollectionStats.kt page.current; OBSERVED */
+    public static final TextPattern COLLECTION_TITLE = TextPattern.anchored("menu.everyday.hoppity_collection_title",
+            "Hoppity's Collection", "(?:\\((?<page>\\d+)/(?<pages>\\d+)\\) )?Hoppity's Collection",
+            "(1/17) Hoppity's Collection", "(12/17) Hoppity's Collection", "Hoppity's Collection");
+
+    /** What a rabbit still asks for. Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.notmet.amount; OBSERVED */
+    public static final TextPattern REQUIREMENT = TextPattern.anchored("menu.everyday.hoppity_requirement", "Requirement",
+            "\\s*✖ Requirement (?<found>[0-9][0-9,]*)/(?<needed>[0-9][0-9,]*)\\s*",
+            "✖ Requirement 0/15", "✖ Requirement 6/20", "✖ Requirement 651/1,000");
+
+    /** Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.met; OBSERVED */
+    public static final TextPattern REQUIREMENT_MET = TextPattern.anchored("menu.hoppity.requirement_met", "Requirement",
+            "\\s*✔ Requirement\\s*", "✔ Requirement");
+
+    /** The lines below a requirement, joined. Source: SkyHanni HoppityCollectionStats.kt rabbit.requirement.location; OBSERVED */
+    public static final TextPattern EGG_LOCATIONS = TextPattern.anchored("world.egg_places.island", "unique egg locations",
+            "Find (?<needed>\\d+) unique egg locations in (?:the )?(?<island>[^.]+)\\..*",
+            "Find 15 unique egg locations in the Deep Caverns.");
+
     /** Source: SkyHanni CFBarnManager.kt rabbit.crushed; OBSERVED */
     public static final TextPattern CRUSHED = TextPattern.anchored("chat.everyday.hoppity_crushed", "BARN FULL!",
             "^BARN FULL! (?<name>.+) got crushed! \\+(?<amount>[0-9][0-9,]*) (?:\\p{Co} *)?Chocolate$",
