@@ -3195,8 +3195,8 @@ SeaCreatureFights and RareCreatures remain unchanged.
 
 On by default, without a sound. When a party member's mod writes a rare catch to the party, a notice says who, what and
 how far: `Finch caught Thunder · 24 m`, `River caught 2x Yeti`, `Finch cocooned Water Hydra`. It reads the lines of Feesh,
-SkyHanni, RFU and our own share key. Only species marked rare in the catch catalog count, so a joke like "I caught a cold!"
-stays chat. Nothing is ever sent.
+SkyHanni, RFU and our own share key. Only species marked rare in the catch catalog count, and the Vanquisher, which Feesh
+shares in the same words, so a joke like "I caught a cold!" stays chat. Nothing is ever sent.
 
 - The distance is to your friend, when they are drawn in your lobby, or to the place in our own share line.
 - A friend in another lobby gets a small line instead of a notice: there is nothing to run to yet.
