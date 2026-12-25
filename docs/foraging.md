@@ -999,7 +999,7 @@ Use `/sbu record` in Torrhus Canyon to check the following.
 
 This feature has no click-to-warp or command execution. Honeycomb quantities, loot breakdowns
 and profit are outside this tracker. Other perk reminders belong to “Lottery and Beekeeper reminders”.
-Critter Safari Honeybug hives belong to `hunt-safari`.
+The bee nests of the Critter Safari belong to [its own helper](#nests-and-critters-without-a-tag).
 
 
 ## Huntrap guard (#598)
@@ -1398,9 +1398,10 @@ Enable the hidden Safari card in the HUD editor to see the active search, Sparkl
 and nearest new critter, plus kinds caught. It stays quiet between sightings and searches.
 
 The card also names the biome you are in and what is left there this run, rarest first
-(“Icy: 5 left · Wumpa, Troodon, Nozzlenose”). The biome comes from the sidebar area when it names
-one, else from the nearest tagged critter within 32 blocks, and stays until something says
-otherwise. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
+(“Icy: 5 left · Wumpa, Troodon, Nozzlenose”). The biome is the game's own (F3 shows it): `hypixel:cavern`,
+`forest`, `haunted`, `icy` or `icy_caves`, so it is right on entry with no critter near. `hypixel:torrhus` is the
+centre, where nothing is listed. For any other id the sidebar area counts when it names a biome, else the nearest
+tagged critter within 32 blocks, else the last biome known. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
 
 Keep Shards enabled for captures and shared finds. Each capture counts once regardless
 of shard quantity. The card prefers Captured Mobs from the sidebar. Leaving, changing
@@ -1424,6 +1425,25 @@ When every place is checked off, only the timer stays.
 Walking within six blocks checks one off unless Hideyho is within ten blocks of it. So does standing where the way ends,
 up to nine blocks from it. Seeing his tag replaces place markers and line with his live mark and distance.
 
+### Nests and critters without a tag
+
+Each works in one biome only and stops once that critter is caught on this visit (`mark` on `all` keeps it going).
+Every box and label stops at walls.
+
+- **Honeybug (Forest).** Bee nests get an amber box once you have seen them, the nearest one says “Honeybug?”. A right
+  click takes a nest off for this visit. The first one you search begins a round: a line leads to the next nest you have
+  seen, along known ways, until two minutes after the last click. A Hideyho search has the line first.
+- **Rockmite (Cavern).** The mound, a head with one known skin, while it rests. One that moves is left to its name tag.
+- **Hideonfloor (Forest).** The green shulker or its box.
+- **Bloodbat (Haunted).** Every bat.
+
+A critter whose name tag shows keeps only the tag's mark. These marks count towards `range` and `max_marks`.
+They are never on the card, since the card cannot tell whether a wall is between.
+
+**Duplico is left out on purpose.** Skyblocker finds it by an animation number of the display that nobody can see.
+Its disguise is the puzzle, and we reveal nothing the player cannot see
+([rules](research/hypixel-rules.md)).
+
 ### Values and rules
 
 All IDs below start with `foraging.`. `safari_captured` is the sidebar count when present.
@@ -1442,7 +1462,7 @@ local timer as `timeout`.
 
 Under `foraging.safari.`, `mark` defaults to `uncaught` with `all` and `off` available.
 `range` (24 blocks, 8–48) and `max_marks` (8, 0–20) limit ordinary marks.
-`sparkling`, `hideyho`, `hud` and `checklist` default on, `sound` off. `spot_markers` (5, 0–10)
+`sparkling`, `hideyho`, `hud`, `checklist`, `hives`, `rockmite`, `hideonfloor` and `bloodbat` default on, `sound` off. `spot_markers` (5, 0–10)
 limits marked places. Turn off `spots_through_walls` to remove beams and depth-test
 places. `search_minutes` defaults to 5 (1–15). Hidden `spots_data` holds personal finds.
 
@@ -1455,14 +1475,18 @@ find message, titles, action bar or sidebar area names. Confirm Captured Mobs, t
 tag glyph and SPARKLING position, and compare tag names with `foraging.shard_gained`
 for Mantis Shrimp and Hideyho.
 
+The biome ids, the mound's skin and what the shulker and bat are come from the code of Skysoft and Skyblocker, not from a
+visit of ours. Check that boxes sit on the mound and the shulker (a display can draw its item beside its own place),
+that no other bat flies in the Haunted Biome, whether a searched nest can hold a Honeybug again on the same visit, and
+whether a left click searches one too.
+
 The 20 listed places were not checked in the game by us, and there may be more. Note where he hides when it is at
 none of them. No way on the Safari was walked by us on the live server: look for steps through walls, and for ways that
 only open during a visit.
 
 ### Not in this run
 
-No item displays
-(Duplico, Rockmite mounds, Gimmiegold heads), shulker or bat watches, commands, key binds, clicks or outgoing chat.
+No Duplico (see above), Gimmiegold heads, commands, key binds, clicks or outgoing chat.
 
 ## Park access quests (`foraging.quests`)
 

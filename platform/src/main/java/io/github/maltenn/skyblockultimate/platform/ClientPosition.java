@@ -138,6 +138,22 @@ final class ClientPosition implements PlayerPosition {
         }
     }
 
+    private boolean biomeFailed;
+
+    @Override
+    public Optional<String> biome() {
+        if (biomeFailed) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            if (client.player == null || client.level == null) return Optional.empty();
+            return client.level.getBiome(client.player.blockPosition()).unwrapKey().map(key -> key.identifier().toString());
+        } catch (RuntimeException | LinkageError e) {
+            biomeFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Biome read disabled", e);
+            return Optional.empty();
+        }
+    }
+
     private boolean waterFailed;
 
     @Override

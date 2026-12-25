@@ -179,15 +179,10 @@ public final class EntityCapture {
 
     private void captureSkull(ArmorStand stand, ItemStack stack, String kind,
             Map<Integer, HeadTexture> cache, List<Facts.SeenEntity> seen) {
-        if (!stack.is(Items.PLAYER_HEAD)) {
+        String value = skin(stack).orElse(null);
+        if (value == null) {
             return;
         }
-        var profile = stack.get(DataComponents.PROFILE);
-        if (profile == null) {
-            return;
-        }
-        String value = profile.partialProfile().properties().get("textures").stream()
-                .findFirst().map(property -> property.value()).orElse("");
         HeadTexture cached = cache.get(stand.getId());
         if (cached == null || !cached.value().equals(value)) {
             cached = new HeadTexture(value, ItemCatalog.textureHash(value));
@@ -196,6 +191,13 @@ public final class EntityCapture {
         cached.hash().ifPresent(texture -> seen.add(new Facts.SeenEntity(stand.getId(), kind,
                 resolver.apply(texture).orElse("texture:" + texture), stand.getX(), stand.getY(), stand.getZ(),
                 stand.getBbWidth(), stand.getBbHeight(), texture, (long) stand.tickCount)));
+    }
+
+    /** The skin of a player head as the server sent it, "" for one without. Empty for other items. */
+    private static Optional<String> skin(ItemStack stack) {
+        var profile = stack.is(Items.PLAYER_HEAD) ? stack.get(DataComponents.PROFILE) : null;
+        return profile == null ? Optional.empty() : Optional.of(profile.partialProfile().properties().get("textures")
+                .stream().findFirst().map(property -> property.value()).orElse(""));
     }
 
     private void captureWorn(ArmorStand stand, Set<String> watched, LocalPlayer player, List<Facts.SeenEntity> seen) {
@@ -259,7 +261,10 @@ public final class EntityCapture {
             Shown known = displays.get(display.getId());
             if (known == null || known.stack() != stack) {
                 String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-                if (!watched.contains(id)) id = skyblockId.apply(stack).filter(watched::contains).orElse(null);
+                if (!watched.contains(id)) {
+                    id = skin(stack).flatMap(ItemCatalog::textureHash).map(hash -> "texture:" + hash).filter(watched::contains)
+                            .or(() -> skyblockId.apply(stack).filter(watched::contains)).orElse(null);
+                }
                 known = new Shown(stack, id);
                 displays.put(display.getId(), known);
             }

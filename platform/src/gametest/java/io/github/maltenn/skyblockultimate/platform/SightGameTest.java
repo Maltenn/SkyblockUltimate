@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.SightedBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -64,6 +65,7 @@ final class SightGameTest {
             clickFaces(true);
             survey();
             displays();
+            safariReads();
             aim();
             filter();
         } finally {
@@ -157,6 +159,30 @@ final class SightGameTest {
         check.accept("three strings are read from their displays " + shown, shown.size() == 3
                 && shown.stream().allMatch(i -> i.item().equals("minecraft:string") && (int) i.position().x() == 6));
         context.runOnClient(c -> held.forEach(Subscription::close));
+        run("kill @e[tag=sbu_sight]");
+    }
+
+    /** What the Safari helper stands on: a head by its skin, a shulker by its colour, the biome and the frost hook. */
+    private void safariReads() {
+        String skin = "texture:5dbaab74d1acd0abe9d04abe9928725de5d4495fcb63b647228caf6944c20800";
+        summon("item_display 6.5 150.5 0.5", "item:{id:\"minecraft:player_head\",count:1,components:{\"minecraft:profile\":"
+                + "{properties:[{name:\"textures\",value:\"eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNWRiYWFiNzRkMWFjZDBhYmU5ZDA0YWJlOTkyODcyNWRlNWQ0NDk1ZmNiNjNiNjQ3MjI4Y2FmNjk0NGMyMDgwMCJ9fX0=\"}]}}}");
+        summon("item_display 6.5 150.5 2.5", "item:{id:\"minecraft:player_head\",count:1}");
+        summon("shulker 6 150 -3", "NoAI:1b,Silent:1b,Color:13b");
+        var held = client(() -> {
+            var mobs = service(Mobs.class);
+            return List.<Subscription>of(mobs.need(), mobs.watchShown(Set.of(skin)), mobs.watchBodies(Set.of("minecraft:shulker")));
+        });
+        context.waitTicks(15);
+        var shown = client(() -> service(Mobs.class).shownItems());
+        check.accept("only the head with the watched skin is read " + shown, shown.size() == 1
+                && shown.getFirst().item().equals(skin) && (int) shown.getFirst().position().z() == 0);
+        var bodies = client(() -> service(Mobs.class).bodies());
+        check.accept("the shulker is green " + bodies, bodies.size() == 1 && bodies.getFirst().variant().equals("green"));
+        context.runOnClient(c -> held.forEach(Subscription::close));
+        var biome = client(() -> service(PlayerPosition.class).biome());
+        check.accept("the biome is read " + biome, biome.filter(id -> id.startsWith("minecraft:")).isPresent());
+        check.accept("the frost hook applied", client(RenderLimitHook::frostHookApplied));
         run("kill @e[tag=sbu_sight]");
     }
 

@@ -6054,12 +6054,18 @@
             "Walk past more of those kinds and new ones",
             "Find Hideyho, wait for No peeking, search",
             "Find him again (or note someone else did)",
-            "Type /sbu area icy and walk there",
+            "Forest: look at bee nests, search one, follow on",
+            "Cavern: look at mounds. Haunted: look for bats",
+            "Type /sbu area icy and walk there, wait for frost",
             "Type /sbu area safari bell, visit two bells"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
             "The card names the right biome and what is left there",
+            "Each nest goes once searched; none marked unseen",
+            "Boxes sit on mound, green shulker and bat",
+            "A box goes when the critter shows its name",
+            "No frost around the screen in the Icy Biome",
             "Captured Mobs on the card matches the sidebar",
             "The Hideyho timer starts on No peeking",
             "Marked places are where he could hide; note where he was",
@@ -6071,7 +6077,7 @@
             "Check the Hideyho lines (foraging.hideyho.*)"
           ],
           "features": ["hunt-safari", "nav-area"],
-          "enable": ["foraging.safari", "foraging.shards", "world.areas", "world.guide_line"],
+          "enable": ["foraging.safari", "foraging.shards", "world.areas", "world.guide_line", "performance.frost"],
           "optional": true
         },
         {

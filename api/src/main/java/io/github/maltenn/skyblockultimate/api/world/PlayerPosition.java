@@ -59,6 +59,13 @@ public interface PlayerPosition {
         return false;
     }
 
+    /** Id of the biome at the player's feet, such as {@code hypixel:forest}, as the game shows it on F3.
+     * Empty without a player or when it cannot be read. */
+    @Experimental
+    default Optional<String> biome() {
+        return Optional.empty();
+    }
+
     /** Whether the player sneaks right now. */
     @Experimental
     default boolean sneaking() {

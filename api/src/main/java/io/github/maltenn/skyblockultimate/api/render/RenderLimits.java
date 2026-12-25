@@ -36,6 +36,19 @@ public interface RenderLimits {
     default Subscription hideWhipTrails(WhipTrails rule) { return () -> {}; }
 
     /**
+     * Fades the frost around the screen of a freezing player until the subscription is closed. The lowest open
+     * request wins. Unsupported platforms keep the frost.
+     *
+     * @param opacity percent of the game's own strength to keep, 0 to 100
+     */
+    @Experimental
+    default Subscription fadeFrost(int opacity) { return () -> {}; }
+
+    /** Whether the hook for {@link #fadeFrost} applied. */
+    @Experimental
+    default boolean frostAvailable() { return false; }
+
+    /**
      * Entities to leave undrawn while nobody rides them.
      *
      * @param types    entity type ids, such as {@code minecraft:horse}

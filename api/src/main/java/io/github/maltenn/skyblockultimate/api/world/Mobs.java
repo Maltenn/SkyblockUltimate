@@ -205,7 +205,9 @@ public interface Mobs {
     }
 
     /** Read item displays showing these vanilla or SkyBlock item ids within 48 blocks while holding
-     * {@link #need()}. Close to release. */
+     * {@link #need()}. {@code texture:<hash>} asks for player heads with this skin, and
+     * {@link ShownItem#item()} then says the same. A head whose vanilla or SkyBlock id is watched too
+     * is reported once, by the vanilla id, else the skin. Close to release. */
     @Experimental
     default Subscription watchShown(Set<String> itemIds) {
         return () -> {};

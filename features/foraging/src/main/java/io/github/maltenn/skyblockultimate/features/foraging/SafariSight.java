@@ -40,6 +40,8 @@ final class SafariSight {
         });
     }
 
+    List<Tag> all() { return List.copyOf(tags.values()); }
+
     List<Tag> nearest(Vec3 player) {
         return tags.values().stream().sorted(Comparator.comparingDouble(t -> t.position.distanceTo(player))).toList();
     }

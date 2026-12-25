@@ -150,6 +150,7 @@ final class DiagnosticsGather {
         flag(result, "Steady blocks", () -> mod.services().steadyBlocks().available());
         flag(result, "Lava fog", RenderLimitHook::lavaFogHookApplied);
         flag(result, "Fire overlay", () -> RenderLimitHook.fireHookApplied());
+        flag(result, "Frost overlay", () -> RenderLimitHook.frostHookApplied());
         detail(result, "Discord presence", () -> mod.services().richPresence().status().name().toLowerCase(java.util.Locale.ROOT));
         detail(result, "Online features", () -> mod.online().status());
         flag(result, "Armor hide", () -> RenderLimitHook.armorHookApplied());
