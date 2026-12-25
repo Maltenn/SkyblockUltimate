@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -85,6 +86,9 @@ public final class Sprays implements Feature {
     private Instant entered;
     private boolean attached;
     private String plot = "";
+    /** When to read the tab once more after a new plot: it is not told again when both plots say the same. */
+    private Instant reread;
+    private static final long TAB_SECONDS = 5;
     private String lastSpray = "";
     private String lastRepellent = "";
 
@@ -113,6 +117,7 @@ public final class Sprays implements Feature {
         ended = context.own(values.publish(ENDED));
         book = null;
         entered = clock.instant();
+        SkyblockState state = context.service(SkyblockState.class);
         profile();
         area();
         context.on(ProfileChanged.class, event -> {
@@ -153,7 +158,14 @@ public final class Sprays implements Feature {
             lastRepellent = "";
             changed(now);
         }));
-        context.scheduler().every(20, () -> tick(clock.instant()));
+        context.scheduler().every(20, () -> {
+            Instant now = clock.instant();
+            if (reread != null && !now.isBefore(reread)) {
+                reread = null;
+                state.tabList().widget("Pests").ifPresent(this::tab);
+            }
+            tick(now);
+        });
     }
 
     private void profile() {
@@ -180,6 +192,7 @@ public final class Sprays implements Feature {
         // The timers are for the player's own plots, not for the same plot of somebody else's Garden.
         plot = match.matches() && !values.get(SkyblockValues.GUEST).orElse(false) ? match.group("plot") : "";
         lastSpray = "";
+        reread = plot.isEmpty() ? null : clock.instant().plusSeconds(TAB_SECONDS);
         publish(clock.instant());
     }
 

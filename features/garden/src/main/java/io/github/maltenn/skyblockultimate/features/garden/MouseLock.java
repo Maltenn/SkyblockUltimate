@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.EquipmentSnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -58,6 +59,7 @@ public final class MouseLock implements Feature {
     private static final Id ON = Id.of("garden.mouse_lock_on");
     private static final Id OFF = Id.of("garden.mouse_lock_off");
 
+    private Values values;
     private CameraInput camera;
     private CameraInput.Handle handle;
     private PlayerPosition player;
@@ -78,7 +80,7 @@ public final class MouseLock implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         camera = context.service(CameraInput.class);
         handle = context.own(camera.lock(Lock.NONE));
         player = context.service(PlayerPosition.class);
@@ -97,7 +99,7 @@ public final class MouseLock implements Feature {
         threshold = settings.get(TELEPORT);
         kept = settings.get(KEPT);
         groundOnly = settings.get(GROUND);
-        hold(values.get(SkyblockValues.HELD_ITEM));
+        hold();
         context.own(values.observe(SkyblockValues.ISLAND, island -> {
             garden = garden(island);
             last = null;
@@ -105,7 +107,8 @@ public final class MouseLock implements Feature {
             manual = autoSuppressed = plot = false;
             decide("island");
         }));
-        context.own(values.observe(SkyblockValues.HELD_ITEM, this::hold));
+        context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> hold()));
+        context.own(values.observe(EquipmentSnapshot.KEY, ignored -> hold()));
         Alerts alerts = context.service(Alerts.class);
         context.on(CameraLockToggled.class, event -> {
             if (!camera.available()) {
@@ -136,7 +139,7 @@ public final class MouseLock implements Feature {
             groundOnly = only;
             grounded = true;
         }));
-        context.own(settings.onChange(TOOLS, ignored -> hold(values.get(SkyblockValues.HELD_ITEM))));
+        context.own(settings.onChange(TOOLS, ignored -> hold()));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SNAPPED, line -> {
             if (!settings.get(MOUSEMAT) || !camera.available() || manual) return;
             manual = true;
@@ -157,8 +160,9 @@ public final class MouseLock implements Feature {
         return island.map(Islands::id).filter("garden"::equals).isPresent();
     }
 
-    private void hold(Optional<SkyblockItem> held) {
-        boolean next = held.flatMap(FarmingRate::crop).isPresent()
+    private void hold() {
+        var held = values.get(SkyblockValues.HELD_ITEM);
+        boolean next = held.flatMap(FarmingRate::crop).isPresent() || SunsGrasp.active(values)
                 || settings.get(TOOLS) && held.filter(MouseLock::pestTool).isPresent();
         if (tool == next) return;
         tool = next;
