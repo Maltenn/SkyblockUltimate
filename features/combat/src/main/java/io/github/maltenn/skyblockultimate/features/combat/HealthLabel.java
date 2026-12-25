@@ -1,7 +1,9 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 
 final class HealthLabel {
     static final String FILLED = "■";
@@ -42,6 +44,11 @@ final class HealthLabel {
             case "health" -> number(health) + "/" + maximum(max);
             default -> max.value() <= 0 ? "?" : (max.exact() ? EXACT : ESTIMATED)[(int) Math.round(percent(health, max))];
         };
+    }
+
+    /** A bar in its text's tone. Without one it has the normal gradient: a bar is never white. */
+    static Element meter(double progress, Tone tone) {
+        return Ui.meter((float) progress, tone == Tone.NEUTRAL ? Tone.ACCENT : tone);
     }
 
     static Tone tone(double percent) {

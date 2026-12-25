@@ -34,7 +34,7 @@ final class StackCard {
             Tone tone = v.count() >= set.max() ? Tone.SUCCESS : v.decaying() ? Tone.WARNING : Tone.NEUTRAL;
             String title = (set.fromLore() ? "" : "~") + set.name() + " " + set.symbol();
             header = Ui.header(title, Ui.chip(v.count() + "/" + set.max() + " stacks", tone));
-            rows.add(Ui.meter(Math.min(1f, (float) v.count() / set.max()), tone));
+            rows.add(HealthLabel.meter(Math.min(1f, (float) v.count() / set.max()), tone));
         }
         if (v.ferocity() != null) {
             String extra = v.bonus() > 0 ? " · +" + number(v.bonus()) + " from stacks" : "";

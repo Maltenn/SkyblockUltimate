@@ -510,7 +510,7 @@ public final class Arachne implements Feature {
         if (show == null) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         var header = v.get(KIND).map(kind -> Ui.header("Arachne",
-                Ui.chip(title(kind, v.get(RUNIC).orElse(false)), Tone.ACCENT))).orElseGet(() -> Ui.header("Arachne"));
+                Ui.chip(title(kind, v.get(RUNIC).orElse(false)), Tone.NEUTRAL))).orElseGet(() -> Ui.header("Arachne"));
         switch (v.get(STATE).orElse("")) {
             case "summoning" -> rows.add(Ui.row("Arrives in", countdown(v.get(COUNTDOWN_MIN_SECONDS).orElse(0L),
                     v.get(COUNTDOWN_SECONDS).orElse(0L), show.exact), Tone.WARNING));

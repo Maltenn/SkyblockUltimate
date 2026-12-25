@@ -246,7 +246,7 @@ public final class KuudraPriority implements Feature {
             if (then != null) rows.add(Ui.row("Then", then));
             rows.add(Ui.row("No crate at", missing));
             rows.add(Ui.row("Start spot", pre));
-            return Ui.card(Ui.header("Crate", Ui.value(pickup, Tone.WARNING)), rows);
+            return Ui.card(Ui.header("Crate", Ui.value(pickup)), rows);
         }
     }
 

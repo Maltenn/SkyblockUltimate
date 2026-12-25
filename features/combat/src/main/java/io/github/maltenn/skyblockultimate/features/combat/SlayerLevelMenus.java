@@ -220,7 +220,7 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
             long cost = count * tier.cost() / (half ? 2 : 1);
             long time = feature.seconds(count);
             rows.add(Ui.row("Tier " + tier.roman(), "×" + count + " · " + SlayerTracker.shortNumber(cost)
-                    + (time < 0 ? "" : " · " + SlayerLevel.duration(time)), tier.equals(best) ? Tone.ACCENT : Tone.NEUTRAL));
+                    + (time < 0 ? "" : " · " + SlayerLevel.duration(time)), tier.equals(best) ? Tone.SUCCESS : Tone.NEUTRAL));
         }
         return Ui.card(Ui.header(line.boss, Ui.value(line.unit())), rows);
     }

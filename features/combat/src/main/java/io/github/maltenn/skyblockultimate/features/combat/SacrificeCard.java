@@ -10,8 +10,8 @@ import java.util.OptionalDouble;
 
 record SacrificeCard(Element content, Element details) {
     static SacrificeCard preview() {
-        var card = Ui.card(Ui.row("Wise Dragon Helmet", "25 essence · −120k", Tone.WARNING),
-                Ui.row("Session", "×3 · 75 essence"), Ui.row("Session profit", "−250k", Tone.WARNING));
+        var card = Ui.card(Ui.row("Wise Dragon Helmet", "25 essence · −120k", Tone.DANGER),
+                Ui.row("Session", "×3 · 75 essence"), Ui.row("Session profit", "−250k", Tone.DANGER));
         return new SacrificeCard(card, card);
     }
 
@@ -29,7 +29,7 @@ record SacrificeCard(Element content, Element details) {
     static SacrificeCard build(SacrificeBook book, boolean show) {
         var last = book.lastNet();
         var result = Ui.row(book.last(), book.lastEssence() + " essence" + coins(last, show),
-                show && last.orElse(0) < 0 ? Tone.WARNING : Tone.NEUTRAL);
+                show && last.orElse(0) < 0 ? Tone.DANGER : Tone.NEUTRAL);
         var missing = show && !book.missing().isEmpty() ? Ui.row("Unpriced", book.missing()) : Element.EMPTY;
         var details = new ArrayList<Element>();
         details.add(result);
@@ -44,7 +44,7 @@ record SacrificeCard(Element content, Element details) {
                     summary(stats, false) + Ui.perHour(rate, Long.toString(Math.round(rate))));
             String net = coins(stats.net(), show);
             var profit = net.isEmpty() ? Element.EMPTY : Ui.row(current ? "Session profit" : "All time profit",
-                    net.substring(3), stats.net().getAsDouble() < 0 ? Tone.WARNING : Tone.SUCCESS);
+                    net.substring(3), stats.net().getAsDouble() < 0 ? Tone.DANGER : Tone.SUCCESS);
             if (current && missing == Element.EMPTY) compact = profit == Element.EMPTY ? total : profit;
             rows.add(total);
             rows.add(profit);

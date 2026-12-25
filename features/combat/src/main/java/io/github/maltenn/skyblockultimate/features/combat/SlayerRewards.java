@@ -406,7 +406,7 @@ public final class SlayerRewards implements Feature {
         long left = reader.get(PHONE).orElse(-1L);
         if (items.isEmpty() && left <= 0) return Element.EMPTY;
         if (left >= 0) items.add(left == 0 ? Ui.row("Phone", "Ready", Tone.SUCCESS)
-                : Ui.row("Phone ready in", left + "s", Tone.WARNING));
+                : Ui.row("Phone ready in", left + "s"));
         return Ui.card(Ui.header("Maddox"), items);
     }
 }

@@ -188,7 +188,7 @@ public final class KuudraSupplies implements Feature {
         if (!reader.get(VISIBLE).orElse(false)
                 || !(fuel || phase.equals("build") || phase.equals("supplies"))) return Element.EMPTY;
         boolean carrying = reader.get(CARRYING).orElse(false);
-        Tone tone = carrying ? Tone.WARNING : phase.equals("build") ? Tone.SUCCESS : Tone.NEUTRAL;
+        Tone tone = phase.equals("build") ? Tone.SUCCESS : Tone.NEUTRAL;
         String count = fuel ? reader.get(PILES).orElse(0L).toString()
                 : reader.get(DONE).orElse(0L) + "/" + reader.get(TOTAL).orElse(6L);
         var rows = new ArrayList<Element>();

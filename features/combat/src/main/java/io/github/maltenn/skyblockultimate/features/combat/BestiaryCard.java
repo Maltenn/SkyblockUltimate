@@ -41,6 +41,6 @@ record BestiaryCard(Family family, OptionalDouble rate) {
         });
         var max = family.leftToMax();
         rows.add(Ui.row("To max", max.isPresent() ? mark + number(max.getAsLong()) + " kills" : "open /bestiary once"));
-        return Ui.card(Ui.header(family.name(), Ui.chip("Tier " + tier, Tone.ACCENT)), rows);
+        return Ui.card(Ui.header(family.name(), Ui.chip("Tier " + tier, Tone.NEUTRAL)), rows);
     }
 }

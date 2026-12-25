@@ -16,7 +16,7 @@ final class DragonCards {
     }
 
     static Card preview() {
-        return new Card(Ui.card(Ui.header("Old Dragon", Ui.chip("2 eyes", Tone.ACCENT)),
+        return new Card(Ui.card(Ui.header("Old Dragon", Ui.chip("2 eyes", Tone.NEUTRAL)),
                 List.of(Ui.row("Damage", "1.2M"), Ui.row("Weight", "270+"),
                         Ui.row("To Boots", "20 weight"), Ui.row("Eye cost", "2.6M"))), true);
     }
@@ -55,7 +55,7 @@ final class DragonCards {
         var rows = new ArrayList<Element>();
         if (f.down == null) {
             var header = f.eyes == 0 ? Ui.header(title(f))
-                    : Ui.header(title(f), Ui.chip(f.eyes + (f.eyes == 1 ? " eye" : " eyes"), Tone.ACCENT));
+                    : Ui.header(title(f), Ui.chip(f.eyes + (f.eyes == 1 ? " eye" : " eyes"), Tone.NEUTRAL));
             if (f.damage > 0) rows.add(Ui.row("Damage", compact(Math.max(1, Math.round(f.damage)))));
             long min = f.minimum();
             rows.add(Ui.row("Weight", min + "+"));
@@ -65,7 +65,7 @@ final class DragonCards {
             if (f.unpriced()) rows.add(Ui.hint("Unpriced"));
             return new Card(Ui.card(header, rows), true);
         }
-        var header = Ui.header(title(f) + flags(f), Ui.chip(rank(f), Tone.ACCENT));
+        var header = Ui.header(title(f) + flags(f), Ui.chip(rank(f), Tone.NEUTRAL));
         if (f.profit() != 0) rows.add(Ui.row("Profit", signed(f.profit()), f.profit() > 0 ? Tone.SUCCESS : Tone.DANGER));
         String costs = f.cost() > 0 ? "Eyes " + signed(-f.cost()) : "";
         if (f.loot() > 0) rows.add(Ui.row("Loot", signed(f.loot()) + (costs.isEmpty() ? "" : " · " + costs)));

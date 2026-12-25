@@ -368,7 +368,7 @@ public final class SlayerTracker implements Feature {
         });
         switch (values.get(VoidGlyphs.STATE).orElse("")) {
             case "unavailable" -> rows.add(Ui.hint("Glyph marker unavailable"));
-            case "carried" -> rows.add(Ui.row("Glyph", "In hand", Tone.INFO));
+            case "carried" -> rows.add(Ui.row("Glyph", "In hand", Tone.WARNING));
             case "thrown" -> rows.add(Ui.row("Glyph", "Incoming", Tone.WARNING));
             case "placed" -> {
                 double left = values.get(VoidGlyphs.SECONDS).orElse(0.0);
@@ -406,14 +406,14 @@ public final class SlayerTracker implements Feature {
         if (shield.isPresent()) {
             String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n + (n == 1 ? " hit" : " hits")).orElse("");
             rows.add(Ui.row("Shield", shield.get().substring(0, 1).toUpperCase(Locale.ROOT) + shield.get().substring(1) + count,
-                    shield.get().equals("immune") ? Tone.DANGER : Tone.INFO));
+                    shield.get().equals("immune") ? Tone.DANGER : Tone.NEUTRAL));
             values.get(BlazeDaggers.ADVICE).ifPresent(text -> rows.add(Ui.row("Dagger", text,
                     DaggerAdvice.Advice.tone(values.get(BlazeDaggers.ACTION).orElse("")))));
         } else if (health.isPresent()) {
             values.get(BossHighlight.PHASE).ifPresent(p -> rows.add(Ui.row("Phase", p, Tone.WARNING)));
         }
         if (health.isPresent()) {
-            rows.add(Ui.row("Boss health", shortNumber(health.get()), Tone.DANGER));
+            rows.add(Ui.row("Boss health", shortNumber(health.get())));
             values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", t.length() == 5 && t.startsWith("0") ? t.substring(1) : t)));
             values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Dies in", "~" + t + "s")));
         }

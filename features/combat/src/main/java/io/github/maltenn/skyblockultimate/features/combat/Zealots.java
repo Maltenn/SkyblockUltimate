@@ -168,7 +168,7 @@ public final class Zealots implements Feature {
         long hourly = Math.round(values.get(KPH).orElse(0.0));
         double eyes = values.get(EPH).orElse(0.0);
         return Ui.card(
-                Ui.row("Since last eye", streak + (streak == 1 ? " kill" : " kills"), Tone.ACCENT),
+                Ui.row("Since last eye", streak + (streak == 1 ? " kill" : " kills")),
                 hourly > 0 ? Ui.row("Zealots/h", Long.toString(hourly)) : Element.EMPTY,
                 Ui.row("Eyes found", values.get(EYES).orElse(0L)
                         + Ui.perHour(eyes, String.format(Locale.ROOT, "%.1f", eyes))),

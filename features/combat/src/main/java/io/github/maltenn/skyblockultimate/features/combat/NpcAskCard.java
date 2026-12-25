@@ -35,8 +35,8 @@ record NpcAskCard(List<Status> rows) {
         var body = new ArrayList<Element>();
         body.add(switch (first.phase()) {
             case "ready" -> Ui.row("Ready", "Hand it in", Tone.SUCCESS);
-            case "in_sacks" -> Ui.row("In sacks", count(first), Tone.WARNING);
-            default -> Ui.row("Held", "None" + price(first), Tone.WARNING);
+            case "in_sacks" -> Ui.row("In sacks", count(first));
+            default -> Ui.row("Held", "None" + price(first));
         });
         for (Status row : rows.subList(1, rows.size())) {
             String detail = switch (row.phase()) {
@@ -45,8 +45,8 @@ record NpcAskCard(List<Status> rows) {
                 default -> "none";
             };
             body.add(Ui.row(row.ask().npc().display, row.ask().itemName() + " · " + detail,
-                    row.held() > 0 ? Tone.SUCCESS : Tone.WARNING));
+                    row.held() > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
         }
-        return Ui.card(Ui.header(first.ask().npc().display, Ui.value(first.ask().itemName(), Tone.ACCENT)), body);
+        return Ui.card(Ui.header(first.ask().npc().display, Ui.value(first.ask().itemName())), body);
     }
 }

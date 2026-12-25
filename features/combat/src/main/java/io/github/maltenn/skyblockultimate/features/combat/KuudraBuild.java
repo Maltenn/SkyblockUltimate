@@ -355,10 +355,10 @@ public final class KuudraBuild implements Feature {
         var header = Ui.header("Ballista");
         long n = reader.get(PERCENT).orElse(-1L);
         if (n >= 0) {
-            Tone tone = n == 100 ? Tone.SUCCESS : n >= 50 ? Tone.ACCENT : Tone.WARNING;
+            Tone tone = n == 100 ? Tone.SUCCESS : Tone.NEUTRAL;
             String prefix = reader.get(ESTIMATE).orElse(false) ? "~" : "";
             header = Ui.header("Ballista", Ui.value(prefix + n + "% built", tone));
-            rows.add(Ui.meter(n / 100f, tone));
+            rows.add(HealthLabel.meter(n / 100.0, tone));
         } else {
             rows.add(Ui.hint("Build reading needs the ballista in range"));
         }
@@ -386,9 +386,9 @@ public final class KuudraBuild implements Feature {
     private static Element freshRow(String text, boolean own) {
         if (!own) return Ui.row("Fresh", text);
         int split = text.indexOf(" · ");
-        if (split < 0) return Ui.row("Fresh", text, Tone.ACCENT);
+        if (split < 0) return Ui.row("Fresh", text, Tone.SUCCESS);
         return Ui.row("Fresh",
-                io.github.maltenn.skyblockultimate.api.ui.Span.of(text.substring(0, split), Tone.ACCENT.text()),
+                io.github.maltenn.skyblockultimate.api.ui.Span.of(text.substring(0, split), Tone.SUCCESS.text()),
                 io.github.maltenn.skyblockultimate.api.ui.Span.of(text.substring(split), Tone.NEUTRAL.text()));
     }
 }

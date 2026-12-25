@@ -57,7 +57,7 @@ final class NodeCard {
         }
         if (near > 0) rows.add(Ui.row("Near", near + (near == 1 ? " node · " : " nodes · ")
                 + Math.round(values.get(EnderNodes.NEAREST).orElse(0.0)) + " m"));
-        if (!hint.isEmpty()) rows.add(Ui.value(hint, Tone.INFO));
+        if (!hint.isEmpty()) rows.add(Ui.hint(hint));
         return Ui.card("Ender Nodes", rows.toArray(Element[]::new));
     }
 }

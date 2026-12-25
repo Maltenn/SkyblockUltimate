@@ -49,16 +49,16 @@ final class KeyCard {
     static Element hud(KeyBook.Plan p, boolean hollow, boolean cost) {
         var rows = new ArrayList<Element>();
         var header = Ui.header("Keys", Ui.value(p.tier().label + " ×" + p.held(),
-                hollow && p.held() == 0 ? Tone.WARNING : Tone.ACCENT));
+                hollow && p.held() == 0 ? Tone.WARNING : Tone.NEUTRAL));
         if (p.affordable() > 0 && p.eligible()) {
             rows.add(Ui.row("Can buy", estimate(p) + p.affordable() + p.mark(), Tone.SUCCESS));
         } else {
             if (p.missingCoins() == null) rows.add(Ui.row("Coins", "?", Tone.WARNING));
             else if (p.missingCoins() > 0) rows.add(Ui.row("Coins short", compact(p.missingCoins()) + p.mark(), Tone.WARNING));
             if (p.faction() != null && p.missingMaterial() > 0)
-                rows.add(Ui.row(material(p), p.material().mark() + "/" + p.offer().material() + p.mark(), Tone.WARNING));
+                rows.add(Ui.row(material(p), p.material().mark() + "/" + p.offer().material() + p.mark()));
             if (p.missingStars() > 0)
-                rows.add(Ui.row("Stars", p.stars().mark() + "/" + p.offer().stars() + p.mark(), Tone.WARNING));
+                rows.add(Ui.row("Stars", p.stars().mark() + "/" + p.offer().stars() + p.mark()));
             if (cost && p.buyCost() != null && p.buyCost() > 0) rows.add(rest(p));
         }
         if (p.repShort() != null && p.repShort() > 0) rows.add(Ui.row("Rep", rep(p), Tone.WARNING));
@@ -81,8 +81,7 @@ final class KeyCard {
             else if (p.missingCoins() > 0) status = "needs " + compact(p.missingCoins()) + " coins";
             else if (!p.eligible()) status = "rep ?";
             else status = "buy " + estimate(p) + p.affordable();
-            Tone tone = p.tier().number == best ? Tone.SUCCESS
-                    : p.affordable() > 0 && p.eligible() ? Tone.NEUTRAL : Tone.WARNING;
+            Tone tone = p.tier().number == best ? Tone.SUCCESS : Tone.NEUTRAL;
             rows.add(Ui.row(p.tier().label, p.held() + " held · " + status + p.mark(), tone));
         }
         if (cost && target.buyCost() != null && target.buyCost() > 0) rows.add(rest(target));

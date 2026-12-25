@@ -319,9 +319,9 @@ public final class AbilityAreas implements Feature {
         Element render() {
             var rows = new ArrayList<Element>();
             if (time > 0) {
-                Tone tone = time <= 10 ? Tone.DANGER : Tone.WARNING;
+                Tone tone = time <= 10 ? Tone.WARNING : Tone.NEUTRAL;
                 rows.add(Ui.header("Fire Veil", Ui.value((confirmed ? "" : "~") + time / 10 + "." + time % 10 + "s left", tone)));
-                rows.add(Ui.meter(Math.min(1f, time * 100f / duration), tone));
+                rows.add(HealthLabel.meter(Math.min(1f, time * 100f / duration), tone));
                 if (burned != null) rows.add(Ui.row("In range", label(burned), Tone.NEUTRAL));
             }
             if (targets != null && targets > 0) {

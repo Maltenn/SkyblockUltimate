@@ -131,7 +131,7 @@ public final class Cocoons implements Feature {
                 .name("hud.combat.cocoon").placement(Placement.screen(Anchor.TOP_LEFT, 8, 180))
                 .content(Cocoons::content).activity(CARD)
                 .preview(CARD, Ui.card(Ui.header("Cocoons", Ui.chip("1 near", Tone.ACCENT)),
-                        List.of(Ui.row("Crypt Ghoul", "3.4s left", Tone.SUCCESS), Ui.meter(.53f, Tone.SUCCESS))))
+                        List.of(Ui.row("Crypt Ghoul", "3.4s left"), Ui.meter(.53f))))
                 .build()));
     }
 
@@ -220,20 +220,20 @@ public final class Cocoons implements Feature {
             var c = live.get(i);
             double left = estimate - (now - c.firstSeenMillis()) / 1000.0;
             String time = left <= 0 ? "Hatching" : String.format(Locale.ROOT, "%.1fs", Math.max(.1, left));
-            Tone tone = left < 1 ? Tone.DANGER : left <= estimate / 2 ? Tone.WARNING : Tone.SUCCESS;
+            Tone tone = left < 1 ? Tone.DANGER : left <= estimate / 2 ? Tone.WARNING : Tone.NEUTRAL;
             if (settings.get(LABELS)) {
                 int color = tone == Tone.DANGER ? BURST : tone == Tone.WARNING ? SOON : EARLY;
                 labels.add(new Shape.Label(c.position().add(0, 1.5, 0), c.name() + " " + (left <= 0 ? "hatching" : time), color, false, false));
             }
             if (i < 4 && settings.get(HUD)) {
                 rows.add(Ui.row(c.name(), left <= 0 ? time : time + " left", tone));
-                rows.add(Ui.meter((float) Math.clamp(left / estimate, 0, 1), tone));
+                rows.add(HealthLabel.meter(Math.clamp(left / estimate, 0, 1), tone));
             }
         }
         shapes.set(labels);
         if (recent) rows.add(Ui.row("Last", last));
         if (settings.get(HUD) && !rows.isEmpty()) {
-            card.set(Ui.card(Ui.header("Cocoons", Ui.chip(live.size() + " near", Tone.ACCENT)), rows));
+            card.set(Ui.card(Ui.header("Cocoons", Ui.chip(live.size() + " near", Tone.NEUTRAL)), rows));
         } else card.clear();
     }
 

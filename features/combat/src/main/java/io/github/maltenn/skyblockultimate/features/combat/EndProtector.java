@@ -417,10 +417,10 @@ public final class EndProtector implements Feature {
         Card card = values.get(CARD).orElse(null);
         if (card == null) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
-        if (card.damage != null) rows.add(Ui.row("Your damage", ShortNumber.of(Math.round(card.damage)), Tone.ACCENT));
+        if (card.damage != null) rows.add(Ui.row("Your damage", ShortNumber.of(Math.round(card.damage))));
         rows.add(Ui.row("Zealot kills", Math.min(100, card.zealots) + "/100", Tone.NEUTRAL));
         if (card.result != null) {
-            rows.add(Ui.row("Damage place", "#" + card.result.place(), Tone.ACCENT));
+            rows.add(Ui.row("Damage place", "#" + card.result.place()));
             rows.add(Ui.row("Loot weight", weight(card.result), Tone.NEUTRAL));
         }
         return Ui.card(card.hp == null ? Ui.header("Protector") : Ui.header("Protector",

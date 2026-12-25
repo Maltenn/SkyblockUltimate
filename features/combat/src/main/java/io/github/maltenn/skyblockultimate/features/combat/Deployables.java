@@ -467,7 +467,7 @@ public final class Deployables implements Feature {
                 }
                 String time = time(seconds, winner.estimated);
                 summary.add(winner.kind.label + (time.isEmpty() ? "" : " " + time));
-                Tone tone = seconds >= 0 && seconds <= threshold ? Tone.WARNING : winner.own ? Tone.ACCENT : Tone.NEUTRAL;
+                Tone tone = seconds >= 0 && seconds <= threshold ? Tone.WARNING : Tone.NEUTRAL;
                 rows.add(new Row(winner.kind, time, fraction(winner, seconds), tone));
             }
         }
@@ -627,7 +627,7 @@ public final class Deployables implements Feature {
             for (var row : rows) {
                 elements.add(Ui.itemRow(row.kind.item, row.kind.label, Span.of(row.time.endsWith("s") ? row.time + " left" : row.time, row.tone.text())));
                 if (row.fraction >= 0) {
-                    elements.add(Ui.meter(row.fraction, row.tone));
+                    elements.add(HealthLabel.meter(row.fraction, row.tone));
                 }
             }
             if (!mana.isEmpty()) {

@@ -306,7 +306,7 @@ and party sharing of build progress.
 ### Kuudra Fresh Tools (`combat.kuudra_fresh`)
 
 The Ballista card adds **Fresh** while a builder has double speed. Your timer comes first
-in the accent colour. The measured team
+in green. The measured team
 rate and ETA already reflect progress, so the bonus does not multiply those estimates.
 The next timers to expire come first after yours. Three names fit, then a count like
 **+2**. Seconds round up and the row disappears when the last timer ends.
@@ -2584,7 +2584,7 @@ whether the new boss carries `Spawned by:`.
 Vampire on every island, including the Rift. Open Maddox for an overview, then open a boss
 to read its XP before your first kill. The boss panel shows exact XP remaining and compares
 boss counts, total quest fees (Motes in the Rift) and estimated time at your current pace.
-The accent marks the lowest cost per XP. Tiers are assumed available until their lore shows
+Green marks the lowest cost per XP. Tiers are assumed available until their lore shows
 a lock. Hover a tier for its boss count. During a quest the Slayer card shows progress,
 bosses remaining and an ETA from average quest time or bosses per hour.
 

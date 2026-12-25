@@ -29,10 +29,10 @@ record CellsAlignmentCard(long tenths, float fraction, boolean ending, List<Row>
 
     private Element render() {
         var body = new ArrayList<Element>();
-        Tone tone = tenths == 0 ? Tone.DANGER : ending ? Tone.WARNING : Tone.SUCCESS;
-        body.add(Ui.meter(fraction, tone));
+        Tone tone = tenths == 0 ? Tone.DANGER : ending ? Tone.WARNING : Tone.NEUTRAL;
+        body.add(HealthLabel.meter(fraction, tone));
         for (var row : rows) {
-            if (row.tenths() > 0) body.add(Ui.row(row.name(), seconds(row.tenths()), Tone.SUCCESS));
+            if (row.tenths() > 0) body.add(Ui.row(row.name(), seconds(row.tenths()), Tone.NEUTRAL));
             else body.add(Ui.row(row.name(), "ready in " + (row.estimate() ? "~" : "")
                     + row.readySeconds() + "s", Tone.NEUTRAL));
         }

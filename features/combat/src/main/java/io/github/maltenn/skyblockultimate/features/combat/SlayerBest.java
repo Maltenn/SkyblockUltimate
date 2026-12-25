@@ -325,7 +325,7 @@ public final class SlayerBest implements Feature {
             long whole = (long) elapsed;
             String text = whole < 60 ? whole + "s" : String.format(Locale.ROOT, "%d:%02d", whole / 60, whole % 60);
             rows.add(Ui.row("Fight time", text + target.map(b -> " · best " + time(Math.round(b * 1000))).orElse(""), tone));
-            target.ifPresent(b -> rows.add(Ui.meter(b == 0 ? 1 : (float) Math.min(1, elapsed / b), tone)));
+            target.ifPresent(b -> rows.add(HealthLabel.meter(b == 0 ? 1 : Math.min(1, elapsed / b), tone)));
             if (!reader.get(FIGHT_CLEAN).orElse(false)) rows.add(Ui.hint("Not from spawn"));
         } else {
             if (result.isEmpty()) return Element.EMPTY;
