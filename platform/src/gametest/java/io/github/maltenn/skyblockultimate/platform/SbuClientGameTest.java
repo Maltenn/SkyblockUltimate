@@ -3071,6 +3071,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(3);
             enterAlias(context, "/crypt");
             check("one warp for /crypt " + sent, sent.equals(List.of("warp crypt")));
+            sent.clear();
+            enterAlias(context, "/18");
+            enterAlias(context, "/b 3");
+            check("a typed part is filled in, one command each " + sent, sent.equals(List.of("backpack 18", "backpack 3")));
             enterAlias(context, "/sbu alias add zz warp garden");
             sent.clear();
             enterAlias(context, "/zz");

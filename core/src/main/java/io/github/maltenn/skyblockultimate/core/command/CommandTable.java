@@ -350,10 +350,10 @@ public final class CommandTable {
                     .form("share", "Copy all for a friend").form("share <key numbers>", "Copy some", "share 1 2")
                     .form("import", "Look at the keys you copied").form("import confirm", "Take them")
                     .form("import cancel", "Leave them out"),
-            cmd("alias", Group.LISTS, "Short commands, such as /crypt").also("aliases", "shortcut", "command")
+            cmd("alias", Group.LISTS, "Short commands, such as /crypt or /b 3").also("aliases", "shortcut", "command")
                     .needs("everyday.warp_alias", SKYBLOCK).same(Map.of("clear", "reset"))
                     .form("", "List them").form("list", "List them").form("edit", "Open the editor")
-                    .form("add <short word> <command>", "Make one", "add cg warp garden")
+                    .form("add <short word> <command>", "Make one. {number} or {text} is what you type behind it", "add cg warp garden")
                     .form("remove <short word>", "Take yours away", "remove cg")
                     .form("on <short word>", "Use it", "on crypt").form("off <short word>", "Do not use it", "off crypt")
                     .form("reset", "Only the built-in ones again"),

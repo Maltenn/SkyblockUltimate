@@ -2981,7 +2981,7 @@ Routes and waypoints remain visible through death, as do coordinate cards, playe
 name tags and hover text. Tab names can identify a lobby unless the list is hidden.
 Diagnostics and chat outside SkyBlock remain original. No toggle command or key bind.
 
-## Short warp commands (everyday.warp_alias)
+## Short commands (everyday.warp_alias)
 
 Type `/crypt` and press Enter to send `/warp crypt` once. The client replaces the text
 before sending. It never cancels, queues, retries or sends a second command. Names ignore
@@ -2994,6 +2994,16 @@ For example, the non-op test player sees `/help` but cannot see `/time`.
 A reserved list also protects known commands
 including `/hub`, `/is`, `/warp`, `/tp` and `/sbu`, even with an empty tree.
 On the Private Island, `/jerry` stays untouched.
+
+### A part to fill in
+
+`/18` sends `/backpack 18`, `/b 3` sends `/backpack 3` and `/e 2` sends `/enderchest 2`. One typed command stays one command.
+In your own ones, `{number}` or `{text}` stands once for what you type behind the short word:
+`/sbu alias add v visit {text}`, then `/v Steve`. The name `{number}` is for a bare number:
+`/sbu alias add {number} enderchest {number}` makes `/4` open Ender Chest page 4.
+Without the part, or with letters where a number belongs, the line goes out as typed. What you type passes the same
+checks as the command, so a part never sends a second command, a private message or a party kick.
+`/sbu alias off {number}` leaves bare numbers alone.
 
 ### Bundled names by destination
 
@@ -3061,7 +3071,7 @@ command-tree check) and `everyday.warp_alias_last` (absent until first use).
 ### Not done yet
 
 No special Garden handling for `/home`, `/barn` or `/tp <plot>`, locked-requirement hint,
-argument substitution, editor screen or data-repository updates. Command keys cover
+or data-repository updates. Command keys cover
 key shortcuts. Chat and game events cannot trigger a send.
 
 ## Century Raffle (`everyday.raffle`)

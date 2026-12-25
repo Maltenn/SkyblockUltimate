@@ -30,6 +30,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 3 | ah-history-link | Open external auction history | #799 | done: PR #818 |
 | 4 | nav-line | Guide line to typed coordinates | #800 | done: PR #818 |
 | 5 | qol-warp-alias | Short warp commands such as /garden | #798 | done: PR #832 |
+| qol-alias-parts | Short commands with a part to fill in | own | missing | med | S | done | #1463. `everyday.warp_alias`: `/18` and `/b 18` send `/backpack 18`, `/e 2` sends `/enderchest 2`, and `{number}` or `{text}` in your own ones. One typed command stays one command. |
 | 6 | nav-relics | Spider's Den relic checklist | #1283 | done: PR #1285 |
 | 7 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
 | 9 | dungeon-secret-chime | Secret discovery sound | #810 | done: PR #822 |

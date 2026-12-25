@@ -210,8 +210,8 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Auction deals | Can buy in: 5s | Hover a listing that is a few seconds old (`hub.ah_browser`) | A new listing shows as ready to buy |
 | Storage search | Small Backpack ✦ (Slot #9) | Open a backpack whose title has a star, then search in /sbu storage (`hub.storage-search`) | A starred backpack is missing from the storage browser |
 | Bazaar price graph | Titles of stat pages other than Flat Bonuses and Additive Buffs | Open /stats, click a stat and open every page behind it (`hub.menus`) | Bazaar cards open beside a stats page |
-| Short warp commands | /warp trees, foraging, canyon, spring, deeper, mound, dragon and sepulture | Type each /warp once (`hub.chat`) | A completed or short command answers with an unknown destination |
-| Short warp commands | /atoll, /torrhus and /springs warp there | Type /atoll, /torrhus and /springs once each (`hub.chat`) | Short commands for the newest islands fail |
+| Short commands | /warp trees, foraging, canyon, spring, deeper, mound, dragon and sepulture | Type each /warp once (`hub.chat`) | A completed or short command answers with an unknown destination |
+| Short commands | /atoll, /torrhus and /springs warp there | Type /atoll, /torrhus and /springs once each (`hub.chat`) | Short commands for the newest islands fail |
 | Warp suggestions | You haven't unlocked this fast travel destination! | Type a warp you have not unlocked (`hub.warp_lore`) | A locked warp keeps being suggested |
 | Area guide | /warp safari works | Type /warp safari (`hub.areas`) | /sbu area names a warp that does not exist |
 | Trade value | 1.5M coins or 250,000 coins as the name of a coin item | Put coins into a trade, then cancel it (`hub.trade`) | Coins are missing from the value of a trade |
@@ -381,7 +381,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Ragnarock Axe | +100 Strength in the ability lore | Hover a Ragnarock Axe (`hub.abilities`) | The gained Strength is not shown |
 | Yes and No prompts | [Accept], [Confirm], [Answer] / [Decline], [Cancel] | Answer a chat prompt with buttons other than YES and NO (`hub.chat`) | The yes and no keys do not know these buttons; clicking still works |
 | Yes and No prompts | Words such as coins, buy or sell near a prompt | Meet a chat prompt that costs coins (`hub.chat`) | A paid prompt is accepted with one key press instead of two |
-| Short warp commands, Warp suggestions | /warp wasteland, /warp scarleton and /warp dragontail | Type /wasteland, /scarleton and /dragontail (`hub.chat`) | The short command or the suggested warp answers with an error |
+| Short commands, Warp suggestions | /warp wasteland, /warp scarleton and /warp dragontail | Type /wasteland, /scarleton and /dragontail (`hub.chat`) | The short command or the suggested warp answers with an error |
 | Warp suggestions | Scroll crafted from ..., Scrolls drops from ..., Scroll found on ..., Island is closed until Winter | Open the island pages of Fast Travel without all scrolls (`hub.warp_lore`) | A locked warp counts as unlocked |
 | Inferno Minion | Inferno Minion Fuel / Speed multiplier: 10x / Specialty: Blaze Rod | Open a fuelled Inferno Minion (`hub.inferno_minion`) | The fuel is not recognised |
 | Stonks Auction | ▶ EVERYONE ELSE - Stock of Stonks x1 | Open the Stonks Auction while it runs and hover the bid item (`hub.stonks`) | The reward for everyone outside the brackets is not shown |

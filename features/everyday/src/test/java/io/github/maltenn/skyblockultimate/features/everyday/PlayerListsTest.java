@@ -125,6 +125,8 @@ class PlayerListsTest {
         refused(list, "own 0", "target", "trade Bob", "give items away");
         refused(list, "own 0", "name", "crypt", "taken");
 
+        refused(list, "own 0", "target", "visit {name}", "{number} or {text}");
+        refused(list, "own 0", "name", "{number}", "where the number goes");
         list.set("own 1", "on", "false");
         assertFalse(entry(list, "own 1").on());
         list.set("own 1", "name", "tomb");

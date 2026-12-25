@@ -28,7 +28,7 @@ class WarpAliasTest {
         game.services().triggers().listen(Id.of("everyday.warp_alias_used"),
                 fields -> used.add(fields.get("alias") + ":" + fields.get("command")));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
-        assertEquals(107L, values.get(count).orElseThrow());
+        assertEquals(110L, values.get(count).orElseThrow());
         assertTrue(values.get(last).isEmpty());
         assertEquals("warp crypt", registry.replace("crypt", "").orElseThrow());
         assertTrue(registry.replace("crypt", "now").isEmpty());
@@ -36,7 +36,7 @@ class WarpAliasTest {
         assertEquals("warp jerry", registry.replace("jerry", "").orElseThrow());
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "dynamic", null));
         assertTrue(registry.replace("jerry", "").isEmpty());
-        assertEquals(106L, values.get(count).orElseThrow());
+        assertEquals(109L, values.get(count).orElseThrow());
         settings.set(WarpAlias.CUSTOM, AliasCommand.run("", "", "add zz warp garden").custom());
         assertEquals("warp garden", registry.replace("zz", "").orElseThrow());
         settings.set(WarpAlias.OFF, "end");
@@ -48,9 +48,19 @@ class WarpAliasTest {
         assertEquals("/zz → /warp garden", values.get(line).orElseThrow());
         assertEquals("crypt", values.get(last).orElseThrow());
         assertEquals(List.of("crypt:warp crypt", "zz:warp garden", "crypt:warp crypt"), used);
+        for (String number : List.of("18", "3")) {
+            String sent = registry.replace(number, "").orElseThrow();
+            assertEquals("backpack " + number, sent);
+            registry.used(new Use(number, sent));
+        }
+        assertEquals("/18 → /backpack 18", values.get(line).orElseThrow(), "said once, not for every number");
+        registry.used(new Use("b 7", registry.replace("b", " 7").orElseThrow()));
+        assertEquals("/b 7 → /backpack 7", values.get(line).orElseThrow());
+        assertEquals("b", values.get(last).orElseThrow());
+        assertEquals("b:backpack 7", used.getLast());
         settings.set(WarpAlias.HINT, false);
         registry.used(new Use("museum", "warp museum"));
-        assertEquals("/zz → /warp garden", values.get(line).orElseThrow());
+        assertEquals("/b 7 → /backpack 7", values.get(line).orElseThrow());
         settings.set(WarpAlias.BUILT_IN, false);
         assertEquals(1L, values.get(count).orElseThrow());
         settings.set(Setting.toggle("everyday.warp_alias.enabled", true), false);
