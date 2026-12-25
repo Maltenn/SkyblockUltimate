@@ -28,9 +28,14 @@ public record MenuChanged(Optional<Menu> menu, Optional<Menu> previous, boolean 
         return menu.isPresent() && (previous.isEmpty() || !previous.get().title().equals(menu.get().title()));
     }
 
-    /** True when this is the first time the menu's items arrived. */
+    /**
+     * True when items arrived that the menu did not have before. Read what a menu says once on this:
+     * it is not true for a menu that only rewrites its lore. It can be true twice for one menu, as
+     * Hypixel sends some slot by slot and the last ones come a tick later, or a clicked icon goes away
+     * and comes back. So a reader takes the menu as it is now and announces nothing twice.
+     */
     public boolean contentsArrived() {
         return menu.isPresent() && !menu.get().items().isEmpty()
-                && (previous.isEmpty() || previous.get().items().isEmpty());
+                && (opened() || previous.get().items().size() < menu.get().items().size());
     }
 }

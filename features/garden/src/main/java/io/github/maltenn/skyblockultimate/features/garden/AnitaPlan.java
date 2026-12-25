@@ -13,7 +13,7 @@ public final class AnitaPlan implements Feature {
     private static final String TICKET = "JACOBS_TICKET";
     private static final ValueKey<Long> GOLD = ValueKey.of("garden.medals_gold", Long.class);
 
-    /** Gold medals and Jacob's Tickets per tier, from the wiki (docs/game/guides/jacobs-contests.md). */
+    /** Gold medals and Jacob's Tickets per tier, as in SkyHanni-REPO's AnitaUpgradeCosts.json and docs/game/guides/jacobs-contests.md. */
     private static final int[] MEDALS = {1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10};
     private static final int[] TICKETS = {0, 50, 50, 100, 100, 150, 150, 200, 200, 250, 300, 350, 400, 450, 1000};
 

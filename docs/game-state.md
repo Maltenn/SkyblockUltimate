@@ -561,7 +561,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.city.fight` | observed | SkyHanni SlayerApi.kt · `Slay the boss!` |
 | `menu.calendar.day` | observed | SkyHanni CalendarApi.kt · `Day 3`. The stack count as day remains UNVERIFIED. |
 | `menu.calendar.timer` | observed | Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt and recorded menus · `Starts in: 44h`, `Ends in: 23h`, `All day: Traveling Zoo (40h)` |
-| `menu.calendar.zoo_day` | observed | SkyHanni CalendarApi.kt · `All day: Traveling Zoo (40h)`, or without a countdown |
+| `menu.calendar.zoo_day` | observed | SkyHanni CalendarApi.kt · `All day: Traveling Zoo (40h)`, or without a countdown; near days as `(04h 36m 05s)`, from the festival lines of 2026-12-14 |
 | `menu.calendar` | verified | testkit recordings/live · `Calendar and Events` |
 | `menu.stash` | observed | Skyblocker ChestValue.java · `View Stash` |
 | `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel`, `Hub Warps` · Skyblocker FastTravelMenu.java |
@@ -1479,7 +1479,8 @@ See the [source table](#everyday-pattern-sources) and [Active effects](everyday.
 
 | Key | Expected input |
 | --- | --- |
-| `effects.remaining`, `effects.partial` | `Remaining: 1h 23m 45s`, filter or page controls in `menu.effects` |
+| `effects.remaining`, `effects.infinite` | `Remaining: 1h 23m 45s`, or `Infinite` in its place, in `menu.effects` |
+| `effects.active_count` | VERIFIED · `Currently Active: 35` in `menu.effects`, also on a page or under a filter that lists fewer · live recording 2026-12-14 |
 | `effects.tab` | observed · `God Potion: 4d`, `Agility IV 12:34` or `Hot Chocolate 1h 2m` · SkyHanni EffectApi.kt |
 | `effects.footer_header`, `effects.footer_count` | `Active Effects:` and `You have 10 non-god effects.` |
 | `effects.footer_god`, `effects.footer_hint` | VERIFIED · `You have a God Potion active! 4 days` and `Use "/effects" to see them!` · live recordings 2026-12-14 and -17, SkyHanni TabListReader.kt (`12 Hours`) |
@@ -3155,7 +3156,8 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `effects.moby_duck_expired` | observed | Feesh ConsumablesTimer.kt |
 | `effects.salt_expired` | observed | Feesh SaltExpiredAlert.kt |
 | `effects.remaining` | observed | SkyHanni EffectApi.kt |
-| `effects.partial` | observed | SkyHanni EffectApi.kt |
+| `effects.active_count` | VERIFIED | live recording 2026-12-14 |
+| `effects.infinite` | VERIFIED | live recording 2026-12-14 |
 | `effects.footer_count` | observed | SkyHanni EffectApi.kt |
 | `effects.footer_header` | observed | SkyHanni EffectApi.kt |
 | `effects.footer_god` | VERIFIED | live recordings 2026-12-14 and -17, SkyHanni TabListReader.kt |
@@ -3165,7 +3167,6 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `effects.mixin_extended` | observed | SkyHanni EffectApi.kt · mixin extension chat; extends the mixin timer (new 2026-12-21) |
 | `effects.tier` | observed | SkyHanni EffectApi.kt |
 | `effects.potion` | unverified | no reference |
-| `effects.prefix` | observed | SkyHanni EffectApi.kt |
 | `chat.diana.spade` | unverified | no reference |
 | `chat.diana.griffin` | observed | SBO PetReader.kt |
 | `pet.combat.extinguish_wisp` | observed | SkyHanni GeorgeHelper.kt needed-pet.loreline and Skysoft pets.json (Frost Wisp, Glacial Wisp, Subzero Wisp) |
@@ -4114,7 +4115,7 @@ keys need recordings. The shared Time Left line is read only alongside a game ti
 | `menu.everyday.carnival_perk` | OBSERVED | SkyHanni EssenceShopHelper.kt essence.upgrade | `Forbidden Speed III` |
 | `menu.everyday.carnival_tokens_item` | OBSERVED | SkyHanni CurrencyApi.kt carnivaltoken.item | `Carnival Tokens` |
 | `menu.everyday.carnival_tokens_owned` | OBSERVED | SkyHanni CurrencyApi.kt carnivaltoken.amount | `Your Tokens: 2,136` |
-| `menu.everyday.carnival_perk_cost` | OBSERVED | SkyHanni SkyblockCurrency.kt and LoreCostUtils.kt | `Cost: 1,000 Carnival Tokens` |
+| `menu.everyday.carnival_perk_cost` | UNVERIFIED | Built from SkyHanni SkyblockCurrency.kt and LoreCostUtils.kt | `Cost: 1,000 Carnival Tokens` |
 
 | Game data, all UNVERIFIED until playtest | Source |
 | --- | --- |
@@ -4402,6 +4403,7 @@ but no example strings, so the examples are ours and each source says "pattern o
 | Pattern | Confidence | Source · example |
 | --- | --- | --- |
 | `tab.garden.visitor_queue_full` | observed | SkyHanni GardenVisitorTimer.kt and our recording of 2026-12-14 · `Queue Full!` |
+| `tab.garden.visitors_locked` | observed | SkyHanni GardenVisitorTimer.kt · `Not Unlocked!` |
 | `tab.garden.pest_cooldown` | observed | SkyHanni PestSpawnTimer.kt · `READY`, `1m 58s`, `1m`, `58s`, `MAX PESTS` (the last also in our recording) |
 | `item.garden.filter_season` | observed | Our recording of 2026-12-14 · `✦ Winter`, `✧ Spring` |
 | `item.garden.filter_perk` | observed | Our recording of 2026-12-14 · `Grants +25 Farming Fortune.`, `Earn +5% Brass from Visitors.` |

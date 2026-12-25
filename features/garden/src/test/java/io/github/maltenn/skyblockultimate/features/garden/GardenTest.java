@@ -212,6 +212,16 @@ class GardenTest {
     }
 
     @Test
+    void lockedVisitorsAreNoCountdown() {
+        enterGarden();
+        queue(0, "Not Unlocked!");
+        assertEquals(Optional.empty(), values.get(Visitors.NEXT));
+        assertFalse(plain(GardenHud.content(values)).contains("Next visitor"));
+        queue(1, "11m");
+        assertEquals(Optional.of("11m"), values.get(Visitors.NEXT));
+    }
+
+    @Test
     void contestCropsFilter() {
         assertTrue(ContestWatch.wanted("", List.of("Wheat")));
         assertTrue(ContestWatch.wanted("Wheat, Carrot", List.of("Mushroom", "Carrot")));

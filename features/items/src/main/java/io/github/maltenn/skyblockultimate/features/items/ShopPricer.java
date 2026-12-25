@@ -13,7 +13,11 @@ record ShopPricer(Prices prices, String mode, long tax) {
                      Map<Material, Double> totals) {
         String label() {
             var item = trade.item();
-            return item.name() + (item.count() > 1 ? " ×" + Format.shortNumber(item.count()) : "");
+            // Anita names a stack herself. VERIFIED (live recording 2026-12-14): "Prismapump x4", four in the slot.
+            String name = item.name();
+            String own = " x" + item.count();
+            if (item.count() > 1 && name.endsWith(own)) name = name.substring(0, name.length() - own.length());
+            return name + (item.count() > 1 ? " ×" + Format.shortNumber(item.count()) : "");
         }
 
         String signed() {

@@ -206,20 +206,24 @@ public final class GameCapture {
             return; // Re-initialised after a window resize; still the same menu.
         }
         openMenuId = id;
-        CaptureHooks.fullContainer = -1;
         lastMenuContents = null;
         int containerSlots = (int) screen.getMenu().slots.stream()
                 .filter(slot -> !isPlayerInventory(client, slot))
                 .count();
+        CaptureHooks.ARRIVAL.opened(id, containerSlots);
         queue.offer(new Facts.MenuOpened(id, GameTexts.of(screen.getTitle()), containerSlots));
         CaptureHooks.menuChanged = true;
     }
 
     private void captureContents(Minecraft client, AbstractContainerScreen<?> screen) {
         Facts.MenuContents contents = readMenu(client, screen);
-        // The client builds blank slots before the first full server update.
-        if (screen.getMenu() instanceof net.minecraft.world.inventory.ChestMenu && contents.items().isEmpty()
-                && lastMenuContents == null && CaptureHooks.fullContainer != openMenuId) return;
+        // The client builds blank slots before the first server update, and Hypixel fills some menus over two ticks.
+        if (screen.getMenu() instanceof net.minecraft.world.inventory.ChestMenu && lastMenuContents == null
+                && !CaptureHooks.ARRIVAL.whole(contents.items().size())) {
+            // Look again next tick, also when no further packet comes.
+            CaptureHooks.menuChanged |= !contents.items().isEmpty();
+            return;
+        }
         if (!contents.equals(lastMenuContents)) {
             lastMenuContents = contents;
             queue.offer(contents);

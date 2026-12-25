@@ -393,20 +393,23 @@
             "Press E and show Commissions only in the Dwarven Mines",
             "Pick two Commission lines with /sbu tab lines",
             "Warp to the Garden and back",
-            "In a dungeon, look at the Dungeon party card"
+            "In a dungeon, look at the Dungeon party card",
+            "If /tab offers Weather, turn it on and read it"
           ],
           "judge": [
             "Cards match the tab",
             "No card for a missing or None section",
             "Commissions only in the Mines",
             "Mining Event shows its Ends in line",
-            "No alert after warping"
+            "No alert after warping",
+            "Weather card shows the same time left and next weather"
           ],
           "features": [
             "hud-tab-widgets"
           ],
           "enable": [
-            "everyday.tab_widgets"
+            "everyday.tab_widgets",
+            "everyday.weather"
           ]
         },
         {
@@ -765,12 +768,13 @@
             "Click Auctions Browser",
             "Hover three items",
             "Preview a BIN cost, then back out",
-            "If you want an item anyway, bid on it"
+            "If you want an item anyway, bid on it, then open it again"
           ],
           "judge": [
             "Each tooltip shows lowest BIN",
             "Over- or underpriced is marked",
-            "Slot labels in the Browser stay readable, no overlap"
+            "Slot labels in the Browser stay readable, no overlap",
+            "The bid shows in Your auctions with you as leader"
           ],
           "features": [
             "price-bin",
@@ -1091,7 +1095,8 @@
             "Type /accessories",
             "Hover a loadout, its edit hint, helmet and pet",
             "If you can, rename a loadout and reopen Loadouts",
-            "Check worn equipment in /stats"
+            "Check worn equipment in /stats",
+            "In /stats click a stat and open every page behind it"
           ],
           "judge": [
             "Loadouts card lists your sets",
@@ -1099,7 +1104,8 @@
             "A renamed loadout keeps its number",
             "Pet XP and level match the menu",
             "George offer matches the tooltip",
-            "Magical Power matches the bag"
+            "Magical Power matches the bag",
+            "No Bazaar cards on the stat pages"
           ],
           "features": [
             "item-loadouts",
@@ -1836,10 +1842,13 @@
             "Capture the incoming trade request",
             "Right-click a friend to trade",
             "Both put in an item",
-            "Preview a coin offer and cancel without accepting"
+            "Preview a coin offer and cancel without accepting",
+            "Fill your inventory once and read the chat line"
           ],
           "judge": [
-            "Both sides show a coin value"
+            "Both sides show a coin value",
+            "Coins count too",
+            "Note the coin item, the request and the full line"
           ],
           "features": [
             "price-trade"
@@ -2344,7 +2353,8 @@
             "Learned and locked powers are told apart",
             "Favorites are highlighted, tooltip stays readable",
             "Guide card shows learned count and stone cost",
-            "Note the exact Stats and Unique Power Bonus lines"
+            "Note the exact Stats and Unique Power Bonus lines",
+            "Note the last line of a power you can and cannot pick"
           ],
           "features": [
             "item-power-stones"
@@ -9139,7 +9149,8 @@
             "Card shows the move, no big title over it",
             "Strangers in the room are gone, your party stays",
             "Everyone is back when you leave",
-            "Second attempt shows the next steps"
+            "Second attempt shows the next steps",
+            "Note the title that shows when it starts"
           ],
           "features": [
             "rift-dance"
@@ -9853,10 +9864,12 @@
           "id": "hoppity",
           "title": "Chocolate Factory",
           "todo": [
-            "Type /cf"
+            "Type /cf",
+            "Use a Time Tower charge and wait until it ends"
           ],
           "judge": [
-            "Time Tower state is right"
+            "Time Tower state is right",
+            "Note the chat line at its end; the card stops then"
           ],
           "features": [
             "hoppity-tower"
@@ -10187,10 +10200,13 @@
           "id": "effects",
           "title": "Active effects",
           "todo": [
-            "Drink a potion or use a buff"
+            "Drink a potion or use a buff",
+            "With a God Potion on, press Tab and compare its time",
+            "Let one effect run out"
           ],
           "judge": [
-            "Effect and time left are right"
+            "Effect and time left are right",
+            "Note the chat line when it runs out"
           ],
           "features": [
             "hud-effects"

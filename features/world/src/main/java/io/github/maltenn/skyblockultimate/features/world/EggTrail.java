@@ -12,7 +12,7 @@ import java.util.List;
  * exact inverse in {@link SpadeCurve} does not apply.
  *
  * <p>Particle, count, speed, five seconds and the bobber rule: SkyHanni HoppityEggLocator.kt, OBSERVED. Live check:
- * playtest hoppity_eggs.
+ * playtest hoppity_locator.
  */
 final class EggTrail {
     static final String PARTICLE = "minecraft:happy_villager";
