@@ -49,11 +49,11 @@ class LeaveConfirmTest {
         game.ticks(20);
         assertEquals(Optional.empty(), stake());
         go("mini3", "hub");
-        go("mini4", "kuudra");
+        go("mini4DV", "kuudra");
         assertEquals(Optional.of("Kuudra run"), stake());
         game.services().triggers().fire(Id.of("kuudra.run_done"), Map.of());
         assertEquals(Optional.empty(), stake());
-        go("mini5", "dungeon");
+        go("mini5DV", "dungeon");
         assertEquals(Optional.of("dungeon run"), stake());
     }
 

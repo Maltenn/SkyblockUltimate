@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.stream.Collectors;
 
 /**
@@ -39,6 +40,8 @@ public final class QuietNpcs implements Feature {
     private static final Set<String> NOT_HERE = Set.of("private_island", "garden", "dungeon", "kuudras_hollow");
     private static final int WAIT_TICKS = 40;
 
+    /** One matcher for all name tags of every read. */
+    private final Matcher click = CLICK.compiled().matcher("");
     private Settings settings;
     private Values values;
     private Party party;
@@ -67,7 +70,7 @@ public final class QuietNpcs implements Feature {
             apply();
         });
         context.on(MobsUpdated.class, ignored -> {
-            read(mobs);
+            boolean moved = read(mobs);
             if (!npcs.isEmpty() && !asked) {
                 asked = true;
                 // Hypixel's own party packet, never chat.
@@ -75,21 +78,31 @@ public final class QuietNpcs implements Feature {
                     ready = true;
                     apply();
                 });
-                else ready = true;
+                else {
+                    ready = true;
+                    moved = true;
+                }
             }
-            apply();
+            // A party member can come into this lobby later: only then does the name have an answer.
+            if (moved || roster != null && !roster.others().isEmpty()) apply();
         });
         context.own(settings.onChange(DISTANCE, ignored -> apply()));
     }
 
-    private void read(Mobs mobs) {
+    /** Whether the NPCs in sight are others than before. */
+    private boolean read(Mobs mobs) {
         String island = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
-        var found = new HashSet<Vec3>();
+        Set<Vec3> found = Set.of();
         if (!island.isEmpty() && !NOT_HERE.contains(island)) {
-            var click = CLICK.compiled();
-            for (var tag : mobs.nameTags()) if (click.matcher(tag.text()).matches()) found.add(tag.position());
+            for (var tag : mobs.nameTags()) {
+                if (!click.reset(tag.text()).matches()) continue;
+                if (found.isEmpty()) found = new HashSet<>();
+                found.add(tag.position());
+            }
         }
+        if (found.equals(npcs)) return false;
         npcs = found;
+        return true;
     }
 
     private void apply() {

@@ -62,14 +62,14 @@
         {
           "id": "own_view",
           "title": "Dye particles and NPCs",
-          "where": "Hub Bazaar, one armor piece with a Sludge, Spirit or Spooky dye",
+          "where": "Hub Bazaar, wearing a Sludge, Spirit or Spooky dye",
           "todo": [
             "Look around in first person, then in third person",
             "Stand near the Bazaar while others stand in it"
           ],
           "judge": [
-            "No flames, bubbles or souls at your eyes, all of them in third person",
-            "Nobody covers the NPC, your party stays, clicks work as before"
+            "Dye particles are away from your eyes, not in third person",
+            "Nobody covers the NPC, your party stays, clicks still work"
           ],
           "features": ["perf-dye-particles", "perf-quiet-npcs"],
           "enable": ["performance.dye_particles", "performance.quiet_npcs"],

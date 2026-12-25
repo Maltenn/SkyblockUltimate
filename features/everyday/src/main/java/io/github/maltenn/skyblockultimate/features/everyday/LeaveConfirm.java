@@ -20,8 +20,9 @@ public final class LeaveConfirm implements Feature {
     private Values values;
     private SkyblockState sky;
     private ValuePublisher<String> stake;
-    /** The server whose run ended, so the next run counts again. */
-    private String endedOn;
+    /** The run here is finished. The next one, on another server, counts again. */
+    private boolean over;
+    private String endedOn = "";
 
     @Override
     public void activate(FeatureContext context) {
@@ -32,11 +33,12 @@ public final class LeaveConfirm implements Feature {
         context.own(triggers.listen(Id.of("dungeon.run_finished"), fields -> end()));
         context.own(triggers.listen(Id.of("kuudra.run_done"), fields -> end()));
         context.scheduler().every(10, this::update);
-        endedOn = null;
+        over = false;
         update();
     }
 
     private void end() {
+        over = true;
         endedOn = server();
         update();
     }
@@ -48,7 +50,7 @@ public final class LeaveConfirm implements Feature {
     private void update() {
         boolean dungeon = InFight.dungeon(values);
         boolean kuudra = InFight.kuudra(values);
-        boolean over = server().equals(endedOn);
+        if (!dungeon && !kuudra || !server().equals(endedOn)) over = false;
         String now = (dungeon || kuudra) && over ? null : dungeon ? "dungeon run" : kuudra ? "Kuudra run"
                 : InFight.slayer(sky) ? "slayer boss" : null;
         if (now == null) stake.clear();

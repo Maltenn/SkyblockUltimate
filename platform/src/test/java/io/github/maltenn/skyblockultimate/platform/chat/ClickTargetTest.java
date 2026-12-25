@@ -12,6 +12,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import org.junit.jupiter.api.Test;
 
 class ClickTargetTest {
@@ -62,6 +63,6 @@ class ClickTargetTest {
         assertEquals("Click to warp!\nRuns /warp hub", ((HoverEvent.ShowText) after.getHoverEvent()).value().getString());
         var bare = ClickTarget.with(Style.EMPTY.withClickEvent(new ClickEvent.RunCommand("/coopadd Lumen")));
         var text = ((HoverEvent.ShowText) bare.getHoverEvent()).value();
-        assertEquals(ChatFormatting.GOLD.getColor(), text.getStyle().getColor().getValue());
+        assertEquals(TextColor.fromLegacyFormat(ChatFormatting.GOLD), text.getStyle().getColor());
     }
 }
