@@ -152,7 +152,7 @@ class SlayerMinibossesTest {
 
     @Test
     void packmasterSoulQuestKnowsItsTwoMinibosses() {
-        quest("Sven Packmaster IV");
+        quest("Sven Packmaster III");
         spawn("Primal Soul");
         read("Primal Soul", 3);
         assertTrue(boxes().isEmpty());
