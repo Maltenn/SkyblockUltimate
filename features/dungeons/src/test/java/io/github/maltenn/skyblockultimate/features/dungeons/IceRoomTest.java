@@ -65,6 +65,23 @@ class IceRoomTest {
         assertTrue(ours <= odin + 8, ours + " turns against " + odin);
     }
 
+    @Test
+    void squareWithARowNotLoadedIsLeftOut() {
+        for (var frame : RealRooms.frames()) {
+            for (int last : new int[] {23, 24}) {
+                var ice = new ArrayList<BlockSeen>();
+                for (int[] square : SQUARES) {
+                    for (int i = 0; i < square[2] * square[2]; i++) {
+                        int z = square[1] + i / square[2];
+                        if (z <= last) ice.add(block(RealRooms.at(frame, square[0] + i % square[2], square[3], z)));
+                    }
+                }
+                var boards = IceScan.read(ice, p -> Optional.of("minecraft:air"), true, frame);
+                assertEquals(List.of(3, 5), boards.stream().map(IceBoard::n).toList());
+            }
+        }
+    }
+
     private static BlockSeen block(Vec3 p) {
         return new BlockSeen(IceScan.ICE, p, BlockSeen.Holder.PLACED, OptionalInt.empty());
     }

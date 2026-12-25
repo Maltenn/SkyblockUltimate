@@ -18,7 +18,10 @@ final class TermClicks {
     /** With nothing else left to click, a click we cannot see confirmed may have been lost. */
     static final long DOUBT = 1500;
 
-    private record Click(int slot, int button, MenuItem before) {}
+    /** After a later click was answered: two pictures of one answer can come a moment apart. */
+    static final long PASSED = 100;
+
+    private record Click(int number, int slot, int button, MenuItem before) {}
 
     private final TermKind kind;
     private final List<Click> waiting = new ArrayList<>();
@@ -26,6 +29,10 @@ final class TermClicks {
     private final Map<Integer, MenuItem> shiny = new HashMap<>();
     private Menu server;
     private long last;
+    private int number;
+    /** Highest number of an answered click. The server answers in order, so an older one still waiting is lost. */
+    private int answered = -1;
+    private long passed = -1;
 
     TermClicks(TermKind kind) {
         this.kind = kind;
@@ -34,6 +41,7 @@ final class TermClicks {
     void clear() {
         waiting.clear();
         shiny.clear();
+        passed = -1;
     }
 
     /** The board is the server's own, with nothing of ours in it. */
@@ -45,6 +53,7 @@ final class TermClicks {
         var seen = new HashMap<Integer, MenuItem>();
         for (var item : menu.items()) seen.put(item.slot(), item);
         for (int slot : waiting.stream().map(Click::slot).distinct().toList()) answer(slot, seen.get(slot));
+        if (waiting.stream().noneMatch(this::lost)) passed = -1;
         shiny.entrySet().removeIf(e -> {
             var now = seen.get(e.getKey());
             return now != null && !now.itemId().equals(e.getValue().itemId());
@@ -68,9 +77,14 @@ final class TermClicks {
                 break;
             }
         }
-        int[] answered = {done};
-        waiting.removeIf(c -> c.slot() == slot && answered[0]-- > 0);
-        waiting.replaceAll(c -> c.slot() == slot ? new Click(slot, c.button(), now) : c);
+        var gone = mine.subList(0, done);
+        waiting.removeAll(gone);
+        answered = Math.max(answered, gone.getLast().number());
+        waiting.replaceAll(c -> c.slot() == slot ? new Click(c.number(), slot, c.button(), now) : c);
+    }
+
+    private boolean lost(Click click) {
+        return click.number() < answered;
     }
 
     private static boolean same(MenuItem a, MenuItem b) {
@@ -87,7 +101,7 @@ final class TermClicks {
         if (kind == TermKind.STARTS_WITH && TerminalMenu.NATIVE_GLINT.contains(item.itemId())) {
             shiny.put(slot, item);
         } else if (predict) {
-            waiting.add(new Click(slot, button, server.item(slot).orElse(item)));
+            waiting.add(new Click(number++, slot, button, server.item(slot).orElse(item)));
         } else return false;
         last = now;
         return true;
@@ -98,6 +112,15 @@ final class TermClicks {
         if (!waiting.isEmpty() && now - last >= WAIT) {
             waiting.clear();
             return true;
+        }
+        if (waiting.stream().anyMatch(this::lost)) {
+            if (passed < 0) {
+                passed = now;
+            } else if (now - passed >= PASSED) {
+                waiting.removeIf(this::lost);
+                passed = -1;
+                return true;
+            }
         }
         if (!shiny.isEmpty() && waiting.isEmpty() && now - last >= DOUBT
                 && StartsWith.read(view()).filter(b -> b.targets().isEmpty()).isPresent()) {

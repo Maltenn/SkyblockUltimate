@@ -51,6 +51,23 @@ class ArrowSolverTest {
         assertEquals(LIMIT, solve(board));
     }
 
+    /** The nine walls Skyblocker (LGPL-3.0-or-later) knows. */
+    @Test
+    void knownWallsEndAsRecorded() throws java.io.IOException {
+        var walls = RealRooms.table("arrow_align");
+        assertEquals(9, walls.size());
+        for (var row : walls) {
+            String wall = row[0];
+            var result = new ArrowMemory("").solve(grid(wall.replaceAll("[RDLU]", "0").split("/")));
+            assertTrue(result.exact(), wall);
+            String cells = wall.replace("/", "");
+            for (int i = 0; i < 25; i++) {
+                int turn = "RDLU".indexOf(cells.charAt(i)) * 2 + 1;
+                if (turn > 0) assertEquals(Set.of(turn), result.targets().get(i), wall + " " + i);
+            }
+        }
+    }
+
     @Test
     void theOneLayoutWithTwoAnswersHasTheKnownOne() {
         var board = grid("S00..", "..00E", "S00..", "..00E", "S00..");

@@ -809,8 +809,9 @@ F7, M7 and an unknown floor in dungeons. There is no default HUD, chat, title or
 ### Your own clicks (all terminals but Melody)
 
 With `instant` on (default, one setting per helper) the marks, counts and values move on as you click, before the
-server answers. Nothing is sent, held back or repeated: only the drawing changes. A click the server has not answered
-after 600 ms counts as lost and its mark comes back (Odin waits as long, commit `925f0863`). Cleared and reset only
+server answers. Nothing is sent, held back or repeated: only the drawing changes. When 600 ms pass
+after your last click without an answer (Odin waits as long, commit `925f0863`), or a later click was answered and an
+earlier one was not, the click counts as lost and its mark comes back. Cleared and reset only
 follow the server's board. Hypixel may close and reopen a terminal after a click, so a board of the same title within
 half a second continues the attempt. In Starts With, an item that always glints (a bottle o' enchanting, a nether
 star) looks the same after a click, so it counts as done once you clicked it, also with `instant` off. It is
@@ -1642,7 +1643,7 @@ chessboard colours and connectivity and stops after 200,000 search steps.
 With a way found it looks on for one with fewer turns.
 
 In the known room (`dungeons.rooms`) the three squares, their entry and their exit are exact
-and nothing is searched. On the 15 squares Odin has recorded ways for, in all four rotations,
+and nothing is searched. A square with a whole row still missing is left out until it has loaded. On the 15 squares Odin has recorded ways for, in all four rotations,
 ours have as few turns or fewer, except the emptiest 7×7 (18 or 19 turns, 16 are possible).
 Opposite middle tiles have the same colour, so a complete route needs an odd
 number of walkable cells. A full 3×3 or 7×7 also has the wrong colour counts.
@@ -1832,7 +1833,8 @@ The nearest visible silverfish standing on ice selects the floor height.
 The reader follows connected ice and packed ice in four directions and
 takes the bounding rectangle. Holes and any non-air block standing on the
 floor are walls. The board is 17×17 with an open edge. In the known room
-(`dungeons.rooms`) the way out is exact. Otherwise a 17×17 board leaves
+(`dungeons.rooms`) the way out is exact, and a row or column that has not loaded yet means
+`reading`, never a wall. Otherwise a 17×17 board leaves
 through the middle of its far side, and other sizes go by their gates. The wide scan reaches 24 blocks horizontally and
 three vertically outside the normal scan.
 
