@@ -20,6 +20,13 @@ final class PetItemPatterns {
     /** Source: live recording 2026-12-14 (Pets); VERIFIED */
     static final TextPattern FAVORITE = TextPattern.anchored("menu.pet.favorite", "⭐ [Lvl ",
             "⭐ \\[Lvl .+", "⭐ [Lvl 100] Mooshroom Cow", "⭐ [Lvl 98] Mole");
+    /** The icon "Pet Score Rewards". Source: live recordings 2026-12-14 and 2026-12-17 (Pets); VERIFIED */
+    static final TextPattern SCORE_STEP = TextPattern.anchored("menu.pet.score_step", " Score: +",
+            "(?<score>[\\d,]+) Score: \\+(?<find>\\d+) Magic Find(?: «)?",
+            "10 Score: +1 Magic Find", "325 Score: +10 Magic Find «");
+    /** Source: live recordings 2026-12-14 and 2026-12-17 (Pets); VERIFIED */
+    static final TextPattern SCORE = TextPattern.anchored("menu.pet.score", "Your Pet Score: ",
+            "Your Pet Score: (?<score>[\\d,]+)", "Your Pet Score: 330");
     /**
      * Source: live recording 2026-12-14 (Rare Combat, Rare Farming, Rare Mining, Epic Fishing, Epic Foraging) and
      * Feesh FishingProfitDrops.kt; OBSERVED. The urns and the boosts for all skills have no reference in this line.
