@@ -1604,6 +1604,11 @@ That file's x and z are one more than the graph's; its y is a node's eye height 
 height comes from the node. For the Magma Boss and the fish the place is the nearest path to the listed spot, up to 11 blocks beside it. Ways from both boards to each place are tested,
 but none was walked live. Built by `tools/combat/build_places.py`.
 
+**Pomtair** stands in the same list for Barbarians: one Enchanted Bone Meal a day gives 50 reputation. The line goes when the tab list
+shows exactly 50 more while you are within 12 blocks of him, and comes back with the next day's quests. His words are not
+recorded, so we do not read them. The duel with Rollim or Kaus is not in the list: it ends after seven wins, and we cannot tell who
+is done with it (there is a to-do template). Suus is left out too: the wikis disagree on 2 or 5 days.
+
 **Fetch quests** count your inventory and sacks. Once both hold enough and the tab still says open, chat offers the missing
 number (**[Fetch 8]**) and the [Help key](everyday.md#help-key) does the same. It follows what you carry and ends with the hand-in.
 

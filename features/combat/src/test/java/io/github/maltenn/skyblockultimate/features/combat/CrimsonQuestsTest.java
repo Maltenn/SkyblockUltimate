@@ -86,6 +86,34 @@ class CrimsonQuestsTest {
         assertTrue(values.get(CARD).isEmpty());
     }
 
+    @Test void pomtairOnceADayForBarbarians() {
+        var feet = new io.github.maltenn.skyblockultimate.api.world.Vec3[] {new io.github.maltenn.skyblockultimate.api.world.Vec3(-582, 100, -688)};
+        game.services().setPlayerPosition(new io.github.maltenn.skyblockultimate.api.world.PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<io.github.maltenn.skyblockultimate.api.world.Vec3> feet() { return Optional.of(feet[0]); }
+        });
+        String row = "Pomtair · Enchanted Bone Meal";
+        tab("Barbarian", "1,200", FIVE);
+        tab("Barbarian", "1,250", FIVE);
+        assertTrue(get(CARD).toString().contains(row), "a quest at the board gives reputation too");
+        feet[0] = new io.github.maltenn.skyblockultimate.api.world.Vec3(-567, 120, -777);
+        tab("Barbarian", "1,280", FIVE);
+        assertTrue(get(CARD).toString().contains(row));
+        tab("Barbarian", "1,330", FIVE);
+        assertFalse(get(CARD).toString().contains(row));
+        game.warp("mini2B", "crimson_isle", "Apple", "00000000-0000-0000-0000-000000000001");
+        tab("Barbarian", "1,330", FIVE);
+        tab("Barbarian", "1,340", FIVE);
+        assertFalse(get(CARD).toString().contains(row), "the day goes on after a warp");
+        // Names of a new day.
+        tab("Barbarian", "1,340", " ✖ Rescue Mission", " ✖ Kill Kuudra Hot Tier");
+        tab("Barbarian", "1,400", " ✖ Rescue Mission", " ✖ Kill Kuudra Hot Tier");
+        assertTrue(get(CARD).toString().contains(row), "a new day");
+        tab("Mage", "1,400", " ✖ Rescue Mission", " ✖ Kill Kuudra Hot Tier");
+        tab("Mage", "1,410", " ✖ Rescue Mission", " ✖ Kill Kuudra Hot Tier");
+        assertFalse(get(CARD).toString().contains("Pomtair"), "Mages have others");
+    }
+
     @Test void fetchDojoAndBoard() {
         tab("Mage", "9620", FIVE);
         stock(0);

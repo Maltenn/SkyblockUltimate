@@ -14,6 +14,7 @@ final class FactionQuestCard {
     private final Map<Row, Element> questRows = new HashMap<>();
     private List<KeyTier> tiers;
     private Set<CrimsonBoss> kills;
+    private boolean pomtair;
     private List<Element> worth;
 
     private static String number(long value) { return SlayerTracker.grouped(value); }
@@ -25,20 +26,23 @@ final class FactionQuestCard {
     /** What still gives reputation today. */
     private List<Element> worth(FactionQuestBook book) {
         var remaining = book.remaining();
-        if (worth != null && remaining.equals(tiers) && book.kills.equals(kills)) return worth;
+        if (worth != null && remaining.equals(tiers) && book.kills.equals(kills)
+                && pomtair == book.pomtairLeft()) return worth;
         tiers = remaining;
         kills = Set.copyOf(book.kills);
+        pomtair = book.pomtairLeft();
         var rows = new ArrayList<Element>();
         var runs = new StringJoiner(" · ");
         for (var tier : remaining) runs.add(tier.label + " +" + FactionTitles.reward(tier));
         var bosses = Arrays.stream(CrimsonBoss.values()).filter(b -> !book.kills.contains(b))
                 .map(CrimsonBoss::displayName).toList();
-        if (runs.length() > 0 || !bosses.isEmpty()) {
+        if (runs.length() > 0 || !bosses.isEmpty() || pomtair) {
             rows.add(Ui.hint("Still give reputation"));
             if (runs.length() > 0) rows.add(Ui.line(runs.toString()));
             for (int i = 0; i < bosses.size(); i += 2)
                 rows.add(Ui.row(String.join(" · ", bosses.subList(i, Math.min(i + 2, bosses.size()))),
                         "+" + FactionTitles.MINIBOSS + " each"));
+            if (pomtair) rows.add(Ui.row("Pomtair · Enchanted Bone Meal", "+" + FactionQuestBook.POMTAIR));
         }
         worth = List.copyOf(rows);
         return worth;
