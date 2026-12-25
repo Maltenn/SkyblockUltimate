@@ -2407,7 +2407,7 @@ the value observer. The card cannot identify which buff caused a Ferocity gain.
   log. The menu suggests a tier V only from that line's level 7. Which name the sidebar shows is not
   recorded, so both are read.
 - `combat.boss_highlight.line` and `combat.slayer_minibosses.line` (both off) draw a line from the crosshair
-  to your boss or your nearest miniboss. Blocks in front hide it. To a [Packmaster Soul](#packmaster-soul-combatpackmaster)
+  to your boss or your nearest miniboss while you can see it, never to one behind a wall. To a [Packmaster Soul](#packmaster-soul-combatpackmaster)
   it follows into the wolf it possesses.
 - `slayer.boss`, `slayer.progress` and `slayer.xp_current` stay when the card is off, as the other slayer
   features follow your quest through them.

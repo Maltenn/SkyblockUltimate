@@ -216,6 +216,8 @@ class PackmasterTest {
         setup("Sven Packmaster V");
         read(20, true);
         assertTrue(leads().isEmpty(), "off until asked for");
+        var view = new OpenView();
+        game.services().setVisibleBlocks(view);
         game.kernel().settings().set(BossHighlight.LINE, true);
         read(20, true);
         assertEquals(List.of(20.0), leads());
@@ -224,6 +226,9 @@ class PackmasterTest {
         long boxes = game.services().worldShapes().shapes().stream().filter(Shape.Outline.class::isInstance)
                 .map(Shape.Outline.class::cast).filter(o -> o.box().center().x() == 8).count();
         assertEquals(1, boxes, "not a second box for the boss");
+        view.wall = true;
+        read(8, false);
+        assertTrue(leads().isEmpty(), "not to a wolf behind a wall");
     }
 
     private List<Double> leads() {

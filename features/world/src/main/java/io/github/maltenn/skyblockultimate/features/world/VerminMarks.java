@@ -49,6 +49,7 @@ final class VerminMarks {
         values = context.service(Values.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
+        shapes.living();
         near = context.own(values.publish(NEAR));
         distance = context.own(values.publish(DISTANCE));
         context.own((Subscription) this::stop);
