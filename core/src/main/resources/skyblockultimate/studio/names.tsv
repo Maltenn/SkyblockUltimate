@@ -2091,6 +2091,7 @@ mining.cult_meetings	Star Cult meetings you went to
 mining.cult_seconds	Time to or left of the Star Cult meeting
 mining.event	Mining event
 mining.event_elapsed	Seconds the event runs
+mining.event_left	Seconds left of the event
 mining.event_soon	Event that starts soon
 mining.fetchur_amount	How many Fetchur wants
 mining.fetchur_cost	Price of the item
