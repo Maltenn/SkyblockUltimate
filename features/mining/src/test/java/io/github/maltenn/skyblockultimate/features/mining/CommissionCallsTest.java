@@ -219,6 +219,18 @@ class CommissionCallsTest {
         assertEquals(1, said("title Refined Diamond ready"));
     }
 
+    @Test void theWarpKeyDoesNotLeaveAMineshaft() {
+        settings.set(Forge.GO, "warp");
+        tab("Forges:", " 1) Refined Diamond: 1m 30s");
+        game.warp("shaft", "mineshaft", "Apple", ONE);
+        wait(100);
+        assertEquals(1, said("title Refined Diamond ready"), "no command that would end the visit");
+        assertTrue(values.get(Forge.WARP).isEmpty(), "there is no way back into a mineshaft");
+        game.warp("mini2", "mining_3", "Apple", ONE);
+        wait(20);
+        assertEquals("forge", values.get(Forge.WARP).orElseThrow());
+    }
+
     @Test void oneReminderIfThePlayerAsksForIt() {
         String again = "title Still in the Forge: Refined Diamond";
         tab("Forges:", " 1) Refined Diamond: Ready!");

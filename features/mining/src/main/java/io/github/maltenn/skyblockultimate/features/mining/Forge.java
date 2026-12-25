@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
@@ -49,7 +50,7 @@ import java.util.regex.Matcher;
  *
  * <p>{@code mining.forge_warp} is {@code forge} while something is ready and the player is elsewhere, for a
  * command key ({@code /sbu key set 1 warp {mining.forge_warp}}). In dungeons and Kuudra it is empty,
- * so the key cannot end a run, and the alert waits.
+ * so the key cannot end a run, and the alert waits. In a mineshaft it is empty too, but the alert comes.
  */
 @RegisterFeature(id = "mining.forge")
 public final class Forge implements Feature {
@@ -130,6 +131,9 @@ public final class Forge implements Feature {
             boolean busy = CallKey.busy(values);
             boolean there = values.get(SkyblockValues.AREA)
                     .filter(area -> CallPatterns.FORGE.compiled().matcher(area.strip()).matches()).isPresent();
+            // There is no way back into a mineshaft.
+            boolean shaft = values.get(SkyblockValues.ISLAND).map(Islands::id)
+                    .filter("glacite_mineshafts"::equals).isPresent();
             long remind = settings.get(REMIND) * 60;
             List<String> news = new ArrayList<>();
             List<String> left = new ArrayList<>();
@@ -155,7 +159,7 @@ public final class Forge implements Feature {
                     left.add(slot.item());
                 }
             }
-            String go = there ? "" : go(values, settings.get(GO));
+            String go = there || shaft ? "" : go(values, settings.get(GO));
             if (!news.isEmpty() && settings.get(READY_ALERT)) {
                 alerts.notice("minecraft:furnace", items(news) + " ready" + go, go.isEmpty() ? 3 : 5);
                 alerts.sound(Alerts.Sound.BELL);
@@ -167,7 +171,7 @@ public final class Forge implements Feature {
             }
             text.set(text(now));
             ready.set(finished);
-            if (finished > 0 && !there && !busy) warp.set("forge");
+            if (finished > 0 && !there && !busy && !shaft) warp.set("forge");
             else warp.clear();
             if (finished == slots.size()) next.clear();
             else next.set(earliest - now);
