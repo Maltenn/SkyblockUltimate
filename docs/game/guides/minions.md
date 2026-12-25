@@ -342,8 +342,8 @@ harvest into the distillate's item. Only Hypergolic (Legendary) fuel can drop a 
 
 ## For the mod
 
-- **`minions.tsv`:** Fishing XII has 15 s, the wiki says 30 s. The Cod stone made it a Cod Minion, so the row can be a legacy entry that is never suggested as a craft.
-- **Crafted Minions total:** 798 tiers, without the Fishing Minion. The slot ladder in `CraftedMinions.java` stops at 650: add 700 (extra slot 22). The maximum is 33 (recorded), so read the next step from the menu's own line until somebody has seen the count for the last slot.
+- **`minions.tsv`:** the Fishing Minion is a legacy entry with 30 s at XII. Its recipes are not in our data, so it is never suggested as a craft.
+- **Crafted Minions total:** 798 tiers, without the Fishing Minion. The slot ladder in `CraftedMinions.java` goes to 700 (extra slot 22). The maximum is 33 (recorded), so read the next step from the menu's own line until somebody has seen the count for the last slot.
 - **Slot path (`items.minion_helper`):** already the cheapest set of crafts. Add "this gives you slot 17" and the SkyBlock XP of the same crafts.
 - **Upgrade advice:** show days to pay back for the next tier **against the current tier**, not for the whole minion, and compare it with filling an empty slot. The same for buckets, Infusion, Free Will and Flycatcher.
 - **Full in N:** 960 items or 960 enchanted items. Say "full in 3 h, add a compactor" on the first full minion.

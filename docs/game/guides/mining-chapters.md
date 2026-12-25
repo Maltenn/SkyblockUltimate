@@ -230,7 +230,7 @@ and 64 Gold Ingots. All places are from the wiki.
 - **Next-task hint** and **shopping list** from the table above, minus what the sacks hold. Show them only on these two islands.
 - **Golemheart helper:** count Chambers toward the next Golemheart. Show only; never trace for the player (check [hypixel-rules.md](../../research/hypixel-rules.md) first).
 - **Data trap:** NotEnoughUpdates-REPO (2026-12-24) lists the Copper and Iron Golem Pets at **one Chamber**. The wiki shop table and the video show one
-  **Reassembled Golemheart**, which is nine Chambers. Correct it if our recipes load it.
+  **Reassembled Golemheart**, which is nine Chambers. Our recipes are corrected (`tools/recipes/build_recipes.py`).
 - **Text trap:** the game's own task text sends players to Gold II for the Fancy Sword. Use tier III.
 - Every chapter menu, chat line and NPC text here is `UNVERIFIED` until a `/sbu record` capture (rule 14).
 
