@@ -538,6 +538,13 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-craftable-now | What you can craft right now | SO | missing | med | M | done | #1406, in `items.recipe_book`. |
 | item-kat-upgrade | Kat: cost, time and profit of an upgrade | SH | missing | med | M | done | #1415, `items.kat_upgrade`. Needs a recording: her menus and call. |
 | item-pet-item-fit | Pet items that do nothing for this pet | own | missing | med | S | done | #1415, `items.pet_item_fit`. |
+| item-bulk-sell-check | What the sell-all buttons give away, asked before a bad sale | own | missing | high | S | done | #1416, `items.bulk_sell`. |
+| item-book-route | Cheapest way to an enchanted book | own | missing | med | S | done | #1416, `items.book_route`. |
+| item-museum-resale | Resale value of Museum pieces | own | missing | low | S | done | #1416, `items.museum`. |
+| item-community-upgrade | Reminder when a Community Shop upgrade is ready | SH | missing | med | S | done | #1403. Needs a recording: the Community Shop lore. |
+| item-reopen-storage | Back to the storage page you came from | SO | missing | low | S | done | #1403, `items.last_storage`, `/last`. |
+| item-minion-payback | When a minion upgrade has paid for itself | own | missing | med | S | done | #1417, in `items.minion_helper`. |
+| item-derpy-ready | A word before Derpy closes the Auction House | own | missing | med | S | done | #1417. Needs a recording: Manage Auctions. |
 
 ### Prices & bazaar/AH
 
@@ -611,6 +618,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-blaze-fire | Fire pillar and fire pit warnings | SH/SB | missing | high | M | done | PR #377. Include countdown and urgent audio cue. |
 | slayer-vampire | Riftstalker mania, stake and Twinclaws | SH/SB | missing | high | L | done | #597, PR #605 (2026-12-17 22:45; needs recording). #597, started 2026-12-17 21:56; second pass 22:07 (docs and full build; manager fixed a wrong texture-hash test expectation). Follow-up: MobReader should flag Bloodfiend tags (no skull glyph) as a boss. Requires separate Rift encounter state tracking. |
 | slayer-cleanup | Boss-specific sound and visual cleanup | SH/SB | missing | med | M | done | PR #807 (#793), merged 2026-12-21 19:10. Relaunched 2026-12-21 18:30: BossHighlightTest does not exist, CombatTest stands in. #793, `combat.slayer_cleanup`, off by default, started 2026-12-21 18:09 on a brief studied by a subagent (Skyblocker and SkyHanni sound, particle and tag lists). Ruled: no core NameTagTextRegistry change (quest-mob tag hiding waits for an api priority), no island-wide spawn-puff hiding. Promoted 2026-12-21 17:28 to keep 10 queued (med, M, no input handling, no UI styling); brief still to write. Suppress irrelevant particles, sounds and distracting labels. |
+| slayer-ground-loot | Name and price above valuable drops | SH | missing | med | S | done | #1412, `combat.ground_loot`. Needs a recording: which real drops have gravity. |
+| slayer-sven-tier-five | Sven Tier V and its pups | SH | missing | med | S | done | #1410, `combat.sven_pups`. Needs a recording: pup name tags. |
+| slayer-attunement-box | Demons outlined in the colour that hurts them | SH/SB | missing | med | S | done | #1410, `combat.blaze_daggers`. |
+| slayer-rng-empty | Reminder when no RNG drop is chosen | SH | missing | low | S | done | #1410. Needs a recording: the RNG button with nothing chosen. |
 
 ### Combat & mobs
 
@@ -712,6 +723,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-drop-dye | Dyes: own, party and lootshared | Feesh | missing | low | S | done | #1389. |
 | hud-bank-interest | Bank interest: when, how much, worth a deposit | own | missing | med | M | done | #1409, `everyday.bank`. Needs a recording: a payout after a reminder. |
 | hud-death-coins | Coins a death would cost | own | missing | med | S | done | #1409, `everyday.bank`. |
+| hud-skill-goals | A goal per skill with time left | SH | missing | med | M | done | #1404, `everyday.skill_tracker`, `/sbu skill`. |
+| hud-tracker-periods | Trackers by day, week, month and mayor | SH | missing | med | M | done | #1404, `everyday.earnings`. |
 
 ### Mining
 
@@ -809,6 +822,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hunt-local-species | Mark Shellwise, Coralot and Blue Jays | SB | done | med | M | done | PR #1185, #1173. In `foraging.critters`; also Hideonsun in orange and brown. Adds `Mobs.hasRider` and parrot colours. Lookalikes in those areas UNVERIFIED. Live check pending. |
 | hunt-catch-ready | Low enough to catch | SO | missing | med | S | done | #1401, `combat.catch_ready`. Needs a recording: rounded health tags. |
 | hunt-safari-biome | Safari biome from the game itself | SB | missing | med | S | done | #1400, `foraging.safari`. Needs a recording: the biome ids. |
+| hunt-shard-goals | Goals for shards, counted as you catch and buy | SO | missing | med | M | done | #1399, `foraging.shard_goals`. Needs a recording: a shard catch and the sent line. |
+| hunt-shard-sources | Where a shard comes from | SO | missing | med | S | done | #1399. Data: NotEnoughUpdates-REPO (MIT). |
+| hunt-tools-search | Hunting tools in the storage search | SO | missing | low | S | done | #1399, `items.storage`. |
+| hunt-pickup-shards | Caught shards in the pickup log | SO | missing | low | S | done | #1399. |
 
 ### Garden & farming
 
@@ -1082,7 +1099,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-fruit-bowl | Fruit Bowl names still missing and duplicates | SH | missing | low | M | done | #1203. Merged in PR #1205 (2026-12-23). Live check pending. |
 | qol-drop-outline | Outline dropped items by rarity | SH | done | med | M | done | PR #1185, #1176. `performance.drop_outline`, off by default; adds api `DropOutlines`. Shader look unchecked. Live check pending. |
 | event-stocks | Stock exchange and Stonks information | SH | done | low | M | done | PR #1091 (#1081). `items.stonks`. No live check until Stock Exchange runs; last rank and position lines are UNVERIFIED. |
-| event-bingo | Bingo objective tracking and guidance | SH | missing | med | L | todo | Requires current objective data and progression coordination. |
+| event-bingo | Bingo objective tracking and guidance | SH | missing | med | L | done | #1372, `everyday.bingo` and `items.bingo_minions`: the goals come from the Bingo Card menu itself. |
 | diana-lobby | Alert when many strangers join the lobby | SS | missing | med | S | done | #727, merged in PR #733 (2026-12-21 13:58); needs recording. #727. Started 2026-12-21 13:03. Promoted 2026-12-18 02:04 to keep 10 queued. Local title only; never posts to party chat (Skysoft does). Brief ready (G:\sbu-manager\briefs\diana-lobby.md); same module as diana-magic-find, one at a time. |
 | event-witch-stew | Ingredients still needed for uneaten stews, against sacks | SH | done | low | M | done | PR #1230 (#1224), `everyday.witch_stew`. Needs a recording: the last lore line of a stew with missing ingredients. |
 | event-beach-ball | Beach Ball bounce count, landing spot and treats | SH | missing | high | M | done | #1377, `everyday.beach_ball`. Needs a recording: landing spot and giant ball during the Year of the Seal. |
@@ -1093,6 +1110,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | event-zoo-pet | Next Traveling Zoo pet and its price | SH | missing | med | S | done | #1378, `everyday.event_timers.zoo_pet`. |
 | event-shiny-pig | Shiny Pigs in the Year of the Pig | SH | missing | med | M | done | #1380, `world.shiny_pigs`. Needs a recording: next one 2027-01-20. |
 | event-century-party | Century Party: missing guests and teams | SH | missing | low | M | done | #1405, `everyday.century_guests`. Needs a recording: the party may not return before June. |
+| event-reminders | Your own reminders at a time or after a while | SH | missing | med | M | done | #1403, `everyday.reminders`, `/sbu remind`. |
+| event-cake-counter | Cake Counter and Cake Souls | SH | missing | low | S | done | #1403. Needs a recording: the Cake Counter tags. |
+| event-advent | Daily gifts of the Advent Calendar | own | missing | med | S | done | #1417, `everyday.advent`. |
 
 ### Waypoints & navigation
 
@@ -1111,9 +1131,20 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-commission-menu | Marks in the Commissions menu | SO | missing | med | S | done | #1384. |
 | mine-daily-commissions | Daily commission bonus count | SH | missing | med | S | done | #1384. Needs a recording: whether completion or hand-in counts. |
 | mine-forge-go | Forge ready: one key there, and a reminder | SH | missing | med | S | done | #1384. |
+| mine-chest-loot | Loot of treasure chests with coins per hour | SH/SS | missing | med | M | done | #1382, `mining.chest_loot`. |
+| mine-hollows-pass | Time left on the Crystal Hollows pass | SH | missing | med | S | done | #1382, `mining.hollows_pass`. |
+| mine-scrap-fetch | Suspicious Scrap from sacks beside the Excavator | SH | missing | low | S | done | #1382, `mining.scrap_fetch`. |
+| mine-forge-mayor | Forge jobs timed with Cole's term | own | missing | med | S | done | #1417, in `mining.forge`. |
+| mine-shaft-keys | Corpse keys you lack in this mineshaft | SH/SS | missing | med | S | done | #1381, `mining.shaft_supplies`. |
+| mine-rope-reminder | Escape Rope before the cold gets you | SH | missing | low | S | done | #1381, `mining.shaft_supplies`. |
 | rift-enigma-data | Bundled Enigma Soul positions | SH/SB | done | med | S | done | PR #1285 (#397). 52 places from SkyHanni-REPO (MIT), not checked live. Path to the soul: PR #1303. |
+| rift-buttons-soul | The wooden buttons' Enigma Soul, button by button | SH | missing | med | M | done | #1396, in `world.enigma_souls`. Places: SkyHanni-REPO (MIT). |
+| rift-zone-minimum | Whether the time left is enough for this Rift zone | own | missing | med | S | done | #1396. |
+| rift-temporal-pillar | Warns near a Temporal Pillar | SH | missing | low | S | done | #1396. Needs a recording: its name tag. |
 | world-data-fill | Bundled positions for the Hoppity eggs, Blood Effigies, Mirrorverse and Berberis helpers | SH/SB | missing | med | M | done | #1288, PR #1290: 228 egg places on 15 islands and six Blood Effigies from SkyHanni-REPO (MIT). Berberis (no order in the source) and Kloon terminals stay empty. No position checked live. |
 | combat-data-fill | Bundled positions for rescue routes, Kuudra spots and Trevor zones | SH/SB | done | med | M | done | PR #1282, #1281. Rescue routes except Mage S, six Trevor zones (SkyHanni-REPO), 3 safe and 8 throwing places (Skyblocker; Odin has the throwing places a block lower in x and z). Commission places went into mine-monolith-spots. No position checked live. |
+| combat-zealot-highlight | Outlines for Zealots, Special Zealots and Ender Chest carriers | SH/SB | missing | med | S | done | #1412, `combat.zealots`. |
+| combat-area-miniboss | Area miniboss outlines and return times | SH | missing | med | S | done | #1412, `combat.area_minibosses`. |
 | nav-deep-caverns | Way down the Deep Caverns when a lift stop is locked | SH | done | med | M | done | PR #1293 (#1287). `world.races.descent` works on the map since patch 0.28, with built-in ways computed from SkyHanni-REPO's island graph (MIT). Not walked live; the locked-lift line and Lift menu are only known from before 0.28. |
 | nav-barn-data | Bundled places for the 23 Treasure Hunter riddles | SB | done | med | S | done | PR #1293 (#1291). From Skyblocker's `TreasureHunter.java` (LGPL-3.0-or-later). Not checked live. |
 | nav-graph | Ways around walls on islands you have not walked yet | SH | done | high | M | done | PR #1301 (#1296). `world.walked_paths.mapped`: ready-made ways on 15 islands from SkyHanni-REPO's island graphs (MIT), dashed; own ground wins. Not walked live. Left: Crystal Hollows, Lotus Atoll and Safari, and no way between the Mines and the Glacite Base Camp. |
@@ -1196,6 +1227,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-frost | Less frost at the screen edge | SB | missing | low | S | done | #1400, `performance.frost`, off by default. |
 | qol-minion-hopper | Minion hopper coins and income | SH | missing | med | M | done | #1408, in `items.minion_helper`. Needs a recording: Held Coins. |
 | qol-sound-list | Your own list of sounds to mute | SH/SS | missing | med | M | done | #1395, `everyday.mute_sounds`, `/sbu mute`. |
+| qol-clock-check | Warns when the PC clock is wrong | SH | missing | low | S | done | #1403. |
 
 ### Performance
 

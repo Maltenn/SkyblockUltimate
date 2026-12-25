@@ -839,7 +839,7 @@
             "Maxed skill: record what the action bar counts"
           ],
           "features": [
-            "hud-skill-xp"
+            "hud-skill-goals"
           ],
           "enable": [
             "everyday.skill_tracker"
@@ -858,7 +858,7 @@
             "Each activity adds the same amount as its own card"
           ],
           "features": [
-            "hud-coin-rate"
+            "hud-tracker-periods"
           ],
           "enable": [
             "everyday.earnings"
@@ -1235,7 +1235,7 @@
             "/last 2 swaps between the two pages"
           ],
           "features": [
-            "item-storage"
+            "item-reopen-storage"
           ],
           "enable": [
             "items.last_storage"
@@ -1286,7 +1286,7 @@
             "Take the weapon out: it is gone from the search"
           ],
           "features": [
-            "item-storage"
+            "hunt-tools-search"
           ],
           "enable": [
             "items.storage",
@@ -3270,7 +3270,7 @@
             "The missed one is told once after joining"
           ],
           "features": [
-            "chat-todos"
+            "event-reminders"
           ],
           "enable": [
             "everyday.reminders"
@@ -3292,7 +3292,7 @@
             "One line when it is ready, none after the claim"
           ],
           "features": [
-            "chat-todos"
+            "item-community-upgrade"
           ],
           "enable": [
             "everyday.upgrades"
@@ -3314,7 +3314,7 @@
             "A Cake Soul shows a notice and is in /sbu log"
           ],
           "features": [
-            "event-anniversary"
+            "event-cake-counter"
           ],
           "enable": [
             "everyday.cake_counter"
@@ -4149,7 +4149,7 @@
             "Chest Zealots get a green outline"
           ],
           "features": [
-            "combat-zealots"
+            "combat-zealot-highlight"
           ],
           "enable": [
             "combat.zealots"
@@ -4171,7 +4171,7 @@
             "Nothing shows after the warp until you kill one"
           ],
           "features": [
-            "slayer-miniboss"
+            "combat-area-miniboss"
           ],
           "enable": [
             "combat.area_minibosses"
@@ -4193,7 +4193,7 @@
             "No labels on shop or display items"
           ],
           "features": [
-            "qol-drop-outline"
+            "slayer-ground-loot"
           ],
           "enable": [
             "combat.ground_loot"
@@ -4678,9 +4678,8 @@
             "Kill time and level count under Sven"
           ],
           "features": [
-            "slayer-miniboss",
-            "slayer-profit",
-            "slayer-boss"
+            "slayer-sven-tier-five",
+            "slayer-attunement-box"
           ],
           "enable": [
             "combat.slayer",
@@ -5836,7 +5835,7 @@
             "One line before the bonus ends, with the right slot count"
           ],
           "features": [
-            "mine-forge"
+            "mine-forge-mayor"
           ],
           "enable": [
             "mining.forge",
@@ -6107,7 +6106,7 @@
             "Robot parts match your bag and sacks"
           ],
           "features": [
-            "mine-treasure"
+            "mine-chest-loot"
           ],
           "enable": [
             "mining.chest_loot"
@@ -6133,7 +6132,7 @@
             "Capture Hypixel's own warning before the end"
           ],
           "features": [
-            "mine-pass-renew"
+            "mine-hollows-pass"
           ],
           "enable": [
             "mining.hollows_pass"
@@ -6155,7 +6154,7 @@
             "No button during a dig"
           ],
           "features": [
-            "mine-fossil"
+            "mine-scrap-fetch"
           ],
           "enable": [
             "mining.scrap_fetch"
@@ -6552,7 +6551,8 @@
             "The rope line comes once"
           ],
           "features": [
-            "mine-mineshaft"
+            "mine-shaft-keys",
+            "mine-rope-reminder"
           ],
           "enable": [
             "mining.shaft_supplies",
@@ -7228,8 +7228,8 @@
             "Pickup log shows the shard once, if you use it"
           ],
           "features": [
-            "hunt-shards",
-            "hunt-box"
+            "hunt-shard-goals",
+            "hunt-shard-sources"
           ],
           "enable": [
             "foraging.shard_goals",
@@ -10251,8 +10251,7 @@
             "The line bends around the pillar"
           ],
           "features": [
-            "rift-enigma",
-            "rift-time"
+            "rift-buttons-soul"
           ],
           "enable": [
             "world.enigma_souls",
@@ -11778,7 +11777,9 @@
             "Only days you can open without any gift yet are tinted",
             "One line the next day, no repeats after a warp"
           ],
-          "features": [],
+          "features": [
+            "event-advent"
+          ],
           "enable": [
             "everyday.advent"
           ],
@@ -11798,7 +11799,7 @@
             "Its auction count matches your running auctions"
           ],
           "features": [
-            "hud-mayor"
+            "item-derpy-ready"
           ],
           "enable": [
             "everyday.derpy_ready"
