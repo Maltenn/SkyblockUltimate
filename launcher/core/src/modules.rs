@@ -62,11 +62,20 @@ fn yes() -> bool {
     true
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Selected {
     pub file: ManifestFile,
-    /// Bearer token for the download, for `access: signed-in` entries.
+    /// Bearer token for the download, for `access: signed-in` entries. Secret: not in Debug output.
     pub bearer: Option<String>,
+}
+
+impl std::fmt::Debug for Selected {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Selected")
+            .field("file", &self.file)
+            .field("bearer", &self.bearer.as_ref().map(|_| "<token>"))
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
@@ -245,6 +254,8 @@ mod tests {
         assert_eq!(ids(&s), ["skyblockultimate", "sbu-guide"]);
         assert_eq!(s.install[1].bearer.as_deref(), Some("t"));
         assert_eq!(s.install[0].bearer, None);
+        let secret = select(&m, &choices, &TokenAccess("SECRET-BEARER".into())).unwrap();
+        assert!(!format!("{:?}", secret.install).contains("SECRET-BEARER"), "the token stays out of Debug output");
         assert_eq!(s.skipped.len(), 2, "cosmetics incompatible, party loses its dependency: {:?}", s.skipped);
 
         choices.modules = false;

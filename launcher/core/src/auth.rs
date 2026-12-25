@@ -36,11 +36,14 @@ pub struct Account {
     /// Minecraft profile UUID without dashes.
     pub uuid: String,
     pub xuid: Option<String>,
-    /// Minecraft access token (`${auth_access_token}`). Secret.
+    /// Minecraft access token (`${auth_access_token}`). Secret: never serialized, so it cannot reach the
+    /// page, a file or an event by accident.
+    #[serde(skip_serializing, default)]
     pub access_token: String,
     /// Unix seconds.
     pub expires_at: u64,
-    /// Microsoft refresh token. Secret.
+    /// Microsoft refresh token. Secret: only in the OS keychain ([`save_token`]), never serialized.
+    #[serde(skip_serializing, default)]
     pub refresh_token: Option<String>,
     /// The active skin's texture URL (https), for the player head; none for offline accounts.
     #[serde(default)]
@@ -83,12 +86,19 @@ pub enum ProviderStatus {
 }
 
 /// The start of an interactive sign-in.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct SignInStart {
     /// Page to open in the system browser; `None` for the offline stub (asks for a name instead).
     pub browser_url: Option<String>,
     pub state: String,
     pub(crate) verifier: String,
+}
+
+/// Leaves out the PKCE verifier and the state (the URL carries the state too).
+impl std::fmt::Debug for SignInStart {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SignInStart").field("browser", &self.browser_url.is_some()).finish_non_exhaustive()
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -336,13 +346,16 @@ impl MicrosoftAuth {
     }
 }
 
-/// The URL of the profile's active skin, upgraded to https (the profile API answers with http).
+/// The URL of the profile's active skin, upgraded to https (the profile API answers with http). Only
+/// `https://textures.minecraft.net/texture/<hex id>`: nothing else is fetched with it.
 pub fn active_skin(profile: &Value) -> Option<String> {
     let skins = profile["skins"].as_array()?;
     let skin = skins.iter().find(|s| s["state"].as_str() == Some("ACTIVE")).or(skins.first())?;
     let url = skin["url"].as_str()?;
-    let url = url.strip_prefix("http://").map_or_else(|| url.to_string(), |rest| format!("https://{rest}"));
-    url.starts_with("https://textures.minecraft.net/").then_some(url)
+    let rest = url.strip_prefix("http://").or_else(|| url.strip_prefix("https://"))?;
+    let id = rest.strip_prefix("textures.minecraft.net/texture/")?;
+    (!id.is_empty() && id.len() <= 128 && id.bytes().all(|b| b.is_ascii_hexdigit()))
+        .then(|| format!("https://textures.minecraft.net/texture/{id}"))
 }
 
 fn xsts_error(body: &str) -> AuthError {
@@ -507,6 +520,9 @@ mod tests {
         assert_eq!((account.name.as_str(), account.access_token.as_str()), ("Player", "mc"));
         assert_eq!(account.xuid.as_deref(), Some("123"));
         assert!(!format!("{account:?}").contains("mc\""), "tokens stay out of Debug output");
+        assert!(!format!("{start:?}").contains(&start.verifier) && !format!("{start:?}").contains(&start.state));
+        let json = serde_json::to_string(&account).unwrap();
+        assert!(!json.contains("\"mc\"") && !json.contains("r1"), "tokens are never serialized: {json}");
 
         let requests = fetcher.requested();
         match &requests[0] {
@@ -556,9 +572,18 @@ mod tests {
         )
         .unwrap();
         assert_eq!(active_skin(&p).as_deref(), Some("https://textures.minecraft.net/texture/abc"));
-        let elsewhere: Value =
-            serde_json::from_str(r#"{"skins":[{"state":"ACTIVE","url":"https://evil.example/x"}]}"#).unwrap();
-        assert_eq!(active_skin(&elsewhere), None);
+        for bad in [
+            "https://evil.example/x",
+            "https://textures.minecraft.net.evil.example/texture/abc",
+            "https://textures.minecraft.net@evil.example/texture/abc",
+            "https://textures.minecraft.net/texture/../../x",
+            "https://textures.minecraft.net/texture/abc?x=1",
+            "ftp://textures.minecraft.net/texture/abc",
+            "https://textures.minecraft.net/texture/",
+        ] {
+            let elsewhere = serde_json::json!({"skins":[{"state":"ACTIVE","url":bad}]});
+            assert_eq!(active_skin(&elsewhere), None, "{bad}");
+        }
         assert_eq!(active_skin(&serde_json::json!({})), None);
     }
 

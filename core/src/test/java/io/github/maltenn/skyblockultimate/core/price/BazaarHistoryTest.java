@@ -152,7 +152,7 @@ class BazaarHistoryTest {
     @Test void weekVolumesAndClosedDays() throws Exception {
         for (int hour = 0; hour < 50; hour++) {
             now = Instant.ofEpochSecond(hour * 3600L);
-            var book = new PackedBook(new double[0], 0, 700 + hour, hour < 24 ? 0 : 1400);
+            var book = new PackedBook(new double[0], new long[0], 0, 700 + hour, hour < 24 ? 0 : 1400);
             history.sample(Map.of("A", new double[]{hour < 24 ? 10 : 20, 5}), Map.of("A", book), now);
         }
         var days = history.read("A", MONTH);

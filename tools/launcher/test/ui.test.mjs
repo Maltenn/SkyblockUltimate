@@ -57,7 +57,7 @@ function backend(given) {
       if (b.running) throw "The game is already running.";
       if (!b.account) throw "Sign in first.";
       b.running = true;
-      return 42;
+      return { pid: 42, offline: !!b.offline };
     },
     stop_game: () => null, open_log: () => null, open_folder: () => null,
     styles: () => structuredClone(b.styles),
@@ -208,7 +208,9 @@ ui("Stop is not a crash, a crash is", {}, async ({ page, text, emit, settle }) =
   await page.click(PLAY);
   await settle();
   await quit();
-  assert.equal(await text(RESULT), "Crashed (exit code 1).");
+  assert.equal(await text(RESULT), "The game crashed.");
+  assert.equal(await text("#note-act"), "Game log");
+  assert.equal(await page.textContent("#details"), "Exit code 1");
 });
 
 ui("a game that is gone before Play answers is not running", { hold: { play: true } }, async ({ page, text, emit, go, settle }) => {
@@ -218,7 +220,8 @@ ui("a game that is gone before Play answers is not running", { hold: { play: tru
   await go("play");
   await settle();
   assert.equal(await text(LABEL), "Play");
-  assert.equal(await text(RESULT), "Mods don't fit together.\nAlso: Iris");
+  assert.equal(await text(RESULT), "Mods don't fit together.");
+  assert.ok((await page.textContent("#details")).includes("Sodium, Iris"));
 });
 
 ui("an older answer does not undo a newer one", {}, async ({ page, text, emit, set, settle }) => {
@@ -250,9 +253,9 @@ ui("a second click while the browser is open asks for the same page again", { ac
 ui("a refused sign-in says why and can be tried again", { account: null, fail: { sign_in_microsoft: "Sign-in timed out." } }, async ({ page, text, settle, set }) => {
   await page.click(PLAY);
   await settle();
-  assert.equal(await text(RESULT), "Sign-in timed out.");
+  assert.equal(await text(RESULT), "Sign-in took too long. Try again.");
   await set({ fail: {} });
-  await page.click(PLAY);
+  await page.click("#note-act");
   await settle();
   assert.equal(await text("#account-name"), "Marc");
 });
@@ -266,17 +269,61 @@ ui("settings that cannot be saved still leave a working launcher", { settings: {
 ui("a failed download is told in words", {}, async ({ page, text, set, settle }) => {
   const url = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
   for (const [error, said] of [
-    [`${url}: io: failed to lookup address information`, "Can't reach piston-meta.mojang.com. Check your connection."],
-    [`download of sodium failed: ${url}: HTTP 503`, "piston-meta.mojang.com has a problem (HTTP 503). Try again later."],
-    [`${url}: checksum does not match`, `${url}: checksum does not match`],
-    ["C:\\x\\sodium.jar: Access is denied. (os error 5)", "C:\\x\\sodium.jar: Access is denied. (os error 5)"],
+    [`${url}: io: failed to lookup address information`, "No internet. Check your connection."],
+    ["Can't reach github.com. Check your internet connection and try again. (timed out)", "The connection timed out. Try again."],
+    [`download of sodium failed: ${url}: HTTP 503`, "The server is busy. Try again in a few minutes."],
+    [`${url}: checksum does not match`, "A download arrived damaged. Try again."],
+    ["C:\\x\\sodium.jar: Access is denied. (os error 5)", "A file is locked. Close the game or other launchers, then try again."],
+    [NO_ROOM, "Your disk is full. Free some space, then try again."],
+    ["Java didn't start: program not found. Try Repair files in Settings.", "Java didn't start. Repair the files, then play."],
   ]) {
     await set({ fail: { play: error } });
     await page.click(PLAY);
     await settle();
     assert.equal(await text(RESULT), said);
     assert.equal(await text(LABEL), "Play");
+    assert.equal(await page.textContent("#details"), error, "the raw error stays under Details");
   }
+});
+
+ui("Try again repeats what failed, Details shows the error and gives focus back", { fail: { play: NO_ROOM } }, async ({ page, text, set, settle, count }) => {
+  await page.click(PLAY);
+  await settle();
+  assert.equal(await text("#note-act"), "Try again");
+  await page.focus("#note-more");
+  await page.keyboard.press("Enter");
+  assert.ok(await page.isVisible("#details-dialog"));
+  assert.equal(await text("#details"), NO_ROOM);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "note-more");
+  await set({ fail: {} });
+  await page.click("#note-act");
+  await settle();
+  assert.equal(await count("play"), 2);
+  assert.equal(await text(LABEL), "Stop");
+  assert.ok(!await page.isVisible("#note-do"));
+});
+
+ui("offline: the installed version starts and the page says so", { offline: true }, async ({ page, text, settle }) => {
+  await page.click(PLAY);
+  await settle();
+  assert.equal(await text(RESULT), "Offline: playing your installed version");
+});
+
+ui("an install shows its speed and time left, and says what the button does", { installed: false, hold: { install: true } }, async ({ page, text, emit, settle, go }) => {
+  await page.click(PLAY);
+  await settle();
+  assert.equal(await text(LABEL), "Installing…");
+  for (let i = 0; i <= 8; i++) {
+    await emit("install-progress", { step: "Downloading game", done: i * 100, total: 2000, bytes: i * 2.5e6 });
+    await page.waitForTimeout(250);
+  }
+  assert.match(await text("#rate"), /^\d+(\.\d)? MB\/s · \d+ (s|min) left$/);
+  assert.equal(await text(RESULT), "Downloading game");
+  await go("install");
+  await settle();
+  assert.ok(!await page.isVisible("#rate"));
+  assert.equal(await text(LABEL), "Play");
 });
 
 ui("a reload would lose the running game, so there is none", {}, async ({ page, text, settle }) => {
@@ -363,7 +410,8 @@ ui("an error in Settings shows in Settings", { fail: { set_window: NO_ROOM, open
   await page.click("#settings");
   await page.click('#window [data-value="fullHd"]');
   await settle();
-  assert.equal(await text("#repair-result"), NO_ROOM);
+  assert.equal(await text("#repair-result"), "Your disk is full. Free some space, then try again.");
+  assert.equal(await page.getAttribute("#repair-result", "title"), NO_ROOM);
   assert.equal(await page.getAttribute('#window [data-value="fullHd"]', "aria-pressed"), "true", "the backend uses it until it closes");
   await page.click("#folder");
   await settle();

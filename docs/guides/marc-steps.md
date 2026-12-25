@@ -113,11 +113,11 @@ there). Cloudflare dashboard → Domain Registration → Register Domains → `s
 1 year, auto-renew on, contact details private (Cloudflare redacts them by default). Comment on #81
 when done.
 
-## 5. Cloudflare terms and rate limits (#102, decision 3.2, before beta)
+## 5. Cloudflare terms (#102, decision 3.2, before beta)
 
-In the Cloudflare dashboard: accept Cloudflare's **Data Processing Addendum** (an assistant looks
-up the current menu path when #102 is picked up), then add rate-limiting rules per IP on `/v1/auth` and `/v1/party` of the backend (an assistant writes the exact rule
-values in #102 when it is picked up).
+In the Cloudflare dashboard: accept Cloudflare's **Data Processing Addendum** (an assistant looks up the current menu path with you).
+Rate limits need no dashboard rules: they are in the backend's own code and `wrangler.toml`, and `/v1/health` shows `"limits":true` when
+they are on. The five limiter ids (`namespace_id` 102001 to 102005) must not be used by another Worker in the account.
 
 ## 6. Ko-fi and GitHub Sponsors (#82, decision 2.2, at first beta)
 

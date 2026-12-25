@@ -6,13 +6,17 @@ import io.github.maltenn.skyblockultimate.domain.world.AreaFact;
 import java.util.ArrayList;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.world.MobState;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -21,6 +25,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /** Optional polling paths. A mapping failure disables just the affected path for this session. */
 final class BlockScan {
@@ -35,6 +40,7 @@ final class BlockScan {
     private boolean powered = true;
     private boolean wide = true;
     private boolean area = true;
+    private final Map<Set<String>, Set<Block>> wanted = new HashMap<>();
 
     void areas(ClientLevel level, double px, double py, double pz, List<SeenEntity> seen, MobState mobs) {
         if (!area) return;
@@ -42,7 +48,6 @@ final class BlockScan {
         try {
             var requests = mobs.areaRequests();
             if (requests.isEmpty()) return;
-            var names = new IdentityHashMap<Block, String>();
             var cursor = new BlockPos.MutableBlockPos();
             var player = new Vec3(px, py, pz);
             boxes: for (var box : requests) {
@@ -59,7 +64,7 @@ final class BlockScan {
                     for (int j = 0; j < box.y(); j++) {
                         for (int i = 0; i < box.x(); i++) {
                             var state = level.getBlockState(cursor.set(x + i, y + j, z + k));
-                            ids.add(state.isAir() ? "minecraft:air" : names.computeIfAbsent(state.getBlock(), BlockScan::id));
+                            ids.add(state.isAir() ? "minecraft:air" : GameIds.of(state.getBlock()));
                         }
                     }
                 }
@@ -97,19 +102,37 @@ final class BlockScan {
 
     private void scan(ClientLevel level, BlockPos center, Set<String> ids, List<SeenEntity> seen,
                       MobState mobs, int horizontal, int vertical, boolean outer) {
+        var wanted = blocks(ids);
+        if (wanted.isEmpty()) return;
         var cursor = new BlockPos.MutableBlockPos();
-        var names = new IdentityHashMap<Block, String>();
+        int west = center.getX() - horizontal >> 4, north = center.getZ() - horizontal >> 4;
+        int across = (center.getX() + horizontal >> 4) - west + 1, deep = (center.getZ() + horizontal >> 4) - north + 1;
+        int bottom = Math.max(center.getY() - vertical, level.getMinY());
+        int top = Math.min(center.getY() + vertical, level.getMaxY());
+        // Most ground holds none of the blocks. A section knows which kinds it may hold, so it is left out whole.
+        var sections = new LevelChunkSection[across * deep][];
+        for (int i = 0; i < across; i++) {
+            for (int j = 0; j < deep; j++) {
+                sections[i * deep + j] = holding(level, west + i, north + j, bottom, top, wanted);
+            }
+        }
         for (int x = -horizontal; x <= horizontal; x++) {
             for (int z = -horizontal; z <= horizontal; z++) {
                 if (outer && Math.abs(x) <= RADIUS && Math.abs(z) <= RADIUS) continue;
                 cursor.set(center.getX() + x, center.getY(), center.getZ() + z);
-                if (!RealChunks.has(level.getChunkSource(), cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
-                for (int y = -vertical; y <= vertical; y++) {
-                    cursor.setY(center.getY() + y);
-                    var state = level.getBlockState(cursor);
+                var column = sections[((cursor.getX() >> 4) - west) * deep + (cursor.getZ() >> 4) - north];
+                if (column == null) continue;
+                for (int y = bottom; y <= top; y++) {
+                    var section = column[(y >> 4) - (bottom >> 4)];
+                    if (section == null) {
+                        y |= 15;
+                        continue;
+                    }
+                    var state = section.getBlockState(cursor.getX() & 15, y & 15, cursor.getZ() & 15);
                     var block = state.getBlock();
-                    String id = names.computeIfAbsent(block, BlockScan::id);
-                    if (ids.contains(id)) {
+                    if (wanted.contains(block)) {
+                        cursor.setY(y);
+                        String id = GameIds.of(block);
                         Long amount = null;
                         if (count) {
                             try {
@@ -157,8 +180,7 @@ final class BlockScan {
                         String upper = null;
                         if (above) {
                             try {
-                                var top = level.getBlockState(cursor.above()).getBlock();
-                                upper = names.computeIfAbsent(top, BlockScan::id);
+                                upper = GameIds.of(level.getBlockState(cursor.above()).getBlock());
                             } catch (RuntimeException | LinkageError failure) {
                                 if (outer) throw failure;
                                 above = false;
@@ -226,12 +248,37 @@ final class BlockScan {
         }
     }
 
-    private static String id(Block block) {
-        return BuiltInRegistries.BLOCK.getKey(block).toString();
+    /** The chunk's sections from {@code bottom} to {@code top} that may hold a wanted block; null when none does. */
+    private static LevelChunkSection[] holding(ClientLevel level, int cx, int cz, int bottom, int top, Set<Block> wanted) {
+        if (top < bottom || !RealChunks.has(level.getChunkSource(), cx, cz)) return null;
+        var chunk = level.getChunk(cx, cz);
+        LevelChunkSection[] result = null;
+        for (int y = bottom >> 4; y <= top >> 4; y++) {
+            var section = chunk.getSection(chunk.getSectionIndexFromSectionY(y));
+            if (!section.maybeHas(state -> wanted.contains(state.getBlock()))) continue;
+            if (result == null) result = new LevelChunkSection[(top >> 4) - (bottom >> 4) + 1];
+            result[y - (bottom >> 4)] = section;
+        }
+        return result;
     }
 
-    private static void capture(LivingEntity entity, Block block, String kind, Set<String> ids, List<SeenEntity> seen) {
-        String name = id(block);
+    /** The blocks with these ids. Features keep asking for the same ones, so each list is looked up once. */
+    private Set<Block> blocks(Set<String> ids) {
+        var known = wanted.get(ids);
+        if (known != null) return known;
+        Set<Block> result = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (String id : ids) {
+            var key = Identifier.tryParse(id);
+            // As before, only the full id counts: "chest" is not "minecraft:chest".
+            if (key != null && key.toString().equals(id)) BuiltInRegistries.BLOCK.getOptional(key).ifPresent(result::add);
+        }
+        if (wanted.size() >= 16) wanted.clear();
+        wanted.put(Set.copyOf(ids), result);
+        return result;
+    }
+
+    private void capture(LivingEntity entity, Block block, String kind, Set<String> ids, List<SeenEntity> seen) {
+        String name = GameIds.of(block);
         if (ids.contains(name)) {
             seen.add(new SeenEntity(entity.getId(), kind, name, entity.getX(), entity.getY(), entity.getZ(), 0, 0));
         }

@@ -1,0 +1,27 @@
+# Tests the Discord Worker (tools/discord). Its admin commands are run against the real backend code, so a change
+# there starts this too. No Discord or Cloudflare account needed.
+name: discord-tests
+
+on:
+  pull_request:
+    paths: ['tools/discord/**', 'tools/backend/src/**', 'tools/backend/migrations/**', '.github/workflows/discord.yml']
+  push:
+    branches: [main]
+    paths: ['tools/discord/**', 'tools/backend/src/**', 'tools/backend/migrations/**', '.github/workflows/discord.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.SBU_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: tools/discord
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm test

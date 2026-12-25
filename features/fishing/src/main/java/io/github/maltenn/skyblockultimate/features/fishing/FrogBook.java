@@ -10,16 +10,22 @@ import java.util.Map;
 final class FrogBook {
     record Catch(boolean newTier, boolean newFrog, long countAfter) {}
 
-    /** Catches of each frog by tier. */
     private final Map<String, long[]> counts = new HashMap<>();
 
+    private static final int TIERS = TrophyTier.values().length;
+    private static final long[] NONE = new long[TIERS];
+
+    /** By tier, to read only. */
     private long[] row(String key) {
-        return counts.computeIfAbsent(key, k -> new long[TrophyTier.values().length]);
+        return counts.getOrDefault(key, NONE);
+    }
+
+    private long[] own(String key) {
+        return counts.computeIfAbsent(key, k -> new long[TIERS]);
     }
 
     long count(String key, TrophyTier tier) {
-        long[] row = counts.get(key);
-        return row == null ? 0 : row[tier.ordinal()];
+        return row(key)[tier.ordinal()];
     }
 
     boolean has(String key, TrophyTier tier) {
@@ -28,13 +34,13 @@ final class FrogBook {
 
     Catch caught(String key, TrophyTier tier) {
         boolean first = mask(key) == 0;
-        long after = ++row(key)[tier.ordinal()];
+        long after = ++own(key)[tier.ordinal()];
         return new Catch(after == 1, first, after);
     }
 
     boolean found(String key, TrophyTier tier) {
         if (has(key, tier)) return false;
-        row(key)[tier.ordinal()] = 1;
+        own(key)[tier.ordinal()] = 1;
         return true;
     }
 
@@ -44,16 +50,15 @@ final class FrogBook {
         for (var tier : TrophyTier.values()) {
             long n = row.get(tier);
             changed |= count(key, tier) != n;
-            row(key)[tier.ordinal()] = n;
+            own(key)[tier.ordinal()] = n;
         }
         return changed;
     }
 
     int mask(String key) {
-        long[] row = counts.get(key);
-        if (row == null) return 0;
         int bits = 0;
-        for (int tier = 0; tier < row.length; tier++) if (row[tier] > 0) bits |= 1 << tier;
+        long[] row = row(key);
+        for (int i = 0; i < row.length; i++) if (row[i] > 0) bits |= 1 << i;
         return bits;
     }
 

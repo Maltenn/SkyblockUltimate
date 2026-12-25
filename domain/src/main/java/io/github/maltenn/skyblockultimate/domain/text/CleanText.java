@@ -16,9 +16,17 @@ public final class CleanText {
 
     /** The cleaned text, with trailing whitespace removed and leading whitespace kept. */
     public static String clean(String text) {
-        StringBuilder out = new StringBuilder(text.length());
         int length = text.length();
-        for (int i = 0; i < length; ) {
+        int first = 0;
+        while (first < length && isKept(text.charAt(first))) {
+            first++;
+        }
+        if (first == length) {
+            return text.stripTrailing(); // nearly every line: no copy
+        }
+        StringBuilder out = new StringBuilder(length);
+        out.append(text, 0, first);
+        for (int i = first; i < length; ) {
             int codePoint = text.codePointAt(i);
             i += Character.charCount(codePoint);
             if (codePoint == '§') {
@@ -41,6 +49,19 @@ public final class CleanText {
             out.appendCodePoint(codePoint);
         }
         return out.toString().stripTrailing();
+    }
+
+    /** Whether {@link #clean} surely leaves this character as it is. Surrogates are for the full look. */
+    private static boolean isKept(char c) {
+        if (c < 0x7f) {
+            return c >= ' ';
+        }
+        if (c == '§' || c == '\u00a0' || c == '\u2007' || c == '\u202f') {
+            return false;
+        }
+        int type = Character.getType(c);
+        return type != Character.FORMAT && type != Character.CONTROL && type != Character.PRIVATE_USE
+                && type != Character.SURROGATE;
     }
 
     /** A validated decimal capture with optional grouping and compact magnitude. */

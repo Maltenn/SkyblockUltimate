@@ -514,4 +514,55 @@ class BackendClientTest {
         assertEquals(URI.create("https://example.com/"), BackendAddress.parse("https://example.com").orElseThrow());
         assertEquals(URI.create("http://localhost:8787/"), BackendAddress.parse("http://localhost:8787/").orElseThrow());
     }
+
+    @Test
+    void theHoldAfterADeleteOutlastsAPauseARestartAndTheKillSwitch() {
+        var kernel = online();
+        var settings = kernel.settings();
+        settings.set(OnlineFeatures.SWITCH, true);
+        settings.set(OnlineFeatures.AGREED, fake.address().toString());
+        kernel.features().refresh();
+        fake.answer("DELETE /v1/privacy/account", 500, "{}");
+        boolean[] answered = {false};
+        client.delete(result -> answered[0] = true);
+        until(() -> answered[0]);
+        assertEquals("on, delete not confirmed yet", client.status());
+
+        settings.set(io.github.maltenn.skyblockultimate.core.PauseGate.SWITCH, true);
+        assertEquals("off", client.status());
+        settings.set(io.github.maltenn.skyblockultimate.core.PauseGate.SWITCH, false);
+        assertEquals("on, delete not confirmed yet", client.status(), "a pause that ran out is no decision");
+        clock.pass(Duration.ofHours(1));
+        assertFalse(client.load("diana"));
+
+        settings.override(OnlineFeatures.SWITCH, false); // the kill switch
+        kernel.features().refresh();
+        settings.clearOverride(OnlineFeatures.SWITCH);
+        kernel.features().refresh();
+        assertEquals("on, delete not confirmed yet", client.status());
+
+        String saved = settings.toJson();
+        kernel.features().shutdown();
+        var next = online();
+        next.settings().loadJson(saved);
+        next.features().refresh();
+        assertEquals("on, delete not confirmed yet", client.status(), "nor is a restart of the game");
+
+        next.settings().set(OnlineFeatures.SWITCH, false);
+        next.features().refresh();
+        next.settings().set(OnlineFeatures.SWITCH, true);
+        next.features().refresh();
+        assertEquals("on", client.status(), "off and on again is");
+        next.features().shutdown();
+    }
+
+    private Kernel online() {
+        var kernel = new Kernel(List.of(OnlineFeatures.module(() -> client)), (owner, during, error) -> {
+            throw new AssertionError(during, error);
+        });
+        kernel.services().register(Values.class, new ValueRegistry(kernel.clientThread()));
+        kernel.features().setContext(GameContext.skyblock("hub"));
+        OnlineFeatures.endHoldWhenOff(kernel.settings());
+        return kernel;
+    }
 }
