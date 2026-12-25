@@ -148,6 +148,9 @@ class FishingClutterTest {
         bobber.set(new Vec3(20, 64, 0));
         replay.ticks(5);
         assertEquals(2, requests.get());
+        // And so does fishing on without a break: a friend can have joined meanwhile.
+        replay.ticks(1300);
+        assertEquals(3, requests.get());
         settings.set(FishingClutter.PLAYERS, false);
         replay.ticks(5);
         assertTrue(limits.current().local().players().isEmpty());
