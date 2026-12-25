@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
 import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsInput;
 import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsInput.*;
 import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsReport;
+import io.github.maltenn.skyblockultimate.core.diagnostics.NarratorHint;
 import io.github.maltenn.skyblockultimate.core.diagnostics.RecentProblems.Problem;
 import io.github.maltenn.skyblockultimate.core.diagnostics.Scrubber;
 import io.github.maltenn.skyblockultimate.core.health.HookWatch;
@@ -20,6 +21,7 @@ import io.github.maltenn.skyblockultimate.platform.item.CooldownShadeHook;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
+import io.github.maltenn.skyblockultimate.platform.render.EntityLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.render.CameraViewHook;
@@ -43,6 +45,9 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.NarratorStatus;
+import net.minecraft.client.input.InputQuirks;
+import net.minecraft.sounds.SoundSource;
 
 /** One client-thread read. No refresh, file access or network requests. */
 final class DiagnosticsGather {
@@ -90,8 +95,18 @@ final class DiagnosticsGather {
                 mod.diagnostics().uptime(now), mod.diagnostics().skyblockTime(now));
         var input = new DiagnosticsInput(versions, mods, hooks, data,
                 read("features", () -> mod.kernel().features().health(), List.of()),
-                read("settings", this::settings, List.of()), location, patterns, session, problems(), now);
+                read("settings", this::settings, List.of()), location, patterns, session, problems(), hints(), now);
         return new DiagnosticsReport(input, scrubber);
+    }
+
+    private List<String> hints() {
+        return read("narrator", () -> {
+            var client = Minecraft.getInstance();
+            var options = client.options;
+            return NarratorHint.of(options.narrator().get() != NarratorStatus.OFF && client.getNarrator().isActive(),
+                    options.getSoundSourceVolume(SoundSource.VOICE), options.getSoundSourceVolume(SoundSource.MASTER),
+                    options.narratorHotkey().get(), InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY).stream().toList();
+        }, List.<String>of());
     }
 
     private List<Problem> problems() {
@@ -165,6 +180,8 @@ final class DiagnosticsGather {
         detail(result, "Axe trail", RenderLimitHook::axeTrailStatus);
         detail(result, "Whip trails", RenderLimitHook::whipTrailStatus);
         detail(result, "Unridden animals", RenderLimitHook::unriddenStatus);
+        detail(result, "Fire on mobs", EntityLookHook::fireStatus);
+        detail(result, "Own name tag", EntityLookHook::ownNameStatus);
         flag(result, "Status icons", () -> RenderLimitHook.statusIconsHookApplied());
         flag(result, "Status icon list", () -> RenderLimitHook.statusIconListHookApplied());
         flag(result, "Mouse lock", CameraLock::hookApplied);

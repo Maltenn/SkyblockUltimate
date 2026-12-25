@@ -57,6 +57,20 @@ public interface RenderLimits {
     default Subscription hideUnridden(Unridden rule) { return () -> {}; }
 
     /**
+     * Does not draw the flames on burning mobs, players and other entities until the subscription is closed.
+     * The flames on your own screen are {@link Fire}. Unsupported platforms keep all flames.
+     */
+    @Experimental
+    default Subscription hideEntityFire() { return () -> {}; }
+
+    /**
+     * Draws the player's own name tag in third person, as other players' names are drawn, until the subscription
+     * is closed. Not in menus, with the HUD hidden or while invisible.
+     */
+    @Experimental
+    default Subscription showOwnName() { return () -> {}; }
+
+    /**
      * Skips client work of which nothing can be seen, until the subscription is closed. Unlike limits
      * this never changes the picture: it hides nothing.
      */

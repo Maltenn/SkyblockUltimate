@@ -99,6 +99,7 @@ import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
 import io.github.maltenn.skyblockultimate.platform.radial.RadialHost;
 import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
+import io.github.maltenn.skyblockultimate.platform.render.EntityLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
@@ -672,6 +673,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), session,
                 text -> services.alerts().chat(text));
         NameTagTextHook.install(services.nameTagText(), () -> session.context().onSkyblock());
+        EntityLookHook.install(services.renderLimits());
         RenderLimitHook.install(services.renderLimits(),
                 () -> session.context().onSkyblock());
         UnseenWork.install(services.renderLimits(), () -> session.context().onSkyblock());

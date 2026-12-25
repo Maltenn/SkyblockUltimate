@@ -729,6 +729,25 @@ both flames for flicker, try hiding them and check for a strip at maximum loweri
 Tune the defaults and compare the burning value with visible flames during Blaze
 slayer, lava exposure and Kuudra.
 
+## Fire on mobs (`performance.entity_fire`) and your own name (`performance.own_name`)
+
+Two switches without settings, both off by default and only on SkyBlock.
+
+- **Fire on mobs** leaves out the flames on burning mobs, players and other entities, so a burning boss stays
+  readable. Fire blocks, particles and the flames on your own screen ([above](#fire-overlay-performancefire))
+  are not touched.
+- **Your own name tag** shows your name in third person as the game draws other players' names. It stays away
+  from the character in the inventory, in first person, with the HUD hidden (F1), while you are invisible and
+  while something rides you.
+
+They use the experimental `RenderLimits.hideEntityFire()` and `showOwnName()`. The first clears one flag of an
+entity that is already prepared for drawing. The second lifts only vanilla's rule "not whoever the camera
+follows". A missing hook leaves vanilla drawing. **Fire on mobs** and **Own name tag** in `/sbu diagnostics` show
+their state.
+
+**Not verified live:** what Hypixel puts in your own tag (rank, level), and whether a pet or cosmetic counts as
+riding you and hides it. Optional playtest step `entity_looks`.
+
 ## Player armor (performance.armor)
 
 Off by default. On busy islands, skip other players' chestplates, leggings and boots,

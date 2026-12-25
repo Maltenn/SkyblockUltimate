@@ -5949,6 +5949,52 @@
           "optional": true
         },
         {
+          "id": "catch_ready",
+          "title": "Low enough to catch",
+          "where": "Anywhere with mobs that give a shard",
+          "todo": [
+            "Hold a huntaxe and hit a mob until it stops losing health",
+            "Swap to a Pocket Black Hole and place it",
+            "Swap to another item beside a weak mob"
+          ],
+          "judge": [
+            "Outline and one soft sound just under 10%",
+            "The outline stays on the swap to the Black Hole",
+            "It goes when the mob is caught",
+            "No outline with other items in hand"
+          ],
+          "features": [
+            "hunt-shards"
+          ],
+          "enable": [
+            "combat.catch_ready"
+          ],
+          "optional": true
+        },
+        {
+          "id": "entity_looks",
+          "title": "Fire on mobs and own name",
+          "where": "Near a mob you can set on fire",
+          "todo": [
+            "Set a mob on fire and look at it",
+            "Press F5 and look at yourself",
+            "Open your inventory, then press F1"
+          ],
+          "judge": [
+            "No flames on the mob",
+            "Your name shows once, with the rank others see",
+            "No name in the inventory picture or with F1"
+          ],
+          "features": [
+            "qol-fire"
+          ],
+          "enable": [
+            "performance.entity_fire",
+            "performance.own_name"
+          ],
+          "optional": true
+        },
+        {
           "id": "shulker_colors",
           "title": "Hideonleaf colour",
           "where": "Galatea canopy, then Torrhus Canyon",

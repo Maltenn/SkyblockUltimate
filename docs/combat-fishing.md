@@ -3815,6 +3815,27 @@ twilight markers, and crosshair targeting, which needs look direction. See
 [Summons](#summons-632-combatsummons) for summon health and soul warnings.
 
 
+### Low enough to catch (`combat.catch_ready`)
+
+With a huntaxe or a Pocket Black Hole in hand, mobs below 10% health get an outline: stop hitting and place
+the Black Hole. A huntaxe never kills, so without this you keep hitting past the point. Nothing is read,
+drawn or played with any other item in hand.
+
+- The outline is hidden by blocks in front and leaves when the mob is caught, dies or heals.
+- One soft sound, once per mob, when a mob **you hit** with the tool in hand drops under 10%. Other players'
+  hits and mobs already low at first sight only get the outline. A warp starts over.
+- Only name tags that show a maximum count, so the share is never a guess. Your own slayer boss and mobs
+  spawned by other players are left out. At most 12 outlines.
+- It reads health only. **Not every mob has a shard, and a capture is not certain.** We do not filter by known
+  shard mobs: the open lists miss some, and a missing outline would look like a fault.
+
+Settings under `combat.catch_ready`: `sound` (on), `range` (16 blocks, 4 to 32), `color`.
+
+The limit is in the lore of all three Black Holes ("Monsters below 10% HP can even get their Shard captured!"),
+and the item ids come from live recordings of December 2026 (`VENATOR_GENESIS`, `SILVA_DOMINUS`, `CURSUS_FERAE`,
+`APEX_PRAEDATOR`, `NEX_TITANUM`), the small Black Hole's from SkyHanni-REPO. No other mod we studied has this. **Not verified live:** how close a mob must be
+to the Black Hole, and whether rounded tags hide the exact moment. Optional playtest step `catch_ready`.
+
 ### Shuriken marks
 
 Carry an Extremely Real Shuriken (`FAKE_SHURIKEN`) to see **No shuriken** at a listed

@@ -1006,6 +1006,12 @@ each weapon. Settings changes and warps discard them. Both observation streams
 run normally. Savings start at engine insertion, after construction. Check
 `/sbu diagnostics` for filtered dust. Live FPS impact unmeasured.
 
+### Low enough to catch, fire on mobs, own name
+
+`combat.catch_ready` asks for the mob read only while a huntaxe or Black Hole is in hand. Each read then does one
+pass over the mobs. The world marks change only when an outline does. `performance.entity_fire` costs one flag per
+drawn entity, `performance.own_name` one comparison per name that vanilla considers.
+
 ### Horsezooka
 
 No tick or frame work without the item in hand: the held item value opens and closes the rule. While

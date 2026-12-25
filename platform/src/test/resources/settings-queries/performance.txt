@@ -48,3 +48,7 @@ hide flaming flay particles > performance.whip_trails
 soul whip dust > performance.whip_trails
 horsezooka > performance.horsezooka
 hide horses > performance.horsezooka
+hide fire on mobs > performance.entity_fire
+burning boss > performance.entity_fire
+see my own name > performance.own_name
+own nametag f5 > performance.own_name

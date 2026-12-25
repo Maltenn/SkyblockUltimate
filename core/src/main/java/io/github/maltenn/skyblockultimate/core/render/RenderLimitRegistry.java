@@ -80,6 +80,33 @@ public final class RenderLimitRegistry implements RenderLimits {
     /** Every open rule. An entity is hidden when any of them matches. */
     public List<Unridden> unridden() { return unridden; }
 
+    private final Set<Object> entityFire = new HashSet<>();
+    private final Set<Object> ownName = new HashSet<>();
+
+    @Override
+    public Subscription hideEntityFire() {
+        thread.check("RenderLimits.hideEntityFire");
+        return hold(entityFire);
+    }
+
+    @Override
+    public Subscription showOwnName() {
+        thread.check("RenderLimits.showOwnName");
+        return hold(ownName);
+    }
+
+    private static Subscription hold(Set<Object> holders) {
+        Object holder = new Object();
+        holders.add(holder);
+        return () -> holders.remove(holder);
+    }
+
+    /** True while a feature hides the flames on entities. */
+    public boolean hidesEntityFire() { return !entityFire.isEmpty(); }
+
+    /** True while a feature shows the player's own name. */
+    public boolean showsOwnName() { return !ownName.isEmpty(); }
+
     private final Set<Object> unseen = new HashSet<>();
     private boolean unseenAvailable;
     private int unseenEntities;
