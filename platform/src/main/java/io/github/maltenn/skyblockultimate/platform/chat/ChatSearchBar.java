@@ -42,16 +42,22 @@ public final class ChatSearchBar {
         String words = start;
         start = null;
         begin(field);
+        if (search == null) return; // else the words would stand there as a message to send
         field.setValue(words);
         typed(words);
+    }
+
+    static boolean available() {
+        return !failed;
     }
 
     private static void begin(EditBox field) {
         if (failed || !ChatHistory.searchOn()) return;
         input = field;
         draft = field.getValue();
-        search = ChatSearch.of("");
+        // Before the search starts, so that the game takes away its suggestions for the draft.
         field.setValue("");
+        search = ChatSearch.of("");
     }
 
     /** Whether the key belongs to the search. */

@@ -161,7 +161,7 @@ public final class ChatHistory {
     }
 
     static boolean searchOn() {
-        return active && settings.get(SEARCH);
+        return active && ChatSearchBar.available() && settings.get(SEARCH);
     }
 
     /** {@code /sbu chat find}: whether the search will open; {@code words} may be empty. */

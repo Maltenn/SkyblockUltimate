@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(SkyRenderer.class)
 abstract class SkyColorMixin {
-    @Inject(method = "extractRenderState", at = @At("TAIL"), require = 0)
+    // The method leaves early where nothing covers the sky from below.
+    @Inject(method = "extractRenderState", at = @At("RETURN"), require = 0)
     private void sbu$skyColor(ClientLevel level, float partial, Camera camera, SkyRenderState state, CallbackInfo ci) {
         if (state.skyColor != null) state.skyColor = RenderLimitHook.skyColor(state.skyColor);
     }

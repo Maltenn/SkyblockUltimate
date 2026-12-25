@@ -107,6 +107,9 @@ public final class PicturesPage extends Component {
             size(0, 0);
             if (pictures.isEmpty()) open = false;
             editing = null;
+            // A press of Delete was about the picture that is gone, never about the one in its place.
+            sure = false;
+            delete.setText("Delete");
         }
         relayout();
     }
@@ -116,8 +119,9 @@ public final class PicturesPage extends Component {
         return -1;
     }
 
-    /** Opens this file large, when it is in the list. */
+    /** Opens this file large, when it is in the list and no other picture is being edited. */
     public boolean open(Path file) {
+        if (editing != null) return false;
         for (int i = 0; i < pictures.size(); i++) {
             if (!pictures.get(i).file().equals(file)) continue;
             choose(i);

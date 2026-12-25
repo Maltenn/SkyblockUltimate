@@ -121,6 +121,32 @@ class PicturesTest {
     }
 
     @Test
+    void anImpatientThirdPressNeverAsksForTheNextPicture() {
+        page.show(pictures(3));
+        page.open(Path.of("p1.png"));
+        press("Delete");
+        press("Sure?");
+        press("Delete");
+        page.show(List.of(pictures(3).get(0), pictures(3).get(2)));
+        assertEquals("p2.png", page.large().name());
+        press("Delete");
+        assertEquals(List.of("delete p1.png"), calls, "p2 was never confirmed");
+    }
+
+    @Test
+    void aCopyThatIsDoneDoesNotTakeOverTheNextEdit() {
+        page.show(pictures(2));
+        page.open(Path.of("p0.png"));
+        page.size(1920, 1080);
+        press("Edit");
+        drag(0, 0, 0.5, 1);
+        page.show(pictures(3));
+        assertFalse(page.open(Path.of("p2.png")));
+        assertEquals("p0.png", page.large().name());
+        assertTrue(page.editing().changed());
+    }
+
+    @Test
     void editingKeepsTheOriginalAndGivesTheChangesOnce() {
         page.show(pictures(2));
         page.open(Path.of("p0.png"));
