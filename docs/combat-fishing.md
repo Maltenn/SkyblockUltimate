@@ -3082,10 +3082,6 @@ time. No game text, equipment guesses or server requests are involved.
   `others_sound` and `despawn_alert` separately. `max` limits boxes to 10 by default (1–30).
   Set `color_mythic` (pink), `color_legendary` (gold) and `color_epic` (purple, also used for
   lower tiers) in RRGGBB or AARRGGBB hex.
-- Fifteen species take no damage for their first five seconds (Feesh SeaCreatures.kt). While a fresh one
-  is immune, its label and row count the seconds down instead of showing health. The count needs full
-  health and a body that is yours or appeared within 24 blocks, so an old creature that walks into view
-  never shows one, and the first damage ends it. `vulnerable_sound` (off) plays a ping when it is over.
 - `creatures` takes names with a comma between them, such as `jawbus, thunder`, and then only those
   count. `-Name` leaves one out of the rarity rule instead. Lootshare range and Fights have the same box.
 - `CAUGHT! You cocooned a Lord Jawbus!` keeps ownership: what hatches within five blocks of where yours
@@ -7681,8 +7677,6 @@ whether the feature holds a render limit.
 - `chum` hides another player's Chum or Chumcap title and nearby counter and bucket.
   Each plan checks all titles before pairing parts within half a block on each horizontal
   axis. Your title and ambiguous parts near it stay visible regardless of render order.
-- `players` leaves other players within `player_radius` (5 blocks) of your bobber undrawn, and for
-  `player_seconds` (3) after it is gone so a recast does not flicker. Your party always stays drawn.
 - `tadgang_tags` hides the name tags of Tadgangs on Galatea. The creatures stay.
 - `particles` drops listed effects beyond `particle_radius` (6 blocks, adjustable from 1 to 32)
   from your hook, or from you between casts. Edit `particle_ids` to change the default
@@ -7692,7 +7686,7 @@ whether the feature holds a render limit.
   hook and near you, including casts and retrieves. Relative sounds always play.
   `sound_ids` defaults to bobber splash, throw, retrieve and generic splash.
 
-All six switches start on. Both lists accept comma-separated namespaced ids. Distance is
+All five switches start on. Both lists accept comma-separated namespaced ids. Distance is
 a proxy for ownership, so another player's effects inside the radius can still come through.
 The filter leaves your bite marker alone. Separate bite and performance settings still apply
 through the shared strictest-wins limits. Only local drawing and playback change. No entity

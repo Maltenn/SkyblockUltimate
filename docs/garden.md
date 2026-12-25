@@ -1657,9 +1657,7 @@ Pace uses up to 60 seconds of counts, starting after 10 seconds. After 20 second
 without a rise the projection stops adding crops until farming resumes. Without a
 count, a matching tool's hourly rate supplies pace. **Medal targets** in Your Contests
 shows up to five crops, newest first. A saved pace adds time to the target or the
-speed multiplier needed for a 20-minute contest. When this crop's Farming Fortune is known (Farming fortune reads
-it), the card and the panel say how much more fortune would do instead: a crop's yield grows with 100 + fortune,
-so the measured pace is enough to work it out (`garden.contest_now_fortune_needed`). A crop without pace shows only the score.
+speed multiplier needed for a 20-minute contest. A crop without pace shows only the score.
 
 Settings under `garden.contest_medals` are `enabled`, `card`, `panel`, `reached_line`
 (all on), `history` (10, range 3–20) and `target` (any bracket or the default `next`).
@@ -1688,7 +1686,7 @@ Farming Islands participation should count.
 
 ### Not in this run
 
-Garden only. Community records need
+Garden only. Fortune needed requires a total-fortune reader. Community records need
 consent and a cached, opt-in core service. No upcoming planning, calendar marks,
 Zorro's Cape or claim guards, chat changes, commands, network or input handling.
 
@@ -1775,8 +1773,7 @@ The feature starts on. Under `garden.shops`, `panel` and `others` start on,
 NPC. `offer` prefers Bazaar buy prices and the median for rewards. Materials count
 at their full price. `npc` counts what an NPC pays for the reward. Ironman, Stranded and Bingo use NPC prices either way.
 Hover a trade for its breakdown: sale value, each material, what is left and, for Gold and Silver, coins per
-Bronze (a Silver is 2, a Gold 8). At Anita a line gives the Gold and tickets up to the last level of Extra
-Farming Fortune (`data/garden/anita_fortune.csv`, SkyHanni-REPO, MIT).
+Bronze (a Silver is 2, a Gold 8).
 The optional Garden shops HUD starts hidden and activates with a wallet value.
 
 ### Values and triggers

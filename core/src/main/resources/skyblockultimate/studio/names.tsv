@@ -1008,7 +1008,6 @@ fishing.puddle_hops	Catches at this puddle
 fishing.puddle_seconds	Time at this puddle
 fishing.rare_catches	Rare catches this session
 fishing.rare_despawn_seconds	Time until the rare creature leaves
-fishing.rare_immune_seconds	Seconds until the creature can be hurt
 fishing.rare_nearby	Rare creatures near you
 fishing.rare_nearest	Nearest rare creature
 fishing.rare_own	A rare creature near you is yours
@@ -1393,7 +1392,6 @@ garden.contest_last	Last contest
 garden.contest_likely_new	Contests that may have a reward
 garden.contest_now_collected	Crops collected
 garden.contest_now_crop	Contest crop
-garden.contest_now_fortune_needed	Farming Fortune still missing for the medal
 garden.contest_now_need_per_min	Crops per minute needed
 garden.contest_now_pace	Crops per minute now
 garden.contest_now_placement	Your placement
@@ -2734,7 +2732,6 @@ trophy.total	Trophy Fish caught
 trophy_frog.cells	Frogs and tiers you have
 trophy_frog.found	Kinds of frog found
 trophy_frog.last_new	Last new frog or tier
-trophy_frog.lotus	Lotus for the frogs you carry
 trophy_frog.missing	Frogs you do not have
 trophy_frog.session_new	New frogs and tiers this session
 trophy_frog.synced_minutes	Minutes since the menu was read
@@ -3373,7 +3370,6 @@ zealots.since_eye	Zealots since the last eye
 !fishing.creature_cocooned	You cocoon a sea creature
 !fishing.creature_killed	You kill a sea creature
 !fishing.creature_lost	A sea creature gets away
-!fishing.creature_vulnerable	A sea creature can be hurt
 !fishing.expertise_maxed	Your rod reaches the last Expertise level
 !fishing.festival_ended	A Fishing Festival ends
 !fishing.golden_ended	The Golden Fish is caught or gone

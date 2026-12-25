@@ -71,14 +71,13 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
     }
 
     Element panel(Kind shop, int limit, boolean others) {
-        return panel(shop, limit, others, Optional.empty(), new IdentityHashMap<>());
+        return panel(shop, limit, others, new IdentityHashMap<>());
     }
 
     /**
-     * @param anita the way to the last Extra Farming Fortune level
      * @param parts filled with the breakdown of each trade
      */
-    Element panel(Kind shop, int limit, boolean others, Optional<AnitaLevels.Rest> anita, Map<Element, PanelPart> parts) {
+    Element panel(Kind shop, int limit, boolean others, Map<Element, PanelPart> parts) {
         var balance = new StringJoiner(DOT);
         var omitted = new StringJoiner(", ");
         var tail = new ArrayList<Element>();
@@ -114,8 +113,6 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
         total.ifPresent(n -> tail.add(Ui.row("Wallet", coins(n)
                 + (omitted.length() == 0 ? "" : DOT + "excl. " + omitted)
                 + (share ? DOT + hints : ""), Tone.ACCENT)));
-        anita.ifPresent(rest -> tail.addFirst(Ui.row("Fortune " + rest.level() + " of " + rest.last(),
-                rest.gold() + " Gold" + DOT + GardenHud.compact(rest.tickets()) + " tickets")));
         rows.addAll(tail);
         return Ui.card(Ui.header("Garden shops", Ui.value(balance.toString())), rows);
     }

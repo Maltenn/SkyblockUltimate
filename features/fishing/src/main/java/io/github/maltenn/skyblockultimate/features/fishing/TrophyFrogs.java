@@ -55,13 +55,11 @@ public final class TrophyFrogs implements Feature {
     public static final Setting<Boolean> NEW_FROG_ALERT = Setting.toggle(PREFIX + "new_frog_alert", true);
     public static final Setting<Boolean> NEW_TIER_ALERT = Setting.toggle(PREFIX + "new_tier_alert", false);
     public static final Setting<Boolean> ITEM_FALLBACK = Setting.toggle(PREFIX + "item_fallback", true);
+    public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> MENU_PANEL = Setting.toggle(PREFIX + "menu_panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 6);
     public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact");
 
-    public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
-
-    static final ValueKey<Long> LOTUS = ValueKey.of("trophy_frog.lotus", Long.class);
     static final ValueKey<Long> CELLS = ValueKey.of("trophy_frog.cells", Long.class);
     static final ValueKey<Long> FOUND = ValueKey.of("trophy_frog.found", Long.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("trophy_frog.total", Long.class);
@@ -74,7 +72,6 @@ public final class TrophyFrogs implements Feature {
     static final ValueKey<Boolean> SYNCED = ValueKey.of("trophy_frog.synced", Boolean.class);
     static final ValueKey<Boolean> HUD_ENABLED = ValueKey.of("trophy_frog.hud_enabled", Boolean.class);
 
-    private ValuePublisher<Long> lotus;
     private ValuePublisher<Long> cells;
     private ValuePublisher<Long> found;
     private ValuePublisher<Long> total;
@@ -108,7 +105,6 @@ public final class TrophyFrogs implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
-        lotus = context.own(values.publish(LOTUS));
         cells = context.own(values.publish(CELLS));
         found = context.own(values.publish(FOUND));
         total = context.own(values.publish(TOTAL));
@@ -150,8 +146,7 @@ public final class TrophyFrogs implements Feature {
     }
 
     private static List<TooltipLine> tooltip(FrogCatalog.Variant frog) {
-        return List.of(new TooltipLine(frog.frog().lotus().get(frog.tier().ordinal()) + " Lotus from Ribery · "
-                + frog.frog().how(), TooltipLine.AQUA));
+        return List.of(new TooltipLine("Catch: " + FrogGuide.how(frog.frog()), TooltipLine.GRAY));
     }
 
     private void restore() {
@@ -222,14 +217,6 @@ public final class TrophyFrogs implements Feature {
     }
 
     private void inventory(InventorySnapshot snapshot) {
-        long worth = 0;
-        for (int slot = 0; slot < 36; slot++) {
-            var item = snapshot.slots().get(slot);
-            var variant = item == null ? null : FrogCatalog.byItemId(item.id()).orElse(null);
-            if (variant != null) worth += (long) variant.frog().lotus().get(variant.tier().ordinal()) * item.count();
-        }
-        if (worth == 0) lotus.clear();
-        else lotus.set(worth);
         if (!settings.get(ITEM_FALLBACK)) return;
         for (int slot = 0; slot < 36; slot++) {
             var item = snapshot.slots().get(slot);
@@ -358,8 +345,7 @@ public final class TrophyFrogs implements Feature {
             });
         }
         // One place to go next. The other rows say what is missing.
-        FrogCatalog.byName(names.split(" · ")[0]).ifPresent(frog -> rows.add(Ui.hint("Catch " + frog.how())));
-        v.get(LOTUS).ifPresent(n -> rows.add(Ui.row("For Ribery", n + " Lotus", Tone.SUCCESS)));
+        FrogCatalog.byName(names.split(" · ")[0]).ifPresent(frog -> rows.add(Ui.hint("Catch: " + FrogGuide.how(frog))));
         v.get(LAST_NEW).ifPresent(text -> rows.add(Ui.row("Last new", VolcanoCard.tierWords(text))));
         if (!v.get(SYNCED).orElse(false)) rows.add(Ui.hint("Open the frog collection to sync"));
         return Ui.card(Ui.header("Frogs", Ui.value(v.get(FOUND).orElse(0L) + "/12 found")), rows);

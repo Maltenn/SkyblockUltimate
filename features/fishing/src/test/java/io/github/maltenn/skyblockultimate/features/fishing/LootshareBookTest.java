@@ -15,7 +15,7 @@ class LootshareBookTest {
 
     private Fight body(int id, double distance, boolean own, boolean damaged) {
         return new Fight(id, SeaCreatureCatalog.byKey("thunder").orElseThrow(), own,
-                OptionalLong.of(damaged ? 42 : 100), OptionalLong.of(100), Optional.empty(), distance, true, 0);
+                OptionalLong.of(damaged ? 42 : 100), OptionalLong.of(100), Optional.empty(), distance, true);
     }
 
     private List<LootshareBook.Event> read(Fight... fights) {
@@ -49,7 +49,7 @@ class LootshareBookTest {
     void lastVisibleNearestFirstAndFarthestReceipt() {
         read(body(1, 34, false, true), body(2, 16, false, true), body(3, 4, true, true));
         read(new Fight(1, SeaCreatureCatalog.byKey("thunder").orElseThrow(), false,
-                OptionalLong.empty(), OptionalLong.empty(), Optional.empty(), 9, false, 0));
+                OptionalLong.empty(), OptionalLong.empty(), Optional.empty(), 9, false));
         assertTrue(book.target().isEmpty());
         book.ended(List.of(kill("yeti", false), kill("thunder", false), kill("thunder", false),
                 kill("thunder", true)), now);

@@ -240,13 +240,10 @@ class TrophyFrogsTest {
     }
 
     @Test
-    void frogsYouCarrySayWhatRiberyPays() {
-        game.kernel().events().post(new InventorySnapshot(Map.of(0, stack("COMMON_FROG_GOLD", "Common Frog", 2),
-                5, stack("TREE_FROG_BRONZE", "Tree Frog", 1))));
-        assertEquals(144L, values.get(LOTUS).orElseThrow());
-        assertEquals(List.of("80 Lotus from Ribery · while you stand on leaves"), game.services().tooltips()
+    void aFrogSaysHowToCatchIt() {
+        assertEquals(List.of("Catch: while you stand on leaves"), game.services().tooltips()
                 .lines(stack("TREE_FROG_BRONZE", "Tree Frog", 1)).stream().map(l -> l.text()).toList());
-        game.kernel().events().post(new InventorySnapshot(Map.of()));
-        assertTrue(values.get(LOTUS).isEmpty());
+        game.kernel().settings().set(TrophyFrogs.TOOLTIP, false);
+        assertEquals(List.of(), game.services().tooltips().lines(stack("TREE_FROG_BRONZE", "Tree Frog", 1)));
     }
 }

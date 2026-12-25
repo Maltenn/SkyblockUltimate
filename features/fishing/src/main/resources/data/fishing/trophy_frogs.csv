@@ -1,13 +1,13 @@
-key,name,id_base,rarity,how,lotus
-common_frog,Common Frog,COMMON_FROG,common,anywhere on Lotus Atoll,8/16/32/64
-exploding_frog,Exploding Frog,EXPLODING_FROG,uncommon,join Lily Pads until they explode,12/24/48/96
-leap_frog,Leap Frog,LEAP_FROG,uncommon,while you are in mid-air,24/48/96/192
-wetlands_frog,Wetlands Frog,WETLANDS_FROG,uncommon,while it rains,20/40/80/160
-reality_hopper,Reality Hopper,REALITY_HOPPER,uncommon,in Wormholes on Lotus Atoll,20/40/80/160
-blessed_frog,Blessed Frog,BLESSED_FROG,rare,Frogcoin Blessing at Lotus Eater's Cave,32/64/128/256
-bullfrog,Bullfrog,BULLFROG,rare,while you wear a Red Sweater,40/80/160/320
-sea_frog,Sea Frog,SEA_FROG,rare,while you are underwater,40/80/160/320
-cave_frog,Cave Frog,CAVE_FROG,epic,in Lotus Eater's Cave,80/160/320/640
-highlands_frog,Highlands Frog,HIGHLANDS_FROG,epic,in the Lotus Highlands,80/160/320/640
-tree_frog,Tree Frog,TREE_FROG,epic,while you stand on leaves,80/160/320/640
-puddle_jumper,Puddle Jumper,PUDDLE_JUMPER,legendary,flying around Lotus Atoll,128/192/256/512
+key,name,id_base
+common_frog,Common Frog,COMMON_FROG
+exploding_frog,Exploding Frog,EXPLODING_FROG
+leap_frog,Leap Frog,LEAP_FROG
+wetlands_frog,Wetlands Frog,WETLANDS_FROG
+reality_hopper,Reality Hopper,REALITY_HOPPER
+blessed_frog,Blessed Frog,BLESSED_FROG
+bullfrog,Bullfrog,BULLFROG
+sea_frog,Sea Frog,SEA_FROG
+cave_frog,Cave Frog,CAVE_FROG
+highlands_frog,Highlands Frog,HIGHLANDS_FROG
+tree_frog,Tree Frog,TREE_FROG
+puddle_jumper,Puddle Jumper,PUDDLE_JUMPER

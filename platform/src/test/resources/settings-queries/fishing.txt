@@ -86,6 +86,4 @@ day and night bait > fishing.notices
 fishing notice sound > fishing.notices
 banshee scream > fishing.mute
 ironman fishing profit > fishing.tracker
-hide players near bobber > fishing.clutter
 tadgang > fishing.clutter
-immunity > fishing.rare_highlight

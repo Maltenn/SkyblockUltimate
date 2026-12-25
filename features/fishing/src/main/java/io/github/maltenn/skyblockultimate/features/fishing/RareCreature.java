@@ -8,5 +8,5 @@ import java.util.OptionalLong;
 
 /** Immutable view. Missing bodies stay on the timer but never leave a box behind. */
 record RareCreature(Species species, boolean own, Instant firstSeen, OptionalLong health,
-        long seconds, double distance, Optional<Box> box, long immune) {
+        long seconds, double distance, Optional<Box> box) {
 }

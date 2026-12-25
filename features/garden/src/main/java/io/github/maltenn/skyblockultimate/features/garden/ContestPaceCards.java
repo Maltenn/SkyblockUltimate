@@ -6,24 +6,13 @@ import io.github.maltenn.skyblockultimate.features.garden.ContestPaceState.Live;
 import io.github.maltenn.skyblockultimate.features.garden.ContestRead.Bracket;
 import java.time.*;
 import java.util.*;
-import java.util.function.ToDoubleFunction;
 import static io.github.maltenn.skyblockultimate.features.garden.ContestTally.score;
 
 final class ContestPaceCards {
     private ContestPaceCards() {}
 
     record Card(Live live, Map<Bracket, Estimate> estimates, Bracket current, String placement,
-                Bracket projected, Bracket target, long goal, long gap, long need, long day, double fortune) {
-        /** Farming Fortune missing for this many crops a minute, 0 when the pace is enough or nothing is known. */
-        long missing(long perMinute) {
-            return live.paused() || live.pace() <= 0 ? 0 : ContestPace.fortune((double) perMinute / live.pace(), fortune);
-        }
-
-        private String need(long perMinute) {
-            long missing = missing(perMinute);
-            return "need ~" + score(perMinute) + "/min" + (missing > 0 ? " or +" + score(missing) + " fortune" : "");
-        }
-    }
+                Bracket projected, Bracket target, long goal, long gap, long need, long day) {}
 
     static final Card PREVIEW = preview();
 
@@ -33,7 +22,7 @@ final class ContestPaceCards {
         return card(new Live("Wheat", 840, 1240000, Bracket.GOLD, 8, 980, false),
                 Map.of(Bracket.GOLD, new Estimate(1240000, 7, 1280000, date, false),
                         Bracket.PLATINUM, new Estimate(1360000, 7, 1390000, date, false)),
-                false, "next", date.start().plusSeconds(172800), 1480);
+                false, "next", date.start().plusSeconds(172800));
     }
 
     private static Bracket bracket(long amount, Map<Bracket, Estimate> estimates) {
@@ -45,12 +34,6 @@ final class ContestPaceCards {
     }
 
     static Card card(Live live, Map<Bracket, Estimate> estimates, boolean goated, String choice, Instant now) {
-        return card(live, estimates, goated, choice, now, -1);
-    }
-
-    /** @param fortune the crop's Farming Fortune now, below 0 when unknown */
-    static Card card(Live live, Map<Bracket, Estimate> estimates, boolean goated, String choice, Instant now,
-                     double fortune) {
         Bracket current = live.word();
         if (current == null && live.top() > 0) current = ContestPace.placement(live.top(), goated);
         if (current == null && live.top() == 0) current = bracket(live.count(), estimates);
@@ -62,7 +45,7 @@ final class ContestPaceCards {
         long goal = estimate == null ? 0 : estimate.score();
         return new Card(live, estimates, current, placement, projected, target, goal,
                 Math.max(0, goal - live.count()), ContestPace.needed(goal, live.count(), live.seconds()),
-                Math.floorDiv(now.getEpochSecond(), 86400), fortune);
+                Math.floorDiv(now.getEpochSecond(), 86400));
     }
 
     private static String top(double rank) {
@@ -77,7 +60,7 @@ final class ContestPaceCards {
         var rows = new ArrayList<Element>();
         if (c.target == null) rows.add(Ui.hint("Top bracket"));
         else if (c.need > 0) {
-            rows.add(Ui.row(c.target.title() + " in ~" + score(c.gap), c.need(c.need),
+            rows.add(Ui.row(c.target.title() + " in ~" + score(c.gap), "need ~" + score(c.need) + "/min",
                     c.need > live.pace() || live.paused() ? Tone.WARNING : Tone.SUCCESS));
         } else if (c.goal > 0) rows.add(Ui.row(c.target.title(), "~" + score(c.goal) + " reached", Tone.SUCCESS));
         if (live.pace() > 0) {
@@ -95,7 +78,8 @@ final class ContestPaceCards {
             if (source == null) source = e;
             if (c.current != null && b.compareTo(c.current) >= 0) continue;
             long need = ContestPace.needed(e.score(), live.count(), live.seconds());
-            details.add(Ui.row(b.title() + " ~" + score(e.score()), (need > 0 ? c.need(need) + " · " : "") + "safe ~" + score(e.safe())));
+            details.add(Ui.row(b.title() + " ~" + score(e.score()), (need > 0 ? "need ~" + score(need)
+                    + "/min · " : "") + "safe ~" + score(e.safe())));
         }
         if (source != null) {
             long days = Math.max(0, c.day - Math.floorDiv(source.newest().start().getEpochSecond(), 86400));
@@ -108,8 +92,7 @@ final class ContestPaceCards {
         return Ui.card(header, groups);
     }
 
-    static Element panel(ContestMedalBook book, String choice, Optional<Boolean> perk, int history,
-                         ToDoubleFunction<String> fortune) {
+    static Element panel(ContestMedalBook book, String choice, Optional<Boolean> perk, int history) {
         var rows = new ArrayList<Element>();
         for (String crop : book.newestFirst()) {
             Bracket target = ContestPace.target(choice, book.best(crop));
@@ -121,9 +104,7 @@ final class ContestPaceCards {
             if (pace > 0) {
                 double minutes = (double) estimate.score() / pace;
                 if (minutes > 20) {
-                    long missing = ContestPace.fortune(minutes / 20, fortune.applyAsDouble(crop));
-                    text += missing > 0 ? " · needs +" + score(missing) + " fortune"
-                            : " · needs " + Math.ceil(minutes / 2) / 10 + "x pace";
+                    text += " · needs " + Math.ceil(minutes / 2) / 10 + "x pace";
                 } else {
                     text += " · in ~" + Sprays.time((long) Math.ceil(minutes * 60)) + " at " + score(pace) + "/min";
                 }

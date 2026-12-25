@@ -53,7 +53,6 @@ public final class GardenShops implements Feature {
     private MenuContents last;
     private Element card = Element.EMPTY;
     private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
-    private Optional<AnitaLevels.Rest> anita = Optional.empty();
     private List<String> sidebar = List.of();
     private boolean known, fired;
     private Optional<Long> bag = Optional.empty();
@@ -178,7 +177,6 @@ public final class GardenShops implements Feature {
         open = null;
         card = Element.EMPTY;
         parts.clear();
-        anita = Optional.empty();
         shop.clear();
         affordable.clear();
         bag = Optional.empty();
@@ -204,9 +202,6 @@ public final class GardenShops implements Feature {
             bag = bagCount(contents);
             readBalances();
         }
-        anita = page.kind() != Kind.ANITA ? Optional.empty() : contents.items().stream()
-                .filter(item -> FortunePatterns.EXTRA.compiled().matcher(item.name().strip()).matches())
-                .findFirst().map(item -> FortuneRead.anita(item.lore())).flatMap(AnitaLevels::rest);
         book.put(page.kind(), page.page(), entries, clock.instant().getEpochSecond());
         save();
         refresh();
@@ -270,7 +265,7 @@ public final class GardenShops implements Feature {
         affordable.set(count);
         parts.clear();
         card = settings.get(PANEL) ? new ShopCards(quotes, wallet, clock.instant().getEpochSecond(),
-                settings.get(STALE)).panel(kind, settings.get(ROWS).intValue(), settings.get(OTHERS), anita, parts) : Element.EMPTY;
+                settings.get(STALE)).panel(kind, settings.get(ROWS).intValue(), settings.get(OTHERS), parts) : Element.EMPTY;
         if (fired) return;
         var rows = quotes.rows().stream().filter(r -> r.unit().shop == kind).toList();
         for (Unit u : quotes.order(kind, wallet)) {

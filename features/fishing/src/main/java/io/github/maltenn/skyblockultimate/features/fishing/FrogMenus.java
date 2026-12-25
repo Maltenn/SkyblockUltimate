@@ -65,7 +65,7 @@ final class FrogMenus {
         if (!next.isEmpty()) {
             rows = new ArrayList<>(rows);
             rows.add(Ui.hint(next.getFirst().name()));
-            rows.add(Ui.hint(next.getFirst().how()));
+            rows.add(Ui.hint(FrogGuide.how(next.getFirst())));
         }
         return Ui.card(Ui.header("Trophy frogs", Ui.value(book.cells() + "/48")), rows);
     }

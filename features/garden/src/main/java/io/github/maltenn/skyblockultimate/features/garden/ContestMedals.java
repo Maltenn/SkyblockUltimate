@@ -42,8 +42,6 @@ public final class ContestMedals implements Feature {
     static final ValueKey<Long> GAP = ValueKey.of("garden.contest_now_to_target", Long.class);
     static final ValueKey<Long> NEED = ValueKey.of("garden.contest_now_need_per_min", Long.class);
 
-    static final ValueKey<Long> FORTUNE = ValueKey.of("garden.contest_now_fortune_needed", Long.class);
-
     private FeatureContext ctx;
     private InstantSource clock;
     private Values values;
@@ -82,7 +80,6 @@ public final class ContestMedals implements Feature {
         publish(SCORE, Card::goal);
         publish(GAP, Card::gap);
         publish(NEED, Card::need);
-        publish(FORTUNE, c -> c.missing(c.need()));
         publish(CARD, c -> settings.get(SHOW) && !c.estimates().isEmpty() ? c : null);
         ctx.own(ctx.service(Hud.class).add(HudWidget.builder("garden.contest_medals")
                 .name("hud.garden.contest_medals").placement(Placement.below(Id.of("garden.hud"), 4))
@@ -191,8 +188,7 @@ public final class ContestMedals implements Feature {
         panel = null;
         // Respect the existing Your Contests panel switch while its owner is enabled.
         if (!settings.get(PANEL) || (settings.get(REWARDS) && !settings.get(ContestRewards.PANEL))) return;
-        Element card = ContestPaceCards.panel(book, settings.get(TARGET), goated(), settings.get(HISTORY).intValue(),
-                this::fortune);
+        Element card = ContestPaceCards.panel(book, settings.get(TARGET), goated(), settings.get(HISTORY).intValue());
         if (card != Element.EMPTY) {
             Menu current = open;
             panel = ctx.service(MenuPanels.class).add(ctx.featureId(),
@@ -235,12 +231,6 @@ public final class ContestMedals implements Feature {
         if (hourly > 0) sample(farming(), hourly / 60, now);
     }
 
-    /** What Farming Fortune last knew for this crop on this profile, below 0 when nothing. */
-    private double fortune(String crop) {
-        var key = Fortune.CROPS.get(FortuneRead.canonical(crop));
-        return key == null ? -1 : values.get(key).orElse(-1d);
-    }
-
     private String farming() {
         return ContestPace.crop(values.get(FarmingRate.CROP).orElse(""));
     }
@@ -256,8 +246,7 @@ public final class ContestMedals implements Feature {
         String crop = live.crop();
         var perk = goated();
         var estimates = book.estimates(crop, perk, settings.get(HISTORY).intValue());
-        Card card = ContestPaceCards.card(live, estimates, book.goated(crop, perk), settings.get(TARGET), now,
-                fortune(crop));
+        Card card = ContestPaceCards.card(live, estimates, book.goated(crop, perk), settings.get(TARGET), now);
         showing = true;
         outputs.forEach(output -> output.accept(card));
         if (!live.paused()) sample(crop, live.pace(), now);

@@ -34,7 +34,6 @@ final class RareCreatures {
     record Gone(Species species, boolean own, String reason, long alive) implements Event {}
     record Ended(Species species, boolean own, String reason, Instant first, Optional<Instant> firstHit,
                  Optional<Instant> lastFull, Instant end, boolean fresh, OptionalLong maximum) {}
-    record Vulnerable(Species species) implements Event {}
     /** A claim with a place waits for a body hatching from a cocoon there. */
     private record Claim(Species species, Instant start, Instant until, Vec3 place) {}
     private record Fallen(Species species, Vec3 place, Instant at) {}
@@ -56,7 +55,6 @@ final class RareCreatures {
         boolean visible;
         boolean announced;
         boolean warned;
-        boolean shielded;
 
         Track(Species species, Instant first, boolean own) {
             this.species = species;
@@ -89,13 +87,6 @@ final class RareCreatures {
                     && (health.getAsLong() == 0 || health.getAsLong() < maximum.orElse(0) * .02);
         }
 
-        /** Whole seconds until it can be hurt, zero once it was. */
-        long immune(Instant now) {
-            if (!shielded || firstHit != null || killed()) return 0;
-            long left = SeaCreatureCatalog.IMMUNE_SECONDS * 1000L - Duration.between(first, now).toMillis();
-            return Math.max(0, Math.ceilDiv(left, 1000));
-        }
-
         long age(Instant now) {
             return Math.max(0, Duration.between(first, now).getSeconds());
         }
@@ -107,7 +98,6 @@ final class RareCreatures {
     private final List<Claim> claims = new ArrayList<>();
     private final List<Fallen> fallen = new ArrayList<>();
     private CreaturePick pick = CreaturePick.NONE;
-    private boolean reading;
     private final List<Event> events = new ArrayList<>();
     private final List<Ended> finished = new ArrayList<>();
     private boolean keepEnds;
@@ -143,7 +133,6 @@ final class RareCreatures {
         tracks.clear();
         claims.clear();
         fallen.clear();
-        reading = false;
         ended.clear();
         finished.clear();
         events.clear();
@@ -212,10 +201,7 @@ final class RareCreatures {
             if (byId.putIfAbsent(mob.id(), candidate) == null) candidates.add(candidate);
         }
         if (!ended.isEmpty()) ended.retainAll(byId.keySet());
-        if (candidates.isEmpty() && tracks.isEmpty()) {
-            reading = true;
-            return;
-        }
+        if (candidates.isEmpty() && tracks.isEmpty()) return;
 
         // Reserve exact ids first. Only absent bodies can relink to a replacement.
         List<Track> missing = new ArrayList<>();
@@ -236,9 +222,6 @@ final class RareCreatures {
                 if (mob.health().orElse(-1) == 0) continue;
                 if (overlappingHydraPhase(species, mob, byId, now)) continue;
                 track = new Track(species, now, claim(species, mob, now));
-                // A body that walks into view may be old. One that appears this close is new.
-                track.shielded = species.immune() && (track.own || reading && candidate.distance <= 24)
-                        && mob.health().isPresent() && mob.health().equals(mob.maxHealth());
                 tracks.add(track);
             }
             track.update(mob, now);
@@ -247,7 +230,6 @@ final class RareCreatures {
             if (t.visible || distance(t.mob) > 20) t.missingNear = null;
             else if (t.missingNear == null) t.missingNear = now;
         }
-        reading = true;
         advance(now);
     }
 
@@ -285,10 +267,6 @@ final class RareCreatures {
         if (!fallen.isEmpty()) fallen.removeIf(f -> now.isAfter(f.at().plusSeconds(3)));
         for (var it = tracks.iterator(); it.hasNext();) {
             Track t = it.next();
-            if (t.shielded && t.immune(now) == 0) {
-                t.shielded = false;
-                if (!t.killed()) events.add(new Vulnerable(t.species));
-            }
             long seconds = lifetime - t.age(now);
             String reason = null;
             if (t.killed()) reason = "killed";
@@ -341,7 +319,7 @@ final class RareCreatures {
                         .thenComparing(t -> t.lastDamage, Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparingDouble(t -> distance(t.mob)))
                 .map(t -> new Fight(t.mob.id(), t.species, t.own, t.health, t.maximum,
-                        Optional.ofNullable(t.firstHit), distance(t.mob), t.visible, t.immune(now))).toList();
+                        Optional.ofNullable(t.firstHit), distance(t.mob), t.visible)).toList();
     }
 
     List<Event> drain() {
@@ -354,7 +332,7 @@ final class RareCreatures {
     List<RareCreature> alive(Instant now) {
         if (tracks.isEmpty()) return List.of();
         return tracks.stream().map(t -> new RareCreature(t.species, t.own, t.first, t.health,
-                Math.max(0, lifetime - t.age(now)), distance(t.mob), t.visible ? t.mob.box() : Optional.empty(), t.immune(now)))
+                Math.max(0, lifetime - t.age(now)), distance(t.mob), t.visible ? t.mob.box() : Optional.empty()))
                 .sorted(Comparator.comparing(RareCreature::own).reversed().thenComparingDouble(RareCreature::distance))
                 .toList();
     }

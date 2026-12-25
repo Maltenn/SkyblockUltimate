@@ -117,13 +117,6 @@ final class FishingProfit {
                 .map(String::strip).filter(part -> !part.isEmpty()).toList();
     }
 
-    /** A trophy fish is worth the Magmafish it is filleted into. */
-    void trophy(String fish, String tier, int count) {
-        TrophyCatalog.byName(fish).ifPresent(known -> credit(known.name() + " "
-                + tier.charAt(0) + tier.substring(1).toLowerCase(Locale.ROOT), count,
-                known.fillet().get(TrophyTier.valueOf(tier).ordinal()) * price(prices, "MAGMA_FISH")));
-    }
-
     void creature(String name, int count) {
         if (watch == null) watch = mobs.need();
         Spawn spawn = new Spawn(name, clock.instant().plusSeconds(120));

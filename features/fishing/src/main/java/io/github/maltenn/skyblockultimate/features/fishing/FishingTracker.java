@@ -249,7 +249,6 @@ public final class FishingTracker implements Feature {
             boolean first = trophies.total(key) == 0;
             int count = trophyCount(m);
             trophies.add(key, count);
-            loot.trophy(fish, tier, count);
             trophies.add("total", count);
             last.trophy = fish + " " + tier;
             trophyLast.set(last.trophy);

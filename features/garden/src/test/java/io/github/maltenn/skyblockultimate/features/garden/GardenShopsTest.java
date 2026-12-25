@@ -126,15 +126,10 @@ class GardenShopsTest {
         assertEquals(700d, values.get(WALLET).orElseThrow());
     }
 
-    @Test void breakdownNpcChoiceAndTheWayToTheLastFortuneLevel() {
+    @Test void breakdownAndNpcChoice() {
         profile(1);
         game.prices().npc("JACOBS_TICKET", 1).name("JACOBS_TICKET", "Jacob's Ticket").bazaar("A", 1000, 900);
-        var fortune = item("F", "You have: +8 Farming Fortune", "Permanently gain +4 Farming", "Cost", "Gold medal x1",
-                "Jacob's Ticket x50");
-        fortune = new SkyblockItem("F", fortune.uuid(), "Extra Farming Fortune", fortune.lore(), 1, fortune.rarity(), "",
-                false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
-        String text = panel(menu("Anita", item("A", "Cost", "Gold medal", "Jacob's Ticket x32"), fortune));
-        assertTrue(text.contains("Fortune 2 of 15") && text.contains("64 Gold"), text);
+        panel(menu("Anita", item("A", "Cost", "Gold medal", "Jacob's Ticket x32")));
         settings.set(PRICE, "npc");
         assertEquals(68d, values.get(rate(GOLD)).orElseThrow(), "100 at the NPC less 32 tickets");
         var book = new ShopBook();
