@@ -70,8 +70,7 @@ final class ReforgeTable {
     }
 
     static Set<String> classes(SkyblockItem item) {
-        String type = item.type();
-        if (type.startsWith("DUNGEON ")) type = type.substring(8);
+        String type = MissingUpgrades.plain(item.type());
         return switch (type) {
             case "SWORD", "LONGSWORD" -> Set.of("sword");
             case "GAUNTLET" -> Set.of("sword", "pickaxe");

@@ -15,7 +15,7 @@ final class EnchantTable {
         }
     }
 
-    // Unverified seeds from docs/game/items-gear.md and the Fandom wiki, never from mod tables.
+    // Seeds from docs/game/items-gear.md and the Fandom wiki. The books' own text (EnchantBooks) raises them.
     static final Map<String, String> ALIASES = Map.of();
     private static final Map<String, Integer> CAPS = new HashMap<>();
     private static final List<Integer> COMBAT = List.of(50000, 100000, 250000, 500000, 1000000,
@@ -49,7 +49,7 @@ final class EnchantTable {
 
     static Optional<Rule> rule(String id, String type, OptionalInt top) {
         Kind kind = Kind.NORMAL;
-        int max = CAPS.getOrDefault(id, 0);
+        int max = Math.max(CAPS.getOrDefault(id, 0), EnchantBooks.load().find(id).map(EnchantBooks.Book::top).orElse(0));
         if (id.startsWith("ultimate_")) {
             kind = Kind.ULTIMATE;
             max = id.equals("ultimate_one_for_all") ? 1 : 5;
