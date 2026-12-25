@@ -5084,7 +5084,8 @@
           "todo": [
             "Cocoon a mob, watch the label",
             "Cocoon your slayer boss",
-            "Ask a friend to cocoon one near you"
+            "Ask a friend to cocoon one near you",
+            "Cocoon a rare mob, press a warp key once"
           ],
           "judge": [
             "Chat line matches chat.combat.cocoon_caught",
@@ -5093,7 +5094,8 @@
             "Hatch seconds near the measured value",
             "Note cocoon.texture from /sbu status or the widget",
             "Others' cocoons show after the texture is learned",
-            "Own cocoon kills stay out of dig shares"
+            "Own cocoon kills stay out of dig shares",
+            "The key asks first, a second press warps"
           ],
           "features": [
             "combat-cocoon"
@@ -8742,7 +8744,7 @@
             "Set your crops in Jacob's contest",
             "Open the calendar, then two of its months",
             "Hover Extra Farming Fortune at Anita",
-            "Carry Zorro's Cape, open Your Contests",
+            "Carry Zorro's Cape, claim in Your Contests",
             "Wear the cape and open it again",
             "In a Grand Feast, open the baker's shop"
           ],
@@ -8750,7 +8752,7 @@
             "Marked days have your crops, boosted is right",
             "Contest times match the calendar",
             "Anita's next tier matches her price",
-            "The cape hint is gone once you wear it",
+            "The claim asks once, and not with the cape on",
             "Kernels and their prices match the shop"
           ],
           "features": [
@@ -8990,6 +8992,7 @@
             "Best chest and profit look right",
             "Key and Kismet show as costs",
             "K on a rerolled run still to open",
+            "+1 leaves a run whose chests are not worth a key",
             "Reroll turns red only on a chest worth keeping",
             "Rare reward notice once, with chest and value"
           ],

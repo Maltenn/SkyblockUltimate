@@ -71,7 +71,7 @@ Five features close to a rule or a matter of taste, decided by the assistants wh
 - **Places where Mineshaft corpses can lie** (a published list): not built, it narrows the search a lot. The distance the game's own sound gives stays.
 - **A full-screen world map** of places you know: not built. Hypixel's rules name minimaps as not allowed.
 - **Where to aim at the M7 dragons:** not built, close to aim help.
-- **An outline on the player a Sven boss has possessed:** built, only on players you can already see.
+- **An outline on what a Sven boss has possessed:** already there (`combat.packmaster`). In the game it is one of its wolves, never a player. Only in your own fight, never through walls.
 - **Zorro's Cape:** one question before you claim contest rewards without it, never a block, with a switch.
 
 ## This week
