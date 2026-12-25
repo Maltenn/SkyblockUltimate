@@ -8,9 +8,14 @@ import java.util.Set;
 public final class WarpHold {
     /** Long enough to open the wheel a second time. */
     public static final long CONFIRM_MILLIS = 5000;
-    /** Commands that take the player away. */
-    private static final Set<String> LEAVING = Set.of("warp", "hub", "is", "island", "visit", "lobby", "l", "play",
-            "joindungeon", "joininstance");
+    /**
+     * Commands that take the player away. Sources: SkyHanni TransferCooldown.kt, SkyOcean WeatherAlertSystem.kt,
+     * Skyblocker JoinInstanceAutocomplete.java.
+     */
+    private static final Set<String> LEAVING = Set.of("warp", "travel", "warpforge", "savethejerrys", "hub", "is", "island",
+            "visit", "lobby", "l", "play", "joindungeon", "joinkuudra", "joininstance");
+    /** Without a place these only open the Fast Travel menu (its icon's own lore, recording 2026-12-17). */
+    private static final Set<String> MENU = Set.of("warp", "travel");
 
     private String asked = "";
     private long askedAt;
@@ -31,6 +36,7 @@ public final class WarpHold {
     }
 
     static boolean leaves(String command) {
-        return LEAVING.contains(command.strip().split("\\s+", 2)[0].toLowerCase(Locale.ROOT));
+        String text = command.strip().toLowerCase(Locale.ROOT);
+        return !MENU.contains(text) && LEAVING.contains(text.split("\\s+", 2)[0]);
     }
 }
