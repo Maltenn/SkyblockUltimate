@@ -73,6 +73,97 @@ pub fn stays_inside(path: &str) -> bool {
     !path.contains(['\\', ':', '\0']) && path.split('/').all(|p| !matches!(p, "" | "." | ".."))
 }
 
+/// Bytes kept free beyond a download: the game writes logs and the system needs room to breathe.
+const SPARE: u64 = 64 * 1024 * 1024;
+
+/// Not enough room for a download, said before it starts rather than halfway through.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("Not enough free disk space: {} needed, {} free. Free some space and try again.", size_text(*.need), size_text(*.free))]
+pub struct NoSpace {
+    pub need: u64,
+    pub free: u64,
+}
+
+/// A size for people: `1.4 GB`, `320 MB`, `12 KB`.
+pub fn size_text(bytes: u64) -> String {
+    const UNITS: [&str; 4] = ["KB", "MB", "GB", "TB"];
+    let mut value = bytes as f64 / 1024.0;
+    let mut unit = 0;
+    while value >= 1024.0 && unit < UNITS.len() - 1 {
+        value /= 1024.0;
+        unit += 1;
+    }
+    if value >= 10.0 { format!("{value:.0} {}", UNITS[unit]) } else { format!("{value:.1} {}", UNITS[unit]) }
+}
+
+/// Free bytes for this user on the disk that holds `path` (or its nearest existing parent). `None`
+/// when the system does not say; then nothing is refused.
+pub fn free_space(path: &Path) -> Option<u64> {
+    let existing = path.ancestors().find(|p| p.exists())?;
+    free_at(existing)
+}
+
+#[cfg(unix)]
+fn free_at(path: &Path) -> Option<u64> {
+    use std::os::unix::ffi::OsStrExt;
+    let name = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
+    let mut stat = std::mem::MaybeUninit::<libc::statvfs>::uninit();
+    // SAFETY: `name` is a valid C string and `stat` is written by the call before it is read.
+    if unsafe { libc::statvfs(name.as_ptr(), stat.as_mut_ptr()) } != 0 {
+        return None;
+    }
+    // SAFETY: statvfs returned 0, so it filled `stat`.
+    let stat = unsafe { stat.assume_init() };
+    #[allow(clippy::useless_conversion)] // the field types differ between Linux and macOS
+    Some(u64::from(stat.f_bavail).saturating_mul(u64::from(stat.f_frsize)))
+}
+
+#[cfg(windows)]
+fn free_at(path: &Path) -> Option<u64> {
+    use std::os::windows::ffi::OsStrExt;
+    let wide: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+    let mut free = 0u64;
+    // SAFETY: `wide` is NUL-terminated and `free` outlives the call; the other outputs may be null.
+    let ok = unsafe {
+        windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW(
+            wide.as_ptr(),
+            &mut free,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+        )
+    };
+    (ok != 0).then_some(free)
+}
+
+#[cfg(not(any(unix, windows)))]
+fn free_at(_: &Path) -> Option<u64> {
+    None
+}
+
+/// Refuses when `bytes` (plus a little spare) do not fit on the disk that holds `dir`.
+pub fn room_for(dir: &Path, bytes: u64) -> Result<(), NoSpace> {
+    let need = bytes.saturating_add(SPARE);
+    match free_space(dir) {
+        Some(free) if free < need => Err(NoSpace { need, free }),
+        _ => Ok(()),
+    }
+}
+
+/// Writes `bytes` to the temporary file `tmp` and makes sure they reach the disk, so that the
+/// rename that follows never puts an empty or half file in place.
+pub fn write_part(tmp: &Path, bytes: &[u8], executable: bool) -> io::Result<()> {
+    let mut file = File::create(tmp)?;
+    file.write_all(bytes)?;
+    #[cfg(unix)]
+    if executable {
+        use std::os::unix::fs::PermissionsExt;
+        file.set_permissions(fs::Permissions::from_mode(0o755))?;
+    }
+    #[cfg(not(unix))]
+    let _ = executable;
+    file.sync_all()
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum LockError {
     #[error("The game is still running. Close it first, then try again.")]
@@ -169,6 +260,33 @@ mod tests {
             explain(Path::new("a/b.jar"), &denied),
             "b.jar is in use or protected. Close the game and try again."
         );
+    }
+
+    #[test]
+    fn disk_space_is_known_and_a_download_too_large_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let free = free_space(&dir.path().join("not/made/yet")).expect("this system reports free space");
+        assert!(free > 0);
+        room_for(dir.path(), 1).unwrap();
+        let refused = room_for(dir.path(), u64::MAX / 2).unwrap_err();
+        assert!(refused.need > refused.free);
+        assert!(refused.to_string().starts_with("Not enough free disk space:"), "{refused}");
+        assert_eq!(size_text(1536), "1.5 KB");
+        assert_eq!(size_text(320 * 1024 * 1024), "320 MB");
+        assert_eq!(size_text(3 * 1024 * 1024 * 1024 / 2), "1.5 GB");
+    }
+
+    #[test]
+    fn a_part_file_is_whole_and_executable_when_asked() {
+        let dir = tempfile::tempdir().unwrap();
+        let tmp = dir.path().join("java.part");
+        write_part(&tmp, b"bin", true).unwrap();
+        assert_eq!(fs::read(&tmp).unwrap(), b"bin");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(fs::metadata(&tmp).unwrap().permissions().mode() & 0o111, 0o111);
+        }
     }
 
     #[test]
