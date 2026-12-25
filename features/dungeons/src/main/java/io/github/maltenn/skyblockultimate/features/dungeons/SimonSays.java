@@ -41,7 +41,7 @@ public final class SimonSays implements Feature {
         Element render() {
             // One row: what to do and the buttons it is about.
             return Ui.card(Ui.header("Simon Says", Ui.value(stage)),
-                    List.of(hint.isEmpty() || tone == Tone.SUCCESS ? Ui.value(label, tone) : Ui.row(label, hint, tone)));
+                    List.of(hint.isEmpty() || tone == Tone.SUCCESS ? Ui.value(label, tone) : Ui.row(label, hint, DungeonCard.plain(tone))));
         }
     }
 

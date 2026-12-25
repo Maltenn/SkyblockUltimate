@@ -46,7 +46,7 @@ record MilestoneCard(int step, boolean counted, DungeonClass cls, Long next, boo
         var rows = new ArrayList<Element>();
         if (success) rows.add(Ui.value("Reached", Tone.SUCCESS));
         else if (boss && step < 2) rows.add(Ui.row("Chest", "Needs ❷", Tone.WARNING));
-        else if (next != null) rows.add(Ui.row("Next " + glyph(step + 1, false), "at " + number(next), Tone.ACCENT));
+        else if (next != null) rows.add(Ui.row("Next " + glyph(step + 1, false), "at " + number(next)));
         if (expanded && amount != null) rows.add(Ui.row("Last", number(amount) + (time == null ? "" : " at " + time)));
         if (expanded && share != null) rows.add(Ui.row("Your share", share + "% of team"));
         return Ui.card(Ui.header("Milestone " + glyph(), cls == null ? Element.EMPTY : Ui.value(cls.display)), rows);

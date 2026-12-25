@@ -279,7 +279,7 @@ public final class TermTimes implements Feature {
     private static Element render(Card c, boolean expanded) {
         var t = c.terminal;
         var rows = new ArrayList<Element>();
-        if (c.current != null) rows.add(Ui.row("Section", c.current, Tone.ACCENT));
+        if (c.current != null) rows.add(Ui.row("Section", c.current));
         else if (!c.finished.isEmpty() && !expanded) rows.add(Ui.hint(c.finished));
         if (expanded) {
             if (t != null) {
@@ -292,6 +292,6 @@ public final class TermTimes implements Feature {
             if (!c.finished.isEmpty()) rows.add(Ui.hint(c.finished));
         }
         return Ui.card(t == null ? Ui.header("Terminals", Ui.value("You did " + c.mine))
-                : Ui.value(t.text, t.improved ? Tone.SUCCESS : Tone.ACCENT), rows);
+                : Ui.value(t.text, t.improved ? Tone.SUCCESS : Tone.NEUTRAL), rows);
     }
 }

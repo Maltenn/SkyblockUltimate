@@ -72,7 +72,7 @@ final class ChestProfitCard {
         var rows = new ArrayList<Element>();
         if (open != null) {
             detail(rows, open, breakdown);
-            if (hint) rows.add(Ui.row("Reroll?", quote(ranking.featherPrice()), Tone.WARNING));
+            if (hint) rows.add(Ui.row("Reroll?", quote(ranking.featherPrice())));
         }
         for (var r : ranking.rows()) {
             if (r == open) continue;

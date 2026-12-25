@@ -66,7 +66,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         return new Mate(name, Optional.of(cls), OptionalInt.of(level), cls == DungeonClass.HEALER, state,
                 dead ? OptionalLong.empty() : OptionalLong.of(hp), OptionalLong.empty(),
                 dead ? OptionalInt.empty() : OptionalInt.of(percent), dead ? OptionalLong.of(0) : OptionalLong.empty(),
-                dead || state == State.LOW ? 1 : 0, 0, Optional.empty(), OptionalInt.empty());
+                dead ? 1 : 0, 0, Optional.empty(), OptionalInt.empty());
     }
 
     static Element render(ValueReader values) {
@@ -123,7 +123,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         if (deaths && m.deaths() > 0) spans.add(Span.of(" · " + m.deaths() + (m.deaths() == 1 ? " death" : " deaths"), Tone.NEUTRAL.text()));
         if (m.revives() > 0) spans.add(Span.of(" · " + m.revives() + (m.revives() == 1 ? " revive" : " revives"), Tone.NEUTRAL.text()));
         if (m.ult().filter("ready"::equalsIgnoreCase).isPresent()) spans.add(Span.of(" · Ult ready", Tone.SUCCESS.text()));
-        if (m.self()) spans.add(Span.of(" · you", Tone.INFO.text()));
+        if (m.self()) spans.add(Span.of(" · you", Tone.NEUTRAL.text()));
         Element row = Ui.row(m.name(), joined(spans));
         return chips ? Element.row(Ui.ROW_GAP, Ui.chip(m.cls().map(c -> c.letter).orElse("?"), Tone.ACCENT), row) : row;
     }

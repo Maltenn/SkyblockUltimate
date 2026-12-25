@@ -58,7 +58,8 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
                 (left.size() > right.size() ? right : left).add(Element.row(2, bar(4, 4, MapPalette.fill(kind)),
                         Ui.flat(Span.of(name)).withScale(0.65f)));
             }
-            if (!left.isEmpty()) body.add(Element.row(6, Element.column(1, left), Element.column(1, right)));
+            if (!left.isEmpty()) body.add(new Element.Flow(true,
+                    List.of(Element.column(2, left), Element.column(2, right)), 6, Align.START));
         }
         return Ui.card(body.toArray(Element[]::new));
     }
@@ -127,12 +128,12 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
                 default -> { }
             }
         }
-        if (options.ownArrow && tile == own && !arrow.isEmpty()) spans.add(Span.of(arrow, Tone.ACCENT.text()));
+        if (options.ownArrow && tile == own && !arrow.isEmpty()) spans.add(Span.of(arrow, Tone.NEUTRAL.text()));
         if (options.players) {
             for (var player : marks.players()) {
                 if (player.tile() != tile) continue;
                 var cls = player.cls();
-                spans.add(cls == null ? Span.of("•") : Span.of(cls.letter, ColorRef.rgb(cls.tint & 0xffffff)));
+                spans.add(cls == null ? Span.of("•") : Span.of(cls.letter, Tone.NEUTRAL.text()));
             }
         }
         String label = "";

@@ -61,11 +61,16 @@ final class DungeonCard {
 
     /**
      * What a puzzle or device says: its name with how far it is, and under it the one thing to do now.
-     * The colour says how sure that is, so no badge repeats it. An empty text leaves its place out.
+     * It stands plain while it is sure and turns amber when it is not, so no badge repeats it. An empty text leaves its place out.
      */
     static Element step(String name, String progress, String now, Tone tone) {
         return Ui.card(progress.isEmpty() ? Ui.header(name) : Ui.header(name, Ui.value(progress)),
-                now.isEmpty() ? List.of() : List.of(Ui.value(now, tone)));
+                now.isEmpty() ? List.of() : List.of(Ui.value(now, plain(tone))));
+    }
+
+    /** A sure step is an ordinary value: colour is kept for doubt, trouble and done. */
+    static Tone plain(Tone tone) {
+        return tone == Tone.ACCENT ? Tone.NEUTRAL : tone;
     }
 
     /** Small facts side by side: what can still raise the score, and what went wrong. */

@@ -459,7 +459,7 @@ public final class BloodCamp implements Feature {
             var rows = new ArrayList<Element>();
             // What to do comes first: a closed card shows two lines.
             if (!status.equals("done") && remaining >= 0) {
-                rows.add(Ui.row("Kill", kill(), remaining == 0 ? Tone.SUCCESS : remaining < 1 ? Tone.WARNING : Tone.ACCENT));
+                rows.add(Ui.row("Kill", kill(), remaining == 0 ? Tone.SUCCESS : remaining < 1 ? Tone.WARNING : Tone.NEUTRAL));
             }
             rows.add(Ui.row("Mobs summoned", summons + (usual > 0 ? "/~" + usual : ""), Tone.NEUTRAL));
             if (delay >= 0) {
@@ -472,7 +472,7 @@ public final class BloodCamp implements Feature {
                 if (typical >= 0) rows.add(Ui.row("Usually done at", "~" + duration(Math.round(typical)), Tone.NEUTRAL));
             }
             String title = Character.toUpperCase(status.charAt(0)) + status.substring(1);
-            return Ui.card(Ui.header("Blood", Ui.value(title + " " + duration(elapsed), Tone.ACCENT)), rows);
+            return Ui.card(Ui.header("Blood", Ui.value(title + " " + duration(elapsed))), rows);
         }
     }
 }

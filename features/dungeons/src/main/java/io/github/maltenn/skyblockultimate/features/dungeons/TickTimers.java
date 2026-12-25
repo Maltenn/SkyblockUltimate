@@ -334,9 +334,9 @@ public final class TickTimers implements Feature {
             default -> "";
         };
         String text = card.time(card.next);
-        Tone tone = card.next <= card.warn ? Tone.WARNING : Tone.ACCENT;
+        boolean soon = card.next <= card.warn;
         var body = new ArrayList<Element>();
-        body.add(Ui.meter(card.progress, tone));
+        body.add(Ui.meter(card.progress, soon ? Tone.WARNING : Tone.ACCENT));
         if (card.pillar != null) body.add(Ui.row("Purple pillar", card.time(card.pillar), Tone.WARNING));
         if (card.lightning != null) {
             body.add(Ui.row("Lightning", card.time(card.lightning), card.lightning <= 100 ? Tone.WARNING : Tone.NEUTRAL));
@@ -345,7 +345,7 @@ public final class TickTimers implements Feature {
         if (card.summarized) body.add(lagRow("Run lag", card.run));
         // An exact count needs no word; an estimate says so beside its "~".
         if (card.source != Source.EXACT) body.add(Ui.hint("Estimated"));
-        return Ui.card(Ui.header(label, Ui.value(text, tone)), body);
+        return Ui.card(Ui.header(label, Ui.value(text, soon ? Tone.WARNING : Tone.NEUTRAL)), body);
     }
 
     private static Element lagRow(String label, Double value) {

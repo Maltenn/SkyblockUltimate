@@ -18,7 +18,7 @@ record GoldorCard(Section section, boolean compact, String nearest, List<Integer
         if (expanded || section == null) {
             for (var p : players) {
                 boolean you = p.name().equalsIgnoreCase(self);
-                rows.add(Ui.row(p.name() + (you ? " (you)" : ""), did(p), you ? Tone.ACCENT : Tone.NEUTRAL));
+                rows.add(Ui.row(p.name() + (you ? " (you)" : ""), did(p)));
             }
         }
         if (section == null) return Ui.card(Ui.value("Terminals done", Tone.SUCCESS), rows);

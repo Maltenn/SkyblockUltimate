@@ -10,7 +10,7 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
     record Cell(String name, String value, Tone tone) {}
     record Rows(List<Cell> cells, String detail, List<Cell> health, String hint) {}
 
-    static final GuardianCard PREVIEW = new GuardianCard("Guardians", "2.5M HP · 53%",
+    static final GuardianCard PREVIEW = new GuardianCard("Guardians", "2.5M · 53%",
             new Call("Hold Laser", Tone.WARNING),
             new Rows(cells("68%", "71%", "12%", "70%"), "Spread 59% · Revives 0",
                     cells("820k", "850k", "140k", "700k"), null), null);
@@ -72,7 +72,7 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
         return switch (numbers) {
             case "percent" -> percent;
             case "health" -> shortHealth(reading.hp()) + " HP";
-            default -> shortHealth(reading.hp()) + " HP · " + percent;
+            default -> shortHealth(reading.hp()) + " · " + percent;
         };
     }
 
@@ -109,7 +109,7 @@ record GuardianCard(String title, String total, Call call, Rows rows, Float mete
         }
         if (meter != null) body.add(Ui.meter(meter));
         // The runtime measures natural width. Keep the total and chip in the same horizontal flow.
-        Element trailing = call == null ? Ui.value(total, Tone.ACCENT) : Ui.header(total, Ui.chip(call.text, call.tone));
+        Element trailing = call == null ? Ui.value(total) : Ui.header(total, Ui.chip(call.text, call.tone));
         return Ui.card(Ui.header(title, trailing), body);
     }
 }

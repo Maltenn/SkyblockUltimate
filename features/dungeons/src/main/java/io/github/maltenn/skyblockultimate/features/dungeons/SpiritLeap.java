@@ -235,11 +235,11 @@ public final class SpiritLeap implements Feature {
         if (settings.get(KEYS)) {
             if (t.witherKeys() > 0) {
                 String amount = t.witherKeys() > 1 ? " ×" + t.witherKeys() : "";
-                spans.add(Span.of(" · Wither key" + amount, Tone.WARNING.text()));
+                spans.add(Span.of(" · Wither key" + amount, Tone.NEUTRAL.text()));
             }
-            if (t.bloodKey()) spans.add(Span.of(" · Blood key", Tone.WARNING.text()));
+            if (t.bloodKey()) spans.add(Span.of(" · Blood key", Tone.NEUTRAL.text()));
         }
-        if (settings.get(LAST) && t.last()) spans.add(Span.of(" · Last", Tone.INFO.text()));
+        if (settings.get(LAST) && t.last()) spans.add(Span.of(" · Last", Tone.NEUTRAL.text()));
         Element row = Ui.row(t.name(), TeamCard.joined(spans));
         if (!settings.get(CHIPS)) return row;
         return Element.row(Ui.ROW_GAP, Ui.chip(t.cls().map(cls -> cls.letter).orElse("?"), Tone.ACCENT), row);

@@ -20,7 +20,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class CopilotLayoutTest {
-    static String ALL = "";
     @ParameterizedTest
     @ValueSource(ints = {2, 3})
     void leavesOtherCardsInPlace(int scale, @TempDir Path folder) {
@@ -36,7 +35,7 @@ class CopilotLayoutTest {
         var before = layout(folder.resolve("before"), without, scale);
         var after = layout(folder.resolve("after"), module, scale);
         assertNotNull(after.remove(card));
-        assertEquals(before, after, card + " " + ALL); System.out.println(ALL);
+        assertEquals(before, after);
     }
 
     private static Map<Id, Rect> layout(Path folder, ModuleDescriptor module, int scale) {
@@ -50,7 +49,7 @@ class CopilotLayoutTest {
         editor.setScreen(width, height, scale, VanillaLayout.compute(width, height, VanillaLayout.State.DEFAULT));
         editor.setActivity("dungeons");
         assertEquals(List.of(), editor.overlaps());
-        var rects = new LinkedHashMap<>(editor.rects()); ALL += "\n" + rects;
+        var rects = new LinkedHashMap<>(editor.rects());
         rects.keySet().removeIf(id -> !editor.onCanvas(id));
         return rects;
     }

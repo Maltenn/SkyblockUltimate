@@ -129,7 +129,7 @@ class GuardiansTest {
         settings.set(SOUND, true);
         four(680, 710, 120, 700);
         four(680, 710, 120, 700);
-        card("Guardians", "2.2M HP · 55%", "Hold Laser", "Healthy 68% · Reinforced 71%", "Laser 12% · Chaos 70%");
+        card("Guardians", "2.2M · 55%", "Hold Laser", "Healthy 68% · Reinforced 71%", "Laser 12% · Chaos 70%");
         value("guardians_health", 2210000L);
         value("guardians_max", 4000000L);
         value("guardians_percent", 55.3);
@@ -209,7 +209,7 @@ class GuardiansTest {
             assertTrue(values.get(key).isEmpty(), key.value());
         assertTrue(game.session().mobs().wanted());
         tags("﴾ The Professor 3M❤ ﴿");
-        card("Professor", "3M HP · 100%");
+        card("Professor", "3M · 100%");
         value("professor_health", 3000000L);
         now += 10000;
         game.ticks(200);
