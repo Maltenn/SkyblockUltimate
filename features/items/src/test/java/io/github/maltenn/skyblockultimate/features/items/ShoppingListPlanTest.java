@@ -60,6 +60,18 @@ class ShoppingListPlanTest {
         assertTrue(ShoppingListCard.build(result, 6, "", "").details().toString().contains("Buy finished: 458"));
     }
 
+    @Test void remembersWhereStorageHoldsSome() {
+        var pages = List.of(page("backpack", 3, "WHEAT", 64), page("ender_chest", 1, "WHEAT", 10), page("backpack", 1, "OTHER", 5));
+        assertEquals("64 in Backpack 3 · 10 elsewhere", ShoppingList.stored(pages, "WHEAT"));
+        assertEquals("5 in Backpack 1", ShoppingList.stored(pages, "OTHER"));
+        assertEquals("", ShoppingList.stored(pages, "NONE"));
+    }
+
+    private static io.github.maltenn.skyblockultimate.api.item.StorageStock.Page page(String kind, int number, String key, int count) {
+        return new io.github.maltenn.skyblockultimate.api.item.StorageStock.Page(kind, number, 0, List.of(
+                new io.github.maltenn.skyblockultimate.api.item.StorageStock.Entry(key, Optional.empty(), key, count, false)));
+    }
+
     @Test void unknownForgeAndGather() {
         var result = plan("Forged; Raw");
         assertEquals(2, result.find("RAW").units(), "the Forge recipe's own materials");

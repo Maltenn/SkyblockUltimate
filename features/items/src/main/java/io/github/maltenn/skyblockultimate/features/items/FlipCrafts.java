@@ -29,18 +29,22 @@ record FlipCrafts(Function<String, List<Way>> ways, Function<String, Optional<St
     private static final long MOST = 1_000_000_000L;
     static final FlipCrafts NONE = new FlipCrafts(id -> List.of(), name -> Optional.empty(), id -> id);
 
-    /** @param inputs ids and counts for one craft */
-    record Way(long output, Map<String, Long> inputs) {}
+    /** @param inputs ids and counts for one craft; the Forge may ask coins on top */
+    record Way(long output, Map<String, Long> inputs, double coins) {
+        Way(long output, Map<String, Long> inputs) { this(output, inputs, 0); }
+    }
 
     /** @param left the stock without what was used, with leftovers of steps in between */
     private record Made(List<Lot> left, long amount, double cost, boolean approx) {}
 
     static FlipCrafts of(Recipes recipes, Prices prices) {
         return new FlipCrafts(id -> recipes.producing(id).stream()
-                .filter(recipe -> recipe.kind() == RecipeKind.CRAFTING && recipe.coins() == 0 && !recipe.inputs().isEmpty())
+                .filter(recipe -> (recipe.kind() == RecipeKind.CRAFTING && recipe.coins() == 0
+                        || recipe.kind() == RecipeKind.FORGE) && !recipe.inputs().isEmpty())
                 .map(recipe -> new Way(recipe.outputs().stream().filter(out -> out.key().equals(id))
                         .mapToLong(RecipeStack::count).sum(), recipe.inputs().stream()
-                        .collect(Collectors.groupingBy(RecipeStack::key, Collectors.summingLong(RecipeStack::count)))))
+                        .collect(Collectors.groupingBy(RecipeStack::key, Collectors.summingLong(RecipeStack::count))),
+                        recipe.coins()))
                 .filter(way -> way.output > 0).distinct().toList(),
                 prices::idForName, id -> prices.nameForId(id).orElse(id));
     }
@@ -115,7 +119,7 @@ record FlipCrafts(Function<String, List<Way>> ways, Function<String, Optional<St
                 stock.add(new Lot(made, step.amount - need, unit(step), now, step.approx));
             }
         }
-        return cost > 0 ? new Made(stock, crafts * way.output, cost, approx) : null;
+        return cost > 0 ? new Made(stock, crafts * way.output, cost + crafts * way.coins, approx) : null;
     }
 
     private Made step(List<Lot> stock, String product, long need, long now, Map<String, String> names, Set<String> path, int depth) {

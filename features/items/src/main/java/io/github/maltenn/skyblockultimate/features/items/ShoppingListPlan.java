@@ -15,7 +15,12 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
         long left() { return goal.amount() - plan.reserved().getOrDefault(goal.key(), 0L); }
     }
 
-    record Leaf(String key, String name, long units, CraftPlanner.Stock stock, ShoppingListPrice price) {
+    /** @param stored where a storage page last held some of it, empty when none did. It is not counted as in hand. */
+    record Leaf(String key, String name, long units, CraftPlanner.Stock stock, ShoppingListPrice price, String stored) {
+        Leaf(String key, String name, long units, CraftPlanner.Stock stock, ShoppingListPrice price) {
+            this(key, name, units, stock, price, "");
+        }
+
         double total(boolean orders) {
             double value = units * price.unit(orders);
             return value > 0 && Double.isFinite(value) ? value : -1;
@@ -57,7 +62,12 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
     }
 
     record Inputs(Recipes recipes, Prices prices, CraftCosts costs, Function<String, CraftPlanner.Stock> stock,
-                  boolean orders, int depth) {
+                  boolean orders, int depth, Function<String, String> stored) {
+        Inputs(Recipes recipes, Prices prices, CraftCosts costs, Function<String, CraftPlanner.Stock> stock,
+               boolean orders, int depth) {
+            this(recipes, prices, costs, stock, orders, depth, key -> "");
+        }
+
         ShoppingListPlan plan(ShoppingListBook book) {
             var pool = new Pool(stock);
             var quotes = new HashMap<String, ShoppingListPrice>();
@@ -112,7 +122,7 @@ record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> er
             }
             var leaves = new ArrayList<Leaf>();
             missing.forEach((id, count) -> leaves.add(new Leaf(id, name(prices, id), count,
-                    stock.apply(id), quotes.get(id))));
+                    stock.apply(id), quotes.get(id), stored.apply(id))));
             leaves.sort(Comparator.comparingDouble((Leaf l) -> l.total(orders)).reversed().thenComparing(Leaf::name));
             return new ShoppingListPlan(List.copyOf(targets), List.copyOf(leaves), List.copyOf(errors), units,
                     reserved > 0 ? reserved / (reserved + units) : 0,

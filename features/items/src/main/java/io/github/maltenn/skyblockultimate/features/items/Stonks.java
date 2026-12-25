@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -33,6 +34,8 @@ public final class Stonks implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Long> REMIND_MINUTES = Setting.wholeNumber(ID + ".remind_minutes", 5, 0, 30);
     public static final Setting<Boolean> RESULT_LINE = Setting.toggle(ID + ".result_line", true);
+    /** Also for players who never opened the auction, so it is a choice. */
+    public static final Setting<Boolean> NEW_ROUND = Setting.toggle(ID + ".new_round", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
 
     public static final ValueKey<Long> SECONDS = ValueKey.of(ID + "_seconds", Long.class);
@@ -91,7 +94,7 @@ public final class Stonks implements Feature {
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.service(SkyblockState.class).menu().ifPresent(this::menu);
         context.own(context.scheduler().every(20, () -> {
-            if (round != StonksRound.EMPTY) tick();
+            if (round != StonksRound.EMPTY || follows() && StonksRound.unread(now(), election.snapshot()) > 0) tick();
         }));
     }
 
@@ -175,10 +178,36 @@ public final class Stonks implements Feature {
         else position.clear();
     }
 
+    /** Whether this player ever looked at the auction on this profile, or asked to hear of every round. */
+    private boolean follows() {
+        return settings.get(NEW_ROUND) || round != StonksRound.EMPTY
+                || profile != null && tracker.label("round").isPresent();
+    }
+
+    /** No countdown was read for this round: its end is worked out and only shown with the details key. */
+    private void estimate(long now, long guess) {
+        long end = guess > now ? guess : follows() ? StonksRound.unread(now, election.snapshot()) : 0;
+        if (end > now && settings.get(HUD)) card.set(new StonksCard(end - now, null, null, true, false));
+        else card.clear();
+        started(now, end);
+    }
+
+    /** One line and one trigger as the round before runs out, not when the player comes back to a later one. */
+    private void started(long now, long end) {
+        if (profile == null || end <= now) return;
+        long before = tracker.label("seen").flatMap(SavedNumbers::whole).orElse(0L);
+        if (end <= before + 300) return;
+        tracker.setLabel("seen", Long.toString(end));
+        // A reading that only corrects an estimate names the same round again.
+        if (before == 0 || now < before || now - before > 600) return;
+        triggers.fire(Id.of(ID + "_started"), Map.of("seconds", end - now));
+        if (settings.get(NEW_ROUND)) alerts.line("New Stonks round", 3);
+    }
+
     private void tick() {
         if (round == StonksRound.EMPTY) {
             seconds.clear();
-            card.clear();
+            estimate(now(), 0);
             return;
         }
         long now = now();
@@ -196,10 +225,10 @@ public final class Stonks implements Feature {
             ranks = List.of();
             reprice();
             long guess = round.guess(now, election.snapshot());
-            if (guess > now && settings.get(HUD)) card.set(new StonksCard(guess - now, null, null, true, false));
-            else card.clear();
+            estimate(now, guess);
             return;
         }
+        if (round.late() != 0) started(now, round.early());
         Long left = round.late() == 0 ? null : Math.max(0, round.early() - now);
         if (left == null) seconds.clear();
         else seconds.set(left);

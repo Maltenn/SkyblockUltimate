@@ -148,9 +148,28 @@ public final class ShoppingList implements Feature, ModCommands.Command {
             sacks = value.orElse(null);
             dirty = true;
         }));
+        context.own(values.observe(StorageStock.STOCK, ignored -> dirty = true));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
         identify(values.get(SkyblockValues.PROFILE_ID).orElse(null));
         context.scheduler().every(20, this::refresh);
+    }
+
+    /** "64 in Backpack 3": the page with most of it, and how much the others hold. */
+    static String stored(List<StorageStock.Page> pages, String key) {
+        StorageStock.Page most = null;
+        long best = 0, all = 0;
+        for (var page : pages) {
+            long here = 0;
+            for (var entry : page.entries()) if (entry.priceKey().equals(key)) here += entry.count();
+            all += here;
+            if (here > best) {
+                best = here;
+                most = page;
+            }
+        }
+        if (most == null) return "";
+        return ShoppingListCard.count(best) + " in " + (most.storage().equals("backpack") ? "Backpack " : "Ender Chest ")
+                + most.number() + (all > best ? " · " + ShoppingListCard.count(all - best) + " elsewhere" : "");
     }
 
     private Element menuPanel(Menu menu) {
@@ -285,7 +304,8 @@ public final class ShoppingList implements Feature, ModCommands.Command {
             if (entry.isEmpty() || entry.get().readMillis() < 0) return held;
             return new CraftPlanner.Stock(held.amount(), held.mark(),
                     SackCard.age(Math.max(0, now - entry.get().readMillis())));
-        }, settings.get(PRICE).equals("order"), settings.get(DEPTH).intValue());
+        }, settings.get(PRICE).equals("order"), settings.get(DEPTH).intValue(),
+                key -> stored(values.get(StorageStock.STOCK).map(StorageStock::pages).orElse(List.of()), key));
         var plan = inputs.plan(book);
         if (plan.targets().isEmpty()) {
             clear();
