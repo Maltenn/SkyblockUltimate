@@ -239,13 +239,31 @@ class BazaarLimitTest {
         profile(1);
         buy("20");
         profile(2);
-        absent();
+        assertEquals(35, values.get(USED).orElseThrow(), "one allowance for every profile");
         buy("40");
         profile(1);
-        assertEquals(35, values.get(USED).orElseThrow());
-        profile(2);
-        assertEquals(40, values.get(USED).orElseThrow());
+        assertEquals(75, values.get(USED).orElseThrow());
         assertEquals(3, trades.size());
+        game.services().flush();
+        healthy();
+        start();
+        profile(1);
+        assertEquals(75, values.get(USED).orElseThrow(), "saved with each profile");
+        buy("5");
+        profile(2);
+        assertEquals(80, values.get(USED).orElseThrow());
+    }
+
+    @Test
+    void anotherProfileWithoutATradeRemembersTheDayAcrossARestart() {
+        profile(1);
+        buy("15");
+        profile(2);
+        game.services().flush();
+        healthy();
+        start();
+        profile(2);
+        assertEquals(15, values.get(USED).orElseThrow());
     }
 
     @Test

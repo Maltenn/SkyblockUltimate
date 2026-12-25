@@ -33,6 +33,8 @@ final class ExpShareMeter {
 
     private final Map<String, Look> looks = new HashMap<>();
     private final Map<String, Double> expected = new HashMap<>();
+    /** Worked out under an earlier correction, which it already includes. */
+    private final Map<String, Double> settled = new HashMap<>();
     private final Map<String, Gain> gains = new HashMap<>();
     /** Pets that also earned in ways the formula leaves out, or with an input missing. */
     private final Set<String> tainted = new HashSet<>();
@@ -71,6 +73,19 @@ final class ExpShareMeter {
         expected.merge(key, xp, Double::sum);
     }
 
+    /**
+     * The correction changes, as when a mayor's perk starts or ends. What came in so far keeps the old
+     * one, and the reading that ends this stretch mixes two rates, so nothing is learned from it.
+     */
+    void rebase(double old) {
+        for (String key : looks.keySet()) {
+            Double before = expected.remove(key);
+            if (before == null) continue;
+            settled.merge(key, before * old, Double::sum);
+            tainted.add(key);
+        }
+    }
+
     void taint(String key) {
         tainted.add(key);
     }
@@ -83,7 +98,8 @@ final class ExpShareMeter {
     OptionalDouble now(String key, double correction) {
         Look look = looks.get(key);
         return look == null ? OptionalDouble.empty()
-                : OptionalDouble.of(look.exp() + expected.getOrDefault(key, 0.0) * correction);
+                : OptionalDouble.of(look.exp() + settled.getOrDefault(key, 0.0)
+                        + expected.getOrDefault(key, 0.0) * correction);
     }
 
     /** Exact XP from the menu. Returns how much more came in than expected, for each pet that can tell. */
@@ -103,6 +119,7 @@ final class ExpShareMeter {
             if (gained == 0) {
                 looks.put(key, before);
                 expected.remove(key);
+                settled.remove(key);
                 continue;
             }
             double hoped = expected.getOrDefault(key, 0.0);
@@ -116,6 +133,7 @@ final class ExpShareMeter {
         // A pet taken out earns elsewhere or not at all: it starts over when it comes back.
         looks.keySet().retainAll(present);
         expected.keySet().retainAll(present);
+        settled.keySet().retainAll(present);
         gains.keySet().retainAll(present);
         tainted.retainAll(present);
         return ratios;
@@ -123,6 +141,7 @@ final class ExpShareMeter {
 
     private void forget(String key) {
         expected.remove(key);
+        settled.remove(key);
         tainted.remove(key);
         gains.remove(key);
     }

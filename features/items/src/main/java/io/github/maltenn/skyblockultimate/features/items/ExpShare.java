@@ -68,6 +68,9 @@ public final class ExpShare implements Feature {
     private static final class History {
         Optional<Boolean> last = Optional.empty();
         final ExpShareMeter meter = new ExpShareMeter();
+        /** Whether Diana's pet XP perk ran and the correction used for it, empty until an election was read. */
+        Optional<Boolean> buffed = Optional.empty();
+        double correction = 1;
         /** Slots and who sat in them, for the running rates. */
         final Map<Integer, String> counted = new HashMap<>();
         /** The pet in each slot, as the last exact reading knew it. */
@@ -216,6 +219,7 @@ public final class ExpShare implements Feature {
             correction = corrected ? (correction + ratio) / 2 : ratio;
             corrected = true;
         }
+        history.correction = correction;
         if (!ratios.isEmpty() && values.get(SkyblockValues.PROFILE_ID).isPresent()) {
             tracker.setLabel(correctionKey(), Double.toString(correction));
         }
@@ -298,6 +302,12 @@ public final class ExpShare implements Feature {
         baseline = next.isEmpty();
         next.ifPresentOrElse(diana::set, diana::clear);
         correct();
+        if (election.snapshot().isPresent()) {
+            var now = Optional.of(buffed());
+            if (history.buffed.isPresent() && !history.buffed.equals(now)) history.meter.rebase(history.correction);
+            history.buffed = now;
+            history.correction = correction;
+        }
         refresh();
         if (!changed) return;
         String names = data.pets().stream().filter(p -> p.slot() > 30).map(Pet::name).collect(Collectors.joining(" and "));

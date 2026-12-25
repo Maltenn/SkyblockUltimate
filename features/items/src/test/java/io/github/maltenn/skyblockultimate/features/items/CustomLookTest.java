@@ -294,6 +294,26 @@ class CustomLookTest {
         }
     }
 
+    @Test void aLookPushedOutOfAFullListComesBack() {
+        run("glint off");
+        for (int i = 1; i < ItemLooks.LIMIT; i++) {
+            hold("k" + i);
+            run("glint off");
+        }
+        hold("two");
+        run("glint on");
+        assertNull(looks.find("one"));
+        hold("one");
+        assertEquals("Look restored.", run("undo"), "the item that lost its look can take it back itself");
+        assertEquals(Glint.OFF, looks.find("one").glint());
+        assertNull(looks.find("k1"));
+        run("glint on");
+        hold("two");
+        run("undo");
+        assertNull(looks.find("two"));
+        assertEquals(Glint.ON, looks.find("one").glint(), "a newer look is not overwritten");
+    }
+
     @Test void severalStepsBack() {
         run("glint on");
         run("model stick");
