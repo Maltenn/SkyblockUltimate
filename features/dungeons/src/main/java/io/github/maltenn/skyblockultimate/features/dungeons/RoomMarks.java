@@ -87,6 +87,8 @@ public final class RoomMarks implements Feature {
     private ValuePublisher<Long> onRoute;
     private ValuePublisher<Long> marks, known, left;
     private RoomInfo room;
+    /** The boss fight in progress. There is no other room then. */
+    private BossRoom.Place boss;
     private String saved, server;
     private SecretSignals signals;
     private int hold = 350;
@@ -98,7 +100,9 @@ public final class RoomMarks implements Feature {
 
     @Override public void activate(FeatureContext context) {
         live = true;
+        BossRoom.READING.join(context);
         RUN.open(context);
+        boss = context.service(Values.class).get(BossRoom.PLACE).orElse(null);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
@@ -139,13 +143,21 @@ public final class RoomMarks implements Feature {
             refresh();
         }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "room",
-                new RoomMarkCommand(book, () -> room, player, context.service(ClipboardText.class), time, this::save, context.service(ListEditor.class), this::list, routes)));
+                new RoomMarkCommand(book, () -> boss == null ? room : new RoomInfo(boss.room(), "boss", "", Set.of(), BossRoom.FRAME),
+                        () -> boss, m -> boss == null || fits(m), player, context.service(ClipboardText.class), time, this::save, context.service(ListEditor.class), this::list, routes)));
         context.own(() -> live = false);
         context.own(this::release);
         for (var setting : List.of(PLACED, SECRETS, LEARN, HIDE_TAKEN, LABELS, RANGE, ROUTE, BUILT_IN))
             context.own(settings.onChange(setting, _ -> refresh()));
         context.own(values.observe(DungeonRooms.INFO, _ -> updateRoom()));
         context.own(values.observe(DungeonMap.ROOM_STATE, _ -> updateRoom()));
+        context.own(values.observe(BossRoom.PLACE, next -> {
+            boss = next.orElse(null);
+            updateRoom();
+        }));
+        context.own(values.observe(Teammates.MY_CLASS, _ -> {
+            if (boss != null) refresh();
+        }));
         context.on(SidebarChanged.class, e -> sidebar(e.sidebar()));
         context.on(ConnectionSample.class, sample -> {
             if (sample.fresh() || !sample.pings().isEmpty()) hold = SecretSignals.holdMillis(sample.pings());
@@ -191,7 +203,7 @@ public final class RoomMarks implements Feature {
             draw(true);
         });
         context.scheduler().every(10, () -> {
-            if (room != null && room.frame() != null) draw(false);
+            if (boss != null || room != null && room.frame() != null) draw(false);
         });
     }
 
@@ -236,7 +248,7 @@ public final class RoomMarks implements Feature {
     }
 
     private void updateRoom() {
-        var next = run.ended || !"dungeon".equals(Islands.id(values.get(SkyblockValues.ISLAND).orElse("")))
+        var next = run.ended || boss != null || !"dungeon".equals(Islands.id(values.get(SkyblockValues.ISLAND).orElse("")))
                 ? null : values.get(DungeonRooms.INFO).orElse(null);
         if (room != null && (next == null || !room.name().equals(next.name())
                 || Collections.disjoint(room.cells(), next.cells()))) {
@@ -293,6 +305,11 @@ public final class RoomMarks implements Feature {
             known.clear();
             left.clear();
             onRoute.clear();
+            if (boss != null) {
+                var now = book.inRoom(boss.room()).stream().filter(this::fits).filter(book::shown).toList();
+                marks.set((long) now.size());
+                warps = now.stream().anyMatch(RoomMark::warp);
+            }
         } else {
             long placed = 0;
             warps = false;
@@ -319,6 +336,8 @@ public final class RoomMarks implements Feature {
         draw(true);
         follow();
     }
+
+    private boolean fits(RoomMark m) { return m.fits(boss, values.get(Teammates.MY_CLASS).orElse("")); }
 
     private List<RoomMark> all() {
         var all = new ArrayList<>(mine());
@@ -460,7 +479,7 @@ public final class RoomMarks implements Feature {
     }
 
     private void draw(boolean dirty) {
-        Vec3 feet = room == null || room.frame() == null ? null : player.feet().orElse(null);
+        Vec3 feet = boss == null && (room == null || room.frame() == null) ? null : player.feet().orElse(null);
         if (!dirty && (feet == null ? lastFeet == null : lastFeet != null && feet.distanceTo(lastFeet) < 2)) return;
         lastFeet = feet;
         if (feet == null) {
@@ -469,7 +488,10 @@ public final class RoomMarks implements Feature {
         }
         var options = new RoomMarkShapes.Options(settings.get(PLACED), settings.get(SECRETS),
                 settings.get(LABELS), settings.get(HIDE_TAKEN), settings.get(RANGE).intValue(), warping);
-        shapes.set(RoomMarkShapes.draw(all(), room.frame(), feet, options, run.taken, green, book::shown, lead));
+        // Nothing in a boss room is a secret that can be taken.
+        shapes.set(boss != null ? RoomMarkShapes.draw(book.inRoom(boss.room()).stream().filter(this::fits).toList(),
+                BossRoom.FRAME, feet, options, Set.of(), false, book::shown, null)
+                : RoomMarkShapes.draw(all(), room.frame(), feet, options, run.taken, green, book::shown, lead));
     }
 
     private void click(BlockUsed event) {

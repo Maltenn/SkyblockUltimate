@@ -12,7 +12,7 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
         String livid, String chest, Long profit, Long unopened, Boolean mapBlood, String room,
         String roomState, boolean countdown, boolean ready,
         SpeedrunRole job, RoleStep step, Long summons, String bossJob, BossJobs.Open mine,
-        BossStep bossStep, String ability, Options options) {
+        BossStep bossStep, String ability, LeapGather.Count leaped, Options options) {
 
     record Options(boolean readyUp, boolean keys, boolean puzzles, boolean everyone, boolean scoreCheck,
                    long target, boolean boss, boolean chests, boolean distances) {}
@@ -62,7 +62,8 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
             SpeedrunRoles.JOB,
             SpeedrunRoles.TASK,
             BossStep.KEY,
-            BossGuide.ABILITY);
+            BossGuide.ABILITY,
+            LeapCount.COUNT);
 
     static CopilotState read(ValueReader v, Options options, boolean countdown, java.util.Set<String> ready,
                              boolean started, String stage, String blood) {
@@ -114,6 +115,7 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
             v.get(SpeedrunRoles.JOB).orElse(""),
             v.get(SpeedrunRoles.TASK).orElse(null),
             v.get(BossStep.KEY).orElse(null),
-            v.get(BossGuide.ABILITY).orElse(""), options);
+            v.get(BossGuide.ABILITY).orElse(""),
+            v.get(LeapCount.COUNT).orElse(null), options);
     }
 }

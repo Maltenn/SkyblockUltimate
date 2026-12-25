@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 /**
  * Raffle of the Century items used on other players. Source: SkyHanni CenturyPartyInvitation.kt
  * (misc.century-party-invitation) and Year400Features.kt (event.anniversary-celebration.400.team-finder); OBSERVED.
+ * The whole lore of the invitation and the slices is in Skysoft item_list/items.json.
  */
 @Experimental
 public final class CenturyPatterns {

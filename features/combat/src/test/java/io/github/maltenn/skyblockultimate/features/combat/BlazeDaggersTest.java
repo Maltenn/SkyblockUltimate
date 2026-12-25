@@ -71,7 +71,7 @@ class BlazeDaggersTest {
         }
         if (demon != null) {
             entities.add(new Facts.SeenEntity(1, Facts.SeenEntity.MOB, null, 3, 64, 3, 0.6, 2.9));
-            entities.add(tag(2, "Quazii 1M❤", 3, 67.4));
+            entities.add(tag(2, "ⓆⓊⒶⓏⒾⒾ 1M❤", 3, 67.4));
             entities.add(tag(3, demon, 3, 67.1));
         }
         harness.accept(new Facts.Entities("Me", 0, 64, 0, entities));
@@ -190,25 +190,25 @@ class BlazeDaggersTest {
         var mine = body(20, 4, "☠ Inferno Demonlord 15M❤", "IMMUNE", "Spawned by: Me");
         var theirs = body(40, 12, "☠ Inferno Demonlord 15M❤", "IMMUNE", "Spawned by: Other");
         see(List.of(mine, theirs));
-        see(List.of(body(60, 5, "Quazii 1M❤", "CRYSTAL ♨8"), body(70, 6, "Typhoeus 1M❤", "ASHEN ♨8"),
-                body(80, 12, "Quazii 1M❤", "SPIRIT ♨8"), body(90, 40, "Typhoeus 1M❤", "AURIC ♨8")));
+        see(List.of(body(60, 5, "ⓆⓊⒶⓏⒾⒾ 1M❤", "CRYSTAL ♨8"), body(70, 6, "ⓉⓎⓅⒽⓄⒺⓊⓈ 1M❤", "ASHEN ♨8"),
+                body(80, 12, "ⓆⓊⒶⓏⒾⒾ 1M❤", "SPIRIT ♨8"), body(90, 40, "ⓉⓎⓅⒽⓄⒺⓊⓈ 1M❤", "AURIC ♨8")));
         assertEquals(java.util.Set.of(0xFF55FFFF, 0xFF8A8A8A), boxes().stream().map(Shape.Outline::argb)
                 .collect(java.util.stream.Collectors.toSet()));
         assertEquals(1, boxes().stream().filter(Shape.Outline::filled).count());
         // Decided at first sight: running over to the other fight does not change whose demon it is.
-        see(List.of(body(60, 12, "Quazii 1M❤", "IMMUNE"), body(80, 5, "Quazii 1M❤", "SPIRIT ♨8")));
+        see(List.of(body(60, 12, "ⓆⓊⒶⓏⒾⒾ 1M❤", "IMMUNE"), body(80, 5, "ⓆⓊⒶⓏⒾⒾ 1M❤", "SPIRIT ♨8")));
         assertEquals(List.of(), boxes());
-        see(List.of(body(60, 12, "Quazii 1M❤", "SPIRIT ♨8"), body(80, 5, "Quazii 1M❤", "SPIRIT ♨8")));
+        see(List.of(body(60, 12, "ⓆⓊⒶⓏⒾⒾ 1M❤", "SPIRIT ♨8"), body(80, 5, "ⓆⓊⒶⓏⒾⒾ 1M❤", "SPIRIT ♨8")));
         assertEquals(1, boxes().size());
         settings.set(BlazeDaggers.BOX, false);
-        see(List.of(body(60, 12, "Quazii 1M❤", "SPIRIT ♨8")));
+        see(List.of(body(60, 12, "ⓆⓊⒶⓏⒾⒾ 1M❤", "SPIRIT ♨8")));
         assertEquals(List.of(), boxes());
     }
 
     @Test
     void aDemonFirstSeenWithoutYourBossIsNotYours() {
-        see(List.of(body(60, 5, "Quazii 1M❤", "CRYSTAL ♨8")));
-        see(List.of(body(20, 5, "☠ Inferno Demonlord 15M❤", "02:41", "Spawned by: Me"), body(60, 5.5, "Quazii 1M❤", "CRYSTAL ♨8")));
+        see(List.of(body(60, 5, "ⓆⓊⒶⓏⒾⒾ 1M❤", "CRYSTAL ♨8")));
+        see(List.of(body(20, 5, "☠ Inferno Demonlord 15M❤", "02:41", "Spawned by: Me"), body(60, 5.5, "ⓆⓊⒶⓏⒾⒾ 1M❤", "CRYSTAL ♨8")));
         assertEquals(1, boxes().size());
         assertEquals(0xFFFF5555, boxes().getFirst().argb());
         harness.warp("mini2B", "crimson_isle", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");

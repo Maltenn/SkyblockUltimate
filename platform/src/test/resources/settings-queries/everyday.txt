@@ -278,7 +278,7 @@ pc clock > everyday.clock_check
 computer time wrong > everyday.clock_check
 advent calendar > everyday.advent
 christmas gifts reminder > everyday.advent
-when does the auction house close > everyday.derpy_ready
+quad taxes reminder > everyday.derpy_ready
 derpy reminder > everyday.derpy_ready
 
 # Added after reading every feature as a new player (#1375).
