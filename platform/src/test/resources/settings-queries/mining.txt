@@ -45,6 +45,7 @@ metal detector solver > mining.metal
 divan treasure > mining.metal
 mineshaft corpses > mining.mineshaft_marks
 exit of the mineshaft > mining.mineshaft_marks
+share corpse location > mining.mineshaft_marks
 mineshaft pity > mining.mineshaft
 how long until a mineshaft > mining.mineshaft
 king of the day > mining.dailies

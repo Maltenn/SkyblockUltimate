@@ -270,4 +270,20 @@ class MineshaftMarksTest {
         assertEquals(1L, values.get(DISTANCE).orElseThrow(), "the clicked one is done, the nearer one is left");
         assertEquals("Tungsten", values.get(NEXT).orElseThrow());
     }
+
+    @Test
+    void aFoundCorpseIsOfferedToTheShareKeyInAPartyOnly() {
+        shaft("1A");
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        game.accept(new Facts.PartyInfo(false, List.of()));
+        read(TUNGSTEN);
+        read(TUNGSTEN);
+        assertTrue(shares.next().isEmpty(), "alone nobody reads it");
+        game.accept(new Facts.PartyInfo(true, List.of()));
+        assertEquals("x: 1, y: 81, z: 0 | (Tungsten Corpse)", shares.next().orElseThrow().text());
+        assertTrue(game.alerts().isEmpty());
+        game.kernel().settings().set(SHARE, false);
+        assertTrue(shares.next().isEmpty());
+    }
 }

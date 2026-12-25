@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -22,6 +23,9 @@ public final class MineshaftMarks implements Feature {
     public static final Setting<Boolean> EXIT = Setting.toggle(PREFIX + "exit", true);
     public static final Setting<Boolean> LADDER = Setting.toggle(PREFIX + "ladder", true);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "all_found_line", true);
+    /** Offers a found corpse to the Share key. Nothing is sent without its press, and nothing shows without a bound key. */
+    public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
+    private static final long SHARE_MILLIS = 30_000;
     static final Setting<String> STATE = Setting.text(PREFIX + "state", "");
 
     public static final ValueKey<Long> FOUND = ValueKey.of("mining.mineshaft_corpses_found", Long.class);
@@ -41,6 +45,7 @@ public final class MineshaftMarks implements Feature {
     private InstantSource clock;
     private SkyblockState skyblock;
     private WorldShapes.Handle shapes;
+    private ShareOffers.Handle offers;
     private ValuePublisher<Long> found, looted, size, left, distance, exitDistance;
     private ValuePublisher<String> next;
     private ValuePublisher<Boolean> confirmed;
@@ -72,6 +77,10 @@ public final class MineshaftMarks implements Feature {
         context.own(mobs.watchWorn(Set.of(CorpseType.LAPIS.helmet(), CorpseType.UMBER.helmet(),
                 CorpseType.TUNGSTEN.helmet(), CorpseType.VANGUARD.helmet())));
         context.own(mobs.watchBlocks(Set.of(ShaftEntrance.BLOCK), 16, 12));
+        offers = context.own(context.service(ShareOffers.class).open(context.featureId(), ignored -> { }));
+        context.own(settings.onChange(SHARE, on -> {
+            if (!on) offers.clear();
+        }));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         found = context.own(values.publish(FOUND));
         looted = context.own(values.publish(LOOT_COUNT));
@@ -190,6 +199,7 @@ public final class MineshaftMarks implements Feature {
             Vec3 p = spot.marker();
             triggers.fire(Id.of("mining.mineshaft_corpse_found"), Map.of("type", spot.type().label(),
                     "x", (long) p.x(), "y", (long) p.y(), "z", (long) p.z(), "found", ++count, "total", (long) total));
+            if (settings.get(SHARE)) share(spot, p);
         }
         if (finished) {
             long remaining = total - corpses.looted();
@@ -197,6 +207,14 @@ public final class MineshaftMarks implements Feature {
             if (settings.get(LINE)) alerts.line("All " + total + (total == 1 ? " corpse" : " corpses") + " found"
                     + (remaining > 0 ? " · " + remaining + " to loot" : ""), 4);
         }
+    }
+
+    /** The form SkyHanni and Skyblocker read in party chat. */
+    private void share(ShaftCorpses.Spot spot, Vec3 p) {
+        String what = spot.type().label() + " Corpse";
+        offers.set(new ShareOffers.Offer(server + "@" + p, what, ShareOffers.Channel.PARTY,
+                "x: " + (long) p.x() + ", y: " + (long) p.y() + ", z: " + (long) p.z() + " | (" + what + ")",
+                SHARE_MILLIS, true));
     }
 
     private void loot(CorpseType type) {
