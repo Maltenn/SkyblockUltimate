@@ -51,7 +51,7 @@ import java.util.UUID;
  * <p>The first {@value #SETTLE} steps of a scene are not counted: they hold what happens once, such as learning an item.
  */
 final class Scenes {
-    /** Work done because a value changed. The value registry does not name the feature, so it has one owner. */
+    /** All who read the item in the hand together; each feature is listed too ({@link Bench#shares}). */
     static final Id HELD = Id.of("skyblock.held_item");
     static final int STEPS = 180;
     static final int SETTLE = 36;

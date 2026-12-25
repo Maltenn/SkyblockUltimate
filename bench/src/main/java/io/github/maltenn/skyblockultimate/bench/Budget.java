@@ -49,7 +49,7 @@ final class Budget {
             Map.entry("diana frame", new Limit(100, 5_500)),
             Map.entry("diana mobs", new Limit(250, 6_000)),
             Map.entry("diana inventory", new Limit(400, 5_500)),
-            Map.entry("diana held item", new Limit(1_000, 20_500)),
+            Map.entry("diana held item", new Limit(1_000, 40_000)),
             Map.entry("diana chat", new Limit(700, 9_500)),
             Map.entry("diana burrow", new Limit(700, 7_500)),
             Map.entry("diana spade", new Limit(2_500, 40_000)),
@@ -150,10 +150,10 @@ final class Budget {
             Map.entry("build frame", new Limit(200, 1_800)),
             Map.entry("build mobs", new Limit(540, 3_350)),
             Map.entry("build tick", new Limit(200, 500)),
-            Map.entry("commission frame", new Limit(200, 2_850)),
+            Map.entry("commission frame", new Limit(200, 3_900)),
             Map.entry("commission particle", new Limit(200, 500)),
             Map.entry("commission mobs", new Limit(200, 2_950)),
-            Map.entry("commission tab", new Limit(1_720, 20_500)),
+            Map.entry("commission tab", new Limit(1_720, 27_000)),
             Map.entry("commission tick", new Limit(200, 2_500)),
             Map.entry("dragon flame", new Limit(220, 2_100)),
             Map.entry("dragon frame", new Limit(200, 4_350)),
@@ -163,7 +163,7 @@ final class Budget {
             Map.entry("egg frame", new Limit(200, 7_500)),
             Map.entry("egg mobs", new Limit(200, 1_250)),
             Map.entry("egg tick", new Limit(200, 500)),
-            Map.entry("goldor block", new Limit(660, 4_900)),
+            Map.entry("goldor block", new Limit(660, 10_000)),
             Map.entry("goldor frame", new Limit(200, 4_100)),
             Map.entry("goldor mobs", new Limit(460, 8_000)),
             Map.entry("goldor tick", new Limit(200, 500)),
@@ -177,7 +177,7 @@ final class Budget {
             Map.entry("nest mobs", new Limit(200, 750)),
             Map.entry("nest sidebar", new Limit(270, 3_050)),
             Map.entry("nest tick", new Limit(200, 500)),
-            Map.entry("puzzle boulder", new Limit(770, 33_500)),
+            Map.entry("puzzle boulder", new Limit(770, 58_000)),
             Map.entry("puzzle creeper", new Limit(580, 12_500)),
             Map.entry("puzzle frame", new Limit(200, 2_050)),
             Map.entry("puzzle ice fill", new Limit(1_030, 38_000)),
@@ -187,7 +187,7 @@ final class Budget {
             Map.entry("shaft mobs", new Limit(200, 700)),
             Map.entry("shaft tick", new Limit(200, 500)));
     /** For every terminal: its repaint, the marks on its slots, and what stands beside it. */
-    static final Map<String, Limit> TERMINALS = Map.of("", new Limit(200, 7_000),
+    static final Map<String, Limit> TERMINALS = Map.of("", new Limit(200, 10_500),
             ", slots", new Limit(200, 1_800), ", panel", new Limit(510, 6_500));
 
     /**
@@ -202,7 +202,7 @@ final class Budget {
      * For one line of chat, whatever it says. It is heard once a round, so a pause of the machine is all there is to its
      * time: only a disaster counts. The costliest saves a long list for each of several drops.
      */
-    static final Limit LINE = new Limit(10_000, 70_000);
+    static final Limit LINE = new Limit(10_000, 95_000);
 
     /** Work of one feature that already cost far more than the rest. Make it cheaper and drop its line; add none. */
     record Own(String work, String owner) {

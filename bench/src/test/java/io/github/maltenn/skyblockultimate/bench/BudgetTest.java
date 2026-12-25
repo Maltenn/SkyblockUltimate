@@ -318,9 +318,11 @@ class BudgetTest {
         List<String> over = overInBytes(Bench.scenes(folder, 0, waste()));
         for (String work : List.of("inventory change", "diana inventory", "rift inventory", "player slots",
                 "player slots unchanged", "player slots, menu", "player slots, menu unchanged", "diana mobs", "rift mobs",
-                "diana prices", "diana burrow", "diana held item")) {
+                "diana prices", "diana burrow")) {
             assertTrue(over.stream().anyMatch(line -> line.startsWith("test.waste, each \"" + work + "\"")), work + over);
         }
+        assertTrue(over.stream().anyMatch(line -> line.startsWith(Scenes.HELD + ", each \"diana held item\"")),
+                over.toString());
         for (String work : Budget.AREAS.keySet()) {
             String owner = work.endsWith(", panel") ? AreaScenes.PANELS.toString() : "test.waste";
             assertTrue(over.stream().anyMatch(line -> line.startsWith(owner + ", each \"" + work + "\"")), work + over);
