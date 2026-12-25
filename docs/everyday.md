@@ -2627,6 +2627,7 @@ and one press answers. An Abiphone call uses the Yes key for the first 20 second
 - **It is the server's own command.** The platform reads it from the bracket's click in the chat
   packet itself and runs it once. A line written by a player, this mod or another mod has no answer.
   Only `/chatprompt`, `/selectnpcoption` and `/cb` count, so party invites, trades and payments never do.
+  A choice may also carry the game's own click packet (Skyblocker sends these since December 2026): the key sends exactly that one.
 - **Nothing you have not seen.** The card must have been in view for 0.4 s, with no screen open. That
   starts over when the question, its commands or your key binds change. A held key counts once.
 - **Yes twice when it can cost you.** If the question, its hover text or the last NPC lines mention coins, a

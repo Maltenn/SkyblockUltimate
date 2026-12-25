@@ -42,8 +42,9 @@ final class HotspotTrail {
             if (p.distanceTo(eye) > 4) return;
         } else {
             if (now < last || ready(now)) return;
+            // The game sends some flames again, also after newer ones.
+            for (int i = 0; i < size; i++) if (p.distanceTo(points[i]) < .01) return;
             double gap = p.distanceTo(points[size - 1]);
-            if (gap < .01) return;
             if (gap > 3) size = 0;
         }
         if (size == 0) for (var row : totals) Arrays.fill(row, 0);

@@ -37,13 +37,31 @@ class WikiTitlesTest {
         assertEquals("Bee Pet", title("[Lvl 1] [Skin] Bee", Map.of()));
         assertEquals("Bee Pet", title("Bee", Map.of("id", "PET",
                 "petInfo", Map.of("type", "BEE", "tier", "COMMON"))));
-        assertEquals("Wise Enchantment", book(Map.of("ultimate_wise", 5)));
+        assertEquals("Ultimate Wise Enchantment", book(Map.of("ultimate_wise", 5)));
+        // The name in the game, not the id. Source: NotEnoughUpdates-REPO items.
+        assertEquals("Looting Enchantment", book(Map.of("looting_new", 5)));
+        assertEquals("Drain Enchantment", book(Map.of("syphon", 5)));
+        assertEquals("Bane of Arthropods Enchantment", book(Map.of("bane_of_arthropods", 5)));
+        assertEquals("Turbo-Cacti Enchantment", book(Map.of("turbo_cactus", 5)));
         assertEquals("Sharpness Enchantment", book(Map.of("sharpness", 5)));
         assertEquals("Enchanted Book", book(Map.of("sharpness", 5, "looting", 3)));
     }
 
     private static String book(Map<String, Integer> enchants) {
         return title("Enchanted Book", Map.of("id", "ENCHANTED_BOOK", "enchantments", enchants));
+    }
+
+    @Test
+    void theOldWikiNamesAnEnchantmentAlone() {
+        assertEquals("Looting", plain("looting_new"));
+        assertEquals("Wisdom (Enchantment)", plain("ultimate_wisdom"));
+        assertEquals("Bee Pet", WikiTitles.resolve(hover("[Lvl 1] Bee", Map.of()), id -> Optional.empty())
+                .orElseThrow().plain());
+    }
+
+    private static String plain(String enchant) {
+        return WikiTitles.resolve(hover("Enchanted Book", Map.of("id", "ENCHANTED_BOOK", "enchantments",
+                Map.of(enchant, 1))), id -> Optional.empty()).orElseThrow().plain();
     }
 
     @Test

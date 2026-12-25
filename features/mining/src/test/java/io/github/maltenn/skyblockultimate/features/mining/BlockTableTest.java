@@ -15,7 +15,8 @@ class BlockTableTest {
             assertTrue(row.vanillaId().startsWith("minecraft:"));
             assertTrue(row.strength() > 0);
             assertTrue(row.breakingPower() >= 1 && row.breakingPower() <= 10);
-            if (guesses.contains(row.name()) || row.vanillaId().endsWith("_ore")) {
+            if (guesses.contains(row.name()) || row.vanillaId().endsWith("_ore")
+                    || row.vanillaId().startsWith("minecraft:raw_")) {
                 assertEquals(BlockTable.Confidence.UNVERIFIED, row.confidence());
             } else if (row.gem().isEmpty() && !row.islands().equals(Set.of("mining_3"))) {
                 assertEquals(BlockTable.Confidence.DOCS, row.confidence());
@@ -34,6 +35,20 @@ class BlockTableTest {
                 "white", 3000L, "black", 4000L, "blue", 4000L, "brown", 4000L, "green", 4000L);
         strengths.forEach((colour, strength) -> assertEquals(strength, BlockTable.lookup(
                 "minecraft:" + colour + "_stained_glass", "mineshaft", "").orElseThrow().strength(), colour));
+    }
+
+    /** The ores of patch 0.28. Source: Skyblocker PickobulusHelper.java. */
+    @Test
+    void newOresOfTheEarlyMines() {
+        for (String island : new String[]{"mining_1", "mining_2"}) {
+            assertEquals("Copper Ore", name("copper_ore", island, ""));
+            assertEquals("Pure Copper", name("raw_copper_block", island, ""));
+            assertEquals("Pure Iron", name("raw_iron_block", island, ""));
+            assertEquals("Pure Gold", name("raw_gold_block", island, ""));
+        }
+        assertEquals(2, BlockTable.lookup("minecraft:raw_copper_block", "mining_2", "").orElseThrow().breakingPower());
+        assertEquals(3, BlockTable.lookup("minecraft:raw_gold_block", "mining_2", "").orElseThrow().breakingPower());
+        assertTrue(BlockTable.lookup("minecraft:raw_iron_block", "crystal_hollows", "").isEmpty());
     }
 
     @Test

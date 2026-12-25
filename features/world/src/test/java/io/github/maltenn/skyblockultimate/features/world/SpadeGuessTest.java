@@ -34,6 +34,20 @@ class SpadeGuessTest {
     }
 
     @Test
+    void aRoughGuessIsAnsweredByTheBurrowOnTheWay() {
+        var rough = new SpadeGuess(target, 2, 2, 1000);
+        assertEquals("found", rough.confirm(List.of(at(5, 0))));
+        assertNull(rough.confirm(List.of(at(6, 0))), "known before the cast, so it is another one");
+        assertEquals("found", rough.confirm(List.of(at(40, 2000))));
+        assertNull(rough.confirm(List.of(at(51, 2000))));
+        assertNull(guess.confirm(List.of(at(4, 2000))), "a settled guess names its block");
+    }
+
+    private BurrowTracker.Burrow at(int off, long first) {
+        return new BurrowTracker.Burrow("a", off, 71, 60, BurrowKind.UNKNOWN, target.top().add(off, 0, 0), first, first);
+    }
+
+    @Test
     void ambiguityCorrectionAndSettlement() {
         var cast = new SpadeTrailTest().trail;
         var wrong = new SpadeCurve.Fit(1, 71, 60);
