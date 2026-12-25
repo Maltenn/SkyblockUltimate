@@ -57,7 +57,7 @@
   "skyblockultimate.setting.items.accessories.rows": "Accessories listed",
   "skyblockultimate.setting.items.accessories.budget": "Budget in coins (0 = your purse)",
   "skyblockultimate.setting.items.accessories.include_recomb": "Suggest Recombobulators",
-  "skyblockultimate.setting.items.accessories.alert_per_mp": "Alert below, coins per MP (0 = off)",
+  "skyblockultimate.setting.items.accessories.alert_per_mp": "Alert below, coins per AP (0 = off)",
   "skyblockultimate.setting.items.accessories.alert_per_mp.desc": "Only feeds your own rules: it fires accessory.cheap_mp and shows nothing itself.",
   "skyblockultimate.feature.items.ah_browser": "Auction deals",
   "skyblockultimate.feature.items.ah_browser.desc": "Lists the best deals on the auction pages you opened, and dims the rest by your filters.",
