@@ -275,14 +275,13 @@ public final class NpcShopProfit implements Feature {
 
     private List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
         if (!settings.get(TOOLTIP) || rift()) return List.of();
-        var quote = quote(pricer(), item);
-        if (ChocolateRead.paysChocolate(item)) return List.of();
-        if (quote.isEmpty()) {
+        var trade = ShopTrade.read(item, prices::idForName).orElse(null);
+        if (trade == null || ChocolateRead.paysChocolate(item)) return List.of();
+        var q = pricer().quote(trade);
+        if (trade.blocked() && q.value().isEmpty()) {
             // Too poor for something nobody sells: only what is missing, and only of a currency the player cannot see.
-            return !settings.get(STOCK) ? List.of() : ShopTrade.read(item, prices::idForName).filter(this::counted)
-                    .flatMap(this::stockLine).map(List::of).orElse(List.of());
+            return settings.get(STOCK) && counted(trade) ? stockLine(trade).map(List::of).orElse(List.of()) : List.of();
         }
-        var q = quote.get();
         var lines = new ArrayList<TooltipLine>();
         String resale = q.value().isPresent() ? Format.coins(q.value().getAsDouble()) : "no price";
         if (q.profit().isPresent()) {

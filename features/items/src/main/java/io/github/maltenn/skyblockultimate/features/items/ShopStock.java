@@ -82,17 +82,18 @@ final class ShopStock {
         for (int i = 0; i < items.size(); i++) {
             var item = items.get(i);
             if (item.slot() >= menu.slots()) continue;
-            told(item.name().strip());
+            told(item.name());
             var lore = item.lore();
-            for (int line = 0; line < lore.size(); line++) told(lore.get(line).strip());
+            for (int line = 0; line < lore.size(); line++) told(lore.get(line));
         }
     }
 
-    private void told(String line) {
-        if (line.isEmpty() || !Character.isDigit(line.charAt(line.length() - 1))) return;
-        // Most menus have lines with a colon and a number: only a likely one is worth a matcher.
-        if (!line.contains("Safari Tickets: ") && !line.contains(" medals: ") && !line.startsWith("Pelts: ")
-                && !line.startsWith("Your ") && !line.startsWith("- ")) return;
+    private void told(String raw) {
+        // Most menus have lines with a colon and a number: only a likely one is worth a copy and a matcher.
+        if (!raw.contains("Safari Tickets: ") && !raw.contains(" medals: ") && !raw.contains("Pelts: ")
+                && !raw.contains("Your Tokens: ") && !raw.contains("Your Kernels: ")
+                && !(raw.contains("- ") && raw.contains(": "))) return;
+        String line = raw.strip();
         var match = NpcShopPatterns.BALANCE.compiled().matcher(line);
         boolean sign = false;
         if (!match.matches()) {
