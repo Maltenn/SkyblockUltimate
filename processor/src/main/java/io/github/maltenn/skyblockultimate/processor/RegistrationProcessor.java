@@ -137,6 +137,9 @@ public final class RegistrationProcessor extends AbstractProcessor {
         if (info.rating() == RulesRating.GREY && info.enabledByDefault()) {
             ok = error(type, "a GREY feature must set enabledByDefault = false");
         }
+        if (info.ownOnly() && info.islands().length == 0) {
+            ok = error(type, "ownOnly needs islands");
+        }
         for (String island : info.islands()) {
             if (island.isBlank()) {
                 ok = error(type, "island ids must not be blank");
@@ -226,7 +229,7 @@ public final class RegistrationProcessor extends AbstractProcessor {
     private static String scope(RegisterFeature info) {
         String scope = API + "feature.Scope.";
         if (info.islands().length > 0) {
-            return scope + "islands(" + Arrays.stream(info.islands())
+            return scope + (info.ownOnly() ? "own(" : "islands(") + Arrays.stream(info.islands())
                     .map(RegistrationProcessor::literal).collect(Collectors.joining(", ")) + ")";
         }
         return scope + switch (info.where()) {

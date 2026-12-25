@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /** Publishes a destination only. Command keys own all input and sending. */
-@RegisterFeature(id = "garden.pest_warp", islands = {"garden"})
+@RegisterFeature(id = "garden.pest_warp", islands = {"garden"}, ownOnly = true)
 public final class PestWarp implements Feature {
     private static final String ID = "garden.pest_warp";
     public static final Setting<String> TARGET = Setting.choice(ID + ".target", "latest", "latest", "nearest", "most");

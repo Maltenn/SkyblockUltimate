@@ -12,7 +12,7 @@ import io.github.maltenn.skyblockultimate.api.value.*;
 import java.util.ArrayList;
 import java.util.List;
 
-@RegisterFeature(id = "garden.level", islands = {"garden"})
+@RegisterFeature(id = "garden.level", islands = {"garden"}, ownOnly = true)
 public final class GardenLevel implements Feature, Tooltips.ShiftProvider {
     static final ValueKey<Long> LEVEL = ValueKey.of("garden.level", Long.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("garden.xp_total", Long.class);

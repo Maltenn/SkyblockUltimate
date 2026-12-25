@@ -202,6 +202,9 @@ public final class MinionHelper implements Feature {
             if (home()) visibility();
             else update(null);
         }));
+        context.own(values.observe(SkyblockValues.GUEST, ignored -> {
+            if (!home()) update(null);
+        }));
         var entries = new TextMemo<>(MinionStatus::entry);
         context.on(TabWidgetChanged.class, e -> {
             if (e.name().equals("Minions") && home()) update(e.widget().flatMap(widget -> MinionStatus.read(widget, entries)).orElse(null));
@@ -359,7 +362,7 @@ public final class MinionHelper implements Feature {
     }
 
     private boolean home() {
-        return values.get(SkyblockValues.ISLAND).map(Islands::id).filter("private_island"::equals).isPresent();
+        return Islands.own(values, "private_island");
     }
 
     private void visibility() {

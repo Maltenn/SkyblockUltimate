@@ -134,7 +134,7 @@ public final class InfernoMinion implements Feature, ItemGuard.Guard {
     }
 
     private boolean home() {
-        return values.get(SkyblockValues.ISLAND).map(Islands::id).filter("private_island"::equals).isPresent();
+        return Islands.own(values, "private_island");
     }
 
     private void changeProfile() {

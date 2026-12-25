@@ -389,4 +389,15 @@ class MinionHelperTest {
         assertTrue(values.get(ATTENTION).isEmpty());
         assertEquals(2, events.size());
     }
+
+    @Test
+    void aVisitedIslandsMinionsAreNotYours() {
+        location("dynamic");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"), List.of()));
+        game.kernel().settings().set(MARK_OPENED, true);
+        click(1);
+        visit();
+        assertTrue(marks().isEmpty());
+        assertTrue(values.get(OPENED).isEmpty());
+    }
 }

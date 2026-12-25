@@ -1371,8 +1371,8 @@ Use `/sbu record` for an accepted, a refused, a partly paid and a charmed offer.
 Capture confirmation and rewards, any refusal chat, seconds until the name leaves tab,
 head lore before and after, and remaining request lore after partial payment. Check
 both timing assumptions. Record every logbook page, including never-met visitors and
-page buttons. Check whether guests see the same widget on another player’s Garden.
-If so, guest visits must be excluded.
+page buttons. Guest visits are excluded: features about the state of the Garden rest while the sidebar title
+says GUEST (`ownOnly`, [game-state.md](game-state.md#private-island-chest-observations)).
 
 ### Not in this run
 

@@ -97,7 +97,7 @@ public final class SidebarPatterns {
     static final TextPattern PLAIN_TITLE = TextPattern.of("sidebar.plain_title", "SKYBLOCK", "SKYBLOCK");
 
     public static final TextPattern GUEST_TITLE = TextPattern.of(
-            "sidebar.guest_title", ".*GUEST$", "SKYBLOCK GUEST");
+            "sidebar.guest_title", ".*\\bGUEST\\b.*", "SKYBLOCK GUEST");
 
     private SidebarPatterns() {
     }
