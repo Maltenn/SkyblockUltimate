@@ -69,6 +69,8 @@ public final class SidebarStyle {
     private static final Id NEWS = Id.of("sbu.alert.toast");
     /** Where the board stands or is moving to, in GUI pixels: cards set against it follow it once, not every frame. */
     private static Rect placed;
+    /** How far of {@link #placed} is the step down under news. */
+    private static float slid;
     private static Mover down;
     private static final String BITS = "minecraft:diamond";
 
@@ -210,6 +212,7 @@ public final class SidebarStyle {
             if (live) {
                 float x = Math.round(right - laid.want());
                 float under = underNews(top, drawn.height(), height);
+                slid = under;
                 float stands = top + under;
                 if (placed == null || placed.x() != x || placed.y() != stands || placed.height() != drawn.height()
                         || placed.right() != right + MARGIN) {
@@ -244,6 +247,11 @@ public final class SidebarStyle {
         return placed != null && placed.right() == guiWidth ? placed : null;
     }
 
+    /** How far of {@link #place} is the step down under news: a board the player moved is moved from above it. */
+    public static float slide() {
+        return placed == null ? 0 : slid;
+    }
+
     /** How far down the board belongs while news at the top right would lie on it. */
     private static float underNews(float top, float tall, float height) {
         var host = VanillaStyle.host();
@@ -251,7 +259,19 @@ public final class SidebarStyle {
             return 0;
         }
         Rect news = host.card(NEWS);
-        return news == null ? 0 : Math.clamp(news.bottom() + NEWS_GAP - top, 0, Math.max(0, height - MARGIN - tall - top));
+        if (news == null) {
+            return 0;
+        }
+        var move = placed == null ? null : host.vanilla().move(io.github.maltenn.skyblockultimate.api.hud.VanillaElement.SIDEBAR,
+                Math.round(placed.right()), Math.round(height));
+        if (move != null) {
+            // The player moved the board (issue #1452): it steps down only where it really stands under the news.
+            Rect real = move.apply(new Rect(placed.x(), top, placed.width(), tall));
+            return news.right() <= real.x() || news.x() >= real.right() ? 0
+                    : Math.clamp((news.bottom() + NEWS_GAP - real.y()) / move.scale(), 0,
+                            Math.max(0, (height - MARGIN - real.bottom()) / move.scale()));
+        }
+        return Math.clamp(news.bottom() + NEWS_GAP - top, 0, Math.max(0, height - MARGIN - tall - top));
     }
 
     private static float moved(float want) {

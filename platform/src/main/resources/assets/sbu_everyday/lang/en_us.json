@@ -1161,5 +1161,14 @@
   "skyblockultimate.setting.everyday.witch_stew.panel": "List the ingredients",
   "skyblockultimate.setting.everyday.witch_stew.marks": "Mark eaten and ready stews",
   "skyblockultimate.setting.everyday.witch_stew.rows": "Lines on the panel",
-  "skyblockultimate.setting.everyday.party.radius": "Loot share distance, blocks"
+  "skyblockultimate.setting.everyday.party.radius": "Loot share distance, blocks",
+  "skyblockultimate.feature.everyday.vanilla_hud": "Move the game's HUD",
+  "skyblockultimate.feature.everyday.vanilla_hud.desc": "Drag the hotbar, the bars, the action bar and the scoreboard: /sbu hud, then Game HUD.",
+  "skyblockultimate.feature.everyday.vanilla_hud.words": "move hotbar, move scoreboard, move sidebar, position, place, drag, relocate, xp bar, experience, level, health, mana, hearts, hunger, action bar, item name, vanilla, resize, scale",
+  "hud.everyday.vanilla_hud.hotbar": "Move hotbar",
+  "hud.everyday.vanilla_hud.xp": "Move XP bar",
+  "hud.everyday.vanilla_hud.stats": "Move health, mana",
+  "hud.everyday.vanilla_hud.action_bar": "Move action bar",
+  "hud.everyday.vanilla_hud.item_name": "Move item name",
+  "hud.everyday.vanilla_hud.scoreboard": "Move scoreboard"
 }

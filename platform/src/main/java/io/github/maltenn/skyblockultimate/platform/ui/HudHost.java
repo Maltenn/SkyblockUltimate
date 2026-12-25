@@ -99,6 +99,14 @@ public final class HudHost {
         painter.setAmbient(ambient);
     }
 
+    /**
+     * The game's own parts the player moves in the editor (issue #1452): from here on they are drawn, and reported
+     * to the cards, where the layout puts them.
+     */
+    public void setParts(io.github.maltenn.skyblockultimate.core.hud.VanillaMoves moves) {
+        vanilla.follow(layout, this::contextId, moves);
+    }
+
     /** The player's edge for text on cards, or null for each card's own. */
     void setTextEdge(io.github.maltenn.skyblockultimate.core.ui.TextEdge value) {
         edge = value;
@@ -178,6 +186,7 @@ public final class HudHost {
                 Identifier.fromNamespaceAndPath("skyblockultimate", "hud"), this::draw);
         vanilla.register();
         Appearance.comfort(this, kernel.settings());
+        VanillaMover.register(vanilla);
     }
 
     /** Call once per client tick: measures the vanilla HUD elements that widgets can be placed against. */

@@ -1,0 +1,116 @@
+package io.github.maltenn.skyblockultimate.platform.ui;
+
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.core.hud.VanillaMoves;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Draws the game's own HUD parts where the player put them in the HUD editor (issue #1452): each of the game's
+ * drawing steps for a part is wrapped, and drawn through a shifted and scaled pose while {@link VanillaHudRects}
+ * has a move for it. Whatever is drawn inside the step moves along: the game's own drawing, ours in its place
+ * (the health and mana bars, the action bar's backing, the scoreboard card) and other mods'.
+ *
+ * <p>Without a move the step is called as it is, with no pose touched: a part the player never moved is the same
+ * pixels as without this class. A wrapper that cannot be put on, or a move that cannot be read, leaves the part
+ * where the game draws it.
+ */
+public final class VanillaMover {
+    private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
+    /** The game's drawing steps of each part. */
+    private static final Map<VanillaElement, List<Identifier>> STEPS = new EnumMap<>(Map.of(
+            VanillaElement.HOTBAR, List.of(VanillaHudElements.HOTBAR),
+            VanillaElement.EXPERIENCE_BAR, List.of(VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL,
+                    VanillaHudElements.INFO_BAR_FOREGROUND),
+            VanillaElement.HEALTH_AND_FOOD, List.of(VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR,
+                    VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH),
+            VanillaElement.ACTION_BAR, List.of(VanillaHudElements.OVERLAY_MESSAGE),
+            VanillaElement.HELD_ITEM_NAME, List.of(VanillaHudElements.HELD_ITEM_TOOLTIP),
+            VanillaElement.SIDEBAR, List.of(VanillaHudElements.SCOREBOARD)));
+
+    private static int wrapped;
+    private static int refused;
+    private static int failures;
+    private static long movedDraws;
+
+    private VanillaMover() {
+    }
+
+    /** Wraps every step of every part, each in its own try: one that fails leaves only its part unmovable. */
+    static void register(VanillaHudRects rects) {
+        STEPS.forEach((part, steps) -> {
+            for (Identifier step : steps) {
+                try {
+                    HudElementRegistry.replaceElement(step, vanilla -> new HudElement() {
+                        @Override
+                        public void update(DeltaTracker delta) {
+                            vanilla.update(delta);
+                        }
+
+                        @Override
+                        public void extractRenderState(GuiGraphicsExtractor graphics) {
+                            draw(rects, part, vanilla, graphics);
+                        }
+                    });
+                    wrapped++;
+                } catch (RuntimeException e) {
+                    refused++;
+                    LOG.warn("Skyblock Ultimate: {} cannot be moved in the HUD editor; it stays where the game draws it",
+                            step, e);
+                }
+            }
+        });
+    }
+
+    private static void draw(VanillaHudRects rects, VanillaElement part, HudElement vanilla, GuiGraphicsExtractor graphics) {
+        VanillaMoves.Move move;
+        try {
+            move = rects.move(part, graphics.guiWidth(), graphics.guiHeight());
+        } catch (RuntimeException | LinkageError e) {
+            move = null;
+            if (failures++ < 3) {
+                LOG.error("Skyblock Ultimate could not read where {} was moved to; it stays where the game draws it",
+                        part, e);
+            }
+        }
+        if (move == null) {
+            vanilla.extractRenderState(graphics);
+            return;
+        }
+        var pose = graphics.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(move.to().x(), move.to().y());
+            pose.scale(move.scale(), move.scale());
+            pose.translate(-move.from().x(), -move.from().y());
+            movedDraws++;
+            vanilla.extractRenderState(graphics);
+        } finally {
+            pose.popMatrix(); // also after an error inside the game's drawing: nothing after it is shifted
+        }
+    }
+
+    /** Drawing steps drawn at a moved place so far, for the game test. */
+    public static long movedDraws() {
+        return movedDraws;
+    }
+
+    /** One line for {@code /sbu diagnostics}: the steps that can be moved, and the parts moved now. */
+    public static String status(VanillaHudRects rects) {
+        int steps = STEPS.values().stream().mapToInt(List::size).sum();
+        var moved = new TreeSet<>(rects.moves().keySet());
+        return wrapped + " of " + steps + " drawing steps" + (refused > 0 ? ", " + refused + " missing" : "")
+                + (failures + rects.moveFailures() > 0 ? ", " + (failures + rects.moveFailures()) + " failed" : "")
+                + ", moved now " + (moved.isEmpty() ? "none" : moved);
+    }
+}

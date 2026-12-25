@@ -102,4 +102,22 @@ public interface WidgetCatalog {
 
     /** What right-clicking the widget opens. */
     Id settingsLink(Id widget);
+
+    /**
+     * The part of the game's own HUD this widget moves ({@link VanillaMoves}), or null for a card. Such a widget is
+     * only ever placed against the screen, and makes no room and takes none.
+     */
+    default io.github.maltenn.skyblockultimate.api.hud.VanillaElement moves(Id widget) {
+        return null;
+    }
+
+    /**
+     * Where the game's HUD elements are for a layout, in GUI pixels: {@code reported} with the parts the player
+     * moved there at their own place, so that cards set against a part follow it in the editor as on the HUD.
+     */
+    default java.util.Map<io.github.maltenn.skyblockultimate.api.hud.VanillaElement, io.github.maltenn.skyblockultimate.api.ui.Rect> vanilla(
+            java.util.Map<io.github.maltenn.skyblockultimate.api.hud.VanillaElement, io.github.maltenn.skyblockultimate.api.ui.Rect> reported,
+            HudLayout layout, Id scope, HudSpace space) {
+        return reported;
+    }
 }

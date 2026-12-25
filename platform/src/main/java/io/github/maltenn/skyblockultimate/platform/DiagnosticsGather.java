@@ -238,6 +238,7 @@ final class DiagnosticsGather {
             return result.add(new HookLine("Vanilla HUD", hud.failures() > 0 ? "FAILED" : "WORKING",
                     hud.state() + ", " + hud.failures() + " failed measurements"));
         }, false);
+        detail(result, "Moved game HUD", () -> io.github.maltenn.skyblockultimate.platform.ui.VanillaMover.status(mod.hud().vanilla()));
         return result;
     }
 

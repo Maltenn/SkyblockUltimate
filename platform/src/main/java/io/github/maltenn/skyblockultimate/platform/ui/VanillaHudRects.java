@@ -2,8 +2,12 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
+import io.github.maltenn.skyblockultimate.core.hud.VanillaMoves;
 import io.github.maltenn.skyblockultimate.platform.mixin.BossHealthOverlayAccessor;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.capture.SidebarLinesHook;
@@ -15,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -54,6 +59,18 @@ public final class VanillaHudRects {
     private int width = -1;
     private int height = -1;
     private Map<VanillaElement, Rect> rects = Map.of();
+    /** Where the game draws its parts, before the player's moves ({@link VanillaMoves}). */
+    private VanillaMoves.Parts parts;
+    private Map<VanillaElement, VanillaMoves.Move> moves = Map.of();
+    private HudLayout layout;
+    private Supplier<Id> context = () -> null;
+    private VanillaMoves mover;
+    private boolean placed;
+    private int layoutRevision;
+    private int offersRevision;
+    private Id placedContext;
+    private int placedScale;
+    private int moveFailures;
     private Rect board;
     private Rect chat;
     private List<Rect> reserved = List.of();
@@ -103,20 +120,40 @@ public final class VanillaHudRects {
         });
     }
 
+    /**
+     * The layout whose rows move the game's parts (issue #1452), the island it is read for and who knows which parts
+     * are offered. Without this call nothing ever moves.
+     */
+    public void follow(HudLayout layout, Supplier<Id> context, VanillaMoves mover) {
+        this.layout = layout;
+        this.context = context;
+        this.mover = mover;
+    }
+
+    /** Every element where it really is: the game's place, or the player's for a part moved in the HUD editor. */
     public Map<VanillaElement, Rect> at(int guiWidth, int guiHeight) {
         if (guiWidth != width || guiHeight != height) {
             width = guiWidth;
             height = guiHeight;
-            rects = measured(guiWidth, guiHeight);
+            parts = measured(guiWidth, guiHeight);
+            placed = false;
+        }
+        VanillaMoves source = layout == null ? null : mover;
+        Id island = source == null ? null : context.get();
+        int scale = source == null ? 0 : Minecraft.getInstance().getWindow().getGuiScale();
+        if (!placed || source != null && (layoutRevision != layout.revision() || offersRevision != source.revision()
+                || scale != placedScale || !Objects.equals(island, placedContext))) {
+            place(source, island, scale);
         }
         return rects;
     }
 
     /** The game's rules, with our own scoreboard where it really stands. */
-    private Map<VanillaElement, Rect> measured(int guiWidth, int guiHeight) {
+    private VanillaMoves.Parts measured(int guiWidth, int guiHeight) {
         Map<VanillaElement, Rect> out = VanillaLayout.compute(guiWidth, guiHeight, state);
         boolean sidebar = state.sidebarLines() > 0;
-        board = sidebar && VanillaStyle.on(VanillaStyle.Area.SCOREBOARD) ? SidebarStyle.place(guiWidth) : null;
+        boolean ours = VanillaStyle.on(VanillaStyle.Area.SCOREBOARD);
+        board = sidebar && ours ? SidebarStyle.place(guiWidth) : null;
         if (board != null) {
             out = new EnumMap<>(out);
             out.put(VanillaElement.SIDEBAR, board);
@@ -128,22 +165,78 @@ public final class VanillaHudRects {
             out = new EnumMap<>(out);
             out.put(VanillaElement.BOSS_BAR, new Rect(guiWidth / 2f - bossNameWidth / 2f, bars.y(), bossNameWidth, bars.height()));
         }
-        List<Rect> keep = new ArrayList<>();
-        keep.add(VanillaLayout.bottomZone(guiWidth, guiHeight));
-        if (sidebar) {
-            keep.add(out.get(VanillaElement.SIDEBAR));
-        }
         chat = ChatStyle.leastPlace(guiWidth, guiHeight);
+        VanillaMoves.Parts measured = VanillaMoves.Parts.of(out);
+        // Our board is moved by where it stands without its step down under news, so that the step stays a step;
+        // until it was drawn once nobody knows its place, and it stays.
+        return !ours ? measured : measured.withBox(VanillaElement.SIDEBAR,
+                board == null ? null : board.translate(0, -SidebarStyle.slide()));
+    }
+
+    /** Applies the player's moves, and says what cards keep out of. With no move this is what it always was. */
+    private void place(VanillaMoves source, Id island, int scale) {
+        placed = true;
+        placedContext = island;
+        placedScale = scale;
+        List<Rect> keep = new ArrayList<>();
+        VanillaMoves.Moved moved = null;
+        if (source != null) {
+            layoutRevision = layout.revision();
+            offersRevision = source.revision();
+            try {
+                moved = source.resolve(layout, island, HudSpace.of(width, height, scale, layout), parts);
+            } catch (RuntimeException e) {
+                moveFailures++; // a broken row must not take the HUD along: everything stays where the game draws it
+            }
+        }
+        if (moved == null) {
+            rects = parts.places();
+            moves = Map.of();
+            keep.add(VanillaLayout.bottomZone(width, height));
+        } else {
+            rects = moved.places();
+            moves = moved.moves();
+            keep.addAll(moved.bottom());
+        }
+        if (state.sidebarLines() > 0) {
+            keep.add(rects.get(VanillaElement.SIDEBAR));
+        }
         if (chat != null) {
             keep.add(chat);
         }
         reserved = List.copyOf(keep);
-        return out;
+    }
+
+    /**
+     * How a part the player moved is drawn on this screen, or null for a part the game draws at its own place:
+     * the hooks around the game's drawing ask every frame.
+     */
+    public VanillaMoves.Move move(VanillaElement part, int guiWidth, int guiHeight) {
+        at(guiWidth, guiHeight);
+        return moves.isEmpty() ? null : moves.get(part);
+    }
+
+    /** The parts moved on the screen last asked about, for {@code /sbu diagnostics} and the game test. */
+    public Map<VanillaElement, VanillaMoves.Move> moves() {
+        return moves;
+    }
+
+    /** Where the game itself draws its parts on a screen, before any move: the HUD editor places the parts from it. */
+    public VanillaMoves.Parts parts(int guiWidth, int guiHeight) {
+        if (guiWidth == width && guiHeight == height && parts != null) {
+            return parts;
+        }
+        return VanillaMoves.Parts.of(VanillaLayout.compute(guiWidth, guiHeight, state));
+    }
+
+    /** Layouts that could not be applied, for {@code /sbu diagnostics}. */
+    public int moveFailures() {
+        return moveFailures;
     }
 
     /**
      * What cards at their default spot keep out of, for the screen last asked about: the scoreboard, the bars at
-     * the bottom and the chat's newest lines.
+     * the bottom and the chat's newest lines, each where it really is (a part the player moved at its new place).
      */
     public List<Rect> reserved() {
         return reserved;
