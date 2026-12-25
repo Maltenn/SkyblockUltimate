@@ -147,7 +147,7 @@ Found while reading every setting (#1375). Nothing here is changed yet; each one
 - Ask before `/sbu todo clear`, `/sbu tag clear`, `/sbu alias reset` and `/sbu find forget all`?
 - Distances as "blocks" everywhere? Today cards say "m" and settings say "blocks".
 
-*Recommended: yes to all but the last. "m" is shorter on a card.*
+**Recommended:** Yes to all but the last. "m" is shorter on a card.
 
 ## Before the closed beta
 
