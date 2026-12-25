@@ -438,6 +438,8 @@ diana.lobby_players	Players in the lobby
 diana.lobby_strangers	Players not in your party
 diana.lootshare_contested	Others fight the mob too
 diana.lootshare_damage	Your damage to the mob
+diana.lootshare_party_left	Party members not safe yet
+diana.lootshare_party_safe	Party members whose loot share is safe
 diana.lootshare_progress	Damage for the loot in %
 diana.lootshare_secured	You did enough damage for the loot
 diana.magic_find_average	Average Magic Find of the drops
@@ -1175,6 +1177,7 @@ foraging.gift_hotf_xp_session	Forest XP this session
 foraging.gift_last_bonus	Last bonus gift
 foraging.gift_share_average	Average share of a tree in %
 foraging.gift_shares	Gifts with a known share
+foraging.gift_whispers_per_hour	Whispers per hour from gifts
 foraging.gift_whispers_session	Whispers this session
 foraging.gifts_session	Gifts this session
 foraging.gifts_whole_trees	Whole trees your shares add up to
@@ -1288,6 +1291,7 @@ foraging.sweep_logs_avg	Average logs per chop
 foraging.sweep_logs_base	Logs without a loss
 foraging.sweep_logs_lost	Logs lost this session
 foraging.sweep_next_fig	Sweep for one more Fig log
+foraging.sweep_next_helix	Sweep for one more Helix log
 foraging.sweep_next_mangrove	Sweep for one more Mangrove log
 foraging.sweep_penalty	Why you lost logs
 foraging.sweep_style_misses	Chops the wrong way this session
@@ -2840,6 +2844,8 @@ world.hoppity_call_ping	The call plays a sound
 world.hoppity_call_seconds	Time left to pick up
 world.hoppity_eggs_ready	Eggs to find now
 world.hoppity_found_hunt	Eggs found in this hunt
+world.hoppity_guess_distance	Distance to the Egglocator's egg
+world.hoppity_guess_place	Where the Egglocator points
 world.hoppity_hunt_active	Hoppity's Hunt is on
 world.hoppity_next_egg_seconds	Time to the next egg
 world.hoppity_next_meal	Next egg
@@ -3993,6 +3999,7 @@ zealots.since_eye	Zealots since the last eye
 !world.hiker_wants	The Hungry Hiker wants food
 !world.hoppity_call	Hoppity calls you
 !world.hoppity_egg_found	You find a Hoppity egg
+!world.hoppity_egg_guessed	The Egglocator points at a place
 !world.hoppity_egg_spawned	A Hoppity egg spawns
 !world.hoppity_egg_wasting	A Hoppity egg you missed is replaced soon
 !world.hoppity_fish_left	Rabbit the Fish is gone

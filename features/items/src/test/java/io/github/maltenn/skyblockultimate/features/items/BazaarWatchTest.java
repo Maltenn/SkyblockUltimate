@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static io.github.maltenn.skyblockultimate.features.items.BazaarWatch.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.price.OpenBuyOrders;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -90,6 +91,7 @@ class BazaarWatchTest {
         assertTrue(values.get(READ_HOURS).isEmpty());
         menu(false);
         assertEquals(1, value(OPEN));
+        assertEquals(Map.of("WHEAT", 64L), values.get(OpenBuyOrders.KEY).orElseThrow().coming());
         assertEquals(320, value(COINS));
         assertEquals(0, value(READ_HOURS));
         game.services().flush();
@@ -150,6 +152,7 @@ class BazaarWatchTest {
         assertEquals(0, value(COINS));
         chat("[Bazaar] Claimed 64x Wheat worth 320 coins bought at 5 coins each!");
         assertEquals(0, value(OPEN));
+        assertEquals(Map.of(), values.get(OpenBuyOrders.KEY).orElseThrow().coming());
         assertEquals("items.bazaar_order_claimed", events.getLast());
     }
 

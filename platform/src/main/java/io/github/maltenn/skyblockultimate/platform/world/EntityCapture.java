@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.world;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
@@ -261,8 +262,10 @@ public final class EntityCapture {
         }
     }
 
-    /** What an item display draws, as a watched id. The stack stays the same object until the server changes it. */
-    private record Shown(ItemStack stack, String id) {}
+    private static final String TEXTURE = "texture:";
+
+    /** What an item display draws and whether that id is watched. The stack stays the same object until the server changes it. */
+    private record Shown(ItemStack stack, String id, boolean watched) {}
     private final Map<Integer, Shown> displays = new HashMap<>();
     private Set<String> shownIds = Set.of();
 
@@ -276,19 +279,29 @@ public final class EntityCapture {
             Shown known = displays.get(display.getId());
             if (known == null || known.stack() != stack) {
                 String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-                if (!watched.contains(id)) id = skyblockId.apply(stack).filter(watched::contains).orElse(null);
-                known = new Shown(stack, id);
+                String match = watched.contains(id) ? id : skyblockId.apply(stack).filter(watched::contains)
+                        .orElseGet(() -> skin(stack).filter(watched::contains).orElse(null));
+                known = new Shown(stack, match == null ? id : match, match != null);
                 displays.put(display.getId(), known);
             }
-            if (known.id() == null) return;
+            int glide = display.getPosRotInterpolationDuration();
+            if (!known.watched() && (glide <= 0 || !watched.contains(Mobs.GLIDING))) return;
             seen.add(new Facts.SeenEntity(display.getId(), Facts.SeenEntity.ITEM_DISPLAY, known.id(),
-                    display.getX(), display.getY(), display.getZ(), 0, 0));
+                    display.getX(), display.getY(), display.getZ(), 0, 0, glide <= 0 ? null : (long) glide));
         } catch (RuntimeException | LinkageError failure) {
             displays.clear();
             mobs.shownItemsAvailable(false);
             System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
                     "Item displays unavailable this session", failure);
         }
+    }
+
+    /** A player head by its skin, as {@code texture:<hash>}. */
+    private static Optional<String> skin(ItemStack stack) {
+        var profile = stack.is(Items.PLAYER_HEAD) ? stack.get(DataComponents.PROFILE) : null;
+        if (profile == null) return Optional.empty();
+        return profile.partialProfile().properties().get("textures").stream().findFirst()
+                .flatMap(property -> ItemCatalog.textureHash(property.value())).map(hash -> TEXTURE + hash);
     }
 
     private void captureRide(LivingEntity living, List<Facts.SeenEntity> seen) {

@@ -274,4 +274,24 @@ class DianaCrownTest {
         assertEquals(20L, value("total").orElseThrow());
         assertTrue(command("reset").startsWith("Use /sbu crown"));
     }
+
+    @Test
+    void saysOnceThatTheCrownIsNotOn() {
+        String dug = "You dug out a Griffin Burrow! (2/4)";
+        settings.set(REMIND, true);
+        helmet.set(item("DIRT", "b", 0));
+        game.accept(new Facts.Chat(GameText.of(dug), false));
+        assertTrue(values.get(LINE).isEmpty(), "never wore one");
+        wear(1_000_000);
+        wear(1_100_000);
+        game.accept(new Facts.Chat(GameText.of(dug), false));
+        assertTrue(values.get(LINE).isEmpty(), "it is on");
+        helmet.set(item("DIRT", "b", 0));
+        game.accept(new Facts.Chat(GameText.of(dug), false));
+        assertEquals("Crown of Avarice is not on", values.get(LINE).orElseThrow());
+        now += 10_000;
+        game.ticks(200);
+        game.accept(new Facts.Chat(GameText.of(dug), false));
+        assertTrue(values.get(LINE).isEmpty(), "once is enough");
+    }
 }

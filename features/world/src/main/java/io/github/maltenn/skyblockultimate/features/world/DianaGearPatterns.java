@@ -55,13 +55,17 @@ final class DianaGearPatterns {
             "Equip: ⭐ [Lvl 100] Griffin");
     static final TextPattern RULE_FISH = TextPattern.anchored("menu.diana.autopet_fish", "Held Item:",
             "\\s*Held Item: Four-Eyed Fish\\s*", "Held Item: Four-Eyed Fish");
+    static final TextPattern RULE_RELIC = TextPattern.anchored("menu.diana.autopet_relic", "Held Item:",
+            "\\s*Held Item: Hephaestus [A-Za-z ]+\\s*", "Held Item: Hephaestus Relic");
+    static final TextPattern RULE_COMBAT = TextPattern.of("menu.diana.autopet_combat", "(?i).*enter(?:ing)? combat.*",
+            "Enter combat");
     static final TextPattern RULE_OFF = TextPattern.anchored("menu.diana.autopet_off", "RULE IS DISABLED",
             ".*RULE IS DISABLED.*", "RULE IS DISABLED");
     static final TextPattern RULE_BURROW = TextPattern.of("menu.diana.autopet_burrow", "(?i).*Griffin Burrow.*",
             "Griffin Burrow");
     static final TextPattern RULE_KILL = TextPattern.of("menu.diana.autopet_kill", "(?i).*Mythological Mob.*",
             "Mythological Mob");
-    static final List<TextPattern> ALL = List.of(AUTOPET, RULE, RULE_WHEN, RULE_GRIFFIN, RULE_FISH, RULE_OFF, RULE_BURROW,
+    static final List<TextPattern> ALL = List.of(AUTOPET, RULE, RULE_WHEN, RULE_GRIFFIN, RULE_FISH, RULE_RELIC, RULE_COMBAT, RULE_OFF, RULE_BURROW,
             RULE_KILL, STORAGE, TITLE, FLAT, PART, PERK, FIND, BURROW, TIERS, CHAIN, SET);
 
     static String source(TextPattern key) {

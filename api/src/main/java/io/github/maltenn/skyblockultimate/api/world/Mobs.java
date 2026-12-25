@@ -210,8 +210,13 @@ public interface Mobs {
         return false;
     }
 
+    /** For {@link #watchShown(Set)}: every item display the server moves smoothly, whatever it shows. */
+    @Experimental
+    String GLIDING = "*gliding";
+
     /** Read item displays showing these vanilla or SkyBlock item ids within 48 blocks while holding
-     * {@link #need()}. Close to release. */
+     * {@link #need()}. {@code texture:<hash>} matches a player head by its skin, {@link #GLIDING} what
+     * moves smoothly. Close to release. */
     @Experimental
     default Subscription watchShown(Set<String> itemIds) {
         return () -> {};

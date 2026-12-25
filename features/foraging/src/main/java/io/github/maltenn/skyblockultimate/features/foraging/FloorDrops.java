@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
@@ -123,6 +124,7 @@ public final class FloorDrops implements Feature {
             refresh();
         }));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> leave()));
+        context.own(context.service(ModCommands.class).add(context.featureId(), "drops", this::command));
         context.own(settings.onChange(PLACES, ignored -> guide()));
         context.own(settings.onChange(MIN_PARTICLES, n -> {
             spots = new FloorDropSpots(n.intValue());
@@ -196,6 +198,18 @@ public final class FloorDrops implements Feature {
 
     private void remove(Vec3 block) {
         if (spots.removeAt((int) block.x(), (int) block.y(), (int) block.z())) refresh();
+    }
+
+    private String command(String input) {
+        if (input.strip().equalsIgnoreCase("stop")) {
+            leave();
+            return "Tour stopped";
+        }
+        if (!Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals(SAFARI)) return "Only on the Critter Safari";
+        if (!settings.get(PLACES)) return "Turn on \"Lead to places to look at\" first";
+        tour.start(clock.millis());
+        guide();
+        return tour.left() + " places to look at · /sbu drops stop";
     }
 
     /** Another visit: the places are open again, and nobody asked for them yet. */

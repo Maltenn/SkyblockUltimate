@@ -156,6 +156,37 @@ class ThrowingAxeTest {
         empty();
     }
 
+    @Test void aSwingCutsTheWholeAmount() {
+        world.visible.put(new Vec3(0, 1, 3), AxeSightTest.FIG);
+        for (int i = 0; i < 20; i++) world.visible.put(new Vec3(i % 3 - 1, i / 3, 4), AxeSightTest.FIG);
+        aim();
+        empty();
+        settings.set(SWING, true);
+        game.ticks(2);
+        assertEquals(15L, values.get(MARKED).orElseThrow());
+        var label = assertInstanceOf(Shape.Label.class, game.services().worldShapes().shapes().getLast());
+        assertEquals("~13.3", label.text());
+        // A throw this close is no throw to learn from.
+        use();
+        particle();
+        assertEquals(0L, values.get(THROWS_SESSION).orElseThrow());
+        // An axe that cannot be thrown has only its swings.
+        held.set(AxeTreesTest.item("SWEET_AXE"));
+        game.ticks(2);
+        assertEquals(15L, values.get(MARKED).orElseThrow());
+        world.visible.keySet().removeIf(p -> p.z() < 5);
+        game.ticks(20);
+        empty();
+    }
+
+    @Test void swingsInTheHubForest() {
+        settings.set(SWING, true);
+        world.visible.put(new Vec3(0, 1, 3), "minecraft:oak_log");
+        enter("mini3", "hub");
+        aim();
+        assertEquals("park", values.get(TREE).orElseThrow());
+    }
+
     @Test void cooldown() {
         aim();
         var timers = values.publish(AbilityCooldowns.COOLDOWNS);

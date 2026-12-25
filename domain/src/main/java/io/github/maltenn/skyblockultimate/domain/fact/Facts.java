@@ -170,7 +170,7 @@ public final class Facts {
         public static final String MAP_FRAME = "map_frame";
         /** Integer frame block position, name = item id, texture = {@code <rotation>:<facing>}. */
         public static final String ITEM_FRAME = "item_frame";
-        /** Item display, name = the watched vanilla or SkyBlock item id it shows. */
+        /** Item display, name = the watched id it matched, age = ticks of its smooth movement (null for none). */
         public static final String ITEM_DISPLAY = "item_display";
         /** Text lying flat near the player. health and maxHealth are the x and z of the level unit vector
          * the top of the text points along. */

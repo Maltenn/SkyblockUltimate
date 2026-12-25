@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.OpenBuyOrders;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -258,6 +259,41 @@ class AttributesTest {
                 UNPRICED, CHEAPEST, CHEAPEST_COST, PAGES_UNREAD, READ_AGE_MINUTES, STALE, OPEN))
             assertTrue(values.get(key).isEmpty());
         assertFalse(panel().contains("Attributes"));
+    }
+
+    @Test void openOrdersCountAndRowsOpenTheBazaar() {
+        page(5);
+        assertTrue(panel().contains("2 to buy"), panel());
+        var order = values.publish(OpenBuyOrders.KEY);
+        order.set(new OpenBuyOrders(Map.of("SHARD_STARBORN", 2L), 0));
+        // Ordered shards need no second order, so the other one comes first.
+        assertEquals("Almighty Echo", values.get(CHEAPEST).orElseThrow());
+        assertTrue(panel().contains("on order"), panel());
+        settings.set(USE_ORDERS, false);
+        assertEquals("Echo of Elemental", values.get(CHEAPEST).orElseThrow());
+        settings.set(FOCUS, "global");
+        assertEquals("Almighty Echo", values.get(CHEAPEST).orElseThrow());
+        assertFalse(panel().contains("Elemental"), panel());
+        settings.set(FOCUS, "all");
+        settings.set(USE_ORDERS, true);
+
+        open("Bazaar ➜ \"shard\"", icon(11, "Starborn Shard"), icon(12, "Enchanted Coal"));
+        assertFalse(panel().contains("Attributes"));
+        assertTrue(draw(11, false).contains("On order"));
+        assertFalse(draw(12, false).contains("On order"));
+        assertEquals("3", mark(11).orElseThrow().text().orElseThrow());
+        assertTrue(mark(12).isEmpty());
+
+        var parts = new java.util.IdentityHashMap<io.github.maltenn.skyblockultimate.api.ui.Element,
+                io.github.maltenn.skyblockultimate.api.item.PanelPart>();
+        var row = new AttributePlan.Row(new AttributeEntry("Echo", "Starborn", "SHARD_STARBORN", Optional.empty(), 1,
+                Optional.empty(), 3, 2, 9, Optional.empty(), true, 1), -1, 1, 5);
+        assertEquals(1, row.buyNext());
+        assertEquals(8, row.buyMax());
+        AttributeCard.overview(new AttributePlan(Map.of(), List.of(row), List.of(), 1, 0, 3, 1, 10, 0, 8, 40, true, true,
+                true, false, -1), new AttributeBook().coverage(0), 5, 24, parts);
+        assertEquals(List.of("bz Starborn Shard"), parts.values().stream().map(p -> p.click().orElseThrow().command()).toList());
+        order.close();
     }
 
     @Test void quietOnEmptyAndUnrelatedMenus() {

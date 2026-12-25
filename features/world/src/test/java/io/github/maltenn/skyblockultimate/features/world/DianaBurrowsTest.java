@@ -131,6 +131,28 @@ class DianaBurrowsTest {
         assertEquals(1L, values.get(TRAVEL_TRIPS).orElseThrow());
     }
 
+    @Test void chainsSurviveAGameRestart() {
+        start(true);
+        String profile = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16";
+        chat(profile);
+        chat("You dug out a Griffin Burrow! (2/8)");
+        assertEquals(1L, values.get(CHAINS_ACTIVE).orElseThrow());
+        game.services().flush();
+        now += 600_000;
+        opens = closes = 0;
+        start(true);
+        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
+        chat(profile);
+        assertEquals(1L, values.get(CHAINS_ACTIVE).orElseThrow());
+        var digs = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(CHAIN_DUG, digs::add);
+        chat("You dug out a Griffin Burrow! (3/8)");
+        assertEquals(false, digs.getFirst().get("started"));
+        // Another profile has its own chains.
+        chat("Profile ID: 791d6a3b-23ea-4541-80b5-771facc73b16");
+        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
+    }
+
     @Test void aTypedWarpOutsideTheRouteListIsNoFlight() {
         start(true);
         var travel = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
@@ -511,6 +533,23 @@ class DianaBurrowsTest {
         assertEquals(32, game.session().mobs().areaRequests().size());
         settings.set(ARROW, false);
         assertTrue(game.session().mobs().areaRequests().isEmpty());
+    }
+
+    @Test void aCastAtAChainThatRanOutAsksForAnother() {
+        beginArrow();
+        arrow(new Vec3(1, 0, 0), GREEN);
+        var goal = guesses.getLast();
+        now += BurrowChains.EXPIRE;
+        game.ticks(4);
+        assertTrue(values.get(SpadeGuesser.DISTANCE).isEmpty());
+        target = new Vec3((int) goal.get("x") + .5, (int) goal.get("y") + 1, (int) goal.get("z") + .5);
+        int before = guesses.size();
+        cast();
+        assertEquals(before, guesses.size());
+        assertTrue(hud().contains("Use the spade"), hud());
+        now += 10_000;
+        cast();
+        assertEquals(before + 1, guesses.size());
     }
 
     @Test void advanceWithoutAlertThenDig() {

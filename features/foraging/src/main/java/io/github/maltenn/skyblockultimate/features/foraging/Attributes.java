@@ -1,5 +1,9 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import java.util.Locale;
+import java.util.IdentityHashMap;
+import io.github.maltenn.skyblockultimate.api.price.OpenBuyOrders;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
@@ -27,6 +31,9 @@ public final class Attributes implements Feature {
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
     public static final Setting<Boolean> BAZAAR_PANEL = Setting.toggle(PREFIX + "bazaar_panel", true);
     public static final Setting<Boolean> USE_BOX = Setting.toggle(PREFIX + "use_box", true).more();
+    public static final Setting<Boolean> USE_ORDERS = Setting.toggle(PREFIX + "use_orders", true).more();
+    public static final Setting<String> FOCUS = Setting.choice(PREFIX + "focus", "all", "all", "global", "combat", "hunting",
+            "fishing", "foraging", "farming", "mining", "taming", "enchanting", "alchemy");
     public static final Setting<Boolean> HIDE_MAXED = Setting.toggle(PREFIX + "hide_maxed", true).more();
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
     public static final Setting<Long> STALE_HOURS = Setting.wholeNumber(PREFIX + "stale_hours", 24, 1, 720);
@@ -56,6 +63,8 @@ public final class Attributes implements Feature {
     static final ValueKey<AttributeLevels> TABLE = ValueKey.of("foraging.attr_table", AttributeLevels.class);
     private ValuePublisher<AttributeLevels> table;
     private AttributeLevels lastTable;
+    private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
+    private Values values;
     private final List<Subscription> views = new ArrayList<>();
     private final AttributeRead reader = new AttributeRead(TextPattern::compiled);
     private final TitleMatch<Boolean> bazaar = TitleMatch.of(AttributePatterns.BAZAAR);
@@ -86,7 +95,7 @@ public final class Attributes implements Feature {
         overlays = context.service(SlotOverlays.class);
         prices = context.service(Prices.class);
         clock = context.service(InstantSource.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         for (var key : List.of(FOUND, MAXED, TOTAL, LEVELS, LEVELS_MAX, READY, SHARDS_TO_MAX, COST_TO_MAX,
                 UNPRICED, CHEAPEST_COST, PAGES_UNREAD, READ_AGE_MINUTES))
             numbers.put(key, context.own(values.publish(key)));
@@ -95,7 +104,7 @@ public final class Attributes implements Feature {
         table = context.own(values.publish(TABLE));
         cheapest = context.own(values.publish(CHEAPEST));
         context.own(this::reset);
-        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, BAZAAR_PANEL, USE_BOX,
+        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, BAZAAR_PANEL, USE_BOX, USE_ORDERS, FOCUS,
                 HIDE_MAXED, ROWS, STALE_HOURS, SORT, PRICE_SOURCE)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> refresh()));
@@ -120,6 +129,7 @@ public final class Attributes implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::load, this::reset)));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
         context.on(PricesUpdated.class, ignored -> refresh());
+        context.own(values.observe(OpenBuyOrders.KEY, ignored -> refresh()));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(owner, AttributePatterns.SYPHONED, this::syphon));
         context.own(chat.on(owner, AttributePatterns.SYPHONED_MAXED, this::syphon));
@@ -132,7 +142,7 @@ public final class Attributes implements Feature {
             if (profile == null) return;
             // Equal menus compare every lore line: only worth it for a menu this feature shows something in.
             var next = event.menu().orElse(null);
-            if (next == null || !reader.reads(next) && !bazaar.get(next.title())
+            if (next == null || !reader.reads(next) && !market(next)
                     || !event.menu().equals(event.previous())) read(next);
         });
         context.service(SkyblockState.class).menu().ifPresent(this::read);
@@ -203,6 +213,8 @@ public final class Attributes implements Feature {
                 Map.of("name", e.name(), "shard", e.shard(), "id", e.id()));
     }
 
+    private boolean market(Menu menu) { return bazaar.get(menu.title()) || menu.type().startsWith("bazaar"); }
+
     // Menus establish a baseline. Only an explicit chat gain can announce a level.
     private void read(Menu next) {
         if (profile == null || Objects.equals(next, menu)) return;
@@ -215,7 +227,7 @@ public final class Attributes implements Feature {
         }
         page = reader.page(next).orElse(null);
         if (page == null) open.clear();
-        if (page == null && !bazaar.get(next.title())) return;
+        if (page == null && !market(next)) return;
         menu = next;
         if (page == null) {
             refresh();
@@ -247,8 +259,9 @@ public final class Attributes implements Feature {
             table.set(snapshot);
         }
         var stock = box.coverage(now);
-        var plan = AttributePlan.build(book, amounts, stock.read() == 0 && amounts.isEmpty() ? -1 : stock.minutes(),
-                prices, settings.get(PRICE_SOURCE), settings.get(USE_BOX), settings.get(SORT), settings.get(HIDE_MAXED));
+        var plan = AttributePlan.build(book, amounts, orders(), stock.read() == 0 && amounts.isEmpty() ? -1 : stock.minutes(),
+                prices, settings.get(PRICE_SOURCE), settings.get(USE_BOX), settings.get(SORT), settings.get(FOCUS),
+                settings.get(HIDE_MAXED));
         number(FOUND, plan.found());
         number(MAXED, plan.maxed());
         number(TOTAL, plan.all());
@@ -273,6 +286,10 @@ public final class Attributes implements Feature {
         return plan;
     }
 
+    private Map<String, Long> orders() {
+        return settings.get(USE_ORDERS) ? values.get(OpenBuyOrders.KEY).map(OpenBuyOrders::coming).orElse(Map.of()) : Map.of();
+    }
+
     private void closeViews() {
         views.forEach(Subscription::close);
         views.clear();
@@ -280,12 +297,15 @@ public final class Attributes implements Feature {
 
     private void show(AttributePlan plan, AttributeBook.Coverage coverage) {
         Menu current = menu;
-        if (settings.get(PANEL) && (page != null || settings.get(BAZAAR_PANEL))) {
-            var panel = AttributeCard.overview(plan, coverage, settings.get(ROWS), settings.get(STALE_HOURS));
+        if (settings.get(PANEL) && (page != null || settings.get(BAZAAR_PANEL) && bazaar.get(current.title()))) {
+            var panel = AttributeCard.overview(plan, coverage, settings.get(ROWS), settings.get(STALE_HOURS), parts);
             views.add(panels.add(owner, contents -> contents.menu().filter(current::equals).isPresent()
-                    ? panel : Element.EMPTY));
+                    ? panel : Element.EMPTY, element -> Optional.ofNullable(parts.get(element))));
         }
-        if (page == null) return;
+        if (page == null) {
+            shards(current, plan);
+            return;
+        }
         Map<Integer, AttributePlan.Row> cards = new HashMap<>();
         Map<Integer, SlotDecoration> marks = new HashMap<>();
         for (var entry : page.entries()) {
@@ -294,11 +314,31 @@ public final class Attributes implements Feature {
             if (settings.get(HOVER)) cards.put(entry.slot(), row);
             if (settings.get(SLOT_TEXT)) AttributeCard.mark(row).ifPresent(mark -> marks.put(entry.slot(), mark));
         }
+        show(current, cards, marks);
+    }
+
+    private void show(Menu current, Map<Integer, AttributePlan.Row> cards, Map<Integer, SlotDecoration> marks) {
         boolean shift = settings.get(REQUIRE_SHIFT);
         var made = new HoverCards<>(cards, AttributeCard::hover);
         if (!cards.isEmpty()) views.add(panels.addHover(owner, (shown, item, held) ->
                 current.equals(shown) && (!shift || held) ? made.get(item.slot()) : Element.EMPTY));
         if (!marks.isEmpty()) views.add(overlays.addMenuSlots(owner, (item, shown) -> current.equals(shown)
                 ? Optional.ofNullable(marks.get(item.slot())) : Optional.empty()));
+    }
+
+    /** In the Bazaar: the same card and level on every shard listed there. */
+    private void shards(Menu current, AttributePlan plan) {
+        Map<String, AttributePlan.Row> byName = new HashMap<>();
+        for (var row : plan.byId().values()) byName.put(row.entry().shard().toLowerCase(Locale.ROOT) + " shard", row);
+        Map<Integer, AttributePlan.Row> cards = new HashMap<>();
+        Map<Integer, SlotDecoration> marks = new HashMap<>();
+        for (var item : current.items()) {
+            if (item.slot() < 0 || item.slot() >= current.slots()) continue;
+            var row = byName.get(item.name().strip().toLowerCase(Locale.ROOT));
+            if (row == null) continue;
+            if (settings.get(HOVER)) cards.put(item.slot(), row);
+            if (settings.get(SLOT_TEXT)) AttributeCard.mark(row).ifPresent(mark -> marks.put(item.slot(), mark));
+        }
+        show(current, cards, marks);
     }
 }

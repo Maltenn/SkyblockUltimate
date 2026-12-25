@@ -32,6 +32,11 @@ public final class DianaSharePatterns {
             "[SBO] King Minos killed in 20s (cocoon hatch: 3s)",
             "[SBO] Took 9s to kill the Manticore! (cocoon hatch time unavailable)");
 
+    /** Party message of somebody whose loot share is safe. Source: SBO LootshareParty.kt, Skysoft DianaLootshareReadyMessage.kt; OBSERVED */
+    public static final TextPattern SECURED = TextPattern.of("chat.diana.share_secured",
+            "(?i)\\[SBO] Lootshared .+!|.*\\[SBO-LS]|Loot share secured!",
+            "[SBO] Lootshared Minos Inquisitor!", "Lootshared King Minos [SBO-LS]", "Loot share secured!");
+
     // SBO and SkyHanni accept any reason after the name; the verb list keeps boss and name-tag lines out.
     /** Source: SBO WaypointManager.kt (deathRegex), SkyHanni PlayerDeathManager.kt, SkyHanni DungeonDeathCounter.kt, SkyHanni MiningApi.kt; OBSERVED */
     public static final TextPattern PLAYER_DEATH = TextPattern.anchored("chat.diana.player_death", "☠",
@@ -43,7 +48,7 @@ public final class DianaSharePatterns {
             " ☠ You were killed by Bladesoul.", " ☠ You froze to death.", " ☠ You burnt to death and became a ghost.",
             " ☠ You died to a trap and became a ghost.", " ☠ You suffocated and became a ghost.");
 
-    public static final List<TextPattern> ALL = List.of(NOTE, DEAD, PLAYER_DEATH);
+    public static final List<TextPattern> ALL = List.of(NOTE, DEAD, SECURED, PLAYER_DEATH);
 
     static RareKind kind(String word) {
         return "Inquisitor".equalsIgnoreCase(word) ? RareKind.INQUISITOR : RareKind.of(word).orElse(null);

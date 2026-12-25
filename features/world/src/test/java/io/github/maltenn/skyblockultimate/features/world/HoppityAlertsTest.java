@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -139,6 +141,35 @@ class HoppityAlertsTest {
         close();
         assertEquals(2, game.alerts().size());
         assertTrue(game.said().isEmpty());
+    }
+
+    private static SkyblockItem icon(String name, String... lore) {
+        return new SkyblockItem(ItemGuard.MENU_ICON_ID, Optional.empty(), name, List.of(lore), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    private boolean held(ItemGuard.Action action, SkyblockItem... items) {
+        return game.services().itemGuard().checkAll(List.of(items), action).isPresent();
+    }
+
+    @Test void firstCloseWaitsWhileTheFishIsInside() {
+        var fish = icon(FISH);
+        var other = icon("Other");
+        var factory = icon("Continue", "Click to open Chocolate Factory!");
+        assertFalse(held(ItemGuard.Action.CLOSE, fish));
+        open(LUNCH);
+        items(item(12, FISH));
+        assertTrue(held(ItemGuard.Action.CLOSE, other, fish));
+        // The menu may have changed in between.
+        assertFalse(held(ItemGuard.Action.CLOSE, fish));
+        assertTrue(held(ItemGuard.Action.MENU, factory));
+        assertFalse(held(ItemGuard.Action.MENU, factory));
+        assertFalse(held(ItemGuard.Action.MENU, fish));
+        game.kernel().settings().set(HoppityFish.HOLD, false);
+        assertFalse(held(ItemGuard.Action.CLOSE, fish));
+        game.kernel().settings().set(HoppityFish.HOLD, true);
+        items(item(3, "Other"));
+        assertFalse(held(ItemGuard.Action.CLOSE, other));
     }
 
     @Test void allMealTitlesAndOneWarningPerClose() {

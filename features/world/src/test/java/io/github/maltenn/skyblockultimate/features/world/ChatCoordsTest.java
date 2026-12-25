@@ -135,6 +135,18 @@ class ChatCoordsTest {
     }
 
     @Test
+    void theMarkerOfADeadSharedMobGoes() {
+        chat("Party > Alice: 12 70 -30 Minos Inquisitor");
+        chat("Party > Bob: 42 70 -30");
+        java.util.function.Consumer<String> cleared = reason -> harness.services().triggers().fire(DianaShare.CLEARED,
+                Map.of("kind", "minos_inquisitor", "sender", "Alice", "reason", reason));
+        cleared.accept("expired");
+        assertEquals(2, harness.services().waypoints().on("hub").size());
+        cleared.accept("dead");
+        assertEquals(List.of("Bob"), harness.services().waypoints().on("hub").stream().map(Waypoint::name).toList());
+    }
+
+    @Test
     void skipsMiningAndOtherWaypoints() {
         island("crystal_hollows");
         chat("Party > Alice: x: 734, y: 64, z: 712 Jungle Temple");

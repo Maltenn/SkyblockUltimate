@@ -2,6 +2,7 @@
 attribute levels > foraging.attributes
 cheapest shards to level > foraging.attributes
 syphon shards > foraging.attributes
+fishing attributes > foraging.attributes
 moonglade beacon solver > foraging.beacon
 tune frequency > foraging.beacon
 critter capsule > foraging.capsule
@@ -58,6 +59,8 @@ charlie quest > foraging.quests
 unlock spruce woods > foraging.quests
 safari checklist > foraging.safari
 hideyho > foraging.safari
+duplico > foraging.safari
+honeybug nest > foraging.safari
 critters i have not caught > foraging.safari
 shard profit > foraging.shards
 shards per hour > foraging.shards
@@ -69,6 +72,7 @@ forest temple puzzle > foraging.terracotta
 terracotta rotation > foraging.terracotta
 throwing axe preview > foraging.throwing_axe
 axe throw logs > foraging.throwing_axe
+sweep overlay > foraging.throwing_axe
 tree progress > foraging.tree_progress
 tree gift loot > foraging.tree_gifts
 tree percent > foraging.tree_progress

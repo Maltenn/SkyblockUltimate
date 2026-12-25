@@ -85,7 +85,8 @@ public final class ItemGuardRegistry implements ItemGuard {
         if (guards.isEmpty() || items.isEmpty()) {
             return Optional.empty();
         }
-        List<StackKey> keys = items.stream()
+        // A menu can redraw between two presses. Closing twice always works.
+        List<StackKey> keys = action == Action.CLOSE ? List.of() : items.stream()
                 .map(i -> new StackKey(ItemLocks.key(i.item()), i.item().name(), i.item().count(), i.slot())).toList();
         Instant now = clock.instant();
         Pending last = pending.get(action);

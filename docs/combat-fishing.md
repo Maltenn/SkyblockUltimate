@@ -4105,7 +4105,8 @@ The [confirmation prompt](everyday.md#confirmation-prompts-422) shares the ping 
 **Rabbit the Fish** (`world.hoppity_fish`) checks every update to a meal egg, including late rewards.
 While the fish is inside, its slot glows gold, the factory button glows dim red and a reminder
 sits beside the menu. Slot 22 is excluded as a fish source. Taking the fish clears the reminder.
-Closing with the fish still there gives one small line. Nothing blocks closing or moving on.
+With `hold` (on) the first close or factory click waits and says so in chat; the second within three seconds goes
+through. The server can always close the egg. Leaving the fish anyway gives one small line.
 The optional ping sounds once per egg. Both features start on and keep no saved state.
 See [rule values and triggers](customization.md#hoppity-egg-rules).
 
@@ -4150,6 +4151,15 @@ correction reaches you. Visits belong to one profile. While hunting a ready egg,
 a depth-tested outline and `Egg spot · <name>`. Visited spots get only “Found here before” within eight blocks. Rule 3 applies throughout.
 No live stand becomes a marker. A chat share within 400 blocks can supply one guide destination
 for two minutes or until collection. Nothing is sent or clicked.
+
+**Follow the Egglocator.** Use it and the flying sparks are solved into the place they fly to, usually
+while they are still on the way. **Egg here** needs one known place (built in or your own) within five
+blocks of two solves in a row. Until then, or away from every known place, **Egg near here** shows a search
+area. Both come with a beam, the distance and a line along ways you have walked. The marker goes when you
+collect the egg, reach it and leave again, warp, or after ten minutes. A broken trail says so once.
+Nothing is sent and no head is searched for. `locator` starts on. Rules get
+`world.hoppity_guess_distance`, `world.hoppity_guess_place` and the trigger `world.hoppity_egg_guessed`
+(`place`, `distance`).
 
 Set `markers`, `marker_range` (48, range 16–128), `through_walls` (off), `shared`, `islands`,
 `textures`, `spots_per_island` (15) and [`learned`](game-state.md#hoppity-eggs).
@@ -5524,6 +5534,11 @@ delays from SBO TravelTime.kt are Hub 0.43 s, Castle 0.79 s, Wizard Tower
 Block margins and guess uncertainty convert at your current per-block rate.
 `blocks` restores the original distance planner without age weighting.
 
+**Hills and trees.** Every leg in the Hub also pays for what stands in the way: 0.0075 s per block of ground
+more than 8.5 blocks above the straight line, and up to 0.38 s when the end lies under tree tops. Both follow
+your flight factor. The map (`data/world/hub_surface.bin.gz`) and the costs come from SBO (Apache-2.0,
+licence beside the file). So a warp to the far side of the mountain wins sooner than plain distance says.
+
 With `learn_travel` on (default), each numbered non-final dig starts a
 20-second watch. Every two ticks it records feet, using the first sample
 within 5.5 blocks of the next dig for arrival. A horizontal jump over 15
@@ -5579,6 +5594,10 @@ new points agree. After eight points without a match, a cubic fit can instead
 show a flat search area. **Guess ~6** means an estimated six-block radius.
 Noise can put the burrow outside that area, especially on long trails.
 
+When several blocks still fit, those on a known grass block of the Hub come first (`hub_spots.bin.gz`, SBO,
+Apache-2.0). That names one block sooner, also in chunks you have not loaded. If none of them is on the
+map, all of them stay possible.
+
 The guess joins the numbered route, line and Burrows card without increasing
 the counts. A find within three blocks takes its place. A dig within four
 blocks or three continuous seconds within 28 blocks holding the spade with
@@ -5625,6 +5644,7 @@ ray are ignored for 18 seconds. A final dig closes the watch.
 From the dug block centre, follow the shaft direction in 3D to the measured Hub
 boundary. Step by whole blocks along the shortest axis spanning at least a block.
 Keep in-band block centres within 0.00001 block of the line per block travelled.
+Blocks on a mapped grass block of the Hub are tried first, the others only when none of those is left.
 Only the nearest remaining candidate joins the route. **Guess 1/3** shows its
 position among alternatives. A unique candidate sets exact. All arrow stops have
 zero radius.
@@ -5667,7 +5687,12 @@ nearest step within ten blocks. Unrepresented steps disappear. Each chain expire
 After a creature spawns, your death within five minutes fails the linked chain
 (or the oldest if unknown). A dig within four blocks resolves that fight.
 Diana's Poof, profile changes and deactivation clear everything silently. A lobby
-change keeps progress but drops predictions, the fight and the spade link.
+change keeps progress but drops predictions, the fight and the spade link. Closing the game
+keeps progress too: every chain is saved per profile and comes back with its own clock running on.
+
+After a chain ran out, the spade still points once at its next burrow, where nothing is left to dig (seen by SBO,
+`ExpiredChains.kt`). The mod keeps the arrow targets of the last chains. A cast that lands on one gets no marker; the card
+says **Use the spade** instead. The next cast there counts again.
 The observed chat keys are `chat.diana.markers_dug`, `chat.diana.creature_dug`,
 `chat.diana.own_death` and `chat.diana.burrows_cleared`.
 
@@ -5836,6 +5861,12 @@ Record both strong and weak assists with a friend. Check the threshold, Hub
 message, Griffin requirement, ability and arrow eligibility, King hit phase,
 Sphinx body id and click delay. Capture video as well because `/sbu record`
 saves tags and chat but omits attacks.
+
+**Your party.** Players of SBO and Skysoft can let their mod tell the party that their loot share is safe.
+The **Party** row reads those lines (text from SBO `LootshareParty.kt` and Skysoft `DianaLootshareReadyMessage.kt`)
+and says `2 safe · not Ana`, or **All safe**. You count through your own estimate. Without such a line there is
+no row, and nothing is ever sent. `party` turns it off. `lootshare_ring` (off) draws the 30 block share range on the
+ground around the nearest rare mob. `diana.lootshare_party_safe` and `diana.lootshare_party_left` hold the counts.
 
 ### Values and triggers
 
@@ -6065,6 +6096,7 @@ Missing readings still count as drops. Loot shares have their own count and neve
 change your readings. Each reward saves totals and the latest ten timed samples for
 both this election term and the profile. A new term clears only the term figures.
 `/sbu tracker reset` clears session counters and leaves this saved history intact.
+`/sbu magicfind reset chimera` forgets one reward, for this term and the profile.
 
 The card starts hidden in the HUD editor and `record_line` off (#1118).
 Use `scope` to switch from `term` to `profile`. The `hud` shows the most recent rewards
@@ -6121,7 +6153,8 @@ items at NPC prices. Details show profit for session, term, the past term and th
 ### Settings
 
 Under `world.diana_crown`, `hud` and `maxed_line` start on. The level-up
-`sound` for that line starts off. The tracker is enabled by default and display only (SAFE).
+`sound` for that line starts off. `remind` (off) says once per game start, at a dig, that the
+crown is not on, and only if it gained coins on this profile before. The tracker is enabled by default and display only (SAFE).
 
 ### Values and triggers
 
@@ -6166,7 +6199,8 @@ burst can alert once the count has fallen below half the threshold and
 `cooldown_seconds` (30–900, default 180) have passed since the last alert.
 Rules can read `diana.lobby_players`, `diana.lobby_strangers` and `diana.lobby_new`
 while active. The `diana.lobby_filling` trigger carries only counts and elapsed seconds.
-There is no list of trusted players outside your party.
+`trusted` takes names with commas. Those players never count as strangers and still count in
+`diana.lobby_players`.
 
 ### Not verified yet
 
@@ -6245,7 +6279,8 @@ Hub death wording, actual despawn time and the duplicate-message refusal text.
 ### Not in this run
 
 Automatic spawn, death, cocoon and kill-time messages are excluded permanently.
-Generic chat markers keep their own style and lifetime. No new `/sbu` command or
+Generic chat markers keep their own style and lifetime, except that the marker of a shared mob goes
+as soon as the mob is known to be dead or gone. No new `/sbu` command or
 per-mob toggles are included. Fight timers
 (`diana-kill-time`) are separate work.
 
@@ -6389,8 +6424,13 @@ Chimera (copies the pet's stats), Sharpness or Smite, Critical, Giant or Titan K
 Top levels come from SkyHanni-REPO's `Enchants.json` (MIT, `diana_blade_enchants.csv`). Only Looting VI to VII has a gain we can work out;
 damage is not estimated.
 
+**Armor and equipment.** The hover of a worn piece lists the enchantments below their top level, a missing recombobulator and a reforge
+that differs from the usual one for Diana. Targets come from SBO's `diana.json` (Apache-2.0, `diana_armor.csv`). They have no gain
+in the ranking, because damage and survival are not estimated.
+
 **Pet rules.** Open the Autopet menu. A card beside it shows whether two rules equip a Griffin with a Four-Eyed Fish: digging a burrow
 (+2,000 coins) and a Mythological kill (+5 Magic Find on the drop, with the gain at your current value when another pet or pet item was out).
+It also shows a rule that brings a second Griffin with a Hephaestus item when a fight starts, for damage. That one is optional and never called missing.
 Later the upgrade panel names a rule that is off or missing. "Missing" needs a one-page menu with at least two rules. The mod
 reads the menu and never changes a rule. Menu words from SBO's `PetRulesReader.kt`; that a rule swaps before the drop is rolled is not checked.
 
@@ -6437,8 +6477,7 @@ of comma- or space-separated IDs and `stale_hours` to 72 (1–720).
 at cap, both set bonuses, Legendary Griffin, Archaic and Erudite spades and
 Tracking Flat Bonuses. Compare Tracking before and after Fleece, Sphinx
 and Elusive Hunter and check Mythological MF on the drop line. Separate
-work covers damage and hit counts, enchantments on armor,
-reforges, a full window, a command, Bazaar controls and technique tips.
+work covers damage and hit counts, a full window, a command, Bazaar controls and technique tips.
 
 ## Diana loot (`world.diana_loot`)
 
@@ -6500,7 +6539,8 @@ Bars run from oldest to newest. The accent marks your selection and green marks
 the best eligible finished event. Open chat and click to go back one event,
 wrapping to the newest. Use `/sbu diana 421` to jump to a saved year. Hold
 details or hover to see time, burrows, creatures, rares, the three most valuable
-drops today and any unpriced items by name. `/sbu diana copy` copies one local
+drops today and any unpriced items by name. `/sbu diana hide 421` leaves a year out of the bars and averages and
+`/sbu diana show 421` brings it back, so a bad year is never lost. `/sbu diana copy` copies one local
 summary of the selected event or the latest if closed. Nothing goes to chat.
 
 **Then** is the last saved estimate during the term. It can be partial when
@@ -6513,7 +6553,7 @@ Rates need a full minute of active time.
 
 | Setting under `world.diana_history.` | Default | Effect |
 | --- | --- | --- |
-| `metric` | `profit` | Use `/sbu diana profit`, `rate` (per hour), `burrow` (per burrow) or `creatures` to select and open |
+| `metric` | `profit` | Use `/sbu diana profit`, `rate` (per hour), `burrow` (per burrow), `creatures` or `chimeras` (your Chimeras for every hundred of your Inquisitors) to select and open |
 | `prices` | `today` | `then` uses saved worth where available and today's prices otherwise |
 | `events` | 12 | Show 3–20 bars, scrolling to include the selected year |
 | `seconds` | 60 | Stay open 10–600 seconds after a click, year or metric selection |

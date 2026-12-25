@@ -52,6 +52,7 @@ navigate to waypoint > world.guide_line
 line to waypoint > world.guide_line
 mute egg jingle > world.hoppity_eggs
 egglocator pet warning > world.hoppity_eggs
+egglocator waypoint > world.hoppity_eggs
 where is the chocolate egg > world.hoppity_eggs
 hoppity egg waypoints > world.hoppity_eggs
 easter egg finder > world.hoppity_eggs
@@ -122,8 +123,11 @@ tia relay quest > world.tia_relays
 gunther rift race > world.races
 hoppity abiphone > world.hoppity_call
 rabbit the fish > world.hoppity_fish
+prevent closing egg > world.hoppity_fish
 spade reminder > world.diana_burrows
 spade reminder distance > world.diana_burrows
 spade reminder sound > world.diana_burrows
 visit all bells > world.areas
 shaft route > world.ordered_route
+diana friends whitelist > world.diana_lobby
+loot share range ring > world.diana_rare

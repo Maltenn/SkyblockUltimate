@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Burrow;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 import java.util.List;
@@ -102,7 +103,7 @@ final class SpadeGuesser {
                 return true;
             }
             if (guess != null) clear("replaced");
-            var next = new SpadeGuess(new ArrowChain(blocks), "arrow", shape.size(), packet.atMillis());
+            var next = new SpadeGuess(ArrowChain.onGrass(blocks, HubTerrain.hub()), "arrow", shape.size(), packet.atMillis());
             if (next.confirm(tracker.burrows()) == null) {
                 install(next);
                 announce(position.feet().orElse(ray.origin()), alert);
@@ -124,6 +125,13 @@ final class SpadeGuesser {
             clear(correction ? "found" : "replaced");
             return true;
         }
+        if (cast != null && cast.exact() && old.test(new SpadeCurve.Fit(cast.stop.x(), cast.stop.y(), cast.stop.z()), packet.atMillis())) {
+            // A chain that ran out: nothing to dig there, the next cast points at a new burrow.
+            trail.answer();
+            if (guess != null) clear("expired");
+            hintUntil = packet.atMillis() + 10_000;
+            return true;
+        }
         if (guess != null && !correction) clear("replaced");
         install(next);
         if (!correction) announce(feet, next.chain == null ? alert : null);
@@ -140,6 +148,11 @@ final class SpadeGuesser {
     private Casts casts = (eye, target, known) -> {};
 
     void onCast(Casts listener) { casts = listener; }
+
+    private BiPredicate<SpadeCurve.Fit, Long> old = (block, now) -> false;
+
+    /** Tells whether a cast points at a chain that ran out. */
+    void onOld(BiPredicate<SpadeCurve.Fit, Long> check) { old = check; }
 
     private Runnable cleared = () -> {};
 
@@ -193,6 +206,10 @@ final class SpadeGuesser {
             var first = chain.current();
             if ("disproven".equals(reason)) chain.advance();
             boolean pruned = chain.prune(mobs.areas());
+            if (chain.size() == 0 && chain.rest() != null) {
+                chain.close();
+                chain = chain.rest();
+            }
             if (chain.size() == 0 || first != chain.current()) {
                 SpadeGuess old = guess;
                 clear(reason == null ? "invalid" : reason);

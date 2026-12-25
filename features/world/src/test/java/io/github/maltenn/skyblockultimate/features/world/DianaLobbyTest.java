@@ -205,4 +205,17 @@ class DianaLobbyTest {
         tab(5000, "Me", "Old", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m");
         assertEquals("m\nl\nk\nj\ni\nh\ng\nf\ne\nd\n+3 more", game.hovers().getFirst());
     }
+
+    @Test
+    void trustedPlayersAreNoStrangers() {
+        settings.set(TRUSTED, "amy, BOB;Cam");
+        baseline();
+        tab(5000, "Me", "Old", "Amy", "Bob", "Cam", "Dan", "Eve", "Fred");
+        assertTrue(game.alerts().isEmpty());
+        assertEquals(3L, values.get(NEW).orElseThrow());
+        assertEquals(8L, values.get(PLAYERS).orElseThrow());
+        assertEquals(4L, values.get(OUTSIDE).orElseThrow());
+        tab(1000, "Me", "Old", "Amy", "Bob", "Cam", "Dan", "Eve", "Fred", "Gus");
+        assertEquals(1, events.size());
+    }
 }

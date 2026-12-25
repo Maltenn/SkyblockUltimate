@@ -136,4 +136,38 @@ class BurrowChainsTest {
         assertEquals(0, book.active());
         assertTrue(failures.isEmpty());
     }
+
+    @Test void openChainsComeBackAfterARestart() {
+        var before = new BurrowChains();
+        before.dug(1, 4, new Vec3(0, 70, 0), 1000);
+        before.dug(3, 8, new Vec3(50, 70, 0), 5000);
+        var after = new BurrowChains();
+        after.restore(before.encode() + ",x/2/3/4,9/4/1/1", 6000);
+        assertEquals(2, after.active());
+        // The next step of either is known again, without a guess of where it lies.
+        var dig = after.dug(4, 8, new Vec3(90, 70, 0), 65_000);
+        assertFalse(dig.started());
+        assertEquals(1, dig.minutes());
+        after.restore(before.encode(), 1000 + BurrowChains.EXPIRE);
+        assertEquals(1, after.active());
+        after.restore("", 0);
+        assertEquals(0, after.active());
+    }
+
+    @Test void aSpadeUseAtAChainThatRanOutCountsOnce() {
+        var chains = new BurrowChains();
+        var place = new Fit(30, 70, 40);
+        chains.dug(1, 4, new Vec3(0, 70, 0), 1000);
+        chains.linkArrow(List.of(place, new Fit(31, 70, 41)), 1500);
+        assertFalse(chains.ranOut(place, 60_000));
+        var later = new BurrowChains();
+        later.restore(chains.encode(), 1000 + BurrowChains.EXPIRE);
+        assertEquals(0, later.active());
+        assertFalse(later.ranOut(new Fit(32, 70, 40), 1000 + BurrowChains.EXPIRE));
+        assertTrue(later.ranOut(place, 1000 + BurrowChains.EXPIRE));
+        assertFalse(later.ranOut(place, 1000 + BurrowChains.EXPIRE));
+        // A chain that went on leaves nothing behind.
+        chains.dug(2, 4, new Vec3(30, 70, 40), 2000);
+        assertFalse(chains.ranOut(place, 2000 + BurrowChains.EXPIRE));
+    }
 }

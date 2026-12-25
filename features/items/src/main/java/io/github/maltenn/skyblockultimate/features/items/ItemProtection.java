@@ -83,6 +83,7 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
             case MOVE -> false;
             // Showing off something valuable is no accident, a lock is a clear word.
             case FRAME -> locks.contains(ItemLocks.key(item));
+            case CLOSE -> false;
         };
         if (!enabled) {
             return Optional.empty();

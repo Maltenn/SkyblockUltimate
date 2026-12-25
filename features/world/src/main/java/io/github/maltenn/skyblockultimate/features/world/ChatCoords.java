@@ -34,6 +34,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /** Local, unsaved destinations from the player's chosen channels. */
 @RegisterFeature(id = "world.chat_coords")
@@ -103,6 +104,11 @@ public final class ChatCoords implements Feature {
             refresh(true);
         }));
         context.own(this::closeResources);
+        // Diana sharing noticed that a shared mob is dead or gone.
+        context.own(context.service(Triggers.class).listen(DianaShare.CLEARED, fields -> {
+            if (List.of("dead", "died", "not_found").contains(fields.get("reason")) && fields.get("sender") instanceof String sender
+                    && markers.ended(sender, note -> DianaShare.kind(note, Set.of()) != null)) refresh(true);
+        }));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), ChatCoordPatterns.CHANNEL, match -> {
             switch (match.group("channel")) {

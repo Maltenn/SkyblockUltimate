@@ -286,8 +286,7 @@ public final class QueenAnt implements Feature {
             marks.add(new Shape.Label(new Vec3(target.x(), top + .6, target.z()), text, COLOR, false, true));
         }
         if (settings.get(LINE)) {
-            Vec3 eye = new Vec3(feet.x(), feet.y() + 1.62, feet.z());
-            marks.add(new Shape.Line(eye, queen.box().map(Box::center).orElse(target), COLOR, false));
+            marks.add(new Shape.Guide(queen.box().map(Box::center).orElse(target), false, COLOR, false));
         }
         draw(marks);
     }

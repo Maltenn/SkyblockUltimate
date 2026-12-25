@@ -1911,12 +1911,15 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 | `world.hoppity_spots_found_here` | Visited spots here |
 | `world.hoppity_spots_known_here` | Known spots here, built in or found on any profile |
 | `world.hoppity_hunt_active` | True during the Hunt |
+| `world.hoppity_guess_distance` | Blocks to the place the Egglocator points at |
+| `world.hoppity_guess_place` | Name of that place, only when it is a known one |
 
 Zero and unknown values are absent. Counts and seconds are Long.
 
 | Trigger | Fields |
 | --- | --- |
 | `world.hoppity_call` | None, once per call |
+| `world.hoppity_egg_guessed` | `place` (empty when unknown) and `distance`, once per Egglocator use |
 | `world.hoppity_call_answered` | None, on Hoppity's greeting |
 | `world.hoppity_call_missed` | None, on timeout only |
 | `world.hoppity_fish_seen` | `meal`, once per opened egg |
@@ -1992,6 +1995,7 @@ Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `
 Under `world.diana_rare.`, `lootshare` and `lootshare_alert` default on. `lootshare_percent` sets the target percentage of maximum health (1.0, range 0.1–10, SBO and Skysoft, unverified).
 Melee hits only. Ability and arrow damage is not counted.
 The shown assisted encounter supplies `diana.lootshare_damage` (Long) and `diana.lootshare_contested` (Boolean) after matched damage. Known maximum health adds `diana.lootshare_progress` (Long, 0–100 toward the target) and `diana.lootshare_secured` (Boolean).
+With `party` on, `diana.lootshare_party_safe` and `diana.lootshare_party_left` (both Long) count who of your party is safe, you included, once somebody's mod said so in party chat.
 The `diana.lootshare_secured` trigger carries `kind`, `damage` and `percent` of maximum health. With `fishing.lootshare.enabled`, `diana.lootshare_result` adds `secured`, `contested` and `received` for each such kill. Unknown percent is -1. One LOOT SHARE message pairs with one kill within five seconds either way, oldest first. Neither trigger includes names.
 
 Diana creature counts supplies `diana.creature_dug` for each dig and `diana.rare_streak` for each rare, with the same `kind` as `diana.rare_dug`.
@@ -2378,6 +2382,7 @@ the current profile on Galatea and Torrhus Canyon.
 | `foraging.gift_share_average` | Double | Mean percentage per gift |
 | `foraging.gift_whispers_session` | Long | Forest and Desert Whispers from gifts |
 | `foraging.gift_hotf_xp_session` | Long | Heart of the Forest XP from gifts |
+| `foraging.gift_whispers_per_hour` | Long | Whispers from gifts per active hour, after 20 seconds of activity |
 | `foraging.gift_coins_per_hour` | Long | Priced loot per active hour, excluding logs |
 | `foraging.gift_last_bonus` | String | Bonus names from the latest gift, absent without a bonus |
 

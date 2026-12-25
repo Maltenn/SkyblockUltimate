@@ -43,6 +43,7 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
         var number = archive.value(chosen, metric).orElse(0);
         Element value = number == 0 ? Element.EMPTY : Ui.value(switch (metric) {
             case "creatures" -> count(number);
+            case "chimeras" -> number + "% Chimera";
             case "rate" -> money(number, valuation()) + "/h";
             case "burrow" -> money(number, valuation()) + " each";
             default -> money(number, valuation());
@@ -125,6 +126,11 @@ record DianaHistoryCard(DianaArchive archive, DianaEvent chosen, String metric, 
             if (chosen.millis() > 0) details.add(Ui.row("Active", duration(chosen.millis())));
             add(details, "Creatures", chosen.creatures());
             add(details, "Minos Inquisitor", chosen.inquisitors());
+            if (chosen.chimeras() > 0 && chosen.chimeraRate().isPresent()) {
+                long mean = archive.average("chimeras").orElse(0);
+                details.add(Ui.row("Chimera", chosen.chimeraRate().getAsLong() + "% of them"
+                        + (mean > 0 ? " · avg " + mean + "%" : "")));
+            }
             add(details, "Sphinx", chosen.sphinxes());
             add(details, "Manticore", chosen.manticores());
             add(details, "King Minos", chosen.kings());

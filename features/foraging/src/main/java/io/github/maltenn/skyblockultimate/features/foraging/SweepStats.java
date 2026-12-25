@@ -69,6 +69,7 @@ public final class SweepStats implements Feature {
     public static final ValueKey<Double> EXPECTED_HELIX = ValueKey.of("foraging.sweep_expected_helix", Double.class);
     public static final ValueKey<Double> NEXT_FIG = ValueKey.of("foraging.sweep_next_fig", Double.class);
     public static final ValueKey<Double> NEXT_MANGROVE = ValueKey.of("foraging.sweep_next_mangrove", Double.class);
+    public static final ValueKey<Double> NEXT_HELIX = ValueKey.of("foraging.sweep_next_helix", Double.class);
     public static final ValueKey<Double> TOUGHNESS = ValueKey.of("foraging.sweep_toughness", Double.class);
     public static final ValueKey<Double> LOGS = ValueKey.of("foraging.sweep_logs", Double.class);
     public static final ValueKey<Double> LOGS_BASE = ValueKey.of("foraging.sweep_logs_base", Double.class);
@@ -94,6 +95,7 @@ public final class SweepStats implements Feature {
     private ValuePublisher<Double> expectedHelix;
     private ValuePublisher<Double> nextFig;
     private ValuePublisher<Double> nextMangrove;
+    private ValuePublisher<Double> nextHelix;
     private ValuePublisher<Double> toughness;
     private ValuePublisher<Double> logs;
     private ValuePublisher<Double> logsBase;
@@ -155,6 +157,7 @@ public final class SweepStats implements Feature {
         expectedHelix = context.own(values.publish(EXPECTED_HELIX));
         nextFig = context.own(values.publish(NEXT_FIG));
         nextMangrove = context.own(values.publish(NEXT_MANGROVE));
+        nextHelix = context.own(values.publish(NEXT_HELIX));
         toughness = context.own(values.publish(TOUGHNESS));
         logs = context.own(values.publish(LOGS));
         logsBase = context.own(values.publish(LOGS_BASE));
@@ -376,6 +379,7 @@ public final class SweepStats implements Feature {
             expectedHelix.clear();
             nextFig.clear();
             nextMangrove.clear();
+            nextHelix.clear();
             curve.clear();
         } else {
             double amount = current.get();
@@ -398,6 +402,7 @@ public final class SweepStats implements Feature {
             classic = "Classic ~" + fmt(Math.min(35, amount)) + (woods.length() == 0 ? "" : " · " + woods);
             set(nextFig, SweepCurve.nextLog("fig", amount));
             set(nextMangrove, SweepCurve.nextLog("mangrove", amount));
+            set(nextHelix, SweepCurve.nextLog("helix", amount));
             curve.set(lines.toString());
         }
         refresh();
@@ -577,13 +582,18 @@ public final class SweepStats implements Feature {
         var expected = new StringJoiner(" · ");
         r.get(EXPECTED_FIG).ifPresent(n -> expected.add("Fig " + mark(confidence, "fig") + fmt(n)));
         r.get(EXPECTED_MANGROVE).ifPresent(n -> expected.add("Mangrove " + mark(confidence, "mangrove") + fmt(n)));
-        r.get(EXPECTED_HELIX).ifPresent(n -> expected.add("Helix " + fmt(n)));
+        r.get(EXPECTED_HELIX).filter(n -> n > 0).ifPresent(n -> expected.add("Helix " + mark(confidence, "helix") + fmt(n)));
         rows.add(Ui.row("Logs per swing", expected.toString(), confidence.contains("mismatch") ? Tone.WARNING : Tone.INFO));
         if (!card.classic().isEmpty()) rows.add(Ui.hint(card.classic()));
         String type = r.get(TreeProgress.TYPE).or(() -> r.get(TREE)).orElse("fig");
-        boolean mangrove = type.equals("mangrove");
-        if (mangrove || type.equals("fig")) {
-            r.get(mangrove ? NEXT_MANGROVE : NEXT_FIG).ifPresent(next -> {
+        var key = switch (type) {
+            case "fig" -> NEXT_FIG;
+            case "mangrove" -> NEXT_MANGROVE;
+            case "helix" -> NEXT_HELIX;
+            default -> null;
+        };
+        if (key != null) {
+            r.get(key).ifPresent(next -> {
                 double whole = Math.floor(SweepCurve.expected(type, amount).orElseThrow());
                 double previous = SweepCurve.threshold(type, whole).orElseThrow();
                 rows.add(Ui.row("Next log at", mark(confidence, type) + fmt(next) + " Sweep", Tone.NEUTRAL));
