@@ -311,6 +311,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         session = new GameSession(kernel, chat);
         ChatStyle.setCatalog(session.patterns());
         ChatStyle.setContext(session::context);
+        net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents.COMMAND.register(ChatStyle::commandSent);
         ChatCopy.watchHook();
         CursorKeeper.register();
         ChatHistory.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io, session.patterns(), session.values());
