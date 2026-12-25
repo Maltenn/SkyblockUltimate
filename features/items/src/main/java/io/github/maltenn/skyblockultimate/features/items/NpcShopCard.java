@@ -13,21 +13,25 @@ final class NpcShopCard {
     static Element build(String title, List<ShopQuote> ranked, long limit, long minimum, String mode,
                          boolean npc, Function<ShopTrade, OptionalLong> times) {
         var rows = new ArrayList<Element>();
+        int unpriced = 0;
         for (var quote : ranked) {
-            if (rows.size() >= limit) break;
+            if (quote.profit().isEmpty() && quote.perUnit().isEmpty()) {
+                unpriced++;
+                continue;
+            }
+            if (rows.size() >= limit) continue;
             if (quote.profit().isPresent()) {
                 double profit = quote.profit().getAsDouble();
                 Tone tone = profit >= minimum ? Tone.SUCCESS : profit <= -minimum ? Tone.DANGER : Tone.NEUTRAL;
                 var now = times.apply(quote.trade());
                 rows.add(Ui.row(quote.label(), quote.signed() + (now.orElse(0) > 0
                         ? " · buy " + Format.shortNumber(now.getAsLong()) : ""), tone));
-            } else if (quote.perUnit().isPresent()) {
-                var per = quote.perUnit().get();
-                rows.add(Ui.row(quote.label(), "Per " + per.name() + " " + Format.coins(per.coins())));
             } else {
-                rows.add(Ui.row(quote.label(), "No price", Tone.NEUTRAL));
+                var per = quote.perUnit().orElseThrow();
+                rows.add(Ui.row(quote.label(), "Per " + per.name() + " " + Format.coins(per.coins())));
             }
         }
+        if (rows.isEmpty()) return Element.EMPTY;
         var uses = new HashMap<String, Integer>();
         for (var quote : ranked) {
             quote.trade().costs().stream().filter(ShopTrade.Material.class::isInstance)
@@ -38,6 +42,7 @@ final class NpcShopCard {
                     var per = q.perUnit().orElseThrow();
                     rows.add(Ui.row("Best per " + per.name(), q.label() + " · " + Format.coins(per.coins()), Tone.SUCCESS));
                 });
+        if (unpriced > 0) rows.add(Ui.hint(unpriced + " without a price"));
         rows.add(Ui.hint(npc ? "NPC prices" : mode.equals("offer") ? "Sell offer · after tax" : "Instant sell · after tax"));
         return Ui.card(Ui.header(null, title, Ui.value("Resale")), rows);
     }

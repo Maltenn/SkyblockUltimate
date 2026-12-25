@@ -199,25 +199,29 @@ public final class BestCrop implements Feature {
         for (var pick : data.picks()) {
             boolean farming = pick.crop().equals(current);
             if (panel || rows.size() < data.top() || (data.showCurrent() && farming)) {
-                rows.add(row(pick, data.xp(), farming, contest.contains(pick.crop())));
+                rows.add(row(pick, data.xp(), panel, farming, contest.contains(pick.crop())));
             }
         }
         if (rows.isEmpty()) {
             rows.add(Ui.hint("All crops maxed"));
         }
         if (panel) {
-            return Ui.card(Ui.header(data.xp() ? "Garden XP/h" : "Time to next tier"), rows);
+            return Ui.card(Ui.header(data.xp() ? "Garden XP/h · next tier" : "Time to next tier"), rows);
         }
         // Keep the configured picks together under the HUD's two-line folding limit.
         return Ui.card(Ui.header("Best crop"), List.of(Element.column(Ui.ROW_GAP, rows)));
     }
 
-    private static Element row(CropRanking.Pick pick, boolean xp, boolean farming, boolean contest) {
+    private static Element row(CropRanking.Pick pick, boolean xp, boolean panel, boolean farming, boolean contest) {
         String icon = FarmingRate.TOOLS.values().stream().filter(c -> c.name().equals(pick.crop()))
                 .map(FarmingRate.Crop::icon).findFirst().orElse("");
         String text = "Tier " + pick.target() + " in " + (pick.estimated() ? "~" : "")
                 + SkyblockCalendar.countdown(Duration.ofSeconds(pick.seconds()));
-        if (xp) {
+        if (panel) {
+            // The card's title names both numbers, and the crop's slot shows its tier.
+            text = (pick.estimated() ? "~" : "") + (xp ? GardenHud.compact(pick.xpPerHour()) + " · " : "")
+                    + SkyblockCalendar.countdown(Duration.ofSeconds(pick.seconds()));
+        } else if (xp) {
             text += " · " + (pick.estimated() ? "~" : "") + GardenHud.compact(pick.xpPerHour()) + " XP/h";
         }
         Tone tone = farming ? Tone.ACCENT : Tone.NEUTRAL;

@@ -127,7 +127,7 @@ class CityProjectTest {
         stock();
         game.kernel().settings().set(CityProject.PRICE, "bin");
         open("Town", MARKER, OPEN);
-        assertTrue(draw().contains("Price unknown"));
+        assertTrue(draw().contains("No prices"));
         assertEquals(Optional.of(3L), missing());
         pass(86401);
         assertTrue(draw().contains("Open your sacks"));

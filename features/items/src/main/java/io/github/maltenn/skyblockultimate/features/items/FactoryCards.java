@@ -66,7 +66,7 @@ final class FactoryCards {
         if (!r.plan().reading().checked()) hints.add("rates unchecked");
         if (r.plan().unread() > 0) hints.add(r.plan().unread() + " not read");
         if (!hints.isEmpty()) lines.add(Ui.hint(ChocolateCards.sentence(hints)));
-        return Ui.card(Ui.header("Upgrades", Ui.value(amount(r) + (r.balance() == null ? "" : " chocolate"))), lines);
+        return Ui.card(Ui.header("Best upgrades", Ui.value(amount(r) + (r.balance() == null ? "" : " chocolate"))), lines);
     }
 
     static Element hud(Ranking r) {

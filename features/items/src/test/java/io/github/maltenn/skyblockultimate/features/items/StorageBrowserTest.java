@@ -226,9 +226,14 @@ class StorageBrowserTest {
     }
 
     private Size size() {
+        return size(Float.POSITIVE_INFINITY);
+    }
+
+    /** As beside a menu: names that do not fit into the room take a second line. */
+    private Size size(float room) {
         var menu = game.kernel().services().get(SkyblockState.class).menu();
         return game.services().menuPanels().update(new MenuContents(menu, List.of()), Themes.MODERN,
-                new ElementLayout(new FixedWidthMeasurer()));
+                new ElementLayout(new FixedWidthMeasurer()), room);
     }
 
     private String card() {
@@ -343,7 +348,7 @@ class StorageBrowserTest {
         open("Jumbo Backpack (Slot #18)", item(9, sword(0, 1)));
         for (String words : List.of("", "aspect", "sharpness 3", "damage", "nothing like it")) {
             type(words);
-            var size = size();
+            var size = size(ROOM);
             assertTrue(size.width() > 0 && size.width() <= ROOM, words + " " + size + "\n" + card());
             assertTrue(size.height() <= 170, words + " " + size + "\n" + card());
         }

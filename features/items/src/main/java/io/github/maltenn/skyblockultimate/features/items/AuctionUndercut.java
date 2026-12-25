@@ -186,7 +186,7 @@ public final class AuctionUndercut implements Feature {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Lowest BIN", Format.coins(q.lowest())));
         boolean warning = q.flag().equals("low_outlier") || q.flag().equals("above_usual");
-        rows.add(Ui.row("Usual", q.usual() > 0 ? Format.coins(q.usual()) : "Unknown",
+        if (q.usual() > 0) rows.add(Ui.row("Usual", Format.coins(q.usual()),
                 warning ? Tone.WARNING : Tone.NEUTRAL));
         if (settings.get(FEES)) {
             rows.add(Ui.row("You keep", Format.coins(q.net()), Tone.SUCCESS));

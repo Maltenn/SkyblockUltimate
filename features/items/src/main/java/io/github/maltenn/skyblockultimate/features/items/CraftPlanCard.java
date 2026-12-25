@@ -29,16 +29,12 @@ record CraftPlanCard(List<Row> rows) {
         return Ui.card(Ui.header("Craft plan"), rows.stream().map(Row::draw).toList());
     }
 
-    private static String cut(String name) {
-        return name.length() <= MenuValue.NAME_LIMIT ? name : name.substring(0, MenuValue.NAME_LIMIT - 1) + "…";
-    }
-
     static long units(List<Missing> leaves) {
         return leaves.stream().map(Missing::units).reduce(0L, CraftPlanner::add);
     }
 
     private static Row summary(Target t) {
-        String name = cut(t.name());
+        String name = t.name();
         if (!t.resolved()) return new Row(name, t.hint(), Tone.NEUTRAL);
         if (t.done()) return new Row(name, "Done", Tone.SUCCESS);
         if (!t.locks().isEmpty()) return new Row(name, "Locked · " + t.locks().getFirst(), Tone.NEUTRAL);
@@ -65,7 +61,7 @@ record CraftPlanCard(List<Row> rows) {
         plan.targets().forEach(t -> rows.add(summary(t)));
         if (plan.errors() > 0) rows.add(errors(plan.errors()));
         plan.missing().stream().max(Comparator.comparingLong(Missing::units)).ifPresent(m ->
-                rows.add(new Row("Missing", cut(m.item().name()) + " " + m.stock().mark() + "×" + Format.shortNumber(m.units())
+                rows.add(new Row("Missing", m.item().name() + " " + m.stock().mark() + "×" + Format.shortNumber(m.units())
                         + m.stock().suffix(), Tone.NEUTRAL)));
         cost(rows, plan.cost());
         return new CraftPlanCard(rows.stream().limit(limit).toList());
@@ -87,10 +83,10 @@ record CraftPlanCard(List<Row> rows) {
             }
             if (!target.first().isEmpty()) {
                 var first = target.first().entrySet().iterator().next();
-                rows.add(new Row("Craft first", cut(first.getKey()) + " ×" + first.getValue(), Tone.NEUTRAL));
+                rows.add(new Row("Craft first", first.getKey() + " ×" + first.getValue(), Tone.NEUTRAL));
             }
             for (var m : target.missing().stream().limit(3).toList()) {
-                rows.add(new Row(cut(m.item().name()), "Short " + m.stock().mark() + Format.shortNumber(m.units())
+                rows.add(new Row(m.item().name(), "Short " + m.stock().mark() + Format.shortNumber(m.units())
                         + m.stock().suffix(), Tone.NEUTRAL));
             }
             cost(rows, target.cost());

@@ -55,7 +55,8 @@ final class ChestProfitCard {
     private static Element line(Line line, Notes notes) {
         String name = notes.favorite().test(line) ? STAR + " " + line.name() : line.name();
         return switch (line.status()) {
-            case UNKNOWN -> Ui.row(name, "No price");
+            // The "+" on the profit says that something has no price.
+            case UNKNOWN -> Ui.row(name, "");
             case NO_MARKET -> Ui.row(name, "Not sold");
             case IGNORED -> Ui.hint(name);
             case MINIMUM -> Ui.row(name, "at least " + number(line.value()));
@@ -72,13 +73,21 @@ final class ChestProfitCard {
         rows.add(Ui.row("Cost", quote(r.chest().coins())));
         if (r.key() != 0) rows.add(Ui.row("Key", quote(r.key())));
         if (r.feather() != 0) rows.add(Ui.row("Kismet", quote(r.feather())));
-        rows.add(Ui.row("Profit", profit(r), tone(r)));
+        // Without a cost there is no profit to name: the row above says why.
+        if (r.knownCost() || r.chest().opened()) rows.add(Ui.row("Profit", profit(r), tone(r)));
     }
 
     static Element hover(Result r, Notes notes) {
         var rows = new ArrayList<Element>();
         detail(rows, r, true, notes);
         return Ui.card(Ui.header(r.tier()), rows);
+    }
+
+    private static final int BEST_LINES = 4;
+
+    /** Whether the panel of the run already shows everything the card on this chest would. */
+    static boolean listed(Ranking ranking, Result r) {
+        return r == ranking.best() && r.lines().size() <= BEST_LINES && r.feather() == 0;
     }
 
     static Element panel(Ranking ranking, String floor, Result open, boolean breakdown, boolean hint) {
@@ -97,8 +106,8 @@ final class ChestProfitCard {
             rows.add(summary(ranking, r, r.lines().stream().anyMatch(notes.favorite())));
             if (open == null && breakdown && r == ranking.best()) {
                 r.lines().stream().sorted(Comparator.comparingDouble(Line::value).reversed())
-                        .limit(4).forEach(l -> rows.add(line(l, notes)));
-                if (r.lines().size() > 4) rows.add(Ui.hint("+" + (r.lines().size() - 4) + " more"));
+                        .limit(BEST_LINES).forEach(l -> rows.add(line(l, notes)));
+                if (r.lines().size() > BEST_LINES) rows.add(Ui.hint("+" + (r.lines().size() - BEST_LINES) + " more"));
                 rows.add(Ui.row("Cost", quote(r.chest().coins())));
                 if (r.key() != 0) rows.add(Ui.row("Key", quote(r.key())));
             }

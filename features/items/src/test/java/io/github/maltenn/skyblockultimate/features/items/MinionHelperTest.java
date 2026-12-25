@@ -260,7 +260,7 @@ class MinionHelperTest {
         var own = open("Snow Minion I", icon(3, "Upgrade", "You need 32 more Unlisted Material."));
         assertTrue(values.get(COST).isEmpty());
         assertFalse(values.get(READY).orElseThrow());
-        assertTrue(draw(own, -1).contains("No price"));
+        assertFalse(draw(own, -1).contains("Cost now"));
         var page = open("(1/3) Crafted Minions", icon(7, "Snow Minion", "✔ Tier I", "✖ Tier II"));
         game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000003"), false));
         assertTrue(draw(page, -1).contains("320"));

@@ -30,7 +30,9 @@ final class KuudraProfitCard {
     }
 
     private static void hints(List<Element> rows, Result result) {
-        for (String item : result.missing()) rows.add(Ui.hint("No price for " + item));
+        var missing = result.missing();
+        if (!missing.isEmpty()) rows.add(Ui.hint("No price for " + missing.getFirst()
+                + (missing.size() > 1 ? " +" + (missing.size() - 1) : "")));
     }
 
     static Card hud(Result result, KuudraLedger ledger, Long rate) {
