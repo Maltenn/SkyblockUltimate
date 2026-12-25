@@ -379,8 +379,14 @@ class RoomRouteTest {
         var guess = new RoomWay(way.goal(), List.of(at(1.5, 70, 1.5), at(11.5, 70, 1.5)), List.of("walk", "walk"), false, false);
         lines = lines(guide.draw(guess, "1/2", at(1.5, 70, 1.5)));
         assertEquals(6, lines.size());
-        assertTrue(lines.getLast().throughWalls() && (lines.getLast().argb() >>> 24) < 128);
-        assertTrue(lines.subList(0, 5).stream().allMatch(l -> l.from().distanceTo(l.to()) < 2 && !l.throughWalls()));
+        assertTrue((lines.getLast().argb() >>> 24) < 128);
+        assertTrue(lines.subList(0, 5).stream().allMatch(l -> l.from().distanceTo(l.to()) < 2));
+        assertTrue(lines.stream().noneMatch(Shape.Line::throughWalls));
+        // No way known at all: walls hide the direction and the name too.
+        var direction = guide.draw(new RoomWay(way.goal(), List.of(), List.of(), false, false), "1/2", at(1.5, 70, 1.5));
+        assertEquals(1, lines(direction).size());
+        assertTrue(direction.stream().noneMatch(s -> s instanceof Shape.Line l && l.throughWalls()
+                || s instanceof Shape.Label b && b.throughWalls() || s instanceof Shape.Outline o && o.throughWalls()));
         // Along a worked out way only the stretch under the feet is made anew with every step.
         var far = new RoomWay(way.goal(), List.of(at(1.5, 70, 1.5), at(11.5, 70, 1.5), at(11.5, 70, 21.5)), List.of("walk", "walk", "walk"), false, true);
         var first = lines(guide.draw(far, "1/2", at(1.5, 70, 1.5)));
