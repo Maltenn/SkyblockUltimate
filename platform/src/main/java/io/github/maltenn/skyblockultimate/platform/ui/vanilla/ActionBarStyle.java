@@ -93,6 +93,24 @@ public final class ActionBarStyle {
         }
     }
 
+    /** How wide {@code message} is on the screen: without the stats that have their own bars, with our backing. */
+    public static int drawnWidth(Component message) {
+        Font font = Minecraft.getInstance().font;
+        try {
+            Component rest = StatBars.actionBar(message);
+            if (rest == null) {
+                return 0;
+            }
+            if (!ChatStyle.actionBarOn() || !UiFonts.smooth()) {
+                return font.width(rest);
+            }
+            int width = font.width(text(rest, VanillaStyle.theme()));
+            return width <= 0 ? 0 : width + 2 * PAD_X;
+        } catch (RuntimeException | LinkageError e) {
+            return font.width(message);
+        }
+    }
+
     /** How far right of the middle the text stands so the chat's lines, drawn over it, do not hide its start. */
     private static float shift(int screenWidth, int screenHeight, int textWidth) {
         float want = room(ChatBacking.lines(), screenWidth, screenHeight, textWidth, VanillaMover.drawing());
