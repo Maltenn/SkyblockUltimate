@@ -25,6 +25,7 @@
   "skyblockultimate.setting.everyday.enchanted_clock.card": "Show the clock card",
   "skyblockultimate.setting.everyday.enchanted_clock.alert": "Tell me when a charge returns",
   "skyblockultimate.setting.everyday.enchanted_clock.sound": "Ping with the reminder",
+  "skyblockultimate.setting.everyday.enchanted_clock.repeat_minutes": "Remind me every (minutes, 0 once)",
   "skyblockultimate.setting.everyday.enchanted_clock.minions": "Minions",
   "skyblockultimate.setting.everyday.enchanted_clock.chocolate_factory": "Chocolate Factory",
   "skyblockultimate.setting.everyday.enchanted_clock.forge": "Forge",
