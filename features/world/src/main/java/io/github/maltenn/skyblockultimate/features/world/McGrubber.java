@@ -169,7 +169,8 @@ public final class McGrubber implements Feature {
         long missing = 5 - count;
         return Ui.card("McGrubber", Ui.row("Burgers eaten", count + "/5", count == 5 ? tone : Tone.NEUTRAL),
                 Ui.meter(count / 5f, tone),
-                missing == 0 ? Element.EMPTY : Ui.row("The rest give", "+" + TimeText.clock(12 * missing) + " · +" + 5 * missing + "% Motes"),
+                missing == 0 ? Element.EMPTY : Ui.row("Rift Time to gain", TimeText.clock(12 * missing)),
+                missing == 0 ? Element.EMPTY : Ui.row("Motes to gain", 5 * missing + "%"),
                 expanded ? Ui.hint(hint) : Element.EMPTY);
     }
 }

@@ -120,7 +120,7 @@ public final class HoppityEggs implements Feature {
                 .happening(r -> r.get(DISPLAY).isPresent())
                 .content(r -> r.get(DISPLAY).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
-                .preview(DISPLAY, new HoppityEggCard(List.of("Lunch · ready · 12m left"), List.of("Lunch · ready")))
+                .preview(DISPLAY, new HoppityEggCard(List.of("Lunch · Ready · 12m left"), List.of("Lunch · ready")))
                 .build()));
         context.own(this::reset);
         load();
@@ -368,7 +368,7 @@ public final class HoppityEggs implements Feature {
         if (upcoming == null) meal.clear();
         else meal.set(upcoming.label);
         if (total > 0 && settings.get(CARD)) {
-            String progress = here.isEmpty() ? "" : "Spots " + foundHere + "/" + Math.max(settings.get(SPOTS_PER_ISLAND), here.size()) + " here";
+            String progress = here.isEmpty() ? "" : "Spots here · " + foundHere + "/" + Math.max(settings.get(SPOTS_PER_ISLAND), here.size());
             var card = HoppityEggCard.create(clock, book, upcoming, slots, counts, progress);
             if (!card.equals(values.get(DISPLAY).orElse(null))) display.set(card);
         } else display.clear();
