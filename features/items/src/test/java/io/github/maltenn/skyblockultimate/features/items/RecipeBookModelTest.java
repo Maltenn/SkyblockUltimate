@@ -110,6 +110,25 @@ class RecipeBookModelTest {
         assertEquals("Craft", slot(40).name());
     }
 
+    /** The Forge's tier is said, and only a tier known to be too low holds "Can make now" back. */
+    @Test void aForgeRecipeAboveTheTierCannotBeMadeNow() {
+        var plate = new Recipe("plate", RecipeKind.FORGE, List.of(new RecipeStack("GEM", 1, 0)),
+                List.of(new RecipeStack("BLADE", 1, 0)), 0, Optional.of(Duration.ofHours(6)), Optional.empty(),
+                Optional.of("Needs HotM 7"));
+        sacks(1);
+        assertEquals(true, details.describe(plate, new ArrayList<>()).get("craftable"), "tier unknown");
+        try (var tier = game.session().values().publish(ValueKey.of("mining.hotm_tier", Long.class))) {
+            tier.set(6L);
+            var lore = new ArrayList<String>();
+            assertEquals(false, details.describe(plate, lore).get("craftable"));
+            assertTrue(lore.contains("Needs HotM 7") && !lore.contains("Can make now"), lore.toString());
+            tier.set(7L);
+            lore.clear();
+            assertEquals(true, details.describe(plate, lore).get("craftable"));
+            assertTrue(lore.contains("Can make now"), lore.toString());
+        }
+    }
+
     private void sacks(long gems) {
         game.session().values().publish(SackStock.STOCK).set(new SackStock(List.of(
                 new SackStock.Entry("Gem", Optional.of("GEM"), gems, true, 0))));

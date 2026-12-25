@@ -55,16 +55,46 @@ def convert(item, recipe, kind):
     if output[0] == "SKYBLOCK_COIN" or not (parts or coins or kind == "npc_shop"):
         raise ValueError(output)
     return [kind, output, parts, coins, recipe.get("duration", recipe.get("time")),
-            where, recipe.get("requirement")]
+            where, hotm(item, output[0]) if kind == "forge" else recipe.get("requirement")]
 
 
 # Shop prices NEU still has from before a patch: (item, NEU's coins) to the coins of now.
 # Beginner Fishing Sack: 100 since the Fishing Outpost, wiki revision 896181 (docs/game/guides/fishing-outpost-chapters.md).
-SHOP_FIXES = {("BEGINNER_FISHING_SACK", 250): 100}
+# Abiphone Basic at Alda: 100,000 on her wiki page and the phone's, checked 2026-12-25.
+SHOP_FIXES = {("BEGINNER_FISHING_SACK", 250): 100, ("ABIPHONE_BASIC", 5000): 100_000}
+
+# What a shop asks for under a wrong name in NEU: (item, NEU's part) to the part of the wiki's shop table.
+# Golemsmith Gertrude's pets take a Golemheart, which is nine of the chambers NEU names (docs/game/guides/mining-chapters.md).
+SHOP_PARTS = {(pet + "GOLEM;0", "GOLEMHEART_CHAMBER"): "GOLEMHEART" for pet in ("", "COPPER_")}
+
+# Recipes the game took away and NEU still has, as (kind, start of the output). Fishing Minions gave way to one minion
+# per catch in 0.28 (wiki, Fishing Minion); the Crystal Hollows scroll left the Forge in 0.17.3 (docs/game/guides/forge.md).
+GONE = (("crafting", "FISHING_GENERATOR_"), ("forge", "CRYSTAL_HOLLOWS_TRAVEL_SCROLL"))
 
 # Pieces a forge recipe needs since a patch and NEU's does not have yet: item to [part, amount].
 # Mithril equipment: the matching Speckled piece since 0.28, wiki revision 904510 (docs/game/guides/forge.md).
 FORGE_FIXES = {"MITHRIL_" + piece: ["SPECKLED_" + piece, 1] for piece in ("NECKLACE", "CLOAK", "BELT", "GAUNTLET")}
+
+# Heart of the Mountain tier of a forge recipe where NEU's "Requires: HotM n" is missing or wrong, checked 2026-12-25:
+# the item's own wiki page and docs/game/guides/forge.md. NEU's lore of the Mithril pieces says 2 as well.
+# Sources disagree about the Drill Motor (NEU and Fandom 3, the wiki 2), and only the guide has the four Perfect gems at 7.
+HOTM = {
+    **{"MITHRIL_" + piece: 2 for piece in ("NECKLACE", "CLOAK", "BELT", "GAUNTLET")},
+    **{"PERFECT_" + gem + "_GEM": 7 for gem in ("ONYX", "CITRINE", "AQUAMARINE", "PERIDOT")},
+    "GOLDEN_PLATE": 3, "DRILL_ENGINE": 2, "PERFECT_JASPER_GEM": 5, "PRECURSOR_DRONE;4": 4, "BASE_CAMP_TRAVEL_SCROLL": 7}
+
+
+def hotm(item, key):
+    """What the Forge asks of the player. Collections some recipes also need are not in here."""
+    said = re.search(r"HotM (\d+)", item.get("crafttext", ""))
+    tier = HOTM.get(key) or (int(said[1]) if said else None)
+    if tier is None:
+        print("no HotM tier for", key)
+    return tier and f"Needs HotM {tier}"
+
+
+def gone(row):
+    return any(row[0] == kind and row[1][0].startswith(start) for kind, start in GONE)
 
 
 def fix(row):
@@ -72,6 +102,8 @@ def fix(row):
     kind, output, parts = row[:3]
     if kind == "npc_shop":
         row[3] = SHOP_FIXES.get((output[0], row[3]), row[3])
+        for part in parts:
+            part[0] = SHOP_PARTS.get((output[0], part[0]), part[0])
     missing = FORGE_FIXES.get(output[0]) if kind == "forge" else None
     if missing and missing[0] not in (part[0] for part in parts):
         parts.append([*missing, len(parts)])
@@ -115,7 +147,11 @@ def build(root):
                 skipped[kind] += 1
                 continue
             try:
-                rows.append(fix(convert(item, recipe, kind)))
+                row = fix(convert(item, recipe, kind))
+                if gone(row):
+                    skipped["gone"] += 1
+                else:
+                    rows.append(row)
             except (KeyError, ValueError) as error:
                 skipped["invalid " + kind] += 1
                 print(file.name, error)

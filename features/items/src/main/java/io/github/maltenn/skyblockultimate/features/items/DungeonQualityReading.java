@@ -3,9 +3,16 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 
 final class DungeonQualityReading {
     static final int MAX = 50;
+    private static final int M7 = 10;
+    /**
+     * Pieces whose best roll from M7 costs many times the same piece without it. Measured by us over all Buy It Now offers
+     * of Hypixel's open auction data (docs/prices.md says how and with which numbers); add a piece only with such a measurement.
+     */
+    private static final Set<String> SOUGHT = Set.of("SKELETON_MASTER_CHESTPLATE");
 
     private DungeonQualityReading() {}
 
@@ -24,6 +31,12 @@ final class DungeonQualityReading {
                 item.number("item_tier").map(n -> OptionalInt.of(n.intValue())).orElseGet(OptionalInt::empty),
                 item.number("is_shiny").map(Number::intValue).orElse(0) == 1,
                 item.stars()));
+    }
+
+    /** Whether players look for exactly this drop: a wanted piece with the best roll from the highest floor. */
+    static boolean sought(SkyblockItem item) {
+        return SOUGHT.contains(item.id()) && read(item)
+                .filter(q -> q.max() && q.tier().isPresent() && q.tier().getAsInt() == M7).isPresent();
     }
 
     static Optional<String> floors(int tier) {

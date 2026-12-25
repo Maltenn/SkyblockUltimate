@@ -118,5 +118,26 @@ class WarpCatalogTest {
         // /hub is the server's own command, so it needs no short form.
         typed.put("hub", "hub");
         assertEquals(ours, typed, "features/everyday warp_aliases.csv");
+        assertEquals("dwarven_mines", ours.get("deeper"), "an old name of the Dwarven Mines, not of the Deep Caverns");
+    }
+
+    /** What a refused warp says (features/everyday) covers every word of a warp, and no word the server lacks. */
+    @Test
+    void theScrollsKnowTheSameWords() throws IOException {
+        Path root = Path.of("").toAbsolutePath();
+        if (!Files.exists(root.resolve("features"))) root = root.getParent();
+        var catalog = WarpCatalog.merge(List.of());
+        var lines = Files.readAllLines(root.resolve("features/everyday/src/main/resources/data/everyday/warp_scrolls.csv"))
+                .stream().filter(line -> !line.startsWith("#")).skip(1).toList();
+        assertFalse(lines.isEmpty());
+        for (String line : lines) {
+            String[] row = line.split("[|]", -1);
+            var words = List.of(row[0].split(" "));
+            var warp = find(catalog, words.getFirst());
+            var known = new HashSet<>(warp.aliases());
+            known.add(warp.warp());
+            assertEquals(known, new HashSet<>(words), line);
+            assertEquals(warp.epic(), row[4].equals("MVP+"), line);
+        }
     }
 }

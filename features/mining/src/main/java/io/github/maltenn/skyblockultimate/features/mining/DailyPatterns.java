@@ -36,7 +36,15 @@ final class DailyPatterns {
     static final TextPattern YOURS = TextPattern.of("sidebar.mining.gourmand_yours",
             "Your Tasty Mithril: (?<yours>[\\d,]+)(?: .*)?", "Your Tasty Mithril: 70 (+70)", "Your Tasty Mithril: 70");
 
-    static final List<TextPattern> ALL = List.of(TALISMAN, COMMISSIONS, PALACE, ATTENDED, DON_FULL, REMAINING, YOURS);
+    /**
+     * Tickets handed in, with their share of the pool. The form without the share is ours.
+     * Source: SkyHanni 9.8.0 ScoreboardPattern.kt, Custom Scoreboard MiningEvent.kt; OBSERVED
+     */
+    static final TextPattern TICKETS = TextPattern.anchored("sidebar.mining.raffle_tickets", "Tickets: ",
+            "Tickets: (?<tickets>[\\d,]+)(?: \\([\\d.,]+%\\))?", "Tickets: 8 (17.4%)", "Tickets: 12 (100%)", "Tickets: 0");
+
+    static final List<TextPattern> ALL = List.of(TALISMAN, COMMISSIONS, PALACE, ATTENDED, DON_FULL, REMAINING, YOURS,
+            TICKETS);
 
     private DailyPatterns() {}
 }

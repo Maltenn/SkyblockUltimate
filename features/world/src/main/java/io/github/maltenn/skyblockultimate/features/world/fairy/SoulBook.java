@@ -19,10 +19,16 @@ final class SoulBook {
     private static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).create();
     private final Map<String, Progress> islands = new TreeMap<>();
     private long tab;
+    /** Found souls that belong to no island. Null before the whole guide was read once. */
+    private Integer other;
+    /** Souls Tia has. Null before the level task was read once. */
+    private Integer handed;
 
     /** Fold in observations made while the server was still supplying the profile ID. */
     void adopt(SoulBook provisional) {
         tab = Math.max(tab, provisional.tab);
+        if (provisional.other != null) other = provisional.other;
+        if (provisional.handed != null) handed = provisional.handed;
         provisional.islands.forEach((id, other) -> {
             var p = at(id);
             p.known.addAll(other.known);
@@ -35,7 +41,7 @@ final class SoulBook {
 
     private record Report(int found, int total, long seenAt) {}
     private record Saved(List<String> keys, Report reported, int sinceReport) {}
-    private record Snapshot(long tab, Map<String, Saved> islands) {}
+    private record Snapshot(long tab, Map<String, Saved> islands, Integer other, Integer handed) {}
 
     private static final class Progress {
         final Set<Pos> known = new HashSet<>();
@@ -79,10 +85,26 @@ final class SoulBook {
         return islands.entrySet().stream().filter(e -> e.getValue().reported != null).map(Map.Entry::getKey).toList();
     }
     int before(String id) { return found(id) - known(id).size(); }
-    long overall() {
-        long sum = 0;
+    long overall() { return Math.max(tab, counted()); }
+
+    private int counted() {
+        int sum = other == null ? 0 : other;
         for (var p : islands.values()) sum += p.count();
-        return Math.max(tab, sum);
+        return sum;
+    }
+
+    /** What the whole guide counts beside the islands. */
+    void other(int found) { other = found; }
+    void handed(int souls) { handed = souls; }
+
+    /** Tia took some. Before the level task was read nobody knows how many she had. */
+    void handedMore(long souls) {
+        if (handed != null && souls > 0 && souls < 1000) handed += (int) souls;
+    }
+
+    /** What waits for Tia, once both the whole guide and the level task were read on this profile. */
+    Tia tia() {
+        return other == null || handed == null ? Tia.UNKNOWN : new Tia(Math.max(0, counted() - handed), handed);
     }
     /** The tab list's count for the island the player is on. */
     boolean here(String id, int found, int total, long now, FairySoulData data) {
@@ -146,7 +168,7 @@ final class SoulBook {
             if (p.reported != null || !p.known.isEmpty())
                 saved.put(id, new Saved(p.sorted(), p.reported, p.sinceReport));
         });
-        return JSON.toJson(new Snapshot(tab, saved));
+        return JSON.toJson(new Snapshot(tab, saved, other, handed));
     }
 
     static SoulBook decode(String text, FairySoulData data) {
@@ -155,6 +177,8 @@ final class SoulBook {
         try {
             Snapshot snapshot = JSON.fromJson(text, Snapshot.class);
             book.tab = snapshot.tab;
+            book.other = snapshot.other;
+            book.handed = snapshot.handed;
             snapshot.islands.forEach((id, saved) -> {
                 Progress p = book.at(id);
                 p.reported = saved.reported;

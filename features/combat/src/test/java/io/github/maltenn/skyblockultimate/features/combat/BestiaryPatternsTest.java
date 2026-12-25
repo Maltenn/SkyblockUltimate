@@ -26,7 +26,7 @@ class BestiaryPatternsTest {
                 }
             }
         }
-        assertEquals(15, catalog.entries().size());
+        assertEquals(16, catalog.entries().size());
         var title = TITLE.compiled().matcher("(1/2) Bestiary ➜ The Catacombs");
         assertTrue(title.matches());
         assertEquals("Bestiary", title.group("parent"));

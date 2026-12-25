@@ -70,7 +70,8 @@ public final class GuideLine implements Feature {
     private WorldShapes.Handle shapes, path;
     private WalkedPaths.Trail trail;
     private Route route = Route.NONE;
-    private GuideLines.Line ground;
+    /** The place of the line that runs: among what the player asked for, or among the tasks for one nobody asked for. */
+    private GuideLines.Line ground, asked, offered;
     /** Whether our line is drawn, and not a way out of danger. */
     private boolean leads;
     private GuideLineShapes style;
@@ -93,10 +94,12 @@ public final class GuideLine implements Feature {
         triggers = context.service(Triggers.class);
         player = context.service(PlayerPosition.class);
         trail = context.service(WalkedPaths.class).trail();
-        ground = context.own(context.service(GuideLines.class).join(context.featureId(),
-                GuideLines.Rank.ASKED, () -> {
-                    if (track != null) player.feet().ifPresent(this::draw);
-                }));
+        Runnable redraw = () -> {
+            if (track != null) player.feet().ifPresent(this::draw);
+        };
+        asked = context.own(context.service(GuideLines.class).join(context.featureId(), GuideLines.Rank.ASKED, redraw));
+        offered = context.own(context.service(GuideLines.class).join(context.featureId(), GuideLines.Rank.TASK, redraw));
+        ground = asked;
         Values values = context.service(Values.class);
         active = context.own(values.publish(ACTIVE));
         coordinates = context.own(values.publish(TARGET));
@@ -116,7 +119,7 @@ public final class GuideLine implements Feature {
             String label = (String) data.get("name");
             set(new Target((int) data.get("x"), OptionalInt.of((int) data.get("y")), (int) data.get("z"),
                     label.substring(0, Math.min(24, label.length()))), "area", player.feet().orElse(null),
-                    Boolean.TRUE.equals(data.get("quiet")));
+                    Boolean.TRUE.equals(data.get("quiet")), Boolean.TRUE.equals(data.get("offered")));
             silent = track != null && Boolean.TRUE.equals(data.get("silent"));
         }));
         context.own(triggers.listen(GUIDED_ARRIVAL, ignored -> {
@@ -181,11 +184,17 @@ public final class GuideLine implements Feature {
     }
 
     private void set(Target target, String source, Vec3 feet) {
-        set(target, source, feet, false);
+        set(target, source, feet, false, false);
     }
 
-    private void set(Target target, String source, Vec3 feet, boolean quiet) {
+    /** @param unasked a line the player did not ask for: it waits for what they began themselves */
+    private void set(Target target, String source, Vec3 feet, boolean quiet, boolean unasked) {
         clear("replaced");
+        var lane = unasked ? offered : asked;
+        if (lane != ground) {
+            ground.rest();
+            ground = lane;
+        }
         var next = new GuideLineTrack(target, clock.millis());
         if (feet != null && next.distance(feet) <= settings.get(RADIUS)) {
             active.set(false);

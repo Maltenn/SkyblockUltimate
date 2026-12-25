@@ -28,7 +28,8 @@ class CommissionPlacesTest {
         assertEquals("Jungle", place("Thyst Slayer", HOLLOWS));
         for (String name : List.of("Amethyst Collector", "Hard Stone", "Chest Looter", "Goblin Raid",
                 "Raffle", "Star Sentry Puncher", "Treasure Hoarder Puncher", "Mineshaft Explorer",
-                "Scrap Collector", "Maniac Slayer", "Corpse Looter")) {
+                "Scrap Collector", "Maniac Slayer", "Corpse Looter", "Elusive Goblin Slayer",
+                "Golden Goblin Slayer", "2x Mithril Powder Collector")) {
             assertEquals("", place(name, MINES), name);
             assertEquals("", place(name, HOLLOWS), name);
         }

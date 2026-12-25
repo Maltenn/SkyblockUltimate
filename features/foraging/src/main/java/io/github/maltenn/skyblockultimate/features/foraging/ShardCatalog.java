@@ -46,7 +46,13 @@ final class ShardCatalog {
         }
     }
 
-    record Shard(String name, String id, String code, String attribute, List<Source> sources) {
+    /** @param open can be syphoned at any Hunting level: its attribute is older than the skill */
+    record Shard(String name, String id, String code, String attribute, boolean open, List<Source> sources) {
+        /** The Hunting level its rarity needs before it can be syphoned. */
+        int hunting() {
+            return open ? 0 : ShardLevels.Rarity.fromLetter(code.substring(0, 1)).map(rarity -> rarity.ordinal() * 5).orElse(0);
+        }
+
         /** What an attribute nobody has begun needs in all. */
         OptionalInt fromNothing() {
             return ShardLevels.Rarity.fromLetter(code.substring(0, 1)).map(rarity ->
@@ -118,14 +124,15 @@ final class ShardCatalog {
         var sources = new ArrayList<Source>();
         for (String line : tsv.lines().toList()) {
             String[] row = line.split("\t", -1);
-            if (row[0].equals("S") && row.length == 4) {
+            if (row[0].equals("S") && (row.length == 4 || row.length == 5)) {
                 sources = new ArrayList<>();
                 // Critters of the Safari have a list of their own, with their biome.
                 var critter = SafariCritter.of(row[1]);
                 if (critter.isPresent()) {
                     sources.add(new Source(critter.get().name(), "Safari, " + critter.get().biome().display, "", ""));
                 }
-                shards.add(new Shard(row[1], ShardIds.productId(row[1]), row[2], row[3], Collections.unmodifiableList(sources)));
+                shards.add(new Shard(row[1], ShardIds.productId(row[1]), row[2], row[3],
+                        row.length == 5 && row[4].equals("open"), Collections.unmodifiableList(sources)));
             } else if (row[0].equals("D") && row.length == 5) {
                 sources.add(new Source(row[1], row[2], row[3], row[4]));
             }

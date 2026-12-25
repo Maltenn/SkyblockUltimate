@@ -42,18 +42,18 @@ class RecipeViewerTest {
         registry.setAvailable(true);
         settings.set(enabled, true);
         game.kernel().features().refresh();
-        assertEquals(4242, registry.size());
+        assertEquals(4229, registry.size());
         assertTrue(registry.using("ENCHANTED_DIAMOND").containsAll(registry.producing("ASPECT_OF_THE_END")));
         assertFalse(registry.producing("ASPECT_OF_THE_END").isEmpty());
         settings.set(RecipeViewer.KINDS, "forge");
-        assertEquals(4242, registry.size());
+        assertEquals(4229, registry.size());
         assertFalse(registry.visible(RecipeKind.CRAFTING));
         assertTrue(registry.visible(RecipeKind.FORGE));
         assertFalse(registry.producing("ASPECT_OF_THE_END").isEmpty());
         settings.set(enabled, false);
         game.kernel().features().refresh();
         assertFalse(registry.visible(RecipeKind.FORGE));
-        assertEquals(4242, registry.size());
+        assertEquals(4229, registry.size());
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 }

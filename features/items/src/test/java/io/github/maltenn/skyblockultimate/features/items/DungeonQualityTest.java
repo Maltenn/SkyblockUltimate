@@ -115,6 +115,38 @@ class DungeonQualityTest {
         assertEquals(Optional.of("99"), slot(pet).flatMap(SlotDecoration::text));
     }
 
+    private static SkyblockItem chestplate(String fields) {
+        return ItemReader.read(ItemReader.parseJson("{\"id\":\"SKELETON_MASTER_CHESTPLATE\"," + fields + "}"),
+                "Skeleton Master Chestplate", List.of(), 1).orElseThrow();
+    }
+
+    @Test
+    void marksOnlyTheSoughtAfterRollAndOnlyWhenAsked() {
+        var wanted = chestplate("\"baseStatBoostPercentage\":50,\"item_tier\":10");
+        var plain = Optional.of(SlotDecoration.text("50", TooltipLine.GOLD));
+        assertEquals(plain, slot(wanted), "off by default");
+        settings.set(DungeonQuality.SOUGHT, true);
+        refreshSlots();
+        assertEquals(plain.map(d -> d.withCorner("M7", TooltipLine.GOLD)), slot(wanted));
+        for (String fields : List.of("\"baseStatBoostPercentage\":49,\"item_tier\":10",
+                "\"baseStatBoostPercentage\":50,\"item_tier\":9", "\"baseStatBoostPercentage\":50", "\"item_tier\":10")) {
+            assertTrue(slot(chestplate(fields)).flatMap(SlotDecoration::corner).isEmpty(), fields);
+        }
+        assertEquals(plain, slot(drop("\"baseStatBoostPercentage\":50,\"item_tier\":10")), "another item");
+    }
+
+    @Test
+    void theMarkLeavesStarsAndTheSwitchedOffNumberAlone() {
+        settings.set(DungeonQuality.SOUGHT, true);
+        var starred = slot(chestplate("\"upgrade_level\":5,\"baseStatBoostPercentage\":50,\"item_tier\":10")).orElseThrow();
+        assertEquals(Optional.of("5"), starred.text());
+        assertEquals(Optional.of("M7"), starred.corner());
+        settings.set(DungeonQuality.SLOT, false);
+        refreshSlots();
+        var bare = slot(chestplate("\"baseStatBoostPercentage\":50,\"item_tier\":10")).orElseThrow();
+        assertEquals(Optional.of("M7"), bare.corner());
+    }
+
     @Test
     void disablingRemovesBothProviders() {
         var item = drop("\"baseStatBoostPercentage\":42");

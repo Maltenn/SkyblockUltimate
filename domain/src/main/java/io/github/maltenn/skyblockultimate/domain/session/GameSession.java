@@ -242,6 +242,9 @@ public final class GameSession {
         patterns.observed("SkyHanni 9.8.0 ScoreboardPattern.kt dojotime", DojoPatterns.TIME);
         patterns.observed("SkyHanni CrystalNucleusChatFilter.kt", GuidePatterns.NPC);
         patterns.observed("SkyHanni SkillApi.kt", GuidePatterns.TAB_SKILL, GuidePatterns.MENU_SKILL);
+        patterns.observed("SkyHanni SlayerApi.kt", GuidePatterns.SLAYER_STARTED);
+        patterns.observed("Skyblocker SlayerManager.java", GuidePatterns.SLAYER_DONE);
+        patterns.observed("SkyHanni KuudraApi.kt chat.complete", GuidePatterns.KUUDRA_DOWN);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventoryName", DojoPatterns.MENU);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.name", DojoPatterns.TEST_ITEM);
         patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.rank", DojoPatterns.RANK);

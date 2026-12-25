@@ -11,9 +11,12 @@ MISSING = {
     "ANKYLOSAURUS": "COMBAT", "GOBLIN": "MINING", "HEDGEHOG": "FARMING", "MAMMOTH": "COMBAT", "MOLE": "MINING",
     "PENGUIN": "FISHING", "RIFT_FERRET": "COMBAT", "SPINOSAURUS": "FISHING", "TYRANNOSAURUS": "COMBAT"}
 
+# Wrong there: the pet's own lore in the same repository and the wiki both say "All Skills".
+WRONG = {"PRECURSOR_DRONE": "ALL"}
+
 
 def build(types):
-    return [f"{pet}\t{skill.capitalize()}" for pet, skill in sorted((MISSING | types).items())]
+    return [f"{pet}\t{skill.capitalize()}" for pet, skill in sorted((MISSING | types | WRONG).items())]
 
 
 if __name__ == "__main__":

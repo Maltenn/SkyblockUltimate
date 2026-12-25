@@ -47,7 +47,8 @@ import java.util.function.Consumer;
  * {@code skill.last}, {@code skill.xp_per_hour}, {@code skill.session_xp}, {@code skill.level}, for the next level
  * {@code skill.next_level_seconds}, {@code skill.xp_left} and {@code skill.actions_left}, and, with a goal,
  * {@code skill.goal_level}, {@code skill.goal_xp_left}, {@code skill.goal_seconds} and {@code skill.goal_actions_left}.
- * {@code skill.mining.level} is there as soon as it is known, whatever was trained last: the reforge helper asks for it.
+ * {@code skill.mining.level} and {@code skill.hunting.level} are there as soon as they are known, whatever was trained last:
+ * the reforge helper and the attribute list ask for them.
  * Fires {@code skill.xp_gained} with {@code skill} and {@code gained}, and {@code skill.goal_reached} with {@code skill} and {@code level}.
  *
  * <p>The rate belongs to one skill and counts only the time spent on it: a pause, or an hour of another skill, does
@@ -68,6 +69,7 @@ public final class SkillTracker implements Feature {
     public static final ValueKey<Long> GOAL_SECONDS = ValueKey.of("skill.goal_seconds", Long.class);
     public static final ValueKey<Long> GOAL_ACTIONS = ValueKey.of("skill.goal_actions_left", Long.class);
     public static final ValueKey<Long> MINING_LEVEL = ValueKey.of("skill.mining.level", Long.class);
+    public static final ValueKey<Long> HUNTING_LEVEL = ValueKey.of("skill.hunting.level", Long.class);
     public static final ValueKey<Long> XP_LEFT = ValueKey.of("skill.xp_left", Long.class);
     public static final ValueKey<Long> ACTIONS_LEFT = ValueKey.of("skill.actions_left", Long.class);
     static final Id XP_GAINED = Id.of("skill.xp_gained");
@@ -103,7 +105,7 @@ public final class SkillTracker implements Feature {
     private ValuePublisher<Long> goalXp;
     private ValuePublisher<Long> goalSeconds;
     private ValuePublisher<Long> goalActions;
-    private ValuePublisher<Long> miningLevel;
+    private ValuePublisher<Long> miningLevel, huntingLevel;
 
     @Override
     public void activate(FeatureContext context) {
@@ -128,6 +130,7 @@ public final class SkillTracker implements Feature {
         goalSeconds = context.own(values.publish(GOAL_SECONDS));
         goalActions = context.own(values.publish(GOAL_ACTIONS));
         miningLevel = context.own(values.publish(MINING_LEVEL));
+        huntingLevel = context.own(values.publish(HUNTING_LEVEL));
         skill = null;
         shownLeft = 0;
         PACES.open(context);
@@ -229,8 +232,9 @@ public final class SkillTracker implements Feature {
     }
 
     private void publish() {
-        int mining = book.level("Mining");
+        int mining = book.level("Mining"), hunting = book.level("Hunting");
         put(miningLevel, mining < 0 ? null : (long) mining);
+        put(huntingLevel, hunting < 0 ? null : (long) hunting);
         if (skill == null) {
             return;
         }

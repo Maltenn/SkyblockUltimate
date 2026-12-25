@@ -31,5 +31,12 @@ final class ReadyPatterns {
     static final TextPattern BROKEN = TextPattern.of("lore.fishing.broken_rod",
             ".*This rod is broken.*", "This rod is broken");
 
-    static final List<TextPattern> ALL = List.of(TOGGLE, ITEM, ACTION, STAT, CARNIVAL, BROKEN);
+    /**
+     * On each piece of Hunter Armor, with "Gain immunity to Sea Creatures but they are immune to you and you can no
+     * longer catch them." below it. Source: SBU raw recordings of December 2026 (not committed); VERIFIED
+     */
+    static final TextPattern PEACE_TREATY = TextPattern.anchored("lore.fishing.peace_treaty", "Peace Treaty",
+            "\\s*Tiered Bonus: Peace Treaty \\(\\d/(?<need>\\d)\\)\\s*", "Tiered Bonus: Peace Treaty (0/2)");
+
+    static final List<TextPattern> ALL = List.of(TOGGLE, ITEM, ACTION, STAT, CARNIVAL, BROKEN, PEACE_TREATY);
 }

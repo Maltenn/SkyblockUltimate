@@ -207,7 +207,7 @@ the title and size only. Check the optional Harp step in The Park.
 | [Fann pet training](#fann-pet-training) | Training offer and comparison beside an open slot | `items.pet_leveling.fann` and `items.pet_leveling.fann_compare` (both on) |
 | `items.bazaar_quantity` | Affordable instant buys and buy orders, with Tab presets | `bazaar_quantity.panel`, `.sign`, `.presets`, `.reserve_k`, `.budget_k`, `.margin_percent`, `.order_price` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
-| `items.dungeon_quality` | Drop quality out of 50 and floor tier on dungeon items, quality on slots (stars keep their slot). No values | `dungeon_quality.tooltip`, `.tier`, `.slot`, `.slot_min` |
+| `items.dungeon_quality` | Drop quality out of 50 and floor tier on dungeon items, quality on slots (stars keep their slot). No values | `dungeon_quality.tooltip`, `.tier`, `.slot`, `.slot_min`, `.sought` |
 | `items.dungeon_salvage` | Safe-to-salvage and keep marks on dungeon drops in Salvage, Ophelia and Booster Cookie, guard on keepers, value `dungeon_salvage.blocked` | `dungeon_salvage.marks`, `.tooltip`, `.guard`, `.safe_value`, `.keep_quality`, `.keep_starred`, `.keep_shiny` |
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
@@ -371,17 +371,18 @@ Enchantments the item has no level of are in [Missing upgrades](#missing-upgrade
 Hold Shift on gear. The first part lists what the item can still take, cheapest first, what has no price last, with
 the sum in the title (`+` when a part has no price or is your choice, such as the reforge):
 
-- everything: Recombobulator, and a reforge when the lore says `This item can be reforged!` (no accessory, wand or
+- everything: Recombobulator, unless Hypixel's item list says it never takes one (Book of Progression, Runebook, Voter's
+  Badges and others), and a reforge when the lore says `This item can be reforged!` (no accessory, wand or
   vacuum says so, so none of them is missing one);
 - weapons and armour: Hot Potato and Fuming Potato Books; The Art of War or The Art of Peace;
 - Farming for Dummies, Bookworm's Favorite Book, Wet Book, Polarvoid Book, Wood Singularity, Mana Disintegrator and
   Silex on the tools that take them; an Enrichment on Legendary and Mythic accessories;
-- stars, then master stars, and gem slots that are open and empty or still locked, from Hypixel's item list, with the
+- stars, master stars once the item has its first (they only count in Master Mode), and gem slots that are open and empty or still locked, from Hypixel's item list, with the
   cost of the essence, gems and coins.
 
 The second part lists enchantments the item has no level of: those the enchanting table gives, and those that come from
 books, with what the first level of each costs. Enchantments that conflict with one on the item are left out, and of
-several that exclude each other it says `Execute or Prosecute` or `any Protection`. An item with One For All has none
+several that exclude each other (Luck and Chance are part of Looting since 0.27.3 and never named) it says `Execute or Prosecute` or `any Protection`. An item with One For All has none
 missing. It says what fits, not what is worth having. Switch this part off with `upgrade_audit.enchants`.
 
 On Ironman, Stranded and Bingo there are no coins, only names. Slayer weapons count as weapons, here and in the reforge
@@ -1295,6 +1296,15 @@ Upgrade, then sell: +1.2M (170k a day)
   trained one. Without a price for every material there is no profit line, and none on Ironman, Stranded and Bingo.
 - A pet with a Tier Boost only says to take it off: Kat refuses it.
 
+- **+1 Pet Score** when the step makes the best copy of that kind better. Only once your pets are known, see below.
+
+**Next Pet Score reward** (`score`, on). Under "Your Pet Score" on the icon in the Pets menu: "45 more to reach +11 Magic
+Find" and "Cheap way: Bee to Epic at Kat · 50k · +1 score", the fewest coins for a point. It compares the Kat steps of
+your pets with the lowest BIN of the kinds Kat raises (no buying on Ironman, Stranded and Bingo). Each kind counts once:
+Common 1 up to Mythic 6 for the best copy, and 1 more at its top level (200 for the dragons that go there). The rule adds up
+to the exact score in the recording of 2026-12-17. The mod adds up the pages you turned and gives advice only while the sum is the
+number Hypixel shows, so a page that is missing or out of date means no advice.
+
 **Beside Kat** ("Pet Sitter") a list ranks the pets you carry by profit per day, because her one place is blocked
 until the upgrade is done. A step shorter than a day counts as one day. Pets without a known profit follow with
 their cost, then losses, then those she would refuse. **Best upgrades in Pets menu** (off, Menu value is on that
@@ -2026,13 +2036,29 @@ and white on the slot.
 
 ### Settings
 
-`items.dungeon_quality.enabled` defaults to on across SkyBlock. The four settings below
+`items.dungeon_quality.enabled` defaults to on across SkyBlock. The five settings below
 share the `items.dungeon_quality.` prefix. Cached slots refresh once a second.
 
 - `tooltip` shows the roll and Shiny mark (on).
 - `tier` includes the floor band in the tooltip (on).
 - `slot` shows quality on unstarred items in container screens (on).
 - `slot_min` sets the lowest visible slot roll (0–50, default 0). The tooltip stays visible below it.
+- `sought` puts a gold **M7** in the top left corner of sought-after armor (off). It sits beside the roll or the star count.
+
+### Sought-after armor (#1490)
+
+The list holds one piece: a **Skeleton Master Chestplate** with 50/50 and tier 10. The source is our own count of all Buy It Now
+offers in Hypixel's open auction data on 2026-12-25 (40,712 offers, 166 of them this chestplate). These are asking prices, not sales.
+
+| Skeleton Master Chestplate | Offers | Cheapest |
+| --- | --- | --- |
+| 50/50 from M7 (tier 10) | 17 | 110M, 119M, 128M |
+| 50/50 from a lower floor | 42 | 2M, 2M, 2.5M (without stars) |
+| 45 to 49 from M7 | 7 | 10M, 15.6M, 20M |
+
+SkyHanni has the same single piece in an open pull request (#5524). Other pieces had one to six such offers, too few to call them
+sought after: the Skeleton Master Helmet asks 8M, Bouncy pieces 97M with one or two sellers. A piece joins the list
+(`DungeonQualityReading.SOUGHT`) only with a new count.
 
 ### Not verified yet
 
@@ -3174,7 +3200,9 @@ those you hold, because you could sell them. The price source is the Minion help
 of this minion, with its fuel and upgrades, times the faster tier speed. Derpy's double output is left out because it
 ends after five days. With an empty minion slot, **One more V** appears when another minion of the same tier, without this
 one's fuel and upgrades, pays back sooner. When no higher tier is faster, the next one says **storage only**. Without a price for the product or a material (Ironman, for
-example) there is nothing. Mithril Infusions are not weighed: no text tells whether a minion already has one.
+example) there is nothing. **Add Lava Bucket** shows what an Enchanted Lava Bucket (25% of the tier's own speed, for good) adds a day
+and when it has paid for itself, only while the fuel slot is empty and that takes less than a year. The slot number is
+SkyHanni's and the name of the empty slot is a guess ("Fuel"): if it reads differently, the row never shows. Mithril Infusions are not weighed: no text tells whether a minion already has one.
 
 When a stack shrinks, the feature adds up matching action-bar XP until the window after the
 last decrease expires. Increases are ignored. An unfamiliar minion must give just one skill.
@@ -3749,8 +3777,8 @@ clears the history.
 Record the fields in [game state](game-state.md#evolving-items-and-stacking-progress-615)
 while carrying each item, including Discrite in the Rift. Check Training Weights
 units and span, the refined forms at 300 hours and whether their UUIDs survive.
-Measure server update intervals for all seven stacking counters. Compare Absorb
-and Cultivating above 100k with Skyblocker's different thresholds. Check lagging
+Measure server update intervals for all seven stacking counters. Absorb and Cultivating follow
+the shorter goals of 0.27.1 and spring 2026 (wiki; for Absorb SkyHanni-REPO still has the old ones). Check lagging
 Compact levels and Hecatomb V (20 runs in the shared ladder).
 
 ### Not done yet
@@ -4200,7 +4228,10 @@ Crafts sold only at the Auction House are not followed. Co-op accounting, Auctio
 ## Bazaar market panel (items.bazaar_graph)
 
 Open a Bazaar product on any island. Buy and Sell show instant prices. Spread shows the difference
-in coins and as a percentage of Buy. The graph compares the first and last available prices.
+in coins and as a percentage of Buy. **Flip after tax** is what one item leaves when you buy it by order and sell it
+by offer: the spread minus the Bazaar tax (`BazaarTax`), as a share of what you paid. **Flip to NPC** stands there when an
+NPC pays more than the offer leaves. A loss is orange. Hover the row for both prices. The row is left out where the downloaded
+book shows fewer than 500 instant sales a week (or instant buys, for a sell offer): there the spread is two lonely orders. The graph compares the first and last available prices.
 It appears after three points on the selected side. Each column represents the median of its time
 bucket, and High and Low use those medians. Blank columns show gaps. **Some prices missing** appears
 when coverage is incomplete. Hover a column for its time, both prices and the trade. Hold Shift on a Bazaar item elsewhere for its 24-hour move
@@ -4872,7 +4903,9 @@ parts may be crafted from what you hold, up to four crafts deep, and the item sa
 Iron"). Profit then compares with selling the materials that really go in. One more click, **With the Forge too**, also lists what
 the Forge makes from what you hold, with the time and the Heart of the Mountain level, and lets it make missing parts
 ("First forge 2× Refined Diamond · 8h 0m each"). A part that can be crafted is never sent to the Forge. Free Forge slots
-and parts that cost coins to forge are not counted. **Open Hypixel's recipe page** on a recipe runs
+and parts that cost coins to forge are not counted.
+A Forge recipe says its Heart of the Mountain tier ("Needs HotM 7"), and
+"Can make now" stays away while the tier the mod has read is lower. The collections some Forge recipes also need are not listed. **Open Hypixel's recipe page** on a recipe runs
 `/viewrecipe <id>` for your click, where Supercraft is.
 
 `items.recipe_book` defaults on, with `price` set to `instant` (also `order`) and `can_make`
@@ -4989,8 +5022,10 @@ Mapped IDs resolve to the base. Higher donations cover lower tiers through `pare
 A set costs the sum of its pieces and grants XP once. Shared pieces alone cannot
 identify a set. Owned means all required pieces appear in inventory or saved Storage.
 The panel shows known missing entries in the open category, or across pages at home.
-Prices follow `prices.valuation`, with a craft estimate for missing market quotes,
-nothing for unknown prices and a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
+The price is the cheapest way to what you still lack: market, NPC shop or craft (`CraftCosts`), so a set you
+hold half of costs only the other half. "Sold by Weaponsmith" or "Cheapest to craft" stands below when that is
+cheaper than the market. On Ironman, Stranded and Bingo only shops and recipes made from shop goods have a price:
+what an NPC would pay you is no cost. Unknown prices stay empty and come last. Bound items have a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
 so a set is found by the words its piece names share, then by its ID. The Museum icon on a
 player's profile is another player's and is never read. The footer combines Museum counts
 and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
@@ -5009,7 +5044,8 @@ On the first page a category with everything donated is green.
 | `resale_min` | 1,000,000 | From this price a tooltip warns that donating binds the item. 0 turns it off |
 
 **Buy what is missing.** Point at a row for each piece of a set (owned, price or missing) and its coins per XP. A
-click sends one Auction House search for the first piece you lack. No clicks on Ironman, Stranded and Bingo.
+click on it helps with the first piece you lack: the way to the NPC who sells it (`/sbu area`), its recipe
+(`/sbu recipe`) or one Auction House search. Only the search is sent, and never on Ironman, Stranded and Bingo.
 
 **Ask before selling.** The first click that sells to an NPC or salvages an item a visited page shows as missing is
 stopped, with its XP. Click again to go on. Each kind of item is asked about once per game session.

@@ -369,7 +369,7 @@ Metaphysical game for Bits gives more XP, so use this only to finish a level. Ti
 - **Add-on goal line:** "clicks full at 12", less the Serums used, and "XP full at 15" (20 for Ultrasequencer).
 - **Before Superpairs:** warn when no RNG Meter goal is set, no Guardian Pet is out or an add-on is not claimed.
 - **Bottle adviser:** cheapest bottles for the stake, and a warning before a Titanic for a small enchant.
-- **Upgrade audit:** missing enchants by price per stat; mark old Luck and Chance books; our bundled item data can lag behind 0.27.3 (Legion, Looting).
+- **Upgrade audit:** missing enchants by price per stat; mark old Luck and Chance books (they are no longer named as missing).
 - **Quests (Lucas):** Elder Paige, first Experiment at X, three Serums, stakes at 30, 40 and 50, a stacking enchant at X.
 
 ## Open questions

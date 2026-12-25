@@ -79,6 +79,7 @@ midas price paid > items.details
 pet candy used > items.details
 dungeon item quality > items.dungeon_quality
 50/50 > items.dungeon_quality
+skeleton master chestplate > items.dungeon_quality
 what can i salvage > items.dungeon_salvage
 junk dungeon drops > items.dungeon_salvage
 duplicate enchants > items.enchant_duplicates
@@ -256,6 +257,7 @@ kat > items.kat_upgrade
 upgrade pet rarity > items.kat_upgrade
 best next pet upgrade > items.kat_upgrade
 kat finished my pet > items.kat_upgrade
+next pet score > items.kat_upgrade
 useless pet item > items.pet_item_fit
 growth boost on maxed pet > items.pet_item_fit
 calendar events local time > items.calendar_time

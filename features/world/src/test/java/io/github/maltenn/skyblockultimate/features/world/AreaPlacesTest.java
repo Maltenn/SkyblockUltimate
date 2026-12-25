@@ -119,6 +119,9 @@ class AreaPlacesTest {
     void eventsAreFoundByTheirName() {
         run("new year");
         assertEquals("New Year Celebration", target());
+        // The new Hub moved him; the graphs still call her Scolt (tools/world/build_areas.py).
+        assertTrue(place("hub", "Baker").points().toString().contains("-37"), place("hub", "Baker").points().toString());
+        place("hub", "Feast Baker Scott");
         assertEquals(place("hub", "Baker").points(), place("hub", "New Year Celebration").points());
         assertFalse(run("near").contains("~"), "there is a way to him: " + run("near"));
         run("spooky");
@@ -145,6 +148,12 @@ class AreaPlacesTest {
         assertEquals("", run("off"));
         assertEquals("No line to end. Pick a place with /sbu area", run("off"));
         assertFalse(settings.get(LEARNED).contains("Dragon"));
+    }
+
+    /** One in the Tavern, and since 0.26.1 one at the Combat Settlement (tools/world/build_areas.py). */
+    @Test
+    void twoBartenders() {
+        assertEquals(2, place("hub", "Bartender").points().size());
     }
 
     /** Every place of the two islands that came last, from where a player lands. */

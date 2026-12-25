@@ -261,6 +261,12 @@ Read the last one before picking up anything the other side started.
   Coins after the Bazaar tax come from the experimental `api.price.BazaarTax`, never from a rate of a feature's own. Magical Power is called Accessory Power (AP) in
   everything players read; ids keep `magical_power` and `mp`. New: `garden.mutations`, `garden.chips` (menu text assumed), `world.montezuma`, the entry money of the Dark Auction.
 
+- **The guides walked against the mod (#1490, 2026-12-25):** every step of the 49 how-to guides compared with what the mod shows. About 25 outdated facts
+  corrected (enchantment goals, Golem pets, Forge tiers `Needs HotM n`, travel scrolls, pest fortune loss) in the build tools' overrides, so a rebuild keeps them.
+  Built where a player was left alone: flips after tax, the cheapest way to a Museum piece, Forge advice per hour, Turbo-Crop caps, what a contest still needs,
+  the cheapest Bestiary tiers, souls ready for Tia, the way to an island without its warp (`tools/world/build_island_ways.py`), and five more `/sbu guides`.
+  The next round of this kind starts from what a player does, not from what other mods have: that list is nearly empty.
+
 - **Second text audit (#1429, 2026-12-24/25):** all game text added since 2026-12-21, checked against Marc's recordings and nine mods:
   [report](docs/audits/2026-12-24/text/README.md). What nobody could prove, most players first, with a walk that settles it:
   [docs/unproven-text.md](docs/unproven-text.md) (built by `tools/playtest/unproven.py`; add a row for new unproven text). Ids of renamed books and shards:

@@ -14,9 +14,10 @@ class AttributePlanTest {
     private final AttributeBook book = new AttributeBook();
 
     private Map<String, Long> orders = Map.of();
+    private long hunting = -1;
 
     private AttributePlan plan(String source, String sort, boolean hide) {
-        return AttributePlan.build(book, Map.of("SHARD_A", 3L), orders, 0, prices, source, true, sort, "all", hide);
+        return AttributePlan.build(book, hunting, Map.of("SHARD_A", 3L), orders, 0, prices, source, true, sort, "all", hide);
     }
 
     @Test void spendingAndPrices() {
@@ -65,9 +66,28 @@ class AttributePlanTest {
         assertFalse(plan.byId().get("SHARD_DONE").coming(), "Nothing is on order for a maxed one");
         var empty = new AttributeBook();
         empty.merge(page(1, 1, false, entry("Packrat", 0, 1, 64)), 0);
-        var unknown = AttributePlan.build(empty, Map.of(), Map.of(), -1, prices, "insta_buy", true, "next", "all", true);
+        var unknown = AttributePlan.build(empty, -1, Map.of(), Map.of(), -1, prices, "insta_buy", true, "next", "all", true);
         assertEquals(-1, unknown.costToMax());
         assertEquals(-1, unknown.ranked().getFirst().owned());
+    }
+
+    @Test void whatHuntingDoesNotAllowYetIsNoNextStep() {
+        // Grove is Common, Tempest a Legendary from before the skill, Molthorn a Legendary that needs 20.
+        book.merge(page(1, 1, false, entry("Grove", 3, 6, 80), entry("Tempest", 3, 2, 20), entry("Molthorn", 3, 2, 20)), 0);
+        assertEquals(List.of("Grove", "Molthorn", "Tempest"), names("name", true), "an unknown level hides nothing");
+        hunting = 19;
+        assertEquals(List.of("Grove", "Tempest"), names("name", true));
+        orders = Map.of("SHARD_MOLTHORN", 5L);
+        var plan = plan("insta_buy", "next", true);
+        var locked = plan.byId().get("SHARD_MOLTHORN");
+        assertEquals(20, locked.hunting());
+        assertFalse(locked.ready() || locked.coming());
+        assertEquals(0, plan.coming());
+        assertEquals(80 + 20 + 15, plan.shardsToMax(), "it is still part of the way to everything");
+        assertTrue(AttributeCard.hover(locked, null).toString().contains("Hunting 20"));
+        hunting = 20;
+        assertEquals(1, plan("insta_buy", "next", true).coming());
+        assertEquals(0, plan("insta_buy", "next", true).byId().get("SHARD_MOLTHORN").hunting());
     }
 
     @Test void ordersCoverWhatIsMissing() {

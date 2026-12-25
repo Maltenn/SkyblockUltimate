@@ -400,6 +400,27 @@ class WarpSuggestTest {
     }
 
     @Test
+    void aWarpThatWorksLaterIsNoLongerLocked() {
+        String apple = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini9Z", "dynamic", "Apple", apple);
+        type("/warp castle");
+        chat("You haven't unlocked this fast travel destination!");
+        assertTrue(values.get(WarpSuggest.LOCKS).orElseThrow().text().contains("castle LOCKED"));
+        // With the scroll it works, and the player runs on at once: no landing is learned.
+        now += 60_000;
+        type("/warp castle");
+        now += 1000;
+        game.warp("mini1A", "hub", "Apple", apple);
+        for (int tick = 0; tick < 8; tick++) {
+            feet = new Vec3(10 + tick * 3, 70, -30);
+            game.ticks(1);
+        }
+        assertTrue(learned.isEmpty());
+        assertTrue(values.get(WarpSuggest.LOCKS).orElseThrow().text().contains("castle UNLOCKED"),
+                values.get(WarpSuggest.LOCKS).orElseThrow().text());
+    }
+
+    @Test
     void aReachedMarkerStaysRetired() {
         learnCastle();
         game.services().waypoints().temporary("hub", new Waypoint("Spot", 10, 70, -20, -1));

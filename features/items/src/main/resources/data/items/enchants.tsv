@@ -14,7 +14,7 @@ butcher	Butcher	7	5	6	SWORD|LONGSWORD|GAUNTLET
 caster	Caster	6	5	6	FISHING ROD	
 cayenne	Cayenne	5	0	4	GLOVES|BELT|NECKLACE|BRACELET|CLOAK	
 champion	Champion	1	0	1	SWORD|LONGSWORD|GAUNTLET	
-chance	Chance	5	3	4	BOW	
+chance	Chance	5	0	0	BOW	
 charm	Charm	6	0	1	FISHING ROD	
 cleave	Cleave	6	5	6	SWORD|LONGSWORD|GAUNTLET	
 compact	Compact	1	0	1	PICKAXE|DRILL|GAUNTLET	
@@ -59,7 +59,7 @@ lapidary	Lapidary	5	0	1	PICKAXE|DRILL|GAUNTLET
 lethality	Lethality	6	5	6	SWORD|LONGSWORD|GAUNTLET	
 life_steal	Life Steal	5	3	4	SWORD|LONGSWORD|GAUNTLET	mana_steal
 looting_new	Looting	7	5	6	FISHING ROD|SWORD|PICKAXE|DRILL|AXE|LONGSWORD|GAUNTLET|BOW	
-luck	Luck	7	5	6	SWORD|LONGSWORD|GAUNTLET	
+luck	Luck	7	0	0	SWORD|LONGSWORD|GAUNTLET	
 luck_of_the_sea	Luck of the Sea	7	5	6	FISHING ROD	
 lure	Lure	6	5	6	FISHING ROD	
 magmarizer	Pyroclasm	6	5	6	FISHING ROD|SWORD|LONGSWORD|GAUNTLET	

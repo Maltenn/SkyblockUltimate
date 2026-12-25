@@ -54,17 +54,14 @@ class WarpAliasTest {
         assertEquals(List.of(), game.alerts(), "nobody asked");
         registry.used(new Use("crypt", "warp crypt"));
         game.accept(refused);
-        assertEquals("chat [SBU] Crypts needs its Travel Scroll: MVP+", game.alerts().getLast());
+        assertEquals("chat [SBU] Crypts needs its Travel Scroll: recipe at Zombie Slayer 4 \u00b7 MVP+", game.alerts().getLast());
         int said = game.alerts().size();
         game.accept(refused);
         assertEquals(said, game.alerts().size(), "once for each warp");
         game.services().textInputs().hint(new TextInputs.Input(TextInputs.Kind.CHAT, "/warp smold", List.of(), -1));
         game.accept(refused);
-        assertEquals("chat [SBU] Smoldering Tomb needs its Travel Scroll: MVP+ \u00b7 Blaze Slayer 4", game.alerts().getLast());
-        assertEquals("Crypts needs its Travel Scroll: 1.2M \u00b7 MVP+",
-                WarpScrolls.of("warp crypts").orElseThrow().line(java.util.OptionalDouble.of(1_200_000)));
-        assertEquals("The Park needs its Travel Scroll: a reward, not for sale",
-                WarpScrolls.of("warp park").orElseThrow().line(java.util.OptionalDouble.empty()));
+        assertEquals("chat [SBU] Smoldering Tomb needs its Travel Scroll: recipe at Blaze Slayer 4 \u00b7 MVP+",
+                game.alerts().getLast());
         assertTrue(WarpScrolls.of("warp hub").isEmpty());
         // Where the chat line can be replaced, ours stands in for the server's: one line, not two.
         var filter = game.services().chatFilter();
@@ -72,7 +69,8 @@ class WarpAliasTest {
         assertTrue(filter.decide(server).replacement().isEmpty(), "nobody asked");
         registry.used(new Use("crypt", "warp crypt"));
         said = game.alerts().size();
-        assertEquals("Crypts needs its Travel Scroll: MVP+", filter.decide(server).replacement().orElseThrow());
+        assertEquals("Crypts needs its Travel Scroll: recipe at Zombie Slayer 4 \u00b7 MVP+",
+                filter.decide(server).replacement().orElseThrow());
         game.accept(refused);
         assertEquals(said, game.alerts().size(), "not said a second time");
         assertTrue(filter.decide(server).replacement().isEmpty(), "once for each warp");
@@ -80,6 +78,42 @@ class WarpAliasTest {
         game.kernel().settings().set(WarpAlias.LOCKED, false);
         assertTrue(filter.decide(server).replacement().isEmpty());
         assertEquals(List.of(), game.errors());
+    }
+
+    private static String line(String warp, double price) {
+        return WarpScrolls.of("warp " + warp).orElseThrow().line(java.util.OptionalDouble.of(price));
+    }
+
+    /** Where each scroll comes from: docs/game/guides/islands-and-travel-scrolls.md. */
+    @Test void theRealSourceOfEachScroll() {
+        assertEquals("Crypts needs its Travel Scroll: 1.2M \u00b7 recipe at Zombie Slayer 4 \u00b7 MVP+", line("crypts", 1_200_000));
+        assertEquals("Crimson Isle needs its Travel Scroll: 1.2M \u00b7 recipe at Glowstone Dust 4"
+                + " \u00b7 Private Island portal at Glowstone Dust 2", line("isle", 1_200_000));
+        // Quests, milestones and NPCs: a price on the Auction House would send the player the wrong way.
+        for (String[] row : new String[][] {{"park", "The Park", "Charlie in Birch Park, 64 Birch Logs"},
+                {"golem", "Golemforge", "Golemforge Chapter 1"}, {"bayou", "Backwater Bayou", "Bayou Chapter 2"},
+                {"lotus", "Lotus Atoll", "Atoll Chapter 2"},
+                {"safari", "Critter Safari Entrance", "Torrhus Canyon Chapter 3"},
+                {"wizard", "Wizard Tower", "Grumblefoot in the tower, 11,111 coins"},
+                {"rift", "The Rift", "Roger in the Rift, 5,000 Motes"},
+                {"trapper", "Trapper's Den", "Talbot there, 100 Pelts"},
+                {"glowing", "Glowing Mushroom Cave", "Moby there, 64 Full Chum Buckets and 32 Glowing Mushrooms"},
+                {"deeper", "Dwarven Mines", "Commission Milestone 4, 250 commissions"}}) {
+            assertEquals(row[1] + " needs its Travel Scroll: " + row[2], line(row[0], 1_200_000));
+        }
+        assertEquals("Crystal Hollows needs no scroll: visit it once, through Gwendolyn in the Dwarven Mines",
+                line("ch", 1_200_000));
+        assertEquals(WarpScrolls.of("warp crypt"), WarpScrolls.of("travel crypt"));
+    }
+
+    @Test void everyRowIsWhole() {
+        assertTrue(WarpScrolls.rows().size() > 80, "all rows were read");
+        for (var row : WarpScrolls.rows().entrySet()) {
+            var scroll = row.getValue();
+            assertFalse(scroll.source().isEmpty(), row.getKey());
+            assertTrue(!scroll.market() || !scroll.itemId().isEmpty(), row.getKey());
+            assertTrue(List.of("", "MVP+").contains(scroll.needs()), row.getKey());
+        }
     }
 
     @Test void theRefusalPatternReadsItsExamples() {

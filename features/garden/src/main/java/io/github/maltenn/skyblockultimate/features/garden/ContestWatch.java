@@ -7,11 +7,14 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.OneVoice;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -46,17 +49,35 @@ public final class ContestWatch implements Feature {
     /** For a player who waits for the contest in another window. */
     public static final Setting<Boolean> FLASH = Setting.toggle("garden.contest.flash", false).more();
 
+    /** A contest also counts as yours while your best medal in one of its crops is below this one. */
+    public static final Setting<String> MEDAL = Setting.choice("garden.contest.medal", "off",
+            "off", "bronze", "silver", "gold", "platinum", "diamond");
+
+    /** No crop has this name: every medal is won and no crop is chosen. */
+    private static final Set<String> NOTHING = Set.of("-");
     /** Contests start an hour apart and the tab list rounds to minutes: closer than this is the same one. */
     private static final long SAME_CONTEST = 10 * 60_000;
     /** Start of the contest last warned about, so coming back to the Garden does not repeat it. */
     private static final AcrossWarps<AtomicLong> WARNED = new AcrossWarps<>(() -> new AtomicLong(Long.MIN_VALUE / 2));
 
+    private InventorySnapshot inventory;
+    /** The contest that is due, with the player's own crops in it. */
+    private long due;
+    private List<String> own = List.of();
+    private ValuePublisher<String> missing;
+
     @Override
     public void activate(FeatureContext context) {
+        inventory = null;
+        due = 0;
         GardenReadings.CONTEST.join(context);
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         InstantSource clock = context.service(InstantSource.class);
+        settings.get(MEDAL);
+        missing = context.own(values.publish(ContestPrep.MISSING));
+        context.on(InventorySnapshot.class, event -> inventory = event);
+        context.scheduler().every(20, () -> prepare(context, clock.millis()));
 
         GardenTab.watch(context, "Jacob's Contest", widget -> {
             if (widget.isEmpty()) {
@@ -70,8 +91,23 @@ public final class ContestWatch implements Feature {
             long s = read.seconds().getAsLong();
             long start = clock.millis() + s * 1000;
             long warnAt = settings.get(WARN_MINUTES) * 60;
-            if (warnAt > 0 && s <= warnAt && wanted(settings.get(WANTED), next)) remind(context, start, s, next);
+            Set<String> mine = mine(settings, values);
+            if (warnAt == 0 || s > warnAt || !wanted(mine, next)) return;
+            due = start;
+            own = mine.isEmpty() ? List.of() : next.stream().filter(c -> mine.contains(key(c))).toList();
+            prepare(context, clock.millis());
+            remind(context, start, s, next);
         });
+    }
+
+    private void prepare(FeatureContext context, long now) {
+        Values values = context.service(Values.class);
+        // Without a chosen crop nobody knows whether the player will farm in it.
+        String text = now >= due || own.isEmpty() ? "" : ContestPrep.missing(values,
+                context.service(SkyblockState.class).tabList().widget("Pests").flatMap(w -> w.value("Spray")), inventory, own);
+        if (text.equals(values.get(ContestPrep.MISSING).orElse(""))) return;
+        if (text.isEmpty()) missing.clear();
+        else missing.set(text);
     }
 
     /** The next contest's crops, and when it starts. */
@@ -101,9 +137,11 @@ public final class ContestWatch implements Feature {
         if (Math.abs(startMillis - warned.get()) < SAME_CONTEST) return;
         warned.set(startMillis);
         String list = String.join(", ", crops);
+        String prepare = context.service(Values.class).get(ContestPrep.MISSING).orElse("");
         Alerts alerts = context.service(Alerts.class);
         alerts.notice("minecraft:wheat", "Jacob's contest in " + Math.max(1, seconds / 60) + "m"
-                + (list.isEmpty() ? "" : " · " + list), 3);
+                + (list.isEmpty() ? "" : " · " + list)
+                + (prepare.isEmpty() ? "" : " · " + prepare), prepare.isEmpty() ? 3 : 5);
         OneVoice.of(context).tell(OneVoice.CONTEST_SOON);
         alerts.sound(Alerts.Sound.BELL);
         if (context.service(Settings.class).get(FLASH)) alerts.attention();
@@ -112,8 +150,22 @@ public final class ContestWatch implements Feature {
 
     /** True when no crop is chosen, or one of the contest's crops is. */
     static boolean wanted(String setting, List<String> crops) {
-        Set<String> wanted = chosen(setting);
+        return wanted(chosen(setting), crops);
+    }
+
+    private static boolean wanted(Set<String> wanted, List<String> crops) {
         return wanted.isEmpty() || crops.stream().anyMatch(c -> wanted.contains(key(c)));
+    }
+
+    /** The chosen crops and those that lack the medal, as {@link #key} writes them. Empty is every crop. */
+    static Set<String> mine(Settings settings, Values values) {
+        Set<String> chosen = chosen(settings.get(WANTED));
+        int goal = CropMedals.NAMES.indexOf(settings.get(MEDAL));
+        var medals = values.get(CropMedals.KEY);
+        if (goal < 1 || medals.isEmpty()) return chosen;
+        Set<String> all = medals.get().below(goal).stream().map(ContestWatch::key).collect(Collectors.toSet());
+        all.addAll(chosen);
+        return all.isEmpty() ? NOTHING : Set.copyOf(all);
     }
 
     /** The crops in the setting, as {@link #key} writes them. */

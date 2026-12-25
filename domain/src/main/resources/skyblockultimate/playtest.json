@@ -1812,7 +1812,8 @@
             "Answer a prompt that is not YES or NO, or costs coins",
             "If a server restart is announced, stay and see the alert",
             "Try /warp trees, foraging, canyon, spring, deeper",
-            "Try /warp mound, dragon, sepulture"
+            "Try /warp mound, dragon, sepulture",
+            "Type a warp you lack to another island, walk the line"
           ],
           "judge": [
             "Answer 625,000 shows while typing",
@@ -1820,7 +1821,9 @@
             "Right-click copies the message",
             "The repeat is hidden; readers still fire",
             "Bot lines read Guild > Discord [name]",
-            "/crypt warps, or a line says what it needs"
+            "/crypt warps, or a line says what it needs",
+            "The scroll's source is right, no price for a quest scroll",
+            "The line ends at the pad, and the next one begins there"
           ],
           "features": [
             "qol-calculator",
@@ -2166,6 +2169,32 @@
           ]
         },
         {
+          "id": "guides_slayer",
+          "title": "Guide to a first Slayer",
+          "where": "Hub",
+          "optional": true,
+          "todo": [
+            "Type /sbu guides your first slayer quest",
+            "Take the sword from the Bartender",
+            "Talk to Maddox and start Revenant Horror I",
+            "Kill zombies in the Graveyard, then the boss",
+            "Type /sbu guides stop"
+          ],
+          "judge": [
+            "A line leads to the Bartender, Maddox and the Graveyard",
+            "Each step is ticked off as you do it",
+            "Kill the boss comes as the boss appears",
+            "Every fact in the guide is right"
+          ],
+          "features": [
+            "nav-area"
+          ],
+          "enable": [
+            "world.guides",
+            "world.walked_paths"
+          ]
+        },
+        {
           "id": "area_signs",
           "title": "Signs to new areas",
           "where": "Galatea, then the Rift",
@@ -2438,7 +2467,8 @@
             "Open a minion, hover its info and next upgrade",
             "Hover a locked storage slot and open Crafted Minions",
             "Open a storage chest beside a minion, then the minion again",
-            "Open a minion you never collected, note its XP, collect it"
+            "Open a minion you never collected, note its XP, collect it",
+            "Hover the fuel slot of a minion without fuel"
           ],
           "judge": [
             "Counts, status and tiers match",
@@ -2446,7 +2476,8 @@
             "The minion's Chest row matches the chest",
             "Slot cost and cheapest upgrades look right",
             "XP marked base is near what you got without boosts",
-            "Next tier's cost matches the minion's upgrade materials"
+            "Next tier's cost matches the minion's upgrade materials",
+            "Without fuel the card has a row Add Lava Bucket"
           ],
           "features": [
             "qol-minion",
@@ -4060,10 +4091,13 @@
             "Walk to the marked soul and click it",
             "Click a soul you already have",
             "Walk to a second mark, leave without a click",
-            "Warp out and back, open the guide again"
+            "Warp out and back, open the guide again",
+            "Open Ways to Level Up, hover Fairy Souls",
+            "With five or more waiting, hand them to Tia"
           ],
           "judge": [
             "No marks before you opened the guide",
+            "Ready for Tia matches what she takes, and falls after",
             "Numbers in the guide are the souls each island lacks",
             "Marks only on souls you miss",
             "Line leads to the nearest missing soul",
@@ -6090,7 +6124,8 @@
             "Click the Forge anvil"
           ],
           "judge": [
-            "Forge card times = the slots"
+            "Forge card times = the slots",
+            "With an open slot, the card names a job you can start"
           ],
           "features": [
             "mine-forge"
@@ -7023,7 +7058,8 @@
             "Enter the Dwarven Mines: no King row before the first",
             "Talk to the King in the Royal Palace",
             "Wait near a Star Cult meeting start, or note the countdown",
-            "During Mithril Gourmand, carry and deliver Tasty Mithril"
+            "During Mithril Gourmand, carry and deliver Tasty Mithril",
+            "During a Raffle, hand in a few tickets"
           ],
           "judge": [
             "Check the named King against SkyHanni's rotation",
@@ -7033,7 +7069,8 @@
             "Check the pool (sidebar.mining.gourmand_remaining)",
             "Check deliveries (sidebar.mining.gourmand_yours)",
             "Note Don's full line (chat.mining.don_full)",
-            "Record any chat line when the Cult meeting starts"
+            "Record any chat line when the Cult meeting starts",
+            "Raffle row = your tickets (sidebar.mining.raffle_tickets)"
           ],
           "features": [
             "mine-dailies"
@@ -8863,12 +8900,15 @@
             "Carry Zorro's Cape, claim in Your Contests",
             "Wear the cape and open it again",
             "In a Grand Feast, open the baker's shop",
-            "Turn on Flash the taskbar too, wait in another window"
+            "Turn on Flash the taskbar too, wait in another window",
+            "On a plot, wait for your contest's reminder"
           ],
           "judge": [
             "Marked days have your crops, boosted is right",
             "Contest times match the calendar",
             "Anita's next tier matches her price",
+            "Turbo-Crop needing a medal is on the tool",
+            "The reminder names only what is missing",
             "The claim asks once, and not with the cape on",
             "Kernels and their prices match the shop",
             "The icon flashes until you are back in the game"
@@ -8878,9 +8918,14 @@
             "farm-contest-fortune",
             "farm-contest-cape",
             "farm-anita-plan",
+            "farm-turbo-cap",
+            "farm-contest-prep",
             "farm-kernel-value"
           ],
           "enable": [
+            "garden.fortune",
+            "garden.sprays",
+            "garden.vacuum",
             "garden.contest",
             "garden.contest_calendar",
             "garden.contest_cape",

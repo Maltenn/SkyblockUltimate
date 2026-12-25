@@ -1208,6 +1208,7 @@ foraging.capsules_masterful_left	Masterful Capsules left
 foraging.clean_trees_hidden	Tree parts hidden
 foraging.clean_trees_trail_hidden	Particles hidden
 foraging.contest_best	Most points ever
+foraging.contest_bonus	The daily bonus is still open
 foraging.contest_bracket	Last bracket
 foraging.contest_history	Last five results
 foraging.contest_personal_best	The last result was your best
@@ -1478,6 +1479,7 @@ garden.contest_history_count	Contests in your history
 garden.contest_known	Contests you know from the calendar
 garden.contest_last	Last contest
 garden.contest_likely_new	Contests that may have a reward
+garden.contest_missing	What to do before the contest
 garden.contest_now_collected	Crops collected
 garden.contest_now_crop	Contest crop
 garden.contest_now_need_per_min	Crops per minute needed
@@ -2273,6 +2275,8 @@ mining.flowstate_level	Flowstate level
 mining.flowstate_maxed	Flowstate is at its highest
 mining.flowstate_streak	Blocks in a row
 mining.forge	Forge slots as text
+mining.forge_best	Best Forge job for an open slot
+mining.forge_best_hour	Coins an hour of that Forge job
 mining.forge_next	Seconds until the next item is ready
 mining.forge_warp	Warp name while the Forge has something ready
 mining.fossil_best	Best excavation
@@ -2455,6 +2459,7 @@ mining.puzzler_active	A block is marked
 mining.puzzler_arrows	Arrows of the puzzle
 mining.puzzler_distance	Distance to the block in blocks
 mining.puzzler_offset	Where the block is
+mining.raffle_tickets	Raffle tickets you handed in
 mining.raid_active	A Goblin Raid is on
 mining.raid_goal_left	Kills to your goal
 mining.raid_in_zone	You are at the raid
@@ -2657,6 +2662,7 @@ skill.goal_level	Skill level you aim for
 skill.goal_seconds	Time to your skill goal
 skill.goal_xp_left	XP left to your skill goal
 skill.level	Level of the last skill
+skill.hunting.level	Hunting level
 skill.mining.level	Mining level
 skyblock.alpha	You are on the Alpha server
 skyblock.armor_stack_symbol	Symbol of your armour stacks
@@ -2854,6 +2860,7 @@ spooky.final_position	Your place at the end
 spooky.gain	Last candy points gained
 spooky.gap	Seconds between two Party Chests
 spooky.last_chest	Last Party Chest
+spooky.night	Seconds until the spooky mobs, below zero while out
 spooky.party_chests	Party Chests in this festival
 spooky.seconds_left	Festival time left
 spooky.since_chest	Seconds since the last Party Chest
@@ -2981,6 +2988,7 @@ world.effigy_next_seconds	Time until an effigy is back
 world.enigma_found	Souls found
 world.enigma_guiding	You are looking for Enigma Souls
 world.enigma_known	Souls with a known place
+world.enigma_later	Enigma Souls in zones you have not been to
 world.enigma_missing	Souls missing
 world.enigma_nearest	Nearest soul
 world.enigma_nearest_distance	Distance to the nearest soul in blocks
@@ -4014,6 +4022,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !mining.puzzler_clue	The Puzzler's block is known
 !mining.puzzler_expired	The Puzzler's puzzle runs out
 !mining.puzzler_mined	You mine the Puzzler's block
+!mining.raffle_ending	A Raffle ends and you need tickets
 !mining.raid	A Goblin Raid starts or ends
 !mining.raid_ending	A Goblin Raid ends soon
 !mining.raid_goal	A Goblin Raid reaches its goal
@@ -4287,6 +4296,7 @@ zealots.special_left	Zealots until a Special Zealot is certain
 !world.volt_state	A Volt changes its mood
 !world.volt_strike	A Volt strikes
 !world.warp_learned	The place of a warp is learned
+!world.warp_refused	A warp you sent is refused
 !world.warp_suggested	A quicker warp is found
 !zealots.eye_dropped	A Summoning Eye drops
 !zealots.special_spawned	A Special Zealot spawns

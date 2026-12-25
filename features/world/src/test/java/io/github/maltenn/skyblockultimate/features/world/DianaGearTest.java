@@ -408,6 +408,30 @@ class DianaGearTest {
         assertFalse(draw(menu).contains("Still missing"), "another profile");
     }
 
+    @Test void magicFindIsAnsweredOnAnyDay() {
+        game.prices().lowestBin("FOUR_LEAF_CLOVER", 8e6).lowestBin("NECRONS_LADDER", 1e6);
+        var skill = source(10, "Combat Skill", "Skill", "Value: +19\uE01A");
+        String panel = page(FIND_PAGE, skill, BACK);
+        assertTrue(panel.contains("Still missing") && panel.contains("Pet Score"), panel);
+        assertTrue(panel.indexOf("Necron's Ladder") < panel.indexOf("Four-leaf Clover"), panel);
+        assertTrue(panel.indexOf("Four-leaf Clover") < panel.indexOf("Pet Score"), panel);
+        assertTrue(panel.contains("+5 · free · Elizabeth"), panel);
+        assertTrue(panel.indexOf("Community Shop") < panel.indexOf("Necron's Ladder"), "what costs nothing comes first: " + panel);
+        assertEquals(List.of("COMMUNITY_SHOP"), DianaSources.ALL.stream().filter(DianaSources.Source::free)
+                .map(DianaSources.Source::id).toList());
+        assertFalse(panel.contains("Diana's Favor"), "her perk only counts with her");
+        assertFalse(page("Tracking ➜ Flat Bonuses", source(10, "Brain Food", "Consumable", "Value: +5\uE077"), BACK)
+                .contains("Still missing"));
+        assertFalse(draw("MYTHOS_CLOAK").contains("Diana"), "no gear advice without her");
+        warp("garden", 1);
+        assertTrue(page(FIND_PAGE, skill, BACK).contains("Still missing"));
+        game.kernel().settings().set(SOURCES, false);
+        assertFalse(page(FIND_PAGE, skill, BACK).contains("Still missing"));
+        game.kernel().settings().set(SOURCES, true);
+        warp("rift", 1);
+        assertFalse(page(FIND_PAGE, skill, BACK).contains("Still missing"));
+    }
+
     @Test void onlyACompletePageCallsAnythingMissing() {
         values.publish(ACTIVE).set(true);
         var skill = source(10, "Combat Skill", "Skill", "Value: +20\uE01A");
@@ -424,7 +448,12 @@ class DianaGearTest {
         close();
         panel = page(FIND_PAGE, source(10, "Community Shop", "Adds up to: +5\uE01A", " +5\uE01A Magic Find"),
                 source(11, "Attribute", " +5\uE01A Magic Find"), BACK);
-        assertTrue(panel.contains("Combat Skill") && !panel.contains("Community Shop"), panel);
+        assertTrue(panel.contains("Combat Skill") && !panel.contains("Community Shop") && !panel.contains("Attribute"), panel);
+        // Level 2 of the attribute: the page names it and the shard, and the free upgrade says so.
+        close();
+        panel = page(FIND_PAGE, source(10, "Magic Find", "Attribute", "Value: +1\uE01A"), BACK);
+        assertTrue(panel.contains("+4 · Cinderbat Shard"), panel);
+        assertTrue(panel.contains("+5 · free · Elizabeth"), panel);
         game.kernel().settings().set(HIDE, "combat_skill");
         game.ticks(20);
         assertFalse(draw(new Menu("unknown", FIND_PAGE, Optional.empty(), 54, List.of(BACK))).contains("Combat Skill"));
@@ -456,7 +485,8 @@ class DianaGearTest {
         tracker.setLabel("sources1", "Magic Find/COMBAT_SKILL:x,:,nothing,Tracking/OLD:3,Magic Find/PET_SCORE:NaN");
         var sources = DianaSources.load(tracker);
         assertFalse(sources.known("Magic Find") || sources.known("Tracking"));
-        assertEquals(17, DianaSources.ALL.size());
+        assertEquals(18, DianaSources.ALL.size());
+        assertTrue(DianaSources.ALL.stream().noneMatch(s -> s.how().contains("Bits")), "the Community Shop upgrade is free");
         for (String table : List.of("diana_gear", "diana_rates", "diana_sources"))
             assertNotNull(DianaSources.class.getResource("/data/world/" + table + ".LICENSE.txt"), table);
         for (var source : DianaSources.ALL) if (source.perk()) assertTrue(DianaGearTable.DATA.containsKey(source.id()));

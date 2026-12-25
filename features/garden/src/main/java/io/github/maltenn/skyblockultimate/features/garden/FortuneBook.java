@@ -11,8 +11,8 @@ import static io.github.maltenn.skyblockultimate.features.garden.FortuneSnapshot
 final class FortuneBook {
     static final int FRESH = 30;
     static final int PLOT_GAIN = 3; // From plot lore. Wiki/patch notes win.
-    // From Marc's recording 2026-12-14. Menu wins.
-    private static final Table DEFAULT = new Table(new TreeMap<>(Map.of(4, 0, 5, 5, 6, 15, 7, 30, 8, 50)), 0);
+    // Below 100% Bonus Pest Chance. The recording of 2026-12-14 shows the row of 118%, one pest further. Menu wins.
+    private static final Table DEFAULT = new Table(new TreeMap<>(Map.of(3, 0, 4, 5, 5, 15, 6, 30, 7, 50, 8, 75)), 0);
     private static final TitleMatch UPGRADES = new TitleMatch(FortunePatterns.UPGRADES);
     private static final String UNIVERSAL = "Farming";
     private final Map<String, Double> upgrades = new HashMap<>();
@@ -20,20 +20,26 @@ final class FortuneBook {
     private FortuneSnapshot menu;
     private FortuneSnapshot tab;
     private Table table = DEFAULT;
+    /** Bonus Pest Chance as last read, in the menu or the tab list. */
+    private Double chance;
     private double bestiary;
     private double plot = PLOT_GAIN;
     private Anita anita;
+    /** Best contest medal per crop from Anita's list. */
+    private final Map<String, Integer> brackets = new TreeMap<>();
     private String petName = "";
     private Gear pet = Gear.EMPTY;
 
     FortuneSnapshot menu() { return menu; }
     Anita anita() { return anita; }
+    Map<String, Integer> brackets() { return brackets; }
     /** The Crop Upgrade as last read at the Desk, null when it never was. */
     Upgrade upgrade(String crop) { return tiers.get(canonical(crop)); }
     double plot() { return plot; }
     void clearTab() { tab = null; }
 
     void accept(FortuneSnapshot read) {
+        if (read.chance() != null) chance = read.chance();
         if (read.source() == Source.TAB) tab = read;
         else menu = read;
     }
@@ -72,6 +78,10 @@ final class FortuneBook {
                     anita = offer;
                     changed = true;
                 }
+            } else if (shop && FortuneRead.matches(FortunePatterns.BRACKETS, name)) {
+                var read = FortuneRead.brackets(lore);
+                brackets.putAll(read);
+                changed |= !read.isEmpty();
             } else if (pets && (name.equals(activePet) || name.endsWith("] " + activePet))) {
                 pet = gear(lore);
                 petName = activePet;
@@ -129,8 +139,8 @@ final class FortuneBook {
     }
 
     int penaltyPercent(long pests) {
-        int shift = menu == null || menu.chance() == null ? 0 : (int) (menu.chance() / 100);
-        int included = menu == null || menu.chance() == null ? 0 : table.included();
+        int shift = chance == null ? 0 : (int) (chance / 100);
+        int included = chance == null ? 0 : table.included();
         return table.percent(Math.clamp(pests, 0, Integer.MAX_VALUE - 1000) - shift + included);
     }
 
@@ -194,13 +204,16 @@ final class FortuneBook {
             saveStats(tracker, "armor", menu.armor().stats());
             saveStats(tracker, "equipment", menu.equipment().stats());
             tracker.replace("menu.time", menu.time());
-            tracker.replace("chance", menu.chance() == null ? -1 : menu.chance());
         }
+        saveChance(tracker);
         saveStats(tracker, "upgrade", upgrades);
         tiers.forEach((crop, tier) -> {
             tracker.replace("tier." + id(crop), tier.tier());
             tracker.replace("tiers." + id(crop), tier.max());
         });
+        var medals = new StringJoiner(",");
+        brackets.forEach((crop, rank) -> medals.add(crop + "=" + rank));
+        if (!brackets.isEmpty()) tracker.setLabel("brackets", medals.toString());
         saveStats(tracker, "pet", pet.stats());
         tracker.setLabel("pet.name", petName);
         tracker.replace("plot", plot);
@@ -222,18 +235,34 @@ final class FortuneBook {
         }
     }
 
+    /** The tab list says it all the time, so only a new one is written. */
+    void saveChance(Tracker tracker) {
+        if (chance == null || tracker.label("chance").isPresent() && tracker.total("chance") == chance) return;
+        tracker.replace("chance", chance);
+        tracker.setLabel("chance", "read");
+    }
+
     static FortuneBook restore(Tracker tracker) {
         var book = new FortuneBook();
         var stats = loadStats(tracker, "menu.total");
         double chance = tracker.total("chance");
+        // Saves from before the label have it with a menu only, and -1 for a menu without it.
+        if (chance >= 0 && (!stats.isEmpty() || tracker.label("chance").isPresent())) book.chance = chance;
         if (!stats.isEmpty()) book.menu = new FortuneSnapshot(Source.MENU, (long) tracker.total("menu.time"),
                 stats, new Gear(loadStats(tracker, "armor")), new Gear(loadStats(tracker, "equipment")),
-                chance < 0 ? null : chance);
+                book.chance);
         book.upgrades.putAll(loadStats(tracker, "upgrade"));
         book.upgrades.forEach((crop, fortune) -> {
             int max = (int) tracker.total("tiers." + id(crop));
             if (max > 0) book.tiers.put(crop, new Upgrade((int) tracker.total("tier." + id(crop)), max, fortune));
         });
+        for (String row : tracker.label("brackets").orElse("").split(",")) {
+            int split = row.length() - 2;
+            if (split > 0 && row.charAt(split) == '=' && CROPS.contains(row.substring(0, split))) {
+                int rank = Character.digit(row.charAt(split + 1), 10);
+                if (rank >= 0 && rank < CropMedals.NAMES.size()) book.brackets.put(row.substring(0, split), rank);
+            }
+        }
         book.pet = new Gear(loadStats(tracker, "pet"));
         book.petName = tracker.label("pet.name").orElse("");
         if (tracker.total("plot") > 0) book.plot = tracker.total("plot");

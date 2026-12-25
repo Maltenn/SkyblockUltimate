@@ -16,7 +16,7 @@ import java.util.OptionalLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, OptionalInt milestone,
+record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, OptionalInt milestone, OptionalInt tiers,
                     boolean progressHidden, List<String> variants, Map<Integer, String> slots) {
     enum Kind { AREAS, FAMILIES, VARIANTS }
     record Area(String name, OptionalLong found, OptionalLong completed, long total) {}
@@ -90,11 +90,16 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
         var slots = new HashMap<Integer, String>();
         var areas = new ArrayList<Area>();
         var milestone = OptionalInt.empty();
+        var tiers = OptionalInt.empty();
         boolean hidden = false;
         for (MenuItem item : menu.items()) {
             var ms = patterns.milestone.match(item.name());
             if (ms != null) {
                 milestone = BestiaryNumber.tier(ms.group("milestone"));
+                for (String line : item.lore()) {
+                    var total = patterns.tiers.match(line.strip());
+                    if (total != null) tiers = OptionalInt.of(Integer.parseInt(total.group("tiers").replace(",", "")));
+                }
                 continue;
             }
             try {
@@ -119,13 +124,14 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
         if (!evidence) return Optional.empty();
         Kind kind = variants ? Kind.VARIANTS : families.isEmpty() && (!areas.isEmpty() || title.equals("Bestiary"))
                 ? Kind.AREAS : Kind.FAMILIES;
-        return Optional.of(new BestiaryPage(kind, List.copyOf(families), List.copyOf(areas), milestone, hidden,
+        return Optional.of(new BestiaryPage(kind, List.copyOf(families), List.copyOf(areas), milestone, tiers, hidden,
                 List.copyOf(variantNames), Map.copyOf(slots)));
     }
 
     private static final class LoreMatchers {
         final LineMatcher variant = new LineMatcher(VARIANT);
         final LineMatcher milestone = new LineMatcher(MILESTONE);
+        final LineMatcher tiers = new LineMatcher(TIERS);
         final LineMatcher name = new LineMatcher(FAMILY);
         final LineMatcher fraction = new LineMatcher(FRACTION);
         final LineMatcher counts = new LineMatcher(FAMILIES);
@@ -137,7 +143,7 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
         final LineMatcher locked = new LineMatcher(LOCKED);
         final LineMatcher hidden = new LineMatcher(HIDDEN);
         private static final List<TextPattern> USED = List.of(VARIANT, MILESTONE, FAMILY, FRACTION, FAMILIES, NEXT,
-                OVERALL, KILLS, CAP, MAGIC_FIND, LOCKED, HIDDEN);
+                OVERALL, KILLS, CAP, MAGIC_FIND, LOCKED, HIDDEN, TIERS);
 
         static Pattern[] inForce() {
             return USED.stream().map(TextPattern::compiled).toArray(Pattern[]::new);

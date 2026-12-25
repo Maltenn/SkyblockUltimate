@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class AreaResolverTest {
@@ -28,6 +29,12 @@ class AreaResolverTest {
 
     @Test
     void rawModesAndIds() {
+        // The Hub has its own creatures. The other islands with water only have the common ones.
+        for (String island : List.of("garden", "foraging_1", "farming_1", "mining_3", "combat_1", "dynamic")) {
+            assertEquals("water", key(island, "water", null), island);
+        }
+        assertEquals("hotspot", key("foraging_1", "water", now));
+        assertEquals("water", key("garden", "water", now));
         assertEquals("jerry", key("winter", null, null));
         assertEquals("jerry", key("jerrys_workshop", null, null));
         assertEquals("moonglade", key("galatea", null, null));

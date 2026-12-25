@@ -41,7 +41,7 @@ class AreaBookTest {
         assertEquals(0, book.since("thunder"));
         assertEquals(3, book.since("lord_jawbus"));
         assertEquals(1.5, book.average("thunder").orElseThrow());
-        assertEquals(2, hub.since("sea_emperor"));
+        assertEquals(2, hub.since("hub_guardian"));
         assertFalse(hub.rows(AreaCatalog.byKey("hub"), 200).since().contains("Reaper"));
     }
 

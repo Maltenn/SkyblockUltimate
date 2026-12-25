@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
@@ -73,7 +74,7 @@ class KatUpgradeTest {
         now = now.plusSeconds(2);
         return game.services().tooltips().lines(item, true).stream().map(TooltipLine::text)
                 .filter(s -> s.startsWith("Kat") || s.startsWith("+ ") || s.startsWith("Needs Taming")
-                        || s.contains(" becomes ") || s.startsWith("Upgrade,")).toList();
+                        || s.contains(" becomes ") || s.startsWith("Upgrade,") || s.endsWith(" Pet Score")).toList();
     }
 
     private String panel(String type, String title, SkyblockItem... items) {
@@ -220,6 +221,54 @@ class KatUpgradeTest {
         String search = panel("pets", "Pets: \"lion\"", pet("LION", "COMMON", 0));
         assertFalse(search.contains("Flying Fish"), search);
         assertFalse(panel("pets", "(1/2) Pets").contains("Flying Fish"), "a page read again replaces the old one");
+    }
+
+    private List<String> pets(String title, int score, SkyblockItem... items) {
+        now = now.plusSeconds(1);
+        var icon = new MenuItem(47, "minecraft:diamond", Optional.empty(), 1, "Pet Score Rewards", List.of("10 Score: +1 Magic Find «",
+                "25 Score: +2 Magic Find", "50 Score: +3 Magic Find", "", "Your Pet Score: " + score));
+        var menu = new Menu("pets", title, Optional.empty(), 54, List.of(icon));
+        var panels = game.services().menuPanels();
+        panels.refresh();
+        panels.update(new MenuContents(Optional.of(menu), List.of(items)), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()));
+        return game.services().tooltips().menuLines(menu, icon).stream().map(line -> {
+            assertEquals(4, line.after());
+            return line.line().text();
+        }).toList();
+    }
+
+    @Test void theNextPetScoreRewardAndACheapWay() {
+        // Epic 4, Common 1 and a second Lion that does not count; a Legendary at its top level 5 + 1.
+        var fish = pet("FLYING_FISH", "EPIC", 0);
+        var lions = new SkyblockItem[] {pet("LION", "COMMON", 0), pet("LION", "COMMON", 0), pet("BEE", "LEGENDARY", 30_000_000)};
+        assertEquals(List.of("14 more to reach +2 Magic Find", "Turn every page for a cheap way"), pets("(1/2) Pets", 11, fish));
+        assertEquals(List.of(), score(fish), "not before the pets add up");
+        assertEquals(List.of("14 more to reach +2 Magic Find", "Cheap way: Lion to Uncommon at Kat · 15k · +1 score"),
+                pets("(2/2) Pets", 11, lions));
+        assertEquals(List.of("+1 Pet Score"), score(fish));
+        game.prices().lowestBin("LION;2", 20_000);
+        assertEquals("Cheap way: buy Rare Lion · 20k · +2 score", pets("(2/2) Pets", 11, lions).getLast());
+        game.prices().valuation(Valuation.NPC);
+        assertEquals("Cheap way: Lion to Uncommon at Kat · 15k · +1 score", pets("(2/2) Pets", 11, lions).getLast());
+        warp(2);
+        assertEquals(List.of("+1 Pet Score"), score(fish), "kept across a warp");
+        assertEquals(1, pets("(1/2) Pets", 12, fish).size(), "a pet we have not seen: no advice");
+        assertEquals(List.of(), pets("(1/2) Pets", 50, fish), "every reward is there");
+        settings.set(KatUpgrade.SCORE, false);
+        assertEquals(List.of(), pets("(1/2) Pets", 11, fish));
+        assertEquals(List.of(), score(fish));
+    }
+
+    private List<String> score(SkyblockItem item) {
+        return lines(item).stream().filter(line -> line.endsWith(" Pet Score")).toList();
+    }
+
+    @Test void dragonsCountTheirTopLevelAt200() {
+        assertEquals(5, PetScore.points("GOLDEN_DRAGON", Rarity.LEGENDARY, 100));
+        assertEquals(6, PetScore.points("GOLDEN_DRAGON", Rarity.LEGENDARY, 200));
+        assertEquals(7, PetScore.points("BEE", Rarity.MYTHIC, 100));
+        assertEquals(0, PetScore.points("BEE", Rarity.SPECIAL, 100));
     }
 
     /** Hypixel's own line and our table agree on every pet of the recorded Pets menu. */

@@ -371,7 +371,9 @@ Lists of what you own or found (critters, Safari runs, collections) go on, also 
 ## Your XP beside level costs (`everyday.level_cost`)
 
 Under a menu line such as `50 Exp Levels` or `Starting cost: 350 XP Levels` stands "You have 84", green for enough and red
-for too few. A book's own `Apply Cost` gets no line, and the Rift neither, where the game shows time as the level.
+for too few. With too few a second line says what is missing: "Missing 5,185 XP · 1 Grand Bottle". The count needs your
+Enchanting level (Your Skills or the tab list), because each level gives 5% more from a bottle. Titanic Bottles are named when
+they cost less in total. Other bonuses are left out, so it can be one too many. A book's own `Apply Cost` gets no line, and the Rift neither, where the game shows time as the level.
 The level comes from the experimental `PlayerPosition.experienceLevel()`. Not checked live.
 
 ## Bank interest (`everyday.bank_interest`)
@@ -538,7 +540,13 @@ because that chest stands on the server you left. The candy rows disappear when 
 at the first reading and reset when points fall. The final score and rank stay visible
 for five minutes and are saved as `last_candy` and `last_position` for a known profile.
 
-Under `everyday.spooky`, `title`, `hud` and the `candy` rows start on. Set `sound` to
+**The next bracket and the night.** With candy in the footer the card leads with the points to the next bracket and the pace
+that takes in the time left (`To Gold: 110 · 3/min`), then when the spooky mobs are out: they come from 7 pm to 7 am and
+drop most of the candy. The night is counted from the SkyBlock clock and ends with the festival. The six brackets (100, 1,000,
+1,500, 1,750, 2,000 and 5,000 points) are from the Minecraft Wiki only: compare them with the reward line of one festival.
+We do not say which bracket still owes you its SkyBlock XP, since no text we know shows it.
+
+Under `everyday.spooky`, `title`, `hud` and the `candy` rows start on, with bracket and night among them. Set `sound` to
 `bell` (default), `ping`, `rare` or `off`. Set `window_seconds` from 5 to 120.
 `party_only` starts off and limits only the title and sound.
 
@@ -2345,6 +2353,7 @@ your last ten gains), the next level and session XP. On reaching the goal one sm
 | Value | Meaning |
 | --- | --- |
 | `skill.level` | Hypixel's level of the skill trained last |
+| `skill.hunting.level` | Your Hunting level, the same way. [Attribute levels](foraging.md#attribute-levels-foragingattributes) use it |
 | `skill.mining.level` | Your Mining level, whatever you trained last; absent until known. The [reforge helper](prices.md) uses it |
 | `skill.goal_level`, `skill.goal_xp_left` | The goal and the XP to it, absent without one |
 | `skill.goal_seconds`, `skill.goal_actions_left` | Time and actions left |
@@ -3307,7 +3316,8 @@ After `/sbu todo`, use these commands.
   appears. What is already there in the first three seconds after a start or a warp is only noted, never counted.
 - `template` lists packs. `template mining` adds Fetchur, `template dungeons` adds dungeon runs,
   `template routine` adds manual minion and Bazaar checks, and `npcs`, `crimson` and `rift` add the daily
-  visits there with the chat lines that tick them. `share` gives a clickable copy
+  visits there with the chat lines that tick them. The daily duel is one task for both sides, Rollim (Mage) and Kaus (Barbarian);
+  the line that ticks it, `En garde!`, is only known from Rollim, so with Kaus tick it by hand if it stays open. `share` gives a clickable copy
   link for definitions only. `import clipboard` or `import <string>` reads a validated
   `sbu-todo1:` share (up to 8000 characters). Packs and imports append, skipping existing IDs
   and overflow.
@@ -3596,11 +3606,15 @@ checks as the command, so a part never sends a second command, a private message
 Each name sends `warp` followed by that same name. The list and island exceptions ship
 in `data/everyday/warp_aliases.csv`.
 
-When the server refuses a warp you typed, our line takes the place of the server's and says what it needs:
-**Crypts needs its Travel Scroll: 1.2M · MVP+**. Price and requirement come from the scroll itself; a scroll that cannot be
-traded says so. It works for `/crypt` and `/warp crypt`, not for a warp from a command key or menu. `locked` switches it off.
+When the server refuses a warp you typed, our line takes the place of the server's and names the real source of the scroll:
+the quest, the milestone, the NPC with the price they ask, the recipe or the drop, and an earlier Private Island portal where there is one.
+**The Park needs its Travel Scroll: Charlie in Birch Park, 64 Birch Logs** · **Crimson Isle needs its Travel Scroll: 1.2M · recipe at Glowstone Dust 4 ·
+Private Island portal at Glowstone Dust 2** · **Crystal Hollows needs no scroll: visit it once, through Gwendolyn in the Dwarven Mines**. The coin price
+(lowest BIN) is there only for scrolls that players sell, and never on an Ironman profile. It works for `/crypt`, `/warp crypt` and `/travel crypt`,
+not for a warp from a command key or menu. `locked` switches it off. The list is `data/everyday/warp_scrolls.csv`, kept by hand from
+[the travel guide](game/guides/islands-and-travel-scrolls.md); `WarpCatalogTest` checks its words against the other three lists.
 The server's own "You haven't unlocked this fast travel destination!" is not shown beside it (it still reaches rules
-and the warp suggestions, which mark the warp as locked without a line of their own). Not checked live.
+and the warp suggestions and area guide, which mark the warp as locked). Not checked live.
 
 | Island | Names |
 | --- | --- |
@@ -3613,8 +3627,8 @@ and the warp suggestions, which mark the warp as locked without a line of their 
 | Torrhus Canyon | `torrhus`, `torrhus_canyon`, `canyon`, `spring`, `springs`, `safari` |
 | Lotus Atoll | `atoll`, `lotus` |
 | Gold Mine | `gold`, `golem`, `golemforge` |
-| Deep Caverns | `deep`, `deeper` |
-| Dwarven Mines | `dwarves`, `mines`, `dmines`, `forge`, `basecamp`, `base`, `camp`, `glacite`, `tunnel`, `tunnels`, `gt` |
+| Deep Caverns | `deep` |
+| Dwarven Mines | `dwarves`, `mines`, `dmines`, `deeper`, `forge`, `basecamp`, `base`, `camp`, `glacite`, `tunnel`, `tunnels`, `gt` |
 | Crystal Hollows | `crystals`, `hollows`, `ch`, `nucleus`, `nuc`, `cn` |
 | Spider's Den | `spider`, `spiders`, `top`, `nest`, `mound`, `arachne`, `sanctuary` |
 | The End | `end`, `drag`, `dragon`, `dragons`, `void`, `sepulture` |

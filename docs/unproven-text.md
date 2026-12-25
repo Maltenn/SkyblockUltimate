@@ -1,13 +1,13 @@
 # Game texts nobody could prove
 
-The mod waits for 362 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 366 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
 
 ## The walk
 
-14 stops, about 67 minutes. It can settle 83 texts, 44 of them among the 65 that most players meet.
+14 stops, about 67 minutes. It can settle 85 texts, 45 of them among the 67 that most players meet.
 
 1. Type `/sbu record start`.
 2. Do the stops, in any order. Leave out what you cannot do, and stop whenever you like.
@@ -126,7 +126,7 @@ stays silent or shows something wrong. One walk with the recorder on settles the
 For looking things up; the walk needs none of it. Most players first, then what is on by default. The name in
 brackets is the playtest step for it: `/sbu playtest start <area> full` leads through all steps of an area.
 
-### Every player, in the first hours (13, 1 off by default)
+### Every player, in the first hours (14, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -135,6 +135,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Daily NPC sales | A sale for exactly 1 coin, or for part of a coin | Sell one Cobblestone to an NPC (`hub.npc_limit`) | That one sale is left out of the daily limit (a tiny amount) |
 | platform.capture | Hypixel ends a menu it sends slot by slot with a slot behind the menu's own | Open Your Skills, Museum and Gifts: the cards appear at once (`hub.menus`) | Cards beside a menu come up to 4 ticks late |
 | Minion storage | Time Between Actions: 14s / Max Storage: 64 | Open any minion and hover it in its menu (`hub.minion_text`) | No production estimate, and the storage size is guessed from the slots |
+| Minion storage | Fuel, the name of an empty fuel slot (slot 19) | Hover the fuel slot of a minion without fuel (`hub.minion_text`) | No row that says what a Lava Bucket would add |
 | Minion storage | Minion Chest, or how the title of such a chest reads | Open a storage chest beside a minion (`hub.minion_text`) | The chest's contents are not added to the minion's storage |
 | Supercraft maximum | ✖ in front of an ingredient you lack | Open a recipe you cannot craft and hover Supercraft (`hub.supercraft`) | The card does not name the missing ingredient |
 | Players in each hub | Already connected! | Open the Hub Selector in a hub and hover your own hub (`hub.hub_occupancy`) | The hub you stand in is not marked |
@@ -144,7 +145,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Races and parkours | [NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu! / the title Lift / areas Lapis Quarry, Redstone Caverns, Slimehill, Diamond Reserve | Go down the Deep Caverns and talk to the Lift Operator, best on a profile without the lift (`mining.deep_caverns`) | The descent guide does not start or stays on a layer |
 | Chat name style (off) | A server line of one word and a colon, such as Word: text | With Chat format on, look for a server line that starts with one word and a colon (`hub.chat_format`) | The line is styled as a public chat message of a player called Word |
 
-### Most active players, every week (52, 1 off by default)
+### Most active players, every week (53, 1 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -175,6 +176,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Fame rank | Bits Shop as a menu title | Open the Bits page of the Community Shop (`hub.fame`) | No fame lines in Elizabeth's Bits menu |
 | Fame rank | 12,000/20k and 900,000/1.5M | Open /boostercookie at a low Fame Rank (`hub.fame`) | The bundled rank ladder is used instead |
 | Etherwarp preview, Hand and item size | Ability: Ether Transmission SNEAK RIGHT CLICK on a held Aspect of the Void | Hold an Aspect of the Void with Etherwarp and hover it, then spend your mana and aim (`hub.etherwarp`) | No Mana warning on the landing mark, no hand movement for sneak abilities |
+| Fairy Souls | +10 SkyBlock XP (Fairy Souls) in the action bar when Tia takes five | Hand five souls to Tia and read the action bar (`world.fairy_souls`) | Ready for Tia keeps counting the souls she took until the Fairy Souls task is looked at again |
 | Slayer reminders | Menu 'Zombie Slayer LVL Rewards' with 'Click to claim rewards!' | Open Boss Leveling Rewards with a reward unclaimed (`combat.slayer_start`) | Unclaimed slayer rewards are not marked |
 | Slayer level | Lock line in a tier's lore, 'Requires ...' or 'Slay Sven Packmaster IV!' | Open a boss at Maddox that still has a locked tier (`combat.slayer_start`) | The panel recommends a tier the player has not unlocked |
 | Boss highlight | [Lv393] Voidgloom Seraph II 12M/12M❤ over Player1's SLAYER BOSS | Fight your own slayer boss and check that its health shows on the slayer card (`combat.slayer_fight`) | No boss card, box, health or time to kill |
@@ -201,7 +203,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Off and done marks | Click to enable! and Click to disable! on the effects in Toggle Potion Effects (recorded on other switches) | Open /effects, then Toggle Potion Effects, with one effect switched off (`events.effects`) | Effects that are off get no red background |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (217, 10 off by default)
+### Regulars of one activity (219, 10 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -233,7 +235,9 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Slot labels | Click to enable! as the last lore line of a line that is off in a tab widget's settings | Open the settings of one tab widget with /tab and switch a line off (`hub.tooltips`) | Lines that are off get no cross in the widget settings, lines that are on keep their tick |
 | Ability cooldowns | Item lore in a dungeon shows the full cooldown, not the one already shortened for a Mage | As Mage compare an ability's Cooldown line in the run with the one in the Hub (`hub.abilities`) | A Mage's ability timers end too early |
 | Command and warp shortcuts | /warp trees, foraging, canyon, spring, deeper, mound, dragon and sepulture | Type each /warp once (`hub.chat`) | A completed or short command answers with an unknown destination |
+| Area guide | Launch pads, portals and people that lead to each island, and what they ask for | Type a warp to an island you lack and follow the line (`hub.chat`) | The line ends beside the pad, or names a wrong condition |
 | Command and warp shortcuts | /atoll, /torrhus and /springs warp there | Type /atoll, /torrhus and /springs once each (`hub.chat`) | Short commands for the newest islands fail |
+| Command and warp shortcuts | Where each Travel Scroll comes from, and which warps need none | Type a warp you have not unlocked and compare with the Fast Travel menu (`hub.chat`) | A refused warp sends the player to the wrong quest, NPC or recipe |
 | Command suggestions | Friend request from [VIP] Name | Get a friend request, then type /f accept and a space (`hub.party_commands`) | The name of a new request is missing after /f accept |
 | Command suggestions | Rows of /g list, names split at a dot (our examples are put together) | Type /g list, then a guild command and a space (`hub.party_commands`) | Guild names are missing after /g kick and the like |
 | Warp suggestions | You haven't unlocked this fast travel destination! | Type a warp you have not unlocked (`hub.warp_lore`) | A locked warp keeps being suggested |

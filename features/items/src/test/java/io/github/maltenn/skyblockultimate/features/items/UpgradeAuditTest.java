@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -35,6 +36,10 @@ class UpgradeAuditTest {
             return Map.of("RUBY_0", List.of(), "JASPER_0", List.of(
                     new UpgradeCost(UpgradeCost.Kind.COINS, UpgradeCost.COINS, 250_000),
                     new UpgradeCost(UpgradeCost.Kind.ITEM, "FLAWLESS_JASPER_GEM", 4)));
+        }
+        @Override public Optional<CatalogFacts> facts(String id) {
+            return Optional.of(new CatalogFacts("ACCESSORY", Optional.empty(), Optional.empty(), false,
+                    id.equals("BOOK_OF_PROGRESSION") ? Optional.of(false) : Optional.empty()));
         }
     };
 
@@ -107,6 +112,26 @@ class UpgradeAuditTest {
                 + "\"JASPER_0\":\"FINE\",\"unlocked_slots\":[\"JASPER_0\"]}", "LEGENDARY DUNGEON SWORD"), catalogue));
     }
 
+    /** They only count in Master Mode: nobody is told to buy the first. */
+    @Test
+    void masterStarsOnlyOnceBegun() {
+        String done = ",\"rarity_upgrades\":1,\"hot_potato_count\":15,\"art_of_war_count\":1,\"gems\":{\"RUBY_0\":\"FINE\","
+                + "\"JASPER_0\":\"FINE\",\"unlocked_slots\":[\"JASPER_0\"]}";
+        assertEquals(List.of(), missing(item(done + ",\"upgrade_level\":5", "LEGENDARY DUNGEON SWORD"), catalogue));
+        assertEquals(List.of("4 master stars"),
+                missing(item(done + ",\"upgrade_level\":6", "LEGENDARY DUNGEON SWORD"), catalogue));
+    }
+
+    /** Hypixel's item list says which accessories never take a Recombobulator. */
+    @Test
+    void noRecombobulatorWhereItCannotGo() {
+        var book = ItemReader.read(ItemReader.parseJson("{\"id\":\"BOOK_OF_PROGRESSION\"}"), "Book of Progression",
+                List.of("EPIC ACCESSORY"), 1).orElseThrow();
+        assertFalse(missing(book, catalogue).contains("Recombobulator"));
+        assertTrue(missing(book, null).contains("Recombobulator"), "without the list nobody knows");
+        assertTrue(missing(item("", "EPIC ACCESSORY"), catalogue).contains("Recombobulator"));
+    }
+
     @Test
     void enchantmentsSplitIntoTableAndBooks() {
         prices.bazaar("ENCHANTMENT_CHAMPION_1", 300_000, 200_000).bazaar("ENCHANTMENT_DIVINE_GIFT_1", 5e6, 4e6);
@@ -137,6 +162,16 @@ class UpgradeAuditTest {
         // An old Looting is today's.
         assertTrue(book.open(item(",\"enchantments\":{\"looting\":4}", "EPIC SWORD"), "SWORD").stream()
                 .noneMatch(c -> c.label().contains("Looting")));
+    }
+
+    /** Both became part of Looting in 0.27.3. */
+    @Test
+    void nobodyIsToldToAddLuckOrChance() {
+        for (String type : List.of("SWORD", "BOW")) {
+            var open = EnchantBooks.load().open(item("", "EPIC " + type), type).stream().map(EnchantBooks.Choice::label).toList();
+            assertTrue(open.contains("Looting"), open.toString());
+            assertFalse(open.contains("Luck") || open.contains("Chance"), open.toString());
+        }
     }
 
     @Test
