@@ -853,7 +853,9 @@ public final class EditorChrome {
         float head = 4 + TITLE_HEIGHT + 4;
         float page = head + (editor.widgets().contains(card) ? CARD_ROWS : 2) * CARD_ROW + 6;
         Rect over = tabRow.width() > 0 ? strip.union(tabRow) : strip;
-        if (drawerTop < 0 || drawerHeight != height) {
+        boolean pageMeetsStrip = card != null && drawerTop >= 0
+                && overlap(new Rect(EDGE, drawerTop, w + TAB_WIDTH, page), over) > 0;
+        if (drawerTop < 0 || drawerHeight != height || pageMeetsStrip) {
             float room = card != null ? page : head + (groups.size() + ROOM_ROWS) * ROW + 4;
             drawerTop = drawerPlace(editor, over, work, w, room, height);
             drawerHeight = height;
@@ -866,7 +868,9 @@ public final class EditorChrome {
         float eased = slide;
         float x = Math.round(EDGE - (w + EDGE) * (1 - eased));
         if (card != null) {
-            bottom = Math.min(bottom, top + page);
+            // A page does not scroll, so it is never cut: drawerPlace keeps it clear of the strip.
+            top = drawerTop;
+            bottom = top + page;
         }
         int fit = Math.min(total, Math.max(1, (int) Math.floor((bottom - top - head - 4) / ROW)));
         list = new Rect(x, top, w, Math.max(40, card != null ? bottom - top
@@ -955,14 +959,15 @@ public final class EditorChrome {
 
     /**
      * The height at which a drawer of {@code h} covers the fewest cards, the topmost of them. The
-     * selected card counts most: a card stays in view while its own page is open.
+     * selected card counts most: a card stays in view while its own page is open. Only the strip
+     * goes before it there, since a page cannot be cut short above or below the strip.
      */
     private float drawerPlace(HudEditor editor, Rect over, Rect work, float w, float h, float height) {
         float best = EDGE;
         float least = Float.MAX_VALUE;
         for (float y = EDGE; y == EDGE || y + h <= height - EDGE; y += 4) {
             Rect zone = new Rect(EDGE, y, w + TAB_WIDTH, h);
-            float cover = covered(editor, zone, null) + 4 * overlap(grow(zone, 2), over)
+            float cover = covered(editor, zone, null) + (card != null ? 1000 : 4) * overlap(grow(zone, 2), over)
                     + (work == null ? 0 : 8 * overlap(grow(zone, 2), work));
             if (cover < least) {
                 best = y;

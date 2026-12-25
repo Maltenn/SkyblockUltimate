@@ -226,6 +226,35 @@ class EditorChromeTest {
     }
 
     @Test
+    void aCardsPageIsNeverCutAndNeverOnTheStrip() {
+        boolean low = false;
+        for (int wide = 240; wide <= 400; wide += 40) {
+            editor.setScreen(wide, 300, 2, Map.of());
+            for (float scale : new float[] {1, 3, 8}) {
+                for (int y = 5; y < 200; y += 25) {
+                    editor.select(COINS);
+                    editor.setScale(scale);
+                    coinsAt(10, y);
+                    chrome.setWidgetListOpen(false);
+                    chrome.paint(editor, Themes.MODERN, new DrawList(), wide, 300, 0, 0, false, "", 0);
+                    chrome.openCard(COINS, "Coins");
+                    chrome.setWidgetListOpen(true);
+                    chrome.paint(editor, Themes.MODERN, new DrawList(), wide, 300, 0, 0, false, "", 0);
+                    String at = wide + " wide, scale " + scale + ", card at " + y;
+                    Rect last = buttons(Action.MORE).getFirst().rect();
+                    Rect bar = chrome.bar();
+                    low |= bar.y() > 150;
+                    assertTrue(chrome.covers(last.x() - 2, last.bottom() + 1), "the panel reaches its last row: " + at);
+                    assertTrue(last.bottom() <= 296, "the page is on the screen: " + at);
+                    assertTrue(bar.x() >= last.right() || bar.y() >= last.bottom() || bar.bottom() <= drawer().y(),
+                            "the strip is free: " + at);
+                }
+            }
+        }
+        assertTrue(low, "a strip near the hotbar was among them");
+    }
+
+    @Test
     void theListIsAsTallAsItsRowsAndItsTabSaysWhatIsBehindIt() {
         chrome.openGroup(null);
         paint();
