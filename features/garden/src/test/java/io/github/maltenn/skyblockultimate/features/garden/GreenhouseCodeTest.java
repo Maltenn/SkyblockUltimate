@@ -83,7 +83,8 @@ class GreenhouseCodeTest {
     void readsSkyShards() {
         String code = code("0,h,12|j|" + grid(Map.of(0, "a", 3, "b", 21, "c", 99, "A")));
         for (String pasted : List.of(code, "  " + code + "\n", "https://greenhouse.skyshards.com/?layout=" + code + "&x=1",
-                "https://greenhouse.skyshards.com/share/" + code)) {
+                "https://greenhouse.skyshards.com/share/" + code,
+                "https://greenhouse.skyshards.com/#layout=" + code, "layout=" + code)) {
             var plan = GreenhouseCode.read(pasted);
             assertEquals(4, plan.spots().size());
             assertEquals("Wheat Seeds", at(plan, 0, 0).crop().name());

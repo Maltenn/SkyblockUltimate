@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.EquipmentSnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -186,5 +187,24 @@ class FarmingToolTest {
         assertTrue(overlays.guide(11, menu).isEmpty());
         settings.set(FarmingTool.TOOLKIT_ICONS, false);
         assertTrue(overlays.guide(10, menu).isEmpty());
+    }
+
+    /** Sun's Grasp works with an empty hand only (idea of the check: SkyHanni 852b886e). */
+    @Test
+    void anEmptyHandIsTheToolOfSunsGrasp() {
+        settings.set(FarmingTool.NO_TOOL_WARN, true);
+        var worn = values.publish(EquipmentSnapshot.KEY);
+        worn.set(new EquipmentSnapshot(Map.of("gloves", "SUNS_GRASP"), true));
+        held.clear();
+        melons();
+        assertEquals("ok", values.get(FarmingTool.STATE).orElseThrow());
+        assertFalse(showsTool());
+        assertEquals(List.of(), wrong);
+        held.set(ToolCheckTest.tool("ASPECT_OF_THE_END", 0));
+        assertEquals("no_tool", values.get(FarmingTool.STATE).orElseThrow());
+        held.clear();
+        assertEquals("ok", values.get(FarmingTool.STATE).orElseThrow());
+        worn.set(new EquipmentSnapshot(Map.of("gloves", "LOTUS_BRACELET"), false));
+        assertEquals("no_tool", values.get(FarmingTool.STATE).orElseThrow());
     }
 }

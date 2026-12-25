@@ -23,6 +23,9 @@ final class MagicalPowerPatterns {
     private static final TextPattern SELECTED = TextPattern.of(PREFIX + "selected",
             "Selected Power: (?<power>.+)", "Selected Power: Bloody", "Selected Power: Silky",
             "Selected Power: Sighted");
+    /** Source: live recording 2026-12-14, Power Stone in the Loadouts menu; VERIFIED */
+    private static final TextPattern CURRENT = TextPattern.anchored(PREFIX + "loadout_current", "Current: ",
+            "Current: (?<power>.+)", "Current: Hurtful", "Current: Itchy");
     /** Source: SkyHanni MaxwellApi.kt; OBSERVED */
     private static final TextPattern LOCKED = TextPattern.of(PREFIX + "locked",
             "Requires .*Redstone Collection.*", "Requires Redstone Collection II", "Requires 250 Redstone Collection!",
@@ -61,7 +64,7 @@ final class MagicalPowerPatterns {
     /** Source: live recording 2026-12-14, SkyHanni MagicalPowerDisplay.kt (contacts); OBSERVED */
     static final TextPattern CONTACTS = TextPattern.anchored(PREFIX + "abiphone_contacts", "Your contacts",
             "Your contacts: (?<contacts>\\d{1,3})/\\d{1,3}", "Your contacts: 1/75", "Your contacts: 52/60", "Your contacts: 0/0");
-    static final List<TextPattern> ALL = List.of(TOTAL, BREAKDOWN, SELECTED, LOCKED, POINTS, FREE, STAT,
+    static final List<TextPattern> ALL = List.of(TOTAL, BREAKDOWN, SELECTED, CURRENT, LOCKED, POINTS, FREE, STAT,
             MARKER, PICK, SET, AUTO, CONTACTS);
 
     private MagicalPowerPatterns() {}
@@ -103,6 +106,8 @@ final class MagicalPowerPatterns {
                                 BREAKDOWN, "mp"), power,
                         number(tuning, POINTS, "points"), number(tuning, FREE, "free"), null, false);
             }
+            // Its Stats Tuning button counts more points than Accessory Power gives, so only the power is taken.
+            case "loadouts" -> new Reading(null, find(lore(menu, "Power Stone"), CURRENT, "power"), null, null, null, false);
             case "stats_tuning" -> {
                 Map<String, Long> split = new TreeMap<>();
                 for (var item : menu.items()) {

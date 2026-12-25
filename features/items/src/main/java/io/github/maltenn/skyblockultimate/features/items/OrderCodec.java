@@ -43,7 +43,8 @@ final class OrderCodec {
             try {
                 Tracked o = new Tracked(flag(f[0]), unescape(f[1]), Long.parseLong(f[4]),
                         Double.parseDouble(f[5]), Long.parseLong(f[6]));
-                o.id = unescape(f[2]);
+                String id = unescape(f[2]);
+                if (OrderLore.exact(id)) o.id = id; // Older versions saved the id all books share.
                 o.owner = unescape(f[3]);
                 o.progressAt = Long.parseLong(f[7]);
                 o.seenAt = Long.parseLong(f[8]);

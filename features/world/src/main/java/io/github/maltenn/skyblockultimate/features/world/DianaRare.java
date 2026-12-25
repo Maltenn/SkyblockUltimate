@@ -396,8 +396,17 @@ public final class DianaRare implements Feature {
         }
         if (demand == null) {
             demand = mobs.need();
-            chat = context.service(ChatPatterns.class).on(context.featureId(), RarePatterns.DUG,
+            var patterns = context.service(ChatPatterns.class);
+            var dug = patterns.on(context.featureId(), RarePatterns.DUG,
                     match -> RareKind.match(match.group("name"), extras).ifPresent(this::dug));
+            var cocooned = patterns.on(context.featureId(), TimePatterns.CAUGHT,
+                    match -> RareKind.match(match.group("name"), extras).ifPresent(kind -> {
+                        if (book.cocooned(kind, clock.millis())) refresh();
+                    }));
+            chat = () -> {
+                dug.close();
+                cocooned.close();
+            };
         }
         if (!settings.get(LOOTSHARE_PARTY)) {
             if (partyChat != null) partyChat.close();
@@ -546,7 +555,7 @@ public final class DianaRare implements Feature {
 
     private Subject subject(Encounter open) {
         if (open != null) return new Subject(open.kind(), open.owner(), open.maxHealth().orElse(-1), null);
-        if (book.pending() != null) return new Subject(book.pending(), Owner.OWN, -1, null);
+        if (book.pending() != null) return new Subject(book.pending(), book.pendingOwner(), -1, null);
         for (var result : book.recent().reversed()) {
             Encounter e = result.encounter();
             if (shown(e) && clock.millis() - result.ended() < 10_000)

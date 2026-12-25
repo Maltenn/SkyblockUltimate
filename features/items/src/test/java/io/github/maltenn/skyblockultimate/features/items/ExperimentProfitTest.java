@@ -310,4 +310,20 @@ class ExperimentProfitTest {
         game.kernel().features().refresh();
         assertTrue(values.get(SESSION_OPEN).isEmpty());
     }
+
+    /** SkyHanni #52b99ddd: these ultra-rares have no ULTRA-RARE line on the board. */
+    @Test void rareItemsAreSeenOnTheBoard() {
+        for (String name : List.of("Experiment the Fish", "Colossal Experience Bottle Upgrade")) {
+            seen.clear();
+            open("Superpairs (Supreme)");
+            for (int i = 0; i < 2; i++) show(name, "", "Some lore");
+            assertEquals(1, seen.size());
+            assertEquals(name, seen.getFirst().get("name"));
+            over(name);
+            close();
+            chat(CLAIM);
+            assertEquals(0L, values.get(RARE_MISSED).orElse(0L));
+            assertEquals(name, values.get(LAST_RARE).orElseThrow());
+        }
+    }
 }

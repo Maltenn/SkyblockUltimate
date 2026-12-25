@@ -616,6 +616,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.pet.autopet` | observed | Skyblocker AutopetFilterTest.java · `Autopet equipped your [Lvl 42] Rabbit! VIEW RULE` |
 | `chat.pet.summon` | observed | SkyHanni CurrentPetApi.kt · `You summoned your Rabbit ✦!` |
 | `chat.pet.despawn` | observed | SBO PetReader.kt · `You despawned your Rabbit!` |
+| `chat.pet.item_given` | observed | SkyHanni PetStoragePatterns.kt · `Your pet is now holding Burnt Texts.` |
+| `chat.pet.item_removed` | observed | SkyHanni PetStoragePatterns.kt · `You removed Quick Claw from your pet!` |
 | `tab.pet.none` | observed | SBO PetReader.kt · `No pet summoned!` |
 | `pet.label` | observed | SkyHanni PetStoragePatterns.kt · `[Lvl 100] Ghoul`, `⭐ [Lvl 100] Ender Dragon` (a favourite in the Pets menu) |
 | `pet.xp` | observed | SkyHanni PetStoragePatterns.kt · `2,877.5/9.7k XP (29.7%)`, `303.5/670` |
@@ -1010,6 +1012,7 @@ power wording appears and whether dungeon accessories count double in these menu
 | --- | --- |
 | `menu.magical_power.total` | verified · `Accessory Power: 1,290` on Accessory Bag · live recording 2026-12-14, SkyHanni MaxwellApi.kt (`Accessory Power: 419`) · old name `Magical Power: 1,263` |
 | `menu.magical_power.selected` | observed · `Selected Power: Bloody` · SkyHanni MaxwellApi.kt |
+| `menu.magical_power.loadout_current` | verified · `Current: Hurtful` on Power Stone in the Loadouts menu · live recording 2026-12-14 |
 | `menu.magical_power.locked` | observed · `Requires 250 Redstone Collection!` · SkyHanni MaxwellApi.kt |
 | `menu.magical_power.breakdown_total` | observed · `Total: 419 Accessory Power`, old name `Total: 419 Magical Power`, on Accessories Breakdown · SkyHanni MaxwellApi.kt |
 | `menu.magical_power.power_selected` | observed · `Power is selected!` as the final lore line · SkyHanni MaxwellApi.kt |

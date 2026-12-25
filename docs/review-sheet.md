@@ -2,7 +2,7 @@
 
 Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
 
-30 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).* *Both price additions merged and Bobby approved, 2026-12-24.*
+31 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).* *Both price additions merged and Bobby approved, 2026-12-24.*
 
 ## Answer now
 
@@ -168,6 +168,16 @@ Found while reading every setting (#1375, PRs 1425 and 1484). Nothing here is ch
 - Distances as "blocks" everywhere? Today cards say "m" and settings say "blocks".
 
 **Recommended:** Yes to all but the last. "m" is shorter on a card.
+
+### 8. Pack browser
+
+*Marc · 5 min*
+
+Your idea of a browser for other players' setups, with a Featured tab for creators. Plan and clickable mockup are ready, nothing is built.
+
+**Recommended:** Build Featured now, it needs no server. Community opens with the online service at the beta.
+
+Links: [Mockup](https://claude.ai/artifact/FNyCQVQp58ogz91ScrNbVX), [plan](design/pack-browser/README.md), [#1507](https://github.com/Maltenn/SkyblockUltimate/issues/1507)
 
 ## Before the closed beta
 

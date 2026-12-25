@@ -458,6 +458,39 @@ class DianaBurrowsTest {
         assertTrue(cleared.isEmpty());
     }
 
+    /** SBO 153489e6: nothing is left to dig where its mob killed the player. */
+    @Test void dyingToTheMobRemovesItsBurrow() {
+        start(true);
+        mobBurrow();
+        feet = target;
+        chat("Oi! You dug out a Minos Inquisitor!");
+        feet = target.add(15, 0, 0);
+        chat(" ☠ You were killed by Minos Inquisitor.");
+        assertEquals(1, cleared.size());
+        assertEquals("died", cleared.getFirst().get("reason"));
+        assertEquals("mob", cleared.getFirst().get("kind"));
+    }
+
+    @Test void dyingLaterOrElsewhereKeepsTheBurrow() {
+        start(true);
+        mobBurrow();
+        chat(" ☠ You fell into the void.");
+        feet = target.add(-10, 0, 0);
+        chat("Oi! You dug out a Minos Inquisitor!");
+        chat(" ☠ You were killed by Minos Inquisitor.");
+        assertTrue(cleared.isEmpty());
+    }
+
+    private void mobBurrow() {
+        for (int i = 0; i < 2; i++) {
+            now += 500;
+            puff(BurrowParticles.ENCHANT);
+            puff(BurrowParticles.MOB);
+        }
+        game.ticks(4);
+        assertEquals("mob", found.getFirst().get("kind"));
+    }
+
     private void dig() {
         game.accept(new Facts.Chat(GameText.of("You dug out a Griffin Burrow! (1/4)"), false));
     }

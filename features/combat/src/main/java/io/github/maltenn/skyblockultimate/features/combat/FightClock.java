@@ -16,14 +16,24 @@ final class FightClock {
     private long slainAt = Long.MIN_VALUE;
     private int slainBody = -1;
     private boolean oldLine;
+    /** While the boss is in its cocoon the sidebar has no quest, and the fight goes on. */
+    private long cocoonedAt = -1;
 
     private boolean justSlain(long now) {
         return now >= slainAt && slainAt != Long.MIN_VALUE && now - slainAt <= 5000;
     }
 
     Tier tier(long now) {
-        if (missing >= 0 && now - missing > 5000) reset();
+        if (missing >= 0 && now - missing > (inCocoon() ? SlayerTracker.COCOON_MILLIS : 5000)) reset();
         return tier;
+    }
+
+    private boolean inCocoon() {
+        return cocoonedAt >= 0 && Math.abs(missing - cocoonedAt) <= 5000;
+    }
+
+    void cocooned(long now) {
+        if (tier(now) != null) cocoonedAt = now;
     }
 
     Optional<Fight> running(long now) {
@@ -104,7 +114,7 @@ final class FightClock {
     void reset() {
         tier = null;
         armed = clean = checkedTimer = false;
-        start = missing = death = sighting = -1;
+        start = missing = death = sighting = cocoonedAt = -1;
         body = -1;
     }
 }

@@ -113,6 +113,19 @@ class BazaarWatchTest {
         }
     }
 
+    @Test
+    void aBookOrderIsWatchedByItsName() {
+        profile(1);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Co-op Bazaar Orders"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(10, "minecraft:enchanted_book",
+                "ENCHANTED_BOOK", 1, GameText.of("BUY Ultimate Wise V"),
+                List.of(GameText.of("Order amount: 4x"), GameText.of("Price per unit: 5 coins"))))));
+        game.accept(new Facts.MenuClosed(1));
+        game.prices().bazaar("ENCHANTMENT_ULTIMATE_WISE_5", 8, 5.3);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(List.of("items.bazaar_order_outbid"), events);
+    }
+
     /** There is one line above the action bar, so the second order must not hide the first. */
     @Test
     void twoOrdersBeatenAtOnceShareTheLine() {

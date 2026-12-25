@@ -904,6 +904,7 @@ cancelled orders (`bz-reorder`), clipboard amounts and typed shortcuts such as `
 Open **Manage Orders** to refresh the book. Each profile keeps its own buy orders and sell
 offers across restarts, including shared co-op orders. A populated list replaces the prior
 reading. Side, product, amount and unit price to the nearest tenth identify each order.
+Books and shards go by their name, because their icons share one item id.
 Identical orders keep their previous order in the list. Age starts at setup when seen in
 chat, otherwise at first sight. Last fill means the last observed increase.
 
@@ -3447,7 +3448,7 @@ a game to its end, at most ten minutes a game. A claim's hover says how long tha
 `items.experiment_seconds_total` and `items.experiment_profit_per_hour`.
 
 All three tasks add dry XP. Only Superpairs adds attempts, split by stake. Revealing
-an ultra-rare book alerts once per board and name. Winning it ends the streak including
+an ultra-rare book, Experiment the Fish or the Colossal Experience Bottle Upgrade alerts once per board and name. Winning it ends the streak including
 the winning attempt and XP. A miss increments the missed count and keeps the streak.
 Experiment the Fish and Colossal Experience Bottle Upgrade also end it, even without
 a market price. The tracker saves the longest completed streak, stake counts, last

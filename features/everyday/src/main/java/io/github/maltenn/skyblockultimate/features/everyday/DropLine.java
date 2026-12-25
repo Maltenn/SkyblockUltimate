@@ -39,6 +39,11 @@ record DropLine(String kind, String rarity, String item, long count, OptionalLon
         return new DropLine(kind, rarity, newItem, newCount, magicFind, bonus, raw, petRarity);
     }
 
+    /** {@code RARE DROP! You dug out a Griffin Feather!}: the player's own find, never a share. */
+    boolean dug() {
+        return raw.contains(" DROP! You dug out ");
+    }
+
     /** {@code PET DROP! Slug} and today's {@code RARE DROP! Baby Yeti Pet}. */
     boolean pet() {
         return rarity.equals("pet") || item.endsWith(" Pet");

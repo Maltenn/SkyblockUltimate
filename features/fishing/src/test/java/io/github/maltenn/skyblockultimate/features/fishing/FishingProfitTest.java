@@ -261,6 +261,51 @@ class FishingProfitTest {
         assertTrue(values.get(FishingTracker.GROUPS).isEmpty(), "another profile");
     }
 
+    /** Feesh ffda0d0: a Charm gives the shards of a sea creature without a catch line. */
+    @Test
+    void charmedShardsCountForAnOwnCreature() {
+        replay.prices().bazaar("SHARD_THUNDER", 900, 700).bazaar("SHARD_HAGGARD", 90, 70);
+        chat("CHARM! You charmed the Haggard and received 3 Haggard Shards!");
+        profit(0); // nobody fished
+        chat("You hear a massive rumble as Thunder emerges.");
+        now = now.plusSeconds(20);
+        chat("CHARM! You charmed the Thunder and received 2 Thunder Shards!");
+        profit(1400);
+        pickup("SHARD_THUNDER", "Thunder Shard", 2);
+        profit(1400);
+    }
+
+    /** Feesh 9a5c695. */
+    @Test
+    void aSharedShardInTheInventoryIsNoCatch() {
+        replay.prices().bazaar("SHARD_THUNDER", 900, 700);
+        reel();
+        chat("LOOT SHARE You received a Thunder Shard for assisting Finch!");
+        pickup("SHARD_THUNDER", "Thunder Shard", 1);
+        profit(0);
+        reel();
+        pickup("SHARD_THUNDER", "Thunder Shard", 1);
+        chat("LOOT SHARE You received a Thunder Shard for assisting Finch!");
+        profit(0);
+    }
+
+    /** Feesh aef380c: worth what the full bottle brings over the empty one. */
+    @Test
+    void aChargedBottleIsFishingProfit() {
+        replay.prices().bazaar("STORM_IN_A_BOTTLE", 900, 700).bazaar("STORM_IN_A_BOTTLE_EMPTY", 90, 70);
+        var charged = Map.<String, Object>of("kind", "storm");
+        replay.services().triggers().fire(Id.of("fishing.bottle_charged"), charged);
+        profit(0); // nobody fished
+        reel();
+        replay.services().triggers().fire(Id.of("fishing.bottle_charged"), charged);
+        profit(630);
+        pickup("STORM_IN_A_BOTTLE", "Storm in a Bottle", 1);
+        profit(630);
+        replay.kernel().settings().set(FishingTracker.COUNT_CREATURES, false);
+        replay.services().triggers().fire(Id.of("fishing.bottle_charged"), charged);
+        profit(630);
+    }
+
     @Test
     void everyCatchHasItsKind() {
         assertEquals(CatchGroup.FISH, CatchGroup.of("RAW_FISH"));

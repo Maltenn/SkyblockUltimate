@@ -108,6 +108,15 @@ class RareDropsTest {
     }
 
     @Test
+    void whatWasDugOutIsNoLootShare() {
+        game.services().triggers().fire(Id.of("fishing.lootshare_received"), Map.of());
+        now = now.plusSeconds(1);
+        chat("RARE DROP! You dug out a Griffin Feather!");
+        assertEquals(false, drops.getLast().get("lootshare"));
+        assertEquals(0L, drops.getLast().get("ls_total"));
+    }
+
+    @Test
     void pricesSessionResetAndProfileHistory() {
         game.prices().name("COAL", "Coal").npc("COAL", 10);
         chat("RARE DROP! (2x Coal)");

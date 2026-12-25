@@ -286,4 +286,45 @@ class SlayerBestTest {
         fight(50_000);
         assertEquals("Fastest fights: Revenant IV 50.0s", command("bosses"));
     }
+
+    private void noQuest() {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("\u23e3 Graveyard"))));
+    }
+
+    /** SkyHanni #59f659cf: the sidebar has no quest while the boss is in its cocoon, then the same boss is back. */
+    @Test
+    void aCocoonedBossIsNotANewBoss() {
+        start("hub");
+        List<Map<String, Object>> spawns = new ArrayList<>();
+        game.services().triggers().listen(Id.of("slayer.boss_spawned"), spawns::add);
+        chat("SLAYER QUEST STARTED!");
+        sidebar(PROGRESS);
+        now = now.plusSeconds(20);
+        sidebar(SlayerTracker.SLAY);
+        assertEquals(1, spawns.size());
+        now = now.plusSeconds(10);
+        chat("  YOU COCOONED YOUR SLAYER BOSS");
+        noQuest();
+        now = now.plusMillis(6500);
+        game.ticks(120);
+        sidebar(SlayerTracker.SLAY);
+        assertEquals(1, spawns.size());
+        now = now.plusSeconds(4);
+        chat(KILL);
+        assertEquals(20.5, values.get(SlayerBest.FIGHT_LAST).orElseThrow());
+        assertEquals(1, tracker().total("kills"));
+
+        // Auto-Slayer: the next boss is a new one, however soon it comes.
+        sidebar(PROGRESS);
+        sidebar(SlayerTracker.SLAY);
+        assertEquals(2, spawns.size());
+        // Without a cocoon a boss that comes back is told again.
+        noQuest();
+        sidebar(SlayerTracker.SLAY);
+        assertEquals(3, spawns.size());
+    }
+
+    private io.github.maltenn.skyblockultimate.api.track.Tracker tracker() {
+        return game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class).tracker(SlayerTracker.TRACKER);
+    }
 }

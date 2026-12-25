@@ -152,6 +152,7 @@ Read the last one before picking up anything the other side started.
   round from those dates). Coins for a tracker come from the experimental `FoundCoins.in(...)`, never from
   `PurseChanged.difference()` alone: sales and collected auctions are no loot. Sack loot goes through `SackGains`, so
   what a compactor makes counts once.
+  Round 19 (#1501) did the same for their fixes from 2026-06-01 on (about 1,170, files rivals-d to rivals-i there).
 
 - **See-through inventory (Marc, 2026-12-25):** `everyday.inventory_hud` is now an always-on copy of the player's slots, also a part of the setup
   tour. New experimental api for any card: `Ui.slots`, `ItemIcon(id, size, opacity)`, `ItemIcon.SLOT` (the real stack in a slot) and
@@ -363,6 +364,7 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   for every launcher (all QoL features), and our own client (launcher plus closed add-on modules:
   full progression, ghost guide, shared cosmetics, leaderboards, party finder) built in parallel;
   the client carries the monetization. Decisions from the Marc and Lucas call in its §11.
+- **Pack browser (#1507, proposal, 2026-12-25):** Featured and Community setups inside the mod, on top of `/sbu pack`: [plan](docs/design/pack-browser/README.md); not built, waits for Marc's go.
 - **Ghost guide (#69, proposal, 2026-12-21):** design and mockup in [docs/design/ghost-guide/](docs/design/ghost-guide/README.md); not built, waits for Marc's and Lucas's answers. The free mod still needs soul markers and a route line (#103).
 - **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,

@@ -64,7 +64,7 @@ final class CancelMatch {
             }
         }
         return amount == 0 ? Optional.empty() : Optional.of(new OrderLine(name.group("side").equals("BUY"),
-                name.group("product"), item.skyblockId(), amount, filled, full, 0, 0, 0, Optional.empty(),
+                name.group("product"), item.skyblockId().filter(OrderLore::exact), amount, filled, full, 0, 0, 0, Optional.empty(),
                 OrderLore.Expiry.NONE, 0));
     }
 
