@@ -575,9 +575,7 @@
             "Games left fits your usual tokens per game",
             "Panel never covers the tooltip"
           ],
-          "features": [
-            "event-carnival"
-          ],
+          "features": ["event-carnival-shop"],
           "enable": [
             "everyday.carnival",
             "everyday.carnival_perks"
@@ -602,11 +600,7 @@
             "Refined Jyrre shows once with an hour left",
             "Note the name of the effect in /effects and tab"
           ],
-          "features": [
-            "hud-mayor",
-            "hud-event-timers",
-            "hud-effects"
-          ],
+          "features": ["event-minister-calendar", "event-zoo-pet", "event-jyrre-timer"],
           "enable": [
             "everyday.mayor",
             "everyday.event_timers",
@@ -4370,11 +4364,7 @@
             "First damage lands when the immune text ends",
             "Strangers at the bobber vanish, party stays"
           ],
-          "features": [
-            "fish-bite",
-            "fish-rare",
-            "fish-clutter"
-          ],
+          "features": ["fish-party-catches", "fish-slug-timer", "fish-dye-meter", "fish-frog-lotus", "fish-spawn-immunity", "fish-hide-near-bobber"],
           "enable": [
             "fishing.slugfish",
             "fishing.party_catches",
@@ -5514,11 +5504,7 @@
             "Bad signal shows a line and the key calls Fred",
             "The Forge alert comes once"
           ],
-          "features": [
-            "mine-commissions",
-            "mine-commission-route",
-            "mine-forge"
-          ],
+          "features": ["mine-commission-call", "mine-commission-menu", "mine-daily-commissions", "mine-forge-go"],
           "enable": [
             "mining.call",
             "mining.commission_menu",
@@ -6358,7 +6344,7 @@
             "Goal time and Sowdust per hour look right",
             "Filter perk matches your item, no line without one"
           ],
-          "features": ["farm-pests", "farm-milestones", "farm-rate"],
+          "features": ["farm-pest-cooldown", "farm-milestone-soon", "farm-season-perk", "farm-sowdust-rate"],
           "enable": ["garden.hud", "garden.pest_cooldown", "garden.milestone_alert", "garden.sowdust", "garden.season_perk"],
           "optional": true
         },
@@ -6373,7 +6359,7 @@
             "The Logbook panel counts the visitor as charmed",
             "Only the others are coloured"
           ],
-          "features": ["farm-visitor-log"],
+          "features": ["farm-visitor-charmed"],
           "enable": ["garden.visitor_log"],
           "optional": true
         },
@@ -7046,7 +7032,7 @@
             "The cape hint is gone once you wear it",
             "Kernels and their prices match the shop"
           ],
-          "features": ["farm-contest", "farm-contest-rewards", "farm-shops"],
+          "features": ["farm-contest-calendar", "farm-contest-fortune", "farm-contest-cape", "farm-anita-plan", "farm-kernel-value"],
           "enable": ["garden.contest", "garden.contest_calendar", "garden.contest_cape", "garden.anita_plan", "garden.shops"],
           "optional": true
         },
@@ -9084,7 +9070,7 @@
             "Session treats match your inventory",
             "Note where else than the Hub a ball works"
           ],
-          "features": [],
+          "features": ["event-beach-ball"],
           "enable": ["everyday.beach_ball"],
           "optional": true
         },
@@ -9112,7 +9098,7 @@
             "Gifted players get a tick only while you hold a gift",
             "Note who has a green or red sign overhead, and when it shows"
           ],
-          "features": ["event-gifts"],
+          "features": ["event-gifts", "event-gift-players"],
           "enable": ["everyday.gifts"],
           "optional": true
         },
@@ -9637,7 +9623,7 @@
             "The mark leaves with the egg and after the warp",
             "Note any Egg? or unclear line, and where the egg was"
           ],
-          "features": ["hoppity-eggs"],
+          "features": ["hoppity-egglocator"],
           "enable": ["world.hoppity_eggs"],
           "optional": true
         },
