@@ -36,6 +36,15 @@ public final class Looks {
 
     /** The chest buttons' own setting; their feature lives in a module this one cannot name. */
     public static final Setting<String> CHEST_BUTTONS = Setting.choice("everyday.quicknav.layout", "top", "top", "side");
+    /** The inventory on screen; its feature is in the same module. No look touches it: whether it is there is not a matter of style. */
+    public static final Setting<Boolean> INVENTORY = Setting.toggle("everyday.inventory_hud.enabled", false);
+    public static final Setting<String> INVENTORY_SHAPE = Setting.choice("everyday.inventory_hud.shape", "wide", "wide", "tall");
+    public static final Setting<Long> INVENTORY_BACKGROUND = Setting.wholeNumber("everyday.inventory_hud.background", 35, 0, 100);
+    public static final Setting<Long> INVENTORY_ITEMS = Setting.wholeNumber("everyday.inventory_hud.items", 80, 10, 100);
+    public static final Setting<Boolean> INVENTORY_HOTBAR = Setting.toggle("everyday.inventory_hud.hotbar", false);
+    public static final Setting<Boolean> INVENTORY_RARITY = Setting.toggle("everyday.inventory_hud.rarity", false);
+    static final List<Setting<?>> INVENTORY_SETTINGS = List.of(INVENTORY, INVENTORY_SHAPE, INVENTORY_BACKGROUND,
+            INVENTORY_ITEMS, INVENTORY_HOTBAR, INVENTORY_RARITY);
     static final String TOUR = "/assets/skyblockultimate/presets/style-builder.json";
 
     private static LookPreset preset;
@@ -124,6 +133,7 @@ public final class Looks {
                 MenuSounds.ITEMS, MenuSounds.MOMENTS, MenuSounds.TYPING, MenuSounds.VOLUME)) {
             known.put(setting.id().value(), setting);
         }
+        INVENTORY_SETTINGS.forEach(setting -> known.put(setting.id().value(), setting));
         return known;
     }
 

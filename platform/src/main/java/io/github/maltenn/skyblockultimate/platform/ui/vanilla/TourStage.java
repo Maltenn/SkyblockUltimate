@@ -4,7 +4,9 @@ import com.google.gson.JsonElement;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.LoreSpan;
 import io.github.maltenn.skyblockultimate.api.item.PriceCard;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
@@ -95,6 +97,9 @@ public final class TourStage {
     private static final String[][] TABS = {{"ender_chest", "Storage"}, {"gold_ingot", "Auctions"}, {"golden_carrot", "Bazaar"},
         {"bone", "Pets"}, {"diamond_chestplate", "Wardrobe"}, {"redstone", "Accessories"}};
 
+    private static final String[] HOTBAR = {"diamond_sword", "bow", "golden_hoe", "ender_pearl", null, null, null, null,
+        "nether_star"};
+
     private final HudHost host;
     private final Settings settings;
     private final StatBars.Bar health = new StatBars.Bar(true);
@@ -163,6 +168,12 @@ public final class TourStage {
                     }
                     veil();
                     cards(w > 420 && h > 300 ? 1.5f : 1);
+                }
+                case "inventory" -> {
+                    cards(1);
+                    veil();
+                    hotbar(1, false);
+                    inventory();
                 }
                 case "bars" -> {
                     cards(1);
@@ -385,10 +396,9 @@ public final class TourStage {
         // From here the hotbar's own corner is at 0, 38 of a 182 by 60 box.
         blit("hud/hotbar", 0, 38, 182, 22);
         blit("hud/hotbar_selection", -1, 37, 24, 23);
-        String[] items = {"diamond_sword", "bow", "golden_hoe", "ender_pearl", null, null, null, null, "nether_star"};
-        for (int i = 0; i < items.length; i++) {
-            if (items[i] != null) {
-                out.item("minecraft:" + items[i], 3 + i * 20, 41, 16);
+        for (int i = 0; i < HOTBAR.length; i++) {
+            if (HOTBAR[i] != null) {
+                out.item("minecraft:" + HOTBAR[i], 3 + i * 20, 41, 16);
             }
         }
         blit("hud/experience_bar_background", 0, 31, 182, 5);
@@ -396,6 +406,45 @@ public final class TourStage {
             stats(0, 30, moving);
         }
         out.popTransform();
+    }
+
+    /** What the sample player carries: item, count and rarity, from the first storage slot on. */
+    private static final String[][] BAG = {{"diamond_pickaxe", "1", "EPIC"}, {"golden_carrot", "64", "UNCOMMON"},
+        {"ender_pearl", "16", "COMMON"}, {"enchanted_book", "1", "RARE"}, null, {"blaze_rod", "32", "COMMON"},
+        {"fishing_rod", "1", "LEGENDARY"}, {"wheat", "64", "COMMON"}, {"wheat", "64", "COMMON"}, {"emerald", "12", "RARE"},
+        {"potion", "1", "COMMON"}, null, {"diamond", "48", "UNCOMMON"}, {"bone", "64", "COMMON"}, {"golden_apple", "3", "RARE"},
+        null, {"wheat", "20", "COMMON"}, {"iron_ingot", "64", "COMMON"}, {"string", "31", "COMMON"}, null, null,
+        {"totem_of_undying", "1", "MYTHIC"}, {"coal", "64", "COMMON"}, {"sugar_cane", "57", "COMMON"}};
+
+    /** The player's inventory on screen, where its card starts: beside the hotbar, or over it on a narrow stage. */
+    private void inventory() {
+        if (!settings.get(Looks.INVENTORY)) {
+            return;
+        }
+        int rows = settings.get(Looks.INVENTORY_HOTBAR) ? 4 : 3;
+        boolean tall = "tall".equals(settings.get(Looks.INVENTORY_SHAPE));
+        List<Ui.Slot> slots = new ArrayList<>();
+        for (int i = 0; i < rows * 9; i++) {
+            int at = tall ? i / rows + i % rows * 9 : i;
+            String[] held = at < BAG.length ? BAG[at] : null;
+            if (at >= 27) {
+                String item = HOTBAR[at - 27];
+                held = item == null ? null : new String[] {item, "1", "LEGENDARY"};
+            }
+            slots.add(held == null ? Ui.Slot.EMPTY : new Ui.Slot("minecraft:" + held[0], Integer.parseInt(held[1]),
+                    settings.get(Looks.INVENTORY_RARITY) ? ColorRef.rgb(Rarity.valueOf(held[2]).rgb()).withOpacity(45) : null));
+        }
+        Element grid = Ui.slots(slots, tall ? rows : 9, settings.get(Looks.INVENTORY_BACKGROUND).intValue(),
+                settings.get(Looks.INVENTORY_ITEMS).intValue());
+        DrawList list = new DrawList();
+        out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
+        Size size = CardSample.record((Element.Box) grid, Id.of("everyday.inventory_hud"),
+                CardLook.of(settings.get(Appearance.CARD_LOOK)), theme, MEASURE, list);
+        boolean beside = w / 2 + 91 + size.width() + 8 <= w;
+        out.pushTransform(Math.round(w - 8 - size.width()), Math.round(h - (beside ? 8 : 64) - size.height()), 1);
+        list.replay(out);
+        out.popTransform();
+        out.withEdge(null);
     }
 
     private void stats(float x, float bottom, boolean moving) {

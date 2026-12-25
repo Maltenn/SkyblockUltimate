@@ -198,6 +198,9 @@ too many things on screen > everyday.hud_layer
 cards on a key > everyday.hud_layer
 show my inventory on screen > everyday.inventory_hud
 armor hud > everyday.inventory_hud
+transparent inventory > everyday.inventory_hud
+inventory overlay > everyday.inventory_hud
+see my inventory all the time > everyday.inventory_hud
 custom scoreboard > everyday.scoreboard_lines
 hide scoreboard lines > everyday.scoreboard_lines
 add a line to the scoreboard > everyday.scoreboard_lines

@@ -70,6 +70,7 @@ class LooksTest {
         assertEquals(List.of(), Styles.table().check(Looks.tourKnown()));
         Set<String> all = new HashSet<>(Looks.tourKnown().keySet());
         all.remove(Appearance.REDUCE_MOTION.id().value());
+        Looks.INVENTORY_SETTINGS.forEach(setting -> all.remove(setting.id().value())); // a feature, not a style
         MenuSounds.SETTINGS.forEach(setting -> all.remove(setting.id().value()));
         assertEquals(all, new HashSet<>(Styles.table().settings()));
         assertEquals(all.size(), Styles.table().settings().size());

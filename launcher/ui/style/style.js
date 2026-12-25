@@ -79,7 +79,7 @@ export class StyleCode {
 
 /**
  * The parts of the setup the launcher can show: only settings a style holds. That leaves out the
- * sounds, and an option that would switch on something of the player's comfort (Motion: None).
+ * sounds, the inventory on screen, and an option that would switch on something of the player's comfort (Motion: None).
  */
 export function parts(builder) {
   const held = new Set(builder.code.settings.map((row) => row.setting));
@@ -90,7 +90,8 @@ export function parts(builder) {
       ...part,
       controls: part.controls
         .filter((c) => c.view || c.options || held.has(c.setting))
-        .map((c) => (c.options ? { ...c, options: c.options.filter(offered).map(trimmed) } : c)),
+        .map((c) => (c.options ? { ...c, options: c.options.filter(offered).map(trimmed) } : c))
+        .filter((c) => !c.options || c.options.length),
     }))
     .filter((part) => part.controls.some((c) => !c.view));
 }

@@ -305,6 +305,7 @@ public final class LayoutCodec {
         return switch (color) {
             case ColorRef.Fixed f -> ThemeCodec.formatColor(f.argb());
             case ColorRef.Token t -> "token:" + t.token().value();
+            case ColorRef.Clear t -> "token:" + t.of().token().value(); // the editor never offers one
         };
     }
 

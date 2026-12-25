@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
@@ -68,6 +69,7 @@ class HudCardsTest {
         cards.forEach((id, widget) -> {
             Element card = widget.content().apply(widget.previewReader());
             if (!id.value().startsWith("sbu.") && !(card instanceof Element.Empty)
+                    && !Ui.isSlots(card) // its slots are its panel, as see-through as the player asked for
                     && !(card instanceof Element.Box box && BoxStyle.HUD_PANEL.equals(box.style()))) {
                 bad.add(id.value());
             }
@@ -136,6 +138,8 @@ class HudCardsTest {
         List<String> bad = new ArrayList<>();
         cards.forEach((id, widget) -> lines(widget).forEach(line -> {
             String text = ICON.matcher(line).replaceAll("").strip();
+            // A number on a slot is how many of its item, as in every inventory.
+            if (Ui.isSlots(widget.content().apply(widget.previewReader()))) return;
             boolean stopwatch = id.value().startsWith("everyday.timer_"); // its header is the timer's name
             if (!stopwatch && text.matches(".*\\d.*") && !WORD.matcher(text).find()) {
                 bad.add(id + ": " + line);
