@@ -98,7 +98,10 @@ on the lowest BIN line: `Lowest BIN: 950M · 1d 940M · 3d 925M` (`Prices.averag
 **Price keys** (`Prices.priceKey`, shared with the data repository's script): the SkyBlock id;
 enchanted books with one enchantment `ENCHANTMENT_<NAME>_<LEVEL>` (also the Bazaar product id);
 pets `<TYPE>;<tier index>` (COMMON 0 to MYTHIC 5); runes `<NAME>_RUNE;<level>`; potions
-`POTION_<NAME>;<level>`. `Prices.value(item)` is the Bazaar sell price, else lowest BIN, else NPC.
+`POTION_<NAME>;<level>`; attribute shards `SHARD_<NAME>`, read from the item's name because its data does not say
+which shard it is. `Prices.idForName` also finds shards and single books, which Hypixel's item list does not hold, as
+long as the Bazaar trades them (`ProductNames`). Looting books are the products
+`ENCHANTMENT_LOOTING_NEW_<LEVEL>`: Hypixel can still list the old ones, without orders. `Prices.value(item)` is the Bazaar sell price, else lowest BIN, else NPC.
 Pet leveling asks for `<TYPE>;<tier>+100` and `<TYPE>;<tier>+200` (NEU convention) and shows no profit until the data repository publishes those keys in its prices release ([data PR 4](https://github.com/Maltenn/SkyblockUltimate-Data/pull/4), waiting for Marc). They hold the cheapest pet that is at least that level; pets with a Tier Boost are left out.
 
 ## Item values (prices.valuation)
@@ -2578,7 +2581,7 @@ An exact amount in coin lore takes priority over the short name. Estimates match
 and storage, including enchantments, gemstones, potato books, Art of War, Recombobulator
 and, with `items.value.stars`, stars and prestige.
 
-A total ending in `+` is incomplete. A leading `~` marks an uncertain net. Missing prices get
+A total ending in `+` is incomplete: an item has no price, or a part on it has none, as in its tooltip. A leading `~` marks an uncertain net. Missing prices get
 a count, names and gold `?` marks. The verdict is informational if missing value could reverse
 the outcome. Otherwise gains and break-even use success, small losses warning and large losses
 danger. NPC-only prices may understate value. The panel flags the largest lowest BIN deviation
