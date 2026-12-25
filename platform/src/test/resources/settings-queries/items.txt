@@ -234,6 +234,9 @@ piggy bank repair > items.piggy_bank
 last clicked minion > items.minion_helper
 minion outline color > items.minion_helper
 minion mark duration > items.minion_helper
+account upgrade done > items.shop_upgrades
+profile upgrade timer > items.shop_upgrades
+community shop upgrade > items.shop_upgrades
 city project materials > items.city_project
 city project prices > items.city_project
 contribution reminder > items.city_project

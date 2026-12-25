@@ -393,6 +393,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | Museum triggers | `items.museum_donated` supplies `id`, `name`, `xp`, `category`. `items.museum_category_complete` supplies `category`. | Require a prior missing or incomplete reading on this island |
 | [Island NPCs](prices.md#island-npcs-itemsisland_npcs) | NPCs still to place on a Stranded island, marked and counted | `items.island_npcs.enabled`, `.count` |
 | [Coral's fish](prices.md#corals-fish-itemscoral_fish) | Fish Coral still wants, beside her menu, cheapest first | `items.coral_fish.enabled`, `.rows` |
+| [Shop upgrades](prices.md#shop-upgrades-itemsshop_upgrades) | Tells you when an account or profile upgrade is done. Card off by default | `items.shop_upgrades` with `.alert` (on), `.repeat_hours` 12 (0 tells once) |
 | [City Project](prices.md#city-project-itemscity_project) | Missing materials, prices, slot checks and one ready line | `items.city_project.enabled`, `.price`, `.reminder` |
 | [Fame rank](prices.md#fame-rank-874-itemsfame) | Next goal, cookie rates and votes on hover, later ranks with Shift | `items.fame.enabled`, `.tooltip`, `.ladder`, `.track_spending`, `.rank_up_line` |
 | [Supercraft max](prices.md#supercraft-max-574-itemssupercraft_max) | Maximum crafts, limiting ingredient and cost of missing materials for one more craft | `items.supercraft_max.enabled`, `.tooltip`, `.panel`, `.shift_details`, `.sacks`, `.cost` |

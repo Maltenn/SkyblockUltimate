@@ -1760,6 +1760,8 @@ items.chrono_phase	Watch or repeat
 items.chrono_round	Round
 items.chrono_step	Step you are at
 items.chrono_tier	Kind of experiment
+items.shop_upgrades_next_seconds	Time until a shop upgrade is done
+items.shop_upgrades_ready	Finished shop upgrades to claim
 items.city_project_missing	Items missing for the project
 items.city_project_seconds	Time until you can give again
 items.craft_cost_item	Item this is for
@@ -2966,6 +2968,7 @@ zealots.since_eye	Zealots since the last eye
 !auction.ending_soon	An auction with your bid ends soon
 !auction.listing_ended	The time of your auction runs out
 !bank.interest	The bank pays you interest
+!items.shop_upgrades_done	A Community Shop upgrade is done
 !bestiary.near	A Bestiary tier is almost reached
 !bestiary.tier_up	A Bestiary tier is reached
 !bits.drain_before_cookie	Your bits run out before your Booster Cookie
