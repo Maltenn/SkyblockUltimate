@@ -184,14 +184,14 @@ final class MotionSheets {
         context.waitTicks(3);
     }
 
-    /** A HUD card on the right: it comes in, gains two lines, changes a value and its bar, and goes. */
+    /** A HUD card on the right: it comes in, gains a line, changes a value and its bar, and goes. */
     private void cards(String look) {
         Id id = Id.of("test.motion_card");
         AtomicReference<Element> content = new AtomicReference<>(card(412, 0.3f, false));
         hold(true);
         Function<Minecraft, AnimationClock> clock = client -> mod.hud().clock();
         AtomicReference<Subscription> shown = new AtomicReference<>();
-        context.runOnClient(client -> shown.set(hud().add(HudWidget.builder(id.value()).show(Show.ALWAYS).rows(6)
+        context.runOnClient(client -> shown.set(hud().add(HudWidget.builder(id.value()).show(Show.ALWAYS).rows(2)
                 .placement(Placement.screen(Anchor.TOP_RIGHT, 8, 40)).content(v -> content.get()).build())));
         Rect area = context.computeOnClient(client -> new Rect(client.getWindow().getGuiScaledWidth() - 170, 30, 170, 90));
         sheet(look + "-card-in", clock, area, 0, 20, 30, 30, 40, 40, 60, 60);
@@ -213,10 +213,9 @@ final class MotionSheets {
     }
 
     private static Element card(int kills, float progress, boolean more) {
-        List<Element> rows = new ArrayList<>(List.of(Ui.line("Kills " + kills), Ui.meter(progress, Tone.ACCENT)));
+        List<Element> rows = new ArrayList<>(List.of(Ui.line("Kills " + kills)));
         if (more) {
-            rows.add(Ui.line("Magic Find 212"));
-            rows.add(Ui.line("Next boss 3:20"));
+            rows.add(Ui.meter(progress, Tone.ACCENT));
         }
         return Ui.card("Slayer", rows.toArray(Element[]::new));
     }
