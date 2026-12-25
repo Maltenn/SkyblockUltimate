@@ -62,6 +62,21 @@ def convert(item, recipe, kind):
 # Beginner Fishing Sack: 100 since the Fishing Outpost, wiki revision 896181 (docs/game/guides/fishing-outpost-chapters.md).
 SHOP_FIXES = {("BEGINNER_FISHING_SACK", 250): 100}
 
+# Pieces a forge recipe needs since a patch and NEU's does not have yet: item to [part, amount].
+# Mithril equipment: the matching Speckled piece since 0.28, wiki revision 904510 (docs/game/guides/forge.md).
+FORGE_FIXES = {"MITHRIL_" + piece: ["SPECKLED_" + piece, 1] for piece in ("NECKLACE", "CLOAK", "BELT", "GAUNTLET")}
+
+
+def fix(row):
+    """Correct what NEU still has from before a patch. Does nothing once NEU has it too."""
+    kind, output, parts = row[:3]
+    if kind == "npc_shop":
+        row[3] = SHOP_FIXES.get((output[0], row[3]), row[3])
+    missing = FORGE_FIXES.get(output[0]) if kind == "forge" else None
+    if missing and missing[0] not in (part[0] for part in parts):
+        parts.append([*missing, len(parts)])
+    return row
+
 
 def shard_keys(root):
     """NEU names a shard by its attribute, the Bazaar by an id of its own."""
@@ -100,10 +115,7 @@ def build(root):
                 skipped[kind] += 1
                 continue
             try:
-                row = convert(item, recipe, kind)
-                if kind == "npc_shop":
-                    row[3] = SHOP_FIXES.get((row[1][0], row[3]), row[3])
-                rows.append(row)
+                rows.append(fix(convert(item, recipe, kind)))
             except (KeyError, ValueError) as error:
                 skipped["invalid " + kind] += 1
                 print(file.name, error)

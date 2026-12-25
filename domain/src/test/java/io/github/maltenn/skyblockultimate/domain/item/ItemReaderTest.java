@@ -124,4 +124,45 @@ class ItemReaderTest {
         // A lore without a rarity line leaves rarity empty rather than guessing.
         assertTrue(ItemReader.read(Map.of("id", "X"), "X", List.of("Click to open"), 1).orElseThrow().rarity().isEmpty());
     }
+
+    @Test
+    void customDataOfAnotherShapeCostsOnlyThatField() {
+        SkyblockItem item = ItemReader.read(ItemReader.parseJson("""
+                {"id":"HYPERION","uuid":5,"modifier":" ","rarity_upgrades":"1","upgrade_level":"x","dungeon_item_level":"5",
+                 "hot_potato_count":{},"enchantments":[],"gems":{"unlocked_slots":5,"COMBAT_0_gem":7,"COMBAT_0":7,
+                 "RUBY_0":{"quality":3}},"petInfo":"{","empty":null}
+                """), "Hyperion", List.of(), 1).orElseThrow();
+        assertTrue(item.uuid().isEmpty());
+        assertTrue(item.reforge().isEmpty());
+        assertTrue(item.rarity().isEmpty());
+        assertTrue(item.recombobulated());
+        assertEquals(5, item.stars());
+        assertEquals(0, item.hotPotatoBooks());
+        assertEquals(Map.of(), item.enchantments());
+        assertEquals(Map.of(), item.gems());
+        assertEquals(List.of(), item.unlockedGemSlots());
+        assertTrue(item.pet().isEmpty());
+        assertTrue(item.attribute("empty").isEmpty());
+        for (String bad : List.of("", "null", "[]", "{", "5")) {
+            assertEquals(Map.of(), ItemReader.parseJson(bad), bad);
+        }
+        for (Object id : new Object[] {5, " ", List.of()}) {
+            assertTrue(ItemReader.read(Map.of("id", id), "X", List.of(), 1).isEmpty());
+        }
+    }
+
+    @Test
+    void petDataThatIsDamagedIsNoPet() {
+        for (Object bad : List.of("", "null", "[]", "{}", "{\"type\":\"WITCH\"}", "{\"type\":5,\"tier\":\"LEGENDARY\"}",
+                "{\"type\":\"WITCH\",\"tier\":\"\"}", 5, List.of())) {
+            assertTrue(ItemReader.pet(bad, "").isEmpty(), bad.toString());
+        }
+        var pet = ItemReader.pet("{\"type\":\"WITCH\",\"tier\":\"EPIC\",\"exp\":\"x\",\"heldItem\":\"\",\"skin\":5,\"active\":\"yes\"}",
+                "[Lvl 100] Chicken ✦").orElseThrow();
+        assertEquals(0, pet.exp());
+        assertTrue(pet.heldItem().isEmpty());
+        assertTrue(pet.skin().isEmpty());
+        assertTrue(pet.active().isEmpty());
+        assertEquals(100, pet.level().orElseThrow());
+    }
 }

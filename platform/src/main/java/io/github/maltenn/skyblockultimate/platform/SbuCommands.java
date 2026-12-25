@@ -74,6 +74,7 @@ import net.minecraft.network.chat.Component;
 final class SbuCommands {
     private static final int COST_SECONDS = 10;
     private static final int COST_ROWS = 12;
+    private static final int VALUE_CHARS = 200;
 
     private SbuCommands() {
     }
@@ -1315,6 +1316,7 @@ final class SbuCommands {
                 continue;
             }
             String value = values.get(id).map(v -> Template.format(v, "")).orElse("-");
+            if (value.length() > VALUE_CHARS) value = value.substring(0, VALUE_CHARS) + "…"; // a whole log or map in one line
             say(ctx, "{" + id.value() + "} = " + value);
             shown++;
         }
@@ -1359,7 +1361,8 @@ final class SbuCommands {
         say(ctx, "Tab list: " + session.tabList().entries().size() + " entries");
         say(ctx, "Menu: " + session.menu().map(menu -> menu.title().plain()).orElse("none")
                 + session.menuContents().map(c -> " (" + c.items().size() + " items)").orElse(""));
-        say(ctx, "Action bar: " + session.actionBar().plain());
+        String actionBar = session.actionBar().plain();
+        say(ctx, "Action bar: " + (actionBar.isBlank() ? "none" : actionBar));
         say(ctx, "Facts: " + session.factsSeen() + " processed, " + mod.queue().dropped() + " dropped");
         say(ctx, "Hooks: " + CaptureHooks.watches());
         var suggestions = io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion.HOOK;
