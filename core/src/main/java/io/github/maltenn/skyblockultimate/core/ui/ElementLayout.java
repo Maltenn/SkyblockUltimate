@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Align;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
