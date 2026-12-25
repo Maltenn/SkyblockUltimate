@@ -504,9 +504,16 @@ class RoomMarksTest {
         rotate(0, 0);
         think(60);
         assertEquals("1/2 Essence", numbered().text());
-        think(60);
+        now += 2000;
+        bar("2484/2484❤     0/2 Secrets");
+        think(260);
+        assertEquals("1/2 Essence", numbered().text(), "nobody found one: a fight beside it is no reason to go on");
+        bar("2484/2484❤     1/2 Secrets");
+        think(20);
+        assertEquals("1/2 Essence", numbered().text());
+        think(80);
         assertEquals("1/2 Item", numbered().text(), "nothing to take here");
-        assertEquals(2L, values.get(RoomMarks.LEFT).orElseThrow(), "it is not counted as taken");
+        assertEquals(1L, values.get(RoomMarks.LEFT).orElseThrow(), "as many as the action bar leaves");
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Essence")), "its mark stays");
         game.warp("mini9A", "dungeon_hub", "Apple", PROFILE);
         now += 5000;
@@ -515,6 +522,35 @@ class RoomMarksTest {
         rotate(0, 0);
         think(60);
         assertEquals("1/2 Item", numbered().text(), "nor after a rejoin");
+    }
+
+    @Test void withoutTheActionBarTheWaitIsLonger() {
+        blocks(0);
+        settings.set(RoomMarks.ROUTE, true);
+        settings.set(RoomMarks.BUILT_IN, true);
+        feet = RoomBlocks.at(6.5, 70, 20.5);
+        visit(0);
+        rotate(0, 0);
+        think(150);
+        assertEquals("1/2 Essence", numbered().text());
+        think(100);
+        assertEquals("1/2 Item", numbered().text());
+    }
+
+    @Test void aRoomWithNothingToLeadToIsNotRead() {
+        var blocks = blocks(0);
+        settings.set(RoomMarks.ROUTE, true);
+        visit(0);
+        rotate(0, 0);
+        think(20);
+        assertFalse(blocks.reader.reading(), "no secret known here");
+        settings.set(RoomMarks.BUILT_IN, true);
+        think(4);
+        assertTrue(blocks.reader.reading());
+        now += 2000;
+        bar("2484/2484❤     2/2 Secrets");
+        think(4);
+        assertFalse(blocks.reader.reading(), "all found");
     }
 
     @Test void deathAndLeavingBreakTheWay() {

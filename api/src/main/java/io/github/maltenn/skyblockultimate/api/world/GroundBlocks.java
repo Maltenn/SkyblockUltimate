@@ -10,7 +10,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
  */
 @Experimental
 public interface GroundBlocks {
-    /** Nothing in the way, or a door that opens by hand. */
+    /** Nothing in the way, or a door that stands open. */
     int FREE = 0;
     int WATER = -1;
     int LADDER = -2;

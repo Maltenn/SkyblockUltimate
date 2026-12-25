@@ -335,7 +335,10 @@ public final class RoomMarks implements Feature {
         if (room == null || time.millis() - enteredAt < SETTLE_MS || shown.found() > shown.total()
                 || values.get(DungeonRooms.SECRETS).orElse(-1L) != shown.total()) return;
         Integer before = run.found.put(room.name(), shown.found());
-        if (before == null || before != shown.found()) refresh();
+        if (before != null && before == shown.found()) return;
+        // Which secret it was is not known: the wait beside one begins anew.
+        waited = 0;
+        refresh();
     }
 
     private void publishPlaces() {
@@ -362,7 +365,9 @@ public final class RoomMarks implements Feature {
         else if (inside) {
             if (goals == null) open = List.copyOf((goals = goals()).keySet());
             pass(feet);
-            ways.enter(room, feet, open, routes.in(room.name()));
+            // Nothing to lead to: the blocks of the room are not read.
+            if (open.stream().allMatch(RoomGoal::lever)) ways.leave();
+            else ways.enter(room, feet, open, routes.in(room.name()));
             // The way to another room, or a line the player asked for, goes first.
             var way = values.get(SpeedrunRoles.LINE_SHOWN).orElse(false) || lines.outranked(GuideLines.Rank.CHOSEN)
                     ? null : ways.lead(feet);
@@ -400,15 +405,32 @@ public final class RoomMarks implements Feature {
         return open;
     }
 
-    /** Four seconds beside a secret without taking it. */
+    /**
+     * Four seconds beside a secret without taking it, while the action bar counts more finds than the player's own. Ten
+     * while it was not read. Never while it says that nobody else found one: a fight beside a chest is no reason.
+     */
     private void pass(Vec3 feet) {
-        var here = open.stream().filter(g -> !g.lever() && g.centre().distanceTo(feet.add(0, 1, 0)) <= 3).findFirst().orElse(null);
+        RoomGoal here = null;
+        for (var goal : open) {
+            if (goal.lever() || goal.centre().distanceTo(feet.add(0, 1, 0)) > 3) continue;
+            here = goal;
+            break;
+        }
         waited = here != null && here.equals(near) ? waited + 1 : 0;
         near = here;
         if (waited < 40) return;
+        Integer found = run.found.get(room.name());
+        if (found == null ? waited < 100 : found - own(run.taken) <= own(run.passed)) return;
         waited = 0;
         run.passed.add(goals.get(here).spot());
         open = List.copyOf((goals = goals()).keySet());
+    }
+
+    /** Secrets of this room among these, as the game counts them. */
+    private long own(Set<RoomMark.Spot> spots) {
+        long count = 0;
+        for (var spot : spots) if (spot.room().equals(room.name()) && !spot.kind().equals("lever") && !spot.kind().equals(RoomMark.KEY)) count++;
+        return count;
     }
 
     private static String kind(String type) { return type.equals("trapped_chest") ? "chest" : type; }

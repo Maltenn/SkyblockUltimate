@@ -12,7 +12,7 @@ import java.util.Map;
  */
 final class RoomWays {
     /** Places looked at per tick, about a quarter of a millisecond. */
-    static final int BUDGET = 1500;
+    static final int BUDGET = 2000;
     /** Calls between two readings of a room whose blocks change, and between two looks for a way that is lost. */
     private static final int REST = 10;
     /** A detour a player takes gladly over leaving the usual way. */

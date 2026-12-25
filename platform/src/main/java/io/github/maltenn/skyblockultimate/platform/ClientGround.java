@@ -14,7 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.LavaFluid;
 import net.minecraft.world.level.material.WaterFluid;
@@ -92,18 +91,27 @@ final class ClientGround implements GroundReader.Source {
 
     private byte height(BlockState state) {
         Byte known = heights.get(state);
-        if (known == null) heights.put(state, known = (byte) measure(state));
+        if (known == null) heights.put(state, known = (byte) solid(state));
         return known;
+    }
+
+    /** A block that cannot say its shape without its world stands in the way: no way leads through it. */
+    private static int solid(BlockState state) {
+        try {
+            return measure(state);
+        } catch (RuntimeException failure) {
+            return 16;
+        }
     }
 
     static int measure(BlockState state) {
         if (state.isAir()) return GroundBlocks.FREE;
         if (state.getFluidState().getType() instanceof LavaFluid) return GroundBlocks.LAVA;
         if (state.is(BlockTags.CLIMBABLE)) return GroundBlocks.LADDER;
-        boolean hand = state.getBlock() instanceof DoorBlock door && door.type().canOpenByHand()
-                || state.getBlock() instanceof FenceGateBlock;
+        // A closed door is a wall: Hypixel lets no hand open the doors of its maps.
+        boolean open = state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.OPEN);
         var shape = state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-        if (hand || shape.isEmpty()) return state.getFluidState().getType() instanceof WaterFluid ? GroundBlocks.WATER : GroundBlocks.FREE;
+        if (open || shape.isEmpty()) return state.getFluidState().getType() instanceof WaterFluid ? GroundBlocks.WATER : GroundBlocks.FREE;
         return Math.clamp((int) Math.ceil(shape.max(Direction.Axis.Y) * 16 - .01), 1, 24);
     }
 }

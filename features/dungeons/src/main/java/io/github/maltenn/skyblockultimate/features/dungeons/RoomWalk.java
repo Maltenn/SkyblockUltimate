@@ -15,6 +15,8 @@ final class RoomWalk {
     private static final int BODY = 29, STEP = 9, JUMP = 20, APEX = 20, FAR = 4;
     private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
     private static final double EYE = 1.62, REACH = 4.5;
+    /** A list may be a block off, and an item is picked up from one block away. */
+    private static final double ITEM = 2.5;
 
     private final GroundBlocks.Ground ground;
     private final int x0, y0, z0, sx, sy, sz;
@@ -60,7 +62,8 @@ final class RoomWalk {
             first[columns] = nodes;
             if (room[columns]) {
                 stand(columns);
-                budget -= 4;
+                // A high room has more to read in every column.
+                budget -= 1 + sy / 8;
             }
             first[++columns] = nodes;
         }
@@ -94,7 +97,9 @@ final class RoomWalk {
 
     /** Whether nothing fills this part of a column. What ends at its lower edge is the floor. */
     private boolean clear(int column, int low, int high) {
-        for (int y = low >> 4; y * 16 < high; y++) {
+        if (column < 0) return false;
+        // From one block lower: a fence is higher than its own block.
+        for (int y = Math.max(0, (low >> 4) - 1); y * 16 < high; y++) {
             int block = block(column, y);
             if (block == GroundBlocks.LAVA || block == GroundBlocks.UNKNOWN || block > 0 && y * 16 + block > low) return false;
         }
@@ -227,6 +232,7 @@ final class RoomWalk {
                             + (p.y() + EYE - y) * (p.y() + EYE - y));
                     if (far > REACH || !sees(p.add(0, EYE, 0), x, y, z, far)) continue;
                     // An item has to be walked over, the others only clicked or shot.
+                    if (kind.equals("item") && (Math.hypot(p.x() - x, p.z() - z) > ITEM || Math.abs(p.y() + .5 - y) > ITEM)) continue;
                     double left = kind.equals("item") ? Math.hypot(p.x() - x, p.z() - z) * 1.5 + Math.abs(p.y() + .5 - y) : Math.max(0, far - 2.5);
                     found.add(new int[] {node, (int) (left * 10)});
                 }
@@ -315,9 +321,8 @@ final class RoomWalk {
             double least = Double.MAX_VALUE;
             for (int node = 0; node < far.length; node++) {
                 if (far[node] == Integer.MAX_VALUE) continue;
-                var p = position(node);
-                double off = Math.hypot(Math.hypot(p.x() - block.x() - .5, p.z() - block.z() - .5), 2 * (p.y() - block.y()))
-                        + far[node] / 1000.0;
+                double x = x0 + column[node] % sx - block.x(), z = z0 + column[node] / sx - block.z();
+                double off = Math.hypot(Math.hypot(x, z), 2 * (y0 + height[node] / 16.0 - block.y())) + far[node] / 1000.0;
                 if (off >= least) continue;
                 least = off;
                 best = node;

@@ -155,15 +155,17 @@ class RoomWaysTest {
     /** The largest room there is, full of pillars, with ten secrets. */
     @Test void theLargestRoomStaysWithinTheBudget() {
         var cells = Set.of(0, 1, 6, 7);
-        var big = new RoomBlocks(cells, 100);
+        var big = new RoomBlocks(cells, 140);
         for (int x = 4; x < 60; x += 4) for (int z = 4; z < 60; z += 4) big.fill(x, 70, z, x, 70 + (x * 7 + z * 3) % 20, z, WALL);
         for (int y : new int[] {76, 83, 90}) big.fill(2, y, 2, 40, y, 40, WALL);
-        var ways = new RoomWays(big.reader);
-        var info = new RoomInfo("Andesite", "normal", "2x2", cells, new RoomFrame(-200, 100, -200, 0));
+        var counted = new RoomWaysFuzzTest.Counted(big.reader);
+        var ways = new RoomWays(counted);
+        var info = new RoomInfo("Andesite", "normal", "2x2", cells, new RoomFrame(-200, 140, -200, 0));
         var goals = new ArrayList<RoomGoal>();
         for (int i = 0; i < 10; i++) goals.add(goal("chest", 3 + i * 6, 70, 3 + i * 17 % 56));
         Vec3 feet = at(2.5, 70, 2.5);
         int shown = -1;
+        long most = 0;
         // The same work every round: the fastest one is the work itself, not the machine.
         long[] fastest = new long[600];
         Arrays.fill(fastest, Long.MAX_VALUE);
@@ -172,8 +174,9 @@ class RoomWaysTest {
             shown = -1;
             for (int tick = 0; tick < 600; tick++) {
                 big.reader.tick();
-                long begin = System.nanoTime();
+                long begin = System.nanoTime(), before = counted.reads;
                 ways.think();
+                most = Math.max(most, counted.reads - before);
                 if (tick % 2 == 0) {
                     ways.enter(info, feet, goals, List.of());
                     if (!ways.lead(feet).points().isEmpty() && shown < 0) shown = tick;
@@ -182,7 +185,9 @@ class RoomWaysTest {
             }
         }
         long longest = Arrays.stream(fastest).max().orElseThrow(), all = Arrays.stream(fastest).sum();
-        System.out.println("way shown after " + shown + " ticks, longest " + longest / 1000 + " us, all " + all / 1000 + " us");
+        System.out.println("way shown after " + shown + " ticks, longest " + longest / 1000 + " us, all " + all / 1000 + " us, most blocks read " + most);
+        // Counted, not timed: the same on every machine.
+        assertTrue(most <= RoomWaysFuzzTest.READS, "blocks read in one tick: " + most);
         long still = allocated();
         for (int i = 0; i < 100; i++) {
             ways.think();

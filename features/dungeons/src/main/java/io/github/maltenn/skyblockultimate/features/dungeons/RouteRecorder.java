@@ -90,7 +90,7 @@ final class RouteRecorder {
             if (own.point >= leg && own.point < points.size() - 1) points.subList(own.point + 1, points.size()).clear();
             Vec3 start = points.getLast().at;
             int hops = own.kind.equals(RoomRoute.WARP) && !own.far ? (int) Math.ceil(start.distanceTo(feet) / REACH) : 1;
-            for (int i = 1; i <= hops && hops < 9; i++) {
+            for (int i = 1; i <= hops; i++) {
                 double t = i / (double) hops;
                 points.add(new Point(own.kind, start.add((feet.x() - start.x()) * t, (feet.y() - start.y()) * t, (feet.z() - start.z()) * t)));
             }
@@ -161,6 +161,8 @@ final class RouteRecorder {
         leg = 0;
         for (int i = 0; i < points.size(); i++) if (points.get(i).secret()) leg = i + 1;
         thrown.replaceAll(t -> t.point < at ? t : new Throw(t.kind, t.far, t.at, t.point - 1));
+        // Nothing is left that a throw could begin at.
+        if (points.isEmpty()) thrown.clear();
     }
 
     /** The way to a find. Null while it is unknown or does not fit. */

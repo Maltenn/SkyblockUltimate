@@ -17,19 +17,28 @@ final class RoomBlocks implements GroundReader.Source {
     GroundReader reader = new GroundReader();
     private final Map<Long, byte[]> sections = new HashMap<>();
     private final Set<Integer> cells;
+    private final int top;
     boolean loaded = true;
 
     RoomBlocks(Set<Integer> cells, int top) {
         this.cells = cells;
-        for (int x = -200; x < -8; x++) {
-            for (int z = -200; z < -8; z++) {
+        this.top = top;
+        reader.setSource(this);
+        empty();
+    }
+
+    /** The bare room again. Columns beyond its corners are never asked for. */
+    RoomBlocks empty() {
+        var corners = RoomFrame.corners(cells, top);
+        for (int x = (int) corners.getFirst().x(); x <= corners.get(2).x(); x++) {
+            for (int z = (int) corners.getFirst().z(); z <= corners.get(2).z(); z++) {
                 boolean room = RoomWalk.belongs(x, z, cells);
                 boolean edge = !room || !RoomWalk.belongs(x - 1, z, cells) || !RoomWalk.belongs(x + 1, z, cells)
                         || !RoomWalk.belongs(x, z - 1, cells) || !RoomWalk.belongs(x, z + 1, cells);
-                for (int y = 40; y <= top; y++) if (edge || y == 69 || y == top) put(x, y, z, WALL);
+                for (int y = 40; y <= top; y++) put(x, y, z, edge || y == 69 || y == top ? WALL : 0);
             }
         }
-        reader.setSource(this);
+        return this;
     }
 
     /** In world blocks. */

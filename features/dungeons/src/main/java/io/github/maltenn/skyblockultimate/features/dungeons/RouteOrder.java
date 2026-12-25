@@ -7,6 +7,8 @@ import java.util.List;
 /** The shortest order to visit a few places in, when the way back may cost more than the way there. */
 final class RouteOrder {
     static final int MOST = 10;
+    /** Kept between calls: a round is asked for again whenever the player leaves the way. */
+    private static final ThreadLocal<double[]> REST = ThreadLocal.withInitial(() -> new double[(1 << MOST) * MOST]);
 
     @FunctionalInterface
     interface Cost { double between(int from, int to); }
@@ -29,17 +31,18 @@ final class RouteOrder {
         int n = near.size();
         var step = new double[n][n];
         for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) if (i != j) step[i][j] = cost.between(near.get(i), near.get(j));
-        // Rest of the round after standing at i with this set still open.
-        var rest = new double[1 << n][n];
+        // Rest of the round after standing at i with this set still open, at open * n + i.
+        double[] rest = REST.get();
+        Arrays.fill(rest, 0, n, 0);
         for (int open = 1; open < 1 << n; open++) {
             for (int i = 0; i < n; i++) {
                 if ((open >> i & 1) != 0) continue;
                 double best = Double.POSITIVE_INFINITY;
-                for (int j = 0; j < n; j++) if ((open >> j & 1) != 0) best = Math.min(best, step[i][j] + rest[open & ~(1 << j)][j]);
-                rest[open][i] = best;
+                for (int j = 0; j < n; j++) if ((open >> j & 1) != 0) best = Math.min(best, step[i][j] + rest[(open & ~(1 << j)) * n + j]);
+                rest[open * n + i] = best;
             }
         }
-        for (int i = 0; i < n; i++) totals[near.get(i)] = start[near.get(i)] + rest[(1 << n) - 1 & ~(1 << i)][i];
+        for (int i = 0; i < n; i++) totals[near.get(i)] = start[near.get(i)] + rest[((1 << n) - 1 & ~(1 << i)) * n + i];
         return totals;
     }
 

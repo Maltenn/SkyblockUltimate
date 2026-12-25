@@ -11,7 +11,7 @@ import java.util.Objects;
 /** Reads boxes of ground one section of 16 x 16 x 16 blocks at a time. */
 public final class GroundReader implements GroundBlocks {
     /** Sections with blocks in them per tick, over all boxes. */
-    static final int PER_TICK = 3;
+    static final int PER_TICK = 4;
     /** Ticks between looks at chunks that were not loaded. */
     static final int RETRY = 20;
 
