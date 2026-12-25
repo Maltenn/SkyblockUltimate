@@ -574,10 +574,29 @@ visibility, base plate, name, equipped item IDs and changes after loot. Check ta
 one row per corpse, whether a teleport follows the first feet read, and whether `ServerChanged`
 fires between the Tunnels and shaft.
 
-**Not done yet** — Click-to-mark needs an entity-click event. Shaft variants, counts by type,
-inventory and sack key reminders and Organ Donor mute are separate work. Coordinate sharing
+**Not done yet** — Click-to-mark needs an entity-click event. Shaft variants and counts by type
+are separate work. The keys have their [own section](#corpse-keys-and-rope-miningshaft_supplies), Organ Donor mute is
+`mining.quiet`. Coordinate sharing
 and received waypoints stay with `world.coord_share` and `world.chat_coords`. Unseen corpse
 locations are deliberately excluded.
+
+## Corpse keys and rope (`mining.shaft_supplies`)
+
+Two seconds after you enter, one line says which corpses you cannot open with what you carry, and where the keys
+are: **2 Umber corpses · keys: 1 in your sacks**. It looks in the inventory, sacks, Ender Chest and Backpacks, and says
+how old a sighting is once it is over a day. Enough keys on you means no line. `no_key` also tells you when you own none.
+It needs the Frozen Corpses widget in `/tab`.
+
+When Cold rises to `rope_cold` (80, below the last cold warning) in a mineshaft, one line says **use your Ascension
+Rope** if it is on you, or that it is in your sacks. Without a rope it says nothing. Cold you brought along counts only
+once it rises further. A drop below the level arms it again. It reads `mining.cold`, so that feature must be on.
+
+`mining.shaft_fetch` holds what to take out of the sacks now, first the rope once it is due, then the keys. One command key
+fetches it, one item type per press: `/sbu key set 1 gfs {mining.shaft_fetch}`. The value is absent when there is nothing to fetch.
+`mining.shaft_keys_missing` counts keys not on you. Events: `mining.shaft_keys_needed` (`missing`, `text`) and `mining.shaft_rope`
+(`cold`, `where`).
+
+**Not verified yet:** that `/gfs` takes these ids with an amount.
 
 ## Glacite cold (#214)
 

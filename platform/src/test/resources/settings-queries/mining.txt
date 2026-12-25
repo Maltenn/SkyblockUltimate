@@ -50,6 +50,8 @@ metal detector solver > mining.metal
 divan treasure > mining.metal
 mineshaft corpses > mining.mineshaft_marks
 exit of the mineshaft > mining.mineshaft_marks
+umber key reminder > mining.shaft_supplies
+ascension rope > mining.shaft_supplies
 mineshaft pity > mining.mineshaft
 how long until a mineshaft > mining.mineshaft
 king of the day > mining.dailies

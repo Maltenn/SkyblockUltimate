@@ -6537,6 +6537,30 @@
           "optional": true
         },
         {
+          "id": "mineshaft-supplies",
+          "title": "Corpse keys and rope",
+          "where": "Glacite Mineshaft",
+          "todo": [
+            "Turn on Frozen Corpses in /tab. Put keys and a rope in sacks",
+            "Run /sbu key set 1 gfs {mining.shaft_fetch}",
+            "Open the sacks, then enter a mineshaft",
+            "Press the key once at the corpses, once at Cold 80"
+          ],
+          "judge": [
+            "Corpse counts and key places are right",
+            "The key fetches one key, later one rope",
+            "The rope line comes once"
+          ],
+          "features": [
+            "mine-mineshaft"
+          ],
+          "enable": [
+            "mining.shaft_supplies",
+            "mining.cold"
+          ],
+          "optional": true
+        },
+        {
           "id": "mineshaft-marks",
           "title": "Mineshaft markers",
           "where": "Glacite Mineshaft",

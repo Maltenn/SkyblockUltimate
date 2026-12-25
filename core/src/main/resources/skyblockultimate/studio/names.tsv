@@ -2398,6 +2398,8 @@ mining.scrap_plain_avg_first	Average seconds to the first scrap without Mayhem
 mining.scrap_shaft_share	Mineshafts with scrap in %
 mining.scrap_split_mayhem	~The card shows Mayhem apart
 mining.scrap_this_shaft	Scrap in this Mineshaft
+mining.shaft_fetch	Item to get from your sacks
+mining.shaft_keys_missing	Corpse keys not on you
 mining.sky_mall	Today's perk
 mining.sky_mall_buff	Kind of today's perk
 mining.sky_mall_left	Seconds until the perk changes
@@ -3901,6 +3903,8 @@ zealots.since_eye	Zealots since the last eye
 !mining.scrap_found	You find Suspicious Scrap
 !mining.scrap_mayhem	Mineshaft Mayhem gives more scrap
 !mining.scrap_shaft_left	You leave a Mineshaft and its scrap is counted
+!mining.shaft_keys_needed	Corpse keys are not on you
+!mining.shaft_rope	It is time for your Ascension Rope
 !mining.sky_mall_changed	Sky Mall has a new perk
 !mining.sky_mall_ending	The Sky Mall perk changes soon
 !mining.tunnel_gem_arrived	You reach a gem vein in the Tunnels
