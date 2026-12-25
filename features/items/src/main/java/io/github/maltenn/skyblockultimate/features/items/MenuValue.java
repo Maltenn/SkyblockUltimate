@@ -128,7 +128,7 @@ public final class MenuValue implements Feature {
         Map<String, Line> merged = new LinkedHashMap<>();
         for (SkyblockItem item : items) {
             boolean npc = prices.valuation() == Valuation.NPC;
-            boolean unknown = !npc && EssenceCosts.invested(item, upgrades, prices).unknown();
+            boolean unknown = !npc && ItemValue.partial(item, prices, upgrades);
             OptionalDouble each = npc ? prices.worth(item) : ItemValue.estimate(item, prices, upgrades);
             if (each.isEmpty() || each.getAsDouble() <= 0) {
                 continue;
