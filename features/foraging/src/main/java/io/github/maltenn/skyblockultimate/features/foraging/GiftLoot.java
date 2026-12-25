@@ -10,7 +10,9 @@ import java.util.*;
 /** The gift tracker owns no logs. Reprice confirmed counts when the market or price choice changes. */
 final class GiftLoot {
     // Fig, Mangrove and Helix Tree Gift rows in items/sources.tsv. Special ids are absent
-    // from the ordinary display-name index, or ambiguous (a shard and the creature itself).
+    // from the ordinary display-name index, or ambiguous (a shard and the creature itself). Shards sell on the
+    // Bazaar under their creature's name (ShardIds), not under the ATTRIBUTE_SHARD_ ids of that file:
+    // Reptiloid is the Chameleon's and Chop the Hummingbird's (NotEnoughUpdates-REPO, attribute_shards.json).
     private static final Map<String, String> IDS = Map.ofEntries(
             Map.entry("Forest Essence", "ESSENCE_FOREST"),
             Map.entry("Tender Wood", "TENDER_WOOD"), Map.entry("Vinesap", "VINESAP"),
@@ -19,7 +21,8 @@ final class GiftLoot {
             Map.entry("Foraging Wisdom Booster", "FORAGING_WISDOM_BOOSTER"),
             Map.entry("First Impression I", "ENCHANTMENT_ULTIMATE_FIRST_IMPRESSION_1"),
             Map.entry("Missile I", "ENCHANTMENT_ULTIMATE_MISSILE_1"), Map.entry("Karma I", "ENCHANTMENT_KARMA_1"),
-            Map.entry("Chameleon", "ATTRIBUTE_SHARD_REPTILOID;1"), Map.entry("Tree the Fish", "TREE_THE_FISH"),
+            Map.entry("Chameleon", ShardIds.productId("Chameleon")),
+            Map.entry("Hummingbird", ShardIds.productId("Hummingbird")), Map.entry("Tree the Fish", "TREE_THE_FISH"),
             Map.entry("Fading White Rune I", "AXE_FADING_WHITE_RUNE;1"),
             Map.entry("Fading Green Rune I", "AXE_FADING_GREEN_RUNE;1"),
             Map.entry("Fading Blue Rune I", "AXE_FADING_BLUE_RUNE;1"),
@@ -51,7 +54,7 @@ final class GiftLoot {
                     tree.equals("fig") || tree.equals("mangrove");
             case "ENCHANTMENT_KARMA_1", "PET_ITEM_FORAGING_SKILL_BOOST_EPIC", "FORESTS_FAVOR",
                     "AXE_FADING_BLUE_RUNE;1" -> tree.equals("helix");
-            case "ATTRIBUTE_SHARD_CHOP;1", "ATTRIBUTE_SHARD_REPTILOID;1", "DYE_MANGO", "TREE_THE_FISH" ->
+            case "SHARD_HUMMINGBIRD", "SHARD_CHAMELEON", "DYE_MANGO", "TREE_THE_FISH" ->
                     tree.equals("helix") || tree.equals("fig") || tree.equals("mangrove");
             default -> false;
         };

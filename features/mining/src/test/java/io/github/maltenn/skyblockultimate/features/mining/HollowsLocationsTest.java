@@ -197,7 +197,7 @@ class HollowsLocationsTest {
     @Test
     void upgradesThenResetInsideArea() {
         board("m1A", "Lost Precursor City");
-        chat("Party > [VIP] Carol: City 300 120 700");
+        chat("Party > [VIP] Carol ✦: City 300 120 700");
         assertTrue(values.get(HollowsLocations.DETAILS).orElseThrow().contains("shared by Carol"));
         chat("[NPC] Professor Robot: You've brought me all of the components!");
         harness.ticks(5);

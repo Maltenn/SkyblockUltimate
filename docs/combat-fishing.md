@@ -654,8 +654,8 @@ See [Arachne](#arachne-639-combatarachne) for the altar countdown, fight phases 
   in the current stage. The window starts when you first see that stage, so joining midway can
   overestimate the wait. Arachne appears on the final Calling or Crystal message, counts down
   about 20 or 40 seconds and stays until one minute after defeat. At zero the card assumes
-  she's alive. Only her first boss message confirms the spawn for alerts. Her two awakening
-  lines come with the summoning and do not count.
+  she's alive. Only her first boss message confirms the spawn for alerts. What she says while
+  the countdown runs does not count, except her two arrival lines. Her last words do not either.
 - In The End, the Protector shows progress out of five stages. Zealot kills set the pace.
   The Dragon appears in the Dragon's Nest or once eyes are placed. Check the count out of
   eight, then the kind of dragon when it spawns.
@@ -791,7 +791,7 @@ result for 60 seconds. All reads are passive.
 
 Four sources update the Protector values. The latest signal wins during the buildup.
 
-- The tab widget gives a late joiner a starting point. Numbers give the stage directly.
+- The tab line (`Protector:` under `Area: The End`) gives a late joiner a starting point. Numbers give the stage directly.
   The provisional order is Resting 0, Dormant 1, Agitated 2, Disturbed 3, Awakening 4
   (imminent), Summoned alive. Imminent means stage 5 and Alive also starts the fight.
 - A tremor advances a known stage up to 4. A single tremor cannot establish a baseline.
@@ -943,7 +943,8 @@ median and remove the approximate marker. An awakening alone shows an unknown-ki
 of 19–37 seconds and teaches nothing. Timers expire ten seconds past the upper bound.
 Server, island and profile changes discard the encounter silently.
 
-The arrival speech or first other boss line starts the clock. Awakening never starts a fight.
+The arrival speech starts the clock, and so does any other boss line when no countdown runs.
+Awakening lines and her last words never start a fight.
 A first sighting alone shows a lower bound (≥) and cannot set a record. Placement identifies
 the kind, then arrival speech, then the tag. Levels 500 and 143 or at least 100k maximum HP
 indicate Crystal. Calling includes levels 300 and 87. Runic means 80k or 400k maximum HP
@@ -1335,7 +1336,7 @@ without a sighting), `pearl` (`left`), `bonus` (`count`), `done` (`pearls`, `sec
 Under `combat.matriarch`, `enabled`, `outline`, `route`, `done_title`, `lair_line`
 and `ready_line` start on. `sound` starts off. `near` defaults to 8 blocks (3–16)
 and `death_cooldown_minutes` to 10 (1–60). `pearl_textures` accepts comma-separated
-skin hashes alongside the catalogue's `HEAVY_PEARL` and starts empty.
+skin hashes alongside the known skin in `HeadSkins` and starts empty.
 
 #### Not verified yet
 
@@ -4413,12 +4414,12 @@ especially with several Volts or unrelated lightning nearby.
 
 - `world.rift_crux.` has `hud`, `estimate` and `alert` on, `sound` off and `hud_rows` at 4 (1–8).
 - `world.rift_volt.` has `names` set to `Volt`, `radius` to 8 blocks (3–20) and
-  `charge_seconds` to 10 (2–30). Both numbers are unverified starting guesses.
-  `textures` starts empty. Use `charging=<hash>, hostile=<hash>, friendly=<hash>`
+  `charge_seconds` to 12 (2–30, SkyHanni VoltHighlighter.kt, which draws a 7 block radius).
+  `textures` starts with the three skins in SkyHanni-REPO Skulls.json. Use `charging=<hash>, hostile=<hash>, friendly=<hash>`
   and repeat a state for additional hashes. `strike_sounds` defaults to
   `minecraft:entity.lightning_bolt.thunder, minecraft:entity.lightning_bolt.impact`.
   `learn`, `guess`, `title`, `sound`, `ring`, `outline`, `countdown` and `hud` start on.
-  Until a charging texture is known, `guess` gives only a nearby mood-change line.
+  When no charging texture is set or learned, `guess` gives only a nearby mood-change line.
 
 ### Values and triggers
 
@@ -4658,8 +4659,8 @@ Turning off `outline` hides all marks including the timer and keeps the values a
 to 4 blocks (2–8) and `facing_degrees` to 15° (5–45).
 
 Use comma-separated hex skin hashes in `larva_textures` and `odonata_textures`. A hash in
-both lists matches neither. The Larva default comes from Skysoft mobs.json `LARVA_MONSTER`.
-Odonata starts empty. With the tool held, learning needs three distinct stands with the same
+both lists matches neither. Both defaults come from SkyHanni-REPO Skulls.json (`RIFT_LARVA`, `MOB_ODONATA`).
+With the tool held, learning needs three distinct stands with the same
 unknown skin on each of three reads at least five seconds apart. For Odonatas one stand must
 move at least 0.3 blocks. A known Larva in range suppresses Larva learning. Paste a learned
 hash into its setting to keep it beyond this session or a profile change.

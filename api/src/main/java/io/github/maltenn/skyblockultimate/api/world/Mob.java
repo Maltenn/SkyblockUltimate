@@ -9,16 +9,17 @@ import java.util.OptionalLong;
 
 /**
  * One SkyBlock mob: a visible entity together with the name tags Hypixel floats above it, such as
- * {@code [Lv90] Zombie 2,000/2,000❤} or {@code ☠ Voidgloom Seraph 15M❤} with
- * {@code Spawned by: Player} under it.
+ * {@code [Lv90] Zombie 2,000/2,000❤} or {@code [Lv393] Voidgloom Seraph II 12M/12M❤} with
+ * {@code Player's SLAYER BOSS} under it.
  *
  * @param id the entity id of the mob, stable while it exists; the name tag's id when no body is seen
  * @param name the name without level, icons and health, such as {@code Voidgloom Seraph}
  * @param level the {@code [Lv..]} level, if shown
  * @param health current health, if shown ({@code 15M} reads as 15,000,000)
  * @param maxHealth maximum health, if shown
- * @param boss true for a {@code ☠} name (slayer bosses and some minibosses)
- * @param spawnedBy the player named by a {@code Spawned by:} tag, if any
+ * @param boss true for a slayer boss (anybody's), Arachne, or a name in {@code ﴾ ﴿} or with {@code ☠}; false for a
+ *        slayer miniboss
+ * @param spawnedBy the player named by a {@code SLAYER BOSS} or {@code Spawned by:} tag, if any
  * @param ownedByPlayer true when that player is you
  * @param lines every name-tag line of this mob, top first, as shown
  * @param position the mob's feet

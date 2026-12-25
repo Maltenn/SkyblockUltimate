@@ -52,7 +52,7 @@ class WrongPatternsTest {
         for (String name : List.of("Spider Mound", "Arachne's Burrow", "Arachne's Sanctuary", "Burning Desert")) {
             assertEquals(Optional.of(SPIDER), WrongPatterns.line(WrongPatterns.AREA, name), name);
         }
-        for (String name : List.of("Ruins", "Howling Cave", "Soul Cave", "Spirit Cave")) {
+        for (String name : List.of("Ruins", "Howling Cave", "Soul Cave", "Spirit Cave", "Restless Cave")) {
             assertEquals(Optional.of(WOLF), WrongPatterns.line(WrongPatterns.AREA, name), name);
         }
         for (String name : List.of("Void Sepulture", "Zealot Bruiser Hideout", "Dragon's Nest")) {

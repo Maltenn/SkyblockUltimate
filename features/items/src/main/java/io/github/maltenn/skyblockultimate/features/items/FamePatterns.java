@@ -6,6 +6,11 @@ import java.util.List;
 final class FamePatterns {
     private static final String NAME = "(?<rank>\\p{L}+(?: \\p{L}+)*)";
 
+    /** The button in the Booster Cookie menu. Source: SBU 2026-12-14-menus; VERIFIED */
+    static final TextPattern BUTTON = TextPattern.of("menu.items.fame_button", "Fame Rank", "Fame Rank");
+    /** The button in the Booster Cookie menu. Source: SBU 2026-12-14-menus; VERIFIED */
+    static final TextPattern BITS = TextPattern.of("menu.items.bits_button", "Bits", "Bits");
+
     /** Source: SkyHanni BitsApi.kt data.bits.gui.sbmenufamerank, also read by everyday bits.rank;
      * OBSERVED and VERIFIED in SBU 2026-12-14-menus. */
     static final TextPattern RANK = TextPattern.of("menu.items.fame_rank", "Your rank: " + NAME,
@@ -35,9 +40,10 @@ final class FamePatterns {
     /** Source: SkyHanni BitsApi.kt data.bits.chat.rankup.rank, also read by everyday bits.rank_up; OBSERVED */
     static final TextPattern UP = TextPattern.anchored("chat.items.fame_rank_up", "FAME RANK UP",
             "\\s*FAME RANK UP +" + NAME + "\\s*", "  FAME RANK UP Statesperson", "  FAME RANK UP Famous Player");
-    /** Source: Skyblocker BitsHelper.java TITLE_PATTERN; OBSERVED Community Shop, UNVERIFIED Bits Shop (no reference example). */
+    /** Source: Skyblocker BitsHelper.java TITLE_PATTERN; VERIFIED Community Shop in
+     * 2026-12-14_09-51-05.jsonl, UNVERIFIED Bits Shop (no reference example). */
     static final TextPattern TITLE = TextPattern.of("menu.items.bits_shop_title",
             ".*(?:Community Shop|Bits Shop).*", "Community Shop", "Bits Shop");
 
-    static final List<TextPattern> ALL = List.of(RANK, SHOP, TOTAL, NEXT, BAR, MULT, VOTES, COOKIE, UP, TITLE);
+    static final List<TextPattern> ALL = List.of(BUTTON, BITS, RANK, SHOP, TOTAL, NEXT, BAR, MULT, VOTES, COOKIE, UP, TITLE);
 }
