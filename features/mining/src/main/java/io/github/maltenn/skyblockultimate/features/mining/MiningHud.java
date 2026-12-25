@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -27,7 +28,7 @@ import java.util.regex.Pattern;
  * rate and the pickaxe ability. A part is left out while its feature is off or has nothing to say.
  */
 @RegisterFeature(id = "mining.hud", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS,
-        MiningTab.MINESHAFT, "dwarven_mines", "glacite_mineshafts"})
+        MiningTab.MINESHAFT, "dwarven_mines", "glacite_mineshafts", Cold.SAFARI})
 public final class MiningHud implements Feature {
     /** A published commission line: {@code Goblin Slayer: 40% ~3m 10s} or {@code Mithril Miner: DONE}. */
     // Internal rows written by Commissions, including our ETA. Tab parsing lives in MiningPatterns.
@@ -222,11 +223,25 @@ public final class MiningHud implements Feature {
         }
     }
 
+    private static void coldRows(ValueReader values, List<Element> rows) {
+        values.get(Cold.LEVEL).filter(level -> level > 0).ifPresent(level -> {
+            String eta = values.get(Cold.LEFT).map(s -> " · freezes in ~" + MiningTab.duration(s)).orElse("");
+            Tone tone = level >= 90 ? Tone.DANGER : level >= 50 ? Tone.WARNING : Tone.NEUTRAL;
+            rows.add(Ui.row("Cold", level + "/100" + eta, tone));
+            rows.add(Ui.meter(level / 100f, tone == Tone.NEUTRAL ? Tone.ACCENT : tone));
+        });
+    }
+
     static Element content(ValueReader values) {
         // No title and one meter-free row per commission (density first): an event about to start
         // (a warning) leads, then the commissions; the ability, powder and the event already on
         // the sidebar wait for the details key.
         List<Element> rows = new ArrayList<>();
+        // On the Critter Safari only its Icy Biome is of interest here.
+        if (values.get(SkyblockValues.ISLAND).filter(Cold.SAFARI::equals).isPresent()) {
+            coldRows(values, rows);
+            return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);
+        }
         PerkGoals.rows(values, rows, false);
         values.get(MetalDetector.STATE).filter(s -> !"idle".equals(s)).ifPresent(state -> {
             var hint = values.get(MetalDetector.HINT);
@@ -297,12 +312,7 @@ public final class MiningHud implements Feature {
                 }
             });
         }
-        values.get(Cold.LEVEL).filter(level -> level > 0).ifPresent(level -> {
-            String eta = values.get(Cold.LEFT).map(s -> " · freezes in ~" + MiningTab.duration(s)).orElse("");
-            Tone tone = level >= 90 ? Tone.DANGER : level >= 50 ? Tone.WARNING : Tone.NEUTRAL;
-            rows.add(Ui.row("Cold", level + "/100" + eta, tone));
-            rows.add(Ui.meter(level / 100f, tone == Tone.NEUTRAL ? Tone.ACCENT : tone));
-        });
+        coldRows(values, rows);
         values.get(Mineshafts.PORTAL).ifPresent(s -> rows.add(Ui.row("Mineshaft closes in", s + "s",
                 s <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.WARNING : Tone.NEUTRAL)));
         values.get(Mineshafts.KIND).ifPresent(kind -> {

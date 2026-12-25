@@ -23,21 +23,26 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 
-/** Glacite cold. See MiningApi.kt for the observed messages. */
-@RegisterFeature(id = "mining.cold", islands = {MiningTab.DWARVEN_MINES, MiningTab.MINESHAFT})
+/** Glacite cold, and the cold of the Critter Safari's Icy Biome. See MiningApi.kt for the observed messages. */
+@RegisterFeature(id = "mining.cold", islands = {MiningTab.DWARVEN_MINES, MiningTab.MINESHAFT, Cold.SAFARI})
 public final class Cold implements Feature {
     public static final ValueKey<Long> LEVEL = ValueKey.of("mining.cold", Long.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("mining.cold_seconds_left", Long.class);
     public static final Setting<String> THRESHOLDS = Setting.text("mining.cold.thresholds", "50, 75, 90");
     public static final Setting<Boolean> ROPE = Setting.toggle("mining.cold.rope", true);
+    static final String SAFARI = "safari";
+    /** The Safari's other biomes, where the sidebar can keep the last line. Source: Skysoft SafariZoneState.kt */
+    private static final Set<String> WARM = Set.of("hypixel:cavern", "hypixel:forest", "hypixel:haunted", "hypixel:torrhus");
     private static final String ROPE_ID = "ASCENSION_ROPE";
     private static final Id WARNING = Id.of("mining.cold_warning");
     private static final Id RESET = Id.of("mining.cold_reset");
@@ -78,6 +83,9 @@ public final class Cold implements Feature {
     private long[] thresholds;
     private long current;
     private long ignoreUntil;
+    private PlayerPosition player;
+    private SkyblockState state;
+    private boolean warm;
 
     @Override
     public void activate(FeatureContext context) {
@@ -86,6 +94,8 @@ public final class Cold implements Feature {
         values = context.service(Values.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
+        player = context.service(PlayerPosition.class);
+        state = context.service(SkyblockState.class);
         help = context.own(context.service(HelpOffers.class).open(context.featureId()));
         inventory = context.service(InventoryQuery.class);
         level = context.own(values.publish(LEVEL));
@@ -98,7 +108,7 @@ public final class Cold implements Feature {
         context.own(chat.on(context.featureId(), FROZEN, m -> reset()));
         context.on(GameContextChanged.class, e -> {
             if (e.previous().island().filter(id -> id.equals(MiningTab.DWARVEN_MINES)
-                    || id.equals(MiningTab.MINESHAFT)).isPresent()) {
+                    || id.equals(MiningTab.MINESHAFT) || id.equals(SAFARI)).isPresent()) {
                 reset();
             }
         });
@@ -108,9 +118,26 @@ public final class Cold implements Feature {
             }
         });
         level.set(0L);
-        read(context.service(SkyblockState.class).sidebar().lines());
+        warm = warm();
+        read(state.sidebar().lines());
         context.on(SidebarChanged.class, e -> read(e.sidebar().lines()));
-        context.scheduler().every(20, this::estimate);
+        context.scheduler().every(20, () -> {
+            boolean now = warm();
+            if (now != warm) {
+                warm = now;
+                read(state.sidebar().lines());
+            }
+            estimate();
+        });
+    }
+
+    private boolean on(String island) {
+        return values.get(SkyblockValues.ISLAND).filter(island::equals).isPresent();
+    }
+
+    /** Only a biome that is known to be warm counts. An unknown one leaves it to the sidebar. */
+    private boolean warm() {
+        return on(SAFARI) && player.biome().filter(WARM::contains).isPresent();
     }
 
     private void configure(String text) {
@@ -141,7 +168,7 @@ public final class Cold implements Feature {
         }
         long next = 0;
         levels.begin(LINE.compiled());
-        for (String line : lines) {
+        if (!warm) for (String line : lines) {
             Long reading = levels.get(line);
             if (reading != null) {
                 next = reading;
@@ -174,7 +201,7 @@ public final class Cold implements Feature {
         }
         if (crossed > 0 && !news.again(String.valueOf(crossed))) {
             boolean last = crossed == thresholds[thresholds.length - 1];
-            boolean leave = last && values.get(SkyblockValues.ISLAND).filter(MiningTab.MINESHAFT::equals).isPresent();
+            boolean leave = last && on(MiningTab.MINESHAFT);
             String text = "Cold " + next + "/100" + (leave ? " · Leave the mineshaft!" : "");
             // Only the last level is the big one: the earlier ones leave plenty of time.
             if (last) alerts.title(text, 4);
@@ -186,7 +213,7 @@ public final class Cold implements Feature {
 
     /** An Ascension Rope goes back to the Dwarven Base Camp, where it is warm. */
     private void offerRope() {
-        if (!settings.get(ROPE) || inventory.contains(item -> ROPE_ID.equals(item.id()))) return;
+        if (!settings.get(ROPE) || on(SAFARI) || inventory.contains(item -> ROPE_ID.equals(item.id()))) return;
         values.get(SackStock.STOCK).flatMap(stock -> stock.forItem(ROPE_ID)).filter(rope -> rope.amount() > 0)
                 .ifPresent(rope -> help.set(new HelpOffers.Fetch(ROPE_ID, 1),
                         "Ascension Rope · " + rope.amount() + " in sacks", 120_000));
