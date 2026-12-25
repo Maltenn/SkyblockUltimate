@@ -37,7 +37,7 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             the_park|The Park|soul|!Soul Cave scroll
             galatea|Galatea|galatea moonglade|Visit once
             galatea|Galatea|murkwater murk loch|Mangrove Log 1
-            galatea|Galatea|restless|!Restless Spirit scroll
+            galatea|Galatea|restless|!Restless Cave scroll
             gold_mine|Golemforge|golem gold golemforge|Coal 6
             deep_caverns|Deep Caverns|deep deeper|Redstone 7
             dwarven_mines|Dwarven Mines|dwarves mines dmines|Commission IV or Rusty
@@ -49,11 +49,11 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             spiders_den|Spider's Den|top nest mound|!Broodmother
             spiders_den|Spider's Den|arachne|!Spider Tamer, 5,000 Spider Essence
             the_end|The End|end|The End
-            the_end|The End|drag dragon dragons|Unstable Dragon, 250 Dragon Weight
-            the_end|The End|void sepulture|Enderman Slayer 4
+            the_end|The End|drag dragon dragons|!Unstable Dragon, 250 Dragon Weight
+            the_end|The End|void sepulture|!Enderman Slayer 4
             crimson_isle|Crimson Isle|isle crimson nether ci|Glowstone Dust 4
-            crimson_isle|Crimson Isle|smold smoldering smoldering_tomb|Blaze Slayer 4
-            crimson_isle|Crimson Isle|kuudra skull|Kuudra scroll
+            crimson_isle|Crimson Isle|smold smoldering smoldering_tomb|!Blaze Slayer 4
+            crimson_isle|Crimson Isle|kuudra skull|!Kuudra scroll
             crimson_isle|Crimson Isle|wasteland|Unavailable outside Bingo
             crimson_isle|Crimson Isle|scarleton|Unavailable outside Bingo
             crimson_isle|Crimson Isle|dragontail|Unavailable outside Bingo
@@ -63,8 +63,8 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             backwater_bayou|Backwater Bayou|bayou backwater|Backwater Bayou
             torrhus_canyon|Torrhus Canyon|torrhus canyon torrhus_canyon|Torrhus Canyon
             torrhus_canyon|Torrhus Canyon|springs spring|Torrhus Canyon
+            torrhus_canyon|Torrhus Canyon|safari|Critter Safari Entrance
             lotus_atoll|Lotus Atoll|lotus atoll|Lotus Atoll
-            safari|Safari|safari|Safari
             """;
 
     static List<WarpCatalog> merge(List<IslandInfo> islands) {
