@@ -124,8 +124,12 @@ public final class CrimsonQuests implements Feature {
         var state = context.service(SkyblockState.class);
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> arrive()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
-            boolean late = !profileKnown && id.isPresent() && isle && (questsSeen || baseline != null);
+            boolean first = !profileKnown && id.isPresent() && isle;
+            boolean late = first && (questsSeen || baseline != null);
+            // The name of the profile comes seconds after the items, and they are not sent again.
+            var held = first ? inventory : null;
             reload();
+            inventory = held;
             if (late) tab(state);
         }));
         context.on(ProfileChanged.class, event -> {
