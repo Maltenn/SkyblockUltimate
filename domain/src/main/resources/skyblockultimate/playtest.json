@@ -225,7 +225,7 @@
           "title": "Quieter chat by area",
           "where": "Garden, then Galatea and the Safari",
           "todo": [
-            "Turn on visitors, trees, captures and loot_share in Chat filter",
+            "Chat filter: hide visitors, trees, captures, loot shares",
             "Accept one visitor and refuse another",
             "Hit a tree that is too tough five times",
             "Catch two critters and get one loot share"

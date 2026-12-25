@@ -167,5 +167,6 @@ class QuietAreasTest {
         settings.set(Setting.toggle(Id.of("everyday.chat_filter") + ".enabled", true), true);
         on("garden");
         for (var pattern : FilterPatterns.ALL) for (String line : pattern.examples()) hides(false, line);
+        for (var pattern : FilterPatterns.FOLLOWING) for (String line : pattern.examples()) hides(false, line);
     }
 }

@@ -104,7 +104,7 @@ public final class ChatFilters implements Feature {
     public static final Category LOOT_SHARE = category("loot_share", false, FilterPatterns.LOOT_SHARE);
     public static final Category LOTTERY = buff("lottery", Set.of("the_park", "galatea", "torrhus_canyon"),
             FilterPatterns.LOTTERY);
-    public static final Category HOPPITY = category("hoppity", false, FilterPatterns.EGG_SPAWN, FilterPatterns.HUNT_BEGUN);
+    public static final Category HOPPITY = category("hoppity", false, FilterPatterns.EGG_SPAWN);
     public static final Category FACTORY = category("factory", false, FilterPatterns.FACTORY);
     public static final Category SACRIFICES = category("sacrifices", false, FilterPatterns.SACRIFICES);
     public static final Category PARKOUR = category("parkour", false, FilterPatterns.PARKOUR);

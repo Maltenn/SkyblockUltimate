@@ -1257,7 +1257,7 @@ Existing settings carry over. Changes apply to the next line.
 | `captures` | `CAPTURE!` lines | Safari | No |
 | `loot_share` | `LOOT SHARE` lines for assisting another player, shards or loot | Any | No |
 | `lottery` | Daily Lottery and Beekeeper buffs and their settings hint | Any, see `keep_useful` | No |
-| `hoppity` | A Chocolate Egg has appeared, the hunt has begun | Any | No |
+| `hoppity` | A Chocolate Egg has appeared (the start of the hunt stays) | Any | No |
 | `factory` | Promoted rabbits, barn capacity, chocolate per click | Any | No |
 | `sacrifices` | Altar results of other players, never your own | Any | No |
 | `parkour` | Start and checkpoints. The finish time, wrong checkpoints and cancellations stay | Any | No |

@@ -272,7 +272,6 @@ final class FilterPatterns {
             "New buff: Gain 2x Honeycomb from Honeyhives and Trees lathered with Honeycomb.",
             "You can disable this messaging by toggling BeeKeeper in your /hotf!");
     static final TextPattern EGG_SPAWN = HoppityEggPatterns.SPAWN;
-    static final TextPattern HUNT_BEGUN = HoppityEggPatterns.BEGIN;
     /** Source: SkyHanni ChatFilter.kt factoryUpgradePatterns (wording, no captured example); OBSERVED */
     static final TextPattern FACTORY = TextPattern.of("chat.filter.factory",
             "(?:[^:]+ has been promoted to \\[[^\\]]+\\] [^:]+!"
@@ -315,9 +314,13 @@ final class FilterPatterns {
     static final TextPattern REWARD_NPC = TextPattern.of("chat.filter.reward_npc",
             "Talk to the .+ in the .+!", "Talk to the Summer Sloth in the Hub!",
             "Talk to the Random NPC in the Forbidden Zone!");
-    /** Source: SkyHanni GardenVisitorChat.kt visitorarrive; OBSERVED */
+    /**
+     * Source: SkyHanni GardenVisitorChat.kt visitorarrive; OBSERVED. The second example is the same line with another
+     * visitor from that file.
+     */
     static final TextPattern VISITORS = TextPattern.anchored("chat.filter.visitors", " has arrived on your Garden!",
-            "(?<name>[^:]+?) has arrived on your Garden!", "Banker Broadjaw has arrived on your Garden!");
+            "(?<name>[^:]+?) has arrived on your Garden!", "Banker Broadjaw has arrived on your Garden!",
+            "Resident Snooty has arrived on your Garden!");
     /** Hidden only for a name that waits on the Garden. Source: SkyHanni GardenVisitorChat.kt visitorchat; OBSERVED */
     static final TextPattern VISITOR_TALK = TextPattern.anchored("chat.filter.visitor_talk", "[NPC] ",
             "\\[NPC\\] (?<name>[^:]{1,40}): .*",
@@ -334,6 +337,8 @@ final class FilterPatterns {
     static final List<TextPattern> ALL = List.of(TRANSACTIONS, AUTOPET, HEALS, TELEPORT_PADS, SHOW_OFF,
             GUILD_EXP, SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE,
             ACHIEVEMENTS, BLANK_LINES, ADS, UNCOVERED, PICKED, LOOTED, POWER, METAL, SPADE, RADIO,
-            TREES, HUNTING, CAPTURES, LOOT_SHARE, LOTTERY, EGG_SPAWN, HUNT_BEGUN, FACTORY, SACRIFICES, PARKOUR,
-            EVENT_LEVEL, NETWORK, REMINDERS, REWARD_NPC, VISITORS, VISITOR_TALK);
+            TREES, HUNTING, CAPTURES, LOOT_SHARE, LOTTERY, EGG_SPAWN, FACTORY, SACRIFICES, PARKOUR,
+            EVENT_LEVEL, NETWORK, REMINDERS, VISITORS);
+    /** Only hidden by what came before them ({@link FilterMemory}), so no kind lists them. */
+    static final List<TextPattern> FOLLOWING = List.of(REWARD_NPC, VISITOR_TALK);
 }
