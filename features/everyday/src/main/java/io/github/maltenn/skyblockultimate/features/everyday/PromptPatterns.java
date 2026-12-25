@@ -70,7 +70,7 @@ final class PromptPatterns {
     // Only ever asks for a second press, so it is wide on purpose.
     /** Source: no reference; UNVERIFIED */
     static final TextPattern COSTLY = TextPattern.of("chat.prompt.costly",
-            "(?i)\\b(?:coins?|trad(?:e|es|ing)|bits|gems|motes|copper|costs?|price|pay|paid|buy|purchase|sell|sold|spend|"
+            "(?i)\\b(?:coins?|trad(?:e|es|ing)|bits|gems|motes|brass|copper|costs?|price|pay|paid|buy|purchase|sell|sold|spend|"
                     + "donate|sacrifice|delete|destroy|reset|remove|lose|give|exchange|swap|fee)\\b|\\d[\\d,.]*\\s*[kmb]\\b",
             "coins", "trade", "Trade", "bits", "buy", "sell", "500k", "1.5M", "2,000 k");
     static final List<TextPattern> ALL = List.of(YES_NO, OPTIONS, CALL, REQUEUE);
