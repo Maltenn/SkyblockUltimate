@@ -33,6 +33,10 @@ final class AccessoryPatterns {
             "Starter Game Stage", "Amateur Game Stage", "Intermediate Game Stage", "Skilled Game Stage",
             "Expert Game Stage", "Professional Game Stage", "Master Game Stage");
 
+    /** The first of two lines, without its icon. Source: recording 2026-12-14_09-51-05 (28 accessories); VERIFIED */
+    static final TextPattern ENRICHED = TextPattern.of("menu.accessory_bag.enriched",
+            "This has been Enriched and will", "This has been Enriched and will");
+
     /** Source: recording 2026-12-14-menus; VERIFIED */
     static final TextPattern SPACER = TextPattern.of("menu.accessory_bag.spacer", "\\s{16,}", " ".repeat(34));
 

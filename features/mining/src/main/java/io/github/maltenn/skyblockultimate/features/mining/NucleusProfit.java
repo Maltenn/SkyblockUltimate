@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.ProductNames;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -190,7 +191,7 @@ public final class NucleusProfit implements Feature {
         }
         context.own(chat.on(context.featureId(), NucleusPatterns.BUNDLE, ignored -> timer.bundle(clock.instant())));
         context.own(chat.on(context.featureId(), NucleusProfitPatterns.BAL_SHARD, line -> bal("Bal Shard",
-                "ATTRIBUTE_SHARD_DEEP_TECHNIQUE;1", line.group("count") == null ? 1 : line.number("count"))));
+                ProductNames.shard("Bal"), line.group("count") == null ? 1 : line.number("count"))));
         context.on(ItemGained.class, this::gain);
         context.scheduler().every(5, () -> {
             Instant now = clock.instant();

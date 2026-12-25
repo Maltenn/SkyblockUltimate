@@ -1170,7 +1170,8 @@ XP so far keeps the old correction and that stretch teaches nothing. So pet item
 the Pet XP Buff and whatever a patch changes need no table of ours, and the `~` goes. Each pet shows what it
 gained since the look before and how long its next level takes. `items.exp_share_xp_per_hour` holds the sum.
 A pet's own skill comes from `data/items/pet_skills.tsv`, built with
-`python3 -I tools/recipes/build_pet_skills.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice beside it).
+`python3 -I tools/recipes/build_pet_skills.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice beside it),
+with nine pets it leaves out (Hedgehog, Mole, Spinosaurus and others) added in that script.
 
 **Live check pending.** Record both perk states to confirm slots 30–32, locked cell text,
 whether pets remain there after Diana, any rate in the lore and what happens with Kuudra in a slot.
@@ -2221,7 +2222,7 @@ the buttons.
 backpack, Rift Storage page and the Personal Vault as its real item grid, with its free slots (item count for the Vault: its locked slots look empty to us) and age (amber from
 `items.storage_preview.stale_hours` on). Pages never opened stand at the end as a title line that says so, also
 while searching, since the item could be in one. Typing searches: pages without a match go, the other items on the
-rest are dimmed. Pointing at an item shows its tooltip with its worth. A press on a page opens it and leaves the
+rest are dimmed. Another player's vault, opened from their profile, is never kept. Pointing at an item shows its tooltip with its worth. A press on a page opens it and leaves the
 words in the search box, so the item is outlined there. Names in your storage are suggested.
 
 Three pages stand side by side at 480 x 270 (GUI scale 4 at 1920 x 1080), five at scale 2, and all 27 are in view

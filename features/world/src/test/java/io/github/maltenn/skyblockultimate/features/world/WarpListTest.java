@@ -30,8 +30,13 @@ class WarpListTest {
         assertEquals(list.on("hub"), list.towards("hub"));
         // The live Fast Travel menu writes these.
         Map.of("golem", "gold_mine", "moonglade", "galatea", "torrhus", "torrhus_canyon", "lotus", "lotus_atoll",
-                "nether", "crimson_isle").forEach((id, island) ->
+                "nether", "crimson_isle",
+                // Listed there as "Torrhus Canyon - Critter Safari Entrance", not on the Safari itself.
+                "safari", "torrhus_canyon").forEach((id, island) ->
                 assertEquals(island, list.resolve(id).orElseThrow().island()));
+        assertEquals("torrhus", list.on("torrhus_canyon").getFirst().id());
+        assertEquals("Critter Safari Entrance", list.resolve("safari").orElseThrow().name());
+        assertEquals("Restless Cave", list.resolve("restless").orElseThrow().name());
         assertEquals(list.on("dwarven_mines"), list.on("mining_3"));
         assertEquals(45, list.all().stream().filter(row -> row.landing() != null).count());
         assertFalse(list.resolve("Castle").orElseThrow().common());

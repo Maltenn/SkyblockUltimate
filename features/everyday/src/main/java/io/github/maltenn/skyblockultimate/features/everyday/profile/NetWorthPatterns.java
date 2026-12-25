@@ -9,8 +9,8 @@ final class NetWorthPatterns {
             "Soulbound", "[*] (?:Co-op )?Soulbound [*]", "* Soulbound *", "* Co-op Soulbound *");
 
     /**
-     * The bags without a menu type of their own. Source: SkyHanni HideNotClickableItemsFeature.kt (Potion Bag),
-     * Feesh BaitUtils.kt (Fishing Bag, Bait Bag); OBSERVED. Page numbers as on the other bags; UNVERIFIED.
+     * The bags without a menu type of their own. Source: live recording 2026-12-14 (Potion Bag), Feesh BaitUtils.kt
+     * (Fishing Bag); OBSERVED. "Bait Bag" as a title and page numbers as on the other bags; UNVERIFIED, no reference.
      */
     static final TextPattern BAG = TextPattern.of("everyday.networth.bag",
             "(?:\\((?<page>\\d{1,2})/(?<count>\\d{1,2})\\) )?(?<bag>Fishing Bag|Bait Bag|Potion Bag)"

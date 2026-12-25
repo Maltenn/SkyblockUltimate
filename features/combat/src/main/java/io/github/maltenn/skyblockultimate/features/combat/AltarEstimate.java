@@ -14,6 +14,7 @@ import java.util.Set;
  */
 record AltarEstimate(long essence, OptionalDouble net, OptionalDouble bonus) {
     // Amounts and bonus odds: Hypixel SkyBlock Wiki, Draconic Altar (docs/game/guides/dragons-and-the-end.md).
+    // UNVERIFIED, no reference mod holds them. Live lines seen by SkyHanni agree for Ender pieces (3) and dragon helmets (25).
     private static final Map<String, Integer> PIECES = Map.of("HELMET", 25, "CHESTPLATE", 40, "LEGGINGS", 35, "BOOTS", 20);
     private static final Set<String> KINDS = Set.of("OLD", "WISE", "YOUNG", "STRONG", "UNSTABLE", "PROTECTOR",
             "SUPERIOR", "HOLY");

@@ -21,7 +21,7 @@ final class StoragePatterns {
     /** Source: SkyHanni StorageApi.kt; OBSERVED */
     static final TextPattern RIFT = TextPattern.anchored("menu.storage.rift_page", "Rift Storage",
             "Rift Storage(?: \\((?<page>[1-9][0-9]?)/(?<pages>[1-9][0-9]?)\\))?", "Rift Storage (1/2)", "Rift Storage");
-    /** Source: SkyHanni ChestValue.kt; OBSERVED */
+    /** Source: SkyHanni ChestValue.kt, recording 2026-12-14_09-51-05; VERIFIED */
     static final TextPattern VAULT = TextPattern.anchored("menu.storage.vault", "Personal Vault",
             "Personal Vault", "Personal Vault");
     /** Source: SkyHanni HuntrapMisclickPrevention.kt; SkyOcean GalateaItemStorage.kt; OBSERVED */
@@ -29,5 +29,11 @@ final class StoragePatterns {
             "Hunting Toolkit(?: .*)?", "Hunting Toolkit");
     /** Source: SkyOcean GalateaItemStorage.kt, which looks for the word only; whole title UNVERIFIED (no reference) */
     static final TextPattern HUNTAXE = TextPattern.of("menu.storage.huntaxe", "(?!.*Recipe)(?:.* )?Huntaxe(?: .*)?", "Huntaxe");
-    static final List<TextPattern> ALL = List.of(OVERVIEW, ENDER, BACKPACK, RIFT, VAULT, TOOLKIT, HUNTAXE);
+    /**
+     * Below the arrow of a vault opened from a player's profile, which has the same title. Your own, opened at the
+     * Banker, has no buttons. Source: recording 2026-12-14_09-51-05; VERIFIED
+     */
+    static final TextPattern VISITED = TextPattern.anchored("menu.storage.vault_visited", "s Profile",
+            "To .+'s Profile", "To Player1's Profile");
+    static final List<TextPattern> ALL = List.of(OVERVIEW, ENDER, BACKPACK, RIFT, VAULT, VISITED, TOOLKIT, HUNTAXE);
 }

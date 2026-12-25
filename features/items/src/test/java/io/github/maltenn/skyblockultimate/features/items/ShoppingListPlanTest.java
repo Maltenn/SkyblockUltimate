@@ -65,6 +65,8 @@ class ShoppingListPlanTest {
         assertEquals("64 in Backpack 3 · 10 elsewhere", ShoppingList.stored(pages, "WHEAT"));
         assertEquals("5 in Backpack 1", ShoppingList.stored(pages, "OTHER"));
         assertEquals("", ShoppingList.stored(pages, "NONE"));
+        assertEquals("Personal Vault", StorageLayout.place("personal_vault", 1));
+        assertEquals("Ender Chest 2", StorageLayout.place("ender_chest", 2));
     }
 
     private static io.github.maltenn.skyblockultimate.api.item.StorageStock.Page page(String kind, int number, String key, int count) {
