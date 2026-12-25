@@ -15,6 +15,7 @@ needs its values joins when it starts, it runs once for all of them, and it move
 | Medium. Mayor panel off: slayer quests at full price, minion estimates without Turbo Minions, no carnival helper, no Jerry marks, no Diana lobby alert. | `MayorPerks` | `PanelsOffTest.theActivePerksAreKnown`, `CarnivalTest` |
 | Medium. Pet panel off: Diana, farming fortune, Guardian check, fishing mute and pet profit did not know your pet. | `PetReadings`. The max level line stays with the panel. | `PanelsOffTest.thePetIsKnownWithoutTheMaxLevelLine` |
 | Medium. Heart of the Mountain marks off: the block breaking card said "Open /hotm once" for good, and the cost planner was empty. | `HotmReading` | `HotmKeptTest.thePlansStayWhenThePageMarksAreOff` |
+| Medium. Run statistics off: no end of a run, so the Croesus count, the arrow check after a run and run to-dos stopped. | `DungeonClock` says it while the statistics are off | `ScoreCardOffTest.aRunEndsOnceWithTheStatisticsOnOrOff` |
 
 Some older tests wrote these values by hand. They now feed the sidebar, tab list, bobber or election instead. The fishing
 clutter test now expects the filter to last between two casts without the panel, as it does with it.
@@ -30,10 +31,9 @@ mobs, dungeon splits, Guardians, Terracotta, tick timers, Kuudra build, Goblins,
 
 ## Found, not fixed
 
-- Medium. Kuudra supplies off: no run phase, so the splits, the "Kuudra close" alert and the daily Kuudra quest go silent.
-  The health card shows `Phase -`. The docs and two tests describe this link, so changing it is a decision.
-- Medium. Run stats off: no `dungeon.run_finished`, so the Croesus count, the arrow check after a run and run to-dos stop.
-- Low. Fishing panel off: the daily trophy fish quest does not count catches, and area profit is missing.
+- Kuudra supplies off: no run phase, so the health card shows `Phase -`, the "Kuudra close" alert stays silent and a
+  daily Kuudra quest is ready only when the Crimson Isle tab list says so. The docs name this link and two tests hold it: it stays.
+- Low. Fishing panel off: a trophy fish quest is ready only when the tab list says so, and area profit is missing.
 - Low. Mining events off: no Mithril Gourmand rows in the Dwarven dailies.
 - Low. Shard tracker off: critters and Diana loot miss shards. Loot share range off: rare drop and Diana lines do not say
   "shared". Kuudra splits off: no Kuudra records.
