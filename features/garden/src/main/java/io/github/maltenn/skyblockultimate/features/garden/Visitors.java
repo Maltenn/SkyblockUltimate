@@ -49,6 +49,7 @@ public final class Visitors implements Feature {
     @Override
     public void activate(FeatureContext context) {
         GardenReadings.VISITORS.join(context);
+        Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
