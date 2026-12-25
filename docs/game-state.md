@@ -2025,6 +2025,9 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 | `chat.world.guide_npc` | observed | SkyHanni CrystalNucleusChatFilter.kt · `[NPC] Mort: Good luck.` |
 | `tab.world.guide_skill` | observed | SkyHanni SkillApi.kt skill.tab · ` Farming 35: 12.4%`, ` Farming 60: MAX` |
 | `menu.world.guide_skill` | observed | SkyHanni SkillApi.kt, Your Skills · `Mining LIV` |
+| `chat.world.guide_slayer_started` | observed | SkyHanni SlayerApi.kt, and our own recordings · `  SLAYER QUEST STARTED!` |
+| `chat.world.guide_slayer_done` | observed | Skyblocker SlayerManager.java · `  SLAYER QUEST COMPLETE!` (also in our own recordings), `  NICE! SLAYER BOSS SLAIN!` |
+| `chat.world.guide_kuudra_down` | observed | SkyHanni KuudraApi.kt · `KUUDRA DOWN!` |
 | `chat.world.fairy_soul_new` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.new · `SOUL! You found a Fairy Soul!` |
 | `chat.world.fairy_soul_already` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.duplicate · `You have already found that Fairy Soul!` |
 | `menu.world.fairy_souls_island` | VERIFIED | live 2026-12 recordings, SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore · `Fairy Souls: 11/11`, `Fairy Souls: 3/12`, `Fairy Souls: 0/81` |

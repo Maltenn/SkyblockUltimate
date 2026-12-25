@@ -25,10 +25,11 @@ class GuideCatalogTest {
 
     private static String file(String... guides) { return "{\"format\":1,\"guides\":[" + String.join(",", guides) + "]}"; }
 
-    /** Marc's five, docs/decisions.md 2026-12-19. */
+    /** Marc's five, docs/decisions.md 2026-12-19, and the five of issue #1490. */
     @Test
-    void theFiveThatWereAskedForAreThere() throws Exception {
-        assertEquals(List.of("first_days", "skills_collections", "garden", "first_dungeon", "fairy_souls"),
+    void theTenThatWereAskedForAreThere() throws Exception {
+        assertEquals(List.of("first_days", "skills_collections", "garden", "first_dungeon", "fairy_souls",
+                        "first_slayer", "crimson_isle", "first_kuudra", "rift_timecharms", "first_diana"),
                 GuideCatalog.bundled().stream().map(GuideCatalog.Guide::id).toList());
         try (var stream = GuideCatalog.class.getResourceAsStream("/data/world/guides.json")) {
             var wrong = new ArrayList<String>();
@@ -55,6 +56,25 @@ class GuideCatalogTest {
                     .matcher(" " + goal.name() + " " + goal.amount() + ": MAX").matches(), step.id());
             if (goal.type() == Type.ISLAND)
                 assertEquals(goal.name(), io.github.maltenn.skyblockultimate.api.skyblock.Islands.id(goal.name()), step.id());
+            if (goal.type() == Type.PERK) assertEquals(Guides.RITUAL, goal.name(), step.id());
+            if (goal.type() == Type.AREA) assertTrue(GuideBook.ZONES.contains(goal.name()), step.id());
+        }
+    }
+
+    /** They read as by hand, which nobody would notice. */
+    @Test
+    void everyGoalInTheFileIsKnown() throws Exception {
+        try (var stream = GuideCatalog.class.getResourceAsStream("/data/world/guides.json")) {
+            var root = com.google.gson.JsonParser.parseString(new String(stream.readAllBytes(),
+                    java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            var byId = new HashMap<String, GuideCatalog.Guide>();
+            GuideCatalog.bundled().forEach(guide -> byId.put(guide.id(), guide));
+            for (var guide : root.getAsJsonArray("guides")) for (var step : guide.getAsJsonObject().getAsJsonArray("steps")) {
+                if (!step.getAsJsonObject().has("done")) continue;
+                var read = byId.get(guide.getAsJsonObject().get("id").getAsString());
+                String id = step.getAsJsonObject().get("id").getAsString();
+                assertNotEquals(Goal.BY_HAND, read.steps().get(read.index(id)).done(), id);
+            }
         }
     }
 
@@ -97,6 +117,22 @@ class GuideCatalogTest {
         var guides = GuideCatalog.parse(file(guide("new", STEP.replace("\"source\"", "\"done\":{\"type\":\"pet_score\",\"amount\":5},\"source\""))),
                 new ArrayList<>());
         assertEquals(Goal.BY_HAND, guides.getFirst().steps().getFirst().done());
+        guides = GuideCatalog.parse(file(guide("new", STEP.replace("\"source\"", "\"done\":{\"type\":\"event\",\"name\":\"moon_landing\"},\"source\""))),
+                new ArrayList<>());
+        assertEquals(Goal.BY_HAND, guides.getFirst().steps().getFirst().done());
+    }
+
+    @Test
+    void aSpotIsAPlaceOfItsOwn() {
+        var wrong = new ArrayList<String>();
+        String at = "\"at\":{\"island\":\"hub\",\"name\":\"Portal\",\"spot\":[-34,72,23]},\"source\"";
+        var guides = GuideCatalog.parse(file(guide("good", STEP.replace("\"source\"", at)),
+                guide("flat", STEP.replace("\"source\"", at.replace(",23]", "]")))), wrong);
+        assertEquals(1, guides.size());
+        assertEquals(1, wrong.size(), wrong.toString());
+        var place = guides.getFirst().steps().getFirst().at();
+        assertTrue(place.exact());
+        assertEquals(72, place.spot().y());
     }
 
     @Test

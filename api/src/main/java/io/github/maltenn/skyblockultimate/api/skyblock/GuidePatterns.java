@@ -21,7 +21,17 @@ public final class GuidePatterns {
     public static final TextPattern MENU_SKILL = TextPattern.of("menu.world.guide_skill",
             SKILL + " (?<level>[IVXL]{1,8}|[0-9]{1,3})", "Mining LIV", "Farming 60", "Taming XXIV");
 
-    public static final List<TextPattern> ALL = List.of(NPC, TAB_SKILL, MENU_SKILL);
+    /** Source: SkyHanni SlayerApi.kt, as {@code chat.combat.slayer_started}; OBSERVED, and in our own recordings */
+    public static final TextPattern SLAYER_STARTED = TextPattern.anchored("chat.world.guide_slayer_started",
+            "SLAYER QUEST STARTED!", "\\s*SLAYER QUEST STARTED!\\s*", "  SLAYER QUEST STARTED!");
+    /** Source: Skyblocker SlayerManager.java, as {@code chat.combat.slayer_boss_slain}; OBSERVED, and in our own recordings */
+    public static final TextPattern SLAYER_DONE = TextPattern.anchored("chat.world.guide_slayer_done", "SLAYER ",
+            "\\s*(?:NICE! SLAYER BOSS SLAIN!|SLAYER QUEST COMPLETE!)\\s*", "  SLAYER QUEST COMPLETE!", "  NICE! SLAYER BOSS SLAIN!");
+    /** Source: SkyHanni KuudraApi.kt, as {@code chat.combat.kuudra_down}; OBSERVED */
+    public static final TextPattern KUUDRA_DOWN = TextPattern.anchored("chat.world.guide_kuudra_down", "KUUDRA DOWN!",
+            "\\s*KUUDRA DOWN!\\s*", "KUUDRA DOWN!", "    KUUDRA DOWN!  ");
+
+    public static final List<TextPattern> ALL = List.of(NPC, TAB_SKILL, MENU_SKILL, SLAYER_STARTED, SLAYER_DONE, KUUDRA_DOWN);
 
     private GuidePatterns() {}
 
