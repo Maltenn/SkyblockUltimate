@@ -56,13 +56,15 @@ public final class CameraLockRegistry implements CameraInput {
 
     private void merge() {
         boolean yaw = false, pitch = false, menu = false;
+        double kept = 1;
         for (Entry entry : entries) {
             Lock lock = entry.lock;
             yaw |= lock.yaw();
             pitch |= lock.pitch();
             menu |= lock.active() && lock.releaseOnMenu();
+            if (lock.active()) kept = Math.min(kept, lock.kept());
         }
-        current = yaw || pitch ? new Lock(yaw, pitch, menu) : Lock.NONE;
+        current = yaw || pitch ? new Lock(yaw, pitch, menu, kept) : Lock.NONE;
     }
 
     private final class Entry implements Handle {

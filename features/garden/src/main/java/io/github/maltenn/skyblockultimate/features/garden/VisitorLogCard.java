@@ -23,6 +23,10 @@ record VisitorLogCard(long accepted, long total, long profit, boolean incomplete
     }
 
     static Element panel(LogbookBook.Totals t) {
+        return panel(t, List.of());
+    }
+
+    static Element panel(LogbookBook.Totals t, List<Element> below) {
         boolean complete = t.pagesRead() == t.pages();
         var chip = complete ? Ui.chip("All pages", Tone.SUCCESS)
                 : Ui.chip(t.pagesRead() + "/" + t.pages() + " pages", Tone.WARNING);
@@ -33,6 +37,7 @@ record VisitorLogCard(long accepted, long total, long profit, boolean incomplete
         rows.add(Ui.row("Not accepted", number(t.open())));
         rows.add(Ui.row("Never accepted", number(t.never().size())));
         t.never().stream().limit(3).forEach(name -> rows.add(Ui.hint(name)));
+        rows.addAll(below);
         return Ui.card(Ui.header("Logbook", chip), rows);
     }
 

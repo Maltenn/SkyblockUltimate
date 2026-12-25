@@ -159,4 +159,23 @@ class RareCropsTest {
         assertTrue(values.get(LAST).isEmpty());
         assertTrue(values.get(PANEL).isEmpty());
     }
+
+    @Test void hiddenLinesStillCount() {
+        String line = "RARE CROP! Cropie (+97)";
+        assertTrue(game.services().chatFilter().decide(line).keeps());
+        game.kernel().settings().set(CHAT, true);
+        assertTrue(game.services().chatFilter().decide(line).hide());
+        assertTrue(game.services().chatFilter().decide("Party > Me: " + line).keeps());
+        chat(line);
+        assertEquals(1L, values.get(SESSION).orElseThrow());
+    }
+
+    @Test void whatTheWornArmorShouldGive() {
+        var four = List.of("MELON_HELMET", "MELON_CHESTPLATE", "FERMENTO_LEGGINGS", "HELIANTHUS_BOOTS");
+        assertEquals(36, RareCropOdds.expected("Wheat", 20, four).orElseThrow().perHour(), 1e-6);
+        assertEquals("Squash", RareCropOdds.expected("Melon", 20, four).orElseThrow().drop());
+        assertTrue(RareCropOdds.expected("Wheat", 20, List.of("MELON_BOOTS")).isEmpty(), "one piece gives nothing");
+        assertTrue(RareCropOdds.expected("Wheat", 0, four).isEmpty());
+        assertTrue(RareCropCard.render(RareCropCard.PREVIEW, 36).toString().contains("~36"));
+    }
 }

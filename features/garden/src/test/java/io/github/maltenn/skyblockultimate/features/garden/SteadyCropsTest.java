@@ -53,6 +53,10 @@ class SteadyCropsTest {
         game.warp("mini2B", "hub", "Apple", "abc").ticks(2);
         assertSame(Rule.NONE, blocks.current());
         assertEquals(0, blocks.handles());
+        settings.set(EVERYWHERE, true);
+        assertEquals(both, blocks.current());
+        settings.set(EVERYWHERE, false);
+        assertSame(Rule.NONE, blocks.current());
         game.warp("mini3C", "garden", "Apple", "abc").ticks(2);
         assertEquals(both, blocks.current());
         assertEquals(1, blocks.handles());

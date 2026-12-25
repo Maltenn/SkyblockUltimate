@@ -198,6 +198,26 @@ class DeskPestsTest {
         assertEquals(1, events.size());
     }
 
+    @Test void sprayOwnPlotAndPastingShareOneSlot() {
+        game.accept(new Facts.Chat(GameText.of("SPRAYONATOR! You sprayed Plot - CLEARED with Compost!"), false));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(" ⏣ Plot - CLEARED  x2"))));
+        open();
+        var all = mark(12).orElseThrow();
+        assertEquals("2", all.text().orElseThrow());
+        assertEquals(0x70F7768E, all.highlight().orElseThrow());
+        assertEquals("30m", all.corner().orElseThrow());
+        assertEquals(0xFF7AA2F7, all.outline().orElseThrow());
+        assertTrue(mark(13).isEmpty());
+        settings.set(SPRAYS, false);
+        settings.set(HERE, false);
+        assertTrue(mark(12).orElseThrow().corner().isEmpty());
+        assertTrue(mark(12).orElseThrow().outline().isEmpty());
+        game.accept(new Facts.MenuOpened(1, GameText.of("Configure Plots"), 54));
+        plot(List.of(GameText.of("Pasting in progress:"), GameText.of("12%")));
+        assertEquals(0x5089DDFF, mark(12).orElseThrow().highlight().orElseThrow());
+        assertTrue(mark(12).orElseThrow().text().isEmpty());
+    }
+
     private void plot(List<GameText> lore) {
         game.accept(new Facts.MenuContents(1, List.of(new SlotItem(12, "minecraft:grass_block", null, 1,
                 GameText.of("Plot - CLEARED"), lore))));

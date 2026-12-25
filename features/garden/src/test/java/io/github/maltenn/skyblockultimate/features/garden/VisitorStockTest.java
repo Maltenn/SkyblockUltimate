@@ -163,6 +163,18 @@ class VisitorStockTest {
         assertEquals(Map.of("missing", 0L, "items", 0L, "cost", -1d), changes.getLast());
     }
 
+    @Test void theListStaysBesideTheBazaar() {
+        open();
+        game.accept(new Facts.MenuOpened(2, GameText.of("Bazaar ➜ Farming"), 54));
+        game.accept(new Facts.MenuContents(2, List.of()));
+        assertTrue(panel().contains("Click to search") && panel().contains("Enchanted Hay Bale"), panel());
+        game.accept(new Facts.MenuOpened(3, GameText.of("Farming ➜ Wheat"), 54));
+        assertFalse(panel().contains("Click to search"));
+        game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        game.accept(new Facts.MenuOpened(4, GameText.of("Bazaar ➜ Farming"), 54));
+        assertFalse(panel().contains("Click to search"), "an Ironman profile cannot buy there");
+    }
+
     @Test void localCoverageOnceThenProfileAndDisableClear() {
         open();
         game.kernel().settings().set(SOUND, true);

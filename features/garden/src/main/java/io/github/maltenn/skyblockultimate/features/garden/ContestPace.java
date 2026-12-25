@@ -39,6 +39,15 @@ final class ContestPace {
         return low + (amounts[mid] - low) / 2;
     }
 
+    /**
+     * Farming Fortune missing for a rate this many times the present one. A crop's yield grows with
+     * 100 + fortune, so a measured rate and fortune need no table of drops.
+     */
+    static long fortune(double times, double fortune) {
+        if (!(times > 1) || !(fortune >= 0) || times > 100) return 0;
+        return (long) Math.ceil((100 + fortune) * (times - 1) - 1e-6);
+    }
+
     static long needed(long goal, long count, long seconds) {
         return seconds <= 0 || count >= goal ? 0 : (long) Math.ceil((goal - count) * 60.0 / seconds);
     }

@@ -51,6 +51,7 @@ public final class ComposterUpgrade implements Feature, Tooltips.ShiftProvider {
     private boolean purchaseBaseline;
     private ComposterPayback plan;
     private Menu open;
+    private final Owned owned = new Owned();
     private final List<Subscription> views = new ArrayList<>();
     private final Map<List<String>, ComposterUpgradeCards.Tips> tips = new HashMap<>();
     private final Map<List<String>, ComposterUpgradeCards.Tips> exact = new IdentityHashMap<>();
@@ -91,6 +92,14 @@ public final class ComposterUpgrade implements Feature, Tooltips.ShiftProvider {
         }
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         ctx.own(values.observe(SkyblockValues.BRASS, ignored -> show()));
+        owned.take(values.get(SackStock.STOCK).orElse(null));
+        ctx.own(values.observe(SackStock.STOCK, stock -> {
+            owned.take(stock.orElse(null));
+            if (open != null) show();
+        }));
+        ctx.on(InventorySnapshot.class, event -> {
+            if (owned.take(event) && open != null) show();
+        });
         ctx.on(PricesUpdated.class, ignored -> refresh());
         ctx.on(MenuChanged.class, event -> menu(event.menu()));
         load();
@@ -172,7 +181,9 @@ public final class ComposterUpgrade implements Feature, Tooltips.ShiftProvider {
     private void show() {
         closeViews();
         if (open == null || live.entries().isEmpty()) return;
-        var cards = new ComposterUpgradeCards(plan, values.get(SkyblockValues.BRASS));
+        var cards = new ComposterUpgradeCards(plan, values.get(SkyblockValues.BRASS),
+                name -> prices.idForName(name).map(owned::of).orElse(OptionalLong.empty()),
+                id -> ComposterPayback.priceOf(prices, id, settings.get(ComposterCost.INPUT).equals("order")));
         if (settings.get(PANEL)) {
             var panel = cards.panel();
             views.add(panels.add(owner, contents -> open.equals(contents.menu().orElse(null)) ? panel : Element.EMPTY));

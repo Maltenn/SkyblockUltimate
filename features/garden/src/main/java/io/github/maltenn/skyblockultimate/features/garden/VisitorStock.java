@@ -34,6 +34,8 @@ public final class VisitorStock implements Feature {
     public static final Setting<Boolean> INVENTORY = Setting.toggle(ID + ".count_inventory", true).more();
     public static final Setting<Long> HOURS = Setting.wholeNumber(ID + ".stale_hours", 24, 1, 720);
     public static final Setting<String> SKIP = Setting.text(ID + ".skip", "");
+    public static final Setting<Boolean> GUESS = Setting.toggle(ID + ".guess", true);
+    public static final Setting<Boolean> MARKET = Setting.toggle(ID + ".bazaar", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".covered_alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
 
@@ -81,6 +83,8 @@ public final class VisitorStock implements Feature {
     private Optional<Menu> menu;
     private String current;
     private Element panel = Element.EMPTY;
+    private Map<Element, PanelPart> parts = Map.of();
+    private boolean bazaar;
     private MenuPanels panels;
     private Subscription registration;
     private Id owner;
@@ -177,7 +181,7 @@ public final class VisitorStock implements Feature {
                     trip.book.partial();
                     refresh();
                 }));
-        for (var key : List.of(PANEL, HUD, WHERE, ROWS, COST, CRAFT, DEPTH, INVENTORY, HOURS, SKIP, ALERT, SOUND,
+        for (var key : List.of(PANEL, HUD, WHERE, ROWS, COST, CRAFT, DEPTH, INVENTORY, HOURS, SKIP, GUESS, MARKET, ALERT, SOUND,
                 VisitorValue.PRICE_SOURCE)) context.own(settings.onChange(key, ignored -> refresh()));
         read(context.service(SkyblockState.class).menu());
     }
@@ -202,12 +206,13 @@ public final class VisitorStock implements Feature {
     }
 
     private void read(Optional<Menu> open) {
-        boolean before = current != null;
+        boolean before = current != null || bazaar;
         menu = open;
+        bazaar = open.map(Menu::type).filter("bazaar_category"::equals).isPresent();
         current = island().equals("garden") ? open.flatMap(m ->
                 VisitorOffer.read(m, values.get(Visitors.NAMES).orElse(""))).map(trip.book::read).orElse(null) : null;
         // Any other menu changes nothing on the list.
-        if (before || current != null || outdated()) refresh();
+        if (before || current != null || bazaar || outdated()) refresh();
     }
 
     /** Whether the same offers and stock would read differently now: older sacks, newly loaded recipes or item names. */
@@ -222,12 +227,19 @@ public final class VisitorStock implements Feature {
         panel = Element.EMPTY;
     }
 
-    private void showPanel(Element content) {
+    private boolean onBazaar(String name) {
+        return prices.valuation() == Valuation.MARKET
+                && prices.idForName(name).filter(id -> prices.bazaarBuy(id).isPresent()).isPresent();
+    }
+
+    private void showPanel(Element content, Map<Element, PanelPart> clicks) {
         if (panel.equals(content)) return;
         closePanel();
         panel = content;
+        parts = clicks;
         if (!panel.equals(Element.EMPTY)) {
-            registration = panels.add(owner, contents -> menu.equals(contents.menu()) ? panel : Element.EMPTY);
+            registration = panels.add(owner, contents -> menu.equals(contents.menu()) ? panel : Element.EMPTY,
+                    element -> Optional.ofNullable(parts.get(element)));
         }
     }
 
@@ -251,16 +263,20 @@ public final class VisitorStock implements Feature {
                 settings.get(CRAFT) ? settings.get(DEPTH).intValue() : 0);
         int limit = settings.get(ROWS).intValue();
         String island = island();
-        if (current != null && settings.get(PANEL) && island.equals("garden"))
-            showPanel(VisitorStockCard.panel(result.visitors().get(current), limit, settings.get(COST)));
-        else closePanel();
         boolean visible = switch (settings.get(WHERE)) {
             case "everywhere" -> true;
             case "garden" -> island.equals("garden");
             default -> island.equals("garden") || island.equals("hub");
         };
+        var clicks = new IdentityHashMap<Element, PanelPart>();
+        if (current != null && settings.get(PANEL) && island.equals("garden"))
+            showPanel(VisitorStockCard.panel(result.visitors().get(current), limit, settings.get(COST),
+                    this::onBazaar, clicks), clicks);
+        else if (bazaar && visible && settings.get(MARKET))
+            showPanel(VisitorStockCard.market(result, limit, settings.get(COST), this::onBazaar, clicks), clicks);
+        else closePanel();
         if (visible && settings.get(HUD) && !result.shopping().isEmpty())
-            card.set(VisitorStockCard.hud(result, limit, settings.get(COST)));
+            card.set(VisitorStockCard.hud(result, limit, settings.get(COST), settings.get(GUESS)));
         else card.clear();
         publish(result);
         var before = previous;

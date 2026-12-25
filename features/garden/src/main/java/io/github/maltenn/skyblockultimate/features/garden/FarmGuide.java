@@ -113,6 +113,7 @@ public final class FarmGuide implements Feature {
     private ValuePublisher<Double> pitchError;
     private List<ValuePublisher<?>> outputs;
     private RancherSign sign;
+    private MousematSign mousemat;
     private Values values;
     private PlayerPosition player;
     private Tracker tracker;
@@ -162,6 +163,7 @@ public final class FarmGuide implements Feature {
                 guideCrop, guideCropIcon, yaw, pitch, yawTarget, pitchTarget, yawError, pitchError);
         sign = new RancherSign(() -> settings.get(SIGN_SUGGEST), () -> lastCrop, tuned,
                 name -> SpeedModel.speedFor(layout(name).blocksPerStep()));
+        mousemat = new MousematSign(() -> settings.get(SIGN_SUGGEST), player::look, () -> lastCrop, this::angles);
         reset();
         runCrop = values.get(BlocksPerSecond.CROP).orElse(null);
         bpsPresent = values.get(BlocksPerSecond.BPS).orElse(0.0) > 0;
@@ -192,13 +194,19 @@ public final class FarmGuide implements Feature {
         context.own(settings.onChange(PITCH_TOLERANCE, ignored -> previousLook = null));
         LAYOUTS.forEach((name, setting) -> context.own(settings.onChange(setting, ignored -> {
             tuned.remove(name);
-            sign.invalidate();
+            signs();
             if (name.equals(crop)) configure();
         })));
         context.own(context.service(SignSuggestions.class).add(context.featureId(), sign));
+        context.own(context.service(SignSuggestions.class).add(context.featureId(), mousemat));
         context.own(context.service(Hud.class).add(widget()));
         hold(values.get(SkyblockValues.HELD_ITEM));
         context.scheduler().every(2, this::tick);
+    }
+
+    private void signs() {
+        sign.invalidate();
+        mousemat.invalidate();
     }
 
     private void reset() {
@@ -206,7 +214,7 @@ public final class FarmGuide implements Feature {
         refreshTool = true;
         lastCrop = runCrop = null;
         tuned.clear();
-        sign.invalidate();
+        signs();
         nextWarning.clear();
         nextLook = 0;
         counting = bpsPresent = false;
@@ -241,7 +249,7 @@ public final class FarmGuide implements Feature {
         clear();
         held = true;
         crop = lastCrop = selected.name();
-        sign.invalidate();
+        signs();
         guideCrop.set(crop);
         guideCropIcon.set(selected.icon());
         configure();
@@ -253,6 +261,7 @@ public final class FarmGuide implements Feature {
     }
 
     private void configure() {
+        mousemat.invalidate();
         layout = layout(crop);
         target = SpeedModel.speedFor(layout.blocksPerStep());
         speedTarget.set((long) target);
@@ -265,7 +274,19 @@ public final class FarmGuide implements Feature {
         previousLook = null;
     }
 
+    /** Your saved angles for a crop, or its usual ones, turned to the lane nearest to where you look. */
+    private Look angles(String name, Look now) {
+        Look own = tracker.label(label(name)).map(FarmGuide::parse).orElse(null);
+        if (own != null) return new Look(AngleModel.nearest(now.yaw(), own.yaw()), own.pitch());
+        var usual = layout(name);
+        return new Look(AngleModel.targetYaw(now.yaw(), usual), (usual.pitchLow() + usual.pitchHigh()) / 2);
+    }
+
     private String label() {
+        return label(crop);
+    }
+
+    private static String label(String crop) {
         return "look_" + crop.toLowerCase(Locale.ROOT).replace(' ', '_');
     }
 
@@ -429,7 +450,7 @@ public final class FarmGuide implements Feature {
         SpeedModel.tuned(live, rate, seconds).ifPresent(result -> {
             Integer previous = tuned.put(crop, result);
             speedTuned.set((long) result);
-            sign.invalidate();
+            signs();
             if (Math.abs(result - target) >= 3 && (previous == null || previous != result)) {
                 triggers.fire(Id.of("garden.speed_tuned"), Map.of("crop", crop, "speed", (long) result,
                         "previous", previous == null ? (long) target : previous.longValue()));

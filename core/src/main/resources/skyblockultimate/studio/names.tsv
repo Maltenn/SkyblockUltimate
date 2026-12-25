@@ -1384,6 +1384,7 @@ garden.contest_last	Last contest
 garden.contest_likely_new	Contests that may have a reward
 garden.contest_now_collected	Crops collected
 garden.contest_now_crop	Contest crop
+garden.contest_now_fortune_needed	Farming Fortune still missing for the medal
 garden.contest_now_need_per_min	Crops per minute needed
 garden.contest_now_pace	Crops per minute now
 garden.contest_now_placement	Your placement
@@ -1471,6 +1472,7 @@ garden.milestone.percent	Milestone progress in %
 garden.milestone.remaining	Crops to the next milestone
 garden.milestone.tier	Milestone tier
 garden.mouse_lock_axes	What is locked
+garden.mouse_lock_left	Mouse speed left in %
 garden.mouse_locked	The mouse is locked
 garden.next_visitor	Time to the next visitor
 garden.organic_matter	Organic Matter
@@ -1528,6 +1530,7 @@ garden.plots_unlocked	Plots you have
 garden.quiet_muted	Garden sounds muted this session
 garden.quiet_muted_total	Garden sounds muted in total
 garden.rare_crop_breaks_since	Blocks since the last rare crop
+garden.rare_crop_expected	Armor drops per hour to expect
 garden.rare_crop_minutes_since	Minutes since the last rare crop
 garden.rare_crop_session	Rare crops this session
 garden.rare_crop_total	Rare crops in total

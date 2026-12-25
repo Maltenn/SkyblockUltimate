@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -33,6 +34,8 @@ public final class RareCrops implements Feature {
     public static final Setting<Boolean> ALWAYS = Setting.toggle("garden.rare_crops.always", false);
     public static final Setting<Long> ROWS = Setting.wholeNumber("garden.rare_crops.rows", 4, 1, 8);
     public static final Setting<Boolean> TIERS = Setting.toggle("garden.rare_crops.tiers", true);
+    public static final Setting<Boolean> CHAT = Setting.toggle("garden.rare_crops.hide_chat", false);
+    static final ValueKey<Double> EXPECTED = ValueKey.of("garden.rare_crop_expected", Double.class);
     static final ValueKey<String> LAST = ValueKey.of("garden.rare_crop_last", String.class);
     static final ValueKey<Long> SESSION = ValueKey.of("garden.rare_crop_session", Long.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("garden.rare_crop_total", Long.class);
@@ -50,6 +53,7 @@ public final class RareCrops implements Feature {
     private ValuePublisher<Long> bonusSession;
     private ValuePublisher<Long> bonusTotal;
     private ValuePublisher<RareCropBook.Panel> panel;
+    private ValuePublisher<Double> expected;
     private Values values;
     private InstantSource clock;
     private Alerts alerts;
@@ -75,7 +79,12 @@ public final class RareCrops implements Feature {
         bonusSession = context.own(values.publish(BONUS_SESSION));
         bonusTotal = context.own(values.publish(BONUS_TOTAL));
         panel = context.own(values.publish(PANEL));
+        expected = context.own(values.publish(EXPECTED));
         var settings = context.service(Settings.class);
+        context.own(context.service(ChatFilter.class).add(context.featureId(), line ->
+                line.contains(RareCropPatterns.CROP.anchor().orElseThrow()) && settings.get(CHAT)
+                        && RareCropPatterns.CROP.compiled().matcher(line).matches()
+                        ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
         alert = settings.get(ALERT);
         always = settings.get(ALWAYS);
         rows = settings.get(ROWS).intValue();
@@ -106,7 +115,8 @@ public final class RareCrops implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.rare_crops")
                 .name("hud.garden.rare_crops").hiddenByDefault().placement(Placement.below(Id.of("garden.hud"), 7))
                 .show(Show.WHEN_ACTIVE).activity(PANEL)
-                .content(v -> v.get(PANEL).map(RareCropCard::render).orElse(Element.EMPTY))
+                .content(v -> v.get(PANEL).map(shown -> RareCropCard.render(shown, v.get(EXPECTED).orElse(0d)))
+                        .orElse(Element.EMPTY))
                 .preview(PANEL, RareCropCard.PREVIEW).build()));
         refresh();
     }
@@ -152,6 +162,10 @@ public final class RareCrops implements Feature {
         update(MINUTES, minutes, gap == null ? null : gap.millis() / 60000);
         update(BONUS_SESSION, bonusSession, book.session("tiers"));
         update(BONUS_TOTAL, bonusTotal, book.total("tiers"));
+        update(EXPECTED, expected, RareCropOdds.expected(values.get(BlocksPerSecond.CROP).orElse(""),
+                values.get(BlocksPerSecond.RUN).orElse(0d), Fortune.ARMOR.stream()
+                        .flatMap(key -> values.get(key).stream()).map(item -> item.id()).toList())
+                .map(odds -> Math.round(odds.perHour() * 10) / 10d).orElse(null));
         update(PANEL, panel, book.panel(now, rows, tiers, always));
     }
 

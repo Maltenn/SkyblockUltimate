@@ -24,6 +24,9 @@ final class PlotBook {
     /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed), SkyHanni GardenPlotApi.kt (greenhouse); VERIFIED */
     static final TextPattern GREENHOUSE = TextPattern.anchored("menu.garden.plot_greenhouse", "Greenhouse Plot",
             "Greenhouse Plot", "Greenhouse Plot");
+    /** Source: SkyHanni GardenPlotApi.kt; OBSERVED */
+    static final TextPattern PASTING = TextPattern.anchored("menu.garden.plot_pasting", "Pasting in progress:",
+            "Pasting in progress:.*", "Pasting in progress:");
 
     enum State { OPEN, LOCKED, GREENHOUSE, UNKNOWN }
 

@@ -126,6 +126,24 @@ class GardenShopsTest {
         assertEquals(700d, values.get(WALLET).orElseThrow());
     }
 
+    @Test void breakdownNpcChoiceAndTheWayToTheLastFortuneLevel() {
+        profile(1);
+        game.prices().npc("JACOBS_TICKET", 1).name("JACOBS_TICKET", "Jacob's Ticket").bazaar("A", 1000, 900);
+        var fortune = item("F", "You have: +8 Farming Fortune", "Permanently gain +4 Farming", "Cost", "Gold medal x1",
+                "Jacob's Ticket x50");
+        fortune = new SkyblockItem("F", fortune.uuid(), "Extra Farming Fortune", fortune.lore(), 1, fortune.rarity(), "",
+                false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+        String text = panel(menu("Anita", item("A", "Cost", "Gold medal", "Jacob's Ticket x32"), fortune));
+        assertTrue(text.contains("Fortune 2 of 15") && text.contains("64 Gold"), text);
+        settings.set(PRICE, "npc");
+        assertEquals(68d, values.get(rate(GOLD)).orElseThrow(), "100 at the NPC less 32 tickets");
+        var book = new ShopBook();
+        book.put(ShopRead.Kind.ANITA, "", List.of(new ShopBook.Entry("A", "A", 1, GOLD, 1, 0,
+                List.of(new ShopRead.Material("Jacob's Ticket", Optional.of("JACOBS_TICKET"), 32)), true)), 0);
+        var tip = ShopCards.breakdown(ShopRates.price(book, game.prices(), "npc", 0).rows().getFirst());
+        assertEquals(List.of("Sells for 100", "Jacob's Ticket x32: -32", "Leaves 68 for 1 Gold", "9 per Bronze"), tip.lore());
+    }
+
     @Test void staleAndUnpriced() {
         profile(1);
         board("Brass: 3");
@@ -138,7 +156,7 @@ class GardenShopsTest {
         var book = new ShopBook();
         book.put(ShopRead.Kind.SKYMART, "Tools", List.of(new ShopBook.Entry("A", "A", 1, BRASS, 10,
                 0, List.of(), true)), 0);
-        var rates = ShopRates.price(book, game.prices(), false, 0);
+        var rates = ShopRates.price(book, game.prices(), "auto", 0);
         var cards = new ShopCards(rates, new ShopWallet(), 9 * 86400, 7);
         assertTrue(cards.panel(ShopRead.Kind.ANITA, 1, true).toString().contains("seen 9d ago"));
     }
