@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -43,6 +44,9 @@ class ParkQuestWaysTest {
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, new ModuleDescriptor(module.id(), module.dependsOn(),
                 module.features().stream().filter(f -> f.id().equals(Id.of("foraging.quests"))).toList()));
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+        });
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
             @Override public Optional<Vec3> feet() { return Optional.of(feet); }

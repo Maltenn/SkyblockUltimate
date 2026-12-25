@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -102,6 +103,15 @@ class HollowsLocationsTest {
                 new SeenEntity(1, SeenEntity.MOB, null, 453, 100, 560, .6, 1),
                 new SeenEntity(101, SeenEntity.NAME_TAG, "[Lv90] Boss Corleone 2,000/2,000❤", 453, 101, 560, 0, 0))));
         chat("Party > Me: Xalx 300 70 600");
+        harness.ticks(5);
+        assertEquals("", values.get(HollowsLocations.NAMES).orElse(""), "loaded, but not in sight");
+        harness.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+        });
+        now += 1000;
+        harness.accept(new Facts.Entities("Me", 450, 100, 560, List.of(
+                new SeenEntity(1, SeenEntity.MOB, null, 453, 100, 560, .6, 1),
+                new SeenEntity(101, SeenEntity.NAME_TAG, "[Lv90] Boss Corleone 2,000/2,000❤", 453, 101, 560, 0, 0))));
         harness.ticks(5);
         assertEquals("Corleone", values.get(HollowsLocations.NAMES).orElseThrow());
     }

@@ -29,6 +29,15 @@ class CrittersTest {
     private long now;
     private Vec3 feet = new Vec3(0, 64, 0);
 
+    /** Nothing in the way, or a wall. */
+    private boolean wall;
+    private final VisibleBlocks world = new VisibleBlocks() {
+        @Override public boolean available() { return true; }
+        @Override public Optional<PathHit> pathHit(List<Vec3> points) {
+            return wall ? Optional.of(new PathHit(0, points.getFirst(), points.getFirst())) : Optional.empty();
+        }
+    };
+
     @BeforeEach void start() { open(null); }
 
     private void open(String saved) {
@@ -39,6 +48,7 @@ class CrittersTest {
         game.kernel().settings().set(Critters.SPOT_MARKERS, 3L);
         game.kernel().settings().set(Critters.SPOT_BEAM, true);
         if (saved != null) game.kernel().settings().loadJson(saved);
+        game.services().setVisibleBlocks(world);
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
             @Override public Optional<Vec3> feet() { return Optional.of(feet); }
@@ -266,6 +276,18 @@ class CrittersTest {
         game.kernel().settings().set(Critters.BLUE_JAY, false);
         assertTrue(marks().isEmpty());
         assertFalse(game.session().mobs().watchedBodies().contains("minecraft:parrot"));
+    }
+
+    @Test void aPlaceCountsOnceItsCritterWasInSight() {
+        wall = true;
+        read(TURTLE);
+        assertEquals(1L, values.get(Critters.NEARBY).orElseThrow());
+        assertEquals(0L, values.get(Critters.KNOWN).orElseThrow(), "it loaded behind a wall");
+        wall = false;
+        read(TURTLE);
+        assertEquals(1L, values.get(Critters.KNOWN).orElseThrow());
+        read(TURTLE);
+        assertEquals(1L, values.get(Critters.KNOWN).orElseThrow());
     }
 
     @Test void aNameCannotTurnAnotherVariantIntoABlueJay() {

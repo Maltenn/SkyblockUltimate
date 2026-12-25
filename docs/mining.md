@@ -140,7 +140,7 @@ separately. His dialogue no longer marks the Goblin Queen's Den.
 | Khazad-dûm | Yes | Topaz |
 | Fairy Grotto | Yes | — |
 | Dragon's Lair | Yes | Golden Dragon |
-| Corleone | No | Boss Corleone nearby |
+| Corleone | No | Boss Corleone, once he has been in sight |
 | King Yolkar | No | King Yolkar |
 | Odawa | No | Odawa |
 | Xalx | No | Xalx |
