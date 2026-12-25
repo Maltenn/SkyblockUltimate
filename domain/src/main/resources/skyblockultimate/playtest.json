@@ -4000,16 +4000,19 @@
           "todo": [
             "Go to the Graveyard in the Hub",
             "Go down to the Crypts, hit a Crypt Ghoul",
-            "Look at one you hit"
+            "Look at one you hit",
+            "Own a Spirit Sceptre or Implosion? Hit several"
           ],
           "judge": [
             "Health bar matches the name tag",
             "Damage numbers are compact",
-            "Target card follows that mob"
+            "Target card follows that mob",
+            "Note the chat line of the ability hit"
           ],
           "features": [
             "combat-health",
             "combat-damage",
+            "combat-last-hit",
             "combat-highlight",
             "perf-damage"
           ],
@@ -4669,9 +4672,11 @@
             "Box fills lightly once the dagger matches",
             "Other players' demons stay unmarked",
             "Fire pillars warned in time",
-            "Pillar hit count runs below 8, down to 1 hit"
+            "Pillar hit count runs below 8, down to 1 hit",
+            "Vengeance reaches 0 as the second hit lands"
           ],
           "features": [
+            "slayer-vengeance",
             "slayer-blaze-attune",
             "slayer-blaze-fire"
           ],
@@ -5534,12 +5539,14 @@
             "Reel some bites just after 20s, note the first Slugfish",
             "Let a friend's mod write a rare catch to the party",
             "Hold a big hit until a fresh Thunder is not immune",
+            "Fight a Lord Jawbus past 60% and kill his followers",
             "Turn on Hide players at my bobber in a busy spot"
           ],
           "judge": [
             "Slugfish never bites before the card says so",
             "Party notice names friend, creature and distance once",
             "First damage lands when the immune text ends",
+            "Jawbus: followers counted, hurt again as the shield ends",
             "Strangers at the bobber vanish, party stays"
           ],
           "features": [
@@ -5548,6 +5555,7 @@
             "fish-dye-meter",
             "fish-frog-lotus",
             "fish-spawn-immunity",
+            "fish-jawbus-shield",
             "fish-hide-near-bobber"
           ],
           "enable": [
@@ -10006,6 +10014,29 @@
           ]
         },
         {
+          "id": "ichor_pool",
+          "title": "Ichor Pool",
+          "where": "Kuudra, with a Hollow Wand",
+          "optional": true,
+          "todo": [
+            "Cast Ichor Pool, then walk out of it and back in",
+            "Press the Share key while the line is offered"
+          ],
+          "judge": [
+            "Ring sits on the edge of the pool",
+            "Time reaches 0 as the pool goes",
+            "Note whether it lies at your feet or your aim",
+            "The party line goes out once, on your press"
+          ],
+          "features": [
+            "combat-ichor-pool"
+          ],
+          "enable": [
+            "combat.ability_areas",
+            "everyday.share"
+          ]
+        },
+        {
           "id": "healing_pool",
           "title": "Wisp healing pool",
           "where": "Crimson Isle",
@@ -10243,6 +10274,36 @@
             "combat.kuudra_keys"
           ],
           "optional": true
+        },
+        {
+          "id": "kuudra_stunner",
+          "title": "Kuudra stunner",
+          "where": "Kuudra T3 or higher, as the stunner",
+          "optional": true,
+          "todo": [
+            "Watch the card from Elle's start line",
+            "Buy Human Cannonball and use it",
+            "Look at the three pods inside Kuudra",
+            "Break one and finish the run",
+            "First turn on Who did what in Kuudra overview"
+          ],
+          "judge": [
+            "Supplies in ends as the supplies appear",
+            "Building in ends as you can build",
+            "Swallowed in ends as you are inside",
+            "Boxes sit on the pods and go after one breaks",
+            "Note the purchase line and the 3, 2, 1",
+            "Supplies, fuel, pods and deaths match the chat"
+          ],
+          "features": [
+            "kuudra-stun",
+            "kuudra-start-clocks",
+            "kuudra-breakdown"
+          ],
+          "enable": [
+            "combat.kuudra_overview",
+            "combat.kuudra_supplies"
+          ]
         },
         {
           "id": "kuudra-overview",

@@ -1,6 +1,6 @@
 # Game texts nobody could prove
 
-The mod waits for 294 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
+The mod waits for 300 texts that no recording and no other mod has shown us. Where our guess is wrong, a feature
 stays silent or shows something wrong. One walk with the recorder on settles the most important ones.
 
 <!-- Built by tools/playtest/unproven.py from docs/audits/2026-12-24/text/unproven.tsv. Do not edit by hand. -->
@@ -190,7 +190,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Potion timers | You have a God Potion active! 1 Day, 3 Hours (only 4 days was seen, one number) | Press Tab with a God Potion on, best on its last two days (`events.effects`) | The God Potion shows too little time, or Off |
 | Accessory Power (off) | Your Tuning Points: 126 | Talk to Maxwell and open Stats Tuning (`hub.tuning`) | The number of tuning points stays unknown |
 
-### Regulars of one activity (172, 6 off by default)
+### Regulars of one activity (174, 7 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -233,6 +233,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Dragon profit | 10 or 5 Dragon Essence for a dragon | Fight one dragon and note the essence in the sack message (`combat.dragon_profit`) | Profit is a little wrong |
 | Area bosses | Protector: Resting, Dormant, Awakening, Imminent or Summoned (Agitated and Disturbed are proven) | Keep the tab list's Area widget on in The End until a Protector rises (`combat.protector`) | Wrong or missing stage on the Bosses card |
 | Arachne fight | [BOSS] Arachne: With your sacrifice. / A befitting welcome! | Stand at the altar from placement until Arachne appears, for a Crystal and a Calling (`combat.arachne`) | The countdown runs out and the fight clock starts from her body instead |
+| Blaze daggers | Burning Vengeance strikes six seconds after the first fire hit | Hit a fire shield of the Inferno Demonlord with the fire dagger, swap shields and watch for the second strike (`combat.blaze`) | The countdown ends too early or too late |
 | Fire pillars | 3s 2 hits, counting down to 1s 1 hit (only 8 hits is known) | Hit a fire pillar until it breaks (`combat.blaze`) | A pillar that is nearly destroyed loses its warning |
 | Riftstalker Bloodfiend | Bloodfiend III 312/1,800❤ under or over Player1's SLAYER BOSS | Fight a Riftstalker Bloodfiend (`combat.vampire`) | Vampire fight shows no boss health |
 | Bestiary | Ghost 21: 29,614/40,000 in the tab list, with other mobs | Turn on the Bestiary tab widget and kill one mob type (`combat.bestiary`) | The Bestiary card stays empty until the menu is opened |
@@ -363,11 +364,12 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Thin whip trails (off) | The dust a Soul Whip sends | Turn it on and use a Soul Whip (`hub.fish_flay_effects`) | Whip trails stay as thick as before |
 | Player list cards (off) | Dungeon Player1: ... in the tab list | Open the tab list in a dungeon (`hub.tab_widgets`) | The Dungeon party group card never appears; the Party card does |
 | Fire Sale (off) | Starts in: 12m 30s / 2d 4h | Look at the Fire Sales tab section in the hour before a sale (`hub.fire_sale`) | The start time of a Fire Sale is missing in the last hour |
+| Damage numbers (off) | Your Implosion hit 3 enemies for 1,234,567.8 damage. | Hit several mobs with Implosion or a Spirit Sceptre (`combat.mobs`) | The Damage card names no ability |
 | Arachne fight (off) | ... placed an Arachne's Calling! (1/4) to (3/4) | Watch four Callings being placed (`combat.arachne_chat`) | Other players' first three Callings are not hidden (quiet_outside) |
 | Hollows gem veins (off) | 5,338 vein blocks from an old list | Mine for a while in the Precursor Remnants and compare (`mining.hollows-veins`) | Marks on places without a vein |
 | Chat filter (off) | Follow the arrows! and Follow the arrows to find the treasure! (do both exist?) | Dig a treasure burrow with Diana (`events.diana_loot`) | One spade line stays in chat |
 
-### Rare or end-game (66, 3 off by default)
+### Rare or end-game (70, 4 off by default)
 
 | Feature | Text we expect | How to check | If it is wrong |
 | --- | --- | --- | --- |
@@ -398,6 +400,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Summons | Player1's Tank Zombie 2.1M | Summon a necromancy mob (`combat.summons`) | Summons are not counted |
 | Barn clues | '[NPC] Treasure Hunter: ✆ ...' and '[NPC] Hungry Hiker: ✆ ...' when called by phone | Call the Treasure Hunter or Hungry Hiker with an Abiphone (`combat.barn_clues`) | No clue from a phone call; talking to the NPC still works |
 | Sea creature collection | The Sea Emperor arises from the depths. (caught in the Hub) | Catch a Sea Emperor in the Hub, if it still exists (`fishing.rare`) | That catch is not counted |
+| Rare creature highlights, Sea creature fights | Name tag Jawbus Follower beside Lord Jawbus | Bring Lord Jawbus below 60% health and kill his followers (`fishing.fishing_cues`) | The shield and its followers are not shown |
 | Slugfish timer | The quest line keeps its cross until the reward is claimed | Take the Slugfish quest, catch it and look at the tab list before handing it in (`fishing.fishing_cues`) | The timer stays or leaves too early during the quest |
 | Nessie and Puddle Jumper | RIBBIT / COME AND GET ME! / Wow! You caught me! / Wow! You're a master jumper! Here's a bonus; on me! | Catch a Puddle Jumper on the Lotus Atoll and finish the ride (`fishing.creature_routes`) | No hop or wait call, and the route does not end by itself |
 | Short catch messages | Woah! A Double Hook! | Fish until a double hook (`fishing.compact_catch`) | This wording is not counted as a double hook |
@@ -422,7 +425,9 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | M7 dragons | [BOSS] Wither King: Oh, this one hurts! / I have more of those. / My soul is disposable. | Kill a dragon at its statue in M7 (`dungeons.m7_dragons`) | A counted kill may be called missed |
 | M7 relics | Player1 picked the Corrupted Green Relic!, and where each relic appears | Look at the relic marks after Necron in M7 (`dungeons.m7_dragons`) | Marks stay on a relic that is gone or stand in the wrong place |
 | Ashfang fight | ☠ You were killed by Ashfang. (the form is known, not with this name) | Die to Ashfang once (`crimson.ashfang`) | A lost fight is not closed at once |
+| Ability areas | Casting Spell: Ichor Pool! | Cast Ichor Pool with a Hollow Wand while looking away from your feet (`crimson.ichor_pool`) | No ring, or a ring beside the pool |
 | Dojo tests | -10 pts on a zombie that costs points | Play the Test of Force and look at a zombie that costs points (`crimson.dojo`) | Force guide marks zombies that cost points as good ones |
+| Kuudra overview | You purchased Human Cannonball! and the titles 3, 2, 1; the three pods | Buy Human Cannonball in a tier 3 or higher Kuudra run and break a pod (`crimson.kuudra_stunner`) | No swallow countdown for the stunner, or a mark beside the pod |
 | Yes and No prompts | Queue again for Kuudra? [Requeue] | Finish a Kuudra run (`crimson.kuudra`) | No key prompt for a requeue |
 | Kuudra pearl throws | Standing places from Skyblocker | Stand on each spot in one Kuudra run (`crimson.kuudra`) | Marks off by a few blocks |
 | Kuudra danger | Name tag Dropship | Look at a dropship in a tier 3 or higher Kuudra run (`crimson.kuudra`) | No dropship warning |
@@ -437,6 +442,7 @@ brackets is the playtest step for it: `/sbu playtest start <area> full` leads th
 | Fire Sale (off) | A stock without k, such as 1,234/2000 | Look at the tab list during a sale of fewer than 1,000 items (`hub.fire_sale`) | A small sale shows no stock |
 | Quiet Slayer fights (off) | The game's own wolf sounds in a Wolf fight | Mute wolf sounds and fight a Wolf boss (`combat.slayer_cleanup`) | Wolf sounds stay loud |
 | Hide far Sludges (off) | The name Sludge and the commission Sludge Slayer: 12% | Turn it on in the Jungle with and without the commission (`mining.sludge_crowd`) | Sludges are not thinned out, or also during the commission |
+| Kuudra overview (off) | Alex recovered a Fuel Cell and charged the Ballista! (40%) / ☠ You were killed by Kuudra Follower. | Turn on Who did what and finish one Kuudra run (`crimson.kuudra_stunner`) | Fuel or deaths are missing after the run |
 
 ## When something is settled
 

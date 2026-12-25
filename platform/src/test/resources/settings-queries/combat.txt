@@ -1,6 +1,7 @@
 # words a player types > feature id
 fire veil range > combat.ability_areas
 gyro wand radius > combat.ability_areas
+ichor pool range > combat.ability_areas
 wisp pet pool heal > combat.ability_areas
 arachne crystal boss > combat.arachne
 hide brood name tags > combat.arachne
@@ -18,6 +19,7 @@ no rng meter drop selected > combat.slayer
 which dagger for blaze slayer > combat.blaze_daggers
 hellion shield > combat.blaze_daggers
 box around blaze slayer demons > combat.blaze_daggers
+vengeance timer > combat.blaze_daggers
 blaze slayer pillar > combat.blaze_fire
 fire pits demonlord > combat.blaze_fire
 box around my slayer boss > combat.boss_highlight
@@ -44,6 +46,7 @@ way to the town board > combat.crimson_quests
 short damage numbers > combat.damage
 damage splash too long > combat.damage
 my dps > combat.damage
+how much did my implosion hit > combat.damage
 plasmaflux timer > combat.deployables
 flare running out > combat.deployables
 sos flare time left > combat.deployables
@@ -80,6 +83,9 @@ how many kuudra keys can i craft > combat.kuudra_keys
 extreme focus mana party > combat.kuudra_mana
 end stone sword share > combat.kuudra_mana
 kuudra phase what to do > combat.kuudra_overview
+kuudra stun pods > combat.kuudra_overview
+kuudra breakdown who did what > combat.kuudra_overview
+human cannonball timer > combat.kuudra_overview
 hide useless kuudra perks > combat.kuudra_perks
 toxic arrow poison low > combat.kuudra_poison
 out of arrows > combat.kuudra_poison

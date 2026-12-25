@@ -618,6 +618,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | done | #407, merged in batch PR #419 (2026-12-17). Needs recording. |
 | slayer-void-laser | Voidgloom laser phase countdown | SH/SB | missing | high | M | done | PR #398. Experimental Mobs.riding and api.world.Ride; needs recording. |
 | slayer-blaze-attune | Inferno attunement and dagger guidance | SH/SB | partial | high | S | done | #275, PR #279. Needs recording. Attunement exists. Matching dagger recommendation remains missing. |
+| slayer-vengeance | Countdown to the Burning Vengeance hit | Athen | missing | med | S | done | #1462. `combat.blaze_daggers.vengeance`, a row on the slayer card. Six seconds from both wikis and Athen. Needs a live fight. |
 | slayer-blaze-fire | Fire pillar and fire pit warnings | SH/SB | missing | high | M | done | PR #377. Include countdown and urgent audio cue. |
 | slayer-vampire | Riftstalker mania, stake and Twinclaws | SH/SB | missing | high | L | done | #597, PR #605 (2026-12-17 22:45; needs recording). #597, started 2026-12-17 21:56; second pass 22:07 (docs and full build; manager fixed a wrong texture-hash test expectation). Follow-up: MobReader should flag Bloodfiend tags (no skull glyph) as a boss. Requires separate Rift encounter state tracking. |
 | slayer-cleanup | Boss-specific sound and visual cleanup | SH/SB | missing | med | M | done | PR #807 (#793), merged 2026-12-21 19:10. Relaunched 2026-12-21 18:30: BossHighlightTest does not exist, CombatTest stands in. #793, `combat.slayer_cleanup`, off by default, started 2026-12-21 18:09 on a brief studied by a subagent (Skyblocker and SkyHanni sound, particle and tag lists). Ruled: no core NameTagTextRegistry change (quest-mob tag hiding waits for an api priority), no island-wide spawn-puff hiding. Promoted 2026-12-21 17:28 to keep 10 queued (med, M, no input handling, no UI styling); brief still to write. Suppress irrelevant particles, sounds and distracting labels. |
@@ -637,6 +638,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-health | General mob health bars | SH/SB | partial | high | M | done | #347, PR #356; needs recording. Dedicated damage display currently focuses on Slayer bosses. |
 | combat-boss-timers | Area boss spawn and respawn timers | SH | missing | high | M | done | PR #291. One card for Broodmother, Protector, Dragon, Arachne with spawn windows; needs recording. |
 | combat-damage | Compact outgoing damage numbers | SH/SB | partial | high | M | done | #355, PR #359; needs recording. Performance limits cap numbers without compacting individual values. |
+| combat-last-hit | Damage of the last ability | SkyblockAddons | missing | low | S | done | #1462. On the Damage card of `combat.damage`, with the average and best per ability this session. Needs a recording. |
 | combat-ferocity | Ferocity and armor stack display | SH | missing | med | M | done | PR #636 (#629). `combat.stacks`: stack meter, decay estimate, Ferocity gain; needs recording. |
 | combat-deployables | Deployable duration and replacement reminders | SH | missing | high | M | done | PR #269 (#261); needs recording. Include flares, orbs and overlapping effects. |
 | combat-fire-freeze | Fire Freeze duration indicator | SH/SB/SBO | missing | med | M | done | PR #524 (#516), merged 2026-12-17. Display observed freeze duration and expiry. Beyond this: docs/mods/CW.md. |
@@ -660,6 +662,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-saved-anim | Totem animation when an item saves you | SO | done | low | S | done | PR #1091 (#1077). `dungeons.save_animation`, off by default; adds api `ItemFlourish`. Needs a live check (order of Hypixel's own effect, Remnant line). |
 | combat-shuriken | Shuriken applied status on mobs | SS | missing | low | S | done | #1064, PR #1062. `combat.shuriken`. Needs recording. |
 | combat-healing-pool | Wisp healing pool marker | SS | done | low | S | done | PR #1039 (#1025). In `combat.ability_areas`; packet numbers come from Skysoft alone, needs a screen recording. |
+| combat-ichor-pool | Ichor Pool area and time | Athen/IQ | missing | low | S | done | #1462. `combat.ability_areas.ichor`. The place goes to the party on the Share key, never by itself. Cast line and place need a recording. |
 
 ### Fishing
 
@@ -673,6 +676,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-rare | Rare sea creature alerts | SH | done | high | S | done | Creature-specific titles, sounds and counters. Beyond this: docs/mods/Feesh.md. |
 | fish-rare-streak | Catches since last rare creature | SH | done | high | S | done | Displays the most recent rare catch. |
 | fish-highlight | Highlight rare sea creatures | SH | partial | high | M | done | PR #300 (#294). fishing.rare_highlight; needs recording. |
+| fish-jawbus-shield | Lord Jawbus: shielded, followers left, when it ends | RFU | missing | med | S | done | #1462. On the name and card of `fishing.rare_highlight` and in `fishing.fights`, no setting. Shield marks and the two seconds are estimates until a fight is recorded. |
 | fish-health | Sea creature health and kill times | SH | missing | med | M | done | #449, PR #455. Needs recording. Beyond this: docs/mods/Feesh.md. |
 | fish-lootshare | Lootshare radius indicator | SH | missing | med | S | done | #465. Done 2026-12-17, PR #470. Radius learned from LOOT SHARE lines. Needs recording. |
 | fish-trophy-tracker | Trophy fish totals and first-tier alerts | SH | done | high | S | done | Tracks first catches and Diamond notifications. |
@@ -1009,6 +1013,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | kuudra-build | Ballista build progress and unfinished piles | Odin | missing | high | M | done | PR #485 (#477). Per-pile %, Ballista card with rate and ETA, stun and loss alerts. Needs recording. |
 | kuudra-crate-priority | Supply crate priority by pre spot | Odin | missing | med | M | done | #836, PR #842 (`combat.kuudra_priority`); needs recording. |
 | kuudra-splits | Kuudra phase splits and personal bests | Odin | missing | med | M | done | #668, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
+| kuudra-stun | Help for the stunner: swallow timer and pod marks | IQ/Athen | missing | med | M | done | #1462. `combat.kuudra_overview.clocks` and `.pods`. Only for the player who bought the cannonball. Lengths and pod places need a live run. Blocking the pickaxe outside the belly (Athen) left out. |
+| kuudra-start-clocks | Countdown to supplies and to building | IQ/Athen | missing | low | S | done | #1462. In `combat.kuudra_overview.clocks`, in server ticks. Needs a live run. |
+| kuudra-breakdown | After the run: supplies, fuel, pods and deaths per player | Athen | missing | low | S | done | #1462. `combat.kuudra_overview.recap`, off by default (statistics start hidden). Own screen only; posting it to the party left out. |
 | kuudra-fresh | Party Fresh Tools timers | Odin | missing | low | S | done | PR #983 (#977), merged 2026-12-22 (`combat.kuudra_fresh`, row in the Ballista card; Odin strings OBSERVED; manager added the playtest step). |
 | kuudra-perks | Dim other roles' perks in the Perk Menu | Odin | done | low | S | done | PR #1050 (#1049). `combat.kuudra_perks`, off by default. Needs recording (tier suffixes, remote shop). |
 | kuudra-alignment | Cells Alignment time per party member | CW | missing | med | S | done | #726, merged in PR #733 (2026-12-21 13:58); needs recording. #726. Started 2026-12-21 13:03. Promoted 2026-12-18 02:04 to keep 10 queued. Remaining Gyrokinetic alignment for you and each player who aligned you, from chat. Brief ready (G:\sbu-manager\briefs\kuudra-alignment.md); same module as combat-area-effects, one at a time. |

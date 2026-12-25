@@ -179,6 +179,11 @@ collecting.percent	How full the collection tier is (%)
 collecting.seconds	Seconds to the next collection tier
 collection.filled	Items in your log
 collection.size	All items of the log
+combat.ability_hit	Last ability that hit
+combat.ability_hit_average	Average damage of that ability
+combat.ability_hit_best	Best damage of that ability
+combat.ability_hit_damage	Damage of your last ability
+combat.ability_hit_mobs	Mobs your last ability hit
 combat.alignment_active	Cells Alignment is on you
 combat.alignment_aligned_others	Other players aligned
 combat.alignment_by	Who cast it
@@ -250,6 +255,8 @@ combat.healing_pool_distance	Distance to the healing pool in blocks
 combat.healing_pool_inside	You stand in a healing pool
 combat.healing_pools	Healing pools near you
 combat.health_bars	Health bars shown
+combat.ichor_pool_inside	You stand in an Ichor Pool
+combat.ichor_pool_seconds	Seconds your Ichor Pool has left
 combat.kuudra_boss_distance	Distance to Kuudra in blocks
 combat.kuudra_boss_dps	Damage per second on Kuudra
 combat.kuudra_boss_gap	Distance to Kuudra's body in blocks
@@ -267,6 +274,8 @@ combat.kuudra_build_piles_total	All piles
 combat.kuudra_build_rate	Progress per second in %
 combat.kuudra_build_stun_target	Where to stun
 combat.kuudra_carrying	You carry supplies
+combat.kuudra_countdown	Time until the next Kuudra step
+combat.kuudra_countdown_to	What the Kuudra countdown leads to
 combat.kuudra_danger_close	A danger is close
 combat.kuudra_danger_level	Level of the danger
 combat.kuudra_danger_tiles	Dangerous tiles near you
@@ -2648,6 +2657,8 @@ slayer.blaze_attunement	Attunement of the boss
 slayer.blaze_dagger	Dagger you hold
 slayer.blaze_dagger_mode	Mode of your dagger
 slayer.blaze_hits_left	Hits left on this attunement
+slayer.blaze_vengeance	Time until your Vengeance hit
+slayer.blaze_vengeance_ready	Your Vengeance hit will count
 slayer.blaze_wrong_hits	Hits with the wrong dagger
 slayer.boss_dps	Damage per second on the boss
 slayer.boss_health	Boss health

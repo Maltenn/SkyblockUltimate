@@ -341,6 +341,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` · no reference · Record `kuudra` |
 | `chat.combat.kuudra_run_start` | observed | `Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt and SupplyHelper.kt runStartRegex · Record `kuudra` |
 | `chat.combat.extreme_focus` | observed | `Used Extreme Focus! (1200 Mana)` · Odin Misc.kt endStoneRegex · Record `kuudra` |
+| `chat.combat.kuudra_cannonball` | observed | `You purchased Human Cannonball!` · Athen StunHelper.kt, IQ KuudraStunTracker.java · Record `kuudra` |
+| `chat.combat.ability_hit` | observed | `Your Implosion hit 3 enemies for 1,234,567.8 damage.`, `Your Spirit Sceptre hit 1 enemy for 47,253.4 damage.` · Skyblocker ImplosionFilter.java · Same line as `chat.filter.ability_damage` |
+| `chat.combat.ichor_cast` | observed | `Casting Spell: Ichor Pool!` · Athen IchorPool.kt, IQ AbilityAnnounceFeature.java · Record `kuudra` |
+| `chat.combat.ichor_party` | observed | `Party > [MVP+] Alex: Ichor pool casted at -101 79 -106` · Athen IchorPool.kt · Read in Kuudra only |
+| `chat.combat.kuudra_fuel_recovered` | observed | `[MVP+] Alex recovered a Fuel Cell and charged the Ballista! (40%)` · Athen KuudraBreakdown.kt · Record `kuudra` |
+| `chat.combat.kuudra_death` | observed | ` ☠ Alex was killed by Kuudra Follower and became a ghost.`, ` ☠ You were killed by Kuudra Follower.` · Athen KuudraAPI.kt deathRegex · Record `kuudra` |
+| `title.combat.kuudra_cannon_count` | observed | `3`, `2`, `1` as title or subtitle, read only after the purchase line · IQ EatenTimerWidget.java · Record `kuudra` |
 | `chat.combat.kuudra_pre_window` | observed | `Head over to the main platform, I will join you when I get a bite!` · Odin NoPre.kt preRegex · Record `kuudra` |
 | `chat.combat.kuudra_crates_fell` | observed | `Not again!` · Odin NoPre.kt startRegex · Record `kuudra` |
 | `chat.combat.kuudra_fresh_self` | observed | `Your Fresh Tools Perk bonus doubles your building speed for the next 10 seconds!` · Odin KuudraUtils.kt and FreshTools.kt ownFreshRegex · Record `kuudra` |

@@ -55,11 +55,23 @@ final class RareCreatures {
         boolean announced;
         boolean warned;
         boolean spawned;
+        final JawbusShield shield;
 
         Track(Species species, Instant first, boolean own) {
             this.species = species;
             this.first = first;
             this.own = own;
+            shield = species.key().equals(JawbusShield.SPECIES) ? new JawbusShield() : null;
+        }
+
+        String shield(Instant now) {
+            return shield == null ? "" : shield.text(now);
+        }
+
+        /** For the card about the fight: also the next shield. */
+        String shieldOrNext(Instant now) {
+            String up = shield(now);
+            return shield != null && up.isEmpty() ? JawbusShield.soon(health, maximum) : up;
         }
 
         void update(Mob next, Instant now) {
@@ -225,7 +237,25 @@ final class RareCreatures {
             if (t.visible || distance(t.mob) > 20) t.missingNear = null;
             else if (t.missingNear == null) t.missingNear = now;
         }
+        shields(mobs, now);
         advance(now);
+    }
+
+    /** Every follower belongs to the Jawbus nearest to it. */
+    private void shields(List<Mob> mobs, Instant now) {
+        Map<Track, List<Mob>> nearby = new HashMap<>();
+        for (Track track : tracks) {
+            if (track.shield != null) nearby.put(track, new ArrayList<>());
+        }
+        if (nearby.isEmpty()) return;
+        for (Mob mob : mobs) {
+            if (!JawbusShield.follower(mob)) continue;
+            nearby.keySet().stream()
+                    .min(Comparator.comparingDouble(t -> t.mob.position().distanceTo(mob.position())))
+                    .ifPresent(t -> nearby.get(t).add(mob));
+        }
+        nearby.forEach((track, followers) ->
+                track.shield.read(track.mob.position(), followers, player.orElse(null), now));
     }
 
     // During a phase swap the old body can still be in this read. Keep its id until it
@@ -261,6 +291,7 @@ final class RareCreatures {
         expireClaims(now);
         for (var it = tracks.iterator(); it.hasNext();) {
             Track t = it.next();
+            if (t.shield != null) t.shield.advance(now);
             long seconds = lifetime - t.age(now);
             String reason = null;
             if (t.killed()) reason = "killed";
@@ -312,7 +343,8 @@ final class RareCreatures {
                         .thenComparing(t -> t.lastDamage, Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparingDouble(t -> distance(t.mob)))
                 .map(t -> new Fight(t.mob.id(), t.species, t.own, t.health, t.maximum,
-                        Optional.ofNullable(t.firstHit), distance(t.mob), t.visible, t.immune(now))).toList();
+                        Optional.ofNullable(t.firstHit), distance(t.mob), t.visible, t.immune(now),
+                        t.shieldOrNext(now))).toList();
     }
 
     List<Event> drain() {
@@ -325,7 +357,8 @@ final class RareCreatures {
     List<RareCreature> alive(Instant now) {
         if (tracks.isEmpty()) return List.of();
         return tracks.stream().map(t -> new RareCreature(t.species, t.own, t.first, t.health,
-                Math.max(0, lifetime - t.age(now)), distance(t.mob), t.visible ? t.mob.box() : Optional.empty(), t.immune(now)))
+                Math.max(0, lifetime - t.age(now)), distance(t.mob), t.visible ? t.mob.box() : Optional.empty(), t.immune(now),
+                t.shield(now)))
                 .sorted(Comparator.comparing(RareCreature::own).reversed().thenComparingDouble(RareCreature::distance))
                 .toList();
     }

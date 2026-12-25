@@ -94,4 +94,18 @@ final class KuudraPatterns {
     /** Source: Skyblocker KuudraWaypoints.java (armor stand name contains "SNEAK + PUNCH"); OBSERVED */
     static final TextPattern BUILD = TextPattern.of("mob.combat.kuudra_build_spot",
             "(?i)(?=.*sneak).*punch.*", "SNEAK + PUNCH", "Sneak and punch to build!");
+    /** Source: Athen KuudraBreakdown.kt; OBSERVED */
+    static final TextPattern FUEL = TextPattern.anchored("chat.combat.kuudra_fuel_recovered", "recovered a Fuel",
+            PREFIX + PLAYER + " recovered a Fuel Cell and charged the Ballista! \\(\\d{1,3}%\\)\\s*",
+            "[MVP+] Alex recovered a Fuel Cell and charged the Ballista! (40%)",
+            "Alex recovered a Fuel Cell and charged the Ballista! (100%)");
+    /** Every death near you, your own as "You". Source: Athen KuudraAPI.kt (deathRegex); OBSERVED */
+    static final TextPattern DEATH = TextPattern.anchored("chat.combat.kuudra_death", "☠",
+            "\\s*☠ (?<player>\\w{1,16}) \\S.*\\.", " ☠ Alex was killed by Kuudra Follower and became a ghost.",
+            " ☠ You were killed by Kuudra Follower.");
+    /** Source: Athen StunHelper.kt, IQ KuudraStunTracker.java; OBSERVED */
+    static final TextPattern CANNONBALL = TextPattern.anchored("chat.combat.kuudra_cannonball", "You purchased",
+            "\\s*You purchased Human Cannonball!\\s*", "You purchased Human Cannonball!");
+    /** Read only after the purchase line. Source: IQ, the titles 3, 2 and 1 before the shot; OBSERVED */
+    static final TextPattern CANNON_COUNT = TextPattern.of("title.combat.kuudra_cannon_count", "[123]", "3", "2", "1");
 }
