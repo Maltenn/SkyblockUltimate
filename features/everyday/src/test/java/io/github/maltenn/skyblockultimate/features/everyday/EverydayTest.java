@@ -548,4 +548,31 @@ class EverydayTest {
         harness.accept(sidebar(40_000_000));
         assertEquals(0L, Math.round(harness.services().trackers().tracker(CoinTracker.TRACKER).total(CoinTracker.NET)));
     }
+
+    @Test
+    void moreReminderTimesPerEvent() {
+        now = Instant.parse("2026-12-14T16:44:30Z"); // the Dark Auction starts at 16:55
+        start();
+        var settings = harness.kernel().services().get(Settings.class);
+        settings.set(EventTimers.REMIND_EARLIER, "2h; dark auction 10m, 5m");
+        seconds(31);
+        assertEquals(List.of("title Dark Auction in 10m 0s", "sound PING"), harness.alerts());
+        seconds(290);
+        assertEquals(2, harness.alerts().size());
+        harness.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        seconds(10);
+        assertEquals(4, harness.alerts().size(), harness.alerts().toString());
+        seconds(300);
+        assertEquals(6, harness.alerts().size(), "the usual one still comes");
+    }
+
+    @Test
+    void moreReminderTimesAreReadPerEvent() {
+        var leads = new EventLeads("10m 30m; zoo 1h; nonsense 5m; jacob's");
+        assertEquals(1800, leads.reached(SkyblockEvent.DARK_AUCTION, 1799));
+        assertEquals(600, leads.reached(SkyblockEvent.DARK_AUCTION, 600));
+        assertEquals(-1, leads.reached(SkyblockEvent.DARK_AUCTION, 1801));
+        assertEquals(3600, leads.reached(SkyblockEvent.TRAVELING_ZOO, 20));
+        assertEquals(-1, leads.reached(SkyblockEvent.JACOBS_CONTEST, 20), "a name without a time is none");
+    }
 }

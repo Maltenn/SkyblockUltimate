@@ -359,4 +359,20 @@ class IncomeReadingsTest {
         tracker.setLabel("wheat", "npc 1 bad 3 4 5");
         assertTrue(IncomeReadings.last(tracker, "Wheat", "npc").isEmpty());
     }
+
+    @Test void harvestedCropsAddUpToCoins() {
+        game.prices().npc("CARROT_ITEM", 2).bazaar("CARROT_ITEM", 5, 3);
+        for (int second = 0; second <= 30; second++) {
+            carrot(second, 0);
+            game.ticks(20);
+        }
+        assertEquals(300 * 3, tracker.total("coins"), 60);
+        // Standing still earns nothing, whatever pace the card still shows.
+        double before = tracker.total("coins");
+        for (int second = 31; second <= 60; second++) {
+            now = Instant.ofEpochSecond(second);
+            game.ticks(20);
+        }
+        assertEquals(before, tracker.total("coins"), 60);
+    }
 }

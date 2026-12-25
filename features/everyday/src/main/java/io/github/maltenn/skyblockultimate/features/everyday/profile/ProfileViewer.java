@@ -273,6 +273,10 @@ public final class ProfileViewer implements Feature {
 
     private void show(Map<String, Object> fields) {
         if (screen != null) return;
+        if (ready()) {
+            capture.saved(SavedPages.read(context.service(Trackers.class)));
+            changed();
+        }
         settle();
         var command = ProfileCommand.run(fields.getOrDefault("profile", "").toString());
         var alerts = context.service(Alerts.class);

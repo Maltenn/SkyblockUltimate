@@ -16,22 +16,29 @@ final class TodoClock {
 
     private static LocalDate day(TodoTask task, Instant now, ZoneId zone) {
         var date = LocalDate.ofInstant(now, zone);
-        return now.isBefore(boundary(date, task, zone)) ? date.minusDays(1) : date;
+        if (now.isBefore(boundary(date, task, zone))) date = date.minusDays(1);
+        while (task.weekly() && !task.on(date.getDayOfWeek())) date = date.minusDays(1);
+        return date;
+    }
+
+    private static LocalDate next(TodoTask task, LocalDate day) {
+        do day = day.plusDays(1); while (task.weekly() && !task.on(day.getDayOfWeek()));
+        return day;
     }
 
     static String period(TodoTask task, Instant now, ZoneId zone) {
         return switch (task.reset()) {
             case "once" -> "once";
             case "daily" -> day(task, now, zone).toString();
-            default -> "";
+            default -> task.weekly() ? day(task, now, zone).toString() : "";
         };
     }
 
     static Optional<Instant> nextReset(TodoTask task, Instant now, ZoneId zone, Optional<Instant> finishedAt) {
         return switch (task.reset()) {
-            case "daily" -> Optional.of(boundary(day(task, now, zone).plusDays(1), task, zone));
             case "hours", "minutes" -> finishedAt.map(at -> at.plusSeconds(task.pause()));
-            default -> Optional.empty();
+            case "once" -> Optional.empty();
+            default -> Optional.of(boundary(next(task, day(task, now, zone)), task, zone));
         };
     }
 

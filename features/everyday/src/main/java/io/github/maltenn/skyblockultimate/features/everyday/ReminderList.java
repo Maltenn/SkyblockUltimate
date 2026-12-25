@@ -9,7 +9,7 @@ import java.util.Map;
 
 /** The reminders for the editor ({@code /sbu remind edit}). */
 public final class ReminderList implements EditList {
-    private static final String WHEN = "30m, 20:00 or tomorrow 8am";
+    private static final String WHEN = "30m, 20:00 or every 1h";
     private final Settings settings;
     private final InstantSource clock;
 
@@ -42,12 +42,20 @@ public final class ReminderList implements EditList {
         if (book.find(number).isEmpty()) return;
         if (field.equals("text")) book.rename(number, value);
         else if (value.isBlank()) return;
-        else book.move(number, when(value));
+        else {
+            var time = when(value);
+            book.move(number, time, every(value, time));
+        }
         save(book);
     }
 
+    private long every(String value, ReminderTime time) {
+        return ReminderTime.repeated(value) == null ? 0 : time.every(clock.instant());
+    }
+
     private ReminderTime when(String value) {
-        var time = ReminderTime.parse(value, clock.instant(), ZoneId.systemDefault());
+        String repeated = ReminderTime.repeated(value);
+        var time = ReminderTime.parse(repeated == null ? value : repeated, clock.instant(), ZoneId.systemDefault());
         if (!time.text().isEmpty()) throw new IllegalArgumentException("Only a time here: " + WHEN);
         return time;
     }
@@ -65,7 +73,8 @@ public final class ReminderList implements EditList {
 
     @Override public String add(Map<String, String> values) {
         var book = book();
-        var added = book.add(when(values.get("when")), values.get("text"));
+        var time = when(values.get("when"));
+        var added = book.add(time, values.get("text"), every(values.get("when"), time));
         save(book);
         return Long.toString(added.id());
     }

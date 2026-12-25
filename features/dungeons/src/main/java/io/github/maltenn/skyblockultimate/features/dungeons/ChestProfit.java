@@ -73,6 +73,7 @@ public final class ChestProfit implements Feature {
     private Prices prices;
     private Triggers triggers;
     private Settings settings;
+    private ChestClaims claims;
     private Menu menu;
     private Subscription views;
     private MenuContents snapshot;
@@ -92,6 +93,7 @@ public final class ChestProfit implements Feature {
         for (var key : List.of(BEST, BEST_PROFIT, SECOND, OPEN_PROFIT, INCOMPLETE, REROLLED)) {
             publishers.put(key, context.own(values.publish(key)));
         }
+        claims = new ChestClaims(context);
         reset();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
@@ -151,11 +153,13 @@ public final class ChestProfit implements Feature {
         ready = false;
         alerted.clear();
         tally.clear();
+        claims.reset();
         publishers.values().forEach(ValuePublisher::clear);
     }
 
     private void change(Menu next) {
         clearView();
+        claims.menu(next == null ? "" : next.title());
         if (next == null) return;
         if (next.type().equals("croesus")) {
             reset();
@@ -213,6 +217,7 @@ public final class ChestProfit implements Feature {
         var options = options(settings);
         npc = npc(prices, settings.get(PRICE));
         var ranking = rank(tally.values(), market(prices, options, npc), options);
+        claims.see(ranking.rows());
         var favorites = new RareRewardList(settings.get(FAVORITES));
         var starred = tally.values().stream().flatMap(c -> c.drops().stream()).filter(d -> favorites.rare(d.name(), OptionalDouble.empty(), 0))
                 .map(ChestProfitReader.Drop::label).collect(Collectors.toSet());

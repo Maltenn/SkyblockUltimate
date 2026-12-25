@@ -927,10 +927,13 @@
           "todo": [
             "Add Earnings in /sbu hud",
             "Do one slayer, a few catches or a visitor",
-            "Click the card with chat open, then try /sbu earned week"
+            "Click the card with chat open, then try /sbu earned week",
+            "Farm a minute, or open one dungeon chest",
+            "The next day, try /sbu earned days"
           ],
           "judge": [
-            "Each activity adds the same amount as its own card"
+            "Each activity adds the same amount as its own card",
+            "A dungeon chest counts once, and only when you open it"
           ],
           "features": [
             "hud-tracker-periods"

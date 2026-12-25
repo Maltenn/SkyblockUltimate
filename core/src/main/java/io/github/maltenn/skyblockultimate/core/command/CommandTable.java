@@ -322,11 +322,13 @@ public final class CommandTable {
                     .needs("everyday.earnings", SKYBLOCK)
                     .form("", "For the time the card shows").form("session", "Since you joined")
                     .form("today", "Today").form("week", "This week").form("month", "This month")
-                    .form("mayor", "Under this mayor").form("total", "In all"),
+                    .form("mayor", "Under this mayor").form("total", "In all")
+                    .form("days", "Each of the past days"),
             cmd("remind", Group.TRACK, "Remind me at a time").also("reminder", "reminders", "remindme")
                     .needs("everyday.reminders", HYPIXEL)
                     .form("", "Show them").form("list", "Show them").form("edit", "Open the editor")
                     .form("<time> <text>", "Set one", "30m Check the Forge")
+                    .form("every <time> <text>", "Set one that comes back", "every 1h Drink water")
                     .form("done", "The one that rang is done").form("snooze", "Remind me again later")
                     .form("snooze <time>", "Again after that time", "snooze 10m")
                     .form("remove <number>", "Take one away", "remove 1"),

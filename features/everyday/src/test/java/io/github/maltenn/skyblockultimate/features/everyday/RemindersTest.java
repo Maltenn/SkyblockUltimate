@@ -183,4 +183,48 @@ class RemindersTest {
         list.remove(id);
         assertEquals(List.of(), list.entries());
     }
+
+    @Test
+    void repeatingOnesComeBackUntilRemoved() {
+        assertTrue(run("every 1h Drink water").endsWith(" · every 1h"));
+        advance(3600);
+        assertEquals(1, fired.size());
+        assertTrue(run("done").startsWith("Done"));
+        assertEquals(Element.EMPTY, card());
+        advance(3600);
+        assertEquals(2, fired.size());
+        advance(3600);
+        assertEquals(3, fired.size(), "not done, it still comes again");
+        now = now.plusSeconds(10 * 3600 + 60);
+        game.warp("mini2", "hub", "Apple", "12345678-1234-1234-1234-123456789012");
+        game.ticks(20);
+        assertEquals(4, fired.size(), "missed ones are told once");
+        assertEquals(60L, fired.getLast().get("late_seconds"));
+        run("snooze 5m");
+        assertEquals(2, run("").lines().count() - 1);
+        advance(300);
+        assertEquals(5, fired.size());
+        run("done");
+        assertEquals(1, run("").lines().count() - 1);
+        run("remove 1");
+        advance(7200);
+        assertEquals(5, fired.size());
+        assertEquals("At most once a minute", refused("every 30s Blink"));
+    }
+
+    @Test
+    void aDailyOneKeepsItsHourWhenTheClocksChange() {
+        var zone = java.time.ZoneId.of("Europe/Berlin");
+        var start = Instant.parse("2027-03-27T07:00:00Z"); // 8:00, the clocks change that night
+        var book = new ReminderBook("");
+        book.add(new ReminderTime(start, false, "Dailies"), "Dailies", 86_400);
+        book.told(1);
+        book.done(1, start.plusSeconds(60), zone);
+        assertEquals(Instant.parse("2027-03-28T06:00:00Z"), book.all().getFirst().due());
+        assertEquals(book.all(), new ReminderBook(book.save()).all());
+        book.told(1);
+        assertTrue(book.again(Instant.parse("2027-04-02T09:00:00Z"), zone));
+        assertEquals(Instant.parse("2027-04-02T06:00:00Z"), book.all().getFirst().due());
+        assertFalse(book.again(Instant.parse("2027-04-02T09:00:00Z"), zone));
+    }
 }

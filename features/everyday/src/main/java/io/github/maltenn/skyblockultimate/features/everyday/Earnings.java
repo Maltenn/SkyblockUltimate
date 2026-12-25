@@ -19,6 +19,9 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -62,18 +65,26 @@ public final class Earnings implements Feature {
             new Source("Dark Monoliths", "mining_monolith", "coins"),
             new Source("Bazaar flips", "items.bazaar_flip", "profit"),
             new Source("Experiments", "experiments", "loot", "costs"),
+            new Source("Crops", "garden.income", "coins"),
+            new Source("Diana", "diana_loot", "value"),
+            new Source("Dungeon chests", "dungeon_chests", "profit"),
             new Source("Gifts", "everyday.gifts", "net"));
 
     record Row(String name, long coins) {}
 
-    record Panel(TrackPeriod period, long sum, List<Row> rows, long purse) {
+    record Panel(TrackPeriod period, long sum, List<Row> rows, long purse, List<Row> past) {
         Element draw(boolean details) {
-            if (rows.isEmpty() && purse == 0) return Element.EMPTY;
+            if (rows.isEmpty() && purse == 0 && past.isEmpty()) return Element.EMPTY;
             var lines = new ArrayList<Element>();
             for (Row row : details ? rows : rows.subList(0, Math.min(3, rows.size()))) {
                 lines.add(coins(row.name, row.coins));
             }
             if (purse != 0 && (details || rows.isEmpty())) lines.add(coins("Purse change", purse));
+            if (details && !past.isEmpty()) {
+                lines.add(Ui.line("Past days"));
+                for (Row day : past) lines.add(coins(day.name, day.coins));
+            }
+            if (lines.isEmpty()) return Element.EMPTY;
             return Ui.card(rows.isEmpty() ? Ui.header(period.title())
                     : Ui.header(period.title(), Ui.value(Format.shortNumber(sum), sum < 0 ? Tone.DANGER : Tone.SUCCESS)), lines);
         }
@@ -93,9 +104,17 @@ public final class Earnings implements Feature {
             TrackPeriod.MAYOR, ValueKey.of("earned.mayor", Long.class),
             TrackPeriod.TOTAL, ValueKey.of("earned.total", Long.class)));
 
+    private static final ValueKey<Long> YESTERDAY = ValueKey.of("earned.yesterday", Long.class);
+    private static final ValueKey<Long> AVERAGE = ValueKey.of("earned.day_average", Long.class);
+    private static final ValueKey<Long> BEST = ValueKey.of("earned.best_day", Long.class);
+
     private final List<Tracker> trackers = new ArrayList<>();
     private final Map<TrackPeriod, ValuePublisher<Long>> sums = new EnumMap<>(TrackPeriod.class);
     private Tracker purse;
+    private Tracker own;
+    private InstantSource clock;
+    private EarnedDays days;
+    private ValuePublisher<Long> yesterday, average, best;
     private Settings settings;
     private ValuePublisher<Panel> card;
 
@@ -104,6 +123,11 @@ public final class Earnings implements Feature {
         Values values = context.service(Values.class);
         settings = context.service(Settings.class);
         Trackers store = context.service(Trackers.class);
+        own = store.tracker(context.featureId());
+        clock = context.service(InstantSource.class);
+        yesterday = context.own(values.publish(YESTERDAY));
+        average = context.own(values.publish(AVERAGE));
+        best = context.own(values.publish(BEST));
         trackers.clear();
         for (Source source : SOURCES) trackers.add(store.tracker(Id.of(source.tracker)));
         purse = store.tracker(CoinTracker.TRACKER);
@@ -117,13 +141,14 @@ public final class Earnings implements Feature {
         context.own(context.service(ModCommands.class).add(context.featureId(), "earned", new ModCommands.Command() {
             @Override
             public String run(String input) {
+                if (input.strip().equalsIgnoreCase("days")) return days.say(today());
                 return say(input.isEmpty() ? shown() : TrackPeriod.of(input).orElseThrow(() ->
-                        new IllegalArgumentException("Say which time, like /sbu earned week")));
+                        new IllegalArgumentException("Say which time, like /sbu earned week or days")));
             }
 
             @Override
             public List<String> suggest(String typed) {
-                return Stream.of(TrackPeriod.values()).map(TrackPeriod::id).toList();
+                return Stream.concat(Stream.of(TrackPeriod.values()).map(TrackPeriod::id), Stream.of("days")).toList();
             }
         }));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud.everyday.earnings").hiddenByDefault()
@@ -131,7 +156,8 @@ public final class Earnings implements Feature {
                 .content(v -> v.get(CARD).map(p -> p.draw(v.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY))
                 .activity(KEYS.get(TrackPeriod.TOTAL))
                 .preview(CARD, new Panel(TrackPeriod.TODAY, 18_400_000,
-                        List.of(new Row("Slayer", 12_300_000), new Row("Fishing", 6_100_000)), 4_200_000))
+                        List.of(new Row("Slayer", 12_300_000), new Row("Fishing", 6_100_000)), 4_200_000,
+                        List.of(new Row("Yesterday", 22_100_000), new Row("Dec 14", 9_800_000))))
                 .onClick(() -> settings.set(PERIOD, shown().next().id())).build()));
     }
 
@@ -139,8 +165,23 @@ public final class Earnings implements Feature {
         return TrackPeriod.of(settings.get(PERIOD)).orElse(TrackPeriod.TODAY);
     }
 
+    private LocalDate today() {
+        return LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault());
+    }
+
     private void publish() {
-        sums.forEach((period, publisher) -> publisher.set(read(period).sum));
+        // The profile can have changed: its days are read again, which costs nothing while the text is the same.
+        days = EarnedDays.read(days, own.label("days").orElse(""));
+        sums.forEach((period, publisher) -> {
+            Panel panel = read(period);
+            publisher.set(panel.sum);
+            if (period == TrackPeriod.TODAY && days.today(today(), panel.sum, panel.rows.isEmpty() ? "" : panel.rows.getFirst().name)) {
+                own.setLabel("days", days.save());
+            }
+        });
+        days.on(today().minusDays(1)).ifPresentOrElse(yesterday::set, yesterday::clear);
+        days.average(today()).ifPresentOrElse(average::set, average::clear);
+        days.best(today()).ifPresentOrElse(best::set, best::clear);
         card.set(read(shown()));
     }
 
@@ -158,7 +199,8 @@ public final class Earnings implements Feature {
             sum += rounded;
         }
         rows.sort(Comparator.comparingLong(Row::coins).reversed());
-        return new Panel(period, sum, List.copyOf(rows), Math.round(purse.amount(period, CoinTracker.NET)));
+        return new Panel(period, sum, List.copyOf(rows), Math.round(purse.amount(period, CoinTracker.NET)),
+                period == TrackPeriod.TODAY || period == TrackPeriod.WEEK ? days.past(today(), 7) : List.of());
     }
 
     private String say(TrackPeriod period) {

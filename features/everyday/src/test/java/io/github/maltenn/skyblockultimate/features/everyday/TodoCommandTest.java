@@ -23,6 +23,9 @@ class TodoCommandTest {
         assertEquals("New label", edit("label test New label").find("test").label());
         assertEquals(5, edit("reset test daily 5").find("test").hour());
         assertEquals(0, edit("reset test daily").find("test").hour());
+        assertEquals("mon,fri", edit("reset test Fri, monday 19").find("test").reset());
+        assertEquals(19, edit("reset test mon,fri 19").find("test").hour());
+        assertEquals("sat", edit("reset test sat").find("test").reset());
         assertEquals(12, edit("reset test hours 12").find("test").hours());
         assertEquals("once", edit("reset test once").find("test").reset());
         assertEquals(4, edit("count test 4").find("test").count());

@@ -94,4 +94,35 @@ class EarningsTest {
         game.kernel().events().post(event);
         game.ticks(1);
     }
+
+    @Test void keepsWhatPastDaysEarned() {
+        assertEquals("No days kept yet", earned("days"));
+        tracker("slayer").add("profit", 5_000_000);
+        tracker("garden.income").add("coins", 2_000_000);
+        game.ticks(40);
+        now = now.plusSeconds(86_400);
+        game.warp("mini2", "hub", "Apple", APPLE);
+        tracker("diana_loot").add("value", 1_000_000);
+        game.ticks(40);
+        assertEquals(1_000_000, value("earned.today"));
+        assertEquals(7_000_000, value("earned.yesterday"));
+        assertEquals(7_000_000, value("earned.day_average"));
+        assertEquals(7_000_000, value("earned.best_day"));
+        assertEquals(List.of(new Earnings.Row("Yesterday", 7_000_000)), card().past());
+        now = now.plusSeconds(3 * 86_400);
+        game.warp("mini3", "hub", "Apple", APPLE);
+        assertEquals(List.of("Dec 16", "Dec 15"), card().past().stream().map(Earnings.Row::name).toList());
+        assertEquals("Earned by day:\nDec 16 · 1M · most from Diana\nDec 15 · 7M · most from Slayer\nAverage 4M", earned("days"));
+        assertTrue(game.session().values().get(ValueKey.of("earned.yesterday", Long.class)).isEmpty());
+        game.warp("mini4", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
+        game.ticks(40);
+        assertEquals("No days kept yet", earned("days"), "each profile has its own days");
+    }
+
+    @Test void damagedDaysAreDropped() {
+        var days = EarnedDays.read(null, "2026-12-14 500 Slayer\nrubbish\n2026-13-99 5\n2026-12-13 x");
+        assertEquals(1, days.past(java.time.LocalDate.parse("2026-12-15"), 9).size());
+        for (int i = 0; i < 70; i++) days.today(java.time.LocalDate.parse("2027-01-01").plusDays(i), 1, "");
+        assertEquals(EarnedDays.KEPT, days.save().lines().count());
+    }
 }

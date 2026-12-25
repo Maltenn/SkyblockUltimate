@@ -57,6 +57,8 @@ public final class EventTimers implements Feature {
     public static final Setting<Boolean> REMIND = Setting.toggle("everyday.event_timers.remind", true);
     public static final Setting<Long> REMIND_SECONDS =
             Setting.wholeNumber("everyday.event_timers.remind_seconds", 60, 10, 600);
+    /** Extra times to remind, for all reminded events or per event. See {@link EventLeads}. */
+    public static final Setting<String> REMIND_EARLIER = Setting.text("everyday.event_timers.remind_earlier", "").more();
     /**
      * Round 4 (Marc: things appear only when they are happening): the clock card shows from this
      * many minutes before a reminded event starts until this many minutes after; pin it in the
@@ -118,6 +120,7 @@ public final class EventTimers implements Feature {
     /** What was announced. Kept over a warp, which starts the feature again. */
     private static final class Announced {
         final Map<SkyblockEvent, Instant> remindedFor = new EnumMap<>(SkyblockEvent.class);
+        final Map<SkyblockEvent, EventLeads.Told> earlier = new EnumMap<>(SkyblockEvent.class);
         final Map<SkyblockEvent, Instant> startedFor = new EnumMap<>(SkyblockEvent.class);
         Instant checked = Instant.MIN;
     }
@@ -125,6 +128,7 @@ public final class EventTimers implements Feature {
     private static final AcrossWarps<Announced> ANNOUNCED = new AcrossWarps<>(Announced::new);
 
     private Announced announced;
+    private EventLeads leads = new EventLeads("");
     /** The window each event is in or waits for. It holds until it ends, so it is worked out only then. */
     private final Map<SkyblockEvent, SkyblockEvent.Window> windows = new EnumMap<>(SkyblockEvent.class);
     private Instant windowsAt = Instant.MAX;
@@ -170,6 +174,11 @@ public final class EventTimers implements Feature {
         Triggers triggers = context.service(Triggers.class);
         Election election = context.service(Election.class);
         office = election.snapshot();
+        leads = new EventLeads(settings.get(REMIND_EARLIER));
+        context.own(settings.onChange(REMIND_EARLIER, text -> {
+            leads = new EventLeads(text);
+            announced.earlier.clear();
+        }));
 
         ValuePublisher<String> date = context.own(values.publish(DATE));
         ValuePublisher<String> time = context.own(values.publish(TIME));
@@ -298,7 +307,13 @@ public final class EventTimers implements Feature {
             }
             return;
         }
+        long lead = leads.reached(event, left);
+        var told = announced.earlier.get(event);
+        boolean earlier = lead >= 0 && (told == null || !told.start().equals(window.start()) || lead < told.lead());
+        if (earlier) announced.earlier.put(event, new EventLeads.Told(window.start(), lead));
         if (left > settings.get(REMIND_SECONDS) || window.start().equals(announced.remindedFor.get(event))) {
+            // A time that only just passed: joining ten minutes before an event is no reason to say thirty.
+            if (earlier && primed && lead - left < 30) notice(event, window, left, settings, alerts, reader);
             return;
         }
         announced.remindedFor.put(event, window.start());
@@ -307,6 +322,11 @@ public final class EventTimers implements Feature {
             return;
         }
         triggers.fire(STARTING_SOON, Map.of("event", event.id(), "name", event.displayName(), "seconds", left));
+        notice(event, window, left, settings, alerts, reader);
+    }
+
+    private static void notice(SkyblockEvent event, SkyblockEvent.Window window, long left, Settings settings, Alerts alerts,
+                               ValueReader reader) {
         if (settings.get(REMIND) && settings.get(REMIND_EVENT.get(event))) {
             String name = event == SkyblockEvent.TRAVELING_ZOO && settings.get(ZOO_PET)
                     ? zooName(ZooPet.at(window.start()).label) : AuctionEntry.name(event, left, reader);
