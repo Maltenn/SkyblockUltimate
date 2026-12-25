@@ -92,6 +92,11 @@ class CalendarNotesTest {
         assertEquals(List.of("Legendary Giraffe"), hover("Early Winter, Year 535",
                 icon(1, "Day 1", "All day: Traveling Zoo (40h)")));
         assertEquals(List.of("Legendary Elephant"), hover("Early Summer, Year 535", icon(1, "Day 1", "All day: Traveling Zoo")));
+        // Near days count down in minutes and seconds too, as the festivals of the recording do.
+        for (String left : List.of("(04h 36m 05s)", "(16m 15s)")) {
+            assertEquals(List.of("Legendary Elephant"),
+                    hover("Early Summer, Year 535", icon(1, "Day 1", "All day: Traveling Zoo " + left)), left);
+        }
         game.kernel().settings().set(EventTimers.ZOO_PET, false);
         assertTrue(hover("Calendar and Events", zoo("Starts in: 1d 6h 55m")).isEmpty());
     }

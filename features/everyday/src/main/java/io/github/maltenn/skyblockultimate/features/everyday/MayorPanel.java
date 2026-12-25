@@ -80,7 +80,7 @@ public final class MayorPanel implements Feature {
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))
                 .preview(CARD, new Card("Cole", "Mining Fiesta, Molten Forge", "Aatrox", "Pathfinder",
-                        "Marina 52.3% · Paul 31.0%", "Closes 4m 10s", "", "Derpy, year 536"))
+                        "Marina 52.3% · Paul 31.0%", "Closes 4m 10s", "", "Derpy, year 537"))
                 .build()));
     }
 
@@ -90,6 +90,12 @@ public final class MayorPanel implements Feature {
      */
     static String special(int year) {
         return year % 8 == 0 ? List.of("", "Derpy", "Jerry").get(year / 8 % 3) : "";
+    }
+
+    /** The card's line for the next special candidate, named as the game names the ballot. */
+    static String nextSpecial(int year) {
+        int predicted = (year + 7) / 8 * 8;
+        return special(predicted).isEmpty() ? "" : special(predicted) + " Y" + (predicted + 1);
     }
 
     static long rotationSeconds(Term term, Instant now) {
@@ -234,12 +240,13 @@ public final class MayorPanel implements Feature {
                 dirty = false;
                 displayed = data;
             }
-            int predicted = (term.year() + 7) / 8 * 8;
+            // The game names a ballot after the year it closes in. VERIFIED (live recording 2026-12-17, in Year 532):
+            // menu "Election, Year 533", and "Upcoming Special Mayor..." says "Derpy", "Year 537 Candidate".
             String rotation = jerry ? (borrowing.mayor.isEmpty() ? "Perks" : borrowing.mayor) + " "
                     + SkyblockCalendar.countdown(Duration.ofSeconds(until)) : "";
             card.set(new Card(data == null ? "unknown" : data.name(), perkNames, ministerName, ministerPerk,
                     leaders, (voting ? "Closes " : "Opens ") + SkyblockCalendar.countdown(Duration.ofSeconds(left)),
-                    rotation, special(predicted).isEmpty() ? "" : special(predicted) + ", year " + predicted));
+                    rotation, nextSpecial(term.year())));
 
             if (primed && wasOpen != voting) {
                 triggers.fire(Id.of(voting ? "election.opened" : "election.closed"),

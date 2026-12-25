@@ -127,6 +127,9 @@ public final class MenuValue implements Feature {
     static List<Line> lines(List<SkyblockItem> items, Prices prices, ItemUpgrades upgrades) {
         Map<String, Line> merged = new LinkedHashMap<>();
         for (SkyblockItem item : items) {
+            if (potionIcon(item)) {
+                continue;
+            }
             boolean npc = prices.valuation() == Valuation.NPC;
             boolean unknown = !npc && EssenceCosts.invested(item, upgrades, prices).unknown();
             OptionalDouble each = npc ? prices.worth(item) : ItemValue.estimate(item, prices, upgrades);
@@ -143,6 +146,11 @@ public final class MenuValue implements Feature {
         List<Line> lines = new ArrayList<>(merged.values());
         lines.sort(Comparator.comparingDouble(Line::value).reversed());
         return lines;
+    }
+
+    /** Menu icons such as the Healer class carry the id of a potion without saying which. */
+    private static boolean potionIcon(SkyblockItem item) {
+        return item.id().equals("POTION") && item.attribute("potion").isEmpty() && !item.name().contains("Potion");
     }
 
     /** The stack count, or for a sack entry the amount its lore says is stored. */

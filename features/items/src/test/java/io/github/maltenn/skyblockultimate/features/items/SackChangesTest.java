@@ -117,6 +117,21 @@ class SackChangesTest {
         assertEquals(30, tracker.total("removed_value"));
     }
 
+    /** The shape of a live recording of 2026-12-17: one item in and out again within seven seconds. */
+    @Test
+    void anItemInAndOutAgainIsNoRow() {
+        harness.prices().name("EYE", "L.A.S.R.'s Eye").npc("EYE", 100);
+        chat("[Sacks] +1 item, -1 item. (Last 7s.)",
+                "Added items:\n  +1 L.A.S.R.'s Eye (Dungeon Sack)\n\nThis message can be disabled in the settings.",
+                "Removed items:\n  -1 L.A.S.R.'s Eye (Dungeon Sack)\n\nThis message can be disabled in the settings.");
+        assertEquals(2, rows.size());
+        assertEquals(List.of(), value(SackChanges.PANEL).items());
+        assertEquals("", value(SackChanges.LAST_CHANGE));
+        assertEquals(List.of(), harness.alerts());
+        chat("[Sacks] +3 items. (Last 7s.)", "Added items:\n  +3 L.A.S.R.'s Eye (Dungeon Sack)");
+        assertEquals(3, value(SackChanges.PANEL).items().getFirst().delta());
+    }
+
     @Test
     void compactionNetsOut() {
         harness.prices().name("CLAW", "Ancient Claw").npc("CLAW", 5)

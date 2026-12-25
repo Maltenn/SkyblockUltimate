@@ -62,6 +62,7 @@ public final class Greenhouse implements Feature {
     private ValuePublisher<Boolean> harvestable;
     private ValuePublisher<String> water;
     private Subscription marks;
+    private boolean told;
 
     @Override
     public void activate(FeatureContext context) {
@@ -84,9 +85,11 @@ public final class Greenhouse implements Feature {
         load();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         context.on(ProfileChanged.class, ignored -> load());
-        context.on(MenuChanged.class, event -> event.menu().ifPresent(menu ->
-                diagnose(menu, event.opened() || event.contentsArrived())));
-        context.service(SkyblockState.class).menu().ifPresent(menu -> diagnose(menu, true));
+        context.on(MenuChanged.class, event -> {
+            if (event.opened() || event.menu().isEmpty() || event.menu().get().items().isEmpty()) told = false;
+            event.menu().ifPresent(this::diagnose);
+        });
+        context.service(SkyblockState.class).menu().ifPresent(this::diagnose);
         context.scheduler().every(20, this::tick);
     }
 
@@ -136,7 +139,7 @@ public final class Greenhouse implements Feature {
         publish(time.millis());
     }
 
-    private void diagnose(Menu menu, boolean first) {
+    private void diagnose(Menu menu) {
         if (menu.items().isEmpty() || !GreenhouseRead.isDiagnostics(menu)) return;
         var read = GreenhouseRead.read(menu);
         var state = read.status().map(s -> s.toLowerCase(Locale.ROOT).replace(' ', '_'));
@@ -151,7 +154,10 @@ public final class Greenhouse implements Feature {
             publish(now);
             if (moved) triggers.fire(Id.of("garden.greenhouse_stage_read"), Map.of("seconds", seconds));
         });
-        if (first) triggers.fire(Id.of("garden.greenhouse_diagnosed"), Map.of("status", state.orElse("unknown"),
+        // The first look at a menu can lack the lower slots; the beacon with the status is the last of them.
+        if (told || GreenhouseRead.beacon(menu).isEmpty()) return;
+        told = true;
+        triggers.fire(Id.of("garden.greenhouse_diagnosed"), Map.of("status", state.orElse("unknown"),
                 "harvestable", read.harvestable(), "water", moisture.orElse("unknown")));
     }
 

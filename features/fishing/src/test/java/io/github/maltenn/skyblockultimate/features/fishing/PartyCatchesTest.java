@@ -97,6 +97,13 @@ class PartyCatchesTest {
     }
 
     @Test
+    void aVanquisherIsNewsToo() {
+        party("[MVP+] River: --> A VANQUISHER has spawned <--");
+        assertEquals(List.of("title River caught Vanquisher"), game.alerts());
+        assertEquals("vanquisher", events.getFirst().get("species"));
+    }
+
+    @Test
     void cocoonsHaveTheirOwnSwitch() {
         party("Finch: My Yeti has been cocooned!");
         party("River: --> A THUNDER was cocooned <--");
