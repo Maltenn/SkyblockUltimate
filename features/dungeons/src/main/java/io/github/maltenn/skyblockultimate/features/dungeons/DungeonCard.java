@@ -21,7 +21,7 @@ import java.util.function.Function;
  * While this card shows, they do not draw a second one.
  */
 final class DungeonCard {
-    /** Present while the score card shows and therefore hosts the parts. */
+    /** Present while the score card is on in the HUD and therefore hosts the parts. */
     static final ValueKey<Boolean> HOST = ValueKey.of("dungeon.card_host", Boolean.class);
     /** What stage the run is in: clearing, boss or done. */
     static final ValueKey<String> STAGE = ValueKey.of("dungeon.stage", String.class);
