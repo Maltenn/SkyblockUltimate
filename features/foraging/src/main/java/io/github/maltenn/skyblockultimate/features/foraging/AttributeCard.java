@@ -19,11 +19,11 @@ final class AttributeCard {
         var lines = new ArrayList<Element>();
         String hint = hint(plan, coverage, staleHours);
         if (plan.maxed() < plan.all()) {
-            if (plan.levels() > 0) lines.add(Ui.row("Levels", plan.levels() + "/" + plan.levelsMax()));
+            if (plan.levels() > 0) lines.add(Ui.row("Levels", grouped(plan.levels()) + "/" + grouped(plan.levelsMax())));
             if (plan.shardsToMax() > 0) {
                 String coins = plan.costToMax() > 0 ? number(plan.costToMax()) + " coins"
                         + (plan.unpriced().isEmpty() ? "" : "+") + " · " : "";
-                lines.add(Ui.row("To max", coins + plan.shardsToMax() + " shards"));
+                lines.add(Ui.row("To max", coins + number(plan.shardsToMax()) + " shards"));
             }
             if (plan.ready() > 0) lines.add(Ui.row("In box", plan.ready() + " ready", Tone.SUCCESS));
             if (plan.coming() > 0) lines.add(Ui.row("On order", plan.coming() + " levels", Tone.SUCCESS));
@@ -31,13 +31,17 @@ final class AttributeCard {
             for (var row : plan.ranked()) {
                 if (count++ >= limit || lines.size() >= (hint.isEmpty() ? 8 : 7)) break;
                 var e = row.entry();
-                String step = e.level() == 0 ? "unlock" : row.maxed() ? "maxed"
+                String step = e.level() == 0 ? "Unlock" : row.maxed() ? "Maxed"
                         : ROMAN.get(e.level()) + "→" + ROMAN.get(e.level() + 1);
                 lines.add(Ui.row(e.name(), step + purchase(row.buyNext(), row.costNext())));
             }
         }
         if (!hint.isEmpty()) lines.add(Ui.hint(hint));
         return Ui.card(header, lines);
+    }
+
+    private static String grouped(long n) {
+        return String.format(java.util.Locale.ROOT, "%,d", n);
     }
 
     private static String hint(AttributePlan p, AttributeBook.Coverage c, long staleHours) {

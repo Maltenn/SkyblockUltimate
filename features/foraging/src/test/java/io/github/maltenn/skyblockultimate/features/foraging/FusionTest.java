@@ -244,7 +244,7 @@ class FusionTest {
         assertFalse(draw(-1, false).contains("Fusion"));
         confirm();
         assertTrue(values.get(REPEATS).isEmpty());
-        assertTrue(draw(-1, false).contains("owned ?"));
+        assertFalse(draw(-1, false).contains("?"));
         open("Confirm Fusion", icon(20, "Birries", "Owned: 7 Shards", "Required to fuse: 2"));
         assertEquals(3, values.get(REPEATS).orElseThrow());
         assertTrue(draw(-1, false).contains("Output not read"));

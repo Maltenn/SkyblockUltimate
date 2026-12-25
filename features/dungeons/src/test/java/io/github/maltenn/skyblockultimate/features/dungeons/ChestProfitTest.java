@@ -167,7 +167,7 @@ class ChestProfitTest {
         settings.set(REROLL_BELOW, 100L);
         page("Gold Chest", item(1, "Wither Essence x8"), item(2, "Open Reward Chest", "FREE"),
                 item(3, "Reroll Chest"));
-        assertTrue(panel().contains("Reroll?"));
+        assertTrue(panel().contains("Reroll costs"));
         assertEquals(40L, values.get(OPEN_PROFIT).orElseThrow());
         assertEquals("Wood", values.get(BEST).orElseThrow());
         game.accept(new Facts.MenuContents(1, List.of(item(1, "Wither Essence x8"),

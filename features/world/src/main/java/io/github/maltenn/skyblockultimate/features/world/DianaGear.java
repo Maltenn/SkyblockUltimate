@@ -388,13 +388,13 @@ public final class DianaGear implements Feature {
         String note = "";
         if (cloak != null && cloak.mythos() && book.mythos() != null && !book.owns("GOLDEN_FLEECE")
                 && !cloak.id().equals("UNKNOWN") && !hide.contains("GOLDEN_FLEECE") && (cloak.mf() == null || cloak.tracking() == null))
-            note = "Golden Fleece · Mythos " + book.mythos() + " to " + (book.mythos() - 1) + " · unranked";
+            note = "Golden Fleece · Mythos " + book.mythos() + " to " + (book.mythos() - 1);
         if (note.isEmpty() && cloak != null && !cloak.id().equals("EMPTY") && !book.owns("GOLDEN_FLEECE")
                 && !cloak.id().equals("UNKNOWN") && !hide.contains("GOLDEN_FLEECE") && (cloak.mf() == null || cloak.tracking() == null))
-            note = "Golden Fleece · worn bonus unknown";
+            note = "Golden Fleece not compared: cloak bonus not read";
         if (note.isEmpty() && helmet != null && !helmet.id().equals("EMPTY") && !book.owns("CROWN_OF_GREED")
                 && !helmet.id().equals("UNKNOWN") && !hide.contains("CROWN_OF_GREED") && (helmet.mf() == null || helmet.tracking() == null))
-            note = "Crown of Greed · worn bonus unknown";
+            note = "Crown of Greed not compared: helmet bonus not read";
         boolean npc = ctx.service(Prices.class).valuation() == Valuation.NPC;
         var steps = blade.steps(plan.rows().stream().noneMatch(r -> r.id().equals("ENCHANTMENT_LOOTING_7")),
                 id -> npc ? Optional.empty() : quote(ctx.service(CraftCosts.class)::quote, id));
@@ -413,7 +413,7 @@ public final class DianaGear implements Feature {
                     };
                     if (!id.isEmpty()) hovers.put(name, DianaGearCard.perk(name, id, p.mf().intValue()));
                 } else if (p.mf() > 0) hovers.put(p.name(), Ui.card("Diana gear",
-                        Ui.row("Flat Bonuses", "+" + DianaGearCard.number(p.mf()) + " · menu")));
+                        Ui.row("Flat Bonuses", "+" + DianaGearCard.number(p.mf()))));
                 continue;
             }
             String slot = DianaGearTable.DATA.containsKey(p.id()) ? DianaGearTable.DATA.get(p.id()).getFirst().slot()

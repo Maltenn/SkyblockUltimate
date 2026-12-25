@@ -30,14 +30,14 @@ final class KuudraProfitCard {
     }
 
     private static void hints(List<Element> rows, Result result) {
-        for (String item : result.missing()) rows.add(Ui.hint("No price · " + item));
+        for (String item : result.missing()) rows.add(Ui.hint("No price for " + item));
     }
 
     static Card hud(Result result, KuudraLedger ledger, Long rate) {
         var tier = result.chest().tier();
         var header = Ui.header(title(tier), result.complete()
                 ? Ui.chip(signed(result.net()), result.net() < 0 ? Tone.DANGER : Tone.SUCCESS)
-                : Ui.chip("?", Tone.WARNING));
+                : Element.EMPTY);
         var rows = new ArrayList<Element>();
         if (result.value() != null && result.value() != 0) rows.add(Ui.row("Chest value", amount(result.value())));
         key(rows, result);
@@ -63,8 +63,8 @@ final class KuudraProfitCard {
     }
 
     static SlotDecoration mark(Result result, long best) {
-        String text = result.complete() ? amount(result.net()) + (result.npc() ? " NPC" : "") : "?";
-        return new SlotDecoration(Optional.of(text), 0xffffff,
+        var text = result.complete() ? Optional.of(amount(result.net())) : Optional.<String>empty();
+        return new SlotDecoration(text, 0xffffff,
                 result.best(best) ? OptionalInt.of(0x403adf86) : OptionalInt.empty());
     }
 
@@ -89,11 +89,11 @@ final class KuudraProfitCard {
         for (var result : results) {
             var chest = result.chest();
             String status = chest.opened() ? " · opened" : chest.blocked() ? " · blocked" : "";
-            String summary = !result.complete() ? "?" : !chest.paid() ? amount(result.net())
+            String summary = !result.complete() ? "Unknown" : !chest.paid() ? amount(result.net())
                     : signed(result.net()) + (result.cost() > 0 ? " after key" : "")
                     + (result.net() >= 0 ? "" : result.salvageNet() != null && result.salvageNet() > 0
                             ? " · only if salvaged" : " · skip");
-            Tone tone = !result.complete() ? Tone.WARNING : result.net() < 0 ? Tone.DANGER
+            Tone tone = !result.complete() ? Tone.NEUTRAL : result.net() < 0 ? Tone.DANGER
                     : result.best(best) ? Tone.SUCCESS : Tone.NEUTRAL;
             rows.add(Ui.row(chest.kind() + status, summary, tone));
             if (result.salvageNet() != null && result.salvageNet() != 0)
@@ -103,14 +103,9 @@ final class KuudraProfitCard {
             hints(rows, result);
             if (open == null) key(rows, result);
         }
-        if (results.size() == 2 && results.getFirst().complete() && results.getLast().complete()) {
-            long diff = Math.abs(results.getFirst().net() - results.getLast().net());
-            if (diff != 0) rows.add(Ui.row("Difference", amount(diff)));
-        }
         if (open != null) {
             for (var line : open.lines()) drop(rows, line);
             key(rows, open);
-            if (open.complete() && open.net() != 0) rows.add(Ui.row("Profit", signed(open.net())));
         }
         var current = open == null ? results.getFirst() : open;
         return Ui.card(Ui.header(title(current.chest().tier()) + (current.npc() ? " · NPC prices" : "")), rows);

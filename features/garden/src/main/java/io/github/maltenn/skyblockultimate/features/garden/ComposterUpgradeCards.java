@@ -37,9 +37,9 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
             case PAYS -> time(r.seconds());
             case MAXED -> "Max";
             case NO_COST -> "Cost not shown";
-            case UNPRICED -> "Unpriced";
+            case UNPRICED -> "No price";
             case LOSS -> "At a loss";
-            case NO_QUOTE -> plan.complete() ? "Missing price" : "Some tiers unread";
+            case NO_QUOTE -> plan.complete() ? "No price" : "Some tiers not read";
             case NO_GAIN -> r.tankAfter() > r.tankBefore()
                     ? "+" + time(r.tankAfter() - r.tankBefore()) + " tank" : "No gain";
         };
@@ -48,9 +48,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
     private Tone tone(Result r) {
         return switch (r.verdict()) {
             case LOSS -> Tone.DANGER;
-            case UNPRICED -> Tone.WARNING;
-            case MAXED, NO_COST, NO_QUOTE -> Tone.INFO;
-            default -> best(r) ? Tone.ACCENT : Tone.NEUTRAL;
+            default -> best(r) ? Tone.SUCCESS : Tone.NEUTRAL;
         };
     }
 
@@ -61,12 +59,14 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
         for (var r : plan.ranked()) {
             String value = status(r);
             if (r.total().isPresent() && r.verdict() != Verdict.LOSS) {
-                value = cost(r) + (plan.complete() ? " · " + value : "");
+                value = cost(r) + (plan.complete() && r.verdict() != Verdict.NO_QUOTE ? " · " + value : "");
             }
             rows.add(Ui.row(step(r), value, tone(r)));
         }
-        rows.add(Ui.hint(!plan.complete() ? "Some tiers unread" : plan.hours() == 0
-                ? "Always refilled" : "Refill every " + plan.hours() + "h"));
+        if (!plan.complete()) rows.add(Ui.hint("Some tiers not read"));
+        else if (plan.ranked().stream().anyMatch(r -> r.verdict() == Verdict.NO_QUOTE)) {
+            rows.add(Ui.hint("Payback needs Compost and fuel prices"));
+        } else if (plan.hours() > 0) rows.add(Ui.hint("Refilled every " + plan.hours() + "h"));
         var header = plan.best().map(r -> Ui.header("Upgrades", Ui.chip(time(r.seconds()), Tone.SUCCESS)))
                 .orElseGet(() -> Ui.header("Upgrades"));
         return Ui.card(header, rows);
@@ -83,7 +83,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
             var p = ingredient.part();
             var price = ingredient.price();
             rows.add(Ui.row(p.name() + " ×" + p.amount(), price.isPresent()
-                    ? coins(price.getAsDouble()) : "Unpriced", price.isPresent() ? Tone.NEUTRAL : Tone.WARNING));
+                    ? coins(price.getAsDouble()) : "No price"));
         }
         if (r.brass() > 0) {
             String extra = r.brassCoins().isPresent() ? " · " + coins(r.brassCoins().getAsDouble()) : "";
@@ -95,22 +95,27 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
             if (Double.isFinite(r.gain())) {
                 rows.add(Ui.row("Profit/h", coins(r.before()) + " → " + coins(r.after())));
             }
-            if (r.total().isPresent()) rows.add(Ui.row("Payback", status(r), tone(r)));
+            if (r.total().isPresent() && r.verdict() != Verdict.NO_QUOTE) rows.add(Ui.row("Payback", status(r), tone(r)));
             if (plan.complete() && r.tankBefore() != r.tankAfter()) {
                 rows.add(Ui.row("Full tank", time(r.tankBefore()) + " → " + time(r.tankAfter())));
             }
             var quote = plan.quote();
             if (plan.complete() && !quote.matter().isEmpty() && !quote.fuel().isEmpty()) {
-                rows.add(Ui.hint(quote.matter().getFirst().name() + " · " + quote.fuel().getFirst().name()));
+                rows.add(Ui.hint("With " + quote.matter().getFirst().name() + " and " + quote.fuel().getFirst().name()));
             }
         }
         return Ui.card(Ui.header(step(r)), rows);
     }
 
     Tips tips(Result r) {
-        String line = "Payback " + status(r);
-        if (r.total().isPresent()) line += " · " + coins(r.total().getAsDouble()) + " coins"
+        String line = switch (r.verdict()) {
+            case PAYS -> "Payback " + status(r);
+            case LOSS, NO_GAIN -> status(r);
+            default -> "";
+        };
+        if (r.total().isPresent()) line += (line.isEmpty() ? "" : " · ") + coins(r.total().getAsDouble()) + " coins"
                 + (r.withoutBrass() ? " without Brass" : "");
+        if (line.isEmpty()) return new Tips(List.of(), List.of());
         String extra = Double.isFinite(r.gain()) ? " · " + ComposterQuote.signed(r.gain()) + "/h" : "";
         return new Tips(List.of(new TooltipLine(line, TooltipLine.GOLD)),
                 List.of(new TooltipLine(line + extra, TooltipLine.GOLD)));

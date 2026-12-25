@@ -3,6 +3,7 @@
 #   tools/cloud/gametest.sh                     the full run in two games
 #   tools/cloud/gametest.sh -j 3                the same in three (each wants 4 GB of memory and two cores)
 #   tools/cloud/gametest.sh -p 2/5              one part of five (what .github/workflows/gametest.yml does)
+#   tools/cloud/gametest.sh more                the short tests beside the full run: notes, HUD editor, setup tour, far terrain
 #   tools/cloud/gametest.sh chat,menus          only these sections of the full run
 #   tools/cloud/gametest.sh -Dsbu.gametest.slots=true     any other test, by the properties in platform/build.gradle
 # Pictures, logs and sbu-gametest.txt: platform/build/run/gametest/<part>. Do not build in this checkout meanwhile:
@@ -32,6 +33,8 @@ if [[ -n $part ]]; then
     runs=("part-${part%/*} -Dsbu.gametest.part=$part $*")
 elif (($# == 0)); then
     for ((i = 1; i <= games; i++)); do runs+=("part-$i -Dsbu.gametest.part=$i/$games"); done
+elif [[ $1 == more ]]; then
+    for test in notes editor setup terrain; do runs+=("$test -Dsbu.gametest.$test=true"); done
 elif [[ $1 == -* ]]; then
     runs=("custom $*")
 else
@@ -51,6 +54,7 @@ play() { # name, properties
 }
 jobs=()
 for run in "${runs[@]}"; do
+    while (($(jobs -rp | wc -l) >= games)); do sleep 1; done
     read -ra words <<<"$run"
     play "${words[@]}" &
     jobs+=($!)

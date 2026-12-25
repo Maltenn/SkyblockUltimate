@@ -339,7 +339,7 @@ class TrophyCollectionFeatureTest {
         assertEquals(4L, values.get(SELL_HELD).orElseThrow());
         assertEquals(5L, values.get(DUPLICATES_HELD).orElseThrow());
         assertEquals(values.get(FILLET_MAGMAFISH).orElseThrow() * 10, values.get(FILLET_COINS).orElseThrow());
-        assertTrue(panel().contains("4 to sell on AH"));
+        assertTrue(panel().contains("4 to auction"));
         baitIsKept();
     }
 

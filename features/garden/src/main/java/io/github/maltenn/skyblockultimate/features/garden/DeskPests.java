@@ -154,7 +154,7 @@ public final class DeskPests implements Feature {
         }
         if (check) {
             for (var plot : read.tabOnly()) {
-                map.put(plot.slot(), Optional.of(new SlotDecoration(count ? Optional.of("?") : Optional.empty(),
+                map.put(plot.slot(), Optional.of(new SlotDecoration(count ? Optional.of("!") : Optional.empty(),
                         TooltipLine.GOLD, tint ? OptionalInt.of(AMBER) : OptionalInt.empty())));
             }
         }
@@ -170,12 +170,12 @@ public final class DeskPests implements Feature {
         for (var plot : read.infested()) {
             Tone tone = plot.pests() >= 3 ? Tone.WARNING : Tone.NEUTRAL;
             boolean first = next.filter(n -> n.equals(plot.number()) || n.equals(plot.name())).isPresent();
-            rows.add(Ui.row(DeskPestRead.label(plot), Span.of(String.valueOf(plot.pests()), tone.text()),
+            rows.add(Ui.row("Plot " + DeskPestRead.label(plot), Span.of(String.valueOf(plot.pests()), tone.text()),
                     Span.of(first ? " · Next" : "", Tone.NEUTRAL.text())));
         }
         if (check) {
-            for (var plot : read.tabOnly()) rows.add(Ui.row(DeskPestRead.label(plot), "?", Tone.WARNING));
-            if (read.mismatch()) rows.add(Ui.hint("Tab and menu differ, reopen to refresh"));
+            for (var plot : read.tabOnly()) rows.add(Ui.row("Plot " + DeskPestRead.label(plot), "Not on this page", Tone.WARNING));
+            if (read.mismatch()) rows.add(Ui.hint("The tab list differs, reopen to refresh"));
         }
         values.get(Pests.COOLDOWN).ifPresent(value -> rows.add(Ui.row("Cooldown", value, Tone.NEUTRAL)));
         return Ui.card(Ui.header("Pests", Ui.value(String.valueOf(read.total()), Tone.WARNING)), rows);

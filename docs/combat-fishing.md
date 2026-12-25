@@ -4485,7 +4485,7 @@ to sync a new profile or refresh a reading more than a day old. Hold the HUD det
 key for more rows. If a page number appears, open chat and click the HUD card to
 cycle through the remaining rows locally.
 
-**The way to an objective** (`places`, on by default). While a page of the Guide is open, **Open here** beside it lists up to five open
+**The way to an objective** (`places`, on by default). While a page of the Guide is open, **Still to do** beside it lists up to five open
 objectives that name a place, nearest first. A click starts the line of [`/sbu area`](#areas), so that feature has to be on. A place counts
 only when the lore says what to do there ("Talk to", "Visit", "Find", "Defeat" and the like) directly before the name of exactly one
 bundled Rift place. Everything else shows nothing: we do not guess. An NPC with several known points is left out. The lore of the

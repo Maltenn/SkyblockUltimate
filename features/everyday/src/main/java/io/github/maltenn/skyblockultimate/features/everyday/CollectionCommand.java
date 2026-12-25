@@ -23,6 +23,9 @@ public final class CollectionCommand {
                 try {
                     long kills = Long.parseLong(parts[1].replace(",", ""));
                     if (kills < 0) throw new NumberFormatException();
+                    if (CollectionCatalog.bundled().source(parts[0]).isEmpty()) {
+                        return new Result(null, null, "Unknown source " + parts[0]);
+                    }
                     return new Result(Map.of("action", "kc", "source", parts[0], "value", kills), null,
                             "Kill count for " + parts[0] + " set to " + kills);
                 } catch (NumberFormatException e) {
@@ -31,6 +34,9 @@ public final class CollectionCommand {
             }
             case "add", "remove" -> {
                 if (rest.isEmpty()) return new Result(null, null, "Usage: /sbu log " + words[0] + " <item name>");
+                if (CollectionCatalog.bundled().find(rest, "").isEmpty()) {
+                    return new Result(null, null, "Not in the log: " + rest);
+                }
                 return new Result(Map.of("action", words[0].toLowerCase(java.util.Locale.ROOT), "item", rest), null,
                         (words[0].equalsIgnoreCase("add") ? "Marked " : "Cleared ") + rest);
             }

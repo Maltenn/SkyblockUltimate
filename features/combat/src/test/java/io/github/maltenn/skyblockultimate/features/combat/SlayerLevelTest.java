@@ -314,7 +314,7 @@ class SlayerLevelTest {
         var shown = panel();
         assertTrue(shown.containsKey("Tier IV"), shown.toString());
         assertFalse(shown.containsKey("Tier V"));
-        assertEquals(Themes.MODERN.color(Tone.SUCCESS.text()), shown.get("×198 · 9.9M"));
+        assertEquals(Themes.MODERN.color(Tone.SUCCESS.text()), shown.get("×198 · 9.9M coins"));
         assertEquals(List.of(new TooltipLine("LVL 8 in 198 bosses", TooltipLine.GREEN)),
                 harness.services().tooltips().iconLines(List.of(REWARD), false));
         settings.set(SlayerLevel.PANEL, false);
@@ -361,14 +361,13 @@ class SlayerLevelTest {
     void overviewBeforeFirstKillAndRiftPrices() {
         open("Slayer", item(1, "Sven Packmaster", "Wolf Slayer: LVL 3"));
         var overview = panel();
-        assertEquals(5, overview.keySet().stream().filter(s -> s.contains("Open a boss to read its XP")).count());
-        assertTrue(overview.containsKey("Sven 3"));
+        assertEquals(1, overview.keySet().stream().filter(s -> s.contains("Open a boss to read its XP")).count());
+        assertTrue(overview.containsKey("Sven") && overview.containsKey("LVL 3"));
         harness.accept(new Facts.MenuClosed(1));
         values.publish(SlayerLevel.SLASHED).set(true);
         open("Riftstalker Bloodfiend", item(1, "Boss Leveling Rewards", "Vampire Slayer XP to LVL 5: 1,400/2,400"));
         assertEquals(1000L, values.get(SlayerLevel.LEFT).orElseThrow());
         var shown = panel();
-        assertTrue(shown.containsKey("Motes"));
-        assertEquals(Themes.MODERN.color(Tone.SUCCESS.text()), shown.get("×9 · 31.5k"));
+        assertEquals(Themes.MODERN.color(Tone.SUCCESS.text()), shown.get("×9 · 31.5k Motes"));
     }
 }

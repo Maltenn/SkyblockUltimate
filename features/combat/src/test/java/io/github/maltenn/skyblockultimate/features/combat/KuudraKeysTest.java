@@ -236,9 +236,9 @@ class KuudraKeysTest {
         // The shop lists every tier, also those that are not the chosen one.
         settings.set(TARGET, "hot");
         purse.set(100_000L);
-        assertTrue(panel().contains("needs 54k coins"), this::panel);
+        assertTrue(panel().contains("Needs 54k coins"), this::panel);
         purse.set(99_000L);
-        assertTrue(panel().contains("needs 55k coins"), this::panel);
+        assertTrue(panel().contains("Needs 55k coins"), this::panel);
         settings.set(TARGET, "basic");
         game.accept(new Facts.MenuClosed(1));
         purse.set(900_000L);

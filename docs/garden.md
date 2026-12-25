@@ -735,7 +735,7 @@ avoid waste. The total buys that many items, and the gap shows how much one more
 Without tab readings the panel still ranks items. Missing prices drop out. Biofuel uses the
 cheaper of the Bazaar quote and the bundled shop price (5,000 coins since 0.27.2), including the shop alone when available.
 
-**Base levels** means unseen upgrades count as level zero. Open **Composter Upgrades** to save
+Until **Composter Upgrades** was opened, unseen upgrades count as level zero. Open **Composter Upgrades** to save
 levels per profile. Cost divides the two inputs consumed in a cycle by expected Compost
 including Multi Drop. Hourly profit assumes continuous production and excludes taxes.
 The Garden HUD keeps the estimate after closing the menu. A low supply moves up as a warning.
@@ -977,7 +977,7 @@ the positions. No desk menu or saved profile is needed.
 
 Open an offer to see rare items in red above the status for this Garden session.
 A cyan **First offer** means the head reports zero accepted offers. The card beside
-the menu lists rare items and warns that refusing loses them. Red highlights Refuse.
+the menu says **Do not refuse** and names the rare items. Red highlights Refuse.
 Only the offer valuation feature colours Accept. The warning never blocks either
 button or the NPC. The notice (item and visitor) and ping play once per visitor and item.
 
@@ -1388,8 +1388,7 @@ session, including offers the player never accepted.
 
 The logbook sums entries with both counters across pages opened this visit to the Garden.
 Reopening a page updates it. The panel hides the rate until all pages are read.
-“Not accepted” subtracts accepted and currently waiting visitors from visits, floored
-at zero. It includes departures. The panel names up to three visitors with no accepts.
+The panel names up to three visitors with no accepts.
 
 An offer that says **This Visitor has been Charmed!** is remembered per profile. The panel then
 counts **Charmed**, and the hover card says so. Turn on `mark_uncharmed` (off by default) to colour
