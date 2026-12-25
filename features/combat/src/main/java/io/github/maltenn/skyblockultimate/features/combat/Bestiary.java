@@ -83,6 +83,7 @@ public final class Bestiary implements Feature {
     private Subscription timer;
     private List<String> lastLines;
     private boolean widgetSeen;
+    private boolean profileKnown;
     private Menu menu;
     private BestiaryPage page;
     private Element panel;
@@ -109,7 +110,18 @@ public final class Bestiary implements Feature {
         overlays = context.service(SlotOverlays.class);
         publish = publishers(context, values);
         resetSession();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        var state = context.service(SkyblockState.class);
+        profileKnown = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            boolean first = !profileKnown && id.isPresent();
+            profileKnown = id.isPresent();
+            Menu open = menu;
+            reset();
+            if (!first) return;
+            // Named late: what is on screen belongs to this profile and is not sent again.
+            state.tabList().widget("Bestiary").ifPresent(w -> tab(w.lines()));
+            menu(open);
+        }));
         context.own(values.observe(Ghosts.IN_MIST, ignored -> publish.run()));
         for (var setting : List.of(HUD, PANEL, ROWS, SORT, HIDE_LOCKED, NEAR, TIER_LINE, GHOSTS)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
@@ -144,7 +156,7 @@ public final class Bestiary implements Feature {
         context.on(TabWidgetChanged.class, event -> {
             if (event.name().equals("Bestiary")) tab(event.widget().map(w -> w.lines()).orElse(null));
         });
-        context.service(SkyblockState.class).tabList().widget("Bestiary").ifPresent(w -> tab(w.lines()));
+        state.tabList().widget("Bestiary").ifPresent(w -> tab(w.lines()));
     }
 
     private void reset() {
