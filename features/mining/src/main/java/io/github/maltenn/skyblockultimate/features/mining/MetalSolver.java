@@ -162,7 +162,7 @@ final class MetalSolver {
                 winner = m;
             }
         }
-        suggestion = "Move 8 " + MOVES[winner];
+        suggestion = "Move 8 m " + MOVES[winner];
         return suggestion;
     }
 }

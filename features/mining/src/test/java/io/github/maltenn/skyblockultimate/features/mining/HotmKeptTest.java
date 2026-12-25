@@ -122,12 +122,12 @@ class HotmKeptTest {
         assertTrue(values.get(HotmCost.CHEAPEST).orElseThrow().contains("Mining Speed 125 Mithril Powder"));
         // Another price in the lore wins over the documented one, and goes with it.
         String dearer = paint(icon(1, "Mining Speed", "Level 3/50", "Cost: 130 Mithril Powder", "ENABLED"), FORTUNE, MOLE);
-        assertTrue(dearer.contains("130/"), dearer);
+        assertTrue(dearer.contains("130 · "), dearer);
         assertTrue(values.get(HotmCost.MISMATCH).orElseThrow().contains("saw 130 Mithril Powder"));
         assertEquals(higher, paint(icon(1, "Mining Speed", "Level 3/50", "ENABLED"), FORTUNE, MOLE));
         assertEquals("?", values.get(HotmCost.MISMATCH).orElseThrow());
         // Another cap than the documented one is not a view of the documented prices.
-        assertTrue(paint(icon(1, "Mining Speed", "Level 1/3", "ENABLED"), FORTUNE, MOLE).contains("27/91"));
+        assertTrue(paint(icon(1, "Mining Speed", "Level 1/3", "ENABLED"), FORTUNE, MOLE).contains("27 · 91 to max"));
         assertEquals(first, paint(SPEED, FORTUNE, MOLE));
         paint(icon(1, "Mining Speed", "Level 2/50", "DISABLED"), FORTUNE, MOLE);
         assertEquals(1L, values.get(Hotm.DISABLED).orElseThrow());

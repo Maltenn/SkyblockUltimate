@@ -35,7 +35,7 @@ record WeightCard(String score, WeightHistory.Gains gains, Details details) {
         if (gains.today() > 0 && gains.today() != gains.session()) rows.add(Ui.row("Today", "+" + format(gains.today())));
         if (gains.hourly() > 0) rows.add(Ui.row("Weight/h", String.format(Locale.ROOT, "%.2f", gains.hourly())));
         if (expanded && details != null) details.lines().forEach(line -> rows.add(Ui.hint(line)));
-        return Ui.card(Ui.header("Mining weight", Ui.value(score, Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Mining weight", Ui.value(score, Tone.NEUTRAL)), rows);
     }
 
     static WeightCard build(WeightHistory.Gains gains, Details details) {
@@ -78,14 +78,14 @@ record WeightCard(String score, WeightHistory.Gains gains, Details details) {
                 });
             }
             readings.add(row.name() + "  " + (r.present() ? r.amount() + " " + r.state() + " "
-                    + MiningTab.duration((now - r.seenAt()) / 1000) + " ago" : "MISSING"));
+                    + MiningTab.duration((now - r.seenAt()) / 1000) + " ago" : "not read yet"));
         }
         details.addAll(instructions);
         score.groups().forEach((group, amount) -> details.add(MiningTab.titleCase(group) + "  " + format(amount)));
         if (!tier.isBlank()) details.add("HotM " + tier);
         details.addAll(readings);
-        details.add("SULPHUR_ORE · not counted (Coleweight)");
-        if (misc) details.add("Nucleus runs counted since SBU saw them");
+        details.add("Sulphur Ore  not counted");
+        if (misc) details.add("Nucleus runs count from the first one seen");
         details.addAll(days);
         return details;
     }

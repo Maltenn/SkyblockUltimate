@@ -14,14 +14,14 @@ final class HollowsMapCard {
         List<Element> rows = new ArrayList<>();
         var hint = model.search();
         boolean turned = model.turn() != HollowsMapModel.NORTH_UP;
-        String here = model.here().label + (turned ? " N" + model.north() : " " + model.heading());
-        rows.add(model.missing().isEmpty() ? Ui.row("Here", here) : Ui.row(here, model.missing() + " missing"));
+        String here = model.here().label + (turned ? " · N" + model.north() : " " + model.heading());
+        rows.add(model.missing().isEmpty() ? Ui.row("Here", here) : Ui.row(here, "Get " + model.missing()));
         // A direct vertical flow is split into separate lines by several card looks.
-        rows.add(Element.row(0, grid(model)));
+        rows.add(MapGrid.row(grid(model)));
         if (expanded) {
             if (hint != null) {
                 rows.add(Ui.row("Search " + hint.zone(), model.tracking() ? hint.percent() + "% walked"
-                        : hint.crystal().display, Tone.ACCENT));
+                        : hint.crystal().display));
             }
             int percent = model.walked().cardinality() * 100 / HollowsGrid.TOTAL;
             int limit = percent > 0 && hint == null ? Ui.MAX_ROWS - 1 : Ui.MAX_ROWS;

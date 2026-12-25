@@ -119,7 +119,7 @@ class ScrapTrackerTest {
         assertEquals(48L, values.get(ScrapTracker.AVG_FIRST).orElseThrow());
         assertTrue(game.alerts().contains("chat [SBU] Scrap in 31s · New best! · avg 37s"));
         assertTrue(game.alerts().contains("chat [SBU] Scrap in 1m 10s · best 31s · avg 48s"));
-        assertEquals(1, game.alerts().stream().filter("title Scrap best 31s"::equals).count());
+        assertEquals(1, game.alerts().stream().filter("title Best scrap 31s"::equals).count());
         assertEquals(1, game.alerts().stream().filter("sound PING"::equals).count());
     }
 

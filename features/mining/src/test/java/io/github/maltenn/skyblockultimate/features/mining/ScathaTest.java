@@ -130,7 +130,7 @@ class ScathaTest {
         game.kernel().events().post(new ItemGained("PET", "BAL;4", "Bal", 1));
         advance(4);
         game.kernel().events().post(new ItemGained("PET", "SCATHA;4", "[Lvl 1] Scatha", 1));
-        assertEquals(List.of("title LEGENDARY Scatha!"), game.alerts().subList(start, game.alerts().size()));
+        assertEquals(List.of("title Legendary Scatha Pet!"), game.alerts().subList(start, game.alerts().size()));
         assertEquals(List.of(Map.of("rarity", "legendary", "magic_find", 124L, "scathas_before", 1L)), pets);
         assertEquals(0L, get(Scatha.SCATHAS_SINCE_PET));
         assertEquals("legendary", get(Scatha.SCATHA_LAST_PET));
@@ -247,8 +247,8 @@ class ScathaTest {
         values.publish(Scatha.SCATHAS_SINCE_PET).set(41L);
         assertEquals(Element.EMPTY, MiningHud.content(values));
         values.publish(Scatha.WORM_COOLDOWN).set(12L);
-        assertEquals(Ui.card(Element.EMPTY, List.of(Ui.row("Next worm in", "12s", Tone.WARNING),
-                Ui.row("This session", "2 Scatha · 9 worms", Tone.ACCENT), Ui.row("Since last pet", "41 Scathas"))),
+        assertEquals(Ui.card(Element.EMPTY, List.of(Ui.row("Next worm in", "12s"),
+                Ui.row("Scathas", "2 · 9 worms"), Ui.row("Since last pet", "41 Scathas"))),
                 MiningHud.content(values));
     }
 }

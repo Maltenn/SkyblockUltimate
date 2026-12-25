@@ -91,7 +91,7 @@ class HotmCostTest {
         var plans = Map.of(plan.name(), plan);
         String panel = MiningTest.plain(HotmCost.panel(menu, values, plans, 2, true));
         assertTrue(panel.contains("Next 2 96"), panel);
-        assertTrue(panel.contains("Afford ?"), panel);
+        assertTrue(panel.contains("afford ?"), panel);
         assertTrue(panel.contains("Tokens 3"), panel);
         assertFalse(MiningTest.plain(HotmCost.panel(menu, values, plans, 2, false)).contains("Spent"));
         harness.accept(new Facts.Chat(GameText.of(

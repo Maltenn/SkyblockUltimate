@@ -135,7 +135,7 @@ class GemProfitTest {
         assertEquals(true, value("partial"));
         assertTrue(rows().contains(Ui.chip("Partial", Tone.WARNING)));
         assertTrue(rows().contains(Ui.row("Ruby", "3.6k")));
-        assertTrue(rows().contains(Ui.row("Profit", Span.of("3.8k", Tone.SUCCESS.text()),
+        assertTrue(rows().contains(Ui.row("Profit", Span.of("+3.8k", Tone.SUCCESS.text()),
                 Span.of("", ThemeTokens.HUD_LABEL))));
         settings.set(GemProfit.SELL_TIER, "rough");
         assertEquals(2560L, value("profit"));
@@ -301,7 +301,7 @@ class GemProfitTest {
         advance(31);
         advance(5);
         assertTrue(values.get(GemProfit.PROFIT_LIVE).isEmpty());
-        assertTrue(rows().contains(Ui.chip("Paused", Tone.WARNING)));
+        assertTrue(rows().contains(Ui.chip("Paused", Tone.NEUTRAL)));
         // Tracker.activeTime includes the elapsed gap until its own idle cutoff.
         assertEquals(List.of(Map.of("coins_per_hour", Math.round(24 * 3600.0 / 91), "session", 24L)), pauses);
     }

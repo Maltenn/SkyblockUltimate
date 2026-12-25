@@ -284,7 +284,7 @@ class FlowstateTest {
         mine(0);
         change(1);
         assertEquals(1L, get(Flowstate.STREAK));
-        assertTrue(MiningTest.plain(get(Flowstate.CARD).render(true)).contains("own breaks only"));
+        assertTrue(MiningTest.plain(get(Flowstate.CARD).render(true)).contains("Own breaks only"));
         advance(9000);
         mine(2);
         advance(1000);

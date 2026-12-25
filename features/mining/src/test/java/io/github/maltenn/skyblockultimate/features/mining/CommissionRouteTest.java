@@ -91,7 +91,7 @@ class CommissionRouteTest {
         assertEquals(List.of("1 Lava Springs", "2 Royal Mines"), markers());
         var label = (Shape.Label) harness.services().worldShapes().shapes().getFirst();
         assertTrue(label.throughWalls() && label.showDistance());
-        assertEquals("1 · Lava Springs · Mithril 42%, Titanium 10%", label.text());
+        assertEquals("Mithril 42%, Titanium 10%", label.text());
         waypoints.put(MINES, new Waypoint("King", 25, 100, 0, -1));
         tab("Royal Mines Titanium: 10%", "Lava Springs Mithril: DONE");
         assertEquals(List.of("1 Hand in", "2 Royal Mines"), markers());

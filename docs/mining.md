@@ -188,7 +188,7 @@ See the [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) for this 
 
 ## Crystal Nucleus profit (#571)
 
-Opening the Crystal Loot Bundle gives one local line such as **Nucleus run +1.2M · 9:42**.
+Opening the Crystal Loot Bundle gives one local line such as **Nucleus run +1.2M in 9m 42s**.
 Hover for stacks, cheaper items grouped together, charges, powder, HotM XP, time, net and
 profile average. Set the hover minimum to zero to inspect every stack. A missing price shows
 as `?`. A missing cost also makes the run net read `?`. Numeric totals use known prices only.
@@ -876,7 +876,7 @@ where the bonus applies, especially in Glacite Tunnels and Mineshafts.
 
 ## Treasure chests (#458)
 
-The Mining card shows **Chests 2 · 41s** when two treasure chests are still locked
+The Mining card shows **Treasure chests 2 open · 41s left** when two treasure chests are still locked
 and the first is due to disappear in 41 seconds. Each timer starts at your discovery
 message. A chest block alone never starts a timer, even if other players are mining
 beside you. The feature is rated SAFE and enabled by default.
@@ -1092,7 +1092,7 @@ goal, in which case the existing choice wins.
 `mining.hotm_cost` uses the per-profile ranks and last observed Cost lines from
 `mining.hotm`. Ordinary menu icons can lack the SkyBlock ID required for item
 tooltips, so the details appear beside the menu. Turn off `mining.hotm_cost.tooltip`
-(default on) to keep only Next / To max. Set `mining.hotm_cost.levels`
+(default on) to keep only the next cost and the cost to max. Set `mining.hotm_cost.levels`
 (default 10, range 1–200) to plan a different number of upgrades.
 
 Spent shows the unlock token separately. The percentage measures powder invested
@@ -1115,7 +1115,7 @@ Mole, Mining Master, Core currency changes and the Reset item to verify these as
 
 ## Fetchur (#582, `mining.fetchur`)
 
-Before talking to Fetchur, look for `20× Yellow Stained Glass? · 3/20` in the
+Before talking to Fetchur, look for `3/20 Yellow Stained Glass?` in the
 Dwarven Mines panel. The question mark means a forecast. The row turns green
 when you carry enough and disappears after his thanks or his come-back line.
 The daily state follows your profile across islands and restarts. A new day
@@ -1178,7 +1178,7 @@ is its own feature (`mining.puzzler`). This feature is display only.
 Talk to the Muncher once to start the [eight-fossil cycle](../features/mining/src/main/resources/data/mining/fossil_muncher.csv)
 on this profile. His chat stays visible. Our answer gives the name and your count or the
 estimated price of one missing fossil. In the Tunnels, Lake and Base Camp, the Mining row
-shows e.g. `Claw Fossil? · 412k`. A question mark means a forecast. We prefer Bazaar
+shows e.g. `Claw Fossil? · 412k coins`. A question mark means a forecast. We prefer Bazaar
 instant buy, then lowest BIN, and omit the price without a quote.
 
 The first inventory reading enables the row. A green count includes hotbar, inventory
@@ -1377,7 +1377,7 @@ The clock runs everywhere. Visits, reward totals and reminder stamps survive res
 - **Don Expresso.** During the ten-minute Mithril Gourmand event, `mining.events`
   enables the row. The sidebar gives the remaining pool and personal deliveries.
   Deliver at least 10 for rewards. Filling all 200 doubles rewards. The panel shows
-  how many more you need and any Tasty Mithril you carry. If Don announces he is full
+  how many of those 10 you gave and any Tasty Mithril you carry. If Don announces he is full
   while you still carry some, chat includes the count and `/tptodonexpresso` as plain text.
 
 Under `mining.dailies.`, `enabled` switches the feature and `hud` controls all rows.
@@ -1847,7 +1847,7 @@ of visible blocks the throw could break. Counts and outlines require a clear
 line from your eyes to an open face. Buried blocks and ore behind walls
 never contribute. The actual blast can break more than you can see.
 Hold HUD details for the three most common materials and the last comparison.
-`Last 38 of 41` means chat reported 38 against a prediction of 41. We keep
+`Last 38/41 blocks` means chat reported 38 against a prediction of 41. We keep
 up to 20 pairs in memory per server, matching a previewed throw with its
 result within five seconds, including a miss. The preview never aims or throws.
 

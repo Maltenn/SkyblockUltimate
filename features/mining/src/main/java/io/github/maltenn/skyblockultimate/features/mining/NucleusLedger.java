@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 record NucleusLedger(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, List<Reward> rewards,
@@ -70,7 +69,7 @@ record NucleusLedger(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, Lis
     String net() { return costs.stream().allMatch(NucleusCosts.Cost::priced) ? CorpseLedger.amount(profit(), npcPartial) : "?"; }
 
     static String time(long seconds) {
-        return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+        return MiningTab.duration(seconds);
     }
 
     String hover(long min) { return hover(min, 0); }

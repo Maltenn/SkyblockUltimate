@@ -165,7 +165,8 @@ final class PerkGoals implements ModCommands.Command {
                 long left = goal.price() - values.get(type.amount()).orElse(goal.price());
                 if (left <= 0) continue;
                 long rate = values.get(type.perHour()).orElse(0L);
-                String eta = rate > 0 ? ", about " + (long) Math.ceil(left * 60.0 / rate) + " min" : "";
+                long minutes = rate > 0 ? (long) Math.ceil(left * 60.0 / rate) : 0;
+                String eta = rate <= 0 ? "" : " · ~" + (minutes < 60 ? minutes + "m" : MiningTab.duration(minutes * 60));
                 rows.add(Ui.row(goal.title(), MiningTab.compact(left) + " left" + eta));
             }
         }
