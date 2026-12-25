@@ -750,6 +750,9 @@ final class SlotMarksGameTest {
             context.waitTicks(3);
             check.accept("the sack key is off while the search box has the keyboard " + sent,
                     context.computeOnClient(c -> mod.menuExtras().searchFocused()) && sent.isEmpty());
+            context.getInput().pressKey(InputConstants.KEY_F8);
+            context.waitTicks(3);
+            check.accept("and so is the Bazaar key " + sent, sent.isEmpty());
         }
         close();
         sent.clear();

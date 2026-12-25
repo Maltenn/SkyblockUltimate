@@ -3996,7 +3996,7 @@ the auction house does opens with `/auctionsearch <name>`, the command Skyblocke
 - Enchanted books use the enchantment line of their own lore, pets their plain name, shards their name.
 - Icons without an item id work when they name an item: sack rows, essence, Bazaar orders. Buttons do nothing.
 - On Ironman, Stranded and Bingo nothing is sent. The key opens the item's recipe instead, or says why not.
-- Not in dungeons or Kuudra, and not while the search box has the keyboard.
+- Not in dungeons or Kuudra, and not while a text field has the keyboard (the same ones as for the [sack key](#sack-key-itemssack_key)).
 
 One physical press sends at most one command, through the same gate as command keys. A held key sends nothing
 more, also when the next menu opens under the pointer. There are no menu clicks, values or triggers.
