@@ -94,4 +94,9 @@ final class KuudraPatterns {
     /** Source: Skyblocker KuudraWaypoints.java (armor stand name contains "SNEAK + PUNCH"); OBSERVED */
     static final TextPattern BUILD = TextPattern.of("mob.combat.kuudra_build_spot",
             "(?i)(?=.*sneak).*punch.*", "SNEAK + PUNCH", "Sneak and punch to build!");
+    /** Source: Athen StunHelper.kt, IQ KuudraStunTracker.java; OBSERVED */
+    static final TextPattern CANNONBALL = TextPattern.anchored("chat.combat.kuudra_cannonball", "You purchased",
+            "\\s*You purchased Human Cannonball!\\s*", "You purchased Human Cannonball!");
+    /** Read only after the purchase line. Source: IQ, the titles 3, 2 and 1 before the shot; OBSERVED */
+    static final TextPattern CANNON_COUNT = TextPattern.of("title.combat.kuudra_cannon_count", "[123]", "3", "2", "1");
 }

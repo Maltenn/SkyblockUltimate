@@ -266,6 +266,8 @@ combat.kuudra_build_piles_total	All piles
 combat.kuudra_build_rate	Progress per second in %
 combat.kuudra_build_stun_target	Where to stun
 combat.kuudra_carrying	You carry supplies
+combat.kuudra_countdown	Time until the next Kuudra step
+combat.kuudra_countdown_to	What the Kuudra countdown leads to
 combat.kuudra_danger_close	A danger is close
 combat.kuudra_danger_level	Level of the danger
 combat.kuudra_danger_tiles	Dangerous tiles near you

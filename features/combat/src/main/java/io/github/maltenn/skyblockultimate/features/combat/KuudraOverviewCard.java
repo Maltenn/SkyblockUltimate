@@ -30,6 +30,14 @@ final class KuudraOverviewCard {
         var header = Ui.header(label(step), Ui.value(tier == 0 ? "" : name + " T" + tier, tone));
         var rows = new ArrayList<Element>();
         String objective = reader.get(OBJECTIVE).orElse("");
+        reader.get(KuudraClocks.SECONDS).ifPresent(left -> {
+            String what = reader.get(KuudraClocks.WHAT).orElse("");
+            rows.add(Ui.row(switch (what) {
+                case "supplies" -> "Supplies in";
+                case "build" -> "Building in";
+                default -> "Swallowed in";
+            }, String.format(Locale.ROOT, "%.1fs", left), left <= 2 ? Tone.WARNING : Tone.ACCENT));
+        });
         switch (step) {
             case "supplies" -> supplies(reader, rows, objective);
             case "build" -> build(reader, rows, tier, objective);

@@ -31,6 +31,8 @@ public final class KuudraOverview implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ROUTE = Setting.toggle(PREFIX + "route", true);
     public static final Setting<Boolean> ALERT_STEP = Setting.toggle(PREFIX + "alert_step", false);
+    public static final Setting<Boolean> CLOCKS = Setting.toggle(PREFIX + "clocks", true);
+    public static final Setting<String> PODS = Setting.choice(PREFIX + "pods", "any", "any", "left", "middle", "right", "off");
 
     public static final ValueKey<String> STEP = ValueKey.of("combat.kuudra_step", String.class);
     public static final ValueKey<String> OBJECTIVE = ValueKey.of("combat.kuudra_objective", String.class);
@@ -41,6 +43,7 @@ public final class KuudraOverview implements Feature {
     static final ValueKey<Boolean> VISIBLE = ValueKey.of(PREFIX + "visible", Boolean.class);
 
     private final KuudraSteps run = new KuudraSteps();
+    private KuudraClocks clocks;
     private ValuePublisher<String> step, objective, name, then;
     private ValuePublisher<Long> seconds, left;
     private Values values;
@@ -71,6 +74,7 @@ public final class KuudraOverview implements Feature {
         visible.set(settings.get(HUD));
         context.own(settings.onChange(HUD, visible::set));
         context.own(settings.onChange(ROUTE, ignored -> route()));
+        clocks = new KuudraClocks(context);
         run.tier(KuudraPatterns.tier(values));
         for (var key : List.of(KuudraHealth.TIER, SkyblockValues.AREA)) {
             context.own(values.observe(key, ignored -> {
@@ -87,6 +91,7 @@ public final class KuudraOverview implements Feature {
         context.own(chat.on(context.featureId(), KuudraPatterns.ELLE, match -> {
             run.elle(match.group("text"));
             refresh();
+            clocks.elle(match.group("text"));
         }));
         context.own(chat.on(context.featureId(), KuudraPatterns.EATEN, match -> {
             String player = match.group("player");
@@ -107,7 +112,8 @@ public final class KuudraOverview implements Feature {
                 .preview(VISIBLE, true).preview(STEP, "build").preview(TIER_NAME, "Infernal")
                 .preview(OBJECTIVE, "Build the ballista").preview(KuudraBuild.PERCENT, 45L)
                 .preview(KuudraBuild.ETA, 12L).preview(KuudraBuild.STUN_TARGET, 60L)
-                .preview(SECONDS, 9L).preview(THEN, "Eaten > Pods > DPS > Lair").build()));
+                .preview(SECONDS, 9L)
+                .preview(KuudraClocks.WHAT, "build").preview(KuudraClocks.SECONDS, 3.4).preview(THEN, "Eaten > Pods > DPS > Lair").build()));
     }
 
     private void objective() {
@@ -145,6 +151,7 @@ public final class KuudraOverview implements Feature {
         if (run.tier() > 0) name.set(run.name());
         route();
         objective();
+        clocks.step(current, run.tier());
         if (previous.equals(current)) return;
 
         var data = new HashMap<String, Object>();

@@ -74,6 +74,8 @@ where is kuudra box > combat.kuudra_health
 kuudra key cost > combat.kuudra_keys
 how many kuudra keys can i craft > combat.kuudra_keys
 kuudra phase what to do > combat.kuudra_overview
+kuudra stun pods > combat.kuudra_overview
+human cannonball timer > combat.kuudra_overview
 hide useless kuudra perks > combat.kuudra_perks
 toxic arrow poison low > combat.kuudra_poison
 out of arrows > combat.kuudra_poison

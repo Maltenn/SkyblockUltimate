@@ -113,6 +113,14 @@ priority, supply counts, ballista progress and boss damage from the existing com
 features. Splits adds the signed split difference and projected run time when available.
 Under `combat.kuudra_overview.`, `hud` and `route` start on. Turn on `alert_step` for
 one short line per step change.
+**Short waits and the stunner.** `clocks` (on) counts down on the card, one at a time: **Supplies in** (8.9 s after
+Elle's start line, gone as soon as she says they fell), **Building in** (5.1 s after she thanks you) and, only after
+your own `You purchased Human Cannonball!`, **Swallowed in**. That one starts at the titles 3, 2 and 1 (95, 75 and
+55 ticks) and is corrected when your view goes dark (9 ticks left). All count server ticks, so lag makes them wait too.
+`pods` marks the three pods while you are inside Kuudra on T3 and up, until one is destroyed: `any` (default), `left`,
+`middle` or `right` (that one green with the block to aim at, the others pale) or `off`. Marks do not show through walls.
+Widgets can read `combat.kuudra_countdown` (seconds) and `combat.kuudra_countdown_to` (`supplies`, `build` or
+`swallowed`). Lengths and pod places come from Athen (BSD-3-Clause) and IQ (Apache-2.0); none is checked live.
 
 Every route opens with `pre`, `supplies` and `build`. Basic and Hot go to `dps`.
 Burning and Fiery combine stun and damage under `stun` unless chat confirms

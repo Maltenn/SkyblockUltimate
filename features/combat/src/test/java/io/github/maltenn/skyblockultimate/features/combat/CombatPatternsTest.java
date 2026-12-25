@@ -143,6 +143,8 @@ class CombatPatternsTest {
                 KuudraPatterns.RECOVERED,
                 KuudraPatterns.PICKED,
                 KuudraPatterns.OPEN,
+                KuudraPatterns.CANNONBALL,
+                KuudraPatterns.CANNON_COUNT,
                 KuudraPatterns.DONE,
                 KuudraPatterns.BUILD,
                 KuudraPrePatterns.START,
