@@ -26,6 +26,16 @@ class ListingQuoteTest {
     }
 
     @Test
+    void roundPricesStopBelowAFeeStep() {
+        assertEquals(9_999_999, round(10_150_000).price());
+        assertEquals(9_799_999, round(10_150_000).net());
+        assertEquals(100_000_000, round(100_900_000).price());
+        assertEquals(10_100_000, exact(10_100_000, true).price());
+        assertEquals(10_100_000, ListingQuote.quote(of(10_150_000), empty(), empty(), 1, false, false, "round", 25)
+                .price());
+    }
+
+    @Test
     void marketAndCap() {
         assertEquals("low_outlier", market(700_000).flag());
         assertEquals("above_usual", market(1_400_000).flag());
