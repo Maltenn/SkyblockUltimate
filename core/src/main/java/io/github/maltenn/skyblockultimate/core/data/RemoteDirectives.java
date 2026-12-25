@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * What the current data means for this mod version today: which features and patterns are
@@ -29,6 +30,12 @@ public record RemoteDirectives(List<KillSwitchEntry> featureKills, List<KillSwit
 
     public boolean isFeatureKilled(Id feature) {
         return featureKill(feature).isPresent();
+    }
+
+    /** {@link #isPatternKilled} for asking often: quick however long the list is. */
+    public Predicate<Id> patternKillTest() {
+        var index = KillSwitchEntry.index(patternKills);
+        return key -> index.apply(key).isPresent();
     }
 
     public boolean isPatternKilled(Id key) {

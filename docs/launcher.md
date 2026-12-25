@@ -214,12 +214,12 @@ Remaining:
   (`-javaagent:`, `-agentpath:`, `-agentlib:`, `-XX:OnOutOfMemoryError`, `-XX:OnError`, `-Xrun`), and
   `fetch_manifest` refuses a signed list whose `channel` is not the one asked for. The page keeps
   `core:default` (Tauri's standard set) until the narrower list has been tried in the real app.
-- Medium: `last_serial` is one number for all channels; keep it per channel before a second channel
-  ships (only `stable` exists today).
-- Low: `fetch::Request` derives `Debug` with the bearer token and form fields (refresh token, code);
-  nothing prints it today.
-- Low: downloads may use any https host the signed list names, and module tokens go to that host. A
-  host allow list (GitHub, Modrinth's CDN, our backend) fits once the module host is known.
+- Fixed in the later pass: each channel keeps its own rollback floor (`serials` in settings.json; the
+  old `lastSerial` still counts for `stable`), `fetch::Request` hides bearer tokens, form values and JSON
+  bodies from `Debug`, and a list entry that needs the player's token (`access` not `public`) must
+  download from `skyblockultimate.com` or a subdomain, so the token never reaches another host.
+- Remaining: none known in these files. Public downloads may still use any plain https host the signed
+  list names (today `github.com` and `cdn.modrinth.com`).
 
 ## 8. Updater design
 
@@ -268,6 +268,27 @@ Cloud sessions cannot reach Mojang's, Fabric's or Modrinth's servers.
       button shows your Minecraft name and your skin's face. Close and reopen the launcher: you stay signed in (keychain).
 - [ ] Own mode on Hypixel: pick **Skyblock Ultimate**, press **Play**, join `mc.hypixel.net`.
       If sign-in fails, the launcher shows Microsoft's reason in one line; note it for the thread.
+
+### Before a launcher release (Windows check, about 15 minutes)
+
+Run on the PC with the new installer before a launcher build goes out. Nothing here has been tried
+on real Windows since PR 1414 (2026-12-24).
+
+- [ ] Window: drag by the top strip, minimize, maximize and restore, close (the page lost Tauri's
+      opener permission and has a tighter CSP: any button that does nothing points there).
+- [ ] Links: GitHub/Modrinth links in Mods and "Game log" still open in the browser.
+- [ ] Sign in, close, reopen: still signed in; the head shows. Sign out works.
+- [ ] Play with a working internet connection: install shows speed and time left, then the game
+      starts and the window follows the "On Play" setting.
+- [ ] Unplug the network (or turn Wi-Fi off) and press Play: "Offline: playing your installed
+      version", and the game starts.
+- [ ] Damage a file (delete one jar in `mods/` or a library) and press Settings, **Repair files**:
+      "Fixed 1 file".
+- [ ] Settings, Java arguments: type `-javaagent:x.jar`: refused with one line; `-XX:+UseZGC` is accepted.
+- [ ] Look page: open it, pick each look, hover to try, Esc back; Tab and arrow keys move through choices.
+- [ ] Errors: with the network off and nothing installed (fresh user), Play says "Offline. Connect to
+      install." and **Details** shows the raw error with Copy.
+- [ ] Keyboard only: Tab reaches Play first, every button shows a focus ring, Esc closes dialogs.
 
 ## 10. Next steps
 

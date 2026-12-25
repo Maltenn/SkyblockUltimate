@@ -69,7 +69,16 @@ final class FakeBackend implements AutoCloseable {
     }
 
     void answer(String request, int status, String body, int retryAfter) {
-        answers.put(request, new Answer(status, body, String.valueOf(retryAfter)));
+        answer(request, status, body, String.valueOf(retryAfter));
+    }
+
+    void answer(String request, int status, String body, String retryAfter) {
+        answers.put(request, new Answer(status, body, retryAfter));
+    }
+
+    /** Back to the usual answer. */
+    void forget(String request) {
+        answers.remove(request);
     }
 
     /** Stands in for the game's session service. */

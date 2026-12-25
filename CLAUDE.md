@@ -180,6 +180,10 @@ Read the last one before picking up anything the other side started.
   draws one joins with a `Rank`, looks for a way only while `waits()` is false, calls `lead(found)` before drawing and `rest()` when done; marks and rounds stay (`Lead.pause`).
   Ranks and reasons: [combat-fishing.md](docs/combat-fishing.md#one-line-at-a-time). Add a new guide to `OneLineTest` in `bench`. What the player is doing now ranks above what is on by default.
 
+- **Backend and live data hardened (2026-12-24):** rate limits, party safety, reports, client ownership and Discord admin commands are built, not
+  deployed ([backend.md](docs/backend.md) section 15). Prices: a run that looks wrong keeps the old files (data repository README, "When a prices run fails").
+  `modVersions` in live data takes suffixes (`until 0.1.0-alpha.7`) from the next alpha on; the rules are in [data-repo.md](docs/data-repo.md).
+
 - **Speedrun roles (#1363, 2026-12-24):** `dungeons.roles` and `/sbu role` pick a job in the run; `RolePlanner` finds the next room from the held map
   alone and publishes it, the Next card (`CopilotRules`) says it. Tables from guides, not yet played: [research](docs/research/dungeon-speedrun-roles.md),
   questions for Lucas in #1365. A new clear-phase step for a role is a `RoleStep`, never a second card.

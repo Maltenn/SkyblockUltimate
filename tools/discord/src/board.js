@@ -3,6 +3,7 @@
 
 import { OWNERS, PRIORITIES, labelNames, priorityOf, priorityRank } from './github.js';
 import { discordNext, loadQueue, nextFor } from './next.js';
+import { plain } from './text.js';
 
 const MAX_PER_SECTION = 12;
 
@@ -11,7 +12,7 @@ function line(issue) {
   const who = issue.assignees?.length
     ? ` · ${issue.assignees.map((a) => a.login).join(', ')}`
     : owner ? ` · for ${owner.person}` : '';
-  const title = issue.title.length > 80 ? issue.title.slice(0, 77) + '...' : issue.title;
+  const title = plain(issue.title, 80);
   const p = priorityOf(issue);
   return `${p ? PRIORITIES[p].emoji + ' ' : ''}[#${issue.number}](${issue.html_url}) ${title}${who}`;
 }
@@ -55,7 +56,7 @@ export function renderBoard({ open, done, commits, repo, now = new Date(), queue
   if (commits?.length) {
     const c = commits.map((x) => {
       const msg = x.commit.message.split('\n')[0];
-      return `[\`${x.sha.slice(0, 7)}\`](${x.html_url}) ${msg.length > 70 ? msg.slice(0, 67) + '...' : msg} · ${x.commit.author.name}`;
+      return `[\`${x.sha.slice(0, 7)}\`](${x.html_url}) ${plain(msg, 70)} · ${plain(x.commit.author.name, 40)}`;
     });
     parts.push(`**🧾 Latest commits on main**\n${c.join('\n')}`);
   }
