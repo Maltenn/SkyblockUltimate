@@ -1,5 +1,5 @@
 """Places for features/world from a SkyHanni-REPO checkout (MIT): Enigma Souls, Spider's Den relics, Mirrorverse routes,
-Hoppity eggs, Blood Effigies, Wilted Berberis fields, the way down the Deep Caverns and the Dungeon Hub races. With a Skyblocker checkout (LGPL-3.0-or-later) also the Treasure Hunter's places.
+Hoppity eggs, Blood Effigies, Wilted Berberis fields, the wooden buttons of the West Village, the way down the Deep Caverns and the Dungeon Hub races. With a Skyblocker checkout (LGPL-3.0-or-later) also the Treasure Hunter's places.
 
 python tools/world/build_places.py <SkyHanni-REPO folder> <its commit> [<Skyblocker folder> <its commit>]
 """
@@ -24,6 +24,7 @@ MIRROR = (("lava_maze", "constants/RiftLavaMazeParkour.json", 1, 0),
 EGGS = "constants/HoppityEggLocations.json"
 EFFIGIES = "constants/RiftEffigies.json"
 BERBERIS = "constants/rift/WiltedBerberisLocations.json"
+BUTTONS = "constants/rift/RiftWoodenButtons.json"
 # SkyHanni's island: our id (api Islands.id) and what its position names start with.
 EGG_ISLANDS = {
     "HUB": ("hub", "hub_"), "THE_FARMING_ISLANDS": ("farming_islands", "farming_"), "THE_PARK": ("the_park", "foraging_"),
@@ -99,6 +100,17 @@ def effigies(source):
 def berberis(source):
     for index, field in enumerate(source["field_centers"], 1):
         yield ",".join(map(str, (index, *point(field["position"]), field["count"], "SKYHANNI_REPO", "")))
+
+
+def buttons(source):
+    """The stands are nodes of the island's graph, so at eye height: the feet are one lower."""
+    index = 0
+    for house, spots in source["houses"].items():
+        for spot in spots:
+            x, y, z = point(spot["position"])
+            for position in spot["buttons"]:
+                index += 1
+                yield ",".join(map(str, (index, f"{house} House", x, y - 1, z, *point(position), "SKYHANNI_REPO", "")))
 
 
 def blade(source):
@@ -243,6 +255,10 @@ def main(folder, commit):
         "Changed: numbered in the file's order. The middle of each field and how many bushes it has; the order is not in the file.",
         "What the player sees in the field replaces it."],
         "index,x,y,z,bushes,source,note", berberis(read(BERBERIS)))
+    write("wooden_buttons", BUTTONS, commit, [
+        "Changed: one row per button, numbered in the file's order, with the place to stand for it, lowered from the eyes to the feet.",
+        "A profile saves these numbers: never change them. Other source: RECORDED (our own)."],
+        "index,house,stand_x,stand_y,stand_z,x,y,z,source,note", buttons(read(BUTTONS)))
     write("diana_blade_enchants", ENCHANTS, commit, [
         "Changed: only enchantments we chose by effect: Looting, more damage, and Chimera, which copies the pet's stats.",
         "A group holds alternatives: with one of them on the blade the others are not missing."],

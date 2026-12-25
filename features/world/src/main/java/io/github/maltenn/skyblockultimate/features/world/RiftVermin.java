@@ -45,6 +45,7 @@ public final class RiftVermin implements Feature {
     public static final Setting<Long> MINUTES = Setting.wholeNumber(PREFIX + "recent_minutes", 10, 1, 60);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
 
     public static final ValueKey<Long> SILVERFISH = ValueKey.of("world.vermin_silverfish", Long.class);
     public static final ValueKey<Long> SPIDER = ValueKey.of("world.vermin_spider", Long.class);
@@ -93,6 +94,7 @@ public final class RiftVermin implements Feature {
             if (timer != null) timer.close();
             if (!settings.get(ENABLED)) BOOKS.of(values).forget();
         });
+        new VerminMarks(context);
         start(false);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> start(id.isEmpty())));
         context.on(ProfileChanged.class, event -> {
@@ -145,7 +147,7 @@ public final class RiftVermin implements Feature {
 
     private void inventory(InventorySnapshot snapshot) {
         if (waiting) return;
-        var vacuum = snapshot.slots().values().stream().filter(item -> item.id().equals("TURBOMAX_VACUUM"))
+        var vacuum = snapshot.slots().values().stream().filter(item -> item.id().equals(VerminMarks.VACUUM))
                 .findFirst();
         if (vacuum.isEmpty() && !holding) return;
         holding = vacuum.isPresent();

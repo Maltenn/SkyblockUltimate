@@ -1957,6 +1957,13 @@ unknown island names. The verified `tab.fairy_souls` supplies overall finds.
 
 The import string and CSV are local formats defined by SBU.
 
+## Wooden buttons in the Rift
+
+| Pattern | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.rift.button_hit` | observed | SkyHanni WoodenButtonsHelper.kt rift.area.dreadfarm.buttons.hit · `You have hit 10/56 of the wooden buttons!` gives `hit` and `total` |
+| `chat.rift.button_all` | observed | SkyHanni WoodenButtonsHelper.kt (a whole line, no test line there) · `You've hit all 56 wooden buttons!` gives `total` |
+
 ## Spider's Den relics
 
 | Pattern | Confidence | Source and example |
