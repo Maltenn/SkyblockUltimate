@@ -55,6 +55,9 @@ put beside the recorded page by hand ([compare](r3-compare.md)).
 | Next special mayor one year early | The election of a year decides the next one |
 | "Salvage: safe" on dungeon accessories and the Dungeonbreaker, a class icon priced as a Water Bottle | They share a lore line or an id |
 
+The seven features that landed the same night (PR 1428) got the same check ([garden and everyday](r4-a.md), [mining and fishing](r4-b.md)): the zoo pet
+shortly before a zoo, "Not Unlocked!" on a new Garden and a friend's Vanquisher were wrong.
+
 24 features that read a menu we have no recording of stay unchecked against a real page: listed in [compare](r3-compare.md).
 
 What nobody could prove is in one ranked list for a live playtest: [unproven-text.md](../../../unproven-text.md).
