@@ -3925,6 +3925,24 @@ more, also when the next menu opens under the pointer. There are no menu clicks,
 What was there before: quick navigation opens `/bz` itself, F4 the wiki, and the price history key Coflnet.
 Not verified live: `/bz` with each kind of name (book, shard, essence) and `/auctionsearch`.
 
+## Price alerts (`items.price_alerts`)
+
+`/sbu alert booster cookie below 9m` tells you once, with a small notice and a ping, when Booster Cookies can be
+bought for 9M or less: "Booster Cookie is 8.9M". `above` is for selling. On the Bazaar "below" watches what one costs
+at once and "above" what a sale gives at once; everything else watches its lowest BIN. With a Bazaar product page
+open, `/sbu alert below 9m` is enough. The answer names the price now and, with enough of our own samples, the week's
+low and high: "Alert: Booster Cookie below 9M · now 9.4M · week 8.8M to 10.1M".
+
+`/sbu alert` lists them, `/sbu alert edit` opens the shared list editor, `/sbu alert remove <item>` and
+`/sbu alert clear` take them away. Up to 30, one for each item and side.
+
+An alert speaks when the price arrives and not again until it has left by 2% and come back; a warp, a restart or the
+same price six hours later is no news. An alert whose price is already there when it is set says so once.
+Rules can use the trigger `items.price_alert` (fields `item`, `item_id`, `price`, `target`, `side`).
+
+No game text is read. Prices come from the service the mod already polls, so an alert fires only while you play, and
+a lowest BIN can be minutes old: it tells you to look, it does not promise the price is still there.
+
 ## Price history link (items.price_history)
 
 Bind **Look up hovered item price history** in Controls. It starts unbound because Minecraft

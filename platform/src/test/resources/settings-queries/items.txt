@@ -16,6 +16,8 @@ auction search suggestions > items.ah_search
 what price should i list my item for > items.ah_undercut
 undercut lowest bin > items.ah_undercut
 auction fee > items.ah_undercut
+tell me when price drops > items.price_alerts
+price alert > items.price_alerts
 combine books anvil > items.anvil
 which books can i combine > items.anvil
 exotic armor > items.armor_color
