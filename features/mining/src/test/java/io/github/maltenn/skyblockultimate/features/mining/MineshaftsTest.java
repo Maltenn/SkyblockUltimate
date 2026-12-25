@@ -231,4 +231,13 @@ class MineshaftsTest {
         assertEquals(List.of(Map.of("seconds", 61L)), left);
         assertEquals(1, harness.services().trackers().tracker(Id.of("mining_mineshaft")).total("mineshafts_entered"));
     }
+
+    @Test
+    void blocksTheServerBreaksCountOnlyWhenDug() {
+        harness.kernel().services().get(Settings.class).set(Mineshafts.COUNT_BREAKS, true);
+        harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Glacite Tunnels"))));
+        ServerMining.gone(harness, "minecraft:clay", new Vec3(0, 1, 2), now.toEpochMilli());
+        ServerMining.own(harness, "minecraft:clay", new Vec3(1, 1, 2), now.toEpochMilli());
+        assertEquals(1L, values.get(Mineshafts.BREAKS).orElseThrow());
+    }
 }

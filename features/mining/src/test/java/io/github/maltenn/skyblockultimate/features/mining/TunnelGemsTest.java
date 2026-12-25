@@ -390,4 +390,17 @@ class TunnelGemsTest {
         assertTrue(values.get(CARD).isEmpty());
         assertTrue(shapes().isEmpty());
     }
+
+    /** A vein mined out goes to the end of the list, whoever took the last block of the other one. */
+    @Test
+    void veinsTheServerBreaksCountAsMined() {
+        ServerMining.gone(game, BLACK, pos(1), now);
+        assertEquals(0L, values.get(KNOWN).orElseThrow());
+        for (int x = 1; x <= 5; x++) ServerMining.own(game, BLACK, pos(x), now);
+        game.ticks(10);
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        feet = pos(20);
+        game.ticks(20);
+        assertTrue(card().rows().getFirst().toString().contains("0s"), card().toString());
+    }
 }

@@ -36,7 +36,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockMined;
 import io.github.maltenn.skyblockultimate.features.mining.Gem.Tier;
 import io.github.maltenn.skyblockultimate.features.mining.Gem.Type;
 import java.time.InstantSource;
@@ -213,7 +213,7 @@ public final class GemProfit implements Feature {
         });
         context.on(InventorySnapshot.class, this::inventory);
         context.on(ChatReceived.class, this::sacks);
-        context.on(BlockBroken.class, event -> {
+        context.on(BlockMined.class, event -> {
             if (event.block().contains("stained_glass")) {
                 ledger.mining(clock.millis());
                 tracker.add("blocks", 1);

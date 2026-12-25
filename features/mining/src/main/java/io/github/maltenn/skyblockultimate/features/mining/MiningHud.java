@@ -129,6 +129,7 @@ public final class MiningHud implements Feature {
                 .preview(Cold.LEFT, 100L)
                 .preview(MiningEvents.EVENT, "2x Powder")
                 .preview(MiningEvents.ELAPSED, 260L)
+                .preview(MiningEvents.LEFT, 640L)
                 .preview(Commissions.LIST, "Goblin Slayer: 64% ~2m 40s\nRoyal Mines Titanium: DONE")
                 .preview(Commissions.SESSION, 7L)
                 .preview(Commissions.PER_HOUR, 18L)
@@ -408,7 +409,7 @@ public final class MiningHud implements Feature {
         }
         values.get(MiningEvents.EVENT).filter(e -> !e.equals("Goblin Raid") || !values.get(Goblins.RAID_SHOW).orElse(false))
                 .ifPresent(e -> rows.add(Ui.row(e,
-                values.get(MiningEvents.ELAPSED).map(s -> "for " + s / 60 + "m").orElse("Now"))));
+                values.get(MiningEvents.LEFT).map(s -> (s < 60 ? s + "s" : s / 60 + "m") + " left").orElse("Now"))));
         if (rows.isEmpty()) {
             return Element.EMPTY;
         }

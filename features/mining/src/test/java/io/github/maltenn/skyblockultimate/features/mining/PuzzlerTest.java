@@ -238,4 +238,15 @@ class PuzzlerTest {
         game.services().triggers().fire(Id.of("mining.puzzler_reset"), Map.of());
         cleared();
     }
+
+    @Test
+    void theServerBreaksTheTarget() {
+        var mined = listen("mined");
+        chat(CLUE);
+        ServerMining.gone(game, "minecraft:stone", new Vec3(182, 195, 138), now);
+        assertTrue(mined.isEmpty());
+        ServerMining.own(game, "minecraft:stone", new Vec3(182, 195, 138), now);
+        cleared();
+        assertEquals(1, mined.size());
+    }
 }
