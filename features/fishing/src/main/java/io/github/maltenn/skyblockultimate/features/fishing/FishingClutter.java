@@ -65,12 +65,12 @@ public final class FishingClutter implements Feature {
         context.own(values.observe(FishingTracker.ACTIVE, ignored -> activity()));
         context.own(values.observe(SkyblockValues.BOBBER_TENTHS, ignored -> activity()));
         configure();
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> update()));
         context.scheduler().every(1, () -> {
             if (ended != null && handle != null && !settings.get(WHEN).equals("always")) {
                 update();
             }
         });
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> update()));
     }
 
     private void configure() {

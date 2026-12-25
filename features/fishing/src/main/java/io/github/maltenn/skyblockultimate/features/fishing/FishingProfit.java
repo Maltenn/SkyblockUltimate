@@ -112,11 +112,6 @@ final class FishingProfit {
         });
     }
 
-    private void leaveOut() {
-        leftOut = Arrays.stream(settings.get(FishingTracker.LEAVE_OUT).toLowerCase(Locale.ROOT).split(","))
-                .map(String::strip).filter(part -> !part.isEmpty()).toList();
-    }
-
     void creature(String name, int count) {
         if (watch == null) watch = mobs.need();
         Spawn spawn = new Spawn(name, clock.instant().plusSeconds(120));
@@ -220,6 +215,11 @@ final class FishingProfit {
     /** Whether a catch counts as missing from the total: it has no NPC price, and only that would count. */
     static boolean unknown(Prices prices, double price) {
         return price <= 0 && prices.valuation() == Valuation.NPC;
+    }
+
+    private void leaveOut() {
+        leftOut = Arrays.stream(settings.get(FishingTracker.LEAVE_OUT).toLowerCase(Locale.ROOT).split(","))
+                .map(String::strip).filter(part -> !part.isEmpty()).toList();
     }
 
     private void credit(String name, int count, double unit) {

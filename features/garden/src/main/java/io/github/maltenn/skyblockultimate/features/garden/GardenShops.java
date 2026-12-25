@@ -118,8 +118,6 @@ public final class GardenShops implements Feature {
         if (wallet.medals(sidebar)) saveMedals();
     }
 
-    private Optional<PanelPart> part(Element element) { return Optional.ofNullable(parts.get(element)); }
-
     private String island() { return values.get(SkyblockValues.ISLAND).map(Islands::id).orElse(""); }
 
     private void saveMedals() {
@@ -226,6 +224,8 @@ public final class GardenShops implements Feature {
         }
         return Optional.empty();
     }
+
+    private Optional<PanelPart> part(Element element) { return Optional.ofNullable(parts.get(element)); }
 
     private void refresh() {
         var previous = quotes;

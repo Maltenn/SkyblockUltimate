@@ -11,8 +11,6 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
-import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
-import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -122,7 +120,6 @@ public final class TrophyFrogs implements Feature {
         settings.get(ITEM_FALLBACK);
         settings.get(CATCH_LINE);
         settings.get(MENU_PANEL);
-        settings.get(TOOLTIP);
         hudEnabled.set(settings.get(HUD));
         context.own(settings.onChange(HUD, ignored -> hudEnabled.set(settings.get(HUD))));
         context.own(settings.onChange(ROWS, ignored -> publish()));
@@ -134,19 +131,13 @@ public final class TrophyFrogs implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(owner, FrogPatterns.CATCH, match -> line(match, false)));
         context.own(chat.on(owner, FrogPatterns.DISCOVERY, match -> line(match, true)));
-        context.own(context.service(Tooltips.class).add(owner, item ->
-                settings.get(TOOLTIP) ? FrogCatalog.byItemId(item.id()).map(TrophyFrogs::tooltip).orElse(List.of())
-                        : List.of()));
+        FrogGuide.tooltips(context);
         context.own(context.service(ChatFilter.class).add(owner, this::filter));
         context.own(context.service(MenuPanels.class).add(owner, contents ->
                 settings.get(MENU_PANEL) && contents.menu().filter(menus::relevant).isPresent()
                         ? FrogMenus.panel(book) : Element.EMPTY));
         context.own(context.service(Hud.class).add(widget()));
         context.scheduler().every(20, this::freshness);
-    }
-
-    private static List<TooltipLine> tooltip(FrogCatalog.Variant frog) {
-        return List.of(new TooltipLine("Catch: " + FrogGuide.how(frog.frog()), TooltipLine.GRAY));
     }
 
     private void restore() {

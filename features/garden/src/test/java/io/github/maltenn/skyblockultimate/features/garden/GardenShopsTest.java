@@ -126,19 +126,6 @@ class GardenShopsTest {
         assertEquals(700d, values.get(WALLET).orElseThrow());
     }
 
-    @Test void breakdownAndNpcChoice() {
-        profile(1);
-        game.prices().npc("JACOBS_TICKET", 1).name("JACOBS_TICKET", "Jacob's Ticket").bazaar("A", 1000, 900);
-        panel(menu("Anita", item("A", "Cost", "Gold medal", "Jacob's Ticket x32")));
-        settings.set(PRICE, "npc");
-        assertEquals(68d, values.get(rate(GOLD)).orElseThrow(), "100 at the NPC less 32 tickets");
-        var book = new ShopBook();
-        book.put(ShopRead.Kind.ANITA, "", List.of(new ShopBook.Entry("A", "A", 1, GOLD, 1, 0,
-                List.of(new ShopRead.Material("Jacob's Ticket", Optional.of("JACOBS_TICKET"), 32)), true)), 0);
-        var tip = ShopCards.breakdown(ShopRates.price(book, game.prices(), "npc", 0).rows().getFirst());
-        assertEquals(List.of("Sells for 100", "Jacob's Ticket x32: -32", "Leaves 68 for 1 Gold", "9 per Bronze"), tip.lore());
-    }
-
     @Test void staleAndUnpriced() {
         profile(1);
         board("Brass: 3");
@@ -179,5 +166,18 @@ class GardenShopsTest {
         profile(2);
         assertEquals("B", values.get(best(GOLD)).orElseThrow());
         assertEquals(12L, values.get(gold).orElseThrow());
+    }
+
+    @Test void breakdownAndNpcChoice() {
+        profile(1);
+        game.prices().npc("JACOBS_TICKET", 1).name("JACOBS_TICKET", "Jacob's Ticket").bazaar("A", 1000, 900);
+        panel(menu("Anita", item("A", "Cost", "Gold medal", "Jacob's Ticket x32")));
+        settings.set(PRICE, "npc");
+        assertEquals(68d, values.get(rate(GOLD)).orElseThrow(), "100 at the NPC less 32 tickets");
+        var book = new ShopBook();
+        book.put(ShopRead.Kind.ANITA, "", List.of(new ShopBook.Entry("A", "A", 1, GOLD, 1, 0,
+                List.of(new ShopRead.Material("Jacob's Ticket", Optional.of("JACOBS_TICKET"), 32)), true)), 0);
+        var tip = ShopCards.breakdown(ShopRates.price(book, game.prices(), "npc", 0).rows().getFirst());
+        assertEquals(List.of("Sells for 100", "Jacob's Ticket x32: -32", "Leaves 68 for 1 Gold", "9 per Bronze"), tip.lore());
     }
 }
