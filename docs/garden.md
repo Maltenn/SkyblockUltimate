@@ -859,6 +859,7 @@ provides `crop` and `tier` on an increase from known progress. Learning the firs
 
 Nothing here speaks up until you ask for it, except one notice when your Atmospheric Filter changes
 with the season. The lines are in the Garden card's details (Left Alt).
+The milestone goal and Sowdust also work with Farming rate off.
 
 - **Pest cooldown.** The card counts down between tab list updates and says **Can spawn** at the end.
   Turn on `alert` for one notice and a soft sound per spawn, `lead_seconds` (10) before pests can come,

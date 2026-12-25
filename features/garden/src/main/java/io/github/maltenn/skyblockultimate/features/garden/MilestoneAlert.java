@@ -46,6 +46,7 @@ public final class MilestoneAlert implements Feature {
 
     @Override
     public void activate(FeatureContext ctx) {
+        GardenReadings.FARMING.join(ctx);
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);
         alerts = ctx.service(Alerts.class);
