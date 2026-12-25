@@ -36,6 +36,10 @@ public record CollectionView(List<Tab> tabs, int filled, int size) {
             }
             return filled;
         }
+
+        private Source withKills(long kills) {
+            return new Source(id, name, kcLabel, kills, counted, items);
+        }
     }
 
     public record Tab(String name, List<Source> sources) {
@@ -62,20 +66,22 @@ public record CollectionView(List<Tab> tabs, int filled, int size) {
     }
 
     /**
-     * The view after a change to {@code source} only, for example a kill. Every other source stays the same object;
+     * The view after a {@code drop} or a kill of {@code source}. Every other source stays the same object;
      * discovered drops are named again only while one still waits for the item list.
      */
     CollectionView with(CollectionCatalog catalog, CollectionBook book, Function<String, String> idForName,
-            CollectionCatalog.Source source) {
+            CollectionCatalog.Source source, boolean drop) {
         var next = new ArrayList<>(tabs);
         for (int t = 0; t < catalog.tabs().size(); t++) {
-            int at = catalog.tabs().get(t).sources().indexOf(source);
-            if (at < 0) continue;
+            var known = catalog.tabs().get(t).sources();
+            int at = 0;
+            while (at < known.size() && known.get(at) != source) at++;
+            if (at == known.size()) continue;
             var sources = new ArrayList<>(next.get(t).sources());
-            sources.set(at, source(catalog, book, source));
+            sources.set(at, drop ? source(catalog, book, source) : sources.get(at).withKills(book.kills(source.id())));
             next.set(t, new Tab(next.get(t).name(), List.copyOf(sources)));
         }
-        var view = new CollectionView(List.copyOf(next), filled(next, catalog), size);
+        var view = new CollectionView(List.copyOf(next), drop ? filled(next, catalog) : filled, size);
         boolean unnamed = tabs.size() > catalog.tabs().size() && tabs.getLast().sources().getFirst().items().stream()
                 .anyMatch(item -> item.id().isEmpty());
         return unnamed ? view.withDiscovered(catalog, book, idForName) : view;

@@ -298,15 +298,15 @@ class CollectionLogTest {
                 }
                 case 1 -> {
                     book.record(slot.key(), 2, step, book.kills(source.id()));
-                    view = view.with(catalog, book, ids, source);
+                    view = view.with(catalog, book, ids, source, true);
                 }
                 case 2 -> {
                     book.clear(slot.key());
-                    view = view.with(catalog, book, ids, source);
+                    view = view.with(catalog, book, ids, source, true);
                 }
                 default -> {
                     book.addKill(source.id());
-                    view = view.with(catalog, book, ids, source);
+                    view = view.with(catalog, book, ids, source, false);
                 }
             }
             String saved = book.save();

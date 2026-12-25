@@ -201,10 +201,10 @@ public final class CollectionLog implements Feature {
     }
 
     /** Kills come all evening and change one number: only the parts of the log they touch are built again. */
-    private void save(List<CollectionCatalog.Source> changed) {
+    private void save(List<CollectionCatalog.Source> changed, boolean drop) {
         tracker.setLabel("log", book.save());
         var v = values.get(CollectionView.VIEW).orElseThrow();
-        for (var source : changed) v = v.with(catalog, book, this::idForName, source);
+        for (var source : changed) v = v.with(catalog, book, this::idForName, source, drop);
         show(v);
     }
 
@@ -223,7 +223,7 @@ public final class CollectionLog implements Feature {
                 changed.add(source);
             }
         }
-        if (!changed.isEmpty()) save(changed);
+        if (!changed.isEmpty()) save(changed, false);
     }
 
     private void gained(ItemGained event) {
@@ -267,7 +267,7 @@ public final class CollectionLog implements Feature {
         var source = slot.source();
         long kc = book.kills(source.id());
         var result = book.record(slot.key(), count, now, kc);
-        save(List.of(source));
+        save(List.of(source), true);
         var tab = catalog.tabs().stream().filter(t -> t.name().equals(source.tab())).findFirst().orElseThrow();
         int sourceFilled = 0;
         for (var candidate : catalog.slots(source)) {
