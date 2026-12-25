@@ -231,4 +231,25 @@ class SpeedrunRolesTest {
             assertEquals("", next());
         }
     }
+
+    @Test void crystals() {
+        team("Berserk");
+        board("5m");
+        wait(10);
+        try (var split = values.publish(DungeonSplits.SPLIT)) {
+            game.accept(chat(SplitCues.ENTRY.examples().getLast()));
+            split.set("Maxor");
+            wait(50);
+            game.accept(chat("Player2 picked up an Energy Crystal!"));
+            now += 5_000;
+            wait(50);
+            assertEquals("Place your crystal", next());
+            game.accept(chat("1/2 Energy Crystals are now active!"));
+            wait(50);
+            assertEquals("Right crystal, twice", next());
+            game.accept(chat("[BOSS] Maxor: THAT BEAM! IT HURTS! IT HURTS!!"));
+            wait(50);
+            assertEquals("Right crystal again", next());
+        }
+    }
 }

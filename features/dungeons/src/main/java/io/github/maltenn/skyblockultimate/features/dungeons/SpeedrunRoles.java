@@ -1,10 +1,13 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
@@ -51,6 +54,9 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
     private boolean opened, relicSeen, relicDone;
     private final Set<String> relicsTaken = new HashSet<>();
     private long openedAt;
+    private final CrystalCarry crystal = new CrystalCarry();
+    private Triggers triggers;
+    private String self = "";
     private String server;
 
     private static final class Output<T> {
@@ -76,6 +82,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         clock = context.service(InstantSource.class);
         player = context.service(PlayerPosition.class);
         lines = context.service(GuideLines.class);
+        triggers = context.service(Triggers.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         role = new Output<>(context, CURRENT);
         job = new Output<>(context, JOB);
@@ -87,6 +94,14 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         context.own(chat.on(context.featureId(), SplitCues.START, _ -> reset()));
         // Somebody has that relic, or a dragon is dead already: nothing left to take.
         context.own(chat.on(context.featureId(), RelicSpots.PICKED, m -> relicsTaken.add(m.group("colour"))));
+        context.own(chat.on(context.featureId(), CrystalPatterns.PICKED, m ->
+                crystal.picked(m.group("player"), m.group("player").equalsIgnoreCase(self), clock.millis())));
+        context.own(chat.on(context.featureId(), CrystalPatterns.ACTIVE, m ->
+                placed(crystal.active(Integer.parseInt(m.group("done")), Integer.parseInt(m.group("total")), clock.millis()))));
+        context.own(chat.on(context.featureId(), CrystalPatterns.STUNNED, _ -> crystal.stunned(clock.millis())));
+        context.own(chat.on(context.featureId(), SplitCues.ENTRY, _ -> crystal.reset()));
+        context.on(InventorySnapshot.class, next -> placed(crystal.hotbar(next.slots().values().stream()
+                .anyMatch(item -> item.name().equalsIgnoreCase("Energy Crystal")), clock.millis())));
         context.own(chat.on(context.featureId(), DragonPatterns.ADMITTED, _ -> relicDone = true));
         context.own(chat.on(context.featureId(), SplitCues.OPEN, _ -> {
             if (opened) return;
@@ -105,7 +120,12 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         context.scheduler().every(4, this::update);
     }
 
+    private void placed(OptionalLong millis) {
+        millis.ifPresent(ms -> triggers.fire(Id.of("dungeon.crystal_placed"), Map.of("seconds", ms / 1000.0)));
+    }
+
     private void reset() {
+        crystal.reset();
         planner.reset();
         planned = null;
         opened = relicSeen = relicDone = false;
@@ -202,6 +222,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
     }
 
     private void boss(String floor, String stage, TeamBook.Mate self) {
+        if (self != null) this.self = self.name();
         var cls = self == null ? null : self.cls().orElse(null);
         if (!stage.equals("boss") || !settings.get(BOSS_JOBS) || cls == null || !Set.of("F7", "M7").contains(floor)) {
             job.set(null);
@@ -216,6 +237,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
             relicSeen |= carried;
         }
         String line = phase.equals("Dragons") && (relicDone || relicSeen) ? "" : BossJobs.job(floor, cls, phase);
+        if (phase.equals("Maxor")) line = crystal.line(cls, line, clock.millis());
         if (phase.equals("Dragons") && relicsTaken.stream().anyMatch(line::contains)) line = "";
         job.set(line.isEmpty() ? null : line);
         int section = values.get(GoldorTasks.SECTION).orElse(0L).intValue();

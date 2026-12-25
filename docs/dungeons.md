@@ -107,6 +107,14 @@ The line shows only while the map and the ground agree on your room, and the lin
 **Floor VII and M7** (`boss_jobs`): one line for your class in Maxor and Storm, your own terminal, lever or device while
 it is open ("Yours: Terminal 5 · 14 m"), and your relic. Where no source names a job, nothing shows.
 
+**Maxor's Energy Crystals.** Four seconds after you picked one up, the line says "Place your crystal", for whoever has it, until it
+is placed. After Maxor's first time in the laser the Archer and the Berserk read "Left crystal again" and "Right crystal
+again", after the second nothing. The trigger `dungeon.crystal_placed` says how many seconds you carried it. When two
+crystals are on the way and one is placed, only the item leaving your hotbar proves that it was yours. Without that proof the
+reminder stops. The three chat lines come from one mod (NoammAddons, ideas and texts only) and are not in our
+recordings: if they are wrong, nothing shows. Its countdown to the next crystals (34 ticks) was left out, because it is
+older than patch 0.27.2 for all we know.
+
 `/sbu role` works on every island, so a party can settle it before the run.
 
 Settings under `dungeons.roles.`: `role`, `line`, `map_mark`, `boss_jobs`. Value: `dungeon.role`.
@@ -1412,6 +1420,20 @@ alive/dead/offline lore, whether your own head appears, tab emblems and level br
 `DEAD` and `EMPTY`, how quickly a revived member returns, and the confirmation chat
 line. Check panel fit with the map below and slot readability at GUI scales 2 and 3.
 Compare each row's room and distance with where that teammate really is.
+
+## Leaped to you (`dungeons.leap_count`, #1457)
+
+In the F7 and M7 boss, while you hold a spot, the **Next** card says "Leaped to you 3/4" and below it who is not here yet. Once
+all living teammates are here, one line says so (`alert`, on; `sound`, off). SAFE, on by default.
+
+- There is no list of spots. Somebody has come when they stand within four blocks of you and were more than twelve away, or not
+  to be seen, one read before. Whoever already stood beside you counts too. So it works at any place a party agrees on.
+- It begins with a leap to you while you have stood still for a second, and ends when you go more than eight blocks away,
+  15 seconds after the last arrival, or three seconds after the last one came. Your own leap never counts as theirs.
+- Ghosts are not waited for. Nothing says where a missing teammate is: the game only sends players near you.
+
+Needs `dungeons.teammates` and the copilot. Value `dungeon.leaped_to_you`, trigger `dungeon.all_leaped`. **Not verified yet:** no
+live run. A teammate who warps to you with an Aspect of the Void looks the same as one who leaps.
 
 ## Teammates (`dungeons.teammates`, #392)
 
@@ -2979,6 +3001,11 @@ Without that, a counter that jumped by more than one, or a counter of seven afte
 
 Joining late shows `?` until a total of eight identifies section 2. A full
 counter waits for the gate, unless it broke early or this is section 4.
+**Who is on Melody** (`melody`, on): when a teammate's mod says so in party chat, the card shows "Sam · Melody 2/3". It
+goes when they finish a terminal, die, or say nothing for 40 seconds. Only messages that say nothing but Melody and the
+progress count, in the wordings of Odin, NoammAddons, NoFrills and devonian. Odin's own progress display between its users goes
+through a server of theirs, which we do not read. We never send such a message.
+
 A falling counter or a repeated non-device count suggests a missed boundary.
 A device at an unchanged count goes into the player's early tally. A later
 section with a gap can credit it. Other missing tasks stay unknown, so the
@@ -3000,7 +3027,7 @@ All withdraw at the Core. Triggers use the same prefix and section zero means un
 
 ### Settings
 
-Enabled by default. Under `dungeons.terminal_hud`, `hud`, `tally`, `nearest`, `marks`,
+Enabled by default. Under `dungeons.terminal_hud`, `hud`, `tally`, `melody`, `nearest`, `marks`,
 `mark_terminals`, `mark_levers`, `mark_devices` and `alert_last` start on.
 `compact` and `sound` start off. `max_marks` defaults to 6 (1–16).
 
@@ -3014,7 +3041,7 @@ wiki's five-second delay, that every name is within five blocks of its place, ea
 ### Not in this run
 
 No through-wall marks, beams, marks from the table without a name seen, player positions,
-Melody tracking, party messages, hidden names, changed titles or sounds, gate
+sending party messages, hidden names, changed titles or sounds, gate
 countdown or API changes. Times and the separate early-device issue in
 `TermSections` stay with `dungeons.term_times`.
 

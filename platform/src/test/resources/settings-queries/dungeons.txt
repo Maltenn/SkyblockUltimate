@@ -154,3 +154,6 @@ three weirdos > dungeons.weirdos
 which npc is lying chest > dungeons.weirdos
 rng meter no drop selected > dungeons.rng_meter
 terminal click sound > dungeons.term_sounds
+how many leaped to me > dungeons.leap_count
+leap counter > dungeons.leap_count
+who is on melody > dungeons.terminal_hud

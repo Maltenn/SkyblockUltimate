@@ -7732,7 +7732,9 @@
             "Read your role on the Next card before the start",
             "Follow the line and the mark on the dungeon map",
             "Try /sbu role rush, then /sbu role auto",
-            "On F7, read your line in each boss phase"
+            "On F7, read your line in each boss phase",
+            "F7: carry one of Maxor's crystals slowly",
+            "F7: let your party leap to you"
           ],
           "judge": [
             "The role is what the party expects of your class",
@@ -7740,11 +7742,14 @@
             "The marked room is one worth going to next",
             "A door teammate has opened is not called locked",
             "Your terminals on F7 match who does what",
+            "Place your crystal goes away once it is placed",
+            "Leaped to you counts everyone who came",
             "Note any step you would have done differently"
           ],
           "features": ["dungeon-roles"],
           "enable": [
             "dungeons.roles",
+            "dungeons.leap_count",
             "dungeons.copilot",
             "dungeons.map",
             "dungeons.teammates"

@@ -14,6 +14,8 @@ final class CopilotRules {
             String detail = switch (id) {
                 case "your_role" -> s.job().job;
                 case "boss_step" -> s.bossStep().detail();
+                // Where the others are is unknown, only that they are not here.
+                case "leaped" -> s.leaped().all() ? "" : "Not here: " + String.join(", ", s.leaped().missing());
                 default -> "";
             };
             return new CopilotStep(id, text.apply(s), detail, Tone.NEUTRAL);
@@ -128,17 +130,19 @@ final class CopilotRules {
                 && s.mimic().equals("open"), s -> "Find the Mimic"),
         new Rule("enter_boss", 20, CopilotRules::beforeBoss, s -> "Enter the boss"),
         new Rule("find_key", 21, s -> door(s, "find_key") && !s.bloodDone(), s -> "Find the Wither key"),
-        new Rule("your_terminal", 22, s -> boss(s) && s.p3().equals("working") && s.mine() != null,
+        new Rule("leaped", 22, s -> boss(s) && s.leaped() != null, s -> "Leaped to you " + s.leaped().here().size() + "/"
+                + (s.leaped().here().size() + s.leaped().missing().size())),
+        new Rule("your_terminal", 23, s -> boss(s) && s.p3().equals("working") && s.mine() != null,
                 s -> "Yours: " + s.mine().name() + meters(s, s.mine().distance())),
-        new Rule("f7_terminal", 23, s -> boss(s) && (s.p3().equals("working") && !s.task().isEmpty()
+        new Rule("f7_terminal", 24, s -> boss(s) && (s.p3().equals("working") && !s.task().isEmpty()
                 || s.p3().equals("waiting_gate") && s.gate().equals("closed")),
                 s -> s.p3().equals("waiting_gate") ? "Gate opening" : label(s.task()) + meters(s, s.taskDistance())),
-        new Rule("m7_dragon", 24, s -> boss(s) && !s.dragon().isEmpty(), s -> "Kill the " + label(s.dragon()) + " dragon"),
-        new Rule("relic", 25, s -> boss(s) && !s.relic().isEmpty(), s -> "Place the " + label(s.relic()) + " relic"),
-        new Rule("livid", 26, s -> boss(s) && !s.livid().isEmpty(), s -> "Hit " + label(s.livid()) + " Livid"),
-        new Rule("boss_job", 27, s -> boss(s) && !s.bossJob().isEmpty(), CopilotState::bossJob),
-        new Rule("boss_step", 28, s -> boss(s) && s.bossStep() != null, s -> s.bossStep().text()),
-        new Rule("open_chest", 29, s -> s.stage().equals("done") && s.options().chests() && !s.chest().isEmpty(),
+        new Rule("m7_dragon", 25, s -> boss(s) && !s.dragon().isEmpty(), s -> "Kill the " + label(s.dragon()) + " dragon"),
+        new Rule("relic", 26, s -> boss(s) && !s.relic().isEmpty(), s -> "Place the " + label(s.relic()) + " relic"),
+        new Rule("livid", 27, s -> boss(s) && !s.livid().isEmpty(), s -> "Hit " + label(s.livid()) + " Livid"),
+        new Rule("boss_job", 28, s -> boss(s) && !s.bossJob().isEmpty(), CopilotState::bossJob),
+        new Rule("boss_step", 29, s -> boss(s) && s.bossStep() != null, s -> s.bossStep().text()),
+        new Rule("open_chest", 30, s -> s.stage().equals("done") && s.options().chests() && !s.chest().isEmpty(),
                 s -> "Open the " + s.chest() + " chest" + (s.profit() == null || s.profit() == 0 ? ""
                         : " · " + ChestProfitCard.number(s.profit()))));
 
