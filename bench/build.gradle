@@ -31,6 +31,9 @@ tasks.named('run') {
 
 // BudgetTest: no feature may cost more than its share (docs/own-cost.md).
 tasks.named('test') {
+    if (project.hasProperty('sbuPlain')) {
+        jvmArgs '-XX:TieredStopAtLevel=1'
+    }
     systemProperty 'sbu.recordings', project(':testkit').file('src/test/resources/recordings/live')
     inputs.dir project(':testkit').file('src/test/resources/recordings/live')
 }

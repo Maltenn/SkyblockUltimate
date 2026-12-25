@@ -347,7 +347,7 @@ class BudgetTest {
         var paused = round(100_000, 9_000_000);
         assertEquals(List.of(), Budget.over(Bench.fastest(List.of(ok, ok, paused))));
         assertEquals(List.of(), Budget.over(Bench.fastest(List.of(paused, ok, ok))));
-        assertEquals(List.of("test.b, each \"fact scoreboard\": 3000.0 us of 200, 1,000 bytes of 8,000"),
+        assertEquals(List.of("test.b, each \"fact scoreboard\": 3000.0 us of 200, 1,000 bytes of 1,500"),
                 Budget.over(Bench.fastest(List.of(paused, paused, paused))));
     }
 
