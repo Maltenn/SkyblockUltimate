@@ -935,9 +935,6 @@ power wording appears and whether dungeon accessories count double in these menu
 
 | Key | Expected text |
 | --- | --- |
-| `menu.bazaar.back` | observed |
-| `menu.bazaar.button` | observed |
-| `menu.bazaar.section` | observed |
 | `menu.magical_power.total` | observed · `Magical Power: 1,263` or `Accessory Power: 419` on Accessory Bag · SkyHanni MaxwellApi.kt |
 | `menu.magical_power.selected` | observed · `Selected Power: Bloody` · SkyHanni MaxwellApi.kt |
 | `menu.magical_power.locked` | observed · `Requires 250 Redstone Collection!` · SkyHanni MaxwellApi.kt |
@@ -4328,3 +4325,15 @@ but no example strings, so the examples are ours and each source says "pattern o
 | `sidebar.garden.sowdust` | observed | SkyHanni ScoreboardPattern.kt and our live recording · `Sowdust: 116,235,794`, `Sowdust: 30.1M (+798)` |
 | `item.garden.filter_season` | observed | Our recording of 2026-12-14 · `✦ Winter`, `✧ Spring` |
 | `item.garden.filter_perk` | observed | Our recording of 2026-12-14 · `Grants +25 Farming Fortune.`, `Earn +5% Brass from Visitors.` |
+
+## Bazaar pages
+
+Many menus are called "X ➜ Y". A title in one of the Bazaar's own sections is trusted; any other is a Bazaar page
+(`bazaar_item`) once its items show it. Seen in our recordings of 2026-12-14 and 2026-12-17 and read the same way by
+SkyHanni `BazaarApi.kt`.
+
+| Key | Confidence | Text |
+| --- | --- | --- |
+| `menu.bazaar.section` | observed | `Farming ➜ …` and the five other sections, with or without a page number, and `… ➜ Instant Buy` |
+| `menu.bazaar.button` | observed | `Buy Instantly`, `Sell Instantly`, `Create Buy Order`, `Create Sell Offer` |
+| `menu.bazaar.back` | observed | First line under Go Back: `To Bazaar` or `To Enchantments` |
