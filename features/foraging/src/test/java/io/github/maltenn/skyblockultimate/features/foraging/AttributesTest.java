@@ -292,7 +292,7 @@ class AttributesTest {
         assertEquals(1, row.buyNext());
         assertEquals(8, row.buyMax());
         AttributeCard.overview(new AttributePlan(Map.of(), List.of(row), List.of(), 1, 0, 3, 1, 10, 0, 0, 8, 40, true, true,
-                true, false, -1), new AttributeBook().coverage(0), 5, 24, parts);
+                true, false, -1), new AttributeBook().coverage(0), 5, 24, null, parts);
         assertEquals(List.of("bz Starborn Shard"), parts.values().stream().map(p -> p.click().orElseThrow().command()).toList());
         order.close();
     }

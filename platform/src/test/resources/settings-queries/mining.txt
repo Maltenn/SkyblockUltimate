@@ -32,6 +32,7 @@ scrap excavation money > mining.fossil_profit
 fossil solver > mining.fossil_solver
 which tile to dig in the excavator > mining.fossil_solver
 hide fossil excavator dirt tooltip > mining.fossil_solver
+avoid fossils in the excavator > mining.fossil_solver
 gemstone coins per hour > mining.gem_profit
 ruby money per hour > mining.gem_profit
 low pristine proc sound > mining.gem_profit
@@ -51,6 +52,8 @@ divan treasure > mining.metal
 mineshaft corpses > mining.mineshaft_marks
 exit of the mineshaft > mining.mineshaft_marks
 share corpse location > mining.mineshaft_marks
+umber key reminder > mining.shaft_supplies
+ascension rope > mining.shaft_supplies
 mineshaft pity > mining.mineshaft
 how long until a mineshaft > mining.mineshaft
 king of the day > mining.dailies
@@ -104,6 +107,14 @@ mute metal detector > mining.quiet
 organ donor pings > mining.quiet
 ironman gemstone profit > mining.gem_profit
 ironman corpse profit > mining.corpse_profit
+powder chest loot tracker > mining.chest_loot
+robot parts from chests > mining.chest_loot
+crystal hollows pass time left > mining.hollows_pass
+gwendolyn > mining.hollows_pass
+get scrap from sacks > mining.scrap_fetch
+suspicious scrap gfs > mining.scrap_fetch
+molten forge > mining.forge_timing
+start forge under cole > mining.forge_timing
 pin a hotm perk > mining.hotm_cost
 save powder for a perk > mining.hotm_cost
 how many levels can i afford hotm > mining.hotm_cost

@@ -56,6 +56,8 @@ someone elses thunder nearby > fishing.rare_highlight
 not ready to fish > fishing.ready_check
 wearing wrong armor for fishing > fishing.ready_check
 bait sack off > fishing.ready_check
+treasure hook no trophies > fishing.ready_check
+too much fishing speed > fishing.ready_check
 double hook streak > fishing.records
 most sharks in a festival > fishing.records
 letters on my fishing rod > fishing.rod_parts
@@ -95,6 +97,10 @@ day and night bait > fishing.notices
 fishing notice sound > fishing.notices
 banshee scream > fishing.mute
 ironman fishing profit > fishing.tracker
+hide common sea creatures > fishing.quiet_common
+transparent mobs barn fishing > fishing.quiet_common
+what did i catch > fishing.catch_name
+fished item name > fishing.catch_name
 fishing panel > fishing.tracker
 coins per hour fishing > fishing.tracker
 trophy fish i am missing > fishing.trophy_collection

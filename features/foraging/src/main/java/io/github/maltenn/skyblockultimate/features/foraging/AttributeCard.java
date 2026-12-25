@@ -15,7 +15,7 @@ final class AttributeCard {
     private AttributeCard() {}
 
     static Element overview(AttributePlan plan, AttributeBook.Coverage coverage, long limit, long staleHours,
-            Map<Element, PanelPart> parts) {
+            String island, Map<Element, PanelPart> parts) {
         parts.clear();
         if (plan.all() == 0) return Element.EMPTY;
         String trailing = plan.maxed() > 0 ? plan.maxed() + "/" + plan.all() + " maxed"
@@ -40,7 +40,7 @@ final class AttributeCard {
                         : ROMAN.get(e.level()) + "→" + ROMAN.get(e.level() + 1);
                 var line = Ui.row(e.name(), step + purchase(row.buyNext(), row.costNext()));
                 lines.add(line);
-                parts.put(line, part(row, plan.market()));
+                parts.put(line, part(row, plan.market(), island));
             }
         }
         if (!hint.isEmpty()) lines.add(Ui.hint(hint));
@@ -48,11 +48,11 @@ final class AttributeCard {
     }
 
     /** Details beside the menu. A click opens the shard in the Bazaar, as the player would type it. */
-    private static PanelPart part(AttributePlan.Row row, boolean market) {
+    private static PanelPart part(AttributePlan.Row row, boolean market, String island) {
         return new PanelPart(Optional.empty(), !market || row.maxed() ? Optional.empty()
                 : Optional.of(new MenuButtons.MenuButton("attribute_bazaar", "Bazaar", row.entry().id(),
                         "bz " + row.entry().shard() + " Shard", MenuButtons.State.NORMAL, false)),
-                Optional.empty(), Optional.of(shift -> hover(row)));
+                Optional.empty(), Optional.of(shift -> hover(row, island)));
     }
 
     private static String hint(AttributePlan p, AttributeBook.Coverage c, long staleHours) {
@@ -73,7 +73,8 @@ final class AttributeCard {
         return buy <= 0 ? "" : " · " + buy + " to buy" + (cost > 0 ? " · " + number(cost) : "");
     }
 
-    static Element hover(AttributePlan.Row row) {
+    /** @param island where the player is, or null for no word on who drops the shard */
+    static Element hover(AttributePlan.Row row, String island) {
         var e = row.entry();
         var lines = new ArrayList<Element>();
         var detail = new StringJoiner(" · ");
@@ -93,6 +94,7 @@ final class AttributeCard {
         if (row.ordered() > 0) lines.add(Ui.row("On order", number(row.ordered())));
         if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit())) + " coins each"));
         if (!e.enabled().orElse(true)) lines.add(Ui.hint("Switched off in the menu"));
+        if (island != null && !e.maxed()) lines.addAll(ShardCatalog.rows(e.id(), island, 3));
         String suffix = e.level() == 0 ? " · unlock" : e.level() > 0 ? " " + ROMAN.get(e.level()) : "";
         return Ui.card(Ui.header(e.name() + suffix), lines);
     }

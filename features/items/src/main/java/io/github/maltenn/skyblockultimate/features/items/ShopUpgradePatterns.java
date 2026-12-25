@@ -14,9 +14,12 @@ final class ShopUpgradePatterns {
     /** Source: SkyHanni UpgradeReminder.kt fame.upgrades.duration; OBSERVED, its time format UNVERIFIED */
     static final TextPattern DURATION = TextPattern.of("items.shop_upgrade.duration", "Duration: (?<time>.+)",
             "Duration: 1d", "Duration: 4 Days", "Duration: Instant!");
-    /** Source: SkyHanni UpgradeReminder.kt foundActiveUpgrade; OBSERVED */
-    static final TextPattern RUNNING = TextPattern.of("items.shop_upgrade.running", "Currently upgrading!",
-            "Currently upgrading!");
+    /** Source: SkyHanni UpgradeReminder.kt foundActiveUpgrade, Skyblocker CommunityShopAdder.java (with a way to pay for the rest); OBSERVED */
+    static final TextPattern RUNNING = TextPattern.of("items.shop_upgrade.running",
+            "Currently upgrading!|Click to instantly upgrade!", "Currently upgrading!", "Click to instantly upgrade!");
+    /** Source: SkyHanni UpgradeReminder.kt fame.upgrades; OBSERVED */
+    static final TextPattern STARTABLE = TextPattern.of("items.shop_upgrade.startable", "Click to start upgrade!",
+            "Click to start upgrade!");
     /** Source: SkyHanni UpgradeReminder.kt foundActiveUpgrade; OBSERVED */
     static final TextPattern DONE = TextPattern.of("items.shop_upgrade.done", "Click to claim!", "Click to claim!");
     /** Source: SkyHanni UpgradeReminder.kt fame.upgrades.started; OBSERVED */
@@ -28,10 +31,14 @@ final class ShopUpgradePatterns {
 
     private static final Pattern UNIT = Pattern.compile("(\\d{1,4}) ?(d|h|m|s)[a-z]*");
 
-    enum Status { IDLE, RUNNING, DONE }
+    enum Status { IDLE, STARTABLE, RUNNING, DONE }
 
     /** One upgrade in the shop. {@code seconds} is zero when it is instant or its time is not known. */
-    record Offer(String name, boolean account, long seconds, Status status) {}
+    record Offer(String name, boolean account, long seconds, Status status) {
+        boolean active() {
+            return status == Status.RUNNING || status == Status.DONE;
+        }
+    }
 
     private ShopUpgradePatterns() {}
 
@@ -47,6 +54,7 @@ final class ShopUpgradePatterns {
             else if (time.matches()) seconds = seconds(time.group("time"));
             else if (RUNNING.compiled().matcher(line).matches()) status = Status.RUNNING;
             else if (DONE.compiled().matcher(line).matches()) status = Status.DONE;
+            else if (STARTABLE.compiled().matcher(line).matches()) status = Status.STARTABLE;
         }
         return kind == null || item.name().isBlank() ? Optional.empty()
                 : Optional.of(new Offer(item.name().strip(), kind.equals("Account"), seconds, status));

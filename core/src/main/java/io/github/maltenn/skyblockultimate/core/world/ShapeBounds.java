@@ -31,7 +31,7 @@ public final class ShapeBounds {
         camZ = z;
     }
 
-    /** False for a shape that starts at the player, which is always drawn. */
+    /** False for a shape that is always drawn: it starts at the player, or follows an entity. */
     public boolean of(Shape shape, MarkerLook look) {
         minX = minY = minZ = Double.POSITIVE_INFINITY;
         maxX = maxY = maxZ = Double.NEGATIVE_INFINITY;
@@ -72,6 +72,12 @@ public final class ShapeBounds {
                 for (Vec3 corner : g.corners()) {
                     for (Box part : g.boxes()) add(part, corner.x(), corner.y(), corner.z());
                 }
+            }
+            case Shape.GhostHead g -> {
+                for (Vec3 corner : g.corners()) add(Shape.GhostHead.HEAD, corner.x(), corner.y(), corner.z());
+            }
+            case Shape.Tag t -> {
+                return false; // only the game knows where its entity is
             }
             case Shape.Arc a -> {
                 return false;

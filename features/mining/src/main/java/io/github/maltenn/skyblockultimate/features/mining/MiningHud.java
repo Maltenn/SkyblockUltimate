@@ -64,7 +64,7 @@ public final class MiningHud implements Feature {
                         Goblins.RAID_REMAINING, Goblins.RAID_PROGRESS, Goblins.GOBLIN_OWN_SHOW,
                         Goblins.GOBLIN_OWN, Goblins.GOBLIN_OWN_SECONDS, Goblins.GOBLIN_OWN_DISTANCE,
                         Scatha.WORM_COOLDOWN, Scatha.WORM_LAST, Scatha.WORMS_SINCE_SCATHA,
-                        Scatha.SCATHAS_SINCE_PET, Scatha.SCATHAS_SESSION, Scatha.WORMS_SESSION)
+                        Scatha.SCATHAS_SINCE_PET, Scatha.SCATHAS_SESSION, Scatha.WORMS_SESSION, HollowsPass.LOW)
                 .preview(ScrapTracker.SCRAP_SHOW, true)
                 .preview(ScrapTracker.IN_SHAFT, 95L)
                 .preview(ScrapTracker.THIS_SHAFT, 1L)
@@ -111,6 +111,8 @@ public final class MiningHud implements Feature {
                 .preview(Goblins.GOBLIN_OWN, "Golden Goblin")
                 .preview(Goblins.GOBLIN_OWN_SECONDS, 24L)
                 .preview(Goblins.GOBLIN_OWN_DISTANCE, 18L)
+                .preview(HollowsPass.MINUTES, 24L)
+                .preview(HollowsPass.LOW, true)
                 .preview(TreasureChests.OPEN, 2L)
                 .preview(TreasureChests.NEXT, 41L)
                 .preview(TreasureChests.SHOW, true)
@@ -242,6 +244,11 @@ public final class MiningHud implements Feature {
             Tone tone = values.get(TreasureChests.ENDING).orElse(false) ? Tone.WARNING : Tone.INFO;
             rows.add(Ui.row("Treasure chests", open + " to open · next gone in " + next + "s", tone));
         }
+        values.get(HollowsPass.MINUTES).ifPresent(minutes -> {
+            boolean low = values.get(HollowsPass.LOW).orElse(false);
+            if (low || values.get(HudWidget.EXPANDED).orElse(false)) rows.add(Ui.row("Hollows pass",
+                    HollowsPass.time(minutes) + " left", minutes <= HollowsPass.URGENT_MINUTES ? Tone.WARNING : Tone.INFO));
+        });
         values.get(Scatha.WORM_COOLDOWN).ifPresent(seconds -> {
             rows.add(seconds == 0 ? Ui.row("Next worm", "Ready", Tone.SUCCESS)
                     : Ui.row("Next worm in", MiningTab.duration(seconds), Tone.WARNING));

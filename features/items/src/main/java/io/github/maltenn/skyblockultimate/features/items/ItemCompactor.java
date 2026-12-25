@@ -9,7 +9,9 @@ import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.util.*;
@@ -43,6 +45,7 @@ public final class ItemCompactor implements Feature {
     private ValuePublisher<Long> carried, active, listed;
     private ValuePublisher<String> deletor;
     private ValuePublisher<CompactorCard.Contents> card;
+    private SkillCompactors skills;
     private Subscription marks;
     private boolean profileKnown;
 
@@ -63,8 +66,11 @@ public final class ItemCompactor implements Feature {
             boolean switched = profileKnown;
             profileKnown = next.isPresent();
             if (switched) reset();
+            else updateCard();
         }));
+        skills = new SkillCompactors(context.service(Trackers.class).tracker(Id.of("items.compactor")), prices);
         context.on(InventorySnapshot.class, this::inventory);
+        context.on(MenuChanged.class, event -> event.menu().filter(skills::read).ifPresent(ignored -> updateCard()));
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this::tooltip));
         refreshMarks(context, settings.get(SLOT_MARK));
         context.own((Subscription) () -> refreshMarks(context, false));
@@ -117,7 +123,7 @@ public final class ItemCompactor implements Feature {
         hoverReading = read(item);
         hovered = item;
         if (hoverReading.isPresent()) {
-            return settings.get(TOOLTIP) ? CompactorLines.lines(hoverReading.get(), this::name, shift) : List.of();
+            return settings.get(TOOLTIP) ? CompactorLines.lines(skills.fill(hoverReading.get()), this::name, shift) : List.of();
         }
         State current = state;
         if (current == null || !settings.get(WARN_LISTED)) return List.of();
@@ -142,7 +148,6 @@ public final class ItemCompactor implements Feature {
         if (previous != null && previous.slots().equals(slots)) return;
 
         var warnings = new HashMap<String, Kind>();
-        var ids = new HashSet<String>();
         var flags = EnumSet.noneOf(Status.class);
         long on = 0;
         for (Carried stack : slots.values()) {
@@ -150,7 +155,6 @@ public final class ItemCompactor implements Feature {
             if (device.status() == Status.ON) on++;
             if (device.kind() == Kind.DELETOR) flags.add(device.status());
             for (Entry entry : device.entries()) {
-                ids.add(entry.skyblockId());
                 if (device.status() != Status.OFF) {
                     warnings.merge(entry.skyblockId(), device.kind(), (a, b) -> a == Kind.DELETOR ? a : b);
                 }
@@ -159,7 +163,6 @@ public final class ItemCompactor implements Feature {
         state = new State(Collections.unmodifiableMap(slots), Map.copyOf(warnings));
         carried.set((long) slots.size());
         active.set(on);
-        listed.set((long) ids.size());
         deletor.set(flags.contains(Status.ON) ? "yes" : flags.contains(Status.UNKNOWN) ? "unknown"
                 : flags.isEmpty() ? "none" : "no");
         updateCard();
@@ -168,8 +171,10 @@ public final class ItemCompactor implements Feature {
 
     private void updateCard() {
         State current = state;
-        if (current != null) card.set(new CompactorCard.Contents(
-                current.slots().values().stream().map(Carried::device).toList(), settings.get(ROWS).intValue()));
+        if (current == null) return;
+        var devices = current.slots().values().stream().map(stack -> skills.fill(stack.device())).toList();
+        card.set(new CompactorCard.Contents(devices, settings.get(ROWS).intValue()));
+        listed.set(devices.stream().flatMap(device -> device.entries().stream()).map(Entry::skyblockId).distinct().count());
     }
 
     // Match unchanged devices first so moves and duplicate anonymous devices do not generate alerts.

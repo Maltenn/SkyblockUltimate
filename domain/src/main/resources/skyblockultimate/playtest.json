@@ -21,9 +21,37 @@
             "The next egg works as soon as it says Ready",
             "The message is gone, and the warp starts no timer"
           ],
-          "features": ["hud-chicken"],
-          "enable": ["everyday.cooldowns"],
+          "features": [
+            "hud-chicken"
+          ],
+          "enable": [
+            "everyday.cooldowns"
+          ],
           "optional": true
+        },
+        {
+          "id": "shiny_pigs",
+          "title": "Shiny Pigs",
+          "where": "The Hub in a Year of the Pig",
+          "todo": [
+            "Record with /sbu record and hold a Shiny Orb",
+            "Use it on a Shiny Pig, chase it off, lead it back",
+            "Loot the orb, then run two pigs at once",
+            "Let one run out and warp with another one out"
+          ],
+          "judge": [
+            "Line and label lead to your own orb, not another's",
+            "The time on the orb ends when Hypixel ends it",
+            "A full orb says Loot, and the loot counts once",
+            "Nothing is left after the warp"
+          ],
+          "enable": [
+            "world.shiny_pigs"
+          ],
+          "optional": true,
+          "features": [
+            "event-shiny-pig"
+          ]
         },
         {
           "id": "city_project",
@@ -39,8 +67,14 @@
             "Stock counted once, Bits excluded",
             "One ready line, quiet when complete"
           ],
-          "features": ["hud-city-project"],
-          "enable": ["items.city_project", "items.sack_contents", "items.shopping_list"],
+          "features": [
+            "hud-city-project"
+          ],
+          "enable": [
+            "items.city_project",
+            "items.sack_contents",
+            "items.shopping_list"
+          ],
           "optional": true
         },
         {
@@ -55,8 +89,12 @@
             "Both trails shrink after two points, hits and sounds stay",
             "Soul Whip returns and distant dust stays visible"
           ],
-          "features": ["fish-flay-effects"],
-          "enable": ["performance.whip_trails"],
+          "features": [
+            "fish-flay-effects"
+          ],
+          "enable": [
+            "performance.whip_trails"
+          ],
           "optional": true
         },
         {
@@ -72,8 +110,14 @@
             "Sack count is correct and an hour estimate stays steady",
             "Day numbers match stack counts and local starts"
           ],
-          "features": ["item-slot-facts"],
-          "enable": ["items.slot_text", "items.pet_active", "items.calendar_time"],
+          "features": [
+            "item-slot-facts"
+          ],
+          "enable": [
+            "items.slot_text",
+            "items.pet_active",
+            "items.calendar_time"
+          ],
           "optional": true
         },
         {
@@ -89,8 +133,13 @@
             "Line clears on surfacing, no repeat until well refilled",
             "Extra Stats gives no second warning"
           ],
-          "features": ["hud-extra-stats"],
-          "enable": ["fishing.air", "everyday.extra_stats"],
+          "features": [
+            "hud-extra-stats"
+          ],
+          "enable": [
+            "fishing.air",
+            "everyday.extra_stats"
+          ],
           "optional": true
         },
         {
@@ -105,8 +154,12 @@
             "Card names match the lore and leave with the bowl",
             "Asked players have a small tick, also after the hub change"
           ],
-          "features": ["qol-fruit-bowl"],
-          "enable": ["everyday.fruit_bowl"],
+          "features": [
+            "qol-fruit-bowl"
+          ],
+          "enable": [
+            "everyday.fruit_bowl"
+          ],
           "optional": true
         },
         {
@@ -123,8 +176,13 @@
             "Tick on eaten, gold on ready, tooltip clear",
             "Counts follow the stew you gave"
           ],
-          "features": ["event-witch-stew"],
-          "enable": ["everyday.witch_stew", "items.sack_contents"],
+          "features": [
+            "event-witch-stew"
+          ],
+          "enable": [
+            "everyday.witch_stew",
+            "items.sack_contents"
+          ],
           "optional": true
         },
         {
@@ -140,8 +198,12 @@
             "Local times beside the clock leave tooltips clear",
             "First Ready is quiet. Problem never counts as ready"
           ],
-          "features": ["hud-clock-boost"],
-          "enable": ["everyday.enchanted_clock"],
+          "features": [
+            "hud-clock-boost"
+          ],
+          "enable": [
+            "everyday.enchanted_clock"
+          ],
           "optional": true
         },
         {
@@ -160,8 +222,13 @@
             "Compact count matches empty main slots",
             "Full armor shows briefly on swap, stays quiet after warp"
           ],
-          "features": ["hud-inventory"],
-          "enable": ["everyday.inventory_hud", "items.equipment"],
+          "features": [
+            "hud-inventory"
+          ],
+          "enable": [
+            "everyday.inventory_hud",
+            "items.equipment"
+          ],
           "optional": true
         },
         {
@@ -179,8 +246,12 @@
             "Ranks start at two tones. The next chip lights up.",
             "Done clears marks. Completion hides the card."
           ],
-          "features": ["nav-tia"],
-          "enable": ["world.tia_relays"],
+          "features": [
+            "nav-tia"
+          ],
+          "enable": [
+            "world.tia_relays"
+          ],
           "optional": true
         },
         {
@@ -199,8 +270,12 @@
             "Brass moves and its number still changes",
             "Reset brings back the scoreboard as it was"
           ],
-          "features": ["hud-scoreboard"],
-          "enable": ["everyday.scoreboard_lines"],
+          "features": [
+            "hud-scoreboard"
+          ],
+          "enable": [
+            "everyday.scoreboard_lines"
+          ],
           "optional": true
         },
         {
@@ -219,9 +294,59 @@
             "Chat only restores the inventory name",
             "Copying a changed message gives the original"
           ],
-          "features": ["qol-text-replace"],
-          "enable": ["everyday.text_replace"],
+          "features": [
+            "qol-text-replace"
+          ],
+          "enable": [
+            "everyday.text_replace"
+          ],
           "optional": true
+        },
+        {
+          "id": "mute_sounds",
+          "title": "Mute a sound",
+          "where": "Anywhere with noise, such as the Hub",
+          "todo": [
+            "Wait for a sound you dislike, then type /sbu mute",
+            "Mute it, close the list and wait for it again",
+            "Pick one pitch of a sound that comes in several",
+            "Warp and type /sbu mute again"
+          ],
+          "judge": [
+            "The sound you meant is near the top",
+            "Only the chosen pitch goes quiet",
+            "Our alerts still work, the list survives the warp"
+          ],
+          "enable": [
+            "everyday.mute_sounds"
+          ],
+          "optional": true,
+          "features": [
+            "qol-sound-list"
+          ]
+        },
+        {
+          "id": "quiet_areas",
+          "title": "Quieter chat by area",
+          "where": "Garden, then Galatea and the Safari",
+          "todo": [
+            "Chat filter: hide visitors, trees, captures, loot shares",
+            "Accept one visitor and refuse another",
+            "Hit a tree that is too tough five times",
+            "Catch two critters and get one loot share"
+          ],
+          "judge": [
+            "Visitors are silent, Jacob and Anita are not",
+            "The first tree warning stays, repeats are gone",
+            "Shards and visitor counts still go up"
+          ],
+          "enable": [
+            "everyday.chat_filter"
+          ],
+          "optional": true,
+          "features": [
+            "chat-filter-more"
+          ]
         },
         {
           "id": "bits_gain",
@@ -241,8 +366,14 @@
             "No line after a warp or after buying",
             "Local time matches your PC clock"
           ],
-          "features": ["chat-bits", "hud-real-time"],
-          "enable": ["everyday.bits", "everyday.event_timers"],
+          "features": [
+            "chat-bits",
+            "hud-real-time"
+          ],
+          "enable": [
+            "everyday.bits",
+            "everyday.event_timers"
+          ],
           "optional": true
         },
         {
@@ -322,8 +453,12 @@
             "Items, pets and your head show their own look",
             "Profiles keep their own data"
           ],
-          "features": ["qol-profile"],
-          "enable": ["everyday.profile"]
+          "features": [
+            "qol-profile"
+          ],
+          "enable": [
+            "everyday.profile"
+          ]
         },
         {
           "id": "profile_networth",
@@ -344,8 +479,12 @@
             "Total moves only when items move",
             "Storage lists the items of pages you opened"
           ],
-          "features": ["qol-networth"],
-          "enable": ["everyday.profile"]
+          "features": [
+            "qol-networth"
+          ],
+          "enable": [
+            "everyday.profile"
+          ]
         },
         {
           "id": "hud",
@@ -434,8 +573,12 @@
             "No alert after a warp",
             "Card stays away the rest of the time"
           ],
-          "features": ["hud-fire-sale"],
-          "enable": ["everyday.fire_sale"]
+          "features": [
+            "hud-fire-sale"
+          ],
+          "enable": [
+            "everyday.fire_sale"
+          ]
         },
         {
           "id": "craft_cost",
@@ -453,8 +596,12 @@
             "NEU and Hypixel price keys match for all four families",
             "Ironman shows only complete NPC and crafting routes."
           ],
-          "features": ["price-craft"],
-          "enable": ["items.craft_cost"]
+          "features": [
+            "price-craft"
+          ],
+          "enable": [
+            "items.craft_cost"
+          ]
         },
         {
           "id": "recipe_viewer",
@@ -471,8 +618,12 @@
             "Crafting cost shown or ?",
             "Lobby hides SkyBlock categories and keeps vanilla items"
           ],
-          "features": ["item-recipe-integration"],
-          "enable": ["items.recipes"]
+          "features": [
+            "item-recipe-integration"
+          ],
+          "enable": [
+            "items.recipes"
+          ]
         },
         {
           "id": "overhaul-menus",
@@ -491,7 +642,8 @@
             "Boss bar: short name left, time or percent right"
           ],
           "features": [
-            "hud-tab-layout", "qol-sounds"
+            "hud-tab-layout",
+            "qol-sounds"
           ]
         },
         {
@@ -611,7 +763,9 @@
             "Games left fits your usual tokens per game",
             "Panel never covers the tooltip"
           ],
-          "features": ["event-carnival-shop"],
+          "features": [
+            "event-carnival-shop"
+          ],
           "enable": [
             "everyday.carnival",
             "everyday.carnival_perks"
@@ -636,7 +790,11 @@
             "Refined Jyrre shows once with an hour left",
             "Note the name of the effect in /effects and tab"
           ],
-          "features": ["event-minister-calendar", "event-zoo-pet", "event-jyrre-timer"],
+          "features": [
+            "event-minister-calendar",
+            "event-zoo-pet",
+            "event-jyrre-timer"
+          ],
           "enable": [
             "everyday.mayor",
             "everyday.event_timers",
@@ -689,8 +847,14 @@
             "A compactor or an enchanted drop adds nothing extra",
             "Both menu panels list the right tiers and tasks"
           ],
-          "features": ["collection-progress", "level-tasks"],
-          "enable": ["everyday.collections", "everyday.level_tasks"],
+          "features": [
+            "collection-progress",
+            "level-tasks"
+          ],
+          "enable": [
+            "everyday.collections",
+            "everyday.level_tasks"
+          ],
           "optional": true
         },
         {
@@ -707,8 +871,54 @@
             "Record a warp, a personal compaction and one Supercraft",
             "Mob coins rise with kills and not when you sell something"
           ],
-          "features": ["hud-custom-profit"],
-          "enable": ["everyday.custom_profit"],
+          "features": [
+            "hud-custom-profit"
+          ],
+          "enable": [
+            "everyday.custom_profit"
+          ],
+          "optional": true
+        },
+        {
+          "id": "skill_goal",
+          "title": "Skill goal",
+          "where": "At a farm, forest or mine",
+          "todo": [
+            "Open /skills, then the menu of the skill you will train",
+            "Click the level on the goal card beside it",
+            "Train for a minute and hold the details key",
+            "Warp once, train again, then open /skills again"
+          ],
+          "judge": [
+            "XP left and actions left match the skill menu",
+            "The time does not jump after the warp",
+            "Maxed skill: record what the action bar counts"
+          ],
+          "features": [
+            "hud-skill-goals"
+          ],
+          "enable": [
+            "everyday.skill_tracker"
+          ],
+          "optional": true
+        },
+        {
+          "id": "earnings",
+          "title": "Earnings by day",
+          "todo": [
+            "Add Earnings in /sbu hud",
+            "Do one slayer, a few catches or a visitor",
+            "Click the card with chat open, then try /sbu earned week"
+          ],
+          "judge": [
+            "Each activity adds the same amount as its own card"
+          ],
+          "features": [
+            "hud-tracker-periods"
+          ],
+          "enable": [
+            "everyday.earnings"
+          ],
           "optional": true
         },
         {
@@ -724,7 +934,9 @@
             "Item and count are clean",
             "Count, gap and value in the line match",
             "Hover shows the history",
-            "Enter fills /pc text; nothing is sent by itself"
+            "Enter fills /pc text; nothing is sent by itself",
+            "Pet lines say the rarity, plain book lines the enchantment",
+            "Archfiend Helmet: doubled counts twice, deleted not at all"
           ],
           "features": [
             "chat-drop-custom"
@@ -921,7 +1133,31 @@
             "Total follows both chat confirmations and hides at zero",
             "Check UTC start, clear tooltips and no repeated warning"
           ],
-          "enable": ["items.npc_limit"],
+          "enable": [
+            "items.npc_limit"
+          ],
+          "optional": true
+        },
+        {
+          "id": "bulk_sell",
+          "title": "Sell buttons and books",
+          "todo": [
+            "Bazaar: hover Sell Inventory Now and Sell Sacks Now",
+            "Carry a Recombobulator, click Sell Inventory Now once",
+            "Hover ultimate books in the Bazaar list, open one",
+            "Hover an undonated item worth over 1M"
+          ],
+          "judge": [
+            "Offer and NPC gains match the product pages",
+            "The first click is held back with a reason",
+            "Combine cost matches the lower book's offers",
+            "The donation warns that it binds the item"
+          ],
+          "enable": [
+            "items.bulk_sell",
+            "items.book_route",
+            "items.museum"
+          ],
           "optional": true
         },
         {
@@ -969,8 +1205,12 @@
             "The count beside the menu is right and drops",
             "No line or mark when all are placed"
           ],
-          "features": ["item-stranded-npcs"],
-          "enable": ["items.island_npcs"],
+          "features": [
+            "item-stranded-npcs"
+          ],
+          "enable": [
+            "items.island_npcs"
+          ],
           "optional": true
         },
         {
@@ -985,8 +1225,12 @@
             "The chip is there only while you are in water",
             "It covers nothing beside the hotbar"
           ],
-          "features": ["hud-in-water"],
-          "enable": ["everyday.in_water"],
+          "features": [
+            "hud-in-water"
+          ],
+          "enable": [
+            "everyday.in_water"
+          ],
           "optional": true
         },
         {
@@ -1003,8 +1247,12 @@
             "Record guest, co-op, minion and trapped chest titles",
             "No guest chest saved or marked"
           ],
-          "features": ["item-island-chests"],
-          "enable": ["items.island_chests"],
+          "features": [
+            "item-island-chests"
+          ],
+          "enable": [
+            "items.island_chests"
+          ],
           "optional": true
         },
         {
@@ -1035,6 +1283,27 @@
           ]
         },
         {
+          "id": "last-storage",
+          "title": "Last storage page",
+          "where": "Anywhere",
+          "todo": [
+            "Open an Ender Chest page, then a backpack from the menu",
+            "Type /last, then /last 2 twice",
+            "Type /last ec and /last bp"
+          ],
+          "judge": [
+            "Each opens the page it should",
+            "/last 2 swaps between the two pages"
+          ],
+          "features": [
+            "item-reopen-storage"
+          ],
+          "enable": [
+            "items.last_storage"
+          ],
+          "optional": true
+        },
+        {
           "id": "storage-search",
           "title": "Storage search",
           "where": "Anywhere, then the Rift Storage in the Rift",
@@ -1063,6 +1332,31 @@
           "optional": true
         },
         {
+          "id": "hunting-tools",
+          "title": "Hunting tools in the search",
+          "where": "Anywhere, with a Hunting Toolkit and a Huntaxe",
+          "todo": [
+            "Open your Hunting Toolkit",
+            "Open your Huntaxe's own menu",
+            "Open every page of your Hunting Box",
+            "Type /sbu storage and a tool, the absorbed weapon, a shard"
+          ],
+          "judge": [
+            "Each is found in the right place",
+            "Counts of shards match the box",
+            "Note the title of the Huntaxe menu",
+            "Take the weapon out: it is gone from the search"
+          ],
+          "features": [
+            "hunt-tools-search"
+          ],
+          "enable": [
+            "items.storage",
+            "foraging.hunting_box"
+          ],
+          "optional": true
+        },
+        {
           "id": "compactor",
           "title": "Compactor and deletor contents",
           "where": "Anywhere, with a Personal Compactor or Deletor",
@@ -1070,10 +1364,12 @@
             "Hover the compactor in the inventory, then hold Shift",
             "Hover the deletor, then one item it lists",
             "Toggle the device on and off in its menu",
+            "Open one skill's compactor, every page, then hover it",
             "Open the HUD editor and show the Compactors card"
           ],
           "judge": [
             "Listed items match what the device menu shows",
+            "A skill compactor lists what its menu shows as ENABLED",
             "On and off marks follow the toggle at once",
             "Unknown status is shown as unknown, not off",
             "Note the slot count of each tier you own",
@@ -1108,7 +1404,7 @@
             "A renamed loadout keeps its number",
             "Pet XP and level match the menu",
             "George offer matches the tooltip",
-            "Accessory Power matches the bag",
+            "Magical Power matches the bag",
             "No Bazaar cards on the stat pages"
           ],
           "features": [
@@ -1125,6 +1421,28 @@
             "everyday.pet",
             "items.equipment"
           ]
+        },
+        {
+          "id": "taming_cap",
+          "title": "Pets for the Taming cap",
+          "where": "Hub, at George, below Taming 60",
+          "todo": [
+            "Record with /sbu record, open every page of /pets",
+            "Open George and read the Taming cap card",
+            "Hover Taming in Your Skills"
+          ],
+          "judge": [
+            "The list matches what George wants",
+            "Pets you have say have",
+            "Levels waiting match your Taming XP"
+          ],
+          "features": [
+            "price-taming-cap"
+          ],
+          "enable": [
+            "items.george"
+          ],
+          "optional": true
         },
         {
           "id": "wardrobe",
@@ -1185,7 +1503,9 @@
             "item-pet-candy",
             "item-egg-walk"
           ],
-          "enable": ["items.details"],
+          "enable": [
+            "items.details"
+          ],
           "optional": true
         },
         {
@@ -1204,8 +1524,12 @@
             "An exotic piece names its kind, Shift shows the original",
             "Normal Crystal and Fairy pieces are not called exotic"
           ],
-          "features": ["item-exotic"],
-          "enable": ["items.armor_color"],
+          "features": [
+            "item-exotic"
+          ],
+          "enable": [
+            "items.armor_color"
+          ],
           "optional": true
         },
         {
@@ -1258,8 +1582,13 @@
             "Sacks stay separate and the tooltip stays clear",
             "The guide survives the trip"
           ],
-          "features": ["item-crafting"],
-          "enable": ["items.crafting_helper", "items.recipe_book"],
+          "features": [
+            "item-crafting"
+          ],
+          "enable": [
+            "items.crafting_helper",
+            "items.recipe_book"
+          ],
           "optional": true
         },
         {
@@ -1275,6 +1604,7 @@
             "Try wiki lookup on a name with a progress suffix",
             "Hover a Bazaar item, a book and a shard, press F8 on each",
             "Hover an auction item and press F8",
+            "Bind Compact recipe, press it over Cobblestone in a sack",
             "Open Craft Item with a dear quick craft result"
           ],
           "judge": [
@@ -1282,6 +1612,7 @@
             "F4 opens that item's wiki page",
             "F6 asks, then opens that item's price history",
             "F8 opens that item's Bazaar page or auction search, once",
+            "The compact key opens Enchanted Cobblestone's recipe, once",
             "Dear quick crafts are dark until the first click"
           ],
           "features": [
@@ -1295,7 +1626,37 @@
             "items.wiki",
             "items.price_history",
             "items.bazaar_key",
+            "items.compact_recipe",
             "items.quick_craft"
+          ]
+        },
+        {
+          "id": "sack_craft",
+          "title": "Sack key and Supercraft",
+          "where": "Hub",
+          "optional": true,
+          "todo": [
+            "Open a sack, then hover a row and press F7, then Shift+F7",
+            "Hold an item from a sack and press F7",
+            "In a recipe page, hover a material and press F7",
+            "Hover a losing Supercraft button, then right-click it",
+            "Run /sbu recipe @now and open Hypixel's page of a recipe"
+          ],
+          "judge": [
+            "Each press takes items once, no more than fits",
+            "A recipe material comes in the missing amount",
+            "The loss line looks right and right click is never stopped",
+            "The list holds only what you can craft"
+          ],
+          "features": [
+            "item-sack-key",
+            "item-supercraft-loss",
+            "item-craftable-now"
+          ],
+          "enable": [
+            "items.sack_key",
+            "items.supercraft_loss",
+            "items.recipe_book"
           ]
         },
         {
@@ -1471,8 +1832,39 @@
             "Bursts and scrollback stay still",
             "Reduce motion stops both slides"
           ],
-          "features": ["chat-smooth"],
-          "enable": ["everyday.chat_motion"],
+          "features": [
+            "chat-smooth"
+          ],
+          "enable": [
+            "everyday.chat_motion"
+          ],
+          "optional": true
+        },
+        {
+          "id": "chat_words",
+          "title": "Words to notice in chat",
+          "where": "Hub, with a party",
+          "todo": [
+            "Type /sbu words add carry and ask a friend to write it",
+            "Ask them to write your name, twice in a row",
+            "Write your own name yourself",
+            "Open /sbu words edit and give a word another colour",
+            "After a warp type /sbu chat hidden, click Show again, warp"
+          ],
+          "judge": [
+            "Only the word is coloured, never a sender's name",
+            "One sound for the two lines",
+            "Your own line stays plain",
+            "Old lines take the new colour",
+            "Hidden names each feature; that kind shows again"
+          ],
+          "features": [
+            "chat-word-alerts",
+            "chat-hidden-lines"
+          ],
+          "enable": [
+            "everyday.chat_words"
+          ],
           "optional": true
         },
         {
@@ -1492,8 +1884,12 @@
             "Letting go restores the small chat",
             "Typing never opens it"
           ],
-          "features": ["chat-peek"],
-          "enable": ["everyday.chat_peek"],
+          "features": [
+            "chat-peek"
+          ],
+          "enable": [
+            "everyday.chat_peek"
+          ],
           "optional": true
         },
         {
@@ -1529,6 +1925,39 @@
           "optional": true
         },
         {
+          "id": "party_commands",
+          "title": "Party invites and short commands",
+          "where": "Hub, with a friend",
+          "todo": [
+            "Bind Accept the party invite and Send a command again",
+            "Get invited, wait for the card, press the key",
+            "Get invited again, type /p accept and look at the names",
+            "Get the party handed over, then type /rpt",
+            "Type /pk and a space, then /pt alone",
+            "Type /is right after a warp",
+            "Open /f list and /g list, then type /f remove"
+          ],
+          "judge": [
+            "The card names the inviter and counts down",
+            "One press joins, and the card goes",
+            "Short commands reach Hypixel, /pt alone shows playtime",
+            "Too early shows the wait, one press then sends it",
+            "Party, friend and guild names fit the command"
+          ],
+          "features": [
+            "hud-party-commands",
+            "hud-party-invite",
+            "hud-command-social",
+            "hud-command-retry"
+          ],
+          "enable": [
+            "everyday.party_commands",
+            "everyday.party_invite",
+            "everyday.command_retry"
+          ],
+          "optional": true
+        },
+        {
           "id": "player_tags",
           "title": "Player tags",
           "where": "Hub, with a friend",
@@ -1546,8 +1975,12 @@
             "One lobby line on join, none on arrival",
             "NPCs never get a tag"
           ],
-          "features": ["qol-player-tags"],
-          "enable": ["combat.player_tags"],
+          "features": [
+            "qol-player-tags"
+          ],
+          "enable": [
+            "combat.player_tags"
+          ],
           "optional": true
         },
         {
@@ -1583,8 +2016,12 @@
             "Only the original crosses. Both keep stop 1",
             "Zinc check has two stops"
           ],
-          "features": ["nav-route-tools"],
-          "enable": ["world.ordered_route"],
+          "features": [
+            "nav-route-tools"
+          ],
+          "enable": [
+            "world.ordered_route"
+          ],
           "optional": true
         },
         {
@@ -1641,8 +2078,14 @@
             "The line starts by itself after the warp",
             "No messages while learning"
           ],
-          "features": ["nav-area"],
-          "enable": ["world.areas", "world.guide_line", "world.warp_suggest"]
+          "features": [
+            "nav-area"
+          ],
+          "enable": [
+            "world.areas",
+            "world.guide_line",
+            "world.warp_suggest"
+          ]
         },
         {
           "id": "guides",
@@ -1664,8 +2107,35 @@
             "The step is the same after the warps, with no message",
             "Combat XV is ticked off if you have it"
           ],
-          "features": ["nav-area"],
-          "enable": ["world.guides", "world.walked_paths"]
+          "features": [
+            "nav-area"
+          ],
+          "enable": [
+            "world.guides",
+            "world.walked_paths"
+          ]
+        },
+        {
+          "id": "area_signs",
+          "title": "Signs to new areas",
+          "where": "Galatea, then the Rift",
+          "optional": true,
+          "todo": [
+            "Turn on Signs to new areas",
+            "Walk towards a name you see and past it",
+            "Turn around and look back"
+          ],
+          "judge": [
+            "At most three names, each where its area begins",
+            "The name is gone once the sidebar shows that area",
+            "No name through a wall"
+          ],
+          "features": [
+            "nav-area-signs"
+          ],
+          "enable": [
+            "world.areas"
+          ]
         },
         {
           "id": "walked_paths",
@@ -1686,8 +2156,13 @@
             "It never crosses the gap as a solid line",
             "Parts you have not walked are faint"
           ],
-          "features": ["nav-line"],
-          "enable": ["world.walked_paths", "world.guide_line"]
+          "features": [
+            "nav-line"
+          ],
+          "enable": [
+            "world.walked_paths",
+            "world.guide_line"
+          ]
         },
         {
           "id": "block_outline",
@@ -1703,8 +2178,12 @@
             "Fill alone respects solid blocks in front",
             "No highlight in sky, beyond reach or without a required tool"
           ],
-          "features": ["qol-block-overlay"],
-          "enable": ["world.block_outline"],
+          "features": [
+            "qol-block-overlay"
+          ],
+          "enable": [
+            "world.block_outline"
+          ],
           "optional": true
         },
         {
@@ -1728,8 +2207,13 @@
             "Reset brings back the normal look",
             "label_opacity fades the name only"
           ],
-          "features": ["nav-style"],
-          "enable": ["world.waypoint_style", "world.waypoints"],
+          "features": [
+            "nav-style"
+          ],
+          "enable": [
+            "world.waypoint_style",
+            "world.waypoints"
+          ],
           "optional": true
         },
         {
@@ -1749,8 +2233,13 @@
             "XP bar shows your SkyBlock level and progress",
             "Enchanting shows your real experience again"
           ],
-          "features": ["qol-hotkey-context"],
-          "enable": ["combat.health", "everyday.skyblock_level_bar"],
+          "features": [
+            "qol-hotkey-context"
+          ],
+          "enable": [
+            "combat.health",
+            "everyday.skyblock_level_bar"
+          ],
           "optional": true
         },
         {
@@ -1789,7 +2278,9 @@
             "After switching off: same cards as before",
             "Your own switches are unchanged"
           ],
-          "features": ["qol-disable"],
+          "features": [
+            "qol-disable"
+          ],
           "optional": true
         },
         {
@@ -1904,7 +2395,8 @@
             "Action time and storage match lore",
             "The minion's Chest row matches the chest",
             "Slot cost and cheapest upgrades look right",
-            "XP marked base is near what you got without boosts"
+            "XP marked base is near what you got without boosts",
+            "Next tier's cost matches the minion's upgrade materials"
           ],
           "features": [
             "qol-minion",
@@ -1912,6 +2404,56 @@
           ],
           "enable": [
             "items.minion_helper",
+            "items.minion_storage"
+          ],
+          "optional": true
+        },
+        {
+          "id": "minion_hopper",
+          "title": "Minion hopper coins",
+          "where": "Private Island, with a hopper in a minion",
+          "todo": [
+            "Record with /sbu record, open a minion with a hopper",
+            "Close it, wait ten minutes and open it again",
+            "Open a second minion with a hopper",
+            "Empty one hopper, then close the menu"
+          ],
+          "judge": [
+            "Hopper card matches Held Coins",
+            "Coins a day look right",
+            "The emptied hopper drops to 0",
+            "Note the line in chat word for word"
+          ],
+          "features": [
+            "qol-minion-hopper"
+          ],
+          "enable": [
+            "items.minion_helper"
+          ],
+          "optional": true
+        },
+        {
+          "id": "minion_labels",
+          "title": "Labels over minions",
+          "where": "Private Island",
+          "todo": [
+            "Turn on Label over each minion",
+            "Open a minion, one with a hopper and one with a chest",
+            "Open that chest, then walk around the minions",
+            "Pick one of them up and place it elsewhere",
+            "Warp to the Hub and back"
+          ],
+          "judge": [
+            "Each label is above its minion and easy to read",
+            "Full in matches the minion's own card",
+            "Hopper coins match the menu",
+            "The picked up minion's label is gone",
+            "The other labels are back after the warp"
+          ],
+          "features": [
+            "qol-minion-labels"
+          ],
+          "enable": [
             "items.minion_storage"
           ],
           "optional": true
@@ -2003,7 +2545,10 @@
             "Only the other pet gets a quiet hint beside the table",
             "Item tooltips stay clear. Look for a daily lockout line"
           ],
-          "enable": ["items.guardian_check", "everyday.pet"],
+          "enable": [
+            "items.guardian_check",
+            "everyday.pet"
+          ],
           "optional": true
         },
         {
@@ -2206,6 +2751,37 @@
           "optional": true
         },
         {
+          "id": "kat_upgrade",
+          "title": "Kat and pet items",
+          "where": "Hub, Kat in Pet Care at 10 72 -53",
+          "todo": [
+            "Open Your Skills once, then /pets",
+            "Hold Shift over a pet Kat can upgrade",
+            "Hover a level 100 pet with a growth boost or Exp Share",
+            "Start /sbu record, carry two such pets to Kat, open her menu",
+            "Put one in, read her price, take it back",
+            "If a pet finishes there: answer her call, pick it up"
+          ],
+          "judge": [
+            "Coins, items and time match what Kat asks",
+            "Level after the upgrade is right, if you go through with it",
+            "The list beside Kat has the pets you carry",
+            "Her call shows one small line, Kat is done",
+            "Useless items have a note, and a ! on the pet you have out",
+            "Note anything Kat takes that the tooltip leaves out"
+          ],
+          "enable": [
+            "items.kat_upgrade",
+            "items.pet_item_fit",
+            "items.exp_share"
+          ],
+          "optional": true,
+          "features": [
+            "item-kat-upgrade",
+            "item-pet-item-fit"
+          ]
+        },
+        {
           "id": "fann",
           "title": "Fann pet training",
           "where": "Hub, Fann at 9 73 -63",
@@ -2247,8 +2823,13 @@
             "Incomplete blocks stay intact",
             "Filled stash is offered first; amount goes after opening"
           ],
-          "features": ["chat-compact", "chat-autocomplete"],
-          "enable": ["everyday.chat_compact"],
+          "features": [
+            "chat-compact",
+            "chat-autocomplete"
+          ],
+          "enable": [
+            "everyday.chat_compact"
+          ],
           "optional": true
         },
         {
@@ -2263,7 +2844,9 @@
             "Counts match the lore and only extremes are tinted",
             "Already connected! adds an asterisk"
           ],
-          "enable": ["everyday.hub_selector"],
+          "enable": [
+            "everyday.hub_selector"
+          ],
           "optional": true
         },
         {
@@ -2446,8 +3029,12 @@
             "Nothing shows before you first open the menu",
             "Note the position line and the last rank's text"
           ],
-          "features": ["event-stocks"],
-          "enable": ["items.stonks"],
+          "features": [
+            "event-stocks"
+          ],
+          "enable": [
+            "items.stonks"
+          ],
           "optional": true
         },
         {
@@ -2469,8 +3056,12 @@
             "Fame rose by the Bits you spent",
             "Note the Bits Shop menu titles"
           ],
-          "features": ["qol-fame"],
-          "enable": ["items.fame"],
+          "features": [
+            "qol-fame"
+          ],
+          "enable": [
+            "items.fame"
+          ],
           "optional": true
         },
         {
@@ -2513,8 +3104,12 @@
             "The small panel names the ingredient and the right bottle",
             "Everything goes away when the brew ends"
           ],
-          "features": ["item-brewing-labels"],
-          "enable": ["items.slot_text"],
+          "features": [
+            "item-brewing-labels"
+          ],
+          "enable": [
+            "items.slot_text"
+          ],
           "optional": true
         },
         {
@@ -2582,8 +3177,12 @@
             "The pasted message keeps all the marks",
             "Hover reveals the words and sender actions still work"
           ],
-          "features": ["chat-markdown"],
-          "enable": ["everyday.chat_markdown"],
+          "features": [
+            "chat-markdown"
+          ],
+          "enable": [
+            "everyday.chat_markdown"
+          ],
           "optional": true
         },
         {
@@ -2604,8 +3203,13 @@
             "Old lines keep their true time",
             "Centred lines and separators look right"
           ],
-          "features": ["chat-prefix-icons", "chat-timestamps"],
-          "enable": ["everyday.chat_format"],
+          "features": [
+            "chat-prefix-icons",
+            "chat-timestamps"
+          ],
+          "enable": [
+            "everyday.chat_format"
+          ],
           "optional": true
         },
         {
@@ -2758,6 +3362,73 @@
           "optional": true
         },
         {
+          "id": "reminders",
+          "title": "Reminders",
+          "where": "Anywhere",
+          "todo": [
+            "Type /sbu remind 1m Test, read the answer",
+            "Wait for it; type /sbu remind snooze 1m",
+            "When it is back, open chat and click the card",
+            "Type /sbu remind 5m Later, restart the game after that"
+          ],
+          "judge": [
+            "The answer names the right clock time",
+            "One notice, then a card until done",
+            "The missed one is told once after joining"
+          ],
+          "features": [
+            "event-reminders"
+          ],
+          "enable": [
+            "everyday.reminders"
+          ],
+          "optional": true
+        },
+        {
+          "id": "community-upgrades",
+          "title": "Community upgrades",
+          "where": "Hub, Elizabeth, with an upgrade to start or claim",
+          "todo": [
+            "Open the Account & Profile Upgrades tab",
+            "Start or claim an upgrade, open the tab again",
+            "Point at a running upgrade so its lore is recorded"
+          ],
+          "judge": [
+            "The panel beside the shop has the right time left",
+            "A free kind says Free",
+            "One notice a minute after it is ready, none once claimed"
+          ],
+          "features": [
+            "item-community-upgrade"
+          ],
+          "enable": [
+            "items.shop_upgrades"
+          ],
+          "optional": true
+        },
+        {
+          "id": "cake-counter",
+          "title": "Cake Counter",
+          "where": "Your island, with a Cake Counter placed",
+          "todo": [
+            "Stand near the Cake Counter for ten seconds",
+            "Come back after an hour or more",
+            "Eat cake until you find a Cake Soul, if you can"
+          ],
+          "judge": [
+            "One line with the cakes since your last visit",
+            "The gain matches the counter",
+            "A Cake Soul shows a notice and is in /sbu log"
+          ],
+          "features": [
+            "event-cake-counter"
+          ],
+          "enable": [
+            "everyday.cake_counter"
+          ],
+          "optional": true
+        },
+        {
           "id": "extra_stats",
           "title": "Extra stats",
           "where": "Hub water, then a Tarantula boss",
@@ -2824,8 +3495,12 @@
             "Short tooltips never move"
           ],
           "optional": true,
-          "features": ["item-tooltip-scroll"],
-          "enable": ["items.tooltip_scroll"]
+          "features": [
+            "item-tooltip-scroll"
+          ],
+          "enable": [
+            "items.tooltip_scroll"
+          ]
         },
         {
           "id": "zoom",
@@ -2846,8 +3521,12 @@
             "No chat lines, hand stays normal size"
           ],
           "optional": true,
-          "features": ["qol-zoom"],
-          "enable": ["everyday.zoom"]
+          "features": [
+            "qol-zoom"
+          ],
+          "enable": [
+            "everyday.zoom"
+          ]
         },
         {
           "id": "copy_screenshots",
@@ -2866,8 +3545,12 @@
             "The edit is a new file, the cover is solid"
           ],
           "optional": true,
-          "features": ["qol-screenshots"],
-          "enable": ["everyday.screenshots"]
+          "features": [
+            "qol-screenshots"
+          ],
+          "enable": [
+            "everyday.screenshots"
+          ]
         },
         {
           "id": "camera_views",
@@ -2884,8 +3567,12 @@
             "Every press changes the view",
             "The view does not change by itself after a warp"
           ],
-          "features": ["qol-camera"],
-          "enable": ["everyday.camera_views"],
+          "features": [
+            "qol-camera"
+          ],
+          "enable": [
+            "everyday.camera_views"
+          ],
           "optional": true
         },
         {
@@ -2907,8 +3594,12 @@
             "No chat lines, normal HUD unchanged after"
           ],
           "optional": true,
-          "features": ["hud-tab-secondary"],
-          "enable": ["everyday.hud_layer"]
+          "features": [
+            "hud-tab-secondary"
+          ],
+          "enable": [
+            "everyday.hud_layer"
+          ]
         },
         {
           "id": "radial",
@@ -2930,8 +3621,12 @@
             "No chat lines or alerts"
           ],
           "optional": true,
-          "features": ["qol-radial"],
-          "enable": ["everyday.radial"]
+          "features": [
+            "qol-radial"
+          ],
+          "enable": [
+            "everyday.radial"
+          ]
         },
         {
           "id": "real_players",
@@ -2947,8 +3642,12 @@
             "The All count matches the rows"
           ],
           "optional": true,
-          "features": ["qol-social"],
-          "enable": ["social.real_players"]
+          "features": [
+            "qol-social"
+          ],
+          "enable": [
+            "social.real_players"
+          ]
         },
         {
           "id": "discord",
@@ -2991,8 +3690,12 @@
             "Tooltip and held model keep their normal size"
           ],
           "optional": true,
-          "features": ["item-head-size"],
-          "enable": ["items.head_size"]
+          "features": [
+            "item-head-size"
+          ],
+          "enable": [
+            "items.head_size"
+          ]
         },
         {
           "id": "smooth_swap",
@@ -3009,8 +3712,12 @@
             "Reduce motion stops glides"
           ],
           "optional": true,
-          "features": ["item-smooth-swap"],
-          "enable": ["items.smooth_swap"]
+          "features": [
+            "item-smooth-swap"
+          ],
+          "enable": [
+            "items.smooth_swap"
+          ]
         },
         {
           "id": "shortbow_overlay",
@@ -3026,8 +3733,12 @@
             "The ordinary bow and the pearls still show theirs"
           ],
           "optional": true,
-          "features": ["item-shortbow-overlay"],
-          "enable": ["items.shortbow_overlay"]
+          "features": [
+            "item-shortbow-overlay"
+          ],
+          "enable": [
+            "items.shortbow_overlay"
+          ]
         },
         {
           "id": "custom_look",
@@ -3055,8 +3766,12 @@
             "Auction House and reset show the original sword"
           ],
           "optional": true,
-          "features": ["item-custom-look"],
-          "enable": ["items.custom_look"]
+          "features": [
+            "item-custom-look"
+          ],
+          "enable": [
+            "items.custom_look"
+          ]
         },
         {
           "id": "gui_scale",
@@ -3077,8 +3792,12 @@
             "Player model in the inventory sits in its box"
           ],
           "optional": true,
-          "features": ["item-gui-scale"],
-          "enable": ["items.gui_scale"]
+          "features": [
+            "item-gui-scale"
+          ],
+          "enable": [
+            "items.gui_scale"
+          ]
         },
         {
           "id": "hud_fixes",
@@ -3095,8 +3814,12 @@
             "F3, F1 and SkyBlock health stay unchanged"
           ],
           "optional": true,
-          "features": ["qol-hud-fixes"],
-          "enable": ["performance.hud_fixes"]
+          "features": [
+            "qol-hud-fixes"
+          ],
+          "enable": [
+            "performance.hud_fixes"
+          ]
         },
         {
           "id": "held_item",
@@ -3114,8 +3837,32 @@
             "Timing, maps, empty hands and third person stay normal"
           ],
           "optional": true,
-          "features": ["qol-animations"],
-          "enable": ["performance.held_item"]
+          "features": [
+            "qol-animations"
+          ],
+          "enable": [
+            "performance.held_item"
+          ]
+        },
+        {
+          "id": "held_still",
+          "title": "Still hand",
+          "where": "Dwarven Mines or Garden",
+          "todo": [
+            "Mine or farm a minute with a tool that has a counter",
+            "Swap to another tool and back"
+          ],
+          "judge": [
+            "The tool does not dip while its counter goes up",
+            "Swapping tools still lowers and raises the hand"
+          ],
+          "optional": true,
+          "features": [
+            "qol-held-still"
+          ],
+          "enable": [
+            "performance.held_still"
+          ]
         },
         {
           "id": "etherwarp",
@@ -3130,8 +3877,12 @@
             "Outline matches each landing and disappears beyond range",
             "No room under ceiling, Mana when short, Conduit works"
           ],
-          "features": ["nav-etherwarp"],
-          "enable": ["combat.etherwarp"],
+          "features": [
+            "nav-etherwarp"
+          ],
+          "enable": [
+            "combat.etherwarp"
+          ],
           "optional": true
         },
         {
@@ -3151,8 +3902,12 @@
             "Walls, excluded jumps and Reduce motion keep instant cuts"
           ],
           "optional": true,
-          "features": ["qol-teleport"],
-          "enable": ["performance.smooth_teleport"]
+          "features": [
+            "qol-teleport"
+          ],
+          "enable": [
+            "performance.smooth_teleport"
+          ]
         },
         {
           "id": "far_terrain",
@@ -3170,8 +3925,12 @@
             "FPS stay fine at 16 chunks"
           ],
           "optional": true,
-          "features": ["perf-chunks"],
-          "enable": ["performance.far_terrain"]
+          "features": [
+            "perf-chunks"
+          ],
+          "enable": [
+            "performance.far_terrain"
+          ]
         },
         {
           "id": "drop_size",
@@ -3192,8 +3951,12 @@
             "Note items that kept the normal size"
           ],
           "optional": true,
-          "features": ["qol-dropped-scale"],
-          "enable": ["performance.drop_size"]
+          "features": [
+            "qol-dropped-scale"
+          ],
+          "enable": [
+            "performance.drop_size"
+          ]
         }
       ]
     },
@@ -3226,8 +3989,12 @@
             "No line or trigger after the warp",
             "Note the exact chat lines and the menu lore"
           ],
-          "features": ["nav-fairy"],
-          "enable": ["world.fairy_souls"],
+          "features": [
+            "nav-fairy"
+          ],
+          "enable": [
+            "world.fairy_souls"
+          ],
           "optional": true
         }
       ]
@@ -3270,15 +4037,16 @@
           "todo": [
             "Go to Maddox (Hub tavern)",
             "Click Maddox, open RNG Meter",
-            "Hover locked tiers, open Boss Leveling Rewards",
-            "Hover each boss and tier: note any kill count line",
-            "Check RNG lore with and without a drop selected",
+            "Reset the RNG drop and close Maddox, then pick one",
             "Call Maddox: answered, unanswered, poor reception",
-            "Back, start any slayer quest"
+            "Back, start any slayer quest",
+            "Hover locked tiers, open Boss Leveling Rewards",
+            "Hover each boss and tier: note any kill count line"
           ],
           "judge": [
             "Slayer level/XP = Maddox menu",
             "RNG card = RNG Meter %",
+            "Meter says no drop is picked: one line after a boss",
             "Slayer card shows kills left on a Combat XP quest",
             "Check XP, tier cost and reward hints",
             "Check answer, failed call and reception text",
@@ -3365,8 +4133,12 @@
             "Holograms, NPC names, damage numbers stay",
             "Far mobs' tags come back as you return"
           ],
-          "features": ["perf-ghost"],
-          "enable": ["performance.stale"],
+          "features": [
+            "perf-ghost"
+          ],
+          "enable": [
+            "performance.stale"
+          ],
           "optional": true
         },
         {
@@ -3476,6 +4248,72 @@
           ]
         },
         {
+          "id": "special_zealot",
+          "title": "Special Zealot",
+          "where": "The End, Zealot area",
+          "todo": [
+            "Kill Zealots until a special one spawns",
+            "Step behind a block, then look at it again",
+            "Turn on Outline chest Zealots and find one"
+          ],
+          "judge": [
+            "Red outline and line on the special one only",
+            "Both hidden behind the block, gone when it dies",
+            "Chest Zealots get a green outline"
+          ],
+          "features": [
+            "combat-zealot-highlight"
+          ],
+          "enable": [
+            "combat.zealots"
+          ],
+          "optional": true
+        },
+        {
+          "id": "area_minibosses",
+          "title": "Area minibosses",
+          "where": "Crypts, or The End for Extremists",
+          "todo": [
+            "Kill a Golden Ghoul or Voidling Extremist and stay",
+            "Do it three times at one place, then walk to the next",
+            "Leave the island and come back"
+          ],
+          "judge": [
+            "Seconds count down where it stood, close to its return",
+            "Each place has its own time, no label when one is up",
+            "Nothing shows after the warp until you kill one"
+          ],
+          "features": [
+            "combat-area-miniboss"
+          ],
+          "enable": [
+            "combat.area_minibosses"
+          ],
+          "optional": true
+        },
+        {
+          "id": "ground_loot",
+          "title": "Loot on the ground",
+          "where": "Any slayer boss or mob farm",
+          "todo": [
+            "Set Show from to 1 and leave drops on the ground",
+            "Kill several mobs on one spot",
+            "Set it back to 50,000"
+          ],
+          "judge": [
+            "Name, amount and price sit above each pile",
+            "Equal drops share one label, names do not overlap",
+            "No labels on shop or display items"
+          ],
+          "features": [
+            "slayer-ground-loot"
+          ],
+          "enable": [
+            "combat.ground_loot"
+          ],
+          "optional": true
+        },
+        {
           "id": "ender_nodes",
           "title": "Ender Nodes",
           "where": "The End, Zealot area",
@@ -3541,8 +4379,12 @@
             "Held piece at the altar: essence as shown before?", "Does net subtract the gear value?",
             "Does the card fade after a minute?"
           ],
-          "features": ["combat-sacrifice"],
-          "enable": ["combat.sacrifice"],
+          "features": [
+            "combat-sacrifice"
+          ],
+          "enable": [
+            "combat.sacrifice"
+          ],
           "optional": true
         },
         {
@@ -3751,6 +4593,30 @@
           "optional": true
         },
         {
+          "id": "lobby_presents",
+          "title": "Presents in the lobbies",
+          "where": "Hypixel main lobby, in December",
+          "todo": [
+            "Walk through the lobby, then click a present",
+            "Click the same present again",
+            "Follow the line, then visit another lobby"
+          ],
+          "judge": [
+            "Nothing shows before the first click",
+            "Each mark is on a present",
+            "Clicked presents lose their mark, others stay",
+            "Way in leads into closed places",
+            "Back on SkyBlock everything is gone"
+          ],
+          "features": [
+            "event-lobby"
+          ],
+          "enable": [
+            "world.lobby_hunt"
+          ],
+          "optional": true
+        },
+        {
           "id": "arachne_chat",
           "title": "Quiet Arachne chat",
           "where": "Spider's Den, outside Arachne's Sanctuary",
@@ -3811,6 +4677,9 @@
           ],
           "judge": [
             "Dagger advice matches attunement",
+            "Boss and demon boxes match the tag's colour",
+            "Box fills lightly once the dagger matches",
+            "Other players' demons stay unmarked",
             "Fire pillars warned in time",
             "Pillar hit count runs below 8, down to 1 hit"
           ],
@@ -3931,6 +4800,36 @@
           "optional": true
         },
         {
+          "id": "sven",
+          "title": "Sven Packmaster, tier V",
+          "where": "The Park, Wolf quest tier III to V",
+          "todo": [
+            "Fight a tier III or IV boss through its pups",
+            "Start a tier V quest, kill Follower and Primal Soul",
+            "Kill the boss, then open the Wolf boss menu"
+          ],
+          "judge": [
+            "Pups row counts your pups; note their name tag",
+            "A line says when the last pup is dead",
+            "Follower and Primal Soul are outlined as yours",
+            "The card names the tier V boss and its health",
+            "Profit takes off 100,000 coins for tier V",
+            "Kill time and level count under Sven"
+          ],
+          "features": [
+            "slayer-sven-tier-five",
+            "slayer-attunement-box"
+          ],
+          "enable": [
+            "combat.slayer",
+            "combat.sven_pups",
+            "combat.slayer_minibosses",
+            "combat.slayer_profit",
+            "combat.slayer_best"
+          ],
+          "optional": true
+        },
+        {
           "id": "slayer_cleanup",
           "title": "Slayer fight cleanup",
           "where": "Spider's Den or Crimson Isle, slayer quest",
@@ -3958,6 +4857,38 @@
             "combat.slayer_cleanup",
             "combat.slayer",
             "combat.boss_highlight"
+          ],
+          "optional": true
+        },
+        {
+          "id": "slayer_view",
+          "title": "Clear view of your boss",
+          "where": "A crowded slayer spot, best with a Demonlord",
+          "todo": [
+            "Farm quest mobs, aim at one and hit one",
+            "Fight your boss with mobs and players around it",
+            "Switch between Fades and Is not drawn",
+            "Look across the Crimson Isle with Less fog on and off"
+          ],
+          "judge": [
+            "Unhurt quest mobs have no name until hurt or aimed at",
+            "Only what is near the line to your boss fades",
+            "Your boss, party, summons and minibosses stay solid",
+            "All is solid again when the boss dies",
+            "Fireballs near the Demonlord are gone, its cues stay",
+            "Distant ground is clear, unloaded ground stays hidden"
+          ],
+          "features": [
+            "slayer-focus",
+            "slayer-full-names",
+            "slayer-spawn-puffs",
+            "perf-air-fog"
+          ],
+          "enable": [
+            "combat.slayer_focus",
+            "combat.quest_cleanup",
+            "combat.slayer",
+            "performance.air_fog"
           ],
           "optional": true
         },
@@ -4218,8 +5149,12 @@
             "Nothing shows through walls",
             "Outline goes at once when picked, no flicker"
           ],
-          "features": ["nav-mushrooms"],
-          "enable": ["world.glowing_mushrooms"]
+          "features": [
+            "nav-mushrooms"
+          ],
+          "enable": [
+            "world.glowing_mushrooms"
+          ]
         }
       ]
     },
@@ -4244,7 +5179,9 @@
             "Record both pickup messages and check the bucket name",
             "Chat stays visible and no reminder follows a warp"
           ],
-          "enable": ["fishing.notices"]
+          "enable": [
+            "fishing.notices"
+          ]
         },
         {
           "id": "fish_mute",
@@ -4268,8 +5205,12 @@
             "fishing.muted rises; all sounds return when off",
             "Note the zone name the sidebar shows in the lair"
           ],
-          "features": ["fish-mute"],
-          "enable": ["fishing.mute"]
+          "features": [
+            "fish-mute"
+          ],
+          "enable": [
+            "fishing.mute"
+          ]
         },
         {
           "id": "cast",
@@ -4304,11 +5245,38 @@
           ]
         },
         {
+          "id": "fish_profit",
+          "title": "Fishing profit after costs",
+          "where": "Any fishing spot, then Crimson Isle lava",
+          "optional": true,
+          "todo": [
+            "Fish ten casts with bait from the sack",
+            "Switch to a weapon and back to the rod",
+            "Throw one Extremely Real Shuriken",
+            "Move bait out of the sack and back",
+            "Catch a trophy fish in lava"
+          ],
+          "judge": [
+            "Bait used rises by about one per cast",
+            "Moving bait and switching tools cost nothing",
+            "The trophy fish counts once at its fillet value",
+            "Fish that go into sacks count once"
+          ],
+          "features": [
+            "fish-profit-coverage",
+            "fish-net-profit"
+          ],
+          "enable": [
+            "fishing.tracker"
+          ]
+        },
+        {
           "id": "ready",
           "title": "Ready to fish check",
           "todo": [
             "Open /baitsack and turn Use Baits From Sacks off",
-            "Turn on fishing.ready_check.armor", "Take off your fishing armor and cast",
+            "Turn on fishing.ready_check.armor",
+            "Take off your fishing armor and cast",
             "Turn the sack back on, put the armor on, cast again",
             "Cast a Grappling Hook into the water and wait"
           ],
@@ -4324,6 +5292,29 @@
           "enable": [
             "fishing.ready_check",
             "fishing.bait"
+          ],
+          "optional": true
+        },
+        {
+          "id": "ready_gear",
+          "title": "Trophy gear and speed cap",
+          "todo": [
+            "Add Fishing Speed to the Stats widget with /widget",
+            "Have 170+ Fishing Speed, wait 5 s, cast in the Hub",
+            "Open Stats & Equipment, then Fishing Stats",
+            "Crimson Isle: 2 Hunter pieces, Treasure Hook, cast in lava"
+          ],
+          "judge": [
+            "One tip names your speed and the Hub cap of 100",
+            "The speed is the one in the menu, no tip on later casts",
+            "Treasure Hook: no trophies, once"
+          ],
+          "features": [
+            "fish-gear-blockers",
+            "fish-speed-cap"
+          ],
+          "enable": [
+            "fishing.ready_check"
           ],
           "optional": true
         },
@@ -4522,6 +5513,31 @@
           "optional": true
         },
         {
+          "id": "fish_view",
+          "title": "Crowd and catch",
+          "where": "Hub barn or any crowded fishing spot",
+          "todo": [
+            "Fish up five common creatures, keep the rod out",
+            "Hit one, then let one hit you",
+            "Reel in a few items next to other players"
+          ],
+          "judge": [
+            "Whole bodies fade, armor and mounts too",
+            "The one fighting you turns solid, names stay",
+            "Rare creatures stay solid",
+            "The name follows your catch, never theirs"
+          ],
+          "features": [
+            "fish-quiet-common",
+            "fish-catch-name"
+          ],
+          "enable": [
+            "fishing.quiet_common",
+            "fishing.catch_name"
+          ],
+          "optional": true
+        },
+        {
           "id": "fishing_cues",
           "title": "Slugfish, party and spot",
           "where": "Crimson Isle lava, with a friend",
@@ -4538,7 +5554,14 @@
             "First damage lands when the immune text ends",
             "Strangers at the bobber vanish, party stays"
           ],
-          "features": ["fish-party-catches", "fish-slug-timer", "fish-dye-meter", "fish-frog-lotus", "fish-spawn-immunity", "fish-hide-near-bobber"],
+          "features": [
+            "fish-party-catches",
+            "fish-slug-timer",
+            "fish-dye-meter",
+            "fish-frog-lotus",
+            "fish-spawn-immunity",
+            "fish-hide-near-bobber"
+          ],
           "enable": [
             "fishing.slugfish",
             "fishing.party_catches",
@@ -4678,7 +5701,8 @@
           "title": "Fishing records",
           "where": "Any fishing spot; a Fishing Festival for the shark part",
           "todo": [
-            "Add Fishing records in /sbu hud", "Fish until a Double Hook and a treasure or junk catch",
+            "Add Fishing records in /sbu hud",
+            "Fish until a Double Hook and a treasure or junk catch",
             "Reel once without a bite",
             "At a Fishing Festival, catch sharks and stay until it ends"
           ],
@@ -4973,6 +5997,28 @@
           ]
         },
         {
+          "id": "forge_timing",
+          "title": "Forge under Cole",
+          "where": "Dwarven Mines, with Cole in office or leading the vote",
+          "todo": [
+            "Leave one Forge slot empty with a long job in another",
+            "Start a job under Cole, compare its time with the recipe",
+            "In the last hours of his term, warp to another island"
+          ],
+          "judge": [
+            "The job takes a quarter less than the recipe says",
+            "One line before the bonus ends, with the right slot count"
+          ],
+          "features": [
+            "mine-forge-mayor"
+          ],
+          "enable": [
+            "mining.forge",
+            "mining.forge_timing"
+          ],
+          "optional": true
+        },
+        {
           "id": "hotm-perk-goal",
           "title": "Next perk level",
           "where": "Dwarven Mines or Crystal Hollows",
@@ -4987,8 +6033,15 @@
             "One alert, then Ready with no repeat after warping",
             "The goal advances or ends at maximum"
           ],
-          "features": ["mine-hotm-cost"],
-          "enable": ["mining.hotm", "mining.hotm_cost", "mining.powder", "mining.hud"],
+          "features": [
+            "mine-hotm-cost"
+          ],
+          "enable": [
+            "mining.hotm",
+            "mining.hotm_cost",
+            "mining.powder",
+            "mining.hud"
+          ],
           "optional": true
         },
         {
@@ -5004,8 +6057,12 @@
             "Only the selected discovery or opening sounds go quiet",
             "Ordinary XP and level ups stay audible"
           ],
-          "features": ["mine-treasure"],
-          "enable": ["mining.treasure_chests"],
+          "features": [
+            "mine-treasure"
+          ],
+          "enable": [
+            "mining.treasure_chests"
+          ],
           "optional": true
         },
         {
@@ -5208,6 +6265,78 @@
           "optional": true
         },
         {
+          "id": "chest-loot",
+          "title": "Chest loot",
+          "where": "Crystal Hollows",
+          "todo": [
+            "Record with /sbu record",
+            "Add the Chest loot card in /sbu hud",
+            "Open five treasure chests, then one structure chest",
+            "Hold the details key"
+          ],
+          "judge": [
+            "Chests counts each treasure chest once",
+            "Item counts match the chat",
+            "Structure chest is not counted",
+            "Robot parts match your bag and sacks"
+          ],
+          "features": [
+            "mine-chest-loot"
+          ],
+          "enable": [
+            "mining.chest_loot"
+          ],
+          "optional": true
+        },
+        {
+          "id": "hollows-pass",
+          "title": "Crystal Hollows pass",
+          "where": "Dwarven Mines, a profile without the free pass",
+          "todo": [
+            "Record with /sbu record",
+            "Try to enter the Crystal Hollows without a pass",
+            "Follow the marker to Gwendolyn and buy one",
+            "Open Fast Travel and hover the Crystal Hollows",
+            "Hold the details key"
+          ],
+          "judge": [
+            "Marker stands on Gwendolyn",
+            "Marker goes after buying",
+            "Hollows pass row starts at 6h",
+            "With the free pass nothing ever shows",
+            "Capture Hypixel's own warning before the end"
+          ],
+          "features": [
+            "mine-hollows-pass"
+          ],
+          "enable": [
+            "mining.hollows_pass"
+          ],
+          "optional": true
+        },
+        {
+          "id": "scrap-fetch",
+          "title": "Scrap from sacks",
+          "where": "Fossil Research Center, Dwarven Mines",
+          "todo": [
+            "Keep scrap in the sacks only",
+            "Open the Fossil Excavator, click the button",
+            "Start a dig and look for the button"
+          ],
+          "judge": [
+            "Scrap arrives, the menu stays open",
+            "Button goes once scrap is carried",
+            "No button during a dig"
+          ],
+          "features": [
+            "mine-scrap-fetch"
+          ],
+          "enable": [
+            "mining.scrap_fetch"
+          ],
+          "optional": true
+        },
+        {
           "id": "fossil-profit",
           "title": "Fossil excavation profit",
           "where": "Fossil Research Center, Dwarven Mines",
@@ -5243,7 +6372,8 @@
             "Dig the blue tile each time until the end",
             "Close and reopen the menu halfway, if it lets you",
             "On a second dig, waste charges on corners",
-            "Turn on No tooltip on dirt, hover dirt and dug tiles"
+            "Turn on No tooltip on dirt, hover dirt and dug tiles",
+            "Turn on Avoid the fossil for a dig, note what came out"
           ],
           "judge": [
             "One blue tile, never one already dug",
@@ -5395,8 +6525,14 @@
             "Check raw pitch and volume for all three sounds",
             "Does Organ Donor use only harp notes?"
           ],
-          "features": ["mine-quiet"],
-          "enable": ["mining.quiet", "mining.metal", "mining.mineshaft_marks"],
+          "features": [
+            "mine-quiet"
+          ],
+          "enable": [
+            "mining.quiet",
+            "mining.metal",
+            "mining.mineshaft_marks"
+          ],
           "optional": true
         },
         {
@@ -5421,8 +6557,16 @@
             "Map is still there after a restart",
             "Jade glass within 8 blocks of each spot"
           ],
-          "features": ["mine-glacite-map", "mine-tunnel-gems"],
-          "enable": ["mining.tunnels_map", "mining.tunnel_gems", "mining.cold", "mining.mineshaft"],
+          "features": [
+            "mine-glacite-map",
+            "mine-tunnel-gems"
+          ],
+          "enable": [
+            "mining.tunnels_map",
+            "mining.tunnel_gems",
+            "mining.cold",
+            "mining.mineshaft"
+          ],
           "optional": true
         },
         {
@@ -5500,7 +6644,7 @@
             "Weight rises while mining and per hour appears",
             "No trigger or alert after the warp",
             "Note the Copper, Timite and Living Metal Heart ids",
-            "Note the Scatha and Worm bestiary names",
+            "Stoneworm in the Bestiary gives both worms a number",
             "Record the max-level Mining action bar",
             "If you know your Coleweight from the bot, note both numbers"
           ],
@@ -5590,6 +6734,31 @@
           "enable": [
             "mining.mineshaft",
             "world.ordered_route"
+          ],
+          "optional": true
+        },
+        {
+          "id": "mineshaft-supplies",
+          "title": "Corpse keys and rope",
+          "where": "Glacite Mineshaft",
+          "todo": [
+            "Turn on Frozen Corpses in /tab. Put keys and a rope in sacks",
+            "Run /sbu key set 1 gfs {mining.shaft_fetch}",
+            "Open the sacks, then enter a mineshaft",
+            "Press the key once at the corpses, once at Cold 80"
+          ],
+          "judge": [
+            "Corpse counts and key places are right",
+            "The key fetches one key, later one rope",
+            "The rope line comes once"
+          ],
+          "features": [
+            "mine-shaft-keys",
+            "mine-rope-reminder"
+          ],
+          "enable": [
+            "mining.shaft_supplies",
+            "mining.cold"
           ],
           "optional": true
         },
@@ -5691,8 +6860,12 @@
             "The change is quick, no long stutter",
             "Hub carpets keep their colors"
           ],
-          "features": ["mine-carpets"],
-          "enable": ["mining.carpets"],
+          "features": [
+            "mine-carpets"
+          ],
+          "enable": [
+            "mining.carpets"
+          ],
           "optional": true
         },
         {
@@ -5719,7 +6892,12 @@
             "Bad signal shows a line and the key calls Fred",
             "The Forge alert comes once"
           ],
-          "features": ["mine-commission-call", "mine-commission-menu", "mine-daily-commissions", "mine-forge-go"],
+          "features": [
+            "mine-commission-call",
+            "mine-commission-menu",
+            "mine-daily-commissions",
+            "mine-forge-go"
+          ],
           "enable": [
             "mining.call",
             "mining.commission_menu",
@@ -5888,7 +7066,9 @@
             "Compare the summary and claim place with the hover text",
             "Record rewards, tab lines and any claim confirmation"
           ],
-          "enable": ["foraging.contest"],
+          "enable": [
+            "foraging.contest"
+          ],
           "optional": true
         },
         {
@@ -5900,8 +7080,12 @@
             "Cut on until a gift shows a range, an amount or a rune",
             "Torrhus Canyon: cut a desert tree and a Helix Tree"
           ],
-          "judge": ["Check shares, bonuses and original reward amounts on hover"],
-          "enable": ["foraging.tree_gifts"],
+          "judge": [
+            "Check shares, bonuses and original reward amounts on hover"
+          ],
+          "enable": [
+            "foraging.tree_gifts"
+          ],
           "optional": true
         },
         {
@@ -5916,7 +7100,10 @@
             "Only the machine blasts go quiet",
             "Check both levels and disable to restore normal sound"
           ],
-          "enable": ["foraging.fusion_quiet", "foraging.tree_quiet"],
+          "enable": [
+            "foraging.fusion_quiet",
+            "foraging.tree_quiet"
+          ],
           "optional": true
         },
         {
@@ -5939,8 +7126,13 @@
             "x and need amounts are right",
             "Card is gone after closing"
           ],
-          "features": ["hunt-coupon"],
-          "enable": ["foraging.coupons", "items.npc_shop"],
+          "features": [
+            "hunt-coupon"
+          ],
+          "enable": [
+            "foraging.coupons",
+            "items.npc_shop"
+          ],
           "optional": true
         },
         {
@@ -5984,8 +7176,12 @@
             "Numbers 1 to 7 stay on the buttons in slots 37 to 43",
             "Only notes and buttons lose tips. Check the chooser too"
           ],
-          "features": ["item-harp-lanes"],
-          "enable": ["items.harp"]
+          "features": [
+            "item-harp-lanes"
+          ],
+          "enable": [
+            "items.harp"
+          ]
         },
         {
           "id": "frog-mask",
@@ -6001,8 +7197,13 @@
             "One line names today's region after the second log",
             "The Wood row turns green and shows the time left"
           ],
-          "features": ["forage-frog-mask"],
-          "enable": ["foraging.frog_mask", "foraging.wood_rate"]
+          "features": [
+            "forage-frog-mask"
+          ],
+          "enable": [
+            "foraging.frog_mask",
+            "foraging.wood_rate"
+          ]
         },
         {
           "id": "hotf",
@@ -6030,8 +7231,7 @@
           "todo": [
             "Go to the Moonglade beacon",
             "Start tuning it",
-            "Pause and resume, then check the cooldown",
-            "Hover the pause button in both states"
+            "Pause and resume, then check the cooldown"
           ],
           "judge": [
             "Dial advice tunes it right"
@@ -6078,6 +7278,53 @@
             "foraging.invisibug",
             "foraging.shards",
             "foraging.hunting_box"
+          ],
+          "optional": true
+        },
+        {
+          "id": "catch_ready",
+          "title": "Low enough to catch",
+          "where": "Anywhere with mobs that give a shard",
+          "todo": [
+            "Hold a huntaxe and hit a mob until it stops losing health",
+            "Swap to a Pocket Black Hole and place it",
+            "Swap to another item beside a weak mob"
+          ],
+          "judge": [
+            "Outline and one soft sound just under 10%",
+            "The outline stays on the swap to the Black Hole",
+            "It goes when the mob is caught",
+            "No outline with other items in hand"
+          ],
+          "features": [
+            "hunt-catch-ready"
+          ],
+          "enable": [
+            "combat.catch_ready"
+          ],
+          "optional": true
+        },
+        {
+          "id": "entity_looks",
+          "title": "Fire on mobs and own name",
+          "where": "Near a mob you can set on fire",
+          "todo": [
+            "Set a mob on fire and look at it",
+            "Press F5 and look at yourself",
+            "Open your inventory, then press F1"
+          ],
+          "judge": [
+            "No flames on the mob",
+            "Your name shows once, with the rank others see",
+            "No name in the inventory picture or with F1"
+          ],
+          "features": [
+            "qol-entity-fire",
+            "qol-own-name"
+          ],
+          "enable": [
+            "performance.entity_fire",
+            "performance.own_name"
           ],
           "optional": true
         },
@@ -6130,8 +7377,13 @@
             "Note the full PURE REPTILE line if it shows",
             "Card does not cover the item tooltip"
           ],
-          "features": ["hunt-fusion"],
-          "enable": ["foraging.fusion", "foraging.hunting_box"],
+          "features": [
+            "hunt-fusion"
+          ],
+          "enable": [
+            "foraging.fusion",
+            "foraging.hunting_box"
+          ],
           "optional": true
         },
         {
@@ -6155,8 +7407,43 @@
             "Note the Search lore while searching",
             "Panel does not cover the item tooltip"
           ],
-          "features": ["hunt-attributes"],
-          "enable": ["foraging.attributes", "foraging.hunting_box"],
+          "features": [
+            "hunt-attributes"
+          ],
+          "enable": [
+            "foraging.attributes",
+            "foraging.hunting_box"
+          ],
+          "optional": true
+        },
+        {
+          "id": "shard-goals",
+          "title": "Shard goals",
+          "where": "Galatea, with a lasso",
+          "todo": [
+            "Open your Hunting Box and the Attribute Menu",
+            "Press F7 over two shards you can catch here",
+            "Hover a line of the goal list, click one",
+            "Catch one of them, then warp",
+            "Syphon one of them"
+          ],
+          "judge": [
+            "Have and need match the menus",
+            "The list does not cover the item tooltip",
+            "Who drops it is right, note a wrong one",
+            "The card counts the catch once, then goes",
+            "Pickup log shows the shard once, if you use it"
+          ],
+          "features": [
+            "hunt-shard-goals",
+            "hunt-shard-sources"
+          ],
+          "enable": [
+            "foraging.shard_goals",
+            "foraging.shards",
+            "foraging.hunting_box",
+            "foraging.attributes"
+          ],
           "optional": true
         },
         {
@@ -6200,7 +7487,8 @@
           "judge": [
             "Fenced beehive not marked",
             "A full hive in sight reads Ready, a looted one does not",
-            "Looted hive shows a countdown",
+            "A looted hive's countdown matches the text over it",
+            "A hive saying Click to loot! reads Ready",
             "Second click on an empty hive gives no loot count",
             "Ready reminder once",
             "Queen Bee title if it procs",
@@ -6386,8 +7674,13 @@
             "Note the three chat lines word for word",
             "Note a critter name tag and the Masterful lines"
           ],
-          "features": ["hunt-capsule"],
-          "enable": ["foraging.capsule", "foraging.capsule_aim"],
+          "features": [
+            "hunt-capsule"
+          ],
+          "enable": [
+            "foraging.capsule",
+            "foraging.capsule_aim"
+          ],
           "optional": true
         },
         {
@@ -6400,14 +7693,15 @@
             "Find Hideyho, wait for No peeking, search",
             "Find him again (or note someone else did)",
             "Forest: look at bee nests, search one, follow on",
-            "Type /sbu area icy and walk there",
+            "Type /sbu area icy and stay until your hearts freeze",
             "Type /sbu area safari bells, visit one, then skip and back",
             "Look at a Sparkling critter and the captured count"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
-            "The card names the right biome and what is left there",
+            "The card names each biome as you enter it",
             "Each nest goes once searched; none marked unseen",
+            "No frost around the screen in the Icy Biome",
             "Captured Mobs on the card matches the sidebar",
             "The Hideyho timer starts on No peeking",
             "Marked places are where he could hide; note where he was",
@@ -6418,8 +7712,17 @@
             "Note any Sparkling critter and its tag",
             "Check the Hideyho lines (foraging.hideyho.*)"
           ],
-          "features": ["hunt-safari", "nav-area"],
-          "enable": ["foraging.safari", "foraging.shards", "world.areas", "world.guide_line"],
+          "features": [
+            "hunt-safari",
+            "nav-area"
+          ],
+          "enable": [
+            "foraging.safari",
+            "foraging.shards",
+            "world.areas",
+            "world.guide_line",
+            "performance.frost"
+          ],
           "optional": true
         },
         {
@@ -6437,8 +7740,12 @@
             "The click opens an auction search for that fish",
             "A fish you own says Owned, and leaves once shown"
           ],
-          "features": ["price-coral-fish"],
-          "enable": ["items.coral_fish"],
+          "features": [
+            "price-coral-fish"
+          ],
+          "enable": [
+            "items.coral_fish"
+          ],
           "optional": true
         },
         {
@@ -6487,7 +7794,9 @@
             "No marks at arm's length or through walls",
             "Check item.foraging.throwing_axe_ability"
           ],
-          "features": ["forage-axe"],
+          "features": [
+            "forage-axe"
+          ],
           "enable": [
             "foraging.throwing_axe",
             "foraging.sweep"
@@ -6511,8 +7820,13 @@
             "Thrown logs still turn violet",
             "Real trees and rune effects stay"
           ],
-          "features": ["forage-axe-clean"],
-          "enable": ["foraging.clean_trees", "foraging.throwing_axe"],
+          "features": [
+            "forage-axe-clean"
+          ],
+          "enable": [
+            "foraging.clean_trees",
+            "foraging.throwing_axe"
+          ],
           "optional": true
         },
         {
@@ -6536,8 +7850,12 @@
             "Note the gate tag, gate chat and objective text",
             "Note the /quests menu title and lore"
           ],
-          "features": ["forage-quests"],
-          "enable": ["foraging.quests"],
+          "features": [
+            "forage-quests"
+          ],
+          "enable": [
+            "foraging.quests"
+          ],
           "optional": true
         }
       ]
@@ -6562,8 +7880,12 @@
             "Time shows after 20 s of farming, not after a swap",
             "A tool that was already stuck gives no message"
           ],
-          "features": ["farm-tool-level"],
-          "enable": ["garden.tool_level"],
+          "features": [
+            "farm-tool-level"
+          ],
+          "enable": [
+            "garden.tool_level"
+          ],
           "optional": true
         },
         {
@@ -6580,8 +7902,17 @@
             "Goal time looks right",
             "Filter perk matches your item, no line without one"
           ],
-          "features": ["farm-pest-cooldown", "farm-milestone-soon", "farm-season-perk"],
-          "enable": ["garden.hud", "garden.pest_cooldown", "garden.milestone_alert", "garden.season_perk"],
+          "features": [
+            "farm-pest-cooldown",
+            "farm-milestone-soon",
+            "farm-season-perk"
+          ],
+          "enable": [
+            "garden.hud",
+            "garden.pest_cooldown",
+            "garden.milestone_alert",
+            "garden.season_perk"
+          ],
           "optional": true
         },
         {
@@ -6595,8 +7926,12 @@
             "The Logbook panel counts the visitor as charmed",
             "Only the others are coloured"
           ],
-          "features": ["farm-visitor-charmed"],
-          "enable": ["garden.visitor_log"],
+          "features": [
+            "farm-visitor-charmed"
+          ],
+          "enable": [
+            "garden.visitor_log"
+          ],
           "optional": true
         },
         {
@@ -6613,8 +7948,14 @@
             "One warning before the group ends and no stacks after warp",
             "Quiet vacuum and hoe level up, normal portal audible"
           ],
-          "features": ["farm-mantid"],
-          "enable": ["garden.hud", "garden.mantid", "garden.quiet"],
+          "features": [
+            "farm-mantid"
+          ],
+          "enable": [
+            "garden.hud",
+            "garden.mantid",
+            "garden.quiet"
+          ],
           "optional": true
         },
         {
@@ -6626,7 +7967,8 @@
             "Press Tab: read visitors, pests",
             "Open Configure Plots",
             "Hover a plot ready to unlock",
-            "Compare a blocked plot", "Bind and press Show or hide plot borders"
+            "Compare a blocked plot",
+            "Bind and press Show or hide plot borders"
           ],
           "judge": [
             "Garden card = tab visitors",
@@ -6741,8 +8083,14 @@
             "Check the disc, pest and crop pictures before closing",
             "Compare Now Playing on the vacuum after closing"
           ],
-          "features": ["farm-garden-xp"],
-          "enable": ["garden.level", "garden.stereo", "garden.hud"],
+          "features": [
+            "farm-garden-xp"
+          ],
+          "enable": [
+            "garden.level",
+            "garden.stereo",
+            "garden.hud"
+          ],
           "optional": true
         },
         {
@@ -6760,8 +8108,14 @@
             "One line at the goal, none again after a warp",
             "Chip lore shows the price of the next level"
           ],
-          "features": ["farm-sowdust-rate"],
-          "enable": ["garden.sowdust", "garden.farming", "garden.hud"],
+          "features": [
+            "farm-sowdust-rate"
+          ],
+          "enable": [
+            "garden.sowdust",
+            "garden.farming",
+            "garden.hud"
+          ],
           "optional": true
         },
         {
@@ -6950,6 +8304,30 @@
           "optional": true
         },
         {
+          "id": "greenhouse_layout",
+          "title": "Greenhouse layout",
+          "where": "By the beds of your Greenhouse",
+          "todo": [
+            "Record with /sbu record",
+            "Copy a layout link from SkyShards or Sky Mutations",
+            "Type /sbu greenhouse paste",
+            "Plant 3 crops: a seed, a mutation and a big one"
+          ],
+          "judge": [
+            "The crops lie as on the site (note a wrong turn or mirror)",
+            "See-through crops sit on the soil and vanish once planted",
+            "The card counts what is left and what you carry",
+            "A grown mutation loses its green mark"
+          ],
+          "features": [
+            "farm-greenhouse-layout"
+          ],
+          "enable": [
+            "garden.greenhouse_layout"
+          ],
+          "optional": true
+        },
+        {
           "id": "greenhouse",
           "title": "Greenhouse",
           "where": "Your Greenhouse plot, with the Plant Diagnostics Tool",
@@ -7062,8 +8440,14 @@
             "Do purse steps follow blocks or counter gains?",
             "Check seeds, both mushrooms, rare crops and the est. marks"
           ],
-          "features": ["farm-income-sources"],
-          "enable": ["garden.farming", "garden.hud", "garden.bps"],
+          "features": [
+            "farm-income-sources"
+          ],
+          "enable": [
+            "garden.farming",
+            "garden.hud",
+            "garden.bps"
+          ],
           "optional": true
         },
         {
@@ -7079,8 +8463,14 @@
             "One extra Carrot on the counter per replanted block?",
             "Cost only with Replenish and never on measured Seeds"
           ],
-          "features": ["farm-replant-cost"],
-          "enable": ["garden.farming", "garden.hud", "garden.bps"],
+          "features": [
+            "farm-replant-cost"
+          ],
+          "enable": [
+            "garden.farming",
+            "garden.hud",
+            "garden.bps"
+          ],
           "optional": true
         },
         {
@@ -7101,8 +8491,14 @@
             "Card fits under the Resale card",
             "Note the line shown when you cannot afford one"
           ],
-          "features": ["farm-shops"],
-          "enable": ["garden.shops", "garden.vacuum", "items.npc_shop"],
+          "features": [
+            "farm-shops"
+          ],
+          "enable": [
+            "garden.shops",
+            "garden.vacuum",
+            "items.npc_shop"
+          ],
           "optional": true
         },
         {
@@ -7110,7 +8506,8 @@
           "title": "Lane-end reminders",
           "where": "Your Garden, a farm with several lanes",
           "todo": [
-            "Turn on garden.lane_alerts.line", "Farm two lanes there and back",
+            "Turn on garden.lane_alerts.line",
+            "Farm two lanes there and back",
             "Farm a third lane to its end",
             "Rewarp at the end of the last lane",
             "Farm a second farm of the same crop"
@@ -7122,8 +8519,13 @@
             "Marker sits at the lane end",
             "Each farm keeps its own ends"
           ],
-          "features": ["farm-lane"],
-          "enable": ["garden.lane_alerts", "garden.bps"],
+          "features": [
+            "farm-lane"
+          ],
+          "enable": [
+            "garden.lane_alerts",
+            "garden.bps"
+          ],
           "optional": true
         },
         {
@@ -7168,7 +8570,9 @@
             "Line shows only while locked, no chat",
             "No jump of the camera on release"
           ],
-          "features": ["farm-mouse-lock"],
+          "features": [
+            "farm-mouse-lock"
+          ],
           "enable": [
             "garden.mouse_lock"
           ],
@@ -7191,8 +8595,12 @@
             "Poppies and grass look as before",
             "Note any long stutter when it switches"
           ],
-          "features": ["farm-crop-rotation"],
-          "enable": ["garden.steady_crops"],
+          "features": [
+            "farm-crop-rotation"
+          ],
+          "enable": [
+            "garden.steady_crops"
+          ],
           "optional": true
         },
         {
@@ -7278,7 +8686,8 @@
           "id": "rare_crops",
           "title": "Rare crop drops",
           "todo": [
-            "Add Rare crops in /sbu hud", "Farm in farming armor until a RARE CROP line",
+            "Add Rare crops in /sbu hud",
+            "Farm in farming armor until a RARE CROP line",
             "Relog and look at the card again"
           ],
           "judge": [
@@ -7317,8 +8726,14 @@
             "Card is gone when nothing is left",
             "Note the score and Top % lore lines"
           ],
-          "features": ["farm-contest-rewards"],
-          "enable": ["garden.contest_rewards", "garden.contest", "garden.contest_medals"],
+          "features": [
+            "farm-contest-rewards"
+          ],
+          "enable": [
+            "garden.contest_rewards",
+            "garden.contest",
+            "garden.contest_medals"
+          ],
           "optional": true
         },
         {
@@ -7340,8 +8755,20 @@
             "The cape hint is gone once you wear it",
             "Kernels and their prices match the shop"
           ],
-          "features": ["farm-contest-calendar", "farm-contest-fortune", "farm-contest-cape", "farm-anita-plan", "farm-kernel-value"],
-          "enable": ["garden.contest", "garden.contest_calendar", "garden.contest_cape", "garden.anita_plan", "garden.shops"],
+          "features": [
+            "farm-contest-calendar",
+            "farm-contest-fortune",
+            "farm-contest-cape",
+            "farm-anita-plan",
+            "farm-kernel-value"
+          ],
+          "enable": [
+            "garden.contest",
+            "garden.contest_calendar",
+            "garden.contest_cape",
+            "garden.anita_plan",
+            "garden.shops"
+          ],
           "optional": true
         },
         {
@@ -7365,8 +8792,13 @@
             "Note the sidebar Collected and bracket lines",
             "Note the tab Top % line"
           ],
-          "features": ["farm-medal"],
-          "enable": ["garden.contest_medals", "garden.farming"],
+          "features": [
+            "farm-medal"
+          ],
+          "enable": [
+            "garden.contest_medals",
+            "garden.farming"
+          ],
           "optional": true
         },
         {
@@ -7389,8 +8821,12 @@
             "Reforges and Gems match the brackets on the items",
             "Pests line shows only with a penalty"
           ],
-          "features": ["farm-fortune"],
-          "enable": ["garden.fortune"],
+          "features": [
+            "farm-fortune"
+          ],
+          "enable": [
+            "garden.fortune"
+          ],
           "optional": false
         },
         {
@@ -7413,8 +8849,12 @@
             "Note what the game does above 241 blocks",
             "Note if grass or water in front still places"
           ],
-          "features": ["item-wand-preview"],
-          "enable": ["items.wand_preview"],
+          "features": [
+            "item-wand-preview"
+          ],
+          "enable": [
+            "items.wand_preview"
+          ],
           "optional": true
         }
       ]
@@ -7442,8 +8882,12 @@
             "One small ready line, not repeated after a warp",
             "Entering works when it says ready"
           ],
-          "features": ["dungeon-warp-cooldown"],
-          "enable": ["dungeons.next_run"]
+          "features": [
+            "dungeon-warp-cooldown"
+          ],
+          "enable": [
+            "dungeons.next_run"
+          ]
         },
         {
           "id": "next_floor",
@@ -7462,7 +8906,9 @@
             "Hover a locked party: it names what is missing",
             "Malik's level fits the item. Do not convert it"
           ],
-          "enable": ["dungeons.next_floor"]
+          "enable": [
+            "dungeons.next_floor"
+          ]
         },
         {
           "id": "dungeon_meter",
@@ -7479,7 +8925,9 @@
             "Record the floor title, stored score and percentage.",
             "One reminder. Capture selection or full-meter chat."
           ],
-          "enable": ["dungeons.rng_meter"]
+          "enable": [
+            "dungeons.rng_meter"
+          ]
         },
         {
           "id": "spirit_bear",
@@ -7497,8 +8945,12 @@
             "Count starts again after the bear",
             "Row goes when the fight ends"
           ],
-          "features": ["dungeon-spirit-bear"],
-          "enable": ["dungeons.spirit_bear"]
+          "features": [
+            "dungeon-spirit-bear"
+          ],
+          "enable": [
+            "dungeons.spirit_bear"
+          ]
         },
         {
           "id": "one-card",
@@ -7534,7 +8986,6 @@
             "Hover timed and free chests for expiry units and cost",
             "Record the lore of a run rerolled with a feather",
             "Press Tab and note the Essence widget lines",
-            "Mort: open your Catacombs Profile, hover each floor",
             "Claim a chest with a rare item, record the chat lines"
           ],
           "judge": [
@@ -7576,8 +9027,13 @@
             "Opening the chest works right away",
             "No second reveal for the same chest"
           ],
-          "features": ["dungeon-chest-reveal"],
-          "enable": ["dungeons.chest_reveal", "dungeons.chest_profit"],
+          "features": [
+            "dungeon-chest-reveal"
+          ],
+          "enable": [
+            "dungeons.chest_reveal",
+            "dungeons.chest_profit"
+          ],
           "optional": true
         },
         {
@@ -7737,7 +9193,9 @@
             "The save timer card still works",
             "It does not hide something you had to see"
           ],
-          "features": ["combat-saved-anim"],
+          "features": [
+            "combat-saved-anim"
+          ],
           "enable": [
             "dungeons.save_animation",
             "dungeons.invincibility"
@@ -7790,7 +9248,9 @@
             "Your terminals on F7 match who does what",
             "Note any step you would have done differently"
           ],
-          "features": ["dungeon-roles"],
+          "features": [
+            "dungeon-roles"
+          ],
           "enable": [
             "dungeons.roles",
             "dungeons.copilot",
@@ -7817,8 +9277,14 @@
             "The line for a ready Wish: exact words in chat",
             "Note any step that was wrong or late"
           ],
-          "features": ["dungeon-copilot"],
-          "enable": ["dungeons.boss_guide", "dungeons.copilot", "dungeons.teammates"]
+          "features": [
+            "dungeon-copilot"
+          ],
+          "enable": [
+            "dungeons.boss_guide",
+            "dungeons.copilot",
+            "dungeons.teammates"
+          ]
         },
         {
           "id": "livid",
@@ -7837,8 +9303,12 @@
             "No teammate ever disappears",
             "Bodies are named like Hockey Livid"
           ],
-          "features": ["dungeon-livid"],
-          "enable": ["dungeons.livid"]
+          "features": [
+            "dungeon-livid"
+          ],
+          "enable": [
+            "dungeons.livid"
+          ]
         },
         {
           "id": "map",
@@ -7945,8 +9415,13 @@
             "Note whether Trinity was really there",
             "The room is named once inside, party line on Share only"
           ],
-          "features": ["dungeon-rare-room"],
-          "enable": ["dungeons.rare_room", "dungeons.rooms"]
+          "features": [
+            "dungeon-rare-room"
+          ],
+          "enable": [
+            "dungeons.rare_room",
+            "dungeons.rooms"
+          ]
         },
         {
           "id": "cleanup",
@@ -8054,8 +9529,14 @@
             "The Secret Tracker mark sits on the secret",
             "Import shows a preview and changes nothing yet"
           ],
-          "features": ["dungeon-room-waypoints"],
-          "enable": ["dungeons.room_marks", "dungeons.rooms", "dungeons.secret_tracker"],
+          "features": [
+            "dungeon-room-waypoints"
+          ],
+          "enable": [
+            "dungeons.room_marks",
+            "dungeons.rooms",
+            "dungeons.secret_tracker"
+          ],
           "optional": true
         },
         {
@@ -8077,8 +9558,12 @@
             "Note Archer, Berserk, Healer wording",
             "Team share is plausible"
           ],
-          "features": ["dungeon-milestone"],
-          "enable": ["dungeons.class_milestone"],
+          "features": [
+            "dungeon-milestone"
+          ],
+          "enable": [
+            "dungeons.class_milestone"
+          ],
           "optional": true
         },
         {
@@ -8318,8 +9803,12 @@
             "Dragons do not flash red when hit",
             "Note any box that misses its dragon"
           ],
-          "features": ["dungeon-dragons"],
-          "enable": ["dungeons.m7_dragons"],
+          "features": [
+            "dungeon-dragons"
+          ],
+          "enable": [
+            "dungeons.m7_dragons"
+          ],
           "optional": true
         },
         {
@@ -8451,8 +9940,13 @@
             "100 looks like vanilla",
             "Sky fades without a jump"
           ],
-          "features": ["qol-island-clouds", "crimson-sky"],
-          "enable": ["performance.sky"],
+          "features": [
+            "qol-island-clouds",
+            "crimson-sky"
+          ],
+          "enable": [
+            "performance.sky"
+          ],
           "optional": true
         },
         {
@@ -8531,7 +10025,9 @@
             "Bar percentages and final health match the sidebar",
             "One line on return, none on arrival, card clears on exit"
           ],
-          "enable": ["combat.magma_boss"]
+          "enable": [
+            "combat.magma_boss"
+          ]
         },
         {
           "id": "ashfang",
@@ -8573,8 +10069,12 @@
             "Ring goes when the pool goes",
             "No ring with the other pet out"
           ],
-          "features": ["combat-healing-pool"],
-          "enable": ["combat.ability_areas"],
+          "features": [
+            "combat-healing-pool"
+          ],
+          "enable": [
+            "combat.ability_areas"
+          ],
           "optional": true
         },
         {
@@ -8594,8 +10094,12 @@
             "Note every line each NPC says, with symbols",
             "Note how much Sulphur Sirih takes"
           ],
-          "features": ["crimson-npcs"],
-          "enable": ["combat.crimson_npcs"],
+          "features": [
+            "crimson-npcs"
+          ],
+          "enable": [
+            "combat.crimson_npcs"
+          ],
           "optional": true
         },
         {
@@ -8616,8 +10120,12 @@
             "Note every chat line and title in the Belly",
             "Note combat.matriarch_pile_source"
           ],
-          "features": ["crimson-matriarch"],
-          "enable": ["combat.matriarch"],
+          "features": [
+            "crimson-matriarch"
+          ],
+          "enable": [
+            "combat.matriarch"
+          ],
           "optional": true
         },
         {
@@ -8638,8 +10146,12 @@
             "Nothing shows through walls or without a tool",
             "Note any name tag or chat line, with symbols"
           ],
-          "features": ["crimson-hitboxes"],
-          "enable": ["combat.atoms"],
+          "features": [
+            "crimson-hitboxes"
+          ],
+          "enable": [
+            "combat.atoms"
+          ],
           "optional": true
         },
         {
@@ -8666,8 +10178,12 @@
             "Note the Rescue menu slot and tier symbol",
             "Note every line from recruiter to finish"
           ],
-          "features": ["crimson-rescue"],
-          "enable": ["combat.rescue"],
+          "features": [
+            "crimson-rescue"
+          ],
+          "enable": [
+            "combat.rescue"
+          ],
           "optional": true
         },
         {
@@ -8687,8 +10203,12 @@
             "Note where the line ends: board, Dojo, boss, fish",
             "Note Town Board area name and Dojo and Kuudra quest lines"
           ],
-          "features": ["crimson-reputation"],
-          "enable": ["combat.crimson_quests"],
+          "features": [
+            "crimson-reputation"
+          ],
+          "enable": [
+            "combat.crimson_quests"
+          ],
           "optional": true
         },
         {
@@ -8714,8 +10234,12 @@
             "Note the end grade, Time format and negative Force tags",
             "Note Difficulty names and the protection lines"
           ],
-          "features": ["crimson-dojo"],
-          "enable": ["combat.dojo"],
+          "features": [
+            "crimson-dojo"
+          ],
+          "enable": [
+            "combat.dojo"
+          ],
           "optional": true
         },
         {
@@ -8781,8 +10305,14 @@
             "Record ranks and the order of POW and the lair",
             "Check lair health and record Elle's final words"
           ],
-          "features": ["kuudra-phase"],
-          "enable": ["combat.kuudra_overview", "combat.kuudra_supplies", "combat.kuudra_health"],
+          "features": [
+            "kuudra-phase"
+          ],
+          "enable": [
+            "combat.kuudra_overview",
+            "combat.kuudra_supplies",
+            "combat.kuudra_health"
+          ],
           "optional": true
         },
         {
@@ -8800,16 +10330,14 @@
             "Look at the Dropship during its attack",
             "Finish the run and stay 20 s after KUUDRA DOWN",
             "Open the Paid Chest before you leave",
-            "Note Elle's lines for supplies done and the stun",
-            "Stay for the question to queue again"
+            "Note Elle's lines for supplies done and the stun"
           ],
           "judge": [
-            "Supply marks sit on the crates",
-            "All six drop places are marked in the first run",
+            "Supply spots are marked",
             "Pearl lands where the card said",
             "Safe and Throw here marks are on the right block",
             "Learned piles are marked in the next run",
-            "Kuudra health and outline are right, on T5 240M in the lair",
+            "Kuudra health and outline are right",
             "Poison warning fires if low",
             "Pickup and delivery counts match",
             "Check build percent and helper count",
@@ -8838,8 +10366,7 @@
             "combat.cells_alignment",
             "combat.kuudra_danger",
             "dungeons.kuudra_splits",
-            "dungeons.kuudra_records",
-            "everyday.chat_confirm"
+            "dungeons.kuudra_records"
           ],
           "optional": true
         },
@@ -8868,8 +10395,14 @@
             "Vesuvius marks match the chest panels", "After a reroll: a Kismet row; note the button's text",
             "Note whether both chests can be opened"
           ],
-          "features": ["kuudra-profit"],
-          "enable": ["combat.kuudra_profit", "combat.kuudra_keys", "everyday.pet"]
+          "features": [
+            "kuudra-profit"
+          ],
+          "enable": [
+            "combat.kuudra_profit",
+            "combat.kuudra_keys",
+            "everyday.pet"
+          ]
         },
         {
           "id": "kuudra_priority",
@@ -8890,8 +10423,63 @@
             "Nothing is sent to party chat",
             "Note the Giant's held item and Elle's line order"
           ],
-          "features": ["kuudra-crate-priority"],
-          "enable": ["combat.kuudra_priority", "combat.kuudra_supplies"]
+          "features": [
+            "kuudra-crate-priority"
+          ],
+          "enable": [
+            "combat.kuudra_priority",
+            "combat.kuudra_supplies"
+          ]
+        },
+        {
+          "id": "kuudra_supply_times",
+          "title": "Supply times and mana",
+          "where": "Kuudra, supplies phase",
+          "optional": true,
+          "todo": [
+            "Be there before Elle's start line",
+            "Bring in at least one supply",
+            "Read the supply card during the build",
+            "Use an End Stone Sword beside a teammate",
+            "Press the Share key"
+          ],
+          "judge": [
+            "Every supply has a name and a time",
+            "Yours says You",
+            "Players nearby leaves you out",
+            "The party line goes out once, on your press"
+          ],
+          "features": [
+            "kuudra-supply-times",
+            "kuudra-mana"
+          ],
+          "enable": [
+            "combat.kuudra_supplies",
+            "combat.kuudra_mana",
+            "everyday.share"
+          ]
+        },
+        {
+          "id": "boss_rewards",
+          "title": "Boss Collection rewards",
+          "where": "Anywhere, with a reward to claim",
+          "optional": true,
+          "todo": [
+            "Open Collections, then Boss Collections",
+            "Open the marked boss and its marked tier",
+            "Claim one reward, then go back"
+          ],
+          "judge": [
+            "Marks are on what can be claimed only",
+            "The claimed reward loses its mark",
+            "No mark is left after the last claim"
+          ],
+          "features": [
+            "kuudra-boss-rewards"
+          ],
+          "enable": [
+            "combat.boss_rewards"
+          ]
         },
         {
           "id": "kuudra_fresh",
@@ -8911,8 +10499,13 @@
             "Note the exact Fresh Tools chat line",
             "Note the party line, rank and symbol"
           ],
-          "features": ["kuudra-fresh"],
-          "enable": ["combat.kuudra_build", "combat.kuudra_fresh"]
+          "features": [
+            "kuudra-fresh"
+          ],
+          "enable": [
+            "combat.kuudra_build",
+            "combat.kuudra_fresh"
+          ]
         },
         {
           "id": "kuudra_perks",
@@ -8931,8 +10524,12 @@
             "Stun perks are bright with the group off",
             "Note perk names with their tier"
           ],
-          "features": ["kuudra-perks"],
-          "enable": ["combat.kuudra_perks"]
+          "features": [
+            "kuudra-perks"
+          ],
+          "enable": [
+            "combat.kuudra_perks"
+          ]
         }
       ]
     },
@@ -9037,25 +10634,37 @@
         },
         {
           "id": "rift_buttons",
-          "title": "Wooden buttons",
-          "where": "West Village, Rift",
+          "title": "Buttons, gates and the pillar",
+          "where": "West Village, then the Mountaintop",
           "optional": true,
           "todo": [
-            "Click a wooden button in a house",
+            "Open the Dreadfarm soul page, walk to the houses",
+            "Hit four wooden buttons in one house",
+            "Shoot two more with the Blowgun",
+            "Leave the Rift, come back and hit one",
+            "With little time left: /sbu area Village Plaza",
+            "Walk near a Temporal Pillar with a line on",
+            "At the Rose's End pots: /sbu note where to drop",
             "Click the same button again",
-            "Hit the rest there and follow the line",
-            "Leave the Rift, come back, click one more"
+            "Hit the rest there and follow the line"
           ],
           "judge": [
+            "Only counted buttons lose their outline",
+            "Does the count go on after leaving",
+            "Time a gate asks for against our text",
+            "The line bends around the pillar",
             "Before the first click: no card, no marks",
             "Each mark sits on a button",
             "Second click: note whether a chat line comes",
-            "Count goes on after the new visit"
+            "The way leads to the buttons before the soul"
           ],
           "features": [
             "rift-buttons"
           ],
           "enable": [
+            "world.enigma_souls",
+            "world.rift_time",
+            "world.rift_pillar",
             "world.rift_buttons"
           ]
         },
@@ -9222,8 +10831,12 @@
             "Countdown fits, and stops once you are back",
             "Nothing repeats after you come back"
           ],
-          "features": ["rift-bacte"],
-          "enable": ["world.rift_bacte"]
+          "features": [
+            "rift-bacte"
+          ],
+          "enable": [
+            "world.rift_bacte"
+          ]
         },
         {
           "id": "snake",
@@ -9417,8 +11030,12 @@
             "Note the Highlite recipe amounts",
             "Note any chat line when an ore evolves or expires"
           ],
-          "features": ["rift-timite"],
-          "enable": ["world.rift_timite"]
+          "features": [
+            "rift-timite"
+          ],
+          "enable": [
+            "world.rift_timite"
+          ]
         },
         {
           "id": "gunther_race",
@@ -9434,8 +11051,12 @@
             "Finish and best times match chat to the millisecond",
             "Party stays visible. Cancel clears guide and filter"
           ],
-          "features": ["rift-race"],
-          "enable": ["world.races"]
+          "features": [
+            "rift-race"
+          ],
+          "enable": [
+            "world.races"
+          ]
         },
         {
           "id": "motes_orbs",
@@ -9458,8 +11079,12 @@
             "Two orbs give two marks",
             "No mark on potions, mobs or players"
           ],
-          "features": ["rift-orbs"],
-          "enable": ["world.rift_orbs"]
+          "features": [
+            "rift-orbs"
+          ],
+          "enable": [
+            "world.rift_orbs"
+          ]
         },
         {
           "id": "horsezooka",
@@ -9477,8 +11102,12 @@
             "Note if fired horses show or a name stays floating",
             "A ridden horse stays"
           ],
-          "features": ["rift-horsezooka"],
-          "enable": ["performance.horsezooka"]
+          "features": [
+            "rift-horsezooka"
+          ],
+          "enable": [
+            "performance.horsezooka"
+          ]
         },
         {
           "id": "ubik",
@@ -9496,8 +11125,13 @@
             "No line before it is ready",
             "Note the result lines and the Motes won"
           ],
-          "features": ["rift-ubik"],
-          "enable": ["world.rift_ubik", "world.rift_time"]
+          "features": [
+            "rift-ubik"
+          ],
+          "enable": [
+            "world.rift_ubik",
+            "world.rift_time"
+          ]
         },
         {
           "id": "gecko",
@@ -9519,8 +11153,12 @@
             "Only fakes have a red outline",
             "Note the modifier lines in chat"
           ],
-          "features": ["rift-gecko"],
-          "enable": ["world.rift_gecko"]
+          "features": [
+            "rift-gecko"
+          ],
+          "enable": [
+            "world.rift_gecko"
+          ]
         },
         {
           "id": "crafting",
@@ -9544,8 +11182,12 @@
             "Strangers in the room are gone, your party stays",
             "Note the room edges and the mirror line"
           ],
-          "features": ["rift-crafting"],
-          "enable": ["world.rift_crafting"]
+          "features": [
+            "rift-crafting"
+          ],
+          "enable": [
+            "world.rift_crafting"
+          ]
         }
       ]
     },
@@ -9573,8 +11215,12 @@
             "Session treats match your inventory",
             "Note where else than the Hub a ball works"
           ],
-          "features": ["event-beach-ball"],
-          "enable": ["everyday.beach_ball"],
+          "features": [
+            "event-beach-ball"
+          ],
+          "enable": [
+            "everyday.beach_ball"
+          ],
           "optional": true
         },
         {
@@ -9601,8 +11247,13 @@
             "Gifted players get a tick only while you hold a gift",
             "Note who has a green or red sign overhead, and when it shows"
           ],
-          "features": ["event-gifts", "event-gift-players"],
-          "enable": ["everyday.gifts"],
+          "features": [
+            "event-gifts",
+            "event-gift-players"
+          ],
+          "enable": [
+            "everyday.gifts"
+          ],
           "optional": true
         },
         {
@@ -9721,8 +11372,12 @@
             "Note how many trail particles one use sends",
             "Cast hint names a warp that really helps"
           ],
-          "features": ["diana-spade"],
-          "enable": ["world.diana_burrows"],
+          "features": [
+            "diana-spade"
+          ],
+          "enable": [
+            "world.diana_burrows"
+          ],
           "optional": true
         },
         {
@@ -9742,8 +11397,12 @@
             "Marks go away with the mob",
             "Nothing shows through the ground"
           ],
-          "features": ["diana-faces"],
-          "enable": ["world.diana_burrows"],
+          "features": [
+            "diana-faces"
+          ],
+          "enable": [
+            "world.diana_burrows"
+          ],
           "optional": true
         },
         {
@@ -9763,8 +11422,13 @@
             "Discs still play",
             "diana.spade_music_muted rises when one is stopped"
           ],
-          "features": ["diana-spade-sound"],
-          "enable": ["world.diana_spade_sound", "world.diana_burrows"],
+          "features": [
+            "diana-spade-sound"
+          ],
+          "enable": [
+            "world.diana_spade_sound",
+            "world.diana_burrows"
+          ],
           "optional": true
         },
         {
@@ -9842,8 +11506,13 @@
             "Note the wrong-answer line, word for word",
             "Note how many questions one Sphinx asks"
           ],
-          "features": ["diana-sphinx"],
-          "enable": ["world.diana_sphinx", "world.diana_rare"],
+          "features": [
+            "diana-sphinx"
+          ],
+          "enable": [
+            "world.diana_sphinx",
+            "world.diana_rare"
+          ],
           "optional": true
         },
         {
@@ -9863,8 +11532,12 @@
             "Note the Magic Find line under Coins Consumed",
             "Session profit fits a full minus an empty crown"
           ],
-          "features": ["diana-crown"],
-          "enable": ["world.diana_crown"],
+          "features": [
+            "diana-crown"
+          ],
+          "enable": [
+            "world.diana_crown"
+          ],
           "optional": true
         },
         {
@@ -9887,8 +11560,15 @@
             "Note if the menu Tracking counts Fleece",
             "Note if the menu Tracking counts Huntress"
           ],
-          "features": ["diana-rates"],
-          "enable": ["world.diana_rates", "world.diana_mobs", "world.diana_magic_find", "everyday.griffin_check"],
+          "features": [
+            "diana-rates"
+          ],
+          "enable": [
+            "world.diana_rates",
+            "world.diana_mobs",
+            "world.diana_magic_find",
+            "everyday.griffin_check"
+          ],
           "optional": true
         },
         {
@@ -9910,8 +11590,40 @@
             "Panel does not cover the tooltip",
             "No card or message on arrival"
           ],
-          "features": ["diana-gear"],
-          "enable": ["world.diana_gear", "foraging.attributes", "world.diana_rates"],
+          "features": [
+            "diana-gear"
+          ],
+          "enable": [
+            "world.diana_gear",
+            "foraging.attributes",
+            "world.diana_rates"
+          ],
+          "optional": true
+        },
+        {
+          "id": "diana_sources",
+          "title": "Magic Find that is not gear",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Open Stats & Equipment, Magic Find, Flat Bonuses",
+            "Turn every page there",
+            "Do the same for Tracking",
+            "Open Event Tasks, then the Magic Find page again",
+            "Turn Group By Category on and look again"
+          ],
+          "judge": [
+            "Nothing you already have is listed",
+            "Amounts left are right",
+            "Same list with Group By Category on",
+            "Note names of sources we did not find",
+            "Card does not cover the tooltip"
+          ],
+          "features": [
+            "diana-magic-sources"
+          ],
+          "enable": [
+            "world.diana_gear"
+          ],
           "optional": true
         },
         {
@@ -9932,8 +11644,40 @@
             "Note if loot came although the row was below 100%",
             "Your own rare mob shows no loot share row"
           ],
-          "features": ["diana-lootshare"],
-          "enable": ["world.diana_rare", "fishing.lootshare"],
+          "features": [
+            "diana-lootshare"
+          ],
+          "enable": [
+            "world.diana_rare",
+            "fishing.lootshare"
+          ],
+          "optional": true
+        },
+        {
+          "id": "diana_party_loot",
+          "title": "Loot share of the party",
+          "where": "Hub, while Diana is mayor, in a party",
+          "todo": [
+            "Record with /sbu record",
+            "Party with players on SBO and on Skysoft",
+            "Let one of them share a rare mob in party chat",
+            "All hit it, press your Share key when it offers",
+            "Kill it, then dig up the next one"
+          ],
+          "judge": [
+            "Party loot counts each report once",
+            "The one who shared the mob counts as ready",
+            "No report names only those who said nothing",
+            "SBO shows you ready with the SBO line",
+            "Count starts again with the next mob"
+          ],
+          "features": [
+            "diana-party-loot"
+          ],
+          "enable": [
+            "world.diana_rare",
+            "everyday.share"
+          ],
           "optional": true
         },
         {
@@ -9954,8 +11698,15 @@
             "Profit per hour grows only while digging",
             "Note the Myth the Fish and Dye lines if seen"
           ],
-          "features": ["diana-loot"],
-          "enable": ["world.diana_loot", "everyday.chat_alerts", "world.diana_mobs", "everyday.chat_filter"],
+          "features": [
+            "diana-loot"
+          ],
+          "enable": [
+            "world.diana_loot",
+            "everyday.chat_alerts",
+            "world.diana_mobs",
+            "everyday.chat_filter"
+          ],
           "optional": true
         },
         {
@@ -9977,8 +11728,14 @@
             "Then and Today both look right",
             "The card closes by itself"
           ],
-          "features": ["diana-history"],
-          "enable": ["world.diana_history", "world.diana_loot", "world.diana_mobs"],
+          "features": [
+            "diana-history"
+          ],
+          "enable": [
+            "world.diana_history",
+            "world.diana_loot",
+            "world.diana_mobs"
+          ],
           "optional": true
         },
         {
@@ -10036,6 +11793,7 @@
             "Show the rabbit collection card in /sbu hud",
             "Open /cf and hover Hoppity's Collection",
             "Open Hoppity's Collection and page through two pages",
+            "Hover a missing rabbit, then a row beside the menu",
             "Find one Chocolate egg",
             "Catch a stray rabbit in /cf",
             "Warp to another island and back, open /cf again"
@@ -10045,11 +11803,16 @@
             "After a find the card shows new or dupe and the right rarity",
             "Found/total matches the /cf button",
             "No trigger or line after the warp",
+            "Missing by island agrees with the rabbits' own lines",
             "Note a rabbit's last lore line (a COMMON RABBIT line?)",
             "Note stray, milestone and Side Dish rabbit lines"
           ],
-          "features": ["hoppity-collection"],
-          "enable": ["everyday.hoppity_collection"],
+          "features": [
+            "hoppity-collection"
+          ],
+          "enable": [
+            "everyday.hoppity_collection"
+          ],
           "optional": true
         },
         {
@@ -10066,8 +11829,13 @@
             "Gold fish slot, dim red factory and a reminder until taken",
             "No warning after taking the fish or warping"
           ],
-          "features": ["hoppity-call"],
-          "enable": ["world.hoppity_call", "world.hoppity_fish"],
+          "features": [
+            "hoppity-call"
+          ],
+          "enable": [
+            "world.hoppity_call",
+            "world.hoppity_fish"
+          ],
           "optional": true
         },
         {
@@ -10086,8 +11854,14 @@
             "Wait resets to 0:30 and clears on a stray or expiry",
             "Tooltips stay clear and closing always works"
           ],
-          "features": ["hoppity-eggs", "hoppity-rabbits"],
-          "enable": ["world.hoppity_eggs", "items.hoppity_rabbits"],
+          "features": [
+            "hoppity-eggs",
+            "hoppity-rabbits"
+          ],
+          "enable": [
+            "world.hoppity_eggs",
+            "items.hoppity_rabbits"
+          ],
           "optional": true
         },
         {
@@ -10113,8 +11887,12 @@
             "Shared egg marker appears and leaves",
             "Note the egg head texture and whether the stand is invisible"
           ],
-          "features": ["hoppity-eggs"],
-          "enable": ["world.hoppity_eggs"],
+          "features": [
+            "hoppity-eggs"
+          ],
+          "enable": [
+            "world.hoppity_eggs"
+          ],
           "optional": true
         },
         {
@@ -10133,8 +11911,37 @@
             "The mark leaves with the egg and after the warp",
             "Note any Egg? or unclear line, and where the egg was"
           ],
-          "features": ["hoppity-egglocator"],
-          "enable": ["world.hoppity_eggs"],
+          "features": [
+            "hoppity-egglocator"
+          ],
+          "enable": [
+            "world.hoppity_eggs"
+          ],
+          "optional": true
+        },
+        {
+          "id": "hoppity_warps",
+          "title": "Egg places on Fast Travel",
+          "where": "Any island during Hoppity's Hunt (Spring)",
+          "todo": [
+            "Record with /sbu record",
+            "Open the Fast Travel menu",
+            "Open every page of Hoppity's Collection",
+            "Open the Fast Travel menu again",
+            "Find an egg at a new place and look once more"
+          ],
+          "judge": [
+            "Numbers match Hoppity's Collection",
+            "Finished islands show no number",
+            "After a new place the number drops, with ~",
+            "Hover shows n/15 beside the tooltip"
+          ],
+          "features": [
+            "hoppity-warp-count"
+          ],
+          "enable": [
+            "world.hoppity_eggs"
+          ],
           "optional": true
         },
         {
@@ -10158,8 +11965,12 @@
             "Note the shop milestone names and a claimed milestone's lore",
             "Note the Hitman slot cost lines word for word"
           ],
-          "features": ["hoppity-rabbits"],
-          "enable": ["items.hoppity_rabbits"],
+          "features": [
+            "hoppity-rabbits"
+          ],
+          "enable": [
+            "items.hoppity_rabbits"
+          ],
           "optional": true
         },
         {
@@ -10186,8 +11997,34 @@
             "Note the Time Tower line in the multiplier breakdown",
             "Note how an unemployed rabbit's hire line reads"
           ],
-          "features": ["hoppity-factory"],
-          "enable": ["items.chocolate_factory"],
+          "features": [
+            "hoppity-factory"
+          ],
+          "enable": [
+            "items.chocolate_factory"
+          ],
+          "optional": true
+        },
+        {
+          "id": "barn_space",
+          "title": "Rabbit Barn space",
+          "where": "Anywhere, during Hoppity's Hunt",
+          "todo": [
+            "Record with /sbu record, then type /cf and close it",
+            "Set Warn at this many free just below your free places",
+            "Find new rabbits until the line shows"
+          ],
+          "judge": [
+            "The Barn row matches the barn",
+            "One line when low, none after a warp",
+            "Note the NEW RABBIT and BARN FULL lines word for word"
+          ],
+          "features": [
+            "hoppity-barn"
+          ],
+          "enable": [
+            "items.chocolate_factory"
+          ],
           "optional": true
         },
         {
@@ -10226,8 +12063,36 @@
             "Note a Blue or Purple tag word for word",
             "Marks and card go when it dies"
           ],
-          "features": ["event-jerry-marker"],
-          "enable": ["everyday.jerry_marker"]
+          "features": [
+            "event-jerry-marker"
+          ],
+          "enable": [
+            "everyday.jerry_marker"
+          ]
+        },
+        {
+          "id": "bank_interest",
+          "title": "Bank interest",
+          "where": "The bank, then any time in the hour before interest",
+          "todo": [
+            "Open your bank account and look at Deposit Coins",
+            "Open Bank Upgrades and look at the next account",
+            "Keep some coins in your purse until interest is near",
+            "Deposit them and compare Last interest after the payout"
+          ],
+          "judge": [
+            "One line in the last hour, only if a deposit helps",
+            "The payout grew by what the line said",
+            "No cookie, big purse: one line, none with a Piggy Bank"
+          ],
+          "features": [
+            "hud-bank-interest",
+            "hud-death-coins"
+          ],
+          "enable": [
+            "everyday.bank_interest"
+          ],
+          "optional": true
         },
         {
           "id": "dice_ledger",
@@ -10294,8 +12159,12 @@
             "Your own Reindrake: no second title",
             "Defense card only after your first hit"
           ],
-          "features": ["event-winter"],
-          "enable": ["everyday.winter"],
+          "features": [
+            "event-winter"
+          ],
+          "enable": [
+            "everyday.winter"
+          ],
           "optional": true
         },
         {
@@ -10338,6 +12207,94 @@
           "optional": true
         },
         {
+          "id": "advent",
+          "title": "Advent Calendar",
+          "where": "SkyBlock Menu, in December",
+          "todo": [
+            "Open Advent Calendar from the SkyBlock Menu",
+            "Open one day's gift and look at the calendar again",
+            "Note the time a new day unlocks",
+            "Note what the second and third gift ask for"
+          ],
+          "judge": [
+            "Only days you can open without any gift yet are tinted",
+            "One line the next day, no repeats after a warp"
+          ],
+          "features": [
+            "event-advent"
+          ],
+          "enable": [
+            "everyday.advent"
+          ],
+          "optional": true
+        },
+        {
+          "id": "derpy_ready",
+          "title": "Before Derpy",
+          "where": "Any island, the day before voting ends, Derpy ahead",
+          "todo": [
+            "Record with /sbu record and open Manage Auctions, every page",
+            "Play until the line appears, then warp",
+            "Sell or cancel one auction and open Manage Auctions again"
+          ],
+          "judge": [
+            "One line, no repeat after the warp",
+            "Its auction count matches your running auctions"
+          ],
+          "features": [
+            "item-derpy-ready"
+          ],
+          "enable": [
+            "everyday.derpy_ready"
+          ],
+          "optional": true
+        },
+        {
+          "id": "fishy_treats",
+          "title": "Fishy Treat prices",
+          "where": "Lukas the Aquarist, Hub well, in the Year of the Seal",
+          "todo": [
+            "Open his shop with a few Fishy Treats on you",
+            "Look at the Resale card, then hover an upgrade stone"
+          ],
+          "judge": [
+            "The card says Coins per Fishy Treat, best item first",
+            "Items you cannot pay for are listed too",
+            "The stone's rate leaves out its fish or clay and 2M coins"
+          ],
+          "features": [
+            "price-fishy-treats"
+          ],
+          "enable": [
+            "items.npc_shop"
+          ],
+          "optional": true
+        },
+        {
+          "id": "century_guests",
+          "title": "Century party and cake",
+          "where": "A busy Hub, during a Century Raffle",
+          "todo": [
+            "Hold a Century Party Invitation and look around",
+            "Click a marked player",
+            "Hold a slice of cake and look around",
+            "Feed a marked player"
+          ],
+          "judge": [
+            "Marked players have a level colour you still miss",
+            "The colour leaves the card after the click",
+            "Cake marks only players of that slice's team",
+            "Too much cake today: that player loses the mark"
+          ],
+          "features": [
+            "event-century-party"
+          ],
+          "enable": [
+            "everyday.century_guests"
+          ],
+          "optional": true
+        },
+        {
           "id": "raffle",
           "title": "Century Raffle",
           "where": "SkyBlock Menu, during a Century Raffle",
@@ -10359,6 +12316,33 @@
           ],
           "enable": [
             "everyday.raffle"
+          ],
+          "optional": true
+        },
+        {
+          "id": "bingo",
+          "title": "Bingo Card",
+          "where": "Any island, on a Bingo profile",
+          "todo": [
+            "Note the Bingo card on the HUD before /bingo",
+            "Open /bingo and point at three open goals",
+            "Click a goal in our panel to pin it",
+            "Hold the HUD details key",
+            "Point at a row, a column and a diagonal pane",
+            "Finish one goal"
+          ],
+          "judge": [
+            "Done goals have a tick, the count is right",
+            "The tips fit the goals",
+            "The nearest bonus is right",
+            "Note the lore of a pane and a community goal",
+            "The finished goal leaves the card at once"
+          ],
+          "features": [
+            "event-bingo"
+          ],
+          "enable": [
+            "everyday.bingo"
           ],
           "optional": true
         },
@@ -10411,8 +12395,14 @@
             "Readiness agrees with inventory and sacks",
             "Back restores Hyperion. The list gains one Hyperion"
           ],
-          "features": ["item-recipes"],
-          "enable": ["items.recipe_book", "items.shopping_list", "items.sack_contents"],
+          "features": [
+            "item-recipes"
+          ],
+          "enable": [
+            "items.recipe_book",
+            "items.shopping_list",
+            "items.sack_contents"
+          ],
           "optional": true
         },
         {
@@ -10437,8 +12427,13 @@
             "No line or trigger after the warp",
             "On Ironman, no coins appear"
           ],
-          "features": ["bz-materials"],
-          "enable": ["items.shopping_list", "items.sack_contents"],
+          "features": [
+            "bz-materials"
+          ],
+          "enable": [
+            "items.shopping_list",
+            "items.sack_contents"
+          ],
           "optional": true
         }
       ]

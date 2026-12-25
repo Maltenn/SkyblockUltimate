@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.track.TrackPeriod;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
@@ -417,14 +418,14 @@ class CustomProfitTest {
         gain(10);
         assertEquals(60, period("today"));
         now = Instant.parse("1970-01-02T12:00:00Z");
-        game.ticks(20);
+        game.ticks(1200);
         assertEquals(0, period("today"));
         assertEquals(60, period("week"));
         gain(1);
         assertEquals(6, period("today"));
         run("period today");
         assertEquals(1, card().rows().getFirst().count());
-        assertEquals(ProfitPeriods.Period.TODAY, card().period());
+        assertEquals(TrackPeriod.TODAY, card().period());
         game.warp("mini3", "hub", "Apple", APPLE);
         now = now.plusSeconds(9);
         gain(1);
@@ -440,7 +441,7 @@ class CustomProfitTest {
         run("reset Mine");
         assertEquals(6, period("today"), "a new session leaves the day alone");
         reject("period year");
-        run("period all");
+        run("period total");
         assertEquals(96, card().coins());
         assertEquals(0, card().rate());
     }

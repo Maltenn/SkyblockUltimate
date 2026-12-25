@@ -88,6 +88,9 @@ mute fusion machine > foraging.fusion_quiet
 tree breaking sound > foraging.tree_quiet
 ironman wood profit > foraging.wood_rate
 ironman shard value > foraging.shards
+shard goals > foraging.shard_goals
+track shards i need > foraging.shard_goals
+who drops the shard > foraging.attributes
 wood tracker > foraging.wood_rate
 wood rates > foraging.wood_rate
 foraging money per hour > foraging.wood_rate

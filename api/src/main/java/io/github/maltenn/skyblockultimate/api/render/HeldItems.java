@@ -12,6 +12,12 @@ public interface HeldItems {
     Handle show(View view);
     boolean available();
 
+    /**
+     * While any subscription is open, a hand does not dip when the server only updates the item in it
+     * (lore, name, counters). Changing to another item still animates. Drawing only.
+     */
+    Subscription keepStill();
+
     @Experimental
     interface Handle extends Subscription {
         void set(View view);

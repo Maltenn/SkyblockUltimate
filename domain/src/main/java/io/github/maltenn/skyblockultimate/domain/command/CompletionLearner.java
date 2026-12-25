@@ -43,6 +43,7 @@ public final class CompletionLearner {
         catalog.observed("SkyHanni AdvancedPlayerList.kt", PLAYER);
         catalog.observed("SkyHanni SackApi.kt", STORED);
         catalog.unverified(WARP, LOCK, CONTROL);
+        SocialBook.register(catalog);
     }
 
     private final PatternCatalog patterns;

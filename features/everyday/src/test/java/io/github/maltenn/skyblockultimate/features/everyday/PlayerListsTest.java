@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites;
@@ -258,7 +259,7 @@ class PlayerListsTest {
     @Test
     void navCommandsStartFromTheButtonsShown() {
         settings.set(QuickNav.LAYOUT, "side");
-        var saved = NavCommand.run(NavList.saved(settings), "remove pets").saved();
+        var saved = NavCommand.run(NavList.saved(settings), "remove pets", KeyShare::risk).saved();
         settings.set(QuickNav.BUTTONS, saved);
         assertEquals(List.of("Storage", "Wardrobe", "Sacks", "Auction House", "Bazaar", "Island", "Hub"),
                 names(new NavList(settings)));

@@ -241,10 +241,10 @@ class MagicalPowerTest {
         assertEquals(List.of("+8 Accessory Power · +4 if recombobulated · open your Abiphone to add contacts"),
                 tooltip("ABICASE", "RARE ACCESSORY", 0));
         menu("Abiphone XIV Enormous Purple", button(51, "Contacts Directory", "Your contacts: 53/60"));
-        assertEquals(List.of("+34 Accessory Power · recomb +4"), tooltip("ABICASE", "RARE ACCESSORY", 0));
-        assertEquals(List.of("+8 Accessory Power · recomb +4"), tooltip("HAT", "RARE HATCESSORY", 0));
+        assertEquals(List.of("+34 Accessory Power · +4 if recombobulated"), tooltip("ABICASE", "RARE ACCESSORY", 0));
+        assertEquals(List.of("+8 Accessory Power · +4 if recombobulated"), tooltip("HAT", "RARE HATCESSORY", 0));
         warp();
-        assertEquals(List.of("+34 Accessory Power · recomb +4"), tooltip("ABICASE_BLUE", "RARE ACCESSORY", 0));
+        assertEquals(List.of("+34 Accessory Power · +4 if recombobulated"), tooltip("ABICASE_BLUE", "RARE ACCESSORY", 0));
     }
 
     /** Hypixel opens a new connection on every island change. */

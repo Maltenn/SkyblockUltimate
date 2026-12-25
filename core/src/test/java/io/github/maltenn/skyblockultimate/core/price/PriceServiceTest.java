@@ -136,6 +136,50 @@ class PriceServiceTest {
         }
     }
 
+    private static String entry(String id, String name, double npc) {
+        return "{\"id\":\"" + id + "\",\"material\":\"STONE\",\"name\":\"" + name + "\""
+                + (npc > 0 ? ",\"npc_sell_price\":" + npc : "") + "}";
+    }
+
+    /** The real pairs of Hypixel's item list on 2026-12-24, with their NPC prices and whether the Bazaar trades them. */
+    @Test
+    void twinNamesMeanTheItemThatIsTraded() throws DataFormatException {
+        String items = "{\"success\":true,\"items\":[" + String.join(",",
+                entry("BUILDER_CACTUS", "Cactus", 10), entry("CACTUS", "Cactus", 1.5),
+                entry("BUILDER_MELON", "Melon", 10), entry("MELON_BLOCK", "Melon", 4.5),
+                entry("HAY_BALE", "Hay Bale", 0), entry("HAY_BLOCK", "Hay Bale", 22),
+                entry("CAPSAICIN_EYEDROPS", "Capsaicin Eyedrops", 0),
+                entry("CAPSAICIN_EYEDROPS_NO_CHARGES", "Capsaicin Eyedrops", 0),
+                entry("CAULDRON", "Cauldron", 0), entry("CAULDRON_ITEM", "Cauldron", 10),
+                entry("PET_ITEM_SADDLE", "Saddle", 0), entry("SADDLE", "Saddle", 5),
+                entry("ARMOR_SHOWCASE", "Armor Stand", 0), entry("ARMOR_STAND", "Armor Stand", 1),
+                entry("BROWN_MUSHROOM", "Brown Mushroom", 3.5), entry("BUILDER_BROWN_MUSHROOM", "Brown Mushroom", 10),
+                entry("ENCHANTED_HAY_BALE", "Enchanted Hay Bale", 64000),
+                entry("ENCHANTED_HAY_BLOCK", "Enchanted Hay Bale", 0)) + "]}";
+        var products = new java.util.StringJoiner(",", "{\"success\":true,\"products\":{", "}}");
+        for (String id : List.of("CACTUS", "MELON_BLOCK", "CAPSAICIN_EYEDROPS_NO_CHARGES", "BROWN_MUSHROOM",
+                "ENCHANTED_HAY_BALE")) {
+            products.add("\"" + id + "\":{\"quick_status\":{\"buyPrice\":9,\"sellPrice\":7}}");
+        }
+        var catalog = ItemCatalog.parse(items.getBytes(StandardCharsets.UTF_8));
+        var prices = new PriceService((uri, etag, max) ->
+                new DataFetcher.Response(200, products.toString().getBytes(StandardCharsets.UTF_8), Optional.empty()),
+                Optional.empty(), folder, Runnable::run, Clock.systemUTC(), () -> catalog, event -> {});
+        var right = Map.of("Cactus", "CACTUS", "§aMelon", "MELON_BLOCK", "hay bale", "HAY_BLOCK",
+                "Cauldron", "CAULDRON_ITEM", "Saddle", "SADDLE", "Armor Stand", "ARMOR_STAND",
+                "Brown Mushroom", "BROWN_MUSHROOM", "Enchanted Hay Bale", "ENCHANTED_HAY_BALE");
+        // Before the Bazaar has loaded, or without a connection.
+        right.forEach((name, id) -> assertEquals(Optional.of(id), prices.idForName(name), name));
+        assertEquals(Optional.of("CAPSAICIN_EYEDROPS"), prices.idForName("Capsaicin Eyedrops"));
+        long version = prices.catalogVersion();
+        prices.tick(true);
+        prices.tick(true);
+        assertTrue(prices.catalogVersion() > version, "remembered ids are asked for again");
+        right.forEach((name, id) -> assertEquals(Optional.of(id), prices.idForName(name), name));
+        assertEquals(Optional.of("CAPSAICIN_EYEDROPS_NO_CHARGES"), prices.idForName("Capsaicin Eyedrops"));
+        assertEquals(1.5, prices.npcSell(prices.idForName("Cactus").orElseThrow()).getAsDouble());
+    }
+
     /** Hypixel moved Looting to a new product and left the old one listed without orders. */
     @Test
     void lootingMeansTheProductThatIsTraded() {

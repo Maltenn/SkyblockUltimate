@@ -142,14 +142,15 @@ class SlayerCleanupTest {
     }
 
     @Test
-    void earlierRewriteWins() {
+    void hidingWinsOverAnEarlierRewrite() {
         var registry = game.services().nameTagText();
         var edit = Edit.text(List.of(new Span("Earlier", 0, false)));
         registry.add(Id.of("combat.mob_types"), tag -> Optional.of(edit));
         location("hub");
         fight("Sven Packmaster", 4);
         assertTrue(values.get(TAGS).orElseThrow() > 0);
-        assertEquals(edit, registry.edit(label(12, "Sven Packmaster")).orElseThrow());
+        assertTrue(registry.edit(label(12, "Sven Packmaster")).orElseThrow().hidden());
+        assertEquals(edit, registry.edit(label(2, "Sven Packmaster")).orElseThrow());
     }
 
     @Test

@@ -14,6 +14,7 @@ import java.util.Optional;
  */
 @Experimental
 public interface NameTagText {
+    /** When several features edit one tag, hiding wins, then the text of the first. */
     Handle add(Id owner, Rewriter rewriter);
 
     @Experimental

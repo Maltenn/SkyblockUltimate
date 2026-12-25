@@ -1,0 +1,252 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.testkit.Recording;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class KatUpgradeTest {
+    private static final String KAT = "Can be upgraded at Kat in The Hub!";
+    private ReplayHarness game;
+    private Settings settings;
+    private Instant now = Instant.EPOCH;
+
+    @BeforeEach void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        settings = game.kernel().services().get(Settings.class);
+        game.prices().name("ENCHANTED_RAW_FISH", "Enchanted Raw Fish").bazaar("ENCHANTED_RAW_FISH", 1000, 900)
+                .lowestBin("FLYING_FISH;3", 1.5e6).averageBin("FLYING_FISH;3", 1.4e6, 0)
+                .lowestBin("FLYING_FISH;4", 6e6).averageBin("FLYING_FISH;4", 5e6, 0);
+        warp(1);
+    }
+
+    @AfterEach void healthy() {
+        assertTrue(game.errors().isEmpty(), () -> game.errors().toString());
+    }
+
+    private void warp(int server) {
+        game.warp("mini" + server, "hub", "Apple", "00000000-0000-0000-0000-000000000001").ticks(2);
+    }
+
+    private static SkyblockItem pet(String type, String tier, long exp, String more, String... lore) {
+        return ItemReader.read(ItemReader.parseJson("{\"id\":\"PET\",\"petInfo\":{\"type\":\"" + type + "\",\"tier\":\""
+                + tier + "\",\"exp\":" + exp + more + "}}"), "[Lvl 1] " + type, List.of(lore), 1).orElseThrow();
+    }
+
+    private static SkyblockItem pet(String type, String tier, long exp) {
+        return pet(type, tier, exp, "", KAT);
+    }
+
+    private List<String> lines(SkyblockItem item) {
+        now = now.plusSeconds(2);
+        return game.services().tooltips().lines(item, true).stream().map(TooltipLine::text)
+                .filter(s -> s.startsWith("Kat") || s.startsWith("+ ") || s.startsWith("Needs Taming")
+                        || s.contains(" becomes ") || s.startsWith("Upgrade,")).toList();
+    }
+
+    private String panel(String type, String title, SkyblockItem... items) {
+        var panels = game.services().menuPanels();
+        panels.refresh();
+        panels.update(new MenuContents(Optional.of(new Menu(type, title, Optional.empty(), 54, List.of())), List.of(items)),
+                Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(320, 300);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    @Test void costTimeAndProfitOfAFreshPet() {
+        double gain = AuctionFees.afterBin(5e6) - AuctionFees.afterBin(1.5e6) - 498_500 - 64_000;
+        assertEquals(List.of("Kat: Legendary for 498.5k coins · 7d", "+ 64 Enchanted Raw Fish",
+                "Upgrade, then sell: +" + Format.coins(Math.round(gain)) + " (" + Format.coins(Math.round(gain / 7)) + " a day)"),
+                lines(pet("FLYING_FISH", "EPIC", 0)));
+        assertTrue(game.services().tooltips().lines(pet("FLYING_FISH", "EPIC", 0), true).stream()
+                .filter(l -> l.text().startsWith("Kat")).allMatch(TooltipLine::detail), "waits for Shift");
+        settings.set(KatUpgrade.TOOLTIP, false);
+        assertEquals(List.of(), lines(pet("FLYING_FISH", "EPIC", 0)));
+    }
+
+    @Test void aTrainedPetPaysLessKeepsItsXpAndGetsNoGuess() {
+        // 30% off at level 100; the same XP is level 96 as a Legendary.
+        assertEquals(List.of("Kat: Legendary for 350k coins · 7d", "+ 64 Enchanted Raw Fish", "Level 100 becomes 96"),
+                lines(pet("FLYING_FISH", "EPIC", 18_608_500)));
+    }
+
+    @Test void sacksTamingAndTierBoost() {
+        sack(12);
+        assertTrue(lines(pet("FLYING_FISH", "EPIC", 0)).contains("+ 64 Enchanted Raw Fish · 12 in sacks"));
+        sack(64);
+        assertTrue(lines(pet("FLYING_FISH", "EPIC", 0)).contains("+ 64 Enchanted Raw Fish · in sacks"));
+        assertFalse(lines(pet("FLYING_FISH", "EPIC", 0)).contains("Needs Taming 20"), "an unread level is no warning");
+        skills("Taming XIX");
+        assertTrue(lines(pet("FLYING_FISH", "EPIC", 0)).contains("Needs Taming 20"));
+        warp(2);
+        assertTrue(lines(pet("FLYING_FISH", "EPIC", 0)).contains("Needs Taming 20"), "kept across a warp");
+        skills("Taming XX");
+        assertFalse(lines(pet("FLYING_FISH", "EPIC", 0)).contains("Needs Taming 20"));
+        assertEquals(List.of("Kat: take Tier Boost off first"),
+                lines(pet("FLYING_FISH", "EPIC", 0, ",\"heldItem\":\"PET_ITEM_TIER_BOOST\"", KAT)));
+    }
+
+    private void kat(String line) {
+        game.accept(new Facts.Chat(GameText.of("[NPC] Kat: " + line), false));
+    }
+
+    private long told(String pet) {
+        return game.said().stream().filter(("items.kat_upgrade line: Kat is done: " + pet)::equals).count();
+    }
+
+    @Test void aFinishedPetIsToldOnce() {
+        String call = "✆ Hi! I've finished training your Guardian!";
+        kat(call);
+        assertEquals(1, told("Guardian"));
+        assertTrue(game.alerts().stream().noneMatch(s -> s.startsWith("sound") || s.startsWith("title")), "a small line only");
+        kat(call);
+        warp(2);
+        kat(call);
+        assertEquals(1, told("Guardian"), "not again after a warp");
+        kat("✆ Hi! I've finished training your Black Cat!");
+        assertEquals(1, told("Black Cat"));
+        kat("I was able to upgrade your pet Guardian to LEGENDARY.");
+        assertEquals(1, told("Guardian"));
+        kat(call);
+        assertEquals(2, told("Guardian"), "the next Guardian is news");
+        game.accept(new Facts.MenuOpened(1, GameText.of("Pet Sitter"), 54));
+        game.accept(new Facts.MenuContents(1, List.of()));
+        game.accept(new Facts.MenuClosed(1));
+        kat("✆ Hi! I've finished training your Black Cat!");
+        assertEquals(2, told("Black Cat"), "her menu took a new one");
+    }
+
+    @Test void onlyKatSaysSoAndOnlyWhenWanted() {
+        String call = "[NPC] Kat: ✆ Hi! I've finished training your Guardian!";
+        for (String fake : List.of("[MVP+] Alex: " + call, "Party > Alex: " + call, "From Alex: " + call,
+                "[NPC] Kat: I'm currently taking care of your Guardian!")) {
+            game.accept(new Facts.Chat(GameText.of(fake), false));
+        }
+        assertEquals(0, told("Guardian"));
+        settings.set(KatUpgrade.DONE, false);
+        kat("✆ Hi! I've finished training your Guardian!");
+        assertEquals(0, told("Guardian"));
+    }
+
+    private void sack(int count) {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Fishing Sack"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(11, "minecraft:cod", "ENCHANTED_RAW_FISH", 1,
+                GameText.of("Enchanted Raw Fish"), List.of(GameText.of("Stored: " + count + "/20.1k"))))));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    private void skills(String taming) {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Your Skills"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(30,
+                "minecraft:bone", null, 1, GameText.of(taming), List.of()))));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    @Test void silentWithoutAStep() {
+        assertEquals(List.of(), lines(pet("FLYING_FISH", "EPIC", 0, "")), "the pet does not say Kat takes it");
+        assertEquals(List.of(), lines(pet("KUUDRA", "EPIC", 0)));
+        assertEquals(List.of(), lines(pet("ROCK", "EPIC", 0)), "Kat no longer takes coins for it");
+    }
+
+    @Test void missingPricesAndIronmanLeaveProfitOut() {
+        game.prices().lowestBin("GIRAFFE;0", 1e5).lowestBin("GIRAFFE;1", 9e5);
+        assertEquals(2, lines(pet("GIRAFFE", "COMMON", 0)).size(), "the acacia has no price");
+        game.prices().lowestBin("LION;0", 1e5).lowestBin("LION;1", 9e5);
+        assertTrue(lines(pet("LION", "COMMON", 0)).getLast().startsWith("Upgrade, then sell: ~+"), "no median yet");
+        game.prices().valuation(Valuation.NPC);
+        assertEquals(List.of("Kat: Uncommon for 15k coins · 1d"), lines(pet("LION", "COMMON", 0)));
+    }
+
+    @Test void besideKatTheBestUseOfHerTimeComesFirst() {
+        game.prices().lowestBin("LION;0", 1e5).lowestBin("LION;1", 5e5).averageBin("LION;1", 5e5, 0)
+                .lowestBin("ELEPHANT;0", 5e5).lowestBin("ELEPHANT;1", 1e5).averageBin("ELEPHANT;1", 1e5, 0);
+        var fish = pet("FLYING_FISH", "EPIC", 0);
+        // More coins in all, but a week of her time.
+        var slots = Map.of(0, fish, 1, pet("LION", "COMMON", 0), 2, pet("ELEPHANT", "COMMON", 0),
+                3, pet("LION", "COMMON", 0), 4, pet("MONKEY", "COMMON", 0), 5, pet("KUUDRA", "EPIC", 0));
+        assertFalse(panel("pet_sitter", "Pet Sitter").contains("Kat"), "nothing to raise, nothing to show");
+        game.kernel().events().post(new InventorySnapshot(slots));
+        String text = panel("pet_sitter", "Pet Sitter");
+        assertTrue(text.indexOf("Flying Fish") > 0 && text.indexOf("Flying Fish") < text.indexOf("Lion"), text);
+        assertTrue(text.indexOf("Lion") < text.indexOf("Monkey") && text.indexOf("Monkey") < text.indexOf("Elephant"), text);
+        assertEquals(text.indexOf("Lion"), text.lastIndexOf("Lion"), "twins share a row");
+        assertFalse(text.contains("Kuudra"));
+        settings.set(KatUpgrade.ROWS, 1L);
+        assertTrue(panel("pet_sitter", "Pet Sitter").contains("+3 more"));
+        settings.set(KatUpgrade.PANEL, false);
+        assertFalse(panel("pet_sitter", "Pet Sitter").contains("Flying Fish"));
+    }
+
+    @Test void thePetsMenuCollectsItsPages() {
+        var fish = pet("FLYING_FISH", "EPIC", 0);
+        assertFalse(panel("pets", "(1/2) Pets", fish).contains("Kat"), "off by default");
+        settings.set(KatUpgrade.PETS_PANEL, true);
+        panel("pets", "(1/2) Pets", fish);
+        String both = panel("pets", "(2/2) Pets", pet("LION", "COMMON", 0));
+        assertTrue(both.contains("Flying Fish") && both.contains("Lion"), both);
+        String search = panel("pets", "Pets: \"lion\"", pet("LION", "COMMON", 0));
+        assertFalse(search.contains("Flying Fish"), search);
+        assertFalse(panel("pets", "(1/2) Pets").contains("Flying Fish"), "a page read again replaces the old one");
+    }
+
+    /** Hypixel's own line and our table agree on every pet of the recorded Pets menu. */
+    @Test void theTableKnowsThePetsKatTakes() {
+        var table = KatTable.of(List.copyOf(game.services().recipes().byKind(RecipeKind.KAT_UPGRADE)));
+        assertTrue(table.steps().size() > 230, "" + table.steps().size());
+        var name = Pattern.compile("\\[Lvl \\d+].*?§(?<colour>[fa956dc])(?<name>[A-Z][A-Za-z -]+)");
+        var pets = new TreeMap<String, Boolean>();
+        boolean[] open = {false};
+        Recording.read(Path.of("../../testkit/src/test/resources/recordings/live/2026-12-14-menus.jsonl.gz")).facts().forEach(f -> {
+            if (f.fact() instanceof Facts.MenuOpened menu) open[0] = menu.title().plain().endsWith(" Pets");
+            if (!open[0] || !(f.fact() instanceof Facts.MenuContents contents)) return;
+            for (var slot : contents.items()) {
+                var pet = name.matcher(slot.name().formatted());
+                if (!pet.find()) continue;
+                int tier = "fa956d".indexOf(pet.group("colour"));
+                // The item calls the Iron Golem a GOLEM.
+                String type = pet.group("name").strip().toUpperCase(java.util.Locale.ROOT).replace(' ', '_').replace("IRON_GOLEM", "GOLEM");
+                pets.put(type + ";" + tier, slot.lore().stream().anyMatch(line -> line.plain().equals(KAT)));
+            }
+        });
+        assertTrue(pets.size() > 55, pets.toString());
+        var wrong = new ArrayList<String>();
+        pets.forEach((pet, takes) -> {
+            if (table.steps().containsKey(pet) != takes) wrong.add(pet);
+        });
+        assertEquals(List.of(), wrong);
+        assertEquals(Rarity.LEGENDARY, table.steps().get("ENDER_DRAGON;3").tier());
+    }
+}

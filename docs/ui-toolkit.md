@@ -261,6 +261,8 @@ The page keeps nothing: after each call it reads the entries again. Parsing, lim
 | `/sbu radial edit` | `RadialList` | yes | yes | no |
 | `/sbu tag edit` | `PlayerTagList` | yes | no | no |
 | `/sbu replace edit` | `ReplaceList` | yes | yes | yes |
+| `/sbu mute` | `MuteList` | yes | no | no |
+| `/sbu words edit` | `ChatWordList` | yes | no | yes |
 | `/sbu room edit` | marks | in the world | no | by pack |
 | `/sbu waypoint edit` | `WaypointsPage` | in the world | no | by route |
 

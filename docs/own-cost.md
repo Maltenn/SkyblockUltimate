@@ -1001,6 +1001,7 @@ a second, on changes and after suppression. No world scans or network requests.
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
 | `garden.dna_analyzer` | Validate 36 cells. Cache by colours and ends rule. At most 9 x 24 x 24 transitions per pass. Constant-time slot lookup, guard checks slot first. | One title suffix check per menu update |
+| `garden.greenhouse_layout` | Only by the beds of a plot with a layout: one 10 x 1 x 10 block read and the heads in it, twice a second. Marks are rebuilt when a crop or the hand changes. | In your own Garden, a position check and one saved text twice a second |
 | `garden.phantomleaf` | Hunt-only watch and one timeout check per second. Scan ring intervals within 63 x 63, then filter survivors. Rebuild marks on changes only. | Garden chat substring check, no idle watch or timer |
 | `garden.weight` | First menu contents only, gated by type or Anita title, then crop id or item name before lore. Farming XP checks skill first. Held items check tool mapping before counters. Recompute on changes, update the HUD through values, save closes at most once a minute and on deactivate. | No tick listener or network |
 
@@ -1026,7 +1027,7 @@ a second, on changes and after suppression. No world scans or network requests.
 
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
-| `world.diana_rare` | Snapshot visible ids on the first pending attack. Parse only new nearby tags while matching hits. Reuse the mob read and encounter timer for results. | Empty check without hits or damage. No parsing without a rare. No attack subscription when disabled. |
+| `world.diana_rare` | Snapshot visible ids on the first pending attack. Parse only new nearby tags while matching hits. Reuse the mob read and encounter timer for results. | Empty check without hits or damage. No parsing without a rare. One look per party chat line, only in the Hub during the ritual. No attack subscription when disabled. |
 | `world.diana_spade_sound` | Check cached inventory on changes. Reuse exact ID maps and schedule a five-second delay on removal. No per-sound listener. | Hub only. Check hook health every 20 ticks. Count on install, every 20 ticks while installed and on close. |
 | `world.diana_gear` | Changed menu snapshots queue one scan on the next tick. Readings, settings, quotes and published inputs rebuild advice and cached elements. The profile book holds at most 192 entries. | No idle timer or price lookup during drawing. |
 | `world.diana_history` | Probe the current year and up to 200 prior years on load, profile, settings, price changes and opening. Reuse finished events while open and check the current term every 20 ticks. | No timer while closed. No quotes during drawing. |
@@ -1073,6 +1074,12 @@ each weapon. Settings changes and warps discard them. Both observation streams
 run normally. Savings start at engine insertion, after construction. Check
 `/sbu diagnostics` for filtered dust. Live FPS impact unmeasured.
 
+### Low enough to catch, fire on mobs, own name
+
+`combat.catch_ready` asks for the mob read only while a huntaxe or Black Hole is in hand. Each read then does one
+pass over the mobs. The world marks change only when an outline does. `performance.entity_fire` costs one flag per
+drawn entity, `performance.own_name` one comparison per name that vanilla considers.
+
 ### Horsezooka
 
 No tick or frame work without the item in hand: the held item value opens and closes the rule. While
@@ -1088,6 +1095,10 @@ the vanilla prefix without parsing lore text again. No tick work.
 ### Quieter mining sounds
 
 Off by default. Read changed Hollows sidebars and reuse held item, area and corpse values. Check height each tick only at high heat with filtering enabled. Expire a detector swap within one tick and check the deadline again at playback. Watch only the relevant positional sound ids, dropping each subscription as its condition ends. Refresh hook health and tracker values once a second.
+
+### Still hand on updates
+
+`performance.held_still` has no timer or event. The game asks once per hand and tick; unless it wants to animate a change, the answer is returned at once. Only then are both stacks' custom data compared, for the few ticks a real swap takes.
 
 ### Clear shortbows
 

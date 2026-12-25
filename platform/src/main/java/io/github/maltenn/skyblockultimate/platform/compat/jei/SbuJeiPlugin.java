@@ -86,6 +86,7 @@ public final class SbuJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
         manager = runtime.getRecipeManager();
+        RecipeAccess.viewerSearch(() -> runtime.getGuiRuntime().getIngredientListOverlay().hasKeyboardFocus());
         version = -1;
         if (!ticking) {
             ClientTickEvents.END_CLIENT_TICK.register(client -> update());
@@ -95,7 +96,10 @@ public final class SbuJeiPlugin implements IModPlugin {
     }
 
     @Override
-    public void onRuntimeUnavailable() { manager = null; }
+    public void onRuntimeUnavailable() {
+        manager = null;
+        RecipeAccess.viewerSearch(() -> false);
+    }
 
     private void update() {
         if (manager == null) return;

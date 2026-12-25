@@ -55,6 +55,7 @@ public final class ExpShare implements Feature {
     public static final ValueKey<Double> RATE = ValueKey.of(ID + "_rate", Double.class);
     public static final ValueKey<Boolean> DIANA = ValueKey.of(ID + "_diana", Boolean.class);
     public static final ValueKey<Long> PER_HOUR = ValueKey.of(ID + "_xp_per_hour", Long.class);
+    public static final ValueKey<Long> TAMING = ValueKey.of(ID + "_taming", Long.class);
     static final ValueKey<ExpShareView> VIEW = ValueKey.of(ID + "_view", ExpShareView.class);
     static final ValueKey<Boolean> BORROWED = ValueKey.of("mayor.perk.sharing_is_caring.active", Boolean.class);
     static final ValueKey<String> JERRY_MAYOR = ValueKey.of("mayor.jerry_mayor", String.class);
@@ -91,6 +92,7 @@ public final class ExpShare implements Feature {
     private ValuePublisher<String> pets;
     private ValuePublisher<Double> rate;
     private ValuePublisher<Boolean> diana;
+    private ValuePublisher<Long> taming;
     private ValuePublisher<ExpShareView> view;
     private ValuePublisher<Long> perHour;
     private double correction = 1;
@@ -114,6 +116,7 @@ public final class ExpShare implements Feature {
         pets = context.own(values.publish(PETS));
         rate = context.own(values.publish(RATE));
         diana = context.own(values.publish(DIANA));
+        taming = context.own(values.publish(TAMING));
         view = context.own(values.publish(VIEW));
         perHour = context.own(values.publish(PER_HOUR));
         HISTORY.open(context);
@@ -320,6 +323,8 @@ public final class ExpShare implements Feature {
     }
 
     private void refresh() {
+        if (data.taming() >= 0) taming.set((long) data.taming());
+        else taming.clear();
         if (data.readAt() < 0) {
             earning.clear();
             off.clear();

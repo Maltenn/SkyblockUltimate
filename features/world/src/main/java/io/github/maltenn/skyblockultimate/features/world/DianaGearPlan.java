@@ -9,12 +9,13 @@ import java.util.*;
 import java.util.function.Function;
 
 record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
-    record Row(String slot, String id, String name, Double percent, Long cost, String source) {
+    /** @param note what else to know, or empty; never where the numbers are from */
+    record Row(String slot, String id, String name, Double percent, Long cost, String note) {
         double value() { return cost == null || percent == null ? Double.POSITIVE_INFINITY : cost / percent; }
     }
 
-    /** Ends the source of a row whose price is what crafting it costs. */
-    static final String CRAFTED = " · craft";
+    /** The note of a row whose price is what crafting it costs. */
+    static final String CRAFTED = "Price to craft it";
 
     record Options(Valuation valuation, String sort, long maxMillions, Set<String> hide) {}
 
@@ -59,7 +60,7 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
             if (!fact.stat().equals("mf") && !fact.stat().equals("tracking")) return;
             builder.gain("attribute", id, level.name() + " " + (level.level() + 1), 0d, 0d,
                     fact.stat().equals("mf") ? fact.amount() : 0d, fact.stat().equals("tracking") ? fact.amount() : 0d,
-                    level.need(), fact.source());
+                    level.need());
         });
         String sort = options.valuation() == Valuation.NPC ? "gain" : options.sort();
         Comparator<Row> byGain = Comparator.comparingDouble((Row r) -> -r.percent());
@@ -87,20 +88,18 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
         }
 
         void step(String slot, String id, String name, Double oldM, Double oldT, int multiplier) {
-            var facts = DianaGearTable.DATA.get(id);
             var t = amount(id, "tracking");
             gain(slot, id, name, oldM, oldT, amount(id, "mf") * multiplier, t == null ? 0d : t,
-                    1, facts.stream().map(DianaGearTable.Fact::source).distinct().reduce((a, b) -> a + " / " + b).orElseThrow());
+                    1);
         }
 
-        void gain(String slot, String id, String name, Double oldM, Double oldT, double m, double t,
-                  int count, String source) {
+        void gain(String slot, String id, String name, Double oldM, Double oldT, double m, double t, int count) {
             var gain = math.gain(oldM, oldT, m, t);
             if (gain.isPresent() && gain.getAsDouble() > 0)
-                add(slot, id, name, gain.getAsDouble() * 100, count, source);
+                add(slot, id, name, gain.getAsDouble() * 100, count, "");
         }
 
-        void add(String slot, String id, String name, Double percent, int count, String source) {
+        void add(String slot, String id, String name, Double percent, int count, String note) {
             if (options.hide().contains(id) || !slot.equals("attribute") && book.owns(id)) return;
             Long cost = null;
             if (options.valuation() != Valuation.NPC) {
@@ -108,11 +107,11 @@ record DianaGearPlan(List<Row> rows, long unknown, String hint, String order) {
                 if (quote.isPresent()) {
                     double price = quote.get().unitCost() * count;
                     if (Double.isFinite(price) && price > 0) cost = Math.max(1L, Math.round(price));
-                    if (quote.get().route() == CraftQuote.Route.CRAFT) source += CRAFTED;
+                    if (quote.get().route() == CraftQuote.Route.CRAFT) note = note.isEmpty() ? CRAFTED : note + " · " + CRAFTED;
                 }
                 if (options.maxMillions() > 0 && (cost == null || cost > options.maxMillions() * 1_000_000)) return;
             }
-            rows.add(new Row(slot, id, name, percent, cost, source));
+            rows.add(new Row(slot, id, name, percent, cost, note));
         }
     }
 }

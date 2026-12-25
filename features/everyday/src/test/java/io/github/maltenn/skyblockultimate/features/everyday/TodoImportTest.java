@@ -29,7 +29,7 @@ class TodoImportTest {
         assertEquals(5, rose.count());
         var neu = TodoBook.importShare(code("NEU:CUSTOMTODO/", """
                 {"label":"Pads","timer":90,"trigger":"","isResetOffset":false}""")).tasks().getFirst();
-        assertEquals("pads · Pads · minutes 2 · 1 · manual", neu.description());
+        assertEquals("pads · Pads · every 2m · 1 time · ticked off by you", neu.description());
     }
 
     @Test

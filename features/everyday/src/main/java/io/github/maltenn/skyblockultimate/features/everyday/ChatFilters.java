@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -30,6 +31,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,11 +44,12 @@ import java.util.function.Predicate;
 public final class ChatFilters implements Feature {
     public record Category(String id, Setting<Boolean> setting, Setting<String> route,
                            List<TextPattern> patterns,
-                           Set<String> onlyOn, Set<String> notOn, boolean inPreset) {
+                           Set<String> onlyOn, Set<String> notOn, Set<String> usefulOn, boolean inPreset) {
         boolean active(Settings settings, String island, boolean quiet) {
             return (quiet && inPreset || settings.get(setting))
                     && (onlyOn.isEmpty() || island != null && onlyOn.contains(island))
-                    && (island == null || !notOn.contains(island));
+                    && (island == null || !notOn.contains(island)
+                            && !(usefulOn.contains(island) && settings.get(KEEP_USEFUL)));
         }
     }
 
@@ -75,7 +78,8 @@ public final class ChatFilters implements Feature {
     public static final Category TELEPORT_PADS = category("teleport_pads", true, FilterPatterns.TELEPORT_PADS);
     public static final Category SHOW_OFF = category("show_off", false, FilterPatterns.SHOW_OFF);
     public static final Category GUILD_EXP = category("guild_exp", true, FilterPatterns.GUILD_EXP);
-    public static final Category SKY_MALL = category("sky_mall", false, FilterPatterns.SKY_MALL);
+    public static final Category SKY_MALL = buff("sky_mall", Set.of("gold_mine", "deep_caverns", "dwarven_mines",
+            "crystal_hollows", "glacite_mineshafts"), FilterPatterns.SKY_MALL);
     public static final Category ANNOUNCEMENTS = category("announcements", true, FilterPatterns.ANNOUNCEMENTS);
     public static final Category WATCHDOG = category("watchdog", true, FilterPatterns.WATCHDOG);
     public static final Category DEATHS = category("deaths", false,
@@ -109,12 +113,31 @@ public final class ChatFilters implements Feature {
     public static final Category SPADE = category("spade", false, Set.of("hub"), Set.of(), FilterPatterns.SPADE);
     public static final Category RADIO = category("radio", false, FilterPatterns.RADIO);
 
+    public static final Category TREES = category("trees", false,
+            Set.of("galatea", "torrhus_canyon"), Set.of(), FilterPatterns.TREES);
+    public static final Category HUNTING = category("hunting", false, FilterPatterns.HUNTING);
+    public static final Category CAPTURES = category("captures", false,
+            Set.of("safari"), Set.of(), FilterPatterns.CAPTURES);
+    public static final Category LOOT_SHARE = category("loot_share", false, FilterPatterns.LOOT_SHARE);
+    public static final Category LOTTERY = buff("lottery", Set.of("the_park", "galatea", "torrhus_canyon"),
+            FilterPatterns.LOTTERY);
+    public static final Category HOPPITY = category("hoppity", false, FilterPatterns.EGG_SPAWN);
+    public static final Category FACTORY = category("factory", false, FilterPatterns.FACTORY);
+    public static final Category SACRIFICES = category("sacrifices", false, FilterPatterns.SACRIFICES);
+    public static final Category PARKOUR = category("parkour", false, FilterPatterns.PARKOUR);
+    public static final Category EVENT_LEVEL = category("event_level", false, FilterPatterns.EVENT_LEVEL);
+    public static final Category NETWORK = category("network", false, FilterPatterns.NETWORK);
+    public static final Category REMINDERS = category("reminders", false, FilterPatterns.REMINDERS);
+    public static final Category VISITORS = category("visitors", false,
+            Set.of("garden"), Set.of(), FilterPatterns.VISITORS);
+
     public static final List<Category> CATEGORIES = List.of(WARPING, PROFILE, ABILITY_DAMAGE, COOLDOWNS,
             LOBBY_JOINS, LOGINS, KILL_COMBO, TRANSACTIONS, AUTOPET, HEALS, TELEPORT_PADS, SHOW_OFF,
             SLAYER_QUESTS, ORDER_SETUP, GIFTS, NPC_TIPS, BLOCKED_ACTIONS, SNOW_CANNON, PICKAXE_ABILITY, SMALL_NOTICES,
             BURROWS, CHEAP_DROPS, GUILD_EXP,
             SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE, ACHIEVEMENTS, BLANK_LINES, ADS,
-            CHEST_NOTICES, TOOL_WARNINGS, METAL, SPADE, RADIO);
+            CHEST_NOTICES, TOOL_WARNINGS, METAL, SPADE, RADIO, TREES, HUNTING, CAPTURES, LOOT_SHARE, LOTTERY,
+            HOPPITY, FACTORY, SACRIFICES, PARKOUR, EVENT_LEVEL, NETWORK, REMINDERS, VISITORS);
 
     public static final Setting<String> PRESET = Setting.choice("everyday.chat_filter.preset", "off", "off", "quiet");
     // Listed in this order: what most players hide, then the rest, then where each kind goes instead.
@@ -195,6 +218,34 @@ public final class ChatFilters implements Feature {
     public static final Setting<String> ROUTE_SPADE = SPADE.route();
     public static final Setting<Boolean> RADIO_ON = RADIO.setting();
     public static final Setting<String> ROUTE_RADIO = RADIO.route();
+    public static final Setting<Boolean> TREES_ON = TREES.setting();
+    public static final Setting<Boolean> HUNTING_ON = HUNTING.setting();
+    public static final Setting<Boolean> CAPTURES_ON = CAPTURES.setting();
+    public static final Setting<Boolean> LOOT_SHARE_ON = LOOT_SHARE.setting();
+    public static final Setting<Boolean> LOTTERY_ON = LOTTERY.setting();
+    public static final Setting<Boolean> HOPPITY_ON = HOPPITY.setting();
+    public static final Setting<Boolean> FACTORY_ON = FACTORY.setting();
+    public static final Setting<Boolean> SACRIFICES_ON = SACRIFICES.setting();
+    public static final Setting<Boolean> PARKOUR_ON = PARKOUR.setting();
+    public static final Setting<Boolean> EVENT_LEVEL_ON = EVENT_LEVEL.setting();
+    public static final Setting<Boolean> NETWORK_ON = NETWORK.setting();
+    public static final Setting<Boolean> REMINDERS_ON = REMINDERS.setting();
+    public static final Setting<Boolean> VISITORS_ON = VISITORS.setting();
+    /** Sky Mall, Lottery and Beekeeper stay in chat where their buff does something. Off, since Sky Mall was hidden everywhere before. */
+    public static final Setting<Boolean> KEEP_USEFUL = Setting.toggle("everyday.chat_filter.keep_useful", false).more();
+    public static final Setting<String> ROUTE_TREES = TREES.route();
+    public static final Setting<String> ROUTE_HUNTING = HUNTING.route();
+    public static final Setting<String> ROUTE_CAPTURES = CAPTURES.route();
+    public static final Setting<String> ROUTE_LOOT_SHARE = LOOT_SHARE.route();
+    public static final Setting<String> ROUTE_LOTTERY = LOTTERY.route();
+    public static final Setting<String> ROUTE_HOPPITY = HOPPITY.route();
+    public static final Setting<String> ROUTE_FACTORY = FACTORY.route();
+    public static final Setting<String> ROUTE_SACRIFICES = SACRIFICES.route();
+    public static final Setting<String> ROUTE_PARKOUR = PARKOUR.route();
+    public static final Setting<String> ROUTE_EVENT_LEVEL = EVENT_LEVEL.route();
+    public static final Setting<String> ROUTE_NETWORK = NETWORK.route();
+    public static final Setting<String> ROUTE_REMINDERS = REMINDERS.route();
+    public static final Setting<String> ROUTE_VISITORS = VISITORS.route();
     public static final Setting<Boolean> HUD = Setting.toggle("everyday.chat_filter.hud", false).more();
 
     public static final Setting<Long> ROUTE_LINE_SECONDS =
@@ -209,6 +260,9 @@ public final class ChatFilters implements Feature {
     public static final ValueKey<String> LAST_CATEGORY = ValueKey.of("chat_filter.last_category", String.class);
     public static final ValueKey<String> LAST_LINE = ValueKey.of("chat_filter.last_line", String.class);
 
+    private static final ValueKey<String> VISITOR_NAMES = ValueKey.of("garden.visitor_names", String.class);
+    private static final AcrossWarps<Set<String>> REMINDED = new AcrossWarps<>(HashSet::new);
+
     private String island;
     private Subscription card;
     private long pickupUntil = Long.MIN_VALUE;
@@ -217,13 +271,23 @@ public final class ChatFilters implements Feature {
         return category(id, preset, Set.of(), Set.of(), patterns);
     }
 
+    /** A daily buff, with the islands where it does something. */
+    private static Category buff(String id, Set<String> usefulOn, TextPattern... patterns) {
+        return category(id, false, Set.of(), Set.of(), usefulOn, patterns);
+    }
+
     private static Category category(String id, boolean preset, Set<String> onlyOn, Set<String> notOn,
                                      TextPattern... patterns) {
+        return category(id, preset, onlyOn, notOn, Set.of(), patterns);
+    }
+
+    private static Category category(String id, boolean preset, Set<String> onlyOn, Set<String> notOn,
+                                     Set<String> usefulOn, TextPattern... patterns) {
         Setting<Boolean> hide = Setting.toggle("everyday.chat_filter." + id, false);
         return new Category(id, IN_SIGHT.contains(id) ? hide.main() : hide.more(),
                 Setting.choice("everyday.chat_filter.route_" + id, "hide", "hide", "action_bar", "toast").more(),
                 List.of(patterns),
-                onlyOn, notOn, preset);
+                onlyOn, notOn, usefulOn, preset);
     }
 
     @Override
@@ -243,7 +307,7 @@ public final class ChatFilters implements Feature {
             if (delivery.destination().equals("action_bar")) {
                 alerts.line(delivery.text(), settings.get(ROUTE_LINE_SECONDS));
             } else {
-                alerts.toast(words(category), delivery.text(), settings.get(ROUTE_TOAST_SECONDS));
+                alerts.toast(label(category), delivery.text(), settings.get(ROUTE_TOAST_SECONDS));
             }
             triggers.fire(ROUTED.id(), Map.of("category", category, "destination", delivery.destination(),
                     "line", delivery.text()));
@@ -251,41 +315,54 @@ public final class ChatFilters implements Feature {
         context.scheduler().every(5, desk::flush);
         Prices prices = context.service(Prices.class);
         FilterCounts counts = new FilterCounts();
-        context.own(context.service(ModCommands.class).add(context.featureId(), "hidden", input -> {
-            var lines = counts.recent(input);
-            for (var line : lines) alerts.chat(words(line.category()) + " · " + line.text());
-            if (lines.isEmpty()) return input.isEmpty() ? "Nothing hidden yet." : "Nothing hidden with that in it.";
-            return lines.size() == FilterCounts.SHOWN ? "The newest " + lines.size() + ". Search with /sbu hidden <text>." : "";
-        }));
         Party party = context.service(Party.class);
         RadioSignal radio = new RadioSignal();
-        context.own(context.service(ChatFilter.class).add(context.featureId(), line -> {
-            boolean pickup = pickupUntil != Long.MIN_VALUE && clock.millis() <= pickupUntil
-                    && MetalPatterns.PICKUP.compiled().matcher(line).matches();
-            pickupUntil = Long.MIN_VALUE;
-            // Read with the category off too, so switching it on does not lose the current state.
-            boolean radioDropped = radio.dropped(line);
-            var hit = pickup ? Optional.of(METAL) : match(line, settings, island,
-                    drop -> cheap(drop, prices, settings.get(CHEAP_DROPS_BELOW)));
-            if (hit.isEmpty() || hit.get() == BLANK_LINES) return ChatFilter.Decision.KEEP;
-            Category category = hit.get();
-            if (category == ADS && wroteIt(line, party.localName().orElse(""))) return ChatFilter.Decision.KEEP;
-            if (category == RADIO && radioDropped) return ChatFilter.Decision.KEEP;
-            if (category == METAL && !pickup) pickupUntil = clock.millis() + 1000;
-            counts.hide(category.id(), line);
-            String destination = settings.get(category.route());
-            // The prompt names nothing. Routed, it would take the place of the find it belongs to.
-            if (!destination.equals("hide") && !pickup) desk.route(category.id(), destination, line);
-            return ChatFilter.Decision.HIDE;
-        }));
+        FilterMemory memory = new FilterMemory(REMINDED.of(values));
+        memory.waiting(values.get(VISITOR_NAMES).orElse(""), clock.millis());
+        context.own(values.observe(VISITOR_NAMES, names -> memory.waiting(names.orElse(""), clock.millis())));
+        class Session implements ChatFilter.Filter {
+            private Category last;
+
+            @Override
+            public ChatFilter.Decision decide(String line) {
+                boolean pickup = pickupUntil != Long.MIN_VALUE && clock.millis() <= pickupUntil
+                        && MetalPatterns.PICKUP.compiled().matcher(line).matches();
+                pickupUntil = Long.MIN_VALUE;
+                // Read with the category off too, so switching it on does not lose the current state.
+                boolean radioDropped = radio.dropped(line);
+                long now = clock.millis();
+                var follows = memory.match(line, settings, island, settings.get(PRESET).equals("quiet"), now);
+                var hit = pickup ? Optional.of(METAL) : follows.or(() -> match(line, settings, island,
+                        drop -> cheap(drop, prices, settings.get(CHEAP_DROPS_BELOW))));
+                if (hit.isEmpty() || hit.get() == BLANK_LINES && follows.isEmpty()) return ChatFilter.Decision.KEEP;
+                Category category = hit.get();
+                if (category == ADS && wroteIt(line, party.localName().orElse(""))) return ChatFilter.Decision.KEEP;
+                if (category == RADIO && radioDropped || memory.news(category, line, now)) return ChatFilter.Decision.KEEP;
+                if (category == METAL && !pickup) pickupUntil = now + 1000;
+                counts.hide(category.id(), line);
+                last = category;
+                String destination = settings.get(category.route());
+                // The prompt names nothing. Routed, it would take the place of the find it belongs to.
+                if (!destination.equals("hide") && !pickup && !memory.silent()) desk.route(category.id(), destination, line);
+                return ChatFilter.Decision.HIDE;
+            }
+
+            @Override
+            public Optional<ChatFilter.Kind> kind(String line) {
+                Category category = last;
+                return Optional.of(new ChatFilter.Kind(label(category.id()), () -> showAgain(category, settings)));
+            }
+        }
+        context.own(context.service(ChatFilter.class).add(context.featureId(), new Session()));
         // Last, so that every feature that folds a block still sees where it begins and ends.
-        context.own(context.service(ChatFilter.class).addLast(context.featureId(), line -> {
+        context.own(context.service(ChatFilter.class).addLast(context.featureId(), ChatFilter.Filter.named(
+                new ChatFilter.Kind(label(BLANK_LINES.id()), () -> showAgain(BLANK_LINES, settings)), line -> {
             if (match(line, settings, island).filter(BLANK_LINES::equals).isEmpty()) return ChatFilter.Decision.KEEP;
             counts.hide(BLANK_LINES.id(), line);
             String destination = settings.get(BLANK_LINES.route());
             if (!destination.equals("hide")) desk.route(BLANK_LINES.id(), destination, line);
             return ChatFilter.Decision.HIDE;
-        }));
+        })));
 
         var routed = context.own(values.publish(ROUTED));
         var lastRoute = context.own(values.publish(LAST_ROUTE));
@@ -324,10 +401,6 @@ public final class ChatFilters implements Feature {
         context.own(settings.onChange(HUD, enabled -> showCard(hud, enabled)));
     }
 
-    private static String words(String category) {
-        return Character.toUpperCase(category.charAt(0)) + category.substring(1).replace('_', ' ');
-    }
-
     /** Only what has a price for this profile, and never a pet. */
     private static boolean cheap(String line, Prices prices, long limit) {
         var crop = FilterPatterns.RARE_CROP.compiled().matcher(line);
@@ -345,6 +418,21 @@ public final class ChatFilters implements Feature {
         }
         var worth = prices.idForName(item.strip()).map(prices::worthOf).orElse(OptionalDouble.empty());
         return worth.isPresent() && worth.getAsDouble() * count < limit;
+    }
+
+    private static String label(String category) {
+        return Character.toUpperCase(category.charAt(0)) + category.substring(1).replace('_', ' ');
+    }
+
+    /** The quiet preset hides several kinds at once: the others stay hidden by their own switches. */
+    static void showAgain(Category category, Settings settings) {
+        if (category.inPreset() && settings.get(PRESET).equals("quiet")) {
+            for (Category other : CATEGORIES) {
+                if (other.inPreset()) settings.set(other.setting(), true);
+            }
+            settings.set(PRESET, "off");
+        }
+        settings.set(category.setting(), false);
     }
 
     /** Hiding the player's own message would look as if it had never been sent. */

@@ -71,9 +71,9 @@ final class AnvilPlan {
         }
         if (l > r) return new Step(id, l, r, l, Kind.KEEP_WASTED);
         if (l < r) return new Step(id, l, r, r, l == 0 ? Kind.ADD : Kind.RAISE);
+        if (EnchantTable.combines(id, r)) return new Step(id, l, r, r + 1, Kind.UPGRADE);
         if (rule == null) return new Step(id, l, r, -1, Kind.UNKNOWN);
-        int cap = rule.kind() == EnchantTable.Kind.ULTIMATE ? rule.max() : rule.table();
-        return r < cap ? new Step(id, l, r, r + 1, Kind.UPGRADE) : new Step(id, l, r, r, Kind.AT_CAP);
+        return r < EnchantTable.anvilTop(rule) ? new Step(id, l, r, r + 1, Kind.UPGRADE) : new Step(id, l, r, r, Kind.AT_CAP);
     }
 
     static Plan fromPreview(SkyblockItem left, SkyblockItem right, SkyblockItem preview) {

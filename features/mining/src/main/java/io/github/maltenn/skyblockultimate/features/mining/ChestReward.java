@@ -1,20 +1,18 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
 /** A new header also closes an unterminated block. */
 final class ChestReward {
-    record Reward(boolean loot, Map<String, Long> powder, List<String> items) {}
+    record Reward(boolean loot, Map<String, Long> powder, Map<String, Long> items) {}
 
     private final Map<String, Long> powder = new LinkedHashMap<>();
-    private final List<String> items = new ArrayList<>();
+    private final Map<String, Long> items = new LinkedHashMap<>();
     private boolean loot;
     private long deadline;
 
@@ -36,7 +34,7 @@ final class ChestReward {
                 if (words.length >= 2 && words[words.length - 1].equals("powder")) {
                     powder.merge(words[words.length - 2], count, Long::sum);
                 } else {
-                    items.add(name + " x" + count);
+                    items.merge(name, count, Long::sum);
                 }
             }
         }
@@ -49,7 +47,8 @@ final class ChestReward {
 
     private Optional<Reward> finish() {
         if (deadline == 0) return Optional.empty();
-        var reward = new Reward(loot, Collections.unmodifiableMap(new LinkedHashMap<>(powder)), List.copyOf(items));
+        var reward = new Reward(loot, Collections.unmodifiableMap(new LinkedHashMap<>(powder)),
+                Collections.unmodifiableMap(new LinkedHashMap<>(items)));
         deadline = 0;
         powder.clear();
         items.clear();

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.SightedBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -64,6 +65,7 @@ final class SightGameTest {
             clickFaces(true);
             survey();
             displays();
+            biomeAndFrost();
             aim();
             filter();
         } finally {
@@ -158,6 +160,12 @@ final class SightGameTest {
                 && shown.stream().allMatch(i -> i.item().equals("minecraft:string") && (int) i.position().x() == 6));
         context.runOnClient(c -> held.forEach(Subscription::close));
         run("kill @e[tag=sbu_sight]");
+    }
+
+    private void biomeAndFrost() {
+        var biome = client(() -> service(PlayerPosition.class).biome());
+        check.accept("the biome is read " + biome, biome.filter(id -> id.startsWith("minecraft:")).isPresent());
+        check.accept("the frost hook applied", client(RenderLimitHook::frostHookApplied));
     }
 
     private void aim() {

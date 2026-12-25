@@ -171,6 +171,8 @@ public final class EnigmaSouls implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
         context.own(values.observe(SkyblockValues.AREA, ignored -> refresh()));
+        // A tick later: both features refresh each other.
+        context.own(values.observe(RiftButtons.HIT, ignored -> context.scheduler().after(1, this::refresh)));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), EnigmaPatterns.FOUND, m -> find(false)));
         context.own(chat.on(context.featureId(), EnigmaPatterns.ALREADY, m -> find(true)));
@@ -187,13 +189,28 @@ public final class EnigmaSouls implements Feature {
     /** The player deals with souls now. */
     private void look() { until.set(clock.millis() + LASTS); }
 
-    private void load() {
-        until = UNTIL.of(values);
+    private static SoulBook saved(Tracker tracker, Settings settings) {
         Map<String, String> labels = new HashMap<>();
         for (String key : List.of("found", "found_at", "zones", "count", "guide", "pending"))
             tracker.label(key).ifPresent(value -> labels.put(key, value));
+        return SoulBook.restore(SoulCatalog.BUNDLED.souls(), settings.get(LEARNED), labels);
+    }
+
+    /** Whether this profile is known to have the soul behind the wooden buttons. */
+    static boolean buttonsFound(FeatureContext context) {
+        var book = saved(context.service(Trackers.class).tracker(Id.of("world_enigma")), context.service(Settings.class));
+        return book.named("Dreadfarm", RiftButtons.NAME).filter(book::done).isPresent();
+    }
+
+    /** While {@link RiftButtons} leads from button to button, it also marks the soul at their end. */
+    private boolean buttonsLead() {
+        return values.get(RiftButtons.HIT).isPresent() && settings.get(RiftButtons.MARKERS);
+    }
+
+    private void load() {
+        until = UNTIL.of(values);
         lead.clear();
-        book = SoulBook.restore(SoulCatalog.BUNDLED.souls(), settings.get(LEARNED), labels);
+        book = saved(tracker, settings);
         refresh();
         updateWidget();
         updateMarks();
@@ -358,6 +375,7 @@ public final class EnigmaSouls implements Feature {
         Optional<Vec3> feet = rift ? context.service(PlayerPosition.class).feet() : Optional.empty();
         Optional<String> zone = settings.get(ZONE_ONLY) ? Optional.of(area()) : Optional.empty();
         List<Soul> missing = feet.map(p -> book.nearestMissing(p, Integer.MAX_VALUE, zone, settings.get(RANGE))).orElse(List.of());
+        if (buttonsLead()) missing = missing.stream().filter(s -> !s.name().equals(RiftButtons.NAME)).toList();
         leads = markers && guides;
         // When a hunt ends, a guide that goes before our line without one takes it here, before we look.
         if (!hunts) hunting.rest();

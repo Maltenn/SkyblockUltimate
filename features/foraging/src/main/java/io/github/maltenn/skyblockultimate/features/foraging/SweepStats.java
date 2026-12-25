@@ -208,8 +208,9 @@ public final class SweepStats implements Feature {
             if (!event.text().equals(matched)) block.unrelated(clock.millis()).ifPresent(this::finish);
             matched = null;
         });
-        context.own(context.service(ChatFilter.class).add(context.featureId(), line ->
-                settings.get(COMPACT_CHAT) && matches(line) ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
+        context.own(context.service(ChatFilter.class).add(context.featureId(), ChatFilter.Filter.named(
+                ChatFilter.Kind.of("Sweep details", settings, COMPACT_CHAT), line ->
+                settings.get(COMPACT_CHAT) && matches(line) ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP)));
         context.scheduler().every(1, () -> {
             long now = clock.millis();
             var expired = block.expire(now);

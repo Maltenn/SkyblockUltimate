@@ -150,9 +150,10 @@ public final class AbilityCooldowns implements Feature {
             if (wearsChickenHead()) begin(EGG, now -> book.confirm(EGG, CHICKEN_HEAD, EGG_SECONDS, now));
         }));
         // Hidden lines still reach the pattern above, so the timer runs either way.
-        context.own(context.service(ChatFilter.class).add(context.featureId(), line ->
+        context.own(context.service(ChatFilter.class).add(context.featureId(), ChatFilter.Filter.named(
+                ChatFilter.Kind.of("Chicken Head egg", settings, HIDE_EGG_CHAT), line ->
                 settings.get(HIDE_EGG_CHAT) && CooldownPatterns.EGG.compiled().matcher(line).matches()
-                        && wearsChickenHead() ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
+                        && wearsChickenHead() ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP)));
         context.own(values.observe(PICK, ignored -> updatePickaxe()));
         context.own(values.observe(PICK_LEFT, ignored -> updatePickaxe()));
         context.own(settings.onChange(INCLUDE_PICKAXE, ignored -> updatePickaxe()));

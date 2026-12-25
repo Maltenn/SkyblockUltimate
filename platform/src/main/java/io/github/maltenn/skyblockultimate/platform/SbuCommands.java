@@ -113,6 +113,7 @@ final class SbuCommands {
             if (!catalog.contains(pattern.key())) {
                 String source = pattern.key().value().endsWith("_counter") ? "SkyHanni CollectionApi.kt counter.new"
                         : pattern.key().value().equals("everyday.networth.soulbound") ? "SkyHanni ItemUtils.kt isSoulbound"
+                        : pattern.key().value().endsWith("_total") ? "testkit recordings/live, SkyHanni SkillApi.kt"
                         : "SkyHanni SkillApi.kt" + (pattern.key().value().startsWith("tab.") ? ", Skyblocker SkillsWidget.java" : "");
                 catalog.observed(source, pattern);
             }
@@ -360,12 +361,15 @@ final class SbuCommands {
                             mod.services().modCommands().suggest(builder.getRemaining()).forEach(builder::suggest);
                             return builder.buildFuture();
                         })
-                        .executes(ctx -> {
-                            var reply = mod.services().modCommands().run(StringArgumentType.getString(ctx, "command"));
-                            if (!reply.done()) return CommandTree.answer(ctx, new CommandHelp.Answer(reply.text(), reply.fill()));
-                            if (!reply.text().isEmpty()) say(ctx, reply.text());
-                            return 1;
-                        }));
+                        .executes(ctx -> feature(ctx, mod, StringArgumentType.getString(ctx, "command"))));
+    }
+
+    /** Hands what was typed after {@code /sbu} to the feature that owns its first word. */
+    private static int feature(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String line) {
+        var reply = mod.services().modCommands().run(line);
+        if (!reply.done()) return CommandTree.answer(ctx, new CommandHelp.Answer(reply.text(), reply.fill()));
+        if (!reply.text().isEmpty()) say(ctx, reply.text());
+        return 1;
     }
 
     private static int help(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String topic) {
@@ -757,7 +761,7 @@ final class SbuCommands {
                 edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
             }
             var result = io.github.maltenn.skyblockultimate.features.everyday.NavCommand.run(
-                    io.github.maltenn.skyblockultimate.features.everyday.NavList.saved(settings), edit);
+                    io.github.maltenn.skyblockultimate.features.everyday.NavList.saved(settings), edit, KeyShare::risk);
             if (result.saved() != null) settings.set(key, result.saved());
             if (result.share() == null) say(ctx, result.message());
             else ctx.getSource().sendFeedback(Component.literal("[SBU] " + result.message())

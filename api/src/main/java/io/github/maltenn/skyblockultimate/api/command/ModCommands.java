@@ -13,7 +13,8 @@ import java.util.List;
 @Experimental
 public interface ModCommands {
     /**
-     * Client thread only. The mod's own words always win over a feature's.
+     * Client thread only. The mod's own words always win over a feature's. {@code chat} can be shared: a
+     * feature may own it and gets everything but {@code /sbu chat hidden} and {@code history}.
      *
      * @param word 2 to 16 lowercase letters or digits, not used by another running feature
      */

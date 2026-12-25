@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -56,6 +57,38 @@ public final class RenderLimitRegistry implements RenderLimits {
 
     public WhipDust whipDust() { return whipDust; }
 
+    private final List<Integer> frostRules = new ArrayList<>();
+    private int frost = 100;
+    private boolean frostAvailable;
+
+    @Override
+    public Subscription fadeFrost(int opacity) {
+        thread.check("RenderLimits.fadeFrost");
+        if (opacity < 0 || opacity > 100) throw new IllegalArgumentException("Frost must be 0 to 100: " + opacity);
+        Integer rule = opacity;
+        frostRules.add(rule);
+        frost = Collections.min(frostRules);
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                frostRules.remove(rule);
+                frost = frostRules.isEmpty() ? 100 : Collections.min(frostRules);
+            }
+        };
+    }
+
+    /** Percent of the frost on the screen to keep. */
+    public int frost() { return frost; }
+
+    @Override
+    public boolean frostAvailable() { return frostAvailable; }
+
+    public void reportFrost(boolean available) { frostAvailable = available; }
+
     private int dragonTints;
 
     @Override
@@ -99,6 +132,107 @@ public final class RenderLimitRegistry implements RenderLimits {
 
     /** Every open rule. An entity is hidden when any of them matches. */
     public List<Unridden> unridden() { return unridden; }
+
+    private final List<VeilEntry> veilEntries = new ArrayList<>();
+    private List<Veil> veils = List.of();
+    private boolean veilAvailable;
+
+    private final class VeilEntry implements VeilHandle {
+        private Veil veil = Veil.NONE;
+
+        @Override
+        public void set(Veil next) {
+            thread.check("RenderLimits.veil");
+            if (veil.equals(Objects.requireNonNull(next)) || !veilEntries.contains(this)) return;
+            veil = next;
+            rebuildVeils();
+        }
+
+        @Override
+        public void close() {
+            if (veilEntries.remove(this)) rebuildVeils();
+        }
+    }
+
+    @Override
+    public VeilHandle veil() {
+        thread.check("RenderLimits.veil");
+        var entry = new VeilEntry();
+        veilEntries.add(entry);
+        return entry;
+    }
+
+    private void rebuildVeils() {
+        veils = veilEntries.stream().map(entry -> entry.veil).filter(Veil::active).toList();
+    }
+
+    /** Every veil with something in it. A new list whenever one changed. */
+    public List<Veil> veils() { return veils; }
+
+    @Override
+    public boolean veilAvailable() { return veilAvailable; }
+
+    private final List<Integer> airRules = new ArrayList<>();
+    private int clearAir;
+    private boolean clearAirAvailable;
+
+    @Override
+    public Subscription clearAir(int blocks) {
+        thread.check("RenderLimits.clearAir");
+        if (blocks <= 0) throw new IllegalArgumentException("Distance must be positive");
+        airRules.add(blocks);
+        clearAir = Math.max(clearAir, blocks);
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                airRules.remove((Integer) blocks);
+                clearAir = airRules.stream().mapToInt(Integer::intValue).max().orElse(0);
+            }
+        };
+    }
+
+    /** Blocks the air stays clear for, 0 without a rule. */
+    public int clearAir() { return clearAir; }
+
+    @Override
+    public boolean clearAirAvailable() { return clearAirAvailable; }
+
+    public void reportView(boolean veil, boolean air) {
+        thread.check("RenderLimits.reportView");
+        veilAvailable = veil;
+        clearAirAvailable = air;
+    }
+
+    private final Set<Object> entityFire = new HashSet<>();
+    private final Set<Object> ownName = new HashSet<>();
+
+    @Override
+    public Subscription hideEntityFire() {
+        thread.check("RenderLimits.hideEntityFire");
+        return hold(entityFire);
+    }
+
+    @Override
+    public Subscription showOwnName() {
+        thread.check("RenderLimits.showOwnName");
+        return hold(ownName);
+    }
+
+    private static Subscription hold(Set<Object> holders) {
+        Object holder = new Object();
+        holders.add(holder);
+        return () -> holders.remove(holder);
+    }
+
+    /** True while a feature hides the flames on entities. */
+    public boolean hidesEntityFire() { return !entityFire.isEmpty(); }
+
+    /** True while a feature shows the player's own name. */
+    public boolean showsOwnName() { return !ownName.isEmpty(); }
 
     private final Set<Object> unseen = new HashSet<>();
     private boolean unseenAvailable;

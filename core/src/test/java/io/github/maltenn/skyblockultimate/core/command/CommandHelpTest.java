@@ -100,7 +100,7 @@ class CommandHelpTest {
         wrong("waypoint add", "/sbu waypoint add needs a name: /sbu waypoint add gate", "/sbu waypoint add ");
         wrong("key set", "/sbu key set needs a key number and a command: /sbu key set 1 warp garden", "/sbu key set ");
         wrong("record", "/sbu record needs one more word: start or stop", "/sbu record ");
-        wrong("chat", "/sbu chat needs one more word: find or history", "/sbu chat ");
+        wrong("chat", "/sbu chat needs one more word: find, hidden or history", "/sbu chat ");
     }
 
     @Test

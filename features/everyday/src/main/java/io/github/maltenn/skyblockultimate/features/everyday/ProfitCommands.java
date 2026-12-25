@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.track.TrackPeriod;
 import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.everyday.ProfitBook.Spec;
@@ -82,7 +83,7 @@ final class ProfitCommands implements ModCommands.Command {
             String period = rest.toLowerCase(Locale.ROOT);
             require(CustomProfit.PERIOD.choices().contains(period), "Choose " + String.join(", ", CustomProfit.PERIOD.choices()));
             settings.set(CustomProfit.PERIOD, period);
-            return "The card shows " + ProfitPeriods.Period.of(period).title.toLowerCase(Locale.ROOT);
+            return "The card shows " + TrackPeriod.of(period).orElseThrow().title().toLowerCase(Locale.ROOT);
         }
         if (verb.equals("list")) {
             require(rest.isEmpty(), "Use /sbu profit list");

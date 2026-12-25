@@ -228,4 +228,22 @@ class FishingAreasTest {
         assertEquals("Frog Prince", values.get(FishingAreas.LAST).orElseThrow());
         assertEquals(2L, values.get(FishingAreas.CATCHES).orElseThrow());
     }
+
+    private void wear() {
+        replay.session().values().publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ARMOR_HELMET).set(
+                io.github.maltenn.skyblockultimate.domain.item.ItemReader.read(Map.of("id",
+                        io.github.maltenn.skyblockultimate.api.skyblock.HelmetDrops.HELMET), "Hat", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void aDropTheHelmetStillHoldsCountsWhereItFell() {
+        wear();
+        chat(SLUG);
+        chat(DROP);
+        assertTrue(drops.isEmpty());
+        replay.warp("mini2A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(1, drops.size());
+        assertEquals("crimson", drops.getFirst().get("area"));
+        assertEquals(2, drops.getFirst().get("count"));
+    }
 }

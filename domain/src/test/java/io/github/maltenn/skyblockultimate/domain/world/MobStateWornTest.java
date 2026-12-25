@@ -46,4 +46,33 @@ class MobStateWornTest {
         assertTrue(mobs.watchedWorn().isEmpty());
         need.close();
     }
+
+    @Test
+    void carriedBlocksAreReadWithoutPlacedOnes() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var catalog = new PatternCatalog();
+        MobReader.register(catalog);
+        var mobs = new MobState(new MobReader(catalog),
+                new SimpleEventBus(thread, (a, b, e) -> { throw new AssertionError(e); }));
+        var need = mobs.need();
+        var watch = mobs.watchCarried(Set.of("minecraft:end_portal_frame"));
+        assertTrue(mobs.watchedBlocks().isEmpty());
+        var read = new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(1, SeenEntity.CARRIER, "minecraft:end_portal_frame", 5, 64, 0, 0.6, 2.9),
+                new SeenEntity(2, SeenEntity.CARRIER, "minecraft:end_portal_frame", 2, 64, 0, 0.6, 2.9, "sight", null),
+                new SeenEntity(3, SeenEntity.CARRIER, "minecraft:dirt", 1, 64, 0, 0.6, 2.9, "sight", null)));
+        var timed = new TimedFact(3, read);
+        assertEquals(timed, FactCodec.decode(FactCodec.encode(timed)));
+        mobs.accept(read);
+        assertEquals(List.of(2, 1), mobs.carriedBlocks().stream().map(c -> c.id()).toList());
+        assertEquals(List.of(true, false), mobs.carriedBlocks().stream().map(c -> c.inSight()).toList());
+        assertTrue(mobs.blocks().isEmpty());
+        mobs.carriedBlocksAvailable(false);
+        mobs.accept(read);
+        assertTrue(mobs.carriedBlocks().isEmpty());
+        watch.close();
+        assertTrue(mobs.watchedCarried().isEmpty());
+        need.close();
+    }
 }

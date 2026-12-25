@@ -48,7 +48,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * The 56 wooden buttons of the West Village, which give an Enigma Soul once all are hit. Nothing shows until the player
- * hits one. Then the rest are marked, with the way to the next house, and at the end the way to the soul.
+ * hits one, or comes near while looking for that soul. Then the rest are marked, with the way to the next house, and at the end the way to the soul.
  */
 @RegisterFeature(id = "world.rift_buttons", islands = {RiftTime.ISLAND})
 public final class RiftButtons implements Feature {
@@ -67,13 +67,17 @@ public final class RiftButtons implements Feature {
     static final String BUTTON = "minecraft:oak_button", BLOWGUN = "BERBERIS_BLOWGUN";
     static final long LASTS = Duration.ofMinutes(10).toMillis();
     static final int COLOR = 0xFFFFD166;
+    /** The soul behind the buttons. */
+    static final String NAME = "Buttons";
     /** From here the buttons themselves are marked, and closer than {@link #AT} the place to stand is not. */
     private static final int NEAR = 16, AT = 3, SOUL_REACH = 8;
+    /** How close the way to the soul has to come before it leads to the buttons first. */
+    private static final int ARRIVED = 48;
     /** Until when this profile is hitting buttons. */
     private static final Kept<AtomicLong> UNTIL = new Kept<>(AtomicLong::new);
 
     static final List<Stand> SOUL = SoulCatalog.BUNDLED.souls().stream()
-            .filter(s -> s.name().equals("Buttons") && s.pos().isPresent())
+            .filter(s -> s.name().equals(NAME) && s.pos().isPresent())
             .map(s -> new Stand(s.label(), s.pos().get().center(), List.of())).toList();
 
     /** @param next where to go, or empty */
@@ -96,6 +100,8 @@ public final class RiftButtons implements Feature {
     private AtomicLong until;
     private Subscription timer, reads, widget;
     private boolean gun, second;
+    /** The buttons led on this visit already, so arriving does not start them again until the player has been away. */
+    private boolean led;
     private ValuePublisher<Long> hit, left;
     private ValuePublisher<Double> distance;
     private ValuePublisher<View> view;
@@ -132,6 +138,10 @@ public final class RiftButtons implements Feature {
         }));
         gun = values.get(SkyblockValues.HELD_ITEM).filter(item -> item.id().equals(BLOWGUN)).isPresent();
         watch();
+        // A tick later: both features refresh each other.
+        for (var key : List.of(EnigmaSouls.NEAREST, EnigmaSouls.NEAREST_DISTANCE))
+            context.own(values.observe(key, ignored -> context.scheduler().after(1, this::arrive)));
+        context.own(values.observe(EnigmaSouls.FOUND, ignored -> context.scheduler().after(1, this::taken)));
         context.on(BlockUsed.class, this::click);
         context.on(MobsUpdated.class, ignored -> shots());
         var chat = context.service(ChatPatterns.class);
@@ -155,8 +165,29 @@ public final class RiftButtons implements Feature {
 
     /** The player hits buttons now. */
     private void look() {
+        led = true;
         until.set(clock.millis() + LASTS);
         save();
+    }
+
+    /** The way to the soul leads here, and it only counts with all buttons hit. */
+    private void arrive() {
+        Vec3 feet = position.feet().orElse(null);
+        if (feet == null) return;
+        if (ButtonCatalog.STANDS.stream().noneMatch(s -> s.distance(feet) <= ARRIVED)) {
+            led = false;
+            return;
+        }
+        if (led || active() || book.done() || !settings.get(MARKERS) || !values.get(EnigmaSouls.GUIDING).orElse(false)
+                || SOUL.stream().noneMatch(s -> values.get(EnigmaSouls.NEAREST).filter(s.name()::equals).isPresent())) return;
+        look();
+    }
+
+    /** A Guide page can say that this profile has the soul. */
+    private void taken() {
+        if (!active() || !EnigmaSouls.buttonsFound(context)) return;
+        until.set(0);
+        refresh();
     }
 
     private void save() {
@@ -187,7 +218,9 @@ public final class RiftButtons implements Feature {
         if (total < 1 || count < 1 || count > total) return;
         if (!active()) book.drop(clock.millis());
         int button = book.line(count, total);
-        look();
+        // With the soul there is nothing left to get here.
+        if (active() || !EnigmaSouls.buttonsFound(context)) look();
+        else save();
         fire(button);
     }
 
@@ -200,9 +233,11 @@ public final class RiftButtons implements Feature {
     private void all(int total) {
         if (total < 1) return;
         book.all(total);
-        look();
+        boolean wanted = active() || !EnigmaSouls.buttonsFound(context);
+        if (wanted) look();
+        else save();
         context.service(Triggers.class).fire(ALL_HIT, Map.of("total", (long) total));
-        if (settings.get(ALERT)) context.service(Alerts.class).line("All buttons hit · on to the soul", 3);
+        if (wanted && settings.get(ALERT)) context.service(Alerts.class).line("All buttons hit · on to the soul", 3);
     }
 
     /** The soul behind the buttons is taken, so there is nothing left to lead to. */

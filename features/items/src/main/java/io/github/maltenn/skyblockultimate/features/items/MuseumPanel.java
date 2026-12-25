@@ -29,17 +29,19 @@ final class MuseumPanel {
         return new PanelPart(Optional.of(new ItemTip(row.entry().pieces().getFirst(), "§f" + row.name(), lore)), click);
     }
 
-    static Element build(List<MuseumRanking.Row> rows, MuseumBook book, long limit, Prices prices,
+    static Element build(List<MuseumRanking.Row> rows, MuseumBook book, long limit, Prices prices, long resale,
                          Map<Element, PanelPart> parts) {
         if (rows.isEmpty()) return Element.EMPTY;
         var body = new ArrayList<Element>();
         int shown = 0;
+        boolean dear = false;
         for (var row : rows) {
             if (shown++ >= limit) break;
             Element line = Ui.itemRow(row.entry().pieces().getFirst(), row.name() + (row.owned() ? " · owned" : ""),
                     row.xp() + " · " + row.cost());
             body.add(line);
             parts.put(line, part(row, prices));
+            dear |= row.dear(resale);
             if (row.entry().pieces().size() > 1) {
                 var pieces = new StringJoiner(", ");
                 for (String piece : row.entry().pieces()) {
@@ -56,6 +58,7 @@ final class MuseumPanel {
                 body.add(Ui.hint(pieces.toString()));
             }
         }
+        if (dear) body.add(Ui.hint("Donated items can't be sold again"));
         var footer = new StringJoiner(" · ");
         if (book.done != null) footer.add(String.format(Locale.US, "%,d/%,d", book.done, book.total));
         if (book.xp != null) footer.add(String.format(Locale.US, "%,d/%,d XP", book.xp, book.xpTotal));

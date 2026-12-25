@@ -25,6 +25,7 @@ public final class Museum implements Feature, ItemGuard.Guard {
     public static final Setting<String> SORT = Setting.choice("items.museum.sort", "xp_per_coin", "xp_per_coin", "cheapest", "xp");
     public static final Setting<Boolean> OWNED = Setting.toggle("items.museum.owned_first", true);
     public static final Setting<Boolean> HIDE = Setting.toggle("items.museum.hide_soulbound", false);
+    public static final Setting<Long> RESALE = Setting.wholeNumber("items.museum.resale_min", 1_000_000, 0, 10_000_000_000L);
 
     public static final Setting<Boolean> GUARD = Setting.toggle("items.museum.guard", true);
     /** Items already asked about in this game session, per profile. */
@@ -194,7 +195,11 @@ public final class Museum implements Feature, ItemGuard.Guard {
         for (String id : keys) {
             var entry = chains.entries.get(id);
             boolean missing = !covered.contains(id) && book.status(id, clock.millis()) == MISSING;
-            if (missing || entry.special()) return MuseumTooltip.lines(entry, missing, settings.get(SPECIAL));
+            if (missing || entry.special()) {
+                double resale = missing && settings.get(RESALE) > 0 && !entry.bound()
+                        ? MuseumTooltip.resale(item, prices, items) : 0;
+                return MuseumTooltip.lines(entry, missing, settings.get(SPECIAL), resale >= settings.get(RESALE) ? resale : 0);
+            }
         }
         return List.of();
     }
@@ -286,18 +291,25 @@ public final class Museum implements Feature, ItemGuard.Guard {
 
     private void rank(String category) {
         Set<String> owned = new HashSet<>();
-        for (var item : inventory) owned.add(chains.base(item.id()));
+        Set<String> bound = new HashSet<>();
+        for (var item : inventory) {
+            owned.add(chains.base(item.id()));
+            if (MuseumTooltip.bound(item)) bound.add(chains.base(item.id()));
+        }
         for (var page : storage.get().pages()) {
-            for (var slot : page.slots()) slot.skyblockId().map(chains::base).ifPresent(owned::add);
+            for (var slot : page.slots()) slot.skyblockId().map(chains::base).ifPresent(id -> {
+                owned.add(id);
+                if (slot.soulbound()) bound.add(id);
+            });
         }
         ranked.clear();
         long now = clock.millis();
         for (String id : book.observed()) {
             if (covered.contains(id) || book.status(id, now) != MISSING) continue;
             var entry = chains.entries.get(id);
-            if (entry != null) ranked.add(MuseumRanking.row(entry, prices, crafts, owned));
+            if (entry != null) ranked.add(MuseumRanking.row(entry, prices, crafts, owned, bound));
         }
-        ranked.sort(MuseumRanking.order(settings.get(SORT), settings.get(OWNED)));
+        ranked.sort(MuseumRanking.order(settings.get(SORT), settings.get(OWNED), settings.get(RESALE)));
         openCategory = category;
         display();
     }
@@ -316,6 +328,6 @@ public final class Museum implements Feature, ItemGuard.Guard {
         if (best == null) cheapest.clear();
         else cheapest.set(best.name() + " · " + best.cost() + " · " + best.xp());
         parts.clear();
-        panel = MuseumPanel.build(rows, book, settings.get(ROWS), prices, parts);
+        panel = MuseumPanel.build(rows, book, settings.get(ROWS), prices, settings.get(RESALE), parts);
     }
 }

@@ -35,6 +35,12 @@ class SidebarParserTest {
                 List.of(GameText.of("Motes: 5")))).profileMode());
     }
 
+    @Test
+    void bingoTitle() {
+        assertEquals(Optional.of("Bingo"), parser.parse(new Facts.Scoreboard(GameText.of("SKYBLOCK Ⓑ"), List.of())).profileMode());
+        assertEquals(Optional.of("Bingo"), parse(" Ⓑ Bingo").profileMode());
+    }
+
     private ParsedSidebar parse(String... lines) {
         return parser.parse(new Facts.Scoreboard(GameText.of("§e§lSKYBLOCK"),
                 Arrays.stream(lines).map(GameText::of).toList()));
