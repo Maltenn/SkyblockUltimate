@@ -698,6 +698,7 @@ with the line to add when a name has code words, says something twice or is take
   change first, with the names of your own waypoints that get replaced or go. Nothing happens until you press **Add**, and you can switch parts off before that.
 - **Undo last** puts back what the last pack replaced, also after a restart. Waypoints and widgets you made since stay. The backups are in
   `.minecraft/config/skyblockultimate/pack-backups` (the newest five). When no backup can be written, nothing is added.
+  A damaged one is put aside there as `kept-before-*.json` and nothing is undone; press again for the pack before.
 
 **Featured setups:** `/sbu pack featured` shows setups to try as pictures, `/sbu pack <name>` opens one. Until creators have sent
 theirs, these are samples of ours. You see every change first, as with a friend's code.

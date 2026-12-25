@@ -219,6 +219,29 @@ public final class SettingsStore implements Settings {
         decoded.clear();
     }
 
+    /**
+     * Settings of an older version under the ids of this one.
+     *
+     * @param values by id, where JSON null stands for the default. An id that is gone for good is still in here
+     * @param lost old ids whose value could not be put anywhere safely
+     */
+    public record Moved(Map<String, JsonElement> values, List<String> lost) {
+        public Moved {
+            lost = List.copyOf(lost);
+        }
+    }
+
+    /** What puts back these old values, where JSON null stands for the default. Changes nothing. */
+    public Moved movedBackup(Map<String, JsonElement> part) {
+        clientThread.check("SettingsStore.movedBackup");
+        return SettingMoves.backup(part, userValues);
+    }
+
+    /** The settings of a pack that an older version may have made. What cannot be moved keeps its old id. */
+    public static Map<String, JsonElement> movedPack(Map<String, ? extends JsonElement> part) {
+        return SettingMoves.pack(part);
+    }
+
     /** Whether {@code json} is a complete, readable settings file; used to pick file or backup. */
     public static boolean isReadable(String json) {
         try {

@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -30,7 +31,9 @@ import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.world.RouteNames;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
@@ -59,6 +62,8 @@ public final class Packs {
     /** Backups kept; each undo uses up the newest. */
     static final int KEEP = 5;
     private static final Pattern BACKUP = Pattern.compile("before-([0-9]{1,19})\\.json");
+    /** Put before the name of a backup that could not be used. */
+    private static final String ASIDE = "kept-";
     private static final String TAKEN = "featured.json";
     private static final int MAX_BACKUP = 16 * 1024 * 1024;
 
@@ -223,7 +228,10 @@ public final class Packs {
             all.add(id);
             if (PackPolicy.guards(row.setting()) && Boolean.TRUE.equals(settings.own(row.setting()))) guarded.add(id);
         }
-        var wanted = new LinkedHashMap<>(pack.settings());
+        // Moved first and judged then: what an old id leads to is what the pack would change.
+        var theirs = SettingsStore.movedPack(pack.settings());
+        var wanted = new LinkedHashMap<String, JsonPrimitive>();
+        theirs.forEach((id, value) -> wanted.put(id, value.getAsJsonPrimitive()));
         if (exact) {
             known.forEach((id, here) -> {
                 Setting<?> setting = here.row().setting();
@@ -252,7 +260,7 @@ public final class Packs {
                 kept++;
                 continue;
             }
-            if (!pack.settings().containsKey(entry.getKey())) reset++;
+            if (!theirs.containsKey(entry.getKey())) reset++;
             out.add(new Value(setting, here.feature(), here.row().label(), toggle, from, to));
         }
         if (kept > 0) left.add(PackCode.count(kept, "setting") + " a pack may not change");
@@ -480,14 +488,20 @@ public final class Packs {
     private Optional<Newest> tried() {
         if (newest == null) {
             var all = backups();
-            newest = new Newest(null, new JsonObject());
-            if (!all.isEmpty()) {
+            JsonObject before = new JsonObject();
+            // The one put aside last came after these. Trying them ended with it.
+            if (!all.isEmpty() && number(all.getFirst()) > lastAside()) {
                 try {
-                    newest = new Newest(all.getFirst(), readBackup(all.getFirst()));
-                } catch (IOException | RuntimeException e) {
+                    var read = readBackup(all.getFirst());
+                    if (read.isEmpty()) problems.accept("A backup is damaged: " + all.getFirst().getFileName());
+                    before = read.orElse(before);
+                } catch (IOException e) {
+                    // Perhaps only held by another program: looked at again the next time.
                     problems.accept("A backup could not be read: " + e);
+                    return Optional.empty();
                 }
             }
+            newest = new Newest(all.isEmpty() ? null : all.getFirst(), before);
         }
         return Optional.of(newest).filter(n -> n.before().has("trying"));
     }
@@ -510,8 +524,9 @@ public final class Packs {
         if (mine) {
             var tried = tried();
             if (tried.isEmpty()) return;
-            theirs = now(tried.get().before());
-            restore(tried.get().before());
+            JsonObject own = moved(tried.get().before(), new ArrayList<>());
+            theirs = now(own);
+            restore(own);
         } else {
             JsonObject back = theirs;
             theirs = null;
@@ -610,7 +625,7 @@ public final class Packs {
             Path file = folder.resolve(TAKEN);
             if (Files.exists(file)) {
                 try {
-                    readBackup(file).entrySet().forEach(e -> taken.put(e.getKey(), e.getValue().getAsString()));
+                    read(file).orElseThrow(() -> new IOException("damaged")).entrySet().forEach(e -> taken.put(e.getKey(), e.getValue().getAsString()));
                 } catch (IOException | RuntimeException e) {
                     problems.accept("The featured packs in use could not be read: " + e);
                 }
@@ -674,7 +689,7 @@ public final class Packs {
         try {
             Files.createDirectories(folder);
             var old = backups();
-            long name = Math.max(System.currentTimeMillis(), old.isEmpty() ? 0 : number(old.getFirst()) + 1);
+            long name = Math.max(System.currentTimeMillis(), Math.max(lastAside(), old.isEmpty() ? 0 : number(old.getFirst())) + 1);
             Path file = folder.resolve("before-" + name + ".json");
             AtomicFiles.write(file, before.toString().getBytes(UTF_8));
             old.stream().skip(KEEP - 1).forEach(this::drop);
@@ -694,7 +709,8 @@ public final class Packs {
 
     /**
      * Puts back what the last pack replaced, and takes out what it added. What the player changed elsewhere since
-     * stays, and so do waypoints and widgets made since.
+     * stays, and so do waypoints and widgets made since. A damaged backup is put aside and nothing is undone: the
+     * player asked for the last pack, and the next press is for the one before.
      *
      * @throws IllegalStateException when it could not be done or not as a whole, with one short line for the player
      */
@@ -702,15 +718,27 @@ public final class Packs {
         var all = backups();
         if (all.isEmpty()) throw new IllegalStateException("No pack to undo");
         Path file = all.getFirst();
-        JsonObject before;
+        Optional<JsonObject> read;
         try {
-            before = readBackup(file);
-        } catch (IOException | RuntimeException e) {
+            read = readBackup(file);
+        } catch (IOException e) {
             problems.accept("A backup could not be read: " + e);
-            throw new IllegalStateException("The backup cannot be read: " + file.getFileName());
+            throw new IllegalStateException("The last backup cannot be opened now. Try again");
         }
+        if (read.isEmpty()) {
+            problems.accept("A backup is damaged: " + file.getFileName());
+            // The pack stays on, so no longer the player's own in its place.
+            compare(false);
+            if (!aside(file)) throw new IllegalStateException("The last backup is damaged: " + file.getFileName());
+            newest = null;
+            throw new IllegalStateException("The last backup is damaged and was put aside"
+                    + (all.size() > 1 ? ". Undo again for the pack before" : ""));
+        }
+        JsonObject before = read.get();
         theirs = null;
-        boolean whole = restore(before);
+        var lost = new ArrayList<String>();
+        boolean whole = restore(moved(before, lost)) && lost.isEmpty();
+        if (!lost.isEmpty()) problems.accept("Undoing a pack: no safe place in this version for " + lost);
         // What did not come back is only in that file.
         if (whole) drop(file);
         else aside(file);
@@ -729,18 +757,54 @@ public final class Packs {
         }
     }
 
-    private static JsonObject readBackup(Path file) throws IOException {
-        if (Files.size(file) > MAX_BACKUP) throw new IOException("too large");
-        return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+    /**
+     * What a backup holds, or the copy that saving left beside it. Moves nothing.
+     *
+     * @return empty when both are damaged
+     * @throws IOException when it cannot be opened, perhaps only now
+     */
+    private static Optional<JsonObject> readBackup(Path file) throws IOException {
+        var main = read(file).filter(o -> o.has("format"));
+        if (main.isPresent()) return main;
+        AtomicFiles.keepBeforeWriting(file);
+        return read(AtomicFiles.backupOf(file)).filter(o -> o.has("format"));
     }
 
-    /** Keeps a backup that could not be used, out of the way of the older ones. */
-    private void aside(Path file) {
+    /** Empty when it is not there or damaged. */
+    private static Optional<JsonObject> read(Path file) throws IOException {
         try {
-            Files.move(file, file.resolveSibling("kept-" + file.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+            if (Files.size(file) > MAX_BACKUP) return Optional.empty();
+            return JsonParser.parseString(Files.readString(file)) instanceof JsonObject o ? Optional.of(o) : Optional.empty();
+        } catch (NoSuchFileException | CharacterCodingException | JsonParseException damaged) {
+            return Optional.empty();
+        }
+    }
+
+    /** Keeps a backup that could not be used, out of the way of the older ones. Whether it could. */
+    private boolean aside(Path file) {
+        try {
+            Files.move(file, file.resolveSibling(ASIDE + file.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+            return true;
         } catch (IOException e) {
             problems.accept("A backup could not be set aside: " + e);
+            return false;
         }
+    }
+
+    /**
+     * The backup with its settings under the ids of this version.
+     *
+     * @param lost gets the ids whose value has no safe place
+     */
+    private JsonObject moved(JsonObject before, List<String> lost) {
+        if (!(before.get("settings") instanceof JsonObject old)) return before;
+        var moved = settings.movedBackup(old.asMap());
+        lost.addAll(moved.lost());
+        JsonObject values = new JsonObject();
+        moved.values().forEach(values::add);
+        JsonObject out = before.deepCopy();
+        out.add("settings", values);
+        return out;
     }
 
     /** Each part on its own: one that fails does not keep the others from coming back. Whether all did. */
@@ -813,8 +877,18 @@ public final class Packs {
 
     /** The newest first. */
     private List<Path> backups() {
+        return backups("");
+    }
+
+    /** The number of the newest backup that was put aside, or 0. */
+    private long lastAside() {
+        return backups(ASIDE).stream().findFirst().map(Packs::number).orElse(0L);
+    }
+
+    private List<Path> backups(String prefix) {
         try (Stream<Path> all = Files.list(folder)) {
-            return all.filter(p -> BACKUP.matcher(p.getFileName().toString()).matches())
+            return all.filter(p -> p.getFileName().toString().startsWith(prefix)
+                            && BACKUP.matcher(p.getFileName().toString().substring(prefix.length())).matches())
                     .sorted(Comparator.comparingLong(Packs::number).reversed()).toList();
         } catch (IOException none) {
             return List.of();
@@ -824,7 +898,7 @@ public final class Packs {
     private static long number(Path file) {
         String name = file.getFileName().toString();
         try {
-            return Long.parseLong(name.substring(7, name.length() - 5));
+            return Long.parseLong(name.substring(name.lastIndexOf('-') + 1, name.length() - 5));
         } catch (NumberFormatException huge) {
             return 0;
         }
