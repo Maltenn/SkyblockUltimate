@@ -70,6 +70,8 @@ import net.minecraft.world.level.block.Blocks;
 final class MarksGameTest {
     private static final int WARMUP = 300;
     private static final int ROUNDS = 200;
+    /** Two pictures with the same marks: how far a line's rim may move, how much a colour, and pixels without a match. */
+    private static final int NEAR = 4, TONE = 24, STRAY = 20;
     private static final ThreadMXBean THREADS = (ThreadMXBean) ManagementFactory.getThreadMXBean();
     /** One event each frame gives the context; the game keeps using the same object. */
     private static LevelSubmitContext submit;
@@ -178,7 +180,10 @@ final class MarksGameTest {
         context.runOnClient(c -> marks.close());
     }
 
-    /** Marks that cannot be on screen are not drawn. With and without them the picture must be the same to the pixel. */
+    /**
+     * Marks that cannot be on screen are not drawn. With and without them the picture must show the same marks. Not to the
+     * pixel: which of two see-through lines comes first may change, and with it the side of a line its dark rim is on.
+     */
     private void pictures() {
         boolean anywhere = WorldShapeRenderer.drawAnywhere;
         WorldShapeRenderer.drawAnywhere = true;
@@ -201,14 +206,14 @@ final class MarksGameTest {
                 WorldShapeRenderer.drawAnywhere = false;
                 BufferedImage none = picture(false);
                 WorldShapeRenderer.drawAnywhere = true;
-                if (different(a1, none) > 200) shown++;
+                if (lost(a1, none) > STRAY) shown++;
                 views++;
                 int moved = different(a1, a2) + different(b1, b2);
                 if (moved > 0) unsteady++;
-                if (different(a1, b1) == 0 || different(a2, b2) == 0) same++;
+                if (lost(a1, b1) <= STRAY || lost(a2, b2) <= STRAY) same++;
                 else {
-                    String line = "PICTURES yaw " + turn + " pitch " + pitch + ": " + different(a1, b1)
-                            + " px differ, " + moved + " px by themselves";
+                    String line = "PICTURES yaw " + turn + " pitch " + pitch + ": " + lost(a1, b1)
+                            + " px have no match, " + different(a1, b1) + " px differ, " + moved + " px by themselves";
                     report.accept(line);
                     System.out.println(line);
                     keep(a1, "sbu-marks-differ-" + yaw + "-" + pitch + "-left-out.png");
@@ -219,7 +224,7 @@ final class MarksGameTest {
         report.accept("PICTURES " + same + " of " + views + " views the same, " + unsteady + " not steady by themselves");
         report.accept("PICTURES marks in " + shown + " of " + views + " views");
         check.accept("the pictures show the marks", shown == views);
-        check.accept("marks out of view change nothing", same == views);
+        check.accept("no mark in view is left out", same == views);
         run("setblock 0 -57 0 minecraft:air");
         context.runOnClient(c -> {
             marks.close();
@@ -271,6 +276,28 @@ final class MarksGameTest {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** Pixels of either picture whose colour the other one does not have within four pixels. A mark that is gone leaves hundreds. */
+    private static int lost(BufferedImage a, BufferedImage b) {
+        int count = 0;
+        for (int y = 0; y < a.getHeight(); y++) {
+            for (int x = 0; x < a.getWidth(); x++) {
+                if (a.getRGB(x, y) != b.getRGB(x, y) && (!near(b, x, y, a.getRGB(x, y)) || !near(a, x, y, b.getRGB(x, y)))) count++;
+            }
+        }
+        return count;
+    }
+
+    private static boolean near(BufferedImage picture, int x, int y, int rgb) {
+        for (int v = Math.max(0, y - NEAR); v <= Math.min(picture.getHeight() - 1, y + NEAR); v++) {
+            for (int u = Math.max(0, x - NEAR); u <= Math.min(picture.getWidth() - 1, x + NEAR); u++) {
+                int other = picture.getRGB(u, v);
+                if (Math.abs((other >> 16 & 255) - (rgb >> 16 & 255)) <= TONE && Math.abs((other >> 8 & 255) - (rgb >> 8 & 255)) <= TONE
+                        && Math.abs((other & 255) - (rgb & 255)) <= TONE) return true;
+            }
+        }
+        return false;
     }
 
     private static int different(BufferedImage a, BufferedImage b) {
