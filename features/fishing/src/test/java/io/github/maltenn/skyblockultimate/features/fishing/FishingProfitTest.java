@@ -412,4 +412,43 @@ class FishingProfitTest {
         sacks(30, " +1 Singed Powder (Nether Sack)");
         profit(14080);
     }
+
+    @Test
+    void aKindLeftOutIsNotTakenBack() {
+        reel();
+        pickup("RAW_FISH", "Raw Fish", 4);
+        profit(40);
+        now = now.plusSeconds(20);
+        replay.kernel().settings().set(FishingTracker.COUNT_FISH, false);
+        reel();
+        pickup("RAW_FISH", "Raw Fish", 4);
+        sacks(5, " -4 Raw Fish (Fishing Sack)");
+        profit(40); // those four were never in it
+    }
+
+    @Test
+    void aKindLeftOutHasNoMissingPrice() {
+        reel();
+        valuation(Valuation.NPC);
+        replay.kernel().settings().set(FishingTracker.COUNT_CREATURES, false);
+        pickup("BABY_YETI;4", "Baby Yeti", 1);
+        assertEquals(0L, values.get(FishingTracker.UNPRICED).orElseThrow());
+        replay.kernel().settings().set(FishingTracker.COUNT_CREATURES, true);
+        pickup("BABY_YETI;4", "Baby Yeti", 1);
+        assertEquals(1L, values.get(FishingTracker.UNPRICED).orElseThrow());
+    }
+
+    @Test
+    void whatCameWhilePausedIsNotTakenBack() {
+        reel();
+        pickup("RAW_FISH", "Raw Fish", 4);
+        now = now.plusSeconds(20);
+        var trackers = replay.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class);
+        trackers.setPaused(true);
+        reel();
+        pickup("RAW_FISH", "Raw Fish", 4);
+        trackers.setPaused(false);
+        sacks(5, " -4 Raw Fish (Fishing Sack)");
+        profit(40);
+    }
 }

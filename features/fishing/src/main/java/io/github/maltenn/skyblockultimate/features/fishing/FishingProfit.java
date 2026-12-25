@@ -142,6 +142,7 @@ final class FishingProfit {
     private final ValuePublisher<Long> costUnpriced;
     private final ValuePublisher<String> loss;
     private final Prices prices;
+    private final Trackers trackers;
     private final Tracker tracker;
     private final InstantSource clock;
     private final Triggers triggers;
@@ -174,7 +175,8 @@ final class FishingProfit {
         context.own(this::stopWatching);
         context.on(MobsUpdated.class, this::deaths);
         prices = context.service(Prices.class);
-        tracker = context.service(Trackers.class).tracker(TRACKER);
+        trackers = context.service(Trackers.class);
+        tracker = trackers.tracker(TRACKER);
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
         settings = context.service(Settings.class);
@@ -469,14 +471,22 @@ final class FishingProfit {
         kept.credits.addLast(new Credit(key, name, unit, !chat, clock.instant(), count - covered));
     }
 
+    /** What one counted for, or NaN when it is no part of the profit: then there is nothing to take back either. */
     private double book(String key, String name, int count) {
+        CatchGroup group = CatchGroup.of(key);
+        if (trackers.paused() || leftOut(name, group)) return Double.NaN;
         double unit = loot.value(key);
         if (unknown(prices, unit)) {
             tracker.count(UNPRICED, count);
             publish();
         }
-        credit(name, CatchGroup.of(key), count, unit);
+        credit(name, group, count, unit);
         return unit;
+    }
+
+    private boolean leftOut(String name, CatchGroup group) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        return !group.counted(settings) || leftOut.stream().anyMatch(lower::contains);
     }
 
     private void prune() {
@@ -568,6 +578,7 @@ final class FishingProfit {
             if (same <= 0) continue;
             credit.left -= same;
             count -= same;
+            if (Double.isNaN(credit.unit)) continue;
             changed = true;
             double coins = Math.min(same * credit.unit, tracker.session("item." + credit.name));
             if (coins > 0) {
@@ -602,11 +613,7 @@ final class FishingProfit {
 
     private void credit(String name, CatchGroup group, int count, double unit) {
         double amount = count * unit;
-        if (!Double.isFinite(amount) || amount <= 0 || !group.counted(settings)) return;
-        if (!leftOut.isEmpty()) {
-            String lower = name.toLowerCase(Locale.ROOT);
-            for (String part : leftOut) if (lower.contains(part)) return;
-        }
+        if (!Double.isFinite(amount) || amount <= 0 || leftOut(name, group)) return;
         tracker.count(COINS, amount);
         tracker.count("item." + name, amount);
         tracker.count(group.counter, amount);
