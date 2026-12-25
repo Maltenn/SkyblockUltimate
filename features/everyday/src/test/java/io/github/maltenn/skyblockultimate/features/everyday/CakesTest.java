@@ -190,6 +190,15 @@ class CakesTest {
         assertEquals(List.of("New Year Cake: visit the Baker", "New Year Cake: 10 min left"), lines);
     }
 
+    /** Joining in the last minutes: the real time left, and one line, because a second one would hide the first. */
+    @Test void aLateLastCallSaysTheRealTime() {
+        inventory(cake(1));
+        at(3420);
+        assertEquals(List.of("New Year Cake: 3 min left"), lines);
+        at(3425);
+        assertEquals(1, lines.size());
+    }
+
     @Test void nonCollectorAndBaker() {
         inventory();
         at(0);
