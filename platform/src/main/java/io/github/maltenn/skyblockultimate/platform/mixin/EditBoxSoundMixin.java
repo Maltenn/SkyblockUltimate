@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Typing sounds in the game's text fields (chat, search): only for keys the field took; optional. */
+/** Typing sounds in the game's text fields (chat, search, and since 26.4 each line of a sign): only for keys the field took; optional. */
 @Mixin(EditBox.class)
 abstract class EditBoxSoundMixin {
     @Shadow
