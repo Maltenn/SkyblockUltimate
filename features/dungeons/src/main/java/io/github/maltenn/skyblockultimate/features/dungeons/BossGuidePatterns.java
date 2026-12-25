@@ -20,9 +20,12 @@ final class BossGuidePatterns {
             "[BOSS] Bonzo: Oh noes, you got me.. what ever will I do?!", "[BOSS] Bonzo: Alright, maybe I'm just weak after all..",
             "[BOSS] Scarf: Those toys are not strong enough I see.", "[BOSS] Scarf: Whatever...",
             "[BOSS] The Professor: What?! My Guardian power is unbeatable!", "[BOSS] Sadan: NOOOOOOOOO!!! THIS IS IMPOSSIBLE!!");
-    /** Source: SkyHanni DungeonChatFilter.kt (abilityMessages); OBSERVED */
+    /**
+     * Source: SkyHanni DungeonChatFilter.kt (abilityMessages); OBSERVED. The Dungeoneering menu calls the Archer's
+     * Machine Gun Bow (live recording 2026-12-14), so that name counts here too; UNVERIFIED in chat.
+     */
     static final TextPattern ULTIMATE_READY = TextPattern.anchored("chat.dungeon.ultimate_ready", "is ready to use!",
-            "^(?<ability>Rapid Fire|Castle of Stone|Ragnarok|Thunderstorm) is ready to use! Press DROP to activate it!$",
+            "^(?<ability>Rapid Fire|Machine Gun Bow|Castle of Stone|Ragnarok|Thunderstorm) is ready to use! Press DROP to activate it!$",
             "Rapid Fire is ready to use! Press DROP to activate it!", "Castle of Stone is ready to use! Press DROP to activate it!",
             "Ragnarok is ready to use! Press DROP to activate it!", "Thunderstorm is ready to use! Press DROP to activate it!");
     /** Source: no reference; UNVERIFIED. The Healer's line, assumed to read like the other four. */
