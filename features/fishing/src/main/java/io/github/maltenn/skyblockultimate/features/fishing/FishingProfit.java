@@ -27,12 +27,14 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -71,6 +73,10 @@ final class FishingProfit {
     private double ranked = -1;
     private final Map<String, Long> unmatched = new HashMap<>();
     private Instant until = Instant.MIN;
+    private record Compacted(Instant at, int count) {}
+    /** By the product's name, what last left the inventory that a compactor can make it from. */
+    private final Map<String, Compacted> compacted = new HashMap<>();
+    private final FeatureContext context;
     private record Spawn(String name, Instant expires) {}
     private final ArrayDeque<Spawn> pending = new ArrayDeque<>();
     private final Set<Integer> deaths = new HashSet<>();
@@ -81,6 +87,7 @@ final class FishingProfit {
 
     FishingProfit(FeatureContext context, Runnable activity) {
         this.activity = activity;
+        this.context = context;
         mobs = context.service(Mobs.class);
         context.own(this::stopWatching);
         context.on(MobsUpdated.class, this::deaths);
@@ -107,8 +114,7 @@ final class FishingProfit {
         context.own(chat.on(context.featureId(), FishingPatterns.CATCH, this::chat));
         context.own(chat.on(context.featureId(), AreaPatterns.DROP, this::drop));
         context.on(ItemGained.class, this::pickup);
-        context.on(ItemLost.class, loss -> FishingLoot.find(loss.priceKey(), loss.id(), loss.name())
-                .ifPresent(item -> sacks.left(item.key(), loss.count(), clock.instant())));
+        context.on(ItemLost.class, this::lost);
         context.on(ChatReceived.class, this::sacks);
         // The event also comes when it closes, so the time stands at the last moment it was open.
         context.on(MenuChanged.class, event -> sackMenu(event.menu().orElse(null)));
@@ -228,10 +234,34 @@ final class FishingProfit {
         }
     }
 
+    private void lost(ItemLost loss) {
+        var item = FishingLoot.find(loss.priceKey(), loss.id(), loss.name()).orElse(null);
+        if (item == null) return;
+        Instant now = clock.instant();
+        if (!item.compactsTo().isEmpty()) {
+            compacted.put(item.compactsTo().toLowerCase(Locale.ROOT), new Compacted(now, loss.count()));
+        }
+        sacks.left(item.key(), loss.count(), now);
+    }
+
+    /** Whether a Personal Compactor made these: what they are made of left the inventory in the same tick. */
+    private boolean compacted(FishingLoot.Item item, int count, Instant at) {
+        var from = compacted.get(item.name().toLowerCase(Locale.ROOT));
+        return from != null && from.count() > count && Duration.between(from.at(), at).abs().toMillis() < 50;
+    }
+
     private void pickup(ItemGained gain) {
         if (!inWindow() || gain.count() <= 0) return;
         var known = FishingLoot.find(gain.priceKey(), gain.id(), gain.name()).orElse(null);
         String key = known == null ? gain.priceKey() : known.key();
+        if (known != null && FishingLoot.product(known.name())) {
+            // Gains and losses of a tick come in any order, so look when all of them are here.
+            Instant at = clock.instant();
+            context.scheduler().after(1, () -> {
+                if (!compacted(known, gain.count(), at)) item(key, gain.name(), gain.count(), false);
+            });
+            return;
+        }
         if (known != null || unmatched.containsKey(key)) item(key, gain.name(), gain.count(), false);
     }
 

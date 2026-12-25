@@ -59,11 +59,10 @@ public final class Sowdust implements Feature {
         values.get(SkyblockValues.SOWDUST).ifPresent(this::read);
         ctx.own(values.observe(SkyblockValues.SOWDUST, next -> next.ifPresent(this::read)));
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
-            var before = pace;
             pace = PACE.of(values);
-            // A new profile starts from the balance on screen.
-            if (pace != before) values.get(SkyblockValues.SOWDUST).ifPresent(pace::read);
             publish();
+            // A new profile starts from the balance on screen.
+            values.get(SkyblockValues.SOWDUST).ifPresent(this::read);
         }));
         ctx.own(settings.onChange(GOAL, ignored -> publish()));
         ctx.scheduler().every(20, () -> pace.second(values.get(FarmingRate.CROP).isPresent()));
@@ -71,6 +70,8 @@ public final class Sowdust implements Feature {
     }
 
     private void read(long balance) {
+        // The sidebar comes seconds before the profile's id. Until then this can be another profile's balance.
+        if (values.get(SkyblockValues.PROFILE_ID).isEmpty()) return;
         long before = pace.balance();
         pace.read(balance);
         publish();

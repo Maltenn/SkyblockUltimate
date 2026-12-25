@@ -272,6 +272,27 @@ class FishingProfitTest {
         profit(415); // dropped as it is
     }
 
+    /** In the inventory a tick reports what came and what went in any order. */
+    @Test
+    void aPersonalCompactorMakesNoSecondCatch() {
+        replay.prices().npc("PRISMARINE_SHARD", 5).npc("ENCHANTED_PRISMARINE_SHARD", 400);
+        reel();
+        pickup("PRISMARINE_SHARD", "Prismarine Shard", 2);
+        var lost = new ItemLost("PRISMARINE_SHARD", "PRISMARINE_SHARD", "Prismarine Shard", 80);
+        pickup("ENCHANTED_PRISMARINE_SHARD", "Enchanted Prismarine Shard", 1);
+        replay.kernel().events().post(lost);
+        replay.ticks(2);
+        profit(10);
+        replay.kernel().events().post(lost);
+        pickup("ENCHANTED_PRISMARINE_SHARD", "Enchanted Prismarine Shard", 1);
+        replay.ticks(2);
+        profit(10);
+        now = now.plusSeconds(1);
+        pickup("ENCHANTED_PRISMARINE_SHARD", "Enchanted Prismarine Shard", 1);
+        replay.ticks(2);
+        profit(410); // dropped as it is
+    }
+
     @Test
     void sacksFilledFromAMenuAreNotLoot() {
         replay.prices().npc("PRISMARINE_SHARD", 5);

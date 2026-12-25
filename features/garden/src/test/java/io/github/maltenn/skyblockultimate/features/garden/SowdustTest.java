@@ -117,6 +117,25 @@ class SowdustTest {
     }
 
     @Test
+    void anotherProfilesBalanceBeforeItsIdIsNoGain() {
+        List<Map<String, Object>> reached = new ArrayList<>();
+        game.services().triggers().listen(Id.of("garden.sowdust_goal"), reached::add);
+        game.kernel().services().get(Settings.class).set(Sowdust.GOAL, "2.5m");
+        board("Sowdust: 1,000");
+        game.accept(new Facts.Connection(false));
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini4", "SKYBLOCK", null, "garden", null));
+        board("Sowdust: 3,000,000");
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Pear"), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + TWO), false));
+        assertEquals(List.of(), reached);
+        assertTrue(values.get(Sowdust.SESSION).isEmpty());
+        board("Sowdust: 3,000,500");
+        assertEquals(500L, values.get(Sowdust.SESSION).orElseThrow());
+    }
+
+    @Test
     void rowsWaitForAPaceOrAGoal() {
         board("Sowdust: 1,000");
         List<Element> rows = new ArrayList<>();
