@@ -24,15 +24,21 @@ record FairySoulCard(String island, String progress, int unlisted, Long distance
 
     private record Other(String id, int left) {}
 
+    private static final Comparator<Other> MOST_LEFT =
+            Comparator.comparingInt(Other::left).reversed().thenComparing(Other::id);
+
     static FairySoulCard snapshot(String here, SoulBook book, FairySoulData data, Long distance) {
         var details = new ArrayList<String>();
         var ids = new TreeSet<>(data.islands().keySet());
         ids.addAll(book.reported());
         ids.remove(here);
         if (book.before(here) > 0) details.add(book.before(here) + " found, place unknown");
-        var others = ids.stream().map(id -> new Other(id, book.total(id, data) - book.found(id)))
-                .filter(other -> other.left > 0)
-                .sorted(Comparator.comparingInt(Other::left).reversed().thenComparing(Other::id)).toList();
+        var others = new ArrayList<Other>(ids.size());
+        for (String id : ids) {
+            int left = book.total(id, data) - book.found(id);
+            if (left > 0) others.add(new Other(id, left));
+        }
+        others.sort(MOST_LEFT);
         for (Other other : others.subList(0, Math.min(OTHER_ISLANDS, others.size()))) {
             int unlisted = book.unlisted(other.id, data);
             details.add(GuideMenuRead.name(other.id) + " " + book.found(other.id) + "/" + book.total(other.id, data)

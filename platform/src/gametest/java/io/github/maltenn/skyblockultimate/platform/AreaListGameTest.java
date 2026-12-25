@@ -48,8 +48,8 @@ record AreaListGameTest(ClientGameTestContext context, SkyblockUltimateClient mo
         context.runOnClient(c -> c.getConnection().sendCommand("sbu area"));
         context.waitTicks(12);
         context.takeScreenshot("sbu-area-list-" + gui);
-        boolean open = context.computeOnClient(c -> page(c) != null && page(c).pages().pages().size() == 4);
-        check.accept("/sbu area lists areas, houses, NPCs and shops" + at, open);
+        boolean open = context.computeOnClient(c -> page(c) != null && page(c).pages().pages().size() == 5);
+        check.accept("/sbu area lists areas, houses, NPCs, shops and rounds" + at, open);
         if (!open) return;
         for (char letter : "museum".toCharArray()) context.getInput().pressKey(InputConstants.KEY_A + letter - 'a');
         context.waitTicks(4);

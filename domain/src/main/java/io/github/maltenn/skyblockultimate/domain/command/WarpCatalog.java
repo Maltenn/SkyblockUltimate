@@ -8,7 +8,8 @@ import java.util.List;
  * Extra destinations from docs/game/islands-events-mayors.md, section 6. Not game text: the words are the
  * warp names players type, checked on 2026-12-21 against the warp words in skysoft WarpAliases.kt, Skyblocker
  * Shortcuts.java and feesh ("warp springs" for Torrhus Springs), and on 2026-12-24 against the Fast Travel menu in
- * our recording 2026-12-14-menus ("golem", "moonglade"; it lists neither "gold" nor "galatea"). Island ids are ours (data/datasets/islands).
+ * our recording 2026-12-14-menus ("golem", "moonglade"; it lists neither "gold" nor "galatea"). "spirit", "soul"
+ * and "restless" are warps of NotEnoughUpdates-REPO constants/islands.json. Island ids are ours (data/datasets/islands).
  * The same words stand in features/world warps.csv and features/everyday warp_aliases.csv: WarpCatalogTest compares them.
  */
 record WarpCatalog(String warp, List<String> aliases, String island, String name, String requirement, boolean epic) {
@@ -32,8 +33,11 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             the_park|The Park|park trees foraging|Charlie quest
             the_park|The Park|jungle|!Melancholic Viking, 70,000 coins
             the_park|The Park|howl howling_cave|!Soul of the Alpha or Howling Spirit
+            the_park|The Park|spirit|!Spirit Cave scroll
+            the_park|The Park|soul|!Soul Cave scroll
             galatea|Galatea|galatea moonglade|Visit once
             galatea|Galatea|murkwater murk loch|Mangrove Log 1
+            galatea|Galatea|restless|!Restless Spirit scroll
             gold_mine|Golemforge|golem gold golemforge|Coal 6
             deep_caverns|Deep Caverns|deep deeper|Redstone 7
             dwarven_mines|Dwarven Mines|dwarves mines dmines|Commission IV or Rusty

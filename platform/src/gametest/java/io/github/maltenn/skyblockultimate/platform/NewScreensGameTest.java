@@ -403,15 +403,14 @@ record NewScreensGameTest(ClientGameTestContext context, TestSingleplayerContext
         });
     }
 
+    /** By event, since the test's own key presses carry no Ctrl. */
     private void find() {
-        context.getInput().holdControl();
-        try {
-            context.getInput().pressKey(InputConstants.KEY_F);
-            context.waitTicks(2);
-        } finally {
-            context.getInput().releaseControl();
-        }
-        context.waitTicks(1);
+        context.runOnClient(c -> {
+            var event = new KeyEvent(InputConstants.KEY_F, 0, InputConstants.MOD_CONTROL, false);
+            c.keyboardHandler.keyPress(c.getWindow().handle(), InputConstants.PRESS, event);
+            c.keyboardHandler.keyPress(c.getWindow().handle(), InputConstants.RELEASE, event);
+        });
+        context.waitTicks(3);
     }
 
     private String field() {

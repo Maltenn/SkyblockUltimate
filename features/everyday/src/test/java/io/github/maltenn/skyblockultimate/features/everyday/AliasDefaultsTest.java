@@ -7,7 +7,7 @@ class AliasDefaultsTest {
     @Test void bundledRows() {
         var lines = AliasDefaults.resource().lines().toList();
         assertEquals("name,command,not_on,note", lines.getFirst());
-        assertEquals(100, AliasDefaults.ROWS.size());
+        assertEquals(103, AliasDefaults.ROWS.size());
         assertEquals(lines.size() - 1, AliasDefaults.ROWS.size());
         for (String line : lines.subList(1, lines.size())) {
             String[] fields = line.split(",", -1);

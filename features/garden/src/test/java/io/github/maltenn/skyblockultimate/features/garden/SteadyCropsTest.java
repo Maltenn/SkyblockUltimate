@@ -84,7 +84,8 @@ class SteadyCropsTest {
             settings.set(CENTER, false);
             settings.set(CENTER, true);
             assertSame(Rule.NONE, blocks.current(), island);
-            assertTrue(values.get(ACTIVE).isEmpty(), island);
+            assertFalse(values.get(ACTIVE).orElse(false), island);
+            assertEquals(0, blocks.handles(), island);
         }
         settings.set(VARIANTS, false);
         game.warp("mini2B", "garden", "Apple", "abc");

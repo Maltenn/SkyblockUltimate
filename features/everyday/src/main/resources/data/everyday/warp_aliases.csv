@@ -32,8 +32,11 @@ foraging,warp foraging,,the_park
 jungle,warp jungle,,the_park
 howl,warp howl,,the_park
 howling_cave,warp howling_cave,,the_park
+spirit,warp spirit,,the_park
+soul,warp soul,,the_park
 galatea,warp galatea,,galatea
 moonglade,warp moonglade,,galatea
+restless,warp restless,,galatea
 murkwater,warp murkwater,,galatea
 murk,warp murk,,galatea
 loch,warp loch,,galatea
